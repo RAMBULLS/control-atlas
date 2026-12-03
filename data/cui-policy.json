@@ -11,7 +11,7 @@
       "description": "The CUI Program is the executive branch-wide program to standardize CUI handling across federal agencies.",
       "source": {
         "key": "isoo-cui-regulation",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "32-cfr-part-2002#cui-program"
       }
     },
@@ -24,7 +24,7 @@
       "description": "CUI Basic covers information for which the underlying authority does not specify handling controls beyond the uniform CUI controls.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-list#cui-basic"
       }
     },
@@ -37,7 +37,7 @@
       "description": "CUI Specified covers information whose underlying authority provides specific handling or dissemination controls.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-list#cui-specified"
       }
     },
@@ -50,7 +50,7 @@
       "description": "Related to registration information of those who own and operate ammonium nitrate facilities, purchasers of ammonium nitrate, and the regulation of sales and transfers of ammonium nitrate.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/ammonium-nitrate"
       },
       "metadata": {
@@ -70,7 +70,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/ammonium-nitrate",
         "last_modified": "2025-05-07T13:22:59-04:00",
-        "sha256": "83d2282cd235a6a52c76e23cab52cb3563a558fef7571d39951fdfe5ed41565f",
+        "sha256": "4c6c7ece291270373929cbfc08aba827bd17864cbaf3e80a4a01b1ba6e64bed4",
         "byte_length": 34963
       }
     },
@@ -83,7 +83,7 @@
       "description": "In accordance with Section 550(c) of the Department of Homeland Security Appropriations Act of 2007, the following information, whether transmitted verbally, electronically, or in written form, shall constitute CVI, see (1) - (9).",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/chemical-terrorism-vulnerability-information"
       },
       "metadata": {
@@ -112,7 +112,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/chemical-terrorism-vulnerability-information",
         "last_modified": "2025-05-08T09:48:17-04:00",
-        "sha256": "50f217b8f700fccb62a8f70ccd56f8ec50d4afbbddb8ba35822440d2bdc39c36",
+        "sha256": "683d0bb75dd6c981ee9894498e912c8b5a2a5a8c5a8d20ea63d56867c0654b9a",
         "byte_length": 35435
       }
     },
@@ -125,7 +125,7 @@
       "description": "Critical energy infrastructure information means specific engineering, vulnerability, or detailed design information about proposed or existing critical infrastructure that: (i) Relates details about the production, generation, transportation, transmission, or distribution of energy; (ii) Could be useful to a person in planning an attack on critical infrastructure;... and (iii) Does not simply give the general location of the critical infrastructure.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/critical-energy-infrastructure-information"
       },
       "metadata": {
@@ -152,7 +152,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/critical-energy-infrastructure-information",
         "last_modified": "2025-05-07T13:16:33-04:00",
-        "sha256": "c715a6cfc3df150e1cf1d4539882971bdb2ea7890153d98986eb4dc409bbe18f",
+        "sha256": "59c108c46b8e8699f4db0c6f39cd9962ccd0a10235f1ae78bec63fd37895055d",
         "byte_length": 35780
       }
     },
@@ -165,7 +165,7 @@
       "description": "Related to information concerning the continuity of executive branch operations during all-hazards emergencies or other situations that may disrupt normal operations.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/emergency-mgmt"
       },
       "metadata": {
@@ -187,7 +187,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/emergency-mgmt",
         "last_modified": "2026-01-22T10:47:58-05:00",
-        "sha256": "2b9399c964210a078c98e1dec4a83e16abb6b338babb17449f5ce786d380b3cd",
+        "sha256": "ef8cf07453be436a98346fa59afa9b5a4fcb72e4a8fc3c9d71ff2c43737b9ca6",
         "byte_length": 34983
       }
     },
@@ -200,7 +200,7 @@
       "description": "Systems and assets, whether physical or virtual, so vital that the incapacity or destruction of such may have a debilitating impact on the security, economy, public health or safety, environment, or any combination of these matters, across any Federal, State, regional, territorial, or local jurisdiction.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/critical-infrastructure"
       },
       "metadata": {
@@ -222,7 +222,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/critical-infrastructure",
         "last_modified": "2025-08-22T12:42:56-04:00",
-        "sha256": "9b5da0ecab4962e59f32bcf91f524ce01b4159fbc42428c46229cd4fa6403fa3",
+        "sha256": "1fa764387ddbfc34caf7082a24ef20029b4e1979a22841032ecd04a3803e965d",
         "byte_length": 35442
       }
     },
@@ -235,7 +235,7 @@
       "description": "Related to information that if not protected, could result in adverse effects to information systems. Information system means a discrete set of information resources organized for the collection, processing, maintenance, use, sharing, dissemination, or disposition of information.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/info-systems-vulnerability-info"
       },
       "metadata": {
@@ -264,7 +264,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/info-systems-vulnerability-info",
         "last_modified": "2025-05-07T14:13:12-04:00",
-        "sha256": "d75cd41304bc33766e62386a719df08c794bee1929c8664dd5254992caf0d9f6",
+        "sha256": "8f3ef099f2b4a2ea4aa04eb44647f111fc5136ce6f7fcec6c0f39e77371d8440",
         "byte_length": 35530
       }
     },
@@ -277,7 +277,7 @@
       "description": "Related to protection of federal buildings, grounds or property.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/physical-security"
       },
       "metadata": {
@@ -306,7 +306,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/physical-security",
         "last_modified": "2026-02-06T08:07:00-05:00",
-        "sha256": "620c02f5977f346166fec4a767421d13e9bc0e6b94d4546638313fa14f8d112d",
+        "sha256": "7d206ffdfe723fd5f5cf9d5791b6a22f0983ae34076c877407a1d4b8f6c763cb",
         "byte_length": 34674
       }
     },
@@ -319,7 +319,7 @@
       "description": "As defined by 6 USC 131-134, and 6 CFR 29, PCII relates to threats, vulnerabilities, or operational experience related to the national infrastructure. PCII offers protection to private sector infrastructure information voluntarily shared with government entities for purposes of homeland security.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/protected-critical-infrastructure-information"
       },
       "metadata": {
@@ -339,7 +339,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/protected-critical-infrastructure-information",
         "last_modified": "2025-05-13T12:13:39-04:00",
-        "sha256": "5fd9229e1996294d6c23800470c14149d4749ce7d8a7ebe6739251926628e4ad",
+        "sha256": "31740289eb5fbda4813e73d4b49f0895920bb47e2038c3e3561aa6d149886130",
         "byte_length": 35111
       }
     },
@@ -352,7 +352,7 @@
       "description": "Defined as “SAFETY Act Confidential Information” in 6 CFR Part 25, the regulations implementing the Support Anti-terrorism by Fostering Effective Technologies Act of 2002, SAFETY Act Information includes any and all information and data voluntarily submitted to the Department of Homeland Security under this part (including Applications, Pre-Applications, other forms, supporting documents and other materials relating to any of the foregoing, and responses to requests for additional information), including, but not limited to, inventions, devices, Technology, know-how, designs, copyrighted information, trade secrets, confidential business information, analyses, test and evaluation results, manuals, videotapes, contracts, letters, facsimile transmissions, electronic mail and other correspondence, financial information and projections, actuarial calculations, liability estimates, insurance quotations, and business and marketing plans.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/safety-act-info"
       },
       "metadata": {
@@ -381,7 +381,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/safety-act-info",
         "last_modified": "2025-05-07T14:03:20-04:00",
-        "sha256": "8e977963a0887d763444681e32fba0eb05dcd8e69401810deb5a1675091fcd40",
+        "sha256": "4915ad0616b05101ba34766850bc9354184954115f6c65fe709508ca9c9ad2ea",
         "byte_length": 36148
       }
     },
@@ -394,7 +394,7 @@
       "description": "Health, safety, and exposure information related to chemical substances, chemical mixtures, and articles as defined under the Toxic Substances Control Act (TSCA).",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/toxic-substances"
       },
       "metadata": {
@@ -449,7 +449,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/toxic-substances",
         "last_modified": "2025-05-07T14:01:20-04:00",
-        "sha256": "9a46011ddfa6dfc657694b70a658ce89bd0b71d6848bb6a6844014fc7243afff",
+        "sha256": "46d7960c924bf01b63d6cf99c91a535ad185b29f758c745f129f92331230fe88",
         "byte_length": 35738
       }
     },
@@ -462,7 +462,7 @@
       "description": "Vulnerability Assessments on the risks and security of public drinking water systems, to include, but not be limited to, a review of pipes and constructed conveyances, physical barriers, water collection, pretreatment, treatment, storage and distribution facilities, electronic, computer or other automated systems which are utilized by the public water system, the use, storage, or handling of various chemicals, and the operation and maintenance of such system.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/water-assessments"
       },
       "metadata": {
@@ -484,7 +484,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/water-assessments",
         "last_modified": "2026-04-06T11:40:34-04:00",
-        "sha256": "3594156539f438d469e4129a74957d33403766844243b49df57cfaf836eedc0d",
+        "sha256": "e5032fde59b2555de0cacd9d95ab585303399d3be52c0d27238a19eea5a0e7ba",
         "byte_length": 35356
       }
     },
@@ -497,7 +497,7 @@
       "description": "Controlled Technical Information means technical information with military or space application that is subject to controls on the access, use, reproduction, modification, performance, display, release, disclosure, or dissemination. Controlled technical information is to be marked with one of the distribution statements B through F, in accordance with Department of Defense Instruction 5230.24, \"Distribution Statements of Technical Documents.\" The term does not include information that is lawfully publicly available without restrictions. \"Technical Information\" means technical data or computer software, as those terms are defined in Defense Federal Acquisition Regulation Supplement clause 252.227-7013, \"Rights in Technical Data - Noncommercial Items\" (48 CFR 252.227-7013). Examples of technical information include research and engineering data, engineering drawings, and associated lists, specifications, standards, process sheets, manuals, technical reports, technical orders, catalog-item identifications, data sets, studies and analyses and related information, and computer software executable code and source code.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/controlled-technical-info"
       },
       "metadata": {
@@ -517,7 +517,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/controlled-technical-info",
         "last_modified": "2025-05-08T09:45:45-04:00",
-        "sha256": "6898a1073497451b1cf9d940c025d90c5876bd2efc70fc239001bceba38b3894",
+        "sha256": "e7c60f95165c40784c541b51f95654d446e702fa41a67298b1b45b8faca89591",
         "byte_length": 35838
       }
     },
@@ -530,7 +530,7 @@
       "description": "Information that, if disclosed, would reveal vulnerabilities in the DoD critical infrastructure and, if exploited, would likely result in the significant disruption, destruction, or damage of or to DoD operations, property, or facilities, including information regarding the securing and safeguarding of explosives, hazardous chemicals, or pipelines, related to critical infrastructure or protected systems owned or operated on behalf of the DoD, including vulnerability assessments prepared by or on behalf of the DoD, explosives safety information (including storage and handling), and other site-specific information on or relating to installation security.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/dod-critical-infrastructure-security-information"
       },
       "metadata": {
@@ -552,7 +552,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/dod-critical-infrastructure-security-information",
         "last_modified": "2025-05-08T11:48:48-04:00",
-        "sha256": "19726b1a502f07e31406ce00671be076f92d2ed3d4263bf11cd5939b73d51ffe",
+        "sha256": "5657f9369fd43e4f5e6feda20a752fa126a21048bb21b6bed0fb09deacc02749",
         "byte_length": 35923
       }
     },
@@ -565,7 +565,7 @@
       "description": "Related to the safety of reactors and associated naval nuclear propulsion plants, and control of radiation and radioactivity associated with naval nuclear propulsion activities, including prescribing and enforcing standards and regulations for these areas as they affect the environment and the safety and health of workers, operators, and the general public.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/naval-nuclear-propulsion-info"
       },
       "metadata": {
@@ -594,7 +594,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/naval-nuclear-propulsion-info",
         "last_modified": "2025-05-07T14:08:51-04:00",
-        "sha256": "3928bae657274ebc54c279bbc14377eb0520c71aa75c7fcd4d89a9f7141478a7",
+        "sha256": "3a0cdf9d16be60555c9a049a3d9197799ee661d35abf3f3e9929811f569b2cb9",
         "byte_length": 35714
       }
     },
@@ -607,7 +607,7 @@
       "description": "Privileged Safety Information (PSI); basic banner marking: CUI; organizational index grouping: Defense.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "https://www.archives.gov/cui/registry/category-marking-list"
       },
       "metadata": {
@@ -619,7 +619,7 @@
         "authorities": [],
         "detail_url": "https://www.archives.gov/cui/registry/category-marking-list",
         "last_modified": null,
-        "sha256": "2216ade266675d1874caa02c475068e6ad168c6af749f5eba48d10c431905021",
+        "sha256": "01b41217507889b394eaaa6a394d6aba8d1d3327631ac55821b67923b678283d",
         "byte_length": 86822,
         "source_warnings": [
           "fetch failed (404): https://www.archives.gov/cui/registry/category-detail/privileged-safety-info",
@@ -636,7 +636,7 @@
       "description": "Relating to Department of Defense special nuclear material (SNM), equipment, and facilities, as defined by 32 CFR 223.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/ucni-dod"
       },
       "metadata": {
@@ -665,7 +665,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/ucni-dod",
         "last_modified": "2025-05-08T11:52:40-04:00",
-        "sha256": "ef12813b5f8145ad2d7ac89a4514f954c7cc3cbeff3599f3ed9b0e8db06500f8",
+        "sha256": "ca692b9c595f4c3a4e14471a58365098d4675a509d3b0b4dd6bbb38151f7206b",
         "byte_length": 35059
       }
     },
@@ -678,7 +678,7 @@
       "description": "Unclassified information concerning certain items, commodities, technology, software, or other information whose export could reasonably be expected to adversely affect the United States national security and nonproliferation objectives. To include dual use items; items identified in export administration regulations, international traffic in arms regulations (ITAR) and the munitions list; license applications; and sensitive nuclear technology information.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/export-control"
       },
       "metadata": {
@@ -798,7 +798,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/export-control",
         "last_modified": "2025-05-08T07:04:11-04:00",
-        "sha256": "94f890fc2d2d20bd89bf0953639df467976fe894d5a340a09a2e737dfc2af9b1",
+        "sha256": "5f107e50ba405577345ac92746c8f480c1bbd78e1c4b99969d69a3bcac05e323",
         "byte_length": 37804
       }
     },
@@ -811,7 +811,7 @@
       "description": "Related to the systematic investigation into and study of materials and sources in order to establish facts and reach new conclusions.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/export-controlled-research"
       },
       "metadata": {
@@ -833,7 +833,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/export-controlled-research",
         "last_modified": "2025-05-08T10:16:07-04:00",
-        "sha256": "4bcc5cb38abde9669ba0537ec0d679a017c8232a25abf915214401251635353f",
+        "sha256": "bf7f444547a4b192acd2915ba24a7fef1cc7563bf7d0c2a85c06d9c92dd045ac",
         "byte_length": 34517
       }
     },
@@ -846,7 +846,7 @@
       "description": "Information that is provided to the government pursuant to the Bank Secrecy Act, including but not limited to, suspicious activity reports (SAR), currency transaction reports (CTR), reports of international transportation of currency or monetary instruments (CMIR), reports of cash payment over $10,000 received in trade or business, and reports of foreign bank and financial accounts (FBAR). Reports filed under the Bank Secrecy Act (BSA), codified in relevant part at 31 U.S.C. § 5311 et seq, are specifically exempt from disclosure under the Freedom of Information Act, codified at 5 U.S.C. § 552, and also may not be disclosed under any State, local, tribal, or territorial “freedom of information,” “open government,” or similar law. See 31 U.S.C. § 5319; 5 U.S.C. § 552(b)(3). These reports (BSA Reports), are maintained in a system of records containing information compiled for law enforcement investigative purposes that has been exempted from the access provisions of the Privacy Act in accordance with 5 U.S.C. §§ 552a(j)(2) and (k)(2). BSA Reports may only be re-disseminated in strict accordance with guidelines established by the Financial Crimes Enforcement Network (FinCEN), the Treasury bureau that administers the BSA. Suspicious Activity Reports, one of the types of required reports filed under the BSA, are required to be kept confidential in accordance with 31 U.S.C. § 5318(g)(2) and implementing regulations. To the extent information falling under the purview of the BSA is collected, accessed, or used for any Federal tax administration purpose, it is also subject to the confidentiality provisions of the Internal Revenue Code, codified at 26 U.S.C. § 6103.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/bank-secrecy"
       },
       "metadata": {
@@ -896,7 +896,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/bank-secrecy",
         "last_modified": "2025-05-08T12:04:05-04:00",
-        "sha256": "339922ac55cbca980c8ae46c38eae742e95c3deb9d6ba635dda09260fb171883",
+        "sha256": "9ab852b452159dd7c777d3c84566ed04c451918164293eb5c53dd1c91e1f7853",
         "byte_length": 38349
       }
     },
@@ -909,7 +909,7 @@
       "description": "Related to information concerning the federal budget, including authorizations and estimates of income and expenditures.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/budget"
       },
       "metadata": {
@@ -929,7 +929,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/budget",
         "last_modified": "2026-04-02T08:47:33-04:00",
-        "sha256": "106428f01268e5470d5e00a11de61576171a50eb3de16bd8b11b11a156b05e0c",
+        "sha256": "ac55c771349715298ad0a3c4406d83a9144f721d8f236c06bd7d943c8d7d5394",
         "byte_length": 34501
       }
     },
@@ -942,7 +942,7 @@
       "description": "Concerning the Officer of the United States Government who is charged with duties relating to fiscal affairs, including auditing, examining accounts, and reporting the financial status of the United States Government.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/comptroller-general"
       },
       "metadata": {
@@ -964,7 +964,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/comptroller-general",
         "last_modified": "2025-07-25T14:09:17-04:00",
-        "sha256": "8b20ed117557ce34250a53e236cc4f546091dbc4c6a848d3e3e60a1965b6fa6c",
+        "sha256": "446007a2465f8e34b2252bd0a7211a522330346620d3c256eb93ad4977be4982",
         "byte_length": 35094
       }
     },
@@ -977,7 +977,7 @@
       "description": "Related to information concerning consumer complaints or inquiries concerning financial institutions or consumer financial products and services, and responses to them.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/consumer-complaint-information"
       },
       "metadata": {
@@ -997,7 +997,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/consumer-complaint-information",
         "last_modified": "2025-07-25T14:11:16-04:00",
-        "sha256": "2fd38be9d5492001e96420bceb3c0e316d6dd5e3ffac8249871ddd9311717192",
+        "sha256": "fd53d56f048917b182887a3a8b595cb96f29b71395449317e4a290f2b8330d4d",
         "byte_length": 34970
       }
     },
@@ -1010,7 +1010,7 @@
       "description": "Relating to the computer-based systems used to perform financial transactions electronically.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/electronic-funds-transfer"
       },
       "metadata": {
@@ -1032,7 +1032,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/electronic-funds-transfer",
         "last_modified": "2025-05-08T07:17:16-04:00",
-        "sha256": "7768ecf4ffe991913fee9edba8e13983279ba987e95df8923822462191a6066c",
+        "sha256": "9c147300f15a53b5b4e3c0d60ca69c922bd703067320bd62151b140b37660b12",
         "byte_length": 34954
       }
     },
@@ -1045,7 +1045,7 @@
       "description": "Related to information that the Federal Housing Finance Agency (FHFA) has not made public that is created by, obtained by, or communicated to an FHFA employee in connection with the performance of official duties, regardless of who is in possession of the information, including confidential supervisory information. Confidential supervisory information includes FHFA reports of examination, inspection and visitation, confidential operating and condition reports, and any information derived from, related to, or contained in such reports, or gathered by FHFA in the course of any investigation, suspicious activity report, cease-and- desist order, civil money penalty enforcement order, suspension, removal or prohibition order, or other supervisory or enforcement orders or actions taken under the Federal Housing Enterprises Financial Safety and Soundness Act of 1992, and other conditions as set forth in 12 CFR Part 1214.1.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/fhfa-nonpublic-info"
       },
       "metadata": {
@@ -1067,7 +1067,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/fhfa-nonpublic-info",
         "last_modified": "2025-07-25T14:15:02-04:00",
-        "sha256": "ec04efdadbcfe958040de30dccdbb935bda9c0b054a3f4dde787af4ffc5c9c3b",
+        "sha256": "ed67158c9b9c9cece5dd96f613ed41d920ae729c74c34774bad376667b9f9794",
         "byte_length": 35889
       }
     },
@@ -1080,7 +1080,7 @@
       "description": "Related to information connected to an agency's responsibilities to supervise, examine, and evaluate a financial institution.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/financial-supervision-information"
       },
       "metadata": {
@@ -1137,7 +1137,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/financial-supervision-information",
         "last_modified": "2025-07-25T14:11:59-04:00",
-        "sha256": "197bffe7913f8a9c26c38f66f6b4a066e2ba902d40c46da5fcffa1976cc485c9",
+        "sha256": "edc47a09370d17267b2db8016bbb503bc95e09fd8eb5e771342eee54caa896dd",
         "byte_length": 35365
       }
     },
@@ -1150,7 +1150,7 @@
       "description": "Related to the duties, transactions, or otherwise falling under the purview of financial institutions or United States Government fiscal functions. Uses may include, but are not limited to, customer information held by a financial institution.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/financial"
       },
       "metadata": {
@@ -1207,7 +1207,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/financial",
         "last_modified": "2025-05-08T07:20:12-04:00",
-        "sha256": "e165500eafc7023676ce7c0fc4d7367282f0dcc37c8a79c177cc1ed7fcef0f5e",
+        "sha256": "d1cfa043830ff8245d1692c5803b60e8a836e82d92552b2cd9944262beef5ec6",
         "byte_length": 36149
       }
     },
@@ -1220,7 +1220,7 @@
       "description": "Relating to entities that provide financial services for its clients or members, and were established (or chartered) by more than one country, and hence are subjects of international law.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/international-financial-institutions"
       },
       "metadata": {
@@ -1242,7 +1242,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/international-financial-institutions",
         "last_modified": "2025-07-25T14:16:20-04:00",
-        "sha256": "5f89d60239372100f2e7237ec0252ff919c0827bfa51ed699c67a9f8c73c19ea",
+        "sha256": "6e7a90572858477375391fe081dcc815a559e3c02fba0e287748aa85fdc7dc06",
         "byte_length": 35273
       }
     },
@@ -1255,7 +1255,7 @@
       "description": "Relating to methods by which corporations legally unify ownership of assets formerly subject to separate controls.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/mergers"
       },
       "metadata": {
@@ -1284,7 +1284,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/mergers",
         "last_modified": "2025-07-25T14:19:56-04:00",
-        "sha256": "6ea2c71ed56984eb6ea65a4dea719508d47108a711c50573113f3814a84d6253",
+        "sha256": "9053e37da1fc45c010d6762d9d63173e1ac33890acab22dbc04853ae0c78f36e",
         "byte_length": 35008
       }
     },
@@ -1297,7 +1297,7 @@
       "description": "Related to the net worth of an individual and/or their affiliates in certain administrative proceedings.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/net-worth"
       },
       "metadata": {
@@ -1319,7 +1319,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/net-worth",
         "last_modified": "2025-05-08T08:06:57-04:00",
-        "sha256": "29ce4af439654680482317bd8989f2853f87f3964507b51c6779d1fa430cef7f",
+        "sha256": "9e0f8d7a816c9649cd6a9e7c2b83526931fb1dc1d45cca66444452db9787ec54",
         "byte_length": 34979
       }
     },
@@ -1332,7 +1332,7 @@
       "description": "Related to post-employment funding provided by an employer.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/retirement"
       },
       "metadata": {
@@ -1375,7 +1375,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/retirement",
         "last_modified": "2025-07-25T14:22:45-04:00",
-        "sha256": "75fe0eee35d855a640cf95d73dfada46d5d97be41437e3c6d6a9e3fdc89af6cc",
+        "sha256": "e6f78e348791e7573b54e744d3fd2c48254e4be772721a70f7f824206c3fae72",
         "byte_length": 35272
       }
     },
@@ -1388,7 +1388,7 @@
       "description": "Related to refugee applications and associated hearings to grant asylum to foreign nationals in the United States to be recognized as asylees.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/asylee"
       },
       "metadata": {
@@ -1417,7 +1417,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/asylee",
         "last_modified": "2025-07-25T14:24:07-04:00",
-        "sha256": "e45bbd8a9567a5d908e511770c6f805349722d6b70f2ae46123c34957122d1ea",
+        "sha256": "dcb6b5e045e68d0e9a014efc869cdcdbc5b34d089dc03378979c65e26d3e0197",
         "byte_length": 35048
       }
     },
@@ -1430,7 +1430,7 @@
       "description": "Related to information within applications and associated hearings provided by, or that could identify, a battered spouse or child of a US citizen or US permanent resident seeking independent protected status within the United States.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/battered-spouse-or-child"
       },
       "metadata": {
@@ -1457,7 +1457,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/battered-spouse-or-child",
         "last_modified": "2025-05-08T07:25:15-04:00",
-        "sha256": "93432f17d0124b44365f90cc6a352f0d233222016bd913c1f257ae20a8b93991",
+        "sha256": "d7af1c8819eb7e1d2bca7a752121b390aa3333f18ff49c44be1c63f91b38935a",
         "byte_length": 35039
       }
     },
@@ -1470,7 +1470,7 @@
       "description": "Related to applications and associated hearings to grant permanent residency to foreign nationals living in the United States.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/permanent-resident-status"
       },
       "metadata": {
@@ -1492,7 +1492,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/permanent-resident-status",
         "last_modified": "2025-07-25T14:26:12-04:00",
-        "sha256": "42a2e436adeb10f360c5ac923b1563f0513c737cbc5a84f943302d39a0cef161",
+        "sha256": "92f2882dd20b42744dcf5eb58595bc2bd2aa11bc067388ddcdc500dd1341ac88",
         "byte_length": 35030
       }
     },
@@ -1505,7 +1505,7 @@
       "description": "Related to applications for the adjustment of immigration status.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/status-adjustment"
       },
       "metadata": {
@@ -1534,7 +1534,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/status-adjustment",
         "last_modified": "2025-07-25T14:28:49-04:00",
-        "sha256": "14b85952f80e8ca87ba6dd230c70d7d199002386adbeedbd278e98150f4e086d",
+        "sha256": "7e02878e0eccdce452fb68bb4b7f8411cc9f38a0be1b1df21e835610a3cf8506",
         "byte_length": 35063
       }
     },
@@ -1547,7 +1547,7 @@
       "description": "Related to findings that conditions in a given country pose a danger to personal safety due to ongoing armed conflict or an environmental disaster and persons should receive special temporary status to remain in the United States.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/temporary-protected-status"
       },
       "metadata": {
@@ -1576,7 +1576,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/temporary-protected-status",
         "last_modified": "2025-07-25T14:29:56-04:00",
-        "sha256": "f95f8b7af8918081d398dcce9e60c4b99ecb9a0237c4d991367c06e2862a015a",
+        "sha256": "ea3f4a4516495c505511be6dfbac479fb0a27c7c127de9f6491a563a47bb0597",
         "byte_length": 35039
       }
     },
@@ -1589,7 +1589,7 @@
       "description": "Related to identifiable information of persons who have been victims of human trafficking and their family members.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/victims-of-human-trafficking"
       },
       "metadata": {
@@ -1609,7 +1609,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/victims-of-human-trafficking",
         "last_modified": "2025-07-25T14:30:56-04:00",
-        "sha256": "a31456ba2b45f37a57458d8224ffad4a5c4d5490b4421a3c36667afae77dacab",
+        "sha256": "64e900aeda53c50cf491864827ff4f64723324b5960cc2023507dffbbcb22a2c",
         "byte_length": 34807
       }
     },
@@ -1622,7 +1622,7 @@
       "description": "Related to applications or permits to enter the United States.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/visas"
       },
       "metadata": {
@@ -1644,7 +1644,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/visas",
         "last_modified": "2025-07-25T14:31:57-04:00",
-        "sha256": "a19b11d7ead4a5e161a980eff4c229364d49cf3e7010f5da7bd9b6dc214751f0",
+        "sha256": "6aa41fb4e930d75e2fcdfbb49d84697de93477fb2827ee458af5c39097fc39c5",
         "byte_length": 34697
       }
     },
@@ -1657,7 +1657,7 @@
       "description": "Information related to the agricultural operation, farming or conservation practices, or the actual land of an agricultural producer or landowner.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/agriculture"
       },
       "metadata": {
@@ -1679,7 +1679,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/agriculture",
         "last_modified": "2025-05-08T07:47:22-04:00",
-        "sha256": "7c4caf355c3ceb87a9cc3bec9604931ac35b6d48ceff00fd55a067aaa9200601",
+        "sha256": "02cb9a0fe204ddd84282df7d9c1af3e30947c9ec246066882a3c1d4174af8fc8",
         "byte_length": 34928
       }
     },
@@ -1692,7 +1692,7 @@
       "description": "Related to unclassified and declassified information that is collected from unconsenting individuals under the authority of the Foreign Intelligence Surveillance Act (FISA).",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/foreign-intelligence-surveillance-act"
       },
       "metadata": {
@@ -1726,7 +1726,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/foreign-intelligence-surveillance-act",
         "last_modified": "2025-07-25T14:46:05-04:00",
-        "sha256": "0244cd9a7809a1fee23b02a17f55d721a23395202eb923e1aee5aca22529f6bd",
+        "sha256": "b2bbe9145dfef6b9f3b36a0201b75437d84b945b71cca72667d718c029a9aac8",
         "byte_length": 35042
       }
     },
@@ -1739,7 +1739,7 @@
       "description": "Related to books, records, papers, documents, and other items produced for an investigation to obtain foreign intelligence information.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/foreign-intelligence-surveillance-act-business-records"
       },
       "metadata": {
@@ -1759,7 +1759,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/foreign-intelligence-surveillance-act-business-records",
         "last_modified": "2025-07-25T14:50:15-04:00",
-        "sha256": "ac0f8607af7a91d4764a6b046dff2e7860ba870d15a29f9184d67d241b01a652",
+        "sha256": "834962c9f0d3313fea858e02262816b1bcd131fac21b994a65f5e2cd57fabf38",
         "byte_length": 35148
       }
     },
@@ -1772,7 +1772,7 @@
       "description": "Related to intelligence activities, sources, or methods.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/intelligence"
       },
       "metadata": {
@@ -1850,7 +1850,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/intelligence",
         "last_modified": "2025-06-12T10:21:31-04:00",
-        "sha256": "02951b56f3ad880301eb4e23c7a0eb6bf174d67aa119f8da8b2575c9dff1f6b4",
+        "sha256": "32ca8b7744f875c90380b4c872fe8f7d13d5ad803d784b46a5a074d8f6d629d4",
         "byte_length": 36171
       }
     },
@@ -1863,7 +1863,7 @@
       "description": "Related to imagery, imagery intelligence, or geospatial information.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/geodetic-product-info"
       },
       "metadata": {
@@ -1883,7 +1883,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/geodetic-product-info",
         "last_modified": "2025-07-25T14:52:49-04:00",
-        "sha256": "1db0ba89fcab94a121af84ee0a96d2aac850148d6ae7331321091ac49a8dd07b",
+        "sha256": "5aa82bb98185c12126a13f8e9df18737ddbce064f09b94e120a3d29d712f1849",
         "byte_length": 34743
       }
     },
@@ -1896,7 +1896,7 @@
       "description": "Related to financial records obtained for intelligence or counterintelligence activity, investigation, or analysis.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/intelligence-financial-records"
       },
       "metadata": {
@@ -1916,7 +1916,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/intelligence-financial-records",
         "last_modified": "2025-07-25T14:53:53-04:00",
-        "sha256": "e0d6e08d25f0ca980535a12c80aa350f275b5aa43b6d18c26a76e001ab979b39",
+        "sha256": "cfc096797a27af1f8d1591d64e18138849b2b8b8de8365bd830f371e3c289672",
         "byte_length": 34937
       }
     },
@@ -1929,7 +1929,7 @@
       "description": "Refers to a category of information that is not intended to be disseminated beyond CIA channels that involves intelligence activities, sources, or methods. This information may also relate to the CIA's organization, functions, names, official titles, salaries, or numbers of personnel.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/internal-data"
       },
       "metadata": {
@@ -1972,7 +1972,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/internal-data",
         "last_modified": "2025-05-08T08:03:33-04:00",
-        "sha256": "86302c2aa032fbdfca16da97fea0b13f23d1f0175d3ef7c0e29fb2200f80d741",
+        "sha256": "f7bc5fc8a15dbdaaf6b184f6f422a26b3c3b08b9b8a6cd421600f0efad69232b",
         "byte_length": 35593
       }
     },
@@ -1985,7 +1985,7 @@
       "description": "Critical information determined to give evidence of the planning and execution of sensitive (frequently classified) government activities after going through a formal systematic vetting process in accordance with National Security Presidential Memorandum Number 28. This process identifies unclassified information that must be protected. It almost always results from an agency’s official OPSEC program, or is otherwise commonly approved for use by the CUI Senior Agency Official.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/opsec"
       },
       "metadata": {
@@ -2007,7 +2007,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/opsec",
         "last_modified": "2025-05-12T13:39:55-04:00",
-        "sha256": "6196e1fda10d65ff3f3918e198437859bebd02b99a20ddfeb79a00ce2ff89ce0",
+        "sha256": "eb51b22ae8d81491cddd1319d9d4aa98172cfde85b7bb257f52715a27865c4de",
         "byte_length": 35442
       }
     },
@@ -2020,7 +2020,7 @@
       "description": "Information provided by, otherwise made available by, or produced in cooperation with, a foreign government or international organization that requires protection pursuant to an existing treaty, agreement, bilateral exchange or other obligation under the requirements stipulated in 10 USC 130c(b), when not subject to classification under Executive Order 13526. Title 10 USC 130c(b) may exempt this class of foreign government information from the safeguard provisions otherwise required by Executive Order 13526. Per Title 10 USC 130c(h) the following national security officials are the only ones defined by statute as able to determine such information requires control: (A) The Secretary of Defense, with respect to information of concern to the Department of Defense. (B) The Secretary of Homeland Security, with respect to information of concern to the Coast Guard, as determined by the Secretary, but only while the Coast Guard is not operating as a service in the Navy. (C) The Secretary of Energy, with respect to information concerning the national security programs of the Department of Energy, as determined by the Secretary.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/international-agreements"
       },
       "metadata": {
@@ -2040,7 +2040,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/international-agreements",
         "last_modified": "2025-07-25T15:53:15-04:00",
-        "sha256": "1849cf2f5485bcbbf6401d4c37f2ba82ef3f20b77ada4ddc5af0fc42c408193f",
+        "sha256": "30493ce5be79b8186eda62cedf42ecead749cc255c5f83f0411a81aba35ef5a1",
         "byte_length": 36128
       }
     },
@@ -2053,7 +2053,7 @@
       "description": "Related to information obtained during the course of an accident or incident investigation. Including but not limited to information related to wreckage, records, mail, or cargo.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/accident-investigation"
       },
       "metadata": {
@@ -2080,7 +2080,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/accident-investigation",
         "last_modified": "2025-05-08T08:14:00-04:00",
-        "sha256": "2ab23de418d760dd55acc06938a1848073f57b0cde7d5e5ffbb8f0a167b739eb",
+        "sha256": "865f2371ca637bf4f1626ffff5cf26b6f4c6700f61e26995897fc313cd367388",
         "byte_length": 35178
       }
     },
@@ -2093,7 +2093,7 @@
       "description": "Related to information obtained in connection to an investigation into campaign finance and disclosure laws. Usage may include but is not limited to notification or investigation pertaining to financial support of a candidate for election.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/campaign-funds"
       },
       "metadata": {
@@ -2120,7 +2120,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/campaign-funds",
         "last_modified": "2025-07-29T08:57:11-04:00",
-        "sha256": "34d51a548a322d78cb936ca16fc29721a9d8644c1cf8f2f9bb48019c50243365",
+        "sha256": "12021700484137c1b8c1b3bd46b13115fbdfedbc9da04dec0ed9adb42589a74f",
         "byte_length": 34948
       }
     },
@@ -2133,7 +2133,7 @@
       "description": "Related to information concerning the mental condition of a person committed to a psychiatric facility.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/committed-person"
       },
       "metadata": {
@@ -2155,7 +2155,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/committed-person",
         "last_modified": "2025-07-29T08:59:03-04:00",
-        "sha256": "fd791dcffb784c31fbbfe5826e1e341657b03477855486e1226531e71a9f8b4b",
+        "sha256": "dc547c3694016f9560d8290f26c0104e1e6a384e63caa7ab910c9c83ddd326cd",
         "byte_length": 34849
       }
     },
@@ -2168,7 +2168,7 @@
       "description": "Related to the contents of any wire, oral, or electronic communication.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/communications"
       },
       "metadata": {
@@ -2197,7 +2197,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/communications",
         "last_modified": "2025-05-08T09:41:34-04:00",
-        "sha256": "e1cf3ba013b1b8767b7ffe34072a5f8d357510554b74236a9bf235e93f6564de",
+        "sha256": "c83820f6374d7c2f6e5d1dfe543868f8d0a11b58a8f978a02bd41138e46eee9b",
         "byte_length": 35053
       }
     },
@@ -2210,7 +2210,7 @@
       "description": "Information obtained by the Drug Enforcement Administration (DEA) or in DEA investigative reports related to controlled substances.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/controlled-substances"
       },
       "metadata": {
@@ -2230,7 +2230,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/controlled-substances",
         "last_modified": "2025-07-29T09:00:37-04:00",
-        "sha256": "f65a84927e43cf3b79d5b60226bc5e211917943f2016ab78a1f713f27b11039f",
+        "sha256": "a718731f612bfe420d6b7d0b6740c66aeb1df78da6973b26e8ca545bd7b3c002",
         "byte_length": 34789
       }
     },
@@ -2243,7 +2243,7 @@
       "description": "Related to information collected by criminal justice agencies on individuals consisting of identifiable descriptions and notations of arrests, detentions, indictments, informations, or other formal criminal charges, and any disposition arising therefrom, including acquittal, sentencing, correctional supervision, and release.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/criminal-history-records-info"
       },
       "metadata": {
@@ -2263,7 +2263,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/criminal-history-records-info",
         "last_modified": "2025-07-29T09:04:37-04:00",
-        "sha256": "5eed4294a8f7425d8a921078096b20da2910aca5d0a6a281ec47130d6b15a75f",
+        "sha256": "74aa06245f8ba8063722c77c8b9b8509c7fb9a69d94018f87b32439c02a417f1",
         "byte_length": 35117
       }
     },
@@ -2276,7 +2276,7 @@
       "description": "Related to hereditary material in humans that is used for law enforcement purposes.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/dna"
       },
       "metadata": {
@@ -2296,7 +2296,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/dna",
         "last_modified": "2025-05-08T10:10:06-04:00",
-        "sha256": "f7f00fdedd03576864101eb92b30d0c7b08b206e01d01d14c0e9513d2de4b10b",
+        "sha256": "339aa2acdc6ae5c67bf13ae1e1c51fbf6ede3a0b948a39bceb71eb11f8525a22",
         "byte_length": 34571
       }
     },
@@ -2309,7 +2309,7 @@
       "description": "Related to techniques and procedures for law enforcement operations, investigations, prosecutions, or enforcement actions.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/general-law-enforcement"
       },
       "metadata": {
@@ -2338,7 +2338,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/general-law-enforcement",
         "last_modified": "2025-07-29T09:06:44-04:00",
-        "sha256": "fab446701e385696dd31572846f069b3ca38d30ea3b15cd961541d070d63f51a",
+        "sha256": "51f1b6dab171b001e81ba8e19d357b0eaaa2ac40385a239ffc2bb123512d7d53",
         "byte_length": 35216
       }
     },
@@ -2351,7 +2351,7 @@
       "description": "Related to the identity of a human source.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/informant"
       },
       "metadata": {
@@ -2401,7 +2401,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/informant",
         "last_modified": "2025-07-29T09:09:44-04:00",
-        "sha256": "b0b25ba7e7b5dcf0b6a1f2fc79914239909065c655260bfed6646e753f94ab77",
+        "sha256": "b3f9ed135a3ec653fe28e34aba8809f81bc69ab04c419e216c0e9e008e5dcc4b",
         "byte_length": 34992
       }
     },
@@ -2414,7 +2414,7 @@
       "description": "Related to information obtained during the course of a law enforcement investigation or action, civil or criminal.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/investigation"
       },
       "metadata": {
@@ -2492,7 +2492,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/investigation",
         "last_modified": "2025-05-12T13:49:23-04:00",
-        "sha256": "9c4d985aa3ba997e46672785b5fdc956559fa02fe8a1369c1fd1d45dce36a3f1",
+        "sha256": "ce666a1bec673f2d074177c9c43a4fbce5ea57d2899b1082dc5827cdb31a1801",
         "byte_length": 35890
       }
     },
@@ -2505,7 +2505,7 @@
       "description": "Related to the identity of individual juvenile youths.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/juvenile"
       },
       "metadata": {
@@ -2541,7 +2541,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/juvenile",
         "last_modified": "2025-07-29T09:11:14-04:00",
-        "sha256": "2714744cc348d5ecf3d44d5f19a50fd0cc95c45e088885a907872c2519e92a12",
+        "sha256": "de12fda82e56cf06fa23f12d9f62d4e5a1113b39a5f25d5e944ee91e468b1cf5",
         "byte_length": 35055
       }
     },
@@ -2554,7 +2554,7 @@
       "description": "Related to financial records obtained for law enforcement purposes.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/law-enforcement-financial-records"
       },
       "metadata": {
@@ -2574,7 +2574,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/law-enforcement-financial-records",
         "last_modified": "2025-07-29T09:12:25-04:00",
-        "sha256": "73f986e22cab4123729f4ee19a9eac719e4ef1b06845eeabcef83726fdd66ab4",
+        "sha256": "7b96d5252f148fb3d7c571bc95bab901731034807f1b20e021d48d35feadc853",
         "byte_length": 34857
       }
     },
@@ -2587,7 +2587,7 @@
       "description": "Related to administrative orders sent to compel the recipients of the letters to provide information to federal investigators.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/national-security-letter"
       },
       "metadata": {
@@ -2609,7 +2609,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/national-security-letter",
         "last_modified": "2025-05-08T10:12:07-04:00",
-        "sha256": "b29ec1b81bc4a4c8b6bbe3e2d9b47b44d0c02b26ebc7651f86fd77a4da0c7671",
+        "sha256": "47c3ac5909ac0e0c14517a4f3c5b6e32febb72110d7c66bb4d361c9bedd5a29f",
         "byte_length": 35020
       }
     },
@@ -2622,7 +2622,7 @@
       "description": "Related to devices used to identify incoming and outgoing telephone numbers.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/pen-register-trap-and-trace"
       },
       "metadata": {
@@ -2644,7 +2644,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/pen-register-trap-and-trace",
         "last_modified": "2025-07-29T09:13:49-04:00",
-        "sha256": "61b77542be6f0df70ad0f41fb9de005349aa1f9788ee7317bca7c2b8c9feb2c9",
+        "sha256": "dd8612c1784ccc0812715d1593732f0366b3219944c65d55dea6fd8af40fa85b",
         "byte_length": 34965
       }
     },
@@ -2657,7 +2657,7 @@
       "description": "Related to the identity of a recipient of a reward.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/reward"
       },
       "metadata": {
@@ -2679,7 +2679,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/reward",
         "last_modified": "2025-07-29T09:14:50-04:00",
-        "sha256": "ee56f023c9c0c2cbbecb5332d2a5afbb263b57c5f077c2f4945adce81bf54347",
+        "sha256": "e1e72aa3a3e37490ebdda73affe9e208d7b41d89cec7ac73a8c95ba60344a525",
         "byte_length": 34667
       }
     },
@@ -2692,7 +2692,7 @@
       "description": "Related to the identity of a victim of a sex offense.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/sex-crime-victim"
       },
       "metadata": {
@@ -2714,7 +2714,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/sex-crime-victim",
         "last_modified": "2025-05-08T10:16:27-04:00",
-        "sha256": "0bd62b8a2ed9a338317d1f48b13a395546bbaa238ea17ff92f44de85ead2f930",
+        "sha256": "f25d338f34bb0d32343e4fe48fd5da7b4c0beb7ce991d08ef7c11920917fd4a8",
         "byte_length": 34792
       }
     },
@@ -2727,7 +2727,7 @@
       "description": "Related to information gathering and analysis concerning possible threats or acts of a destructive nature.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/terrorist-screening"
       },
       "metadata": {
@@ -2749,7 +2749,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/terrorist-screening",
         "last_modified": "2025-07-29T09:15:47-04:00",
-        "sha256": "483697f9a3b9c004e1dce59525f52d4a69063db9ebca126a765be80cb3c9a11a",
+        "sha256": "fdbaf47e3ad7d33460be38be7d966371784b40df3776ade34741a52325c1961d",
         "byte_length": 34800
       }
     },
@@ -2762,7 +2762,7 @@
       "description": "Identity of anyone providing information relating to a legal violation or illicit or unsafe activity, including information provided by a whistleblower which could reasonably be expected to reveal the identity of a whistleblower.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/whistleblower-identity"
       },
       "metadata": {
@@ -2805,7 +2805,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/whistleblower-identity",
         "last_modified": "2025-07-29T09:19:04-04:00",
-        "sha256": "6cfcc0b652d2c7890439b1d67fdc01d7d0328d50da5a95f718dbf387e60891dc",
+        "sha256": "a95fcf314ce847759e6feb2db57b6d0f42613037269ee59f3edc9e1cb48c497d",
         "byte_length": 35623
       }
     },
@@ -2818,7 +2818,7 @@
       "description": "Adjudication of agency-related matters including, but not limited to, dispute resolution, settlements, and issuances of orders.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/admin-proceedings"
       },
       "metadata": {
@@ -2931,7 +2931,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/admin-proceedings",
         "last_modified": "2025-05-12T14:16:54-04:00",
-        "sha256": "9f9574b449d5c8a8b32bd51f3a8143af0238a986479ebb267cf2e68ad3aaf92a",
+        "sha256": "ba018061771d4b50aa8190c12e14defbe7bf57f2b1cf4ab34a5b17c2566fd4ec",
         "byte_length": 36768
       }
     },
@@ -2944,7 +2944,7 @@
       "description": "From 18 USC 2256(8) \"child pornography\" means any visual depiction, including any photograph, film, video, picture, or computer or computer-generated image or picture, whether made or produced by electronic, mechanical, or other means, of sexually explicit conduct, where— (A) the production of such visual depiction involves the use of a minor engaging in sexually explicit conduct; (B) such visual depiction is a digital image, computer image, or computer-generated image that is, or is indistinguishable from, that of a minor engaging in sexually explicit conduct; or (C) such visual depiction has been created, adapted, or modified to appear that an identifiable minor is engaging in sexually explicit conduct",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/child-pornography"
       },
       "metadata": {
@@ -2964,7 +2964,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/child-pornography",
         "last_modified": "2025-07-29T09:20:11-04:00",
-        "sha256": "4364891332f31c1611c1f6567cd73e7bd5f32393abf7e782d28861f078112fa9",
+        "sha256": "6d4ca50e906947d4b09b8f810e5a07697348a997c54686617921a1fd1c9543f4",
         "byte_length": 35576
       }
     },
@@ -2977,7 +2977,7 @@
       "description": "Information pertaining to a minor who was a victim, witness, or potential witness to a criminal act.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/child-victim-witness"
       },
       "metadata": {
@@ -2999,7 +2999,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/child-victim-witness",
         "last_modified": "2025-07-29T09:23:35-04:00",
-        "sha256": "b1a2e78f3ba6d118f9ceb1e58532bfb498a0b40609383b81abea3373aacbb33e",
+        "sha256": "594c167f9c803e54cbb83eed45e3d4d2957400cb428746d62a6948732bf27301",
         "byte_length": 34903
       }
     },
@@ -3012,7 +3012,7 @@
       "description": "Defining agencies' and representatives' duty to negotiate in good faith to include disclosure of certain labor relations training and guidance materials and limiting the issuance of certain subpoenas.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/collective-bargaining"
       },
       "metadata": {
@@ -3034,7 +3034,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/collective-bargaining",
         "last_modified": "2025-05-08T10:23:50-04:00",
-        "sha256": "bd8986b1bbf0930b0d86702989533bf0b0a602b02e5cbd50da75f0d96770a68c",
+        "sha256": "00749e0827f889bc57542ca17ed453602cdcf57493b6a8a64255f78b9a82b8e8",
         "byte_length": 35101
       }
     },
@@ -3047,7 +3047,7 @@
       "description": "Material obtained pursuant to a federal grand jury subpoena, which includes (1) any reference to a specific sitting grand jury; (2) any documentation or data obtained by a grand jury subpoena if disclosure of such material tends to reveal what transpired before or at the direction of the federal grand jury; (3) documentation prepared specifically for the federal grand jury; and (4) transcripts or other recordings of testimony presented to the federal grand jury.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/federal-grand-jury"
       },
       "metadata": {
@@ -3083,7 +3083,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/federal-grand-jury",
         "last_modified": "2025-07-29T09:27:59-04:00",
-        "sha256": "f46e39f64d7768fa3b1535ec54217b5c09cd5be5c6d248ed2794f6d135f66f0b",
+        "sha256": "adf42086087a1f1afa442bba8776b1f5c5755f882853d16c16dc5c5938c39ec8",
         "byte_length": 36038
       }
     },
@@ -3096,7 +3096,7 @@
       "description": "Per 15 USC 78x(f)(4): The term \"privilege\" includes any work-product privilege, attorney-client privilege, governmental privilege, or other privilege recognized under Federal, State, or foreign law. Per 502(g): (1) \"attorney-client privilege\" means the protection that applicable law provides for confidential attorney-client communications, and (2) \"work-product protection\" means the protection that applicable law provides for tangible material (or its intangible equivalent) prepared in anticipation of litigation or for trial. Note: There are two limited dissemination control markings that can be used with this category; Attorney Work Product (AWP), Attorney Client Privilege (AC). These limited dissemination control markings may be used to help identify the type of privilege in the document and limit the dissemination of that information so as to preserve that privilege. These limited dissemination control markings (AWP, AC) may only be used on information protected under the CUI \"Legal Privilege\" category.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/legal-privilege"
       },
       "metadata": {
@@ -3195,7 +3195,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/legal-privilege",
         "last_modified": "2025-07-29T09:41:06-04:00",
-        "sha256": "b2a44a20195eccbd64b0a01c356e20938f79e494f960599941dfa06791c03e1c",
+        "sha256": "4b5b0d8248ec12f7cfbb4179335ba535bbd3d6289c22f78a24d7d52b603cb54c",
         "byte_length": 38789
       }
     },
@@ -3208,7 +3208,7 @@
       "description": "Data related to Congress’s legislative, investigatory or oversight responsibilities of the Executive branch of the Federal government. This includes data related to proposed or pending legislation as well as inquiries submitted by Congress to Federal agencies, agency responses to those inquiries and any other information which, if disclosed, would reveal the nature and scope of Congressional inquiries.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/legislative-materials"
       },
       "metadata": {
@@ -3230,7 +3230,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/legislative-materials",
         "last_modified": "2025-05-12T14:59:47-04:00",
-        "sha256": "245f2694f3af76ba5e911cb36df7d34d4227892038520d146c1f7800d092221e",
+        "sha256": "de44389a357569f404e41c33ac56c44e46966560fba2b1666b17937cb643f298",
         "byte_length": 35483
       }
     },
@@ -3243,7 +3243,7 @@
       "description": "A report, generally prepared to assist the court in determining the most appropriate sentence for a defendant. It can include an assessment of the nature and seriousness of the offense and should contain details summarizing the background information of the defendant and the crime.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/presentence-report"
       },
       "metadata": {
@@ -3265,7 +3265,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/presentence-report",
         "last_modified": "2025-06-10T11:20:43-04:00",
-        "sha256": "7427b35432ab95045760e9afd3e0cd8ccc87266fdc1022896ff0c5777655e683",
+        "sha256": "30d92e1ec7d844693d78e67c7d9703282d74acb8d799d317889be43cbff2d0b3",
         "byte_length": 35032
       }
     },
@@ -3278,7 +3278,7 @@
       "description": "Information related to previous instances of law enforcement official's apprehension and formal processing of a suspect.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/prior-arrest"
       },
       "metadata": {
@@ -3300,7 +3300,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/prior-arrest",
         "last_modified": "2025-07-29T09:42:03-04:00",
-        "sha256": "bbacbfa576e33b294cfe4637a71d8f6822c0a389b16c02b63372705285fc9baf",
+        "sha256": "37b84f5179c14fcd5e8e222e1dcf5b8bdf1f4e3863971d26145b9ea237f93299",
         "byte_length": 34897
       }
     },
@@ -3313,7 +3313,7 @@
       "description": "Stipulation that certain information that would normally fall under discovery rules will not be disclosed for specifically stated reason.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/protective-order"
       },
       "metadata": {
@@ -3398,7 +3398,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/protective-order",
         "last_modified": "2025-05-12T15:11:51-04:00",
-        "sha256": "d527577817c5a16db0f64e828768d403e5c43ade11378af3e49ce667d2c79576",
+        "sha256": "74f0fd61df418c0027003b0e2aee08a1e8a80146d9e5d8f1ce47a3dc3a8b1755",
         "byte_length": 36242
       }
     },
@@ -3411,7 +3411,7 @@
       "description": "Information requiring protection of the name or other details that may identify one who was the victim of a crime.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/victim"
       },
       "metadata": {
@@ -3440,7 +3440,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/victim",
         "last_modified": "2025-07-29T09:43:47-04:00",
-        "sha256": "c6a8f53c4e74c8bea9185277284e42e7af18693bbf8063fce032b66e099b4722",
+        "sha256": "8bdaee88ece52964a98362df933ce0ebc8abf8b2ff8dbb57a221cf4eb2000c96",
         "byte_length": 35008
       }
     },
@@ -3453,7 +3453,7 @@
       "description": "Information related to the secretive details associated with one who has testified or may testify under circumstances that require secrecy of that individual and details pertaining to that person.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/witness-protection"
       },
       "metadata": {
@@ -3482,7 +3482,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/witness-protection",
         "last_modified": "2025-07-29T09:45:07-04:00",
-        "sha256": "b822d141830b1b2b033aa8f554925e89610b8171126205ecf0f2866d08af5a3d",
+        "sha256": "e0d94bff79a0dfa7ffa9388d95e46613d05d0951d64d6f08532c66becdf3ead5",
         "byte_length": 35129
       }
     },
@@ -3495,7 +3495,7 @@
       "description": "Related to information about the nature and location of any archaeological resource for which the excavation or removal requires a permit or other permission.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/archaeological-resources"
       },
       "metadata": {
@@ -3524,7 +3524,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/archaeological-resources",
         "last_modified": "2025-05-08T13:25:44-04:00",
-        "sha256": "c0c9bbc19cf9251ee1e9290a3a2b28aa19a67afcb48bdffba12891d9224bf661",
+        "sha256": "724f6a414cad0ec81549090b7743eef9705b48ed0e2f52e3a1e4130e543fcccd",
         "byte_length": 35329
       }
     },
@@ -3537,7 +3537,7 @@
       "description": "Related to the location, character, or ownership of historic property.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/historic-properties"
       },
       "metadata": {
@@ -3571,7 +3571,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/historic-properties",
         "last_modified": "2025-07-29T09:46:27-04:00",
-        "sha256": "b55c495ade119e9f7571a0690ceaa2760829f5abb239dfbff7c998e1fa8ce2c6",
+        "sha256": "37a4e111c111db5c18b6b12d208be126bcbd9ee91de91708e6b65af2471ff99f",
         "byte_length": 35076
       }
     },
@@ -3584,7 +3584,7 @@
       "description": "Related to information concerning the nature and specific location of a National Park System resource that is endangered, threatened, rare, or commercially valuable, of mineral or paleontological objects within System units, or of objects of cultural patrimony within System units.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/national-park-system-resources"
       },
       "metadata": {
@@ -3604,7 +3604,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/national-park-system-resources",
         "last_modified": "2025-07-29T09:48:10-04:00",
-        "sha256": "803a0d06282e681e51bacbc6bce049c48fb0fa202e1af84680663babf98555ab",
+        "sha256": "e95baee4b0844a65afc64c1ea3b3153a7341a0cf22348a8ccc2ca0da708ca89d",
         "byte_length": 34942
       }
     },
@@ -3617,7 +3617,7 @@
       "description": "Per the United States Security Authority for NATO, Instruction 1-07, information classified as \"\"NATO Restricted\"\", the fourth level of classification under the North Atlantic Treaty, requires safeguards and protection from public release and disclosure. This category does not apply to information classified NATO Confidential, NATO SECRET or NATO COSMIC TOP SECRET.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/nato-restricted"
       },
       "metadata": {
@@ -3637,7 +3637,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/nato-restricted",
         "last_modified": "2025-05-08T13:43:15-04:00",
-        "sha256": "f94c7f8a28e0b189052e17b11ddcaea744101e18a96c7101657dcee0e99414bd",
+        "sha256": "277f3f41001608c83eefdd5441b4d7e06784f98d93a205e30c5655642c5e6e58",
         "byte_length": 35305
       }
     },
@@ -3650,7 +3650,7 @@
       "description": "Per the United States Security Authority for NATO, Instruction 1-07, this is information classified as \"NATO Unclassified\", which may only be used for official NATO purposes and may carry administrative or dissemination limitation markings.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/nato-unclassified"
       },
       "metadata": {
@@ -3677,7 +3677,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/nato-unclassified",
         "last_modified": "2026-01-29T10:42:42-05:00",
-        "sha256": "20146f6ca4b9aa13afdcefd82098a14db05d5685118d549462adddd01b407277",
+        "sha256": "bba508f0754bcffb1b22cf7dd869ed3e0ee5f6decc429ac52d13d48c2eb11784",
         "byte_length": 35013
       }
     },
@@ -3690,7 +3690,7 @@
       "description": "Related to protection of information concerning nuclear reactors, materials, or security.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/nuclear"
       },
       "metadata": {
@@ -3726,7 +3726,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/nuclear",
         "last_modified": "2025-07-29T13:52:39-04:00",
-        "sha256": "033a16de6b72230944cee2a4b56892e23f2a9383801af874eda8dc5e0b120b75",
+        "sha256": "9843056b618b3d8ed593f24a681c5ce794b40a53b98d231082919d58d4c937f5",
         "byte_length": 34934
       }
     },
@@ -3739,7 +3739,7 @@
       "description": "Related to recommendations to the Secretary of Energy with respect to Department of Energy defense nuclear facilities as determined necessary to ensure adequate protection of public health and safety.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/nuclear-recommendation-material"
       },
       "metadata": {
@@ -3775,7 +3775,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/nuclear-recommendation-material",
         "last_modified": "2025-05-12T14:55:06-04:00",
-        "sha256": "2c31cad7089c6c24966c3406dd8ee438f3976160c67e8d5c97c4eef6a3c5b7ea",
+        "sha256": "fa431044e6abcce92937e09f39aff9f12e0d9145a84af307ab1b4fa4024eee41",
         "byte_length": 35153
       }
     },
@@ -3788,7 +3788,7 @@
       "description": "Related to information that could be useful, or could reasonably be expected to be useful, to a terrorist in a potential attack that does not qualify as Safeguards or classified information, including the exact location and quantities of radioactive material, certain detailed design drawings, information on nearby facilities, emergency planning information, and certain assessments of vulnerability and safety analyses.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/nuclear-security-related-info"
       },
       "metadata": {
@@ -3808,7 +3808,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/nuclear-security-related-info",
         "last_modified": "2025-07-29T13:54:01-04:00",
-        "sha256": "92e930103797a1fdc3a2f6bb0266c5d6f0421ddd724c4a0291fe59f62e343c84",
+        "sha256": "e3ba534595a7a08f7988e27541fb49b953e3cef0db182e87e727675159abe325",
         "byte_length": 35685
       }
     },
@@ -3821,7 +3821,7 @@
       "description": "Pursuant to 42 USC 2011, et seq., and as defined in 10 CFR 73.2, SGI relates to security related information concerning the physical protection of source, byproduct or special nuclear material and the detailed security measures for facilities and information contained within security plans.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/safeguards-info"
       },
       "metadata": {
@@ -3841,7 +3841,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/safeguards-info",
         "last_modified": "2025-07-29T13:56:36-04:00",
-        "sha256": "971b03ce42acf845935f3a65917180ae912b8ba327795c16f694a82d5c948cb6",
+        "sha256": "9f9eaaa7d47e59dc1c7873f500a909d4b9ed9de7008c17f918b571435171ccd1",
         "byte_length": 34864
       }
     },
@@ -3854,7 +3854,7 @@
       "description": "Relating to certain design and security information concerning nuclear facilities, materials, and weapons, specific to the Department of Energy.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/ucni-doe"
       },
       "metadata": {
@@ -3890,7 +3890,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/ucni-doe",
         "last_modified": "2025-05-13T08:36:08-04:00",
-        "sha256": "f6e8e4c1840aa1a52d9a3d11ce64557fadd262d161b42685152e4eaae536020e",
+        "sha256": "a6bb46fbbdbc6d0f4fc5dbba7ade07314b6cce5203ed1bfd6ed346f6f1857806",
         "byte_length": 35362
       }
     },
@@ -3903,7 +3903,7 @@
       "description": "Application for patent filed under 35 U.S.C. 111(a) that includes all types of patent applications (i.e., utility, design, plant, and reissue) except provisional applications. The nonprovisional application establishes the filing date and initiates the examination process. A nonprovisional utility patent application must include a specification, including a claim or claims; drawings, when necessary; an oath or declaration; and the prescribed filing fee.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/patent-application"
       },
       "metadata": {
@@ -3939,7 +3939,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/patent-application",
         "last_modified": "2025-07-29T14:09:36-04:00",
-        "sha256": "9e773e6765b5c693bca38814bd085a3e40830fbcf3db102ba5e3be36875155b7",
+        "sha256": "b527c004352c6a16fddb5edc72f79fef07e4df4dc32af67b713f7dc857253554",
         "byte_length": 35731
       }
     },
@@ -3952,7 +3952,7 @@
       "description": "An invention is any art or process (way of doing or making things), machine, manufacture, design, or composition of matter, or any new and useful improvement thereof, or any variety of plant, which is or may be patentable under the patent laws of the United States, in which the federal government owns or may own a right, title, or interest.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/inventions"
       },
       "metadata": {
@@ -4002,7 +4002,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/inventions",
         "last_modified": "2025-07-29T14:13:27-04:00",
-        "sha256": "d6539decfd9a1473f4495fc8190859deefd7773fa22c93f7f6d71969fbe6f99e",
+        "sha256": "9bfa156ba24eb838d4982a2ea1333bf0f1a9585a659c892fa6922ec6b1a8ddd0",
         "byte_length": 35683
       }
     },
@@ -4015,7 +4015,7 @@
       "description": "An order by the Commissioner of Patents that an invention be kept secret and to withhold the publication of an application or the grant of a patent due to national security concerns.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/secrecy-orders"
       },
       "metadata": {
@@ -4037,7 +4037,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/secrecy-orders",
         "last_modified": "2025-05-08T13:48:29-04:00",
-        "sha256": "016e98dd9cdf4ef5eb09eca0776271772045ea5152ead64a73f4f225c05ac091",
+        "sha256": "3d477e14558da4bd9d320489268d1af7770d42066407af04fc23661f81b50b2a",
         "byte_length": 35027
       }
     },
@@ -4050,7 +4050,7 @@
       "description": "Stipulations for a contractor to meet before material may be used in performance of certain contracts.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/contract-use"
       },
       "metadata": {
@@ -4077,7 +4077,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/contract-use",
         "last_modified": "2025-07-29T14:14:39-04:00",
-        "sha256": "df089b6b2edb0b53cf397665613278fdacb408f926ff6202958fd1264ac5cf70",
+        "sha256": "63f92c16df50db0594b60434530a9340cf29b6540fe32e0a4b6070a3b525945c",
         "byte_length": 34891
       }
     },
@@ -4090,7 +4090,7 @@
       "description": "Related to information contained within an official document issued by a public registry verifying that a person has died, with information such as the date and time of death, the cause of death, and the signature of the attending or examining physician.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/death-records"
       },
       "metadata": {
@@ -4112,7 +4112,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/death-records",
         "last_modified": "2025-07-29T14:16:12-04:00",
-        "sha256": "021a9a42cf78d6d1610de38f9201c10152a5f02f40c9e820c5920cea52bd72e2",
+        "sha256": "043985163d86f1bb6476869a8fd5648b866990df2fda6b4e3ddb0230be4f8e12",
         "byte_length": 34830
       }
     },
@@ -4125,7 +4125,7 @@
       "description": "Refers to personal information, or, in some cases, \"personally identifiable information,\" as defined in OMB M-17-12, or \"means of identification\" as defined in 18 USC 1028(d)(7).",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/privacy"
       },
       "metadata": {
@@ -4245,7 +4245,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/privacy",
         "last_modified": "2026-07-20T13:15:06-04:00",
-        "sha256": "162c81a6ee336eb6c08a669bc3e32dedfdd449ba4c6b984bec5c3aa456791a16",
+        "sha256": "589d98c763fc04a240d039afda5607e9d302248d95c3e8d06fe071cb010be55c",
         "byte_length": 37299
       }
     },
@@ -4258,7 +4258,7 @@
       "description": "The term \"genetic information\" means, with respect to any individual, information about-- (i) such individual's genetic tests, (ii) the genetic tests of family members of such individual, and (iii) the manifestation of a disease or disorder in family members of such individual.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/genetic-info"
       },
       "metadata": {
@@ -4294,7 +4294,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/genetic-info",
         "last_modified": "2025-07-29T14:17:52-04:00",
-        "sha256": "df55a882b97a8a49d593480d2adfe583bda3135a56fd8ccdbb653f1897bc1a9f",
+        "sha256": "cbd2fa1f592056744c591bb16d366fa41658d711f28145545eb805ec9d80baea",
         "byte_length": 35536
       }
     },
@@ -4307,7 +4307,7 @@
       "description": "As per 42 USC 1320d(4), \"health information\" means any information, whether oral or recorded in any form or medium, that (A) is created or received by a health care provider, health plan, public health authority, employer, life insurer, school or university, or health care clearinghouse; and (B) relates to the past, present, or future physical or mental health or condition of an individual, the provision of health care to an individual, or the past, present, or future payment for the provision of health care to an individual.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/health-info"
       },
       "metadata": {
@@ -4518,7 +4518,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/health-info",
         "last_modified": "2025-07-29T14:48:27-04:00",
-        "sha256": "416225114f260bd096a9ffb345e0f5a4444243e31c05ca3495d9d0ede24ba890",
+        "sha256": "9bf793f73d62341bf268f41cabaf3f158590920489f71d266e48924d728184aa",
         "byte_length": 40330
       }
     },
@@ -4531,7 +4531,7 @@
       "description": "Related to the identity of a person making a report to the Inspector General of any Executive agency.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/inspector-general-protected"
       },
       "metadata": {
@@ -4595,7 +4595,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/inspector-general-protected",
         "last_modified": "2026-07-20T14:05:31-04:00",
-        "sha256": "f22467fea3474c77b33c7c35e6cae6127e3ee8da8b224db3444bd3cf6889bb03",
+        "sha256": "455cf358ffd79fbae6d841b02bd439c4fcaf42808335ed0a9fe12c0cb659d219",
         "byte_length": 35714
       }
     },
@@ -4608,7 +4608,7 @@
       "description": "Any member or former member of the armed forces or affiliated organization of the Department of Defense.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/military-personnel-records"
       },
       "metadata": {
@@ -4658,7 +4658,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/military-personnel-records",
         "last_modified": "2025-07-30T13:40:34-04:00",
-        "sha256": "fde674ef3edc5f19218240bc54a9895ccac3994f3d5cdda1731328df22380af9",
+        "sha256": "0e1566f72c5b24602df4d04a17d147b99d818814cf694920461d407d1ab0a4e1",
         "byte_length": 35106
       }
     },
@@ -4671,7 +4671,7 @@
       "description": "Related to the employees of federal agencies.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/personnel-records"
       },
       "metadata": {
@@ -4700,7 +4700,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/personnel-records",
         "last_modified": "2025-07-30T13:42:57-04:00",
-        "sha256": "5122085370de5a8ab2232513ac579f5258cd131783217c64b56204d42f090e4f",
+        "sha256": "8ed4f5f2e09a58e04c6a01e0200940123b5c092258891028f8d0b445fb868d33",
         "byte_length": 35224
       }
     },
@@ -4713,7 +4713,7 @@
       "description": "As per 20 USC 1232g, the Family Educational Rights and Privacy Act of 1974, an education record which is comprised of those records which are directly related to a student.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/student-records"
       },
       "metadata": {
@@ -4770,7 +4770,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/student-records",
         "last_modified": "2025-05-13T09:31:48-04:00",
-        "sha256": "8841032b3c9e411d65c73114e956d999208e97477ce7785b09c871ebfa2b07db",
+        "sha256": "28107c1c056434faea1dc72ea0adb83a13dea15d906eb9634eac6ba14db57889",
         "byte_length": 35624
       }
     },
@@ -4783,7 +4783,7 @@
       "description": "Material and information relating to, or associated with, the acquisition and procurement of goods and services, including but not limited to, cost or pricing data, contract information, indirect costs and direct labor rates.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/procurement-acquisition"
       },
       "metadata": {
@@ -4817,7 +4817,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/procurement-acquisition",
         "last_modified": "2025-07-30T13:46:39-04:00",
-        "sha256": "e62fe18caa9200003db961a4d6b12b272ed53c1e36fba3c74288f897846a4b32",
+        "sha256": "747866beb720d2c81072752d9e31d9e920d8136ab79546440edc2530b55cd3f4",
         "byte_length": 35261
       }
     },
@@ -4830,7 +4830,7 @@
       "description": "Relating to certain \"Small Business Innovation Research Program\" and \"Small Business Technology Transfer Program\" information in a government database, as referenced in 15 USC 638(k)(2).",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/small-business-research-and-technology"
       },
       "metadata": {
@@ -4852,7 +4852,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/small-business-research-and-technology",
         "last_modified": "2025-07-30T13:47:59-04:00",
-        "sha256": "8ec40060d659917805bd19fae7ebfa66d905ba354df2c761548af59416466707",
+        "sha256": "c9ac4abe9c7842f3c8562e2d6a584a053cc155776571e775e8f955b49ffadf8f",
         "byte_length": 35347
       }
     },
@@ -4865,7 +4865,7 @@
       "description": "Per FAR 2.101: any of the following information that is prepared for use by an agency for the purpose of evaluating a bid or proposal to enter into an agency procurement contract, if that information has not been previously made available to the public or disclosed publicly: (Items 1-10).",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/source-selection"
       },
       "metadata": {
@@ -4999,7 +4999,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/source-selection",
         "last_modified": "2025-07-30T13:52:05-04:00",
-        "sha256": "4012c971c727b884531195b30881588c54992a726569d6c34c9ce2f5e3bdff1a",
+        "sha256": "b1705596f0da2a886c7eea99617bb4bcbb66c0275446a08afc0a5f64b4ba65fd",
         "byte_length": 37879
       }
     },
@@ -5012,7 +5012,7 @@
       "description": "Relating to non-public information collected during entity registration in the System for Award Management (SAM), the common source of vendor data for the United States Government.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/entity-registration-info"
       },
       "metadata": {
@@ -5034,7 +5034,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/entity-registration-info",
         "last_modified": "2025-07-30T14:22:02-04:00",
-        "sha256": "77738f0d038354e4b28aaec8d8a2351c0658dc7afbe9e1208b2e8b88da67b269",
+        "sha256": "bfbb8a0ab3cf5bf20706dd7b34c9f6cf556562e2d3ea3aa0e9c370f0e1800957",
         "byte_length": 35157
       }
     },
@@ -5047,7 +5047,7 @@
       "description": "Material and information relating to, or associated with, a company's products, business, or activities, including but not limited to financial information; data or statements; trade secrets; product research and development; existing and future product designs and performance specifications.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/proprietary-business-info"
       },
       "metadata": {
@@ -5643,7 +5643,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/proprietary-business-info",
         "last_modified": "2025-07-30T14:24:10-04:00",
-        "sha256": "021d11a2ead1719cf62e4c47f66c76005667653de25e5dea604d8ac5c5098be0",
+        "sha256": "f5a3385078c596f37fab7e8fd8a88926f905fc04773bd960aa9cff84fafd7f16",
         "byte_length": 48471
       }
     },
@@ -5656,7 +5656,7 @@
       "description": "Relating to agreements between or among ocean common carriers and marine terminal operators as referenced in 46 USC 40301 and 40306.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/occ-mto-agreements"
       },
       "metadata": {
@@ -5670,7 +5670,7 @@
         "authorities": [],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/occ-mto-agreements",
         "last_modified": "2025-05-12T07:48:41-04:00",
-        "sha256": "26cc9bc0d1462060fde54083fa6e50a9d4a67dd8b58ae00da83b0c92be76fbe4",
+        "sha256": "7cdd3b15be2cd605f6a3e59f690f601c04493bcc71b7c2edfb5db5852cdfcca0",
         "byte_length": 35223
       }
     },
@@ -5683,7 +5683,7 @@
       "description": "Relating to an agreement for the provision of services filed with the Federal Maritime Commission as referenced in 46 USC 40502(b), 46 CFR 530.4, and/or 46 CFR 531.4(a).",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/ocean-common-carrier-service-contracts"
       },
       "metadata": {
@@ -5719,7 +5719,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/ocean-common-carrier-service-contracts",
         "last_modified": "2025-06-24T14:18:31-04:00",
-        "sha256": "48a024f0fcc958943c66e6cf8d90c8f9d0b417802340055d0f77d923b252a758",
+        "sha256": "014ec5f8f1c52fb33cbe0d520910fdc89a2f12260bc57a28c1b53fa6784db343",
         "byte_length": 35143
       }
     },
@@ -5732,7 +5732,7 @@
       "description": "Relating to the production of a consumer product to include that of a private labeler.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/proprietary-manufacturer"
       },
       "metadata": {
@@ -5752,7 +5752,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/proprietary-manufacturer",
         "last_modified": "2025-06-13T08:09:40-04:00",
-        "sha256": "16302694728de020225a41fa42d1b2be613f86c0bec2262332db9b9e64815e46",
+        "sha256": "081e1def5a0f667462ea99e81a0f6f945632cb8e2ec1edb9d81bff5d4735b2b0",
         "byte_length": 34770
       }
     },
@@ -5765,7 +5765,7 @@
       "description": "Concerning or related to the course of business of the United States Postal Service.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/proprietary-postal"
       },
       "metadata": {
@@ -5801,7 +5801,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/proprietary-postal",
         "last_modified": "2025-05-13T09:40:51-04:00",
-        "sha256": "5a2edc6b96f90565caf474dbd71d14215eadb0ea9186ed5b8372a89cabc88b4b",
+        "sha256": "bb06cbfb57e6f467e6ac51eef61cf4393d55cd90a77894d2c23d8d09c9b92d55",
         "byte_length": 35249
       }
     },
@@ -5814,7 +5814,7 @@
       "description": "Information DHS receives and is required to protect pursuant to an agreement with state, local, tribal, territorial, and private sector partners. DHS receives this information in furtherance of the missions of the Department, including but not limited to, support of the Fusion Center Initiative and activities for cyber information sharing consistent with the Cybersecurity Information Security Act.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/homeland-security-agreement-info"
       },
       "metadata": {
@@ -5834,7 +5834,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/homeland-security-agreement-info",
         "last_modified": "2025-05-08T10:20:27-04:00",
-        "sha256": "c32400b6d2deccb192668fe62395cc8ba9a721f1c9c0e072d043e190049d41eb",
+        "sha256": "6587057283789a0079937876e4065191fc1ec11402ee10d20063e8db5f9bdba6",
         "byte_length": 35192
       }
     },
@@ -5847,7 +5847,7 @@
       "description": "Unclassified information of a sensitive nature lawfully created, possessed, or transmitted by DHS in furtherance of its immigration, customs, and other civil and criminal enforcement missions, the unauthorized disclosure of which could adversely impact the mission of the Department.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/homeland-security-enforcement-info"
       },
       "metadata": {
@@ -5867,7 +5867,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/homeland-security-enforcement-info",
         "last_modified": "2025-05-08T10:20:03-04:00",
-        "sha256": "1671e39151ff5f03dc78afc87d3f2094cece4936be4c9cdd38d2062e7e264709",
+        "sha256": "a521231b4c66288c0910cfb8d77da6b291639726f5e46f3fad341455b97b9319",
         "byte_length": 35149
       }
     },
@@ -5880,7 +5880,7 @@
       "description": "a. DHS information technology internal systems data revealing infrastructure used for servers, desktops, and networks; application names, version, and release; switching, router, and gateway information; interconnections and access methods; mission or business use/need. Examples of information are systems inventories and enterprise architecture models. Information pertaining to national security systems and eligible for classification under Executive Order 13526 will be classified as appropriate. b. Information regarding developing or current technology, the release of which could hinder the objectives of DHS, compromise a technological advantage or countermeasure, cause a denial of service, or provide an adversary with sufficient information to close, counterfeit, or circumvent a process or system.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/information-systems-vulnerability-info-homeland"
       },
       "metadata": {
@@ -5900,7 +5900,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/information-systems-vulnerability-info-homeland",
         "last_modified": "2025-05-08T10:19:51-04:00",
-        "sha256": "449bae25021ef95a9e2982202fb5d226b4c03bc0818f20b62d066ee6eb1fd748",
+        "sha256": "b1ebd61d5d7761402d930119169ee067711da6711bba1200c940d28a3df0f600",
         "byte_length": 35946
       }
     },
@@ -5913,7 +5913,7 @@
       "description": "Information DHS receives and is required to protect pursuant to an information sharing agreement or arrangement with a foreign government, an international organization of governments or any element thereof, an international or foreign public or judicial body, or an international or foreign private or non-governmental organization.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/international-agreement-info-homeland"
       },
       "metadata": {
@@ -5933,7 +5933,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/international-agreement-info-homeland",
         "last_modified": "2025-05-08T10:18:55-04:00",
-        "sha256": "eb4f74d4001afa0fc5ff7e22e30f1aaa248d36f6e24adec00b8e188eaef8ef8d",
+        "sha256": "f0e51efab2cad4f5b58812dac499d0426fcf07f14638b6220f0d434095ee0bd8",
         "byte_length": 35251
       }
     },
@@ -5946,7 +5946,7 @@
       "description": "Unclassified information that could constitute an indicator of U.S. Government intentions, capabilities, operations, or activities or otherwise threaten/compromise operations security.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/operations-security-info"
       },
       "metadata": {
@@ -5966,7 +5966,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/operations-security-info",
         "last_modified": "2025-05-08T10:18:20-04:00",
-        "sha256": "eb3e31dc7e54d9b0672213313e75f1846fec28f839e83755485a8d23c3698e65",
+        "sha256": "589873cf49bf1273714f8641a260f9f76058401ccaed4a54f625c561f25efc47",
         "byte_length": 34841
       }
     },
@@ -5979,7 +5979,7 @@
       "description": "Information that could result in physical risk to DHS personnel or other individuals that DHS is responsible for protecting.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/personnel-security-info"
       },
       "metadata": {
@@ -5999,7 +5999,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/personnel-security-info",
         "last_modified": "2025-05-08T10:17:53-04:00",
-        "sha256": "b58a12afb4e3c9045346158fbf42c85822669dac16db5c9c0abf8a98cad187c6",
+        "sha256": "c2ae6fa1d61fcefd9ea3475e000c60f3e86faf6ee57ef7e348fc01307669edfe",
         "byte_length": 34655
       }
     },
@@ -6012,7 +6012,7 @@
       "description": "Assessments or reports illustrating or disclosing facility infrastructure or security vulnerabilities related to the protection of federal buildings, grounds, or property, such as threat assessments, system security plans, contingency plans, risk management plans, business impact analysis studies, and certification and accreditation documentation.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/physical-security-homeland"
       },
       "metadata": {
@@ -6032,7 +6032,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/physical-security-homeland",
         "last_modified": "2025-05-08T10:17:28-04:00",
-        "sha256": "e37a884bb8917e8d443ea38ab0e4c84ce49ea0a77a2f0c196af72c894544033a",
+        "sha256": "8e97d0dac908f7cedbae882c62b000743fe0bd18e7a0636355c36112d2dbfa21",
         "byte_length": 35160
       }
     },
@@ -6045,7 +6045,7 @@
       "description": "Information referred to as Personally Identifiable Information (PII). PII embodies information that can be used to distinguish or trace an individual's identity, either alone or when combined with other information that is linked or linkable to a specific individual.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/privacy-info"
       },
       "metadata": {
@@ -6065,7 +6065,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/privacy-info",
         "last_modified": "2025-05-08T10:16:53-04:00",
-        "sha256": "b46c72f0f5a051555fcd22bc8380018fe1e75a1d2d44f6e724d6ff2a7bbce5d1",
+        "sha256": "aeeb1db14b3eed1a3aed693636bd03ca510c9c7b54359fd2342dbaee0c03c491",
         "byte_length": 34910
       }
     },
@@ -6078,7 +6078,7 @@
       "description": "A subset of PII that, if lost, compromised, or disclosed without authorization could result in substantial harm, embarrassment, inconvenience, or unfairness to an individual. Some forms of PII are sensitive as stand-alone elements. a. Examples of stand-alone PII include Social Security Numbers (SSN), driver's license or state identification number; Alien Registration Numbers; financial account number; and biometric identifiers such as fingerprint, voiceprint, or iris scan. b. Additional examples of SPII include any groupings of information that contain an individual's name or other unique identifier plus one or more of the following elements: Truncated SSN (such as last four digits) Date of birth (month, day, and year) Citizenship or immigration status Ethnic or religious affiliation Sexual orientation Criminal history Medical information System authentication information such as mother's maiden name, account passwords, or personal identification numbers c. Other PII may be \"sensitive\" depending on its context, such in as a list of employees and their performance rating(s) or an unlisted home address or phone number. In contrast, a business card or public telephone directory of agency employees contains PII but is not sensitive.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/sensitive-personally-identifiable-info"
       },
       "metadata": {
@@ -6098,7 +6098,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/sensitive-personally-identifiable-info",
         "last_modified": "2025-05-08T10:15:53-04:00",
-        "sha256": "5c995f2cffb640c92a9e2c106774281f4000181bd9c3b707883373d956304f6b",
+        "sha256": "88c0b98de2335207c7c065062b9ce0d0392efca4c0bb1fa14a060dc79b6ebed7",
         "byte_length": 36567
       }
     },
@@ -6111,7 +6111,7 @@
       "description": "Information reported to Treasury, the Federal Reserve Board of Governors, or the Federal Reserve Banks as part of the Treasury International Capital (TIC) data reporting system.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/investment-survey"
       },
       "metadata": {
@@ -6140,7 +6140,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/investment-survey",
         "last_modified": "2025-06-24T15:16:54-04:00",
-        "sha256": "6adcfc8efe8f93b8a20799149fd0080f1966c1187377b724902a2893870e8634",
+        "sha256": "4469a73d8bf370abba908824ca6af402f73f79761945120dc7cf7c2e25a2f2d8",
         "byte_length": 34818
       }
     },
@@ -6153,7 +6153,7 @@
       "description": "Related to the data gathered regarding the production of pesticides that specifies the non-disclosure of the identity and location of individual producers.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/pesticide-producer-survey"
       },
       "metadata": {
@@ -6175,7 +6175,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/pesticide-producer-survey",
         "last_modified": "2025-06-13T08:12:47-04:00",
-        "sha256": "133eeba69aa355386ac012efb2b549ad3e2f8222e97d306f3a709c0c5adbf0d5",
+        "sha256": "3657a73dda0a97ab519e49072c92fbd6cfba14bd5f6ca5e580e51e1d74043d49",
         "byte_length": 35112
       }
     },
@@ -6188,7 +6188,7 @@
       "description": "Refers to information collected by a Federal statistical agency, unit, or program for statistical purposes or used for statistical activities; under law, regulation, or Government-wide policy such 'Statistical' CUI requires: (1) protection from unauthorized disclosure; (2) special handling safeguards; and/or (3) prescribed limits on access or dissemination.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/statistical"
       },
       "metadata": {
@@ -6245,7 +6245,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/statistical",
         "last_modified": "2025-05-12T07:57:51-04:00",
-        "sha256": "ce2b07ee0c8aa423b2e17afa96b6fdf6c35d02d5e2021b7e3202e62db2c90a2a",
+        "sha256": "01ea13e25ba1896bb2cda4145cce2cabbb5ca8bdc67ed79370d43428bbd78a1d",
         "byte_length": 36389
       }
     },
@@ -6258,7 +6258,7 @@
       "description": "Related to information gathered by the Bureau of the Census during the process of collecting, compiling, evaluating, analyzing of demographic, economic, and social data pertaining at a specified time to any or all persons in the United States and dissemination is limited to those with special sworn status, who may only use the data for statistical purposes and only for those statistical purposes for which the data was supplied.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/census"
       },
       "metadata": {
@@ -6285,7 +6285,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/census",
         "last_modified": "2025-06-13T08:38:50-04:00",
-        "sha256": "f01099e05f2afe56cf08a1dcd9b3a5dbcd5325f9edd63e7d339867eb28a5ec60",
+        "sha256": "929a3bca41d37e8e9cc799c6cae7303b7bb233a57dcb39a62ea5d1f25df7935b",
         "byte_length": 35274
       }
     },
@@ -6298,7 +6298,7 @@
       "description": "Related to returns and return information which are submitted, gathered, or generated in conjunction with taxpayers’ responsibilities to comply with federal tax provisions in the United States Code. “Returns” includes information that is provided to the government pursuant to Title 26, including tax or information returns, declarations of estimated tax, or claims for refund. “Return information” includes a taxpayer’s identity, the nature, source, or amount of income, or any information received by, recorded by, prepared by, or furnished to the Internal Revenue Service relevant to the determination of tax liability including whether the taxpayer is the subject of investigation. This protection extends to such items as medical, financial, and other personal information submitted to the IRS by taxpayers. Standards (typically tolerances, audit criteria, and law enforcement techniques) related to the selection of returns for examination should only be disclosed to the extent their disclosure would not impair assessment, collection, or enforcement under the Internal Revenue laws. Tax data originating with the IRS generally retains its confidential status even when it resides with agencies other than the IRS.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/federal-taxpayer-info"
       },
       "metadata": {
@@ -6346,7 +6346,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/federal-taxpayer-info",
         "last_modified": "2025-06-13T08:25:22-04:00",
-        "sha256": "8dfef2fabcb180622170bf08cd2794e7f12546f4585128b7c15787b63c6a6208",
+        "sha256": "b3f827a1f2ee1308c1f2d47bed603ff0df17612211745ada83c1189fb3bd01da",
         "byte_length": 37171
       }
     },
@@ -6359,7 +6359,7 @@
       "description": "Related to any--(A) agreement entered into with the competent authority of one or more foreign governments pursuant to a tax convention, (B) application for relief under a tax convention, (C) background information related to such agreement or application, (D) document implementing such agreement, and (E) other information exchanged pursuant to a tax convention which is treated as confidential or secret under the tax convention. Tax convention information originating with the IRS generally retains its confidential status even when it resides with agencies other than the IRS.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/tax-convention"
       },
       "metadata": {
@@ -6381,7 +6381,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/tax-convention",
         "last_modified": "2025-05-12T07:59:40-04:00",
-        "sha256": "52b0cd8332b66be5025e4e3d0501ac2efe281c55b17cbd4260ce3061c36d886d",
+        "sha256": "8e8f9156eb02789be334958b8ac168a9f2e5b3ed3dbdc1a8fef1cb9139529c4e",
         "byte_length": 35524
       }
     },
@@ -6394,7 +6394,7 @@
       "description": "A local taxpayer advocate (LTA) has the discretion to not disclose to the IRS contact with or information provided by, a taxpayer. Such discretion may result in declinations of requests for information by IRS personnel including cases involving criminal tax investigations or those where the failure to provide information to the IRS would be beneficial to the taxpayer but to the detriment of the IRS. Such discretion does not extend to cases where the LTA believes a taxpayer is using the Taxpayer Advocate’s office to perpetuate fraud on the government or in cases where the information is sought in litigation.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/taxpayer-advocate-info"
       },
       "metadata": {
@@ -6416,7 +6416,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/taxpayer-advocate-info",
         "last_modified": "2025-06-25T11:04:28-04:00",
-        "sha256": "131169b0b5500c0a9376c125eb05addc746a124556ef7ce921b9d6ffe0baf063",
+        "sha256": "ecf99b9fe7554324f6845478c2352911516db6aba30be35bd6c5e95b713b06ee",
         "byte_length": 35667
       }
     },
@@ -6429,7 +6429,7 @@
       "description": "Rulings, determination letters, technical advice memoranda or Chief Counsel Advice, as those terms are defined in Treasury Regulation 301.6110-2, which are made available for public inspection subject to the withholding of certain types of data as enumerated in Treasury Regulation 301-6110.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/written-determinations"
       },
       "metadata": {
@@ -6449,7 +6449,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/written-determinations",
         "last_modified": "2025-06-13T08:28:54-04:00",
-        "sha256": "de0f53b68bd53ffa948fa13b5412a520ee179b75f2c6a88610fd03e00896fa47",
+        "sha256": "82a55b545af6651ea1073c158a729af4a7c416d3de415ccf80be15d9caf6fdb7",
         "byte_length": 35108
       }
     },
@@ -6462,7 +6462,7 @@
       "description": "Related to the establishment, implementation, or modification of a railroad safety risk reduction program or pilot program, if the record is: (1) Supplied to the Secretary (of Transportation) pursuant to that safety risk reduction program or pilot program; or (2) made available for inspection and copying by an officer, employee, or agent of the Secretary pursuant to that safety risk reduction program or pilot program.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/railroad-safety-analysis-records"
       },
       "metadata": {
@@ -6484,7 +6484,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/railroad-safety-analysis-records",
         "last_modified": "2025-06-25T11:19:52-04:00",
-        "sha256": "41bfb455a775e8818f5ad6d44d2cc696557a83000ccebf65d3c1904f38122896",
+        "sha256": "29c1c11df37b945f726cb42cd1868b261fe313b73f7bddd1c0b1497eec2b1053",
         "byte_length": 35458
       }
     },
@@ -6497,7 +6497,7 @@
       "description": "As defined in 49 C.F.R. Part 15.5, Sensitive Security Information is information obtained or developed in the conduct of security activities, including research and development, the disclosure of which DOT has determined would constitute an unwarranted invasion of privacy, reveal trade secrets or privileged or confidential information, or be detrimental to transportation safety. As defined in 49 C.F.R. Part 1520.5, Sensitive Security Information is information obtained or developed in the conduct of security activities, including research and development, the disclosure of which DHS/TSA has determined would, among other things, be detrimental to the security of transportation.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-11-25T17:59:37.572Z",
+        "snapshot_date": "2026-12-03T09:05:14.609Z",
         "locator": "registry/category-detail/sensitive-security-info"
       },
       "metadata": {
@@ -6524,7 +6524,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/sensitive-security-info",
         "last_modified": "2025-06-13T08:31:15-04:00",
-        "sha256": "d52e78c7eef3584ca1dd9f7f5620562daebf1ebcef6bc0b2491a4b556363ef11",
+        "sha256": "76947b944c1316472ddbc8a0cb2e08bd81ca6a1aa0add88339042927bbd29a74",
         "byte_length": 35720
       }
     }

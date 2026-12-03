@@ -13603,7 +13603,7 @@
     },
     "disa-stig": {
       "scope": "Union of independently verified publisher snapshots. Current identities are listed separately; prior native editions and citations remain retained without inferred retirement.",
-      "record_count": 27636,
+      "record_count": 27861,
       "record_ids": [
         "V-1010",
         "V-1011",
@@ -40376,10 +40376,235 @@
         "V-289007",
         "V-289008",
         "V-289067",
+        "V-289068",
+        "V-289069",
+        "V-289070",
+        "V-289071",
+        "V-289072",
+        "V-289073",
+        "V-289074",
+        "V-289075",
+        "V-289076",
+        "V-289077",
+        "V-289078",
+        "V-289079",
+        "V-289080",
+        "V-289081",
+        "V-289082",
+        "V-289083",
+        "V-289084",
+        "V-289085",
+        "V-289086",
+        "V-289087",
+        "V-289088",
+        "V-289089",
+        "V-289090",
+        "V-289091",
+        "V-289092",
+        "V-289093",
+        "V-289094",
+        "V-289095",
+        "V-289096",
+        "V-289097",
+        "V-289098",
+        "V-289099",
+        "V-289100",
+        "V-289101",
+        "V-289102",
+        "V-289103",
+        "V-289104",
+        "V-289105",
+        "V-289106",
+        "V-289107",
+        "V-289108",
+        "V-289109",
+        "V-289110",
+        "V-289111",
+        "V-289112",
+        "V-289113",
+        "V-289114",
+        "V-289115",
+        "V-289116",
+        "V-289117",
+        "V-289118",
+        "V-289119",
+        "V-289120",
+        "V-289121",
+        "V-289122",
+        "V-289123",
+        "V-289124",
+        "V-289125",
+        "V-289126",
+        "V-289127",
+        "V-289128",
+        "V-289181",
+        "V-289182",
+        "V-289183",
+        "V-289184",
+        "V-289185",
+        "V-289186",
+        "V-289187",
+        "V-289188",
+        "V-289189",
+        "V-289190",
+        "V-289191",
+        "V-289192",
+        "V-289193",
+        "V-289194",
+        "V-289195",
+        "V-289196",
+        "V-289197",
+        "V-289198",
+        "V-289199",
+        "V-289200",
+        "V-289201",
+        "V-289202",
+        "V-289203",
+        "V-289204",
+        "V-289205",
+        "V-289206",
+        "V-289207",
+        "V-289208",
+        "V-289209",
+        "V-289210",
+        "V-289212",
+        "V-289213",
+        "V-289214",
+        "V-289215",
+        "V-289216",
+        "V-289224",
         "V-289259",
         "V-289260",
         "V-289261",
+        "V-289262",
+        "V-289263",
+        "V-289269",
+        "V-289271",
+        "V-289272",
+        "V-289273",
+        "V-289274",
+        "V-289275",
+        "V-289276",
+        "V-289277",
+        "V-289278",
+        "V-289279",
+        "V-289280",
+        "V-289281",
+        "V-289282",
+        "V-289283",
+        "V-289284",
+        "V-289285",
+        "V-289286",
+        "V-289287",
+        "V-289288",
+        "V-289289",
+        "V-289290",
+        "V-289291",
+        "V-289292",
+        "V-289294",
+        "V-289295",
+        "V-289297",
+        "V-289298",
+        "V-289299",
+        "V-289300",
+        "V-289301",
+        "V-289302",
+        "V-289304",
+        "V-289306",
+        "V-289308",
+        "V-289309",
+        "V-289310",
+        "V-289311",
+        "V-289314",
+        "V-289316",
+        "V-289317",
+        "V-289318",
+        "V-289319",
+        "V-289320",
+        "V-289322",
+        "V-289325",
+        "V-289326",
+        "V-289327",
+        "V-289328",
+        "V-289329",
+        "V-289330",
+        "V-289331",
+        "V-289336",
+        "V-289337",
+        "V-289338",
+        "V-289339",
+        "V-289340",
+        "V-289342",
+        "V-289344",
+        "V-289345",
+        "V-289346",
+        "V-289347",
+        "V-289349",
+        "V-289351",
+        "V-289354",
+        "V-289358",
+        "V-289359",
+        "V-289362",
+        "V-289363",
+        "V-289366",
+        "V-289367",
+        "V-289368",
+        "V-289372",
         "V-289373",
+        "V-289391",
+        "V-289415",
+        "V-289416",
+        "V-289417",
+        "V-289418",
+        "V-289420",
+        "V-289447",
+        "V-289448",
+        "V-289450",
+        "V-289451",
+        "V-289452",
+        "V-289453",
+        "V-289455",
+        "V-289458",
+        "V-289468",
+        "V-289475",
+        "V-289477",
+        "V-289478",
+        "V-289481",
+        "V-289482",
+        "V-289485",
+        "V-289487",
+        "V-289490",
+        "V-289491",
+        "V-289492",
+        "V-289493",
+        "V-289494",
+        "V-289498",
+        "V-289499",
+        "V-289502",
+        "V-289503",
+        "V-289504",
+        "V-289507",
+        "V-289510",
+        "V-289512",
+        "V-289514",
+        "V-289515",
+        "V-289516",
+        "V-289517",
+        "V-289518",
+        "V-289519",
+        "V-289520",
+        "V-289525",
+        "V-289526",
+        "V-289530",
+        "V-289531",
+        "V-289540",
+        "V-289541",
+        "V-289542",
+        "V-289543",
+        "V-289546",
+        "V-289548",
+        "V-289549",
+        "V-290253",
         "V-29236",
         "V-29237",
         "V-29238",
@@ -894565,6 +894790,2973 @@
           ],
           "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_PAN_Idira_PAM_Self-Hosted_V1R1_STIG.zip",
           "source_checksum": "sha256:677cf1ee9120f269a7a88d532d325da768bc666cfcc4ba11fe24619fb12bd6fc"
+        },
+        {
+          "id": "V-289391",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289391r1317031_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289391",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289415",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289415r1317103_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289415",
+          "cci_ids": [
+            "CCI-001090"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289416",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289416r1317106_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289416",
+          "cci_ids": [
+            "CCI-001090"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289417",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289417r1317109_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289417",
+          "cci_ids": [
+            "CCI-001090"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289418",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289418r1317509_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289418",
+          "cci_ids": [
+            "CCI-001090"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289420",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289420r1317118_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289420",
+          "cci_ids": [
+            "CCI-001090"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289447",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289447r1317586_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289447",
+          "cci_ids": [
+            "CCI-004066"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289448",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289448r1317517_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289448",
+          "cci_ids": [
+            "CCI-004066"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289450",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289450r1317520_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289450",
+          "cci_ids": [
+            "CCI-000057"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289451",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289451r1317523_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289451",
+          "cci_ids": [
+            "CCI-000044"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289452",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289452r1317526_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289452",
+          "cci_ids": [
+            "CCI-004061"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289453",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289453r1317529_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289453",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289455",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289455r1317532_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289455",
+          "cci_ids": [
+            "CCI-000803"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289458",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289458r1317534_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289458",
+          "cci_ids": [
+            "CCI-000060"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289468",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289468r1317262_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289468",
+          "cci_ids": [
+            "CCI-000048"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289475",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289475r1317536_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289475",
+          "cci_ids": [
+            "CCI-002233",
+            "CCI-002530"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289477",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289477r1317538_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289477",
+          "cci_ids": [
+            "CCI-000366",
+            "CCI-002242"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289478",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289478r1317292_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289478",
+          "cci_ids": [
+            "CCI-000366",
+            "CCI-002242"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289481",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289481r1317541_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289481",
+          "cci_ids": [
+            "CCI-002450"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289482",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289482r1317545_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289482",
+          "cci_ids": [
+            "CCI-001199"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289485",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289485r1317547_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289485",
+          "cci_ids": [
+            "CCI-000381"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289487",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289487r1317550_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289487",
+          "cci_ids": [
+            "CCI-000381"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289490",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289490r1317328_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289490",
+          "cci_ids": [
+            "CCI-000366",
+            "CCI-002314"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289491",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289491r1317551_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289491",
+          "cci_ids": [
+            "CCI-000381"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289492",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289492r1317334_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289492",
+          "cci_ids": [
+            "CCI-000764"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289493",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289493r1317337_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289493",
+          "cci_ids": [
+            "CCI-000764"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289494",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289494r1317553_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289494",
+          "cci_ids": [
+            "CCI-002007"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289498",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289498r1317555_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289498",
+          "cci_ids": [
+            "CCI-000381"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289499",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289499r1317558_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289499",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289502",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289502r1317364_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289502",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289503",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289503r1317367_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289503",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289504",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289504r1317560_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289504",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289507",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289507r1317379_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289507",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289510",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289510r1317388_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289510",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289512",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289512r1317590_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289512",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289514",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289514r1317561_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289514",
+          "cci_ids": [
+            "CCI-001199"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289515",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289515r1317403_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289515",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289516",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289516r1317406_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289516",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289517",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289517r1317563_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289517",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289518",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289518r1317566_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289518",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289519",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289519r1317415_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289519",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289520",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289520r1317418_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289520",
+          "cci_ids": [
+            "CCI-000370"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289525",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289525r1317592_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289525",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289526",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289526r1317436_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289526",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289530",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289530r1317593_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289530",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289531",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289531r1317451_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289531",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289540",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289540r1317572_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289540",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289541",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289541r1317575_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289541",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289542",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289542r1317578_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289542",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289543",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289543r1317487_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289543",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289546",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289546r1317496_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289546",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289548",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289548r1317579_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289548",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289549",
+          "kind": "stig",
+          "benchmark_id": "Apple_visionOS_27_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289549r1317582_rule",
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml#V-289549",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "source_checksum": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610"
+        },
+        {
+          "id": "V-289262",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289262r1319154_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289262",
+          "cci_ids": [
+            "CCI-000015"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289263",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289263r1319408_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289263",
+          "cci_ids": [
+            "CCI-000054"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289269",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289269r1318728_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289269",
+          "cci_ids": [
+            "CCI-000135"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289271",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289271r1319160_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289271",
+          "cci_ids": [
+            "CCI-000162",
+            "CCI-000163",
+            "CCI-000164"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289272",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289272r1319161_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289272",
+          "cci_ids": [
+            "CCI-000166"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289273",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289273r1319164_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289273",
+          "cci_ids": [
+            "CCI-000169",
+            "CCI-000172"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289274",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289274r1319165_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289274",
+          "cci_ids": [
+            "CCI-000171"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289275",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289275r1319410_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289275",
+          "cci_ids": [
+            "CCI-000172"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289276",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289276r1319171_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289276",
+          "cci_ids": [
+            "CCI-000172"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289277",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289277r1319174_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289277",
+          "cci_ids": [
+            "CCI-000172"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289278",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289278r1319177_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289278",
+          "cci_ids": [
+            "CCI-000172"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289279",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289279r1319180_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289279",
+          "cci_ids": [
+            "CCI-000172"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289280",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289280r1319183_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289280",
+          "cci_ids": [
+            "CCI-000172"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289281",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289281r1319412_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289281",
+          "cci_ids": [
+            "CCI-000172"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289282",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289282r1319414_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289282",
+          "cci_ids": [
+            "CCI-000172"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289283",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289283r1319417_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289283",
+          "cci_ids": [
+            "CCI-000172"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289284",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289284r1319419_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289284",
+          "cci_ids": [
+            "CCI-000172"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289285",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289285r1319198_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289285",
+          "cci_ids": [
+            "CCI-000185"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289286",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289286r1319421_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289286",
+          "cci_ids": [
+            "CCI-000186"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289287",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289287r1318782_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289287",
+          "cci_ids": [
+            "CCI-000187"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289288",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289288r1319203_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289288",
+          "cci_ids": [
+            "CCI-000192",
+            "CCI-004064"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289289",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289289r1319205_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289289",
+          "cci_ids": [
+            "CCI-000196"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289290",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289290r1319208_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289290",
+          "cci_ids": [
+            "CCI-000197"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289291",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289291r1319211_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289291",
+          "cci_ids": [
+            "CCI-000206"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289292",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289292r1319213_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289292",
+          "cci_ids": [
+            "CCI-000213"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289294",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289294r1318803_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289294",
+          "cci_ids": [
+            "CCI-000381"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289295",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289295r1319215_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289295",
+          "cci_ids": [
+            "CCI-000381"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289297",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289297r1318812_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289297",
+          "cci_ids": [
+            "CCI-000764"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289298",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289298r1319217_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289298",
+          "cci_ids": [
+            "CCI-000803"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289299",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289299r1319114_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289299",
+          "cci_ids": [
+            "CCI-000804"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289300",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289300r1318821_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289300",
+          "cci_ids": [
+            "CCI-001082"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289301",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289301r1319140_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289301",
+          "cci_ids": [
+            "CCI-001084"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289302",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289302r1319219_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289302",
+          "cci_ids": [
+            "CCI-001090"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289304",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289304r1319075_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289304",
+          "cci_ids": [
+            "CCI-001090"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289306",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289306r1319222_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289306",
+          "cci_ids": [
+            "CCI-001188"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289308",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289308r1319296_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289308",
+          "cci_ids": [
+            "CCI-001199"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289309",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289309r1318848_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289309",
+          "cci_ids": [
+            "CCI-001310"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289310",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289310r1318851_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289310",
+          "cci_ids": [
+            "CCI-001310"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289311",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289311r1319079_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289311",
+          "cci_ids": [
+            "CCI-001310"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289314",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289314r1319225_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289314",
+          "cci_ids": [
+            "CCI-001464"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289316",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289316r1319227_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289316",
+          "cci_ids": [
+            "CCI-001493",
+            "CCI-001495"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289317",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289317r1319230_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289317",
+          "cci_ids": [
+            "CCI-001494"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289318",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289318r1319233_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289318",
+          "cci_ids": [
+            "CCI-001499"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289319",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289319r1318878_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289319",
+          "cci_ids": [
+            "CCI-001499"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289320",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289320r1319298_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289320",
+          "cci_ids": [
+            "CCI-001499"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289322",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289322r1319238_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289322",
+          "cci_ids": [
+            "CCI-001499"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289325",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289325r1319240_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289325",
+          "cci_ids": [
+            "CCI-000382",
+            "CCI-001762"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289326",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289326r1319243_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289326",
+          "cci_ids": [
+            "CCI-001812"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289327",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289327r1319300_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289327",
+          "cci_ids": [
+            "CCI-001813"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289328",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289328r1319423_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289328",
+          "cci_ids": [
+            "CCI-001814"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289329",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289329r1319252_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289329",
+          "cci_ids": [
+            "CCI-001849"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289330",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289330r1319255_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289330",
+          "cci_ids": [
+            "CCI-001851"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289331",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289331r1319257_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289331",
+          "cci_ids": [
+            "CCI-001855"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289336",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289336r1319089_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289336",
+          "cci_ids": [
+            "CCI-002038"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289337",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289337r1319260_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289337",
+          "cci_ids": [
+            "CCI-002165"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289338",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289338r1319262_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289338",
+          "cci_ids": [
+            "CCI-002233",
+            "CCI-002235"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289339",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289339r1318938_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289339",
+          "cci_ids": [
+            "CCI-002262",
+            "CCI-002263",
+            "CCI-002264"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289340",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289340r1319302_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289340",
+          "cci_ids": [
+            "CCI-002361"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289342",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289342r1319267_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289342",
+          "cci_ids": [
+            "CCI-002420"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289344",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289344r1319270_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289344",
+          "cci_ids": [
+            "CCI-002450"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289345",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289345r1319272_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289345",
+          "cci_ids": [
+            "CCI-002450"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289346",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289346r1318959_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289346",
+          "cci_ids": [
+            "CCI-002470"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289347",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289347r1319274_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289347",
+          "cci_ids": [
+            "CCI-002475",
+            "CCI-002476"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289349",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289349r1319098_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289349",
+          "cci_ids": [
+            "CCI-002605"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289351",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289351r1319276_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289351",
+          "cci_ids": [
+            "CCI-002754"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289354",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289354r1319279_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289354",
+          "cci_ids": [
+            "CCI-004058"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289358",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289358r1319282_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289358",
+          "cci_ids": [
+            "CCI-004063"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289359",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289359r1319285_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289359",
+          "cci_ids": [
+            "CCI-004065"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289362",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289362r1319100_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289362",
+          "cci_ids": [
+            "CCI-004909"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289363",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289363r1319288_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289363",
+          "cci_ids": [
+            "CCI-004910"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289366",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289366r1319425_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289366",
+          "cci_ids": [
+            "CCI-003376"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289367",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289367r1319427_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289367",
+          "cci_ids": [
+            "CCI-003627"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289368",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289368r1319294_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289368",
+          "cci_ids": [
+            "CCI-003628"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289372",
+          "kind": "stig",
+          "benchmark_id": "Oracle_MySQL_9-x_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-289372r1319037_rule",
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml#V-289372",
+          "cci_ids": [
+            "CCI-004045"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "source_checksum": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1"
+        },
+        {
+          "id": "V-289068",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289068r1317973_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289068",
+          "cci_ids": [
+            "CCI-001665"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289069",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289069r1317976_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289069",
+          "cci_ids": [
+            "CCI-000382"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289070",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289070r1318554_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289070",
+          "cci_ids": [
+            "CCI-002450"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289071",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289071r1317982_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289071",
+          "cci_ids": [
+            "CCI-001158"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289072",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289072r1317985_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289072",
+          "cci_ids": [
+            "CCI-000764"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289073",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289073r1317988_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289073",
+          "cci_ids": [
+            "CCI-002754"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289074",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289074r1317991_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289074",
+          "cci_ids": [
+            "CCI-001310"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289075",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289075r1317994_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289075",
+          "cci_ids": [
+            "CCI-001109"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289076",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289076r1317997_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289076",
+          "cci_ids": [
+            "CCI-000132",
+            "CCI-002346"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289077",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289077r1318000_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289077",
+          "cci_ids": [
+            "CCI-000048",
+            "CCI-000050"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289078",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289078r1318557_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289078",
+          "cci_ids": [
+            "CCI-004866"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289079",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289079r1318006_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289079",
+          "cci_ids": [
+            "CCI-000213",
+            "CCI-001368"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289080",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289080r1318580_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289080",
+          "cci_ids": [
+            "CCI-000766",
+            "CCI-001941"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289081",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289081r1318012_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289081",
+          "cci_ids": [
+            "CCI-004931"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289082",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289082r1318015_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289082",
+          "cci_ids": [
+            "CCI-001243",
+            "CCI-001487",
+            "CCI-002664"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289083",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289083r1318018_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289083",
+          "cci_ids": [
+            "CCI-000172",
+            "CCI-000381"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289084",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289084r1318021_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289084",
+          "cci_ids": [
+            "CCI-002400"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289085",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289085r1318024_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289085",
+          "cci_ids": [
+            "CCI-004905"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289086",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289086r1318027_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289086",
+          "cci_ids": [
+            "CCI-002385"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289087",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289087r1318030_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289087",
+          "cci_ids": [
+            "CCI-004891"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289088",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289088r1318033_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289088",
+          "cci_ids": [
+            "CCI-004963"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289089",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289089r1318036_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289089",
+          "cci_ids": [
+            "CCI-004909"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289090",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289090r1318039_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289090",
+          "cci_ids": [
+            "CCI-002656",
+            "CCI-002684"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289091",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289091r1318042_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289091",
+          "cci_ids": [
+            "CCI-000381"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289092",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289092r1318045_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289092",
+          "cci_ids": [
+            "CCI-001312",
+            "CCI-001314"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289093",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289093r1318048_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289093",
+          "cci_ids": [
+            "CCI-001851"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289094",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289094r1318583_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289094",
+          "cci_ids": [
+            "CCI-002403"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289095",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289095r1318054_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289095",
+          "cci_ids": [
+            "CCI-001243",
+            "CCI-002624"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289096",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289096r1318057_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289096",
+          "cci_ids": [
+            "CCI-002007"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289097",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289097r1318060_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289097",
+          "cci_ids": [
+            "CCI-001184"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289098",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289098r1318063_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289098",
+          "cci_ids": [
+            "CCI-001414"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289099",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289099r1318549_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289099",
+          "cci_ids": [
+            "CCI-001133"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289100",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289100r1318069_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289100",
+          "cci_ids": [
+            "CCI-000068",
+            "CCI-001414"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289101",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289101r1318072_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289101",
+          "cci_ids": [
+            "CCI-001243"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289102",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289102r1318075_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289102",
+          "cci_ids": [
+            "CCI-002662"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289103",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289103r1318078_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289103",
+          "cci_ids": [
+            "CCI-002683"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289104",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289104r1318551_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289104",
+          "cci_ids": [
+            "CCI-001169"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289105",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289105r1318573_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289105",
+          "cci_ids": [
+            "CCI-002385"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289106",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289106r1318087_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289106",
+          "cci_ids": [
+            "CCI-002385"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289107",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289107r1318090_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289107",
+          "cci_ids": [
+            "CCI-002385"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289108",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289108r1318093_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289108",
+          "cci_ids": [
+            "CCI-002314"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289109",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289109r1318600_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289109",
+          "cci_ids": [
+            "CCI-000067"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289110",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289110r1318099_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289110",
+          "cci_ids": [
+            "CCI-000187"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289111",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289111r1318102_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289111",
+          "cci_ids": [
+            "CCI-002361"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289112",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289112r1318105_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289112",
+          "cci_ids": [
+            "CCI-000057"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289113",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289113r1318108_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289113",
+          "cci_ids": [
+            "CCI-000054"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289114",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289114r1318111_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289114",
+          "cci_ids": [
+            "CCI-002038"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289115",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289115r1318114_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289115",
+          "cci_ids": [
+            "CCI-000197"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289116",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289116r1318117_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289116",
+          "cci_ids": [
+            "CCI-000804"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289117",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289117r1318572_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289117",
+          "cci_ids": [
+            "CCI-004068"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289118",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289118r1318123_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289118",
+          "cci_ids": [
+            "CCI-002470"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289119",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289119r1318126_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289119",
+          "cci_ids": [
+            "CCI-000366",
+            "CCI-001125"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289120",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289120r1318129_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289120",
+          "cci_ids": [
+            "CCI-000068"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289121",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289121r1318132_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289121",
+          "cci_ids": [
+            "CCI-001166",
+            "CCI-001695"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289122",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289122r1318135_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289122",
+          "cci_ids": [
+            "CCI-004964",
+            "CCI-004965"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289123",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289123r1318578_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289123",
+          "cci_ids": [
+            "CCI-000381"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289124",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289124r1318141_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289124",
+          "cci_ids": [
+            "CCI-001493"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289125",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289125r1318144_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289125",
+          "cci_ids": [
+            "CCI-000185"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289126",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289126r1318147_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289126",
+          "cci_ids": [
+            "CCI-001094"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289127",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289127r1318579_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289127",
+          "cci_ids": [
+            "CCI-000764"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289128",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_ALG",
+          "edition": "V1R1",
+          "rule_id": "SV-289128r1318153_rule",
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml#V-289128",
+          "cci_ids": [
+            "CCI-002347"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289181",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_NDM",
+          "edition": "V1R1",
+          "rule_id": "SV-289181r1318312_rule",
+          "locator": "U_Citrix_NetScaler_NDM_V1R1_Manual_STIG/U_Citrix_NetScaler_NDM_STIG_V1R1_Manual-xccdf.xml#V-289181",
+          "cci_ids": [
+            "CCI-004064"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289182",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_NDM",
+          "edition": "V1R1",
+          "rule_id": "SV-289182r1318315_rule",
+          "locator": "U_Citrix_NetScaler_NDM_V1R1_Manual_STIG/U_Citrix_NetScaler_NDM_STIG_V1R1_Manual-xccdf.xml#V-289182",
+          "cci_ids": [
+            "CCI-000213"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289183",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_NDM",
+          "edition": "V1R1",
+          "rule_id": "SV-289183r1318318_rule",
+          "locator": "U_Citrix_NetScaler_NDM_V1R1_Manual_STIG/U_Citrix_NetScaler_NDM_STIG_V1R1_Manual-xccdf.xml#V-289183",
+          "cci_ids": [
+            "CCI-004045"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289184",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_NDM",
+          "edition": "V1R1",
+          "rule_id": "SV-289184r1318321_rule",
+          "locator": "U_Citrix_NetScaler_NDM_V1R1_Manual_STIG/U_Citrix_NetScaler_NDM_STIG_V1R1_Manual-xccdf.xml#V-289184",
+          "cci_ids": [
+            "CCI-001967"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289185",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_NDM",
+          "edition": "V1R1",
+          "rule_id": "SV-289185r1318324_rule",
+          "locator": "U_Citrix_NetScaler_NDM_V1R1_Manual_STIG/U_Citrix_NetScaler_NDM_STIG_V1R1_Manual-xccdf.xml#V-289185",
+          "cci_ids": [
+            "CCI-004923"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289186",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_NDM",
+          "edition": "V1R1",
+          "rule_id": "SV-289186r1318560_rule",
+          "locator": "U_Citrix_NetScaler_NDM_V1R1_Manual_STIG/U_Citrix_NetScaler_NDM_STIG_V1R1_Manual-xccdf.xml#V-289186",
+          "cci_ids": [
+            "CCI-000044"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289187",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_NDM",
+          "edition": "V1R1",
+          "rule_id": "SV-289187r1318588_rule",
+          "locator": "U_Citrix_NetScaler_NDM_V1R1_Manual_STIG/U_Citrix_NetScaler_NDM_STIG_V1R1_Manual-xccdf.xml#V-289187",
+          "cci_ids": [
+            "CCI-004068"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289188",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_NDM",
+          "edition": "V1R1",
+          "rule_id": "SV-289188r1318333_rule",
+          "locator": "U_Citrix_NetScaler_NDM_V1R1_Manual_STIG/U_Citrix_NetScaler_NDM_STIG_V1R1_Manual-xccdf.xml#V-289188",
+          "cci_ids": [
+            "CCI-000133",
+            "CCI-001849",
+            "CCI-001851"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289189",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_NDM",
+          "edition": "V1R1",
+          "rule_id": "SV-289189r1318336_rule",
+          "locator": "U_Citrix_NetScaler_NDM_V1R1_Manual_STIG/U_Citrix_NetScaler_NDM_STIG_V1R1_Manual-xccdf.xml#V-289189",
+          "cci_ids": [
+            "CCI-002385"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289190",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_NDM",
+          "edition": "V1R1",
+          "rule_id": "SV-289190r1318339_rule",
+          "locator": "U_Citrix_NetScaler_NDM_V1R1_Manual_STIG/U_Citrix_NetScaler_NDM_STIG_V1R1_Manual-xccdf.xml#V-289190",
+          "cci_ids": [
+            "CCI-004192"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289191",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_NDM",
+          "edition": "V1R1",
+          "rule_id": "SV-289191r1318342_rule",
+          "locator": "U_Citrix_NetScaler_NDM_V1R1_Manual_STIG/U_Citrix_NetScaler_NDM_STIG_V1R1_Manual-xccdf.xml#V-289191",
+          "cci_ids": [
+            "CCI-004922"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289192",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_NDM",
+          "edition": "V1R1",
+          "rule_id": "SV-289192r1318345_rule",
+          "locator": "U_Citrix_NetScaler_NDM_V1R1_Manual_STIG/U_Citrix_NetScaler_NDM_STIG_V1R1_Manual-xccdf.xml#V-289192",
+          "cci_ids": [
+            "CCI-000370"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289193",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_NDM",
+          "edition": "V1R1",
+          "rule_id": "SV-289193r1318348_rule",
+          "locator": "U_Citrix_NetScaler_NDM_V1R1_Manual_STIG/U_Citrix_NetScaler_NDM_STIG_V1R1_Manual-xccdf.xml#V-289193",
+          "cci_ids": [
+            "CCI-001358",
+            "CCI-002111"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289194",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_NDM",
+          "edition": "V1R1",
+          "rule_id": "SV-289194r1318596_rule",
+          "locator": "U_Citrix_NetScaler_NDM_V1R1_Manual_STIG/U_Citrix_NetScaler_NDM_STIG_V1R1_Manual-xccdf.xml#V-289194",
+          "cci_ids": [
+            "CCI-002890"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289195",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_NDM",
+          "edition": "V1R1",
+          "rule_id": "SV-289195r1318354_rule",
+          "locator": "U_Citrix_NetScaler_NDM_V1R1_Manual_STIG/U_Citrix_NetScaler_NDM_STIG_V1R1_Manual-xccdf.xml#V-289195",
+          "cci_ids": [
+            "CCI-000048",
+            "CCI-000050"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289196",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_NDM",
+          "edition": "V1R1",
+          "rule_id": "SV-289196r1318357_rule",
+          "locator": "U_Citrix_NetScaler_NDM_V1R1_Manual_STIG/U_Citrix_NetScaler_NDM_STIG_V1R1_Manual-xccdf.xml#V-289196",
+          "cci_ids": [
+            "CCI-004066"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289197",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_NDM",
+          "edition": "V1R1",
+          "rule_id": "SV-289197r1318558_rule",
+          "locator": "U_Citrix_NetScaler_NDM_V1R1_Manual_STIG/U_Citrix_NetScaler_NDM_STIG_V1R1_Manual-xccdf.xml#V-289197",
+          "cci_ids": [
+            "CCI-001368"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289198",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_NDM",
+          "edition": "V1R1",
+          "rule_id": "SV-289198r1318363_rule",
+          "locator": "U_Citrix_NetScaler_NDM_V1R1_Manual_STIG/U_Citrix_NetScaler_NDM_STIG_V1R1_Manual-xccdf.xml#V-289198",
+          "cci_ids": [
+            "CCI-000366",
+            "CCI-002169"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289199",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_NDM",
+          "edition": "V1R1",
+          "rule_id": "SV-289199r1318366_rule",
+          "locator": "U_Citrix_NetScaler_NDM_V1R1_Manual_STIG/U_Citrix_NetScaler_NDM_STIG_V1R1_Manual-xccdf.xml#V-289199",
+          "cci_ids": [
+            "CCI-000060",
+            "CCI-004066"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289200",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_NDM",
+          "edition": "V1R1",
+          "rule_id": "SV-289200r1318369_rule",
+          "locator": "U_Citrix_NetScaler_NDM_V1R1_Manual_STIG/U_Citrix_NetScaler_NDM_STIG_V1R1_Manual-xccdf.xml#V-289200",
+          "cci_ids": [
+            "CCI-001199",
+            "CCI-001404",
+            "CCI-002235"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289201",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_NDM",
+          "edition": "V1R1",
+          "rule_id": "SV-289201r1318372_rule",
+          "locator": "U_Citrix_NetScaler_NDM_V1R1_Manual_STIG/U_Citrix_NetScaler_NDM_STIG_V1R1_Manual-xccdf.xml#V-289201",
+          "cci_ids": [
+            "CCI-000135"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289202",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_NDM",
+          "edition": "V1R1",
+          "rule_id": "SV-289202r1318585_rule",
+          "locator": "U_Citrix_NetScaler_NDM_V1R1_Manual_STIG/U_Citrix_NetScaler_NDM_STIG_V1R1_Manual-xccdf.xml#V-289202",
+          "cci_ids": [
+            "CCI-000044",
+            "CCI-000172",
+            "CCI-002234"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289203",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_NDM",
+          "edition": "V1R1",
+          "rule_id": "SV-289203r1318378_rule",
+          "locator": "U_Citrix_NetScaler_NDM_V1R1_Manual_STIG/U_Citrix_NetScaler_NDM_STIG_V1R1_Manual-xccdf.xml#V-289203",
+          "cci_ids": [
+            "CCI-001499"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289204",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_NDM",
+          "edition": "V1R1",
+          "rule_id": "SV-289204r1318381_rule",
+          "locator": "U_Citrix_NetScaler_NDM_V1R1_Manual_STIG/U_Citrix_NetScaler_NDM_STIG_V1R1_Manual-xccdf.xml#V-289204",
+          "cci_ids": [
+            "CCI-000054"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289205",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_NDM",
+          "edition": "V1R1",
+          "rule_id": "SV-289205r1318384_rule",
+          "locator": "U_Citrix_NetScaler_NDM_V1R1_Manual_STIG/U_Citrix_NetScaler_NDM_STIG_V1R1_Manual-xccdf.xml#V-289205",
+          "cci_ids": [
+            "CCI-000366",
+            "CCI-001159"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289206",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_NDM",
+          "edition": "V1R1",
+          "rule_id": "SV-289206r1318387_rule",
+          "locator": "U_Citrix_NetScaler_NDM_V1R1_Manual_STIG/U_Citrix_NetScaler_NDM_STIG_V1R1_Manual-xccdf.xml#V-289206",
+          "cci_ids": [
+            "CCI-000197",
+            "CCI-000382"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289207",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_NDM",
+          "edition": "V1R1",
+          "rule_id": "SV-289207r1318390_rule",
+          "locator": "U_Citrix_NetScaler_NDM_V1R1_Manual_STIG/U_Citrix_NetScaler_NDM_STIG_V1R1_Manual-xccdf.xml#V-289207",
+          "cci_ids": [
+            "CCI-003980"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289208",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_NDM",
+          "edition": "V1R1",
+          "rule_id": "SV-289208r1318393_rule",
+          "locator": "U_Citrix_NetScaler_NDM_V1R1_Manual_STIG/U_Citrix_NetScaler_NDM_STIG_V1R1_Manual-xccdf.xml#V-289208",
+          "cci_ids": [
+            "CCI-000166"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289209",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_NDM",
+          "edition": "V1R1",
+          "rule_id": "SV-289209r1318396_rule",
+          "locator": "U_Citrix_NetScaler_NDM_V1R1_Manual_STIG/U_Citrix_NetScaler_NDM_STIG_V1R1_Manual-xccdf.xml#V-289209",
+          "cci_ids": [
+            "CCI-001493"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289210",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_NDM",
+          "edition": "V1R1",
+          "rule_id": "SV-289210r1318399_rule",
+          "locator": "U_Citrix_NetScaler_NDM_V1R1_Manual_STIG/U_Citrix_NetScaler_NDM_STIG_V1R1_Manual-xccdf.xml#V-289210",
+          "cci_ids": [
+            "CCI-001890"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289212",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_NDM",
+          "edition": "V1R1",
+          "rule_id": "SV-289212r1318405_rule",
+          "locator": "U_Citrix_NetScaler_NDM_V1R1_Manual_STIG/U_Citrix_NetScaler_NDM_STIG_V1R1_Manual-xccdf.xml#V-289212",
+          "cci_ids": [
+            "CCI-001133"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289213",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_NDM",
+          "edition": "V1R1",
+          "rule_id": "SV-289213r1318586_rule",
+          "locator": "U_Citrix_NetScaler_NDM_V1R1_Manual_STIG/U_Citrix_NetScaler_NDM_STIG_V1R1_Manual-xccdf.xml#V-289213",
+          "cci_ids": [
+            "CCI-000159"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289214",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_NDM",
+          "edition": "V1R1",
+          "rule_id": "SV-289214r1318561_rule",
+          "locator": "U_Citrix_NetScaler_NDM_V1R1_Manual_STIG/U_Citrix_NetScaler_NDM_STIG_V1R1_Manual-xccdf.xml#V-289214",
+          "cci_ids": [
+            "CCI-000018",
+            "CCI-000803",
+            "CCI-001188"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289215",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_NDM",
+          "edition": "V1R1",
+          "rule_id": "SV-289215r1318414_rule",
+          "locator": "U_Citrix_NetScaler_NDM_V1R1_Manual_STIG/U_Citrix_NetScaler_NDM_STIG_V1R1_Manual-xccdf.xml#V-289215",
+          "cci_ids": [
+            "CCI-002605"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289216",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_NDM",
+          "edition": "V1R1",
+          "rule_id": "SV-289216r1318417_rule",
+          "locator": "U_Citrix_NetScaler_NDM_V1R1_Manual_STIG/U_Citrix_NetScaler_NDM_STIG_V1R1_Manual-xccdf.xml#V-289216",
+          "cci_ids": [
+            "CCI-004909"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-289224",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_NDM",
+          "edition": "V1R1",
+          "rule_id": "SV-289224r1318571_rule",
+          "locator": "U_Citrix_NetScaler_NDM_V1R1_Manual_STIG/U_Citrix_NetScaler_NDM_STIG_V1R1_Manual-xccdf.xml#V-289224",
+          "cci_ids": [
+            "CCI-001967"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-290253",
+          "kind": "stig",
+          "benchmark_id": "Citrix_NetScaler_NDM",
+          "edition": "V1R1",
+          "rule_id": "SV-290253r1318595_rule",
+          "locator": "U_Citrix_NetScaler_NDM_V1R1_Manual_STIG/U_Citrix_NetScaler_NDM_STIG_V1R1_Manual-xccdf.xml#V-290253",
+          "cci_ids": [
+            "CCI-003992"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
         }
       ],
       "exclusions": [
@@ -900261,6 +903453,134 @@
           "byte_length": 1712484,
           "evidence_kind": "downloaded_publisher_bytes",
           "retrieved_at": "2026-11-25T18:00:18.465Z"
+        },
+        {
+          "source_id": "artifact-disa-compilation-zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_SRG-STIG_Library_October_2026.zip",
+          "sha256": "sha256:ea581eb2d5c4a210440852b67ea4dd9564fffdf57c8c94aec971047fe0c01d1d",
+          "byte_length": 375827141,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-03T09:07:58.184Z"
+        },
+        {
+          "source_id": "disa-package:U_Microsoft_Project_2016_V1R1_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Microsoft_Project_2016_V1R1_STIG.zip",
+          "sha256": "sha256:3c0080642e359b704a7c20035c6f00a760f6a0d2b76986f289571dadf9e40499",
+          "byte_length": 364625,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-03T09:08:06.421Z"
+        },
+        {
+          "source_id": "disa-package:U_MOT_Solutions_Android_13_Y25M03_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_MOT_Solutions_Android_13_Y25M03_STIG.zip",
+          "sha256": "sha256:497720d0953aef9308cc6bc41738487eb18eda5ce8cbdab921bdd69345891f4a",
+          "byte_length": 2257014,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-03T09:08:06.487Z"
+        },
+        {
+          "source_id": "disa-package:U_Oracle_Database_12c_V3R5_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_Database_12c_V3R5_STIG.zip",
+          "sha256": "sha256:75398ae44f48578c74cb566ede9347b9af432ef642cf41a237c3dba377d5e8bc",
+          "byte_length": 1683866,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-03T09:08:06.433Z"
+        },
+        {
+          "source_id": "disa-package:U_SLES_V11_for_System_z_V1R12_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_SLES_V11_for_System_z_V1R12_STIG.zip",
+          "sha256": "sha256:4a849e95ae5c5186500b20f145717aa69e7b5b3a74ec6d6b2eea25a0c71e7689",
+          "byte_length": 582292,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-03T09:08:06.276Z"
+        },
+        {
+          "source_id": "disa-package:U_VMware_NSX_Distributed_Logical_Router_V1R1_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_VMware_NSX_Distributed_Logical_Router_V1R1_STIG.zip",
+          "sha256": "sha256:cc641aa051b2a375cde80c2f35aa85bda7b8f72b58a0d9a31156b575ac8edc79",
+          "byte_length": 256563,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-03T09:08:06.415Z"
+        },
+        {
+          "source_id": "disa-package:U_VMware_NSX_Manager_V1R1_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_VMware_NSX_Manager_V1R1_STIG.zip",
+          "sha256": "sha256:54b8ccaa5e9031192833bce674faaf6c35e0c4fe0754fd98035ddfcd640a7d78",
+          "byte_length": 267808,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-03T09:08:06.403Z"
+        },
+        {
+          "source_id": "disa-package:U_Apple_iOS-iPadOS_27_V1R1_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_iOS-iPadOS_27_V1R1_STIG.zip",
+          "sha256": "sha256:db83ad391f6545abce7b3c8b50c13fe7b0d9041710e77e24627c1f7ca62de6ce",
+          "byte_length": 2501445,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-03T09:08:06.595Z"
+        },
+        {
+          "source_id": "disa-package:U_Omnissa_Horizon_Y26M09_STIG.zip",
+          "url": "https://dl.dod.cyber.mil//wp-content/uploads/stigs/zip/U_Omnissa_Horizon_Y26M09_STIG.zip",
+          "sha256": "sha256:a93d2fc2ee3795567e51751c036d40cecbf04b491a207f484690041ab37907e6",
+          "byte_length": 2145645,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-03T09:08:06.724Z"
+        },
+        {
+          "source_id": "disa-package:U_MariaDB_Enterprise_Server_V1R1_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_MariaDB_Enterprise_Server_V1R1_STIG.zip",
+          "sha256": "sha256:74fe9de236eaa1d02b2190837c0e2197655dbe78eef430f94d02d4c5aa247201",
+          "byte_length": 1804041,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-03T09:08:06.554Z"
+        },
+        {
+          "source_id": "disa-package:U_GAPP_V1R1_SRG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_GAPP_V1R1_SRG.zip",
+          "sha256": "sha256:809c9eb1b4f2781e301d34a25915505d788813495f5cf6cffde787d53c81bf49",
+          "byte_length": 1915340,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-03T09:08:06.805Z"
+        },
+        {
+          "source_id": "disa-package:U_Apple_macOS_27_V1R1_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_macOS_27_V1R1_STIG.zip",
+          "sha256": "sha256:f65940624f97891d450560682831f8e3029e8fdcebf5827cf3e13aec7757b6db",
+          "byte_length": 2576846,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-03T09:08:06.642Z"
+        },
+        {
+          "source_id": "disa-package:U_PAN_Idira_PAM_Self-Hosted_V1R1_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_PAN_Idira_PAM_Self-Hosted_V1R1_STIG.zip",
+          "sha256": "sha256:677cf1ee9120f269a7a88d532d325da768bc666cfcc4ba11fe24619fb12bd6fc",
+          "byte_length": 1712484,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-03T09:08:06.773Z"
+        },
+        {
+          "source_id": "disa-package:U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "sha256": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610",
+          "byte_length": 2315700,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-03T09:08:06.964Z"
+        },
+        {
+          "source_id": "disa-package:U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "sha256": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1",
+          "byte_length": 2120417,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-03T09:08:06.996Z"
+        },
+        {
+          "source_id": "disa-package:U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "sha256": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b",
+          "byte_length": 2054430,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-03T09:08:06.909Z"
         }
       ],
       "native_files": [
@@ -907018,12 +910338,40 @@
           "sha256": "sha256:132c3c904df4cad4c61f377f00a13ebaa725e90bc6deaec07d6e656f4e29596c",
           "byte_length": 200244,
           "native_rules": 44
+        },
+        {
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml",
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "sha256": "sha256:16fdf57001c618ac1ec71113b83d6c2a7014f9cf86ca5f05930682274642bdd6",
+          "byte_length": 189429,
+          "native_rules": 53
+        },
+        {
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml",
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "sha256": "sha256:786a33018084bb78740d183914571b5ccddc2e4422cb5a9d5d7a8a18077862e7",
+          "byte_length": 362616,
+          "native_rules": 74
+        },
+        {
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml",
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "sha256": "sha256:374fde81c127949fb5567695a8e23be3adb0a9daa710e2397eaf6a16753ecb54",
+          "byte_length": 347260,
+          "native_rules": 61
+        },
+        {
+          "locator": "U_Citrix_NetScaler_NDM_V1R1_Manual_STIG/U_Citrix_NetScaler_NDM_STIG_V1R1_Manual-xccdf.xml",
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "sha256": "sha256:2ebb2085050c35ac2d5483b705b310d489d6cc8ae8770f2ae29e0c56de953179",
+          "byte_length": 180288,
+          "native_rules": 37
         }
       ],
       "current_snapshot": {
         "compilation_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_SRG-STIG_Library_October_2026.zip",
         "checksum": "sha256:ea581eb2d5c4a210440852b67ea4dd9564fffdf57c8c94aec971047fe0c01d1d",
-        "record_count": 18082,
+        "record_count": 18307,
         "record_ids": [
           "V-1010",
           "V-1011",
@@ -924528,10 +927876,235 @@
           "V-289007",
           "V-289008",
           "V-289067",
+          "V-289068",
+          "V-289069",
+          "V-289070",
+          "V-289071",
+          "V-289072",
+          "V-289073",
+          "V-289074",
+          "V-289075",
+          "V-289076",
+          "V-289077",
+          "V-289078",
+          "V-289079",
+          "V-289080",
+          "V-289081",
+          "V-289082",
+          "V-289083",
+          "V-289084",
+          "V-289085",
+          "V-289086",
+          "V-289087",
+          "V-289088",
+          "V-289089",
+          "V-289090",
+          "V-289091",
+          "V-289092",
+          "V-289093",
+          "V-289094",
+          "V-289095",
+          "V-289096",
+          "V-289097",
+          "V-289098",
+          "V-289099",
+          "V-289100",
+          "V-289101",
+          "V-289102",
+          "V-289103",
+          "V-289104",
+          "V-289105",
+          "V-289106",
+          "V-289107",
+          "V-289108",
+          "V-289109",
+          "V-289110",
+          "V-289111",
+          "V-289112",
+          "V-289113",
+          "V-289114",
+          "V-289115",
+          "V-289116",
+          "V-289117",
+          "V-289118",
+          "V-289119",
+          "V-289120",
+          "V-289121",
+          "V-289122",
+          "V-289123",
+          "V-289124",
+          "V-289125",
+          "V-289126",
+          "V-289127",
+          "V-289128",
+          "V-289181",
+          "V-289182",
+          "V-289183",
+          "V-289184",
+          "V-289185",
+          "V-289186",
+          "V-289187",
+          "V-289188",
+          "V-289189",
+          "V-289190",
+          "V-289191",
+          "V-289192",
+          "V-289193",
+          "V-289194",
+          "V-289195",
+          "V-289196",
+          "V-289197",
+          "V-289198",
+          "V-289199",
+          "V-289200",
+          "V-289201",
+          "V-289202",
+          "V-289203",
+          "V-289204",
+          "V-289205",
+          "V-289206",
+          "V-289207",
+          "V-289208",
+          "V-289209",
+          "V-289210",
+          "V-289212",
+          "V-289213",
+          "V-289214",
+          "V-289215",
+          "V-289216",
+          "V-289224",
           "V-289259",
           "V-289260",
           "V-289261",
+          "V-289262",
+          "V-289263",
+          "V-289269",
+          "V-289271",
+          "V-289272",
+          "V-289273",
+          "V-289274",
+          "V-289275",
+          "V-289276",
+          "V-289277",
+          "V-289278",
+          "V-289279",
+          "V-289280",
+          "V-289281",
+          "V-289282",
+          "V-289283",
+          "V-289284",
+          "V-289285",
+          "V-289286",
+          "V-289287",
+          "V-289288",
+          "V-289289",
+          "V-289290",
+          "V-289291",
+          "V-289292",
+          "V-289294",
+          "V-289295",
+          "V-289297",
+          "V-289298",
+          "V-289299",
+          "V-289300",
+          "V-289301",
+          "V-289302",
+          "V-289304",
+          "V-289306",
+          "V-289308",
+          "V-289309",
+          "V-289310",
+          "V-289311",
+          "V-289314",
+          "V-289316",
+          "V-289317",
+          "V-289318",
+          "V-289319",
+          "V-289320",
+          "V-289322",
+          "V-289325",
+          "V-289326",
+          "V-289327",
+          "V-289328",
+          "V-289329",
+          "V-289330",
+          "V-289331",
+          "V-289336",
+          "V-289337",
+          "V-289338",
+          "V-289339",
+          "V-289340",
+          "V-289342",
+          "V-289344",
+          "V-289345",
+          "V-289346",
+          "V-289347",
+          "V-289349",
+          "V-289351",
+          "V-289354",
+          "V-289358",
+          "V-289359",
+          "V-289362",
+          "V-289363",
+          "V-289366",
+          "V-289367",
+          "V-289368",
+          "V-289372",
           "V-289373",
+          "V-289391",
+          "V-289415",
+          "V-289416",
+          "V-289417",
+          "V-289418",
+          "V-289420",
+          "V-289447",
+          "V-289448",
+          "V-289450",
+          "V-289451",
+          "V-289452",
+          "V-289453",
+          "V-289455",
+          "V-289458",
+          "V-289468",
+          "V-289475",
+          "V-289477",
+          "V-289478",
+          "V-289481",
+          "V-289482",
+          "V-289485",
+          "V-289487",
+          "V-289490",
+          "V-289491",
+          "V-289492",
+          "V-289493",
+          "V-289494",
+          "V-289498",
+          "V-289499",
+          "V-289502",
+          "V-289503",
+          "V-289504",
+          "V-289507",
+          "V-289510",
+          "V-289512",
+          "V-289514",
+          "V-289515",
+          "V-289516",
+          "V-289517",
+          "V-289518",
+          "V-289519",
+          "V-289520",
+          "V-289525",
+          "V-289526",
+          "V-289530",
+          "V-289531",
+          "V-289540",
+          "V-289541",
+          "V-289542",
+          "V-289543",
+          "V-289546",
+          "V-289548",
+          "V-289549",
+          "V-290253",
           "V-29236",
           "V-29237",
           "V-29238",
@@ -925109,7 +928682,7 @@
           "V-995"
         ]
       },
-      "native_occurrences": 63285
+      "native_occurrences": 63510
     },
     "disa-srg": {
       "scope": "Union of independently verified publisher snapshots. Current identities are listed separately; prior native editions and citations remain retained without inferred retirement.",
@@ -1034541,6 +1038114,134 @@
           "byte_length": 1712484,
           "evidence_kind": "downloaded_publisher_bytes",
           "retrieved_at": "2026-11-25T18:00:18.465Z"
+        },
+        {
+          "source_id": "artifact-disa-compilation-zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_SRG-STIG_Library_October_2026.zip",
+          "sha256": "sha256:ea581eb2d5c4a210440852b67ea4dd9564fffdf57c8c94aec971047fe0c01d1d",
+          "byte_length": 375827141,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-03T09:07:58.184Z"
+        },
+        {
+          "source_id": "disa-package:U_Microsoft_Project_2016_V1R1_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Microsoft_Project_2016_V1R1_STIG.zip",
+          "sha256": "sha256:3c0080642e359b704a7c20035c6f00a760f6a0d2b76986f289571dadf9e40499",
+          "byte_length": 364625,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-03T09:08:06.421Z"
+        },
+        {
+          "source_id": "disa-package:U_MOT_Solutions_Android_13_Y25M03_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_MOT_Solutions_Android_13_Y25M03_STIG.zip",
+          "sha256": "sha256:497720d0953aef9308cc6bc41738487eb18eda5ce8cbdab921bdd69345891f4a",
+          "byte_length": 2257014,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-03T09:08:06.487Z"
+        },
+        {
+          "source_id": "disa-package:U_Oracle_Database_12c_V3R5_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_Database_12c_V3R5_STIG.zip",
+          "sha256": "sha256:75398ae44f48578c74cb566ede9347b9af432ef642cf41a237c3dba377d5e8bc",
+          "byte_length": 1683866,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-03T09:08:06.433Z"
+        },
+        {
+          "source_id": "disa-package:U_SLES_V11_for_System_z_V1R12_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_SLES_V11_for_System_z_V1R12_STIG.zip",
+          "sha256": "sha256:4a849e95ae5c5186500b20f145717aa69e7b5b3a74ec6d6b2eea25a0c71e7689",
+          "byte_length": 582292,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-03T09:08:06.276Z"
+        },
+        {
+          "source_id": "disa-package:U_VMware_NSX_Distributed_Logical_Router_V1R1_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_VMware_NSX_Distributed_Logical_Router_V1R1_STIG.zip",
+          "sha256": "sha256:cc641aa051b2a375cde80c2f35aa85bda7b8f72b58a0d9a31156b575ac8edc79",
+          "byte_length": 256563,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-03T09:08:06.415Z"
+        },
+        {
+          "source_id": "disa-package:U_VMware_NSX_Manager_V1R1_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_VMware_NSX_Manager_V1R1_STIG.zip",
+          "sha256": "sha256:54b8ccaa5e9031192833bce674faaf6c35e0c4fe0754fd98035ddfcd640a7d78",
+          "byte_length": 267808,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-03T09:08:06.403Z"
+        },
+        {
+          "source_id": "disa-package:U_Apple_iOS-iPadOS_27_V1R1_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_iOS-iPadOS_27_V1R1_STIG.zip",
+          "sha256": "sha256:db83ad391f6545abce7b3c8b50c13fe7b0d9041710e77e24627c1f7ca62de6ce",
+          "byte_length": 2501445,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-03T09:08:06.595Z"
+        },
+        {
+          "source_id": "disa-package:U_Omnissa_Horizon_Y26M09_STIG.zip",
+          "url": "https://dl.dod.cyber.mil//wp-content/uploads/stigs/zip/U_Omnissa_Horizon_Y26M09_STIG.zip",
+          "sha256": "sha256:a93d2fc2ee3795567e51751c036d40cecbf04b491a207f484690041ab37907e6",
+          "byte_length": 2145645,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-03T09:08:06.724Z"
+        },
+        {
+          "source_id": "disa-package:U_MariaDB_Enterprise_Server_V1R1_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_MariaDB_Enterprise_Server_V1R1_STIG.zip",
+          "sha256": "sha256:74fe9de236eaa1d02b2190837c0e2197655dbe78eef430f94d02d4c5aa247201",
+          "byte_length": 1804041,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-03T09:08:06.554Z"
+        },
+        {
+          "source_id": "disa-package:U_GAPP_V1R1_SRG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_GAPP_V1R1_SRG.zip",
+          "sha256": "sha256:809c9eb1b4f2781e301d34a25915505d788813495f5cf6cffde787d53c81bf49",
+          "byte_length": 1915340,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-03T09:08:06.805Z"
+        },
+        {
+          "source_id": "disa-package:U_Apple_macOS_27_V1R1_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_macOS_27_V1R1_STIG.zip",
+          "sha256": "sha256:f65940624f97891d450560682831f8e3029e8fdcebf5827cf3e13aec7757b6db",
+          "byte_length": 2576846,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-03T09:08:06.642Z"
+        },
+        {
+          "source_id": "disa-package:U_PAN_Idira_PAM_Self-Hosted_V1R1_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_PAN_Idira_PAM_Self-Hosted_V1R1_STIG.zip",
+          "sha256": "sha256:677cf1ee9120f269a7a88d532d325da768bc666cfcc4ba11fe24619fb12bd6fc",
+          "byte_length": 1712484,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-03T09:08:06.773Z"
+        },
+        {
+          "source_id": "disa-package:U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "sha256": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610",
+          "byte_length": 2315700,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-03T09:08:06.964Z"
+        },
+        {
+          "source_id": "disa-package:U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "sha256": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1",
+          "byte_length": 2120417,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-03T09:08:06.996Z"
+        },
+        {
+          "source_id": "disa-package:U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "sha256": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b",
+          "byte_length": 2054430,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-03T09:08:06.909Z"
         }
       ],
       "native_files": [
@@ -1041298,6 +1044999,34 @@
           "sha256": "sha256:132c3c904df4cad4c61f377f00a13ebaa725e90bc6deaec07d6e656f4e29596c",
           "byte_length": 200244,
           "native_rules": 44
+        },
+        {
+          "locator": "U_Apple_visionOS_27_V1R1_Manual_STIG/U_Apple_visionOS_27_STIG_V1R1_Manual-xccdf.xml",
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "sha256": "sha256:16fdf57001c618ac1ec71113b83d6c2a7014f9cf86ca5f05930682274642bdd6",
+          "byte_length": 189429,
+          "native_rules": 53
+        },
+        {
+          "locator": "U_Oracle_MySQL_9-x_V1R1_Manual_STIG/U_Oracle_MySQL_9-x_STIG_V1R1_Manual-xccdf.xml",
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "sha256": "sha256:786a33018084bb78740d183914571b5ccddc2e4422cb5a9d5d7a8a18077862e7",
+          "byte_length": 362616,
+          "native_rules": 74
+        },
+        {
+          "locator": "U_Citrix_NetScaler_ALG_V1R1_Manual_STIG/U_Citrix_NetScaler_ALG_STIG_V1R1_Manual-xccdf.xml",
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "sha256": "sha256:374fde81c127949fb5567695a8e23be3adb0a9daa710e2397eaf6a16753ecb54",
+          "byte_length": 347260,
+          "native_rules": 61
+        },
+        {
+          "locator": "U_Citrix_NetScaler_NDM_V1R1_Manual_STIG/U_Citrix_NetScaler_NDM_STIG_V1R1_Manual-xccdf.xml",
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "sha256": "sha256:2ebb2085050c35ac2d5483b705b310d489d6cc8ae8770f2ae29e0c56de953179",
+          "byte_length": 180288,
+          "native_rules": 37
         }
       ],
       "current_snapshot": {

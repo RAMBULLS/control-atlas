@@ -48,6 +48,7 @@ import {
   StepIndicator,
   SummaryCard,
   downloadBlobFile,
+  jumpToSection,
   scrollElementBelowHeader,
   stepEyebrow,
   type FlowStep,
@@ -913,6 +914,17 @@ export function TemplatesPage(props: {
         }
       />
 
+      {documentBrowser && !selectedTemplate && groupedTemplates.size > 0 ? (
+        <Button
+          className="template-jump-to-files"
+          onClick={() => jumpToSection("available-working-files")}
+          type="button"
+          variant="secondary"
+        >
+          Jump to working files
+        </Button>
+      ) : null}
+
       {documentBrowser || selectedTemplate ? (
         <StepIndicator currentStep={documentFlowStep} steps={TEMPLATE_STEPS} />
       ) : null}
@@ -1090,9 +1102,11 @@ export function TemplatesPage(props: {
             ) : null}
 
             {[...groupedTemplates.entries()].map(
-              ([category, categoryTemplates]) => (
+              ([category, categoryTemplates], index) => (
                 <section className="catalog-group" key={category}>
-                  <h3 className="catalog-group-title">{category}</h3>
+                  <h3 className="catalog-group-title" id={index === 0 ? "available-working-files" : undefined}>
+                    {category}
+                  </h3>
                   <div className={`intent-grid${categoryTemplates.length === 1 ? " intent-grid--solo" : ""}`}>
                     {categoryTemplates.map((template: TemplateRecord) => (
                       <QuickIntentCard

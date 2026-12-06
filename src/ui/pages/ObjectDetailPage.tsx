@@ -380,9 +380,10 @@ export function ObjectDetailPage(props: {
                   const sampleLimit = group.treatment === RELATIONSHIP_TREATMENTS.SUMMARIZE ? 3 : RECORD_GROUP_SAMPLE;
                   const sample = document.catalog_id !== "disa-cci" ? group.items.slice(0, sampleLimit) : group.items;
                   const overflow = group.items.length - sample.length;
+                  const groupTitle = `${group.label} · ${displayNameFor("relationship_type", group.relationshipType)} · ${group.items.length}`;
                   const content = (
                     <section data-relationship-treatment={group.treatment} key={`${group.catalogId}:${group.relationshipType}`}>
-                      <h3>{group.label} · {displayNameFor("relationship_type", group.relationshipType)} · {group.items.length}</h3>
+                      <h3>{groupTitle}</h3>
                       <ul>{sample.map((item) => {
                         const relatedIdentity = runtimeRecordIdentityFor(bundle, item.nodeId);
                         const sourceEvidence = item.sourceRefs.map((reference) => {
@@ -422,7 +423,7 @@ export function ObjectDetailPage(props: {
                     </section>
                   );
                   return group.treatment === RELATIONSHIP_TREATMENTS.COLLAPSE ? <details className="record-relationship-disclosure" key={`${group.catalogId}:${group.relationshipType}`}>
-                    <summary>{group.label} · {group.items.length}</summary>{content}
+                    <summary>{groupTitle}</summary>{content}
                   </details> : content;
                 })}
               </div>

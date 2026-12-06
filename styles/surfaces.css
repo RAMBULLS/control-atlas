@@ -4680,24 +4680,24 @@ a:focus-visible {
 
 .record-connection-groups {
   display: grid;
-  gap: var(--ca-space-4);
+  gap: var(--ca-space-2);
 }
 
 .record-relationship-disclosure {
-  padding: var(--ca-space-3);
   border: 1px solid var(--ca-border);
   border-radius: var(--ca-radius-sm);
 }
 
 .record-relationship-disclosure > summary {
   min-height: var(--ca-touch-target);
+  padding: var(--ca-space-3);
   cursor: pointer;
   color: var(--ca-text);
   font: 700 var(--ca-text-sm) / 1.4 var(--ca-font-mono);
 }
 
-.record-relationship-disclosure[open] > summary {
-  margin-bottom: var(--ca-space-3);
+.record-relationship-disclosure > section {
+  padding: 0 var(--ca-space-3) var(--ca-space-3);
 }
 
 .source-boundary-label {

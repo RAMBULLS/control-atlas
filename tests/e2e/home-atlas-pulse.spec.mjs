@@ -68,6 +68,10 @@ test("opening and closing More pages keeps desktop Home in place", async ({ page
   await page.setViewportSize({ width: 1366, height: 768 });
   await gotoApp(page, "/");
   await dismissOnboarding(page);
+  const consent = page.getByRole("region", { name: "Optional analytics", exact: true });
+  if (await consent.isVisible()) {
+    await consent.getByRole("button", { name: "Decline", exact: true }).click();
+  }
   await expect(page.locator("#workspace .home-map")).toBeVisible();
   await page.evaluate(() => globalThis.window.scrollTo({
     top: globalThis.document.documentElement.scrollHeight,
@@ -82,7 +86,15 @@ test("opening and closing More pages keeps desktop Home in place", async ({ page
   const before = await readPosition();
   expect(before.scroll).toBeGreaterThan(0);
   const toggle = page.getByRole("button", { name: "Open more pages", exact: true });
-  await toggle.click();
+  const point = await toggle.evaluate((button) => {
+    const bounds = button.getBoundingClientRect();
+    const x = bounds.x + bounds.width / 2;
+    const y = bounds.y + bounds.height / 2;
+    return { x, y, hitsToggle: button.contains(globalThis.document.elementFromPoint(x, y)) };
+  });
+  expect(point.hitsToggle).toBe(true);
+  // The locator click scrolls the sticky control before sending pointer input.
+  await page.mouse.click(point.x, point.y);
   const menu = page.getByRole("navigation", { name: "More pages", exact: true });
   const links = menu.getByRole("link");
   await expect(links).toHaveText(["Guides", "Sources", "About"]);

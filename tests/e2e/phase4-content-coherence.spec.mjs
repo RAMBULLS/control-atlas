@@ -232,6 +232,94 @@ test("Phase 4 the template workflow fits a phone without sideways scrolling", as
   await expect(context).toContainText("Moderate baseline");
 });
 
+test("worksheet setup keeps its required fields reachable and rebuilds after a catalog change", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1366, height: 768 });
+  const catalog = page.getByRole("combobox", { name: "Catalog or program", exact: true });
+  const baseline = page.getByRole("combobox", { name: "Baseline", exact: true });
+  const download = page.getByRole("button", { name: /Download Implementation Statement Worksheet/ });
+  const preview = page.locator(".template-document-preview");
+  const checkFirstField = async () => {
+    await expect(catalog).toBeInViewport({ ratio: 1 });
+    const labelTop = await catalog.evaluate((element) => element.closest("label")?.getBoundingClientRect().top ?? -1);
+    const headerBottom = await page.locator(".site-header").evaluate((element) => element.getBoundingClientRect().bottom);
+    expect(labelTop).toBeGreaterThanOrEqual(headerBottom);
+  };
+
+  await page.goto("/#/build/documents/implementation_statement_worksheet");
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  await checkFirstField();
+  await expect(catalog).toHaveJSProperty("required", true);
+  await expect(baseline).toHaveJSProperty("required", true);
+  await expect(baseline).toHaveAccessibleDescription("Choose a published baseline or All controls.");
+  await expect(download).toBeDisabled();
+  await catalog.selectOption({ label: "FedRAMP Rev. 5" });
+  await baseline.selectOption("ALL");
+  await expect(preview).toBeVisible();
+  await expect(download).toBeEnabled();
+  const scope = page.getByRole("complementary", { name: "Current document" });
+  await expect(scope).toContainText("All controls");
+  await expect(scope).toContainText("Current release");
+  await expect(scope).toContainText("Maintained community implementation");
+  await catalog.selectOption("nist-800-53");
+  await expect(baseline).toHaveValue("");
+  await expect(preview).toHaveCount(0);
+  await expect(download).toBeDisabled();
+  await expect(scope).not.toContainText("All controls");
+
+  await page.goto("/#/build");
+  await waitForAppReady(page);
+  const workingFile = page.getByRole("link", { name: /^Implementation Statement Worksheet/ }).first();
+  await workingFile.scrollIntoViewIfNeeded();
+  await workingFile.click();
+  await waitForAppReady(page);
+  await checkFirstField();
+});
+
+test("generation failure removes stale preview and keeps download disabled", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await page.goto(
+    "/?view=templates&templateType=security_plan_starter&framework=nist-800-53&baseline=NOT-REAL&environment=NOT-REAL",
+  );
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  await expect(page).toHaveURL(/#\/build\/documents\/security_plan_starter\?/);
+
+  const preview = page.locator(".template-document-preview");
+  const download = page.getByRole("button", { name: /Download Security Plan Starter \(/ });
+  const baseline = page.getByRole("combobox", { name: "Baseline", exact: true });
+  const environment = page.getByRole("combobox", { name: "Environment", exact: true });
+  await expect(preview).toHaveCount(0);
+  await expect(download).toBeDisabled();
+  await expect(baseline).toHaveAttribute("aria-invalid", "true");
+  await expect(baseline).toHaveAccessibleDescription("Choose a published baseline or All controls. Choose an available option.");
+  await expect(environment).toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByRole("complementary", { name: "Current document" })).not.toContainText("NOT-REAL");
+  await expect(page.locator(".generation-status")).toContainText(
+    /invalid inputs: baseline, environment/i,
+  );
+
+  await baseline.selectOption("MODERATE");
+  await expect(baseline).not.toHaveAttribute("aria-invalid", "true");
+  await expect(download).toBeDisabled();
+  await expect(environment.locator("option:checked")).toHaveText("Unavailable choice");
+  await environment.selectOption("");
+  await expect(preview).toBeVisible();
+  await expect(download).toBeEnabled();
+
+  await page.goBack();
+  await expect(baseline).toHaveValue("MODERATE");
+  await expect(environment).toHaveAttribute("aria-invalid", "true");
+  await expect(preview).toHaveCount(0);
+  await expect(download).toBeDisabled();
+  await page.goForward();
+  await expect(environment).toHaveValue("");
+  await expect(download).toBeEnabled();
+});
+
 test("Phase 4 the ready template page has no serious accessibility violations on a phone and a desktop", async ({ page }) => {
   for (const size of [{ width: 375, height: 812 }, { width: 1280, height: 900 }]) {
     await page.setViewportSize(size);

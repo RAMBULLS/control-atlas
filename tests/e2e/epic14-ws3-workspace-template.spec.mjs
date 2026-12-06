@@ -215,6 +215,14 @@ test("eMASS results distinguish restricted service access from the developer cli
 
   await service.getByText("Review access details", { exact: true }).click();
   await expect(page.getByRole("heading", { name: "How to use or access", exact: true })).toBeVisible();
+  const accessSummary = page.locator(".resource-detail-hero #resource-access-summary");
+  await expect(accessSummary).toContainText("training and an approved account");
+  await expect(page.getByRole("link", { name: "Open resource", exact: true })).toHaveAccessibleDescription(/training and an approved account/);
+  expect(await accessSummary.evaluate(element => {
+    const action = globalThis.document.querySelector(".resource-primary-link");
+    return Boolean(action && element.compareDocumentPosition(action) & globalThis.Node.DOCUMENT_POSITION_FOLLOWING);
+  })).toBe(true);
+  await expect(page.locator(".resource-detail-side").getByText("Access", { exact: true })).toHaveCount(0);
   await page.goBack();
   await expect(page).toHaveURL(resultsUrl);
   await expect(service).toBeVisible();

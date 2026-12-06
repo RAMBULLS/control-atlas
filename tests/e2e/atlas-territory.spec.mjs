@@ -164,6 +164,22 @@ test("phone is list first: territories are listed and the mini map picks one", a
   await expect(page.getByText("Current area · Compliance")).toBeVisible();
 });
 
+test("phone puts the selected publication or rule before the territory map", async ({ page }) => {
+  for (const path of [
+    "/#/atlas?atlasFramework=disa-stig",
+    `/#/atlas?node=${encodeURIComponent(START)}`,
+  ]) {
+    await open(page, path, 390);
+    const focused = page.locator("#atl-focus");
+    await expect(focused).toHaveCount(1);
+    await expect(focused).toBeVisible();
+    expect(await focused.evaluate(element => {
+      const territory = document.querySelector('[aria-labelledby="atl-where"]');
+      return Boolean(territory && element.compareDocumentPosition(territory) & globalThis.Node.DOCUMENT_POSITION_FOLLOWING);
+    })).toBe(true);
+  }
+});
+
 test("keyboard reaches a landmark and opens it", async ({ page }) => {
   await open(page);
   await page.locator('[data-landmark="csf-2"]').focus();

@@ -63,6 +63,7 @@ import {
 } from "../shared/navigation-events";
 import {
   focusRouteHeading,
+  restoreSavedRouteFocus,
   nextNavigationKey,
   restoreScrollPosition,
   saveScrollPosition,
@@ -216,7 +217,7 @@ function routeTransitionScope(state: ViewState): string {
         state.atlasResearch,
       ].join(":");
     case "catalog-detail":
-      return `${state.view}:${state.catalog}`;
+      return `${state.view}:${state.catalog}:${state.family}`;
     case "library-detail":
       return `${state.view}:${state.node}`;
     case "commons-detail":
@@ -729,6 +730,12 @@ export function App() {
       window.cancelAnimationFrame(completionFrame);
     };
   }, [viewState]);
+
+  useEffect(() => {
+    if (viewState.view !== "catalog-detail" || routeScopePending) return;
+    const frame = window.requestAnimationFrame(restoreSavedRouteFocus);
+    return () => window.cancelAnimationFrame(frame);
+  }, [routeScopePending, viewState]);
 
   return (
     <>

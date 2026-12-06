@@ -23,6 +23,8 @@ for (const [guide, template, title] of [
     await dismissOnboarding(page);
     const action = page.getByRole("link", { name: `Open the ${title}`, exact: true });
     const destination = `#/build/documents/${template}`;
+    await expect(action).toHaveCount(1);
+    await expect(page.locator(".guide-article .page-header-action").getByRole("link", { name: `Open the ${title}`, exact: true })).toBeVisible();
     await expect(action).toHaveAttribute("href", destination);
 
     await action.click();

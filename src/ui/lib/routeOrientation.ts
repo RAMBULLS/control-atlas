@@ -10,6 +10,8 @@
  */
 
 const scrollPositions = new Map<number, number>();
+const returnFocusIds = new Map<number, string>();
+let lastNavigationKey = 0;
 
 export function getNavigationKey(): number {
   const key = window.history.state?.caNavKey;
@@ -17,11 +19,29 @@ export function getNavigationKey(): number {
 }
 
 export function nextNavigationKey(): number {
-  return getNavigationKey() + 1;
+  lastNavigationKey = Math.max(lastNavigationKey, getNavigationKey()) + 1;
+  return lastNavigationKey;
 }
 
 export function saveScrollPosition(): void {
-  scrollPositions.set(getNavigationKey(), window.scrollY);
+  const key = getNavigationKey();
+  scrollPositions.set(key, window.scrollY);
+  const active = document.activeElement;
+  if (active instanceof HTMLElement && active.matches("[data-route-return-focus][id]")) {
+    returnFocusIds.set(key, active.id);
+  } else {
+    returnFocusIds.delete(key);
+  }
+}
+
+export function restoreSavedRouteFocus(): void {
+  const key = getNavigationKey();
+  const id = returnFocusIds.get(key);
+  const element = id ? document.getElementById(id) : null;
+  if (!element) return;
+  window.scrollTo({ top: scrollPositions.get(key), behavior: "auto" });
+  element.focus({ preventScroll: true });
+  returnFocusIds.delete(key);
 }
 
 export function restoreScrollPosition(): boolean {

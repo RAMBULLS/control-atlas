@@ -314,8 +314,14 @@ export function ObjectDetailPage(props: {
   const showsBenchmarkFacts = presentation.metadata_facts.includes("benchmark_status_date");
   const publicationLabel = String(benchmarkTitle || node.metadata?.benchmark_short_title || sourcePublicationName);
   const benchmarkParent = [...displayPath].reverse().find((entry) => entry.node_type === "benchmark" && bundle.runtime.getNode(entry.id));
-  const publicationScope = { catalog: document.catalog_id, ...(benchmarkTitle && family ? { family } : {}) };
-  const benchmarkRules = stigBenchmarkFamily ? { catalog: document.catalog_id, family: stigBenchmarkFamily, browseAll: "true" } : null;
+  const benchmarkEdition = String(node.metadata?.benchmark_version || "");
+  const publicationScope = {
+    catalog: document.catalog_id,
+    ...(benchmarkTitle && family ? { family, edition: benchmarkEdition } : {}),
+  };
+  const benchmarkRules = stigBenchmarkFamily
+    ? { catalog: document.catalog_id, family: stigBenchmarkFamily, edition: benchmarkEdition, browseAll: "true" }
+    : null;
   const publicationDestination = benchmarkParent
     ? { view: "library-detail" as const, patch: { node: benchmarkParent.id } }
     : { view: "catalog-detail" as const, patch: publicationScope };

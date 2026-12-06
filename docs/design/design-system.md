@@ -59,6 +59,7 @@ Every non-home route exposes its depth, mission label, and current scope through
 - Use a single narrative column for reading-heavy content.
 - Use columns only when they improve scanning or comparison.
 - Put primary work before supporting context on compact screens.
+- Keep the primary control and first usable result or action together at the top of every work surface. Give each supporting panel one purpose, such as changing scope, navigating a list, or verifying a source.
 - Use disclosure for raw metadata, long mappings, source mechanics, and advanced options.
 - Never hide the primary action or information needed to understand the page.
 - Maintain an obvious return path from every Depth 2 surface.

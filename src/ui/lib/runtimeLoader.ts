@@ -1247,7 +1247,7 @@ async function loadRouteScopedPhase(
     plan.recordNodeId
       ? loadAtlasNeighborhood(plan.recordNodeId, bootstrapArtifact as Promise<{ catalog_bootstrap?: CatalogBootstrap }>)
       : Promise.resolve(null),
-    plan.registries
+    plan.registries || (plan.librarySearch && plan.commons)
       ? optionalArtifact<TemplateRegistry>("./data/template-registry.json", { templates: [] })
       : Promise.resolve({ templates: [] }),
     plan.registries

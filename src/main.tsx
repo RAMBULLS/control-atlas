@@ -428,12 +428,6 @@ function connectStaticHome() {
   const topics = rootElement.querySelector<HTMLDetailsElement>('[data-static-home] [data-home-topics]');
   if (topics) connectHomeDisclosure(topics);
 
-  // Below the compact-header breakpoint the persistent header's primary and
-  // utility nav are CSS-hidden in favor of TopNav's real mobile sheet, which
-  // only exists once React mounts. The static shell has no equivalent
-  // drawer, so a tap here boots React (like the search shortcut below) —
-  // the first tap opens the real, fully-interactive menu instead of building
-  // a second, throwaway one.
   rootElement
     .querySelector<HTMLFormElement>('[data-home-search]')
     ?.addEventListener('submit', (event) => {
@@ -477,6 +471,65 @@ function openReactNavigationMenuWhenReady() {
   });
 }
 
+function connectStaticNavigationMenu() {
+  const toggle = rootElement.querySelector<HTMLButtonElement>('[data-static-menu-toggle]');
+  const menu = rootElement.querySelector<HTMLElement>('#static-overflow-nav-menu');
+  if (!toggle || !menu) return;
+  const compact = window.matchMedia('(max-width: 1199px)');
+  let listeners: AbortController | undefined;
+
+  const close = () => {
+    listeners?.abort();
+    listeners = undefined;
+    menu.hidden = true;
+    toggle.setAttribute('aria-expanded', 'false');
+    toggle.setAttribute('aria-label', compact.matches ? 'Open navigation menu' : 'Open more pages');
+    if (compact.matches) toggle.removeAttribute('aria-controls');
+    else toggle.setAttribute('aria-controls', menu.id);
+  };
+
+  compact.addEventListener('change', close);
+  close();
+  toggle.addEventListener('click', () => {
+    if (compact.matches) {
+      if (!beginRouteTransition('Opening navigation', 'static:menu')) return;
+      void bootReactApp().then(async (booted) => {
+        if (!booted) return;
+        await openReactNavigationMenuWhenReady();
+        completeRouteTransition();
+      });
+      return;
+    }
+    if (!menu.hidden) {
+      close();
+      return;
+    }
+
+    menu.hidden = false;
+    toggle.setAttribute('aria-expanded', 'true');
+    toggle.setAttribute('aria-label', 'Close more pages');
+    menu.querySelector('a')?.focus({ preventScroll: true });
+    listeners = new AbortController();
+    const { signal } = listeners;
+
+    document.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !menu.isConnected) return;
+      event.preventDefault();
+      close();
+      toggle.focus({ preventScroll: true });
+    }, { signal });
+    document.addEventListener('pointerdown', (event) => {
+      const target = event.target as Node;
+      if (!menu.contains(target) && !toggle.contains(target)) close();
+    }, { signal });
+    document.addEventListener('focusin', (event) => {
+      const target = event.target as Node;
+      if (!menu.contains(target) && !toggle.contains(target)) close();
+    }, { signal });
+    menu.addEventListener('click', close, { signal });
+  });
+}
+
 function connectStaticHeader() {
   rootElement
     .querySelectorAll<HTMLElement>('[data-static-header] [data-route]')
@@ -488,24 +541,7 @@ function connectStaticHeader() {
         if (target) navigateFromStaticHome(target);
       });
     });
-  const staticMenuToggle = rootElement.querySelector<HTMLElement>(
-    '[data-static-menu-boot]',
-  );
-  staticMenuToggle?.setAttribute(
-    'aria-label',
-    window.matchMedia('(max-width: 1199px)').matches
-      ? 'Open navigation menu'
-      : 'Open more pages',
-  );
-  staticMenuToggle?.setAttribute('aria-expanded', 'false');
-  staticMenuToggle?.addEventListener('click', () => {
-      if (!beginRouteTransition('Opening navigation', 'static:menu')) return;
-      void bootReactApp().then(async (booted) => {
-        if (!booted) return;
-        await openReactNavigationMenuWhenReady();
-        completeRouteTransition();
-      });
-    });
+  connectStaticNavigationMenu();
   rootElement
     .querySelector<HTMLElement>('[data-static-search-open]')
     ?.addEventListener('click', () => {

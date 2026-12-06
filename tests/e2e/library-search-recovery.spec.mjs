@@ -10,6 +10,34 @@ async function open(page, route) {
 
 const resultCount = (page) => page.locator("#library-results .workspace-result-row").first();
 
+test("Library offers named work destinations for known searches without changing the query", async ({ page }) => {
+  for (const [query, label] of [
+    ["POA&M", "POA&M Working Register (Templates)"],
+    ["POAM", "POA&M Working Register (Templates)"],
+    ["evidence matrix", "Evidence Expectation Matrix (Templates)"],
+    ["how do I write a system security plan", "Security Plan Starter (Templates)"],
+    ["eMASS", "NISP eMASS (Resources)"],
+  ]) {
+    await open(page, `/#/library?q=${encodeURIComponent(query)}`);
+    const destination = page.getByRole("link", { name: label, exact: true });
+    await expect(destination).toBeVisible();
+    await destination.click();
+    await expect(page).toHaveURL(label.endsWith("(Templates)") ? /#\/build/ : /#\/resources\/service-dcsa-nisp-emass/);
+    await page.goBack();
+    expect(new URLSearchParams(new URL(page.url()).hash.split("?")[1]).get("q")).toBe(query);
+  }
+});
+
+test("global Search suggests the evidence matrix from Atlas", async ({ page }) => {
+  await open(page, "/#/atlas");
+  await page.getByRole("button", { name: "Open search" }).click();
+  const dialog = page.getByRole("dialog", { name: "Search Control Atlas" });
+  await dialog.getByRole("searchbox").fill("evidence matrix");
+  await dialog.getByRole("link", { name: "Evidence Expectation Matrix", exact: true }).click();
+  await expect(page).toHaveURL(/#\/build\/documents/);
+  expect(new URLSearchParams(new URL(page.url()).hash.split("?")[1]).get("q")).toBe("evidence matrix");
+});
+
 test("Library waits for its own index instead of announcing a previous route's results", async ({ page }) => {
   await open(page, "/#/record/nist-800-53/AC-2");
   let held = false;

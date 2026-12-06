@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
-
 import {
   attachPageDiagnostics,
+  dismissOnboarding,
   gotoApp,
   waitForAppReady,
 } from "./support.mjs";
@@ -9,6 +9,23 @@ import {
 test.beforeEach(async ({ page }) => {
   attachPageDiagnostics(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
+});
+
+test("Starting an authorization links to the next guide and working task", async ({ page }) => {
+  await gotoApp(page, "/#/guides?pattern=starting-an-authorization");
+  await dismissOnboarding(page);
+  const nextSteps = page.getByRole("navigation", { name: "Next steps" });
+  const selectingControls = nextSteps.getByRole("link", { name: "Selecting controls", exact: true });
+  const authorizationPackage = nextSteps.getByRole("link", { name: "Build an authorization package", exact: true });
+
+  await selectingControls.click();
+  await expect(page.getByRole("heading", { name: "Selecting controls", level: 1 })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole("heading", { name: "Starting an authorization", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Official references", exact: true })).toBeVisible();
+
+  await authorizationPackage.click();
+  await expect(page).toHaveURL(/#\/build\/tasks\/build-authorization-package/);
 });
 
 test("WS5 Home implements Template B with one search, the Atlas, three tools, and Library discovery", async ({ page }) => {

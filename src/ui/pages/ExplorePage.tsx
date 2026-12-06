@@ -39,6 +39,7 @@ import {
   recordPublisherName,
 } from "../lib/recordTitle";
 import type { RuntimeBundle } from "../lib/runtimeLoader";
+import { searchDestinationFor } from "../lib/searchDestinations.mjs";
 import {
   connectionSummary,
   MarkedSearchText,
@@ -134,6 +135,11 @@ export function ExplorePage(props: {
   const connectedOnly = state.connectedOnly === "true";
   const hasFilters = Boolean(state.filter || state.publisher || state.kind || state.area || state.tags.length || connectedOnly);
   const searchStarted = Boolean(state.query.trim() || hasFilters);
+  const workDestination = searchDestinationFor(
+    state.query,
+    bundle.templateRegistry?.templates,
+    bundle.commonsSearchIndex?.documents ?? [],
+  );
   // Tag-scoped results reach beyond publications, so the Library's own empty
   // state must not report "nothing" while tagged resources and templates exist.
   const crossContentEntries = useMemo(
@@ -845,6 +851,23 @@ export function ExplorePage(props: {
                     ) : null}
                   </>
                 )}
+                {workDestination?.kind === "template" ? (
+                  <p>
+                    <AppLink
+                      onNavigate={onNavigate}
+                      patch={{ buildSection: "documents", query: state.query, templateType: workDestination.id }}
+                      view="templates"
+                    >
+                      {workDestination.label} (Templates)
+                    </AppLink>
+                  </p>
+                ) : workDestination?.kind === "resource" ? (
+                  <p>
+                    <AppLink onNavigate={onNavigate} patch={{ id: workDestination.id }} view="commons-detail">
+                      {workDestination.label} (Resources)
+                    </AppLink>
+                  </p>
+                ) : null}
                 {state.query.trim() ? (
                   <p>
                     Library search covers records. Tools, portals and other resources have their own search.

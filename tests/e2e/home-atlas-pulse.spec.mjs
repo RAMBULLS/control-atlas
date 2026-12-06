@@ -64,6 +64,49 @@ async function homeSnapshot(page) {
   });
 }
 
+test("opening and closing More pages keeps desktop Home in place", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await gotoApp(page, "/");
+  await dismissOnboarding(page);
+  const consent = page.getByRole("region", { name: "Optional analytics", exact: true });
+  if (await consent.isVisible()) {
+    await consent.getByRole("button", { name: "Decline", exact: true }).click();
+  }
+  await expect(page.locator("#workspace .home-map")).toBeVisible();
+  await page.evaluate(() => globalThis.window.scrollTo({
+    top: globalThis.document.documentElement.scrollHeight,
+    behavior: "instant",
+  }));
+
+  const readPosition = () => page.evaluate(() => ({
+    scroll: globalThis.window.scrollY,
+    mapX: globalThis.document.querySelector(".home-map")?.getBoundingClientRect().x,
+    footer: Array.from(globalThis.document.querySelectorAll("footer a"), (link) => link.getAttribute("href")),
+  }));
+  const before = await readPosition();
+  expect(before.scroll).toBeGreaterThan(0);
+  const toggle = page.getByRole("button", { name: "Open more pages", exact: true });
+  const point = await toggle.evaluate((button) => {
+    const bounds = button.getBoundingClientRect();
+    const x = bounds.x + bounds.width / 2;
+    const y = bounds.y + bounds.height / 2;
+    return { x, y, hitsToggle: button.contains(globalThis.document.elementFromPoint(x, y)) };
+  });
+  expect(point.hitsToggle).toBe(true);
+  // The locator click scrolls the sticky control before sending pointer input.
+  await page.mouse.click(point.x, point.y);
+  const menu = page.getByRole("navigation", { name: "More pages", exact: true });
+  const links = menu.getByRole("link");
+  await expect(links).toHaveText(["Guides", "Sources", "About"]);
+  await expect(links.first()).toBeFocused();
+  expect(await readPosition()).toEqual(before);
+
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(toggle).toBeFocused();
+  expect(await readPosition()).toEqual(before);
+});
+
 test("Home holds the approved composition: hero with search and the Atlas, tools, Library and source changes", async ({ page }) => {
   await openHome(page);
   const home = page.locator("#workspace .home-entry");

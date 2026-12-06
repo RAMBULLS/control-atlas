@@ -25,7 +25,11 @@ async function openRecord(page, route) {
 }
 
 async function openActionsMenu(page) {
-  await page.locator(".record-actions-menu > summary").click();
+  await expect(page.locator('[data-template="E"]')).toHaveAttribute("data-record-context-ready", "true");
+  const disclosure = page.locator(".record-actions-menu");
+  await expect(disclosure).toBeVisible();
+  if ((await disclosure.getAttribute("open")) === null) await disclosure.locator(":scope > summary").click();
+  await expect(disclosure).toHaveAttribute("open", "");
   return page.locator(".record-actions-popover");
 }
 

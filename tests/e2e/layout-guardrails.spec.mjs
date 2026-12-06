@@ -281,7 +281,8 @@ test("long record sidebar scrolls with the document when taller than the viewpor
   expect(scrolled.scrollY).toBeLessThan(scrolled.maxScroll - initial.viewportHeight);
   expect(scrolled.panelTop).toBeLessThan(initial.panelTop - 100);
 
-  const lastAction = sidebar.locator('[data-rail-section="do-more"]').getByRole("link", { name: "Report an issue" });
+  const lastAction = sidebar.getByRole("link", { name: "Report an issue", exact: true });
+  await expect(lastAction).toHaveCount(1);
   await expect(lastAction).toBeVisible();
   await expect(lastAction).toBeInViewport();
   await lastAction.focus();

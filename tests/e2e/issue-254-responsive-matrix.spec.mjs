@@ -58,7 +58,10 @@ for (const sample of REPRESENTATIVES) {
       const cards = rail.locator(":scope > details[data-rail-section]");
       expect(await cards.count()).toBeGreaterThanOrEqual(2);
       const ids = await cards.evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-rail-section")));
-      const order = ["about-this-record", "in-this-publication", "explore-related", "do-more"];
+      const hasAtlasRailAction = await rail.getByRole("link", { name: "View in Atlas", exact: true }).count() > 0;
+      const order = hasAtlasRailAction
+        ? ["in-this-publication", "do-more", "explore-related", "about-this-record"]
+        : ["in-this-publication", "explore-related", "about-this-record", "do-more"];
       expect(ids).toEqual(order.filter((id) => ids.includes(id)));
       for (const card of await cards.all()) {
         const summary = card.locator(":scope > summary");

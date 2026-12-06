@@ -77,7 +77,7 @@ test("Library publication choice survives the Map, a copied URL and Back from a 
   await waitForAppReady(page);
   await page.getByRole("button", { name: "List", exact: true }).click();
   await expect(page).toHaveURL(listUrl);
-  await expect(groups.getByRole("button", { pressed: true, name: /NIST.*800-53/ })).toHaveCount(1);
+  await expect(groups.getByRole("button", { pressed: true, name: /^SP 800-53 Rev\. 5 [\d,]+$/ })).toHaveCount(1);
 });
 
 test("Library waits for its own index instead of announcing a previous route's results", async ({ page }) => {

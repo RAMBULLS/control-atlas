@@ -10,7 +10,7 @@ test.describe("Sources Inspector State & Trust Workflow", () => {
     await waitForAppReady(page);
 
     const url = page.url();
-    const trigger = page.getByRole("button", { name: "Supporting sources and files", exact: true });
+    const trigger = page.getByRole("button", { name: "Supporting files", exact: true });
     await expect(trigger).toBeInViewport();
     await trigger.press("Enter");
 
@@ -22,7 +22,7 @@ test.describe("Sources Inspector State & Trust Workflow", () => {
     await expect(supportingFiles.getByRole("table", { name: "Supporting source inventory" })).toBeVisible();
 
     await page.keyboard.press("Tab");
-    await expect(supportingFiles.getByRole("button", { name: "Return to the publication register" })).toBeFocused();
+    await expect(supportingFiles.getByRole("button", { name: "Back to Sources overview" })).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(trigger).toBeFocused();
     await expect(trigger).toBeInViewport();

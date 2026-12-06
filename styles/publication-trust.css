@@ -848,3 +848,14 @@
     text-align: center;
   }
 }
+
+.sources-page .source-register-boundary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--ca-space-2);
+}
+
+.source-supporting-jump {
+  flex: none;
+}

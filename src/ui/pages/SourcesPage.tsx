@@ -823,24 +823,6 @@ export function SourcesPage(props: {
       maxWidth="workspace"
     >
       <PageHeader
-        action={(
-          <Button
-            aria-controls="supporting-source-inventory"
-            id="show-supporting-sources"
-            onClick={() => {
-              const inventory = supportingInventoryRef.current;
-              const summary = inventory?.querySelector("summary");
-              if (!inventory || !summary) return;
-              inventory.open = true;
-              scrollElementBelowHeader(summary, "auto");
-              summary.focus({ preventScroll: true });
-            }}
-            type="button"
-            variant="secondary"
-          >
-            Supporting sources and files
-          </Button>
-        )}
         eyebrow={eyebrow}
         primary
         summary="Who published each source Control Atlas uses, which edition it holds, and how recently it was checked."
@@ -848,14 +830,30 @@ export function SourcesPage(props: {
       />
 
       <p className="source-register-boundary">
-        {registerView === "policy"
-          ? `${policyCount.toLocaleString()} policy documents. Listing does not decide legal precedence or applicability.`
-          // "anchor searchable records or published connections" was our
-          // vocabulary for what a publication does in the graph. Say what the
-          // reader gets from it.
-          : registerView === "all"
-            ? `${registerRows.length.toLocaleString()} publications and policy documents.`
-            : `${publicationCount.toLocaleString()} publications.`}
+        <span>
+          {registerView === "policy"
+            ? `${policyCount.toLocaleString()} policy documents. Listing does not decide legal precedence or applicability.`
+            : registerView === "all"
+              ? `${registerRows.length.toLocaleString()} publications and policy documents.`
+              : `${publicationCount.toLocaleString()} publications.`}
+        </span>
+        <Button
+          aria-controls="supporting-source-inventory"
+          className="source-supporting-jump"
+          id="show-supporting-sources"
+          onClick={() => {
+            const inventory = supportingInventoryRef.current;
+            const summary = inventory?.querySelector("summary");
+            if (!inventory || !summary) return;
+            inventory.open = true;
+            scrollElementBelowHeader(summary, "auto");
+            summary.focus({ preventScroll: true });
+          }}
+          type="button"
+          variant="secondary-quiet"
+        >
+          Supporting files
+        </Button>
       </p>
 
       <nav aria-label="Source register views" className="source-register-views">
@@ -1138,7 +1136,7 @@ export function SourcesPage(props: {
               type="button"
               variant="secondary-quiet"
             >
-              Return to the publication register
+              Back to Sources overview
             </Button>
             <p>Aliases, reference material, source files, crosswalks, and Control Atlas notes are kept separate from publication identities. Search and publisher or status filters also apply here.</p>
             {supportingRows.length ? (

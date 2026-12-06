@@ -359,7 +359,12 @@ test("WS2 desktop uses the locked two-column reading layout", async ({ page }) =
     globalThis.getComputedStyle(element).gridTemplateColumns.split(" ").filter(Boolean),
   );
   expect(columns).toHaveLength(2);
-  await expect(page.locator(".record-template-sidebar")).toHaveCSS("position", "sticky");
+  const sidebar = page.locator(".record-template-sidebar");
+  await expect(sidebar).toHaveCSS("position", "static");
+  const panelHeight = await sidebar.evaluate((element) => Math.ceil(element.getBoundingClientRect().height));
+  const headerHeight = await page.locator(".site-header").evaluate((element) => Math.ceil(element.getBoundingClientRect().height));
+  await page.setViewportSize({ width: 1440, height: panelHeight + headerHeight + 32 });
+  await expect(sidebar).toHaveCSS("position", "sticky");
 });
 
 test("WS6 record identities and derived category explanations stay source-truthful", async ({ page }) => {

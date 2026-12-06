@@ -60,6 +60,7 @@ import {
   consumeSearchOverlayOpenRequest,
   notifyRouteCommitted,
   OPEN_SEARCH_OVERLAY_EVENT,
+  ROUTE_TRANSITION_END_EVENT,
 } from "../shared/navigation-events";
 import {
   focusRouteHeading,
@@ -733,8 +734,12 @@ export function App() {
 
   useEffect(() => {
     if (viewState.view !== "catalog-detail" || routeScopePending) return;
+    window.addEventListener(ROUTE_TRANSITION_END_EVENT, restoreSavedRouteFocus);
     const frame = window.requestAnimationFrame(restoreSavedRouteFocus);
-    return () => window.cancelAnimationFrame(frame);
+    return () => {
+      window.removeEventListener(ROUTE_TRANSITION_END_EVENT, restoreSavedRouteFocus);
+      window.cancelAnimationFrame(frame);
+    };
   }, [routeScopePending, viewState]);
 
   return (

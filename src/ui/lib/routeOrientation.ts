@@ -38,10 +38,10 @@ export function restoreSavedRouteFocus(): void {
   const key = getNavigationKey();
   const id = returnFocusIds.get(key);
   const element = id ? document.getElementById(id) : null;
-  if (!element) return;
+  if (!element || element.closest("[inert]")) return;
   window.scrollTo({ top: scrollPositions.get(key), behavior: "auto" });
   element.focus({ preventScroll: true });
-  returnFocusIds.delete(key);
+  if (document.activeElement === element) returnFocusIds.delete(key);
 }
 
 export function restoreScrollPosition(): boolean {

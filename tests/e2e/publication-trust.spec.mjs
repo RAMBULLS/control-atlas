@@ -172,6 +172,10 @@ for (const width of [1440, 390]) {
     await expect(ruleSearch).toHaveValue("V-253266");
     await expect(release).toHaveValue("V2R11");
     await expect(rule).toBeFocused();
+    await rule.press("Enter");
+    await expect(page.getByRole("heading", { name: "V-253266", exact: true, level: 1 })).toBeVisible();
+    await page.goBack();
+    await expect(rule).toBeFocused();
     await page.getByRole("link", { name: "Back to benchmarks" }).click();
     await expect(search).toHaveValue("Windows 11");
     await expect(windows).toBeVisible();
@@ -209,6 +213,9 @@ test("Compare, templates and journeys appear only where governed data supports t
 
   // A publication with no published crosswalk, journey or citing template offers none.
   await open(page, "/#/library/publication/nist-ai-rmf");
+  await page.locator(".catalog-about-disclosure", {
+    has: page.locator('[data-publication-about="nist-ai-rmf"]'),
+  }).locator("summary").press("Enter");
   await expect(page.getByRole("region", { name: "Work with it" })).toHaveCount(0);
   // Its authority record states no basis document, only the recorded note.
   const basis = page.getByRole("region", { name: "Recorded policy basis" });

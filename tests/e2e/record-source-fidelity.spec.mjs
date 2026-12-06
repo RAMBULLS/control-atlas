@@ -19,6 +19,36 @@ const roleRecords = [
   ["implementation_artifact", "/#/record/nist-zt/SP180035-E1B1"],
 ];
 
+test("NIST IA-5 discussion links to verified controls in the same publication", async ({ page }) => {
+  await openRecord(page, "/#/record/nist-800-53/IA-5");
+  const discussion = page.locator('[data-source-field="discussion"]');
+  for (const id of ["PL-4", "PS-6", "AC-3", "AC-6", "SC-28"]) {
+    await expect(discussion.getByRole("link", { name: id, exact: true })).toHaveAttribute("href", `#/record/nist-800-53/${id}`);
+  }
+  await expect(discussion).not.toContainText("](#");
+  const reference = discussion.getByRole("link", { name: "PL-4", exact: true });
+  await reference.focus();
+  await expect(reference).toBeFocused();
+  await reference.press("Enter");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("NIST PL-4");
+  await page.goBack();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("NIST IA-5");
+  await expect(reference).toBeVisible();
+});
+
+test("DoD capability text reflows while retaining paragraph text and publisher identity", async ({ page }) => {
+  for (const viewport of [{ width: 1366, height: 768 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(viewport);
+    await openRecord(page, "/#/record/dod-zt/CAP-1-3");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^CAP-1-3 — (?:1\.3 )?Multi-Factor Authentication/);
+    const paragraph = page.locator('#section-description .source-text-blocks > p').first();
+    await expect(paragraph).toHaveCSS("white-space", "normal");
+    expect(await paragraph.textContent()).toContain("resources.");
+    await expect(page.locator(".record-template-sidebar .record-source-facts").first()).toContainText("Department of Defense Chief Information Officer");
+    expect(await page.locator("html").evaluate((root) => root.scrollWidth)).toBeLessThanOrEqual(viewport.width);
+  }
+});
+
 test("FedRAMP records render the exact publisher bullet lists and incident note", async ({ page }) => {
   const catalog = JSON.parse(readFileSync("data/fedramp-2026-catalog.json", "utf8"));
   for (const width of [390, 1440]) {

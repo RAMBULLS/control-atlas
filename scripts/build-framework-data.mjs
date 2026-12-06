@@ -17,6 +17,7 @@ import {
   buildSourceTextPresentation,
   isValidSourceTextPresentation,
 } from "../src/shared/source-text-presentation.mjs";
+import { attachNistControlReferences } from "../src/shared/nist-control-references.mjs";
 import { writeJsonAtomically } from "./lib/write-json-atomically.mjs";
 import { restoreDisaHistory } from "./lib/disa-record-history.mjs";
 import { restoreDisaMapCitations } from "./lib/disa-map-citations.mjs";
@@ -3877,6 +3878,7 @@ export function buildFrameworkData({ generatedDirectory = DEFAULT_GENERATED } = 
   // artifact past the 20 MiB budget in scripts/check-data-size.mjs.
   // Stripped here, before the collections are compared with what is
   // already on disk, so an unchanged build keeps its generated_at.
+  attachNistControlReferences(graph.nodes);
   const strippedGraphNodes = graph.nodes.map(stripDeadNodeFields);
   const emittedNodes = strippedGraphNodes.map(
     ({ ancestor_path, ...node }) => node,

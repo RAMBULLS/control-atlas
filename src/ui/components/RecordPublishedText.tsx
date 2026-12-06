@@ -5,6 +5,7 @@ import { translateMicrosoftZtCategory } from "../../shared/microsoft-zt-category
 import { parseControlContext } from "../../shared/record-control-context.mjs";
 import { isValidSourceTextPresentation } from "../../shared/source-text-presentation.mjs";
 import { formatSourceDate } from "../lib/sourcePresentation";
+import { AppLink, type AppNavigate } from "./AppLink";
 import { Button } from "./lsm";
 import { copyText, formatRelationshipLabel } from "../lib/pagePrimitives";
 
@@ -37,6 +38,10 @@ export type PublisherCitationEntry = { title: string; url: string };
  * as a key no reader can follow.
  */
 const PublisherCitationContext = createContext<Record<string, PublisherCitationEntry>>({});
+const PublisherControlReferenceContext = createContext<{
+  targets: Record<string, string>;
+  onNavigate?: AppNavigate;
+}>({ targets: {} });
 
 export function PublisherCitationProvider(props: { citations: Record<string, PublisherCitationEntry>; children: ReactNode }) {
   return <PublisherCitationContext.Provider value={props.citations}>{props.children}</PublisherCitationContext.Provider>;
@@ -81,7 +86,14 @@ function PublisherCitation(props: { citationKey: string }) {
 
 const ODP_PATTERN = /\[(?:Assignment|Selection)[^\]]*\]/g;
 
-const PUBLISHER_INLINE_PATTERN = /(`[^`\n]+`|\*\*[^*\n]+\*\*|\[[^\]]+\]\(https?:\/\/[^)\s]+\)|\(Citation:\s*[^)]+\)|\[(?:Assignment|Selection)[^\]]*\])/g;
+const PUBLISHER_INLINE_PATTERN = /(`[^`\n]+`|\*\*[^*\n]+\*\*|\[[^\]\n]+\]\((?:https?:\/\/[^)\s]+|#[a-zA-Z0-9][a-zA-Z0-9.-]*)\)|\(Citation:\s*[^)]+\)|\[(?:Assignment|Selection)[^\]]*\])/g;
+
+function PublisherControlReference({ anchor, label }: { anchor: string; label: string }) {
+  const { targets, onNavigate } = useContext(PublisherControlReferenceContext);
+  const node = targets[anchor.toLowerCase()];
+  if (typeof node !== "string" || !onNavigate) return label;
+  return <AppLink onNavigate={onNavigate} patch={{ node }} view="library-detail">{label}</AppLink>;
+}
 
 function renderOdpText(text: string): ReactNode {
   if (!text) return text;
@@ -119,6 +131,10 @@ function renderPublisherInlineText(text: string): ReactNode {
     const link = part.match(/^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/);
     if (link) {
       return <a href={link[2]} key={`link-${index}`} rel="noopener noreferrer" target="_blank">{link[1]}</a>;
+    }
+    const localReference = part.match(/^\[([^\]\n]+)\]\(#([a-zA-Z0-9][a-zA-Z0-9.-]*)\)$/);
+    if (localReference) {
+      return <PublisherControlReference anchor={localReference[2]} key={`control-ref-${index}`} label={localReference[1]} />;
     }
     const citation = part.match(/^\(Citation:\s*([^)]+)\)$/);
     if (citation) {
@@ -456,6 +472,7 @@ export function RecordPublishedText(props: {
   claimOrigin?: string;
   headingLevel?: 2 | 3;
   limit?: number;
+  onNavigate?: AppNavigate;
 }) {
   const visible = publishedSectionsWithContent(props.sections, props.metadata);
   const shown = typeof props.limit === "number" ? visible.slice(0, props.limit) : visible;
@@ -463,6 +480,7 @@ export function RecordPublishedText(props: {
   const Heading = (props.headingLevel === 3 ? "h3" : "h2") as "h2" | "h3";
   return (
     <PublisherCitationContext.Provider value={props.metadata.citations || {}}>
+    <PublisherControlReferenceContext.Provider value={{ targets: props.metadata.publisher_control_references || {}, onNavigate: props.onNavigate }}>
     <div
       className="record-official-text"
       data-claim-origin={props.claimOrigin}
@@ -480,6 +498,7 @@ export function RecordPublishedText(props: {
         </section>
       ))}
     </div>
+    </PublisherControlReferenceContext.Provider>
     </PublisherCitationContext.Provider>
   );
 }

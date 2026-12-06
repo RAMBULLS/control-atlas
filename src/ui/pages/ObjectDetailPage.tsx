@@ -216,11 +216,12 @@ export function ObjectDetailPage(props: {
   });
   const exploreRelatedItems = buildExploreRelatedPivots({ tags: governedTaxonomyTags, connectionGroups: visibleConnectionGroups });
   const isTechnicalRule = ["stig_rule", "srg_requirement"].includes(presentation.record_type);
+  const isDoDCapability = document.catalog_id === "dod-zt" && presentation.record_type === "zt_capability";
   // The benchmark and publisher already frame a finding. Keep its H1 to the
   // native identifier without changing qualified identities in search/Atlas.
   const recordHeading = isTechnicalRule && !identityPresentation.stableIdIsGenerated
     ? String(node.metadata?.publisher_item_id || itemId).trim() || recordIdentity
-    : recordIdentity;
+    : isDoDCapability && publishedName ? `${itemId} — ${publishedName}` : recordIdentity;
   // Publication metadata belongs to the rail. Keep the publisher fields intact in the data.
   const overviewFields = presentation.metadata_facts.filter((field: string) => !field.startsWith("benchmark_"));
   const sectionNavItems: Array<{ id: string; label: string }> = [];
@@ -274,14 +275,14 @@ export function ObjectDetailPage(props: {
   };
 
   return (
-    <section className="detail-page record-template ca-record-page" data-page-role={presentation.page_role} data-record-content={state.node} data-record-commit={recordCommitToken(bundle.runtime)} data-record-context-ready={bundle.recordContextReady ? "true" : "false"} data-template="E">
+    <section className="detail-page record-template ca-record-page" data-page-role={presentation.page_role} data-record-content={state.node} data-record-commit={recordCommitToken(bundle.runtime)} data-record-context-ready={bundle.recordContextReady ? "true" : "false"} data-dod-capability={isDoDCapability || undefined} data-template="E">
       <CanonicalBreadcrumb bundle={bundle} nodeId={node.id} recordLabel={recordHeading} />
       <div className="record-template-grid ca-record-layout">
         <header className={`record-title-block${identityPresentation.stableIdIsGenerated ? " record-title-block--generated" : ""}`}
           data-route-primary-header="true" data-route-primary-copy="true">
           <div className="ca-record-heading">
             <h1><AcronymText>{recordHeading}</AcronymText></h1>
-            {publishedName ? <p className="record-official-name"><AcronymText>{publishedName}</AcronymText></p> : null}
+            {publishedName && !isDoDCapability ? <p className="record-official-name"><AcronymText>{publishedName}</AcronymText></p> : null}
             {identityPresentation.stableIdIsGenerated ? <p className="record-identity-context"><AcronymText>{identityPresentation.context}</AcronymText></p> : null}
             {lifecycleStatus !== "active" ? <p className="record-identity-context" data-record-lifecycle={lifecycleStatus}>
               <Badge tone="warning">{displayNameFor("lifecycle_status", lifecycleStatus)}</Badge>
@@ -334,7 +335,7 @@ export function ObjectDetailPage(props: {
             <h2>Source identity unavailable</h2><p>Can't confirm which publisher this came from, so it isn't shown as official yet.</p>
           </section> : missingSourceFields.length ? <section className="notice" data-record-source-error role="alert">
             <h2>Unable to load published text</h2><p>The published text for this record did not load.</p>
-          </section> : <RecordPublishedText claimOrigin={claimOrigin} metadata={sourceMetadata} sections={presentation.sections} />}
+          </section> : <RecordPublishedText claimOrigin={claimOrigin} metadata={sourceMetadata} onNavigate={onNavigate} sections={presentation.sections} />}
           {!missingSourceFields.length && !hasPublishedSectionContent ? <section className="record-source-absence" data-record-section="publisher-absence">
             <h2>Publisher description</h2><p>The publisher did not publish a separate description for this {sentenceCaseKind(kind)}.</p>
           </section> : null}

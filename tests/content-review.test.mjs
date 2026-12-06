@@ -379,7 +379,7 @@ test('about page explains the work, source limits, and ways to contribute', () =
 test('selected Guides use a knowledge-base article instead of a card stack', () => {
   const guidesPage = readFileSync('src/ui/pages/PlaybooksPage.tsx', 'utf8');
   assert.match(guidesPage, /data-page-template="knowledge-base"/);
-  assert.match(guidesPage, /Guide contents and source/);
+  assert.match(guidesPage, /aria-label="Guide contents"/);
   assert.match(guidesPage, />When it matters</);
   assert.match(guidesPage, />What this means</);
   assert.match(guidesPage, />Official references</);

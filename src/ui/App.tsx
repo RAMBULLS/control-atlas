@@ -234,6 +234,7 @@ function routeTransitionScope(state: ViewState): string {
 
 export function App() {
   const [location, setLocation] = useState(readHashLocation);
+  const pushNavigationRef = useRef(false);
   const routerNavigate = useCallback(
     (to: string, options?: { replace?: boolean }) => {
       const hash = `#${to.startsWith("/") ? to : `/${to}`}`;
@@ -314,7 +315,9 @@ export function App() {
   }, [chromeReady, viewState.view]);
 
   useEffect(() => {
-    const syncLocation = () => {
+    const syncLocation = (event: Event) => {
+      // Back/Forward can interrupt a push before its heading receives focus.
+      if (event.type === "popstate") pushNavigationRef.current = false;
       closeOverlays();
       const nextLocation = readHashLocation();
       const nextState = parseHashLocation(nextLocation.pathname, nextLocation.search);
@@ -630,8 +633,6 @@ export function App() {
       window.removeEventListener(OPEN_SEARCH_OVERLAY_EVENT, onOpenSearchOverlay);
     };
   }, [openSearchOverlay]);
-
-  const pushNavigationRef = useRef(false);
 
   function navigate(
     nextView: ViewState["view"],

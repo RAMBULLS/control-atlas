@@ -25,6 +25,15 @@ const NON_LEAF_NODE_TYPES = PUBLICATION_NON_LEAF_NODE_TYPES;
 
 type CatalogState = Extract<ViewState, { view: "catalog-detail" }>;
 
+function stigProductSearchText(value: string) {
+  return value
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/\brhel\b/g, "red hat enterprise linux")
+    .replace(/ (?:stig|security technical implementation guide)$/, "");
+}
+
 export function CatalogDetailPage(props: {
   bundle: RuntimeBundle;
   state: CatalogState;
@@ -131,14 +140,18 @@ export function CatalogDetailPage(props: {
           (record: any) => record.metadata?.family === name,
         ).length,
       }));
-  const filteredTierGroups = query && !state.family
-    ? tierGroups.filter((group) => group.name.toLowerCase().includes(query))
+  const isStig = catalog.id === "disa-stig";
+  const tierQuery = isStig ? stigProductSearchText(query) : query;
+  const filteredTierGroups = tierQuery && !state.family
+    ? tierGroups.filter((group) => {
+        const name = isStig ? stigProductSearchText(group.name) : group.name.toLowerCase();
+        return name.includes(tierQuery) || group.name.toLowerCase().includes(query);
+      })
     : tierGroups;
   const showTierBrowser =
     families.length > 1 &&
     !state.family &&
     (publishedGroups.length > 0 || (state.browseAll !== "true" && !query));
-  const isStig = catalog.id === "disa-stig";
   const stigBenchmarks = isStig && showTierBrowser;
   const listingTitle = isStig
     ? (stigBenchmarks ? "STIG benchmarks" : "STIG rules")
@@ -261,6 +274,7 @@ export function CatalogDetailPage(props: {
                     onClick={() =>
                       update({
                         family: group.name,
+                        query: stigBenchmarks ? "" : state.query,
                         browseAll: "true",
                         page: "",
                       })

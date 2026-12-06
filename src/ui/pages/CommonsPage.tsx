@@ -128,6 +128,7 @@ export function CommonsPage(props: {
   const switchView = (viewMode: string) => update({ viewMode: viewMode === "map" ? "map" : "list" });
   const renderFacets = (scope: "desktop" | "mobile") => (
     <div className="workspace-facet-controls" data-facet-set="collection,type,owner">
+      {activeFilters.length ? <button className="workspace-clear-filters" onClick={() => update({ collection: "", owner: "", resourceType: "" })} type="button">Clear all filters</button> : null}
       <CheckboxFacet
         label="Collection"
         onChange={(collection) => update({ collection, showAll: collection ? "true" : state.showAll })}
@@ -157,7 +158,6 @@ export function CommonsPage(props: {
         options={owners.map((owner) => ({ label: owner, value: owner }))}
         value={state.owner}
       />
-      {activeFilters.length ? <button className="workspace-clear-filters" onClick={() => update({ collection: "", owner: "", resourceType: "" })} type="button">Clear all filters</button> : null}
     </div>
   );
 

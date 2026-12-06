@@ -14,6 +14,62 @@ const RESOURCE_ALIASES = new Map([
   ["nisp emass", "service-dcsa-nisp-emass"],
 ]);
 
+// Whole publication names and explicitly scoped tasks only. A topic mention
+// within a longer query should continue through ordinary records search.
+/** @type {Array<[RegExp, Array<[string, string?, string?]>]>} */
+const PUBLICATION_QUERIES = [
+  [/^(?:nist )?(?:sp )?800[- ]53(?: rev\.? ?5)?$/, [["nist-800-53"], ["nist-800-53a"]]],
+  [/^(?:nist )?(?:sp )?800[- ]53a(?: rev\.? ?5)?$|^assessment procedures?$/, [["nist-800-53a"]]],
+  [/^(?:nist )?(?:sp )?800[- ]171$/, [["nist-800-171"], ["nist-800-171-rev2"]]],
+  [/^(?:nist )?(?:sp )?800[- ]171 rev\.? ?3$/, [["nist-800-171"]]],
+  [/^(?:nist )?(?:sp )?800[- ]171 rev\.? ?2$/, [["nist-800-171-rev2"]]],
+  [/^ac$/, [["nist-800-53", "Access Control"], ["nist-800-53a", "Access Control"]]],
+  [/^(?:nist )?csf(?: 2(?:\.0)?)?$|^nist cybersecurity framework(?: 2\.0)?$/, [["csf-2"], ["nist-csf-1.1"]]],
+  [/^(?:nist )?csf 1\.1$/, [["nist-csf-1.1"]]],
+  [/^(?:mitre )?att&ck$/, [["mitre-attack"], ["mitre-attack-ics"]]],
+  [/^rmf$|^(?:nist )?(?:sp )?800[- ]37(?: rev\.? ?2)?$/, [["nist-800-37"]]],
+  [/^(?:disa )?srg$/, [["disa-srg"]]],
+  [/^(?:disa )?stigs?$/, [["disa-stig"]]],
+  [/^(?:(?:microsoft )?windows 11)(?: stig| security technical implementation guide)?$/, [["disa-stig", "", "Windows 11"]]],
+  [/^(?:(?:microsoft )?windows server 2022)(?: stig| security technical implementation guide)?$/, [["disa-stig", "", "Windows Server 2022"]]],
+  [/^(?:rhel|red hat enterprise linux) 9(?: stig| security technical implementation guide)?$/, [["disa-stig", "", "Red Hat Enterprise Linux 9"]]],
+  [/^zero trust$/, [["nist-zt"], ["dod-zt"]]],
+  [/^cui$/, [["cui-policy"], ["nist-800-171"]]],
+  [/^fedramp moderate$/, [["fedramp-rev5", "", "MODERATE"]]],
+  [/^cmmc level 2$/, [["cmmc-2", "", "LEVEL-2"]]],
+  [/^cmmc$/, [["cmmc-2"]]],
+  [/^(?:fips )?199$/, [["fips-199"]]],
+];
+
+/**
+ * @param {string} query
+ * @param {ReadonlyArray<{id: string, name?: string}>} catalogs
+ * @returns {{id: string, name: string, family: string, query: string}[]}
+ */
+export function searchPublicationDestinations(query, catalogs) {
+  const normalized = normalizeQuery(query);
+  const choice = PUBLICATION_QUERIES.find(([pattern]) => pattern.test(normalized));
+  if (!choice) return [];
+  const destinations = [];
+  for (const [id, family = "", term = ""] of choice[1]) {
+    const catalog = catalogs.find((item) => item.id === id);
+    if (catalog) destinations.push({ id, name: catalog.name || "", family, query: term });
+  }
+  return destinations;
+}
+
+/**
+ * @param {{id: string, family: string, query: string}} publication
+ */
+export function publicationSearchPatch(publication) {
+  return {
+    catalog: publication.id,
+    family: publication.family,
+    query: publication.query,
+    browseAll: publication.family || publication.query ? "true" : "",
+  };
+}
+
 /**
  * Normalize a search query for exact whole-phrase alias matching.
  *
@@ -26,6 +82,7 @@ function normalizeQuery(query) {
   }
   return query
     .trim()
+    .replace(/[‐‑‒–—−]/g, "-")
     .replace(/\s+/g, " ")
     .toLowerCase()
     .replace(/\?$/, "")

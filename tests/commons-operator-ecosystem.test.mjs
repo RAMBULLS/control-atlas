@@ -25,6 +25,13 @@ test("compact resource results carry the reviewed access note for NISP eMASS", (
   assert.equal(Object.hasOwn(tool, "publicAccessNotes"), false);
 });
 
+test("eMASS leads with the authorized service while the named client stays discoverable", () => {
+  assert.equal(searchDirectoryResources(index.documents, "eMASS")[0]?.id, "service-dcsa-nisp-emass");
+  assert.equal(searchDirectoryResources(index.documents, "MITRE eMASS client")[0]?.id, "tool-mitre-emass-client");
+  const tools = index.documents.filter((resource) => resource.id === "tool-mitre-emass-client");
+  assert.equal(searchDirectoryResources(tools, "eMASS")[0]?.id, "tool-mitre-emass-client");
+});
+
 test("all 79 master candidates have one evidence-backed disposition", () => {
   assert.equal(master.candidates.length, 79);
   assert.equal(master.candidates.filter((candidate) => candidate.finalDisposition === "accepted").length, 78);

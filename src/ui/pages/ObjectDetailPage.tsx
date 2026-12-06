@@ -312,7 +312,7 @@ export function ObjectDetailPage(props: {
   // findings). Showing it elsewhere presented an ingestion timestamp as a
   // publisher-declared date on records the publisher never dated.
   const showsBenchmarkFacts = presentation.metadata_facts.includes("benchmark_status_date");
-  const publicationLabel = String(node.metadata?.benchmark_short_title || benchmarkTitle || sourcePublicationName)
+  const publicationLabel = String(benchmarkTitle || node.metadata?.benchmark_short_title || sourcePublicationName)
     .replace(/Security Technical Implementation Guide/g, "STIG");
   const benchmarkParent = [...displayPath].reverse().find((entry) => entry.node_type === "benchmark" && bundle.runtime.getNode(entry.id));
   const publicationScope = { catalog: document.catalog_id, ...(benchmarkTitle && family ? { family } : {}) };
@@ -519,16 +519,39 @@ export function ObjectDetailPage(props: {
           data-displayed-trace={displayedTrace.map((entry) => entry.id).join(">")}
           ref={sidebarRef}
         >
+          <RecordRailSection icon={<IconBook2 size={20} />} id="in-this-publication" key={`${node.id}:publication`} title="In this publication">
+            <p className="record-rail-publication-name">{catalog ? publicationLabel : sourcePublicationName}</p>
+            <dl className="record-source-detail-facts">
+              {showsBenchmarkFacts && node.metadata?.benchmark_version
+                ? <div><dt>Version</dt><dd>{node.metadata.benchmark_version}</dd></div>
+                : source?.version ? <div><dt>Version</dt><dd>{source.version}</dd></div> : null}
+              <div><dt>Status</dt><dd>{sourceLifecycleDisplayName(source?.lifecycle_status)}</dd></div>
+            </dl>
+            {catalog ? (
+              <ul className="record-rail-nav-list">
+                {benchmarkParent ? <li><AppLink onNavigate={onNavigate} {...publicationDestination}>View publication</AppLink></li> : null}
+                {benchmarkRules ? null : <li><AppLink onNavigate={onNavigate} patch={{ ...publicationScope, browseAll: "true" }} view="catalog-detail">Browse all {catalogProfile.recordLabel || "records"}</AppLink></li>}
+              </ul>
+            ) : null}
+          </RecordRailSection>
+          {actions.atlas.rail ? <RecordRailSection accent icon={<IconBolt size={20} />} id="do-more" key={`${node.id}:actions`} title="Do more">
+            <ul className="record-rail-nav-list">
+              <li><AppLink onNavigate={onNavigate} {...atlasDestination}>View in Atlas</AppLink></li>
+            </ul>
+          </RecordRailSection> : null}
+          {exploreRelatedItems.length ? <RecordRailSection icon={<IconCompass size={20} />} id="explore-related" key={`${node.id}:explore`} title="Explore related">
+            <ul className="record-rail-nav-list">{exploreRelatedItems.map((item) => <li key={item.key}>
+              {item.href ? <RecordJumpButton targetId={item.href.slice(1)}>{item.label}</RecordJumpButton>
+                : <AppLink onNavigate={onNavigate} patch={item.patch} view="search">{item.label}</AppLink>}
+            </li>)}</ul>
+          </RecordRailSection> : null}
           <RecordRailSection icon={<IconInfoCircle size={20} />} id="about-this-record" key={`${node.id}:about`} title="About this record">
             <dl className="record-source-facts">
               <div><dt>Record type</dt><dd>{kind}</dd></div>
               {publisherName ? <div><dt>Publisher</dt><dd>{publisherName}</dd></div> : null}
-              {benchmarkTitle ? <div><dt>Benchmark</dt><dd>{benchmarkTitle}</dd></div> : null}
               {benchmarkRules && node.metadata?.publisher_item_id ? <div><dt>Benchmark ID</dt><dd>{node.metadata.publisher_item_id}</dd></div> : null}
-              {showsBenchmarkFacts && node.metadata?.benchmark_version ? <div><dt>Version</dt><dd>{node.metadata.benchmark_version}</dd></div> : null}
               {showsBenchmarkFacts && !deferPublicationFacts && node.metadata?.benchmark_status_date ? <div><dt>Benchmark date</dt><dd>{formatSourceDate(node.metadata.benchmark_status_date)}</dd></div> : null}
-              {!deferPublicationFacts ? <div><dt>Publication</dt><dd>{sourcePublicationName}{source?.version ? ` · ${source.version}` : ""}</dd></div> : null}
-              <div><dt>Status</dt><dd>{sourceLifecycleDisplayName(source?.lifecycle_status)}</dd></div>
+              {!deferPublicationFacts ? <div><dt>Publication</dt><dd>{sourcePublicationName}</dd></div> : null}
               <div><dt>{sourceFreshness.label}</dt><dd>{sourceFreshness.dateTime ? <time dateTime={sourceFreshness.dateTime}>{sourceFreshness.value}</time> : sourceFreshness.value}</dd></div>
             </dl>
             {deferPublicationFacts ? (
@@ -542,26 +565,17 @@ export function ObjectDetailPage(props: {
               </details>
             ) : source?.id ? <AppLink onNavigate={onNavigate} patch={{ source: source.id }} view="sources">View source details</AppLink> : null}
             <TagExplanations tags={governedTaxonomyTags} />
+            {actions.atlas.rail ? (
+              <ul className="record-rail-nav-list">
+                <li><a href="https://github.com/rambulls/control-atlas/issues/new?template=report-broken-link.yml" rel="noopener noreferrer" target="_blank">Report an issue <IconExternalLink aria-hidden="true" size={13} /></a></li>
+              </ul>
+            ) : null}
           </RecordRailSection>
-          {catalog ? <RecordRailSection icon={<IconBook2 size={20} />} id="in-this-publication" key={`${node.id}:publication`} title="In this publication">
-            <p className="record-rail-publication-name">{publicationLabel}</p>
+          {!actions.atlas.rail ? <RecordRailSection accent icon={<IconBolt size={20} />} id="do-more" key={`${node.id}:maintenance`} title="Do more">
             <ul className="record-rail-nav-list">
-              <li><AppLink onNavigate={onNavigate} {...publicationDestination}>View publication</AppLink></li>
-              {benchmarkRules ? null : <li><AppLink onNavigate={onNavigate} patch={{ ...publicationScope, browseAll: "true" }} view="catalog-detail">Browse all {catalogProfile.recordLabel || "records"}</AppLink></li>}
-            </ul>
-          </RecordRailSection> : null}
-          {exploreRelatedItems.length ? <RecordRailSection icon={<IconCompass size={20} />} id="explore-related" key={`${node.id}:explore`} title="Explore related">
-            <ul className="record-rail-nav-list">{exploreRelatedItems.map((item) => <li key={item.key}>
-              {item.href ? <RecordJumpButton targetId={item.href.slice(1)}>{item.label}</RecordJumpButton>
-                : <AppLink onNavigate={onNavigate} patch={item.patch} view="search">{item.label}</AppLink>}
-            </li>)}</ul>
-          </RecordRailSection> : null}
-          <RecordRailSection accent icon={<IconBolt size={20} />} id="do-more" key={`${node.id}:actions`} title="Do more">
-            <ul className="record-rail-nav-list">
-              {actions.atlas.rail ? <li><AppLink onNavigate={onNavigate} {...atlasDestination}>View in Atlas</AppLink></li> : null}
               <li><a href="https://github.com/rambulls/control-atlas/issues/new?template=report-broken-link.yml" rel="noopener noreferrer" target="_blank">Report an issue <IconExternalLink aria-hidden="true" size={13} /></a></li>
             </ul>
-          </RecordRailSection>
+          </RecordRailSection> : null}
         </aside>
       </div>
     </section>

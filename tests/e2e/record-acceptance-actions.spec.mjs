@@ -293,14 +293,16 @@ test("Microsoft Zero Trust assessment categories show in English, never French",
   await expect(page.locator("main")).not.toContainText("SSO et accès conditionnel");
 });
 
-test("a baseline sidebar does not show a Version or Benchmark date it never earned", async ({ page }) => {
+test("a baseline distinguishes publication context from provenance and does not invent a benchmark date", async ({ page }) => {
   await openRecord(page, "/#/record/fedramp-rev5/HIGH");
-  const about = page.locator("aside.record-template-sidebar");
+  const rail = page.locator("aside.record-template-sidebar");
+  await expect(rail.locator("[data-rail-section]").first()).toHaveAttribute("data-rail-section", "in-this-publication");
+  await expect(rail.locator('[data-rail-section="in-this-publication"]')).toContainText("Status");
+  const about = rail.locator('[data-rail-section="about-this-record"]');
   await expect(about).not.toContainText("Benchmark date");
   await expect(about).not.toContainText("Version");
   // The facts a baseline DOES earn stay.
   await expect(about).toContainText("Publication");
-  await expect(about).toContainText("Status");
 });
 
 test("a real STIG benchmark still shows its publisher status date, formatted as a date", async ({ page }) => {

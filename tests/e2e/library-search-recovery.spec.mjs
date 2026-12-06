@@ -38,6 +38,48 @@ test("global Search suggests the evidence matrix from Atlas", async ({ page }) =
   expect(new URLSearchParams(new URL(page.url()).hash.split("?")[1]).get("q")).toBe("evidence matrix");
 });
 
+test("global Search opens a unique exact ID and keeps ambiguous controls as choices", async ({ page }) => {
+  await open(page, "/#/library");
+  await page.getByRole("button", { name: "Open search" }).click();
+  const dialog = page.getByRole("dialog", { name: "Search Control Atlas" });
+  const input = dialog.getByRole("searchbox");
+  await input.fill("V-253254");
+  await expect(dialog.getByRole("link", { name: /Open DISA Microsoft Windows 11 V-253254/ })).toBeVisible();
+  await expect(dialog.getByRole("link", { name: "Search Library records" })).toBeVisible();
+  await input.press("Enter");
+  await expect(page).toHaveURL(/#\/record\/disa-stig\/V-253254/);
+
+  await page.getByRole("button", { name: "Open search" }).click();
+  await input.fill("AC-2(1)");
+  await expect(dialog.locator('a[href^="#/record/nist-800-53/"]')).toHaveCount(1);
+  await expect(dialog.locator('a[href^="#/record/nist-800-53a/"]')).toHaveCount(1);
+  await input.press("Enter");
+  await expect(page).toHaveURL(/#\/library\?q=/);
+});
+
+test("Library publication choice survives the Map, a copied URL and Back from a record", async ({ page }) => {
+  await open(page, "/#/library?q=AC-2");
+  const groups = page.getByRole("navigation", { name: "Group results by publication" });
+  await groups.getByRole("button", { name: "Group by publication" }).click();
+  await expect(groups.getByRole("button", { name: /All results/ })).toBeVisible();
+  await expect(page).toHaveURL(/publicationGroup=nist-800-53/);
+  const listUrl = page.url();
+  const record = page.locator("#library-results a[href^='#/record/nist-800-53/']").first();
+  await expect(record).toBeVisible();
+  await record.press("Enter");
+  await page.goBack();
+  await expect(page).toHaveURL(listUrl);
+  await expect(record).toBeVisible();
+  await page.getByRole("button", { name: "Map", exact: true }).click();
+  await expect(page).toHaveURL(/view=map/);
+  await expect(page.locator(".workspace-result-count")).toContainText("matches mapped");
+  await page.reload();
+  await waitForAppReady(page);
+  await page.getByRole("button", { name: "List", exact: true }).click();
+  await expect(page).toHaveURL(listUrl);
+  await expect(groups.getByRole("button", { pressed: true, name: /NIST.*800-53/ })).toHaveCount(1);
+});
+
 test("Library waits for its own index instead of announcing a previous route's results", async ({ page }) => {
   await open(page, "/#/record/nist-800-53/AC-2");
   let held = false;

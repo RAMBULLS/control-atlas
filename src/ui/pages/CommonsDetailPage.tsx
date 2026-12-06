@@ -216,11 +216,9 @@ export function CommonsDetailPage({ bundle, viewState, onNavigate }: Props) {
           </article>
 
           <aside className="resource-detail-side">
-            <TaxonomyContext
-              onNavigate={onNavigate}
-              tags={resourceTaxonomyTags}
-            />
-
+            {accessLabel && resource.resourceType === "restricted_service" ? (
+              <dl className="resource-detail-brief"><div><dt>Access</dt><dd>{accessLabel}</dd></div></dl>
+            ) : null}
             <div className="resource-detail-toc">
               <strong>On this page</strong>
               <PageJumpNav sections={[
@@ -233,6 +231,10 @@ export function CommonsDetailPage({ bundle, viewState, onNavigate }: Props) {
                 ...(collections.length ? [{ id: "filed-under", label: "Filed under" }] : []),
               ]} />
             </div>
+            <TaxonomyContext
+              onNavigate={onNavigate}
+              tags={resourceTaxonomyTags}
+            />
             <dl className="resource-detail-brief"><div><dt>Type</dt><dd>{resourceTypeLabel(resource.resourceType)}</dd></div>{resource.maintainer && resource.maintainer !== resource.publisher ? <div><dt>Maintained by</dt><dd>{resource.maintainer}</dd></div> : null}{resource.whyIncluded ? <div><dt>Atlas context</dt><dd>{resource.whyIncluded}</dd></div> : null}</dl>
             {hasMaintenanceDetails ? <details className="resource-detail-maintenance">
               <summary>Source &amp; maintenance details</summary>

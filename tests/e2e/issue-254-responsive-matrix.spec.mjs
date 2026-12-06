@@ -98,7 +98,7 @@ test("STIG desktop composition aligns the action cluster and utility rail beside
   await expect(page.locator(".record-template-sidebar > details[data-rail-section]")).toHaveCount(4);
   await expect(page.locator('[data-rail-section="do-more"]')).toHaveClass(/ca-record-rail--actions/);
   await expect(page.locator('#section-overview dt').filter({ hasText: "Benchmark" })).toHaveCount(0);
-  await expect(page.locator('[data-rail-section="about-this-record"] dd').filter({ hasText: BENCHMARK })).toHaveCount(1);
+  await expect(page.locator('[data-rail-section="in-this-publication"] .record-rail-publication-name')).toHaveText(BENCHMARK);
   await expect(page.getByRole("link", { name: "Open in DISA", exact: true })).toHaveCount(0);
   const count = await page.locator(".record-connections .section-header > .badge").boundingBox();
   const header = await page.locator(".record-connections .section-header").boundingBox();

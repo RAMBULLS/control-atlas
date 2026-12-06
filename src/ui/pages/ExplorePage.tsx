@@ -39,7 +39,7 @@ import {
   recordPublisherName,
 } from "../lib/recordTitle";
 import type { RuntimeBundle } from "../lib/runtimeLoader";
-import { searchDestinationFor } from "../lib/searchDestinations.mjs";
+import { publicationSearchPatch, searchDestinationFor, searchPublicationDestinations } from "../lib/searchDestinations.mjs";
 import {
   connectionSummary,
   MarkedSearchText,
@@ -110,7 +110,6 @@ function taxonomyTagGroups(selected: string[]) {
 }
 
 /** Below this many results the list is scannable and the kind band is noise. */
-const GROUPING_THRESHOLD = 20;
 
 export function ExplorePage(props: {
   bundle: RuntimeBundle;
@@ -183,7 +182,7 @@ export function ExplorePage(props: {
     if (!searchStarted) return;
     const frame = window.requestAnimationFrame(() => setDetailsReady(true));
     return () => window.cancelAnimationFrame(frame);
-  }, [searchStarted, state.area, state.connectedOnly, state.filter, state.kind, state.publisher, state.query, state.sort]);
+  }, [searchStarted, state.area, state.connectedOnly, state.filter, state.kind, state.publisher, state.query, state.sort, state.groupBy, state.publicationGroup]);
 
   const baseLibraryFilters = useMemo(() => ({
     catalog_id: state.filter || undefined,
@@ -193,21 +192,36 @@ export function ExplorePage(props: {
     publisher_name: state.publisher || undefined,
   }), [connectedOnly, selectedAreaCatalogIds, state.filter, state.kind, state.publisher]);
 
-  const documents = useMemo(() => {
-    if (!searchStarted) return [];
-    return bundle.runtime.searchLibrary(state.query, {
+  const publicationGroups = useMemo(() => {
+    if (!searchStarted || state.filter) return [];
+    return bundle.runtime.getLibraryPublicationContext(state.query, {
       ...baseLibraryFilters,
       taxonomy_tag_groups: taxonomyTagGroups(state.tags),
     });
-  }, [baseLibraryFilters, bundle.runtime, searchStarted, state.query, state.tags]);
+  }, [baseLibraryFilters, bundle.runtime, searchStarted, state.filter, state.query, state.tags]);
+  const selectedPublicationGroup = state.groupBy === "publication"
+    ? publicationGroups.find((group) => group.id === state.publicationGroup)
+    : undefined;
+  const resultsFilters = useMemo(() => ({
+    ...baseLibraryFilters,
+    catalog_id: selectedPublicationGroup?.id || baseLibraryFilters.catalog_id,
+    taxonomy_tag_groups: taxonomyTagGroups(state.tags),
+  }), [baseLibraryFilters, selectedPublicationGroup, state.tags]);
+  const publicationDestinations = useMemo(
+    () => searchPublicationDestinations(state.query, runtimeCatalogs),
+    [runtimeCatalogs, state.query],
+  );
+
+  const documents = useMemo(() => {
+    if (!searchStarted) return [];
+    const matches = bundle.runtime.searchLibrary(state.query, resultsFilters);
+    return [...new Map(matches.map((item: any) => [item.id, item] as const)).values()];
+  }, [bundle.runtime, resultsFilters, searchStarted, state.query]);
 
   const resultContext = useMemo(() => {
     if (!searchStarted) return { result_count: 0, tags: {} as Record<string, number> };
-    return (bundle.runtime as any).getLibraryTagContext?.(state.query, {
-      ...baseLibraryFilters,
-      taxonomy_tag_groups: taxonomyTagGroups(state.tags),
-    }) || { result_count: documents.length, tags: {} };
-  }, [baseLibraryFilters, bundle.runtime, documents.length, searchStarted, state.query, state.tags]);
+    return (bundle.runtime as any).getLibraryTagContext?.(state.query, resultsFilters) || { result_count: documents.length, tags: {} };
+  }, [bundle.runtime, documents.length, resultsFilters, searchStarted, state.query]);
 
   /**
    * The kinds this query actually found, largest first. Corpus-wide counts
@@ -349,7 +363,7 @@ export function ExplorePage(props: {
    * left to be inferred from scrolling.
    */
   const kindGroups = useMemo(() => {
-    if (!kindContext || kindContext.result_count < GROUPING_THRESHOLD) return [];
+    if (!kindContext) return [];
     // A band chip reading zero is a dead end, so the band shows only kinds this
     // query actually found. The facet rail keeps the full, stable list.
     return kindCounts
@@ -421,6 +435,9 @@ export function ExplorePage(props: {
     : visibleResultCount < rows.length
       ? `${rows.length.toLocaleString()} results · showing ${visibleResultCount.toLocaleString()}`
       : `${rows.length.toLocaleString()} result${rows.length === 1 ? "" : "s"}`;
+  const activeViewCountLabel = state.viewMode === "map"
+    ? `${mapItems.length.toLocaleString()} of ${resultContext.result_count.toLocaleString()} matches mapped`
+    : resultCountLabel;
 
   const activeFilters = [
     state.filter && { key: "filter", label: catalogNames.get(state.filter) || state.filter },
@@ -439,6 +456,7 @@ export function ExplorePage(props: {
     connectedOnly: "",
     filter: "",
     kind: "",
+    publicationGroup: "",
     publisher: "",
     tags: [],
   });
@@ -474,6 +492,7 @@ export function ExplorePage(props: {
   );
   const renderFacets = (scope: "desktop" | "mobile") => (
     <div className="workspace-facet-controls" data-facet-set="publication,kind,area,asset_class,domain,vendor_brand,program">
+      {activeFilters.length ? <button className="workspace-clear-filters" onClick={clearFilters} type="button">Clear all filters</button> : null}
       <TypeaheadFacet
         id={`library-${scope}-publication`}
         label="Publication"
@@ -530,7 +549,6 @@ export function ExplorePage(props: {
           </label>
         </div>
       </details>
-      {activeFilters.length ? <button className="workspace-clear-filters" onClick={clearFilters} type="button">Clear all filters</button> : null}
     </div>
   );
 
@@ -634,11 +652,12 @@ export function ExplorePage(props: {
       facetLabel="Library filters"
       onClearQuery={() => {
         setQueryDraft("");
-        onNavigate("search", { query: "" });
+        onNavigate("search", { query: "", publicationGroup: "" });
       }}
       onQueryDraftChange={setQueryDraft}
       onSearch={() => {
-        onNavigate("search", { query: queryDraft.trim() });
+        const query = queryDraft.trim();
+        onNavigate("search", { query, publicationGroup: query === state.query ? state.publicationGroup : "" });
         window.requestAnimationFrame(() => {
           window.requestAnimationFrame(() => {
             document.getElementById("library-results")?.focus();
@@ -650,7 +669,7 @@ export function ExplorePage(props: {
       purpose={SITE_COPY.routes.library.purpose}
       queryDraft={queryDraft}
       renderFacets={renderFacets}
-      resultCountLabel={resultCountLabel}
+      resultCountLabel={activeViewCountLabel}
       resultsId="library-results"
       searchLabel="Filter results by ID, title, or topic"
       searchPlaceholder={SITE_COPY.product.searchPlaceholder}
@@ -671,6 +690,17 @@ export function ExplorePage(props: {
       ]}
       viewValue={state.viewMode}
     >
+      {publicationDestinations.length > 0 ? (
+        <nav aria-label="Matching publications" className="workspace-result-groups">
+          {publicationDestinations.map((publication) => (
+            <AppLink className="workspace-result-group" key={publication.id} onNavigate={onNavigate}
+              patch={publicationSearchPatch(publication)} view="catalog-detail">
+              {catalogDisplayNameFor(publication.id, publication.name)}
+              {publication.family ? <small>{publication.family}</small> : null}
+            </AppLink>
+          ))}
+        </nav>
+      ) : null}
       {!searchStarted ? (
         <section aria-labelledby="library-browse-heading" className="workspace-browse-state" data-browse-state="library">
           <h2 id="library-browse-heading">Browse the Library</h2>
@@ -722,6 +752,34 @@ export function ExplorePage(props: {
         />
       ) : (
         <>
+        {publicationGroups.length > 1 ? (
+          <nav aria-label="Group results by publication" className="workspace-result-groups">
+            <button
+              aria-pressed={state.groupBy === "publication"}
+              className="workspace-result-group"
+              onClick={() => onNavigate("search", state.groupBy === "publication"
+                ? { groupBy: undefined, publicationGroup: "" }
+                : { groupBy: "publication", publicationGroup: publicationGroups[0].id })}
+              type="button"
+            >
+              Group by publication
+            </button>
+            {state.groupBy === "publication" ? (
+              <>
+                <button aria-pressed={!selectedPublicationGroup} className="workspace-result-group"
+                  onClick={() => onNavigate("search", { publicationGroup: "" })} type="button">
+                  All results<small>{publicationGroups.reduce((total, group) => total + group.count, 0).toLocaleString()}</small>
+                </button>
+                {publicationGroups.map((group) => (
+                  <button aria-pressed={selectedPublicationGroup?.id === group.id} className="workspace-result-group"
+                    key={group.id} onClick={() => onNavigate("search", { publicationGroup: group.id })} type="button">
+                    {catalogDisplayNameFor(group.id, catalogNames.get(group.id))}<small>{group.count.toLocaleString()}</small>
+                  </button>
+                ))}
+              </>
+            ) : null}
+          </nav>
+        ) : null}
         {kindGroups.length > 1 ? (
           <nav aria-label="Result kinds" className="workspace-result-groups" data-group-count={kindGroups.length}>
             <button
@@ -730,7 +788,7 @@ export function ExplorePage(props: {
               onClick={() => onNavigate("search", { kind: "" })}
               type="button"
             >
-              All<small>{(kindContext?.result_count ?? resultContext.result_count).toLocaleString()}</small>
+              All results<small>{(kindContext?.result_count ?? resultContext.result_count).toLocaleString()}</small>
             </button>
             {kindGroups.map((kind) => (
               <button

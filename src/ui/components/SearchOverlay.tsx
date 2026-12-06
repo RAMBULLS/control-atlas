@@ -22,7 +22,7 @@ import {
   resourceTypeLabel,
 } from "../lib/resourceBrands.mjs";
 import { searchResourceDocuments } from "../lib/resourceSearch.mjs";
-import { searchDestinationFor } from "../lib/searchDestinations.mjs";
+import { publicationSearchPatch, searchDestinationFor, searchPublicationDestinations } from "../lib/searchDestinations.mjs";
 import type { RuntimeBundle } from "../lib/runtimeLoader";
 import { AppLink, shouldInterceptAppLink, type AppNavigate } from "./AppLink";
 
@@ -58,10 +58,15 @@ export function SearchOverlay(props: SearchOverlayProps) {
         communityResults: [],
         guideResults: [],
         sourceResults: [],
+        publicationResults: [],
         workTemplate: null,
+        directRecord: null,
+        matchingTags: [],
       };
     }
     const libraryResults = bundle.runtime.searchLibrary(query.trim()).slice(0, 8);
+    const directRecord = bundle.librarySearchReady ? bundle.runtime.findUniqueLibraryIdentifier(query) : null;
+    const publicationResults = searchPublicationDestinations(query, bundle.runtime.getCatalogs());
     const resourceDocuments = bundle.commonsSearchIndex?.documents || [];
     const workDestination = searchDestinationFor(query, bundle.templateRegistry?.templates, resourceDocuments);
     const commonsResults = searchResourceDocuments(
@@ -72,12 +77,10 @@ export function SearchOverlay(props: SearchOverlayProps) {
     const workResource = workDestination?.kind === "resource"
       ? resourceDocuments.find((document) => document.id === workDestination.id)
       : undefined;
-    const resourceResults = commonsResults
-      .filter((document) => document.resourceType !== "community_forum")
-      .slice(0, 4);
-    if (workResource && !resourceResults.some((document) => document.id === workResource.id)) {
-      resourceResults.push(workResource);
-    }
+    const resourceResults = [
+      ...(workResource ? [workResource] : []),
+      ...commonsResults.filter((document) => document.resourceType !== "community_forum" && document.id !== workResource?.id),
+    ].slice(0, 4);
     const communityResults = commonsResults
       .filter((document) => document.resourceType === "community_forum")
       .slice(0, 4);
@@ -106,8 +109,10 @@ export function SearchOverlay(props: SearchOverlayProps) {
 
     return {
       libraryResults,
-      resourceResults,
-      communityResults,
+      directRecord,
+      publicationResults,
+      resourceResults: directRecord ? [] : resourceResults,
+      communityResults: directRecord ? [] : communityResults,
       guideResults,
       sourceResults,
       workTemplate: workDestination?.kind === "template" ? workDestination : null,
@@ -116,6 +121,7 @@ export function SearchOverlay(props: SearchOverlayProps) {
   }, [bundle, query]);
 
   const suggestions = useMemo(() => [
+    ...results.publicationResults.map((publication) => ({ id: publication.id, kind: "publication" })),
     ...results.libraryResults.map((document: any) => ({ id: document.id, kind: "library" })),
     ...results.guideResults.map((guide) => ({ id: guide.id, kind: "guide" })),
     ...results.sourceResults.map((source: any) => ({ id: source.id, kind: "source" })),
@@ -145,6 +151,14 @@ export function SearchOverlay(props: SearchOverlayProps) {
   }
 
   function activateSuggestion(suggestion: { id: string; kind: string }) {
+    if (suggestion.kind === "publication") {
+      const publication = results.publicationResults.find((entry) => entry.id === suggestion.id);
+      if (publication) {
+        onOpenChange(false);
+        onNavigate("catalog-detail", publicationSearchPatch(publication));
+      }
+      return;
+    }
     if (suggestion.kind === "library") {
       openResult(suggestion.id);
       return;
@@ -176,6 +190,10 @@ export function SearchOverlay(props: SearchOverlayProps) {
     const highlightedSuggestion = suggestions[highlightedIndex];
     if (highlightedSuggestion) {
       activateSuggestion(highlightedSuggestion);
+      return;
+    }
+    if (results.directRecord) {
+      openResult(results.directRecord.id);
       return;
     }
     // Enter must not discard known resource matches in favor of an empty
@@ -283,12 +301,40 @@ export function SearchOverlay(props: SearchOverlayProps) {
                 <kbd>Ctrl</kbd><span>+</span><kbd>K</kbd> opens search from anywhere. <kbd>Esc</kbd> closes it.
               </p>
             </div>
-          ) : results.libraryResults.length === 0 && results.resourceResults.length === 0 && results.communityResults.length === 0 && results.guideResults.length === 0 && results.sourceResults.length === 0 && !results.workTemplate && results.matchingTags.length === 0 ? (
+          ) : suggestions.length === 0 && results.matchingTags.length === 0 ? (
             <p className="field-hint">
               No records or resources match &quot;{query.trim()}&quot;.
             </p>
           ) : (
             <div className="search-overlay-results-container space-y-4">
+              {results.publicationResults.length > 0 ? (
+                <div>
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--ca-text-muted)] mb-2 px-3">
+                    Publications
+                  </div>
+                  <ul className="search-overlay-results">
+                    {results.publicationResults.map((publication) => {
+                      const index = suggestionIndex("publication", publication.id);
+                      return (
+                        <li key={publication.id}>
+                          <AppLink
+                            className={`search-overlay-result${highlightedIndex === index ? " is-highlighted" : ""}`}
+                            id={`search-suggestion-${index}`}
+                            onFocus={() => setHighlightedIndex(index)}
+                            onMouseEnter={() => setHighlightedIndex(index)}
+                            onNavigate={onNavigate}
+                            patch={publicationSearchPatch(publication)}
+                            view="catalog-detail"
+                          >
+                            <h3 className="search-overlay-result-title">{catalogDisplayNameFor(publication.id, publication.name)}</h3>
+                            {publication.family ? <span className="search-overlay-result-meta">{publication.family}</span> : null}
+                          </AppLink>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ) : null}
               {results.matchingTags.length > 0 ? (
                 <div>
                   <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--ca-text-muted)] mb-2 px-3">
@@ -352,7 +398,7 @@ export function SearchOverlay(props: SearchOverlayProps) {
                             <span className="search-overlay-result-meta">
                               {identity.stableIdIsGenerated
                                 ? identity.context
-                                : `${publishedName ? `${publishedName} · ` : ""}${displayNameFor("object_type", document.object_type)}`}
+                                : [publishedName, publication, displayNameFor("object_type", document.object_type)].filter(Boolean).join(" · ")}
                             </span>
                             {searchPreviewText(document) ? <span className="search-overlay-result-summary">
                               <MarkedSearchText query={query} text={searchPreviewText(document)} />

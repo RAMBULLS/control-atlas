@@ -157,11 +157,11 @@ test("DISA rule and benchmark expose native identity, release, and inventory fac
   // Primary benchmark identity/version remain visible. Secondary source facts
   // move behind the owner's requested disclosure rather than disappearing.
   const about = page.locator('[data-rail-section="about-this-record"]');
-  for (const label of ["Benchmark", "Version"]) {
-    const field = about.locator("dl > div").filter({ has: page.locator("dt", { hasText: new RegExp(`^${label}$`) }) });
-    await expect(field.locator("dt")).toBeVisible();
-    await expect(field.locator("dd")).not.toBeEmpty();
-  }
+  const publication = page.locator('[data-rail-section="in-this-publication"]');
+  await expect(publication.locator(".record-rail-publication-name")).toContainText(/STIG/i);
+  const version = publication.locator("dl > div").filter({ has: page.getByText("Version", { exact: true }) });
+  await expect(version.locator("dt")).toBeVisible();
+  await expect(version.locator("dd")).not.toBeEmpty();
   const sourceDetails = about.locator("[data-record-source-details]");
   await expect(sourceDetails).not.toHaveAttribute("open", "");
   await sourceDetails.locator("summary").click();
@@ -265,9 +265,12 @@ test("finding cleanup trims repetition without removing tags, source facts, or t
       await about.locator(":scope > summary").click();
     }
     await expect(about.locator(".record-source-facts dt")).toHaveText([
-      "Record type", "Publisher", "Benchmark", "Version", "Status", "Source last checked",
+      "Record type", "Publisher", "Source last checked",
     ]);
-    await expect(about.locator(".record-source-facts")).toContainText("Microsoft Windows Server 2019 Security Technical Implementation Guide");
+    const publication = page.locator('[data-rail-section="in-this-publication"]');
+    if (width <= 768) await publication.locator(":scope > summary").press("Enter");
+    await expect(publication.locator(".record-rail-publication-name")).toContainText(/Microsoft Windows Server 2019.*STIG/);
+    await expect(publication.locator("dt")).toHaveText(["Version", "Status"]);
     const details = about.locator("[data-record-source-details]");
     await expect(details).not.toHaveAttribute("open", "");
     await expect(details.locator("dl")).toBeHidden();

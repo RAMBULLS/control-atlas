@@ -111,6 +111,8 @@ export type ViewState =
       connectedOnly: string;
       sort: string;
       viewMode: "list" | "map";
+      groupBy?: "publication";
+      publicationGroup?: string;
       collection: string;
       area: string;
       tags: string[];
@@ -492,6 +494,8 @@ export function parseViewState(search: string): ViewState {
       : "relevance",
     viewMode: params.get("view") === "map" ? "map" : "list",
     collection: "",
+    groupBy: params.get("group") === "publication" ? "publication" : undefined,
+    publicationGroup: params.get("group") === "publication" ? params.get("publicationGroup") || "" : "",
     area: params.get("area") || "",
     tags: [...new Set(params.getAll("tag").filter(Boolean))].sort(),
   };
@@ -727,6 +731,10 @@ export function serializeViewState(state: ViewState): string {
     setIfValue(params, "connectedOnly", state.connectedOnly);
     if (state.sort !== "relevance") setIfValue(params, "sort", state.sort);
     if (state.viewMode === "map") setIfValue(params, "view", "map");
+    if (state.groupBy === "publication") {
+      params.set("group", state.groupBy);
+      setIfValue(params, "publicationGroup", state.publicationGroup || "");
+    }
     setIfValue(params, "area", state.area);
     for (const tag of [...new Set(state.tags)].sort()) params.append("tag", tag);
   } else if (state.view === "catalog-detail") {

@@ -36,7 +36,7 @@ test("source register, inspector, catalog, and record use one official publicati
   await open(page, "/#/record/disa-stig/V-256609");
   await expect(page.locator("[data-record-source-identity]")).toHaveCount(0);
   const facts = page.locator(".record-template-sidebar .record-source-facts");
-  await expect(facts).toContainText("StatusActive");
+  await expect(page.locator('[data-rail-section="in-this-publication"] dl')).toContainText("StatusActive");
   await expect(facts).toContainText(/Source last checked\w{3} \d{1,2}, \d{4}/);
   await expect(facts).not.toContainText("DISA Public STIG Library");
   const sourceDetails = page.locator("[data-record-source-details]");

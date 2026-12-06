@@ -167,7 +167,7 @@ function translateLegacyAtlas(path: string, params: URLSearchParams): string {
   return node ? `/atlas/${routeSegment(node)}` : "/atlas";
 }
 
-const SEARCH_PARAMS = new Set(["q", "filter", "publisher", "kind", "connectedOnly", "sort", "view", "area", "tag"]);
+const SEARCH_PARAMS = new Set(["q", "filter", "publisher", "kind", "connectedOnly", "sort", "view", "area", "tag", "group", "publicationGroup"]);
 const CATALOG_PARAMS = new Set(["q", "family", "browseAll", "type", "area", "publisher", "lifecycle", "page", "fromGuide"]);
 const DETAIL_PARAMS = new Set<string>();
 const START_PARAMS = new Set(["goal", "context"]);

@@ -45,7 +45,7 @@ test("WS2 record template leads with qualified identity and one source action", 
   await expect(page.locator("main")).not.toContainText("Explore by context");
   await expect(page.locator("main")).not.toContainText("source-backed facets");
   await expect(discoveryTags.getByRole("link", { name: "Filter the Library by Access Control", exact: true })).toBeVisible();
-  await expect(page.locator(".record-source-facts")).toContainText("Record type");
+  await expect(page.locator('[data-rail-section="about-this-record"] .record-source-facts')).toContainText("Record type");
   await expect(page.getByRole("link", { name: OFFICIAL_SOURCE_ACTION })).toHaveCount(1);
 
   await expect(page.getByRole("heading", { name: "Requirement", level: 2 })).toBeVisible();

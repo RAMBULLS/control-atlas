@@ -17,7 +17,7 @@ import { recordIdentityPresentationFor } from "../lib/recordTitle";
 import { taxonomyTagsForRecord } from "../../shared/record-taxonomy.mjs";
 import type { RuntimeBundle } from "../lib/runtimeLoader";
 import type { ViewState } from "../lib/viewState";
-import { datasetCheckedThroughFor, publicationTrustFor } from "../lib/publicationIdentity";
+import { datasetCheckedThroughFor, formatPublicationDate, publicationTrustFor } from "../lib/publicationIdentity";
 import { publicationIdentityFor } from "../lib/sourceRegister";
 import { PublicationOverview } from "../components/PublicationOverview";
 import { inlineLabel, PUBLICATION_NON_LEAF_NODE_TYPES } from "../lib/publicationActions";
@@ -46,7 +46,7 @@ export function CatalogDetailPage(props: {
 }) {
   const { bundle, state, onNavigate, onOpenNode } = props;
   const [queryDraft, setQueryDraft] = useState(state.query);
-  useLayoutEffect(() => setQueryDraft(state.query), [state.query]);
+  useLayoutEffect(() => setQueryDraft(state.query), [state.query, state.family, state.edition]);
   const catalogs =
     bundle.catalogSummaries?.length
       ? bundle.catalogSummaries
@@ -112,6 +112,27 @@ export function CatalogDetailPage(props: {
     .getNodes({ catalog_id: catalog.id })
     .filter((record: any) => !NON_LEAF_NODE_TYPES.has(record.node_type) && !RETIRED_RECORD_TYPES.has(record.node_type));
   const publishedGroups = bundle.catalogPublishedGroups || [];
+  const isStig = catalog.id === "disa-stig";
+  const isBenchmarkCatalog = isStig || catalog.id === "disa-srg";
+  const benchmark = isBenchmarkCatalog ? publishedGroups.find((group) => group.name === state.family) : undefined;
+  const releases = benchmark?.editions || [];
+  const unrecordedCount = benchmark
+    ? benchmark.record_count - releases.reduce((total, edition) => total + edition.record_count, 0)
+    : 0;
+  const release = state.edition
+    ? releases.find((edition) => edition.version === state.edition)
+    : releases[0];
+  const unknownRelease = state.edition === "unrecorded" && unrecordedCount > 0;
+  const unavailableRelease = Boolean(benchmark && state.edition && !release && !unknownRelease);
+  const scopeFacts = release
+    ? [
+        release.version,
+        release.date ? formatPublicationDate(release.date) : "",
+        `${release.record_count.toLocaleString()} ${release.retained ? "retained " : ""}${inlineLabel(profile.recordLabel)}`,
+      ].filter(Boolean).join(" · ")
+    : unknownRelease
+      ? `Release not recorded · ${unrecordedCount.toLocaleString()} ${inlineLabel(profile.recordLabel)}`
+      : "";
   const families = [
     ...new Set(
       publishedGroups.length
@@ -120,12 +141,22 @@ export function CatalogDetailPage(props: {
     ),
   ].sort() as string[];
   const query = state.query.trim().toLowerCase();
+  const inSelectedRelease = (record: any) => {
+    if (!benchmark) return true;
+    if (unavailableRelease) return false;
+    const version = String(record.metadata?.benchmark_version || "").trim();
+    return unknownRelease ? !version : !release || version === release.version;
+  };
   const matchingRecords = records.filter(
     (record: any) =>
       (!state.family || record.metadata?.family === state.family) &&
+      inSelectedRelease(record) &&
       (!query ||
         [
           record.metadata?.item_id,
+          record.metadata?.rule_id,
+          record.metadata?.stig_id,
+          record.metadata?.vuln_id,
           record.metadata?.title,
           record.metadata?.family,
           record.description,
@@ -141,15 +172,16 @@ export function CatalogDetailPage(props: {
   const tierGroups = publishedGroups.length
     ? publishedGroups.map((group) => ({
         name: group.name,
-        count: group.record_count,
+        count: group.editions?.[0]?.record_count ?? group.record_count,
+        release: group.editions?.[0],
       }))
     : families.map((name) => ({
         name,
         count: records.filter(
           (record: any) => record.metadata?.family === name,
         ).length,
+        release: undefined,
       }));
-  const isStig = catalog.id === "disa-stig";
   const tierQuery = isStig ? stigProductSearchText(query) : query;
   const filteredTierGroups = tierQuery && !state.family
     ? tierGroups.filter((group) => {
@@ -188,13 +220,20 @@ export function CatalogDetailPage(props: {
 
   return (
     <section className="catalog-detail-page" data-visual-identity="publisher-research-library">
-      <AppLink
+      {benchmark ? <AppLink
+        className="back-link"
+        onNavigate={onNavigate}
+        patch={{ catalog: catalog.id, query: state.benchmarkQuery, fromGuide: state.fromGuide } as Partial<ViewState>}
+        view="catalog-detail"
+      >
+        <IconArrowLeft aria-hidden="true" size={17} /> Back to {tierLabelPlural}
+      </AppLink> : <AppLink
         className="back-link"
         onNavigate={onNavigate}
         view="search"
       >
         <IconArrowLeft aria-hidden="true" size={17} /> Back to Library
-      </AppLink>
+      </AppLink>}
       {originatingGuide ? (
         <AppLink
           className="back-link publication-guide-return"
@@ -213,8 +252,9 @@ export function CatalogDetailPage(props: {
         onNavigate={onNavigate}
         records={records}
         recordLabel={profile.recordLabel}
+        scopeFacts={scopeFacts}
+        scopeName={benchmark?.name}
         tierCount={families.length}
-        tierLabel={tierLabel}
         tierLabelPlural={tierLabelPlural}
         trust={trust}
       />
@@ -225,11 +265,11 @@ export function CatalogDetailPage(props: {
             <h2 id="catalog-records-title" tabIndex={-1}>
               {listingTitle}
             </h2>
-            <p>
+            {bundle.catalogRecordsReady !== false ? <p aria-live="polite">
               {showTierBrowser
-                ? `${filteredTierGroups.length} ${tierLabelPlural}`
+                ? `${filteredTierGroups.length.toLocaleString()} ${filteredTierGroups.length === 1 ? tierLabel : tierLabelPlural}`
                 : `${matchingRecords.length.toLocaleString()} matching records`}
-            </p>
+            </p> : null}
           </div>
         </div>
         <WorkbenchControlSurface
@@ -244,7 +284,24 @@ export function CatalogDetailPage(props: {
             role="search"
           >
             <div className="catalog-record-filters">
-              {families.length > 1 && !showTierBrowser ? (
+              {benchmark && (releases.length > 1 || (releases.length === 1 && unrecordedCount > 0) || unavailableRelease) ? (
+                <label className="catalog-record-filter">
+                  <span>Benchmark release</span>
+                  <select
+                    value={unavailableRelease ? "" : unknownRelease ? "unrecorded" : release?.version || ""}
+                    onChange={(event) => update({ edition: event.target.value, query: "", page: "" })}
+                  >
+                    {unavailableRelease ? <option value="" disabled>Choose a release</option> : null}
+                    {releases.map((item) => (
+                      <option key={item.version} value={item.version}>
+                        {item.version}{item.retained ? ` · ${item.record_count.toLocaleString()} retained ${inlineLabel(profile.recordLabel)}` : ""}
+                      </option>
+                    ))}
+                    {unrecordedCount > 0 ? <option value="unrecorded">Release not recorded</option> : null}
+                  </select>
+                </label>
+              ) : null}
+              {!benchmark && families.length > 1 && !showTierBrowser ? (
                 <label className="catalog-record-filter">
                   <span>{tierLabelHeading}</span>
                   <select
@@ -252,6 +309,7 @@ export function CatalogDetailPage(props: {
                     onChange={(event) =>
                       update({
                         family: event.target.value,
+                        edition: "",
                         browseAll: "true",
                         page: "",
                       })
@@ -297,11 +355,15 @@ export function CatalogDetailPage(props: {
                   <button
                     className="catalog-index-row"
                     data-published-tier={tierLabel}
+                    data-route-return-focus=""
+                    id={`catalog-group-${encodeURIComponent(group.name)}`}
                     key={group.name}
                     onClick={() =>
                       update({
                         family: group.name,
                         query: stigBenchmarks ? "" : state.query,
+                        benchmarkQuery: isBenchmarkCatalog ? state.query : "",
+                        edition: "",
                         browseAll: "true",
                         page: "",
                       })
@@ -311,6 +373,13 @@ export function CatalogDetailPage(props: {
                     <span>
                       {stigBenchmarks ? null : <small>{tierLabelHeading}</small>}
                       <strong>{group.name}</strong>
+                      {group.release ? (
+                        <small className="catalog-benchmark-release">
+                          {group.release.version}
+                          {group.release.date ? ` · ${formatPublicationDate(group.release.date)}` : ""}
+                          {group.release.retained ? " · Retained records" : ""}
+                        </small>
+                      ) : null}
                     </span>
                     <span>
                       {group.count.toLocaleString()} {profile.recordLabel}
@@ -337,6 +406,11 @@ export function CatalogDetailPage(props: {
                 </div>
               ) : null}
             </>
+          ) : unavailableRelease ? (
+            <div className="empty-state">
+              <h3>This benchmark release is unavailable.</h3>
+              <p>Choose one of the releases indexed for this benchmark.</p>
+            </div>
           ) : !pageIsValid ? (
             <div className="empty-state">
               <h3>That result page is not available.</h3>
@@ -376,6 +450,8 @@ export function CatalogDetailPage(props: {
                       <h3><AppLink
                         aria-label={`Open ${identity.accessibleName}`}
                         className="catalog-record-title"
+                        data-route-return-focus=""
+                        id={`catalog-record-${encodeURIComponent(record.id)}`}
                         onNavigate={onNavigate}
                         patch={{ node: record.id }}
                         view="library-detail"
@@ -384,7 +460,7 @@ export function CatalogDetailPage(props: {
                         {supportingText ? <span>{supportingText}</span> : null}
                       </AppLink></h3>
                       {record.description ? <p>{record.description}</p> : null}
-                      {record.metadata?.family ? (
+                      {!benchmark && record.metadata?.family ? (
                         <small>{record.metadata.family}</small>
                       ) : null}
                       {isStig && record.metadata?.severity ? (
@@ -413,15 +489,15 @@ export function CatalogDetailPage(props: {
                 onClick={() =>
                   update({
                     query: "",
-                    family: "",
-                    browseAll: "",
+                    family: benchmark ? state.family : "",
+                    browseAll: benchmark ? "true" : "",
                     page: "",
                   })
                 }
                 type="button"
                 variant="secondary"
               >
-                Clear catalog filters
+                {benchmark ? "Clear rule search" : "Clear catalog filters"}
               </Button>
             </div>
           )}

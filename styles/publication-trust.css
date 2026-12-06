@@ -14,6 +14,84 @@
   max-width: var(--ca-workspace-max);
 }
 
+.catalog-detail-page .catalog-detail-hero--compact {
+  gap: var(--ca-space-2);
+  padding-block: var(--ca-space-4) var(--ca-space-3);
+  border: 0;
+}
+
+.catalog-detail-page .catalog-detail-hero--compact::after {
+  content: none;
+}
+
+.catalog-detail-page .catalog-detail-hero--compact h1 {
+  max-width: 36ch;
+  font-size: clamp(2rem, 4vw, 3rem);
+  line-height: 1.05;
+}
+
+.catalog-detail-hero--compact .catalog-publisher,
+.catalog-detail-hero--compact .catalog-official-title,
+.catalog-benchmark-scope {
+  margin: 0;
+  font-size: var(--ca-text-sm);
+}
+
+.catalog-benchmark-scope {
+  color: var(--ca-text-muted);
+}
+
+.catalog-detail-hero--compact .catalog-trust-facts {
+  gap: var(--ca-space-2) var(--ca-space-4);
+  padding-block: var(--ca-space-2);
+}
+
+.catalog-about-disclosure {
+  border-block: 1px solid var(--ca-border-subtle);
+}
+
+.catalog-about-disclosure > summary {
+  align-content: center;
+  min-height: 44px;
+  color: var(--ca-link);
+  cursor: pointer;
+}
+
+.catalog-about-disclosure .catalog-about {
+  padding-block: var(--ca-space-3) var(--ca-space-5);
+}
+
+.catalog-detail-page .catalog-records {
+  padding-top: var(--ca-space-4);
+}
+
+.catalog-detail-page .catalog-detail-control-surface > .workbench-controls-title {
+  display: none;
+}
+
+.catalog-detail-page .catalog-detail-control-surface .catalog-record-toolbar {
+  padding: 0;
+  margin: 0;
+  border: 0;
+  background: none;
+}
+
+.catalog-index-row[data-published-tier="benchmark"] {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--ca-space-3);
+}
+
+.catalog-index-row[data-published-tier="benchmark"] > span:last-child {
+  flex: 0 0 auto;
+}
+
+@media (max-width: 720px) {
+  .catalog-detail-hero--compact .catalog-trust-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
 /* Widening the page must not stretch the reading content with it. The record
    inventory and the crosswalk lists want the room; a column of dates does not,
    and right-aligned values 800px from their labels are unreadable. */
@@ -462,27 +540,6 @@
    the grid gives the other three. */
 .source-status-overview .system-stat > div {
   justify-self: end;
-}
-
-/* Phone: the hero facts stacked label-over-value, so four facts cost eight
-   lines and pushed the primary action to the bottom of the first screen. One
-   line each puts it back above the fold. */
-@media (max-width: 640px) {
-  .catalog-trust-facts {
-    grid-template-columns: 1fr;
-    gap: var(--ca-space-2);
-  }
-
-  .catalog-trust-facts > div {
-    grid-template-columns: minmax(8rem, auto) 1fr;
-    gap: var(--ca-space-3);
-    align-items: baseline;
-  }
-
-  .catalog-trust-facts dd {
-    text-align: right;
-  }
-
 }
 
 /* Publisher / issuer filter. Wide screens show the bands; a phone shows one

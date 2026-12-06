@@ -149,6 +149,18 @@ export function PlaybooksPage(props: {
         ) : null}
       </nav>
       <PageHeader
+        action={(
+          <AppLink
+            onNavigate={onNavigate}
+            patch={selected.nextAction.view === "catalog-detail"
+              ? { ...selected.nextAction.patch, fromGuide: selected.id }
+              : selected.nextAction.patch as Partial<ViewState> | undefined}
+            variant="primary"
+            view={selected.nextAction.view as ViewState["view"]}
+          >
+            {selected.nextAction.label}
+          </AppLink>
+        )}
         eyebrow={selected.kind === "practitioner" ? "Practitioner guide" : "Control Atlas explanation"}
         summary={selected.summary}
         title={selected.title}
@@ -246,18 +258,6 @@ export function PlaybooksPage(props: {
               <TaxonomyTagLinks onNavigate={onNavigate} tagIds={selected.taxonomyTagIds} />
             </section>
           ) : null}
-          <div className="actions">
-            <AppLink
-              onNavigate={onNavigate}
-              patch={selected.nextAction.view === "catalog-detail"
-                ? { ...selected.nextAction.patch, fromGuide: selected.id }
-                : selected.nextAction.patch as Partial<ViewState> | undefined}
-              variant="primary"
-              view={selected.nextAction.view as ViewState["view"]}
-            >
-              {selected.nextAction.label}
-            </AppLink>
-          </div>
         </article>
 
         <aside aria-label="Guide contents" className="about-toc">

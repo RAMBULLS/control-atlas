@@ -1,8 +1,7 @@
-import { IconArrowDown, IconExternalLink } from "@tabler/icons-react";
+import { IconExternalLink } from "@tabler/icons-react";
 
 import { displayNameFor } from "../../app/display-names.mjs";
 import { publicationNextActions, type PublicationNextAction } from "../lib/publicationActions";
-import { jumpToSection } from "../lib/pagePrimitives";
 import {
   publicationTrustFor,
   recordedBasisFor,
@@ -13,7 +12,7 @@ import type { RuntimeBundle } from "../lib/runtimeLoader";
 import type { ViewState } from "../lib/viewState";
 import { AppLink } from "./AppLink";
 import { AtlasTag } from "./AtlasTag";
-import { Button, ButtonLink } from "./lsm/Button";
+import { ButtonLink } from "./lsm/Button";
 import {
   FreshnessValue,
   inlineLabel,
@@ -28,6 +27,10 @@ type Navigate = (view: ViewState["view"], patch?: Partial<ViewState>) => void;
 
 /** Compare pairs shown inline before pointing at Compare for the rest. */
 const COMPARE_LIMIT = 6;
+const PRIMARY_LIMITATIONS = new Set([
+  "held_for_review", "check_older_than_window", "superseded_upstream",
+  "update_pending", "review_incomplete", "records_excluded",
+]);
 
 function openInNewTab(name: string) {
   return <span className="visually-hidden"> for {name} (opens in a new tab)</span>;
@@ -40,9 +43,10 @@ export function PublicationOverview(props: {
   records: any[];
   recordLabel: string;
   tierCount: number;
-  tierLabel: string;
   tierLabelPlural: string;
   catalogAtlasTagIds: string[];
+  scopeName?: string;
+  scopeFacts?: string;
   onNavigate: Navigate;
 }) {
   const { bundle, catalog, trust, records, recordLabel, onNavigate } = props;
@@ -64,15 +68,23 @@ export function PublicationOverview(props: {
     .map((source: any) => publicationTrustFor({ source }));
   const basisNote = trust.catalogId ? recordedBasisNoteFor(trust.catalogId) : "";
   const crossConnected = Number(catalog.cross_catalog_connected_count || 0);
+  const primaryLimitations = trust.limitations.filter((limitation) => PRIMARY_LIMITATIONS.has(limitation.code));
+  const otherLimitations = trust.limitations.filter((limitation) => !PRIMARY_LIMITATIONS.has(limitation.code));
+  const publicationFacts = (
+    <dl aria-label="Publication status" className="catalog-trust-facts" data-route-primary-support="true">
+      <div><dt>Version</dt><dd><VersionValue version={trust.version} /></dd></div>
+      <div><dt>Status</dt><dd><LifecycleStatus lifecycle={trust.lifecycle} /></dd></div>
+      <div><dt>Source freshness</dt><dd><FreshnessValue freshness={trust.freshness} /></dd></div>
+      <div><dt>In Control Atlas</dt><dd>{recordCount.toLocaleString()} {inlineLabel(recordLabel)}</dd></div>
+    </dl>
+  );
 
   return (
     <>
-      <header className="catalog-detail-hero" data-publication-identity={catalog.id} data-route-primary-header="true">
-        <p className="eyebrow" data-route-primary-copy="true">
-          Publication{trust.role ? <span className="catalog-role"> · {trust.role}</span> : null}
-        </p>
-        <h1 data-route-primary-copy="true">{trust.practitionerName}</h1>
-        {trust.showsOfficialTitle ? (
+      <header className="catalog-detail-hero catalog-detail-hero--compact" data-publication-identity={catalog.id} data-route-primary-header="true">
+        <h1 data-route-primary-copy="true">{props.scopeName || trust.practitionerName}</h1>
+        {props.scopeName ? <p className="catalog-benchmark-scope">{trust.practitionerName}{props.scopeFacts ? ` · ${props.scopeFacts}` : ""}</p> : null}
+        {!props.scopeName && trust.showsOfficialTitle ? (
           <p className="catalog-official-title" data-official-title="">
             <span className="catalog-official-title__label">Official title</span>{" "}
             <span>{trust.officialTitle}</span>
@@ -83,6 +95,30 @@ export function PublicationOverview(props: {
             <span className="catalog-publisher__label">Published by</span> {publisherLine(trust)}
           </p>
         ) : null}
+        {!props.scopeName ? publicationFacts : null}
+        {trust.lifecycle.note ? <p className="publication-fact-detail">{trust.lifecycle.note}</p> : null}
+        <LimitationList limitations={primaryLimitations} />
+        <div className="catalog-source-actions" data-route-primary-support="true">
+          {official && official.kind === "official" ? (
+            <ButtonLink className="catalog-source-link" href={official.url} rel="noreferrer" target="_blank" variant="secondary">
+              {official.label}
+              {openInNewTab(trust.officialTitle)}
+              <IconExternalLink aria-hidden="true" size={16} />
+            </ButtonLink>
+          ) : null}
+          <AppLink className="catalog-source-details" onNavigate={onNavigate} patch={{ source: trust.sourceId } as Partial<ViewState>} view="sources">
+            Source details
+          </AppLink>
+        </div>
+      </header>
+
+      <details className="catalog-about-disclosure" key={catalog.id}>
+        <summary>Publication details</summary>
+      <section aria-labelledby="catalog-about-title" className="catalog-about" data-publication-about={catalog.id}>
+        <h2 className="visually-hidden" id="catalog-about-title">About {trust.practitionerName}</h2>
+
+        {props.scopeName && trust.showsOfficialTitle ? <p className="catalog-official-title">{trust.officialTitle}</p> : null}
+        {props.scopeName ? publicationFacts : null}
         {trust.summary ? <p className="catalog-synopsis">{trust.summary}</p> : null}
         {props.catalogAtlasTagIds.length > 0 ? (
           <div className="related-in-atlas__tags related-in-atlas__tags--inline">
@@ -91,45 +127,11 @@ export function PublicationOverview(props: {
             ))}
           </div>
         ) : null}
-        <dl aria-label="Publication status" className="catalog-trust-facts" data-route-primary-support="true">
-          <div><dt>Version</dt><dd><VersionValue version={trust.version} /></dd></div>
-          <div><dt>Status</dt><dd><LifecycleStatus lifecycle={trust.lifecycle} /></dd></div>
-          <div><dt>Source freshness</dt><dd><FreshnessValue freshness={trust.freshness} /></dd></div>
-          <div><dt>In Control Atlas</dt><dd>{recordCount.toLocaleString()} {inlineLabel(recordLabel)}</dd></div>
-        </dl>
-        <div className="catalog-source-actions" data-route-primary-support="true">
-          {recordCount > 0 ? (
-            <Button className="catalog-browse-action" onClick={() => jumpToSection("catalog-records-title")} type="button" variant="primary">
-              <IconArrowDown aria-hidden="true" size={16} />
-              {actions.find((action) => action.kind === "browse")?.label}
-            </Button>
-          ) : null}
-          {official && official.kind === "official" ? (
-            <ButtonLink className="catalog-source-link" href={official.url} rel="noreferrer" target="_blank" variant="secondary">
-              {official.label}
-              {openInNewTab(trust.officialTitle)}
-              <IconExternalLink aria-hidden="true" size={16} />
-            </ButtonLink>
-          ) : null}
-          {trust.catalogId ? (
-            <AppLink onNavigate={onNavigate} patch={{ atlasFramework: trust.catalogId } as Partial<ViewState>} variant="secondary" view="atlas-map">
-              See it on the Atlas
-            </AppLink>
-          ) : null}
-          <AppLink className="catalog-source-details" onNavigate={onNavigate} patch={{ source: trust.sourceId } as Partial<ViewState>} view="sources">
-            Source details
+        {trust.catalogId ? (
+          <AppLink onNavigate={onNavigate} patch={{ atlasFramework: trust.catalogId } as Partial<ViewState>} view="atlas-map">
+            See it on the Atlas
           </AppLink>
-        </div>
-      </header>
-
-      {/* Order is deliberate: what you can do with the publication, then the
-          reference facts, then the policy context. These were four equal
-          bordered boxes in an auto-fit grid, which put "Work with it" alone on
-          a second row at a third of the width while two thirds sat empty, and
-          made a two-line panel as loud as an eight-line one. Rules and
-          whitespace carry the hierarchy now; nothing here is a card. */}
-      <section aria-labelledby="catalog-about-title" className="catalog-about" data-publication-about={catalog.id}>
-        <h2 className="visually-hidden" id="catalog-about-title">About {trust.practitionerName}</h2>
+        ) : null}
 
         {compares.length || journeys.length || templates.length ? (
           <section aria-labelledby="catalog-next-title" className="catalog-about__work">
@@ -199,12 +201,11 @@ export function PublicationOverview(props: {
             {/* A version the publisher does not state is already a known limitation
                 below; saying it here as well printed the same sentence twice. */}
             {trust.version.state !== "recorded" && trust.version.state !== "retrieval_dated" && trust.version.state !== "not_stated" && trust.version.detail ? <p className="publication-fact-detail">{trust.version.detail}</p> : null}
-            {trust.lifecycle.note ? <p className="publication-fact-detail">{trust.lifecycle.note}</p> : null}
             <SourceDates trust={trust} />
-            {trust.limitations.length ? (
+            {otherLimitations.length ? (
               <>
                 <h4>Known limitations</h4>
-                <LimitationList limitations={trust.limitations} />
+                <LimitationList limitations={otherLimitations} />
               </>
             ) : null}
           </section>
@@ -232,6 +233,7 @@ export function PublicationOverview(props: {
           </section>
         ) : null}
       </section>
+      </details>
     </>
   );
 }

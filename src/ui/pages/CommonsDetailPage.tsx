@@ -112,6 +112,7 @@ export function CommonsDetailPage({ bundle, viewState, onNavigate }: Props) {
       })
     : [];
   const accessLabel = resourceAccessLabel(resource);
+  const restrictedAccess = resource.resourceType === "restricted_service";
   const hasAccess = profileSections.has("access") && Boolean(
     accessLabel
     || resource.costType
@@ -164,8 +165,14 @@ export function CommonsDetailPage({ bundle, viewState, onNavigate }: Props) {
               <span className="resource-summary-copy__label">{summary.label}</span>
               <p className="resource-detail-summary">{heroSummary}</p>
             </div>
+            {restrictedAccess && (accessLabel || resource.publicAccessNotes) ? (
+              <div id="resource-access-summary">
+                {accessLabel ? <dl className="resource-detail-brief"><div><dt>Access</dt><dd>{accessLabel}</dd></div></dl> : null}
+                {resource.publicAccessNotes ? <p>{resource.publicAccessNotes}</p> : null}
+              </div>
+            ) : null}
             <div className="resource-detail-actions">
-              <a className="resource-primary-link" href={resource.canonicalUrl} rel="noopener noreferrer" target="_blank">Open resource <IconExternalLink aria-hidden="true" size={16} /></a>
+              <a aria-describedby={restrictedAccess && (accessLabel || resource.publicAccessNotes) ? "resource-access-summary" : undefined} className="resource-primary-link" href={resource.canonicalUrl} rel="noopener noreferrer" target="_blank">Open resource <IconExternalLink aria-hidden="true" size={16} /></a>
               {resource.repositoryUrl ? <a href={resource.repositoryUrl} rel="noopener noreferrer" target="_blank">Source repository <IconExternalLink aria-hidden="true" size={15} /></a> : null}
             </div>
           </div>
@@ -185,8 +192,8 @@ export function CommonsDetailPage({ bundle, viewState, onNavigate }: Props) {
               {usefulFor.length ? <div aria-label="Useful for" className="resource-detail-tags">{usefulFor.map((item) => <span key={item}>{resourceFieldLabel(item)}</span>)}</div> : null}
             </DetailSection> : null}
             {hasAccess ? <DetailSection id="access" title="How to use or access">
-              <dl className="resource-detail-facts">{accessLabel ? <div><dt>Access</dt><dd>{accessLabel}</dd></div> : null}{resource.costType ? <div><dt>Cost</dt><dd>{resourceFieldLabel(resource.costType)}</dd></div> : null}{resource.officialStatus ? <div><dt>Status</dt><dd>{resourceFieldLabel(resource.officialStatus)}</dd></div> : null}</dl>
-              {resource.publicAccessNotes ? <p>{resource.publicAccessNotes}</p> : null}
+              <dl className="resource-detail-facts">{accessLabel && !restrictedAccess ? <div><dt>Access</dt><dd>{accessLabel}</dd></div> : null}{resource.costType ? <div><dt>Cost</dt><dd>{resourceFieldLabel(resource.costType)}</dd></div> : null}{resource.officialStatus ? <div><dt>Status</dt><dd>{resourceFieldLabel(resource.officialStatus)}</dd></div> : null}</dl>
+              {resource.publicAccessNotes && !restrictedAccess ? <p>{resource.publicAccessNotes}</p> : null}
               {resource.toolProfile && documentedToolSections.length ? (
                 <div className="resource-tool-profile">
                   {resource.toolProfile.installation?.status === "documented" ? <section><h3>Install</h3><EvidenceCopy section={resource.toolProfile.installation} /></section> : null}
@@ -216,9 +223,6 @@ export function CommonsDetailPage({ bundle, viewState, onNavigate }: Props) {
           </article>
 
           <aside className="resource-detail-side">
-            {accessLabel && resource.resourceType === "restricted_service" ? (
-              <dl className="resource-detail-brief"><div><dt>Access</dt><dd>{accessLabel}</dd></div></dl>
-            ) : null}
             <div className="resource-detail-toc">
               <strong>On this page</strong>
               <PageJumpNav sections={[

@@ -4656,6 +4656,26 @@ a:focus-visible {
   white-space: pre-wrap;
 }
 
+.publisher-table-scroll {
+  margin-block: var(--ca-space-3);
+}
+
+.publisher-table-scroll table {
+  min-inline-size: 30rem;
+}
+
+.publisher-table-scroll caption {
+  padding-block: var(--ca-space-2);
+  text-align: start;
+  font-weight: 600;
+}
+
+.publisher-table-scroll :is(th, td) {
+  vertical-align: top;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+
 .source-structured-list,
 .assessment-objectives,
 .assessment-methods,

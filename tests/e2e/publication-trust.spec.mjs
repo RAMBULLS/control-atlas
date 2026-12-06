@@ -304,7 +304,11 @@ for (const [label, path] of [
 test("390px Edition facts stack instead of squeezing the value into a sliver", async ({ page }) => {
   for (const id of ["nist-800-53", "cmmc-2", "fips-199"]) {
     await open(page, `/#/library/publication/${id}`, 390);
-    await page.locator(".catalog-about-disclosure > summary").click();
+    const details = page.locator(".catalog-about-disclosure").filter({
+      has: page.locator(`[data-publication-about="${id}"]`),
+    });
+    await expect(details).not.toHaveAttribute("open", "");
+    await details.locator("summary").press("Enter");
     const rows = page.locator(".catalog-about .publication-dates > div");
     await expect(rows.first()).toBeVisible();
     const count = await rows.count();

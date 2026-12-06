@@ -112,7 +112,7 @@ export function PublicationOverview(props: {
         </div>
       </header>
 
-      <details className="catalog-about-disclosure">
+      <details className="catalog-about-disclosure" key={catalog.id}>
         <summary>Publication details</summary>
       <section aria-labelledby="catalog-about-title" className="catalog-about" data-publication-about={catalog.id}>
         <h2 className="visually-hidden" id="catalog-about-title">About {trust.practitionerName}</h2>

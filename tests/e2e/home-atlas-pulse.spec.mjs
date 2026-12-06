@@ -64,6 +64,34 @@ async function homeSnapshot(page) {
   });
 }
 
+test("opening and closing More pages keeps desktop Home in place", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await gotoApp(page, "/");
+  await dismissOnboarding(page);
+  await expect(page.locator("#workspace .home-map")).toBeVisible();
+  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+
+  const readPosition = () => page.evaluate(() => ({
+    scroll: window.scrollY,
+    mapX: document.querySelector(".home-map")?.getBoundingClientRect().x,
+    footer: Array.from(document.querySelectorAll("footer a"), (link) => link.getAttribute("href")),
+  }));
+  const before = await readPosition();
+  expect(before.scroll).toBeGreaterThan(0);
+  const toggle = page.getByRole("button", { name: "Open more pages", exact: true });
+  await toggle.click();
+  const menu = page.getByRole("navigation", { name: "More pages", exact: true });
+  const links = menu.getByRole("link");
+  await expect(links).toHaveText(["Guides", "Sources", "About"]);
+  await expect(links.first()).toBeFocused();
+  expect(await readPosition()).toEqual(before);
+
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
+  await expect(toggle).toBeFocused();
+  expect(await readPosition()).toEqual(before);
+});
+
 test("Home holds the approved composition: hero with search and the Atlas, tools, Library and source changes", async ({ page }) => {
   await openHome(page);
   const home = page.locator("#workspace .home-entry");

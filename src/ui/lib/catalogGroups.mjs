@@ -69,7 +69,12 @@ export function filterByCategoryAndQuery(items, categoryMap, getId, getSearchTex
     return filtered;
   }
 
-  return filtered.filter((item) =>
-    getSearchText(item).toLowerCase().includes(normalizedQuery),
-  );
+  const queryWords = normalizedQuery.match(/[\p{L}\p{N}]+/gu) ?? [];
+  return filtered.filter((item) => {
+    const text = getSearchText(item).toLowerCase();
+    if (text.includes(normalizedQuery)) return true;
+    if (queryWords.length < 2) return false;
+    const words = new Set(text.match(/[\p{L}\p{N}]+/gu));
+    return queryWords.every((word) => words.has(word));
+  });
 }

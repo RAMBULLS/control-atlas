@@ -18,6 +18,10 @@ const practitionerGuideArticles = [
     explanation: "An authorization begins with organization- and system-level preparation, categorizing the system's impact level, and selecting a control baseline. NIST SP 800-37 Rev. 2 defines these as the RMF's Prepare, Categorize, and Select steps, completed before Implement.",
     limitations: "Control Atlas shows the published framework steps and baseline structure. It does not determine your system's impact level, select your baseline, or substitute for your authorizing official's risk decision.",
     nextAction: { label: "Browse SP 800-37 in Catalog", view: "catalog-detail", patch: { catalog: "nist-800-37" } },
+    relatedActions: [
+      { label: "Selecting controls", view: "patterns", patch: { pattern: "selecting-controls" } },
+      { label: "Build an authorization package", view: "templates", patch: { buildSection: "tasks", task: "build-authorization-package" } },
+    ],
     citations: [
       { sourceId: "nist-800-37-rev2", role: "official-subject-source", label: "SP 800-37 Rev. 2 — Risk Management Framework for Information Systems", url: "https://csrc.nist.gov/pubs/sp/800/37/r2/final", supports: "Defines the RMF steps this guide describes." },
     ],

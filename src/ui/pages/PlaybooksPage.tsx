@@ -203,6 +203,21 @@ export function PlaybooksPage(props: {
             <h2 className="summary-card-title" id="guide-limitations">Limitations</h2>
             <div><p>{selected.limitations}</p></div>
           </aside>
+          {selected.relatedActions?.length ? (
+            <nav className="actions" aria-label="Next steps">
+              {selected.relatedActions.map((action) => (
+                <AppLink
+                  key={action.label}
+                  onNavigate={onNavigate}
+                  patch={action.patch as Partial<ViewState>}
+                  variant="secondary"
+                  view={action.view as ViewState["view"]}
+                >
+                  {action.label}
+                </AppLink>
+              ))}
+            </nav>
+          ) : null}
           <section id="guide-references">
             <h2>Official references</h2>
             <ul>

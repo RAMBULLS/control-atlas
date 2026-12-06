@@ -89,7 +89,7 @@ test("desktop header exposes task destinations, Search, and reference overflow",
   ]);
 });
 
-test("WS0 static Home hands its one menu control to the responsive React header", async ({
+test("WS0 static Home opens the right menu at each viewport size", async ({
   page,
 }) => {
   for (const { width, openLabel, navigationLabel } of [
@@ -118,7 +118,7 @@ test("WS0 restores an interactive Home landmark when React boot fails", async ({
   await gotoApp(page, "/#/");
   await page.reload();
 
-  await page.getByRole("button", { name: "Open more pages" }).click();
+  await page.getByRole("button", { name: "Open search", exact: true }).click();
   const homeMain = page.locator("[data-static-home] main#workspace");
   await expect(homeMain).toBeVisible({ timeout: 10_000 });
   await expect(homeMain).not.toHaveAttribute("inert", "");

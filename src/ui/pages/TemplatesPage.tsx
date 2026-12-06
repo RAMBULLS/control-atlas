@@ -1089,6 +1089,16 @@ export function TemplatesPage(props: {
               />
             ) : null}
 
+            {queryFilter.trim() && !filteredTemplates.length ? (
+              <Button
+                onClick={() => onNavigate("templates", { ...state, query: "" })}
+                type="button"
+                variant="secondary"
+              >
+                Clear search
+              </Button>
+            ) : null}
+
             {[...groupedTemplates.entries()].map(
               ([category, categoryTemplates]) => (
                 <section className="catalog-group" key={category}>

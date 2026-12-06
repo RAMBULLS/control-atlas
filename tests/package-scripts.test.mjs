@@ -223,6 +223,17 @@ test('deployment consumes the successful main CI artifact and never rebuilds it'
   assert.doesNotMatch(deploy, /npm run build:site/);
 });
 
+test('a failed Pages deploy can retry without reuploading its verified artifact', () => {
+  const jobs = parse(deploy).jobs;
+  const upload = jobs.prepare.steps.find(step => step.uses?.startsWith('actions/upload-pages-artifact@'));
+  const publish = jobs.deploy.steps.find(step => step.uses?.startsWith('actions/deploy-pages@'));
+  assert.deepEqual(jobs.deploy.needs, ['release', 'prepare']);
+  assert.match(jobs.prepare.steps.find(step => step.id === 'artifact-name').run, /GITHUB_RUN_ATTEMPT/);
+  assert.equal(upload.with.name, jobs.prepare.outputs.artifact_name);
+  assert.equal(publish.with.artifact_name, '${{ needs.prepare.outputs.artifact_name }}');
+  assert.ok(!jobs.deploy.steps.some(step => step.uses?.startsWith('actions/upload-pages-artifact@')));
+});
+
 test('every external Action reference is an immutable full SHA', () => {
   for (const [name, workflow] of Object.entries(workflows)) {
     for (const match of workflow.matchAll(/^\s*-?\s*uses:\s*([^\s#]+)/gm)) {

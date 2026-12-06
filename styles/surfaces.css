@@ -5129,8 +5129,8 @@ a:focus-visible {
 .template-purpose {
   display: grid;
   gap: var(--ca-space-3);
-  padding-bottom: var(--ca-space-5);
-  border-bottom: 1px solid var(--ca-border-subtle);
+  padding-top: var(--ca-space-5);
+  border-top: 1px solid var(--ca-border-subtle);
 }
 
 .template-purpose h3 {

@@ -6,7 +6,7 @@ import {
   IconInfoCircle,
   IconShieldCheck,
 } from "@tabler/icons-react";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { SITE_COPY } from "../../shared/site-copy.mjs";
 
 import {
@@ -32,6 +32,7 @@ import type { ViewState } from "../lib/viewState";
 import {
   buildTemplateGenerationSnapshot,
   resolveTemplateGenerationState,
+  templateInputLabel,
   type TemplateInputOption,
 } from "../lib/templateGenerationState";
 import {
@@ -224,6 +225,7 @@ function OfficialArtifactCard(props: {
   );
   const isLegacyArchive =
     artifact.artifact_id === "fedramp-legacy-assets-2026-transition";
+  const status = artifact.status?.replaceAll("_", " ").replace(/^./, (first) => first.toUpperCase());
   return (
     <article className="nexus-card">
       <div className="nexus-card-heading">
@@ -238,7 +240,7 @@ function OfficialArtifactCard(props: {
       {artifact.summary ? <p>{artifact.summary}</p> : null}
       <p className="support-meta">
         {[
-          artifact.status,
+          status,
           artifact.version,
           artifact.formats?.join(", "),
           artifact.retrieved_on
@@ -651,6 +653,7 @@ export function TemplatesPage(props: {
     : supportedFormats[0];
 
   const inputOptions = selectedTemplate?.input_options || [];
+  const requiredInputOptions = selectedTemplate?.required_input_options || [];
   const datasetNodes = (bundle.runtime.dataset?.nodes || []) as any[];
   const datasetSources = (bundle.runtime.dataset?.sources || []) as any[];
   const activeFramework = state.framework || "";
@@ -809,7 +812,7 @@ export function TemplatesPage(props: {
     return () => window.clearTimeout(timer);
   }, [bundle.runtime.dataset, selectedTemplate?.name]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!documentSelectionMountedRef.current) {
       documentSelectionMountedRef.current = true;
       return;
@@ -817,16 +820,11 @@ export function TemplatesPage(props: {
     if (!selectedTemplate) {
       return;
     }
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    if (generationRef.current) {
-      scrollElementBelowHeader(
-        generationRef.current,
-        reducedMotion ? "auto" : "smooth",
-      );
+    const setup = generationRef.current;
+    if (setup) {
+      scrollElementBelowHeader(setup, "auto");
+      setup.focus({ preventScroll: true });
     }
-    generationRef.current?.focus();
   }, [selectedTemplate?.name]);
 
   async function createTemplate() {
@@ -1150,12 +1148,11 @@ export function TemplatesPage(props: {
             <section aria-labelledby="document-inputs-heading" className="compare-flow-task panel template-setup">
               <span className="label">{stepEyebrow(TEMPLATE_STEPS, "set-up")}</span>
               <h2 id="document-inputs-heading">Set up your file</h2>
-              <TemplatePurpose template={selectedTemplate} />
               <div className="compare-step-fields template-essential-options">
               {inputOptions.includes("framework") ? (
                 <SelectField
                   hint="Which control catalog the template should reference."
-                  label="Catalog or program"
+                  label={templateInputLabel("framework")}
                   emptyLabel="Select a catalog or program"
                   onChange={(value) =>
                     onNavigate("templates", {
@@ -1165,15 +1162,15 @@ export function TemplatesPage(props: {
                     })
                   }
                   options={catalogOptions}
-                  required
+                  required={requiredInputOptions.includes("framework")}
                   value={state.framework || ""}
                 />
               ) : null}
               {inputOptions.includes("baseline") ? (
                 <SelectField
                   emptyLabel="Select a baseline"
-                  hint="Required. Choose a published baseline or All controls."
-                  label="Baseline"
+                  hint="Choose a published baseline or All controls."
+                  label={templateInputLabel("baseline")}
                   onChange={(value) =>
                     onNavigate("templates", {
                       baseline: value,
@@ -1183,6 +1180,7 @@ export function TemplatesPage(props: {
                     { value: "ALL", label: "All controls" },
                     ...baselineOptions,
                   ]}
+                  required={requiredInputOptions.includes("baseline")}
                   value={state.baseline || ""}
                 />
               ) : null}
@@ -1193,20 +1191,21 @@ export function TemplatesPage(props: {
                 <SelectField
                   emptyLabel="All families"
                   hint="Limit to one control family (e.g. Access Control)."
-                  label="Control family"
+                  label={templateInputLabel("control_family")}
                   onChange={(value) =>
                     onNavigate("templates", {
                       controlFamily: value,
                     })
                   }
                   options={familyOptions}
+                  required={requiredInputOptions.includes("control_family")}
                   value={state.controlFamily || ""}
                 />
               ) : null}
               {inputOptions.includes("environment_archetype") ? (
                 <SelectField
                   hint="Where the system runs — cloud, on-premises, or hybrid."
-                  label="Environment"
+                  label={templateInputLabel("environment_archetype")}
                   emptyLabel="Not selected"
                   onChange={(value) => onNavigate("templates", { environment: value })}
                   options={[
@@ -1218,6 +1217,7 @@ export function TemplatesPage(props: {
                     { value: "Hybrid", label: "Hybrid" },
                     { value: "Enterprise service", label: "Enterprise service" },
                   ]}
+                  required={requiredInputOptions.includes("environment_archetype")}
                   value={state.environment || ""}
                 />
               ) : null}
@@ -1239,6 +1239,7 @@ export function TemplatesPage(props: {
                 </div>
               )}
               </div>
+              <TemplatePurpose template={selectedTemplate} />
             </section>
 
             <section aria-labelledby="document-preview-section-heading" className="template-review stack">

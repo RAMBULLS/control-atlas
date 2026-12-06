@@ -323,8 +323,9 @@ test("a STIG benchmark leads directly to its searchable rules", async ({ page })
   await page.getByRole("link", { name: "View publication", exact: true }).press("Enter");
   await expect(page.getByRole("heading", { name: benchmarkTitle, level: 1 })).toBeVisible();
   await expect(page.locator("aside.record-template-sidebar")).toContainText("Microsoft_Windows_11_STIG");
-  await page.getByRole("link", { name: "Search benchmark rules", exact: true }).press("Enter");
-  await expect(page.getByRole("combobox", { name: "Filter by benchmark" })).toHaveValue(benchmarkTitle);
+  await page.locator("#workspace:not([inert])").getByRole("link", { name: "Search benchmark rules", exact: true }).press("Enter");
+  await expect(page.getByRole("heading", { name: benchmarkTitle, level: 1 })).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Benchmark release" })).toHaveValue("V2R11");
   const search = page.getByRole("searchbox", { name: "Search DISA STIG", exact: true });
   await search.fill("V-253254");
   await search.press("Enter");
@@ -335,7 +336,8 @@ test("a STIG benchmark leads directly to its searchable rules", async ({ page })
   await expect(page.getByRole("heading", { name: "Check", exact: true })).toBeVisible();
   await page.goBack();
   await expect(search).toHaveValue("V-253254");
-  await expect(page.getByRole("combobox", { name: "Filter by benchmark" })).toHaveValue(benchmarkTitle);
+  await expect(page.getByRole("heading", { name: benchmarkTitle, level: 1 })).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Benchmark release" })).toHaveValue("V2R11");
 });
 
 test("a selection list item with no distinct title shows a snippet of its own text", async ({ page }) => {

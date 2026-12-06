@@ -38,7 +38,7 @@ const WIDTHS = [320, 375, 390, 768, 1024, 1440];
 const LEAK = /workflow run|github actions|git branch|validator|quarantin|refresh task|job id|\bERR_[A-Z]/i;
 
 async function open(page, path, width = 1440) {
-  await page.setViewportSize({ width, height: 900 });
+  await page.setViewportSize({ width, height: width <= 390 ? 844 : 900 });
   await gotoApp(page, path);
   await waitForAppReady(page, { allowPartial: true });
   await dismissOnboarding(page);
@@ -85,16 +85,19 @@ for (const catalogId of REPRESENTATIVE) {
     await expect(page.locator(".catalog-about")).toContainText("What Control Atlas indexes");
     await expect(page.locator(".catalog-about")).toContainText("Edition and freshness");
 
-    // Primary next actions.
-    await expect(hero.getByRole("button", { name: /^Browse [\d,]+ / })).toBeVisible();
+    // Search is the primary action and starts on this page.
+    const background = page.locator(".catalog-about-disclosure");
+    await expect(background).not.toHaveAttribute("open", "");
+    await expect(page.locator(".catalog-records").getByRole("searchbox")).toBeVisible();
     await expect(hero.getByRole("link", { name: /^(Open|Download) official publication.* for .+ \(opens in a new tab\)$/ })).toBeVisible();
-    await expect(hero.getByRole("link", { name: "See it on the Atlas" })).toBeVisible();
     await expect(hero.getByRole("link", { name: "Source details", exact: true })).toHaveAttribute("href", new RegExp(`source=${sourceId}`));
 
     // Identity comes before the record inventory.
     const heroBox = await hero.boundingBox();
     const recordsBox = await page.locator(".catalog-records").boundingBox();
     expect(heroBox.y).toBeLessThan(recordsBox.y);
+    await background.locator("summary").click();
+    await expect(background.getByRole("link", { name: "See it on the Atlas" })).toBeVisible();
     for (const part of await page.locator(".catalog-detail-hero, .catalog-about").all()) await expect(part).not.toContainText(LEAK);
 
     // Same identity and trust facts on the Sources register.
@@ -132,10 +135,57 @@ test("Atlas, the Library and the publication page show one identity for DISA STI
   await expect(page.locator(".catalog-publisher")).toContainText("(DISA)");
 });
 
+for (const width of [1440, 390]) {
+  test(`Windows 11 shows scoped releases and restores both browse stages at ${width}px`, async ({ page }) => {
+    await open(page, "/#/library/publication/disa-stig", width);
+    const search = page.getByRole("searchbox", { name: "Search DISA STIG benchmarks" });
+    const firstBenchmark = page.locator(".catalog-index-row").first();
+    await expect(search).toBeInViewport();
+    await expect(firstBenchmark).toBeInViewport();
+    await expect(page.locator(".catalog-about-disclosure")).not.toHaveAttribute("open", "");
+    await search.fill("Windows 11");
+    await search.press("Enter");
+    const windows = page.getByRole("button", { name: /Microsoft Windows 11.*V2R11/ });
+    await expect(windows).toContainText("257 STIG rules");
+    await windows.press("Enter");
+    await expect(page.getByRole("heading", { name: /Microsoft Windows 11/, level: 1 })).toBeVisible();
+    const release = page.getByRole("combobox", { name: "Benchmark release" });
+    await expect(release).toHaveValue("V2R11");
+    const ruleSearch = page.getByRole("searchbox", { name: "Search DISA STIG", exact: true });
+    await expect(ruleSearch).toHaveValue("");
+    await release.selectOption("V2R9");
+    await expect(page).toHaveURL(/edition=V2R9/);
+    await expect(page.locator(".catalog-benchmark-scope")).toContainText(/2 retained STIG rules/i);
+    await expect(page.locator(".catalog-record-list > li")).toHaveCount(2);
+    await release.selectOption("V2R11");
+    await ruleSearch.fill("V-253266");
+    await ruleSearch.press("Enter");
+    const rule = page.getByRole("link", { name: /Open .*V-253266/ });
+    await rule.press("Enter");
+    await expect(page.getByRole("heading", { name: "Check", exact: true })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Fix", exact: true })).toBeVisible();
+    await page.getByRole("link", { name: "CCI-000366", exact: true }).click();
+    await expect(page.getByRole("heading", { name: /CCI-000366/, level: 1 })).toBeVisible();
+    await page.goBack();
+    await expect(page.getByRole("heading", { name: "V-253266", exact: true, level: 1 })).toBeVisible();
+    await page.goBack();
+    await expect(ruleSearch).toHaveValue("V-253266");
+    await expect(release).toHaveValue("V2R11");
+    await expect(rule).toBeFocused();
+    await rule.press("Enter");
+    await expect(page.getByRole("heading", { name: "V-253266", exact: true, level: 1 })).toBeVisible();
+    await page.goBack();
+    await expect(rule).toBeFocused();
+    await page.getByRole("link", { name: "Back to benchmarks" }).click();
+    await expect(search).toHaveValue("Windows 11");
+    await expect(windows).toBeVisible();
+  });
+}
+
 test("historical and superseded editions are stated, never inferred", async ({ page }) => {
   await open(page, "/#/library/publication/fedramp-rev5");
   await expect(page.locator(".catalog-trust-facts [data-lifecycle]")).toHaveText("Historical");
-  await expect(page.locator(".catalog-about")).toContainText("Use the Consolidated Rules for 2026");
+  await expect(page.locator(".catalog-detail-hero")).toContainText("Use the Consolidated Rules for 2026");
 
   // 800-171 Rev. 2 is active in the register; the recorded source review says the publisher superseded it.
   await open(page, "/#/library/publication/nist-800-171-rev2");
@@ -145,6 +195,7 @@ test("historical and superseded editions are stated, never inferred", async ({ p
   // A retrieval date is not presented as the publisher's version.
   await open(page, "/#/library/publication/cmmc-2");
   await expect(page.locator(".catalog-trust-facts [data-version-state]")).toHaveText("Not stated by the publisher");
+  await page.locator(".catalog-about-disclosure > summary").click();
   await expect(page.locator('[data-limitation="retrieval_dated_version"]')).toBeVisible();
   // Said once, as a fact about the publisher, never as how the page labels it.
   const cmmcText = await page.locator("main").innerText();
@@ -154,6 +205,7 @@ test("historical and superseded editions are stated, never inferred", async ({ p
 
 test("Compare, templates and journeys appear only where governed data supports them", async ({ page }) => {
   await open(page, "/#/library/publication/disa-stig");
+  await page.locator(".catalog-about-disclosure > summary").click();
   const next = page.locator(".catalog-about").getByRole("region", { name: "Work with it" });
   await expect(next.getByRole("link", { name: "Compare with DISA CCI" })).toHaveAttribute("href", /compare\/relationships\?.*source=disa-stig.*target=disa-cci/);
   await expect(next.getByRole("link", { name: "Evidence Expectation Matrix" })).toBeVisible();
@@ -161,6 +213,9 @@ test("Compare, templates and journeys appear only where governed data supports t
 
   // A publication with no published crosswalk, journey or citing template offers none.
   await open(page, "/#/library/publication/nist-ai-rmf");
+  await page.locator(".catalog-about-disclosure", {
+    has: page.locator('[data-publication-about="nist-ai-rmf"]'),
+  }).locator("summary").press("Enter");
   await expect(page.getByRole("region", { name: "Work with it" })).toHaveCount(0);
   // Its authority record states no basis document, only the recorded note.
   const basis = page.getByRole("region", { name: "Recorded policy basis" });
@@ -256,6 +311,11 @@ for (const [label, path] of [
 test("390px Edition facts stack instead of squeezing the value into a sliver", async ({ page }) => {
   for (const id of ["nist-800-53", "cmmc-2", "fips-199"]) {
     await open(page, `/#/library/publication/${id}`, 390);
+    const details = page.locator(".catalog-about-disclosure").filter({
+      has: page.locator(`[data-publication-about="${id}"]`),
+    });
+    await expect(details).not.toHaveAttribute("open", "");
+    await details.locator("summary").press("Enter");
     const rows = page.locator(".catalog-about .publication-dates > div");
     await expect(rows.first()).toBeVisible();
     const count = await rows.count();

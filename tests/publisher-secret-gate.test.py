@@ -63,6 +63,11 @@ for rule in gate.PUBLISHER_RULES:
     else:
         raise ValueError("Fixture native field unavailable")
 assert len(FINDINGS) == 49 and len(FIELDS) == 30
+RAW[gate.NIST_WORKBOOK_CATALOG] = b'{\n' + b' ' * 12 + gate.NIST_CSF2_WORKBOOK_SOURCE_KEY + b'\n}\n'
+NIST_FINDING = {
+    "File": gate.NIST_WORKBOOK_CATALOG, "RuleID": "generic-api-key",
+    "StartLine": 2, "EndLine": 2, "StartColumn": 15, "EndColumn": 52,
+}
 POLICY = b"""title = "Test scanner policy"
 [extend]
 useDefault = true
@@ -205,10 +210,12 @@ class ScanReportTests(unittest.TestCase):
         return gate.scan_report(mode, "results.sarif" if mode == "snapshot" else "history-results.sarif", self.cwd)
 
     def test_snapshot_accepts_exact_and_retains_all_results(self):
+        self.report["runs"][0]["results"].append(sarif_result(NIST_FINDING))
         self.assertEqual(self.run_gate(), 0)
         results = json.loads((self.cwd / "results.sarif").read_text())["runs"][0]["results"]
-        self.assertEqual(len(results), 49)
+        self.assertEqual(len(results), 50)
         self.assertTrue(all(r["suppressions"][0]["kind"] == "external" for r in results))
+        self.assertIn("NIST CSF 2.0 workbook", results[-1]["suppressions"][0]["justification"])
         # Each source is read before/after scanning and parsed once for all its
         # findings, rather than reparsing the same large blob for every match.
         shows = sum(call.args[1] == "show" for call in gate._git_bytes.call_args_list)
@@ -328,6 +335,33 @@ class ScanReportTests(unittest.TestCase):
         result = self.report["runs"][0]["results"][0]
         result["locations"].append(copy.deepcopy(result["locations"][0]))
         self.assertEqual(self.run_gate(), 1)
+
+
+class SourceIdentityPolicyTests(unittest.TestCase):
+    def test_nist_workbook_exception_only_matches_the_public_source_key_field(self):
+        policy_bytes = (ROOT / ".gitleaks.toml").read_bytes()
+        self.assertEqual(hashlib.sha256(policy_bytes).hexdigest(), gate.REPO_CONFIG_SHA)
+        manifest = json.loads((ROOT / "data/curated/nist-zt/structured-source-manifest.json").read_text(encoding="utf-8"))
+        public_key = json.loads(b'{' + gate.NIST_CSF2_WORKBOOK_SOURCE_KEY + b'}')["source_key"]
+        self.assertIn(public_key, {source["source_key"] for source in manifest["sources"]})
+        with mock.patch.object(gate, "_git_bytes", side_effect=git_bytes):
+            self.assertTrue(gate.publisher_findings_allowed([NIST_FINDING], ["dir", "."]))
+            for modified in [
+                {**NIST_FINDING, "File": "data/another-catalog.json"},
+                {**NIST_FINDING, "RuleID": "github-oauth"},
+                {**NIST_FINDING, "EndLine": 3},
+                {**NIST_FINDING, "StartColumn": 33},
+            ]:
+                self.assertFalse(gate.publisher_findings_allowed([modified], ["dir", "."]))
+        raw = RAW[gate.NIST_WORKBOOK_CATALOG]
+        for changed in [
+            raw.replace(b'"source_key"', b'"api_key"'),
+            raw.replace(b'-mappings"', b'-mappings-other"'),
+            raw.replace(b'-mappings"', b'-mappings", "api_key": "example"'),
+        ]:
+            with mock.patch.dict(RAW, {gate.NIST_WORKBOOK_CATALOG: changed}):
+                with mock.patch.object(gate, "_git_bytes", side_effect=git_bytes):
+                    self.assertFalse(gate.publisher_findings_allowed([NIST_FINDING], ["dir", "."]))
 
 
 class HistoryCoverageTests(unittest.TestCase):

@@ -44,7 +44,7 @@ test("publication pages lead with the practitioner name, keep the official ident
     const publication = page.locator(".catalog-detail-page");
     await expect(publication).toBeVisible();
     await expect(publication).not.toHaveClass(/\bpanel\b/);
-    await expect(publication.locator(".catalog-detail-hero .eyebrow")).toContainText("Publication");
+    await expect(publication.locator(".catalog-about-disclosure")).not.toHaveAttribute("open", "");
     await expect(publication.getByRole("heading", { name, level: 1, exact: true })).toBeVisible();
     await expect(publication.locator(".catalog-official-title")).toContainText(official);
     await expect(publication.locator(".catalog-publisher")).toHaveText(`Published by ${publisher}`);

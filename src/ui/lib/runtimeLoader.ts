@@ -184,17 +184,27 @@ export type ComparisonBaseline = Omit<ComparisonPair, "scope"> & {
 
 export type ComparisonContent = { record_count: number; path: string; bytes: number };
 
+export type CatalogPublishedEdition = {
+  version: string;
+  date: string | null;
+  record_count: number;
+  retained: boolean;
+};
+
+export type CatalogPublishedGroup = {
+  name: string;
+  path: string;
+  record_count: number;
+  editions?: CatalogPublishedEdition[];
+};
+
 export type RuntimeBundle = {
   runtime: ReturnType<typeof createFederalGraphRuntime>;
   recordContextReady?: boolean;
   templateRegistry: TemplateRegistry;
   atlasSpine?: AtlasSpine;
   catalogSummaries?: Array<Record<string, any>>;
-  catalogPublishedGroups?: Array<{
-    name: string;
-    path: string;
-    record_count: number;
-  }>;
+  catalogPublishedGroups?: CatalogPublishedGroup[];
   catalogRecordsReady?: boolean;
   officialArtifactRegistry?: OfficialArtifactRegistry;
   complianceWorkflowRegistry?: ComplianceWorkflowRegistry;
@@ -1299,11 +1309,7 @@ async function loadRouteScopedPhase(
         | {
             catalog_records?: {
               nodes?: Array<Record<string, any>>;
-              published_groups?: Array<{
-                name: string;
-                path: string;
-                record_count: number;
-              }>;
+              published_groups?: CatalogPublishedGroup[];
               sharded_by?: string;
             };
           }

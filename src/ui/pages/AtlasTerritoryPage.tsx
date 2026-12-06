@@ -460,7 +460,7 @@ function TerritorySheet(props: { state: AtlasState; bundle: RuntimeBundle; index
         {listOpen ? null : journeyBar}
         {menu === "policy" ? menus : null}
         {listOpen ? connectionList : null}
-        {(showContextCard || showJourneyCard) && inspector && !listOpen ? focusedSection : null}
+        {inspector && !listOpen ? focusedSection : null}
         <section aria-labelledby="atl-where" className="atl-m-sec">
           <h2 id="atl-where">{area ? `Current area · ${area.label}` : "Territories"}</h2>
           <div className={`atl-m-district${area ? "" : " atl-m-district--rest"}`}>
@@ -469,7 +469,6 @@ function TerritorySheet(props: { state: AtlasState; bundle: RuntimeBundle; index
           </div>
           {!area ? <ul className="atl-list">{model.areas.map((a) => <li key={a.id}><button onClick={() => actions.selectDistrict(a.id)} type="button"><b>{a.label}</b><small>{a.empty ? "No publications placed yet" : a.blurb}</small></button></li>)}</ul> : null}
         </section>
-        {!showContextCard && !showJourneyCard && inspector && !listOpen ? focusedSection : null}
         {pins.length ? <section aria-labelledby="atl-pins" className="atl-m-sec"><h2 id="atl-pins">Pinned</h2>{tray}</section> : null}
         {area && !focusPublication && !focusRecord && !selectedRoute && !sharing && !tracing ? (
           <section aria-labelledby="atl-near" className="atl-m-sec">

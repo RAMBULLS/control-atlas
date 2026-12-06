@@ -22,6 +22,7 @@ import {
 import { attachNistControlReferences } from "../src/shared/nist-control-references.mjs";
 import { writeJsonAtomically } from "./lib/write-json-atomically.mjs";
 import { restoreDisaHistory } from "./lib/disa-record-history.mjs";
+import { benchmarkEditionsFor } from "./lib/benchmark-editions.mjs";
 import { restoreDisaMapCitations } from "./lib/disa-map-citations.mjs";
 import { generatedAt as reproducibleGeneratedAt } from "./lib/stable-generated-at.mjs";
 import { validateGraphArtifacts } from "../tools/validators/federal-graph.mjs";
@@ -4343,7 +4344,13 @@ const catalogRecords = new Map();
             )}\n`,
             "utf8",
           );
-          return { name, path, record_count: groupNodes.length };
+          const editions = benchmarkEditionsFor(groupNodes);
+          return {
+            name,
+            path,
+            record_count: groupNodes.length,
+            ...(editions.length ? { editions } : {}),
+          };
         });
       writeFileSync(
         join(catalogRecordsDir, `${catalogId}.json`),

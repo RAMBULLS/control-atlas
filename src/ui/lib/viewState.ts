@@ -121,6 +121,8 @@ export type ViewState =
       view: "catalog-detail";
       catalog: string;
       fromGuide?: string;
+      edition?: string;
+      benchmarkQuery?: string;
       query: string;
       family: string;
       browseAll: string;
@@ -350,10 +352,14 @@ export function parseViewState(search: string): ViewState {
 
   if (view === "catalog-detail") {
     const fromGuide = params.get("fromGuide");
+    const edition = params.get("edition");
+    const benchmarkQuery = params.get("benchmarkQ");
     return {
       view,
       catalog: params.get("catalog") || params.get("framework") || "",
       ...(fromGuide ? { fromGuide } : {}),
+      ...(edition ? { edition } : {}),
+      ...(benchmarkQuery ? { benchmarkQuery } : {}),
       query: params.get("q") || "",
       family: params.get("family") || "",
       browseAll: params.get("browseAll") === "true" ? "true" : "",
@@ -554,6 +560,8 @@ export function normalizeViewState(
       view,
       catalog: incoming.catalog || "",
       ...(incoming.fromGuide ? { fromGuide: incoming.fromGuide } : {}),
+      ...(incoming.edition ? { edition: incoming.edition } : {}),
+      ...(incoming.benchmarkQuery ? { benchmarkQuery: incoming.benchmarkQuery } : {}),
       query: incoming.query || "",
       family: incoming.family || "",
       browseAll: incoming.browseAll === "true" ? "true" : "",
@@ -741,6 +749,8 @@ export function serializeViewState(state: ViewState): string {
     params.set("view", state.view);
     setIfValue(params, "catalog", state.catalog);
     setIfValue(params, "fromGuide", state.fromGuide || "");
+    setIfValue(params, "edition", state.edition || "");
+    setIfValue(params, "benchmarkQ", state.benchmarkQuery || "");
     setIfValue(params, "q", state.query);
     setIfValue(params, "family", state.family);
     setIfValue(params, "browseAll", state.browseAll);

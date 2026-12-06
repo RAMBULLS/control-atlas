@@ -231,7 +231,7 @@ test("DISA STIG publication entry points preserve the benchmark layer above V-ID
   const publication = page.locator(".catalog-detail-page");
   await expect(publication).toBeVisible();
   await expect(publication).not.toHaveClass(/\bpanel\b/);
-  await expect(publication.locator(".catalog-detail-hero .eyebrow")).toHaveText("Publication · Implementation standard");
+  await expect(publication.locator(".catalog-about-disclosure")).not.toHaveAttribute("open", "");
   await expect(publication.getByRole("heading", { name: "DISA STIG", level: 1 })).toBeVisible();
   await expect(publication.locator(".catalog-official-title")).toHaveText("Official title DISA Public STIG Library");
   await expect(publication.locator(".catalog-publisher")).toHaveText("Published by Defense Information Systems Agency (DISA)");
@@ -258,7 +258,8 @@ test("DISA STIG publication entry points preserve the benchmark layer above V-ID
   });
   await benchmark.click();
   await expect(page).toHaveURL(/family=VMware(?:%20|\+)vSphere(?:%20|\+)7\.0/);
-  await expect(page.getByRole("combobox", { name: "Filter by benchmark" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /VMware vSphere 7\.0 vCenter Appliance PostgreSQL/, level: 1 })).toBeVisible();
+  await expect(page.getByRole("searchbox", { name: "Search DISA STIG", exact: true })).toBeVisible();
   await expect(page.getByText("Published group", { exact: true })).toHaveCount(0);
   const rules = page.locator(".catalog-record-title");
   await expect(rules.first()).toBeVisible({ timeout: 60_000 });
@@ -277,7 +278,7 @@ test("the STIG benchmark search remains usable deep in the list and Back restore
   await expect(page.getByRole("heading", { name: "STIG benchmarks" })).toBeVisible();
   await expect(page.getByText(`${count} benchmarks`, { exact: true })).toBeVisible();
   const benchmark = rows.nth(Math.floor(count / 2));
-  await expect(benchmark.locator("small")).toHaveCount(0);
+  await expect(benchmark.getByText("Benchmark", { exact: true })).toHaveCount(0);
   await benchmark.scrollIntoViewIfNeeded();
   const browseY = await page.evaluate(() => globalThis.scrollY);
   expect(browseY).toBeGreaterThan(1000);

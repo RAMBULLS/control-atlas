@@ -60,9 +60,11 @@ import {
   consumeSearchOverlayOpenRequest,
   notifyRouteCommitted,
   OPEN_SEARCH_OVERLAY_EVENT,
+  ROUTE_TRANSITION_END_EVENT,
 } from "../shared/navigation-events";
 import {
   focusRouteHeading,
+  restoreSavedRouteFocus,
   nextNavigationKey,
   restoreScrollPosition,
   saveScrollPosition,
@@ -216,7 +218,7 @@ function routeTransitionScope(state: ViewState): string {
         state.atlasResearch,
       ].join(":");
     case "catalog-detail":
-      return `${state.view}:${state.catalog}`;
+      return `${state.view}:${state.catalog}:${state.family}`;
     case "library-detail":
       return `${state.view}:${state.node}`;
     case "commons-detail":
@@ -232,6 +234,7 @@ function routeTransitionScope(state: ViewState): string {
 
 export function App() {
   const [location, setLocation] = useState(readHashLocation);
+  const pushNavigationRef = useRef(false);
   const routerNavigate = useCallback(
     (to: string, options?: { replace?: boolean }) => {
       const hash = `#${to.startsWith("/") ? to : `/${to}`}`;
@@ -312,7 +315,9 @@ export function App() {
   }, [chromeReady, viewState.view]);
 
   useEffect(() => {
-    const syncLocation = () => {
+    const syncLocation = (event: Event) => {
+      // Back/Forward can interrupt a push before its heading receives focus.
+      if (event.type === "popstate") pushNavigationRef.current = false;
       closeOverlays();
       const nextLocation = readHashLocation();
       const nextState = parseHashLocation(nextLocation.pathname, nextLocation.search);
@@ -629,8 +634,6 @@ export function App() {
     };
   }, [openSearchOverlay]);
 
-  const pushNavigationRef = useRef(false);
-
   function navigate(
     nextView: ViewState["view"],
     patch: Partial<ViewState> = {},
@@ -729,6 +732,16 @@ export function App() {
       window.cancelAnimationFrame(completionFrame);
     };
   }, [viewState]);
+
+  useEffect(() => {
+    if (viewState.view !== "catalog-detail" || routeScopePending) return;
+    window.addEventListener(ROUTE_TRANSITION_END_EVENT, restoreSavedRouteFocus);
+    const frame = window.requestAnimationFrame(restoreSavedRouteFocus);
+    return () => {
+      window.removeEventListener(ROUTE_TRANSITION_END_EVENT, restoreSavedRouteFocus);
+      window.cancelAnimationFrame(frame);
+    };
+  }, [routeScopePending, viewState]);
 
   return (
     <>

@@ -1,0 +1,60 @@
+name: Reparse the pinned NIST Zero Trust snapshot
+
+on:
+  push:
+    branches: [chore/483-zt-hosted-snapshot]
+
+permissions:
+  contents: read
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: '22'
+          cache: npm
+      - run: npm ci
+      - run: npm run fetch:nist-zero-trust
+      - name: Verify publisher bytes and canonical fragments
+        run: |
+          node --input-type=module <<'NODE'
+          import assert from 'node:assert/strict';
+          import { execFileSync } from 'node:child_process';
+          import { readFileSync } from 'node:fs';
+          const prefix = 'data/curated/nist-zt/';
+          const before = (file) => JSON.parse(execFileSync('git', ['show', 'HEAD:' + prefix + file], { maxBuffer: 32 * 2 ** 20 }));
+          const after = (file) => JSON.parse(readFileSync(prefix + file, 'utf8'));
+          const oldManifest = before('nist-source-manifest.json');
+          const newManifest = after('nist-source-manifest.json');
+          assert.equal(newManifest.repository.commit, 'f8f1e6f8c7f0d88171eee0fc6ab2be60e9f681ff');
+          assert.deepEqual(newManifest.sources.map(({ sections, ...source }) => source), oldManifest.sources.map(({ sections, ...source }) => source));
+          const checkSections = (oldSections, newSections) => {
+            const byId = new Map(newSections.map((section) => [section.id, section]));
+            for (const section of oldSections) assert.deepEqual(byId.get(section.id)?.source_fragments, section.source_fragments, section.id);
+          };
+          checkSections(before('sp1800-35-overview.json').sections, after('sp1800-35-overview.json').sections);
+          const currentBuilds = new Map(after('sp1800-35-builds.json').records.map((build) => [build.id, build]));
+          const oldBuilds = before('sp1800-35-builds.json').records;
+          assert.equal(currentBuilds.size, oldBuilds.length);
+          for (const build of oldBuilds) {
+            const current = currentBuilds.get(build.id);
+            checkSections(build.architecture_sections, current.architecture_sections);
+            checkSections(build.implementation_sections, current.implementation_sections);
+          }
+          console.log('Preserved all publisher byte identities and existing citation fragments.');
+          NODE
+      - run: node --test --test-name-pattern='HTML parser preserves native table|corpus reconciles discovered builds' tests/nist-zero-trust-adapter.test.mjs
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: nist-zt-pinned-tables
+          path: |
+            data/curated/nist-zt/nist-source-manifest.json
+            data/curated/nist-zt/sp1800-35-builds.json
+            data/curated/nist-zt/sp1800-35-overview.json
+          if-no-files-found: error

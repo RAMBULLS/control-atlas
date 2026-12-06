@@ -85,6 +85,31 @@ test('production acceptance: Zero Trust reaches a concrete NIST implementation',
   await expect(page.getByRole('link', { name: 'View official source', exact: true })).toHaveAttribute('href', /nist\.gov/);
 });
 
+for (const viewport of [{ width: 390, height: 844 }, { width: 1440, height: 900 }]) {
+  test(`Zero Trust keeps published products and functions together at ${viewport.width}px`, async ({ page }) => {
+    await page.setViewportSize(viewport);
+    await open(page, '/#/record/nist-zt/SP180035-E3B1');
+    const architecture = page.locator('#section-architecture_sections');
+    const table = architecture.getByRole('table', { name: /E3B1 Products and Technologies/ });
+    await expect(table.getByRole('columnheader')).toHaveText(['Component', 'Product', 'Function']);
+    const policyEngine = table.getByRole('row').filter({ has: page.getByText('PE', { exact: true }) });
+    await expect(policyEngine).toContainText('Microsoft Azure AD (Conditional Access), Microsoft Intune');
+    await expect(policyEngine).toContainText('Decides whether to grant, deny, or revoke access');
+    const summary = await page.locator('#section-description p').first().innerText();
+    await expect(architecture.getByText(summary, { exact: true })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'View official source', exact: true })).toHaveAttribute('href', /Appendix-E3B1\.html/);
+    expect(await page.locator('html').evaluate((root) => root.scrollWidth)).toBeLessThanOrEqual(viewport.width);
+    if (viewport.width === 390) {
+      const scrollArea = architecture.getByRole('region', { name: /E3B1 Products and Technologies/ });
+      await scrollArea.focus();
+      await page.keyboard.press('ArrowRight');
+      await expect.poll(() => scrollArea.evaluate((element) => element.scrollLeft)).toBeGreaterThan(0);
+    }
+    await open(page, '/#/record/nist-zt/SP180035-E1B1');
+    await expect(page.locator('#section-architecture_sections').getByRole('table', { name: /E1B1 Products and Technologies/ }).first().getByRole('columnheader')).toContainText(['Component', 'Product', 'Function']);
+  });
+}
+
 test('production acceptance: CUI requirements connect to controls and remediation guidance', async ({ page }) => {
   await open(page, '/#/compare/relationships?source=nist-800-171&target=nist-800-53&intent=frameworks&compareRun=true');
   await expect(page.getByRole('table', { name: 'Published crosswalk mappings' })).toBeVisible();

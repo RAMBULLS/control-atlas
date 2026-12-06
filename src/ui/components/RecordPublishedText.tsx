@@ -1,5 +1,5 @@
 import { displayNameFor } from "../../app/display-names.mjs";
-import React, { createContext, Fragment, useCallback, useContext, useState, type ReactNode } from "react";
+import React, { createContext, Fragment, useCallback, useContext, useId, useState, type ReactNode } from "react";
 import { RECORD_FACT_LABELS } from "../../shared/record-fact-labels.mjs";
 import { translateMicrosoftZtCategory } from "../../shared/microsoft-zt-category-labels.mjs";
 import { parseControlContext } from "../../shared/record-control-context.mjs";
@@ -250,31 +250,101 @@ function SourceTextBlocks(props: { value: string; presentation?: any }) {
   );
 }
 
-function StructuredPublisherSections(props: { value: any[] }) {
+type PublisherTableCell = {
+  text: string;
+  header?: boolean;
+  scope?: "row" | "col" | "rowgroup" | "colgroup";
+  col_span?: number;
+  row_span?: number;
+};
+
+type PublisherTableBlock = {
+  caption?: string;
+  rows: PublisherTableCell[][];
+  header_row_count?: number;
+};
+
+function PublisherTable({ block, sectionTitle }: { block: PublisherTableBlock; sectionTitle?: string }) {
+  const captionId = useId();
+  function renderRows(rows: PublisherTableCell[][], header: boolean) {
+    return rows.map((row, rowIndex) => (
+      <tr key={rowIndex}>
+        {row.map((cell, cellIndex) => {
+          const Cell = cell.header ? "th" : "td";
+          return (
+            <Cell
+              colSpan={cell.col_span}
+              key={cellIndex}
+              rowSpan={cell.row_span}
+              scope={cell.header ? cell.scope || (header && !cell.col_span ? "col" : undefined) : undefined}
+            >
+              {renderPublisherInlineText(cell.text)}
+            </Cell>
+          );
+        })}
+      </tr>
+    ));
+  }
+
+  const headerCount = block.header_row_count || 0;
+  return (
+    <div
+      aria-label={block.caption ? undefined : sectionTitle ? `Table in ${sectionTitle}` : "Published table"}
+      aria-labelledby={block.caption ? captionId : undefined}
+      className="table-scroll publisher-table-scroll"
+      role="region"
+      tabIndex={0}
+    >
+      <table className="source-table">
+        {block.caption ? <caption id={captionId}>{renderPublisherInlineText(block.caption)}</caption> : null}
+        {headerCount > 0 ? <thead>{renderRows(block.rows.slice(0, headerCount), true)}</thead> : null}
+        <tbody>{renderRows(block.rows.slice(headerCount), false)}</tbody>
+      </table>
+    </div>
+  );
+}
+
+function StructuredPublisherSections(props: { value: any[]; repeatedIntroduction?: string }) {
+  const introductionSection = props.repeatedIntroduction
+    ? props.value.findIndex((section) => section.structured_content?.some(
+        (block: any) => block.type === "paragraph" && block.text === props.repeatedIntroduction,
+      ))
+    : -1;
   return (
     <div className="publisher-structured-sections">
-      {props.value.map((section, sectionIndex) => (
-        <section key={section.id || section.locator || sectionIndex}>
-          {section.title ? <h3>{section.title}</h3> : null}
-          {(section.structured_content || []).map((block: any, blockIndex: number) => {
-            const key = `${section.id || sectionIndex}-${blockIndex}`;
-            if (block.type === "ordered_list" || block.type === "unordered_list") {
-              const List = block.type === "ordered_list" ? "ol" : "ul";
-              return (
-                <List className="source-structured-list" key={key}>
-                  {(block.items || []).map((item: string, itemIndex: number) => (
-                    <li key={`${key}-${itemIndex}`}>{renderPublisherInlineText(item)}</li>
-                  ))}
-                </List>
-              );
-            }
-            if (block.type === "code") {
-              return <CopyableCodeSnippet key={key} value={String(block.text || "")} />;
-            }
-            return <p key={key}>{renderPublisherInlineText(String(block.text || ""))}</p>;
-          })}
-        </section>
-      ))}
+      {props.value.map((section, sectionIndex) => {
+        const blocks = section.structured_content || [];
+        const introductionIndex = sectionIndex === introductionSection
+          ? blocks.findIndex((block: any) => block.type === "paragraph" && block.text === props.repeatedIntroduction)
+          : -1;
+        if (introductionIndex === 0 && blocks.length === 1) return null;
+        return (
+          <section key={section.id || section.locator || sectionIndex}>
+            {section.title ? <h3>{section.title}</h3> : null}
+            {blocks.map((block: any, blockIndex: number) => {
+              if (blockIndex === introductionIndex) return null;
+              const key = `${section.id || sectionIndex}-${blockIndex}`;
+              if (block.type === "table") {
+                return <PublisherTable block={block} key={key} sectionTitle={section.title} />;
+              }
+              if (block.type === "ordered_list" || block.type === "unordered_list") {
+                const List = block.type === "ordered_list" ? "ol" : "ul";
+                return (
+                  <List className="source-structured-list" key={key}>
+                    {(block.items || []).map((item: string, itemIndex: number) => (
+                      <li key={`${key}-${itemIndex}`}>{renderPublisherInlineText(item)}</li>
+                    ))}
+                  </List>
+                );
+              }
+              if (block.type === "code") {
+                return <CopyableCodeSnippet key={key} value={String(block.text || "")} />;
+              }
+              return <p key={key}>{renderPublisherInlineText(String(block.text || ""))}</p>;
+            })}
+          </section>
+        );
+      })}
     </div>
   );
 }
@@ -302,12 +372,12 @@ function ControlContextContent(props: { value: string; presentation?: any }) {
   );
 }
 
-export function SourceSectionContent(props: { kind: string; value: any; presentation?: any }) {
+export function SourceSectionContent(props: { kind: string; value: any; presentation?: any; repeatedIntroduction?: string }) {
   if (props.kind === "control_parameters") {
     return <ControlContextContent presentation={props.presentation} value={String(props.value || "")} />;
   }
   if (props.kind === "structured") {
-    return <StructuredPublisherSections value={props.value} />;
+    return <StructuredPublisherSections repeatedIntroduction={props.repeatedIntroduction} value={props.value} />;
   }
   if (props.kind === "list") {
     return <ul className="source-structured-list">{props.value.map((item: string) => <li key={item}>{renderPublisherInlineText(item)}</li>)}</ul>;
@@ -501,6 +571,9 @@ export function RecordPublishedText(props: {
   const visible = publishedSectionsWithContent(props.sections, props.metadata);
   const shown = typeof props.limit === "number" ? visible.slice(0, props.limit) : visible;
   if (!shown.length) return null;
+  const shownIntroduction = shown.some((section) => section.field === "description")
+    ? props.metadata.description
+    : undefined;
   const Heading = (props.headingLevel === 3 ? "h3" : "h2") as "h2" | "h3";
   return (
     <PublisherCitationContext.Provider value={props.metadata.citations || {}}>
@@ -517,6 +590,7 @@ export function RecordPublishedText(props: {
           <SourceSectionContent
             kind={section.kind}
             presentation={props.metadata.source_text_presentation?.[section.field]}
+            repeatedIntroduction={section.field === "architecture_sections" ? shownIntroduction : undefined}
             value={props.metadata[section.field]}
           />
         </section>

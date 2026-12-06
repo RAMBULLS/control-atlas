@@ -6,7 +6,7 @@ import Ajv2020 from "ajv/dist/2020.js";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { parse } from "node-html-parser";
-import { SourceSectionContent } from "../../src/ui/components/RecordPublishedText";
+import { RecordPublishedText, SourceSectionContent } from "../../src/ui/components/RecordPublishedText";
 
 import {
   missingRequiredRecordFields,
@@ -42,6 +42,50 @@ test("publisher clause labels and nested text survive the record renderer", () =
   const fallback = render(damaged);
   assert.equal(fallback.querySelector("p").textContent, text);
   assert.equal(fallback.querySelector("ol"), null);
+});
+
+test("published Zero Trust tables keep their row context and show the introduction once", () => {
+  const description = "The build connects identity and policy products.";
+  const sections = recordPresentationContract("nist-zt", "zt_build").sections;
+  const architectureSections = [
+    {
+      id: "technologies",
+      title: "Technologies",
+      structured_content: [
+        { type: "paragraph", text: description },
+        {
+          type: "table",
+          caption: "Products and technologies",
+          header_row_count: 1,
+          rows: [
+            ["Component", "Product", "Function"].map((text) => ({ text, header: true, scope: "col" })),
+            [{ text: "PE", header: true, scope: "row" }, { text: "Policy engine" }, { text: "Evaluates access" }],
+          ],
+        },
+      ],
+    },
+  ];
+  const render = (metadata: Record<string, unknown>) =>
+    parse(renderToStaticMarkup(createElement(RecordPublishedText, { metadata, sections })));
+  const result = render({ description, architecture_sections: architectureSections });
+  const table = result.querySelector("table");
+  assert.ok(table);
+  const caption = table.querySelector("caption");
+  assert.ok(caption);
+  assert.equal(caption.textContent, "Products and technologies");
+  const region = result.querySelector('[role="region"]');
+  assert.ok(region);
+  assert.equal(region.getAttribute("aria-labelledby"), caption.id);
+  assert.equal(region.getAttribute("tabindex"), "0");
+  assert.deepEqual(table.querySelectorAll('thead th[scope="col"]').map((cell) => cell.textContent), [
+    "Component", "Product", "Function",
+  ]);
+  const row = table.querySelector("tbody tr");
+  assert.ok(row);
+  assert.equal(row.querySelector('th[scope="row"]')?.textContent, "PE");
+  assert.deepEqual(row.querySelectorAll("td").map((cell) => cell.textContent), ["Policy engine", "Evaluates access"]);
+  assert.deepEqual(result.querySelectorAll("p").map((paragraph) => paragraph.textContent), [description]);
+  assert.equal(render({ architecture_sections: architectureSections }).querySelector("p")?.textContent, description);
 });
 
 test("record presentation profiles use source-native headings", () => {

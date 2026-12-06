@@ -183,7 +183,123 @@ function closestSection(node) {
   return null;
 }
 
+function hasAncestorTag(node, tagName) {
+  let cursor = node?.parentNode;
+  while (cursor) {
+    if (cursor.tagName === tagName) return true;
+    cursor = cursor.parentNode;
+  }
+  return false;
+}
+
+const VALID_TABLE_SCOPES = new Set(['row', 'col', 'rowgroup', 'colgroup']);
+const TABLE_BLOCK_TAGS = new Set([
+  'P', 'DIV', 'PRE', 'UL', 'OL', 'BLOCKQUOTE',
+  'H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'DL', 'DT', 'DD', 'TABLE',
+]);
+
+function normalizeMultilineText(value) {
+  return String(value || '')
+    .replace(/\r/g, '')
+    .split('\n')
+    .map((line) => line.replace(/[ \t]+/g, ' ').trim())
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
+function isHeaderLink(node) {
+  if (node?.tagName !== 'A') return false;
+  return /\bheaderlink\b/.test(node.getAttribute?.('class') || '');
+}
+
+function serializeCellNode(node, inPre = false) {
+  if (!node || node.nodeType === 8) return '';
+  if (node.nodeType === 3) {
+    const raw = String(node.text || '').replace(/\r/g, '');
+    return inPre ? raw : raw.replace(/\s+/g, ' ');
+  }
+  if (node.nodeType !== 1 || isHeaderLink(node)) return '';
+  if (node.tagName === 'BR') return '\n';
+  if (node.tagName === 'UL' || node.tagName === 'OL') {
+    const items = node.childNodes
+      .filter((child) => child.tagName === 'LI')
+      .map((child) => normalizeMultilineText(child.childNodes.map((grandchild) => serializeCellNode(grandchild, false)).join('')))
+      .filter(Boolean);
+    return items.length ? `\n\n${items.join('\n')}\n\n` : '';
+  }
+  const childInPre = inPre || node.tagName === 'PRE';
+  const inner = node.childNodes.map((child) => serializeCellNode(child, childInPre)).join('');
+  if (node.tagName === 'LI' || node.tagName === 'TR') return `\n${inner}\n`;
+  if (TABLE_BLOCK_TAGS.has(node.tagName)) return `\n\n${inner}\n\n`;
+  return inner;
+}
+
+function extractNodeMultilineText(element) {
+  return normalizeMultilineText(
+    element.childNodes.map((child) => serializeCellNode(child, false)).join(''),
+  );
+}
+
+function parseTableSpan(rawValue) {
+  if (rawValue == null) return null;
+  const trimmed = String(rawValue).trim();
+  if (!/^\d+$/.test(trimmed)) return null;
+  const parsed = Number.parseInt(trimmed, 10);
+  return Number.isSafeInteger(parsed) && parsed > 1 ? parsed : null;
+}
+
+function parseTableCell(cellElement) {
+  const isHeader = cellElement.tagName === 'TH';
+  const cell = { text: extractNodeMultilineText(cellElement) };
+  if (isHeader) cell.header = true;
+  const scope = String(cellElement.getAttribute?.('scope') || '').trim().toLowerCase();
+  if (isHeader && VALID_TABLE_SCOPES.has(scope)) cell.scope = scope;
+  const colSpan = parseTableSpan(cellElement.getAttribute?.('colspan'));
+  if (colSpan) cell.col_span = colSpan;
+  const rowSpan = parseTableSpan(cellElement.getAttribute?.('rowspan'));
+  if (rowSpan) cell.row_span = rowSpan;
+  return cell;
+}
+
+function directRows(container) {
+  return container.childNodes.filter((child) => child.tagName === 'TR');
+}
+
+function parseTableRows(rowElements) {
+  return rowElements
+    .map((row) => row.childNodes
+      .filter((child) => child.tagName === 'TH' || child.tagName === 'TD')
+      .map(parseTableCell))
+    .filter((cells) => cells.length > 0);
+}
+
+function parseTableBlock(table) {
+  const captionNode = table.childNodes.find((child) => child.tagName === 'CAPTION');
+  const caption = captionNode ? extractNodeMultilineText(captionNode) : '';
+  const theadRowNodes = [];
+  const bodyRowNodes = [];
+  const tfootRowNodes = [];
+  for (const child of table.childNodes) {
+    if (child.tagName === 'THEAD') theadRowNodes.push(...directRows(child));
+    else if (child.tagName === 'TBODY') bodyRowNodes.push(...directRows(child));
+    else if (child.tagName === 'TFOOT') tfootRowNodes.push(...directRows(child));
+    else if (child.tagName === 'TR') bodyRowNodes.push(child);
+  }
+  const theadRows = parseTableRows(theadRowNodes);
+  const bodyRows = parseTableRows(bodyRowNodes);
+  const tfootRows = parseTableRows(tfootRowNodes);
+  const rows = [...theadRows, ...bodyRows, ...tfootRows];
+  if (!rows.length) return null;
+  const block = { type: 'table' };
+  if (caption) block.caption = caption;
+  if (theadRows.length > 0) block.header_row_count = theadRows.length;
+  block.rows = rows;
+  return block;
+}
+
 function blockForElement(element) {
+  if (element.tagName === 'TABLE') return parseTableBlock(element);
   const value = normalizedText(element.text);
   if (!value) return null;
   if (element.tagName === 'PRE') return { type: 'code', text: value };
@@ -205,8 +321,12 @@ export function parseNistBuildPage(html, sourceKey, url) {
     const heading = section.querySelector('h1,h2,h3,h4,h5,h6');
     const title = normalizedText(heading?.text).replace(/#$/, '').trim();
     const id = section.id || `section-${index + 1}`;
-    const elements = section.querySelectorAll('p,ol,ul,pre').filter((element) => closestSection(element) === section);
-    const structuredContent = elements.map(blockForElement).filter(Boolean);
+    const fragmentElements = section.querySelectorAll('p,ol,ul,pre')
+      .filter((element) => closestSection(element) === section);
+    const fragmentBlocks = fragmentElements.map(blockForElement).filter(Boolean);
+    const contentElements = section.querySelectorAll('p,ol,ul,pre,table')
+      .filter((element) => closestSection(element) === section && !hasAncestorTag(element, 'TABLE'));
+    const structuredContent = contentElements.map(blockForElement).filter(Boolean);
     const media = section.querySelectorAll('img')
       .filter((image) => closestSection(image) === section)
       .map((image) => ({
@@ -220,7 +340,7 @@ export function parseNistBuildPage(html, sourceKey, url) {
       structured_content: structuredContent,
       media,
       locator: `${url}#${id}`,
-      source_fragments: structuredContent.map((block, blockIndex) => {
+      source_fragments: fragmentBlocks.map((block, blockIndex) => {
         const value = block.text || block.items.join('\n');
         return sourceFragment(sourceKey, `${url}#${id}:block-${blockIndex + 1}`, value, 'explicit-html-markup');
       }),

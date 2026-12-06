@@ -69,12 +69,15 @@ test("opening and closing More pages keeps desktop Home in place", async ({ page
   await gotoApp(page, "/");
   await dismissOnboarding(page);
   await expect(page.locator("#workspace .home-map")).toBeVisible();
-  await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: "instant" }));
+  await page.evaluate(() => globalThis.window.scrollTo({
+    top: globalThis.document.documentElement.scrollHeight,
+    behavior: "instant",
+  }));
 
   const readPosition = () => page.evaluate(() => ({
-    scroll: window.scrollY,
-    mapX: document.querySelector(".home-map")?.getBoundingClientRect().x,
-    footer: Array.from(document.querySelectorAll("footer a"), (link) => link.getAttribute("href")),
+    scroll: globalThis.window.scrollY,
+    mapX: globalThis.document.querySelector(".home-map")?.getBoundingClientRect().x,
+    footer: Array.from(globalThis.document.querySelectorAll("footer a"), (link) => link.getAttribute("href")),
   }));
   const before = await readPosition();
   expect(before.scroll).toBeGreaterThan(0);

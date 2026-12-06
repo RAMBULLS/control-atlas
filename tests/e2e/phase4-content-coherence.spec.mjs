@@ -266,15 +266,15 @@ test("Templates find work files by title words and clear an empty search", async
   await dismissOnboarding(page);
   const search = page.getByRole("searchbox", { name: "Search", exact: true });
   await expect(search).toHaveValue("evidence matrix");
-  await expect(page.getByRole("heading", { name: "Evidence Expectation Matrix", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Evidence Expectation Matrix\b/i })).toBeVisible();
 
   await search.fill("POA&M Working Register");
-  await expect(page.getByRole("heading", { name: "POA&M Working Register", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: /^POA&M Working Register\b/i })).toBeVisible();
   await search.fill("Security Plan Starter");
-  await expect(page.getByRole("heading", { name: "Security Plan Starter", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Security Plan Starter\b/i })).toBeVisible();
 
   await search.fill("zzzz no working file");
   await page.getByRole("button", { name: "Clear search", exact: true }).click();
   await expect(search).toHaveValue("");
-  await expect(page.getByRole("heading", { name: "Evidence Expectation Matrix", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: /^Evidence Expectation Matrix\b/i })).toBeVisible();
 });

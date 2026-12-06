@@ -22,8 +22,9 @@ import {
   resourceTypeLabel,
 } from "../lib/resourceBrands.mjs";
 import { searchResourceDocuments } from "../lib/resourceSearch.mjs";
+import { searchDestinationFor } from "../lib/searchDestinations.mjs";
 import type { RuntimeBundle } from "../lib/runtimeLoader";
-import { AppLink, type AppNavigate } from "./AppLink";
+import { AppLink, shouldInterceptAppLink, type AppNavigate } from "./AppLink";
 
 type SearchOverlayProps = {
   bundle: RuntimeBundle | null;
@@ -57,17 +58,26 @@ export function SearchOverlay(props: SearchOverlayProps) {
         communityResults: [],
         guideResults: [],
         sourceResults: [],
+        workTemplate: null,
       };
     }
     const libraryResults = bundle.runtime.searchLibrary(query.trim()).slice(0, 8);
+    const resourceDocuments = bundle.commonsSearchIndex?.documents || [];
+    const workDestination = searchDestinationFor(query, bundle.templateRegistry?.templates, resourceDocuments);
     const commonsResults = searchResourceDocuments(
-      bundle.commonsSearchIndex?.documents || [],
+      resourceDocuments,
       query,
       8,
     ).map((entry) => entry.document);
+    const workResource = workDestination?.kind === "resource"
+      ? resourceDocuments.find((document) => document.id === workDestination.id)
+      : undefined;
     const resourceResults = commonsResults
       .filter((document) => document.resourceType !== "community_forum")
       .slice(0, 4);
+    if (workResource && !resourceResults.some((document) => document.id === workResource.id)) {
+      resourceResults.push(workResource);
+    }
     const communityResults = commonsResults
       .filter((document) => document.resourceType === "community_forum")
       .slice(0, 4);
@@ -100,6 +110,7 @@ export function SearchOverlay(props: SearchOverlayProps) {
       communityResults,
       guideResults,
       sourceResults,
+      workTemplate: workDestination?.kind === "template" ? workDestination : null,
       matchingTags,
     };
   }, [bundle, query]);
@@ -110,6 +121,7 @@ export function SearchOverlay(props: SearchOverlayProps) {
     ...results.sourceResults.map((source: any) => ({ id: source.id, kind: "source" })),
     ...results.resourceResults.map((document) => ({ id: document.id, kind: "resource" })),
     ...results.communityResults.map((document) => ({ id: document.id, kind: "community" })),
+    ...(results.workTemplate ? [{ id: results.workTemplate.id, kind: "template" }] : []),
   ], [results]);
 
   useEffect(() => {
@@ -140,6 +152,11 @@ export function SearchOverlay(props: SearchOverlayProps) {
     if (suggestion.kind === "guide") {
       onOpenChange(false);
       onNavigate("patterns", { pattern: suggestion.id });
+      return;
+    }
+    if (suggestion.kind === "template") {
+      onOpenChange(false);
+      onNavigate("templates", { buildSection: "documents", query: query.trim(), templateType: suggestion.id }, true);
       return;
     }
     if (suggestion.kind === "source") {
@@ -177,6 +194,8 @@ export function SearchOverlay(props: SearchOverlayProps) {
       (suggestion) => suggestion.kind === kind && suggestion.id === id,
     );
   }
+
+  const templateIndex = results.workTemplate ? suggestionIndex("template", results.workTemplate.id) : -1;
 
   return (
     <Dialog.Root onOpenChange={onOpenChange} open={open}>
@@ -264,7 +283,7 @@ export function SearchOverlay(props: SearchOverlayProps) {
                 <kbd>Ctrl</kbd><span>+</span><kbd>K</kbd> opens search from anywhere. <kbd>Esc</kbd> closes it.
               </p>
             </div>
-          ) : results.libraryResults.length === 0 && results.resourceResults.length === 0 && results.communityResults.length === 0 && results.guideResults.length === 0 && results.sourceResults.length === 0 && results.matchingTags.length === 0 ? (
+          ) : results.libraryResults.length === 0 && results.resourceResults.length === 0 && results.communityResults.length === 0 && results.guideResults.length === 0 && results.sourceResults.length === 0 && !results.workTemplate && results.matchingTags.length === 0 ? (
             <p className="field-hint">
               No records or resources match &quot;{query.trim()}&quot;.
             </p>
@@ -474,6 +493,31 @@ export function SearchOverlay(props: SearchOverlayProps) {
                         </AppLink>
                       </li>;
                     })}
+                  </ul>
+                </div>
+              ) : null}
+              {results.workTemplate ? (
+                <div>
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--ca-text-muted)] mb-2 px-3">
+                    Templates
+                  </div>
+                  <ul className="search-overlay-results">
+                    <li>
+                      <AppLink
+                        className={`search-overlay-result${highlightedIndex === templateIndex ? " is-highlighted" : ""}`}
+                        id={`search-suggestion-${templateIndex}`}
+                        onClick={(event) => {
+                          if (shouldInterceptAppLink(event)) onOpenChange(false);
+                        }}
+                        onFocus={() => setHighlightedIndex(templateIndex)}
+                        onMouseEnter={() => setHighlightedIndex(templateIndex)}
+                        onNavigate={onNavigate}
+                        patch={{ buildSection: "documents", query: query.trim(), templateType: results.workTemplate.id }}
+                        view="templates"
+                      >
+                        <h3 className="search-overlay-result-title">{results.workTemplate.label}</h3>
+                      </AppLink>
+                    </li>
                   </ul>
                 </div>
               ) : null}

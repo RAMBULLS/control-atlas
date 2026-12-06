@@ -62,9 +62,12 @@ test('production acceptance: STIG benchmark reaches finding, CCI and current Vie
   await expect(page.getByRole('heading', { name: 'Check', exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Fix', exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'View publication', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Microsoft_Windows_11_STIG — Microsoft Windows 11 Security Technical Implementation Guide', exact: true })).toBeVisible();
+  const benchmarkTitle = 'Microsoft Windows 11 Security Technical Implementation Guide';
+  await expect(page.getByRole('heading', { name: benchmarkTitle, exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Benchmark Summary', exact: true })).toBeVisible();
-  await page.getByRole('link', { name: /^V-253255 —/ }).click();
+  await page.getByRole('link', { name: 'Search benchmark rules', exact: true }).click();
+  await expect(page.getByRole('combobox', { name: 'Filter by benchmark' })).toHaveValue(benchmarkTitle);
+  await page.getByRole('link', { name: /^Open DISA Microsoft Windows 11 V-253255$/ }).click();
   await page.getByRole('link', { name: 'CCI-002421', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Requirement', exact: true })).toBeVisible();
   await expect(page.locator('#workspace')).toContainText('SC-8 (1)');

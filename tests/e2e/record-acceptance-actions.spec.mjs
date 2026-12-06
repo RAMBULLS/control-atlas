@@ -311,6 +311,27 @@ test("a real STIG benchmark still shows its publisher status date, formatted as 
   await expect(facts).not.toContainText("2024-06-04");
 });
 
+test("a STIG benchmark leads directly to its searchable rules", async ({ page }) => {
+  const benchmarkTitle = "Microsoft Windows 11 Security Technical Implementation Guide";
+  await openRecord(page, "/#/record/disa-stig/V-253254");
+  await page.getByRole("link", { name: "View publication", exact: true }).press("Enter");
+  await expect(page.getByRole("heading", { name: benchmarkTitle, level: 1 })).toBeVisible();
+  await expect(page.locator("aside.record-template-sidebar")).toContainText("Microsoft_Windows_11_STIG");
+  await page.getByRole("link", { name: "Search benchmark rules", exact: true }).press("Enter");
+  await expect(page.getByRole("combobox", { name: "Filter by benchmark" })).toHaveValue(benchmarkTitle);
+  const search = page.getByRole("searchbox", { name: "Search DISA STIG", exact: true });
+  await search.fill("V-253254");
+  await search.press("Enter");
+  const rows = page.locator(".catalog-record-row");
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText("Medium severity");
+  await rows.getByRole("link", { name: /V-253254/ }).press("Enter");
+  await expect(page.getByRole("heading", { name: "Check", exact: true })).toBeVisible();
+  await page.goBack();
+  await expect(search).toHaveValue("V-253254");
+  await expect(page.getByRole("combobox", { name: "Filter by benchmark" })).toHaveValue(benchmarkTitle);
+});
+
 test("a selection list item with no distinct title shows a snippet of its own text", async ({ page }) => {
   await openRecord(page, "/#/record/cmmc-2/LEVEL-2");
   const firstLink = page.locator('[data-record-section="selection"] li a').first();

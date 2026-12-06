@@ -284,6 +284,7 @@ export function ObjectDetailPage(props: {
   const exploreRelatedItems = buildExploreRelatedPivots({ tags: governedTaxonomyTags, connectionGroups: visibleConnectionGroups });
   const isTechnicalRule = ["stig_rule", "srg_requirement"].includes(presentation.record_type);
   const isDoDCapability = document.catalog_id === "dod-zt" && presentation.record_type === "zt_capability";
+  const stigBenchmarkFamily = document.catalog_id === "disa-stig" && node.node_type === "benchmark" ? family : "";
   // The benchmark and publisher already frame a finding. Keep its H1 to the
   // native identifier without changing qualified identities in search/Atlas.
   const recordHeading = isTechnicalRule && !identityPresentation.stableIdIsGenerated
@@ -315,6 +316,7 @@ export function ObjectDetailPage(props: {
     .replace(/Security Technical Implementation Guide/g, "STIG");
   const benchmarkParent = [...displayPath].reverse().find((entry) => entry.node_type === "benchmark" && bundle.runtime.getNode(entry.id));
   const publicationScope = { catalog: document.catalog_id, ...(benchmarkTitle && family ? { family } : {}) };
+  const benchmarkRules = stigBenchmarkFamily ? { catalog: document.catalog_id, family: stigBenchmarkFamily, browseAll: "true" } : null;
   const publicationDestination = benchmarkParent
     ? { view: "library-detail" as const, patch: { node: benchmarkParent.id } }
     : { view: "catalog-detail" as const, patch: publicationScope };
@@ -379,6 +381,7 @@ export function ObjectDetailPage(props: {
               {officialSource.url ? <ButtonLink className="normal-case font-medium tracking-normal" href={officialSource.url} rel="noopener noreferrer" target="_blank" variant="primary">
                 {claimOrigin === "atlas_editorial" ? "View Atlas source" : officialSourceActionLabel(officialSource)}
               </ButtonLink> : null}
+              {benchmarkRules ? <AppLink onNavigate={onNavigate} patch={benchmarkRules} variant="secondary" view="catalog-detail">Search benchmark rules</AppLink> : null}
               {actions.atlas.header ? <AppLink className="normal-case font-medium tracking-normal" onNavigate={onNavigate} variant="secondary" {...atlasDestination}>See connections</AppLink> : null}
             </>}
             secondary={actions.compare || actions.templateFramework ? <>
@@ -521,6 +524,7 @@ export function ObjectDetailPage(props: {
               <div><dt>Record type</dt><dd>{kind}</dd></div>
               {publisherName ? <div><dt>Publisher</dt><dd>{publisherName}</dd></div> : null}
               {benchmarkTitle ? <div><dt>Benchmark</dt><dd>{benchmarkTitle}</dd></div> : null}
+              {benchmarkRules && node.metadata?.publisher_item_id ? <div><dt>Benchmark ID</dt><dd>{node.metadata.publisher_item_id}</dd></div> : null}
               {showsBenchmarkFacts && node.metadata?.benchmark_version ? <div><dt>Version</dt><dd>{node.metadata.benchmark_version}</dd></div> : null}
               {showsBenchmarkFacts && !deferPublicationFacts && node.metadata?.benchmark_status_date ? <div><dt>Benchmark date</dt><dd>{formatSourceDate(node.metadata.benchmark_status_date)}</dd></div> : null}
               {!deferPublicationFacts ? <div><dt>Publication</dt><dd>{sourcePublicationName}{source?.version ? ` · ${source.version}` : ""}</dd></div> : null}
@@ -543,7 +547,7 @@ export function ObjectDetailPage(props: {
             <p className="record-rail-publication-name">{publicationLabel}</p>
             <ul className="record-rail-nav-list">
               <li><AppLink onNavigate={onNavigate} {...publicationDestination}>View publication</AppLink></li>
-              <li><AppLink onNavigate={onNavigate} patch={{ ...publicationScope, browseAll: "true" }} view="catalog-detail">Browse all {catalogProfile.recordLabel || "records"}</AppLink></li>
+              {benchmarkRules ? null : <li><AppLink onNavigate={onNavigate} patch={{ ...publicationScope, browseAll: "true" }} view="catalog-detail">Browse all {catalogProfile.recordLabel || "records"}</AppLink></li>}
             </ul>
           </RecordRailSection> : null}
           {exploreRelatedItems.length ? <RecordRailSection icon={<IconCompass size={20} />} id="explore-related" key={`${node.id}:explore`} title="Explore related">

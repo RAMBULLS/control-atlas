@@ -5,6 +5,7 @@ import "../../../styles/publication-trust.css";
 
 import { Button } from "../components/lsm/Button";
 import { AppLink } from "../components/AppLink";
+import { displayNameFor } from "../../app/display-names.mjs";
 import { practitionerGuides } from "../../app/learn-content.mjs";
 import {
   paginateCatalogRecords,
@@ -378,6 +379,9 @@ export function CatalogDetailPage(props: {
                       {record.description ? <p>{record.description}</p> : null}
                       {record.metadata?.family ? (
                         <small>{record.metadata.family}</small>
+                      ) : null}
+                      {isStig && record.metadata?.severity ? (
+                        <small>{displayNameFor("severity", record.metadata.severity)} severity</small>
                       ) : null}
                     </article></li>
                   );

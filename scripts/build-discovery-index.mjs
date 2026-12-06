@@ -12,6 +12,7 @@ import { practitionerGuides } from "../src/app/learn-content.mjs";
 import { readGeneratedCollection } from "./lib/generated-graph-artifacts.mjs";
 import { generatedAt } from "./lib/stable-generated-at.mjs";
 import { writeJsonAtomically } from "./lib/write-json-atomically.mjs";
+import { loadPublishableTemplateRegistry } from "../tools/validators/template-registry.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = join(__dirname, "..");
@@ -22,9 +23,7 @@ const resources = JSON.parse(
   readFileSync(join(ROOT, "data", "commons-resource-dataset.json"), "utf8"),
 ).resources;
 
-const templates = JSON.parse(
-  readFileSync(join(ROOT, "data", "template-registry.json"), "utf8"),
-).templates;
+const { templates } = loadPublishableTemplateRegistry(join(ROOT, "data"));
 
 const libraryDocuments = readGeneratedCollection(ROOT, "library-search")
   ?.library_search?.documents || [];

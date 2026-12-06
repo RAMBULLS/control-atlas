@@ -18,6 +18,7 @@ import { generatedDataIsIdentical } from "./lib/generated-data-digest.mjs";
 import { gzipSync } from "node:zlib";
 import { compactPublishedJson, verifyPublishedSite } from "./lib/site-payload.mjs";
 import { runNodeSync } from "./lib/process-runner.mjs";
+import { loadPublishableTemplateRegistry } from "./validators/template-registry.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const DIST_SEGMENT = "dist/site";
@@ -36,6 +37,8 @@ const COPY_PATHS = [
   ["maps", "maps"],
 ];
 const reuseGenerated = process.argv.includes("--reuse-generated");
+
+loadPublishableTemplateRegistry(join(ROOT, "data"));
 
 function copyIntoDist(sourceRelativePath, destRelativePath) {
   const sourcePath = join(ROOT, sourceRelativePath);

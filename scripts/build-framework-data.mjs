@@ -14,6 +14,7 @@ import { createHash } from "node:crypto";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  buildExactSourceListPresentation,
   buildSourceTextPresentation,
   isValidSourceTextPresentation,
 } from "../src/shared/source-text-presentation.mjs";
@@ -1020,7 +1021,14 @@ function pushEligibleNode(state, registry, node, sourceId) {
       const profile = recordPresentationContract(node.metadata.catalog_id || "", node.node_type);
       for (const section of profile.sections.filter((entry) => entry.kind === "text")) {
         if (String(node.metadata[section.field] || "").trim()) {
-          presentation[section.field] = buildSourceTextPresentation(node.metadata[section.field]);
+          const value = node.metadata[section.field];
+          const objectives = node.node_type === "assessment_procedure" && section.field === "procedure_text"
+            ? node.metadata.assessment_objectives || []
+            : [];
+          const verifiedStructure = objectives.length
+            ? buildExactSourceListPresentation(value, objectives.map((objective) => objective.prose))
+            : null;
+          presentation[section.field] = verifiedStructure || buildSourceTextPresentation(value);
         }
       }
     }

@@ -107,6 +107,14 @@ export function JourneyCard(props: {
       <h2 id="atl-journey-h">{j.label}</h2>
       {j.expansion ? <p className="atl-journey__exp">{j.expansion}</p> : null}
       <p>{j.summary}</p>
+      {tasks.length || templates.length ? (
+        <Section title="Working files">
+          <ul className="atl-plain">
+            {tasks.map((id) => <li key={id}><AppLink onNavigate={onNavigate} patch={{ buildSection: "tasks", task: id } as Partial<ViewState>} view="templates">{TASK_TITLES.get(id)}</AppLink> <small>Task guide</small></li>)}
+            {templates.map((name) => <li key={name}><AppLink onNavigate={onNavigate} patch={{ buildSection: "documents", templateType: name } as Partial<ViewState>} view="templates">{TEMPLATE_NAMES.get(name)}</AppLink> <small>Template</small></li>)}
+          </ul>
+        </Section>
+      ) : null}
       {j.steps ? (
         <Section title={j.steps.heading}>
           <ol className="atl-journey__steps">
@@ -140,14 +148,6 @@ export function JourneyCard(props: {
                 <AppLink onNavigate={onNavigate} patch={{ crosswalk: "relationships", intent: "frameworks", source: a, target: b, compareRun: "true" } as Partial<ViewState>} view="matrix">Compare {model.alias(a)} and {model.alias(b)}</AppLink>
               </li>
             ))}
-          </ul>
-        </Section>
-      ) : null}
-      {tasks.length || templates.length ? (
-        <Section title="Working files">
-          <ul className="atl-plain">
-            {tasks.map((id) => <li key={id}><AppLink onNavigate={onNavigate} patch={{ buildSection: "tasks", task: id } as Partial<ViewState>} view="templates">{TASK_TITLES.get(id)}</AppLink> <small>Task guide</small></li>)}
-            {templates.map((name) => <li key={name}><AppLink onNavigate={onNavigate} patch={{ buildSection: "documents", templateType: name } as Partial<ViewState>} view="templates">{TEMPLATE_NAMES.get(name)}</AppLink> <small>Template</small></li>)}
           </ul>
         </Section>
       ) : null}

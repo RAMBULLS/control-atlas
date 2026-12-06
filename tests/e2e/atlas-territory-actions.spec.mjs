@@ -27,6 +27,35 @@ async function scene(page, extra = {}, width = 1440) {
 }
 const PATH = { atlasResearch: "path", atlasFrom: "disa-cci", atlasTo: "disa-stig" };
 
+test("RMF offers its first working file before inspector scrolling and restores the journey on Back", async ({ page }) => {
+  await open(page, "/#/atlas", 1366);
+  await page.setViewportSize({ width: 1366, height: 768 });
+  const topic = page.getByRole("button", { name: "RMF & ATO", exact: true });
+  await topic.press("Enter");
+  const card = page.getByRole("group", { name: "RMF & ATO", exact: true });
+  const build = card.getByRole("link", { name: "Build an authorization package", exact: true });
+  await expect(build).toBeInViewport();
+  await expect(build).toHaveCount(1);
+  await expect(card.getByRole("link", { name: "Compare SP 800-53 Rev. 5 and 800-53B" })).toHaveCount(1);
+  const atlasUrl = page.url();
+  expect(params(page).get("atlasJourney")).toBe("rmf");
+
+  await page.getByRole("button", { name: "Close details", exact: true }).focus();
+  await page.keyboard.press("Tab");
+  await expect(build).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/#\/build\/tasks\/build-authorization-package/);
+  await expect(page.getByRole("heading", { name: "Build an authorization package", exact: true })).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(atlasUrl);
+  await expect(build).toBeInViewport();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const steps = card.getByRole("heading", { name: "RMF steps", exact: true });
+  await expect(steps).toBeVisible();
+  expect((await build.boundingBox()).y).toBeLessThan((await steps.boundingBox()).y);
+});
+
 test("there is no clear-everything action anywhere, on desktop or phone", async ({ page }) => {
   await scene(page, PATH);
   await expect(page.getByRole("button", { name: /reset/i })).toHaveCount(0);

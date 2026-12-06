@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadTemplateRegistry, validateTemplateRegistry } from '../tools/validators/template-registry.mjs';
+import { loadPublishableTemplateRegistry, loadTemplateRegistry, validateTemplateRegistry } from '../tools/validators/template-registry.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -43,5 +43,31 @@ test('Template Registry Validation', async (t) => {
     assert.ok(errors.some((error) => error.includes('repeats an input_option')));
     assert.ok(errors.some((error) => error.includes('repeats a required_input_option')));
     assert.ok(errors.some((error) => error.includes('cannot offer baseline without framework')));
+  });
+
+  await t.test('the publication preflight accepts the current registry and its older source references', () => {
+    const published = loadPublishableTemplateRegistry(join(ROOT, 'data'));
+    assert.ok(published.templates.some((template) => template.source_refs.includes('dcsa-hardware-list')));
+  });
+
+  await t.test('duplicate or unsupported routes, missing fields and unresolved references are rejected', () => {
+    const { registry } = loadTemplateRegistry(join(ROOT, 'data', 'template-registry.json'));
+    const [first, second, third] = registry.templates;
+    second.name = first.name;
+    third.name = 'unsupported_document';
+    delete first.display_name;
+    first.supported_formats = [];
+    first.source_refs = ['missing-test-source'];
+    first.official_resource_ids = ['missing-test-resource'];
+    const errors = validateTemplateRegistry(registry, {
+      sourceIds: new Set(registry.templates.slice(1).flatMap((template) => template.source_refs)),
+      resourceIds: new Set(registry.templates.slice(1).flatMap((template) => template.official_resource_ids)),
+    }).join('\n');
+    assert.match(errors, /duplicate template document route: security_plan_starter/);
+    assert.match(errors, /has no document generator for route: unsupported_document/);
+    assert.match(errors, /missing required field: display_name/);
+    assert.match(errors, /supported_formats must be a non-empty array/);
+    assert.match(errors, /references unknown source: missing-test-source/);
+    assert.match(errors, /references unknown resource: missing-test-resource/);
   });
 });

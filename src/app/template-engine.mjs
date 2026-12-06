@@ -44,7 +44,7 @@ const REFERENCE_SHEET_CAP = 25;
 const EVIDENCE_TYPE_HINT = "Policy | Procedure | Config screenshot | System report | Access review | Scan output | Interview | Architecture diagram | Change record | Training record | Incident record | Log sample | Inventory export | Exception memo";
 
 /** @type {Record<string, { display_name: string, version: string }>} */
-const SOURCE_FALLBACK = {
+export const SOURCE_FALLBACK = {
   "fedramp-2026-rules": { display_name: "FedRAMP Consolidated Rules for 2026", version: "2026.07.14.01" },
   "nist-oscal": { display_name: "NIST OSCAL Content", version: "2026-06-09" },
   "nist-800-53": { display_name: "SP 800-53 Rev. 5", version: "Revision 5" },

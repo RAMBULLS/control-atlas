@@ -296,6 +296,37 @@ test("the STIG benchmark search remains usable deep in the list and Back restore
   await expect.poll(() => page.evaluate((y) => Math.abs(globalThis.scrollY - y), browseY)).toBeLessThanOrEqual(32);
 });
 
+test("the STIG benchmark index recognizes product aliases and opens their rules", async ({ page }) => {
+  await gotoApp(page, "/#/library/publication/disa-stig");
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  const rows = page.locator('[data-published-tier="benchmark"]');
+  const search = page.getByRole("searchbox", { name: "Search DISA STIG benchmarks" });
+  const searchNames = async (query) => {
+    await search.fill(query);
+    await search.press("Enter");
+    await expect.poll(() => new URLSearchParams(new URL(page.url()).hash.split("?")[1]).get("q")).toBe(query);
+    await expect(rows.first()).toBeVisible();
+    return rows.locator("strong").allTextContents();
+  };
+
+  for (const [name, alias] of [
+    ["Windows 11", "Windows 11 STIG"],
+    ["Windows Server 2022", "Windows Server 2022 STIG"],
+    ["Red Hat Enterprise Linux 9", "RHEL 9 STIG"],
+  ]) {
+    expect(await searchNames(alias)).toEqual(await searchNames(name));
+  }
+  await searchNames("RHEL 9");
+  const benchmark = rows.filter({ hasText: /Red Hat Enterprise Linux 9\b/i }).first();
+  await benchmark.press("Enter");
+  await expect(page).toHaveURL(/[?&]family=/);
+  await expect(page.locator(".catalog-record-title").first()).toBeVisible({ timeout: 30_000 });
+  await page.goBack();
+  await expect(search).toHaveValue("RHEL 9");
+  await expect(benchmark).toBeVisible();
+});
+
 test("Phase 3 record actions and global footer expose the required hierarchy", async ({ page }) => {
   await page.addInitScript(() => {
     Object.defineProperty(navigator, "clipboard", {

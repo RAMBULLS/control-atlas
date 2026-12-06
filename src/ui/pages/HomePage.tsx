@@ -48,7 +48,7 @@ export function HomePage({ onNavigate, onOpenSearch }: HomePageProps) {
   const { atlas, library, pulse: pulseCopy } = HOME_CONTENT;
   const { changes, recent } = HOME_SURFACE.pulse;
   const metrics = ATLAS_SCOPE_METRICS
-    ? `${ATLAS_SCOPE_METRICS.compact.records} records · ${ATLAS_SCOPE_METRICS.compact.publications} source publications`
+    ? `${ATLAS_SCOPE_METRICS.compact.records} records · ${ATLAS_SCOPE_METRICS.compact.publications} sources`
     : "";
 
   return (

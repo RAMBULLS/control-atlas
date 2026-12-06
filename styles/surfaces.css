@@ -4638,6 +4638,14 @@ a:focus-visible {
   gap: var(--ca-space-3);
 }
 
+.source-clause-list > li[data-source-clause-label] {
+  list-style: none;
+}
+
+.source-clause-list .source-clause-list {
+  margin-block-start: var(--ca-space-2);
+}
+
 .source-procedure-list__code-step {
   display: list-item;
 }

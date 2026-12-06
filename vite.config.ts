@@ -90,7 +90,7 @@ const homeSurface: HomeSurface = buildHomeSurface({
   areaTokens: Object.fromEntries(AREA_PRESENTATIONS.map((area) => [area.id, area.token])),
   pulse: pulseArtifact,
 });
-const homeMetrics = `${atlasScopeMetrics.compact.records} records · ${atlasScopeMetrics.compact.publications} source publications`;
+const homeMetrics = `${atlasScopeMetrics.compact.records} records · ${atlasScopeMetrics.compact.publications} sources`;
 
 function formatBuildDate(value: string | undefined) {
   return value ? DATE_FORMATTER.format(new Date(value)) : 'local development build';
@@ -142,7 +142,7 @@ function renderStaticHome() {
   const coverMeta = [
     `<div><span>Records</span><strong>${escapeHtml(atlasScopeMetrics.compact.records)}</strong></div>`,
     `<div><span>Connections</span><strong>${escapeHtml(atlasScopeMetrics.compact.connections)}</strong></div>`,
-    `<div><span>Publications</span><strong>${escapeHtml(atlasScopeMetrics.compact.publications)}</strong></div>`,
+    `<div><span>Sources</span><strong>${escapeHtml(atlasScopeMetrics.compact.publications)}</strong></div>`,
     `<div><span>${escapeHtml(cover.freshnessLabel)}</span><strong>${escapeHtml(coverFreshness)}</strong></div>`,
   ].join('');
   // Orbital landing recipe: editorial split (copy + archival metadata aside)

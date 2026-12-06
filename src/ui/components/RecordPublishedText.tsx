@@ -1,9 +1,9 @@
 import { displayNameFor } from "../../app/display-names.mjs";
-import { createContext, Fragment, useCallback, useContext, useState, type ReactNode } from "react";
+import React, { createContext, Fragment, useCallback, useContext, useState, type ReactNode } from "react";
 import { RECORD_FACT_LABELS } from "../../shared/record-fact-labels.mjs";
 import { translateMicrosoftZtCategory } from "../../shared/microsoft-zt-category-labels.mjs";
 import { parseControlContext } from "../../shared/record-control-context.mjs";
-import { isValidSourceTextPresentation } from "../../shared/source-text-presentation.mjs";
+import { isValidSourceTextPresentation, type PublisherClause } from "../../shared/source-text-presentation.mjs";
 import { formatSourceDate } from "../lib/sourcePresentation";
 import { AppLink, type AppNavigate } from "./AppLink";
 import { Button } from "./lsm";
@@ -171,6 +171,20 @@ function CopyableCodeSnippet(props: { value: string }) {
   );
 }
 
+function PublisherClauseList(props: { text: string; clauses: PublisherClause[] }) {
+  return (
+    <ol className="source-procedure-list source-clause-list" role="list">
+      {props.clauses.map((clause) => (
+        <li data-source-clause={clause.id} data-source-clause-label={clause.label} key={clause.id}>
+          {clause.label ? <strong>{clause.label}{" "}</strong> : null}
+          {clause.start !== undefined ? renderPublisherInlineText(props.text.slice(clause.start, clause.end)) : null}
+          {clause.children.length ? <PublisherClauseList clauses={clause.children} text={props.text} /> : null}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 function SourceTextBlocks(props: { value: string; presentation?: any }) {
   const text = String(props.value || "");
   const resolvedPresentation = isValidSourceTextPresentation(text, props.presentation)
@@ -181,6 +195,16 @@ function SourceTextBlocks(props: { value: string; presentation?: any }) {
 
   for (let index = 0; index < blocks.length; index += 1) {
     const block = blocks[index];
+    if (block.kind === "clauses") {
+      if (block.roots.length > 1 || block.roots[0].label) {
+        rendered.push(<PublisherClauseList clauses={block.roots} key="statement" text={text} />);
+      } else {
+        const root = block.roots[0];
+        if (root.start !== undefined) rendered.push(<p key={root.id}>{renderPublisherInlineText(text.slice(root.start, root.end))}</p>);
+        if (root.children.length) rendered.push(<PublisherClauseList clauses={root.children} key="statement" text={text} />);
+      }
+      continue;
+    }
     if (block.kind === "code") {
       rendered.push(
         <CopyableCodeSnippet

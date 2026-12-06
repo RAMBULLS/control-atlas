@@ -107,8 +107,11 @@ test('800-53 catalog normalization substitutes assignment and selection ODP mous
             id: 'ac-2_smt',
             name: 'statement',
             parts: [
-              { id: 'ac-2_smt.e', name: 'item', prose: 'Require approvals by {{ insert: param, ac-02_odp.03 }} for requests to create accounts;' },
-              { id: 'ac-2_smt.j', name: 'item', prose: 'Review accounts {{ insert: param, ac-02_odp.10 }};' },
+              { id: 'ac-2_smt.e', name: 'item', props: [{ name: 'label', value: 'e.' }], prose: 'Require approvals by {{ insert: param, ac-02_odp.03 }} for requests to create accounts;' },
+              {
+                id: 'ac-2_smt.j', name: 'item', props: [{ name: 'label', value: 'j.' }], prose: 'Review accounts {{ insert: param, ac-02_odp.10 }}:',
+                parts: [{ id: 'ac-2_smt.j.1', name: 'item', props: [{ name: 'label', value: '1.' }], prose: 'Record the result.' }],
+              },
             ],
           }],
         }],
@@ -120,6 +123,16 @@ test('800-53 catalog normalization substitutes assignment and selection ODP mous
   assert.match(record.description, /\[Assignment: personnel or roles\]/);
   assert.match(record.description, /\[Selection \(one or more\): monthly; quarterly; annually\]/);
   assert.doesNotMatch(record.description, / by for /);
+  const [statement] = record.metadata.control_statement_parts;
+  const [approval, review] = statement.children;
+  const [resultClause] = review.children;
+  assert.deepEqual([statement.id, approval.label, review.label, resultClause.label], ['ac-2_smt', 'e.', 'j.', '1.']);
+  assert.equal(resultClause.id, 'ac-2_smt.j.1');
+  assert.deepEqual([approval, review, resultClause].map(({ start, end }) => record.description.slice(start, end)), [
+    'Require approvals by [Assignment: personnel or roles] for requests to create accounts;',
+    'Review accounts [Selection (one or more): monthly; quarterly; annually]:',
+    'Record the result.',
+  ]);
 });
 
 test('800-53 catalog normalization resolves nested selection choices and falls back for unresolved refs', () => {

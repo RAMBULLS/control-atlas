@@ -2,9 +2,19 @@ import assert from "node:assert/strict";
 import test from "node:test";
 
 import {
+  buildExactSourceListPresentation,
   buildSourceTextPresentation,
   isValidSourceTextPresentation,
 } from "../src/shared/source-text-presentation.mjs";
+
+test("verified publisher parts retain assignments and punctuation at their original offsets", () => {
+  const parts = ["[Assignment: reviewer] checks the account;", "The result is recorded."];
+  const text = parts.join(" ");
+  const result = buildExactSourceListPresentation(text, parts);
+  assert.equal(isValidSourceTextPresentation(text, result), true);
+  assert.deepEqual(result.blocks[0].items.map(({ start, end }) => text.slice(start, end)), parts);
+  assert.equal(buildExactSourceListPresentation(text, parts.toReversed()), null);
+});
 
 test("source text presentation preserves explicit procedures and shell snippets", () => {
   const text = [

@@ -4,6 +4,7 @@
  */
 
 import Ajv from 'ajv';
+import { buildPublisherClausePresentation } from '../../src/shared/source-text-presentation.mjs';
 
 const ASSESSMENT_SOURCE_KEY = 'nist-800-53a-assessment-procedures';
 const SUPPORTED_OSCAL_MODELS = ['catalog', 'profile', 'component-definition', 'assessment-plan'];
@@ -55,6 +56,21 @@ const OSCAL_MODEL_SCHEMAS = Object.fromEntries(SUPPORTED_OSCAL_MODELS.map((model
 const NORMALIZED_OSCAL_SCHEMA = {
   type: 'object',
   required: ['schema_version', 'source_key', 'records'],
+  $defs: {
+    controlStatementPart: {
+      type: 'object',
+      required: ['id', 'children'],
+      properties: {
+        id: { type: 'string', minLength: 1 },
+        label: { type: 'string', minLength: 1 },
+        start: { type: 'integer', minimum: 0 },
+        end: { type: 'integer', minimum: 1 },
+        children: { type: 'array', items: { $ref: '#/$defs/controlStatementPart' } },
+      },
+      dependencies: { start: ['end'], end: ['start'] },
+      additionalProperties: false,
+    },
+  },
   properties: {
     schema_version: { const: '1.0' },
     source_key: { type: 'string', minLength: 1 },
@@ -69,6 +85,13 @@ const NORMALIZED_OSCAL_SCHEMA = {
           framework: { type: 'string', minLength: 1 },
           title: { type: 'string', minLength: 1 },
           description: { type: 'string' },
+          metadata: {
+            properties: {
+              control_statement_parts: {
+                type: 'array', minItems: 1, items: { $ref: '#/$defs/controlStatementPart' },
+              },
+            },
+          },
         },
         additionalProperties: true,
       },
@@ -161,6 +184,30 @@ function proseForPartName(parts, name, resolveInserts) {
     if (part.name === name) collectPartProse(part, out, resolveInserts);
   }
   return out.filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+}
+
+function controlStatementParts(parts, description, resolveInserts) {
+  let cursor = 0;
+  let matchesDescription = true;
+  function visit(part) {
+    if (ASSESSMENT_PART_NAMES.has(part.name)) return null;
+    const prose = cleanText(part.prose, resolveInserts);
+    const range = {};
+    if (prose) {
+      range.start = cursor === 0 ? 0 : cursor + 1;
+      range.end = range.start + prose.length;
+      if (description.slice(range.start, range.end) !== prose) matchesDescription = false;
+      cursor = range.end;
+    }
+    const children = (part.parts || []).map(visit).filter(Boolean);
+    if (!prose && !children.length) return null;
+    const publisherLabel = part.props?.find((prop) => prop.name === 'label')?.value;
+    const label = typeof publisherLabel === 'string' ? publisherLabel.trim() : '';
+    return { id: part.id, ...(label ? { label } : {}), ...range, children };
+  }
+  const roots = (parts || []).filter((part) => part.name === 'statement').map(visit).filter(Boolean);
+  const hasClauses = roots.length > 1 || roots.some((root) => root.children.length > 0);
+  return hasClauses && matchesDescription && buildPublisherClausePresentation(description, roots) ? roots : null;
 }
 
 function descriptionFromControl(control, resolveInserts) {
@@ -328,10 +375,12 @@ function buildControlRecord(node, family, sourceKey, resolveInserts) {
     ? (node.title || normalize80053Id(node.id))
     : descriptionFromControl(node, resolveInserts);
   const discussion = withdrawn ? '' : discussionFromControl(node, resolveInserts);
+  const statementParts = withdrawn ? null : controlStatementParts(node.parts, desc, resolveInserts);
   const relatedControls = withdrawn ? [] : relatedControlIds(node, normalize80053Id);
   const supersededBy = withdrawn ? supersededByIds(node) : [];
   const metadata = {
     ...(assessment ? { assessment } : {}),
+    ...(statementParts ? { control_statement_parts: statementParts } : {}),
     ...(discussion ? { discussion } : {}),
     ...(relatedControls.length ? { related_controls: relatedControls } : {}),
     ...(supersededBy.length ? { superseded_by: supersededBy } : {}),

@@ -3,6 +3,10 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import Ajv2020 from "ajv/dist/2020.js";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { parse } from "node-html-parser";
+import { SourceSectionContent } from "../../src/ui/components/RecordPublishedText";
 
 import {
   missingRequiredRecordFields,
@@ -15,9 +19,30 @@ import {
   undeclaredCapturedRecordFields,
 } from "../../src/shared/record-presentation.mjs";
 import {
+  buildPublisherClausePresentation,
   buildSourceTextPresentation,
   isValidSourceTextPresentation,
 } from "../../src/shared/source-text-presentation.mjs";
+
+test("publisher clause labels and nested text survive the record renderer", () => {
+  const text = "Specify: Authorized users.";
+  const children = [{ id: "ac-2_smt.d.1", label: "1.", start: 9, end: text.length, children: [] }];
+  const roots = [{ id: "ac-2_smt", children: [{ id: "ac-2_smt.d", label: "d.", start: 0, end: 8, children }] }];
+  const presentation = buildPublisherClausePresentation(text, roots);
+  assert.ok(presentation);
+  const render = (value) => parse(renderToStaticMarkup(createElement(SourceSectionContent, { kind: "text", value: text, presentation: value })));
+  const root = render(presentation);
+  const clause = root.querySelector('li[data-source-clause="ac-2_smt.d"]');
+  assert.equal(clause.querySelector("strong").textContent.trim(), "d.");
+  assert.equal(clause.querySelector('ol li[data-source-clause="ac-2_smt.d.1"]').textContent, "1. Authorized users.");
+
+  const damaged = structuredClone(presentation);
+  damaged.blocks[0].roots[0].children[0].children[0].start += 1;
+  assert.equal(isValidSourceTextPresentation(text, damaged), false);
+  const fallback = render(damaged);
+  assert.equal(fallback.querySelector("p").textContent, text);
+  assert.equal(fallback.querySelector("ol"), null);
+});
 
 test("record presentation profiles use source-native headings", () => {
   assert.equal(recordPresentationContract("nist-800-53", "control").sections[0].heading, "Control Statement");

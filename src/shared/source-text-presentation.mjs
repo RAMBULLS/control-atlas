@@ -1,9 +1,12 @@
 export const STRUCTURED_CONTENT_VERSION = 1;
 
+/** @typedef {{id: string, label?: string, start?: number, end?: number, children: PublisherClause[]}} PublisherClause */
+
 /**
  * @typedef {{kind: "paragraph", start: number, end: number} |
  *   {kind: "code", start: number, end: number, language: string} |
- *   {kind: "list", ordered: boolean, items: Array<{start: number, end: number}>}}
+ *   {kind: "list", ordered: boolean, items: Array<{start: number, end: number}>} |
+ *   {kind: "clauses", roots: PublisherClause[]}}
  *   StructuredContentBlock
  */
 
@@ -47,6 +50,53 @@ function codeLine(line) {
 
 function makeParagraph(start, end) {
   return start < end ? { kind: "paragraph", start, end } : null;
+}
+
+/** Project verified publisher parts onto their original text without changing it. */
+export function buildExactSourceListPresentation(text, parts) {
+  if (parts.length < 2 || parts.some((part) => !part) || parts.join(" ") !== text) return null;
+  let offset = 0;
+  const items = parts.map((part) => {
+    const start = offset;
+    const end = start + part.length;
+    offset = end + 1;
+    return { start, end };
+  });
+  return { version: STRUCTURED_CONTENT_VERSION, blocks: [{ kind: "list", ordered: false, items }] };
+}
+
+export function buildPublisherClausePresentation(text, roots) {
+  if (!hasCompleteClauseCoverage(text, roots)) return null;
+  return { version: STRUCTURED_CONTENT_VERSION, blocks: [{ kind: "clauses", roots }] };
+}
+
+function hasCompleteClauseCoverage(text, roots) {
+  if (!Array.isArray(roots) || !roots.length || !text.length) return false;
+  const ids = new Set();
+  let offset = 0;
+  function matchesClauses(parts, depth) {
+    if (!Array.isArray(parts) || depth > 32) return false;
+    for (const part of parts) {
+      if (typeof part?.id !== "string" || !part.id.trim() || ids.has(part.id)) return false;
+      ids.add(part.id);
+      if (part.label !== undefined && (typeof part.label !== "string" || !part.label.trim())) return false;
+      if (part.start !== undefined || part.end !== undefined) {
+        const start = offset === 0 ? 0 : offset + 1;
+        if (part.start !== start || (offset && text[offset] !== " ") || !Number.isInteger(part.end)
+          || part.end <= start || part.end > text.length) {
+          return false;
+        }
+        const prose = text.slice(start, part.end);
+        if (prose.trim() !== prose) return false;
+        offset = part.end;
+      } else if (!part.children?.length) {
+        return false;
+      }
+      if (!matchesClauses(part.children, depth + 1)) return false;
+    }
+    return true;
+  }
+  return matchesClauses(roots, 0) && offset === text.length;
 }
 
 function inlineCommandPresentation(text) {
@@ -187,6 +237,7 @@ export function isValidSourceTextPresentation(value, presentation) {
     && range.end <= text.length;
   return presentation.blocks.every((block) => {
     if (block.kind === "list") return Array.isArray(block.items) && block.items.every(validRange);
+    if (block.kind === "clauses") return presentation.blocks.length === 1 && hasCompleteClauseCoverage(text, block.roots);
     return (block.kind === "paragraph" || block.kind === "code") && validRange(block);
   });
 }

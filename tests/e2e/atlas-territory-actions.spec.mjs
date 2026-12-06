@@ -56,6 +56,40 @@ test("RMF offers its first working file before inspector scrolling and restores 
   expect((await build.boundingBox()).y).toBeLessThan((await steps.boundingBox()).y);
 });
 
+test("Zero Trust publication labels and the Library action stay readable beside the open inspector", async ({ page }) => {
+  await open(page, "/#/atlas?atlasLimb=atlas:LIMB-ARCHITECTURE&atlasFramework=dod-zt&atlasJourney=zero-trust", 1366);
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await expect(page.locator("svg.terr")).toHaveAttribute("aria-busy", "false");
+  const inspector = page.getByRole("complementary", { name: "Details", exact: true });
+  await expect(inspector.getByRole("heading", { name: "DoD Zero Trust", exact: true })).toBeVisible();
+  const library = inspector.getByRole("link", { name: "Open in the Library", exact: true });
+  await expect(library).toBeInViewport();
+
+  const iot = page.locator('[data-landmark="nist-iot-cybersecurity"] .lm__name, [data-landmark="nist-iot-cybersecurity"] .lm__type');
+  const zt = page.locator('[data-landmark="nist-zt"] .lm__name, [data-landmark="nist-zt"] .lm__type');
+  const readBoxes = (locator) => locator.evaluateAll((labels) => labels.map((label) => {
+    const { top, right, bottom, left } = label.getBoundingClientRect();
+    return { top, right, bottom, left };
+  }));
+  await expect(iot).toHaveCount(2);
+  await expect(zt).toHaveCount(2);
+  const [first, second] = await Promise.all([readBoxes(iot), readBoxes(zt)]);
+  const panel = await inspector.boundingBox();
+  for (const a of first) {
+    for (const b of second) {
+      const overlap = a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+      expect(overlap, `${JSON.stringify(a)} overlaps ${JSON.stringify(b)}`).toBe(false);
+    }
+  }
+  expect(Math.max(...[...first, ...second].map((box) => box.right))).toBeLessThanOrEqual(panel.x);
+  const atlasUrl = page.url();
+  await library.click();
+  await expect(page).toHaveURL(/#\/library\/publication\/dod-zt/);
+  await page.goBack();
+  await expect(page).toHaveURL(atlasUrl);
+  await expect(library).toBeInViewport();
+});
+
 test("there is no clear-everything action anywhere, on desktop or phone", async ({ page }) => {
   await scene(page, PATH);
   await expect(page.getByRole("button", { name: /reset/i })).toHaveCount(0);

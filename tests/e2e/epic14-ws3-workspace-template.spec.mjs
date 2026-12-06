@@ -197,6 +197,40 @@ test("Resource comparison counts selections and cancel keeps the eMASS search", 
   await expect(results).toHaveCount(resultCount);
 });
 
+test("eMASS results distinguish restricted service access from the developer client", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await gotoApp(page, "/#/resources?q=eMASS");
+  await waitForAppReady(page, { allowPartial: true });
+  await dismissOnboarding(page);
+
+  const resultsUrl = page.url();
+  const service = page.locator('[data-resource-id="service-dcsa-nisp-emass"]');
+  const tool = page.locator('[data-resource-id="tool-mitre-emass-client"]');
+  await expect(service).toContainText("Restricted service");
+  await expect(service).toContainText("Defense Counterintelligence and Security Agency");
+  await expect(service).toContainText("training and an approved account");
+  await expect(tool).toContainText("Open-source project");
+  await expect(tool.getByText("Review access details", { exact: true })).toHaveCount(0);
+  await expect(service.getByRole("link", { name: "Open NISP eMASS", exact: true })).toHaveAccessibleDescription(/training and an approved account/);
+
+  await service.getByText("Review access details", { exact: true }).click();
+  await expect(page.getByRole("heading", { name: "How to use or access", exact: true })).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(resultsUrl);
+  await expect(service).toBeVisible();
+
+  await page.getByRole("button", { name: "Map", exact: true }).click();
+  const map = page.getByRole("region", { name: "Map of Resource results", exact: true });
+  const serviceCollection = map.locator(".library-atlas-map__group").filter({ hasText: "Reciprocity and authorization reuse" });
+  const toolCollection = map.locator(".library-atlas-map__group").filter({ hasText: "Implementation and assessment tools" });
+  await expect(serviceCollection.locator('[data-map-node-id="service-dcsa-nisp-emass"]')).toBeVisible();
+  await expect(toolCollection.locator('[data-map-node-id="tool-mitre-emass-client"]')).toBeVisible();
+
+  await gotoApp(page, "/#/resources?q=MITRE+eMASS+client");
+  await waitForAppReady(page, { allowPartial: true });
+  await expect(page.locator('[data-result-class="resource"]').first()).toHaveAttribute("data-resource-id", "tool-mitre-emass-client");
+});
+
 test("WS3 Resource detail uses a knowledge-base reading sequence", async ({ page }) => {
   const resource = commonsDataset.resources.find((item) => item.id === "tool-grype-vulnerability-scanner");
   expect(resource).toBeDefined();

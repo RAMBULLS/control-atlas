@@ -40,6 +40,12 @@ export const UI_REVIEW_ROUTES = [
     owners: ["src/ui/pages/AtlasTerritoryPage.tsx", "src/ui/components/atlas-territory/", "styles/atlas-territory.css"],
   },
   {
+    id: "atlas-publication-focus",
+    path: "/#/atlas?atlasLimb=atlas:LIMB-ARCHITECTURE&atlasFramework=dod-zt&atlasJourney=zero-trust",
+    title: "Atlas — DoD Zero Trust publication focus",
+    owners: ["src/ui/components/atlas-territory/TerritoryMap.tsx", "src/ui/components/atlas-territory/Panels.tsx"],
+  },
+  {
     id: "library",
     path: "/#/library",
     title: "Library",
@@ -56,6 +62,12 @@ export const UI_REVIEW_ROUTES = [
     path: "/#/compare/relationships?intent=frameworks&source=nist-800-53&target=disa-cci&compareRun=true",
     title: "Compare results",
     owners: ["src/ui/pages/ComparePage.tsx", "styles/compare.css"],
+  },
+  {
+    id: "compare-mode-choice",
+    path: "/#/compare",
+    title: "Compare — mode choice",
+    owners: ["src/ui/components/CompareModeTabs.tsx", "src/ui/pages/ComparePage.tsx", "src/ui/lib/compareModeState.ts"],
   },
   {
     id: "compare-baselines",

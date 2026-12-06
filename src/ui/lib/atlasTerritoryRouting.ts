@@ -16,6 +16,40 @@ function samples(pts: readonly Pt[], step = 6): Pt[] {
 export const hitsRects = (pts: readonly Pt[], rects: readonly Rect[]) => samples(pts).filter((p) => rects.some((r) => inRect(p, r))).length;
 export const rectsOverlap = (a: Rect, b: Rect) => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0;
 
+type LandmarkLabelPlacement = { anchor: "start" | "end"; x: number; offsetY: number; bounds: Rect };
+
+export function placeLandmarkLabel(input: {
+  point: Pt;
+  side: 1 | -1;
+  width: number;
+  detail: boolean;
+  // SVG units per screen pixel, so label spacing stays legible after zooming.
+  scale: number;
+  viewport: Rect;
+  occupied: readonly Rect[];
+}): LandmarkLabelPlacement | null {
+  const { point: [px, py], width, detail, scale, viewport, occupied } = input;
+  const padding = 3 * scale;
+  for (const row of [0, -1, 1, -2, 2]) {
+    const offsetY = row * (detail ? 34 : 22) * scale;
+    for (const side of [input.side, -input.side]) {
+      const x = px + side * 12 * scale;
+      const bounds = {
+        x0: (side > 0 ? x : x - width) - padding,
+        x1: (side > 0 ? x + width : x) + padding,
+        y0: py + offsetY - 12 * scale,
+        y1: py + offsetY + (detail ? 24 : 9) * scale,
+      };
+      if (bounds.x0 >= viewport.x0 && bounds.x1 <= viewport.x1
+        && bounds.y0 >= viewport.y0 && bounds.y1 <= viewport.y1
+        && !occupied.some((box) => rectsOverlap(box, bounds))) {
+        return { anchor: side > 0 ? "start" : "end", x, offsetY, bounds };
+      }
+    }
+  }
+  return null;
+}
+
 /** Every octilinear way to join a to b with at most one bend. */
 export function octilinearVariants(a: Pt, b: Pt): Pt[][] {
   const dx = b[0] - a[0]; const dy = b[1] - a[1];

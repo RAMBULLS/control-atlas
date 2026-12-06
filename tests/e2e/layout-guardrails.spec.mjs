@@ -82,7 +82,7 @@ for (const route of UI_REVIEW_ROUTES) {
     // The route names itself, in the first screen.
     // Atlas can replace its loading h1 after the shell becomes interactive.
     // Measure the destination heading, not a placeholder being unmounted.
-    const atlasRoute = route.id === "start-here-bookmark" || route.id === "atlas-overview";
+    const atlasRoute = route.id === "start-here-bookmark" || route.id.startsWith("atlas-");
     const heading = atlasRoute
       ? page.getByRole("heading", { name: "Atlas", level: 1, exact: true })
       : route.id === "resources"

@@ -1304,6 +1304,11 @@ li {
   margin-block: var(--ca-space-2);
 }
 
+.workflow-step-files a {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
 .workflow-step-number {
   display: grid;
   place-items: center;

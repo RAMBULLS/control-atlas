@@ -302,6 +302,7 @@ test("the authorization task starts with its first step and restores the task af
   const starter = firstStep.getByRole("link", { name: "Security Plan Starter", exact: true });
   await expect(firstStep.getByRole("heading", { name: "Choose the governing path" })).toBeInViewport({ ratio: 1 });
   await expect(starter).toBeInViewport({ ratio: 1 });
+  await expect(starter).toHaveCSS("text-decoration-line", "underline");
   expect(await firstStep.locator("p, a").allTextContents()).toEqual([
     expect.stringMatching(/^Identify the authorizing program/),
     "Security Plan Starter",

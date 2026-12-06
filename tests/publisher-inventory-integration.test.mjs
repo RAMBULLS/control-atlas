@@ -149,6 +149,18 @@ test('FedRAMP fetch validates raw-versus-final inventory before any artifact wri
   assert.equal(writes.length, 0);
 });
 
+test('FedRAMP fetch rejects a smaller discussion inventory before any artifact write', async () => {
+  const payload = JSON.parse(readFileSync('data/fedramp-2026-rules.json', 'utf8'));
+  delete payload.FRR.IEC.data.all.CSO['IEC-CSO-EFI'].note;
+  const schema = readFileSync('data/fedramp-2026-rules.schema.json');
+  const writes = [];
+  await assert.rejects(fetchFedramp2026Rules('2026-01-01', {
+    fetchImpl: async (url) => new Response(url.includes('/schemas/') ? schema : JSON.stringify(payload)),
+    writeFile: (...args) => writes.push(args),
+  }), /107 rule discussions; retaining the reviewed inventory of at least 108/);
+  assert.equal(writes.length, 0);
+});
+
 test('framework CLI selection rejects unknown IDs before fetch and supports Rev2 CSV inventory', async () => {
   let fetches = 0;
   await assert.rejects(fetchFrameworkCatalogs({ ...frameworkCatalogOptions(['--only', 'unknown']), fetchImpl: async () => { fetches += 1; } }), /Unknown/);

@@ -16,6 +16,7 @@ const MAPPINGS_PATH = join(ROOT, 'data', 'curated', 'fedramp-transition-mappings
 const RULES_PATH = join(ROOT, 'data', 'fedramp-2026-rules.json');
 const SCHEMA_PATH = join(ROOT, 'data', 'fedramp-2026-rules.schema.json');
 const INDEX_PATH = join(ROOT, 'data', 'fedramp-transition-index.json');
+const MIN_REVIEWED_RULE_DISCUSSIONS = 108;
 
 async function fetchRequired(url, responseType = 'json', fetchImpl = strictConditionalFetch) {
   const response = await fetchImpl(url, {
@@ -132,6 +133,10 @@ export async function fetchFedramp2026Rules(runDate = new Date().toISOString().s
     input_sha256: `sha256:${createHash('sha256').update(rulesResponse.bytes).digest('hex')}`,
     input_byte_length: rulesResponse.bytes.length,
   });
+  const discussionCount = normalized.records.filter((record) => record.type === 'rule' && record.discussion).length;
+  if (discussionCount < MIN_REVIEWED_RULE_DISCUSSIONS) {
+    throw new Error(`FedRAMP ${dataset.info?.version} has ${discussionCount} rule discussions; retaining the reviewed inventory of at least ${MIN_REVIEWED_RULE_DISCUSSIONS} pending publisher change review`);
+  }
   const config = JSON.parse(readFileSync(MAPPINGS_PATH, 'utf8'));
   const rules = walkRules(dataset);
   const resolvedRules = resolveMappings(config, rules);

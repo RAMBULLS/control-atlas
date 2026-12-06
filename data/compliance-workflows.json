@@ -27,6 +27,7 @@
           "action": "Identify the authorizing program, impact or baseline, system boundary, and current rules before selecting documents.",
           "artifact_ids": ["fedramp-2026-schema-index", "dcsa-daapm-v2-2"],
           "tool_ids": [],
+          "companion_template_ids": ["tpl-ssp-starter"],
           "completion_signal": "The package owner can name the authority, rule set, boundary, and submission channel."
         },
         {
@@ -43,6 +44,7 @@
           "action": "Connect control implementation statements to evidence, assessment procedures, findings, and remediation records.",
           "artifact_ids": ["nist-oscal-models-v1-2-2", "fedramp-legacy-sap", "fedramp-legacy-sar", "fedramp-legacy-poam"],
           "tool_ids": ["mitre-emass-client"],
+          "companion_template_ids": ["tpl-evid-exp", "tpl-assess-plan", "tpl-poam"],
           "completion_signal": "Each selected control has an implementation source, assessment status, and traceable result."
         }
       ],

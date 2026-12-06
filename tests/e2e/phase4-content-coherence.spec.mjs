@@ -285,6 +285,65 @@ test("desktop Templates show the first file before scrolling and keep category a
   }
 });
 
+test("the authorization task starts with its first step and restores the task after opening its file", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/#/build");
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  await page.getByRole("link", { name: "By task", exact: true }).press("Enter");
+  await page.getByRole("link", { name: /^Build an authorization package\b/ }).press("Enter");
+
+  await expect(page.getByRole("heading", { name: "Build an authorization package", level: 1, exact: true })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("heading", { name: "Tasks", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Browse tasks", exact: true })).toHaveCount(0);
+  const firstStep = page.getByRole("listitem").filter({
+    has: page.getByRole("heading", { name: "Choose the governing path", exact: true }),
+  });
+  const starter = firstStep.getByRole("link", { name: "Security Plan Starter", exact: true });
+  await expect(firstStep.getByRole("heading", { name: "Choose the governing path" })).toBeInViewport({ ratio: 1 });
+  await expect(starter).toBeInViewport({ ratio: 1 });
+  await expect(starter).toHaveCSS("text-decoration-line", "underline");
+  expect(await firstStep.locator("p, a").allTextContents()).toEqual([
+    expect.stringMatching(/^Identify the authorizing program/),
+    "Security Plan Starter",
+    expect.stringMatching(/^Handoff check: The package owner/),
+  ]);
+  await expect(page.getByRole("link", { name: /^Security Plan Starter\b/ })).toHaveCount(1);
+  const evidenceStep = page.getByRole("listitem").filter({
+    has: page.getByRole("heading", { name: "Build and assess the evidence chain", exact: true }),
+  });
+  await expect(evidenceStep.getByRole("link")).toHaveText([
+    "Evidence Expectation Matrix",
+    "Assessment Planning Worksheet",
+    "POA&M Working Register",
+  ]);
+  const taskUrl = page.url();
+  await starter.press("Enter");
+  await expect(page).toHaveURL(/#\/build\/documents\/security_plan_starter/);
+  await expect(page.getByRole("heading", { name: "Set up your file" })).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(taskUrl);
+  await expect(starter).toBeInViewport({ ratio: 1 });
+
+  await expect(page.getByRole("article", { name: "Handoff checks", exact: true })).toContainText("governing source and version");
+  const supportingFiles = page.getByRole("region", { name: "Working files", exact: true });
+  await expect(supportingFiles.getByRole("heading", { name: "Other working files", exact: true })).toBeVisible();
+  await expect(supportingFiles.getByRole("link", { name: /^Hardware Baseline\b/ })).toBeVisible();
+  await expect(supportingFiles.getByRole("link", { name: /^Security Plan Starter\b/ })).toHaveCount(0);
+});
+
+test("a task without step-linked files still opens its declared working file", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/#/build/tasks/create-update-poam");
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  await expect(page.getByRole("heading", { name: "Create or update a POA&M", level: 1, exact: true })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Working files for this step" })).toHaveCount(0);
+  const companion = page.getByRole("region", { name: "Create POA&M Working Register", exact: true });
+  await companion.getByRole("link", { name: /^POA&M Working Register\b/ }).click();
+  await expect(page.getByRole("heading", { name: "Set up your file" })).toBeVisible();
+});
+
 test("Phase 4 Templates start from the job to be done and say what each file is not", async ({ page }) => {
   await page.goto("/#/build/documents");
   await waitForAppReady(page);

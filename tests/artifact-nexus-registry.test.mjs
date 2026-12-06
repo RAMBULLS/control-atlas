@@ -207,9 +207,15 @@ test('artifact nexus registries are internally consistent', async (t) => {
 
       const orders = workflow.steps.map((step) => step.order);
       assert.deepEqual(orders, orders.map((_, index) => index + 1), `${workflow.workflow_id} step order must be contiguous`);
+      const assignedTemplateIds = new Set();
       for (const step of workflow.steps) {
         for (const id of step.artifact_ids) assert.ok(artifactIds.has(id), `${workflow.workflow_id} step references unknown artifact ${id}`);
         for (const id of step.tool_ids) assert.ok(toolIds.has(id), `${workflow.workflow_id} step references unknown tool ${id}`);
+        for (const id of step.companion_template_ids || []) {
+          assert.ok(workflow.companion_template_ids.includes(id), `${workflow.workflow_id} step references undeclared template ${id}`);
+          assert.ok(!assignedTemplateIds.has(id), `${workflow.workflow_id} repeats template ${id} across steps`);
+          assignedTemplateIds.add(id);
+        }
         assert.ok(step.completion_signal.trim(), `${workflow.workflow_id} step ${step.order} needs a completion signal`);
       }
     }

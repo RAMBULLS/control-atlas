@@ -181,8 +181,6 @@ function PublicationInspectorContent(props: {
       </header>
 
       <div className="source-inspector-content">
-        {trust.summary ? <p className="source-inspector-summary">{trust.summary}</p> : null}
-
         <section aria-label="Source status summary" className="source-status-overview">
           <div className="system-stat">
             <span>Version / current through</span>
@@ -227,24 +225,6 @@ function PublicationInspectorContent(props: {
             </AppLink>
           ) : null}
         </div>
-
-        <section aria-labelledby={`source-dates-${publication.id}`} className="source-inspector-block">
-          <h3 id={`source-dates-${publication.id}`}>Dates</h3>
-          <SourceDates trust={trust} />
-        </section>
-
-        {trust.limitations.length ? (
-          <section aria-labelledby={`source-limits-${publication.id}`} className="source-inspector-block">
-            <h3 id={`source-limits-${publication.id}`}>Known limitations</h3>
-            <LimitationList limitations={trust.limitations} />
-          </section>
-        ) : null}
-
-        {trust.coverageNote ? (
-          <p className="source-coverage-basis">
-            <strong>Coverage basis:</strong> {trust.coverageNote}
-          </p>
-        ) : null}
 
         {isPolicy && publication.citedBy.length ? (
           <section aria-labelledby={`source-cited-${publication.id}`} className="source-inspector-block">
@@ -329,6 +309,25 @@ function PublicationInspectorContent(props: {
               ))}
             </ul>
           </details>
+        ) : null}
+
+        {trust.summary ? <p className="source-inspector-summary">{trust.summary}</p> : null}
+        {trust.coverageNote ? (
+          <p className="source-coverage-basis">
+            <strong>Coverage basis:</strong> {trust.coverageNote}
+          </p>
+        ) : null}
+
+        <section aria-labelledby={`source-dates-${publication.id}`} className="source-inspector-block">
+          <h3 id={`source-dates-${publication.id}`}>Dates</h3>
+          <SourceDates trust={trust} />
+        </section>
+
+        {trust.limitations.length ? (
+          <section aria-labelledby={`source-limits-${publication.id}`} className="source-inspector-block">
+            <h3 id={`source-limits-${publication.id}`}>Known limitations</h3>
+            <LimitationList limitations={trust.limitations} />
+          </section>
         ) : null}
 
         {publication.connectionEvidence.length > 0 ? (

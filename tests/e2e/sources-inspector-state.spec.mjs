@@ -285,8 +285,9 @@ test.describe("Sources Inspector State & Trust Workflow", () => {
     const inspector = page.locator(".sources-inspector-pane .source-inspector--inline");
     await expect(inspector).toBeVisible();
 
+    await expect(inspector.locator(".source-status-overview ~ .source-inspector-actions")).toBeVisible();
     const fileItems = inspector
-      .locator("details.source-inspector-section")
+      .locator(".source-inspector-actions ~ details.source-inspector-section")
       .filter({ hasText: /^Source files \(\d+\)/ })
       .locator(".source-material-item");
     await expect(fileItems).toHaveCount(sourceCount);

@@ -21,9 +21,11 @@ import { datasetCheckedThroughFor, publicationTrustFor } from "../lib/publicatio
 import { publicationIdentityFor } from "../lib/sourceRegister";
 import { PublicationOverview } from "../components/PublicationOverview";
 import { inlineLabel, PUBLICATION_NON_LEAF_NODE_TYPES } from "../lib/publicationActions";
+import { journeyById } from "../lib/atlasJourneys";
 
 const PAGE_SIZE = 100;
 const NON_LEAF_NODE_TYPES = PUBLICATION_NON_LEAF_NODE_TYPES;
+const RMF_STEP_ORDER = new Map(journeyById.get("rmf")?.steps?.items.map((step, index) => [step.nodeId, index]));
 
 type CatalogState = Extract<ViewState, { view: "catalog-detail" }>;
 
@@ -131,6 +133,11 @@ export function CatalogDetailPage(props: {
           .filter(Boolean)
           .some((value) => String(value).toLowerCase().includes(query))),
   );
+  if (catalog.id === "nist-800-37") {
+    matchingRecords.sort((left: any, right: any) =>
+      (RMF_STEP_ORDER.get(left.id) ?? Infinity) - (RMF_STEP_ORDER.get(right.id) ?? Infinity),
+    );
+  }
   const tierGroups = publishedGroups.length
     ? publishedGroups.map((group) => ({
         name: group.name,

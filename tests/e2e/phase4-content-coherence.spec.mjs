@@ -76,7 +76,14 @@ test("Phase 4 Templates expose setup and output, then preview document structure
   await expect(artifactBasis).not.toContainText("FedRAMP");
   // The published-source list follows the same rule: no FedRAMP resources on an
   // SP 800-53 file until FedRAMP is the selected program.
-  await expect(context.locator(".template-sources-panel")).not.toContainText("FedRAMP");
+  const publishedSources = context.locator(".template-sources-panel");
+  await expect(publishedSources).not.toHaveAttribute("open", "");
+  const sourceToggle = publishedSources.locator(":scope > summary");
+  await expect(sourceToggle).toHaveText(/^Published sources \([1-9]\d*\)$/);
+  await sourceToggle.press("Enter");
+  await expect(publishedSources).toHaveAttribute("open", "");
+  await expect(publishedSources).not.toContainText("FedRAMP");
+  await sourceToggle.press("Space");
   await expect(context).not.toContainText("Source publication");
   await expect(page.getByText("Include STIG/SRG cross-reference table")).toHaveCount(0);
 

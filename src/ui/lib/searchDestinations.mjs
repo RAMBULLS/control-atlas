@@ -30,9 +30,9 @@ const PUBLICATION_QUERIES = [
   [/^rmf$|^(?:nist )?(?:sp )?800[- ]37(?: rev\.? ?2)?$/, [["nist-800-37"]]],
   [/^(?:disa )?srg$/, [["disa-srg"]]],
   [/^(?:disa )?stigs?$/, [["disa-stig"]]],
-  [/^(?:(?:microsoft )?windows 11)(?: stig| security technical implementation guide)?$/, [["disa-stig", "", "Windows 11"]]],
-  [/^(?:(?:microsoft )?windows server 2022)(?: stig| security technical implementation guide)?$/, [["disa-stig", "", "Windows Server 2022"]]],
-  [/^(?:rhel|red hat enterprise linux) 9(?: stig| security technical implementation guide)?$/, [["disa-stig", "", "Red Hat Enterprise Linux 9"]]],
+  [/^(?:microsoft )?windows 11(?: stig| security technical implementation guide)$/, [["disa-stig", "", "Windows 11"]]],
+  [/^(?:microsoft )?windows server 2022(?: stig| security technical implementation guide)$/, [["disa-stig", "", "Windows Server 2022"]]],
+  [/^(?:rhel|red hat enterprise linux) 9(?: stig| security technical implementation guide)$/, [["disa-stig", "", "Red Hat Enterprise Linux 9"]]],
   [/^zero trust$/, [["nist-zt"], ["dod-zt"]]],
   [/^cui$/, [["cui-policy"], ["nist-800-171"]]],
   [/^fedramp moderate$/, [["fedramp-rev5", "", "MODERATE"]]],
@@ -66,7 +66,7 @@ export function publicationSearchPatch(publication) {
     catalog: publication.id,
     family: publication.family,
     query: publication.query,
-    browseAll: publication.family || publication.query ? "true" : "",
+    browseAll: publication.family || (publication.query && publication.id !== "disa-stig") ? "true" : "",
   };
 }
 

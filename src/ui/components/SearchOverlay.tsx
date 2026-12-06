@@ -60,6 +60,7 @@ export function SearchOverlay(props: SearchOverlayProps) {
         sourceResults: [],
         publicationResults: [],
         workTemplate: null,
+        workResource: undefined,
         directRecord: null,
         matchingTags: [],
       };
@@ -77,10 +78,9 @@ export function SearchOverlay(props: SearchOverlayProps) {
     const workResource = workDestination?.kind === "resource"
       ? resourceDocuments.find((document) => document.id === workDestination.id)
       : undefined;
-    const resourceResults = [
-      ...(workResource ? [workResource] : []),
-      ...commonsResults.filter((document) => document.resourceType !== "community_forum" && document.id !== workResource?.id),
-    ].slice(0, 4);
+    const resourceResults = commonsResults
+      .filter((document) => document.resourceType !== "community_forum" && document.id !== workResource?.id)
+      .slice(0, 4);
     const communityResults = commonsResults
       .filter((document) => document.resourceType === "community_forum")
       .slice(0, 4);
@@ -116,18 +116,20 @@ export function SearchOverlay(props: SearchOverlayProps) {
       guideResults,
       sourceResults,
       workTemplate: workDestination?.kind === "template" ? workDestination : null,
+      workResource,
       matchingTags,
     };
   }, [bundle, query]);
 
   const suggestions = useMemo(() => [
+    ...(results.workTemplate ? [{ id: results.workTemplate.id, kind: "template" }] : []),
+    ...(results.workResource ? [{ id: results.workResource.id, kind: "resource" }] : []),
     ...results.publicationResults.map((publication) => ({ id: publication.id, kind: "publication" })),
     ...results.libraryResults.map((document: any) => ({ id: document.id, kind: "library" })),
     ...results.guideResults.map((guide) => ({ id: guide.id, kind: "guide" })),
     ...results.sourceResults.map((source: any) => ({ id: source.id, kind: "source" })),
     ...results.resourceResults.map((document) => ({ id: document.id, kind: "resource" })),
     ...results.communityResults.map((document) => ({ id: document.id, kind: "community" })),
-    ...(results.workTemplate ? [{ id: results.workTemplate.id, kind: "template" }] : []),
   ], [results]);
 
   useEffect(() => {
@@ -199,7 +201,7 @@ export function SearchOverlay(props: SearchOverlayProps) {
     // Enter must not discard known resource matches in favor of an empty
     // records-only page. Explicit Library and Resources links remain available.
     if (bundle?.librarySearchReady && results.libraryResults.length === 0
-      && (results.resourceResults.length > 0 || results.communityResults.length > 0)) {
+      && (results.workResource || results.resourceResults.length > 0 || results.communityResults.length > 0)) {
       onOpenChange(false);
       onNavigate("commons", { query: query.trim(), showAll: "true" }, true);
       return;
@@ -214,6 +216,7 @@ export function SearchOverlay(props: SearchOverlayProps) {
   }
 
   const templateIndex = results.workTemplate ? suggestionIndex("template", results.workTemplate.id) : -1;
+  const workResourceIndex = results.workResource ? suggestionIndex("resource", results.workResource.id) : -1;
 
   return (
     <Dialog.Root onOpenChange={onOpenChange} open={open}>
@@ -307,6 +310,45 @@ export function SearchOverlay(props: SearchOverlayProps) {
             </p>
           ) : (
             <div className="search-overlay-results-container space-y-4">
+              {results.workTemplate || results.workResource ? (
+                <ul className="search-overlay-results">
+                  {results.workTemplate ? <li>
+                    <AppLink
+                      aria-label={results.workTemplate.label}
+                      className={`search-overlay-result${highlightedIndex === templateIndex ? " is-highlighted" : ""}`}
+                      id={`search-suggestion-${templateIndex}`}
+                      onClick={(event) => {
+                        if (shouldInterceptAppLink(event)) onOpenChange(false);
+                      }}
+                      onFocus={() => setHighlightedIndex(templateIndex)}
+                      onMouseEnter={() => setHighlightedIndex(templateIndex)}
+                      onNavigate={onNavigate}
+                      patch={{ buildSection: "documents", query: query.trim(), templateType: results.workTemplate.id }}
+                      view="templates"
+                    >
+                      <h3 className="search-overlay-result-title">{results.workTemplate.label}</h3>
+                      <span className="search-overlay-result-meta">Templates</span>
+                    </AppLink>
+                  </li> : null}
+                  {results.workResource ? <li>
+                    <AppLink
+                      aria-label={results.workResource.name}
+                      className={`search-overlay-result${highlightedIndex === workResourceIndex ? " is-highlighted" : ""}`}
+                      id={`search-suggestion-${workResourceIndex}`}
+                      onFocus={() => setHighlightedIndex(workResourceIndex)}
+                      onMouseEnter={() => setHighlightedIndex(workResourceIndex)}
+                      onNavigate={onNavigate}
+                      patch={{ id: results.workResource.id }}
+                      view="commons-detail"
+                    >
+                      <h3 className="search-overlay-result-title">{results.workResource.name}</h3>
+                      <span className="search-overlay-result-meta">
+                        {[resourceTypeLabel(results.workResource.resourceType), resourceAccessLabel(results.workResource)].filter(Boolean).join(" · ")}
+                      </span>
+                    </AppLink>
+                  </li> : null}
+                </ul>
+              ) : null}
               {results.publicationResults.length > 0 ? (
                 <div>
                   <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--ca-text-muted)] mb-2 px-3">
@@ -539,31 +581,6 @@ export function SearchOverlay(props: SearchOverlayProps) {
                         </AppLink>
                       </li>;
                     })}
-                  </ul>
-                </div>
-              ) : null}
-              {results.workTemplate ? (
-                <div>
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--ca-text-muted)] mb-2 px-3">
-                    Templates
-                  </div>
-                  <ul className="search-overlay-results">
-                    <li>
-                      <AppLink
-                        className={`search-overlay-result${highlightedIndex === templateIndex ? " is-highlighted" : ""}`}
-                        id={`search-suggestion-${templateIndex}`}
-                        onClick={(event) => {
-                          if (shouldInterceptAppLink(event)) onOpenChange(false);
-                        }}
-                        onFocus={() => setHighlightedIndex(templateIndex)}
-                        onMouseEnter={() => setHighlightedIndex(templateIndex)}
-                        onNavigate={onNavigate}
-                        patch={{ buildSection: "documents", query: query.trim(), templateType: results.workTemplate.id }}
-                        view="templates"
-                      >
-                        <h3 className="search-overlay-result-title">{results.workTemplate.label}</h3>
-                      </AppLink>
-                    </li>
                   </ul>
                 </div>
               ) : null}

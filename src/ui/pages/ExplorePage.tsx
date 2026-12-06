@@ -690,6 +690,21 @@ export function ExplorePage(props: {
       ]}
       viewValue={state.viewMode}
     >
+      {workDestination ? (
+        <nav aria-label="Matching tools and files" className="workspace-result-groups">
+          {workDestination.kind === "template" ? (
+            <AppLink className="workspace-result-group" onNavigate={onNavigate}
+              patch={{ buildSection: "documents", query: state.query, templateType: workDestination.id }} view="templates">
+              {workDestination.label} (Templates)
+            </AppLink>
+          ) : (
+            <AppLink className="workspace-result-group" onNavigate={onNavigate}
+              patch={{ id: workDestination.id }} view="commons-detail">
+              {workDestination.label} (Resources)
+            </AppLink>
+          )}
+        </nav>
+      ) : null}
       {publicationDestinations.length > 0 ? (
         <nav aria-label="Matching publications" className="workspace-result-groups">
           {publicationDestinations.map((publication) => (
@@ -914,23 +929,6 @@ export function ExplorePage(props: {
                     ) : null}
                   </>
                 )}
-                {workDestination?.kind === "template" ? (
-                  <p>
-                    <AppLink
-                      onNavigate={onNavigate}
-                      patch={{ buildSection: "documents", query: state.query, templateType: workDestination.id }}
-                      view="templates"
-                    >
-                      {workDestination.label} (Templates)
-                    </AppLink>
-                  </p>
-                ) : workDestination?.kind === "resource" ? (
-                  <p>
-                    <AppLink onNavigate={onNavigate} patch={{ id: workDestination.id }} view="commons-detail">
-                      {workDestination.label} (Resources)
-                    </AppLink>
-                  </p>
-                ) : null}
                 {state.query.trim() ? (
                   <p>
                     Library search covers records. Tools, portals and other resources have their own search.

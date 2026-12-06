@@ -4137,11 +4137,12 @@ a:focus-visible {
   border-top: 1px solid var(--ca-border-subtle);
 }
 
-.template-sources-panel > h3 {
+.template-sources-panel > summary {
   margin: 0 0 var(--ca-space-3);
   font-size: var(--ca-text-sm);
   font-weight: 650;
-  color: var(--ca-text-muted);
+  color: var(--ca-text);
+  cursor: pointer;
 }
 
 /* In the narrow rail the badge beside the title squeezed the publisher name to

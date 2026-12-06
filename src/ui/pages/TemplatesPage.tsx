@@ -797,6 +797,11 @@ export function TemplatesPage(props: {
     if (!choice) return [];
     return [field.option === "baseline" && field.value !== "ALL" ? `${choice.label} baseline` : choice.label];
   }).join(" · ") || "Nothing selected yet";
+  const neededDocumentInputs = generationSnapshot
+    ? generationSnapshot.fields.filter((field) =>
+        generationSnapshot.validation.missing.includes(field.option) || field.invalid,
+      ).map((field) => field.label)
+    : [];
   // What the file itself is built on. It comes from the template's own
   // provenance, never from the first entry of a source list, so an SP 800-53
   // file is not described as a FedRAMP template.
@@ -1238,25 +1243,31 @@ export function TemplatesPage(props: {
               <h2 id="document-context-heading">Current document</h2>
               <dl className="compare-scope-list">
                 <div>
-                  <dt>Document</dt>
-                  <dd>{selectedTemplate.display_name}</dd>
-                </div>
-                <div>
                   <dt>Selected context</dt>
                   <dd>{selectedContextLabel}</dd>
                 </div>
+                {neededDocumentInputs.length ? (
+                  <div>
+                    <dt>Still needed</dt>
+                    <dd>{neededDocumentInputs.join(", ")}</dd>
+                  </div>
+                ) : null}
                 <div>
-                  <dt>Artifact basis</dt>
-                  <dd>{artifactBasisLabel || "Not recorded"}</dd>
+                  <dt>File you'll generate</dt>
+                  <dd>{selectedTemplate.display_name}</dd>
                 </div>
                 <div>
                   <dt>Format</dt>
                   <dd>{FORMAT_LABELS[activeFormat] || activeFormat}</dd>
                 </div>
+                <div>
+                  <dt>Artifact basis</dt>
+                  <dd>{artifactBasisLabel || "Not recorded"}</dd>
+                </div>
               </dl>
               {selectedTemplateArtifacts.length > 0 ? (
-                <section aria-labelledby="template-official-heading" className="template-sources-panel">
-                  <h3 id="template-official-heading">Published sources</h3>
+                <details className="template-sources-panel" key={selectedTemplate.name}>
+                  <summary>Published sources ({selectedTemplateArtifacts.length})</summary>
                   <div className="nexus-grid">
                     {selectedTemplateArtifacts.map((artifact) => (
                       <OfficialArtifactCard
@@ -1266,7 +1277,7 @@ export function TemplatesPage(props: {
                       />
                     ))}
                   </div>
-                </section>
+                </details>
               ) : selectedTemplate.official_alternative ? (
                 <SummaryCard title="Official resource">
                   <p>

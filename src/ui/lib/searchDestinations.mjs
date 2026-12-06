@@ -37,8 +37,8 @@ function normalizeQuery(query) {
  * in the supplied active template or resource records.
  *
  * @param {string} query
- * @param {Array<{ name: string, display_name?: string }>} [templates]
- * @param {Array<{ id: string, name?: string }>} [resources]
+ * @param {ReadonlyArray<Record<string, unknown>>} [templates]
+ * @param {ReadonlyArray<{ id: string, name?: string }>} [resources]
  * @returns {{ kind: "template" | "resource", id: string, label: string } | null}
  */
 export function searchDestinationFor(query, templates = [], resources = []) {
@@ -51,12 +51,12 @@ export function searchDestinationFor(query, templates = [], resources = []) {
   if (templateId) {
     const list = Array.isArray(templates) ? templates : [];
     const match = list.find((record) => record && record.name === templateId);
-    if (!match?.display_name) {
+    if (typeof match?.display_name !== "string" || !match.display_name.trim()) {
       return null;
     }
     return {
       kind: "template",
-      id: match.name,
+      id: templateId,
       label: match.display_name,
     };
   }

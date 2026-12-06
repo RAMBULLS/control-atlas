@@ -1786,13 +1786,14 @@
 }
 .site-footer-layout {
   display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(10rem, 1fr) minmax(10rem, 1fr);
+  grid-template-columns: minmax(0, 4fr) minmax(0, 4fr) minmax(10rem, 3fr);
   gap: var(--ca-space-8);
   margin-bottom: var(--ca-space-8);
 }
 
 .site-footer-navigation-list {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--ca-space-2);
   margin: 0;
   padding: 0;

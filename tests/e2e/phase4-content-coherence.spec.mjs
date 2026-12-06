@@ -245,6 +245,27 @@ test("Phase 4 the ready template page has no serious accessibility violations on
   }
 });
 
+test("desktop Templates show the first file before scrolling and keep category and task browse available", async ({ page }) => {
+  test.setTimeout(90_000);
+  for (const viewport of [{ width: 1280, height: 800 }, { width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/#/build");
+    await waitForAppReady(page);
+    await dismissOnboarding(page);
+    const hardware = page.getByRole("link", { name: /^Hardware Baseline\b/i });
+    await expect(hardware.getByText("Hardware Baseline", { exact: true })).toBeInViewport({ ratio: 1 });
+    const filter = page.getByRole("group", { name: "Filter by category" });
+    const baselineCategory = filter.getByRole("button", { name: "Build hardware and software baselines" });
+    await baselineCategory.press("Enter");
+    await expect(baselineCategory).toHaveAttribute("aria-pressed", "true");
+    await hardware.press("Enter");
+    await expect(page.getByRole("heading", { name: "Set up your file" })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Step progress" })).toContainText("Set up");
+    await page.getByRole("link", { name: "By task", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Tasks by outcome" })).toBeVisible();
+  }
+});
+
 test("Phase 4 Templates start from the job to be done and say what each file is not", async ({ page }) => {
   await page.goto("/#/build/documents");
   await waitForAppReady(page);

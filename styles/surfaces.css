@@ -2582,6 +2582,14 @@ a:focus-visible {
   margin-top: var(--ca-space-2);
 }
 
+.home-guide-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ca-touch-target);
+  color: var(--ca-accent-text);
+  text-decoration: underline;
+}
+
 .home-metrics {
   margin: 0;
   color: var(--ca-text-muted);
@@ -3355,6 +3363,10 @@ a:focus-visible {
   color: var(--ca-text-muted);
   text-transform: uppercase;
   letter-spacing: .04em;
+}
+
+.catalog-detail-page .publication-guide-return {
+  margin-inline-start: var(--ca-space-4);
 }
 
 .canonical-breadcrumb {

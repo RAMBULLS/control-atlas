@@ -74,6 +74,9 @@ export function HomePage({ onNavigate, onOpenSearch }: HomePageProps) {
               <span className="home-search-trigger__action">Search</span>
             </button>
             {metrics ? <p className="home-metrics">{metrics}</p> : null}
+            <AppLink className="home-guide-link" onNavigate={onNavigate} view="patterns">
+              {HOME_CONTENT.guidesLabel}
+            </AppLink>
           </div>
           <div className="home-atlas">
             <AppLink aria-hidden="true" className="home-map" onNavigate={onNavigate} tabIndex={-1} view="atlas-map">

@@ -28,6 +28,36 @@ test("Starting an authorization links to the next guide and working task", async
   await expect(page).toHaveURL(/#\/build\/tasks\/build-authorization-package/);
 });
 
+test("a visitor can start from Guides on Home without opening the header menu", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await gotoApp(page, "/");
+  await dismissOnboarding(page);
+  const guides = page.getByRole("main").getByRole("link", { name: "Start with Guides", exact: true });
+  await expect(guides).toBeInViewport();
+  await guides.click();
+  await expect(page.getByRole("heading", { name: "Guides", level: 1 })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Starting an authorization/i })).toBeVisible();
+});
+
+test("a publication opened from a guide keeps a contextual return alongside Library browsing", async ({ page }) => {
+  await gotoApp(page, "/#/guides?pattern=starting-an-authorization");
+  await dismissOnboarding(page);
+  await page.getByRole("link", { name: "Browse SP 800-37 in Catalog", exact: true }).click();
+  await expect(page).toHaveURL(/#\/library\/publication\/nist-800-37.*fromGuide=starting-an-authorization/);
+  const backToGuide = page.getByRole("link", { name: "Back to Starting an authorization", exact: true });
+  await expect(backToGuide).toBeVisible();
+  await expect(page.getByRole("link", { name: "Back to Library", exact: true })).toBeVisible();
+  await backToGuide.click();
+  await expect(page.getByRole("heading", { name: "Starting an authorization", level: 1 })).toBeVisible();
+});
+
+test("an unavailable Guide points readers to the current directory", async ({ page }) => {
+  await gotoApp(page, "/#/guides?pattern=unavailable-guide");
+  await expect(page.getByText("This guide is unavailable. Choose a guide below.", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: /Starting an authorization/i }).click();
+  await expect(page.getByRole("heading", { name: "Starting an authorization", level: 1 })).toBeVisible();
+});
+
 test("WS5 Home implements Template B with one search, the Atlas, three tools, and Library discovery", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
   await gotoApp(page, "/");

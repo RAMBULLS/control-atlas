@@ -37,6 +37,9 @@ const practitionerGuideArticles = [
     explanation: "For the RMF baseline approach, begin with the applicable published baseline and document tailoring under the governing guidance. For a program such as CMMC, use its specified requirements and editions; do not assume that general RMF tailoring permits changes to program requirements.",
     limitations: "Control Atlas shows published baseline membership for each control. It does not choose your baseline or approve a tailoring decision.",
     nextAction: { label: "Browse SP 800-53B in Catalog", view: "catalog-detail", patch: { catalog: "nist-800-53b" } },
+    relatedActions: [
+      { label: "Documenting control implementation", view: "patterns", patch: { pattern: "implementing-controls" } },
+    ],
     citations: [
       { sourceId: "nist-800-53b-baselines", role: "official-subject-source", label: "SP 800-53B — Control Baselines for Information Systems and Organizations", url: "https://csrc.nist.gov/pubs/sp/800/53/b/upd1/final", supports: "Publishes the baselines this guide describes." },
       { sourceId: "dod-cmmc-rule", role: "official-subject-source", label: "32 CFR 170.14 — CMMC Model, paragraphs (a)–(d)", url: "https://www.ecfr.gov/current/title-32/subtitle-A/chapter-I/subchapter-D/part-170/section-170.14", supports: "Specifies level-specific requirements and incorporated editions, rather than a generic SP 800-53 baseline." },
@@ -53,6 +56,9 @@ const practitionerGuideArticles = [
     explanation: "A control implementation statement records what the system or organization actually does, who owns it, and which evidence can be examined. A technology-specific STIG or SRG may provide check and fix text for the product in scope; it does not write the system's statement for you.",
     limitations: "Control Atlas shows published STIG/SRG check and fix text where it exists. It does not verify your system's actual configuration or confirm implementation is complete.",
     nextAction: { label: "Write control implementation statements", view: "templates", patch: { buildSection: "tasks", task: "write-control-implementations" } },
+    relatedActions: [
+      { label: "Preparing evidence", view: "patterns", patch: { pattern: "preparing-evidence" } },
+    ],
     citations: [
       { sourceId: "nist-800-53", role: "official-subject-source", label: "NIST SP 800-53 Rev. 5 — Security and Privacy Controls", url: "https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final", supports: "Publishes the control text the implementation statement must address." },
       { sourceId: "disa-stig-library", role: "official-subject-source", label: "DISA Security Technical Implementation Guides (STIGs)", url: "https://www.cyber.mil/stigs/", supports: "Publishes the technical implementation, check, and fix guidance this guide describes." },
@@ -69,6 +75,10 @@ const practitionerGuideArticles = [
     explanation: "SP 800-53A publishes assessment objectives and potential methods and objects. The approved assessment plan selects and tailors procedures, including depth and coverage, to support determinations about control effectiveness.",
     limitations: "Control Atlas surfaces the published objectives and methods on each control's assessment-procedure record. It does not generate evidence or determine whether your evidence is sufficient.",
     nextAction: { label: "Browse SP 800-53A in Catalog", view: "catalog-detail", patch: { catalog: "nist-800-53a" } },
+    relatedActions: [
+      { label: "Evidence Expectation Matrix", view: "templates", patch: { buildSection: "documents", templateType: "evidence_expectation_matrix" } },
+      { label: "Prepare for a security assessment", view: "templates", patch: { buildSection: "tasks", task: "prepare-security-assessment" } },
+    ],
     citations: [
       { sourceId: "nist-800-53a-assessment-procedures", role: "official-subject-source", label: "SP 800-53A Rev. 5 — Assessing Security and Privacy Controls", url: "https://csrc.nist.gov/pubs/sp/800/53/a/r5/final", supports: "Publishes the assessment objectives and methods this guide describes." },
     ],
@@ -84,6 +94,9 @@ const practitionerGuideArticles = [
     explanation: "An assessment applies SP 800-53A's published methods — examine, interview, test — against each control's stated objectives, and the results feed the security assessment report.",
     limitations: "Control Atlas shows the published objectives and methods for a control's own assessment procedure. It does not perform the assessment or produce a report.",
     nextAction: { label: "Browse SP 800-53A in Catalog", view: "catalog-detail", patch: { catalog: "nist-800-53a" } },
+    relatedActions: [
+      { label: "Managing findings", view: "patterns", patch: { pattern: "managing-findings" } },
+    ],
     citations: [
       { sourceId: "nist-800-53a-assessment-procedures", role: "official-subject-source", label: "SP 800-53A Rev. 5 — Assessing Security and Privacy Controls", url: "https://csrc.nist.gov/pubs/sp/800/53/a/r5/final", supports: "Publishes the assessment methods this guide describes." },
     ],
@@ -161,6 +174,9 @@ const practitionerGuideArticles = [
     explanation: "Cloud shared responsibility splits security obligations between the cloud service provider and the customer. Exactly which controls each side owns depends on the service model — IaaS, PaaS, or SaaS — and is documented per offering, not assumed.",
     limitations: "Control Atlas shows published FedRAMP material, not a specific provider’s shared-responsibility split. Read the offering’s own documentation. FedRAMP is transitioning to its Consolidated Rules for 2026; confirm the certification path, applicable edition, and transition dates. A historical baseline or template does not establish current program requirements.",
     nextAction: { label: "Browse FedRAMP Rev. 5 in Catalog", view: "catalog-detail", patch: { catalog: "fedramp-rev5" } },
+    relatedActions: [
+      { label: "Evaluate inheritance and shared responsibility", view: "templates", patch: { buildSection: "tasks", task: "evaluate-inheritance" } },
+    ],
     citations: [
       { sourceId: "fedramp-rev5", role: "official-subject-source", label: "FedRAMP Rev. 5 Security Controls Baselines", url: "https://www.fedramp.gov/documents-templates/", supports: "The federal cloud-authorization baseline this guide references." },
     ],
@@ -176,6 +192,9 @@ const practitionerGuideArticles = [
     explanation: "A STIG moves from a Security Requirements Guide (SRG, a technology-class baseline) to a product-specific STIG, gets periodically revised as DISA reassesses risk, and is retired or superseded when a newer version or the product itself is deprecated.",
     limitations: "Control Atlas shows the published STIG/SRG rule text and revision from the cited public source. It does not track whether a newer revision has since been released — check the DISA library directly for currency.",
     nextAction: { label: "Browse DISA STIG in Catalog", view: "catalog-detail", patch: { catalog: "disa-stig" } },
+    relatedActions: [
+      { label: "Run and document a STIG assessment", view: "templates", patch: { buildSection: "tasks", task: "run-stig-assessment" } },
+    ],
     citations: [
       { sourceId: "disa-stig-library", role: "official-subject-source", label: "DISA Security Technical Implementation Guides (STIGs)", url: "https://www.cyber.mil/stigs/", supports: "Publishes the STIG/SRG lifecycle this guide describes." },
     ],

@@ -898,6 +898,10 @@ li {
   margin: 0;
 }
 
+.field-error {
+  color: var(--ca-danger);
+}
+
 /* Download confirmation toast, styled like the About-page trust blocks. */
 .generation-status.tone-trust,
 .generation-status.tone-warning {

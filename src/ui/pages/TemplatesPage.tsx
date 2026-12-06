@@ -32,7 +32,6 @@ import type { ViewState } from "../lib/viewState";
 import {
   buildTemplateGenerationSnapshot,
   resolveTemplateGenerationState,
-  templateInputLabel,
   type TemplateInputOption,
 } from "../lib/templateGenerationState";
 import {
@@ -639,13 +638,12 @@ export function TemplatesPage(props: {
         );
       })
     : [];
-  const buildContextIds = new Set(
-    BUILD_SOURCE_CONTEXTS.map((context) => context.id),
-  );
-  const catalogOptions = bundle.runtime
-    .getCatalogs()
-    .filter((catalog: any) => buildContextIds.has(catalog.id))
-    .map((catalog: any) => ({ value: catalog.id, label: catalog.name }));
+  const catalogOptions = useMemo(() => {
+    const buildContextIds = new Set(BUILD_SOURCE_CONTEXTS.map((context) => context.id));
+    return bundle.runtime.getCatalogs()
+      .filter((catalog: any) => buildContextIds.has(catalog.id))
+      .map((catalog: any) => ({ value: catalog.id, label: catalog.name }));
+  }, [bundle.runtime]);
   // The registry is the source of truth: every visible download is a polished
   // Word or Excel document, never a raw serialization format.
   const supportedFormats = selectedTemplate?.supported_formats || ["docx"];
@@ -653,8 +651,6 @@ export function TemplatesPage(props: {
     ? state.format || supportedFormats[0]
     : supportedFormats[0];
 
-  const inputOptions = selectedTemplate?.input_options || [];
-  const requiredInputOptions = selectedTemplate?.required_input_options || [];
   const datasetNodes = (bundle.runtime.dataset?.nodes || []) as any[];
   const datasetSources = (bundle.runtime.dataset?.sources || []) as any[];
   const activeFramework = state.framework || "";
@@ -690,6 +686,14 @@ export function TemplatesPage(props: {
       .map((family) => ({ value: family, label: family }));
   }, [datasetNodes, activeFramework]);
 
+  const setupChoices = useMemo(() => ({
+    framework: catalogOptions,
+    baseline: [{ value: "ALL", label: "All controls" }, ...baselineOptions],
+    control_family: familyOptions,
+    environment_archetype: ["Generic", "Cloud SaaS", "Platform service", "Enclave", "On-premises", "Hybrid", "Enterprise service"]
+      .map((value) => ({ value, label: value })),
+  }), [catalogOptions, baselineOptions, familyOptions]);
+
 
   // The on-screen preview and downloaded files use this exact structured
   // document, so a practitioner can review real headings, prompts, and rows
@@ -705,17 +709,14 @@ export function TemplatesPage(props: {
         environment: state.environment || "",
         format: activeFormat,
       },
-      selectionOptions: {
-        framework: BUILD_SOURCE_CONTEXTS.map((context) => context.id),
-        baseline: ["ALL", ...baselineOptions.map((option) => option.value)],
-        control_family: familyOptions.map((option) => option.value),
-      },
+      selectionOptions: Object.fromEntries(Object.entries(setupChoices).map(
+        ([field, choices]) => [field, choices.map((choice) => choice.value)],
+      )),
     });
   }, [
     activeFormat,
-    baselineOptions,
-    familyOptions,
     selectedTemplate,
+    setupChoices,
     state.baseline,
     state.controlFamily,
     state.environment,
@@ -774,24 +775,14 @@ export function TemplatesPage(props: {
     ? resolveTemplateGenerationState(generationSnapshot, generationResult)
     : null;
   const documentFlowStep = generationState?.downloadEnabled ? 3 : 2;
-  const controlSourceLabel = activeFramework
-    ? catalogOptions.find((option) => option.value === activeFramework)?.label || activeFramework
-    : "Select a catalog or program";
   // What the reader chose, in one line: for example
   // "SP 800-53 Rev. 5 · Moderate baseline".
-  const selectedContextLabel =
-    [
-      activeFramework ? controlSourceLabel : "",
-      state.baseline
-        ? state.baseline === "ALL"
-          ? "All controls"
-          : `${BASELINE_LABELS[state.baseline] || state.baseline} baseline`
-        : "",
-      state.controlFamily,
-      state.environment,
-    ]
-      .filter(Boolean)
-      .join(" · ") || "Nothing selected yet";
+  const selectedContextLabel = generationSnapshot?.fields.flatMap((field) => {
+    if (field.invalid || field.option === "selected_controls" || !field.value) return [];
+    const choice = setupChoices[field.option].find((option) => option.value === field.value);
+    if (!choice) return [];
+    return [field.option === "baseline" && field.value !== "ALL" ? `${choice.label} baseline` : choice.label];
+  }).join(" · ") || "Nothing selected yet";
   // What the file itself is built on. It comes from the template's own
   // provenance, never from the first entry of a source list, so an SP 800-53
   // file is not described as a FedRAMP template.
@@ -1154,78 +1145,21 @@ export function TemplatesPage(props: {
               <span className="label">{stepEyebrow(TEMPLATE_STEPS, "set-up")}</span>
               <h2 id="document-inputs-heading">Set up your file</h2>
               <div className="compare-step-fields template-essential-options">
-              {inputOptions.includes("framework") ? (
+              {generationSnapshot?.fields.map((field) => field.option !== "selected_controls" && "emptyLabel" in field ? (
                 <SelectField
-                  hint="Which control catalog the template should reference."
-                  label={templateInputLabel("framework")}
-                  emptyLabel="Select a catalog or program"
-                  onChange={(value) =>
-                    onNavigate("templates", {
-                      framework: value,
-                      baseline: "",
-                      controlFamily: "",
-                    })
-                  }
-                  options={catalogOptions}
-                  required={requiredInputOptions.includes("framework")}
-                  value={state.framework || ""}
+                  emptyLabel={field.emptyLabel}
+                  error={field.invalid ? "Choose an available option." : undefined}
+                  hint={field.hint}
+                  key={field.option}
+                  label={field.label}
+                  onChange={(value) => onNavigate("templates", field.routeKey === "framework"
+                    ? { framework: value, baseline: "", controlFamily: "" }
+                    : { [field.routeKey]: value })}
+                  options={setupChoices[field.option]}
+                  required={field.required}
+                  value={String(field.value)}
                 />
-              ) : null}
-              {inputOptions.includes("baseline") ? (
-                <SelectField
-                  emptyLabel="Select a baseline"
-                  hint="Choose a published baseline or All controls."
-                  label={templateInputLabel("baseline")}
-                  onChange={(value) =>
-                    onNavigate("templates", {
-                      baseline: value,
-                    })
-                  }
-                  options={[
-                    { value: "ALL", label: "All controls" },
-                    ...baselineOptions,
-                  ]}
-                  required={requiredInputOptions.includes("baseline")}
-                  value={state.baseline || ""}
-                />
-              ) : null}
-              {/* An ordinary optional field, so it sits with the others. It used
-                  to be the lone entry behind "More options", which was empty for
-                  every template that has no family choice. */}
-              {inputOptions.includes("control_family") ? (
-                <SelectField
-                  emptyLabel="All families"
-                  hint="Limit to one control family (e.g. Access Control)."
-                  label={templateInputLabel("control_family")}
-                  onChange={(value) =>
-                    onNavigate("templates", {
-                      controlFamily: value,
-                    })
-                  }
-                  options={familyOptions}
-                  required={requiredInputOptions.includes("control_family")}
-                  value={state.controlFamily || ""}
-                />
-              ) : null}
-              {inputOptions.includes("environment_archetype") ? (
-                <SelectField
-                  hint="Where the system runs — cloud, on-premises, or hybrid."
-                  label={templateInputLabel("environment_archetype")}
-                  emptyLabel="Not selected"
-                  onChange={(value) => onNavigate("templates", { environment: value })}
-                  options={[
-                    { value: "Generic", label: "Generic" },
-                    { value: "Cloud SaaS", label: "Cloud SaaS" },
-                    { value: "Platform service", label: "Platform service" },
-                    { value: "Enclave", label: "Enclave" },
-                    { value: "On-premises", label: "On-premises" },
-                    { value: "Hybrid", label: "Hybrid" },
-                    { value: "Enterprise service", label: "Enterprise service" },
-                  ]}
-                  required={requiredInputOptions.includes("environment_archetype")}
-                  value={state.environment || ""}
-                />
-              ) : null}
+              ) : null)}
               {supportedFormats.length > 1 ? (
                 <SelectField
                   hint={FORMAT_HELP[activeFormat] || "File type for the downloaded template."}

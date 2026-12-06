@@ -601,6 +601,7 @@ export function Field(props: { label: string; children: ReactNode }) {
 export function SelectField(props: {
   emptyLabel?: string;
   hint?: string;
+  error?: string;
   label: string;
   value: string;
   options: Array<{ value: string; label: string; disabled?: boolean }>;
@@ -609,7 +610,11 @@ export function SelectField(props: {
   /** Marks the field as blocking, for assistive tech as well as sighted readers. */
   required?: boolean;
 }) {
-  const fieldId = `field-${props.label.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-")}`;
+  const fieldId = useId();
+  const description = [props.hint && `${fieldId}-hint`, props.error && `${fieldId}-error`].filter(Boolean).join(" ");
+  const unavailableValue = props.error && props.value && !props.options.some((option) => option.value === props.value)
+    ? props.value
+    : null;
 
   return (
     <label className="field" htmlFor={fieldId}>
@@ -618,7 +623,8 @@ export function SelectField(props: {
         {props.required ? <span className="field-required"> (required)</span> : null}
       </span>
       <select
-        aria-describedby={props.hint ? `${fieldId}-hint` : undefined}
+        aria-describedby={description || undefined}
+        aria-invalid={props.error ? true : undefined}
         aria-label={props.label}
         aria-required={props.required || undefined}
         disabled={props.disabled}
@@ -628,6 +634,7 @@ export function SelectField(props: {
         value={props.value}
       >
         <option value="">{props.emptyLabel || "All"}</option>
+        {unavailableValue ? <option disabled value={unavailableValue}>Unavailable choice</option> : null}
         {props.options.map((option) => (
           <option disabled={option.disabled} key={`${props.label}-${option.value}`} value={option.value}>
             {option.label}
@@ -635,6 +642,7 @@ export function SelectField(props: {
         ))}
       </select>
       {props.hint ? <span className="field-hint" id={`${fieldId}-hint`}>{props.hint}</span> : null}
+      {props.error ? <span className="field-hint field-error" id={`${fieldId}-error`}>{props.error}</span> : null}
     </label>
   );
 }

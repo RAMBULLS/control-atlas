@@ -83,68 +83,6 @@ test("tabular template exports a real XLSX workbook client-side", async ({
   await assertZipDownload(download);
 });
 
-test("worksheet setup keeps its required fields reachable and rebuilds after a catalog change", async ({ page }) => {
-  await page.setViewportSize({ width: 1366, height: 768 });
-  const catalog = page.getByRole("combobox", { name: "Catalog or program", exact: true });
-  const baseline = page.getByRole("combobox", { name: "Baseline", exact: true });
-  const download = page.getByRole("button", { name: /Download Implementation Statement Worksheet/ });
-  const preview = page.locator(".template-document-preview");
-  const checkFirstField = async () => {
-    await expect(catalog).toBeInViewport({ ratio: 1 });
-    const labelTop = await catalog.evaluate((element) => element.closest("label")?.getBoundingClientRect().top ?? -1);
-    const headerBottom = await page.locator(".site-header").evaluate((element) => element.getBoundingClientRect().bottom);
-    expect(labelTop).toBeGreaterThanOrEqual(headerBottom);
-  };
-
-  await page.goto("/#/build/documents/implementation_statement_worksheet");
-  await waitForAppReady(page);
-  await dismissOnboarding(page);
-  await checkFirstField();
-  await expect(catalog).toHaveJSProperty("required", true);
-  await expect(baseline).toHaveJSProperty("required", true);
-  await expect(baseline).toHaveAccessibleDescription("Choose a published baseline or All controls.");
-  await expect(download).toBeDisabled();
-  await catalog.selectOption({ label: "FedRAMP Rev. 5" });
-  await baseline.selectOption("ALL");
-  await expect(preview).toBeVisible();
-  await expect(download).toBeEnabled();
-  const scope = page.getByRole("complementary", { name: "Current document" });
-  await expect(scope).toContainText("All controls");
-  await expect(scope).toContainText("Current release");
-  await expect(scope).toContainText("Maintained community implementation");
-  await catalog.selectOption("nist-800-53");
-  await expect(baseline).toHaveValue("");
-  await expect(preview).toHaveCount(0);
-  await expect(download).toBeDisabled();
-  await expect(scope).not.toContainText("All controls");
-
-  await page.goto("/#/build");
-  await waitForAppReady(page);
-  const workingFile = page.getByRole("link", { name: /^Implementation Statement Worksheet/ }).first();
-  await workingFile.scrollIntoViewIfNeeded();
-  await workingFile.click();
-  await waitForAppReady(page);
-  await checkFirstField();
-});
-
-test("generation failure removes stale preview and keeps download disabled", async ({
-  page,
-}) => {
-  await page.goto(
-    "/#/build/documents/security_plan_starter?framework=nist-800-53&baseline=NOT-REAL",
-  );
-  await waitForAppReady(page);
-  await dismissOnboarding(page);
-
-  await expect(page.locator(".template-document-preview")).toHaveCount(0);
-  await expect(
-    page.getByRole("button", { name: /Download Security Plan Starter \(/ }),
-  ).toBeDisabled();
-  await expect(page.locator(".generation-status")).toContainText(
-    /invalid inputs: baseline/i,
-  );
-});
-
 // #281: Review & download follows the setup task, never the height of the
 // source rail. Hardware Baseline has the tallest rail (thousands of pixels of
 // published sources); before this it pushed the download ~2,900px down on

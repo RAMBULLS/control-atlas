@@ -73,19 +73,32 @@ export function validateTemplateRegistry(registry) {
       errors.push(`template ${template.template_id} supported_formats must be an array`);
     }
 
+    const inputOptions = new Set(Array.isArray(template.input_options) ? template.input_options : []);
     if (Array.isArray(template.input_options)) {
-      for (const opt of template.input_options) {
+      if (inputOptions.size !== template.input_options.length) {
+        errors.push(`template ${template.template_id} repeats an input_option`);
+      }
+      for (const opt of inputOptions) {
         if (!INPUT_OPTIONS.has(opt)) errors.push(`template ${template.template_id} has unsupported input_option: ${opt}`);
       }
     } else {
       errors.push(`template ${template.template_id} input_options must be an array`);
     }
+    for (const option of ['baseline', 'control_family', 'selected_controls']) {
+      if (inputOptions.has(option) && !inputOptions.has('framework')) {
+        errors.push(`template ${template.template_id} cannot offer ${option} without framework`);
+      }
+    }
     if (Array.isArray(template.required_input_options)) {
-      for (const opt of template.required_input_options) {
+      const requiredOptions = new Set(template.required_input_options);
+      if (requiredOptions.size !== template.required_input_options.length) {
+        errors.push(`template ${template.template_id} repeats a required_input_option`);
+      }
+      for (const opt of requiredOptions) {
         if (!INPUT_OPTIONS.has(opt)) {
           errors.push(`template ${template.template_id} has unsupported required_input_option: ${opt}`);
         }
-        if (!template.input_options.includes(opt)) {
+        if (!inputOptions.has(opt)) {
           errors.push(`template ${template.template_id} requires undeclared input_option: ${opt}`);
         }
       }

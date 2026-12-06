@@ -131,18 +131,42 @@ test("generation failure removes stale preview and keeps download disabled", asy
   page,
 }) => {
   await page.goto(
-    "/#/build/documents/security_plan_starter?framework=nist-800-53&baseline=NOT-REAL",
+    "/?view=templates&templateType=security_plan_starter&framework=nist-800-53&baseline=NOT-REAL&environment=NOT-REAL",
   );
   await waitForAppReady(page);
   await dismissOnboarding(page);
+  await expect(page).toHaveURL(/#\/build\/documents\/security_plan_starter\?/);
 
-  await expect(page.locator(".template-document-preview")).toHaveCount(0);
-  await expect(
-    page.getByRole("button", { name: /Download Security Plan Starter \(/ }),
-  ).toBeDisabled();
+  const preview = page.locator(".template-document-preview");
+  const download = page.getByRole("button", { name: /Download Security Plan Starter \(/ });
+  const baseline = page.getByRole("combobox", { name: "Baseline", exact: true });
+  const environment = page.getByRole("combobox", { name: "Environment", exact: true });
+  await expect(preview).toHaveCount(0);
+  await expect(download).toBeDisabled();
+  await expect(baseline).toHaveAttribute("aria-invalid", "true");
+  await expect(baseline).toHaveAccessibleDescription("Choose a published baseline or All controls. Choose an available option.");
+  await expect(environment).toHaveAttribute("aria-invalid", "true");
+  await expect(page.getByRole("complementary", { name: "Current document" })).not.toContainText("NOT-REAL");
   await expect(page.locator(".generation-status")).toContainText(
-    /invalid inputs: baseline/i,
+    /invalid inputs: baseline, environment/i,
   );
+
+  await baseline.selectOption("MODERATE");
+  await expect(baseline).not.toHaveAttribute("aria-invalid", "true");
+  await expect(download).toBeDisabled();
+  await expect(environment.locator("option:checked")).toHaveText("Unavailable choice");
+  await environment.selectOption("");
+  await expect(preview).toBeVisible();
+  await expect(download).toBeEnabled();
+
+  await page.goBack();
+  await expect(baseline).toHaveValue("MODERATE");
+  await expect(environment).toHaveAttribute("aria-invalid", "true");
+  await expect(preview).toHaveCount(0);
+  await expect(download).toBeDisabled();
+  await page.goForward();
+  await expect(environment).toHaveValue("");
+  await expect(download).toBeEnabled();
 });
 
 // #281: Review & download follows the setup task, never the height of the

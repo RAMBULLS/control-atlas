@@ -1,26 +1,35 @@
-export type TemplateInputOption =
-  | "framework"
-  | "baseline"
-  | "control_family"
-  | "selected_controls"
-  | "environment_archetype";
+const TEMPLATE_INPUTS = {
+  framework: {
+    routeKey: "framework",
+    label: "Catalog or program",
+    emptyLabel: "Select a catalog or program",
+    hint: "Which control catalog the template should reference.",
+  },
+  baseline: {
+    routeKey: "baseline",
+    label: "Baseline",
+    emptyLabel: "Select a baseline",
+    hint: "Choose a published baseline or All controls.",
+  },
+  control_family: {
+    routeKey: "controlFamily",
+    label: "Control family",
+    emptyLabel: "All families",
+    hint: "Limit to one control family (e.g. Access Control).",
+  },
+  selected_controls: { routeKey: "selectedControls", label: "Controls" },
+  environment_archetype: {
+    routeKey: "environment",
+    label: "Environment",
+    emptyLabel: "Not selected",
+    hint: "Where the system runs (cloud, on-premises, or hybrid).",
+  },
+} as const;
 
-/**
- * The name each input carries on the page, so the blocking message names the
- * field a reader can actually see. Emitting the option key put "framework" in
- * front of a control labelled "Catalog or program" - a raw identifier in
- * user-facing copy, which the design principles rule out.
- */
-const INPUT_OPTION_LABELS: Record<TemplateInputOption, string> = {
-  framework: "Catalog or program",
-  baseline: "Baseline",
-  control_family: "Control family",
-  selected_controls: "Controls",
-  environment_archetype: "Environment",
-};
+export type TemplateInputOption = keyof typeof TEMPLATE_INPUTS;
 
 export function templateInputLabel(option: string): string {
-  return INPUT_OPTION_LABELS[option as TemplateInputOption] || option;
+  return TEMPLATE_INPUTS[option as TemplateInputOption]?.label || option;
 }
 
 type TemplateDefinition = {
@@ -47,18 +56,7 @@ function routeValue(
   routeState: TemplateRouteState,
   option: TemplateInputOption,
 ): string | string[] {
-  switch (option) {
-    case "framework":
-      return routeState.framework || "";
-    case "baseline":
-      return routeState.baseline || "";
-    case "control_family":
-      return routeState.controlFamily || "";
-    case "selected_controls":
-      return routeState.selectedControls || [];
-    case "environment_archetype":
-      return routeState.environment || "";
-  }
+  return routeState[TEMPLATE_INPUTS[option].routeKey] || (option === "selected_controls" ? [] : "");
 }
 
 function hasSelection(value: string | string[]) {
@@ -84,19 +82,24 @@ export function buildTemplateGenerationSnapshot({
   routeState: TemplateRouteState;
   selectionOptions?: SelectionOptions;
 }) {
-  const selections = Object.fromEntries(
-    template.input_options.map((option) => [option, routeValue(routeState, option)]),
-  ) as Record<TemplateInputOption, string | string[]>;
-  const required = template.required_input_options || [];
-  const missing = required.filter((option) => !hasSelection(selections[option]));
-  const invalid = template.input_options.filter((option) => {
+  const fields = template.input_options.filter((option) => Object.hasOwn(TEMPLATE_INPUTS, option)).map((option) => {
+    const routeSelection = routeValue(routeState, option);
     const allowed = selectionOptions[option];
-    const selection = selections[option];
-    if (!allowed || !hasSelection(selection)) return false;
-    return Array.isArray(selection)
-      ? selection.some((value) => !allowed.includes(value))
-      : !allowed.includes(selection);
+    // Older environment links used the same choices with varying case.
+    const value = option === "environment_archetype" && typeof routeSelection === "string"
+      ? allowed?.find((item) => item.toLowerCase() === routeSelection.trim().toLowerCase()) ?? routeSelection
+      : routeSelection;
+    const required = template.required_input_options?.includes(option) ?? false;
+    const invalid = Boolean(allowed && hasSelection(value) &&
+      (Array.isArray(value) ? value.some((item) => !allowed.includes(item)) : !allowed.includes(value)));
+    return { ...TEMPLATE_INPUTS[option], option, value, required, invalid };
   });
+  const selections = Object.fromEntries(fields.map(({ option, value }) => [option, value])) as Record<TemplateInputOption, string | string[]>;
+  const missing = fields.filter((field) => field.required && !hasSelection(field.value)).map((field) => field.option);
+  const invalid = fields.filter((field) => field.invalid).map((field) => field.option);
+  const configurationUnavailable = (template.required_input_options ?? []).some(
+    (option) => !Object.hasOwn(selections, option),
+  );
   const format = template.supported_formats.includes(routeState.format || "")
     ? routeState.format || template.supported_formats[0]
     : template.supported_formats[0];
@@ -119,10 +122,12 @@ export function buildTemplateGenerationSnapshot({
   };
   return {
     id: snapshotId(identity),
+    fields,
     selections,
     options,
     validation: {
-      valid: missing.length === 0 && invalid.length === 0,
+      valid: !configurationUnavailable && missing.length === 0 && invalid.length === 0,
+      configurationUnavailable,
       missing,
       invalid,
     },
@@ -137,7 +142,9 @@ export function resolveTemplateGenerationState(
   },
 ) {
   const previewAvailable = snapshot.validation.valid && Boolean(result.preview);
-  const status = snapshot.validation.missing.length
+  const status = snapshot.validation.configurationUnavailable
+    ? "Setup choices for this file are unavailable."
+    : snapshot.validation.missing.length
     ? `Choose ${snapshot.validation.missing.map(templateInputLabel).join(" and ")} to enable the download.`
     : snapshot.validation.invalid.length
       ? `Remove invalid inputs: ${snapshot.validation.invalid.map(templateInputLabel).join(", ")}.`

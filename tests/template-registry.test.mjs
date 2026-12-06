@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { loadTemplateRegistry } from '../tools/validators/template-registry.mjs';
+import { loadTemplateRegistry, validateTemplateRegistry } from '../tools/validators/template-registry.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -32,5 +32,16 @@ test('Template Registry Validation', async (t) => {
         assert.ok(template.input_options.includes(option));
       }
     }
+  });
+
+  await t.test('repeated fields and fields without their prerequisite catalog are rejected', () => {
+    const { registry } = loadTemplateRegistry(join(ROOT, 'data', 'template-registry.json'));
+    const template = registry.templates.find((item) => item.name === 'security_plan_starter');
+    template.input_options = ['baseline', 'baseline'];
+    template.required_input_options = ['baseline', 'baseline'];
+    const errors = validateTemplateRegistry(registry);
+    assert.ok(errors.some((error) => error.includes('repeats an input_option')));
+    assert.ok(errors.some((error) => error.includes('repeats a required_input_option')));
+    assert.ok(errors.some((error) => error.includes('cannot offer baseline without framework')));
   });
 });

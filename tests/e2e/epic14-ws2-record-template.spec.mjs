@@ -134,6 +134,43 @@ test("WS2 related records exclude structural parents and public pages expose no 
   await expect(page.getByText("Developer details", { exact: true })).toHaveCount(0);
 });
 
+test("STIG overview labels and values line up across the four findings fields", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  for (const id of ["V-243447", "V-253254"]) {
+    await openRecord(page, `/#/record/disa-stig/${id}`);
+    const overview = page.locator("#section-overview .record-source-facts");
+    await expect(overview.locator("dt")).toHaveText(["Finding / Vuln ID", "Rule ID", "STIG ID", "Severity"]);
+    for (const tag of ["dt", "dd"]) {
+      const tops = await overview.locator(tag).evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().top));
+      expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(1);
+    }
+    expect(await page.locator("html").evaluate((root) => root.scrollWidth)).toBeLessThanOrEqual(1366);
+  }
+});
+
+test("AC-2 shows NIST Zero Trust connection directions and counts while collapsed", async ({ page }) => {
+  await openRecord(page, "/#/record/nist-800-53/AC-2");
+  const related = page.locator('[data-record-section="related-records"]');
+  for (const direction of ["Supported by", "Supports"]) {
+    const summary = related.locator("details.record-relationship-disclosure > summary").filter({
+      hasText: new RegExp(`^NIST Zero Trust · ${direction} · [1-9][0-9]*$`),
+    });
+    const group = summary.locator("..");
+    await expect(summary).toBeVisible();
+    await expect(group).not.toHaveAttribute("open", "");
+    const triggerHeight = (await summary.boundingBox()).height;
+    expect(triggerHeight).toBeGreaterThanOrEqual(44);
+    expect((await group.boundingBox()).height - triggerHeight).toBeLessThanOrEqual(2);
+    await summary.press("Enter");
+    await expect(group).toHaveAttribute("open", "");
+    await expect(group.getByRole("heading", { name: await summary.innerText(), exact: true })).toBeVisible();
+    const evidence = group.locator(".relationship-source-evidence > summary").first();
+    await evidence.press("Enter");
+    await expect(group.getByText("How the connection was established", { exact: true }).first()).toBeVisible();
+  }
+  await expect(page.getByRole("link", { name: "AC-2 — Account Management Assessment Procedure", exact: true })).toHaveCount(1);
+});
+
 test("WS2 keeps governed related-record samples human-readable and bounded at every governed width", async ({ page }) => {
   test.setTimeout(120_000);
   const stableId = "PRODUCT-COMPONENT-APPGATE-APPGATE-HEADLESS-CLIENT-RESOURCE-PROTECTION-CL-E65DEBF0E8";

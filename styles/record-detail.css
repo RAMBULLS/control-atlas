@@ -226,6 +226,13 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--ca-space-3);
 }
+
+.ca-record-page #section-overview .record-source-facts > div {
+  align-content: start;
+  padding: 0;
+  border: 0;
+  overflow-wrap: anywhere;
+}
 .ca-record-page .record-connections .section-header { display: flex; flex-direction: row; align-items: flex-start; }
 .ca-record-page .record-connections .section-header > .badge { flex: 0 0 auto; width: fit-content; }
 

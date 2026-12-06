@@ -1,4 +1,6 @@
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { SOURCE_FALLBACK } from '../../src/app/template-engine.mjs';
 
 const REQUIRED_FIELDS = [
   'template_id',
@@ -39,18 +41,23 @@ const COMPATIBILITY_CLASSES = new Set([
 const FORMATS = new Set(['xlsx', 'docx']);
 const INPUT_OPTIONS = new Set(['framework', 'baseline', 'control_family', 'selected_controls', 'environment_archetype']);
 
-export function validateTemplateRegistry(registry) {
+export function validateTemplateRegistry(registry, { sourceIds, resourceIds } = {}) {
   const errors = [];
   if (registry?.schema_version !== '1.0') {
     errors.push(`template registry schema_version must be 1.0 (got ${registry?.schema_version || 'missing'})`);
   }
-  if (!registry?.templates?.length) {
+  if (!Array.isArray(registry?.templates) || registry.templates.length === 0) {
     errors.push('template registry must include at least one template');
     return errors;
   }
 
   const seen = new Set();
+  const documentRoutes = new Set();
   for (const template of registry.templates) {
+    if (!template || typeof template !== 'object' || Array.isArray(template)) {
+      errors.push('template registry entries must be objects');
+      continue;
+    }
     for (const field of REQUIRED_FIELDS) {
       if (template[field] === undefined || template[field] === null || template[field] === '') {
         errors.push(`template ${template.template_id || '<unknown>'} missing required field: ${field}`);
@@ -64,13 +71,20 @@ export function validateTemplateRegistry(registry) {
     if (!ARTIFACT_TYPES.has(template.artifact_type)) {
       errors.push(`template ${template.template_id} has unsupported artifact_type: ${template.artifact_type}`);
     }
+    if (!ARTIFACT_TYPES.has(template.name)) {
+      errors.push(`template ${template.template_id} has no document generator for route: ${template.name}`);
+    } else if (documentRoutes.has(template.name)) {
+      errors.push(`duplicate template document route: ${template.name}`);
+    } else {
+      documentRoutes.add(template.name);
+    }
 
-    if (Array.isArray(template.supported_formats)) {
+    if (Array.isArray(template.supported_formats) && template.supported_formats.length > 0) {
       for (const fmt of template.supported_formats) {
         if (!FORMATS.has(fmt)) errors.push(`template ${template.template_id} has unsupported format: ${fmt}`);
       }
     } else {
-      errors.push(`template ${template.template_id} supported_formats must be an array`);
+      errors.push(`template ${template.template_id} supported_formats must be a non-empty array`);
     }
 
     const inputOptions = new Set(Array.isArray(template.input_options) ? template.input_options : []);
@@ -106,9 +120,19 @@ export function validateTemplateRegistry(registry) {
       errors.push(`template ${template.template_id} required_input_options must be an array`);
     }
 
-    if (!Array.isArray(template.source_refs)) errors.push(`template ${template.template_id} source_refs must be an array`);
+    if (!Array.isArray(template.source_refs)) {
+      errors.push(`template ${template.template_id} source_refs must be an array`);
+    } else if (sourceIds) {
+      for (const id of template.source_refs) {
+        if (!sourceIds.has(id)) errors.push(`template ${template.template_id} references unknown source: ${id}`);
+      }
+    }
     if (!Array.isArray(template.official_resource_ids) || template.official_resource_ids.length === 0) {
       errors.push(`template ${template.template_id} official_resource_ids must be a non-empty array`);
+    } else if (resourceIds) {
+      for (const id of template.official_resource_ids) {
+        if (!resourceIds.has(id)) errors.push(`template ${template.template_id} references unknown resource: ${id}`);
+      }
     }
     if (typeof template.disclaimer_required !== 'boolean') errors.push(`template ${template.template_id} disclaimer_required must be boolean`);
 
@@ -169,7 +193,7 @@ export function validateTemplateRegistry(registry) {
   return errors;
 }
 
-export function loadTemplateRegistry(path) {
+export function loadTemplateRegistry(path, references) {
   const fileContent = readFileSync(path, 'utf8');
   let registry;
   try {
@@ -177,6 +201,22 @@ export function loadTemplateRegistry(path) {
   } catch (err) {
     return { registry: null, errors: [`Failed to parse ${path}: ${err.message}`] };
   }
-  const errors = validateTemplateRegistry(registry);
+  const errors = validateTemplateRegistry(registry, references);
   return { registry, errors };
+}
+
+/** Used before indexing template routes and before copying the public registry. */
+export function loadPublishableTemplateRegistry(dataDirectory) {
+  const read = (name) => JSON.parse(readFileSync(join(dataDirectory, name), 'utf8'));
+  const sourceIds = new Set([
+    ...read('source-registry.json').sources.map((source) => source.id),
+    ...Object.keys(SOURCE_FALLBACK),
+  ]);
+  const resourceIds = new Set([
+    ...read('official-artifact-registry.json').artifacts.map((artifact) => artifact.artifact_id),
+    ...read('compliance-tool-registry.json').tools.map((tool) => tool.tool_id),
+  ]);
+  const { registry, errors } = loadTemplateRegistry(join(dataDirectory, 'template-registry.json'), { sourceIds, resourceIds });
+  if (errors.length > 0) throw new Error(`Invalid template registry:\n${errors.join('\n')}`);
+  return registry;
 }

@@ -196,3 +196,76 @@ test("the two halves of the trust layer share one gutter", async ({ page }) => {
     `Publication pages sit at ${publication}px and Sources at ${sources}px.`,
   ).toBeLessThanOrEqual(1);
 });
+
+test("long record sidebar scrolls with the document when taller than the viewport below the header", async ({ page }) => {
+  const laptop = { width: 1366, height: 768 };
+  await open(page, "/#/record/nist-zt/SP180035-E3B1", laptop);
+
+  const sidebar = page.locator(".record-template-sidebar");
+  await expect(sidebar).toBeVisible();
+
+  const initial = await page.evaluate(() => {
+    const rail = document.querySelector(".record-template-sidebar");
+    const header = document.querySelector(".site-header");
+    const root = document.documentElement;
+    const railRect = rail.getBoundingClientRect();
+    const offset = Number.parseFloat(getComputedStyle(root).scrollPaddingTop)
+      || (header ? header.getBoundingClientRect().height : 0);
+    return {
+      panelHeight: Math.ceil(railRect.height),
+      panelTop: Math.round(railRect.top),
+      stickyOffset: Math.ceil(offset),
+      viewportHeight: window.innerHeight,
+      scrollHeight: root.scrollHeight,
+    };
+  });
+
+  expect(
+    initial.stickyOffset + initial.panelHeight,
+    `Expected E3B1 sidebar (${initial.panelHeight}px + ${initial.stickyOffset}px offset) to exceed ${initial.viewportHeight}px viewport`,
+  ).toBeGreaterThan(initial.viewportHeight);
+  expect(initial.scrollHeight).toBeGreaterThan(initial.panelTop + initial.panelHeight + initial.viewportHeight);
+  await expect(sidebar).toHaveAttribute("data-sticky-fit", "false");
+  await expect(sidebar).toHaveCSS("position", "static");
+
+  const scrollTarget = Math.max(0, initial.panelTop + initial.panelHeight - initial.viewportHeight + 40);
+  await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), scrollTarget);
+
+  const scrolled = await page.evaluate(() => {
+    const rail = document.querySelector(".record-template-sidebar");
+    return {
+      scrollY: Math.round(window.scrollY),
+      maxScroll: Math.round(document.documentElement.scrollHeight - window.innerHeight),
+      panelTop: Math.round(rail.getBoundingClientRect().top),
+    };
+  });
+  expect(scrolled.scrollY).toBeGreaterThan(0);
+  expect(scrolled.scrollY).toBeLessThan(scrolled.maxScroll - initial.viewportHeight);
+  expect(scrolled.panelTop).toBeLessThan(initial.panelTop - 100);
+
+  const lastAction = sidebar.locator('[data-rail-section="do-more"]').getByRole("link", { name: "Report an issue" });
+  await expect(lastAction).toBeVisible();
+  await expect(lastAction).toBeInViewport();
+  await lastAction.focus();
+  await expect(lastAction).toBeFocused();
+
+  const afterFocus = await page.evaluate(() => ({
+    scrollY: Math.round(window.scrollY),
+    maxScroll: Math.round(document.documentElement.scrollHeight - window.innerHeight),
+  }));
+  expect(afterFocus.scrollY).toBeLessThan(afterFocus.maxScroll - initial.viewportHeight);
+
+  // Collapsing rail disclosures until the panel fits restores desktop sticky behavior.
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  for (const section of ["about-this-record", "in-this-publication", "explore-related"]) {
+    const details = sidebar.locator(`details[data-rail-section="${section}"]`);
+    if (await details.count() && (await details.getAttribute("open")) !== null) {
+      await details.locator("summary").click();
+    }
+  }
+  await expect(sidebar).toHaveAttribute("data-sticky-fit", "true");
+  await expect(sidebar).toHaveCSS("position", "sticky");
+
+  await page.setViewportSize({ ...laptop, height: 390 });
+  await expect(sidebar).toHaveCSS("position", "static");
+});

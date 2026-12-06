@@ -16,6 +16,7 @@ import {
   MissionPage,
   PageHeader,
   copyText,
+  scrollElementBelowHeader,
   sourceUsageSummary,
 } from "../lib/pagePrimitives";
 import type { RuntimeBundle } from "../lib/runtimeLoader";
@@ -682,6 +683,7 @@ export function SourcesPage(props: {
 
   const activeTriggerRef = useRef<HTMLButtonElement | null>(null);
   const activeTriggerIdRef = useRef<string | null>(null);
+  const supportingInventoryRef = useRef<HTMLDetailsElement>(null);
 
   const supportingRows = useMemo(
     () => buildSupportingSourceInventory(allSources, sourceCatalogs, {
@@ -821,6 +823,24 @@ export function SourcesPage(props: {
       maxWidth="workspace"
     >
       <PageHeader
+        action={(
+          <Button
+            aria-controls="supporting-source-inventory"
+            id="show-supporting-sources"
+            onClick={() => {
+              const inventory = supportingInventoryRef.current;
+              const summary = inventory?.querySelector("summary");
+              if (!inventory || !summary) return;
+              inventory.open = true;
+              scrollElementBelowHeader(summary, "auto");
+              summary.focus({ preventScroll: true });
+            }}
+            type="button"
+            variant="secondary"
+          >
+            Supporting sources and files
+          </Button>
+        )}
         eyebrow={eyebrow}
         primary
         summary="Who published each source Control Atlas uses, which edition it holds, and how recently it was checked."
@@ -1101,8 +1121,25 @@ export function SourcesPage(props: {
             </div>
           )}
 
-          <details className="source-inspector-section" open={Boolean(state.query)}>
+          <details
+            className="source-inspector-section"
+            id="supporting-source-inventory"
+            open={Boolean(state.query)}
+            ref={supportingInventoryRef}
+          >
             <summary>Supporting sources and files ({supportingRows.length.toLocaleString()})</summary>
+            <Button
+              onClick={() => {
+                const trigger = document.getElementById("show-supporting-sources");
+                if (!trigger) return;
+                scrollElementBelowHeader(trigger, "auto");
+                trigger.focus({ preventScroll: true });
+              }}
+              type="button"
+              variant="secondary-quiet"
+            >
+              Return to the publication register
+            </Button>
             <p>Aliases, reference material, source files, crosswalks, and Control Atlas notes are kept separate from publication identities. Search and publisher or status filters also apply here.</p>
             {supportingRows.length ? (
               <div className="table-scroll">

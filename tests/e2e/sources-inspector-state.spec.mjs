@@ -4,6 +4,31 @@ import { expect, test } from "@playwright/test";
 import { gotoApp, waitForAppReady, readServedArtifact, expectVisibleWithDiagnostics } from "./support.mjs";
 
 test.describe("Sources Inspector State & Trust Workflow", () => {
+  test("the Sources header opens the supporting inventory and offers a keyboard path back", async ({ page }) => {
+    await page.setViewportSize({ width: 1366, height: 768 });
+    await gotoApp(page, "/#/sources");
+    await waitForAppReady(page);
+
+    const url = page.url();
+    const trigger = page.getByRole("button", { name: "Supporting sources and files", exact: true });
+    await expect(trigger).toBeInViewport();
+    await trigger.press("Enter");
+
+    const supportingFiles = page.locator("#supporting-source-inventory");
+    const summary = supportingFiles.locator("summary");
+    await expect(supportingFiles).toHaveAttribute("open", "");
+    await expect(summary).toBeInViewport();
+    await expect(summary).toBeFocused();
+    await expect(supportingFiles.getByRole("table", { name: "Supporting source inventory" })).toBeVisible();
+
+    await page.keyboard.press("Tab");
+    await expect(supportingFiles.getByRole("button", { name: "Return to the publication register" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(trigger).toBeFocused();
+    await expect(trigger).toBeInViewport();
+    expect(page.url()).toBe(url);
+  });
+
   test("1440px desktop uses master-detail layout without occluding the register", async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await gotoApp(page, "/#/sources");

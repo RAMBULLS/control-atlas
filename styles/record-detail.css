@@ -1,7 +1,7 @@
 /* Record/detail components. Keep these rules scoped; do not change the site shell. */
 .ca-record-page > .ca-record-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(260px, 300px);
+  grid-template-columns: minmax(0, 1fr) minmax(var(--ca-record-rail-min), var(--ca-record-rail-max));
   grid-template-rows: min-content minmax(0, 1fr);
   align-items: start;
   column-gap: var(--ca-space-6);
@@ -56,10 +56,21 @@
   grid-row: 1 / span 2;
   display: grid;
   gap: var(--ca-space-3);
-  position: sticky;
-  top: var(--ca-header-safe-offset);
+  position: static;
+  top: auto;
   max-height: none;
   overflow: visible;
+}
+.ca-record-layout > .record-template-sidebar[data-sticky-fit="true"] {
+  position: sticky;
+  top: var(--ca-header-safe-offset);
+}
+
+.ca-record-page .canonical-breadcrumb a {
+  display: inline-block;
+  min-height: var(--ca-touch-target);
+  align-content: center;
+  text-decoration: underline;
 }
 
 /* Shared clickable tag grammar, used by records and resources alike. */
@@ -219,12 +230,23 @@
 /* Heading text is 17px regular. The orange accent is 2.8:1 on the dark rail, so it stays on the border and icon. */
 .ca-record-rail--actions .ca-record-rail__heading h2 { color: var(--ca-text); }
 
+.ca-record-page[data-dod-capability="true"] .source-text-blocks > p {
+  white-space: normal;
+}
+
 /* Keep the STIG overview about the finding, not the publication. */
 .ca-record-page #section-overview .record-source-facts,
 .ca-record-page #section-overview dl {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--ca-space-3);
+}
+
+.ca-record-page #section-overview .record-source-facts > div {
+  align-content: start;
+  padding: 0;
+  border: 0;
+  overflow-wrap: anywhere;
 }
 .ca-record-page .record-connections .section-header { display: flex; flex-direction: row; align-items: flex-start; }
 .ca-record-page .record-connections .section-header > .badge { flex: 0 0 auto; width: fit-content; }
@@ -248,7 +270,12 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .ca-record-layout .record-title-actions > .ca-button-primary { grid-column: 1 / -1; }
-  .ca-record-layout > .record-template-sidebar { grid-template-columns: minmax(0, 1fr); position: static; }
+  .ca-record-layout > .record-template-sidebar,
+  .ca-record-layout > .record-template-sidebar[data-sticky-fit="true"] {
+    grid-template-columns: minmax(0, 1fr);
+    position: static;
+    top: auto;
+  }
   .ca-record-rail__heading { min-height: 52px; }
   .ca-record-rail__heading h2 { font-size: var(--ca-text-base); }
 }

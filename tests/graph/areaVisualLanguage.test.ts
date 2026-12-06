@@ -114,7 +114,8 @@ test("locked area hue pairs and global layout tokens are exact", () => {
   assert.match(tokens, /--ca-section-gap:\s*var\(--ca-space-12\)/);
   assert.match(tokens, /--ca-card-min:\s*17\.5rem/);
   assert.match(tokens, /--ca-facet-rail-width:\s*17\.5rem/);
-  assert.match(tokens, /--ca-record-rail-width:\s*20rem/);
+  assert.equal(tokenValue("--ca-record-rail-min"), "260px");
+  assert.equal(tokenValue("--ca-record-rail-max"), "300px");
   assert.match(tokens, /--ca-atlas-rail-width:\s*20rem/);
   for (const step of [5, 10, 20, 24]) {
     assert.match(tokens, new RegExp(`--ca-space-${step}:\\s*var\\(--lsm-space-${step}\\)`));

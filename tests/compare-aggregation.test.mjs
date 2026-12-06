@@ -108,6 +108,23 @@ test("aggregateRelationshipRows groups flat edges by source item and preserves a
   assert.equal(ac2.targets[0].confidence, "inferred");
 });
 
+test("large mapping groups present dotted target identifiers in natural order with their evidence", () => {
+  const [group] = aggregateRelationshipRows(["3.1.1", "3.1.10", "3.1.2"].map((id) => ({
+    edge_id: `sample:${id}`,
+    from_item_id: "Level 2",
+    to_id: `nist-800-171-rev2:${id}`,
+    to_item_id: id,
+    relationship_type: "requires",
+    source_refs: [{ locator: id }],
+  })));
+  assert.deepEqual(group.targets.map(({ to_item_id, relationship_type, source_refs }) =>
+    [to_item_id, relationship_type, source_refs[0].locator]), [
+    ["3.1.1", "requires", "3.1.1"],
+    ["3.1.2", "requires", "3.1.2"],
+    ["3.1.10", "requires", "3.1.10"],
+  ]);
+});
+
 test("runtime.buildAggregatedRelationshipRows returns grouped structure and summary stats", () => {
   const runtime = createFederalGraphRuntime({
     sources: readGeneratedCollection(".", "sources").sources,

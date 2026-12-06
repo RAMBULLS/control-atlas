@@ -9,6 +9,26 @@ async function openRecord(page, route) {
   await dismissOnboarding(page);
 }
 
+test("a direct Windows STIG finding opens its verified publication from the phone breadcrumb", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openRecord(page, "/#/record/disa-stig/V-243447");
+  const breadcrumb = page.getByRole("navigation", { name: "Canonical breadcrumb", exact: true });
+  const publication = breadcrumb.getByRole("link", { name: /PAW.*STIG/i });
+  await expect(publication).toBeVisible();
+  await expect(breadcrumb.locator("span[aria-current=page]")).toContainText("V-243447");
+
+  const railPublication = page.getByRole("link", { name: "View publication", exact: true, includeHidden: true });
+  const destination = await railPublication.getAttribute("href");
+  expect(destination).toMatch(/^#\/.*disa-stig/);
+  await expect(publication).toHaveAttribute("href", destination);
+
+  const openedRecord = page.url();
+  await publication.press("Enter");
+  await expect(page).not.toHaveURL(openedRecord);
+  await page.goBack();
+  await expect(page).toHaveURL(openedRecord);
+});
+
 test("WS2 record template leads with qualified identity and one source action", async ({ page }) => {
   await openRecord(page, "/#/record/nist-800-171-rev2/3.1.1");
 
@@ -132,6 +152,43 @@ test("WS2 related records exclude structural parents and public pages expose no 
   expect(visibleText).not.toContain("nist-800-53:AC-2");
   expect(visibleText).not.toMatch(/\/data\/|Node ID/);
   await expect(page.getByText("Developer details", { exact: true })).toHaveCount(0);
+});
+
+test("STIG overview labels and values line up across the four findings fields", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  for (const id of ["V-243447", "V-253254"]) {
+    await openRecord(page, `/#/record/disa-stig/${id}`);
+    const overview = page.locator("#section-overview .record-source-facts");
+    await expect(overview.locator("dt")).toHaveText(["Finding / Vuln ID", "Rule ID", "STIG ID", "Severity"]);
+    for (const tag of ["dt", "dd"]) {
+      const tops = await overview.locator(tag).evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().top));
+      expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(1);
+    }
+    expect(await page.locator("html").evaluate((root) => root.scrollWidth)).toBeLessThanOrEqual(1366);
+  }
+});
+
+test("AC-2 shows NIST Zero Trust connection directions and counts while collapsed", async ({ page }) => {
+  await openRecord(page, "/#/record/nist-800-53/AC-2");
+  const related = page.locator('[data-record-section="related-records"]');
+  for (const direction of ["Supported by", "Supports"]) {
+    const summary = related.locator("details.record-relationship-disclosure > summary").filter({
+      hasText: new RegExp(`^NIST Zero Trust · ${direction} · [1-9][0-9]*$`),
+    });
+    const group = summary.locator("..");
+    await expect(summary).toBeVisible();
+    await expect(group).not.toHaveAttribute("open", "");
+    const triggerHeight = (await summary.boundingBox()).height;
+    expect(triggerHeight).toBeGreaterThanOrEqual(44);
+    expect((await group.boundingBox()).height - triggerHeight).toBeLessThanOrEqual(2);
+    await summary.press("Enter");
+    await expect(group).toHaveAttribute("open", "");
+    await expect(group.getByRole("heading", { name: await summary.innerText(), exact: true })).toBeVisible();
+    const evidence = group.locator(".relationship-source-evidence > summary").first();
+    await evidence.press("Enter");
+    await expect(group.getByText("How the connection was established", { exact: true }).first()).toBeVisible();
+  }
+  await expect(page.getByRole("link", { name: "AC-2 — Account Management Assessment Procedure", exact: true })).toHaveCount(1);
 });
 
 test("WS2 keeps governed related-record samples human-readable and bounded at every governed width", async ({ page }) => {
@@ -339,7 +396,12 @@ test("WS2 desktop uses the locked two-column reading layout", async ({ page }) =
     globalThis.getComputedStyle(element).gridTemplateColumns.split(" ").filter(Boolean),
   );
   expect(columns).toHaveLength(2);
-  await expect(page.locator(".record-template-sidebar")).toHaveCSS("position", "sticky");
+  const sidebar = page.locator(".record-template-sidebar");
+  await expect(sidebar).toHaveCSS("position", "static");
+  const panelHeight = await sidebar.evaluate((element) => Math.ceil(element.getBoundingClientRect().height));
+  const headerHeight = await page.locator(".site-header").evaluate((element) => Math.ceil(element.getBoundingClientRect().height));
+  await page.setViewportSize({ width: 1440, height: panelHeight + headerHeight + 32 });
+  await expect(sidebar).toHaveCSS("position", "sticky");
 });
 
 test("WS6 record identities and derived category explanations stay source-truthful", async ({ page }) => {

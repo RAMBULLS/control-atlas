@@ -245,6 +245,45 @@ test("Phase 4 the ready template page has no serious accessibility violations on
   }
 });
 
+test("a phone visitor can jump to a working file and still browse by task", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/#/build");
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  const jump = page.getByRole("button", { name: "Jump to working files" });
+  await expect(jump).toBeInViewport();
+  await jump.press("Enter");
+  await expect(page.locator("#available-working-files")).toBeFocused();
+  const hardware = page.getByRole("link", { name: /^Hardware Baseline\b/i });
+  await expect(hardware).toBeInViewport();
+  await hardware.click();
+  await expect(page).toHaveURL(/#\/build\/documents\/hardware_baseline/);
+  await page.getByRole("link", { name: "By task", exact: true }).click();
+  await expect(page).toHaveURL(/#\/build\/tasks/);
+  await expect(page.getByRole("heading", { name: "Tasks by outcome" })).toBeVisible();
+});
+
+test("desktop Templates show the first file before scrolling and keep category and task browse available", async ({ page }) => {
+  test.setTimeout(90_000);
+  for (const viewport of [{ width: 1280, height: 800 }, { width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/#/build");
+    await waitForAppReady(page);
+    await dismissOnboarding(page);
+    const hardware = page.getByRole("link", { name: /^Hardware Baseline\b/i });
+    await expect(hardware.getByText("Hardware Baseline", { exact: true })).toBeInViewport({ ratio: 1 });
+    const filter = page.getByRole("group", { name: "Filter by category" });
+    const baselineCategory = filter.getByRole("button", { name: "Build hardware and software baselines" });
+    await baselineCategory.press("Enter");
+    await expect(baselineCategory).toHaveAttribute("aria-pressed", "true");
+    await hardware.press("Enter");
+    await expect(page.getByRole("heading", { name: "Set up your file" })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Step progress" })).toContainText("Set up");
+    await page.getByRole("link", { name: "By task", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Tasks by outcome" })).toBeVisible();
+  }
+});
+
 test("Phase 4 Templates start from the job to be done and say what each file is not", async ({ page }) => {
   await page.goto("/#/build/documents");
   await waitForAppReady(page);
@@ -258,4 +297,23 @@ test("Phase 4 Templates start from the job to be done and say what each file is 
   await page.locator(".template-card-disclosure").first().locator("summary").click();
   await expect(page.getByText("Not a replacement for:").first()).toBeVisible();
   await expect(page.locator("body")).toContainText("Your CMDB or eMASS.");
+});
+
+test("Templates find work files by title words and clear an empty search", async ({ page }) => {
+  await page.goto("/#/build/documents?q=evidence+matrix");
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  const search = page.getByRole("searchbox", { name: "Search", exact: true });
+  await expect(search).toHaveValue("evidence matrix");
+  await expect(page.getByRole("link", { name: /^Evidence Expectation Matrix\b/i })).toBeVisible();
+
+  await search.fill("POA&M Working Register");
+  await expect(page.getByRole("link", { name: /^POA&M Working Register\b/i })).toBeVisible();
+  await search.fill("Security Plan Starter");
+  await expect(page.getByRole("link", { name: /^Security Plan Starter\b/i })).toBeVisible();
+
+  await search.fill("zzzz no working file");
+  await page.getByRole("button", { name: "Clear search", exact: true }).click();
+  await expect(search).toHaveValue("");
+  await expect(page.getByRole("link", { name: /^Evidence Expectation Matrix\b/i })).toBeVisible();
 });

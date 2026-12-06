@@ -58,13 +58,16 @@ export function TerritoryMap(props: MapProps & { actions: MapActions }) {
   const dimming = active.size > 0 || !!selectedRouteKey || hops.length > 0;
   const overview: View = model.geometry.overview;
   const pos = model.position;
+  const hasFocusedRecord = records.some((record) => record.focused);
 
   const target = useMemo<View>(() => {
     if (dimming && active.size) return fitTerritoryCamera(boundsOf([...active].map(pos), 190), size, inspectorInset);
+    // Keep the surrounding territories visible while the selected record occupies the inspector.
+    if (hasFocusedRecord && !focusPublication) return fitTerritoryCamera(overview, size, inspectorInset);
     if (focusPublication && revealed.length) return fitTerritoryCamera(boundsOf([focusPublication, ...revealed.flatMap((r) => [r.a, r.b])].map(pos), 150), size, inspectorInset);
     if (focusAreaId) return fitTerritoryCamera(boundsOf(model.areaById.get(focusAreaId)!.polygon, 120), size, inspectorInset);
     return fitView(overview, aspect);
-  }, [dimming, active, focusAreaId, focusPublication, revealed, aspect, inspectorInset, size.w, size.h, model, overview, pos]);
+  }, [dimming, active, hasFocusedRecord, focusAreaId, focusPublication, revealed, aspect, inspectorInset, size.w, size.h, model, overview, pos]);
 
   const [view, setView] = useState<View>(target);
   const viewRef = useRef(target);

@@ -1911,10 +1911,9 @@ li {
 }
 
 .site-footer {
-  margin-top: var(--ca-space-12);
+  margin-top: var(--ca-space-8);
   border-top: 1px solid var(--ca-border);
-  padding-top: var(--ca-space-8);
-  padding-bottom: var(--ca-space-8);
+  padding-block: var(--ca-space-6);
   color: var(--ca-text-muted);
 }
 
@@ -2580,6 +2579,14 @@ a:focus-visible {
 .home-hero__identity .home-search {
   max-width: none;
   margin-top: var(--ca-space-2);
+}
+
+.home-guide-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ca-touch-target);
+  color: var(--ca-accent-text);
+  text-decoration: underline;
 }
 
 .home-metrics {
@@ -3355,6 +3362,10 @@ a:focus-visible {
   color: var(--ca-text-muted);
   text-transform: uppercase;
   letter-spacing: .04em;
+}
+
+.catalog-detail-page .publication-guide-return {
+  margin-inline-start: var(--ca-space-4);
 }
 
 .canonical-breadcrumb {
@@ -4187,7 +4198,7 @@ a:focus-visible {
 
 .compare-table-scroll .detail-table thead th {
   position: sticky;
-  top: var(--ca-header-safe-offset, 0);
+  top: var(--ca-header-height, 0);
   z-index: 1;
   background: var(--ca-surface);
 }
@@ -4680,24 +4691,24 @@ a:focus-visible {
 
 .record-connection-groups {
   display: grid;
-  gap: var(--ca-space-4);
+  gap: var(--ca-space-2);
 }
 
 .record-relationship-disclosure {
-  padding: var(--ca-space-3);
   border: 1px solid var(--ca-border);
   border-radius: var(--ca-radius-sm);
 }
 
 .record-relationship-disclosure > summary {
   min-height: var(--ca-touch-target);
+  padding: var(--ca-space-3);
   cursor: pointer;
   color: var(--ca-text);
   font: 700 var(--ca-text-sm) / 1.4 var(--ca-font-mono);
 }
 
-.record-relationship-disclosure[open] > summary {
-  margin-bottom: var(--ca-space-3);
+.record-relationship-disclosure > section {
+  padding: 0 var(--ca-space-3) var(--ca-space-3);
 }
 
 .source-boundary-label {
@@ -5129,8 +5140,8 @@ a:focus-visible {
 .template-purpose {
   display: grid;
   gap: var(--ca-space-3);
-  padding-bottom: var(--ca-space-5);
-  border-bottom: 1px solid var(--ca-border-subtle);
+  padding-top: var(--ca-space-5);
+  border-top: 1px solid var(--ca-border-subtle);
 }
 
 .template-purpose h3 {

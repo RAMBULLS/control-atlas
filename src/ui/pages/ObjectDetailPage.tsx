@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { IconBolt, IconBook2, IconCompass, IconExternalLink, IconInfoCircle } from "@tabler/icons-react";
 
 import { displayNameFor } from "../../app/display-names.mjs";
@@ -14,11 +14,11 @@ import { recordActionPolicy, recordRetirement, recordShowsChildInventory } from 
 import { CONTROL_CONTEXT_RELATIONSHIP_TYPE } from "../../shared/record-control-context.mjs";
 import authoritySpine from "../../../data/curated/authority-spine.json";
 import { AcronymText } from "../components/AccessibleTerm";
-import { AppLink } from "../components/AppLink";
+import { AppLink, shouldInterceptAppLink } from "../components/AppLink";
 import { CanonicalBreadcrumb } from "../components/CanonicalBreadcrumb";
 import { Button, ButtonLink } from "../components/lsm";
 import { publishedSectionsWithContent, RecordNativeFacts, RecordPublishedText, SourceSectionContent } from "../components/RecordPublishedText";
-import { RecordJumpButton, RecordRailSection, RecordSectionNavigation } from "../components/RecordDetailSupport";
+import { RecordJumpButton, RecordRailSection, RecordSectionNavigation, rememberRelatedRecord, restoreRelatedRecord } from "../components/RecordDetailSupport";
 import { TagExplanations, TaxonomyContext } from "../components/TaxonomyContext";
 import { catalogDisplayNameFor, catalogProfileFor } from "../lib/catalogProfiles";
 import { extendCuratedAuthorityTrace, type AtlasTraceHop } from "../lib/atlasTreeModel";
@@ -85,6 +85,7 @@ export function ObjectDetailPage(props: {
   const RECORD_GROUP_SAMPLE = 5;
   const [shareStatus, setShareStatus] = useState<"idle" | "copied" | "error">("idle");
   const shareTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const sidebarRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
     setShareStatus("idle");
     return () => { if (shareTimer.current) clearTimeout(shareTimer.current); };
@@ -101,6 +102,35 @@ export function ObjectDetailPage(props: {
   useEffect(() => {
     if (retirement) onNavigate(retirement.view as ViewState["view"], retirement.patch as Partial<ViewState>, true, true);
   }, [retirementKey]);
+
+  const hasActiveRecord = Boolean(node && document && !retirement);
+  useLayoutEffect(() => {
+    const sidebar = sidebarRef.current;
+    if (!hasActiveRecord || !sidebar) return;
+    const root = window.document.documentElement;
+    const header = root.querySelector<HTMLElement>("[data-react-root] .site-header");
+
+    const evaluateFit = () => {
+      const panelHeight = sidebar.getBoundingClientRect().height;
+      const viewportHeight = Math.min(window.innerHeight, window.visualViewport?.height ?? window.innerHeight);
+      const safeOffset = Number.parseFloat(window.getComputedStyle(root).scrollPaddingTop) || 0;
+      const topOffset = Math.max(safeOffset, header?.getBoundingClientRect().height ?? 0);
+      sidebar.dataset.stickyFit = String(panelHeight > 0 && topOffset + panelHeight <= viewportHeight);
+    };
+
+    evaluateFit();
+    const resizeObserver = new ResizeObserver(evaluateFit);
+    resizeObserver.observe(sidebar);
+    if (header) resizeObserver.observe(header);
+    window.addEventListener("resize", evaluateFit);
+    window.visualViewport?.addEventListener("resize", evaluateFit);
+
+    return () => {
+      resizeObserver.disconnect();
+      window.removeEventListener("resize", evaluateFit);
+      window.visualViewport?.removeEventListener("resize", evaluateFit);
+    };
+  }, [hasActiveRecord, state.node]);
 
   if (!node || !document) return <RecordNotFound attemptedId={state.node} commitToken={recordCommitToken(bundle.runtime)} onNavigate={onNavigate} />;
   if (retirement) {
@@ -216,11 +246,12 @@ export function ObjectDetailPage(props: {
   });
   const exploreRelatedItems = buildExploreRelatedPivots({ tags: governedTaxonomyTags, connectionGroups: visibleConnectionGroups });
   const isTechnicalRule = ["stig_rule", "srg_requirement"].includes(presentation.record_type);
+  const isDoDCapability = document.catalog_id === "dod-zt" && presentation.record_type === "zt_capability";
   // The benchmark and publisher already frame a finding. Keep its H1 to the
   // native identifier without changing qualified identities in search/Atlas.
   const recordHeading = isTechnicalRule && !identityPresentation.stableIdIsGenerated
     ? String(node.metadata?.publisher_item_id || itemId).trim() || recordIdentity
-    : recordIdentity;
+    : isDoDCapability && publishedName ? `${itemId} — ${publishedName}` : recordIdentity;
   // Publication metadata belongs to the rail. Keep the publisher fields intact in the data.
   const overviewFields = presentation.metadata_facts.filter((field: string) => !field.startsWith("benchmark_"));
   const sectionNavItems: Array<{ id: string; label: string }> = [];
@@ -247,6 +278,9 @@ export function ObjectDetailPage(props: {
     .replace(/Security Technical Implementation Guide/g, "STIG");
   const benchmarkParent = [...displayPath].reverse().find((entry) => entry.node_type === "benchmark" && bundle.runtime.getNode(entry.id));
   const publicationScope = { catalog: document.catalog_id, ...(benchmarkTitle && family ? { family } : {}) };
+  const publicationDestination = benchmarkParent
+    ? { view: "library-detail" as const, patch: { node: benchmarkParent.id } }
+    : { view: "catalog-detail" as const, patch: publicationScope };
   const actions = recordActionPolicy({
     catalogId: document.catalog_id, pageRole: presentation.page_role, hasItemId: Boolean(itemId),
     comparableEdgeCount: edges.filter(isComparisonCapableEdge).length,
@@ -274,14 +308,28 @@ export function ObjectDetailPage(props: {
   };
 
   return (
-    <section className="detail-page record-template ca-record-page" data-page-role={presentation.page_role} data-record-content={state.node} data-record-commit={recordCommitToken(bundle.runtime)} data-record-context-ready={bundle.recordContextReady ? "true" : "false"} data-template="E">
-      <CanonicalBreadcrumb bundle={bundle} nodeId={node.id} recordLabel={recordHeading} />
+    <section
+      className="detail-page record-template ca-record-page"
+      data-dod-capability={isDoDCapability || undefined}
+      data-page-role={presentation.page_role}
+      data-record-commit={recordCommitToken(bundle.runtime)}
+      data-record-content={state.node}
+      data-record-context-ready={bundle.recordContextReady ? "true" : "false"}
+      data-template="E"
+    >
+      <CanonicalBreadcrumb
+        bundle={bundle}
+        nodeId={node.id}
+        onNavigate={onNavigate}
+        publication={catalog ? publicationDestination : undefined}
+        recordLabel={recordHeading}
+      />
       <div className="record-template-grid ca-record-layout">
         <header className={`record-title-block${identityPresentation.stableIdIsGenerated ? " record-title-block--generated" : ""}`}
           data-route-primary-header="true" data-route-primary-copy="true">
           <div className="ca-record-heading">
             <h1><AcronymText>{recordHeading}</AcronymText></h1>
-            {publishedName ? <p className="record-official-name"><AcronymText>{publishedName}</AcronymText></p> : null}
+            {publishedName && !isDoDCapability ? <p className="record-official-name"><AcronymText>{publishedName}</AcronymText></p> : null}
             {identityPresentation.stableIdIsGenerated ? <p className="record-identity-context"><AcronymText>{identityPresentation.context}</AcronymText></p> : null}
             {lifecycleStatus !== "active" ? <p className="record-identity-context" data-record-lifecycle={lifecycleStatus}>
               <Badge tone="warning">{displayNameFor("lifecycle_status", lifecycleStatus)}</Badge>
@@ -334,7 +382,7 @@ export function ObjectDetailPage(props: {
             <h2>Source identity unavailable</h2><p>Can't confirm which publisher this came from, so it isn't shown as official yet.</p>
           </section> : missingSourceFields.length ? <section className="notice" data-record-source-error role="alert">
             <h2>Unable to load published text</h2><p>The published text for this record did not load.</p>
-          </section> : <RecordPublishedText claimOrigin={claimOrigin} metadata={sourceMetadata} sections={presentation.sections} />}
+          </section> : <RecordPublishedText claimOrigin={claimOrigin} metadata={sourceMetadata} onNavigate={onNavigate} sections={presentation.sections} />}
           {!missingSourceFields.length && !hasPublishedSectionContent ? <section className="record-source-absence" data-record-section="publisher-absence">
             <h2>Publisher description</h2><p>The publisher did not publish a separate description for this {sentenceCaseKind(kind)}.</p>
           </section> : null}
@@ -373,16 +421,17 @@ export function ObjectDetailPage(props: {
               <p role="status">{props.contextUnavailable ? "The source information for related records did not load." : "Loading source information for related records."}</p>
             </section>
           ) : visibleConnectionGroups.length > 0 ? (
-            <section className="record-connections record-connections--related" data-record-section="related-records" id="section-related-records">
+            <section className="record-connections record-connections--related" data-record-return-id={node.id} data-record-section="related-records" id="section-related-records" key={node.id} ref={restoreRelatedRecord}>
               <div className="section-header"><div><h2>Related records</h2><p>Formal published links to other publications.</p></div><Badge tone="info">{visibleConnectionCount}</Badge></div>
               <div className="record-connection-groups">
                 {visibleConnectionGroups.map((group) => {
                   const sampleLimit = group.treatment === RELATIONSHIP_TREATMENTS.SUMMARIZE ? 3 : RECORD_GROUP_SAMPLE;
                   const sample = document.catalog_id !== "disa-cci" ? group.items.slice(0, sampleLimit) : group.items;
                   const overflow = group.items.length - sample.length;
+                  const groupTitle = `${group.label} · ${displayNameFor("relationship_type", group.relationshipType)} · ${group.items.length}`;
                   const content = (
                     <section data-relationship-treatment={group.treatment} key={`${group.catalogId}:${group.relationshipType}`}>
-                      <h3>{group.label} · {displayNameFor("relationship_type", group.relationshipType)} · {group.items.length}</h3>
+                      <h3>{groupTitle}</h3>
                       <ul>{sample.map((item) => {
                         const relatedIdentity = runtimeRecordIdentityFor(bundle, item.nodeId);
                         const sourceEvidence = item.sourceRefs.map((reference) => {
@@ -397,6 +446,9 @@ export function ObjectDetailPage(props: {
                         const sourceNames = [...new Set(sourceEvidence.map((reference) => reference.source))];
                         return <li data-record-connection-id={item.edgeId} key={item.edgeId}>
                           <AppLink aria-label={relatedIdentity.stableIdIsGenerated ? `Open ${relatedIdentity.accessibleName}` : undefined}
+                            onClick={(event) => {
+                              if (shouldInterceptAppLink(event)) rememberRelatedRecord(event.currentTarget, item.edgeId);
+                            }}
                             onNavigate={onNavigate} patch={{ node: item.nodeId }} view="library-detail">
                             <strong>{relatedIdentity.stableIdIsGenerated ? relatedIdentity.primary : item.itemId}</strong>
                             {relatedIdentity.stableIdIsGenerated && relatedIdentity.context ? ` — ${relatedIdentity.context}`
@@ -421,8 +473,8 @@ export function ObjectDetailPage(props: {
                       {overflow > 0 ? <AppLink className="record-connections-overflow" onNavigate={onNavigate} patch={{ node: node.id }} view="atlas-map">+{overflow} more — Explore in Atlas</AppLink> : null}
                     </section>
                   );
-                  return group.treatment === RELATIONSHIP_TREATMENTS.COLLAPSE ? <details className="record-relationship-disclosure" key={`${group.catalogId}:${group.relationshipType}`}>
-                    <summary>{group.label} · {group.items.length}</summary>{content}
+                  return group.treatment === RELATIONSHIP_TREATMENTS.COLLAPSE ? <details className="record-relationship-disclosure" data-record-connection-group={`${group.catalogId}:${group.relationshipType}`} key={`${group.catalogId}:${group.relationshipType}`}>
+                    <summary>{groupTitle}</summary>{content}
                   </details> : content;
                 })}
               </div>
@@ -432,7 +484,11 @@ export function ObjectDetailPage(props: {
           ) : null}
         </article>
 
-        <aside className="record-template-sidebar" data-displayed-trace={displayedTrace.map((entry) => entry.id).join(">")}>
+        <aside
+          className="record-template-sidebar"
+          data-displayed-trace={displayedTrace.map((entry) => entry.id).join(">")}
+          ref={sidebarRef}
+        >
           <RecordRailSection icon={<IconInfoCircle size={20} />} id="about-this-record" key={`${node.id}:about`} title="About this record">
             <dl className="record-source-facts">
               <div><dt>Record type</dt><dd>{kind}</dd></div>
@@ -459,8 +515,7 @@ export function ObjectDetailPage(props: {
           {catalog ? <RecordRailSection icon={<IconBook2 size={20} />} id="in-this-publication" key={`${node.id}:publication`} title="In this publication">
             <p className="record-rail-publication-name">{publicationLabel}</p>
             <ul className="record-rail-nav-list">
-              <li>{benchmarkParent ? <AppLink onNavigate={onNavigate} patch={{ node: benchmarkParent.id }} view="library-detail">View publication</AppLink>
-                : <AppLink onNavigate={onNavigate} patch={publicationScope} view="catalog-detail">View publication</AppLink>}</li>
+              <li><AppLink onNavigate={onNavigate} {...publicationDestination}>View publication</AppLink></li>
               <li><AppLink onNavigate={onNavigate} patch={{ ...publicationScope, browseAll: "true" }} view="catalog-detail">Browse all {catalogProfile.recordLabel || "records"}</AppLink></li>
             </ul>
           </RecordRailSection> : null}

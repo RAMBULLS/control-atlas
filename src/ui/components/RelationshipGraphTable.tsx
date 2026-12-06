@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 
 import { displayNameFor } from "../../app/display-names.mjs";
+import { catalogDisplayNameFor } from "../lib/catalogProfiles";
 import { ProvenanceTerm } from "./ProvenanceTerm";
 import { ProvenanceBadge } from "../lib/compareHelpers";
 import { relationshipExplanation } from "../lib/relationshipProvenance";
@@ -27,7 +28,7 @@ type TableRow = {
     rationale?: string;
     navigation_note?: string;
   };
-  counterpart: { id: string };
+  counterpart: { id: string; metadata?: { catalog_id?: string } };
   itemId: string;
   title: string;
   // When set, overrides the class column with the same relationship-lens
@@ -40,9 +41,10 @@ export function RelationshipGraphTable(props: {
   rows: TableRow[];
   onOpenNode: (nodeId: string) => void;
   conciseTrust?: boolean;
+  compact?: boolean;
   centerNodeId?: string;
 }) {
-  const { rows, onOpenNode, conciseTrust = false, centerNodeId = "" } = props;
+  const { rows, onOpenNode, conciseTrust = false, compact = false, centerNodeId = "" } = props;
   const [page, setPage] = useState(1);
 
   useEffect(() => {
@@ -84,6 +86,10 @@ export function RelationshipGraphTable(props: {
         <tbody>
           {visibleRows.map(({ edge, counterpart, itemId, title, lensLabel }) => {
             const explanation = relationshipExplanation(edge);
+            const rationale = explanation ? <><strong>{explanation.label}:</strong> {explanation.text}</> : null;
+            const references = edge.source_refs || [];
+            const catalogId = counterpart.metadata?.catalog_id;
+            const publication = compact && catalogId ? catalogDisplayNameFor(catalogId) : "";
             return (
               <tr
                 data-record-connection-id={edge.id}
@@ -97,6 +103,7 @@ export function RelationshipGraphTable(props: {
                 >
                   <strong>{itemId}</strong> — {title}
                 </RecordLink>
+                {publication && publication !== catalogId ? <span className="relationship-graph-table__publication">{publication}</span> : null}
               </td>
               <td data-label="Connection">
                 {displayNameFor("relationship_type", edge.relationship_type)}
@@ -138,15 +145,16 @@ export function RelationshipGraphTable(props: {
                 {displayNameFor("confidence", edge.confidence)}
               </td>
               <td data-label="Relationship explanation">
-                {explanation ? <><strong>{explanation.label}:</strong> {explanation.text}</> : null}
-                {edge.source_refs?.length ? (
+                {compact ? null : rationale}
+                {references.length || (compact && rationale) ? (
                   <details className="relationship-source-refs">
                     <summary>
-                      {edge.source_refs.length} source reference
-                      {edge.source_refs.length === 1 ? "" : "s"}
+                      {compact && rationale ? `${references.length ? "Explanation and evidence" : "Explanation"} for ${itemId}`
+                        : `${references.length} source reference${references.length === 1 ? "" : "s"}`}
                     </summary>
-                    <ul>
-                      {edge.source_refs.map((reference, index) => (
+                    {compact && rationale ? <p>{rationale}</p> : null}
+                    {references.length ? <ul>
+                      {references.map((reference, index) => (
                         <li key={`${reference.source_id || "source"}-${index}`}>
                           <strong>
                             {reference.source_id
@@ -156,7 +164,7 @@ export function RelationshipGraphTable(props: {
                           {reference.locator ? ` — ${reference.locator}` : ""}
                         </li>
                       ))}
-                    </ul>
+                    </ul> : null}
                   </details>
                 ) : null}
               </td>

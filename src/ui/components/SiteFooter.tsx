@@ -31,7 +31,7 @@ export function SiteFooter(props: {
   suppressSupportAsk?: boolean;
 }) {
   return (
-    <footer className="site-footer mt-[64px] border-t border-[var(--ca-border-strong)] bg-[var(--ca-surface-raised)] py-[48px] px-[24px]">
+    <footer className="site-footer border-t border-[var(--ca-border-strong)] bg-[var(--ca-surface-raised)] px-[var(--ca-space-6)]">
       <div className="site-footer-layout w-full max-w-[1280px] mx-auto">
         <div className="site-footer-identity">
           <strong className="block font-mono uppercase tracking-wider text-[11px] mb-[12px] text-[var(--ca-text)]">Control Atlas</strong>

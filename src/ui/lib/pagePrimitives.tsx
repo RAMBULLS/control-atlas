@@ -618,6 +618,7 @@ export function SelectField(props: {
         {props.required ? <span className="field-required"> (required)</span> : null}
       </span>
       <select
+        aria-describedby={props.hint ? `${fieldId}-hint` : undefined}
         aria-label={props.label}
         aria-required={props.required || undefined}
         disabled={props.disabled}
@@ -633,7 +634,7 @@ export function SelectField(props: {
           </option>
         ))}
       </select>
-      {props.hint ? <p className="field-hint">{props.hint}</p> : null}
+      {props.hint ? <span className="field-hint" id={`${fieldId}-hint`}>{props.hint}</span> : null}
     </label>
   );
 }

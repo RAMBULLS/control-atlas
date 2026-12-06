@@ -18,7 +18,7 @@ export function QuickIntentCard(props: {
 }) {
   return (
     <div
-      className={`flex flex-col border rounded-[3px] transition-[border-color,background-color,box-shadow] duration-[120ms] w-full h-full ${
+      className={`flex flex-col border rounded-[3px] transition-[border-color,background-color,box-shadow] duration-[120ms] w-full ${props.details ? "self-start" : "h-full"} ${
         props.selected
           ? "border-[var(--ca-secondary)] bg-[color-mix(in_srgb,var(--ca-secondary)_10%,transparent)] shadow-[0_0_0_1px_var(--ca-secondary)]"
           : "border-[var(--ca-border-strong)] bg-[var(--ca-surface)] hover:bg-[var(--ca-surface-raised)]"
@@ -34,9 +34,11 @@ export function QuickIntentCard(props: {
       patch={props.patch}
       view={props.view}
     >
-      <div className="text-[var(--ca-secondary)] mb-[16px] p-[8px] bg-[color-mix(in_srgb,var(--ca-secondary)_10%,transparent)] rounded group-hover:bg-[color-mix(in_srgb,var(--ca-secondary)_20%,transparent)] transition-colors">
-        {props.icon}
-      </div>
+      {props.icon ? (
+        <div className="text-[var(--ca-secondary)] mb-[16px] p-[8px] bg-[color-mix(in_srgb,var(--ca-secondary)_10%,transparent)] rounded group-hover:bg-[color-mix(in_srgb,var(--ca-secondary)_20%,transparent)] transition-colors">
+          {props.icon}
+        </div>
+      ) : null}
       <span className="block font-mono uppercase tracking-wider text-[11px] font-bold text-[var(--ca-text)] mb-[8px]">{props.title}</span>
       <span className="block text-[var(--ca-text-muted)] text-[13px] leading-relaxed mb-[16px]">{props.body}</span>
       {props.meta ? (
@@ -69,8 +71,8 @@ export function CatalogFilterBar(props: {
   queryPlaceholder: string;
 }) {
   return (
-    <div className="mb-[32px] p-[24px] bg-[var(--ca-surface-raised)] border border-[var(--ca-border-strong)] rounded-[3px]">
-      <div className="flex flex-col md:flex-row gap-[16px] md:items-center justify-between mb-[24px]">
+    <div className="mb-[var(--ca-space-4)] p-[var(--ca-space-4)] bg-[var(--ca-surface-raised)] border border-[var(--ca-border-strong)] rounded-[3px]">
+      <div className="flex flex-col md:flex-row gap-[var(--ca-space-4)] md:items-center justify-between mb-[var(--ca-space-3)]">
         <p className="text-[13px] text-[var(--ca-text)] m-0">{props.countLabel}</p>
         <div className="w-full md:w-[320px]">
           <Input

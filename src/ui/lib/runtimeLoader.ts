@@ -262,6 +262,7 @@ export type AtlasNeighborhoodNode = {
     implementation_examples?: string[];
     assessment_objectives?: Array<Record<string, unknown>>;
     assessment_method_details?: Array<Record<string, unknown>>;
+    publisher_control_references?: Record<string, string>;
     source_text_presentation?: Record<string, {
       version: 1;
       blocks: Array<
@@ -1247,7 +1248,7 @@ async function loadRouteScopedPhase(
     plan.recordNodeId
       ? loadAtlasNeighborhood(plan.recordNodeId, bootstrapArtifact as Promise<{ catalog_bootstrap?: CatalogBootstrap }>)
       : Promise.resolve(null),
-    plan.registries
+    plan.registries || (plan.librarySearch && plan.commons)
       ? optionalArtifact<TemplateRegistry>("./data/template-registry.json", { templates: [] })
       : Promise.resolve({ templates: [] }),
     plan.registries

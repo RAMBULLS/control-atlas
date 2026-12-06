@@ -67,7 +67,7 @@
       </nav>
       <div class="header-actions">
         <button aria-label="Open search" class="button button--secondary header-search-trigger" data-static-search-open type="button"><svg aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="16"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg><span>Search</span></button>
-        <button aria-expanded="false" aria-label="Open more pages" class="navigation-menu-toggle" data-static-menu-boot type="button">
+        <button aria-expanded="false" aria-label="Open more pages" class="navigation-menu-toggle" data-static-menu-toggle type="button">
           <span aria-hidden="true" class="navigation-menu-icon navigation-menu-icon--desktop">
             <svg fill="currentColor" height="20" viewBox="0 0 24 24" width="20">
               <circle cx="5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="19" cy="12" r="1.6"></circle>
@@ -79,6 +79,13 @@
             </svg>
           </span>
         </button>
+      </div>
+      <div class="overflow-nav-menu" id="static-overflow-nav-menu" hidden>
+        <nav aria-label="More pages">
+          <a data-route="#/guides" href="#/guides">Guides</a>
+          <a data-route="#/sources" href="#/sources">Sources</a>
+          <a data-route="#/about" href="#/about">About</a>
+        </nav>
       </div>
     </header>
     <div data-static-home hidden>

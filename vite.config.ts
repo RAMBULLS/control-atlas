@@ -164,6 +164,7 @@ function renderStaticHome() {
             <button class="home-search-submit" type="submit">Search</button>
           </form>
           <p class="home-metrics">${escapeHtml(homeMetrics)}</p>
+          ${link('#/guides', 'home-guide-link', escapeHtml(HOME_CONTENT.guidesLabel))}
         </div>
         <div class="home-atlas">
           ${link('#/atlas', 'home-map', renderHomeMap(), ' aria-hidden="true" tabindex="-1"')}

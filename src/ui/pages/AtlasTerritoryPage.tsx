@@ -314,7 +314,10 @@ function TerritorySheet(props: { state: AtlasState; bundle: RuntimeBundle; index
   useEffect(() => {
     if (libraryReady && pendingSearch) { const q = pendingSearch; setPendingSearch(""); submitSearch(q); }
   }, [libraryReady, pendingSearch]);
-  const goRecord = (id: string) => go({ node: id, pins, publisher });
+  const goRecord = (id: string) => {
+    setClosedFor("");
+    go({ node: id, pins, publisher });
+  };
   // A journey opens on the overview; the map frames its publications without drawing anything new.
   function openJourney(id: string) { go({ ...overviewTarget(keep({})), journey: id, pins, publisher }); }
   const leaveJourney = () => go({ ...keep({}), journey: "" });
@@ -354,6 +357,14 @@ function TerritorySheet(props: { state: AtlasState; bundle: RuntimeBundle; index
   const focusInfo = focusRecord ? describe(focusRecord) : null;
   const recordMissing = !!focusRecord && !focusInfo && libraryReady && research.status === "ready";
   const listOpen = !!focusRecord && state.relationshipView === "list";
+  const previousListOpen = useRef(false);
+  useLayoutEffect(() => {
+    const wasOpen = previousListOpen.current;
+    previousListOpen.current = listOpen;
+    if (narrow || wasOpen === listOpen) return;
+    const selector = listOpen ? "#atl-conn-h" : "[data-atlas-list-trigger]";
+    sheetRef.current?.querySelector<HTMLElement>(selector)?.focus({ preventScroll: true });
+  }, [listOpen, narrow]);
   const recordName = focusRecord ? focusInfo?.label || recordLabel(research.records, focusRecord) : "";
   const connectionList = listOpen ? (
     <ConnectionList label={recordName} nodeId={focusRecord} onBack={() => go(keep({ list: false, listType: "" }))} onOpenNode={props.onOpenNode}
@@ -375,7 +386,7 @@ function TerritorySheet(props: { state: AtlasState; bundle: RuntimeBundle; index
       <RecordCard areaLabel={focusInfo && isPublication(focusInfo.catalogId) ? model.areaOf(focusInfo.catalogId).label : ""} canTrace={!!focusInfo && research.status !== "error"} degree={research.degree.get(focusRecord) ?? null}
         openRecord={retiresIntoAtlas(String(bundle.runtime.getNode(focusRecord)?.node_type || "")) ? null : <AppLink onNavigate={onNavigate} patch={{ node: focusRecord }} view="library-detail">Open the full record</AppLink>}
         notice={research.failed ? <ResearchNotice research={research} what="Connection data" /> : null}
-        fullList={<AppLink onNavigate={onNavigate} patch={territoryPatch({ ...target, list: true, listType: "" })} view="atlas-map">Full connection list</AppLink>}
+        fullList={<AppLink data-atlas-list-trigger onNavigate={onNavigate} patch={territoryPatch({ ...target, list: true, listType: "" })} view="atlas-map">Full connection list</AppLink>}
         label={focusInfo?.label || recordLabel(research.records, focusRecord)} loading={!focusInfo && !recordMissing} missing={recordMissing} onTrace={() => go({ node: focusRecord, pins, publisher, mode: "upstream", from: focusRecord })}
         pin={pinControl(focusRecord)} publication={focusInfo?.publication || ""} title={focusInfo?.title || ""} tracing={false} />
     ) : focusPublication ? (
@@ -495,21 +506,24 @@ function TerritorySheet(props: { state: AtlasState; bundle: RuntimeBundle; index
         </div>
       ) : null}
       <div className="atl-map" ref={wrapRef}>
-        <TerritoryMap
-          actions={actions} active={active} focusAreaId={focusAreaId} focusPublication={focusPublication} hops={hops} inspectorInset={inspectorInset} model={model}
-          context={contextOn ? contextResult.publications : null} pins={pubPins} publisher={publisher} records={mapRecords} revealed={sharing || selectedRoute || tracing ? [] : reveal.visible} selectedRouteKey={selectedRoute?.key || null} sharedLines={sharedLines} size={size}
-        />
-        {menu === "policy" || menu === "other" ? menus : null}
-        <button aria-expanded={menu === "other"} className="atl-pill atl-pill--other" onClick={() => toggleMenu("other")} type="button">Other publications · {index.other.length}</button>
-        {inspectorOpen && inspector ? (
-          <aside aria-label="Details" className="atl-inspector">
-            <button aria-label="Close details" className="atl-inspector__close" onClick={actions.closeInspector} type="button">×</button>
-            {backToJourney}
-            {inspector}
-          </aside>
-        ) : null}
-        {tray}
-        {connectionList}
+        {listOpen ? connectionList : (
+          <>
+            <TerritoryMap
+              actions={actions} active={active} focusAreaId={focusAreaId} focusPublication={focusPublication} hops={hops} inspectorInset={inspectorInset} model={model}
+              context={contextOn ? contextResult.publications : null} pins={pubPins} publisher={publisher} records={mapRecords} revealed={sharing || selectedRoute || tracing ? [] : reveal.visible} selectedRouteKey={selectedRoute?.key || null} sharedLines={sharedLines} size={size}
+            />
+            {menu === "policy" || menu === "other" ? menus : null}
+            <button aria-expanded={menu === "other"} className="atl-pill atl-pill--other" onClick={() => toggleMenu("other")} type="button">Other publications · {index.other.length}</button>
+            {inspectorOpen && inspector ? (
+              <aside aria-label="Details" className="atl-inspector">
+                <button aria-label="Close details" className="atl-inspector__close" onClick={actions.closeInspector} type="button">×</button>
+                {backToJourney}
+                {inspector}
+              </aside>
+            ) : null}
+            {tray}
+          </>
+        )}
         {status}
       </div>
     </section>

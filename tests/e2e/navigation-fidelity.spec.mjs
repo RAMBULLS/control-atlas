@@ -70,6 +70,39 @@ test('generated record routes keep stable history while browser titles distingui
   await expect(page).toHaveURL(/DOMAIN-NON-TECHNICAL-MANUFACTURER-CAPABILITIES-1925D28A4B$/);
 });
 
+test('Back restores the open connection, evidence and originating link on IA-5', async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await gotoApp(page, '/#/library?q=multifactor+authentication');
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  const searchUrl = page.url();
+  const result = page.locator('#library-results a[href="#/record/nist-800-53/IA-5"]').first();
+  await result.click();
+  await waitForAppReady(page);
+  const linkedCapability = page.locator('a[href="#/record/dod-zt/CAP-1-3"]');
+  const group = page.locator('details.record-relationship-disclosure').filter({ has: linkedCapability }).first();
+  const origin = group.locator('a[href="#/record/dod-zt/CAP-1-3"]').first();
+  const evidence = origin.locator('..').locator('details.relationship-source-evidence');
+  await group.locator(':scope > summary').press('Enter');
+  await evidence.locator('summary').press('Enter');
+  await origin.press('Enter');
+  await expect(page).toHaveURL(/CAP-1-3$/);
+
+  await page.goBack();
+  await expect(page).toHaveURL(/IA-5$/);
+  await expect(group).toHaveAttribute('open', '');
+  await expect(evidence).toHaveAttribute('open', '');
+  await expect(origin).toBeFocused();
+  await expect(origin).toBeInViewport({ ratio: 1 });
+  const top = await origin.evaluate((link) => link.getBoundingClientRect().top);
+  const header = await page.locator('.site-header').evaluate((element) => element.getBoundingClientRect().bottom);
+  expect(top).toBeGreaterThanOrEqual(header);
+
+  await page.goBack();
+  await expect(page).toHaveURL(searchUrl);
+  await expect(result).toBeVisible();
+});
+
 test('legacy public aliases canonicalize while retired structural aliases remain not found', async ({ page }) => {
   await gotoApp(page, '/#/atlas-map?node=nist-800-53%3AAC-2&relationshipView=map');
   await waitForAppReady(page);

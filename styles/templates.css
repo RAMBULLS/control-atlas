@@ -15,6 +15,16 @@
   font-size: var(--font-size-lg);
 }
 
+.templates-page .template-jump-to-files {
+  display: none;
+}
+
+@media (max-width: 40rem) {
+  .templates-page .template-jump-to-files {
+    display: inline-flex;
+  }
+}
+
 .workflow-method[open] > summary {
   margin-bottom: var(--ca-space-3);
 }
@@ -82,4 +92,7 @@
   color: var(--ca-text);
   text-decoration: underline;
   text-underline-offset: 3px;
+}
+.templates-page .template-file-browser {
+  padding-top: 0;
 }

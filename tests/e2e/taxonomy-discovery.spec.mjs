@@ -62,6 +62,28 @@ test("compact primary facets open by keyboard and Escape returns focus", async (
   await expect(summary).toBeFocused();
 });
 
+test("a phone search shows a Library result before opening its single filter control", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page, "/#/library?q=Windows+11");
+  const resultsUrl = page.url();
+  const result = page.locator("#library-results .workspace-result-row").first();
+  await expect(result.getByRole("link").first()).toBeInViewport();
+  await expect(page.locator(".workspace-mobile-primary-filters")).toHaveCount(0);
+
+  const filters = page.getByRole("button", { name: "Filters", exact: true });
+  await filters.press("Enter");
+  const sheet = page.locator(".workspace-filter-sheet");
+  await expect(sheet).toBeVisible();
+  await expect(sheet.getByText("Program", { exact: true })).toBeVisible();
+  await expect(sheet.getByText("Content kind", { exact: true })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(filters).toBeFocused();
+
+  await result.getByRole("link").first().click();
+  await page.goBack();
+  await expect(page).toHaveURL(resultsUrl);
+});
+
 test("governed tags keep stable URL, OR/AND, alias, count, and unavailable-value behavior", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await open(page, "/#/library");
@@ -311,6 +333,23 @@ test("Home exposes compact release, source, and contribution trust links", async
     await expect(footer.getByRole("link", { name: "Submit resource" })).toBeVisible();
     await expect(footer.getByRole("link", { name: "Report a problem" })).toBeVisible();
   }
+});
+
+test("record footer keeps navigation and attribution in a compact desktop layout", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await open(page, "/#/record/mitre-attack/T1001");
+  const footer = page.locator("footer.site-footer");
+  await expect(footer).toContainText("Open source under the MIT license.");
+  const links = footer.getByRole("navigation", { name: "Footer navigation" }).getByRole("link");
+  await expect(links).toHaveCount(8);
+  const first = await links.nth(0).boundingBox();
+  const second = await links.nth(1).boundingBox();
+  expect(first.y).toBe(second.y);
+  expect(first.height).toBeGreaterThanOrEqual(44);
+  expect((await footer.boundingBox()).height).toBeLessThan(500);
+  const attribution = footer.getByRole("link", { name: "Source attribution", exact: true });
+  await attribution.press("Enter");
+  await expect(page.getByRole("heading", { name: "Sources", level: 1 })).toBeVisible();
 });
 
 test("Resources presents governed labels instead of raw enums", async ({ page }) => {

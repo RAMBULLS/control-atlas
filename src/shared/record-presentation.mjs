@@ -101,6 +101,11 @@ const commonFields = Object.freeze({
     origin: "navigation",
     reason: "Exact source-text offsets are presentation metadata.",
   },
+  publisher_control_references: {
+    disposition: "intentionally_hidden",
+    origin: "navigation",
+    reason: "Verified control links render within the publisher’s text.",
+  },
 });
 
 const contract = ({

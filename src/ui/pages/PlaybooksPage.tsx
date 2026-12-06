@@ -72,6 +72,9 @@ export function PlaybooksPage(props: {
           summary={SITE_COPY.routes.guides.purpose}
           title={<span id="guides-title">Guides</span>}
         />
+        {state.pattern ? (
+          <p className="notice-inline" role="status">This guide is unavailable. Choose a guide below.</p>
+        ) : null}
         <section aria-label="Practitioner guides" className="learn-article-grid">
           {practitionerGuides.map((article, index) => {
             const presentation = GUIDE_PRESENTATION[article.id];
@@ -203,6 +206,21 @@ export function PlaybooksPage(props: {
             <h2 className="summary-card-title" id="guide-limitations">Limitations</h2>
             <div><p>{selected.limitations}</p></div>
           </aside>
+          {selected.relatedActions?.length ? (
+            <nav className="actions" aria-label="Next steps">
+              {selected.relatedActions.map((action) => (
+                <AppLink
+                  key={action.label}
+                  onNavigate={onNavigate}
+                  patch={action.patch as Partial<ViewState>}
+                  variant="secondary"
+                  view={action.view as ViewState["view"]}
+                >
+                  {action.label}
+                </AppLink>
+              ))}
+            </nav>
+          ) : null}
           <section id="guide-references">
             <h2>Official references</h2>
             <ul>
@@ -231,7 +249,9 @@ export function PlaybooksPage(props: {
           <div className="actions">
             <AppLink
               onNavigate={onNavigate}
-              patch={selected.nextAction.patch as Partial<ViewState> | undefined}
+              patch={selected.nextAction.view === "catalog-detail"
+                ? { ...selected.nextAction.patch, fromGuide: selected.id }
+                : selected.nextAction.patch as Partial<ViewState> | undefined}
               variant="primary"
               view={selected.nextAction.view as ViewState["view"]}
             >

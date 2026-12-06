@@ -46,6 +46,18 @@ test("Source detail keeps recovery beside the inspector instead of duplicating a
   assert.equal(orbitalRouteContext(state).back, undefined);
 });
 
+test("publication URLs preserve a Guide return and keep ordinary links unchanged", () => {
+  const route = "/library/publication/nist-800-37";
+  const query = "?fromGuide=starting-an-authorization";
+  const state = parseHashLocation(route, query);
+  assert.equal(state.view, "catalog-detail");
+  if (state.view !== "catalog-detail") return;
+  assert.equal(state.fromGuide, "starting-an-authorization");
+  assert.equal(serializeHashLocation(state), `${route}${query}`);
+  assert.equal(serializeHashLocation(parseHashLocation(route, "")), route);
+  assert.equal(canonicalizeHashLocation(`/library${query}`).canonicalPath, "/library");
+});
+
 test("Resource detail context preserves the active Resources workspace on return", () => {
   const state = normalizeViewState("commons-detail", {
     view: "commons-detail",

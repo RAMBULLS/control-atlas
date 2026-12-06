@@ -15,6 +15,7 @@ const SECTION_TYPES = new Set([
 export type CanonicalBreadcrumb = {
   items: string[];
   text: string;
+  publicationIndex: number;
 };
 
 function clean(value: unknown): string {
@@ -28,7 +29,7 @@ export function canonicalBreadcrumbForNode(
 ): CanonicalBreadcrumb {
   const node = bundle.runtime.getNode(nodeId);
   const document = bundle.runtime.getLibraryDocument(nodeId);
-  if (!node || !document) return { items: [], text: "" };
+  if (!node || !document) return { items: [], text: "", publicationIndex: -1 };
 
   const catalog = bundle.runtime
     .getCatalogs()
@@ -59,11 +60,13 @@ export function canonicalBreadcrumbForNode(
   const compactBenchmark = benchmark
     .replace(/Security Technical Implementation Guide\b/g, "STIG")
     .replace(/Security Requirements Guide\b/g, "SRG");
+  const publicationLabel = isTechnicalRule && compactBenchmark ? compactBenchmark : publication;
   const labels = isTechnicalRule && compactBenchmark
     ? [clean(area?.label), publisher, compactBenchmark, record]
     : [clean(area?.label), publisher, publication, clean(section?.label), record];
   const items = labels
     .filter(Boolean)
     .filter((value, index, values) => index === 0 || value !== values[index - 1]);
-  return { items, text: items.join(" › ") };
+  const publicationIndex = items.slice(0, -1).indexOf(publicationLabel);
+  return { items, text: items.join(" › "), publicationIndex };
 }

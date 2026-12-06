@@ -488,6 +488,7 @@ export function ExplorePage(props: {
         value={state.kind}
       />
       <CheckboxFacet
+        countScope="across the Library"
         label="Area"
         onChange={(area) => onNavigate("search", { area })}
         options={areaCounts.map((area) => ({

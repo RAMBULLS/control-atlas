@@ -1,7 +1,7 @@
 /* Record/detail components. Keep these rules scoped; do not change the site shell. */
 .ca-record-page > .ca-record-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(260px, 300px);
+  grid-template-columns: minmax(0, 1fr) minmax(var(--ca-record-rail-min), var(--ca-record-rail-max));
   grid-template-rows: min-content minmax(0, 1fr);
   align-items: start;
   column-gap: var(--ca-space-6);
@@ -56,10 +56,21 @@
   grid-row: 1 / span 2;
   display: grid;
   gap: var(--ca-space-3);
-  position: sticky;
-  top: var(--ca-header-safe-offset);
+  position: static;
+  top: auto;
   max-height: none;
   overflow: visible;
+}
+.ca-record-layout > .record-template-sidebar[data-sticky-fit="true"] {
+  position: sticky;
+  top: var(--ca-header-safe-offset);
+}
+
+.ca-record-page .canonical-breadcrumb a {
+  display: inline-block;
+  min-height: var(--ca-touch-target);
+  align-content: center;
+  text-decoration: underline;
 }
 
 /* Shared clickable tag grammar, used by records and resources alike. */
@@ -248,7 +259,12 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .ca-record-layout .record-title-actions > .ca-button-primary { grid-column: 1 / -1; }
-  .ca-record-layout > .record-template-sidebar { grid-template-columns: minmax(0, 1fr); position: static; }
+  .ca-record-layout > .record-template-sidebar,
+  .ca-record-layout > .record-template-sidebar[data-sticky-fit="true"] {
+    grid-template-columns: minmax(0, 1fr);
+    position: static;
+    top: auto;
+  }
   .ca-record-rail__heading { min-height: 52px; }
   .ca-record-rail__heading h2 { font-size: var(--ca-text-base); }
 }

@@ -18,7 +18,7 @@ export function QuickIntentCard(props: {
 }) {
   return (
     <div
-      className={`flex flex-col border rounded-[3px] transition-[border-color,background-color,box-shadow] duration-[120ms] w-full h-full ${
+      className={`flex flex-col border rounded-[3px] transition-[border-color,background-color,box-shadow] duration-[120ms] w-full ${props.details ? "self-start" : "h-full"} ${
         props.selected
           ? "border-[var(--ca-secondary)] bg-[color-mix(in_srgb,var(--ca-secondary)_10%,transparent)] shadow-[0_0_0_1px_var(--ca-secondary)]"
           : "border-[var(--ca-border-strong)] bg-[var(--ca-surface)] hover:bg-[var(--ca-surface-raised)]"

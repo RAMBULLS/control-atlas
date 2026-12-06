@@ -848,3 +848,31 @@
     text-align: center;
   }
 }
+
+@media (min-width: 22.5rem) and (max-width: 40rem) {
+  .source-register-boundary--count {
+    display: none;
+  }
+
+  .sources-page > .page-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: var(--ca-space-2);
+    row-gap: var(--ca-space-2);
+  }
+
+  .sources-page > .page-header .page-header-title {
+    display: contents;
+  }
+
+  .sources-page > .page-header :is(.page-header-eyebrow, .page-summary) {
+    grid-column: 1 / -1;
+  }
+
+  .sources-page > .page-header .page-header-action {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+  }
+}

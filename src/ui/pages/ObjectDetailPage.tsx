@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { IconBolt, IconBook2, IconCompass, IconExternalLink, IconInfoCircle } from "@tabler/icons-react";
 
 import { displayNameFor } from "../../app/display-names.mjs";
@@ -85,6 +85,7 @@ export function ObjectDetailPage(props: {
   const RECORD_GROUP_SAMPLE = 5;
   const [shareStatus, setShareStatus] = useState<"idle" | "copied" | "error">("idle");
   const shareTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const sidebarRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
     setShareStatus("idle");
     return () => { if (shareTimer.current) clearTimeout(shareTimer.current); };
@@ -101,6 +102,35 @@ export function ObjectDetailPage(props: {
   useEffect(() => {
     if (retirement) onNavigate(retirement.view as ViewState["view"], retirement.patch as Partial<ViewState>, true, true);
   }, [retirementKey]);
+
+  const hasActiveRecord = Boolean(node && document && !retirement);
+  useLayoutEffect(() => {
+    const sidebar = sidebarRef.current;
+    if (!hasActiveRecord || !sidebar) return;
+    const root = window.document.documentElement;
+    const header = root.querySelector<HTMLElement>("[data-react-root] .site-header");
+
+    const evaluateFit = () => {
+      const panelHeight = sidebar.getBoundingClientRect().height;
+      const viewportHeight = Math.min(window.innerHeight, window.visualViewport?.height ?? window.innerHeight);
+      const safeOffset = Number.parseFloat(window.getComputedStyle(root).scrollPaddingTop) || 0;
+      const topOffset = Math.max(safeOffset, header?.getBoundingClientRect().height ?? 0);
+      sidebar.dataset.stickyFit = String(panelHeight > 0 && topOffset + panelHeight <= viewportHeight);
+    };
+
+    evaluateFit();
+    const resizeObserver = new ResizeObserver(evaluateFit);
+    resizeObserver.observe(sidebar);
+    if (header) resizeObserver.observe(header);
+    window.addEventListener("resize", evaluateFit);
+    window.visualViewport?.addEventListener("resize", evaluateFit);
+
+    return () => {
+      resizeObserver.disconnect();
+      window.removeEventListener("resize", evaluateFit);
+      window.visualViewport?.removeEventListener("resize", evaluateFit);
+    };
+  }, [hasActiveRecord, state.node]);
 
   if (!node || !document) return <RecordNotFound attemptedId={state.node} commitToken={recordCommitToken(bundle.runtime)} onNavigate={onNavigate} />;
   if (retirement) {
@@ -247,6 +277,9 @@ export function ObjectDetailPage(props: {
     .replace(/Security Technical Implementation Guide/g, "STIG");
   const benchmarkParent = [...displayPath].reverse().find((entry) => entry.node_type === "benchmark" && bundle.runtime.getNode(entry.id));
   const publicationScope = { catalog: document.catalog_id, ...(benchmarkTitle && family ? { family } : {}) };
+  const publicationDestination = benchmarkParent
+    ? { view: "library-detail" as const, patch: { node: benchmarkParent.id } }
+    : { view: "catalog-detail" as const, patch: publicationScope };
   const actions = recordActionPolicy({
     catalogId: document.catalog_id, pageRole: presentation.page_role, hasItemId: Boolean(itemId),
     comparableEdgeCount: edges.filter(isComparisonCapableEdge).length,
@@ -275,7 +308,13 @@ export function ObjectDetailPage(props: {
 
   return (
     <section className="detail-page record-template ca-record-page" data-page-role={presentation.page_role} data-record-content={state.node} data-record-commit={recordCommitToken(bundle.runtime)} data-record-context-ready={bundle.recordContextReady ? "true" : "false"} data-template="E">
-      <CanonicalBreadcrumb bundle={bundle} nodeId={node.id} recordLabel={recordHeading} />
+      <CanonicalBreadcrumb
+        bundle={bundle}
+        nodeId={node.id}
+        onNavigate={onNavigate}
+        publication={catalog ? publicationDestination : undefined}
+        recordLabel={recordHeading}
+      />
       <div className="record-template-grid ca-record-layout">
         <header className={`record-title-block${identityPresentation.stableIdIsGenerated ? " record-title-block--generated" : ""}`}
           data-route-primary-header="true" data-route-primary-copy="true">
@@ -432,7 +471,11 @@ export function ObjectDetailPage(props: {
           ) : null}
         </article>
 
-        <aside className="record-template-sidebar" data-displayed-trace={displayedTrace.map((entry) => entry.id).join(">")}>
+        <aside
+          className="record-template-sidebar"
+          data-displayed-trace={displayedTrace.map((entry) => entry.id).join(">")}
+          ref={sidebarRef}
+        >
           <RecordRailSection icon={<IconInfoCircle size={20} />} id="about-this-record" key={`${node.id}:about`} title="About this record">
             <dl className="record-source-facts">
               <div><dt>Record type</dt><dd>{kind}</dd></div>
@@ -459,8 +502,7 @@ export function ObjectDetailPage(props: {
           {catalog ? <RecordRailSection icon={<IconBook2 size={20} />} id="in-this-publication" key={`${node.id}:publication`} title="In this publication">
             <p className="record-rail-publication-name">{publicationLabel}</p>
             <ul className="record-rail-nav-list">
-              <li>{benchmarkParent ? <AppLink onNavigate={onNavigate} patch={{ node: benchmarkParent.id }} view="library-detail">View publication</AppLink>
-                : <AppLink onNavigate={onNavigate} patch={publicationScope} view="catalog-detail">View publication</AppLink>}</li>
+              <li><AppLink onNavigate={onNavigate} {...publicationDestination}>View publication</AppLink></li>
               <li><AppLink onNavigate={onNavigate} patch={{ ...publicationScope, browseAll: "true" }} view="catalog-detail">Browse all {catalogProfile.recordLabel || "records"}</AppLink></li>
             </ul>
           </RecordRailSection> : null}

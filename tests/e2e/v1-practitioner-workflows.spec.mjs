@@ -541,3 +541,38 @@ test("V1 workflow 12 — defining work reflows at mobile, tablet, and desktop wi
     expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.client + 1);
   }
 });
+
+test("opening Setup and use on Hardware Baseline preserves Software Baseline geometry", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page, "/#/build");
+
+  const cards = page.locator(".intent-grid > div");
+  const hardwareCard = cards.filter({ hasText: "Hardware Baseline" }).first();
+  const softwareCard = cards.filter({ hasText: "Software Baseline" }).first();
+
+  await expect(hardwareCard).toBeVisible();
+  await expect(softwareCard).toBeVisible();
+
+  const softwareAction = softwareCard.locator("a").first();
+  const softwareSummary = softwareCard.locator(".template-card-disclosure > summary");
+
+  const documentBox = (locator) => locator.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    return { y: rect.top + globalThis.window.scrollY, height: rect.height };
+  });
+  const beforeActionBox = await documentBox(softwareAction);
+  const beforeSummaryBox = await documentBox(softwareSummary);
+
+  await hardwareCard.locator(".template-card-disclosure > summary").click();
+  await expect(hardwareCard.locator(".template-card-disclosure[open]")).toBeVisible();
+
+  const afterActionBox = await documentBox(softwareAction);
+  const afterSummaryBox = await documentBox(softwareSummary);
+
+  expect(Math.abs(afterActionBox.y - beforeActionBox.y)).toBeLessThanOrEqual(1);
+  expect(Math.abs(afterActionBox.height - beforeActionBox.height)).toBeLessThanOrEqual(1);
+  expect(Math.abs(afterSummaryBox.y - beforeSummaryBox.y)).toBeLessThanOrEqual(1);
+  expect(Math.abs(afterSummaryBox.height - beforeSummaryBox.height)).toBeLessThanOrEqual(1);
+});

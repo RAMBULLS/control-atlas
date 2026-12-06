@@ -9,6 +9,26 @@ async function openRecord(page, route) {
   await dismissOnboarding(page);
 }
 
+test("a direct Windows STIG finding opens its verified publication from the phone breadcrumb", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openRecord(page, "/#/record/disa-stig/V-243447");
+  const breadcrumb = page.getByRole("navigation", { name: "Canonical breadcrumb", exact: true });
+  const publication = breadcrumb.getByRole("link", { name: /PAW.*STIG/i });
+  await expect(publication).toBeVisible();
+  await expect(breadcrumb.locator("span[aria-current=page]")).toContainText("V-243447");
+
+  const railPublication = page.getByRole("link", { name: "View publication", exact: true, includeHidden: true });
+  const destination = await railPublication.getAttribute("href");
+  expect(destination).toMatch(/^#\/.*disa-stig/);
+  await expect(publication).toHaveAttribute("href", destination);
+
+  const openedRecord = page.url();
+  await publication.press("Enter");
+  await expect(page).not.toHaveURL(openedRecord);
+  await page.goBack();
+  await expect(page).toHaveURL(openedRecord);
+});
+
 test("WS2 record template leads with qualified identity and one source action", async ({ page }) => {
   await openRecord(page, "/#/record/nist-800-171-rev2/3.1.1");
 
@@ -339,7 +359,12 @@ test("WS2 desktop uses the locked two-column reading layout", async ({ page }) =
     globalThis.getComputedStyle(element).gridTemplateColumns.split(" ").filter(Boolean),
   );
   expect(columns).toHaveLength(2);
-  await expect(page.locator(".record-template-sidebar")).toHaveCSS("position", "sticky");
+  const sidebar = page.locator(".record-template-sidebar");
+  await expect(sidebar).toHaveCSS("position", "static");
+  const panelHeight = await sidebar.evaluate((element) => Math.ceil(element.getBoundingClientRect().height));
+  const headerHeight = await page.locator(".site-header").evaluate((element) => Math.ceil(element.getBoundingClientRect().height));
+  await page.setViewportSize({ width: 1440, height: panelHeight + headerHeight + 32 });
+  await expect(sidebar).toHaveCSS("position", "sticky");
 });
 
 test("WS6 record identities and derived category explanations stay source-truthful", async ({ page }) => {

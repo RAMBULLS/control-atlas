@@ -542,27 +542,6 @@
   justify-self: end;
 }
 
-/* Phone: the hero facts stacked label-over-value, so four facts cost eight
-   lines and pushed the primary action to the bottom of the first screen. One
-   line each puts it back above the fold. */
-@media (max-width: 640px) {
-  .catalog-trust-facts {
-    grid-template-columns: 1fr;
-    gap: var(--ca-space-2);
-  }
-
-  .catalog-trust-facts > div {
-    grid-template-columns: minmax(8rem, auto) 1fr;
-    gap: var(--ca-space-3);
-    align-items: baseline;
-  }
-
-  .catalog-trust-facts dd {
-    text-align: right;
-  }
-
-}
-
 /* Publisher / issuer filter. Wide screens show the bands; a phone shows one
    labelled selector, because the bands wrapped into several rows of pills
    and pushed the register off the first screen. Exactly one is displayed at

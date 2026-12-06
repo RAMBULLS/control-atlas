@@ -22,7 +22,7 @@ import {
   resourceTypeLabel,
 } from "../lib/resourceBrands.mjs";
 import { searchResourceDocuments } from "../lib/resourceSearch.mjs";
-import { publicationSearchPatch, searchDestinationFor, searchPublicationDestinations } from "../lib/searchDestinations.mjs";
+import { publicationSearchDestination, searchDestinationFor, searchPublicationDestinations } from "../lib/searchDestinations.mjs";
 import type { RuntimeBundle } from "../lib/runtimeLoader";
 import { AppLink, shouldInterceptAppLink, type AppNavigate } from "./AppLink";
 
@@ -65,9 +65,12 @@ export function SearchOverlay(props: SearchOverlayProps) {
         matchingTags: [],
       };
     }
-    const libraryResults = bundle.runtime.searchLibrary(query.trim()).slice(0, 8);
     const directRecord = bundle.librarySearchReady ? bundle.runtime.findUniqueLibraryIdentifier(query) : null;
-    const publicationResults = searchPublicationDestinations(query, bundle.runtime.getCatalogs());
+    const publicationResults = searchPublicationDestinations(query, bundle.runtime.getCatalogs(), bundle.runtime.getLibraryDocument);
+    const linkedRecords = new Set(publicationResults.map((publication) => publication.recordId));
+    const libraryResults = bundle.runtime.searchLibrary(query.trim())
+      .filter((document: any) => !linkedRecords.has(document.id))
+      .slice(0, 8);
     const resourceDocuments = bundle.commonsSearchIndex?.documents || [];
     const workDestination = searchDestinationFor(query, bundle.templateRegistry?.templates, resourceDocuments);
     const commonsResults = searchResourceDocuments(
@@ -156,8 +159,9 @@ export function SearchOverlay(props: SearchOverlayProps) {
     if (suggestion.kind === "publication") {
       const publication = results.publicationResults.find((entry) => entry.id === suggestion.id);
       if (publication) {
+        const destination = publicationSearchDestination(publication);
         onOpenChange(false);
-        onNavigate("catalog-detail", publicationSearchPatch(publication));
+        onNavigate(destination.view, destination.patch);
       }
       return;
     }
@@ -365,11 +369,10 @@ export function SearchOverlay(props: SearchOverlayProps) {
                             onFocus={() => setHighlightedIndex(index)}
                             onMouseEnter={() => setHighlightedIndex(index)}
                             onNavigate={onNavigate}
-                            patch={publicationSearchPatch(publication)}
-                            view="catalog-detail"
+                            {...publicationSearchDestination(publication)}
                           >
-                            <h3 className="search-overlay-result-title">{catalogDisplayNameFor(publication.id, publication.name)}</h3>
-                            {publication.family ? <span className="search-overlay-result-meta">{publication.family}</span> : null}
+                            <h3 className="search-overlay-result-title">{publication.recordId ? publication.name : catalogDisplayNameFor(publication.id, publication.name)}</h3>
+                            {!publication.recordId && (publication.family || publication.query) ? <span className="search-overlay-result-meta">{publication.family || publication.query}</span> : null}
                           </AppLink>
                         </li>
                       );

@@ -16,7 +16,7 @@ const RESOURCE_ALIASES = new Map([
 
 // Whole publication names and explicitly scoped tasks only. A topic mention
 // within a longer query should continue through ordinary records search.
-/** @type {Array<[RegExp, Array<[string, string?, string?]>]>} */
+/** @type {Array<[RegExp, Array<[string, string?, string?, string?]>]>} */
 const PUBLICATION_QUERIES = [
   [/^(?:nist )?(?:sp )?800[- ]53(?: rev\.? ?5)?$/, [["nist-800-53"], ["nist-800-53a"]]],
   [/^(?:nist )?(?:sp )?800[- ]53a(?: rev\.? ?5)?$|^assessment procedures?$/, [["nist-800-53a"]]],
@@ -35,8 +35,8 @@ const PUBLICATION_QUERIES = [
   [/^(?:rhel|red hat enterprise linux) 9(?: stig| security technical implementation guide)$/, [["disa-stig", "", "Red Hat Enterprise Linux 9"]]],
   [/^zero trust$/, [["nist-zt"], ["dod-zt"]]],
   [/^cui$/, [["cui-policy"], ["nist-800-171"]]],
-  [/^fedramp moderate$/, [["fedramp-rev5", "", "MODERATE"]]],
-  [/^cmmc level 2$/, [["cmmc-2", "", "LEVEL-2"]]],
+  [/^fedramp moderate$/, [["fedramp-rev5", "", "MODERATE", "MODERATE"]]],
+  [/^cmmc level 2$/, [["cmmc-2", "", "LEVEL-2", "LEVEL-2"]]],
   [/^cmmc$/, [["cmmc-2"]]],
   [/^(?:fips )?199$/, [["fips-199"]]],
 ];
@@ -44,29 +44,42 @@ const PUBLICATION_QUERIES = [
 /**
  * @param {string} query
  * @param {ReadonlyArray<{id: string, name?: string}>} catalogs
- * @returns {{id: string, name: string, family: string, query: string}[]}
+ * @param {(id: string) => {id?: string, title?: string} | null | undefined} [getRecord]
+ * @returns {{id: string, name: string, family: string, query: string, recordId?: string}[]}
  */
-export function searchPublicationDestinations(query, catalogs) {
+export function searchPublicationDestinations(query, catalogs, getRecord) {
   const normalized = normalizeQuery(query);
   const choice = PUBLICATION_QUERIES.find(([pattern]) => pattern.test(normalized));
   if (!choice) return [];
   const destinations = [];
-  for (const [id, family = "", term = ""] of choice[1]) {
+  for (const [id, family = "", term = "", itemId] of choice[1]) {
     const catalog = catalogs.find((item) => item.id === id);
-    if (catalog) destinations.push({ id, name: catalog.name || "", family, query: term });
+    if (!catalog) continue;
+    const qualifiedId = itemId ? `${id}:${itemId}` : "";
+    const record = qualifiedId && getRecord?.(qualifiedId);
+    if (record && record.id === qualifiedId && record.title) {
+      destinations.push({ id, name: record.title, family, query: term, recordId: qualifiedId });
+    } else {
+      destinations.push({ id, name: catalog.name || "", family, query: term });
+    }
   }
   return destinations;
 }
 
 /**
- * @param {{id: string, family: string, query: string}} publication
+ * @param {{id: string, family: string, query: string, recordId?: string}} publication
+ * @returns {{view: "library-detail", patch: {node: string}} | {view: "catalog-detail", patch: {catalog: string, family: string, query: string, browseAll: string}}}
  */
-export function publicationSearchPatch(publication) {
+export function publicationSearchDestination(publication) {
+  if (publication.recordId) return { view: "library-detail", patch: { node: publication.recordId } };
   return {
-    catalog: publication.id,
-    family: publication.family,
-    query: publication.query,
-    browseAll: publication.family || (publication.query && publication.id !== "disa-stig") ? "true" : "",
+    view: "catalog-detail",
+    patch: {
+      catalog: publication.id,
+      family: publication.family,
+      query: publication.query,
+      browseAll: publication.family || (publication.query && publication.id !== "disa-stig") ? "true" : "",
+    },
   };
 }
 

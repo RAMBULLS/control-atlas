@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import { createFederalGraphRuntime } from "../src/app/runtime.mjs";
+import { publicationSearchDestination, searchPublicationDestinations } from "../src/ui/lib/searchDestinations.mjs";
 
 function indexedRuntime() {
   const search = JSON.parse(readFileSync("data/generated/library-search.json", "utf8")).library_search;
@@ -164,4 +165,24 @@ test("approved Library defaults keep ambiguous identifiers, exact records and pu
     assert.equal(groups.find(({ id }) => id === "fixture")?.count, 105);
     assert.equal(groups.find(({ id }) => id === "nist-800-53")?.count, 2);
   }
+});
+
+test("named Library destinations link only to verified records and publication scopes", () => {
+  const catalogs = [{ id: "fedramp-rev5", name: "FedRAMP Rev. 5" }, { id: "disa-stig", name: "DISA STIG" }];
+  const moderateId = "fedramp-rev5:MODERATE";
+  const [moderate] = searchPublicationDestinations("FedRAMP Moderate", catalogs, (id) =>
+    id === moderateId ? { id, title: "Moderate Impact Baseline" } : null);
+  assert.equal(moderate.name, "Moderate Impact Baseline");
+  assert.deepEqual(publicationSearchDestination(moderate), { view: "library-detail", patch: { node: moderateId } });
+
+  const [fallback] = searchPublicationDestinations("FedRAMP Moderate", catalogs, () => null);
+  assert.deepEqual(publicationSearchDestination(fallback), {
+    view: "catalog-detail", patch: { catalog: "fedramp-rev5", family: "", query: "MODERATE", browseAll: "true" },
+  });
+  const [benchmarkScope] = searchPublicationDestinations("Windows Server 2022 STIG", catalogs);
+  assert.deepEqual(publicationSearchDestination(benchmarkScope), {
+    view: "catalog-detail", patch: { catalog: "disa-stig", family: "", query: "Windows Server 2022", browseAll: "" },
+  });
+  assert.deepEqual(searchPublicationDestinations("Windows Server 2022", catalogs), []);
+  assert.deepEqual(searchPublicationDestinations("CMMC Level 2", catalogs), []);
 });

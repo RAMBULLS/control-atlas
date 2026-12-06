@@ -39,7 +39,7 @@ import {
   recordPublisherName,
 } from "../lib/recordTitle";
 import type { RuntimeBundle } from "../lib/runtimeLoader";
-import { publicationSearchPatch, searchDestinationFor, searchPublicationDestinations } from "../lib/searchDestinations.mjs";
+import { publicationSearchDestination, searchDestinationFor, searchPublicationDestinations } from "../lib/searchDestinations.mjs";
 import {
   connectionSummary,
   MarkedSearchText,
@@ -212,8 +212,8 @@ export function ExplorePage(props: {
     taxonomy_tag_groups: taxonomyTagGroups(state.tags),
   }), [baseLibraryFilters, selectedPublicationGroup, state.tags]);
   const publicationDestinations = useMemo(
-    () => searchPublicationDestinations(state.query, runtimeCatalogs),
-    [runtimeCatalogs, state.query],
+    () => searchPublicationDestinations(state.query, runtimeCatalogs, bundle.runtime.getLibraryDocument),
+    [bundle.runtime, runtimeCatalogs, state.query],
   );
 
   const documents = useMemo(() => {
@@ -712,9 +712,9 @@ export function ExplorePage(props: {
         <nav aria-label="Matching publications" className="workspace-result-groups">
           {publicationDestinations.map((publication) => (
             <AppLink className="workspace-result-group" key={publication.id} onNavigate={onNavigate}
-              patch={publicationSearchPatch(publication)} view="catalog-detail">
-              {catalogDisplayNameFor(publication.id, publication.name)}
-              {publication.family ? <small>{publication.family}</small> : null}
+              {...publicationSearchDestination(publication)}>
+              {publication.recordId ? publication.name : catalogDisplayNameFor(publication.id, publication.name)}
+              {!publication.recordId && (publication.family || publication.query) ? <small>{publication.family || publication.query}</small> : null}
             </AppLink>
           ))}
         </nav>

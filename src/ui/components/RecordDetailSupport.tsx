@@ -1,5 +1,54 @@
 import { IconChevronRight } from "@tabler/icons-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { scrollElementBelowHeader } from "../lib/pagePrimitives";
+
+type RelatedRecordTrail = {
+  recordId: string;
+  openGroups: string[];
+  openEvidence: string[];
+  originEdge: string;
+};
+
+export function rememberRelatedRecord(link: HTMLAnchorElement, originEdge: string) {
+  const section = link.closest<HTMLElement>("[data-record-return-id]");
+  const recordId = section?.dataset.recordReturnId;
+  if (!section || !recordId) return;
+  const trail: RelatedRecordTrail = {
+    recordId,
+    openGroups: Array.from(section.querySelectorAll<HTMLElement>("details[open][data-record-connection-group]"),
+      (group) => group.dataset.recordConnectionGroup || ""),
+    openEvidence: Array.from(section.querySelectorAll<HTMLElement>("[data-record-connection-id]:has(.relationship-source-evidence[open])"),
+      (row) => row.dataset.recordConnectionId || ""),
+    originEdge,
+  };
+  window.history.replaceState({ ...window.history.state, relatedRecordTrail: trail }, "");
+}
+
+export function restoreRelatedRecord(section: HTMLElement | null) {
+  const trail: RelatedRecordTrail | undefined = window.history.state?.relatedRecordTrail;
+  if (!section || !trail || section.dataset.recordReturnId !== trail.recordId) return;
+
+  for (const group of section.querySelectorAll<HTMLDetailsElement>("details[data-record-connection-group]")) {
+    group.open = trail.openGroups.includes(group.dataset.recordConnectionGroup || "");
+  }
+  let origin: HTMLAnchorElement | null = null;
+  for (const row of section.querySelectorAll<HTMLElement>("[data-record-connection-id]")) {
+    const edge = row.dataset.recordConnectionId;
+    const evidence = row.querySelector<HTMLDetailsElement>(".relationship-source-evidence");
+    if (evidence) evidence.open = trail.openEvidence.includes(edge || "");
+    if (edge === trail.originEdge) origin = row.querySelector<HTMLAnchorElement>("a");
+  }
+  // Let route orientation restore the saved scroll position before ensuring
+  // the link is visible. A record's relationships can arrive after that step.
+  window.requestAnimationFrame(() => window.requestAnimationFrame(() => {
+    if (!origin?.isConnected || section.closest("[inert]")) return;
+    if (document.activeElement !== document.body && document.activeElement !== document.getElementById("workspace")) return;
+    const headerBottom = document.querySelector(".site-header")?.getBoundingClientRect().bottom || 0;
+    const bounds = origin.getBoundingClientRect();
+    if (bounds.top < headerBottom || bounds.bottom > window.innerHeight) scrollElementBelowHeader(origin, "auto");
+    origin.focus({ preventScroll: true });
+  }));
+}
 
 /** Native details owns user toggles; breakpoint changes set the initial layout state. */
 export function RecordRailSection(props: {

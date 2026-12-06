@@ -14,11 +14,11 @@ import { recordActionPolicy, recordRetirement, recordShowsChildInventory } from 
 import { CONTROL_CONTEXT_RELATIONSHIP_TYPE } from "../../shared/record-control-context.mjs";
 import authoritySpine from "../../../data/curated/authority-spine.json";
 import { AcronymText } from "../components/AccessibleTerm";
-import { AppLink } from "../components/AppLink";
+import { AppLink, shouldInterceptAppLink } from "../components/AppLink";
 import { CanonicalBreadcrumb } from "../components/CanonicalBreadcrumb";
 import { Button, ButtonLink } from "../components/lsm";
 import { publishedSectionsWithContent, RecordNativeFacts, RecordPublishedText, SourceSectionContent } from "../components/RecordPublishedText";
-import { RecordJumpButton, RecordRailSection, RecordSectionNavigation } from "../components/RecordDetailSupport";
+import { RecordJumpButton, RecordRailSection, RecordSectionNavigation, rememberRelatedRecord, restoreRelatedRecord } from "../components/RecordDetailSupport";
 import { TagExplanations, TaxonomyContext } from "../components/TaxonomyContext";
 import { catalogDisplayNameFor, catalogProfileFor } from "../lib/catalogProfiles";
 import { extendCuratedAuthorityTrace, type AtlasTraceHop } from "../lib/atlasTreeModel";
@@ -373,7 +373,7 @@ export function ObjectDetailPage(props: {
               <p role="status">{props.contextUnavailable ? "The source information for related records did not load." : "Loading source information for related records."}</p>
             </section>
           ) : visibleConnectionGroups.length > 0 ? (
-            <section className="record-connections record-connections--related" data-record-section="related-records" id="section-related-records">
+            <section className="record-connections record-connections--related" data-record-return-id={node.id} data-record-section="related-records" id="section-related-records" key={node.id} ref={restoreRelatedRecord}>
               <div className="section-header"><div><h2>Related records</h2><p>Formal published links to other publications.</p></div><Badge tone="info">{visibleConnectionCount}</Badge></div>
               <div className="record-connection-groups">
                 {visibleConnectionGroups.map((group) => {
@@ -397,6 +397,9 @@ export function ObjectDetailPage(props: {
                         const sourceNames = [...new Set(sourceEvidence.map((reference) => reference.source))];
                         return <li data-record-connection-id={item.edgeId} key={item.edgeId}>
                           <AppLink aria-label={relatedIdentity.stableIdIsGenerated ? `Open ${relatedIdentity.accessibleName}` : undefined}
+                            onClick={(event) => {
+                              if (shouldInterceptAppLink(event)) rememberRelatedRecord(event.currentTarget, item.edgeId);
+                            }}
                             onNavigate={onNavigate} patch={{ node: item.nodeId }} view="library-detail">
                             <strong>{relatedIdentity.stableIdIsGenerated ? relatedIdentity.primary : item.itemId}</strong>
                             {relatedIdentity.stableIdIsGenerated && relatedIdentity.context ? ` — ${relatedIdentity.context}`
@@ -421,7 +424,7 @@ export function ObjectDetailPage(props: {
                       {overflow > 0 ? <AppLink className="record-connections-overflow" onNavigate={onNavigate} patch={{ node: node.id }} view="atlas-map">+{overflow} more — Explore in Atlas</AppLink> : null}
                     </section>
                   );
-                  return group.treatment === RELATIONSHIP_TREATMENTS.COLLAPSE ? <details className="record-relationship-disclosure" key={`${group.catalogId}:${group.relationshipType}`}>
+                  return group.treatment === RELATIONSHIP_TREATMENTS.COLLAPSE ? <details className="record-relationship-disclosure" data-record-connection-group={`${group.catalogId}:${group.relationshipType}`} key={`${group.catalogId}:${group.relationshipType}`}>
                     <summary>{group.label} · {group.items.length}</summary>{content}
                   </details> : content;
                 })}

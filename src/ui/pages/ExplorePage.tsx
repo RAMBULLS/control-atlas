@@ -132,7 +132,12 @@ export function ExplorePage(props: {
   // those rows into one selection and the comparison could never reach two.
   const [selectedRecords, setSelectedRecords] = useState<SelectedRecord[]>([]);
   const connectedOnly = state.connectedOnly === "true";
-  const hasFilters = Boolean(state.filter || state.publisher || state.kind || state.area || state.tags.length || connectedOnly);
+  const runtimeCatalogs = useMemo(() => bundle.runtime.getCatalogs(), [bundle.runtime]);
+  // Keep the selected scope even when another filter reduces it to zero.
+  const selectedPublicationGroup = state.groupBy === "publication" && !state.filter && state.publicationGroup
+    ? runtimeCatalogs.find((catalog: any) => catalog.id === state.publicationGroup)
+    : undefined;
+  const hasFilters = Boolean(state.filter || selectedPublicationGroup || state.publisher || state.kind || state.area || state.tags.length || connectedOnly);
   const searchStarted = Boolean(state.query.trim() || hasFilters);
   const workDestination = searchDestinationFor(
     state.query,
@@ -148,7 +153,6 @@ export function ExplorePage(props: {
     [state.tags],
   );
   const crossContentCount = crossContentEntries.length;
-  const runtimeCatalogs = useMemo(() => bundle.runtime.getCatalogs(), [bundle.runtime]);
   const libraryFacets = useMemo(() => bundle.runtime.getLibraryFacets(), [bundle.runtime]);
   const libraryBrowseCounts = useMemo(
     () => (bundle.runtime as any).getLibraryBrowseCounts?.() || { object_types: {}, tags: {} },
@@ -199,9 +203,9 @@ export function ExplorePage(props: {
       taxonomy_tag_groups: taxonomyTagGroups(state.tags),
     });
   }, [baseLibraryFilters, bundle.runtime, searchStarted, state.filter, state.query, state.tags]);
-  const selectedPublicationGroup = state.groupBy === "publication"
-    ? publicationGroups.find((group) => group.id === state.publicationGroup)
-    : undefined;
+  const visiblePublicationGroups = selectedPublicationGroup && !publicationGroups.some((group) => group.id === selectedPublicationGroup.id)
+    ? [...publicationGroups, { id: selectedPublicationGroup.id, count: 0 }]
+    : publicationGroups;
   const resultsFilters = useMemo(() => ({
     ...baseLibraryFilters,
     catalog_id: selectedPublicationGroup?.id || baseLibraryFilters.catalog_id,
@@ -234,11 +238,10 @@ export function ExplorePage(props: {
     // without collapsing the band that offers the alternatives. Every other
     // active filter still applies.
     return (bundle.runtime as any).getLibraryKindContext?.(state.query, {
-      ...baseLibraryFilters,
+      ...resultsFilters,
       object_types: [],
-      taxonomy_tag_groups: taxonomyTagGroups(state.tags),
     }) || null;
-  }, [baseLibraryFilters, bundle.runtime, searchStarted, state.query, state.tags]);
+  }, [bundle.runtime, resultsFilters, searchStarted, state.query]);
 
   /**
    * Recovery for a search that found nothing. Every option is counted against the
@@ -248,19 +251,18 @@ export function ExplorePage(props: {
     if (!searchStarted || documents.length > 0) return null;
     const count = (query: string, filters: Record<string, unknown>) =>
       Number((bundle.runtime as any).getLibraryTagContext?.(query, filters)?.result_count || 0);
-    const filters = { ...baseLibraryFilters, taxonomy_tag_groups: taxonomyTagGroups(state.tags) };
     const words = state.query.trim().split(/\s+/).filter(Boolean);
     const withoutWord = words.length < 2 ? [] : words
       .map((word, index) => {
         const query = words.filter((_, at) => at !== index).join(" ");
-        return { word, query, count: count(query, filters) };
+        return { word, query, count: count(query, resultsFilters) };
       })
       .filter((option) => option.count > 0)
       .sort((a, b) => b.count - a.count)
       .slice(0, 3);
     const withoutFilters = hasFilters && state.query.trim() ? count(state.query, {}) : 0;
     return { withoutWord, withoutFilters };
-  }, [baseLibraryFilters, bundle.runtime, documents.length, hasFilters, searchStarted, state.query, state.tags]);
+  }, [bundle.runtime, documents.length, hasFilters, resultsFilters, searchStarted, state.query]);
 
   const rows = useMemo(() => {
     const prepared = documents.map((document: any) => {
@@ -380,7 +382,7 @@ export function ExplorePage(props: {
           );
           const contextualCounts = searchStarted
             ? ((bundle.runtime as any).getLibraryTagContext?.(state.query, {
-                ...baseLibraryFilters,
+                ...resultsFilters,
                 taxonomy_tag_groups: taxonomyTagGroups(selectedOutsideDimension),
               })?.tags || {})
             : libraryBrowseCounts.tags || {};
@@ -401,7 +403,7 @@ export function ExplorePage(props: {
         })
         .filter((dimension) => dimension.options.length > 0),
     [
-      baseLibraryFilters,
+      resultsFilters,
       bundle.runtime,
       libraryBrowseCounts,
       searchStarted,
@@ -441,6 +443,7 @@ export function ExplorePage(props: {
 
   const activeFilters = [
     state.filter && { key: "filter", label: catalogNames.get(state.filter) || state.filter },
+    selectedPublicationGroup && { key: "publicationGroup", label: catalogNames.get(selectedPublicationGroup.id) || selectedPublicationGroup.id },
     state.publisher && { key: "publisher", label: state.publisher },
     state.kind && { key: "kind", label: libraryKindLabel(state.kind) },
     state.area && { key: "area", label: AREA_PRESENTATIONS.find((area) => area.id === state.area)?.label || state.area },
@@ -496,7 +499,7 @@ export function ExplorePage(props: {
       <TypeaheadFacet
         id={`library-${scope}-publication`}
         label="Publication"
-        onChange={(filter) => onNavigate("search", { filter })}
+        onChange={(filter) => onNavigate("search", { filter, publicationGroup: "" })}
         options={runtimeCatalogs.map((catalog: any) => ({ label: catalog.name, value: catalog.id }))}
         value={state.filter}
       />
@@ -767,7 +770,7 @@ export function ExplorePage(props: {
         />
       ) : (
         <>
-        {publicationGroups.length > 1 ? (
+        {publicationGroups.length > 1 || selectedPublicationGroup ? (
           <nav aria-label="Group results by publication" className="workspace-result-groups">
             <button
               aria-pressed={state.groupBy === "publication"}
@@ -785,7 +788,7 @@ export function ExplorePage(props: {
                   onClick={() => onNavigate("search", { publicationGroup: "" })} type="button">
                   All results<small>{publicationGroups.reduce((total, group) => total + group.count, 0).toLocaleString()}</small>
                 </button>
-                {publicationGroups.map((group) => (
+                {visiblePublicationGroups.map((group) => (
                   <button aria-pressed={selectedPublicationGroup?.id === group.id} className="workspace-result-group"
                     key={group.id} onClick={() => onNavigate("search", { publicationGroup: group.id })} type="button">
                     {catalogDisplayNameFor(group.id, catalogNames.get(group.id))}<small>{group.count.toLocaleString()}</small>
@@ -911,8 +914,8 @@ export function ExplorePage(props: {
                   </>
                 ) : (
                   <>
-                    <h2>{hasFilters ? "Nothing matches these filters." : "No records found."}</h2>
-                    <p>{hasFilters ? "Clear one and try again." : "Every word you type must appear in a record. Try another identifier or keyword."}</p>
+                    <h2>{activeFilters.length ? "Nothing matches these filters." : "No records found."}</h2>
+                    <p>{activeFilters.length ? "Clear one and try again." : "Every word you type must appear in a record. Try another identifier or keyword."}</p>
                     {emptyRecovery && (emptyRecovery.withoutWord.length > 0 || emptyRecovery.withoutFilters > 0) ? (
                       <ul className="empty-state__options">
                         {emptyRecovery.withoutWord.map((option) => (
@@ -937,7 +940,8 @@ export function ExplorePage(props: {
                     </AppLink>
                   </p>
                 ) : null}
-                <Button onClick={() => onNavigate("search", { area: "", connectedOnly: "", filter: "", kind: "", publisher: "", query: "", sort: "relevance", tags: [], viewMode: "list" })} type="button" variant="primary">{hasFilters ? "Clear filters" : "Clear search"}</Button>
+                <Button onClick={activeFilters.length ? clearFilters : () => onNavigate("search", { query: "", publicationGroup: "" })}
+                  type="button" variant="primary">{activeFilters.length ? "Clear filters" : "Clear search"}</Button>
               </section>
             </li>
           ) : null}

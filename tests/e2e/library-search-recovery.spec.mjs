@@ -80,6 +80,21 @@ test("Library publication choice survives the Map, a copied URL and Back from a 
   await expect(groups.getByRole("button", { pressed: true, name: /^SP 800-53 Rev\. 5 [\d,]+$/ })).toHaveCount(1);
 });
 
+test("Library keeps the chosen publication when another filter makes the scope empty", async ({ page }) => {
+  await open(page, "/#/library?q=AC-2&kind=process-methods&group=publication&publicationGroup=nist-800-53");
+  await expect(page.getByRole("heading", { name: "Nothing matches these filters." })).toBeVisible();
+  await expect(page.locator("#library-results .workspace-result-row")).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Group results by publication" })
+    .getByRole("button", { pressed: true, name: /^SP 800-53 Rev\. 5 0$/ })).toBeVisible();
+
+  await page.getByRole("button", { name: "Remove SP 800-53 Rev. 5 filter", exact: true }).click();
+  await expect(page.locator("#library-results a[href^='#/record/nist-800-53a/']")).toBeVisible();
+  const params = new URLSearchParams(new URL(page.url()).hash.split("?")[1]);
+  expect(params.get("q")).toBe("AC-2");
+  expect(params.get("kind")).toBe("process-methods");
+  expect(params.has("publicationGroup")).toBe(false);
+});
+
 test("Library waits for its own index instead of announcing a previous route's results", async ({ page }) => {
   await open(page, "/#/record/nist-800-53/AC-2");
   let held = false;

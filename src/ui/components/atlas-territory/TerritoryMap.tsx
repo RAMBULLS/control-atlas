@@ -3,7 +3,7 @@ import { areaCssVariables, AREA_PRESENTATIONS } from "../../lib/areaVisualLangua
 import type { Pt } from "../../lib/atlasTerritoryGeography";
 import { boundsOf, fitView, fitTerritoryCamera, territoryCameraProgress, type TerritoryModel, type View } from "../../lib/atlasTerritoryModel";
 import type { TerritoryRoute } from "../../lib/atlasTerritoryRoutes";
-import { hitsRects, rectsOverlap, routeBetween, type Rect, type Routed } from "../../lib/atlasTerritoryRouting";
+import { hitsRects, placeLandmarkLabel, rectsOverlap, routeBetween, type Rect, type Routed } from "../../lib/atlasTerritoryRouting";
 import type { ContextMatch } from "../../lib/atlasTerritoryContext";
 
 export type MapRecord = { id: string; code: string; catalogId: string; pinned: boolean; focused: boolean };
@@ -125,8 +125,49 @@ export function TerritoryMap(props: MapProps & { actions: MapActions }) {
     const blurbW = a.blurb.length * 12.5 * 0.56 * ut;
     return { x0: a.name.x - 4 * u, y0: a.name.y - 26 * ut, x1: a.name.x + Math.max(chars * 19.5 * ut, focused ? blurbW : 0), y1: a.name.y + (a.name.lines.length - 1) * 27 * ut + (focused ? 26 * ut : 8 * ut) };
   });
-  const avoid: Rect[] = [...[...active].map((id) => labelRect(id, recordCatalogs.has(id) ? 2 : 1)), ...nameRects];
-  const labeledRects: Rect[] = [...model.publications.filter((p) => showName(p.id)).map((p) => labelRect(p.id, 1)), ...nameRects];
+  const landmarks = model.publications.map((publication) => {
+    const { id, area, publisher: owner, kind } = publication;
+    const isActive = active.has(id);
+    const major = model.isMajor(id);
+    const matched = context?.get(id);
+    const isPinned = pinned.has(id);
+    const selected = focusPublication === id;
+    const hov = hoverPublication === id;
+    const lift = selected || hov;
+    const dim = (dimming && !isActive) || (!!publisher && owner !== publisher) || (!!context && !matched && !connected.has(id) && !isPinned);
+    const showCount = matched && !recordCatalogs.has(id);
+    const detail = showCount
+      ? `${matched.records.toLocaleString()} matching ${matched.records === 1 ? "record" : "records"}`
+      : (!recordCatalogs.has(id) && !tight && (lift || (focusAreaId === area && !isActive))) ? kind : "";
+    return { publication, isActive, major, matched, isPinned, selected, hov, lift, dim, showCount, detail, label: showName(id) && (!dim || hov) };
+  });
+
+  // Leave room for the open inspector without moving the landmarks themselves.
+  const placeLabels = !!focusPublication && inspectorInset > 0;
+  const placements = new Map<string, NonNullable<ReturnType<typeof placeLandmarkLabel>>>();
+  if (placeLabels) {
+    const viewport = { ...viewRect, x1: viewRect.x1 - inspectorInset * target.w / Math.max(1, size.w) };
+    const occupied = [...nameRects, ...[...recordCatalogs].map((id) => labelRect(id, 2))];
+    const priority = (entry: (typeof landmarks)[number]) =>
+      entry.selected ? 4 : entry.hov ? 3 : entry.isPinned ? 2 : entry.publication.area === focusAreaId || entry.isActive ? 1 : 0;
+    const visible = landmarks.filter((entry) => entry.label && !recordCatalogs.has(entry.publication.id))
+      .sort((a, b) => priority(b) - priority(a));
+    for (const { publication, detail, lift, major } of visible) {
+      const { id } = publication;
+      const width = Math.max(model.alias(id).length * (major || lift ? 14.5 : 13.5), detail.length * 11.5) * 0.6 * ut;
+      const placement = placeLandmarkLabel({
+        point: pos(id), side: labelSide(id), width, detail: !!detail, scale: u, viewport, occupied,
+      });
+      if (placement) {
+        placements.set(id, placement);
+        occupied.push(placement.bounds);
+      }
+    }
+  }
+
+  const labelObstacle = (id: string) => placements.get(id)?.bounds ?? labelRect(id, recordCatalogs.has(id) ? 2 : 1);
+  const avoid: Rect[] = [...[...active].map(labelObstacle), ...nameRects];
+  const labeledRects: Rect[] = [...landmarks.filter((entry) => entry.label).map((entry) => labelObstacle(entry.publication.id)), ...nameRects];
   const routeFor = (a: string, b: string): Routed => routeBetween(pos(a), pos(b), avoid, 12 * u, 30 * u, viewRect);
   const placeLabel = (g: Routed, text: string): Pt => {
     const mid = g.mid; const w = text.length * 0.62 * 12.5 * u + 6 * u; const gap = 16 * u;
@@ -230,17 +271,14 @@ export function TerritoryMap(props: MapProps & { actions: MapActions }) {
       </g>
 
       <g className="landmarks">
-        {model.publications.map((l) => {
-          const p = pos(l.id); const isActive = active.has(l.id); const major = model.isMajor(l.id);
-          const matched = !!context && context.has(l.id);
-          const dim = (dimming && !isActive) || (publisherOn && l.publisher !== publisher) || (!!context && !matched && !connected.has(l.id) && !pinned.has(l.id));
-          const isPinned = pinned.has(l.id); const selected = focusPublication === l.id; const hov = hoverPublication === l.id;
-          const label = showName(l.id) && (!dim || hov); const side = labelSide(l.id); const lift = selected || hov;
-          const areaId = l.area;
-          const showCount = matched && !recordCatalogs.has(l.id);
-          const detail = showCount
-            ? `${context!.get(l.id)!.records.toLocaleString()} matching ${context!.get(l.id)!.records === 1 ? "record" : "records"}`
-            : (!recordCatalogs.has(l.id) && !tight && (lift || (focusAreaId === areaId && !isActive))) ? l.kind : "";
+        {landmarks.map(({ publication: l, isActive, major, matched, isPinned, selected, hov, lift, dim, showCount, detail, label }) => {
+          const p = pos(l.id);
+          const placement = placements.get(l.id);
+          const side = labelSide(l.id);
+          const anchor = placement?.anchor ?? (side === 1 ? "start" : "end");
+          const labelX = placement?.x ?? p[0] + side * 12 * u;
+          const offsetY = placement?.offsetY ?? 0;
+          const renderLabel = label && (!placeLabels || placement || recordCatalogs.has(l.id) || lift);
           return (
             <g
               aria-label={`${model.alias(l.id)}${detail ? ` ${detail}` : ""}, ${l.name}, ${l.publisher}, ${model.areaOf(l.id).label} territory${isPinned ? ", pinned" : ""}`}
@@ -253,17 +291,17 @@ export function TerritoryMap(props: MapProps & { actions: MapActions }) {
               onPointerEnter={() => setHover({ kind: "publication", id: l.id })}
               onPointerLeave={() => setHover(null)}
               role="button"
-              style={styleFor(areaId)}
+              style={styleFor(l.area)}
               tabIndex={0}
             >
               <circle className="lm__hit" cx={p[0]} cy={p[1]} r={24 * u} />
               <circle className="lm__ring" cx={p[0]} cy={p[1]} r={(lift ? 14 : 11) * u} />
               <circle className="lm__dot" cx={p[0]} cy={p[1]} r={(lift ? 8.2 : matched ? 7.4 : major ? 6.6 : 5.2) * u} />
-              {label ? (
+              {renderLabel ? (
                 <>
-                  <text className="lm__name" fontSize={(major || lift ? 14.5 : 13.5) * ut} strokeWidth={4 * ut} textAnchor={side === 1 ? "start" : "end"} x={p[0] + side * 12 * u} y={p[1] + 4.5 * u}>{model.alias(l.id)}</text>
+                  <text className="lm__name" fontSize={(major || lift ? 14.5 : 13.5) * ut} strokeWidth={4 * ut} textAnchor={anchor} x={labelX} y={p[1] + offsetY + 4.5 * u}>{model.alias(l.id)}</text>
                   {" "}
-                  {detail ? <text className={`lm__type${showCount ? " lm__count" : ""}`} fontSize={11.5 * ut} strokeWidth={4 * ut} textAnchor={side === 1 ? "start" : "end"} x={p[0] + side * 12 * u} y={p[1] + 19 * u}>{detail}</text> : null}
+                  {detail ? <text className={`lm__type${showCount ? " lm__count" : ""}`} fontSize={11.5 * ut} strokeWidth={4 * ut} textAnchor={anchor} x={labelX} y={p[1] + offsetY + 19 * u}>{detail}</text> : null}
                 </>
               ) : null}
               {isPinned ? <g className="pin-anim"><path className="pin" d={PIN} transform={`translate(${p[0]} ${p[1] - 9 * u}) scale(${u * 0.95})`} /></g> : null}

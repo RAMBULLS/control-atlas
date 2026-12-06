@@ -10,6 +10,7 @@ import { displayNameFor } from "../../app/display-names.mjs";
 import { aggregateRelationshipRows } from "../../app/runtime.mjs";
 import { SITE_COPY } from "../../shared/site-copy.mjs";
 import { Button } from "../components/lsm";
+import { CompareModeTabs } from "../components/CompareModeTabs";
 import { AtlasTag } from "../components/AtlasTag";
 import { RecordLink } from "../components/RecordLink";
 import { ListPagination } from "../components/ListPagination";
@@ -208,18 +209,10 @@ function CompareScopeRail(props: {
   sourceLabel: string;
   targetLabel: string;
 }) {
-  if (!props.sourceLabel) {
-    return (
-      <aside className="compare-flow-support panel surface-blueprint">
-        <span className="label">CURRENT SCOPE</span>
-        <h2>Nothing selected yet</h2>
-        <p>Only publications with a published crosswalk are available here.</p>
-      </aside>
-    );
-  }
+  if (!props.sourceLabel) return null;
 
   return (
-    <aside className="compare-flow-support panel surface-blueprint">
+    <aside aria-label="Current scope" className="compare-flow-support panel surface-blueprint">
       <span className="label">CURRENT SCOPE</span>
       <dl className="compare-scope-list">
         <div>
@@ -811,26 +804,7 @@ function MappingComparePage(props: ComparePageProps) {
         title={SITE_COPY.routes.compare.title}
       />
 
-      <div aria-label="Comparison mode" className="compare-mode-tabs" role="tablist">
-        {[
-          { id: "frameworks" as const, label: "Frameworks" },
-          { id: "implementation" as const, label: "Implementation" },
-          { id: "item-mapping" as const, label: "Specific item" },
-          { id: "baselines" as const, label: "Baselines" },
-          { id: "content" as const, label: "Content & revisions" },
-        ].map((entry) => (
-          <button
-            aria-selected={mode === entry.id}
-            className="compare-mode-tab"
-            key={entry.id}
-            onClick={() => changeMode(entry.id)}
-            role="tab"
-            type="button"
-          >
-            {entry.label}
-          </button>
-        ))}
-      </div>
+      <CompareModeTabs mode={mode} onChange={changeMode} showOutcomes={!sourceLabel} />
 
       <StepIndicator currentStep={currentStep} steps={steps} />
 
@@ -870,7 +844,7 @@ function MappingComparePage(props: ComparePageProps) {
         </section>
       ) : null}
 
-      <section className="compare-flow-grid">
+      <section className={sourceLabel ? "compare-flow-grid" : "compare-flow-grid compare-flow-grid--single"}>
         <section
           aria-labelledby="compare-active-step"
           className="compare-flow-task panel"

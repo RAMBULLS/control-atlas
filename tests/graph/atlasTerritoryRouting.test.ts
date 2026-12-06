@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import type { Pt } from "../../src/ui/lib/atlasTerritoryGeography";
-import { hitsRects, octilinearVariants, roundedPath, routeBetween } from "../../src/ui/lib/atlasTerritoryRouting";
+import { hitsRects, octilinearVariants, placeLandmarkLabel, rectsOverlap, roundedPath, routeBetween } from "../../src/ui/lib/atlasTerritoryRouting";
 
 const angleOk = (a: Pt, b: Pt) => {
   const dx = Math.abs(b[0] - a[0]); const dy = Math.abs(b[1] - a[1]);
@@ -18,6 +18,23 @@ test("every segment of a route is horizontal, vertical or 45 degrees", () => {
 test("a route has at most one bend when nothing is in the way", () => {
   assert.ok(octilinearVariants([0, 0], [300, 120]).every((v) => v.length === 3));
   assert.equal(routeBetween([0, 0], [300, 120], [], 12, 30).pts.length, 3);
+});
+
+test("map labels can switch sides to clear a neighbor and the inspector", () => {
+  const viewport = { x0: 0, y0: 0, x1: 440, y1: 240 };
+  const outer = placeLandmarkLabel({
+    point: [400, 100], side: 1, width: 92, detail: true, scale: 1, viewport, occupied: [],
+  });
+  assert.ok(outer);
+  assert.equal(outer.anchor, "end");
+  const inner = placeLandmarkLabel({
+    point: [295, 108], side: 1, width: 140, detail: true, scale: 1, viewport, occupied: [outer.bounds],
+  });
+  assert.ok(inner);
+  assert.equal(inner.anchor, "end");
+  assert.equal(inner.offsetY, 0);
+  assert.equal(rectsOverlap(outer.bounds, inner.bounds), false);
+  assert.ok(outer.bounds.x1 <= viewport.x1);
 });
 
 test("a route bends around a label instead of crossing it", () => {

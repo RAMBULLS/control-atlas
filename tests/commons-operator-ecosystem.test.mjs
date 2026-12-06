@@ -16,6 +16,15 @@ const rejectedByName = new Map(manifest.rejectedCandidates.map((candidate) => [c
 
 const daysBetween = (start, end) => (Date.parse(`${end}T00:00:00Z`) - Date.parse(`${start}T00:00:00Z`)) / 86_400_000;
 
+test("compact resource results carry the reviewed access note for NISP eMASS", () => {
+  const service = index.documents.find((resource) => resource.id === "service-dcsa-nisp-emass");
+  const tool = index.documents.find((resource) => resource.id === "tool-mitre-emass-client");
+  assert.ok(service?.publicAccessNotes);
+  assert.equal(service.publicAccessNotes, byId.get(service.id).publicAccessNotes);
+  assert.equal(tool?.resourceType, "tool");
+  assert.equal(Object.hasOwn(tool, "publicAccessNotes"), false);
+});
+
 test("all 79 master candidates have one evidence-backed disposition", () => {
   assert.equal(master.candidates.length, 79);
   assert.equal(master.candidates.filter((candidate) => candidate.finalDisposition === "accepted").length, 78);

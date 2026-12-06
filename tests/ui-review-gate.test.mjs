@@ -57,6 +57,16 @@ test("shared modules that render visible words are not backend changes", () => {
   }
 });
 
+test("changes to map labels or the publication panel include the open publication in review", () => {
+  const selection = reviewSelection(["src/ui/components/atlas-territory/TerritoryMap.tsx"]);
+  assert.deepEqual(ids(selection), ["atlas-overview", "atlas-publication-focus"]);
+});
+
+test("the Compare mode controls select the unconfigured workbench for review", () => {
+  const selection = reviewSelection(["src/ui/components/CompareModeTabs.tsx"]);
+  assert.deepEqual(ids(selection), ["compare-mode-choice"]);
+});
+
 test("a change to one page selects that page and not the whole product", () => {
   const selection = reviewSelection(["src/ui/pages/HomePage.tsx"]);
   assert.deepEqual(ids(selection), ["home"]);

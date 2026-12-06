@@ -97,6 +97,8 @@ Publisher-native identifiers remain identity-led in record headings and browse r
 
 ## E. Directory
 
+Restricted service results show reviewed access requirements from the resource inventory when available. The card names the provider and links to the resource page with full access details. Tools remain searchable by name, and returning from a resource preserves the query and List or Map view.
+
 Guides and other small curated directories use typed entries, a clear sequence or grouping, and direct destinations. They do not invent another search-workspace pattern. Guides retain task procedures with goals, cited source basis, output checks and a direct next action. A linked publication offers a return to the verified originating guide alongside the Library link. Older explanatory guide links and the RMF overview guide resolve to the Atlas, Library, Compare, Templates or Sources page that now owns that job. An unknown guide shows the current directory with a short explanation.
 
 ## F. Focused workbench
@@ -105,7 +107,7 @@ Baselines compares complete published control selections using canonical control
 
 Compare, Templates, and other task flows present scope, working controls, results, and next action in that order.
 
-Compare results lead with the selected publications, the count of published mappings, and the mappings themselves. Frameworks, Implementation, and Specific item have different admission rules. Component-function mappings from NIST Zero Trust are available under Implementation or for an exact item; they must not be presented as whole-framework equivalence. Admission comes from the same published, cited graph edges used to generate the pair read model. An unsupported pair or wrong mode is explained from small metadata before any mapping payload is requested; a wrong mode offers an explicit handoff with the original selections preserved.
+At the start of a comparison, each mode states the result it provides. The mapping workbench shows scope once a source is selected. Compare results lead with the selected publications, the count of published mappings, and the mappings themselves. Frameworks, Implementation, and Specific item have different admission rules. Component-function mappings from NIST Zero Trust are available under Implementation or for an exact item; they must not be presented as whole-framework equivalence. Admission comes from the same published, cited graph edges used to generate the pair read model. An unsupported pair or wrong mode is explained from small metadata before any mapping payload is requested; a wrong mode offers an explicit handoff with the original selections preserved.
 
 Compare downloads only the admitted pair's content-addressed header and bounded chunks, never the full graph or Library search index solely to compare. Chunk size and concurrency are transport budgets, not caps on available mappings. A failed or incomplete load remains an error with Retry and usable selection controls, never an empty successful result. Candidate, structural, authority-only, uncited, and unknown-predicate edges cannot qualify a pair. A stale explicit source filter cannot silently change to another source.
 

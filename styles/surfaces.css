@@ -3938,7 +3938,7 @@ a:focus-visible {
 .compare-mode-tab {
   /* The shared alignment contract needs a flex container to have any effect. */
   display: inline-flex;
-  min-height: 44px;
+  min-height: var(--ca-touch-target);
   padding: 8px 16px;
   border: 0;
   border-bottom: 2px solid transparent;
@@ -3958,14 +3958,45 @@ a:focus-visible {
   color: var(--ca-primary);
 }
 
+.compare-mode-tabs--detailed {
+  display: grid;
+  gap: var(--ca-space-2);
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.compare-mode-tabs--detailed > .compare-mode-tab {
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: var(--ca-space-1);
+  min-width: 0;
+  padding: var(--ca-space-2);
+  text-align: left;
+}
+
+.compare-mode-outcome {
+  color: var(--ca-text-muted);
+  font: 400 var(--ca-text-xs) / 1.4 var(--ca-font-body);
+}
+
 .compare-mode-tab:focus-visible {
   border-radius: 2px;
   outline: 2px solid var(--ca-primary);
   outline-offset: 2px;
 }
 
+@media (max-width: 900px) {
+  .compare-mode-tabs--detailed {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .compare-mode-tabs--detailed > .compare-mode-tab:last-child {
+    grid-column: 1 / -1;
+  }
+}
+
 @media (max-width: 480px) {
-  .compare-mode-tabs {
+  .compare-mode-tabs:not(.compare-mode-tabs--detailed) {
     display: grid;
     /* Frameworks takes its label width; the longer Implementation label gets
        the remaining space without squeezing either label into equal halves. */

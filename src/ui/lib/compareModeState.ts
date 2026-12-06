@@ -13,6 +13,7 @@ export const COMPARE_MODES = Object.freeze([
   {
     id: "frameworks",
     label: "Frameworks",
+    outcome: "Explore published mappings across two frameworks.",
     crosswalk: "relationships",
     // "mappingSource" is deliberately absent here: it is never a mandatory
     // user choice. resolveMappingSource below decides, from the pair's real
@@ -24,17 +25,31 @@ export const COMPARE_MODES = Object.freeze([
   {
     id: "implementation",
     label: "Implementation",
+    outcome: "Compare published component support for controls.",
     crosswalk: "relationships",
     required: ["source", "target"],
   },
   {
     id: "item-mapping",
     label: "Specific item",
+    outcome: "Trace published mappings from a single control, requirement, or rule.",
     crosswalk: "relationships",
     required: ["source", "items", "target"],
   },
-  { id: "baselines", label: "Baselines", crosswalk: "relationships", required: ["source", "target"] },
-  { id: "content", label: "Content & revisions", crosswalk: "relationships", required: ["source", "target"] },
+  {
+    id: "baselines",
+    label: "Baselines",
+    outcome: "See which controls each baseline selects.",
+    crosswalk: "relationships",
+    required: ["source", "target"],
+  },
+  {
+    id: "content",
+    label: "Content & revisions",
+    outcome: "See what was added, removed, or changed between editions.",
+    crosswalk: "relationships",
+    required: ["source", "target"],
+  },
 ] as const);
 
 export type CompareStep = {

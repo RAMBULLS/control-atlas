@@ -532,7 +532,9 @@ test('result-affecting controls have one visible workbench owner', () => {
   );
 
   assert.match(compare, /id="compare-workspace"/);
-  assert.match(compare, /className="compare-mode-tabs" role="tablist"/);
+  assert.match(compare, /<CompareModeTabs\b/);
+  const modeTabs = readFileSync('src/ui/components/CompareModeTabs.tsx', 'utf8');
+  assert.match(modeTabs, /className=\{.compare-mode-tabs.*role="tablist"/);
   assert.match(compare, /<StepIndicator currentStep=\{currentStep\}/);
   assert.match(compare, /data-control-results/);
   assert.match(compare, /data-continuous-results/);

@@ -134,6 +134,7 @@ test("WS6 About tells the product story with its source boundary", async ({ page
   await expect(article).toContainText("Control Atlas is a free research tool for people working with federal cybersecurity requirements.");
   await expect(article).toContainText("Publisher text and published connections stay separate from Control Atlas explanations and navigation.");
   await expect(article).toContainText("It does not decide what applies to your system");
+  const contents = page.getByRole("navigation", { name: "Jump to About section" });
   for (const title of [
     "Trace federal cybersecurity requirements to their sources",
     "From publication to next action",
@@ -142,9 +143,18 @@ test("WS6 About tells the product story with its source boundary", async ({ page
   ]) {
     const heading = article.getByRole("heading", { level: 2, name: title });
     await expect(heading).toBeVisible();
+    const jump = contents.getByRole("button", { name: `Jump to ${title}`, exact: true });
+    await expect(jump).toHaveText(title);
+    await jump.press("Enter");
+    await expect(heading.locator("..")).toBeFocused();
   }
   await expect(article.locator(":scope > section")).toHaveCount(4);
   await expect(page.getByRole("complementary", { name: "On this page" })).toBeVisible();
+  const sourceSummary = await article.getByText(/The source register lists/).innerText();
+  const sourceLine = sourceSummary.match(/[\d,]+ publications and policy documents\./)?.[0] ?? "";
+  expect(sourceLine).not.toBe("");
+  await article.getByRole("link", { name: "Sources", exact: true }).click();
+  await expect(page.getByText(sourceLine, { exact: true })).toBeVisible();
 });
 
 test("WS5 Guides implements a numbered, icon-bearing, whole-card Template F directory", async ({ page }) => {

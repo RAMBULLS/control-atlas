@@ -7,12 +7,12 @@ const PROJECT_URL = "https://github.com/RAMBULLS/control-atlas";
 const REPORT_URL = `${PROJECT_URL}/issues/new?template=report-broken-link.yml`;
 const CONTRIBUTE_URL = `${PROJECT_URL}/blob/main/CONTRIBUTING.md`;
 
-const ABOUT_SECTIONS = [
-  { id: "about-purpose", label: "Why it exists" },
-  { id: "about-work", label: "From publication to next action" },
-  { id: "about-sources", label: "Sources and limits" },
-  { id: "about-project", label: "Open source and community" },
-];
+const ABOUT_SECTIONS = {
+  purpose: { id: "about-purpose", label: "Trace federal cybersecurity requirements to their sources" },
+  work: { id: "about-work", label: "From publication to next action" },
+  sources: { id: "about-sources", label: "Check the source before you act" },
+  project: { id: "about-project", label: "Built in the open" },
+};
 
 export function AboutPage() {
   return (
@@ -21,8 +21,8 @@ export function AboutPage() {
 
       <div className="about-layout">
         <article className="learn-article">
-          <section id="about-purpose">
-            <h2>Trace federal cybersecurity requirements to their sources</h2>
+          <section id={ABOUT_SECTIONS.purpose.id}>
+            <h2>{ABOUT_SECTIONS.purpose.label}</h2>
             <p>
               Control Atlas is a free research tool for people working with federal
               cybersecurity requirements. It brings public controls, STIGs,
@@ -38,14 +38,14 @@ export function AboutPage() {
             {ATLAS_SCOPE_METRICS ? (
               <p>
                 The Library currently holds {ATLAS_SCOPE_METRICS.records.toLocaleString("en-US")}
-                {" "}searchable records from {ATLAS_SCOPE_METRICS.publications.toLocaleString("en-US")}
-                {" "}source publications.
+                {" "}searchable records. The source register lists {ATLAS_SCOPE_METRICS.publications.toLocaleString("en-US")}
+                {" "}publications and policy documents.
               </p>
             ) : null}
           </section>
 
-          <section id="about-work">
-            <h2>From publication to next action</h2>
+          <section id={ABOUT_SECTIONS.work.id}>
+            <h2>{ABOUT_SECTIONS.work.label}</h2>
             <p>
               <a href="#/atlas">Atlas</a> starts with practitioner topics such as RMF,
               STIGs, and FedRAMP and leads to the relevant publications and records.
@@ -62,8 +62,8 @@ export function AboutPage() {
             </p>
           </section>
 
-          <section id="about-sources">
-            <h2>Check the source before you act</h2>
+          <section id={ABOUT_SECTIONS.sources.id}>
+            <h2>{ABOUT_SECTIONS.sources.label}</h2>
             <p>
               Control Atlas tracks publisher material and checks for updates.
               {" "}<a href="#/sources">Sources</a> shows who published an item, which
@@ -79,8 +79,8 @@ export function AboutPage() {
             </p>
           </section>
 
-          <section id="about-project">
-            <h2>Built in the open</h2>
+          <section id={ABOUT_SECTIONS.project.id}>
+            <h2>{ABOUT_SECTIONS.project.label}</h2>
             <p>
               Control Atlas is a RAM.BULLS project, free and open source under
               the MIT license. You can <a href={PROJECT_URL} rel="noopener noreferrer" target="_blank">read the code</a>,
@@ -93,7 +93,7 @@ export function AboutPage() {
 
         <aside aria-label="On this page" className="about-toc">
           <p className="label">On this page</p>
-          <PageJumpNav ariaLabel="Jump to About section" sections={ABOUT_SECTIONS} />
+          <PageJumpNav ariaLabel="Jump to About section" sections={Object.values(ABOUT_SECTIONS)} />
         </aside>
       </div>
     </section>

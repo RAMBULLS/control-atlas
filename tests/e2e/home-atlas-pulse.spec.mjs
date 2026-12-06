@@ -71,7 +71,7 @@ test("Home holds the approved composition: hero with search and the Atlas, tools
   await expect(home.locator(".home-lead")).toContainText("trace where requirements come from, see how they relate, and know what to do next.");
   await expect(home.getByRole("searchbox", { name: "Search Control Atlas" })).toBeVisible();
   // Two real counts; the connection count left the hero.
-  await expect(home.locator(".home-metrics")).toHaveText(/^\S+ records · \d+ source publications$/);
+  await expect(home.locator(".home-metrics")).toHaveText(/^\S+ records · \d+ sources$/);
   await expect(home.locator(".home-map__area")).toHaveCount(9);
   await expect(home.getByRole("heading", { name: "See how federal cybersecurity fits together.", level: 2 })).toBeVisible();
   await expect(home.getByRole("link", { name: "Open the Atlas", exact: true })).toHaveAttribute("href", "#/atlas");

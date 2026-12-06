@@ -823,38 +823,39 @@ export function SourcesPage(props: {
       maxWidth="workspace"
     >
       <PageHeader
+        action={(
+          <Button
+            aria-controls="supporting-source-inventory"
+            id="show-supporting-sources"
+            onClick={() => {
+              const inventory = supportingInventoryRef.current;
+              const summary = inventory?.querySelector("summary");
+              if (!inventory || !summary) return;
+              inventory.open = true;
+              scrollElementBelowHeader(summary, "auto");
+              summary.focus({ preventScroll: true });
+            }}
+            type="button"
+            variant="secondary-quiet"
+          >
+            Supporting files
+          </Button>
+        )}
         eyebrow={eyebrow}
         primary
         summary="Who published each source Control Atlas uses, which edition it holds, and how recently it was checked."
         title={SITE_COPY.routes.sources.title}
       />
 
-      <p className="source-register-boundary">
-        <span>
-          {registerView === "policy"
-            ? `${policyCount.toLocaleString()} policy documents. Listing does not decide legal precedence or applicability.`
-            : registerView === "all"
-              ? `${registerRows.length.toLocaleString()} publications and policy documents.`
-              : `${publicationCount.toLocaleString()} publications.`}
-        </span>
-        <Button
-          aria-controls="supporting-source-inventory"
-          className="source-supporting-jump"
-          id="show-supporting-sources"
-          onClick={() => {
-            const inventory = supportingInventoryRef.current;
-            const summary = inventory?.querySelector("summary");
-            if (!inventory || !summary) return;
-            inventory.open = true;
-            scrollElementBelowHeader(summary, "auto");
-            summary.focus({ preventScroll: true });
-          }}
-          type="button"
-          variant="secondary-quiet"
-        >
-          Supporting files
-        </Button>
-      </p>
+      {registerView === "policy" ? (
+        <p className="source-register-boundary">Listing does not decide legal precedence or applicability.</p>
+      ) : (
+        <p className="source-register-boundary source-register-boundary--count">
+          {registerView === "all"
+            ? `${registerRows.length.toLocaleString()} publications and policy documents.`
+            : `${publicationCount.toLocaleString()} publications.`}
+        </p>
+      )}
 
       <nav aria-label="Source register views" className="source-register-views">
         <button aria-pressed={registerView === "all"} onClick={() => switchView("all")} type="button">

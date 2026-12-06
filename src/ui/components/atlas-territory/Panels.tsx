@@ -154,6 +154,10 @@ export function PublicationCard(props: {
       <p className="atl-eyebrow">Publication</p>
       <h2>{model.alias(id)}</h2>
       {model.alias(id) !== p.name ? <p>{p.name}</p> : null}
+      <div className="atl-actions">
+        <AppLink onNavigate={props.onNavigate} patch={{ catalog: id }} view="catalog-detail">Open in the Library</AppLink>
+        {props.pin}
+      </div>
       <dl>
         <dt>Publisher</dt><dd>{p.publisher} · {p.kind}</dd>
         <dt>Where it sits</dt><dd>{model.areaOf(id).label} territory</dd>
@@ -177,10 +181,6 @@ export function PublicationCard(props: {
         </>
       ) : null}
       {props.extra}
-      <div className="atl-actions">
-        {props.pin}
-        <AppLink onNavigate={props.onNavigate} patch={{ catalog: id }} view="catalog-detail">Open in the Library</AppLink>
-      </div>
     </div>
   );
 }

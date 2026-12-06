@@ -59,7 +59,10 @@ test.beforeEach(async ({ page }) => {
 
 
 test("Compare explains each mode before selection and shows scope when a source is chosen", async ({ page }) => {
-  await open(page, "/#/compare", { width: 390, height: 844 });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await gotoApp(page, "/#/compare");
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
   const modes = page.getByRole("tablist", { name: "Comparison mode" });
   for (const [name, outcome] of [
     ["Frameworks", "Explore published mappings across two frameworks."],

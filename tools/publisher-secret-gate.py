@@ -22,6 +22,8 @@ import tomllib
 # 300 MB peak memory, so this bound stays well inside a hosted runner.
 MAX_PUBLISHER_JSON_BYTES = 100 * 1024 * 1024
 REPO_CONFIG_SHA = "c5b761dd86c7abeec5569573770c860709e3edb6a2b51dfb083fc689222670de"
+NIST_WORKBOOK_CATALOG = "data/nist-zt.json"
+NIST_CSF2_WORKBOOK_SOURCE_KEY = b'"source_key": "nist-sp-1800-35-csf2-mappings"'
 PUBLISHER_RULES = [
     {
         "RuleID": "curl-auth-user",
@@ -493,7 +495,8 @@ def publisher_findings_allowed(findings,arguments,cwd=None,blob_cache=None):
             return False
         path=finding.get('File','').replace('\\','/')
         candidates=[r for r in PUBLISHER_RULES if r['path']==path and r['RuleID']==finding.get('RuleID')]
-        if not candidates or finding.get('StartLine')!=finding.get('EndLine'):
+        nist_source_key = path == NIST_WORKBOOK_CATALOG and finding.get('RuleID') == 'generic-api-key'
+        if (not candidates and not nist_source_key) or finding.get('StartLine')!=finding.get('EndLine'):
             return False
         if not all(type(finding.get(k)) is int and finding[k]>0 for k in ('StartLine','EndLine','StartColumn','EndColumn')):
             return False
@@ -515,6 +518,18 @@ def publisher_findings_allowed(findings,arguments,cwd=None,blob_cache=None):
         number=finding['StartLine']
         if number>len(lines):
             return False
+        if nist_source_key:
+            # A scanner chunk can end inside this public identifier. Check the
+            # entire tracked field even if the detector captured only a prefix.
+            indentation = len(lines[number-1]) - len(lines[number-1].lstrip(b' '))
+            if lines[number-1].strip().removesuffix(b',') != NIST_CSF2_WORKBOOK_SOURCE_KEY:
+                return False
+            first = indentation + 1
+            if not first <= finding['StartColumn'] < first + len(b'"source_key"'):
+                return False
+            if not first + len(b'"source_key": "') <= finding['EndColumn'] <= first + len(NIST_CSF2_WORKBOOK_SOURCE_KEY):
+                return False
+            continue
         primary=path in ('data/stig-rules.json','data/srg-requirements.json')
         indent=6 if primary else 8
         if not re.match(rb'^ {'+str(indent).encode()+rb'}"(?:description|check_text|fix_text)": ',lines[number-1]):
@@ -593,7 +608,7 @@ def _snapshot_config(raw):
 def _snapshot_identity(cwd):
     """Verify the exact tracked source bytes, retaining only their digests."""
     identities = {}
-    for path in sorted({rule["path"] for rule in PUBLISHER_RULES}):
+    for path in sorted({NIST_WORKBOOK_CATALOG, *(rule["path"] for rule in PUBLISHER_RULES)}):
         expected = hashlib.sha256(_git_bytes(cwd, "show", "HEAD:" + path)).hexdigest()
         actual = _digest(Path(cwd) / path)
         if actual != expected:
@@ -702,9 +717,12 @@ def _scan_report(mode, report, cwd):
         except (KeyError, ValueError, TypeError, OSError, subprocess.SubprocessError):
             accepted = False
         if accepted:
+            reason = "Reviewed DISA publisher instruction or sample; native record, field SHA256 and detector coordinates verified."
+            if finding["File"].replace("\\", "/") == NIST_WORKBOOK_CATALOG:
+                reason = "Verified the complete public NIST CSF 2.0 workbook source identifier in the tracked catalog."
             result["suppressions"] = [{
                 "kind": "external",
-                "justification": "Reviewed DISA publisher instruction or sample; native record, field SHA256 and detector coordinates verified.",
+                "justification": reason,
             }]
         else:
             # An unreviewed result is never accepted because it carries a label.

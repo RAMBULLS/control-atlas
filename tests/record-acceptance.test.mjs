@@ -173,10 +173,9 @@ test("templates are offered only where the Templates page can preselect the cata
 
 test("Atlas is promoted to the header only when there is something to explore", () => {
   const policy = (patch) => recordActionPolicy({ catalogId: "disa-stig", pageRole: PAGE_ROLES.ATOMIC_RECORD, ...patch });
-  assert.equal(policy({}).atlas.header, false);
-  assert.equal(policy({ connectionCount: 3 }).atlas.header, true);
-  assert.equal(policy({ structuralChildCount: 2 }).atlas.header, true);
-  assert.equal(policy({}).atlas.rail, true, "the sidebar Atlas link is always available");
+  assert.deepEqual(policy({}).atlas, { header: false, rail: true });
+  assert.deepEqual(policy({ connectionCount: 3 }).atlas, { header: true, rail: false });
+  assert.deepEqual(policy({ structuralChildCount: 2 }).atlas, { header: true, rail: false });
   assert.equal(policy({}).share, true);
   assert.equal(policy({}).report, true);
 });

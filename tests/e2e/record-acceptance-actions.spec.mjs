@@ -63,31 +63,65 @@ test("records with no mapping to compare do not offer Compare or Templates", asy
     "/#/record/cmmc-2/LEVEL-1",
   ]) {
     await openRecord(page, route);
-    const menu = await openActionsMenu(page);
-    await expect(menu.getByRole("button", { name: "Copy link" }), route).toBeVisible();
-    await expect(menu.getByRole("link", { name: "Compare frameworks" }), route).toHaveCount(0);
-    await expect(menu.getByRole("link", { name: "Choose a template" }), route).toHaveCount(0);
-    await expect(page.locator(".record-template-sidebar").getByRole("link", { name: "Compare this record" }), route).toHaveCount(0);
-    await expect(page.locator(".record-template-sidebar").getByRole("link", { name: "View in Atlas" }), route).toBeVisible();
+    await expect(page.locator(".record-title-actions").getByRole("button", { name: "Copy link", exact: true }), route).toBeVisible();
+    await expect(page.locator(".record-actions-menu"), route).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Compare this record", exact: true }), route).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Choose a template", exact: true }), route).toHaveCount(0);
+    await expect(page.locator(".record-template-sidebar").getByRole("link", { name: "View in Atlas", exact: true }), route).toBeVisible();
   }
 });
 
 test("a record with no published mapping does not offer Compare, and templates stay on supported catalogs", async ({ page }) => {
   await openRecord(page, "/#/record/cui-policy/CATEGORY-ACCIDENT-INVESTIGATION");
-  const menu = await openActionsMenu(page);
-  await expect(menu.getByRole("link", { name: "Compare frameworks" })).toHaveCount(0);
-  await expect(menu.getByRole("link", { name: "Choose a template" })).toHaveCount(0);
-  await expect(page.locator(".record-template-sidebar").getByRole("link", { name: "Compare this record" })).toHaveCount(0);
+  await expect(page.locator(".record-title-actions").getByRole("button", { name: "Copy link", exact: true })).toBeVisible();
+  await expect(page.locator(".record-actions-menu")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Compare this record", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Choose a template", exact: true })).toHaveCount(0);
 });
 
-test("a control with real mappings still offers Compare and a template handoff", async ({ page }) => {
+test("AC-2 offers one route to its connections, item comparison and template handoff", async ({ page }) => {
   await openRecord(page, "/#/record/nist-800-53/AC-2");
+  const record = page.locator('[data-template="E"]');
+  const originalUrl = page.url();
+  for (const { label, route, submenu } of [
+    { label: "See connections", route: /#\/atlas/, submenu: false },
+    { label: "Compare this record", route: /#\/compare(?:\/relationships)?\?.*(source=nist-800-53.*items=AC-2|items=AC-2.*source=nist-800-53)/, submenu: true },
+  ]) {
+    if (submenu) await openActionsMenu(page);
+    const action = record.getByRole("link", { name: label, exact: true });
+    await expect(action).toBeVisible();
+    const href = await action.getAttribute("href");
+    const destinations = await record.locator("a[href]").evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+    expect(destinations.filter((destination) => destination === href)).toEqual([href]);
+    await action.click();
+    await expect(page).toHaveURL(route);
+    await page.goBack();
+    await expect(page).toHaveURL(originalUrl);
+    await expect(record.getByRole("heading", { name: /NIST AC-2/, level: 1 })).toBeVisible();
+  }
   const menu = await openActionsMenu(page);
-  await expect(menu.getByRole("link", { name: "Compare frameworks" })).toBeVisible();
   const template = menu.getByRole("link", { name: "Choose a template" });
   await expect(template).toBeVisible();
   await template.click();
   await expect(page).toHaveURL(/framework=nist-800-53/);
+});
+
+test("E3B1 offers direct Copy link and preserves the reporting action", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: {
+      writeText: async (value) => { globalThis.__recordCopied = value; },
+    } });
+  });
+  await openRecord(page, "/#/record/nist-zt/SP180035-E3B1");
+  const record = page.locator('[data-template="E"]');
+  await expect(record).toHaveAttribute("data-record-context-ready", "true");
+  await expect(record.locator(".record-actions-menu")).toHaveCount(0);
+  const action = record.locator(".record-title-actions").getByRole("button", { name: "Copy link", exact: true });
+  await action.focus();
+  await page.keyboard.press("Enter");
+  await expect.poll(() => page.evaluate(() => globalThis.__recordCopied)).toBe(page.url());
+  await expect(record.getByRole("button", { name: "Link copied", exact: true })).toBeFocused();
+  await expect(record.getByRole("link", { name: "Report an issue" })).toBeVisible();
 });
 
 test("baselines, impact levels and program levels lead with what the publisher selected or requires", async ({ page }) => {

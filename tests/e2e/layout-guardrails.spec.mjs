@@ -144,6 +144,10 @@ for (const route of UI_REVIEW_ROUTES) {
       `${route.id} uses a ${gutter}px gutter; known gutters are ${[...ALLOWED_CONTENT_GUTTERS].join(", ")}`,
     ).toBe(true);
 
+    if (route.id === "record-control") {
+      await expect(page.locator('.record-title-actions > [aria-live="polite"]')).toHaveCSS("width", "1px");
+    }
+
     // No sideways overflow at any supported width. Resizing avoids reloading
     // the route six times.
     for (const width of WIDTHS) {
@@ -266,6 +270,10 @@ test("long record sidebar scrolls with the document when taller than the viewpor
   await expect(sidebar).toHaveAttribute("data-sticky-fit", "true");
   await expect(sidebar).toHaveCSS("position", "sticky");
 
-  await page.setViewportSize({ ...laptop, height: 390 });
+  const justShortOfFit = await sidebar.evaluate((rail) =>
+    Math.floor(rail.getBoundingClientRect().height + parseFloat(getComputedStyle(rail).top)) - 8,
+  );
+  await page.setViewportSize({ ...laptop, height: justShortOfFit });
+  await expect(sidebar).toHaveAttribute("data-sticky-fit", "false");
   await expect(sidebar).toHaveCSS("position", "static");
 });

@@ -35,7 +35,7 @@
   gap: var(--ca-space-2);
   margin: 0;
 }
-.ca-record-layout .record-title-actions > * { width: 100%; }
+.ca-record-layout .record-title-actions > :is(.ca-button, .record-actions-menu) { width: 100%; }
 .ca-record-layout .record-title-actions .ca-button,
 .ca-record-layout .record-actions-menu > summary {
   display: flex;

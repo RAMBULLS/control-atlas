@@ -154,7 +154,15 @@ test("a long selection is capped with a way to see the rest in Atlas", async ({ 
   await openRecord(page, "/#/record/nist-800-53b/HIGH");
   const section = page.locator('[data-record-section="selection"]');
   expect(await section.locator("li a").count()).toBeLessThanOrEqual(25);
-  await expect(section.getByRole("link", { name: /more — Explore in Atlas/ })).toBeVisible();
+  await expect(section.getByText(/^\d+ more in Atlas$/)).toBeVisible();
+  const atlas = page.getByRole("link", { name: "See connections", exact: true });
+  await expect(atlas).toHaveCount(1);
+  const baselineUrl = page.url();
+  await atlas.click();
+  await expect(page).toHaveURL(/#\/atlas/);
+  await page.goBack();
+  await expect(page).toHaveURL(baselineUrl);
+  await expect(section).toBeVisible();
 });
 
 test("FedRAMP control context redirects to its control and reads parameters plainly there", async ({ page }) => {

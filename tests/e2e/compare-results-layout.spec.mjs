@@ -57,6 +57,46 @@ test.beforeEach(async ({ page }) => {
   attachPageDiagnostics(page);
 });
 
+test("CMMC Level 2 lists Rev. 2 requirements in natural order with publisher text", async ({ page }) => {
+  await gotoApp(page, "/#/compare/relationships?source=cmmc-2&target=nist-800-171-rev2&intent=frameworks&compareRun=true");
+  await waitForAppReady(page, { allowPartial: true });
+  await dismissOnboarding(page);
+  const row = page.getByRole("row").filter({ hasText: "Level 2" }).first();
+  const targets = row.locator(".target-mapping-item");
+  await expect(targets.nth(2)).toBeVisible();
+  await expect.poll(() => targets.evaluateAll((elements) =>
+    elements.slice(0, 3).map((element) => element.querySelector("strong")?.textContent),
+  )).toEqual(["3.1.1", "3.1.2", "3.1.3"]);
+  await expect(targets.first()).toContainText("Requires");
+  await expect(targets.first()).toContainText("Limit system access to authorized users");
+});
+
+test("published mapping headings meet the site header as readers scroll in either direction", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await gotoApp(page, "/#/compare/relationships?intent=frameworks&source=disa-stig&target=disa-cci&compareRun=true");
+  await waitForAppReady(page, { allowPartial: true });
+  await dismissOnboarding(page);
+  const table = page.getByRole("table", { name: "Published crosswalk mappings" });
+  const heading = table.getByRole("columnheader", { name: "From", exact: true });
+  const evidence = table.getByRole("row").nth(1).getByText(/^Evidence for .* mapping/);
+  await expect(heading).toBeVisible();
+  const originalTop = await table.evaluate((element) => element.getBoundingClientRect().top + globalThis.scrollY);
+
+  for (const evidenceOpen of [false, true]) {
+    if (evidenceOpen) {
+      await evidence.press("Enter");
+      await expect(evidence.locator("..")).toHaveAttribute("open", "");
+    }
+    for (const delta of [240, 160]) {
+      await page.evaluate((top) => globalThis.scrollTo({ top, behavior: "instant" }), originalTop + delta);
+      await expect.poll(async () => heading.evaluate((element) => {
+        const header = document.querySelector(".site-header");
+        return Math.abs(element.getBoundingClientRect().top - header.getBoundingClientRect().bottom);
+      })).toBeLessThanOrEqual(1);
+    }
+  }
+});
+
 test("published baseline selections reconcile, filter and export on desktop and mobile", async ({ page }, testInfo) => {
   test.setTimeout(120_000);
   const baselineRoute = "/#/compare/relationships?intent=baselines&source=nist-800-53b:MODERATE&target=fedramp-rev5:MODERATE&compareRun=true";

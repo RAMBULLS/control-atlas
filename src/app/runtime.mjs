@@ -1,4 +1,4 @@
-import { orientedRelationshipType } from "../shared/compare-scope.mjs";
+import { comparisonExcerptFor, orientedRelationshipType } from "../shared/compare-scope.mjs";
 import { csvCell } from "../shared/csv.mjs";
 import {
   isBaselineSelection,
@@ -739,6 +739,7 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
     to_id: toNode.id,
     to_item_id: itemIdFor(toNode),
     to_title: itemTitleFor(toNode),
+    to_excerpt: comparisonExcerptFor(toNode) || undefined,
     to_catalog_id: toNode.metadata?.catalog_id || "",
     to_taxonomy_tags: toNode.metadata?.taxonomy_tags || [],
     relationship_type: orientedRelationshipType(edge.relationship_type, fromNode.id !== edge.source_node_id),
@@ -832,6 +833,7 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
         to_id: row.to_id,
         to_item_id: row.to_item_id,
         to_title: row.to_title,
+        ...(row.to_excerpt ? { to_excerpt: row.to_excerpt } : {}),
         to_catalog_id: row.to_catalog_id,
         to_taxonomy_tags: row.to_taxonomy_tags || [],
         relationship_type: row.relationship_type,
@@ -2513,6 +2515,8 @@ export function getFederalContext(runtime, nodeId) {
   return runtime.getFederalContext(nodeId);
 }
 
+const COMPARE_TARGET_IDS = new Intl.Collator("en", { numeric: true });
+
 export function aggregateRelationshipRows(rows = []) {
   const map = new Map();
   for (const row of rows) {
@@ -2533,6 +2537,7 @@ export function aggregateRelationshipRows(rows = []) {
       to_id: row.to_id,
       to_item_id: row.to_item_id,
       to_title: row.to_title,
+      ...(row.to_excerpt ? { to_excerpt: row.to_excerpt } : {}),
       to_catalog_id: row.to_catalog_id,
       to_taxonomy_tags: row.to_taxonomy_tags || [],
       relationship_type: row.relationship_type,
@@ -2551,6 +2556,11 @@ export function aggregateRelationshipRows(rows = []) {
       source_refs: row.source_refs || [],
     });
   }
-  return [...map.values()];
+  return [...map.values()].map((group) => {
+    group.targets.sort((left, right) =>
+      COMPARE_TARGET_IDS.compare(left.to_item_id || left.to_id || "", right.to_item_id || right.to_id || ""),
+    );
+    return group;
+  });
 }
 

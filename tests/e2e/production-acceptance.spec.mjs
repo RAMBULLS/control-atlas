@@ -66,7 +66,8 @@ test('production acceptance: STIG benchmark reaches finding, CCI and current Vie
   await expect(page.getByRole('heading', { name: benchmarkTitle, exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Benchmark Summary', exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'Search benchmark rules', exact: true }).click();
-  await expect(page.getByRole('combobox', { name: 'Filter by benchmark' })).toHaveValue(benchmarkTitle);
+  await expect(page.getByRole('heading', { name: benchmarkTitle, level: 1 })).toBeVisible();
+  await expect(page.getByRole('searchbox', { name: 'Search DISA STIG', exact: true })).toBeVisible();
   await page.getByRole('link', { name: /^Open DISA Microsoft Windows 11 V-253255$/ }).click();
   await page.getByRole('link', { name: 'CCI-002421', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Requirement', exact: true })).toBeVisible();
@@ -97,6 +98,7 @@ test('production acceptance: CUI requirements connect to controls and remediatio
 
 test('production acceptance: current FedRAMP mappings export with source evidence', async ({ page }) => {
   await open(page, '/#/library/publication/fedramp-2026');
+  await page.locator('.catalog-about-disclosure > summary').click();
   await page.getByRole('link', { name: 'Compare with SP 800-53 Rev. 5', exact: true }).click();
   const region = page.getByRole('region', { name: 'FedRAMP Consolidated Rules for 2026 SP 800-53 Rev. 5', exact: true });
   const status = region.getByRole('status');

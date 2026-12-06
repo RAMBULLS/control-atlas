@@ -928,6 +928,31 @@
         "lifecycle_transitions": [],
         "added_sample": [],
         "removed_sample": []
+      },
+      {
+        "catalog_id": "cmmc-2",
+        "accepted_at": "2026-12-06T22:45:50.127Z",
+        "decision": "within_band",
+        "previous": {
+          "record_count": 3,
+          "normalized_sha256": "sha256:7567b241c93238b923e9039bed84f9dc157f7e9d81b525f48cfb20240d029e89",
+          "publisher_version": null,
+          "accepted_at": "2026-12-03T09:12:43.255Z"
+        },
+        "current": {
+          "record_count": 3,
+          "normalized_sha256": "sha256:e6b245bb09ce82cb4ff2581045751382917aa4e47386afd917cffa86989f8214",
+          "publisher_version": null
+        },
+        "version_changed": false,
+        "added_count": 0,
+        "removed_count": 0,
+        "changed_count": 0,
+        "stamp_only_count": 3,
+        "diff_basis": "content_excluding_provenance_stamps",
+        "lifecycle_transitions": [],
+        "added_sample": [],
+        "removed_sample": []
       }
     ],
     "csf-2": [
@@ -1315,6 +1340,31 @@
         "current": {
           "record_count": 106,
           "normalized_sha256": "sha256:6d0ff72901e9aba8d1ca7c179d07ef24e36658adfd520361f0dbd8e64c3f8e0f",
+          "publisher_version": "2.0"
+        },
+        "version_changed": false,
+        "added_count": 0,
+        "removed_count": 0,
+        "changed_count": 0,
+        "stamp_only_count": 0,
+        "diff_basis": "content_excluding_provenance_stamps",
+        "lifecycle_transitions": [],
+        "added_sample": [],
+        "removed_sample": []
+      },
+      {
+        "catalog_id": "csf-2",
+        "accepted_at": "2026-12-06T22:45:50.127Z",
+        "decision": "within_band",
+        "previous": {
+          "record_count": 106,
+          "normalized_sha256": "sha256:6d0ff72901e9aba8d1ca7c179d07ef24e36658adfd520361f0dbd8e64c3f8e0f",
+          "publisher_version": "2.0",
+          "accepted_at": "2026-12-03T09:12:43.255Z"
+        },
+        "current": {
+          "record_count": 106,
+          "normalized_sha256": "sha256:61d356ee0251b1ddc913e60e21ff0348e8eefd68fabfe2b050d9688d64be1477",
           "publisher_version": "2.0"
         },
         "version_changed": false,
@@ -1747,6 +1797,31 @@
         "lifecycle_transitions": [],
         "added_sample": [],
         "removed_sample": []
+      },
+      {
+        "catalog_id": "cui-policy",
+        "accepted_at": "2026-12-06T22:45:50.127Z",
+        "decision": "within_band",
+        "previous": {
+          "record_count": 129,
+          "normalized_sha256": "sha256:aaa321edc05064921f4d6f2368ef568c68af38569a4fc17396975b877897baf1",
+          "publisher_version": null,
+          "accepted_at": "2026-12-03T09:12:43.255Z"
+        },
+        "current": {
+          "record_count": 129,
+          "normalized_sha256": "sha256:7347b3770a90aa08e68043026af8cf58223b75f836e90de26106b37724331891",
+          "publisher_version": null
+        },
+        "version_changed": false,
+        "added_count": 0,
+        "removed_count": 0,
+        "changed_count": 126,
+        "stamp_only_count": 3,
+        "diff_basis": "content_excluding_provenance_stamps",
+        "lifecycle_transitions": [],
+        "added_sample": [],
+        "removed_sample": []
       }
     ],
     "dod-rai": [
@@ -2134,6 +2209,31 @@
         "current": {
           "record_count": 11,
           "normalized_sha256": "sha256:277a5ef1219a8b6bbdb1c0c9ac9a185ddaab6c6b2628d78ac585d1a63c02b3be",
+          "publisher_version": null
+        },
+        "version_changed": false,
+        "added_count": 0,
+        "removed_count": 0,
+        "changed_count": 0,
+        "stamp_only_count": 11,
+        "diff_basis": "content_excluding_provenance_stamps",
+        "lifecycle_transitions": [],
+        "added_sample": [],
+        "removed_sample": []
+      },
+      {
+        "catalog_id": "dod-rai",
+        "accepted_at": "2026-12-06T22:45:50.127Z",
+        "decision": "within_band",
+        "previous": {
+          "record_count": 11,
+          "normalized_sha256": "sha256:277a5ef1219a8b6bbdb1c0c9ac9a185ddaab6c6b2628d78ac585d1a63c02b3be",
+          "publisher_version": null,
+          "accepted_at": "2026-12-03T09:12:43.255Z"
+        },
+        "current": {
+          "record_count": 11,
+          "normalized_sha256": "sha256:556625bdcc3668bab4b67b058a98f8066cdb563fe1eb2e0a3d54da988bf7f0cc",
           "publisher_version": null
         },
         "version_changed": false,
@@ -2543,6 +2643,31 @@
         "lifecycle_transitions": [],
         "added_sample": [],
         "removed_sample": []
+      },
+      {
+        "catalog_id": "dod-zt",
+        "accepted_at": "2026-12-06T22:45:50.127Z",
+        "decision": "within_band",
+        "previous": {
+          "record_count": 320,
+          "normalized_sha256": "sha256:c5c8ad3358fb8f6631ea7525910a05aca4920da661d7f2ea1ad2d62f2e14bc4f",
+          "publisher_version": null,
+          "accepted_at": "2026-12-03T09:12:43.255Z"
+        },
+        "current": {
+          "record_count": 320,
+          "normalized_sha256": "sha256:817537882fbee135a35b217ea81629aaaed49eb406ed22cb7eaba4590fac703b",
+          "publisher_version": null
+        },
+        "version_changed": false,
+        "added_count": 0,
+        "removed_count": 0,
+        "changed_count": 0,
+        "stamp_only_count": 320,
+        "diff_basis": "content_excluding_provenance_stamps",
+        "lifecycle_transitions": [],
+        "added_sample": [],
+        "removed_sample": []
       }
     ],
     "fedramp-rev5": [
@@ -2930,6 +3055,31 @@
         "current": {
           "record_count": 4,
           "normalized_sha256": "sha256:216e4ba610c7fd0363054f2d783aba55ec0cf7ea2bb1d96676496169d4d91781",
+          "publisher_version": null
+        },
+        "version_changed": false,
+        "added_count": 0,
+        "removed_count": 0,
+        "changed_count": 0,
+        "stamp_only_count": 4,
+        "diff_basis": "content_excluding_provenance_stamps",
+        "lifecycle_transitions": [],
+        "added_sample": [],
+        "removed_sample": []
+      },
+      {
+        "catalog_id": "fedramp-rev5",
+        "accepted_at": "2026-12-06T22:45:50.127Z",
+        "decision": "within_band",
+        "previous": {
+          "record_count": 4,
+          "normalized_sha256": "sha256:216e4ba610c7fd0363054f2d783aba55ec0cf7ea2bb1d96676496169d4d91781",
+          "publisher_version": null,
+          "accepted_at": "2026-12-03T09:12:43.255Z"
+        },
+        "current": {
+          "record_count": 4,
+          "normalized_sha256": "sha256:f37486e234a75c5735c15c09f232d2e80be466e1cc4d27fee4a3b09e49e3467c",
           "publisher_version": null
         },
         "version_changed": false,
@@ -3472,6 +3622,31 @@
         "lifecycle_transitions": [],
         "added_sample": [],
         "removed_sample": []
+      },
+      {
+        "catalog_id": "fips-199",
+        "accepted_at": "2026-12-06T22:45:50.127Z",
+        "decision": "within_band",
+        "previous": {
+          "record_count": 3,
+          "normalized_sha256": "sha256:15d54559e623a1e9a0bde44d64e1907f571a15dfa5f553cebb83fc97cc82d4cc",
+          "publisher_version": null,
+          "accepted_at": "2026-12-03T09:12:43.255Z"
+        },
+        "current": {
+          "record_count": 3,
+          "normalized_sha256": "sha256:952939ffa38f27697eb942bedeb3f20310c13a99b97f5697293ed86587a47b6c",
+          "publisher_version": null
+        },
+        "version_changed": false,
+        "added_count": 0,
+        "removed_count": 0,
+        "changed_count": 0,
+        "stamp_only_count": 3,
+        "diff_basis": "content_excluding_provenance_stamps",
+        "lifecycle_transitions": [],
+        "added_sample": [],
+        "removed_sample": []
       }
     ],
     "fips-200": [
@@ -3859,6 +4034,31 @@
         "current": {
           "record_count": 17,
           "normalized_sha256": "sha256:902754ddf9b214bad6618ac28c74a4b876ae543bff28565193d49161df59ba3a",
+          "publisher_version": null
+        },
+        "version_changed": false,
+        "added_count": 0,
+        "removed_count": 0,
+        "changed_count": 0,
+        "stamp_only_count": 17,
+        "diff_basis": "content_excluding_provenance_stamps",
+        "lifecycle_transitions": [],
+        "added_sample": [],
+        "removed_sample": []
+      },
+      {
+        "catalog_id": "fips-200",
+        "accepted_at": "2026-12-06T22:45:50.127Z",
+        "decision": "within_band",
+        "previous": {
+          "record_count": 17,
+          "normalized_sha256": "sha256:902754ddf9b214bad6618ac28c74a4b876ae543bff28565193d49161df59ba3a",
+          "publisher_version": null,
+          "accepted_at": "2026-12-03T09:12:43.255Z"
+        },
+        "current": {
+          "record_count": 17,
+          "normalized_sha256": "sha256:d4c991aa513a08a7cdfd0c0a0ca052121ae234a9d42e1c46e7b2e3df6fad7351",
           "publisher_version": null
         },
         "version_changed": false,
@@ -4268,6 +4468,31 @@
         "lifecycle_transitions": [],
         "added_sample": [],
         "removed_sample": []
+      },
+      {
+        "catalog_id": "microsoft-zt-maturity",
+        "accepted_at": "2026-12-06T22:45:50.127Z",
+        "decision": "within_band",
+        "previous": {
+          "record_count": 62,
+          "normalized_sha256": "sha256:117f4e7ff54b011b1444260b564a1d6d8b0018f65f5d0defd2ad62d72487169a",
+          "publisher_version": null,
+          "accepted_at": "2026-12-03T09:12:43.255Z"
+        },
+        "current": {
+          "record_count": 62,
+          "normalized_sha256": "sha256:54ba7be5e37a9b1317f4ab3bc021c5119a9c633126d4ef668a3566ede29c5199",
+          "publisher_version": null
+        },
+        "version_changed": false,
+        "added_count": 0,
+        "removed_count": 0,
+        "changed_count": 0,
+        "stamp_only_count": 62,
+        "diff_basis": "content_excluding_provenance_stamps",
+        "lifecycle_transitions": [],
+        "added_sample": [],
+        "removed_sample": []
       }
     ],
     "mitre-attack": [
@@ -4540,6 +4765,31 @@
         "current": {
           "record_count": 867,
           "normalized_sha256": "sha256:55e99c4ed9a9961bfbe960266ddeba3f91bc1209d024af0580521f0bc5bf610e",
+          "publisher_version": "20.1"
+        },
+        "version_changed": false,
+        "added_count": 0,
+        "removed_count": 0,
+        "changed_count": 0,
+        "stamp_only_count": 867,
+        "diff_basis": "content_excluding_provenance_stamps",
+        "lifecycle_transitions": [],
+        "added_sample": [],
+        "removed_sample": []
+      },
+      {
+        "catalog_id": "mitre-attack",
+        "accepted_at": "2026-12-06T22:45:50.127Z",
+        "decision": "within_band",
+        "previous": {
+          "record_count": 867,
+          "normalized_sha256": "sha256:55e99c4ed9a9961bfbe960266ddeba3f91bc1209d024af0580521f0bc5bf610e",
+          "publisher_version": "20.1",
+          "accepted_at": "2026-12-03T09:12:43.255Z"
+        },
+        "current": {
+          "record_count": 867,
+          "normalized_sha256": "sha256:755c996c391e2cce033e76324227c037ca6e5531ad23b4062c2e6b9e72bfe715",
           "publisher_version": "20.1"
         },
         "version_changed": false,
@@ -4841,6 +5091,31 @@
         "lifecycle_transitions": [],
         "added_sample": [],
         "removed_sample": []
+      },
+      {
+        "catalog_id": "mitre-attack-ics",
+        "accepted_at": "2026-12-06T22:45:50.127Z",
+        "decision": "within_band",
+        "previous": {
+          "record_count": 127,
+          "normalized_sha256": "sha256:6107a9534367380e2d3790c660193cf92ce85f6bf175cb1f5bbe2cf00429b747",
+          "publisher_version": "20.1",
+          "accepted_at": "2026-12-03T09:12:43.255Z"
+        },
+        "current": {
+          "record_count": 127,
+          "normalized_sha256": "sha256:a3de14da8e2fe2e44853d35d2b9c0e35e9e084026fc9721f6ce109e515631a4e",
+          "publisher_version": "20.1"
+        },
+        "version_changed": false,
+        "added_count": 0,
+        "removed_count": 0,
+        "changed_count": 0,
+        "stamp_only_count": 127,
+        "diff_basis": "content_excluding_provenance_stamps",
+        "lifecycle_transitions": [],
+        "added_sample": [],
+        "removed_sample": []
       }
     ],
     "mitre-d3fend": [
@@ -5103,6 +5378,31 @@
         "current": {
           "record_count": 271,
           "normalized_sha256": "sha256:f1ce019e8905578e6b2df8b4c557ca17a52690b7cacde671490a99f6a1cfa6a4",
+          "publisher_version": "1.6.0"
+        },
+        "version_changed": false,
+        "added_count": 0,
+        "removed_count": 0,
+        "changed_count": 0,
+        "stamp_only_count": 271,
+        "diff_basis": "content_excluding_provenance_stamps",
+        "lifecycle_transitions": [],
+        "added_sample": [],
+        "removed_sample": []
+      },
+      {
+        "catalog_id": "mitre-d3fend",
+        "accepted_at": "2026-12-06T22:45:50.127Z",
+        "decision": "within_band",
+        "previous": {
+          "record_count": 271,
+          "normalized_sha256": "sha256:f1ce019e8905578e6b2df8b4c557ca17a52690b7cacde671490a99f6a1cfa6a4",
+          "publisher_version": "1.6.0",
+          "accepted_at": "2026-12-03T09:12:43.255Z"
+        },
+        "current": {
+          "record_count": 271,
+          "normalized_sha256": "sha256:21f1fa26545d38a368ae4c6e6fb5d19daf250a95cc8f2c445c4d2ef8a1b9e5dd",
           "publisher_version": "1.6.0"
         },
         "version_changed": false,
@@ -5501,6 +5801,31 @@
         "current": {
           "record_count": 7,
           "normalized_sha256": "sha256:bc33ac25fbb902b6287d025e42cac216b82106d1c57591f7ef7d4e9f864f88dc",
+          "publisher_version": null
+        },
+        "version_changed": false,
+        "added_count": 0,
+        "removed_count": 0,
+        "changed_count": 0,
+        "stamp_only_count": 7,
+        "diff_basis": "content_excluding_provenance_stamps",
+        "lifecycle_transitions": [],
+        "added_sample": [],
+        "removed_sample": []
+      },
+      {
+        "catalog_id": "nist-800-37",
+        "accepted_at": "2026-12-06T22:45:50.127Z",
+        "decision": "within_band",
+        "previous": {
+          "record_count": 7,
+          "normalized_sha256": "sha256:bc33ac25fbb902b6287d025e42cac216b82106d1c57591f7ef7d4e9f864f88dc",
+          "publisher_version": null,
+          "accepted_at": "2026-12-03T09:12:43.255Z"
+        },
+        "current": {
+          "record_count": 7,
+          "normalized_sha256": "sha256:a0acd7d99b8d568c324aa0196754c891a2b2b6ec176dbabe82f35e06cbba791d",
           "publisher_version": null
         },
         "version_changed": false,
@@ -5933,6 +6258,31 @@
         "lifecycle_transitions": [],
         "added_sample": [],
         "removed_sample": []
+      },
+      {
+        "catalog_id": "nist-800-53b",
+        "accepted_at": "2026-12-06T22:45:50.127Z",
+        "decision": "within_band",
+        "previous": {
+          "record_count": 4,
+          "normalized_sha256": "sha256:a015ee5d1d4a08413d16ec78be5b25871115df46b8d2ec473660b17fa6e49d26",
+          "publisher_version": null,
+          "accepted_at": "2026-12-03T09:12:43.255Z"
+        },
+        "current": {
+          "record_count": 4,
+          "normalized_sha256": "sha256:49592c75d31a972ba86b0a519a6edf4460dcfd1e15fbb3be58a4e8a9e068b2e6",
+          "publisher_version": null
+        },
+        "version_changed": false,
+        "added_count": 0,
+        "removed_count": 0,
+        "changed_count": 0,
+        "stamp_only_count": 4,
+        "diff_basis": "content_excluding_provenance_stamps",
+        "lifecycle_transitions": [],
+        "added_sample": [],
+        "removed_sample": []
       }
     ],
     "nist-ai-rmf": [
@@ -6320,6 +6670,31 @@
         "current": {
           "record_count": 72,
           "normalized_sha256": "sha256:60559a8455b65263dca0f2b4595934fc39a8ce38aafe58ab3980605905f52c68",
+          "publisher_version": null
+        },
+        "version_changed": false,
+        "added_count": 0,
+        "removed_count": 0,
+        "changed_count": 0,
+        "stamp_only_count": 72,
+        "diff_basis": "content_excluding_provenance_stamps",
+        "lifecycle_transitions": [],
+        "added_sample": [],
+        "removed_sample": []
+      },
+      {
+        "catalog_id": "nist-ai-rmf",
+        "accepted_at": "2026-12-06T22:45:50.127Z",
+        "decision": "within_band",
+        "previous": {
+          "record_count": 72,
+          "normalized_sha256": "sha256:60559a8455b65263dca0f2b4595934fc39a8ce38aafe58ab3980605905f52c68",
+          "publisher_version": null,
+          "accepted_at": "2026-12-03T09:12:43.255Z"
+        },
+        "current": {
+          "record_count": 72,
+          "normalized_sha256": "sha256:00008914abd903246abacd2ed8b5ac97e356bc60c4a97cec7f88f5617c071d08",
           "publisher_version": null
         },
         "version_changed": false,
@@ -6752,6 +7127,31 @@
         "lifecycle_transitions": [],
         "added_sample": [],
         "removed_sample": []
+      },
+      {
+        "catalog_id": "nist-iot-cybersecurity",
+        "accepted_at": "2026-12-06T22:45:50.127Z",
+        "decision": "within_band",
+        "previous": {
+          "record_count": 489,
+          "normalized_sha256": "sha256:cd4bc3bafecd0e657279e3bce21c8ad170f233c9315c18db8067eabb4626b082",
+          "publisher_version": null,
+          "accepted_at": "2026-12-03T09:12:43.255Z"
+        },
+        "current": {
+          "record_count": 489,
+          "normalized_sha256": "sha256:75f1c90f2994aa20f462ba66c562c1500b28b06cac90976945e353568e62686d",
+          "publisher_version": null
+        },
+        "version_changed": false,
+        "added_count": 0,
+        "removed_count": 0,
+        "changed_count": 0,
+        "stamp_only_count": 489,
+        "diff_basis": "content_excluding_provenance_stamps",
+        "lifecycle_transitions": [],
+        "added_sample": [],
+        "removed_sample": []
       }
     ],
     "nist-mobile-threats": [
@@ -7150,6 +7550,31 @@
         "lifecycle_transitions": [],
         "added_sample": [],
         "removed_sample": []
+      },
+      {
+        "catalog_id": "nist-mobile-threats",
+        "accepted_at": "2026-12-06T22:45:50.127Z",
+        "decision": "within_band",
+        "previous": {
+          "record_count": 268,
+          "normalized_sha256": "sha256:24c0f9d2725634c757a79f066764e0545093e3490de5dee08640e0299e97acf7",
+          "publisher_version": null,
+          "accepted_at": "2026-12-03T09:12:43.255Z"
+        },
+        "current": {
+          "record_count": 268,
+          "normalized_sha256": "sha256:9359f12fe24535f2dfb512e36b15be0012b2e760cf4eef93966bf21cfd455a29",
+          "publisher_version": null
+        },
+        "version_changed": false,
+        "added_count": 0,
+        "removed_count": 0,
+        "changed_count": 0,
+        "stamp_only_count": 268,
+        "diff_basis": "content_excluding_provenance_stamps",
+        "lifecycle_transitions": [],
+        "added_sample": [],
+        "removed_sample": []
       }
     ],
     "nist-ssdf": [
@@ -7537,6 +7962,31 @@
         "current": {
           "record_count": 42,
           "normalized_sha256": "sha256:25db5c93303a1149030e68b4097febb61da386be4a589e1b7ccd2549f889fe0f",
+          "publisher_version": "1.0.0"
+        },
+        "version_changed": false,
+        "added_count": 0,
+        "removed_count": 0,
+        "changed_count": 0,
+        "stamp_only_count": 42,
+        "diff_basis": "content_excluding_provenance_stamps",
+        "lifecycle_transitions": [],
+        "added_sample": [],
+        "removed_sample": []
+      },
+      {
+        "catalog_id": "nist-ssdf",
+        "accepted_at": "2026-12-06T22:45:50.127Z",
+        "decision": "within_band",
+        "previous": {
+          "record_count": 42,
+          "normalized_sha256": "sha256:25db5c93303a1149030e68b4097febb61da386be4a589e1b7ccd2549f889fe0f",
+          "publisher_version": "1.0.0",
+          "accepted_at": "2026-12-03T09:12:43.255Z"
+        },
+        "current": {
+          "record_count": 42,
+          "normalized_sha256": "sha256:5fbaabcd426ec67e2c13099ae62323546de4fbedb34b09881f517e65368734be",
           "publisher_version": "1.0.0"
         },
         "version_changed": false,
@@ -7992,6 +8442,31 @@
         "lifecycle_transitions": [],
         "added_sample": [],
         "removed_sample": []
+      },
+      {
+        "catalog_id": "nist-zt",
+        "accepted_at": "2026-12-06T22:45:50.127Z",
+        "decision": "within_band",
+        "previous": {
+          "record_count": 344,
+          "normalized_sha256": "sha256:575caefb308775f2609aabfbc45ad075b7532e504ffe7ba1c33303993895a3a7",
+          "publisher_version": null,
+          "accepted_at": "2026-12-03T09:12:43.255Z"
+        },
+        "current": {
+          "record_count": 344,
+          "normalized_sha256": "sha256:4ea1e2ccafbf83c72f74a41223ce1ed770b9b587097e2527c27de7aa1ee53411",
+          "publisher_version": null
+        },
+        "version_changed": false,
+        "added_count": 0,
+        "removed_count": 0,
+        "changed_count": 18,
+        "stamp_only_count": 326,
+        "diff_basis": "content_excluding_provenance_stamps",
+        "lifecycle_transitions": [],
+        "added_sample": [],
+        "removed_sample": []
       }
     ],
     "nist-800-171": [
@@ -8068,6 +8543,31 @@
         "added_count": 0,
         "removed_count": 0,
         "changed_count": 3,
+        "stamp_only_count": 0,
+        "diff_basis": "content_excluding_provenance_stamps",
+        "lifecycle_transitions": [],
+        "added_sample": [],
+        "removed_sample": []
+      },
+      {
+        "catalog_id": "nist-800-53",
+        "accepted_at": "2026-12-06T22:45:50.127Z",
+        "decision": "within_band",
+        "previous": {
+          "record_count": 1196,
+          "normalized_sha256": "sha256:853edf4c958e54aabb940b917553c4df57dfd8e8e944d494527dd21a74374046",
+          "publisher_version": "5.2.0",
+          "accepted_at": "2026-10-28T15:45:12.126Z"
+        },
+        "current": {
+          "record_count": 1196,
+          "normalized_sha256": "sha256:8ce67d08403e6fbe24769df9ebfa6e1671d33d711bbc953baccdeeac23ecd0d4",
+          "publisher_version": "5.2.0"
+        },
+        "version_changed": false,
+        "added_count": 0,
+        "removed_count": 0,
+        "changed_count": 284,
         "stamp_only_count": 0,
         "diff_basis": "content_excluding_provenance_stamps",
         "lifecycle_transitions": [],

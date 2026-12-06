@@ -91,7 +91,7 @@ test("worksheet setup keeps its required fields reachable and rebuilds after a c
   const preview = page.locator(".template-document-preview");
   const checkFirstField = async () => {
     await expect(catalog).toBeInViewport({ ratio: 1 });
-    const labelTop = await catalog.evaluate((element) => element.labels[0].getBoundingClientRect().top);
+    const labelTop = await catalog.evaluate((element) => element.closest("label")?.getBoundingClientRect().top ?? -1);
     const headerBottom = await page.locator(".site-header").evaluate((element) => element.getBoundingClientRect().bottom);
     expect(labelTop).toBeGreaterThanOrEqual(headerBottom);
   };

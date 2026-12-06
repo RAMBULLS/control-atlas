@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { IconBolt, IconBook2, IconCompass, IconExternalLink, IconInfoCircle } from "@tabler/icons-react";
 
 import { displayNameFor } from "../../app/display-names.mjs";
@@ -70,6 +70,49 @@ function RecordNotFound(props: {
   );
 }
 
+function RecordTitleActions({ primary, secondary, getUrl }: {
+  primary: ReactNode;
+  secondary?: ReactNode;
+  getUrl: () => string;
+}) {
+  const [status, setStatus] = useState<"idle" | "copied" | "error">("idle");
+  useEffect(() => {
+    if (status !== "copied") return;
+    const timer = setTimeout(() => setStatus("idle"), 1800);
+    return () => clearTimeout(timer);
+  }, [status]);
+
+  const copyLink = (
+    <Button onClick={async () => {
+      try {
+        const copied = await copyText(getUrl());
+        setStatus(copied ? "copied" : "error");
+      } catch {
+        setStatus("error");
+      }
+    }} type="button" variant="secondary">{status === "copied" ? "Link copied" : "Copy link"}</Button>
+  );
+  return (
+    <div className="record-title-actions" data-route-primary-support="true">
+      {primary}
+      {secondary ? (
+        <details className="record-actions-menu" onKeyDown={(event) => {
+          if (event.key !== "Escape" || !event.currentTarget.open) return;
+          event.preventDefault();
+          event.currentTarget.open = false;
+          event.currentTarget.querySelector<HTMLElement>("summary")?.focus();
+        }}>
+          <summary>More actions</summary>
+          <div className="record-actions-popover">{secondary}{copyLink}</div>
+        </details>
+      ) : copyLink}
+      <span aria-live="polite" className={status === "error" ? "support-meta" : "visually-hidden"}>
+        {status === "copied" ? "Link copied" : status === "error" ? "Copy failed. Use your browser’s share menu." : ""}
+      </span>
+    </div>
+  );
+}
+
 export function ObjectDetailPage(props: {
   bundle: RuntimeBundle;
   contextUnavailable?: boolean;
@@ -83,13 +126,7 @@ export function ObjectDetailPage(props: {
   const node = bundle.runtime.getNode(state.node);
   const document = bundle.runtime.getLibraryDocument(state.node);
   const RECORD_GROUP_SAMPLE = 5;
-  const [shareStatus, setShareStatus] = useState<"idle" | "copied" | "error">("idle");
-  const shareTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const sidebarRef = useRef<HTMLElement | null>(null);
-  useEffect(() => {
-    setShareStatus("idle");
-    return () => { if (shareTimer.current) clearTimeout(shareTimer.current); };
-  }, [state.node]);
 
   // A retired record keeps its data but not its page: send the old URL to the
   // destination that does the job, replacing history so Back is not trapped.
@@ -288,6 +325,7 @@ export function ObjectDetailPage(props: {
     connectionCount: connectionGroups.reduce((total, group) => total + group.items.length, 0)
       + selectionSections.reduce((total: number, entry: { items: unknown[] }) => total + entry.items.length, 0),
   });
+  const atlasDestination = { view: "atlas-map" as const, patch: { node: node.id } };
   const canonicalRecordUrl = () => `${window.location.origin}${window.location.pathname}${serializeHashUrl(
     normalizeViewState("library-detail", { view: "library-detail", node: document.id }),
   )}`;
@@ -336,24 +374,18 @@ export function ObjectDetailPage(props: {
             </p> : null}
           </div>
           <TaxonomyContext onNavigate={onNavigate} showProvenance={false} tags={governedTaxonomyTags} />
-          <div className="record-title-actions" data-route-primary-support="true">
-            {officialSource.url ? <ButtonLink className="normal-case font-medium tracking-normal" href={officialSource.url} rel="noopener noreferrer" target="_blank" variant="primary">
-              {claimOrigin === "atlas_editorial" ? "View Atlas source" : officialSourceActionLabel(officialSource)}
-            </ButtonLink> : null}
-            {actions.atlas.header ? <AppLink className="normal-case font-medium tracking-normal" onNavigate={onNavigate} patch={{ node: node.id }} variant="secondary" view="atlas-map">See connections</AppLink> : null}
-            <details className="record-actions-menu" onKeyDown={(event) => {
-              if (event.key !== "Escape" || !event.currentTarget.open) return;
-              event.preventDefault(); event.currentTarget.open = false;
-              event.currentTarget.querySelector<HTMLElement>("summary")?.focus();
-            }}>
-              <summary>More actions</summary>
-              <div className="record-actions-popover">
-                {actions.compare ? <AppLink onNavigate={onNavigate} patch={{ crosswalk: "relationships", intent: "item-mapping", items: document.item_id, source: document.catalog_id }} variant="secondary" view="matrix">Compare frameworks</AppLink> : null}
-                {actions.templateFramework ? <AppLink onNavigate={onNavigate} patch={{ framework: actions.templateFramework }} variant="secondary" view="templates">Choose a template</AppLink> : null}
-                <Button onClick={() => { void copyText(canonicalRecordUrl()); }} type="button" variant="secondary">Copy link</Button>
-              </div>
-            </details>
-          </div>
+          <RecordTitleActions getUrl={canonicalRecordUrl} key={document.id}
+            primary={<>
+              {officialSource.url ? <ButtonLink className="normal-case font-medium tracking-normal" href={officialSource.url} rel="noopener noreferrer" target="_blank" variant="primary">
+                {claimOrigin === "atlas_editorial" ? "View Atlas source" : officialSourceActionLabel(officialSource)}
+              </ButtonLink> : null}
+              {actions.atlas.header ? <AppLink className="normal-case font-medium tracking-normal" onNavigate={onNavigate} variant="secondary" {...atlasDestination}>See connections</AppLink> : null}
+            </>}
+            secondary={actions.compare || actions.templateFramework ? <>
+              {actions.compare ? <AppLink onNavigate={onNavigate} patch={{ crosswalk: "relationships", intent: "item-mapping", items: document.item_id, source: document.catalog_id }} variant="secondary" view="matrix">Compare this record</AppLink> : null}
+              {actions.templateFramework ? <AppLink onNavigate={onNavigate} patch={{ framework: actions.templateFramework }} variant="secondary" view="templates">Choose a template</AppLink> : null}
+            </> : null}
+          />
         </header>
 
         <article className="record-template-main">
@@ -368,10 +400,6 @@ export function ObjectDetailPage(props: {
             <section className="record-context-note" aria-labelledby="cci-context-heading">
               <h2 id="cci-context-heading">Start here</h2>
               <p>CCI records deliberately publish a concise requirement, not an implementation procedure. Read the official requirement below, then use its evidence-backed related records to find the applicable STIG, SRG, or control material.</p>
-              <div className="card-actions">
-                <AppLink onNavigate={onNavigate} patch={{ node: node.id }} variant="secondary" view="atlas-map">Explore connections</AppLink>
-                {actions.compare ? <AppLink onNavigate={onNavigate} patch={{ crosswalk: "relationships", intent: "item-mapping", items: document.item_id, source: document.catalog_id }} variant="secondary" view="matrix">Compare this CCI</AppLink> : null}
-              </div>
             </section>
           ) : null}
           {isTechnicalRule && overviewFields.length ? <div id="section-overview">
@@ -404,7 +432,7 @@ export function ObjectDetailPage(props: {
             <ul>{entry.items.slice(0, 25).map((target: any) => <li key={target.id}>
               <AppLink onNavigate={onNavigate} patch={{ node: target.id }} view="library-detail">{selectionItemLabel(target)}</AppLink>
             </li>)}</ul>
-            {entry.items.length > 25 ? <AppLink onNavigate={onNavigate} patch={{ node: node.id }} view="atlas-map">{`+${entry.items.length - 25} more — Explore in Atlas`}</AppLink> : null}
+            {entry.items.length > 25 ? <p className="record-connections-overflow">{entry.items.length - 25} more in Atlas</p> : null}
           </section>)}
           {showChildInventory ? <section className="record-child-inventory" data-record-section="child-inventory" id="section-children">
             <div className="section-header"><div><h2>{childHeading}</h2><p>Objects published directly beneath this record.</p></div>
@@ -413,7 +441,7 @@ export function ObjectDetailPage(props: {
             <ul>{structuralChildren.slice(0, 25).map((child: any) => <li key={child.id}>
               <AppLink onNavigate={onNavigate} patch={{ node: child.id }} view="library-detail">{recordDisplayTitle(child)}</AppLink>
             </li>)}</ul>
-            {structuralChildren.length > 25 ? <AppLink onNavigate={onNavigate} patch={{ node: node.id }} view="atlas-map">Browse all contents in Atlas</AppLink> : null}
+            {structuralChildren.length > 25 ? <p className="record-connections-overflow">{structuralChildren.length - 25} more in Atlas</p> : null}
           </section> : null}
           {bundle.recordContextReady === false || (bundle.recordContextReady === undefined && bundle.sourcesReady === false) ? (
             <section className="record-connections" data-record-section="related-records" id="section-related-records">
@@ -470,7 +498,7 @@ export function ObjectDetailPage(props: {
                           </details>
                         </li>;
                       })}</ul>
-                      {overflow > 0 ? <AppLink className="record-connections-overflow" onNavigate={onNavigate} patch={{ node: node.id }} view="atlas-map">+{overflow} more — Explore in Atlas</AppLink> : null}
+                      {overflow > 0 ? <p className="record-connections-overflow">{overflow} more in Atlas</p> : null}
                     </section>
                   );
                   return group.treatment === RELATIONSHIP_TREATMENTS.COLLAPSE ? <details className="record-relationship-disclosure" data-record-connection-group={`${group.catalogId}:${group.relationshipType}`} key={`${group.catalogId}:${group.relationshipType}`}>
@@ -479,7 +507,6 @@ export function ObjectDetailPage(props: {
                 })}
               </div>
               {governedConnectionGroups.some((group) => group.treatment === RELATIONSHIP_TREATMENTS.ATLAS_ONLY) ? <p className="support-meta">Additional valid connections are available in Atlas.</p> : null}
-              <AppLink className="record-connections-explore" onNavigate={onNavigate} patch={{ node: node.id }} view="atlas-map">Explore all connections in Atlas</AppLink>
             </section>
           ) : null}
         </article>
@@ -527,21 +554,9 @@ export function ObjectDetailPage(props: {
           </RecordRailSection> : null}
           <RecordRailSection accent icon={<IconBolt size={20} />} id="do-more" key={`${node.id}:actions`} title="Do more">
             <ul className="record-rail-nav-list">
-              <li><AppLink onNavigate={onNavigate} patch={{ node: node.id }} view="atlas-map">View in Atlas</AppLink></li>
-              {actions.compare ? <li><AppLink onNavigate={onNavigate} patch={{ crosswalk: "relationships", intent: "item-mapping", items: document.item_id, source: document.catalog_id }} view="matrix">Compare this record</AppLink></li> : null}
-              <li><button onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText(canonicalRecordUrl());
-                  setShareStatus("copied");
-                  if (shareTimer.current) clearTimeout(shareTimer.current);
-                  shareTimer.current = setTimeout(() => setShareStatus("idle"), 1800);
-                } catch { setShareStatus("error"); }
-              }} type="button">{shareStatus === "copied" ? "Link copied" : "Share this record"}</button></li>
+              {actions.atlas.rail ? <li><AppLink onNavigate={onNavigate} {...atlasDestination}>View in Atlas</AppLink></li> : null}
               <li><a href="https://github.com/rambulls/control-atlas/issues/new?template=report-broken-link.yml" rel="noopener noreferrer" target="_blank">Report an issue <IconExternalLink aria-hidden="true" size={13} /></a></li>
             </ul>
-            <span aria-live="polite" className={shareStatus === "error" ? "support-meta" : "visually-hidden"}>
-              {shareStatus === "copied" ? "Link copied" : shareStatus === "error" ? "Copy failed. Use your browser’s share menu." : ""}
-            </span>
           </RecordRailSection>
         </aside>
       </div>

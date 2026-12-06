@@ -463,12 +463,12 @@ test('concise DISA CCI records orient the user before the publisher requirement'
   const sourceExcerpt = detail.indexOf('data-record-source-identity');
   assert.ok(startHere >= 0, 'CCI records need an explicit source-first orientation');
   assert.ok(sourceExcerpt > startHere, 'CCI orientation must appear before the terse publisher requirement');
-  assert.match(detail, /Explore connections/);
-  assert.match(detail, /Compare this CCI/);
+  assert.match(detail, />See connections</);
+  assert.match(detail, />Compare this record</);
   assert.match(publishedText, /props\.kind === "references"/);
   assert.match(detail, />Related records</);
   assert.match(detail, />Source evidence</);
-  assert.match(detail, /Explore all connections in Atlas/);
+  assert.doesNotMatch(detail, /Explore all connections in Atlas|Compare this CCI/);
 });
 
 test('Catalog controls stay anchored to the records section', () => {

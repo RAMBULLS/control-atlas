@@ -97,7 +97,7 @@ test("an organization reached through a tool is not falsely called the material'
   const text = formatPlainLanguageProvenance(derived);
   assert.equal(text, "eMASS is operated by DISA.");
   assert.doesNotMatch(text, /publishes this material/);
-  assert.equal(buildExploreRelatedPivots({ tags: [derived] })[0].label, "More about DISA");
+  assert.deepEqual(buildExploreRelatedPivots({ tags: [derived] }), []);
 });
 
 test("missing evidence does not produce a generic publisher or applicability claim", () => {
@@ -119,14 +119,22 @@ test("direct explanations name the evidence without internal terminology", () =>
   }
 });
 
-test("discovery pivots retain stable single- and cross-dimension filters", () => {
+test("record discovery pivots add combinations and relationship jumps to the header tags", () => {
   const result = buildExploreRelatedPivots({ tags: recordTags(), connectionGroups: [
     { catalogId: "disa-cci", label: "DISA CCI", items: [{ nodeId: "disa-cci:CCI-000185" }] },
   ] });
-  assert.equal(result.length, 5);
+  assert.equal(result.length, 2);
   assert.deepEqual(result.find((pivot) => pivot.label === "Server operating system content")?.patch?.tags, ["asset.server", "technology.operating-system"]);
   assert.equal(result.find((pivot) => pivot.label === "Related CCIs")?.href, "#section-related-records");
-  assert.ok(result.every((pivot) => pivot.patch?.tags?.length || pivot.href));
+  assert.ok(result.every((pivot) => pivot.patch?.tags?.length === 2 || pivot.href));
+});
+
+test("different catalogs in one section share one relationship jump", () => {
+  const result = buildExploreRelatedPivots({ connectionGroups: [
+    { catalogId: "disa-cci", label: "DISA CCI", items: [{ nodeId: "disa-cci:CCI-000185" }] },
+    { catalogId: "nist-zt", label: "NIST Zero Trust", items: [{ nodeId: "nist-zt:SP180035-E3B1" }] },
+  ] });
+  assert.deepEqual(result, [{ key: "related-records", label: "Related records", href: "#section-related-records" }]);
 });
 
 test("empty relationship groups cannot manufacture a related-record jump", () => {

@@ -140,12 +140,6 @@ export function buildExploreRelatedPivots(input: {
   const tags = extractOrderedRecordDiscoveryTags(input.tags);
   const pivots: ExploreRelatedPivot[] = [];
   const first = (kind: string) => tags.find((tag) => tag.kind === kind);
-  const add = (tag: GovernedTaxonomyTag | undefined, label: (tag: GovernedTaxonomyTag) => string) => {
-    if (tag) pivots.push({ key: tag.id, label: label(tag), patch: { tags: [tag.id] } });
-  };
-  add(first("organization"), (tag) => `${isDerived(tag) ? "More about" : "More from"} ${tag.label}`);
-  add(first("program"), (tag) => `More from ${tag.label}`);
-  add(first("product") || first("vendor_brand"), (tag) => `Other ${tag.label} content`);
   const asset = first("asset_class");
   const technology = first("technology");
   if (asset && technology) {
@@ -154,20 +148,17 @@ export function buildExploreRelatedPivots(input: {
       label: `${asset.label} ${technology.label.toLowerCase()} content`,
       patch: { tags: [asset.id, technology.id] },
     });
-  } else {
-    add(asset || technology, (tag) => `${tag.label} content`);
   }
-  const seenCatalogs = new Set<string>();
-  for (const group of input.connectionGroups || []) {
-    if (pivots.length >= 5) break;
-    if (!group.items?.length || seenCatalogs.has(group.catalogId)) continue;
-    seenCatalogs.add(group.catalogId);
+  const groups = (input.connectionGroups || []).filter((group) => group.items?.length);
+  const [firstGroup] = groups;
+  if (firstGroup) {
+    const sameCatalog = groups.every((group) => group.catalogId === firstGroup.catalogId);
+    const catalogLabel = firstGroup.catalogId === "disa-cci" ? "CCIs" : firstGroup.label;
     pivots.push({
-      key: `related:${group.catalogId}`,
-      label: group.catalogId === "disa-cci" ? "Related CCIs" : `Related ${group.label}`,
+      key: "related-records",
+      label: sameCatalog ? `Related ${catalogLabel}` : "Related records",
       href: "#section-related-records",
     });
   }
-  if (pivots.length < 5) add(first("domain") || first("framework"), (tag) => `Other ${tag.label} content`);
-  return pivots.slice(0, 5);
+  return pivots;
 }

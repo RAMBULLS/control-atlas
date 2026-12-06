@@ -19,7 +19,9 @@ Control Atlas adapts **Orbital Archive No. 01 v1.8.0** as its visual and interac
 
 Canonical values live in `styles/tokens.css`. Components consume semantic `--ca-*` aliases; route CSS must not introduce palette literals.
 
-The desktop record sidebar uses the 260–300 px range defined by `--ca-record-rail-min` and `--ca-record-rail-max`. It stays in view only when the full panel fits beneath the header. In the stacked layout, the sidebar follows the main record.
+Filters use the 17.5rem workspace facet rail. The desktop record sidebar uses the 260–300 px range defined by `--ca-record-rail-min` and `--ca-record-rail-max`. It stays in view only when the full panel fits beneath the header. At 900px and below, the sidebar follows the main record. This breakpoint gives the record enough room for its text and actions and also controls the initial disclosure state.
+
+Guide and About contents use the 200px editorial width. The template summary starts at 20rem beside the form and follows it below 1024px. The desktop Atlas inspector uses a 340px width. Its 12px insets use the spacing scale, and its 80px height allowance leaves room for the surrounding map controls.
 
 ## Information Depth
 

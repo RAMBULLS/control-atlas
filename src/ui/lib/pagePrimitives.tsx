@@ -49,21 +49,26 @@ function copyTextWithSelection(value: string) {
   area.style.position = "fixed";
   area.style.opacity = "0";
   document.body.appendChild(area);
-  area.select();
-  document.execCommand("copy");
-  area.remove();
+  const previousFocus = document.activeElement;
+  try {
+    area.select();
+    return document.execCommand("copy");
+  } finally {
+    area.remove();
+    if (previousFocus instanceof HTMLElement && document.activeElement !== previousFocus) previousFocus.focus();
+  }
 }
 
 export async function copyText(value: string) {
   if (navigator.clipboard?.writeText) {
     try {
       await navigator.clipboard.writeText(value);
-      return;
+      return true;
     } catch {
       // Clipboard permissions can be denied in otherwise supported browsers.
     }
   }
-  copyTextWithSelection(value);
+  return copyTextWithSelection(value);
 }
 
 export function downloadBlobFile(

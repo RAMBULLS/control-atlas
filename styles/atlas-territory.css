@@ -59,8 +59,8 @@
 .atl-pop--help { top: 100%; right: 16px; width: min(330px, calc(100% - 32px)); }
 .atl-pop--other { right: 12px; bottom: 64px; width: min(300px, calc(100% - 24px)); }
 
-.atl-inspector { position: absolute; z-index: 4; top: 12px; right: 12px; width: 340px; max-height: calc(100% - 80px); overflow: auto; border: 1px solid var(--atl-border-strong); border-radius: 14px; background: color-mix(in srgb, var(--atl-raised) 100%, transparent); box-shadow: 0 18px 44px var(--atl-shadow); }
-.atl-inspector__close { position: absolute; top: 6px; right: 6px; width: 44px; padding: 0 !important; justify-content: center; font-size: 22px; line-height: 1; border: 0 !important; background: transparent !important; }
+.atl-inspector { position: absolute; z-index: 4; top: var(--ca-space-3); right: var(--ca-space-3); width: var(--ca-atlas-inspector-width); max-height: calc(100% - 80px); overflow: auto; border: 1px solid var(--atl-border-strong); border-radius: 14px; background: color-mix(in srgb, var(--atl-raised) 100%, transparent); box-shadow: 0 18px 44px var(--atl-shadow); }
+.atl-inspector__close { position: absolute; top: 6px; right: 6px; width: var(--ca-touch-target); padding: 0 !important; justify-content: center; font-size: 22px; line-height: 1; border: 0 !important; background: transparent !important; }
 .atl-card { padding: 16px 18px 18px; }
 .atl-card h2 { margin: 2px 40px 8px 0; font-family: var(--ca-font-display, inherit); font-size: 1.4rem; line-height: 1.15; overflow-wrap: anywhere; }
 .atl-card p { margin: 0 0 10px; font-size: 0.92rem; line-height: 1.45; }

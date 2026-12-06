@@ -58,7 +58,7 @@ test("record actions preserve durable context across features", async ({ page })
   await open(page, "/#/record/nist-800-53/AC-2");
   await page.locator(".record-actions-menu summary").click();
   await expect(page.locator(".record-actions-menu")).toHaveAttribute("open", "");
-  await page.locator(".record-actions-popover").getByRole("link", { name: "Compare frameworks", exact: true }).click();
+  await page.locator(".record-actions-popover").getByRole("link", { name: "Compare this record", exact: true }).click();
   await expect(page).toHaveURL(/#\/compare(?:\/relationships)?\?.*(source=nist-800-53.*items=AC-2|items=AC-2.*source=nist-800-53)/);
 });
 

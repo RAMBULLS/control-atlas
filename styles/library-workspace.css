@@ -538,6 +538,12 @@
   border: 0;
 }
 
+.workspace-facet-count-scope {
+  margin: 0 0 var(--ca-space-1);
+  color: var(--ca-text-muted);
+  font-size: 0.72rem;
+}
+
 .workspace-boolean-facet {
   display: flex;
   align-items: center;

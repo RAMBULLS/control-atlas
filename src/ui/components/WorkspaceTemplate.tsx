@@ -8,6 +8,7 @@ import {
   type FormEvent,
   type ReactNode,
   useEffect,
+  useId,
   useRef,
   useState,
 } from "react";
@@ -89,8 +90,10 @@ export function CheckboxFacet(props: {
   value: string;
   onChange: (value: string) => void;
   defaultOpen?: boolean;
+  countScope?: string;
 }) {
   const selected = props.options.find((option) => option.value === props.value);
+  const countIdPrefix = useId();
 
   return (
     <details
@@ -107,21 +110,24 @@ export function CheckboxFacet(props: {
           repeating the summary put the same text in the accessibility tree
           twice and made "Content kind" an ambiguous target. */}
       <fieldset aria-label={props.label}>
-        {props.options.map((option) => (
-          <label key={option.value}>
-            <input
-              checked={props.value === option.value}
-              onChange={(event) => props.onChange(event.target.checked ? option.value : "")}
-              type="checkbox"
-            />
-            <span>{option.label}</span>
-            {typeof option.count === "number" ? (
-              <small aria-hidden="true">
-                {option.count.toLocaleString()}
-              </small>
-            ) : null}
-          </label>
-        ))}
+        {props.countScope ? <p className="workspace-facet-count-scope">Record totals {props.countScope}</p> : null}
+        {props.options.map((option) => {
+          const count = option.count?.toLocaleString();
+          const countId = props.countScope && count !== undefined ? `${countIdPrefix}-${option.value}` : undefined;
+          return (
+            <label key={option.value}>
+              <input
+                aria-describedby={countId}
+                checked={props.value === option.value}
+                onChange={(event) => props.onChange(event.target.checked ? option.value : "")}
+                type="checkbox"
+              />
+              <span>{option.label}</span>
+              {count !== undefined ? <small aria-hidden="true">{count}</small> : null}
+              {countId ? <span hidden id={countId}>{count} records {props.countScope}</span> : null}
+            </label>
+          );
+        })}
       </fieldset>
     </details>
   );

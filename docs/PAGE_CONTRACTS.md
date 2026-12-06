@@ -29,6 +29,8 @@ Journeys, the map and source changes are computed once at build time (`src/share
 
 Library and Resources share search, visible desktop facets, a compact responsive filter drawer, result count, sorting, and incrementally rendered results. Empty search presents useful browse choices rather than the full corpus.
 
+The Library Area filter labels its record totals as covering the full Library. The results bar reports the current query and selected filters.
+
 Library search semantics (`src/app/runtime.mjs`): every word typed must appear somewhere in a record's identifier, title, family, publication name, publisher or official text. An exact identifier, including spaced or zero-padded notation such as `ac 2` or `wn19 dc 000290`, resolves first. Identifier notation is tried before the query's own words, but it is only an aid: if it finds nothing, the search retries with the words as typed, so a query about a product and version (`windows server 2019`, `red hat 8`, `sp 800-53`) never becomes an empty page because it resembled an identifier. Bare numbers match whole numbers only. A query that contains the name of a publication (its governed source name) ranks that publication's records first. A genuine zero says so, keeps the query, and offers only recovery options counted against the real index: dropping one word, or clearing filters.
 
 When a Library search returns no records, the reader can also follow a labeled link to a working file or service that matches a verified search phrase. Show the link only when that destination is available in the current registry. Keep the original query in the Library results history. Global search shows the same verified destinations alongside its existing results.

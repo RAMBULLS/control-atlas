@@ -158,7 +158,8 @@ test("DISA rule and benchmark expose native identity, release, and inventory fac
   // move behind the owner's requested disclosure rather than disappearing.
   const about = page.locator('[data-rail-section="about-this-record"]');
   const publication = page.locator('[data-rail-section="in-this-publication"]');
-  await expect(publication.locator(".record-rail-publication-name")).toContainText(/STIG/i);
+  await expect(publication.locator(".record-rail-publication-name"))
+    .toHaveText("VMware vSphere 7.0 vCenter Appliance PostgreSQL Security Technical Implementation Guide");
   const version = publication.locator("dl > div").filter({ has: page.getByText("Version", { exact: true }) });
   await expect(version.locator("dt")).toBeVisible();
   await expect(version.locator("dd")).not.toBeEmpty();
@@ -269,7 +270,8 @@ test("finding cleanup trims repetition without removing tags, source facts, or t
     ]);
     const publication = page.locator('[data-rail-section="in-this-publication"]');
     if (width <= 768) await publication.locator(":scope > summary").press("Enter");
-    await expect(publication.locator(".record-rail-publication-name")).toContainText(/Microsoft Windows Server 2019.*STIG/);
+    await expect(publication.locator(".record-rail-publication-name"))
+      .toHaveText("Microsoft Windows Server 2019 Security Technical Implementation Guide");
     await expect(publication.locator("dt")).toHaveText(["Version", "Status"]);
     const details = about.locator("[data-record-source-details]");
     await expect(details).not.toHaveAttribute("open", "");

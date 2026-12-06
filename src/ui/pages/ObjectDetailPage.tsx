@@ -312,8 +312,7 @@ export function ObjectDetailPage(props: {
   // findings). Showing it elsewhere presented an ingestion timestamp as a
   // publisher-declared date on records the publisher never dated.
   const showsBenchmarkFacts = presentation.metadata_facts.includes("benchmark_status_date");
-  const publicationLabel = String(benchmarkTitle || node.metadata?.benchmark_short_title || sourcePublicationName)
-    .replace(/Security Technical Implementation Guide/g, "STIG");
+  const publicationLabel = String(benchmarkTitle || node.metadata?.benchmark_short_title || sourcePublicationName);
   const benchmarkParent = [...displayPath].reverse().find((entry) => entry.node_type === "benchmark" && bundle.runtime.getNode(entry.id));
   const publicationScope = { catalog: document.catalog_id, ...(benchmarkTitle && family ? { family } : {}) };
   const benchmarkRules = stigBenchmarkFamily ? { catalog: document.catalog_id, family: stigBenchmarkFamily, browseAll: "true" } : null;

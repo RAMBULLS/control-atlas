@@ -18,6 +18,19 @@ export function comparisonScopeAllowed(scope, intent) {
   return intent === "item-mapping" || scope === (intent || "frameworks");
 }
 
+export function comparisonExcerptFor(node) {
+  const metadata = node?.metadata;
+  // Rev. 2 identifies requirements by number alone. Keep context in the
+  // compact comparison artifact without copying every record's full text.
+  if (metadata?.catalog_id !== "nist-800-171-rev2" ||
+      (metadata.title && metadata.title !== metadata.item_id)) return "";
+  if (typeof metadata.comparison_excerpt === "string") return metadata.comparison_excerpt;
+  const text = typeof metadata.description === "string" ? metadata.description.replace(/\s+/g, " ").trim() : "";
+  if (text.length <= 120) return text;
+  const end = text.lastIndexOf(" ", 119);
+  return `${text.slice(0, end > 0 ? end : 119)}…`;
+}
+
 // Reversing columns does not reverse the publisher's assertion. These are
 // display predicates only; every result also retains the native endpoints,
 // predicate, qualifiers and source locators for inspection/export.

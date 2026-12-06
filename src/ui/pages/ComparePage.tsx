@@ -313,7 +313,7 @@ function TargetItem({
   target: any;
 } & Omit<ComponentProps<"li">, "className" | "children">) {
   // A title that only repeats the identifier (every CCI) is not shown twice.
-  const title = target.to_title && target.to_title !== target.to_item_id ? target.to_title : "";
+  const context = target.to_title && target.to_title !== target.to_item_id ? target.to_title : target.to_excerpt;
   return (
     <li className="target-mapping-item" {...listItem}>
       <div>
@@ -327,7 +327,7 @@ function TargetItem({
             </span>
           ) : null}
         </span>
-        {title ? <span className="target-item-title">{title}</span> : null}
+        {context ? <span className="target-item-title">{context}</span> : null}
       </div>
     </li>
   );

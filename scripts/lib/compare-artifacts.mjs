@@ -1,6 +1,6 @@
 import { isComparisonRecord, projectComparisonRecord } from "../../src/shared/content-comparison.mjs";
 import { createHash } from "node:crypto";
-import { comparisonPairKey, comparisonScopeForNodes } from "../../src/shared/compare-scope.mjs";
+import { comparisonExcerptFor, comparisonPairKey, comparisonScopeForNodes } from "../../src/shared/compare-scope.mjs";
 import { isBaselineSelection, isComparisonCapableEdge, mappingSourceIdsForEdge } from "../../src/shared/compare-capability.mjs";
 
 // A transport budget, not a result cap. Every published relationship is retained.
@@ -11,10 +11,12 @@ const sortById = (values) => values.sort((a, b) => a.id.localeCompare(b.id));
 
 function compactNode(node) {
   const metadata = node.metadata || {};
+  const excerpt = comparisonExcerptFor(node);
   return {
     id: node.id, node_type: node.node_type, label: node.label, source_id: node.source_id,
     metadata: { catalog_id: metadata.catalog_id, item_id: metadata.item_id,
-      title: metadata.title, taxonomy_tags: metadata.taxonomy_tags || [] },
+      title: metadata.title, taxonomy_tags: metadata.taxonomy_tags || [],
+      ...(excerpt ? { comparison_excerpt: excerpt } : {}) },
   };
 }
 

@@ -4187,7 +4187,7 @@ a:focus-visible {
 
 .compare-table-scroll .detail-table thead th {
   position: sticky;
-  top: var(--ca-header-safe-offset, 0);
+  top: var(--ca-header-height, 0);
   z-index: 1;
   background: var(--ca-surface);
 }

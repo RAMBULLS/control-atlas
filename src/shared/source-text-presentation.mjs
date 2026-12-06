@@ -49,6 +49,19 @@ function makeParagraph(start, end) {
   return start < end ? { kind: "paragraph", start, end } : null;
 }
 
+/** Project verified publisher parts onto their original text without changing it. */
+export function buildExactSourceListPresentation(text, parts) {
+  if (parts.length < 2 || parts.some((part) => !part) || parts.join(" ") !== text) return null;
+  let offset = 0;
+  const items = parts.map((part) => {
+    const start = offset;
+    const end = start + part.length;
+    offset = end + 1;
+    return { start, end };
+  });
+  return { version: STRUCTURED_CONTENT_VERSION, blocks: [{ kind: "list", ordered: false, items }] };
+}
+
 function inlineCommandPresentation(text) {
   const match = INLINE_COMMAND.exec(text);
   if (!match || match.index === undefined) return null;

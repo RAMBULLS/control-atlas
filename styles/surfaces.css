@@ -4767,16 +4767,9 @@ a:focus-visible {
 }
 
 .record-connections-overflow {
-  display: inline-flex;
-  margin-top: var(--ca-space-2);
+  margin: var(--ca-space-2) 0 0;
   font-size: var(--ca-text-sm);
   color: var(--ca-text-muted);
-}
-
-.record-connections-explore {
-  display: inline-flex;
-  margin-top: var(--ca-space-4);
-  color: var(--ca-text-primary);
 }
 
 .record-connections--inline {
@@ -5112,7 +5105,7 @@ a:focus-visible {
    Below 1024px the rail follows the whole flow instead of interrupting it. */
 .template-flow {
   display: grid;
-  grid-template-columns: minmax(0, 2.35fr) minmax(20rem, 0.8fr);
+  grid-template-columns: minmax(0, 2.35fr) minmax(var(--ca-workflow-summary-min), 0.8fr);
   gap: var(--ca-space-6);
   align-items: start;
 }

@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import commonsDataset from "../../data/commons-resource-dataset.json" with { type: "json" };
 
-import { attachPageDiagnostics, gotoApp, waitForAppReady } from "./support.mjs";
+import { attachPageDiagnostics, dismissOnboarding, gotoApp, waitForAppReady } from "./support.mjs";
 
 function supplyChainMatchCount() {
   const root = existsSync(join(process.cwd(), "dist", "site", "data", "generated"))
@@ -160,10 +160,10 @@ test("WS3 Resources shares Template C with real list, map, and comparison modes"
   await expect(map.locator('[data-map-node-id]')).toHaveCount(75);
   await expect(page.locator(".workspace-result-count")).toHaveText(`${resourceCount.toLocaleString("en-US")} results · mapping 75`);
   await workspace.getByRole("button", { name: "List", exact: true }).click();
-  const compare = workspace.getByRole("button", { name: "Compare", exact: true });
+  const compare = workspace.getByRole("button", { name: "Compare resources", exact: true });
   await expect(compare).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await compare.click();
-  await expect(compare).toHaveAttribute("aria-pressed", "true");
+  await expect(workspace.getByRole("button", { name: "Cancel comparison", exact: true })).toHaveAttribute("aria-expanded", "true");
   const selectors = page.getByRole("checkbox", { name: /^Select .* for comparison$/ });
   await selectors.nth(0).check();
   await selectors.nth(1).check();
@@ -171,6 +171,30 @@ test("WS3 Resources shares Template C with real list, map, and comparison modes"
   await expect(page.getByRole("table")).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth - globalThis.document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+});
+
+test("Resource comparison counts selections and cancel keeps the eMASS search", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await gotoApp(page, "/#/resources?q=eMASS");
+  await waitForAppReady(page, { allowPartial: true });
+  await dismissOnboarding(page);
+  const results = page.locator('[data-result-class="resource"]');
+  await expect(results.first()).toBeVisible();
+  const resultCount = await results.count();
+  const originalUrl = page.url();
+
+  await page.getByRole("button", { name: "Compare resources", exact: true }).click();
+  const tray = page.getByRole("region", { name: "Resource comparison selection" });
+  await expect(tray.getByRole("status")).toHaveText("0 selected");
+  const selectors = page.getByRole("checkbox", { name: /^Select .* for comparison$/ });
+  await selectors.first().check();
+  await expect(tray.getByRole("status")).toHaveText("1 selected");
+  await expect(page.getByRole("heading", { name: "Selected resources", level: 2 })).toHaveCount(0);
+  await page.getByRole("button", { name: "Cancel comparison", exact: true }).click();
+  await expect(tray).toBeHidden();
+  await expect(selectors).toHaveCount(0);
+  await expect(page).toHaveURL(originalUrl);
+  await expect(results).toHaveCount(resultCount);
 });
 
 test("WS3 Resource detail uses a knowledge-base reading sequence", async ({ page }) => {

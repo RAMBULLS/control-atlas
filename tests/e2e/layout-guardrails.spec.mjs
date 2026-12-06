@@ -144,6 +144,10 @@ for (const route of UI_REVIEW_ROUTES) {
       `${route.id} uses a ${gutter}px gutter; known gutters are ${[...ALLOWED_CONTENT_GUTTERS].join(", ")}`,
     ).toBe(true);
 
+    if (route.id === "record-control") {
+      await expect(page.locator('.record-title-actions > [aria-live="polite"]')).toHaveCSS("width", "1px");
+    }
+
     // No sideways overflow at any supported width. Resizing avoids reloading
     // the route six times.
     for (const width of WIDTHS) {
@@ -195,6 +199,40 @@ test("the two halves of the trust layer share one gutter", async ({ page }) => {
     Math.abs(publication - sources),
     `Publication pages sit at ${publication}px and Sources at ${sources}px.`,
   ).toBeLessThanOrEqual(1);
+});
+
+test("the record sidebar uses governed tracks on both sides of its layout breakpoint", async ({ page }) => {
+  await open(page, "/#/record/nist-800-53/AC-2", { width: 901, height: 768 });
+  const layout = page.locator(".ca-record-layout");
+  await expect(layout.locator(".record-template-sidebar")).toBeVisible();
+  for (const width of [899, 900, 901]) {
+    await page.setViewportSize({ width, height: 768 });
+    const metrics = await layout.evaluate((grid) => {
+      const body = grid.querySelector(".record-template-main").getBoundingClientRect();
+      const rail = grid.querySelector(".record-template-sidebar").getBoundingClientRect();
+      const computed = getComputedStyle(grid);
+      return {
+        bodyBottom: body.bottom,
+        bodyRight: body.right,
+        tracks: computed.gridTemplateColumns.split(/\s+/),
+        railTop: rail.top,
+        railLeft: rail.left,
+        railWidth: rail.width,
+        railMin: parseFloat(computed.getPropertyValue("--ca-record-rail-min")),
+        railMax: parseFloat(computed.getPropertyValue("--ca-record-rail-max")),
+      };
+    });
+
+    if (width <= 900) {
+      expect(metrics.tracks, `${width}px stacks the record panels`).toHaveLength(1);
+      expect(metrics.railTop).toBeGreaterThanOrEqual(metrics.bodyBottom - 1);
+    } else {
+      expect(metrics.tracks, `${width}px places the rail beside the record`).toHaveLength(2);
+      expect(metrics.railLeft).toBeGreaterThan(metrics.bodyRight);
+      expect(metrics.railWidth).toBeGreaterThanOrEqual(metrics.railMin);
+      expect(metrics.railWidth).toBeLessThanOrEqual(metrics.railMax);
+    }
+  }
 });
 
 test("long record sidebar scrolls with the document when taller than the viewport below the header", async ({ page }) => {
@@ -266,6 +304,10 @@ test("long record sidebar scrolls with the document when taller than the viewpor
   await expect(sidebar).toHaveAttribute("data-sticky-fit", "true");
   await expect(sidebar).toHaveCSS("position", "sticky");
 
-  await page.setViewportSize({ ...laptop, height: 390 });
+  const justShortOfFit = await sidebar.evaluate((rail) =>
+    Math.floor(rail.getBoundingClientRect().height + parseFloat(getComputedStyle(rail).top)) - 8,
+  );
+  await page.setViewportSize({ ...laptop, height: justShortOfFit });
+  await expect(sidebar).toHaveAttribute("data-sticky-fit", "false");
   await expect(sidebar).toHaveCSS("position", "static");
 });

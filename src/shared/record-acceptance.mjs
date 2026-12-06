@@ -248,8 +248,9 @@ export function recordActionPolicy({
   structuralChildCount = 0,
   connectionCount = 0,
 }) {
+  const atlasInHeader = structuralChildCount > 0 || connectionCount > 0;
   return Object.freeze({
-    atlas: Object.freeze({ header: structuralChildCount > 0 || connectionCount > 0, rail: true }),
+    atlas: Object.freeze({ header: atlasInHeader, rail: !atlasInHeader }),
     compare: Boolean(hasItemId) && COMPARABLE_ROLES.has(pageRole) && comparableEdgeCount > 0,
     templateFramework: TEMPLATE_HANDOFF_FRAMEWORKS[catalogId] || null,
     share: true,

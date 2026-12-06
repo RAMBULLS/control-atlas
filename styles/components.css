@@ -1835,7 +1835,7 @@
   }
 
   .about-layout {
-    grid-template-columns: minmax(0, 1fr) 200px;
+    grid-template-columns: minmax(0, 1fr) var(--ca-editorial-toc-width);
   }
 
   .about-toc {

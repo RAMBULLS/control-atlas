@@ -220,7 +220,7 @@ test("WS2 keeps governed related-record samples human-readable and bounded at ev
     await expect(link).toContainText("Appgate Headless Client");
     await expect(link).toContainText("Product component · NIST Zero Trust");
     await expect(related).not.toContainText(stableId);
-    await expect(related.getByRole("link", { name: "Explore all connections in Atlas", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "See connections", exact: true })).toBeVisible();
     expect(
       await page.evaluate(
         () => globalThis.document.documentElement.scrollWidth - globalThis.document.documentElement.clientWidth,
@@ -246,7 +246,7 @@ test("WS2 CCI records expose publisher references and a bounded first set of con
   await expect(connected.locator(".relationship-meta").first()).toContainText("Published connection");
   await expect(connected.locator(".relationship-citation").first()).toContainText("Source");
   await expect(connected.locator("details.relationship-source-evidence")).toHaveCount(12);
-  await expect(connected.getByRole("link", { name: "Explore all connections in Atlas", exact: true })).toBeVisible();
+  await expect(page.getByRole("link", { name: "See connections", exact: true })).toBeVisible();
 });
 
 test("WS2 NIST Mobile records show publisher fields without adapter-generated threat prose", async ({ page }) => {
@@ -397,10 +397,17 @@ test("WS2 desktop uses the locked two-column reading layout", async ({ page }) =
   );
   expect(columns).toHaveLength(2);
   const sidebar = page.locator(".record-template-sidebar");
+  await expect(sidebar).toBeVisible();
+  const fitHeight = await sidebar.evaluate((element) => {
+    const rootStyle = globalThis.getComputedStyle(globalThis.document.documentElement);
+    const safeOffset = parseFloat(rootStyle.scrollPaddingTop) || 0;
+    const header = globalThis.document.querySelector(".site-header");
+    const headerHeight = header?.getBoundingClientRect().height ?? 0;
+    return Math.ceil(element.getBoundingClientRect().height + Math.max(safeOffset, headerHeight));
+  });
+  await page.setViewportSize({ width: 1440, height: fitHeight - 24 });
   await expect(sidebar).toHaveCSS("position", "static");
-  const panelHeight = await sidebar.evaluate((element) => Math.ceil(element.getBoundingClientRect().height));
-  const headerHeight = await page.locator(".site-header").evaluate((element) => Math.ceil(element.getBoundingClientRect().height));
-  await page.setViewportSize({ width: 1440, height: panelHeight + headerHeight + 32 });
+  await page.setViewportSize({ width: 1440, height: fitHeight + 24 });
   await expect(sidebar).toHaveCSS("position", "sticky");
 });
 

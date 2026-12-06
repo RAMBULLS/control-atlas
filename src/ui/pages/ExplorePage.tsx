@@ -559,16 +559,18 @@ export function ExplorePage(props: {
       compareControl={(
         <>
           <Button
-            aria-pressed={compareMode}
+            aria-controls={compareMode ? "library-compare-selection" : undefined}
+            aria-expanded={compareMode}
             onClick={() => {
               setCompareMode((value) => !value);
               setSelectedRecords([]);
-              if (state.viewMode === "map") switchView("list");
+              if (!compareMode && state.viewMode === "map") switchView("list");
             }}
             type="button"
             variant="secondary"
           >
-            <IconGitCompare aria-hidden="true" size={17} />Compare
+            <IconGitCompare aria-hidden="true" size={17} />
+            {compareMode ? "Cancel comparison" : "Compare records"}
           </Button>
         </>
       )}
@@ -583,9 +585,9 @@ export function ExplorePage(props: {
               ? `Compares ${catalogDisplayNameFor(sourceCatalog)} to ${catalogDisplayNameFor(targetCatalog)}. Records from your other selected publications are not included.`
               : `Compares ${catalogDisplayNameFor(sourceCatalog)} to ${catalogDisplayNameFor(targetCatalog)}.`;
         return (
-        <div aria-label="Comparison selection" className="compare-tray" role="region">
+        <div aria-label="Record comparison selection" className="compare-tray" id="library-compare-selection" role="region">
           <div className="compare-tray__status">
-            <strong>{selectedRecords.length} selected</strong>
+            <strong role="status">{selectedRecords.length} selected</strong>
             <span className="compare-tray__hint">{hint}</span>
           </div>
           {selectedRecords.length > 0 ? (
@@ -651,7 +653,7 @@ export function ExplorePage(props: {
       resultsId="library-results"
       searchLabel="Filter results by ID, title, or topic"
       searchPlaceholder={SITE_COPY.product.searchPlaceholder}
-      showResultBar={searchStarted}
+      showResultBar={searchStarted || compareMode}
       sortLabel="Sort Library results"
       sortOptions={[
         { label: "Relevance", value: "relevance" },

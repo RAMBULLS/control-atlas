@@ -188,18 +188,28 @@ export function CommonsPage(props: {
       ) : null}
       compareControl={(
         <button
-          aria-pressed={compareMode}
+          aria-controls={compareMode ? "resource-compare-selection" : undefined}
+          aria-expanded={compareMode}
           className={`resource-compare-toggle${compareMode ? " is-active" : ""}`}
           onClick={() => {
             setCompareMode((value) => !value);
             setSelectedResourceIds([]);
-            if (state.viewMode === "map") switchView("list");
+            if (!compareMode && state.viewMode === "map") switchView("list");
           }}
           type="button"
         >
-          <IconGitCompare aria-hidden="true" size={17} />Compare
+          <IconGitCompare aria-hidden="true" size={17} />
+          {compareMode ? "Cancel comparison" : "Compare resources"}
         </button>
       )}
+      compareTray={compareMode ? (
+        <div aria-label="Resource comparison selection" className="compare-tray" id="resource-compare-selection" role="region">
+          <div className="compare-tray__status">
+            <strong role="status">{selectedResources.length} selected</strong>
+            <span className="compare-tray__hint">Select at least two resources to compare their details.</span>
+          </div>
+        </div>
+      ) : null}
       facetLabel="Resource filters"
       headerAction={(
         <nav aria-label="Resource companions" className="resource-context-links">
@@ -226,7 +236,7 @@ export function CommonsPage(props: {
       resultsId="resources-results"
       searchLabel="Find resources"
       searchPlaceholder="Search by name, topic, or owner"
-      showResultBar={resultsVisible}
+      showResultBar={resultsVisible || compareMode}
       sortLabel="Sort Resource results"
       sortOptions={[
         { label: "Relevance", value: "relevance" },

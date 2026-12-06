@@ -36,7 +36,7 @@ test("Phase 4 Guides provide a complete procedural handoff", async ({ page }) =>
     globalThis.document.documentElement.scrollWidth <= globalThis.document.documentElement.clientWidth
   ))).toBe(true);
 
-  const contents = page.getByRole("complementary", { name: "Guide contents and source", includeHidden: true });
+  const contents = page.getByRole("complementary", { name: "Guide contents", includeHidden: true });
   await page.setViewportSize({ width: 1023, height: 768 });
   await expect(contents).toBeHidden();
   await page.setViewportSize({ width: 1024, height: 768 });

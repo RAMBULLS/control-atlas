@@ -260,7 +260,7 @@ export function PlaybooksPage(props: {
           </div>
         </article>
 
-        <aside aria-label="Guide contents and source" className="about-toc">
+        <aside aria-label="Guide contents" className="about-toc">
           <p className="label">On this page</p>
           <PageJumpNav ariaLabel="Jump to guide section" sections={guideSections} />
           {selected.whereItSits ? (
@@ -269,8 +269,6 @@ export function PlaybooksPage(props: {
               <p>{selected.whereItSits}</p>
             </>
           ) : null}
-          <p className="label">Source</p>
-          <p>{selected.citations.map((citation) => citation.label).join("; ")}</p>
         </aside>
       </div>
     </section>

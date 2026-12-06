@@ -238,7 +238,17 @@ test("WS5 Guides implements a numbered, icon-bearing, whole-card Template F dire
     await expect(article.getByRole("heading", { name: title, level: 2 })).toBeVisible();
   }
   await expect(article.locator(".summary-card")).toHaveCount(1);
-  await expect(page.getByRole("complementary", { name: "Guide contents and source" })).toBeVisible();
+  const contents = page.getByRole("complementary", { name: "Guide contents" });
+  await expect(contents).toBeVisible();
+  await expect(contents).toContainText("Prepare, Categorize, and Select");
+  await expect(contents).not.toContainText("Risk Management Framework for Information Systems");
+  await contents.getByRole("button", { name: "Jump to Official references", exact: true }).press("Enter");
+  const references = article.locator("#guide-references");
+  await expect(references).toBeFocused();
+  await expect(references.getByRole("link", { name: /SP 800-37 Rev\. 2/ })).toHaveAttribute(
+    "href",
+    "https://csrc.nist.gov/pubs/sp/800/37/r2/final",
+  );
 });
 
 test("WS5 Home and Guides stack without horizontal overflow below 640 pixels", async ({ page }) => {

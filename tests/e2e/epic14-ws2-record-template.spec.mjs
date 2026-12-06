@@ -397,10 +397,17 @@ test("WS2 desktop uses the locked two-column reading layout", async ({ page }) =
   );
   expect(columns).toHaveLength(2);
   const sidebar = page.locator(".record-template-sidebar");
+  await expect(sidebar).toBeVisible();
+  const fitHeight = await sidebar.evaluate((element) => {
+    const rootStyle = globalThis.getComputedStyle(globalThis.document.documentElement);
+    const safeOffset = parseFloat(rootStyle.scrollPaddingTop) || 0;
+    const header = globalThis.document.querySelector(".site-header");
+    const headerHeight = header?.getBoundingClientRect().height ?? 0;
+    return Math.ceil(element.getBoundingClientRect().height + Math.max(safeOffset, headerHeight));
+  });
+  await page.setViewportSize({ width: 1440, height: fitHeight - 24 });
   await expect(sidebar).toHaveCSS("position", "static");
-  const panelHeight = await sidebar.evaluate((element) => Math.ceil(element.getBoundingClientRect().height));
-  const headerHeight = await page.locator(".site-header").evaluate((element) => Math.ceil(element.getBoundingClientRect().height));
-  await page.setViewportSize({ width: 1440, height: panelHeight + headerHeight + 32 });
+  await page.setViewportSize({ width: 1440, height: fitHeight + 24 });
   await expect(sidebar).toHaveCSS("position", "sticky");
 });
 

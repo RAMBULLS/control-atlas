@@ -62,9 +62,7 @@ test("Compare opens as the Orbital three-stage Frameworks flow", async ({
   await expect(source).toBeVisible();
   await expect(source).toHaveAttribute("list", /-options$/);
   await expect(page.getByRole("combobox", { name: /^Compare with/ })).toHaveCount(0);
-  await expect(
-    page.getByRole("heading", { level: 2, name: "Nothing selected yet" }),
-  ).toBeVisible();
+  await expect(page.getByRole("complementary", { name: "Current scope" })).toHaveCount(0);
 
   // Setup stays mission-level: no future field, evidence chooser, systems
   // controls, or legacy card chooser is mounted before the user earns it.

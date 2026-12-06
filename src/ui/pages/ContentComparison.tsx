@@ -6,7 +6,8 @@ import { ListPagination } from "../components/ListPagination";
 import { RecordLink } from "../components/RecordLink";
 import { PublisherCitationProvider, SourceSectionContent } from "../components/RecordPublishedText";
 import { SourceRefList } from "../lib/compareHelpers";
-import { activateCompareMode, COMPARE_MODES } from "../lib/compareModeState";
+import { activateCompareMode } from "../lib/compareModeState";
+import { CompareModeTabs } from "../components/CompareModeTabs";
 import { paginateCompareRows } from "../lib/comparePagination";
 import { buildContentExportData, compareExportToCsv } from "../lib/compareExport";
 import { officialSourceFor, officialSourceActionLabel } from "../lib/officialSource";
@@ -99,9 +100,11 @@ export function ContentComparison(props: {
   const totals = Object.entries(LABELS).map(([key, label]) => ({ key, label, count: completeRows.filter((row: any) => row.group === key).length })).filter((entry) => entry.count);
   return <MissionPage className="compare-page" id="compare-workspace" maxWidth="workspace">
     <PageHeader primary title="Compare" eyebrow="PUBLISHED CONTENT & INVENTORIES" summary="Select two publications to compare their text and records." />
-    <div aria-label="Comparison mode" className="compare-mode-tabs" role="tablist">{COMPARE_MODES.map((mode) =>
-      <button type="button" role="tab" className="compare-mode-tab" key={mode.id} aria-selected={mode.id === "content"}
-        onClick={() => mode.id !== "content" && onNavigate("matrix", activateCompareMode(mode.id))}>{mode.label}</button>)}</div>
+    <CompareModeTabs
+      mode="content"
+      onChange={(mode) => mode !== "content" && onNavigate("matrix", activateCompareMode(mode))}
+      showOutcomes={!labelA && !labelB}
+    />
     <section className="panel" aria-label="Choose publication content">
       <div className="compare-step-fields"><SelectField label="Publication A" emptyLabel="Choose a publication" options={options} value={state.source} onChange={(value) => select("source", value)} />
         <SelectField label="Publication B" emptyLabel="Choose a publication" options={options} value={state.target} onChange={(value) => select("target", value)} /></div>

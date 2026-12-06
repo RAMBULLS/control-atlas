@@ -7,6 +7,7 @@ import { RUNTIME_CACHE_VERSION } from "../../shared/runtime-cache-version.mjs";
 import { takeRouteResponse } from "../../shared/route-prefetch.mjs";
 import { recordBootstrapSources } from "../../shared/record-source-bootstrap.mjs";
 import { decompressArtifactResponse } from "../../shared/gzip-response.mjs";
+import type { PublisherClause } from "../../shared/source-text-presentation.mjs";
 import type {
   CommonsResourceDataset,
   CommonsSearchIndex,
@@ -267,6 +268,7 @@ export type AtlasNeighborhoodNode = {
       blocks: Array<
         | { kind: "paragraph" | "code"; start: number; end: number; language?: string }
         | { kind: "list"; ordered: boolean; items: Array<{ start: number; end: number }> }
+        | { kind: "clauses"; roots: PublisherClause[] }
       >;
     }>;
   };

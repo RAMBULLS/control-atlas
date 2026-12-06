@@ -263,8 +263,11 @@ test("worksheet setup keeps its required fields reachable and rebuilds after a c
   await waitForAppReady(page);
   await dismissOnboarding(page);
   await checkFirstField();
-  await expect(catalog).toHaveJSProperty("required", true);
-  await expect(baseline).toHaveJSProperty("required", true);
+  for (const field of [catalog, baseline]) {
+    await expect(field).toHaveJSProperty("required", true);
+    await expect(field).toHaveAttribute("aria-required", "true");
+    await expect(field.locator("..").getByText("(required)", { exact: true })).toBeVisible();
+  }
   await expect(baseline).toHaveAccessibleDescription("Choose a published baseline or All controls.");
   await expect(download).toBeDisabled();
   await catalog.selectOption({ label: "FedRAMP Rev. 5" });
@@ -310,6 +313,9 @@ test("generation failure removes stale preview and keeps download disabled", asy
   await expect(baseline).toHaveAttribute("aria-invalid", "true");
   await expect(baseline).toHaveAccessibleDescription("Choose a published baseline or All controls. Choose an available option.");
   await expect(environment).toHaveAttribute("aria-invalid", "true");
+  await expect(environment).toHaveJSProperty("required", false);
+  await expect(environment).not.toHaveAttribute("aria-required");
+  await expect(environment.locator("..").getByText("(required)", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("complementary", { name: "Current document" })).not.toContainText("NOT-REAL");
   await expect(page.locator(".generation-status")).toContainText(
     /invalid inputs: baseline, environment/i,

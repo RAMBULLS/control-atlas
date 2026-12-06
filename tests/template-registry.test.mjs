@@ -34,6 +34,16 @@ test('Template Registry Validation', async (t) => {
     }
   });
 
+  await t.test('requiring a field that the worksheet cannot display is rejected', () => {
+    const { registry } = loadTemplateRegistry(join(ROOT, 'data', 'template-registry.json'));
+    const template = registry.templates.find((item) => item.name === 'implementation_statement_worksheet');
+    template.input_options = ['framework'];
+
+    assert.deepEqual(validateTemplateRegistry(registry), [
+      `template ${template.template_id} requires undeclared input_option: baseline`,
+    ]);
+  });
+
   await t.test('repeated fields and fields without their prerequisite catalog are rejected', () => {
     const { registry } = loadTemplateRegistry(join(ROOT, 'data', 'template-registry.json'));
     const template = registry.templates.find((item) => item.name === 'security_plan_starter');

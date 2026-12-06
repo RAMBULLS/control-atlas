@@ -138,6 +138,11 @@ export function CatalogDetailPage(props: {
     families.length > 1 &&
     !state.family &&
     (publishedGroups.length > 0 || (state.browseAll !== "true" && !query));
+  const isStig = catalog.id === "disa-stig";
+  const stigBenchmarks = isStig && showTierBrowser;
+  const listingTitle = isStig
+    ? (stigBenchmarks ? "STIG benchmarks" : "STIG rules")
+    : `Browse ${publicationTitle} ${inlineLabel(profile.recordLabel)}`;
   const requestedPage = Number.parseInt(state.page || "1", 10);
   const page = paginateCatalogRecords(
     matchingRecords,
@@ -178,7 +183,7 @@ export function CatalogDetailPage(props: {
         <div className="catalog-records-heading">
           <div>
             <h2 id="catalog-records-title" tabIndex={-1}>
-              Browse {publicationTitle} {inlineLabel(profile.recordLabel)}
+              {listingTitle}
             </h2>
             <p>
               {showTierBrowser
@@ -188,8 +193,8 @@ export function CatalogDetailPage(props: {
           </div>
         </div>
         <WorkbenchControlSurface
-          className="catalog-detail-control-surface"
-          label={`Filter ${publicationTitle} ${profile.recordLabel}`}
+          className={`catalog-detail-control-surface${stigBenchmarks ? " catalog-benchmark-controls" : ""}`}
+          label={stigBenchmarks ? "Filter STIG benchmarks" : `Filter ${publicationTitle} ${profile.recordLabel}`}
           targetId="catalog-record-results"
         >
           <form
@@ -263,7 +268,7 @@ export function CatalogDetailPage(props: {
                     type="button"
                   >
                     <span>
-                      <small>{tierLabelHeading}</small>
+                      {stigBenchmarks ? null : <small>{tierLabelHeading}</small>}
                       <strong>{group.name}</strong>
                     </span>
                     <span>

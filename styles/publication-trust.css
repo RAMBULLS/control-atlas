@@ -780,6 +780,26 @@
   max-width: 52rem;
 }
 
+@media (min-width: 48rem) {
+  .catalog-benchmark-controls {
+    position: sticky;
+    top: var(--ca-header-safe-offset);
+    z-index: 2;
+    background: var(--ca-surface);
+  }
+
+  .catalog-benchmark-controls .workbench-controls-title {
+    display: none;
+  }
+
+  .catalog-benchmark-controls .catalog-record-toolbar {
+    padding: 0;
+    margin-bottom: 0;
+    border: none;
+    background: none;
+  }
+}
+
 .catalog-index-row-meta {
   font-size: var(--ca-text-xs);
   letter-spacing: 0.04em;

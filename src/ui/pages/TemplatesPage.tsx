@@ -769,11 +769,7 @@ export function TemplatesPage(props: {
   const generationState = generationSnapshot
     ? resolveTemplateGenerationState(generationSnapshot, generationResult)
     : null;
-  const documentFlowStep = !selectedTemplate
-    ? 1
-    : generationState?.downloadEnabled
-      ? 3
-      : 2;
+  const documentFlowStep = generationState?.downloadEnabled ? 3 : 2;
   const controlSourceLabel = activeFramework
     ? catalogOptions.find((option) => option.value === activeFramework)?.label || activeFramework
     : "Select a catalog or program";
@@ -913,7 +909,7 @@ export function TemplatesPage(props: {
         }
       />
 
-      {documentBrowser || selectedTemplate ? (
+      {selectedTemplate ? (
         <StepIndicator currentStep={documentFlowStep} steps={TEMPLATE_STEPS} />
       ) : null}
 
@@ -1048,31 +1044,16 @@ export function TemplatesPage(props: {
             <>
           <section
             aria-labelledby="companion-heading"
-            className="nexus-section"
+            className={documentBrowser ? "nexus-section template-file-browser" : "nexus-section"}
             id="companion-templates"
           >
-            {/* The page title, its summary, and the "01 / Document" step all
-                already say this is where a template is chosen. A second
-                heading, a restatement, and the review notice repeated from the
-                preview stacked five lines of preamble above the first
-                template. Only a specific companion name adds anything, so the
-                generic heading stays for the landmark and is not shown. */}
-            <div className="section-header nexus-section-header">
-              <div>
-                <h2
-                  className={
-                    selectedWorkflow && declaredCompanions.length === 1
-                      ? undefined
-                      : "visually-hidden"
-                  }
-                  id="companion-heading"
-                >
-                  {selectedWorkflow && declaredCompanions.length === 1
-                    ? `Create ${declaredCompanions[0].display_name}`
-                    : "Choose a template"}
-                </h2>
+            {selectedWorkflow && declaredCompanions.length === 1 ? (
+              <div className="section-header nexus-section-header">
+                <div><h2 id="companion-heading">Create {declaredCompanions[0].display_name}</h2></div>
               </div>
-            </div>
+            ) : (
+              <h2 className="visually-hidden" id="companion-heading">Choose a template</h2>
+            )}
             {showCompanionFilters ? (
               <CatalogFilterBar
                 category={categoryFilter}
@@ -1098,7 +1079,7 @@ export function TemplatesPage(props: {
                       <QuickIntentCard
                         actionLabel="Open document"
                         body={template.description}
-                        icon={<IconFileDescription size={20} stroke={1.8} />}
+                        icon={documentBrowser ? undefined : <IconFileDescription size={20} stroke={1.8} />}
                         key={template.name}
                         meta={templateMeta(template)}
                         details={templateDetails(template)}

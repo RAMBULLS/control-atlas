@@ -313,6 +313,23 @@ test("Home exposes compact release, source, and contribution trust links", async
   }
 });
 
+test("record footer keeps navigation and attribution in a compact desktop layout", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await open(page, "/#/record/mitre-attack/T1001");
+  const footer = page.locator("footer.site-footer");
+  await expect(footer).toContainText("Open source under the MIT license.");
+  const links = footer.getByRole("navigation", { name: "Footer navigation" }).getByRole("link");
+  await expect(links).toHaveCount(8);
+  const first = await links.nth(0).boundingBox();
+  const second = await links.nth(1).boundingBox();
+  expect(first.y).toBe(second.y);
+  expect(first.height).toBeGreaterThanOrEqual(44);
+  expect((await footer.boundingBox()).height).toBeLessThan(500);
+  const attribution = footer.getByRole("link", { name: "Source attribution", exact: true });
+  await attribution.press("Enter");
+  await expect(page.getByRole("heading", { name: "Sources", level: 1 })).toBeVisible();
+});
+
 test("Resources presents governed labels instead of raw enums", async ({ page }) => {
   await open(page, "/#/resources/official-cisa-kev-catalog");
   // The dataset profile publishes resource type, access status, and

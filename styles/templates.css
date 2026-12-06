@@ -83,3 +83,6 @@
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+.templates-page .template-file-browser {
+  padding-top: 0;
+}

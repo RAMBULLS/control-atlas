@@ -1911,10 +1911,9 @@ li {
 }
 
 .site-footer {
-  margin-top: var(--ca-space-12);
+  margin-top: var(--ca-space-8);
   border-top: 1px solid var(--ca-border);
-  padding-top: var(--ca-space-8);
-  padding-bottom: var(--ca-space-8);
+  padding-block: var(--ca-space-6);
   color: var(--ca-text-muted);
 }
 

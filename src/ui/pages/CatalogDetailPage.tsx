@@ -5,6 +5,7 @@ import "../../../styles/publication-trust.css";
 
 import { Button } from "../components/lsm/Button";
 import { AppLink } from "../components/AppLink";
+import { practitionerGuides } from "../../app/learn-content.mjs";
 import {
   paginateCatalogRecords,
   publicationSourceForCatalog,
@@ -151,6 +152,14 @@ export function CatalogDetailPage(props: {
   const update = (patch: Partial<CatalogState>) =>
     onNavigate("catalog-detail", { ...state, ...patch });
 
+  const originatingGuide = state.fromGuide
+    ? practitionerGuides.find((guide) =>
+        guide.id === state.fromGuide &&
+        guide.nextAction.view === "catalog-detail" &&
+        guide.nextAction.patch.catalog === state.catalog,
+      )
+    : undefined;
+
   return (
     <section className="catalog-detail-page" data-visual-identity="publisher-research-library">
       <AppLink
@@ -160,6 +169,16 @@ export function CatalogDetailPage(props: {
       >
         <IconArrowLeft aria-hidden="true" size={17} /> Back to Library
       </AppLink>
+      {originatingGuide ? (
+        <AppLink
+          className="back-link publication-guide-return"
+          onNavigate={onNavigate}
+          patch={{ pattern: originatingGuide.id }}
+          view="patterns"
+        >
+          Back to {originatingGuide.title}
+        </AppLink>
+      ) : null}
 
       <PublicationOverview
         bundle={bundle}

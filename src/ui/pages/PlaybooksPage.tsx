@@ -72,6 +72,9 @@ export function PlaybooksPage(props: {
           summary={SITE_COPY.routes.guides.purpose}
           title={<span id="guides-title">Guides</span>}
         />
+        {state.pattern ? (
+          <p className="notice-inline" role="status">This guide is unavailable. Choose a guide below.</p>
+        ) : null}
         <section aria-label="Practitioner guides" className="learn-article-grid">
           {practitionerGuides.map((article, index) => {
             const presentation = GUIDE_PRESENTATION[article.id];
@@ -246,7 +249,9 @@ export function PlaybooksPage(props: {
           <div className="actions">
             <AppLink
               onNavigate={onNavigate}
-              patch={selected.nextAction.patch as Partial<ViewState> | undefined}
+              patch={selected.nextAction.view === "catalog-detail"
+                ? { ...selected.nextAction.patch, fromGuide: selected.id }
+                : selected.nextAction.patch as Partial<ViewState> | undefined}
               variant="primary"
               view={selected.nextAction.view as ViewState["view"]}
             >

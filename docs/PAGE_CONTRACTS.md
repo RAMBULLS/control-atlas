@@ -19,7 +19,7 @@ Home presents the product purpose, one primary search action, and concise entran
 
 The owner-approved composition (#283) is the specification. Three full-width regions on one 12-column grid:
 
-1. **Hero** — headline, one-sentence lead, search, and two real counts (records and source publications) beside a static drawing of the Atlas overview (the Atlas MiniMap geometry, built from `data/curated/atlas-territory-geography.json`). Under the map: "See how federal cybersecurity fits together.", **Open the Atlas**, and a closed-by-default list of the #282 journeys whose trigger names the first three and how many more there are; the list has no visible heading and the accessible name "Atlas topics".
+1. **Hero** — headline, one-sentence lead, search, two real counts (records and source publications), and a direct route to Guides beside a static drawing of the Atlas overview (the Atlas MiniMap geometry, built from `data/curated/atlas-territory-geography.json`). Under the map: "See how federal cybersecurity fits together.", **Open the Atlas**, and a closed-by-default list of the #282 journeys whose trigger names the first three and how many more there are; the list has no visible heading and the accessible name "Atlas topics".
 2. **Tools** — Compare, Templates and Resources, one band, three equal columns.
 3. **Library** — the five practitioner collections with their real counts, and source changes as a narrow sidecar: at most the two newest source changes (publications only, one per publication), then **All sources**. On a phone the sidecar is one row linking to Sources.
 
@@ -97,7 +97,7 @@ Publisher-native identifiers remain identity-led in record headings and browse r
 
 ## E. Directory
 
-Guides and other small curated directories use typed entries, a clear sequence or grouping, and direct destinations. They do not invent another search-workspace pattern. Guides retain task procedures with goals, cited source basis, output checks and a direct next action. Older explanatory guide links and the RMF overview guide resolve to the Atlas, Library, Compare, Templates or Sources page that now owns that job.
+Guides and other small curated directories use typed entries, a clear sequence or grouping, and direct destinations. They do not invent another search-workspace pattern. Guides retain task procedures with goals, cited source basis, output checks and a direct next action. A linked publication offers a return to the verified originating guide alongside the Library link. Older explanatory guide links and the RMF overview guide resolve to the Atlas, Library, Compare, Templates or Sources page that now owns that job. An unknown guide shows the current directory with a short explanation.
 
 ## F. Focused workbench
 

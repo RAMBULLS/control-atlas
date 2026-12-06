@@ -118,6 +118,7 @@ export type ViewState =
   | {
       view: "catalog-detail";
       catalog: string;
+      fromGuide?: string;
       query: string;
       family: string;
       browseAll: string;
@@ -346,9 +347,11 @@ export function parseViewState(search: string): ViewState {
   }
 
   if (view === "catalog-detail") {
+    const fromGuide = params.get("fromGuide");
     return {
       view,
       catalog: params.get("catalog") || params.get("framework") || "",
+      ...(fromGuide ? { fromGuide } : {}),
       query: params.get("q") || "",
       family: params.get("family") || "",
       browseAll: params.get("browseAll") === "true" ? "true" : "",
@@ -546,6 +549,7 @@ export function normalizeViewState(
     return {
       view,
       catalog: incoming.catalog || "",
+      ...(incoming.fromGuide ? { fromGuide: incoming.fromGuide } : {}),
       query: incoming.query || "",
       family: incoming.family || "",
       browseAll: incoming.browseAll === "true" ? "true" : "",
@@ -728,6 +732,7 @@ export function serializeViewState(state: ViewState): string {
   } else if (state.view === "catalog-detail") {
     params.set("view", state.view);
     setIfValue(params, "catalog", state.catalog);
+    setIfValue(params, "fromGuide", state.fromGuide || "");
     setIfValue(params, "q", state.query);
     setIfValue(params, "family", state.family);
     setIfValue(params, "browseAll", state.browseAll);

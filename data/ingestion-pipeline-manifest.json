@@ -13,9 +13,9 @@
     "reconcile",
     "publish"
   ],
-  "started_at": "2026-12-03T09:04:43.397Z",
-  "completed_at": "2026-12-03T09:12:53.875Z",
-  "status": "complete",
+  "started_at": "2026-12-06T22:40:25.760Z",
+  "completed_at": "2026-12-06T22:46:00.141Z",
+  "status": "complete_with_quarantine",
   "failed_task": null,
   "results": [
     {
@@ -30,7 +30,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 686,
+      "duration_ms": 431,
       "source_results": [
         {
           "source_id": "discover-nist-pages",
@@ -51,7 +51,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 11341,
+      "duration_ms": 11305,
       "source_results": [
         {
           "source_id": "discover-nist-structured-assets",
@@ -72,7 +72,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 34
+      "duration_ms": 39
     },
     {
       "task_id": "observe-disa-sources",
@@ -87,7 +87,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 2168,
+      "duration_ms": 2805,
       "source_results": [
         {
           "source_id": "observe-disa-sources",
@@ -109,7 +109,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 11156,
+      "duration_ms": 10801,
       "source_results": [
         {
           "source_id": "nist-800-53-rev5",
@@ -164,13 +164,13 @@
       "scope": [
         "fedramp-20x"
       ],
-      "status": "complete",
+      "status": "quarantined",
       "attempts": 1,
-      "duration_ms": 934,
+      "duration_ms": 649,
       "source_results": [
         {
           "source_id": "fetch-fedramp-rules",
-          "status": "accepted",
+          "status": "quarantined",
           "attempts": 1
         }
       ]
@@ -189,7 +189,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 5211,
+      "duration_ms": 2796,
       "source_results": [
         {
           "source_id": "fetch-nara-cui",
@@ -212,7 +212,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 151006,
+      "duration_ms": 16818,
       "source_results": [
         {
           "source_id": "fetch-olir-catalog",
@@ -235,7 +235,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 449,
+      "duration_ms": 473,
       "source_results": [
         {
           "source_id": "fetch-olir-mappings",
@@ -258,7 +258,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 1477,
+      "duration_ms": 3022,
       "source_results": [
         {
           "source_id": "fetch-ccis",
@@ -282,7 +282,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 37111,
+      "duration_ms": 39783,
       "source_results": [
         {
           "source_id": "fetch-disa-library",
@@ -306,7 +306,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 9967,
+      "duration_ms": 4540,
       "source_results": [
         {
           "source_id": "fetch-mitre",
@@ -330,7 +330,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 4210,
+      "duration_ms": 3052,
       "source_results": [
         {
           "source_id": "fetch-zero-trust-workbooks",
@@ -352,7 +352,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 5380,
+      "duration_ms": 4256,
       "source_results": [
         {
           "source_id": "fetch-nist-zero-trust",
@@ -376,7 +376,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 2732,
+      "duration_ms": 1987,
       "source_results": [
         {
           "source_id": "fetch-nist-structured-catalogs",
@@ -397,7 +397,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 484
+      "duration_ms": 553
     },
     {
       "task_id": "sync-zero-trust-registry",
@@ -415,7 +415,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 56
+      "duration_ms": 66
     },
     {
       "task_id": "sync-source-bundles",
@@ -429,7 +429,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 43
+      "duration_ms": 50
     },
     {
       "task_id": "migrate-source-truth-before-build",
@@ -445,7 +445,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 195
+      "duration_ms": 232
     },
     {
       "task_id": "sync-inventory-contracts",
@@ -460,7 +460,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 8526
+      "duration_ms": 11280
     },
     {
       "task_id": "hydrate-artifacts",
@@ -475,7 +475,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 41511,
+      "duration_ms": 39243,
       "source_results": [
         {
           "source_id": "artifact-nist-800-171-rev2",
@@ -946,7 +946,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 103036,
+      "duration_ms": 75866,
       "source_results": [
         {
           "source_id": "tool-grype-vulnerability-scanner",
@@ -1279,7 +1279,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 195
+      "duration_ms": 246
     },
     {
       "task_id": "reconcile-freshness",
@@ -1294,7 +1294,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 3396
+      "duration_ms": 3824
     },
     {
       "task_id": "build-taxonomy-registry",
@@ -1309,7 +1309,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 70
+      "duration_ms": 67
     },
     {
       "task_id": "build-framework-data",
@@ -1327,7 +1327,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 29217
+      "duration_ms": 31951
     },
     {
       "task_id": "build-source-inventory",
@@ -1343,7 +1343,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 10632
+      "duration_ms": 13833
     },
     {
       "task_id": "build-commons-index",
@@ -1360,7 +1360,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 174
+      "duration_ms": 196
     },
     {
       "task_id": "build-source-count-ledger",
@@ -1375,7 +1375,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 9359
+      "duration_ms": 10830
     },
     {
       "task_id": "check-data-size",
@@ -1389,7 +1389,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 960
+      "duration_ms": 1081
     },
     {
       "task_id": "audit-coverage",
@@ -1403,7 +1403,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 2724
+      "duration_ms": 2907
     },
     {
       "task_id": "verify-discovery",
@@ -1417,7 +1417,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 150
+      "duration_ms": 181
     },
     {
       "task_id": "verify-manifests",
@@ -1433,7 +1433,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 8047
+      "duration_ms": 9878
     },
     {
       "task_id": "build-publication-identity-index",
@@ -1448,7 +1448,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 109
+      "duration_ms": 104
     },
     {
       "task_id": "build-publication-audit-report",
@@ -1463,7 +1463,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 75
+      "duration_ms": 73
     },
     {
       "task_id": "build-source-semantic-audit",
@@ -1478,7 +1478,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 913
+      "duration_ms": 1047
     },
     {
       "task_id": "build-discovery-index",
@@ -1493,7 +1493,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 510
+      "duration_ms": 629
     },
     {
       "task_id": "verify-reference-relationships",
@@ -1508,7 +1508,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 4128
+      "duration_ms": 5035
     },
     {
       "task_id": "verify-completeness",
@@ -1522,7 +1522,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 44
+      "duration_ms": 37
     },
     {
       "task_id": "verify-ingestion-contract",
@@ -1538,7 +1538,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 4552
+      "duration_ms": 5170
     },
     {
       "task_id": "verify-resource-ingestion",
@@ -1555,7 +1555,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 86
+      "duration_ms": 108
     }
   ]
 }

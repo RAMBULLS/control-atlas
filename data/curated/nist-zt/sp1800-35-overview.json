@@ -15,504 +15,23 @@
           "text": "This page is supplementary material for the NIST SP 1800-35 publication."
         },
         {
-          "type": "paragraph",
-          "text": "Oliver Borchert"
-        },
-        {
-          "type": "paragraph",
-          "text": "Gema Howell"
-        },
-        {
-          "type": "paragraph",
-          "text": "Alper Kerman"
-        },
-        {
-          "type": "paragraph",
-          "text": "Scott Rose"
-        },
-        {
-          "type": "paragraph",
-          "text": "Murugiah Souppaya"
-        },
-        {
-          "type": "paragraph",
-          "text": "National Institute of"
-        },
-        {
-          "type": "paragraph",
-          "text": "Standards and Technology"
-        },
-        {
-          "type": "paragraph",
-          "text": "Jason Ajmo"
-        },
-        {
-          "type": "paragraph",
-          "text": "Yemi Fashina"
-        },
-        {
-          "type": "paragraph",
-          "text": "Parisa Grayeli"
-        },
-        {
-          "type": "paragraph",
-          "text": "Joseph Hunt"
-        },
-        {
-          "type": "paragraph",
-          "text": "Jason Hurlburt"
-        },
-        {
-          "type": "paragraph",
-          "text": "Nedu Irrechukwu"
-        },
-        {
-          "type": "paragraph",
-          "text": "Joshua Klosterman"
-        },
-        {
-          "type": "paragraph",
-          "text": "Oksana Slivina"
-        },
-        {
-          "type": "paragraph",
-          "text": "Susan Symington"
-        },
-        {
-          "type": "paragraph",
-          "text": "Allen Tan"
-        },
-        {
-          "type": "paragraph",
-          "text": "The MITRE Corporation"
-        },
-        {
-          "type": "paragraph",
-          "text": "Karen Scarfone"
-        },
-        {
-          "type": "paragraph",
-          "text": "Scarfone Cybersecurity"
-        },
-        {
-          "type": "paragraph",
-          "text": "William Barker"
-        },
-        {
-          "type": "paragraph",
-          "text": "Dakota Consulting"
-        },
-        {
-          "type": "paragraph",
-          "text": "Peter Gallagher"
-        },
-        {
-          "type": "paragraph",
-          "text": "Aaron Palermo"
-        },
-        {
-          "type": "paragraph",
-          "text": "Appgate"
-        },
-        {
-          "type": "paragraph",
-          "text": "Madhu Balaji"
-        },
-        {
-          "type": "paragraph",
-          "text": "Adam Cerini"
-        },
-        {
-          "type": "paragraph",
-          "text": "Rajarshi Das"
-        },
-        {
-          "type": "paragraph",
-          "text": "AWS (Amazon Web Services)"
-        },
-        {
-          "type": "paragraph",
-          "text": "Jacob Barosin"
-        },
-        {
-          "type": "paragraph",
-          "text": "Kyle Black"
-        },
-        {
-          "type": "paragraph",
-          "text": "Scott Gordon"
-        },
-        {
-          "type": "paragraph",
-          "text": "Jerry Haskins"
-        },
-        {
-          "type": "paragraph",
-          "text": "Keith Luck"
-        },
-        {
-          "type": "paragraph",
-          "text": "Dale McKay"
-        },
-        {
-          "type": "paragraph",
-          "text": "Sunjeet Randhawa"
-        },
-        {
-          "type": "paragraph",
-          "text": "Broadcom"
-        },
-        {
-          "type": "paragraph",
-          "text": "Brian Butler"
-        },
-        {
-          "type": "paragraph",
-          "text": "Mike Delaguardia"
-        },
-        {
-          "type": "paragraph",
-          "text": "Matthew Hyatt"
-        },
-        {
-          "type": "paragraph",
-          "text": "Randy Martin"
-        },
-        {
-          "type": "paragraph",
-          "text": "Peter Romness"
-        },
-        {
-          "type": "paragraph",
-          "text": "Cisco"
-        },
-        {
-          "type": "paragraph",
-          "text": "Corey Bonnell"
-        },
-        {
-          "type": "paragraph",
-          "text": "Dean Coclin"
-        },
-        {
-          "type": "paragraph",
-          "text": "DigiCert"
-        },
-        {
-          "type": "paragraph",
-          "text": "Ryan Johnson"
-        },
-        {
-          "type": "paragraph",
-          "text": "Dung Lam"
-        },
-        {
-          "type": "paragraph",
-          "text": "Darwin Tolbert"
-        },
-        {
-          "type": "paragraph",
-          "text": "F5"
-        },
-        {
-          "type": "paragraph",
-          "text": "Tim Jones"
-        },
-        {
-          "type": "paragraph",
-          "text": "Tom May"
-        },
-        {
-          "type": "paragraph",
-          "text": "Forescout"
-        },
-        {
-          "type": "paragraph",
-          "text": "Christopher Altman"
-        },
-        {
-          "type": "paragraph",
-          "text": "Alex Bauer"
-        },
-        {
-          "type": "paragraph",
-          "text": "Marco Genovese"
-        },
-        {
-          "type": "paragraph",
-          "text": "Google Cloud"
-        },
-        {
-          "type": "paragraph",
-          "text": "Andrew Campagna"
-        },
-        {
-          "type": "paragraph",
-          "text": "John Dombroski"
-        },
-        {
-          "type": "paragraph",
-          "text": "Adam Frank"
-        },
-        {
-          "type": "paragraph",
-          "text": "Nalini Kannan"
-        },
-        {
-          "type": "paragraph",
-          "text": "Priti Patil"
-        },
-        {
-          "type": "paragraph",
-          "text": "Harmeet Singh"
-        },
-        {
-          "type": "paragraph",
-          "text": "Mike Spisak"
-        },
-        {
-          "type": "paragraph",
-          "text": "Krishna Yellepeddy"
-        },
-        {
-          "type": "paragraph",
-          "text": "IBM"
-        },
-        {
-          "type": "paragraph",
-          "text": "Nicholas Herrmann"
-        },
-        {
-          "type": "paragraph",
-          "text": "Corey Lund"
-        },
-        {
-          "type": "paragraph",
-          "text": "Farhan Saifudin"
-        },
-        {
-          "type": "paragraph",
-          "text": "Ivanti"
-        },
-        {
-          "type": "paragraph",
-          "text": "Madhu Dodda"
-        },
-        {
-          "type": "paragraph",
-          "text": "Tim LeMaster"
-        },
-        {
-          "type": "paragraph",
-          "text": "Lookout"
-        },
-        {
-          "type": "paragraph",
-          "text": "Ken Durbin"
-        },
-        {
-          "type": "paragraph",
-          "text": "James Elliott"
-        },
-        {
-          "type": "paragraph",
-          "text": "Earl Matthews"
-        },
-        {
-          "type": "paragraph",
-          "text": "David Pricer"
-        },
-        {
-          "type": "paragraph",
-          "text": "Mandiant"
-        },
-        {
-          "type": "paragraph",
-          "text": "Joey Cruz"
-        },
-        {
-          "type": "paragraph",
-          "text": "Tarek Dawoud"
-        },
-        {
-          "type": "paragraph",
-          "text": "Carmichael Patton"
-        },
-        {
-          "type": "paragraph",
-          "text": "Alex Pavlovsky"
-        },
-        {
-          "type": "paragraph",
-          "text": "Brandon Stephenson"
-        },
-        {
-          "type": "paragraph",
-          "text": "Clay Taylor"
-        },
-        {
-          "type": "paragraph",
-          "text": "Microsoft"
-        },
-        {
-          "type": "paragraph",
-          "text": "Bob Lyons"
-        },
-        {
-          "type": "paragraph",
-          "text": "Vinu Panicker"
-        },
-        {
-          "type": "paragraph",
-          "text": "Okta"
-        },
-        {
-          "type": "paragraph",
-          "text": "Peter Bjork"
-        },
-        {
-          "type": "paragraph",
-          "text": "Hans Drolshagen"
-        },
-        {
-          "type": "paragraph",
-          "text": "Omnissa"
-        },
-        {
-          "type": "paragraph",
-          "text": "Imran Bashir"
-        },
-        {
-          "type": "paragraph",
-          "text": "Ali Haider"
-        },
-        {
-          "type": "paragraph",
-          "text": "Nishit Kothari"
-        },
-        {
-          "type": "paragraph",
-          "text": "Sean Morgan"
-        },
-        {
-          "type": "paragraph",
-          "text": "Seetal Patel"
-        },
-        {
-          "type": "paragraph",
-          "text": "Norman Wong"
-        },
-        {
-          "type": "paragraph",
-          "text": "Palo Alto Networks"
-        },
-        {
-          "type": "paragraph",
-          "text": "Zack Austin"
-        },
-        {
-          "type": "paragraph",
-          "text": "Shawn Higgins"
-        },
-        {
-          "type": "paragraph",
-          "text": "Rob Woodworth"
-        },
-        {
-          "type": "paragraph",
-          "text": "PC Matic"
-        },
-        {
-          "type": "paragraph",
-          "text": "Mitchell Lewars"
-        },
-        {
-          "type": "paragraph",
-          "text": "Bryan Rosensteel"
-        },
-        {
-          "type": "paragraph",
-          "text": "Ping Identity"
-        },
-        {
-          "type": "paragraph",
-          "text": "Bill Baz"
-        },
-        {
-          "type": "paragraph",
-          "text": "Don Coltrain"
-        },
-        {
-          "type": "paragraph",
-          "text": "Wade Ellery"
-        },
-        {
-          "type": "paragraph",
-          "text": "Deborah McGinn"
-        },
-        {
-          "type": "paragraph",
-          "text": "Radiant Logic"
-        },
-        {
-          "type": "paragraph",
-          "text": "Frank Briguglio"
-        },
-        {
-          "type": "paragraph",
-          "text": "Ryan Tighe"
-        },
-        {
-          "type": "paragraph",
-          "text": "SailPoint"
-        },
-        {
-          "type": "paragraph",
-          "text": "Chris Jensen"
-        },
-        {
-          "type": "paragraph",
-          "text": "Joshua Moll"
-        },
-        {
-          "type": "paragraph",
-          "text": "Tenable"
-        },
-        {
-          "type": "paragraph",
-          "text": "Jason White"
-        },
-        {
-          "type": "paragraph",
-          "text": "Trellix, Public Sector"
-        },
-        {
-          "type": "paragraph",
-          "text": "Joe Brown"
-        },
-        {
-          "type": "paragraph",
-          "text": "Gary Bradt"
-        },
-        {
-          "type": "paragraph",
-          "text": "Zimperium"
-        },
-        {
-          "type": "paragraph",
-          "text": "Jeffrey Adorno"
-        },
-        {
-          "type": "paragraph",
-          "text": "Syed Ali"
-        },
-        {
-          "type": "paragraph",
-          "text": "Bob Smith"
-        },
-        {
-          "type": "paragraph",
-          "text": "Zscaler"
+          "type": "table",
+          "rows": [
+            [
+              {
+                "text": "Oliver Borchert\n\nGema Howell\n\nAlper Kerman\n\nScott Rose\n\nMurugiah Souppaya\n\nNational Institute of\n\nStandards and Technology\n\nJason Ajmo\n\nYemi Fashina\n\nParisa Grayeli\n\nJoseph Hunt\n\nJason Hurlburt\n\nNedu Irrechukwu\n\nJoshua Klosterman\n\nOksana Slivina\n\nSusan Symington\n\nAllen Tan\n\nThe MITRE Corporation\n\nKaren Scarfone\n\nScarfone Cybersecurity\n\nWilliam Barker\n\nDakota Consulting\n\nPeter Gallagher\n\nAaron Palermo\n\nAppgate\n\nMadhu Balaji\n\nAdam Cerini\n\nRajarshi Das\n\nAWS (Amazon Web Services)\n\nJacob Barosin\n\nKyle Black\n\nScott Gordon\n\nJerry Haskins\n\nKeith Luck\n\nDale McKay\n\nSunjeet Randhawa\n\nBroadcom"
+              },
+              {
+                "text": "Brian Butler\n\nMike Delaguardia\n\nMatthew Hyatt\n\nRandy Martin\n\nPeter Romness\n\nCisco\n\nCorey Bonnell\n\nDean Coclin\n\nDigiCert\n\nRyan Johnson\n\nDung Lam\n\nDarwin Tolbert\n\nF5\n\nTim Jones\n\nTom May\n\nForescout\n\nChristopher Altman\n\nAlex Bauer\n\nMarco Genovese\n\nGoogle Cloud\n\nAndrew Campagna\n\nJohn Dombroski\n\nAdam Frank\n\nNalini Kannan\n\nPriti Patil\n\nHarmeet Singh\n\nMike Spisak\n\nKrishna Yellepeddy\n\nIBM\n\nNicholas Herrmann\n\nCorey Lund\n\nFarhan Saifudin\n\nIvanti"
+              },
+              {
+                "text": "Madhu Dodda\n\nTim LeMaster\n\nLookout\n\nKen Durbin\n\nJames Elliott\n\nEarl Matthews\n\nDavid Pricer\n\nMandiant\n\nJoey Cruz\n\nTarek Dawoud\n\nCarmichael Patton\n\nAlex Pavlovsky\n\nBrandon Stephenson\n\nClay Taylor\n\nMicrosoft\n\nBob Lyons\n\nVinu Panicker\n\nOkta\n\nPeter Bjork\n\nHans Drolshagen\n\nOmnissa\n\nImran Bashir\n\nAli Haider\n\nNishit Kothari\n\nSean Morgan\n\nSeetal Patel\n\nNorman Wong\n\nPalo Alto Networks\n\nZack Austin\n\nShawn Higgins\n\nRob Woodworth\n\nPC Matic\n\nMitchell Lewars\n\nBryan Rosensteel\n\nPing Identity\n\nBill Baz\n\nDon Coltrain\n\nWade Ellery\n\nDeborah McGinn\n\nRadiant Logic"
+              },
+              {
+                "text": "Frank Briguglio\n\nRyan Tighe\n\nSailPoint\n\nChris Jensen\n\nJoshua Moll\n\nTenable\n\nJason White\n\nTrellix, Public Sector\n\nJoe Brown\n\nGary Bradt\n\nZimperium\n\nJeffrey Adorno\n\nSyed Ali\n\nBob Smith\n\nZscaler"
+              }
+            ]
+          ]
         },
         {
           "type": "paragraph",
@@ -783,100 +302,98 @@
           "text": "The Technology Collaborators who participated in this project submitted their capabilities in response to a notice in the Federal Register. Respondents with relevant capabilities or product components were invited to sign a Cooperative Research and Development Agreement (CRADA) with NIST, allowing them to participate in a consortium to build this example solution. We worked with:"
         },
         {
-          "type": "paragraph",
-          "text": "Appgate"
-        },
-        {
-          "type": "paragraph",
-          "text": "IBM"
-        },
-        {
-          "type": "paragraph",
-          "text": "PC Matic"
-        },
-        {
-          "type": "paragraph",
-          "text": "AWS"
-        },
-        {
-          "type": "paragraph",
-          "text": "Ivanti"
-        },
-        {
-          "type": "paragraph",
-          "text": "Ping Identity"
-        },
-        {
-          "type": "paragraph",
-          "text": "Broadcom"
-        },
-        {
-          "type": "paragraph",
-          "text": "Lookout"
-        },
-        {
-          "type": "paragraph",
-          "text": "Radiant Logic"
-        },
-        {
-          "type": "paragraph",
-          "text": "Cisco"
-        },
-        {
-          "type": "paragraph",
-          "text": "Mandiant"
-        },
-        {
-          "type": "paragraph",
-          "text": "SailPoint"
-        },
-        {
-          "type": "paragraph",
-          "text": "DigiCert"
-        },
-        {
-          "type": "paragraph",
-          "text": "Microsoft"
-        },
-        {
-          "type": "paragraph",
-          "text": "Tenable"
-        },
-        {
-          "type": "paragraph",
-          "text": "F5"
-        },
-        {
-          "type": "paragraph",
-          "text": "Okta"
-        },
-        {
-          "type": "paragraph",
-          "text": "Trellix"
-        },
-        {
-          "type": "paragraph",
-          "text": "Forescout"
-        },
-        {
-          "type": "paragraph",
-          "text": "Omnissa"
-        },
-        {
-          "type": "paragraph",
-          "text": "Zimperium"
-        },
-        {
-          "type": "paragraph",
-          "text": "Google Cloud"
-        },
-        {
-          "type": "paragraph",
-          "text": "Palo Alto Networks"
-        },
-        {
-          "type": "paragraph",
-          "text": "Zscaler"
+          "type": "table",
+          "caption": "Technology Partners/Collaborators",
+          "rows": [
+            [
+              {
+                "text": "Appgate"
+              },
+              {
+                "text": "IBM"
+              },
+              {
+                "text": "PC Matic"
+              }
+            ],
+            [
+              {
+                "text": "AWS"
+              },
+              {
+                "text": "Ivanti"
+              },
+              {
+                "text": "Ping Identity"
+              }
+            ],
+            [
+              {
+                "text": "Broadcom"
+              },
+              {
+                "text": "Lookout"
+              },
+              {
+                "text": "Radiant Logic"
+              }
+            ],
+            [
+              {
+                "text": "Cisco"
+              },
+              {
+                "text": "Mandiant"
+              },
+              {
+                "text": "SailPoint"
+              }
+            ],
+            [
+              {
+                "text": "DigiCert"
+              },
+              {
+                "text": "Microsoft"
+              },
+              {
+                "text": "Tenable"
+              }
+            ],
+            [
+              {
+                "text": "F5"
+              },
+              {
+                "text": "Okta"
+              },
+              {
+                "text": "Trellix"
+              }
+            ],
+            [
+              {
+                "text": "Forescout"
+              },
+              {
+                "text": "Omnissa"
+              },
+              {
+                "text": "Zimperium"
+              }
+            ],
+            [
+              {
+                "text": "Google Cloud"
+              },
+              {
+                "text": "Palo Alto Networks"
+              },
+              {
+                "text": "Zscaler"
+              }
+            ]
+          ]
         },
         {
           "type": "paragraph",

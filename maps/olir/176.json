@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "olir_id": 176,
   "source_artifact": "https://www.gov.uk/government/publications/cyber-governance-mapping/mapping-cyber-governance-code-to-nist-cyber-security-framework",
-  "sha256": "sha256:7351f6f7c3a7fc7aba1d53be1d166c15f45259c31a231e9ac0dfd0efb877d87b",
+  "sha256": "sha256:8a9a6cfa54d78aac85fc9764059ca7c269dff297cc26bc00a2ef40471cd7c8b5",
   "byte_length": 88370,
   "parser": "olir-html",
   "extraction_scope": "published_html_relationships",

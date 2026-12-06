@@ -1,15 +1,15 @@
 {
-  "generated_at": "2026-12-03T09:05:13.796Z",
+  "generated_at": "2026-12-06T22:40:53.494Z",
   "source": "https://www.archives.gov/cui/registry/category-list",
   "list_page": {
     "url": "https://www.archives.gov/cui/registry/category-list",
     "byte_length": 52475,
-    "sha256": "867d5303bbd300f8a57965029384994c1d48ed3783b11c8baa0d9cffdb1aef7d"
+    "sha256": "b37d182ce21e2b6385a5106cbe71927e859e50e553301f3af28b710550e92def"
   },
   "change_log": {
     "url": "https://www.archives.gov/cui/registry/registry-change-log",
     "byte_length": 47595,
-    "sha256": "a7676606b58399542e13e338049272911c12bcdeac96ea3388b9721a158b6c40",
+    "sha256": "823e19f1857b0fd0b589666eff02b91f91c43125585534e92a1745caacbf7d62",
     "note": "attested (byte-verified); narrative HTML, not parsed into structured rows"
   },
   "total_entries": 126,
@@ -37,7 +37,7 @@
       "last_modified": "2025-05-07T13:22:59-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/ammonium-nitrate",
       "byte_length": 34963,
-      "sha256": "4c6c7ece291270373929cbfc08aba827bd17864cbaf3e80a4a01b1ba6e64bed4",
+      "sha256": "79898ffbbad56a1bdbae4c89bc575e7a9898fc5910b9937bcba8b4812d18b314",
       "status": "OK"
     },
     {
@@ -70,7 +70,7 @@
       "last_modified": "2025-05-08T09:48:17-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/chemical-terrorism-vulnerability-information",
       "byte_length": 35435,
-      "sha256": "683d0bb75dd6c981ee9894498e912c8b5a2a5a8c5a8d20ea63d56867c0654b9a",
+      "sha256": "d0b6f390ac13a55d1e014674275a23f39696864628f2f25ea71de0443adffdce",
       "status": "OK"
     },
     {
@@ -101,7 +101,7 @@
       "last_modified": "2025-05-07T13:16:33-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/critical-energy-infrastructure-information",
       "byte_length": 35780,
-      "sha256": "59c108c46b8e8699f4db0c6f39cd9962ccd0a10235f1ae78bec63fd37895055d",
+      "sha256": "713e1d3c19618885cc696f86777196ab1cfa9776411cd63f7866df4e84b6eb5f",
       "status": "OK"
     },
     {
@@ -127,7 +127,7 @@
       "last_modified": "2026-01-22T10:47:58-05:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/emergency-mgmt",
       "byte_length": 34983,
-      "sha256": "ef8cf07453be436a98346fa59afa9b5a4fcb72e4a8fc3c9d71ff2c43737b9ca6",
+      "sha256": "770c253f749c2bf51462a1489ab5975f351368ad7a4163096f99f678fba9c596",
       "status": "OK"
     },
     {
@@ -153,7 +153,7 @@
       "last_modified": "2025-08-22T12:42:56-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/critical-infrastructure",
       "byte_length": 35442,
-      "sha256": "1fa764387ddbfc34caf7082a24ef20029b4e1979a22841032ecd04a3803e965d",
+      "sha256": "3638d2aad7d0a68d88e1b7fe7ec0a33c3e5dd1d8fd38b84fca4530ff81735a9e",
       "status": "OK"
     },
     {
@@ -186,7 +186,7 @@
       "last_modified": "2025-05-07T14:13:12-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/info-systems-vulnerability-info",
       "byte_length": 35530,
-      "sha256": "8f3ef099f2b4a2ea4aa04eb44647f111fc5136ce6f7fcec6c0f39e77371d8440",
+      "sha256": "7a603929deb4d7d9b63e03c6aaa6f533b93b81186fd7e07c0a51c47b554a7b38",
       "status": "OK"
     },
     {
@@ -219,7 +219,7 @@
       "last_modified": "2026-02-06T08:07:00-05:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/physical-security",
       "byte_length": 34674,
-      "sha256": "7d206ffdfe723fd5f5cf9d5791b6a22f0983ae34076c877407a1d4b8f6c763cb",
+      "sha256": "ad78ce6b5d1e23df6f1fa52b5047fe82097e995dd059c702d50d66673da576f7",
       "status": "OK"
     },
     {
@@ -243,7 +243,7 @@
       "last_modified": "2025-05-13T12:13:39-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/protected-critical-infrastructure-information",
       "byte_length": 35111,
-      "sha256": "31740289eb5fbda4813e73d4b49f0895920bb47e2038c3e3561aa6d149886130",
+      "sha256": "b9dcc3f34ba988b5a8588bc2db530946b3b9a3fd15487e953b2a1346c9d5da91",
       "status": "OK"
     },
     {
@@ -276,7 +276,7 @@
       "last_modified": "2025-05-07T14:03:20-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/safety-act-info",
       "byte_length": 36148,
-      "sha256": "4915ad0616b05101ba34766850bc9354184954115f6c65fe709508ca9c9ad2ea",
+      "sha256": "2354b237a2eea8eb192ebec17ea9dd2505d62dd2f8909646bf039a0e30681336",
       "status": "OK"
     },
     {
@@ -335,7 +335,7 @@
       "last_modified": "2025-05-07T14:01:20-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/toxic-substances",
       "byte_length": 35738,
-      "sha256": "46d7960c924bf01b63d6cf99c91a535ad185b29f758c745f129f92331230fe88",
+      "sha256": "b350807474b1d99d22a0f7868b31c04bf514556b1113dfcb1c7113d00fa8eee0",
       "status": "OK"
     },
     {
@@ -361,7 +361,7 @@
       "last_modified": "2026-04-06T11:40:34-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/water-assessments",
       "byte_length": 35356,
-      "sha256": "e5032fde59b2555de0cacd9d95ab585303399d3be52c0d27238a19eea5a0e7ba",
+      "sha256": "c7272ebc620462911e6b493295c054edb5c896a51f4f301f80093b60aadfc5a8",
       "status": "OK"
     },
     {
@@ -385,7 +385,7 @@
       "last_modified": "2025-05-08T09:45:45-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/controlled-technical-info",
       "byte_length": 35838,
-      "sha256": "e7c60f95165c40784c541b51f95654d446e702fa41a67298b1b45b8faca89591",
+      "sha256": "37592b3ff0c0d6e2657be94e21ee2d46c956fbd720768aa1cf5eebbbf80fa30c",
       "status": "OK"
     },
     {
@@ -411,7 +411,7 @@
       "last_modified": "2025-05-08T11:48:48-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/dod-critical-infrastructure-security-information",
       "byte_length": 35923,
-      "sha256": "5657f9369fd43e4f5e6feda20a752fa126a21048bb21b6bed0fb09deacc02749",
+      "sha256": "9000fc9de1be6524dfe6ddbd86daf78735295c8e3671daccb1ce66a6b20359dc",
       "status": "OK"
     },
     {
@@ -444,7 +444,7 @@
       "last_modified": "2025-05-07T14:08:51-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/naval-nuclear-propulsion-info",
       "byte_length": 35714,
-      "sha256": "3a0cdf9d16be60555c9a049a3d9197799ee661d35abf3f3e9929811f569b2cb9",
+      "sha256": "b13732f3d0be411b1b64f9accc6c7cea4290c2e5a149a36a0b9d414ab8aa0291",
       "status": "OK"
     },
     {
@@ -461,7 +461,7 @@
       "status": "OK",
       "detail_url": "https://www.archives.gov/cui/registry/category-marking-list",
       "byte_length": 86822,
-      "sha256": "01b41217507889b394eaaa6a394d6aba8d1d3327631ac55821b67923b678283d",
+      "sha256": "d74ad39026074db14383ec675345c46d73c155a39aca2c82ff19e2c0d4a21b5c",
       "detail_status": "UNKNOWN",
       "detail_unavailable_reason": "fetch failed (404): https://www.archives.gov/cui/registry/category-detail/privileged-safety-info",
       "identity_evidence": "Official NARA category marking table; unavailable detail prose and safeguarding authorities are not reconstructed."
@@ -496,7 +496,7 @@
       "last_modified": "2025-05-08T11:52:40-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/ucni-dod",
       "byte_length": 35059,
-      "sha256": "ca692b9c595f4c3a4e14471a58365098d4675a509d3b0b4dd6bbb38151f7206b",
+      "sha256": "b0520ac51cd73e775c43b62b3315f27529bac33a612a3bc71e2d4c09a73405aa",
       "status": "OK"
     },
     {
@@ -620,7 +620,7 @@
       "last_modified": "2025-05-08T07:04:11-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/export-control",
       "byte_length": 37804,
-      "sha256": "5f107e50ba405577345ac92746c8f480c1bbd78e1c4b99969d69a3bcac05e323",
+      "sha256": "cb468a69d1b98d549361b04d48f8a573ea2f099142a893d1aa558371f6de7c61",
       "status": "OK"
     },
     {
@@ -646,7 +646,7 @@
       "last_modified": "2025-05-08T10:16:07-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/export-controlled-research",
       "byte_length": 34517,
-      "sha256": "bf7f444547a4b192acd2915ba24a7fef1cc7563bf7d0c2a85c06d9c92dd045ac",
+      "sha256": "bba9fb829e9f0fe556d5693af256bea76fc300115b3ce6c17829646919e1e3b7",
       "status": "OK"
     },
     {
@@ -700,7 +700,7 @@
       "last_modified": "2025-05-08T12:04:05-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/bank-secrecy",
       "byte_length": 38349,
-      "sha256": "9ab852b452159dd7c777d3c84566ed04c451918164293eb5c53dd1c91e1f7853",
+      "sha256": "b6ae51e7a80b290368aabf4eaa2ad8fba45eb9666212520f14185cefe7ffcb42",
       "status": "OK"
     },
     {
@@ -724,7 +724,7 @@
       "last_modified": "2026-04-02T08:47:33-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/budget",
       "byte_length": 34501,
-      "sha256": "ac55c771349715298ad0a3c4406d83a9144f721d8f236c06bd7d943c8d7d5394",
+      "sha256": "f9d041b91c6b0ed4b10a464b35d573c7eafc189db74ae206e7093cc7865d2920",
       "status": "OK"
     },
     {
@@ -750,7 +750,7 @@
       "last_modified": "2025-07-25T14:09:17-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/comptroller-general",
       "byte_length": 35094,
-      "sha256": "446007a2465f8e34b2252bd0a7211a522330346620d3c256eb93ad4977be4982",
+      "sha256": "2e14d48d73ad1ce67901bee9f989993e6fbf691b3180d6210898168e44aa5872",
       "status": "OK"
     },
     {
@@ -774,7 +774,7 @@
       "last_modified": "2025-07-25T14:11:16-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/consumer-complaint-information",
       "byte_length": 34970,
-      "sha256": "fd53d56f048917b182887a3a8b595cb96f29b71395449317e4a290f2b8330d4d",
+      "sha256": "db290f45d8856a982d2b02a26120685df31a29736fb0210c5b69d61484957410",
       "status": "OK"
     },
     {
@@ -800,7 +800,7 @@
       "last_modified": "2025-05-08T07:17:16-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/electronic-funds-transfer",
       "byte_length": 34954,
-      "sha256": "9c147300f15a53b5b4e3c0d60ca69c922bd703067320bd62151b140b37660b12",
+      "sha256": "01d591a9a60453b62e9875a0fa4d6553f17073c951ee20187eec1e876b359061",
       "status": "OK"
     },
     {
@@ -826,7 +826,7 @@
       "last_modified": "2025-07-25T14:15:02-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/fhfa-nonpublic-info",
       "byte_length": 35889,
-      "sha256": "ed67158c9b9c9cece5dd96f613ed41d920ae729c74c34774bad376667b9f9794",
+      "sha256": "be23328a5e310d0e8b9cbd09bc723efc2bb1327fda4bcc33d6954f2f35964abc",
       "status": "OK"
     },
     {
@@ -887,7 +887,7 @@
       "last_modified": "2025-07-25T14:11:59-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/financial-supervision-information",
       "byte_length": 35365,
-      "sha256": "edc47a09370d17267b2db8016bbb503bc95e09fd8eb5e771342eee54caa896dd",
+      "sha256": "c85219f5442bda70ae1ff9bfbbf08b75ad54bb360ef1b33b02647d1555adf4b1",
       "status": "OK"
     },
     {
@@ -948,7 +948,7 @@
       "last_modified": "2025-05-08T07:20:12-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/financial",
       "byte_length": 36149,
-      "sha256": "d1cfa043830ff8245d1692c5803b60e8a836e82d92552b2cd9944262beef5ec6",
+      "sha256": "6631e42c1c2e9a0b4f5ed668edf5a470db14640bb62bd0e0a074cd467fbfaa78",
       "status": "OK"
     },
     {
@@ -974,7 +974,7 @@
       "last_modified": "2025-07-25T14:16:20-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/international-financial-institutions",
       "byte_length": 35273,
-      "sha256": "6e7a90572858477375391fe081dcc815a559e3c02fba0e287748aa85fdc7dc06",
+      "sha256": "4a88c2f85a3efe4b64f74d9a02f61e372f62fc7139701e5c778e8c7ea83c2cfe",
       "status": "OK"
     },
     {
@@ -1007,7 +1007,7 @@
       "last_modified": "2025-07-25T14:19:56-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/mergers",
       "byte_length": 35008,
-      "sha256": "9053e37da1fc45c010d6762d9d63173e1ac33890acab22dbc04853ae0c78f36e",
+      "sha256": "cd7a574d05012ed4dc82147c626de33cbfadb3c3900bde32ecc61fc4786bebb8",
       "status": "OK"
     },
     {
@@ -1033,7 +1033,7 @@
       "last_modified": "2025-05-08T08:06:57-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/net-worth",
       "byte_length": 34979,
-      "sha256": "9e0f8d7a816c9649cd6a9e7c2b83526931fb1dc1d45cca66444452db9787ec54",
+      "sha256": "52f83c1ee176bbd36ac966cabdcb8042bf47d552762ebf369473fe0367ff3aa9",
       "status": "OK"
     },
     {
@@ -1080,7 +1080,7 @@
       "last_modified": "2025-07-25T14:22:45-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/retirement",
       "byte_length": 35272,
-      "sha256": "e6f78e348791e7573b54e744d3fd2c48254e4be772721a70f7f824206c3fae72",
+      "sha256": "a3686f4607ebd4cacc07101abe44741796e922a4c22242d46b6cbbbdb55b295a",
       "status": "OK"
     },
     {
@@ -1113,7 +1113,7 @@
       "last_modified": "2025-07-25T14:24:07-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/asylee",
       "byte_length": 35048,
-      "sha256": "dcb6b5e045e68d0e9a014efc869cdcdbc5b34d089dc03378979c65e26d3e0197",
+      "sha256": "d737efc876eadd5a3e461e4b0c65f0246a04cc3e8859f658fc7be1b50f481d26",
       "status": "OK"
     },
     {
@@ -1144,7 +1144,7 @@
       "last_modified": "2025-05-08T07:25:15-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/battered-spouse-or-child",
       "byte_length": 35039,
-      "sha256": "d7af1c8819eb7e1d2bca7a752121b390aa3333f18ff49c44be1c63f91b38935a",
+      "sha256": "f91d1afd8fd977d43e969d380892ebd25eabfbdc113237e482908476aee40e75",
       "status": "OK"
     },
     {
@@ -1170,7 +1170,7 @@
       "last_modified": "2025-07-25T14:26:12-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/permanent-resident-status",
       "byte_length": 35030,
-      "sha256": "92f2882dd20b42744dcf5eb58595bc2bd2aa11bc067388ddcdc500dd1341ac88",
+      "sha256": "aa908378b40765f9ff4e291255b236f60bbdce596c36cd384ba47abbb86cb7bb",
       "status": "OK"
     },
     {
@@ -1203,7 +1203,7 @@
       "last_modified": "2025-07-25T14:28:49-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/status-adjustment",
       "byte_length": 35063,
-      "sha256": "7e02878e0eccdce452fb68bb4b7f8411cc9f38a0be1b1df21e835610a3cf8506",
+      "sha256": "5953c2324096f50c8dd1e121911a5c373441fdb185b246e5e88cd7dfd16d4290",
       "status": "OK"
     },
     {
@@ -1236,7 +1236,7 @@
       "last_modified": "2025-07-25T14:29:56-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/temporary-protected-status",
       "byte_length": 35039,
-      "sha256": "ea3f4a4516495c505511be6dfbac479fb0a27c7c127de9f6491a563a47bb0597",
+      "sha256": "6d540e700ec588a9a872b9a1b89a9ba701b22541b7837e90875a8eb1528e54bc",
       "status": "OK"
     },
     {
@@ -1260,7 +1260,7 @@
       "last_modified": "2025-07-25T14:30:56-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/victims-of-human-trafficking",
       "byte_length": 34807,
-      "sha256": "64e900aeda53c50cf491864827ff4f64723324b5960cc2023507dffbbcb22a2c",
+      "sha256": "28cadaaaf65f35cd8d4eeee0c4ffc8fd9dfb2f20bd608e0b87b5b221f65a92b6",
       "status": "OK"
     },
     {
@@ -1286,7 +1286,7 @@
       "last_modified": "2025-07-25T14:31:57-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/visas",
       "byte_length": 34697,
-      "sha256": "6aa41fb4e930d75e2fcdfbb49d84697de93477fb2827ee458af5c39097fc39c5",
+      "sha256": "a0358fc19bcb054cb55c9e146b7778eaf0cff60e6e76a3e4293c860c3c4335c8",
       "status": "OK"
     },
     {
@@ -1312,7 +1312,7 @@
       "last_modified": "2025-05-08T07:47:22-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/agriculture",
       "byte_length": 34928,
-      "sha256": "02cb9a0fe204ddd84282df7d9c1af3e30947c9ec246066882a3c1d4174af8fc8",
+      "sha256": "afcefa34d2788334fafb9d2cb89962475b95df1679e7e1ce06bd19a0b5b0dc1e",
       "status": "OK"
     },
     {
@@ -1350,7 +1350,7 @@
       "last_modified": "2025-07-25T14:46:05-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/foreign-intelligence-surveillance-act",
       "byte_length": 35042,
-      "sha256": "b2bbe9145dfef6b9f3b36a0201b75437d84b945b71cca72667d718c029a9aac8",
+      "sha256": "17175d63afc15907bc1e600c6ce83bbe0af26bf1f2a93cfac704141da19b5aa3",
       "status": "OK"
     },
     {
@@ -1374,7 +1374,7 @@
       "last_modified": "2025-07-25T14:50:15-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/foreign-intelligence-surveillance-act-business-records",
       "byte_length": 35148,
-      "sha256": "834962c9f0d3313fea858e02262816b1bcd131fac21b994a65f5e2cd57fabf38",
+      "sha256": "5ca83ccff6c727ab88accdf41d10af697ddd1b3bf81d5e658c6fa6875d2593fd",
       "status": "OK"
     },
     {
@@ -1456,7 +1456,7 @@
       "last_modified": "2025-06-12T10:21:31-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/intelligence",
       "byte_length": 36171,
-      "sha256": "32ca8b7744f875c90380b4c872fe8f7d13d5ad803d784b46a5a074d8f6d629d4",
+      "sha256": "f1765da6479c82cb7f9299eabfdb79bdf687d7b862b12447c955ac77b6a234e9",
       "status": "OK"
     },
     {
@@ -1480,7 +1480,7 @@
       "last_modified": "2025-07-25T14:52:49-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/geodetic-product-info",
       "byte_length": 34743,
-      "sha256": "5aa82bb98185c12126a13f8e9df18737ddbce064f09b94e120a3d29d712f1849",
+      "sha256": "6d9fa66302c133cbe991c005c6d5c48eb87ba9d4bc90a2424a14ed0041d01972",
       "status": "OK"
     },
     {
@@ -1504,7 +1504,7 @@
       "last_modified": "2025-07-25T14:53:53-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/intelligence-financial-records",
       "byte_length": 34937,
-      "sha256": "cfc096797a27af1f8d1591d64e18138849b2b8b8de8365bd830f371e3c289672",
+      "sha256": "9665f68d721e28134273cd8d33f0d3a67859ca1eb72f8d1004edca6193ab58af",
       "status": "OK"
     },
     {
@@ -1551,7 +1551,7 @@
       "last_modified": "2025-05-08T08:03:33-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/internal-data",
       "byte_length": 35593,
-      "sha256": "f7bc5fc8a15dbdaaf6b184f6f422a26b3c3b08b9b8a6cd421600f0efad69232b",
+      "sha256": "89e579c37548d8d5ef3f6f834d2f78f45f41fdd95d77a5f1e11f9fdaa9311b64",
       "status": "OK"
     },
     {
@@ -1577,7 +1577,7 @@
       "last_modified": "2025-05-12T13:39:55-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/opsec",
       "byte_length": 35442,
-      "sha256": "eb51b22ae8d81491cddd1319d9d4aa98172cfde85b7bb257f52715a27865c4de",
+      "sha256": "d509975466f7e7d72406b3002b242b25a4c271dade79a2e8f81e5a067b17438a",
       "status": "OK"
     },
     {
@@ -1601,7 +1601,7 @@
       "last_modified": "2025-07-25T15:53:15-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/international-agreements",
       "byte_length": 36128,
-      "sha256": "30493ce5be79b8186eda62cedf42ecead749cc255c5f83f0411a81aba35ef5a1",
+      "sha256": "de80f427c3e5b154242afa3137a211bba2f71ba8d49aedd71e89f68363acad03",
       "status": "OK"
     },
     {
@@ -1632,7 +1632,7 @@
       "last_modified": "2025-05-08T08:14:00-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/accident-investigation",
       "byte_length": 35178,
-      "sha256": "865f2371ca637bf4f1626ffff5cf26b6f4c6700f61e26995897fc313cd367388",
+      "sha256": "87b79aeaede1d152fde979b4571970fea2fbdef22e047e0a5de051be072a0af4",
       "status": "OK"
     },
     {
@@ -1663,7 +1663,7 @@
       "last_modified": "2025-07-29T08:57:11-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/campaign-funds",
       "byte_length": 34948,
-      "sha256": "12021700484137c1b8c1b3bd46b13115fbdfedbc9da04dec0ed9adb42589a74f",
+      "sha256": "17a0e68d2d2e971018e03a1b982c2be98a8a3adfe70beaa0d0ffcdb66dc9bb67",
       "status": "OK"
     },
     {
@@ -1689,7 +1689,7 @@
       "last_modified": "2025-07-29T08:59:03-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/committed-person",
       "byte_length": 34849,
-      "sha256": "dc547c3694016f9560d8290f26c0104e1e6a384e63caa7ab910c9c83ddd326cd",
+      "sha256": "d885b779964b5633060b6bf52e68c93cf3f5a199c107a554e80fc41bf1a0576e",
       "status": "OK"
     },
     {
@@ -1722,7 +1722,7 @@
       "last_modified": "2025-05-08T09:41:34-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/communications",
       "byte_length": 35053,
-      "sha256": "c83820f6374d7c2f6e5d1dfe543868f8d0a11b58a8f978a02bd41138e46eee9b",
+      "sha256": "c384272c56b8b11f06b35c2c5e3bf8ca097e84673acd9f6c690351c214bcd436",
       "status": "OK"
     },
     {
@@ -1746,7 +1746,7 @@
       "last_modified": "2025-07-29T09:00:37-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/controlled-substances",
       "byte_length": 34789,
-      "sha256": "a718731f612bfe420d6b7d0b6740c66aeb1df78da6973b26e8ca545bd7b3c002",
+      "sha256": "2c22fcc28f01ffc6bcb9bb6bb4f080446f08b309ccdd9205b62827547563cce1",
       "status": "OK"
     },
     {
@@ -1770,7 +1770,7 @@
       "last_modified": "2025-07-29T09:04:37-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/criminal-history-records-info",
       "byte_length": 35117,
-      "sha256": "74aa06245f8ba8063722c77c8b9b8509c7fb9a69d94018f87b32439c02a417f1",
+      "sha256": "366e96c249086cb112c93da7bdf908784c425fb754e443b0e4ab770e9c9c7290",
       "status": "OK"
     },
     {
@@ -1794,7 +1794,7 @@
       "last_modified": "2025-05-08T10:10:06-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/dna",
       "byte_length": 34571,
-      "sha256": "339aa2acdc6ae5c67bf13ae1e1c51fbf6ede3a0b948a39bceb71eb11f8525a22",
+      "sha256": "b233500cc9dd9d269e096372d983e23f7b81bf63c9e5a00ef55fba1711dce5ea",
       "status": "OK"
     },
     {
@@ -1827,7 +1827,7 @@
       "last_modified": "2025-07-29T09:06:44-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/general-law-enforcement",
       "byte_length": 35216,
-      "sha256": "51f1b6dab171b001e81ba8e19d357b0eaaa2ac40385a239ffc2bb123512d7d53",
+      "sha256": "66138c1addafdf21382d0f3cb3f75d4f89a42244919290a8d6371825106fa48f",
       "status": "OK"
     },
     {
@@ -1881,7 +1881,7 @@
       "last_modified": "2025-07-29T09:09:44-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/informant",
       "byte_length": 34992,
-      "sha256": "b3f9ed135a3ec653fe28e34aba8809f81bc69ab04c419e216c0e9e008e5dcc4b",
+      "sha256": "7a52f43dbb8fae52c3ea5651b549663d1d1a96c10eae39acd3598ab0cade8f63",
       "status": "OK"
     },
     {
@@ -1963,7 +1963,7 @@
       "last_modified": "2025-05-12T13:49:23-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/investigation",
       "byte_length": 35890,
-      "sha256": "ce666a1bec673f2d074177c9c43a4fbce5ea57d2899b1082dc5827cdb31a1801",
+      "sha256": "5fcbf3fa6581f5b3d9ae71e44f91bf5a1614a43938afb567b2c67aef57396b52",
       "status": "OK"
     },
     {
@@ -2003,7 +2003,7 @@
       "last_modified": "2025-07-29T09:11:14-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/juvenile",
       "byte_length": 35055,
-      "sha256": "de12fda82e56cf06fa23f12d9f62d4e5a1113b39a5f25d5e944ee91e468b1cf5",
+      "sha256": "a1ae55bf43b2b031807db1506cfa497e3b3a1160777853fab6a25d2f6d3a458f",
       "status": "OK"
     },
     {
@@ -2027,7 +2027,7 @@
       "last_modified": "2025-07-29T09:12:25-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/law-enforcement-financial-records",
       "byte_length": 34857,
-      "sha256": "7b96d5252f148fb3d7c571bc95bab901731034807f1b20e021d48d35feadc853",
+      "sha256": "af6e73867d73fd07951419ea30b8ecf9593430ef2a22e8841c586d739f171104",
       "status": "OK"
     },
     {
@@ -2053,7 +2053,7 @@
       "last_modified": "2025-05-08T10:12:07-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/national-security-letter",
       "byte_length": 35020,
-      "sha256": "47c3ac5909ac0e0c14517a4f3c5b6e32febb72110d7c66bb4d361c9bedd5a29f",
+      "sha256": "5d5d4435297912b5a90a5546d4f90522e16b4aaff353ee1955d9a4eb0ba31abc",
       "status": "OK"
     },
     {
@@ -2079,7 +2079,7 @@
       "last_modified": "2025-07-29T09:13:49-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/pen-register-trap-and-trace",
       "byte_length": 34965,
-      "sha256": "dd8612c1784ccc0812715d1593732f0366b3219944c65d55dea6fd8af40fa85b",
+      "sha256": "dfd2d91180eb1a97efa211d1aa76d3d6dcd2c301bfc70513420e42e8361727b3",
       "status": "OK"
     },
     {
@@ -2105,7 +2105,7 @@
       "last_modified": "2025-07-29T09:14:50-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/reward",
       "byte_length": 34667,
-      "sha256": "e1e72aa3a3e37490ebdda73affe9e208d7b41d89cec7ac73a8c95ba60344a525",
+      "sha256": "6881285e57ced34d85cbf74c011447392515934be1750e668c3759cca2259f04",
       "status": "OK"
     },
     {
@@ -2131,7 +2131,7 @@
       "last_modified": "2025-05-08T10:16:27-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/sex-crime-victim",
       "byte_length": 34792,
-      "sha256": "f25d338f34bb0d32343e4fe48fd5da7b4c0beb7ce991d08ef7c11920917fd4a8",
+      "sha256": "c0df1642700197dac6a58a84d2e7b657325d81dbf28808ec4c51ff1add5671ce",
       "status": "OK"
     },
     {
@@ -2157,7 +2157,7 @@
       "last_modified": "2025-07-29T09:15:47-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/terrorist-screening",
       "byte_length": 34800,
-      "sha256": "fdbaf47e3ad7d33460be38be7d966371784b40df3776ade34741a52325c1961d",
+      "sha256": "5aad85a4df366dd4e398e17a7df2330e0dd126efca409259a16e2c4c4a20b8b5",
       "status": "OK"
     },
     {
@@ -2204,7 +2204,7 @@
       "last_modified": "2025-07-29T09:19:04-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/whistleblower-identity",
       "byte_length": 35623,
-      "sha256": "a95fcf314ce847759e6feb2db57b6d0f42613037269ee59f3edc9e1cb48c497d",
+      "sha256": "fb84c2d23f14ca2975e1b5c457ea0d82af748477028eed0fd26e51fa5791e888",
       "status": "OK"
     },
     {
@@ -2321,7 +2321,7 @@
       "last_modified": "2025-05-12T14:16:54-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/admin-proceedings",
       "byte_length": 36768,
-      "sha256": "ba018061771d4b50aa8190c12e14defbe7bf57f2b1cf4ab34a5b17c2566fd4ec",
+      "sha256": "15960faf890c2b020dd0f8187473905253bdf8f8fb4c7ca7cc7540f8250fd2a5",
       "status": "OK"
     },
     {
@@ -2345,7 +2345,7 @@
       "last_modified": "2025-07-29T09:20:11-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/child-pornography",
       "byte_length": 35576,
-      "sha256": "6d4ca50e906947d4b09b8f810e5a07697348a997c54686617921a1fd1c9543f4",
+      "sha256": "60ac4c4327bdd149f8adfeab31f6b58a693dd92cb87d7535b849e29b66888cca",
       "status": "OK"
     },
     {
@@ -2371,7 +2371,7 @@
       "last_modified": "2025-07-29T09:23:35-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/child-victim-witness",
       "byte_length": 34903,
-      "sha256": "594c167f9c803e54cbb83eed45e3d4d2957400cb428746d62a6948732bf27301",
+      "sha256": "d20708c587e124b8bdef2085d787a72642400ddf27429737fd59767ef403ea83",
       "status": "OK"
     },
     {
@@ -2397,7 +2397,7 @@
       "last_modified": "2025-05-08T10:23:50-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/collective-bargaining",
       "byte_length": 35101,
-      "sha256": "00749e0827f889bc57542ca17ed453602cdcf57493b6a8a64255f78b9a82b8e8",
+      "sha256": "c8c4a94a65393c03167bd25d9f81d34cdbc4c5392181e40aa68e6d8cc3c3ca36",
       "status": "OK"
     },
     {
@@ -2437,7 +2437,7 @@
       "last_modified": "2025-07-29T09:27:59-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/federal-grand-jury",
       "byte_length": 36038,
-      "sha256": "adf42086087a1f1afa442bba8776b1f5c5755f882853d16c16dc5c5938c39ec8",
+      "sha256": "15fee66b988316a5c8473b3fc244f14c55e40fb13f70b28ce3ea49e51c526c21",
       "status": "OK"
     },
     {
@@ -2540,7 +2540,7 @@
       "last_modified": "2025-07-29T09:41:06-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/legal-privilege",
       "byte_length": 38789,
-      "sha256": "4b5b0d8248ec12f7cfbb4179335ba535bbd3d6289c22f78a24d7d52b603cb54c",
+      "sha256": "3d9eb29f5062020beb9ea43b5f598ffb50c48b9f3216c863a320086de93ef14d",
       "status": "OK"
     },
     {
@@ -2566,7 +2566,7 @@
       "last_modified": "2025-05-12T14:59:47-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/legislative-materials",
       "byte_length": 35483,
-      "sha256": "de44389a357569f404e41c33ac56c44e46966560fba2b1666b17937cb643f298",
+      "sha256": "b45ce4037c0e5f9fab601054073f697af0f50342a3f1e6a08028ca1079650659",
       "status": "OK"
     },
     {
@@ -2592,7 +2592,7 @@
       "last_modified": "2025-06-10T11:20:43-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/presentence-report",
       "byte_length": 35032,
-      "sha256": "30d92e1ec7d844693d78e67c7d9703282d74acb8d799d317889be43cbff2d0b3",
+      "sha256": "c2320a4bb31c62b56cb4b58b9cb3f9e0c99188a3b16f2b091c536e04ea2bc31d",
       "status": "OK"
     },
     {
@@ -2618,7 +2618,7 @@
       "last_modified": "2025-07-29T09:42:03-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/prior-arrest",
       "byte_length": 34897,
-      "sha256": "37b84f5179c14fcd5e8e222e1dcf5b8bdf1f4e3863971d26145b9ea237f93299",
+      "sha256": "9d7656c916a167bcdc6016220052c714179a0cd711d70b230cc88d1bb92b2155",
       "status": "OK"
     },
     {
@@ -2707,7 +2707,7 @@
       "last_modified": "2025-05-12T15:11:51-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/protective-order",
       "byte_length": 36242,
-      "sha256": "74f0fd61df418c0027003b0e2aee08a1e8a80146d9e5d8f1ce47a3dc3a8b1755",
+      "sha256": "cbdfa9632b208f9bb1e33e5e9ea31c46a0966d7bf4a832115439acd8edd5227f",
       "status": "OK"
     },
     {
@@ -2740,7 +2740,7 @@
       "last_modified": "2025-07-29T09:43:47-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/victim",
       "byte_length": 35008,
-      "sha256": "8bdaee88ece52964a98362df933ce0ebc8abf8b2ff8dbb57a221cf4eb2000c96",
+      "sha256": "2748669cc2416311e45093f213022cf5a4b3b92a238f74433794d9ea7616eced",
       "status": "OK"
     },
     {
@@ -2773,7 +2773,7 @@
       "last_modified": "2025-07-29T09:45:07-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/witness-protection",
       "byte_length": 35129,
-      "sha256": "e0d94bff79a0dfa7ffa9388d95e46613d05d0951d64d6f08532c66becdf3ead5",
+      "sha256": "cf04b39de0c1bbcb08b16a4d1115c4c05c8d495b35c9d2d406786f5786e985b0",
       "status": "OK"
     },
     {
@@ -2806,7 +2806,7 @@
       "last_modified": "2025-05-08T13:25:44-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/archaeological-resources",
       "byte_length": 35329,
-      "sha256": "724f6a414cad0ec81549090b7743eef9705b48ed0e2f52e3a1e4130e543fcccd",
+      "sha256": "423f8440313cb680ae874c8bda920e4c800ec7afcca9fedc631087c1391bce35",
       "status": "OK"
     },
     {
@@ -2844,7 +2844,7 @@
       "last_modified": "2025-07-29T09:46:27-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/historic-properties",
       "byte_length": 35076,
-      "sha256": "37a4e111c111db5c18b6b12d208be126bcbd9ee91de91708e6b65af2471ff99f",
+      "sha256": "2718bbf143a2e48f82ad9efbb6d1fa4cf3580fb9562149dc06975eba8d4d41cc",
       "status": "OK"
     },
     {
@@ -2868,7 +2868,7 @@
       "last_modified": "2025-07-29T09:48:10-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/national-park-system-resources",
       "byte_length": 34942,
-      "sha256": "e95baee4b0844a65afc64c1ea3b3153a7341a0cf22348a8ccc2ca0da708ca89d",
+      "sha256": "b6cb46bd7d5c7ca71ad0cf272b7ee40ac282cb240be8d8a74ca3527b32c8ca12",
       "status": "OK"
     },
     {
@@ -2892,7 +2892,7 @@
       "last_modified": "2025-05-08T13:43:15-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/nato-restricted",
       "byte_length": 35305,
-      "sha256": "277f3f41001608c83eefdd5441b4d7e06784f98d93a205e30c5655642c5e6e58",
+      "sha256": "aa3ef64d923e0332e2b590e1d60104abb3cd1c8351f55f3252415f01361ad9f6",
       "status": "OK"
     },
     {
@@ -2923,7 +2923,7 @@
       "last_modified": "2026-01-29T10:42:42-05:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/nato-unclassified",
       "byte_length": 35013,
-      "sha256": "bba508f0754bcffb1b22cf7dd869ed3e0ee5f6decc429ac52d13d48c2eb11784",
+      "sha256": "a5c1db3819e0038b873b81c1580f32f6b1b850fd02cd343915c873fc9dbab80e",
       "status": "OK"
     },
     {
@@ -2963,7 +2963,7 @@
       "last_modified": "2025-07-29T13:52:39-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/nuclear",
       "byte_length": 34934,
-      "sha256": "9843056b618b3d8ed593f24a681c5ce794b40a53b98d231082919d58d4c937f5",
+      "sha256": "cf7d310b04675b32a74bb580210aa92d50ad922f0bab5b20e7c0a38442079eab",
       "status": "OK"
     },
     {
@@ -3003,7 +3003,7 @@
       "last_modified": "2025-05-12T14:55:06-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/nuclear-recommendation-material",
       "byte_length": 35153,
-      "sha256": "fa431044e6abcce92937e09f39aff9f12e0d9145a84af307ab1b4fa4024eee41",
+      "sha256": "41d8ff696f56933b6b5c128887a214512cc8fd623188337cdf4df52da298fee7",
       "status": "OK"
     },
     {
@@ -3027,7 +3027,7 @@
       "last_modified": "2025-07-29T13:54:01-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/nuclear-security-related-info",
       "byte_length": 35685,
-      "sha256": "e3ba534595a7a08f7988e27541fb49b953e3cef0db182e87e727675159abe325",
+      "sha256": "cf5772f643fdb73392e3533817442ad560a8bdcea4183bf07f56565df1ed2825",
       "status": "OK"
     },
     {
@@ -3051,7 +3051,7 @@
       "last_modified": "2025-07-29T13:56:36-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/safeguards-info",
       "byte_length": 34864,
-      "sha256": "9f9eaaa7d47e59dc1c7873f500a909d4b9ed9de7008c17f918b571435171ccd1",
+      "sha256": "503ad2769cfdee3e0e9b2c037fa5ab34c21536013041177feb60c3cfc6878fd7",
       "status": "OK"
     },
     {
@@ -3091,7 +3091,7 @@
       "last_modified": "2025-05-13T08:36:08-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/ucni-doe",
       "byte_length": 35362,
-      "sha256": "a6bb46fbbdbc6d0f4fc5dbba7ade07314b6cce5203ed1bfd6ed346f6f1857806",
+      "sha256": "f50e180f9b11696325349c0fbf7f7da54126d87cc2f1abc5c371a0ef588b6146",
       "status": "OK"
     },
     {
@@ -3131,7 +3131,7 @@
       "last_modified": "2025-07-29T14:09:36-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/patent-application",
       "byte_length": 35731,
-      "sha256": "b527c004352c6a16fddb5edc72f79fef07e4df4dc32af67b713f7dc857253554",
+      "sha256": "eb1dc1fbdf219e40e9f085450c2baf198c5df75ae1eca441fe30c383dcc4f021",
       "status": "OK"
     },
     {
@@ -3185,7 +3185,7 @@
       "last_modified": "2025-07-29T14:13:27-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/inventions",
       "byte_length": 35683,
-      "sha256": "9bfa156ba24eb838d4982a2ea1333bf0f1a9585a659c892fa6922ec6b1a8ddd0",
+      "sha256": "a152427ac0184a4dcad443302cfcaa565327070a33a37a02c09e66d90044ff71",
       "status": "OK"
     },
     {
@@ -3211,7 +3211,7 @@
       "last_modified": "2025-05-08T13:48:29-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/secrecy-orders",
       "byte_length": 35027,
-      "sha256": "3d477e14558da4bd9d320489268d1af7770d42066407af04fc23661f81b50b2a",
+      "sha256": "45409e58b60dba63b67b3999ca85bbe3ee6ee214c338ec1b2f27b965180bee7f",
       "status": "OK"
     },
     {
@@ -3242,7 +3242,7 @@
       "last_modified": "2025-07-29T14:14:39-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/contract-use",
       "byte_length": 34891,
-      "sha256": "63f92c16df50db0594b60434530a9340cf29b6540fe32e0a4b6070a3b525945c",
+      "sha256": "c1ec0ca8afb7bf7249875098508cd379a76263f06dd117f9a032e353d86e404a",
       "status": "OK"
     },
     {
@@ -3268,7 +3268,7 @@
       "last_modified": "2025-07-29T14:16:12-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/death-records",
       "byte_length": 34830,
-      "sha256": "043985163d86f1bb6476869a8fd5648b866990df2fda6b4e3ddb0230be4f8e12",
+      "sha256": "bb66f1e8ee1c7a3d527920a565889fa2145d78be2634e75db24e0c0c5e8aa449",
       "status": "OK"
     },
     {
@@ -3392,7 +3392,7 @@
       "last_modified": "2026-07-20T13:15:06-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/privacy",
       "byte_length": 37299,
-      "sha256": "589d98c763fc04a240d039afda5607e9d302248d95c3e8d06fe071cb010be55c",
+      "sha256": "62e772e48588fdaee713268e4f7681a5cc798d4791c1f2c624f8fb943e21bace",
       "status": "OK"
     },
     {
@@ -3432,7 +3432,7 @@
       "last_modified": "2025-07-29T14:17:52-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/genetic-info",
       "byte_length": 35536,
-      "sha256": "cbd2fa1f592056744c591bb16d366fa41658d711f28145545eb805ec9d80baea",
+      "sha256": "6f29db97ce0fdf98c5268ecaad2395cb1896d3b1772aad7ad51aa1e7f820ae45",
       "status": "OK"
     },
     {
@@ -3647,7 +3647,7 @@
       "last_modified": "2025-07-29T14:48:27-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/health-info",
       "byte_length": 40330,
-      "sha256": "9bf793f73d62341bf268f41cabaf3f158590920489f71d266e48924d728184aa",
+      "sha256": "e802124cfeaa1c1259a58f93605a7af167e80c1525dad567f51002fa20fa3659",
       "status": "OK"
     },
     {
@@ -3715,7 +3715,7 @@
       "last_modified": "2026-07-20T14:05:31-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/inspector-general-protected",
       "byte_length": 35714,
-      "sha256": "455cf358ffd79fbae6d841b02bd439c4fcaf42808335ed0a9fe12c0cb659d219",
+      "sha256": "979c00db1c5abee71702557b0a90c1d27e9f4794d5328e1bf3097a764d0933ea",
       "status": "OK"
     },
     {
@@ -3769,7 +3769,7 @@
       "last_modified": "2025-07-30T13:40:34-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/military-personnel-records",
       "byte_length": 35106,
-      "sha256": "0e1566f72c5b24602df4d04a17d147b99d818814cf694920461d407d1ab0a4e1",
+      "sha256": "6448a5d3d949a9e4734d8e34f3b9021aa23a5dc7d95bb3de0765855e1759261e",
       "status": "OK"
     },
     {
@@ -3802,7 +3802,7 @@
       "last_modified": "2025-07-30T13:42:57-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/personnel-records",
       "byte_length": 35224,
-      "sha256": "8ed4f5f2e09a58e04c6a01e0200940123b5c092258891028f8d0b445fb868d33",
+      "sha256": "95c4d769ebb1e329653650174129f6575e67d7621ab67252bc3ca2f42e095d29",
       "status": "OK"
     },
     {
@@ -3863,7 +3863,7 @@
       "last_modified": "2025-05-13T09:31:48-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/student-records",
       "byte_length": 35624,
-      "sha256": "28107c1c056434faea1dc72ea0adb83a13dea15d906eb9634eac6ba14db57889",
+      "sha256": "1e90ee41fa00497442adbf983963f44bdd4871943204fe01de7b3808fc845bef",
       "status": "OK"
     },
     {
@@ -3901,7 +3901,7 @@
       "last_modified": "2025-07-30T13:46:39-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/procurement-acquisition",
       "byte_length": 35261,
-      "sha256": "747866beb720d2c81072752d9e31d9e920d8136ab79546440edc2530b55cd3f4",
+      "sha256": "8870f98a013fe3c5c4c8c93dcd4fa2716b5ac8ae303305e2821982b2811b80be",
       "status": "OK"
     },
     {
@@ -3927,7 +3927,7 @@
       "last_modified": "2025-07-30T13:47:59-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/small-business-research-and-technology",
       "byte_length": 35347,
-      "sha256": "c9ac4abe9c7842f3c8562e2d6a584a053cc155776571e775e8f955b49ffadf8f",
+      "sha256": "175ae90efd73fa63f7d7ce0f1f23c8b1a333b442d8812104f3a346f97754659f",
       "status": "OK"
     },
     {
@@ -4065,7 +4065,7 @@
       "last_modified": "2025-07-30T13:52:05-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/source-selection",
       "byte_length": 37879,
-      "sha256": "b1705596f0da2a886c7eea99617bb4bcbb66c0275446a08afc0a5f64b4ba65fd",
+      "sha256": "d17fa90e2043cdb5e0eed3e16c340545084ed3c4ae74857c44c2d18179f175ef",
       "status": "OK"
     },
     {
@@ -4091,7 +4091,7 @@
       "last_modified": "2025-07-30T14:22:02-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/entity-registration-info",
       "byte_length": 35157,
-      "sha256": "bfbb8a0ab3cf5bf20706dd7b34c9f6cf556562e2d3ea3aa0e9c370f0e1800957",
+      "sha256": "6e68f47f8739c472460e00978c0dc2253008409e412d6b6586cccf081174cbc2",
       "status": "OK"
     },
     {
@@ -4691,7 +4691,7 @@
       "last_modified": "2025-07-30T14:24:10-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/proprietary-business-info",
       "byte_length": 48471,
-      "sha256": "f5a3385078c596f37fab7e8fd8a88926f905fc04773bd960aa9cff84fafd7f16",
+      "sha256": "686afc31b3842f20556da9c69f0b48143acb07817d7d68e2ce0c7df5759d6f62",
       "status": "OK"
     },
     {
@@ -4709,7 +4709,7 @@
       "last_modified": "2025-05-12T07:48:41-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/occ-mto-agreements",
       "byte_length": 35223,
-      "sha256": "7cdd3b15be2cd605f6a3e59f690f601c04493bcc71b7c2edfb5db5852cdfcca0",
+      "sha256": "8eb4fc0efb5de5d4dad2acc550edaf4fac583300a1379bb51eda2b87c6b5a0b3",
       "status": "OK"
     },
     {
@@ -4749,7 +4749,7 @@
       "last_modified": "2025-06-24T14:18:31-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/ocean-common-carrier-service-contracts",
       "byte_length": 35143,
-      "sha256": "014ec5f8f1c52fb33cbe0d520910fdc89a2f12260bc57a28c1b53fa6784db343",
+      "sha256": "654cd1c1f1d494e76c2c4062fb0995930b560d2c63f9eb672c7a593bfc7b1ddb",
       "status": "OK"
     },
     {
@@ -4773,7 +4773,7 @@
       "last_modified": "2025-06-13T08:09:40-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/proprietary-manufacturer",
       "byte_length": 34770,
-      "sha256": "081e1def5a0f667462ea99e81a0f6f945632cb8e2ec1edb9d81bff5d4735b2b0",
+      "sha256": "d8e28ab0cb146432a66ce98189a3f9d75471b721f0c0f1cd7cc62445bf87cdc8",
       "status": "OK"
     },
     {
@@ -4813,7 +4813,7 @@
       "last_modified": "2025-05-13T09:40:51-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/proprietary-postal",
       "byte_length": 35249,
-      "sha256": "bb06cbfb57e6f467e6ac51eef61cf4393d55cd90a77894d2c23d8d09c9b92d55",
+      "sha256": "461665cf94c04792b73003f3d074ccdb5b1e517b6db5c8a48311a0cd4e8a79d6",
       "status": "OK"
     },
     {
@@ -4837,7 +4837,7 @@
       "last_modified": "2025-05-08T10:20:27-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/homeland-security-agreement-info",
       "byte_length": 35192,
-      "sha256": "6587057283789a0079937876e4065191fc1ec11402ee10d20063e8db5f9bdba6",
+      "sha256": "5b0e57641b91c137cddfc1ef5de970deb24e6f33ded8e5b13df6996d724bc3bf",
       "status": "OK"
     },
     {
@@ -4861,7 +4861,7 @@
       "last_modified": "2025-05-08T10:20:03-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/homeland-security-enforcement-info",
       "byte_length": 35149,
-      "sha256": "a521231b4c66288c0910cfb8d77da6b291639726f5e46f3fad341455b97b9319",
+      "sha256": "a979d6555aa52fde75c14227b2616d216b3ad479fada5e73e883ae4e58902695",
       "status": "OK"
     },
     {
@@ -4885,7 +4885,7 @@
       "last_modified": "2025-05-08T10:19:51-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/information-systems-vulnerability-info-homeland",
       "byte_length": 35946,
-      "sha256": "b1ebd61d5d7761402d930119169ee067711da6711bba1200c940d28a3df0f600",
+      "sha256": "e3cbf709bff75ddf488ff81f6321328146fccbfe6ddd593e697ead7846587252",
       "status": "OK"
     },
     {
@@ -4909,7 +4909,7 @@
       "last_modified": "2025-05-08T10:18:55-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/international-agreement-info-homeland",
       "byte_length": 35251,
-      "sha256": "f0e51efab2cad4f5b58812dac499d0426fcf07f14638b6220f0d434095ee0bd8",
+      "sha256": "a86c2fbb650b85743784e7b4df3b079db7a34936d9218d3b8db52fb7945fc44d",
       "status": "OK"
     },
     {
@@ -4933,7 +4933,7 @@
       "last_modified": "2025-05-08T10:18:20-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/operations-security-info",
       "byte_length": 34841,
-      "sha256": "589873cf49bf1273714f8641a260f9f76058401ccaed4a54f625c561f25efc47",
+      "sha256": "a8269002647b86447e70d652dabeff135636a090306686a326549a01aa6fd95c",
       "status": "OK"
     },
     {
@@ -4957,7 +4957,7 @@
       "last_modified": "2025-05-08T10:17:53-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/personnel-security-info",
       "byte_length": 34655,
-      "sha256": "c2ae6fa1d61fcefd9ea3475e000c60f3e86faf6ee57ef7e348fc01307669edfe",
+      "sha256": "1b17a98821ea2180167cceb33adab138384b0d0e362d03d7da1fd9cbcd664fc4",
       "status": "OK"
     },
     {
@@ -4981,7 +4981,7 @@
       "last_modified": "2025-05-08T10:17:28-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/physical-security-homeland",
       "byte_length": 35160,
-      "sha256": "8e97d0dac908f7cedbae882c62b000743fe0bd18e7a0636355c36112d2dbfa21",
+      "sha256": "7036a6ddb99f51c2e947245e576ec02fc1369e478dce77d8c023d3fa59670778",
       "status": "OK"
     },
     {
@@ -5005,7 +5005,7 @@
       "last_modified": "2025-05-08T10:16:53-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/privacy-info",
       "byte_length": 34910,
-      "sha256": "aeeb1db14b3eed1a3aed693636bd03ca510c9c7b54359fd2342dbaee0c03c491",
+      "sha256": "5ace0aa14bf862cb9cd98d4b03575c08e5695c81c6c1dbe8a54409c7a7d56d2e",
       "status": "OK"
     },
     {
@@ -5029,7 +5029,7 @@
       "last_modified": "2025-05-08T10:15:53-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/sensitive-personally-identifiable-info",
       "byte_length": 36567,
-      "sha256": "88c0b98de2335207c7c065062b9ce0d0392efca4c0bb1fa14a060dc79b6ebed7",
+      "sha256": "b6d36b3a999a3ad5533ec484f1b8b8bb476d72c58996626bcd44a88515425938",
       "status": "OK"
     },
     {
@@ -5062,7 +5062,7 @@
       "last_modified": "2025-06-24T15:16:54-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/investment-survey",
       "byte_length": 34818,
-      "sha256": "4469a73d8bf370abba908824ca6af402f73f79761945120dc7cf7c2e25a2f2d8",
+      "sha256": "3be3866123b146d212062013985c534b1e9cfc6e79fba40f7b5cedb1e2f19302",
       "status": "OK"
     },
     {
@@ -5088,7 +5088,7 @@
       "last_modified": "2025-06-13T08:12:47-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/pesticide-producer-survey",
       "byte_length": 35112,
-      "sha256": "3657a73dda0a97ab519e49072c92fbd6cfba14bd5f6ca5e580e51e1d74043d49",
+      "sha256": "ebab597a45246a1b4b921752be8fc6934774aa4a98d5657357cba62c76147b78",
       "status": "OK"
     },
     {
@@ -5149,7 +5149,7 @@
       "last_modified": "2025-05-12T07:57:51-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/statistical",
       "byte_length": 36389,
-      "sha256": "01ea13e25ba1896bb2cda4145cce2cabbb5ca8bdc67ed79370d43428bbd78a1d",
+      "sha256": "3d514571d2ce21ac3d2e8bdea21e4151378ddf85b5dff4d519ed062aeb7930cf",
       "status": "OK"
     },
     {
@@ -5180,7 +5180,7 @@
       "last_modified": "2025-06-13T08:38:50-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/census",
       "byte_length": 35274,
-      "sha256": "929a3bca41d37e8e9cc799c6cae7303b7bb233a57dcb39a62ea5d1f25df7935b",
+      "sha256": "11b33797131adacf59b046125df27c83fc7f70251234d1c51be0dd4abcb85d13",
       "status": "OK"
     },
     {
@@ -5232,7 +5232,7 @@
       "last_modified": "2025-06-13T08:25:22-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/federal-taxpayer-info",
       "byte_length": 37171,
-      "sha256": "b3f827a1f2ee1308c1f2d47bed603ff0df17612211745ada83c1189fb3bd01da",
+      "sha256": "0fa202f1d7408efed0813a67db7ae126dd55d9094cb42f2c10668a46aaaedd52",
       "status": "OK"
     },
     {
@@ -5258,7 +5258,7 @@
       "last_modified": "2025-05-12T07:59:40-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/tax-convention",
       "byte_length": 35524,
-      "sha256": "8e8f9156eb02789be334958b8ac168a9f2e5b3ed3dbdc1a8fef1cb9139529c4e",
+      "sha256": "7155d982c89bf05cadb436089062972afb7d1d80a2aa676c529c23a799baa2c8",
       "status": "OK"
     },
     {
@@ -5284,7 +5284,7 @@
       "last_modified": "2025-06-25T11:04:28-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/taxpayer-advocate-info",
       "byte_length": 35667,
-      "sha256": "ecf99b9fe7554324f6845478c2352911516db6aba30be35bd6c5e95b713b06ee",
+      "sha256": "30caeaeab9f28a44edc2d4d6d46c9c04be15d10897608851123c88fca215cd0d",
       "status": "OK"
     },
     {
@@ -5308,7 +5308,7 @@
       "last_modified": "2025-06-13T08:28:54-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/written-determinations",
       "byte_length": 35108,
-      "sha256": "82a55b545af6651ea1073c158a729af4a7c416d3de415ccf80be15d9caf6fdb7",
+      "sha256": "ae1cf9eb0f32c7faa58707a5934ecb181b2d1d0d044155b6df24e0a18f8ad18d",
       "status": "OK"
     },
     {
@@ -5334,7 +5334,7 @@
       "last_modified": "2025-06-25T11:19:52-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/railroad-safety-analysis-records",
       "byte_length": 35458,
-      "sha256": "29c1c11df37b945f726cb42cd1868b261fe313b73f7bddd1c0b1497eec2b1053",
+      "sha256": "d7e8a053fb4741c9438e14916c84a01020c75fa8115a8e074fa3f5e11b37fd37",
       "status": "OK"
     },
     {
@@ -5365,7 +5365,7 @@
       "last_modified": "2025-06-13T08:31:15-04:00",
       "detail_url": "https://www.archives.gov/cui/registry/category-detail/sensitive-security-info",
       "byte_length": 35720,
-      "sha256": "76947b944c1316472ddbc8a0cb2e08bd81ca6a1aa0add88339042927bbd29a74",
+      "sha256": "9f17303a4f0e9f85e2052b8d4e8079c7300e5dc508b8a74d8cd4249aa6bbb924",
       "status": "OK"
     }
   ],
@@ -5506,7 +5506,7 @@
     "source_evidence": [
       {
         "url": "https://www.archives.gov/cui/registry/category-list",
-        "sha256": "sha256:867d5303bbd300f8a57965029384994c1d48ed3783b11c8baa0d9cffdb1aef7d",
+        "sha256": "sha256:b37d182ce21e2b6385a5106cbe71927e859e50e553301f3af28b710550e92def",
         "byte_length": 52475,
         "units": 126
       },

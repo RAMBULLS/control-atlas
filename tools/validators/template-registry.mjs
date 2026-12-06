@@ -41,7 +41,9 @@ const COMPATIBILITY_CLASSES = new Set([
 const FORMATS = new Set(['xlsx', 'docx']);
 const INPUT_OPTIONS = new Set(['framework', 'baseline', 'control_family', 'selected_controls', 'environment_archetype']);
 
-export function validateTemplateRegistry(registry, { sourceIds, resourceIds } = {}) {
+/** @param {{ sourceIds?: ReadonlySet<string>, resourceIds?: ReadonlySet<string> }} [references] */
+export function validateTemplateRegistry(registry, references = {}) {
+  const { sourceIds, resourceIds } = references;
   const errors = [];
   if (registry?.schema_version !== '1.0') {
     errors.push(`template registry schema_version must be 1.0 (got ${registry?.schema_version || 'missing'})`);

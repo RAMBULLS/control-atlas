@@ -131,6 +131,39 @@ test("Library: a search that is empty only because of filters says what removing
   await expect(page.getByRole("button", { name: "Clear filters" })).toBeVisible();
 });
 
+test("Library distinguishes Area inventory totals from STIG matches while applying and clearing a filter", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page, "/#/library?q=STIG");
+  const summary = page.locator(".workspace-result-count");
+  await expect(summary).toHaveText(/^[\d,]+ matches/);
+  const unfiltered = await summary.innerText();
+  const areaSelector = '.workspace-checkbox-facet:has(fieldset[aria-label="Area"])';
+  const area = page.locator(areaSelector);
+  await area.locator("summary").press("Enter");
+  const areaOptions = area.getByRole("group", { name: "Area" });
+  await expect(areaOptions.getByText("Record totals across the Library")).toBeVisible();
+  const implementation = areaOptions.getByRole("checkbox", { name: "Implementation", exact: true });
+  await expect(implementation).toHaveAccessibleDescription(/^[\d,]+ records across the Library$/);
+  await implementation.press("Space");
+  await expect(implementation).toBeChecked();
+  await expect(page.getByRole("button", { name: "Remove Implementation filter" })).toBeVisible();
+  expect(new URLSearchParams(new URL(page.url()).hash.split("?")[1]).get("area")).toBe("atlas:LIMB-IMPLEMENTATION");
+  await expect(resultCount(page)).toBeVisible();
+  await expect(areaOptions.getByText("Record totals across the Library")).toBeVisible();
+  await page.getByRole("button", { name: "Remove Implementation filter" }).click();
+  await expect(page.getByRole("button", { name: "Remove Implementation filter" })).toHaveCount(0);
+  await expect(summary).toHaveText(unfiltered);
+  expect(new URLSearchParams(new URL(page.url()).hash.split("?")[1]).get("q")).toBe("STIG");
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "Filters", exact: true }).click();
+  const mobileArea = page.locator(".workspace-filter-sheet").locator(areaSelector);
+  await mobileArea.locator("summary").press("Enter");
+  await expect(mobileArea.getByText("Record totals across the Library")).toBeVisible();
+  await expect(mobileArea.getByRole("checkbox", { name: "Implementation", exact: true }))
+    .toHaveAccessibleDescription(/^[\d,]+ records across the Library$/);
+});
+
 test("Library: a genuine zero stays honest and offers no invented suggestions", async ({ page }) => {
   await open(page, "/#/library?q=zzqxv+kkwp");
   await expect(page.getByRole("heading", { name: "No records found." })).toBeVisible({ timeout: 60000 });

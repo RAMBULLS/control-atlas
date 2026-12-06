@@ -201,6 +201,40 @@ test("the two halves of the trust layer share one gutter", async ({ page }) => {
   ).toBeLessThanOrEqual(1);
 });
 
+test("the record sidebar uses governed tracks on both sides of its layout breakpoint", async ({ page }) => {
+  await open(page, "/#/record/nist-800-53/AC-2", { width: 901, height: 768 });
+  const layout = page.locator(".ca-record-layout");
+  await expect(layout.locator(".record-template-sidebar")).toBeVisible();
+  for (const width of [899, 900, 901]) {
+    await page.setViewportSize({ width, height: 768 });
+    const metrics = await layout.evaluate((grid) => {
+      const body = grid.querySelector(".record-template-main").getBoundingClientRect();
+      const rail = grid.querySelector(".record-template-sidebar").getBoundingClientRect();
+      const computed = getComputedStyle(grid);
+      return {
+        bodyBottom: body.bottom,
+        bodyRight: body.right,
+        tracks: computed.gridTemplateColumns.split(/\s+/),
+        railTop: rail.top,
+        railLeft: rail.left,
+        railWidth: rail.width,
+        railMin: parseFloat(computed.getPropertyValue("--ca-record-rail-min")),
+        railMax: parseFloat(computed.getPropertyValue("--ca-record-rail-max")),
+      };
+    });
+
+    if (width <= 900) {
+      expect(metrics.tracks, `${width}px stacks the record panels`).toHaveLength(1);
+      expect(metrics.railTop).toBeGreaterThanOrEqual(metrics.bodyBottom - 1);
+    } else {
+      expect(metrics.tracks, `${width}px places the rail beside the record`).toHaveLength(2);
+      expect(metrics.railLeft).toBeGreaterThan(metrics.bodyRight);
+      expect(metrics.railWidth).toBeGreaterThanOrEqual(metrics.railMin);
+      expect(metrics.railWidth).toBeLessThanOrEqual(metrics.railMax);
+    }
+  }
+});
+
 test("long record sidebar scrolls with the document when taller than the viewport below the header", async ({ page }) => {
   const laptop = { width: 1366, height: 768 };
   await open(page, "/#/record/nist-zt/SP180035-E3B1", laptop);

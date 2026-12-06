@@ -49,6 +49,7 @@ test("context: STIG + Microsoft Windows + Server highlights only publications wi
   expect(await geography(page), "coordinates drift").toBe(before);
 
   const card = page.locator(".atl-inspector");
+  await expect(card).toHaveCSS("width", "340px");
   await expect(card).toContainText("Showing publications containing records associated with this context.");
   await expect(card).toContainText("does not mean the publication itself has these choices");
   const count = (await card.innerText()).match(/([\d,]+) records match/);

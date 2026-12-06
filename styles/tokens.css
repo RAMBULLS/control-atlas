@@ -314,8 +314,9 @@
   --ca-facet-rail-width: 17.5rem;
   --ca-record-rail-min: 260px;
   --ca-record-rail-max: 300px;
-  --ca-atlas-rail-width: 20rem;
-  --ca-sticky-offset: calc(var(--ca-header-height) + var(--ca-space-4));
+  --ca-editorial-toc-width: 200px;
+  --ca-workflow-summary-min: 20rem;
+  --ca-atlas-inspector-width: 340px;
   --ca-breakpoint-mobile: 40rem;
   --ca-breakpoint-desktop: 64rem;
 

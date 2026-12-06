@@ -12,6 +12,23 @@ const upstream = JSON.parse(
 const tokens = readFileSync("styles/tokens.css", "utf8");
 const designGuide = readFileSync("docs/design/design-system.md", "utf8");
 const recordStyles = readFileSync("styles/record-detail.css", "utf8");
+const recordPage = readFileSync("src/ui/pages/ObjectDetailPage.tsx", "utf8");
+const surfaces = readFileSync("styles/surfaces.css", "utf8");
+const components = readFileSync("styles/components.css", "utf8");
+const atlasStyles = readFileSync("styles/atlas-territory.css", "utf8");
+
+const RECORD_GRID_COLUMNS = [
+  "minmax(0, 1fr) minmax(var(--ca-record-rail-min), var(--ca-record-rail-max))",
+  "minmax(0, 1fr)",
+];
+
+function assertRecordGridColumns(styles) {
+  const grids = [...styles.matchAll(/\.ca-record-page\s*>\s*\.ca-record-layout\s*\{([^}]*)\}/g)];
+  const columns = grids.flatMap(([, block]) =>
+    [...block.matchAll(/grid-template-columns:\s*([^;]+);/g)].map(([, value]) => value.trim()),
+  );
+  assert.deepEqual(columns, RECORD_GRID_COLUMNS);
+}
 
 const PALETTE = {
   orbit: "--lsm-orbit",
@@ -67,6 +84,9 @@ test("shared spacing, typography, controls and layout keep their governed values
     "--ca-facet-rail-width": "17.5rem",
     "--ca-record-rail-min": "260px",
     "--ca-record-rail-max": "300px",
+    "--ca-editorial-toc-width": "200px",
+    "--ca-workflow-summary-min": "20rem",
+    "--ca-atlas-inspector-width": "340px",
     "--ca-breakpoint-mobile": "40rem",
     "--ca-breakpoint-desktop": "64rem",
     "--ca-header-safe-offset": "calc(var(--ca-header-height) + var(--ca-space-4))",
@@ -75,6 +95,17 @@ test("shared spacing, typography, controls and layout keep their governed values
   for (const [name, value] of Object.entries(expected)) {
     assert.equal(tokens.match(new RegExp(`${name}:\\s*([^;]+);`))?.[1].trim(), value, name);
   }
-  assert.match(recordStyles, /minmax\(var\(--ca-record-rail-min\), var\(--ca-record-rail-max\)\)/);
+  assertRecordGridColumns(recordStyles);
   assert.match(recordStyles, /top:\s*var\(--ca-header-safe-offset\)/);
+  assert.match(surfaces, /\.workspace-layout\s*\{[^}]*grid-template-columns:\s*var\(--ca-facet-rail-width\)/);
+  assert.match(surfaces, /\.template-flow\s*\{[^}]*minmax\(var\(--ca-workflow-summary-min\),\s*0\.8fr\)/);
+  assert.match(components, /\.about-layout\s*\{[^}]*grid-template-columns:[^;]+var\(--ca-editorial-toc-width\)/);
+  assert.match(atlasStyles, /\.atl-inspector\s*\{[^}]*width:\s*var\(--ca-atlas-inspector-width\)/);
+  assert.match(atlasStyles, /\.atl-inspector__close\s*\{[^}]*width:\s*var\(--ca-touch-target\)/);
+  assert.doesNotMatch(recordPage, /\bgrid-cols-\[[^\]]+\]/, "record grid tracks belong to the shared rail rules");
+});
+
+test("a desktop record rail override is rejected even when the canonical rule is still present", () => {
+  const override = ".ca-record-page > .ca-record-layout { grid-template-columns: minmax(0, 1fr) 300px; }";
+  assert.throws(() => assertRecordGridColumns(`${recordStyles}\n${override}`), { code: "ERR_ASSERTION" });
 });

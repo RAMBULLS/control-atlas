@@ -42,7 +42,7 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  min-height: 44px;
+  min-height: var(--ca-touch-target);
   padding: var(--ca-space-2);
   font: 600 var(--ca-text-sm) / 1.35 var(--ca-font-body);
   text-transform: none;

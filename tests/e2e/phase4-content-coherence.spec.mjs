@@ -35,6 +35,12 @@ test("Phase 4 Guides provide a complete procedural handoff", async ({ page }) =>
   expect(await page.evaluate(() => (
     globalThis.document.documentElement.scrollWidth <= globalThis.document.documentElement.clientWidth
   ))).toBe(true);
+
+  const contents = page.getByRole("complementary", { name: "Guide contents and source", includeHidden: true });
+  await page.setViewportSize({ width: 1023, height: 768 });
+  await expect(contents).toBeHidden();
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expect(contents).toHaveCSS("width", "200px");
 });
 
 test("Phase 4 Templates expose setup and output, then preview document structure", async ({ page }) => {
@@ -73,6 +79,13 @@ test("Phase 4 Templates expose setup and output, then preview document structure
   await expect(context.locator(".template-sources-panel")).not.toContainText("FedRAMP");
   await expect(context).not.toContainText("Source publication");
   await expect(page.getByText("Include STIG/SRG cross-reference table")).toHaveCount(0);
+
+  const flow = page.locator(".template-flow");
+  await page.setViewportSize({ width: 1023, height: 768 });
+  await expect(flow).toHaveCSS("grid-template-columns", /^\d+(?:\.\d+)?px$/);
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expect(flow).toHaveCSS("grid-template-columns", /^\d+(?:\.\d+)?px \d+(?:\.\d+)?px$/);
+  expect((await context.boundingBox()).width).toBeGreaterThanOrEqual(320);
 });
 
 test("Phase 4 Library sort stays in place without route-blocking feedback", async ({ page }) => {

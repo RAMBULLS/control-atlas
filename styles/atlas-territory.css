@@ -257,11 +257,17 @@
 .atl-policy__links { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 0.85rem; }
 .atl-pop--other li { display: grid; gap: 2px; }
 
-/* Full connection list: the record's published connections as a table, over the map it came from. */
-.atl-connections { position: absolute; z-index: 6; inset: 12px; overflow: auto; padding: 14px 18px 18px; border: 1px solid var(--atl-border-strong); border-radius: 14px; background: var(--atl-raised); box-shadow: 0 18px 44px var(--atl-shadow); }
+/* The connection list occupies the map workspace. Its body scrolls below the controls. */
+.atl-connections { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; padding: var(--ca-space-3) var(--ca-space-4); background: var(--atl-raised); }
 .atl-connections__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
 .atl-connections h2 { margin: 0; font-family: var(--ca-font-display, inherit); font-size: 1.35rem; overflow-wrap: anywhere; }
 .atl-connections__filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
 .atl-connections__filter select { min-height: 44px; max-width: 100%; border: 1px solid var(--atl-border-strong); border-radius: 8px; background: var(--atl-surface); padding: 0 8px; }
-.atl--mobile .atl-connections { position: static; inset: auto; margin: 12px 0; padding: 12px; box-shadow: none; }
+.atl-connections__body { flex: 1; min-height: 0; overflow: auto; }
+.atl-connections .relationship-graph-table thead th { top: 0; padding-block: var(--ca-space-2); }
+.atl-connections .relationship-graph-table td { padding-block: var(--ca-space-2); }
+.atl-connections .relationship-graph-table th:first-child { width: 34%; }
+.atl-connections .relationship-graph-table__publication { display: block; color: var(--atl-muted); font-size: var(--ca-text-xs); }
+.atl--mobile .atl-connections { position: static; margin: var(--ca-space-3) 0; }
+.atl--mobile .atl-connections__body { overflow: visible; }
 .atl-inspector .atl-eyebrow { padding-right: 36px; }

@@ -57,7 +57,7 @@ export function ConnectionList(props: {
       <div className="atl-connections__head">
         <div>
           <p className="atl-eyebrow">Full connection list</p>
-          <h2 id="atl-conn-h">All connections · {label}</h2>
+          <h2 id="atl-conn-h" tabIndex={-1}>All connections · {label}</h2>
         </div>
         <button onClick={props.onBack} type="button">Back to the map</button>
       </div>
@@ -77,7 +77,9 @@ export function ConnectionList(props: {
               </select>
             </div>
           ) : null}
-          <RelationshipGraphTable centerNodeId={nodeId} conciseTrust onOpenNode={props.onOpenNode} rows={rows} />
+          <div className="atl-connections__body">
+            <RelationshipGraphTable centerNodeId={nodeId} compact conciseTrust onOpenNode={props.onOpenNode} rows={rows} />
+          </div>
         </>
       ) : null}
     </section>

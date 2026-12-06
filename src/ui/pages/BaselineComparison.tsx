@@ -4,6 +4,7 @@ import { ListPagination } from "../components/ListPagination";
 import { RecordLink } from "../components/RecordLink";
 import { SourceRefList } from "../lib/compareHelpers";
 import { activateCompareMode } from "../lib/compareModeState";
+import { CompareModeTabs } from "../components/CompareModeTabs";
 import { paginateCompareRows } from "../lib/comparePagination";
 import { buildBaselineExportData, compareExportToCsv, filterBaselineRows, type BaselineResultRow } from "../lib/compareExport";
 import { officialSourceFor } from "../lib/officialSource";
@@ -53,13 +54,11 @@ export function BaselineComparison(props: {
     <MissionPage className="compare-page" id="compare-workspace" maxWidth="workspace">
       <PageHeader primary title="Compare" eyebrow="PUBLISHED BASELINE SELECTIONS"
         summary="Find controls selected by both baselines and those selected by only one." />
-      <div aria-label="Comparison mode" className="compare-mode-tabs" role="tablist">
-        {([{ id: "frameworks", label: "Frameworks" }, { id: "implementation", label: "Implementation" },
-          { id: "item-mapping", label: "Specific item" }, { id: "baselines", label: "Baselines" }, { id: "content", label: "Content & revisions" }] as const).map((mode) => (
-          <button type="button" role="tab" className="compare-mode-tab" key={mode.id} aria-selected={mode.id === "baselines"}
-            onClick={() => mode.id !== "baselines" && onNavigate("matrix", activateCompareMode(mode.id))}>{mode.label}</button>
-        ))}
-      </div>
+      <CompareModeTabs
+        mode="baselines"
+        onChange={(mode) => mode !== "baselines" && onNavigate("matrix", activateCompareMode(mode))}
+        showOutcomes={!labelA && !labelB}
+      />
       <section className="panel" aria-label="Choose baselines">
         <div className="compare-step-fields">
           <SelectField label="Baseline A" emptyLabel="Choose a baseline" options={options} value={state.source} onChange={(value) => select("source", value)} />

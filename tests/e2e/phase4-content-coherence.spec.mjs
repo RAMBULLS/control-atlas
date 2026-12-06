@@ -245,6 +245,24 @@ test("Phase 4 the ready template page has no serious accessibility violations on
   }
 });
 
+test("a phone visitor can jump to a working file and still browse by task", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/#/build");
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  const jump = page.getByRole("button", { name: "Jump to working files" });
+  await expect(jump).toBeInViewport();
+  await jump.press("Enter");
+  await expect(page.locator("#available-working-files")).toBeFocused();
+  const hardware = page.getByRole("link", { name: /^Hardware Baseline\b/i });
+  await expect(hardware).toBeInViewport();
+  await hardware.click();
+  await expect(page).toHaveURL(/#\/build\/documents\/hardware_baseline/);
+  await page.getByRole("link", { name: "By task", exact: true }).click();
+  await expect(page).toHaveURL(/#\/build\/tasks/);
+  await expect(page.getByRole("heading", { name: "Tasks by outcome" })).toBeVisible();
+});
+
 test("Phase 4 Templates start from the job to be done and say what each file is not", async ({ page }) => {
   await page.goto("/#/build/documents");
   await waitForAppReady(page);

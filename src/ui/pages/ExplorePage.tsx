@@ -547,7 +547,9 @@ export function ExplorePage(props: {
           <button className="clear-filter-link" onClick={clearFilters} type="button">Clear all</button>
         </div>
       ) : null}
-      mobilePrimaryFilters={primaryTagFacetOptions.map((dimension) => renderTagFacet(dimension, true))}
+      mobilePrimaryFilters={state.query.trim()
+        ? undefined
+        : primaryTagFacetOptions.map((dimension) => renderTagFacet(dimension, true))}
       compareControl={(
         <>
           <Button

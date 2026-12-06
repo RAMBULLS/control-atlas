@@ -15,6 +15,16 @@
   font-size: var(--font-size-lg);
 }
 
+.templates-page .template-jump-to-files {
+  display: none;
+}
+
+@media (max-width: 40rem) {
+  .templates-page .template-jump-to-files {
+    display: inline-flex;
+  }
+}
+
 .workflow-method[open] > summary {
   margin-bottom: var(--ca-space-3);
 }

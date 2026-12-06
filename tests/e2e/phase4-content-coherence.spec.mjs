@@ -270,6 +270,7 @@ test("desktop Templates show the first file before scrolling and keep category a
     await page.goto("/#/build");
     await waitForAppReady(page);
     await dismissOnboarding(page);
+    await expect(page.getByRole("button", { name: "Jump to working files" })).toBeHidden();
     const hardware = page.getByRole("link", { name: /^Hardware Baseline\b/i });
     await expect(hardware.getByText("Hardware Baseline", { exact: true })).toBeInViewport({ ratio: 1 });
     const filter = page.getByRole("group", { name: "Filter by category" });

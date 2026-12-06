@@ -97,6 +97,8 @@ Publisher-native identifiers remain identity-led in record headings and browse r
 
 ## E. Directory
 
+Restricted service results show reviewed access requirements from the resource inventory when available. The card names the provider and links to the resource page with full access details. Tools remain searchable by name, and returning from a resource preserves the query and List or Map view.
+
 Guides and other small curated directories use typed entries, a clear sequence or grouping, and direct destinations. They do not invent another search-workspace pattern. Guides retain task procedures with goals, cited source basis, output checks and a direct next action. A linked publication offers a return to the verified originating guide alongside the Library link. Older explanatory guide links and the RMF overview guide resolve to the Atlas, Library, Compare, Templates or Sources page that now owns that job. An unknown guide shows the current directory with a short explanation.
 
 ## F. Focused workbench

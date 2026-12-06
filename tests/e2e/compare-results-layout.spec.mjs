@@ -79,12 +79,11 @@ test("Compare explains each mode before selection and shows scope when a source 
 
   const scope = page.getByRole("complementary", { name: "Current scope" });
   await expect(scope).toHaveCount(0);
-  const source = page.getByRole("combobox", { name: "Publication", exact: true });
-  await source.fill("SP 800-53 Rev. 5");
+  await page.getByRole("button", { name: "SP 800-53 Rev. 5", exact: true }).click();
   await expect(scope).toContainText("SP 800-53 Rev. 5");
   await page.getByRole("button", { name: "Change source", exact: true }).click();
   await expect(scope).toHaveCount(0);
-  await expect(source).toHaveValue("");
+  await expect(page.getByRole("combobox", { name: /^Publication\b/ })).toHaveValue("");
   await expect(modes.getByRole("tab", { name: "Frameworks", exact: true })).toHaveAttribute("aria-selected", "true");
 });
 

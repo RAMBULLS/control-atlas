@@ -302,6 +302,8 @@ export function CommonsPage(props: {
             {filtered.map((resource) => {
               const selected = selectedResourceIds.includes(resource.id);
               const summary = resourceSummaryPresentation(resource);
+              const accessNote = resource.resourceType === "restricted_service" ? resource.publicAccessNotes?.trim() : "";
+              const accessNoteId = accessNote ? `resource-access-${resource.id}` : undefined;
               return (
                 <li key={resource.id}>
                   <article
@@ -321,6 +323,7 @@ export function CommonsPage(props: {
                       </label>
                     ) : null}
                     <AppLink
+                      aria-describedby={accessNoteId}
                       aria-label={`Open ${resource.name}`}
                       className="workspace-result-row__link"
                       onNavigate={onNavigate}
@@ -348,6 +351,12 @@ export function CommonsPage(props: {
                           <span className="resource-summary-copy__label">{summary.label}</span>
                           <p className="workspace-result-row__snippet">{summary.text}</p>
                         </div>
+                        {accessNote ? (
+                          <div className="resource-result-access">
+                            <p id={accessNoteId}>{accessNote}</p>
+                            <span>Review access details</span>
+                          </div>
+                        ) : null}
                         {resourceAccessLabel(resource) || resource.maintenanceStatus ? <div className="workspace-result-row__signals">
                           {resourceAccessLabel(resource) ? <span>{resourceAccessLabel(resource)}</span> : null}
                           {resource.maintenanceStatus ? <span>{resourceFieldLabel(resource.maintenanceStatus)}</span> : null}

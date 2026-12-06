@@ -317,8 +317,8 @@ test("Compare modes are accessible tabs and About is a navigable article", () =>
   assert.match(comparePage, /role="tab"/);
   assert.doesNotMatch(comparePage, /className="intent-card intent-card-button"/);
   assert.match(aboutPage, /<article className="learn-article">/);
-  assert.match(aboutPage, /<h2>Trace federal cybersecurity requirements to their sources<\/h2>/);
-  assert.match(aboutPage, /<h2>Built in the open<\/h2>/);
+  assert.match(aboutPage, /<h2>\{ABOUT_SECTIONS\.purpose\.label\}<\/h2>/);
+  assert.match(aboutPage, /<h2>\{ABOUT_SECTIONS\.project\.label\}<\/h2>/);
   assert.match(aboutPage, /aria-label="On this page"/);
   assert.match(aboutPage, /PageJumpNav ariaLabel="Jump to About section"/);
   assert.match(primitives, /aria-labelledby=\{props\.headingLevel \? titleId : undefined\}/);

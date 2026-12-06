@@ -148,6 +148,7 @@ type WorkflowStep = {
   action: string;
   artifact_ids?: string[];
   tool_ids?: string[];
+  companion_template_ids?: string[];
   completion_signal?: string;
 };
 
@@ -576,9 +577,7 @@ export function TemplatesPage(props: {
         : templates;
   // Searching and filtering a set you can already see is busywork.
   const showCompanionFilters = companionPool.length > 4;
-  // Anything the task does not declare stays reachable behind one disclosure.
-  // Two templates (Hardware/Software Baseline) are declared by no workflow at
-  // all, so without this they would be unreachable whenever a task is picked.
+  // Keep files outside this task together after its own companions and checks.
   const otherTemplates = selectedWorkflow
     ? templates.filter(
         (template) =>
@@ -597,15 +596,30 @@ export function TemplatesPage(props: {
       ),
     [categoryFilter, queryFilter, companionPool],
   );
-  const groupedTemplates = useMemo(
-    () =>
-      groupItemsByCategory(
-        filteredTemplates,
-        TEMPLATE_CATEGORIES,
-        (template: any) => template.name,
-      ),
-    [filteredTemplates],
+  const stepFileIds = new Set(
+    selectedWorkflow?.steps?.flatMap((step) => step.companion_template_ids || []),
   );
+  const taskFilesById = new Map(
+    declaredCompanions
+      .filter((template) => template.template_id && stepFileIds.has(template.template_id)
+        && filteredTemplates.includes(template))
+      .map((template) => [template.template_id, template]),
+  );
+  const groupedTemplates = groupItemsByCategory(
+    filteredTemplates.filter((template) => !taskFilesById.has(template.template_id)),
+    TEMPLATE_CATEGORIES,
+    (template) => template.name,
+  );
+  const documentPatch = (template: TemplateRecord) => ({
+    buildSection: "documents" as const,
+    task: "",
+    templateType: template.name,
+    framework: state.framework || "",
+    format: template.supported_formats?.[0] || "docx",
+    environment: state.environment || "",
+    baseline: "",
+    controlFamily: "",
+  });
   const selectedTemplate =
     templates.find((template) => template.name === state.templateType) || null;
   const selectedTemplateArtifactIds = selectedTemplate
@@ -890,12 +904,12 @@ export function TemplatesPage(props: {
         summary={
           documentBrowser || selectedTemplate
             ? SITE_COPY.routes.documents.purpose
-            : "Pick a task to see its public references and templates."
+            : selectedWorkflow?.summary || "Pick a task to see its public references and templates."
         }
         title={
           documentBrowser || selectedTemplate
             ? SITE_COPY.routes.documents.title
-            : "Tasks"
+            : selectedWorkflow?.title || "Tasks"
         }
       />
 
@@ -962,28 +976,51 @@ export function TemplatesPage(props: {
 
           {selectedWorkflow ? (
             <section
-              aria-labelledby="selected-workflow-heading"
+              aria-labelledby="workflow-steps-heading"
               className="nexus-section workflow-detail"
               ref={workflowDetailRef}
               tabIndex={-1}
             >
-              <div className="section-header nexus-section-header">
-                <div>
-                  <p className="eyebrow">Selected task</p>
-                  <h2 id="selected-workflow-heading">
-                    {selectedWorkflow.title}
-                  </h2>
-                  <p className="page-summary">{selectedWorkflow.summary}</p>
-                </div>
-                <AppLink onNavigate={onNavigate} patch={{ buildSection: "tasks", task: "", templateType: "" }} variant="secondary" view="templates">
-                  Browse tasks
-                </AppLink>
-              </div>
-              {/* The method — outcomes, steps, readiness — is reference, not a
-                  gate. It used to sit between the user's stated intent and the
-                  artifact they asked for, so choosing "Create a POA&M" meant
-                  reading an essay before reaching anything buildable. */}
+              <h2 className="visually-hidden" id="workflow-steps-heading">Task steps</h2>
               <div className="workflow-method">
+              {selectedWorkflow.steps?.length ? (
+                <ol className="workflow-steps">
+                  {[...selectedWorkflow.steps]
+                    .sort((a, b) => a.order - b.order)
+                    .map((step) => {
+                      const files = (step.companion_template_ids || [])
+                        .map((id) => taskFilesById.get(id))
+                        .filter((template) => template !== undefined);
+                      return (
+                        <li key={`${step.order}-${step.title}`}>
+                          <span aria-hidden="true" className="workflow-step-number">
+                            {step.order}
+                          </span>
+                          <div>
+                            <h3>{step.title}</h3>
+                            <p>{step.action}</p>
+                            {files.length ? (
+                              <ul aria-label="Working files for this step" className="nexus-list workflow-step-files">
+                                {files.map((template) => (
+                                  <li key={template.template_id}>
+                                    <AppLink onNavigate={onNavigate} patch={documentPatch(template)} view="templates">
+                                      {template.display_name}
+                                    </AppLink>
+                                  </li>
+                                ))}
+                              </ul>
+                            ) : null}
+                            {step.completion_signal ? (
+                              <p className="support-meta">
+                                Handoff check: {step.completion_signal}
+                              </p>
+                            ) : null}
+                          </div>
+                        </li>
+                      );
+                    })}
+                </ol>
+              ) : null}
               {selectedWorkflow.outcomes?.length ? (
                 <SummaryCard title="Intended output">
                   <ul className="nexus-list">
@@ -992,31 +1029,6 @@ export function TemplatesPage(props: {
                     ))}
                   </ul>
                 </SummaryCard>
-              ) : null}
-              {selectedWorkflow.steps?.length ? (
-                <ol className="workflow-steps">
-                  {[...selectedWorkflow.steps]
-                    .sort((a, b) => a.order - b.order)
-                    .map((step) => (
-                      <li key={`${step.order}-${step.title}`}>
-                        <span
-                          aria-hidden="true"
-                          className="workflow-step-number"
-                        >
-                          {step.order}
-                        </span>
-                        <div>
-                          <h3>{step.title}</h3>
-                          <p>{step.action}</p>
-                          {step.completion_signal ? (
-                            <p className="support-meta">
-                              Handoff check: {step.completion_signal}
-                            </p>
-                          ) : null}
-                        </div>
-                      </li>
-                    ))}
-                </ol>
               ) : null}
               {selectedWorkflow.readiness_checks?.length ? (
                 <SummaryCard title="Handoff checks" tone="trust">
@@ -1048,12 +1060,12 @@ export function TemplatesPage(props: {
             className={documentBrowser ? "nexus-section template-file-browser" : "nexus-section"}
             id="companion-templates"
           >
-            {selectedWorkflow && declaredCompanions.length === 1 ? (
+            {selectedWorkflow && declaredCompanions.length === 1 && taskFilesById.size === 0 ? (
               <div className="section-header nexus-section-header">
                 <div><h2 id="companion-heading">Create {declaredCompanions[0].display_name}</h2></div>
               </div>
             ) : (
-              <h2 className="visually-hidden" id="companion-heading">Choose a template</h2>
+              <h2 className="visually-hidden" id="companion-heading">Working files</h2>
             )}
             {showCompanionFilters ? (
               <CatalogFilterBar
@@ -1097,7 +1109,7 @@ export function TemplatesPage(props: {
                         meta={templateMeta(template)}
                         details={templateDetails(template)}
                         onNavigate={onNavigate}
-                        patch={{ buildSection: "documents", task: "", templateType: template.name, framework: state.framework || "", format: template.supported_formats?.[0] || "docx", environment: state.environment || "", baseline: "", controlFamily: "" }}
+                        patch={documentPatch(template)}
                         title={template.display_name}
                         view="templates"
                       />
@@ -1109,6 +1121,7 @@ export function TemplatesPage(props: {
 
             {otherTemplates.length ? (
               <div className="other-templates">
+                <h3 className="catalog-group-title">Other working files</h3>
                 <div className="intent-grid">
                   {otherTemplates.map((template: TemplateRecord) => (
                     <QuickIntentCard
@@ -1119,7 +1132,7 @@ export function TemplatesPage(props: {
                       meta={templateMeta(template)}
                       details={templateDetails(template)}
                       onNavigate={onNavigate}
-                      patch={{ buildSection: "documents", task: "", templateType: template.name, framework: state.framework || "", format: template.supported_formats?.[0] || "docx", environment: state.environment || "", baseline: "", controlFamily: "" }}
+                      patch={documentPatch(template)}
                       title={template.display_name}
                       view="templates"
                     />

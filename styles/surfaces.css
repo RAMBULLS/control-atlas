@@ -1294,7 +1294,7 @@ li {
   list-style: none;
 }
 
-.workflow-steps li {
+.workflow-steps > li {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: var(--ca-space-3);
@@ -1302,6 +1302,15 @@ li {
   border: 1px solid color-mix(in srgb, var(--ca-border-strong) 18%, transparent);
   border-radius: var(--radius-lg);
   background: color-mix(in srgb, var(--ca-surface-deep) 52%, transparent);
+}
+
+.workflow-step-files {
+  margin-block: var(--ca-space-2);
+}
+
+.workflow-step-files a {
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
 }
 
 .workflow-step-number {

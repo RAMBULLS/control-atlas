@@ -88,6 +88,12 @@ export const UI_REVIEW_ROUTES = [
     owners: ["src/ui/pages/TemplatesPage.tsx", "styles/templates.css"],
   },
   {
+    id: "authorization-task",
+    path: "/#/build/tasks/build-authorization-package",
+    title: "Build an authorization package",
+    owners: ["src/ui/pages/TemplatesPage.tsx", "data/compliance-workflows.json"],
+  },
+  {
     id: "guides",
     path: "/#/guides?pattern=implementing-controls",
     title: "Guides",

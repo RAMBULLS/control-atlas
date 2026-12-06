@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
+import { parse } from "node-html-parser";
 
 import {
   UI_WORKFLOW_STATES,
@@ -15,9 +16,29 @@ import {
   EmptyState,
   StepIndicator,
   FilterBar,
+  SelectField,
   SourceProvenanceSummary,
   stepEyebrow,
 } from "../../src/ui/lib/pagePrimitives";
+
+test("repeated select labels have separate descriptions and keep their native required state", () => {
+  const choice = { value: "", options: [{ value: "ALL", label: "All controls" }], onChange: () => {} };
+  const root = parse(renderToStaticMarkup(React.createElement(React.Fragment, null,
+    React.createElement(SelectField, { ...choice, label: "Baseline", hint: "First field help", error: "Choose an available option.", required: true }),
+    React.createElement(SelectField, { ...choice, label: "Baseline", hint: "Second field help" }),
+  )));
+  const [first, second] = root.querySelectorAll("select");
+  assert.notEqual(first.id, second.id);
+  assert.equal(root.querySelectorAll("label")[0].getAttribute("for"), first.id);
+  assert.equal(root.querySelectorAll("label")[1].getAttribute("for"), second.id);
+  assert.equal(first.hasAttribute("required"), true);
+  assert.equal(first.getAttribute("aria-required"), "true");
+  assert.equal(first.getAttribute("aria-invalid"), "true");
+  assert.equal(second.hasAttribute("required"), false);
+  const descriptions = first.getAttribute("aria-describedby")!.split(" ");
+  assert.deepEqual(descriptions.map((id) => root.querySelector(`[id="${id}"]`)?.textContent), ["First field help", "Choose an available option."]);
+  assert.equal(root.querySelector(`[id="${second.getAttribute("aria-describedby")}"]`)?.textContent, "Second field help");
+});
 
 test("UI_WORKFLOW_STATES covers all required standardized lifecycle states", () => {
   assert.deepEqual(UI_WORKFLOW_STATES, [

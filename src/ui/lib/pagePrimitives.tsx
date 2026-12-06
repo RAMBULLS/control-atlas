@@ -49,21 +49,26 @@ function copyTextWithSelection(value: string) {
   area.style.position = "fixed";
   area.style.opacity = "0";
   document.body.appendChild(area);
-  area.select();
-  document.execCommand("copy");
-  area.remove();
+  const previousFocus = document.activeElement;
+  try {
+    area.select();
+    return document.execCommand("copy");
+  } finally {
+    area.remove();
+    if (previousFocus instanceof HTMLElement && document.activeElement !== previousFocus) previousFocus.focus();
+  }
 }
 
 export async function copyText(value: string) {
   if (navigator.clipboard?.writeText) {
     try {
       await navigator.clipboard.writeText(value);
-      return;
+      return true;
     } catch {
       // Clipboard permissions can be denied in otherwise supported browsers.
     }
   }
-  copyTextWithSelection(value);
+  return copyTextWithSelection(value);
 }
 
 export function downloadBlobFile(
@@ -601,6 +606,7 @@ export function Field(props: { label: string; children: ReactNode }) {
 export function SelectField(props: {
   emptyLabel?: string;
   hint?: string;
+  error?: string;
   label: string;
   value: string;
   options: Array<{ value: string; label: string; disabled?: boolean }>;
@@ -609,7 +615,11 @@ export function SelectField(props: {
   /** Marks the field as blocking, for assistive tech as well as sighted readers. */
   required?: boolean;
 }) {
-  const fieldId = `field-${props.label.toLowerCase().replaceAll(/[^a-z0-9]+/g, "-")}`;
+  const fieldId = useId();
+  const description = [props.hint && `${fieldId}-hint`, props.error && `${fieldId}-error`].filter(Boolean).join(" ");
+  const unavailableValue = props.error && props.value && !props.options.some((option) => option.value === props.value)
+    ? props.value
+    : null;
 
   return (
     <label className="field" htmlFor={fieldId}>
@@ -618,6 +628,8 @@ export function SelectField(props: {
         {props.required ? <span className="field-required"> (required)</span> : null}
       </span>
       <select
+        aria-describedby={description || undefined}
+        aria-invalid={props.error ? true : undefined}
         aria-label={props.label}
         aria-required={props.required || undefined}
         disabled={props.disabled}
@@ -627,13 +639,15 @@ export function SelectField(props: {
         value={props.value}
       >
         <option value="">{props.emptyLabel || "All"}</option>
+        {unavailableValue ? <option disabled value={unavailableValue}>Unavailable choice</option> : null}
         {props.options.map((option) => (
           <option disabled={option.disabled} key={`${props.label}-${option.value}`} value={option.value}>
             {option.label}
           </option>
         ))}
       </select>
-      {props.hint ? <p className="field-hint">{props.hint}</p> : null}
+      {props.hint ? <span className="field-hint" id={`${fieldId}-hint`}>{props.hint}</span> : null}
+      {props.error ? <span className="field-hint field-error" id={`${fieldId}-error`}>{props.error}</span> : null}
     </label>
   );
 }

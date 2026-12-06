@@ -1,4 +1,4 @@
-import { orientedRelationshipType } from "../shared/compare-scope.mjs";
+import { comparisonExcerptFor, orientedRelationshipType } from "../shared/compare-scope.mjs";
 import { csvCell } from "../shared/csv.mjs";
 import {
   isBaselineSelection,
@@ -739,6 +739,7 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
     to_id: toNode.id,
     to_item_id: itemIdFor(toNode),
     to_title: itemTitleFor(toNode),
+    to_excerpt: comparisonExcerptFor(toNode) || undefined,
     to_catalog_id: toNode.metadata?.catalog_id || "",
     to_taxonomy_tags: toNode.metadata?.taxonomy_tags || [],
     relationship_type: orientedRelationshipType(edge.relationship_type, fromNode.id !== edge.source_node_id),
@@ -832,6 +833,7 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
         to_id: row.to_id,
         to_item_id: row.to_item_id,
         to_title: row.to_title,
+        ...(row.to_excerpt ? { to_excerpt: row.to_excerpt } : {}),
         to_catalog_id: row.to_catalog_id,
         to_taxonomy_tags: row.to_taxonomy_tags || [],
         relationship_type: row.relationship_type,
@@ -1319,7 +1321,7 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
           (isStigNeedle && aliases.some((a) => officialPreview.startsWith(a + " -") || officialPreview.startsWith(a + ":")))
         )
       ) {
-        exactMatches.push({ index, rankBoost: 0, score: 0 });
+        exactMatches.push({ index, rankBoost: 0, score: 0, exactIdentifier: true });
         continue;
       }
       if (!needle) {
@@ -1396,7 +1398,7 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
       );
     });
     if (exactMatches.length) {
-      return exactMatches.map((document) => ({ document, rankBoost: 0, score: 0 }));
+      return exactMatches.map((document) => ({ document, rankBoost: 0, score: 0, exactIdentifier: true }));
     }
     const primaryAlias = aliases.length > 1 ? aliases[1] : aliases[0];
     const searchNeedle = normalizeLibrarySearchQuery(
@@ -1447,6 +1449,16 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
   function libraryMatches(query, filters = {}) {
     const key = JSON.stringify([query, filters]);
     if (lastLibraryMatches?.key === key) return lastLibraryMatches.matches;
+    const edition = String(query || "").trim().match(/^(?:(?:nist\s+)?(?:sp\s+)?800-171\s+)?(\d+(?:\.\d+){2})\s*(?:,|\()?\s*rev(?:ision)?\.?\s*([23])\)?$/i);
+    const catalog = edition?.[2] === "2" ? "nist-800-171-rev2" : edition ? "nist-800-171" : "";
+    if (catalog && filters.catalog_id && filters.catalog_id !== catalog) {
+      lastLibraryMatches = { key, matches: [] };
+      return lastLibraryMatches.matches;
+    }
+    if (catalog) {
+      query = edition[1];
+      filters = { ...filters, catalog_id: catalog };
+    }
     const discovery = resolveMfaDiscovery(query);
     const find = value => indexedLibraryDocumentCount
       ? indexedLibraryMatches(value, filters)
@@ -1478,6 +1490,15 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
       }
       const promoted = new Set(preferred.map(idOf));
       matches = [...preferred, ...matches.filter(match => !promoted.has(idOf(match)))];
+    }
+    if (matches.length > 1 && matches[0].exactIdentifier) {
+      const priority = (match) => {
+        const catalog = match.index === undefined ? match.document.catalog_id : indexedLibraryValue(match.index, "catalog_id");
+        if (catalog === "nist-800-53" || catalog === "nist-800-171") return 0;
+        if (catalog === "nist-800-53a" || catalog === "nist-800-171-rev2") return 1;
+        return 2;
+      };
+      matches.sort((left, right) => priority(left) - priority(right));
     }
     lastLibraryMatches = { key, matches };
     return matches;
@@ -1542,6 +1563,14 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
           ? match.document
           : indexedLibraryDocument(match.index));
     },
+    findUniqueLibraryIdentifier(query) {
+      const value = String(query || "").trim();
+      if (!/^(?:[a-z0-9][a-z0-9.-]*:)?(?:[a-z]+[ -]?\d[\da-z./-]*(?:\s*\(\s*\d+\s*\))?|[a-z\d]{2,8}[- ][a-z\d]{2,8}[- ]\d{4,10})$/i.test(value)) return null;
+      const matches = libraryMatches(value);
+      if (matches.length !== 1 || !matches[0].exactIdentifier) return null;
+      const match = matches[0];
+      return match.index === undefined ? match.document : indexedLibraryDocument(match.index);
+    },
     getLibraryTagContext(query, filters = {}) {
       const matches = libraryMatches(query, filters);
       const tags = {};
@@ -1569,6 +1598,18 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
         if (rawType) objectTypes[rawType] = (objectTypes[rawType] || 0) + 1;
       }
       return { result_count: matches.length, object_types: objectTypes };
+    },
+    getLibraryPublicationContext(query, filters = {}) {
+      const groups = new Map();
+      const seen = new Set();
+      for (const match of libraryMatches(query, filters)) {
+        const id = match.index === undefined ? match.document.id : indexedLibraryValue(match.index, "id");
+        if (seen.has(id)) continue;
+        seen.add(id);
+        const catalogId = match.index === undefined ? match.document.catalog_id : indexedLibraryValue(match.index, "catalog_id");
+        if (catalogId) groups.set(catalogId, (groups.get(catalogId) || 0) + 1);
+      }
+      return [...groups].map(([id, count]) => ({ id, count }));
     },
     getNode(id) {
       return nodeById.get(id) || null;
@@ -2513,6 +2554,8 @@ export function getFederalContext(runtime, nodeId) {
   return runtime.getFederalContext(nodeId);
 }
 
+const COMPARE_TARGET_IDS = new Intl.Collator("en", { numeric: true });
+
 export function aggregateRelationshipRows(rows = []) {
   const map = new Map();
   for (const row of rows) {
@@ -2533,6 +2576,7 @@ export function aggregateRelationshipRows(rows = []) {
       to_id: row.to_id,
       to_item_id: row.to_item_id,
       to_title: row.to_title,
+      ...(row.to_excerpt ? { to_excerpt: row.to_excerpt } : {}),
       to_catalog_id: row.to_catalog_id,
       to_taxonomy_tags: row.to_taxonomy_tags || [],
       relationship_type: row.relationship_type,
@@ -2551,6 +2595,11 @@ export function aggregateRelationshipRows(rows = []) {
       source_refs: row.source_refs || [],
     });
   }
-  return [...map.values()];
+  return [...map.values()].map((group) => {
+    group.targets.sort((left, right) =>
+      COMPARE_TARGET_IDS.compare(left.to_item_id || left.to_id || "", right.to_item_id || right.to_id || ""),
+    );
+    return group;
+  });
 }
 

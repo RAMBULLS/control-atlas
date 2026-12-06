@@ -463,12 +463,12 @@ test('concise DISA CCI records orient the user before the publisher requirement'
   const sourceExcerpt = detail.indexOf('data-record-source-identity');
   assert.ok(startHere >= 0, 'CCI records need an explicit source-first orientation');
   assert.ok(sourceExcerpt > startHere, 'CCI orientation must appear before the terse publisher requirement');
-  assert.match(detail, /Explore connections/);
-  assert.match(detail, /Compare this CCI/);
+  assert.match(detail, />See connections</);
+  assert.match(detail, />Compare this record</);
   assert.match(publishedText, /props\.kind === "references"/);
   assert.match(detail, />Related records</);
   assert.match(detail, />Source evidence</);
-  assert.match(detail, /Explore all connections in Atlas/);
+  assert.doesNotMatch(detail, /Explore all connections in Atlas|Compare this CCI/);
 });
 
 test('Catalog controls stay anchored to the records section', () => {
@@ -532,7 +532,9 @@ test('result-affecting controls have one visible workbench owner', () => {
   );
 
   assert.match(compare, /id="compare-workspace"/);
-  assert.match(compare, /className="compare-mode-tabs" role="tablist"/);
+  assert.match(compare, /<CompareModeTabs\b/);
+  const modeTabs = readFileSync('src/ui/components/CompareModeTabs.tsx', 'utf8');
+  assert.match(modeTabs, /className=\{.compare-mode-tabs.*role="tablist"/);
   assert.match(compare, /<StepIndicator currentStep=\{currentStep\}/);
   assert.match(compare, /data-control-results/);
   assert.match(compare, /data-continuous-results/);
@@ -601,8 +603,9 @@ test('route interactions keep canonical context and synchronize visible state', 
   assert.match(explore, /No records found\./);
 });
 
-test('template options use collapsed progressive disclosure and associated hints', () => {
+test('template setup uses shared field definitions and associated hints', () => {
   const templatesPage = readFileSync('src/ui/pages/TemplatesPage.tsx', 'utf8');
+  const setupFields = readFileSync('src/ui/lib/templateGenerationState.ts', 'utf8');
   assert.doesNotMatch(templatesPage, /defaultValue="options"/);
   assert.match(templatesPage, /CURRENT DOCUMENT \/ \$\{selectedTemplate\.display_name\}/);
   assert.match(templatesPage, /Set up your file/);
@@ -611,8 +614,10 @@ test('template options use collapsed progressive disclosure and associated hints
   assert.match(templatesPage, /Download \$\{selectedTemplate\.display_name\}/);
   assert.match(templatesPage, /documentSelectionMountedRef/);
   assert.doesNotMatch(templatesPage, /<Panel[^>]*>/);
-  assert.match(templatesPage, /hint="Which control catalog/);
-  assert.match(templatesPage, /hint="Where the system runs/);
+  assert.match(setupFields, /framework:\s*\{[^}]*hint: "Which control catalog/);
+  assert.match(setupFields, /environment_archetype:\s*\{[^}]*hint: "Where the system runs/);
+  assert.match(templatesPage, /hint=\{field\.hint\}/);
+  assert.match(templatesPage, /required=\{field\.required\}/);
   // CATL-09: Format help is per-template/per-format, not a single generic
   // "Markdown, CSV, or JSON" string.
   assert.match(templatesPage, /FORMAT_HELP\[activeFormat\]/);

@@ -348,13 +348,14 @@ test('starter documents use the same direct decision boundary as the public prod
 test('about page explains the work, source limits, and ways to contribute', () => {
   const aboutPage = readFileSync('src/ui/pages/AboutPage.tsx', 'utf8');
   assert.match(appShell, /AboutPage/);
-  for (const heading of [
-    'Trace federal cybersecurity requirements to their sources',
-    'From publication to next action',
-    'Check the source before you act',
-    'Built in the open',
-  ]) {
-    assert.match(aboutPage, new RegExp(`<h2>${heading}</h2>`));
+  for (const [section, heading] of Object.entries({
+    purpose: 'Trace federal cybersecurity requirements to their sources',
+    work: 'From publication to next action',
+    sources: 'Check the source before you act',
+    project: 'Built in the open',
+  })) {
+    assert.ok(aboutPage.includes(`${section}: { id: "about-${section}", label: "${heading}" }`));
+    assert.ok(aboutPage.includes(`<h2>{ABOUT_SECTIONS.${section}.label}</h2>`));
   }
   for (const destination of ['#/atlas', '#/library', '#/compare', '#/build', '#/resources', '#/sources']) {
     assert.ok(aboutPage.includes(destination), `About links to ${destination}`);
@@ -378,7 +379,7 @@ test('about page explains the work, source limits, and ways to contribute', () =
 test('selected Guides use a knowledge-base article instead of a card stack', () => {
   const guidesPage = readFileSync('src/ui/pages/PlaybooksPage.tsx', 'utf8');
   assert.match(guidesPage, /data-page-template="knowledge-base"/);
-  assert.match(guidesPage, /Guide contents and source/);
+  assert.match(guidesPage, /aria-label="Guide contents"/);
   assert.match(guidesPage, />When it matters</);
   assert.match(guidesPage, />What this means</);
   assert.match(guidesPage, />Official references</);

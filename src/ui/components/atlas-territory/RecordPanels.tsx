@@ -38,16 +38,16 @@ export function RecordCard(props: {
       {props.loading ? <p className="atl-note" role="status">Loading the record…</p> : null}
       {props.title ? <p>{props.title}</p> : null}
       {props.notice}
-      <dl>
-        <dt>Where it sits</dt><dd>{props.areaLabel ? `${props.areaLabel} › ` : ""}{props.publication}</dd>
-        {props.degree !== null ? <><dt>Published connections</dt><dd>{plural(props.degree, "connection")} in the current data</dd></> : null}
-      </dl>
       <div className="atl-actions">
         {props.canTrace && !props.tracing ? <button className="atl-primary" onClick={props.onTrace} type="button">Trace upstream</button> : null}
         {props.pin}
         {props.openRecord}
         {props.fullList}
       </div>
+      <dl>
+        <dt>Where it sits</dt><dd>{props.areaLabel ? `${props.areaLabel} › ` : ""}{props.publication}</dd>
+        {props.degree !== null ? <><dt>Published connections</dt><dd>{plural(props.degree, "connection")} in the current data</dd></> : null}
+      </dl>
     </div>
   );
 }

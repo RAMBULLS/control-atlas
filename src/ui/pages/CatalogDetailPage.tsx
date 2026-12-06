@@ -5,6 +5,8 @@ import "../../../styles/publication-trust.css";
 
 import { Button } from "../components/lsm/Button";
 import { AppLink } from "../components/AppLink";
+import { displayNameFor } from "../../app/display-names.mjs";
+import { practitionerGuides } from "../../app/learn-content.mjs";
 import {
   paginateCatalogRecords,
   publicationSourceForCatalog,
@@ -19,11 +21,22 @@ import { datasetCheckedThroughFor, publicationTrustFor } from "../lib/publicatio
 import { publicationIdentityFor } from "../lib/sourceRegister";
 import { PublicationOverview } from "../components/PublicationOverview";
 import { inlineLabel, PUBLICATION_NON_LEAF_NODE_TYPES } from "../lib/publicationActions";
+import { journeyById } from "../lib/atlasJourneys";
 
 const PAGE_SIZE = 100;
 const NON_LEAF_NODE_TYPES = PUBLICATION_NON_LEAF_NODE_TYPES;
+const RMF_STEP_ORDER = new Map(journeyById.get("rmf")?.steps?.items.map((step, index) => [step.nodeId, index]));
 
 type CatalogState = Extract<ViewState, { view: "catalog-detail" }>;
+
+function stigProductSearchText(value: string) {
+  return value
+    .toLowerCase()
+    .replace(/\s+/g, " ")
+    .trim()
+    .replace(/\brhel\b/g, "red hat enterprise linux")
+    .replace(/ (?:stig|security technical implementation guide)$/, "");
+}
 
 export function CatalogDetailPage(props: {
   bundle: RuntimeBundle;
@@ -120,6 +133,11 @@ export function CatalogDetailPage(props: {
           .filter(Boolean)
           .some((value) => String(value).toLowerCase().includes(query))),
   );
+  if (catalog.id === "nist-800-37") {
+    matchingRecords.sort((left: any, right: any) =>
+      (RMF_STEP_ORDER.get(left.id) ?? Infinity) - (RMF_STEP_ORDER.get(right.id) ?? Infinity),
+    );
+  }
   const tierGroups = publishedGroups.length
     ? publishedGroups.map((group) => ({
         name: group.name,
@@ -131,13 +149,22 @@ export function CatalogDetailPage(props: {
           (record: any) => record.metadata?.family === name,
         ).length,
       }));
-  const filteredTierGroups = query && !state.family
-    ? tierGroups.filter((group) => group.name.toLowerCase().includes(query))
+  const isStig = catalog.id === "disa-stig";
+  const tierQuery = isStig ? stigProductSearchText(query) : query;
+  const filteredTierGroups = tierQuery && !state.family
+    ? tierGroups.filter((group) => {
+        const name = isStig ? stigProductSearchText(group.name) : group.name.toLowerCase();
+        return name.includes(tierQuery) || group.name.toLowerCase().includes(query);
+      })
     : tierGroups;
   const showTierBrowser =
     families.length > 1 &&
     !state.family &&
     (publishedGroups.length > 0 || (state.browseAll !== "true" && !query));
+  const stigBenchmarks = isStig && showTierBrowser;
+  const listingTitle = isStig
+    ? (stigBenchmarks ? "STIG benchmarks" : "STIG rules")
+    : `Browse ${publicationTitle} ${inlineLabel(profile.recordLabel)}`;
   const requestedPage = Number.parseInt(state.page || "1", 10);
   const page = paginateCatalogRecords(
     matchingRecords,
@@ -151,6 +178,14 @@ export function CatalogDetailPage(props: {
   const update = (patch: Partial<CatalogState>) =>
     onNavigate("catalog-detail", { ...state, ...patch });
 
+  const originatingGuide = state.fromGuide
+    ? practitionerGuides.find((guide) =>
+        guide.id === state.fromGuide &&
+        guide.nextAction.view === "catalog-detail" &&
+        guide.nextAction.patch.catalog === state.catalog,
+      )
+    : undefined;
+
   return (
     <section className="catalog-detail-page" data-visual-identity="publisher-research-library">
       <AppLink
@@ -160,6 +195,16 @@ export function CatalogDetailPage(props: {
       >
         <IconArrowLeft aria-hidden="true" size={17} /> Back to Library
       </AppLink>
+      {originatingGuide ? (
+        <AppLink
+          className="back-link publication-guide-return"
+          onNavigate={onNavigate}
+          patch={{ pattern: originatingGuide.id }}
+          view="patterns"
+        >
+          Back to {originatingGuide.title}
+        </AppLink>
+      ) : null}
 
       <PublicationOverview
         bundle={bundle}
@@ -178,7 +223,7 @@ export function CatalogDetailPage(props: {
         <div className="catalog-records-heading">
           <div>
             <h2 id="catalog-records-title" tabIndex={-1}>
-              Browse {publicationTitle} {inlineLabel(profile.recordLabel)}
+              {listingTitle}
             </h2>
             <p>
               {showTierBrowser
@@ -188,8 +233,8 @@ export function CatalogDetailPage(props: {
           </div>
         </div>
         <WorkbenchControlSurface
-          className="catalog-detail-control-surface"
-          label={`Filter ${publicationTitle} ${profile.recordLabel}`}
+          className={`catalog-detail-control-surface${stigBenchmarks ? " catalog-benchmark-controls" : ""}`}
+          label={stigBenchmarks ? "Filter STIG benchmarks" : `Filter ${publicationTitle} ${profile.recordLabel}`}
           targetId="catalog-record-results"
         >
           <form
@@ -256,6 +301,7 @@ export function CatalogDetailPage(props: {
                     onClick={() =>
                       update({
                         family: group.name,
+                        query: stigBenchmarks ? "" : state.query,
                         browseAll: "true",
                         page: "",
                       })
@@ -263,7 +309,7 @@ export function CatalogDetailPage(props: {
                     type="button"
                   >
                     <span>
-                      <small>{tierLabelHeading}</small>
+                      {stigBenchmarks ? null : <small>{tierLabelHeading}</small>}
                       <strong>{group.name}</strong>
                     </span>
                     <span>
@@ -340,6 +386,9 @@ export function CatalogDetailPage(props: {
                       {record.description ? <p>{record.description}</p> : null}
                       {record.metadata?.family ? (
                         <small>{record.metadata.family}</small>
+                      ) : null}
+                      {isStig && record.metadata?.severity ? (
+                        <small>{displayNameFor("severity", record.metadata.severity)} severity</small>
                       ) : null}
                     </article></li>
                   );

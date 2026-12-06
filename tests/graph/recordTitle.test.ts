@@ -427,7 +427,7 @@ test("Control Atlas scaffold keys never lead a container heading", () => {
     { objectType: "function", itemId: "FUNCTION-PR", title: "PROTECT", family: "PROTECT", catalogId: "csf-2", publicationName: "NIST Cybersecurity Framework 2.0" },
     { objectType: "family", itemId: "FAMILY-AC", title: "Access Control", family: "Access Control", catalogId: "nist-800-53", publicationName: "SP 800-53 Rev. 5" },
     { objectType: "tactic", itemId: "TACTIC-TA0001", title: "Initial Access", family: "Initial Access", catalogId: "mitre-attack", publicationName: "MITRE ATT&CK" },
-    { objectType: "benchmark", itemId: "BENCHMARK-VMW-VSPHERE-7-0-VCA-POSTGRESQL-STIG", title: "VMware vSphere 7.0 vCenter Appliance PostgreSQL Security Technical Implementation Guide", family: "VMware vSphere 7.0 vCenter Appliance PostgreSQL Security Technical Implementation Guide", catalogId: "disa-stig", publicationName: "DISA Public STIG Library" },
+    { objectType: "benchmark", itemId: "BENCHMARK-MICROSOFT-WINDOWS-11-STIG", title: "Microsoft Windows 11 Security Technical Implementation Guide", family: "Microsoft Windows 11 Security Technical Implementation Guide", catalogId: "disa-stig", publicationName: "DISA Public STIG Library", metadata: { publisher_item_id: "Microsoft_Windows_11_STIG" } },
     { objectType: "rmf_step", itemId: "RMF-ASSESS", title: "Assess", family: "Risk Management Framework", catalogId: "nist-800-37", publicationName: "SP 800-37 Rev. 2" },
   ];
   for (const input of cases) {

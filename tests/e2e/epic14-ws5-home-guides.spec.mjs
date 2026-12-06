@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
-
 import {
   attachPageDiagnostics,
+  dismissOnboarding,
   gotoApp,
   waitForAppReady,
 } from "./support.mjs";
@@ -9,6 +9,53 @@ import {
 test.beforeEach(async ({ page }) => {
   attachPageDiagnostics(page);
   await page.emulateMedia({ reducedMotion: "reduce" });
+});
+
+test("Starting an authorization links to the next guide and working task", async ({ page }) => {
+  await gotoApp(page, "/#/guides?pattern=starting-an-authorization");
+  await dismissOnboarding(page);
+  const nextSteps = page.getByRole("navigation", { name: "Next steps" });
+  const selectingControls = nextSteps.getByRole("link", { name: "Selecting controls", exact: true });
+  const authorizationPackage = nextSteps.getByRole("link", { name: "Build an authorization package", exact: true });
+
+  await selectingControls.click();
+  await expect(page.getByRole("heading", { name: "Selecting controls", level: 1 })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole("heading", { name: "Starting an authorization", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Official references", exact: true })).toBeVisible();
+
+  await authorizationPackage.click();
+  await expect(page).toHaveURL(/#\/build\/tasks\/build-authorization-package/);
+});
+
+test("a visitor can start from Guides on Home without opening the header menu", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await gotoApp(page, "/");
+  await dismissOnboarding(page);
+  const guides = page.getByRole("main").getByRole("link", { name: "Start with Guides", exact: true });
+  await expect(guides).toBeInViewport();
+  await guides.click();
+  await expect(page.getByRole("heading", { name: "Guides", level: 1 })).toBeVisible();
+  await expect(page.getByRole("link", { name: /Starting an authorization/i })).toBeVisible();
+});
+
+test("a publication opened from a guide keeps a contextual return alongside Library browsing", async ({ page }) => {
+  await gotoApp(page, "/#/guides?pattern=starting-an-authorization");
+  await dismissOnboarding(page);
+  await page.getByRole("link", { name: "Browse SP 800-37 in Catalog", exact: true }).click();
+  await expect(page).toHaveURL(/#\/library\/publication\/nist-800-37.*fromGuide=starting-an-authorization/);
+  const backToGuide = page.getByRole("link", { name: "Back to Starting an authorization", exact: true });
+  await expect(backToGuide).toBeVisible();
+  await expect(page.getByRole("link", { name: "Back to Library", exact: true })).toBeVisible();
+  await backToGuide.click();
+  await expect(page.getByRole("heading", { name: "Starting an authorization", level: 1 })).toBeVisible();
+});
+
+test("an unavailable Guide points readers to the current directory", async ({ page }) => {
+  await gotoApp(page, "/#/guides?pattern=unavailable-guide");
+  await expect(page.getByText("This guide is unavailable. Choose a guide below.", { exact: true })).toBeVisible();
+  await page.getByRole("link", { name: /Starting an authorization/i }).click();
+  await expect(page.getByRole("heading", { name: "Starting an authorization", level: 1 })).toBeVisible();
 });
 
 test("WS5 Home implements Template B with one search, the Atlas, three tools, and Library discovery", async ({ page }) => {
@@ -134,6 +181,7 @@ test("WS6 About tells the product story with its source boundary", async ({ page
   await expect(article).toContainText("Control Atlas is a free research tool for people working with federal cybersecurity requirements.");
   await expect(article).toContainText("Publisher text and published connections stay separate from Control Atlas explanations and navigation.");
   await expect(article).toContainText("It does not decide what applies to your system");
+  const contents = page.getByRole("navigation", { name: "Jump to About section" });
   for (const title of [
     "Trace federal cybersecurity requirements to their sources",
     "From publication to next action",
@@ -142,9 +190,18 @@ test("WS6 About tells the product story with its source boundary", async ({ page
   ]) {
     const heading = article.getByRole("heading", { level: 2, name: title });
     await expect(heading).toBeVisible();
+    const jump = contents.getByRole("button", { name: `Jump to ${title}`, exact: true });
+    await expect(jump).toHaveText(title);
+    await jump.press("Enter");
+    await expect(heading.locator("..")).toBeFocused();
   }
   await expect(article.locator(":scope > section")).toHaveCount(4);
   await expect(page.getByRole("complementary", { name: "On this page" })).toBeVisible();
+  const sourceSummary = await article.getByText(/The source register lists/).innerText();
+  const sourceLine = sourceSummary.match(/[\d,]+ publications and policy documents\./)?.[0] ?? "";
+  expect(sourceLine).not.toBe("");
+  await article.getByRole("link", { name: "Sources", exact: true }).click();
+  await expect(page.getByText(sourceLine, { exact: true })).toBeVisible();
 });
 
 test("WS5 Guides implements a numbered, icon-bearing, whole-card Template F directory", async ({ page }) => {
@@ -181,7 +238,17 @@ test("WS5 Guides implements a numbered, icon-bearing, whole-card Template F dire
     await expect(article.getByRole("heading", { name: title, level: 2 })).toBeVisible();
   }
   await expect(article.locator(".summary-card")).toHaveCount(1);
-  await expect(page.getByRole("complementary", { name: "Guide contents and source" })).toBeVisible();
+  const contents = page.getByRole("complementary", { name: "Guide contents" });
+  await expect(contents).toBeVisible();
+  await expect(contents).toContainText("Prepare, Categorize, and Select");
+  await expect(contents).not.toContainText("Risk Management Framework for Information Systems");
+  await contents.getByRole("button", { name: "Jump to Official references", exact: true }).press("Enter");
+  const references = article.locator("#guide-references");
+  await expect(references).toBeFocused();
+  await expect(references.getByRole("link", { name: /SP 800-37 Rev\. 2/ })).toHaveAttribute(
+    "href",
+    "https://csrc.nist.gov/pubs/sp/800/37/r2/final",
+  );
 });
 
 test("WS5 Home and Guides stack without horizontal overflow below 640 pixels", async ({ page }) => {

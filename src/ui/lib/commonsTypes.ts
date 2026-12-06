@@ -239,6 +239,7 @@ export type CommonsSearchIndexDoc = {
   audiences: string[];
   artifactTypes: string[];
   accessType?: CommonsAccessType;
+  publicAccessNotes?: string | null;
   costType?: string;
   maintenanceStatus?: CommonsMaintenanceStatus;
   openSource: boolean;

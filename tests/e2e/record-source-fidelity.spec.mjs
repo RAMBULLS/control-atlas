@@ -19,6 +19,54 @@ const roleRecords = [
   ["implementation_artifact", "/#/record/nist-zt/SP180035-E1B1"],
 ];
 
+test("NIST IA-5 discussion links to verified controls in the same publication", async ({ page }) => {
+  await openRecord(page, "/#/record/nist-800-53/IA-5");
+  const discussion = page.locator('[data-source-field="discussion"]');
+  for (const id of ["PL-4", "PS-6", "AC-3", "AC-6", "SC-28"]) {
+    await expect(discussion.getByRole("link", { name: id, exact: true })).toHaveAttribute("href", `#/record/nist-800-53/${id}`);
+  }
+  await expect(discussion).not.toContainText("](#");
+  const reference = discussion.getByRole("link", { name: "PL-4", exact: true });
+  await reference.focus();
+  await expect(reference).toBeFocused();
+  await reference.press("Enter");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("NIST PL-4");
+  await page.goBack();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("NIST IA-5");
+  await expect(reference).toBeVisible();
+});
+
+test("DoD capability text reflows while retaining paragraph text and publisher identity", async ({ page }) => {
+  for (const viewport of [{ width: 1366, height: 768 }, { width: 390, height: 844 }]) {
+    await page.setViewportSize(viewport);
+    await openRecord(page, "/#/record/dod-zt/CAP-1-3");
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(/^CAP-1-3 — (?:1\.3 )?Multi-Factor Authentication/);
+    const paragraph = page.locator('#section-description .source-text-blocks > p').first();
+    await expect(paragraph).toHaveCSS("white-space", "normal");
+    expect(await paragraph.textContent()).toContain("resources.");
+    await expect(page.locator(".record-template-sidebar .record-source-facts").first()).toContainText("Department of Defense Chief Information Officer");
+    expect(await page.locator("html").evaluate((root) => root.scrollWidth)).toBeLessThanOrEqual(viewport.width);
+  }
+});
+
+test("AC-2 assessment preserves the published objective boundaries and assessment methods", async ({ page }) => {
+  const catalog = JSON.parse(readFileSync("data/controls-800-53.json", "utf8"));
+  const assessment = catalog.records.find((record) => record.id === "AC-2").metadata.assessment;
+  await openRecord(page, "/#/record/nist-800-53a/AC-2");
+  const procedure = page.locator('[data-source-field="procedure_text"]');
+  await expect(procedure.getByRole("heading", { name: "Assessment Procedure" })).toBeVisible();
+  await expect(procedure.getByRole("listitem")).toHaveText(assessment.objectives.map((objective) => objective.prose));
+  const objectives = page.locator('[data-source-field="assessment_objectives"]');
+  await expect(objectives.getByRole("heading", { name: "Objectives" })).toBeVisible();
+  await expect(objectives).toContainText(assessment.objectives[0].label);
+  for (const method of assessment.methods) {
+    await expect(page.locator('[data-source-field="assessment_method_details"]')).toContainText(method.method);
+  }
+  await openRecord(page, "/#/record/nist-800-53/AC-2");
+  await expect(page.getByRole("heading", { name: "Control Statement", exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Assessment Procedure", exact: true })).toHaveCount(0);
+});
+
 test("FedRAMP records render the exact publisher bullet lists and incident note", async ({ page }) => {
   const catalog = JSON.parse(readFileSync("data/fedramp-2026-catalog.json", "utf8"));
   for (const width of [390, 1440]) {
@@ -109,11 +157,12 @@ test("DISA rule and benchmark expose native identity, release, and inventory fac
   // Primary benchmark identity/version remain visible. Secondary source facts
   // move behind the owner's requested disclosure rather than disappearing.
   const about = page.locator('[data-rail-section="about-this-record"]');
-  for (const label of ["Benchmark", "Version"]) {
-    const field = about.locator("dl > div").filter({ has: page.locator("dt", { hasText: new RegExp(`^${label}$`) }) });
-    await expect(field.locator("dt")).toBeVisible();
-    await expect(field.locator("dd")).not.toBeEmpty();
-  }
+  const publication = page.locator('[data-rail-section="in-this-publication"]');
+  await expect(publication.locator(".record-rail-publication-name"))
+    .toHaveText("VMware vSphere 7.0 vCenter Appliance PostgreSQL Security Technical Implementation Guide");
+  const version = publication.locator("dl > div").filter({ has: page.getByText("Version", { exact: true }) });
+  await expect(version.locator("dt")).toBeVisible();
+  await expect(version.locator("dd")).not.toBeEmpty();
   const sourceDetails = about.locator("[data-record-source-details]");
   await expect(sourceDetails).not.toHaveAttribute("open", "");
   await sourceDetails.locator("summary").click();
@@ -217,9 +266,13 @@ test("finding cleanup trims repetition without removing tags, source facts, or t
       await about.locator(":scope > summary").click();
     }
     await expect(about.locator(".record-source-facts dt")).toHaveText([
-      "Record type", "Publisher", "Benchmark", "Version", "Status", "Source last checked",
+      "Record type", "Publisher", "Source last checked",
     ]);
-    await expect(about.locator(".record-source-facts")).toContainText("Microsoft Windows Server 2019 Security Technical Implementation Guide");
+    const publication = page.locator('[data-rail-section="in-this-publication"]');
+    if (width <= 768) await publication.locator(":scope > summary").press("Enter");
+    await expect(publication.locator(".record-rail-publication-name"))
+      .toHaveText("Microsoft Windows Server 2019 Security Technical Implementation Guide");
+    await expect(publication.locator("dt")).toHaveText(["Version", "Status"]);
     const details = about.locator("[data-record-source-details]");
     await expect(details).not.toHaveAttribute("open", "");
     await expect(details.locator("dl")).toBeHidden();

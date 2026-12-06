@@ -5,12 +5,12 @@
 - **Last reviewed:** 2026-08-11
 - **Supersession:** Approved visual-system changes replace the affected rule here and its component or visual tests in the same change.
 
-Control Atlas adapts **Orbital Archive No. 01 v1.7.0** as its visual and interaction system. The product principle remains: build for translation, not complexity.
+Control Atlas adapts **Orbital Archive No. 01 v1.8.0** as its visual and interaction system. The product principle remains: build for translation, not complexity.
 
 ## Foundations
 
 - **Palette:** Lunar Signal Modernism: Orbit Ink, Graphite, Slate, Alloy, Grid Line, Dust, Bone, Relay Cyan, Observatory Gold, Solar Orange, Status Signal, Alert Rust, and Fault Red.
-- **Typography:** Barlow Condensed for display, Inter for body, and IBM Plex Mono for identifiers and operational labels. The reference package does not bundle font files, so the application uses deliberate system fallbacks without a network dependency.
+- **Typography:** Oswald for display, Inter for body, IBM Plex Mono for identifiers and operational labels, and Silkscreen for the signal labels. Control Atlas hosts the fonts with the site.
 - **Spacing:** 4-point scale with dense operational surfaces and clear separation between unrelated tasks.
 - **Geometry:** restrained 2-6px radii, thin technical borders, datum marks, grids, and limited elevation.
 - **Focus:** visible focus treatment and 44px touch targets are release gates.
@@ -18,6 +18,10 @@ Control Atlas adapts **Orbital Archive No. 01 v1.7.0** as its visual and interac
 - **Icons:** Tabler is the single icon family. Status and provenance never depend on color alone.
 
 Canonical values live in `styles/tokens.css`. Components consume semantic `--ca-*` aliases; route CSS must not introduce palette literals.
+
+Filters use the 17.5rem workspace facet rail. The desktop record sidebar uses the 260–300 px range defined by `--ca-record-rail-min` and `--ca-record-rail-max`. It stays in view only when the full panel fits beneath the header. At 900px and below, the sidebar follows the main record. This breakpoint gives the record enough room for its text and actions and also controls the initial disclosure state.
+
+Guide and About contents use the 200px editorial width. The template summary starts at 20rem beside the form and follows it below 1024px. The desktop Atlas inspector uses a 340px width. Its 12px insets use the spacing scale, and its 80px height allowance leaves room for the surrounding map controls.
 
 ## Information Depth
 

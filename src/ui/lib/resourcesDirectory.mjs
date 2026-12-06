@@ -1,5 +1,6 @@
 import { COMMONS_GROUPS } from "./commonsPresentation.mjs";
 import { searchResourceDocuments } from "./resourceSearch.mjs";
+import { searchDestinationFor } from "./searchDestinations.mjs";
 
 /**
  * The approved browse taxonomy is derived from the existing, complete
@@ -67,9 +68,11 @@ export function filterDirectoryResources(resources, filters = {}) {
 
 /** Filter eligibility before applying editorial ordering. */
 export function searchDirectoryResources(resources, query) {
-  return searchResourceDocuments(resources, query).map(
-    ({ document }) => document,
-  );
+  const results = searchResourceDocuments(resources, query).map(({ document }) => document);
+  const destination = searchDestinationFor(query, [], results);
+  if (!destination || destination.kind !== "resource") return results;
+  const selected = results.find((resource) => resource.id === destination.id);
+  return selected ? [selected, ...results.filter((resource) => resource.id !== destination.id)] : results;
 }
 
 export function sortDirectoryResources(resources, sort = "relevance") {

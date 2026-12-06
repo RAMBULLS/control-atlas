@@ -35,6 +35,12 @@ test("Phase 4 Guides provide a complete procedural handoff", async ({ page }) =>
   expect(await page.evaluate(() => (
     globalThis.document.documentElement.scrollWidth <= globalThis.document.documentElement.clientWidth
   ))).toBe(true);
+
+  const contents = page.getByRole("complementary", { name: "Guide contents", includeHidden: true });
+  await page.setViewportSize({ width: 1023, height: 768 });
+  await expect(contents).toBeHidden();
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expect(contents).toHaveCSS("width", "200px");
 });
 
 test("Phase 4 Templates expose setup and output, then preview document structure", async ({ page }) => {
@@ -70,9 +76,23 @@ test("Phase 4 Templates expose setup and output, then preview document structure
   await expect(artifactBasis).not.toContainText("FedRAMP");
   // The published-source list follows the same rule: no FedRAMP resources on an
   // SP 800-53 file until FedRAMP is the selected program.
-  await expect(context.locator(".template-sources-panel")).not.toContainText("FedRAMP");
+  const publishedSources = context.locator(".template-sources-panel");
+  await expect(publishedSources).not.toHaveAttribute("open", "");
+  const sourceToggle = publishedSources.locator(":scope > summary");
+  await expect(sourceToggle).toHaveText(/^Published sources \([1-9]\d*\)$/);
+  await sourceToggle.press("Enter");
+  await expect(publishedSources).toHaveAttribute("open", "");
+  await expect(publishedSources).not.toContainText("FedRAMP");
+  await sourceToggle.press("Space");
   await expect(context).not.toContainText("Source publication");
   await expect(page.getByText("Include STIG/SRG cross-reference table")).toHaveCount(0);
+
+  const flow = page.locator(".template-flow");
+  await page.setViewportSize({ width: 1023, height: 768 });
+  await expect(flow).toHaveCSS("grid-template-columns", /^\d+(?:\.\d+)?px$/);
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await expect(flow).toHaveCSS("grid-template-columns", /^\d+(?:\.\d+)?px \d+(?:\.\d+)?px$/);
+  expect((await context.boundingBox()).width).toBeGreaterThanOrEqual(320);
 });
 
 test("Phase 4 Library sort stays in place without route-blocking feedback", async ({ page }) => {
@@ -232,6 +252,100 @@ test("Phase 4 the template workflow fits a phone without sideways scrolling", as
   await expect(context).toContainText("Moderate baseline");
 });
 
+test("worksheet setup keeps its required fields reachable and rebuilds after a catalog change", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1366, height: 768 });
+  const catalog = page.getByRole("combobox", { name: "Catalog or program", exact: true });
+  const baseline = page.getByRole("combobox", { name: "Baseline", exact: true });
+  const download = page.getByRole("button", { name: /Download Implementation Statement Worksheet/ });
+  const preview = page.locator(".template-document-preview");
+  const checkFirstField = async () => {
+    await expect(catalog).toBeInViewport({ ratio: 1 });
+    const labelTop = await catalog.evaluate((element) => element.closest("label")?.getBoundingClientRect().top ?? -1);
+    const headerBottom = await page.locator(".site-header").evaluate((element) => element.getBoundingClientRect().bottom);
+    expect(labelTop).toBeGreaterThanOrEqual(headerBottom);
+  };
+
+  await page.goto("/#/build/documents/implementation_statement_worksheet");
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  await checkFirstField();
+  for (const field of [catalog, baseline]) {
+    await expect(field).toHaveJSProperty("required", true);
+    await expect(field).toHaveAttribute("aria-required", "true");
+    await expect(field.locator("..").getByText("(required)", { exact: true })).toBeVisible();
+  }
+  await expect(baseline).toHaveAccessibleDescription("Choose a published baseline or All controls.");
+  await expect(download).toBeDisabled();
+  await catalog.selectOption({ label: "FedRAMP Rev. 5" });
+  await baseline.selectOption("ALL");
+  await expect(preview).toBeVisible();
+  await expect(download).toBeEnabled();
+  const scope = page.getByRole("complementary", { name: "Current document" });
+  await expect(scope).toContainText("All controls");
+  await expect(scope).toContainText("Current release");
+  await expect(scope).toContainText("Maintained community implementation");
+  await catalog.selectOption("nist-800-53");
+  await expect(baseline).toHaveValue("");
+  await expect(preview).toHaveCount(0);
+  await expect(download).toBeDisabled();
+  await expect(scope).not.toContainText("All controls");
+
+  await page.goto("/#/build");
+  await waitForAppReady(page);
+  const workingFile = page.getByRole("link", { name: /^Implementation Statement Worksheet/ }).first();
+  await workingFile.scrollIntoViewIfNeeded();
+  await workingFile.click();
+  await waitForAppReady(page);
+  await checkFirstField();
+});
+
+test("generation failure removes stale preview and keeps download disabled", async ({
+  page,
+}) => {
+  test.setTimeout(120_000);
+  await page.goto(
+    "/?view=templates&templateType=security_plan_starter&framework=nist-800-53&baseline=NOT-REAL&environment=NOT-REAL",
+  );
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  await expect(page).toHaveURL(/#\/build\/documents\/security_plan_starter\?/);
+
+  const preview = page.locator(".template-document-preview");
+  const download = page.getByRole("button", { name: /Download Security Plan Starter \(/ });
+  const baseline = page.getByRole("combobox", { name: "Baseline", exact: true });
+  const environment = page.getByRole("combobox", { name: "Environment", exact: true });
+  await expect(preview).toHaveCount(0);
+  await expect(download).toBeDisabled();
+  await expect(baseline).toHaveAttribute("aria-invalid", "true");
+  await expect(baseline).toHaveAccessibleDescription("Choose a published baseline or All controls. Choose an available option.");
+  await expect(environment).toHaveAttribute("aria-invalid", "true");
+  await expect(environment).toHaveJSProperty("required", false);
+  await expect(environment).not.toHaveAttribute("aria-required");
+  await expect(environment.locator("..").getByText("(required)", { exact: true })).toHaveCount(0);
+  await expect(page.getByRole("complementary", { name: "Current document" })).not.toContainText("NOT-REAL");
+  await expect(page.locator(".generation-status")).toContainText(
+    /invalid inputs: baseline, environment/i,
+  );
+
+  await baseline.selectOption("MODERATE");
+  await expect(baseline).not.toHaveAttribute("aria-invalid", "true");
+  await expect(download).toBeDisabled();
+  await expect(environment.locator("option:checked")).toHaveText("Unavailable choice");
+  await environment.selectOption("");
+  await expect(preview).toBeVisible();
+  await expect(download).toBeEnabled();
+
+  await page.goBack();
+  await expect(baseline).toHaveValue("MODERATE");
+  await expect(environment).toHaveAttribute("aria-invalid", "true");
+  await expect(preview).toHaveCount(0);
+  await expect(download).toBeDisabled();
+  await page.goForward();
+  await expect(environment).toHaveValue("");
+  await expect(download).toBeEnabled();
+});
+
 test("Phase 4 the ready template page has no serious accessibility violations on a phone and a desktop", async ({ page }) => {
   for (const size of [{ width: 375, height: 812 }, { width: 1280, height: 900 }]) {
     await page.setViewportSize(size);
@@ -243,6 +357,105 @@ test("Phase 4 the ready template page has no serious accessibility violations on
     const blocking = results.violations.filter((violation) => ["serious", "critical"].includes(violation.impact || ""));
     expect(blocking, `${size.width}px: ${blocking.map((entry) => `${entry.id} -> ${entry.nodes.map((node) => `${node.target.join(" ")} ${node.any[0]?.message || ""}`).join(" | ")}`).join("; ")}`).toEqual([]);
   }
+});
+
+test("a phone visitor can jump to a working file and still browse by task", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/#/build");
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  const jump = page.getByRole("button", { name: "Jump to working files" });
+  await expect(jump).toBeInViewport();
+  await jump.press("Enter");
+  await expect(page.locator("#available-working-files")).toBeFocused();
+  const hardware = page.getByRole("link", { name: /^Hardware Baseline\b/i });
+  await expect(hardware).toBeInViewport();
+  await hardware.click();
+  await expect(page).toHaveURL(/#\/build\/documents\/hardware_baseline/);
+  await page.getByRole("link", { name: "By task", exact: true }).click();
+  await expect(page).toHaveURL(/#\/build\/tasks/);
+  await expect(page.getByRole("heading", { name: "Tasks by outcome" })).toBeVisible();
+});
+
+test("desktop Templates show the first file before scrolling and keep category and task browse available", async ({ page }) => {
+  test.setTimeout(90_000);
+  for (const viewport of [{ width: 1280, height: 800 }, { width: 1366, height: 768 }, { width: 1920, height: 1080 }]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/#/build");
+    await waitForAppReady(page);
+    await dismissOnboarding(page);
+    await expect(page.getByRole("button", { name: "Jump to working files" })).toBeHidden();
+    const hardware = page.getByRole("link", { name: /^Hardware Baseline\b/i });
+    await expect(hardware.getByText("Hardware Baseline", { exact: true })).toBeInViewport({ ratio: 1 });
+    const filter = page.getByRole("group", { name: "Filter by category" });
+    const baselineCategory = filter.getByRole("button", { name: "Build hardware and software baselines" });
+    await baselineCategory.press("Enter");
+    await expect(baselineCategory).toHaveAttribute("aria-pressed", "true");
+    await hardware.press("Enter");
+    await expect(page.getByRole("heading", { name: "Set up your file" })).toBeVisible();
+    await expect(page.getByRole("navigation", { name: "Step progress" })).toContainText("Set up");
+    await page.getByRole("link", { name: "By task", exact: true }).click();
+    await expect(page.getByRole("heading", { name: "Tasks by outcome" })).toBeVisible();
+  }
+});
+
+test("the authorization task starts with its first step and restores the task after opening its file", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/#/build");
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  await page.getByRole("link", { name: "By task", exact: true }).press("Enter");
+  await page.getByRole("link", { name: /^Build an authorization package\b/ }).press("Enter");
+
+  await expect(page.getByRole("heading", { name: "Build an authorization package", level: 1, exact: true })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole("heading", { name: "Tasks", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Browse tasks", exact: true })).toHaveCount(0);
+  const firstStep = page.getByRole("listitem").filter({
+    has: page.getByRole("heading", { name: "Choose the governing path", exact: true }),
+  });
+  const starter = firstStep.getByRole("link", { name: "Security Plan Starter", exact: true });
+  await expect(firstStep.getByRole("heading", { name: "Choose the governing path" })).toBeInViewport({ ratio: 1 });
+  await expect(starter).toBeInViewport({ ratio: 1 });
+  await expect(starter).toHaveCSS("text-decoration-line", "underline");
+  expect(await firstStep.locator("p, a").allTextContents()).toEqual([
+    expect.stringMatching(/^Identify the authorizing program/),
+    "Security Plan Starter",
+    expect.stringMatching(/^Handoff check: The package owner/),
+  ]);
+  await expect(page.getByRole("link", { name: /^Security Plan Starter\b/ })).toHaveCount(1);
+  const evidenceStep = page.getByRole("listitem").filter({
+    has: page.getByRole("heading", { name: "Build and assess the evidence chain", exact: true }),
+  });
+  await expect(evidenceStep.getByRole("link")).toHaveText([
+    "Evidence Expectation Matrix",
+    "Assessment Planning Worksheet",
+    "POA&M Working Register",
+  ]);
+  const taskUrl = page.url();
+  await starter.press("Enter");
+  await expect(page).toHaveURL(/#\/build\/documents\/security_plan_starter/);
+  await expect(page.getByRole("heading", { name: "Set up your file" })).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(taskUrl);
+  await expect(starter).toBeInViewport({ ratio: 1 });
+
+  await expect(page.getByRole("article", { name: "Handoff checks", exact: true })).toContainText("governing source and version");
+  const supportingFiles = page.getByRole("region", { name: "Working files", exact: true });
+  await expect(supportingFiles.getByRole("heading", { name: "Other working files", exact: true })).toBeVisible();
+  await expect(supportingFiles.getByRole("link", { name: /^Hardware Baseline\b/ })).toBeVisible();
+  await expect(supportingFiles.getByRole("link", { name: /^Security Plan Starter\b/ })).toHaveCount(0);
+});
+
+test("a task without step-linked files still opens its declared working file", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/#/build/tasks/create-update-poam");
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  await expect(page.getByRole("heading", { name: "Create or update a POA&M", level: 1, exact: true })).toBeVisible();
+  await expect(page.getByRole("list", { name: "Working files for this step" })).toHaveCount(0);
+  const companion = page.getByRole("region", { name: "Create POA&M Working Register", exact: true });
+  await companion.getByRole("link", { name: /^POA&M Working Register\b/ }).click();
+  await expect(page.getByRole("heading", { name: "Set up your file" })).toBeVisible();
 });
 
 test("Phase 4 Templates start from the job to be done and say what each file is not", async ({ page }) => {
@@ -258,4 +471,23 @@ test("Phase 4 Templates start from the job to be done and say what each file is 
   await page.locator(".template-card-disclosure").first().locator("summary").click();
   await expect(page.getByText("Not a replacement for:").first()).toBeVisible();
   await expect(page.locator("body")).toContainText("Your CMDB or eMASS.");
+});
+
+test("Templates find work files by title words and clear an empty search", async ({ page }) => {
+  await page.goto("/#/build/documents?q=evidence+matrix");
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  const search = page.getByRole("searchbox", { name: "Search", exact: true });
+  await expect(search).toHaveValue("evidence matrix");
+  await expect(page.getByRole("link", { name: /^Evidence Expectation Matrix\b/i })).toBeVisible();
+
+  await search.fill("POA&M Working Register");
+  await expect(page.getByRole("link", { name: /^POA&M Working Register\b/i })).toBeVisible();
+  await search.fill("Security Plan Starter");
+  await expect(page.getByRole("link", { name: /^Security Plan Starter\b/i })).toBeVisible();
+
+  await search.fill("zzzz no working file");
+  await page.getByRole("button", { name: "Clear search", exact: true }).click();
+  await expect(search).toHaveValue("");
+  await expect(page.getByRole("link", { name: /^Evidence Expectation Matrix\b/i })).toBeVisible();
 });

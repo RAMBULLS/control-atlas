@@ -82,7 +82,7 @@ for (const route of UI_REVIEW_ROUTES) {
     // The route names itself, in the first screen.
     // Atlas can replace its loading h1 after the shell becomes interactive.
     // Measure the destination heading, not a placeholder being unmounted.
-    const atlasRoute = route.id === "start-here-bookmark" || route.id === "atlas-overview";
+    const atlasRoute = route.id === "start-here-bookmark" || route.id.startsWith("atlas-");
     const heading = atlasRoute
       ? page.getByRole("heading", { name: "Atlas", level: 1, exact: true })
       : route.id === "resources"
@@ -144,6 +144,10 @@ for (const route of UI_REVIEW_ROUTES) {
       `${route.id} uses a ${gutter}px gutter; known gutters are ${[...ALLOWED_CONTENT_GUTTERS].join(", ")}`,
     ).toBe(true);
 
+    if (route.id === "record-control") {
+      await expect(page.locator('.record-title-actions > [aria-live="polite"]')).toHaveCSS("width", "1px");
+    }
+
     // No sideways overflow at any supported width. Resizing avoids reloading
     // the route six times.
     for (const width of WIDTHS) {
@@ -195,4 +199,116 @@ test("the two halves of the trust layer share one gutter", async ({ page }) => {
     Math.abs(publication - sources),
     `Publication pages sit at ${publication}px and Sources at ${sources}px.`,
   ).toBeLessThanOrEqual(1);
+});
+
+test("the record sidebar uses governed tracks on both sides of its layout breakpoint", async ({ page }) => {
+  await open(page, "/#/record/nist-800-53/AC-2", { width: 901, height: 768 });
+  const layout = page.locator(".ca-record-layout");
+  await expect(layout.locator(".record-template-sidebar")).toBeVisible();
+  for (const width of [899, 900, 901]) {
+    await page.setViewportSize({ width, height: 768 });
+    const metrics = await layout.evaluate((grid) => {
+      const body = grid.querySelector(".record-template-main").getBoundingClientRect();
+      const rail = grid.querySelector(".record-template-sidebar").getBoundingClientRect();
+      const computed = getComputedStyle(grid);
+      return {
+        bodyBottom: body.bottom,
+        bodyRight: body.right,
+        tracks: computed.gridTemplateColumns.split(/\s+/),
+        railTop: rail.top,
+        railLeft: rail.left,
+        railWidth: rail.width,
+        railMin: parseFloat(computed.getPropertyValue("--ca-record-rail-min")),
+        railMax: parseFloat(computed.getPropertyValue("--ca-record-rail-max")),
+      };
+    });
+
+    if (width <= 900) {
+      expect(metrics.tracks, `${width}px stacks the record panels`).toHaveLength(1);
+      expect(metrics.railTop).toBeGreaterThanOrEqual(metrics.bodyBottom - 1);
+    } else {
+      expect(metrics.tracks, `${width}px places the rail beside the record`).toHaveLength(2);
+      expect(metrics.railLeft).toBeGreaterThan(metrics.bodyRight);
+      expect(metrics.railWidth).toBeGreaterThanOrEqual(metrics.railMin);
+      expect(metrics.railWidth).toBeLessThanOrEqual(metrics.railMax);
+    }
+  }
+});
+
+test("long record sidebar scrolls with the document when taller than the viewport below the header", async ({ page }) => {
+  const laptop = { width: 1366, height: 768 };
+  await open(page, "/#/record/nist-zt/SP180035-E3B1", laptop);
+
+  const sidebar = page.locator(".record-template-sidebar");
+  await expect(sidebar).toBeVisible();
+
+  const initial = await page.evaluate(() => {
+    const rail = document.querySelector(".record-template-sidebar");
+    const header = document.querySelector(".site-header");
+    const root = document.documentElement;
+    const railRect = rail.getBoundingClientRect();
+    const offset = Number.parseFloat(getComputedStyle(root).scrollPaddingTop)
+      || (header ? header.getBoundingClientRect().height : 0);
+    return {
+      panelHeight: Math.ceil(railRect.height),
+      panelTop: Math.round(railRect.top),
+      stickyOffset: Math.ceil(offset),
+      viewportHeight: window.innerHeight,
+      scrollHeight: root.scrollHeight,
+    };
+  });
+
+  expect(
+    initial.stickyOffset + initial.panelHeight,
+    `Expected E3B1 sidebar (${initial.panelHeight}px + ${initial.stickyOffset}px offset) to exceed ${initial.viewportHeight}px viewport`,
+  ).toBeGreaterThan(initial.viewportHeight);
+  expect(initial.scrollHeight).toBeGreaterThan(initial.panelTop + initial.panelHeight + initial.viewportHeight);
+  await expect(sidebar).toHaveAttribute("data-sticky-fit", "false");
+  await expect(sidebar).toHaveCSS("position", "static");
+
+  const scrollTarget = Math.max(0, initial.panelTop + initial.panelHeight - initial.viewportHeight + 40);
+  await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), scrollTarget);
+
+  const scrolled = await page.evaluate(() => {
+    const rail = document.querySelector(".record-template-sidebar");
+    return {
+      scrollY: Math.round(window.scrollY),
+      maxScroll: Math.round(document.documentElement.scrollHeight - window.innerHeight),
+      panelTop: Math.round(rail.getBoundingClientRect().top),
+    };
+  });
+  expect(scrolled.scrollY).toBeGreaterThan(0);
+  expect(scrolled.scrollY).toBeLessThan(scrolled.maxScroll - initial.viewportHeight);
+  expect(scrolled.panelTop).toBeLessThan(initial.panelTop - 100);
+
+  const lastAction = sidebar.getByRole("link", { name: "Report an issue", exact: true });
+  await expect(lastAction).toHaveCount(1);
+  await expect(lastAction).toBeVisible();
+  await expect(lastAction).toBeInViewport();
+  await lastAction.focus();
+  await expect(lastAction).toBeFocused();
+
+  const afterFocus = await page.evaluate(() => ({
+    scrollY: Math.round(window.scrollY),
+    maxScroll: Math.round(document.documentElement.scrollHeight - window.innerHeight),
+  }));
+  expect(afterFocus.scrollY).toBeLessThan(afterFocus.maxScroll - initial.viewportHeight);
+
+  // Collapsing rail disclosures until the panel fits restores desktop sticky behavior.
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+  for (const section of ["about-this-record", "in-this-publication", "explore-related"]) {
+    const details = sidebar.locator(`details[data-rail-section="${section}"]`);
+    if (await details.count() && (await details.getAttribute("open")) !== null) {
+      await details.locator("summary").click();
+    }
+  }
+  await expect(sidebar).toHaveAttribute("data-sticky-fit", "true");
+  await expect(sidebar).toHaveCSS("position", "sticky");
+
+  const justShortOfFit = await sidebar.evaluate((rail) =>
+    Math.floor(rail.getBoundingClientRect().height + parseFloat(getComputedStyle(rail).top)) - 8,
+  );
+  await page.setViewportSize({ ...laptop, height: justShortOfFit });
+  await expect(sidebar).toHaveAttribute("data-sticky-fit", "false");
+  await expect(sidebar).toHaveCSS("position", "static");
 });

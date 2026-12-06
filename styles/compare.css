@@ -30,6 +30,10 @@
   align-items: start;
 }
 
+.compare-flow-grid--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
 .compare-preserved-context {
   display: flex;
   flex-wrap: wrap;

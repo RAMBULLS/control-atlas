@@ -267,6 +267,16 @@
   grid-template-columns: 1fr;
 }
 
+.resource-result-access {
+  display: grid;
+  gap: var(--ca-space-2);
+  font-size: var(--ca-text-sm);
+  line-height: 1.4;
+}
+
+.resource-result-access p { margin: 0; }
+.resource-result-access span { color: var(--ca-secondary); font-weight: 600; }
+
 .resource-compare-toggle {
   display: inline-flex;
   min-height: var(--ca-control-md);

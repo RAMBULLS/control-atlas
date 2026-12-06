@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   buildTemplateGenerationSnapshot,
   resolveTemplateGenerationState,
+  type TemplateInputOption,
 } from "../../src/ui/lib/templateGenerationState";
 
 const template = {
@@ -21,6 +22,10 @@ test("an unselected required baseline fails closed without choosing Moderate", (
   assert.equal(snapshot.options.baseline, "");
   assert.equal(snapshot.validation.valid, false);
   assert.deepEqual(snapshot.validation.missing, ["baseline"]);
+  assert.deepEqual(snapshot.fields.map(({ label, required }) => ({ label, required })), [
+    { label: "Catalog or program", required: false },
+    { label: "Baseline", required: true },
+  ]);
 });
 
 test("an optional omitted baseline remains omitted", () => {
@@ -52,6 +57,7 @@ test("an invalid baseline fails closed instead of producing a preview or downloa
 
   assert.equal(snapshot.validation.valid, false);
   assert.deepEqual(snapshot.validation.invalid, ["baseline"]);
+  assert.equal(snapshot.fields.find((field) => field.option === "baseline")?.invalid, true);
   assert.equal(state.previewAvailable, false);
   assert.equal(state.downloadEnabled, false);
   assert.match(state.status, /invalid inputs: baseline/i);
@@ -81,4 +87,36 @@ test("preview, status, and download share one validated snapshot state", () => {
   assert.equal(failed.downloadEnabled, false);
   assert.equal(failed.snapshotId, snapshot.id);
   assert.match(failed.status, /generation failed/i);
+});
+
+test("unknown optional fields are ignored, and an unavailable required field blocks generation", () => {
+  const unknown = "legacy_field" as TemplateInputOption;
+  const routeState = { framework: "nist-800-53", baseline: "ALL" };
+  const optional = { ...template, input_options: ["framework", "baseline", unknown] as TemplateInputOption[] };
+  const available = buildTemplateGenerationSnapshot({ template: optional, routeState });
+  assert.equal(available.validation.valid, true);
+  assert.deepEqual(available.fields.map((field) => field.option), ["framework", "baseline"]);
+
+  const blocked = buildTemplateGenerationSnapshot({
+    template: { ...optional, required_input_options: [unknown] },
+    routeState,
+  });
+  assert.equal(blocked.validation.configurationUnavailable, true);
+  assert.equal(resolveTemplateGenerationState(blocked, { preview: {} }).downloadEnabled, false);
+});
+
+test("equivalent legacy environment labels resolve to a choice offered by the form", () => {
+  const environmentTemplate = {
+    ...template,
+    input_options: ["environment_archetype"] as TemplateInputOption[],
+    required_input_options: [],
+  };
+  const snapshot = buildTemplateGenerationSnapshot({
+    template: environmentTemplate,
+    routeState: { environment: " cloud saas " },
+    selectionOptions: { environment_archetype: ["Cloud SaaS", "Hybrid"] },
+  });
+  assert.equal(snapshot.options.environment, "Cloud SaaS");
+  assert.equal(snapshot.fields[0].value, "Cloud SaaS");
+  assert.equal(snapshot.validation.valid, true);
 });

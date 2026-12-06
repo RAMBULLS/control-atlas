@@ -6,7 +6,7 @@ import {
   IconInfoCircle,
   IconShieldCheck,
 } from "@tabler/icons-react";
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { SITE_COPY } from "../../shared/site-copy.mjs";
 
 import {
@@ -48,6 +48,7 @@ import {
   StepIndicator,
   SummaryCard,
   downloadBlobFile,
+  jumpToSection,
   scrollElementBelowHeader,
   stepEyebrow,
   type FlowStep,
@@ -147,6 +148,7 @@ type WorkflowStep = {
   action: string;
   artifact_ids?: string[];
   tool_ids?: string[];
+  companion_template_ids?: string[];
   completion_signal?: string;
 };
 
@@ -224,6 +226,7 @@ function OfficialArtifactCard(props: {
   );
   const isLegacyArchive =
     artifact.artifact_id === "fedramp-legacy-assets-2026-transition";
+  const status = artifact.status?.replaceAll("_", " ").replace(/^./, (first) => first.toUpperCase());
   return (
     <article className="nexus-card">
       <div className="nexus-card-heading">
@@ -238,7 +241,7 @@ function OfficialArtifactCard(props: {
       {artifact.summary ? <p>{artifact.summary}</p> : null}
       <p className="support-meta">
         {[
-          artifact.status,
+          status,
           artifact.version,
           artifact.formats?.join(", "),
           artifact.retrieved_on
@@ -574,9 +577,7 @@ export function TemplatesPage(props: {
         : templates;
   // Searching and filtering a set you can already see is busywork.
   const showCompanionFilters = companionPool.length > 4;
-  // Anything the task does not declare stays reachable behind one disclosure.
-  // Two templates (Hardware/Software Baseline) are declared by no workflow at
-  // all, so without this they would be unreachable whenever a task is picked.
+  // Keep files outside this task together after its own companions and checks.
   const otherTemplates = selectedWorkflow
     ? templates.filter(
         (template) =>
@@ -595,15 +596,30 @@ export function TemplatesPage(props: {
       ),
     [categoryFilter, queryFilter, companionPool],
   );
-  const groupedTemplates = useMemo(
-    () =>
-      groupItemsByCategory(
-        filteredTemplates,
-        TEMPLATE_CATEGORIES,
-        (template: any) => template.name,
-      ),
-    [filteredTemplates],
+  const stepFileIds = new Set(
+    selectedWorkflow?.steps?.flatMap((step) => step.companion_template_ids || []),
   );
+  const taskFilesById = new Map(
+    declaredCompanions
+      .filter((template) => template.template_id && stepFileIds.has(template.template_id)
+        && filteredTemplates.includes(template))
+      .map((template) => [template.template_id, template]),
+  );
+  const groupedTemplates = groupItemsByCategory(
+    filteredTemplates.filter((template) => !taskFilesById.has(template.template_id)),
+    TEMPLATE_CATEGORIES,
+    (template) => template.name,
+  );
+  const documentPatch = (template: TemplateRecord) => ({
+    buildSection: "documents" as const,
+    task: "",
+    templateType: template.name,
+    framework: state.framework || "",
+    format: template.supported_formats?.[0] || "docx",
+    environment: state.environment || "",
+    baseline: "",
+    controlFamily: "",
+  });
   const selectedTemplate =
     templates.find((template) => template.name === state.templateType) || null;
   const selectedTemplateArtifactIds = selectedTemplate
@@ -636,13 +652,12 @@ export function TemplatesPage(props: {
         );
       })
     : [];
-  const buildContextIds = new Set(
-    BUILD_SOURCE_CONTEXTS.map((context) => context.id),
-  );
-  const catalogOptions = bundle.runtime
-    .getCatalogs()
-    .filter((catalog: any) => buildContextIds.has(catalog.id))
-    .map((catalog: any) => ({ value: catalog.id, label: catalog.name }));
+  const catalogOptions = useMemo(() => {
+    const buildContextIds = new Set(BUILD_SOURCE_CONTEXTS.map((context) => context.id));
+    return bundle.runtime.getCatalogs()
+      .filter((catalog: any) => buildContextIds.has(catalog.id))
+      .map((catalog: any) => ({ value: catalog.id, label: catalog.name }));
+  }, [bundle.runtime]);
   // The registry is the source of truth: every visible download is a polished
   // Word or Excel document, never a raw serialization format.
   const supportedFormats = selectedTemplate?.supported_formats || ["docx"];
@@ -650,7 +665,6 @@ export function TemplatesPage(props: {
     ? state.format || supportedFormats[0]
     : supportedFormats[0];
 
-  const inputOptions = selectedTemplate?.input_options || [];
   const datasetNodes = (bundle.runtime.dataset?.nodes || []) as any[];
   const datasetSources = (bundle.runtime.dataset?.sources || []) as any[];
   const activeFramework = state.framework || "";
@@ -686,6 +700,14 @@ export function TemplatesPage(props: {
       .map((family) => ({ value: family, label: family }));
   }, [datasetNodes, activeFramework]);
 
+  const setupChoices = useMemo(() => ({
+    framework: catalogOptions,
+    baseline: [{ value: "ALL", label: "All controls" }, ...baselineOptions],
+    control_family: familyOptions,
+    environment_archetype: ["Generic", "Cloud SaaS", "Platform service", "Enclave", "On-premises", "Hybrid", "Enterprise service"]
+      .map((value) => ({ value, label: value })),
+  }), [catalogOptions, baselineOptions, familyOptions]);
+
 
   // The on-screen preview and downloaded files use this exact structured
   // document, so a practitioner can review real headings, prompts, and rows
@@ -701,17 +723,14 @@ export function TemplatesPage(props: {
         environment: state.environment || "",
         format: activeFormat,
       },
-      selectionOptions: {
-        framework: BUILD_SOURCE_CONTEXTS.map((context) => context.id),
-        baseline: ["ALL", ...baselineOptions.map((option) => option.value)],
-        control_family: familyOptions.map((option) => option.value),
-      },
+      selectionOptions: Object.fromEntries(Object.entries(setupChoices).map(
+        ([field, choices]) => [field, choices.map((choice) => choice.value)],
+      )),
     });
   }, [
     activeFormat,
-    baselineOptions,
-    familyOptions,
     selectedTemplate,
+    setupChoices,
     state.baseline,
     state.controlFamily,
     state.environment,
@@ -769,29 +788,20 @@ export function TemplatesPage(props: {
   const generationState = generationSnapshot
     ? resolveTemplateGenerationState(generationSnapshot, generationResult)
     : null;
-  const documentFlowStep = !selectedTemplate
-    ? 1
-    : generationState?.downloadEnabled
-      ? 3
-      : 2;
-  const controlSourceLabel = activeFramework
-    ? catalogOptions.find((option) => option.value === activeFramework)?.label || activeFramework
-    : "Select a catalog or program";
+  const documentFlowStep = generationState?.downloadEnabled ? 3 : 2;
   // What the reader chose, in one line: for example
   // "SP 800-53 Rev. 5 · Moderate baseline".
-  const selectedContextLabel =
-    [
-      activeFramework ? controlSourceLabel : "",
-      state.baseline
-        ? state.baseline === "ALL"
-          ? "All controls"
-          : `${BASELINE_LABELS[state.baseline] || state.baseline} baseline`
-        : "",
-      state.controlFamily,
-      state.environment,
-    ]
-      .filter(Boolean)
-      .join(" · ") || "Nothing selected yet";
+  const selectedContextLabel = generationSnapshot?.fields.flatMap((field) => {
+    if (field.invalid || field.option === "selected_controls" || !field.value) return [];
+    const choice = setupChoices[field.option].find((option) => option.value === field.value);
+    if (!choice) return [];
+    return [field.option === "baseline" && field.value !== "ALL" ? `${choice.label} baseline` : choice.label];
+  }).join(" · ") || "Nothing selected yet";
+  const neededDocumentInputs = generationSnapshot
+    ? generationSnapshot.fields.filter((field) =>
+        generationSnapshot.validation.missing.includes(field.option) || field.invalid,
+      ).map((field) => field.label)
+    : [];
   // What the file itself is built on. It comes from the template's own
   // provenance, never from the first entry of a source list, so an SP 800-53
   // file is not described as a FedRAMP template.
@@ -809,7 +819,7 @@ export function TemplatesPage(props: {
     return () => window.clearTimeout(timer);
   }, [bundle.runtime.dataset, selectedTemplate?.name]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!documentSelectionMountedRef.current) {
       documentSelectionMountedRef.current = true;
       return;
@@ -817,16 +827,11 @@ export function TemplatesPage(props: {
     if (!selectedTemplate) {
       return;
     }
-    const reducedMotion = window.matchMedia(
-      "(prefers-reduced-motion: reduce)",
-    ).matches;
-    if (generationRef.current) {
-      scrollElementBelowHeader(
-        generationRef.current,
-        reducedMotion ? "auto" : "smooth",
-      );
+    const setup = generationRef.current;
+    if (setup) {
+      scrollElementBelowHeader(setup, "auto");
+      setup.focus({ preventScroll: true });
     }
-    generationRef.current?.focus();
   }, [selectedTemplate?.name]);
 
   async function createTemplate() {
@@ -904,16 +909,27 @@ export function TemplatesPage(props: {
         summary={
           documentBrowser || selectedTemplate
             ? SITE_COPY.routes.documents.purpose
-            : "Pick a task to see its public references and templates."
+            : selectedWorkflow?.summary || "Pick a task to see its public references and templates."
         }
         title={
           documentBrowser || selectedTemplate
             ? SITE_COPY.routes.documents.title
-            : "Tasks"
+            : selectedWorkflow?.title || "Tasks"
         }
       />
 
-      {documentBrowser || selectedTemplate ? (
+      {documentBrowser && !selectedTemplate && groupedTemplates.size > 0 ? (
+        <Button
+          className="template-jump-to-files"
+          onClick={() => jumpToSection("available-working-files")}
+          type="button"
+          variant="secondary"
+        >
+          Jump to working files
+        </Button>
+      ) : null}
+
+      {selectedTemplate ? (
         <StepIndicator currentStep={documentFlowStep} steps={TEMPLATE_STEPS} />
       ) : null}
 
@@ -965,28 +981,51 @@ export function TemplatesPage(props: {
 
           {selectedWorkflow ? (
             <section
-              aria-labelledby="selected-workflow-heading"
+              aria-labelledby="workflow-steps-heading"
               className="nexus-section workflow-detail"
               ref={workflowDetailRef}
               tabIndex={-1}
             >
-              <div className="section-header nexus-section-header">
-                <div>
-                  <p className="eyebrow">Selected task</p>
-                  <h2 id="selected-workflow-heading">
-                    {selectedWorkflow.title}
-                  </h2>
-                  <p className="page-summary">{selectedWorkflow.summary}</p>
-                </div>
-                <AppLink onNavigate={onNavigate} patch={{ buildSection: "tasks", task: "", templateType: "" }} variant="secondary" view="templates">
-                  Browse tasks
-                </AppLink>
-              </div>
-              {/* The method — outcomes, steps, readiness — is reference, not a
-                  gate. It used to sit between the user's stated intent and the
-                  artifact they asked for, so choosing "Create a POA&M" meant
-                  reading an essay before reaching anything buildable. */}
+              <h2 className="visually-hidden" id="workflow-steps-heading">Task steps</h2>
               <div className="workflow-method">
+              {selectedWorkflow.steps?.length ? (
+                <ol className="workflow-steps">
+                  {[...selectedWorkflow.steps]
+                    .sort((a, b) => a.order - b.order)
+                    .map((step) => {
+                      const files = (step.companion_template_ids || [])
+                        .map((id) => taskFilesById.get(id))
+                        .filter((template) => template !== undefined);
+                      return (
+                        <li key={`${step.order}-${step.title}`}>
+                          <span aria-hidden="true" className="workflow-step-number">
+                            {step.order}
+                          </span>
+                          <div>
+                            <h3>{step.title}</h3>
+                            <p>{step.action}</p>
+                            {files.length ? (
+                              <ul aria-label="Working files for this step" className="nexus-list workflow-step-files">
+                                {files.map((template) => (
+                                  <li key={template.template_id}>
+                                    <AppLink onNavigate={onNavigate} patch={documentPatch(template)} view="templates">
+                                      {template.display_name}
+                                    </AppLink>
+                                  </li>
+                                ))}
+                              </ul>
+                            ) : null}
+                            {step.completion_signal ? (
+                              <p className="support-meta">
+                                Handoff check: {step.completion_signal}
+                              </p>
+                            ) : null}
+                          </div>
+                        </li>
+                      );
+                    })}
+                </ol>
+              ) : null}
               {selectedWorkflow.outcomes?.length ? (
                 <SummaryCard title="Intended output">
                   <ul className="nexus-list">
@@ -995,31 +1034,6 @@ export function TemplatesPage(props: {
                     ))}
                   </ul>
                 </SummaryCard>
-              ) : null}
-              {selectedWorkflow.steps?.length ? (
-                <ol className="workflow-steps">
-                  {[...selectedWorkflow.steps]
-                    .sort((a, b) => a.order - b.order)
-                    .map((step) => (
-                      <li key={`${step.order}-${step.title}`}>
-                        <span
-                          aria-hidden="true"
-                          className="workflow-step-number"
-                        >
-                          {step.order}
-                        </span>
-                        <div>
-                          <h3>{step.title}</h3>
-                          <p>{step.action}</p>
-                          {step.completion_signal ? (
-                            <p className="support-meta">
-                              Handoff check: {step.completion_signal}
-                            </p>
-                          ) : null}
-                        </div>
-                      </li>
-                    ))}
-                </ol>
               ) : null}
               {selectedWorkflow.readiness_checks?.length ? (
                 <SummaryCard title="Handoff checks" tone="trust">
@@ -1048,31 +1062,16 @@ export function TemplatesPage(props: {
             <>
           <section
             aria-labelledby="companion-heading"
-            className="nexus-section"
+            className={documentBrowser ? "nexus-section template-file-browser" : "nexus-section"}
             id="companion-templates"
           >
-            {/* The page title, its summary, and the "01 / Document" step all
-                already say this is where a template is chosen. A second
-                heading, a restatement, and the review notice repeated from the
-                preview stacked five lines of preamble above the first
-                template. Only a specific companion name adds anything, so the
-                generic heading stays for the landmark and is not shown. */}
-            <div className="section-header nexus-section-header">
-              <div>
-                <h2
-                  className={
-                    selectedWorkflow && declaredCompanions.length === 1
-                      ? undefined
-                      : "visually-hidden"
-                  }
-                  id="companion-heading"
-                >
-                  {selectedWorkflow && declaredCompanions.length === 1
-                    ? `Create ${declaredCompanions[0].display_name}`
-                    : "Choose a template"}
-                </h2>
+            {selectedWorkflow && declaredCompanions.length === 1 && taskFilesById.size === 0 ? (
+              <div className="section-header nexus-section-header">
+                <div><h2 id="companion-heading">Create {declaredCompanions[0].display_name}</h2></div>
               </div>
-            </div>
+            ) : (
+              <h2 className="visually-hidden" id="companion-heading">Working files</h2>
+            )}
             {showCompanionFilters ? (
               <CatalogFilterBar
                 category={categoryFilter}
@@ -1089,21 +1088,33 @@ export function TemplatesPage(props: {
               />
             ) : null}
 
+            {queryFilter.trim() && !filteredTemplates.length ? (
+              <Button
+                onClick={() => onNavigate("templates", { ...state, query: "" })}
+                type="button"
+                variant="secondary"
+              >
+                Clear search
+              </Button>
+            ) : null}
+
             {[...groupedTemplates.entries()].map(
-              ([category, categoryTemplates]) => (
+              ([category, categoryTemplates], index) => (
                 <section className="catalog-group" key={category}>
-                  <h3 className="catalog-group-title">{category}</h3>
+                  <h3 className="catalog-group-title" id={index === 0 ? "available-working-files" : undefined}>
+                    {category}
+                  </h3>
                   <div className={`intent-grid${categoryTemplates.length === 1 ? " intent-grid--solo" : ""}`}>
                     {categoryTemplates.map((template: TemplateRecord) => (
                       <QuickIntentCard
                         actionLabel="Open document"
                         body={template.description}
-                        icon={<IconFileDescription size={20} stroke={1.8} />}
+                        icon={documentBrowser ? undefined : <IconFileDescription size={20} stroke={1.8} />}
                         key={template.name}
                         meta={templateMeta(template)}
                         details={templateDetails(template)}
                         onNavigate={onNavigate}
-                        patch={{ buildSection: "documents", task: "", templateType: template.name, framework: state.framework || "", format: template.supported_formats?.[0] || "docx", environment: state.environment || "", baseline: "", controlFamily: "" }}
+                        patch={documentPatch(template)}
                         title={template.display_name}
                         view="templates"
                       />
@@ -1115,6 +1126,7 @@ export function TemplatesPage(props: {
 
             {otherTemplates.length ? (
               <div className="other-templates">
+                <h3 className="catalog-group-title">Other working files</h3>
                 <div className="intent-grid">
                   {otherTemplates.map((template: TemplateRecord) => (
                     <QuickIntentCard
@@ -1125,7 +1137,7 @@ export function TemplatesPage(props: {
                       meta={templateMeta(template)}
                       details={templateDetails(template)}
                       onNavigate={onNavigate}
-                      patch={{ buildSection: "documents", task: "", templateType: template.name, framework: state.framework || "", format: template.supported_formats?.[0] || "docx", environment: state.environment || "", baseline: "", controlFamily: "" }}
+                      patch={documentPatch(template)}
                       title={template.display_name}
                       view="templates"
                     />
@@ -1150,77 +1162,22 @@ export function TemplatesPage(props: {
             <section aria-labelledby="document-inputs-heading" className="compare-flow-task panel template-setup">
               <span className="label">{stepEyebrow(TEMPLATE_STEPS, "set-up")}</span>
               <h2 id="document-inputs-heading">Set up your file</h2>
-              <TemplatePurpose template={selectedTemplate} />
               <div className="compare-step-fields template-essential-options">
-              {inputOptions.includes("framework") ? (
+              {generationSnapshot?.fields.map((field) => field.option !== "selected_controls" && "emptyLabel" in field ? (
                 <SelectField
-                  hint="Which control catalog the template should reference."
-                  label="Catalog or program"
-                  emptyLabel="Select a catalog or program"
-                  onChange={(value) =>
-                    onNavigate("templates", {
-                      framework: value,
-                      baseline: "",
-                      controlFamily: "",
-                    })
-                  }
-                  options={catalogOptions}
-                  required
-                  value={state.framework || ""}
+                  emptyLabel={field.emptyLabel}
+                  error={field.invalid ? "Choose an available option." : undefined}
+                  hint={field.hint}
+                  key={field.option}
+                  label={field.label}
+                  onChange={(value) => onNavigate("templates", field.routeKey === "framework"
+                    ? { framework: value, baseline: "", controlFamily: "" }
+                    : { [field.routeKey]: value })}
+                  options={setupChoices[field.option]}
+                  required={field.required}
+                  value={String(field.value)}
                 />
-              ) : null}
-              {inputOptions.includes("baseline") ? (
-                <SelectField
-                  emptyLabel="Select a baseline"
-                  hint="Required. Choose a published baseline or All controls."
-                  label="Baseline"
-                  onChange={(value) =>
-                    onNavigate("templates", {
-                      baseline: value,
-                    })
-                  }
-                  options={[
-                    { value: "ALL", label: "All controls" },
-                    ...baselineOptions,
-                  ]}
-                  value={state.baseline || ""}
-                />
-              ) : null}
-              {/* An ordinary optional field, so it sits with the others. It used
-                  to be the lone entry behind "More options", which was empty for
-                  every template that has no family choice. */}
-              {inputOptions.includes("control_family") ? (
-                <SelectField
-                  emptyLabel="All families"
-                  hint="Limit to one control family (e.g. Access Control)."
-                  label="Control family"
-                  onChange={(value) =>
-                    onNavigate("templates", {
-                      controlFamily: value,
-                    })
-                  }
-                  options={familyOptions}
-                  value={state.controlFamily || ""}
-                />
-              ) : null}
-              {inputOptions.includes("environment_archetype") ? (
-                <SelectField
-                  hint="Where the system runs — cloud, on-premises, or hybrid."
-                  label="Environment"
-                  emptyLabel="Not selected"
-                  onChange={(value) => onNavigate("templates", { environment: value })}
-                  options={[
-                    { value: "Generic", label: "Generic" },
-                    { value: "Cloud SaaS", label: "Cloud SaaS" },
-                    { value: "Platform service", label: "Platform service" },
-                    { value: "Enclave", label: "Enclave" },
-                    { value: "On-premises", label: "On-premises" },
-                    { value: "Hybrid", label: "Hybrid" },
-                    { value: "Enterprise service", label: "Enterprise service" },
-                  ]}
-                  value={state.environment || ""}
-                />
-              ) : null}
+              ) : null)}
               {supportedFormats.length > 1 ? (
                 <SelectField
                   hint={FORMAT_HELP[activeFormat] || "File type for the downloaded template."}
@@ -1239,6 +1196,7 @@ export function TemplatesPage(props: {
                 </div>
               )}
               </div>
+              <TemplatePurpose template={selectedTemplate} />
             </section>
 
             <section aria-labelledby="document-preview-section-heading" className="template-review stack">
@@ -1285,25 +1243,31 @@ export function TemplatesPage(props: {
               <h2 id="document-context-heading">Current document</h2>
               <dl className="compare-scope-list">
                 <div>
-                  <dt>Document</dt>
-                  <dd>{selectedTemplate.display_name}</dd>
-                </div>
-                <div>
                   <dt>Selected context</dt>
                   <dd>{selectedContextLabel}</dd>
                 </div>
+                {neededDocumentInputs.length ? (
+                  <div>
+                    <dt>Still needed</dt>
+                    <dd>{neededDocumentInputs.join(", ")}</dd>
+                  </div>
+                ) : null}
                 <div>
-                  <dt>Artifact basis</dt>
-                  <dd>{artifactBasisLabel || "Not recorded"}</dd>
+                  <dt>File you'll generate</dt>
+                  <dd>{selectedTemplate.display_name}</dd>
                 </div>
                 <div>
                   <dt>Format</dt>
                   <dd>{FORMAT_LABELS[activeFormat] || activeFormat}</dd>
                 </div>
+                <div>
+                  <dt>Artifact basis</dt>
+                  <dd>{artifactBasisLabel || "Not recorded"}</dd>
+                </div>
               </dl>
               {selectedTemplateArtifacts.length > 0 ? (
-                <section aria-labelledby="template-official-heading" className="template-sources-panel">
-                  <h3 id="template-official-heading">Published sources</h3>
+                <details className="template-sources-panel" key={selectedTemplate.name}>
+                  <summary>Published sources ({selectedTemplateArtifacts.length})</summary>
                   <div className="nexus-grid">
                     {selectedTemplateArtifacts.map((artifact) => (
                       <OfficialArtifactCard
@@ -1313,7 +1277,7 @@ export function TemplatesPage(props: {
                       />
                     ))}
                   </div>
-                </section>
+                </details>
               ) : selectedTemplate.official_alternative ? (
                 <SummaryCard title="Official resource">
                   <p>

@@ -46,6 +46,7 @@ export const SITE_COPY = Object.freeze({
       topicsLabel: "Atlas topics",
       shownTopics: 3,
     }),
+    guidesLabel: "Start with Guides",
     tools: Object.freeze([
       Object.freeze({
         id: "compare",

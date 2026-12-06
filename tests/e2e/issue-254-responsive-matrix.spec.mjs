@@ -58,7 +58,10 @@ for (const sample of REPRESENTATIVES) {
       const cards = rail.locator(":scope > details[data-rail-section]");
       expect(await cards.count()).toBeGreaterThanOrEqual(2);
       const ids = await cards.evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-rail-section")));
-      const order = ["about-this-record", "in-this-publication", "explore-related", "do-more"];
+      const hasAtlasRailAction = await rail.getByRole("link", { name: "View in Atlas", exact: true }).count() > 0;
+      const order = hasAtlasRailAction
+        ? ["in-this-publication", "do-more", "explore-related", "about-this-record"]
+        : ["in-this-publication", "explore-related", "about-this-record", "do-more"];
       expect(ids).toEqual(order.filter((id) => ids.includes(id)));
       for (const card of await cards.all()) {
         const summary = card.locator(":scope > summary");
@@ -98,7 +101,7 @@ test("STIG desktop composition aligns the action cluster and utility rail beside
   await expect(page.locator(".record-template-sidebar > details[data-rail-section]")).toHaveCount(4);
   await expect(page.locator('[data-rail-section="do-more"]')).toHaveClass(/ca-record-rail--actions/);
   await expect(page.locator('#section-overview dt').filter({ hasText: "Benchmark" })).toHaveCount(0);
-  await expect(page.locator('[data-rail-section="about-this-record"] dd').filter({ hasText: BENCHMARK })).toHaveCount(1);
+  await expect(page.locator('[data-rail-section="in-this-publication"] .record-rail-publication-name')).toHaveText(BENCHMARK);
   await expect(page.getByRole("link", { name: "Open in DISA", exact: true })).toHaveCount(0);
   const count = await page.locator(".record-connections .section-header > .badge").boundingBox();
   const header = await page.locator(".record-connections .section-header").boundingBox();
@@ -148,9 +151,18 @@ test("section jumps and related-CCI jumps do not destroy the record route", asyn
   await expect(related).toContainText("CCI-000185");
   const explore = page.locator('[data-rail-section="explore-related"]');
   await explore.locator("summary").click();
-  await explore.getByRole("button", { name: "Related CCIs" }).click();
+  await explore.getByRole("button", { name: /^Related (CCIs|records)$/ }).click();
   await expect(page).toHaveURL(originalUrl);
   await expect(related).toBeInViewport();
+});
+
+test("the Windows PAW rule offers each tag destination once", async ({ page }) => {
+  await open(page, "/#/record/disa-stig/V-243447");
+  const record = page.locator('[data-template="E"]');
+  const tags = await record.locator("[data-discovery-tags] a").evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+  const rail = await record.locator('[data-rail-section="explore-related"] a').evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+  expect(tags.length).toBeGreaterThanOrEqual(4);
+  expect(rail.filter((href) => tags.includes(href))).toEqual([]);
 });
 
 test("publication browsing retains the Windows Server benchmark scope", async ({ page }) => {
@@ -184,12 +196,17 @@ test("share confirms the canonical record URL only after clipboard success", asy
       writeText: async (value) => { globalThis.__recordCopied = value; },
     } });
   });
-  await open(page, STIG);
+  await open(page, "/#/record/nist-800-53/AC-2");
   const originalUrl = page.url();
-  await page.getByRole("navigation", { name: "Record sections" }).getByRole("button", { name: "Check", exact: true }).click();
-  await page.locator('[data-rail-section="do-more"]').getByRole("button", { name: "Share this record" }).click();
+  await page.getByRole("navigation", { name: "Record sections" }).getByRole("button", { name: "Related records", exact: true }).click();
+  const menu = page.locator(".record-actions-menu > summary");
+  await menu.click();
+  await page.locator(".record-title-actions").getByRole("button", { name: "Copy link", exact: true }).click();
   await expect.poll(() => page.evaluate(() => globalThis.__recordCopied)).toBe(originalUrl);
   await expect(page.getByRole("button", { name: "Link copied", exact: true })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeFocused();
+  await expect(page.locator('.record-title-actions > [aria-live="polite"]')).toBeAttached();
 });
 
 test("clipboard denial never shows a false copied confirmation", async ({ page }) => {
@@ -197,9 +214,11 @@ test("clipboard denial never shows a false copied confirmation", async ({ page }
     Object.defineProperty(navigator, "clipboard", { configurable: true, value: {
       writeText: async () => { throw new Error("denied"); },
     } });
+    globalThis.document.execCommand = () => false;
   });
-  await open(page, STIG);
-  await page.locator('[data-rail-section="do-more"]').getByRole("button", { name: "Share this record" }).click();
+  await open(page, "/#/record/nist-800-53/AC-2");
+  await page.locator(".record-actions-menu > summary").click();
+  await page.locator(".record-title-actions").getByRole("button", { name: "Copy link", exact: true }).click();
   await expect(page.getByText("Copy failed. Use your browser’s share menu.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Link copied", exact: true })).toHaveCount(0);
 });

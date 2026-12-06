@@ -25,7 +25,11 @@ async function openRecord(page, route) {
 }
 
 async function openActionsMenu(page) {
-  await page.locator(".record-actions-menu > summary").click();
+  await expect(page.locator('[data-template="E"]')).toHaveAttribute("data-record-context-ready", "true");
+  const disclosure = page.locator(".record-actions-menu");
+  await expect(disclosure).toBeVisible();
+  if ((await disclosure.getAttribute("open")) === null) await disclosure.locator(":scope > summary").click();
+  await expect(disclosure).toHaveAttribute("open", "");
   return page.locator(".record-actions-popover");
 }
 
@@ -63,31 +67,65 @@ test("records with no mapping to compare do not offer Compare or Templates", asy
     "/#/record/cmmc-2/LEVEL-1",
   ]) {
     await openRecord(page, route);
-    const menu = await openActionsMenu(page);
-    await expect(menu.getByRole("button", { name: "Copy link" }), route).toBeVisible();
-    await expect(menu.getByRole("link", { name: "Compare frameworks" }), route).toHaveCount(0);
-    await expect(menu.getByRole("link", { name: "Choose a template" }), route).toHaveCount(0);
-    await expect(page.locator(".record-template-sidebar").getByRole("link", { name: "Compare this record" }), route).toHaveCount(0);
-    await expect(page.locator(".record-template-sidebar").getByRole("link", { name: "View in Atlas" }), route).toBeVisible();
+    await expect(page.locator(".record-title-actions").getByRole("button", { name: "Copy link", exact: true }), route).toBeVisible();
+    await expect(page.locator(".record-actions-menu"), route).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Compare this record", exact: true }), route).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Choose a template", exact: true }), route).toHaveCount(0);
+    await expect(page.locator(".record-template-sidebar").getByRole("link", { name: "View in Atlas", exact: true }), route).toBeVisible();
   }
 });
 
 test("a record with no published mapping does not offer Compare, and templates stay on supported catalogs", async ({ page }) => {
   await openRecord(page, "/#/record/cui-policy/CATEGORY-ACCIDENT-INVESTIGATION");
-  const menu = await openActionsMenu(page);
-  await expect(menu.getByRole("link", { name: "Compare frameworks" })).toHaveCount(0);
-  await expect(menu.getByRole("link", { name: "Choose a template" })).toHaveCount(0);
-  await expect(page.locator(".record-template-sidebar").getByRole("link", { name: "Compare this record" })).toHaveCount(0);
+  await expect(page.locator(".record-title-actions").getByRole("button", { name: "Copy link", exact: true })).toBeVisible();
+  await expect(page.locator(".record-actions-menu")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Compare this record", exact: true })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Choose a template", exact: true })).toHaveCount(0);
 });
 
-test("a control with real mappings still offers Compare and a template handoff", async ({ page }) => {
+test("AC-2 offers one route to its connections, item comparison and template handoff", async ({ page }) => {
   await openRecord(page, "/#/record/nist-800-53/AC-2");
+  const record = page.locator('[data-template="E"]');
+  const originalUrl = page.url();
+  for (const { label, route, submenu } of [
+    { label: "See connections", route: /#\/atlas/, submenu: false },
+    { label: "Compare this record", route: /#\/compare(?:\/relationships)?\?.*(source=nist-800-53.*items=AC-2|items=AC-2.*source=nist-800-53)/, submenu: true },
+  ]) {
+    if (submenu) await openActionsMenu(page);
+    const action = record.getByRole("link", { name: label, exact: true });
+    await expect(action).toBeVisible();
+    const href = await action.getAttribute("href");
+    const destinations = await record.locator("a[href]").evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+    expect(destinations.filter((destination) => destination === href)).toEqual([href]);
+    await action.click();
+    await expect(page).toHaveURL(route);
+    await page.goBack();
+    await expect(page).toHaveURL(originalUrl);
+    await expect(record.getByRole("heading", { name: /NIST AC-2/, level: 1 })).toBeVisible();
+  }
   const menu = await openActionsMenu(page);
-  await expect(menu.getByRole("link", { name: "Compare frameworks" })).toBeVisible();
   const template = menu.getByRole("link", { name: "Choose a template" });
   await expect(template).toBeVisible();
   await template.click();
   await expect(page).toHaveURL(/framework=nist-800-53/);
+});
+
+test("E3B1 offers direct Copy link and preserves the reporting action", async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: {
+      writeText: async (value) => { globalThis.__recordCopied = value; },
+    } });
+  });
+  await openRecord(page, "/#/record/nist-zt/SP180035-E3B1");
+  const record = page.locator('[data-template="E"]');
+  await expect(record).toHaveAttribute("data-record-context-ready", "true");
+  await expect(record.locator(".record-actions-menu")).toHaveCount(0);
+  const action = record.locator(".record-title-actions").getByRole("button", { name: "Copy link", exact: true });
+  await action.focus();
+  await page.keyboard.press("Enter");
+  await expect.poll(() => page.evaluate(() => globalThis.__recordCopied)).toBe(page.url());
+  await expect(record.getByRole("button", { name: "Link copied", exact: true })).toBeFocused();
+  await expect(record.getByRole("link", { name: "Report an issue" })).toBeVisible();
 });
 
 test("baselines, impact levels and program levels lead with what the publisher selected or requires", async ({ page }) => {
@@ -120,7 +158,15 @@ test("a long selection is capped with a way to see the rest in Atlas", async ({ 
   await openRecord(page, "/#/record/nist-800-53b/HIGH");
   const section = page.locator('[data-record-section="selection"]');
   expect(await section.locator("li a").count()).toBeLessThanOrEqual(25);
-  await expect(section.getByRole("link", { name: /more — Explore in Atlas/ })).toBeVisible();
+  await expect(section.getByText(/^\d+ more in Atlas$/)).toBeVisible();
+  const atlas = page.getByRole("link", { name: "See connections", exact: true });
+  await expect(atlas).toHaveCount(1);
+  const baselineUrl = page.url();
+  await atlas.click();
+  await expect(page).toHaveURL(/#\/atlas/);
+  await page.goBack();
+  await expect(page).toHaveURL(baselineUrl);
+  await expect(section).toBeVisible();
 });
 
 test("FedRAMP control context redirects to its control and reads parameters plainly there", async ({ page }) => {
@@ -251,14 +297,16 @@ test("Microsoft Zero Trust assessment categories show in English, never French",
   await expect(page.locator("main")).not.toContainText("SSO et accès conditionnel");
 });
 
-test("a baseline sidebar does not show a Version or Benchmark date it never earned", async ({ page }) => {
+test("a baseline distinguishes publication context from provenance and does not invent a benchmark date", async ({ page }) => {
   await openRecord(page, "/#/record/fedramp-rev5/HIGH");
-  const about = page.locator("aside.record-template-sidebar");
+  const rail = page.locator("aside.record-template-sidebar");
+  await expect(rail.locator("[data-rail-section]").first()).toHaveAttribute("data-rail-section", "in-this-publication");
+  await expect(rail.locator('[data-rail-section="in-this-publication"]')).toContainText("Status");
+  const about = rail.locator('[data-rail-section="about-this-record"]');
   await expect(about).not.toContainText("Benchmark date");
   await expect(about).not.toContainText("Version");
   // The facts a baseline DOES earn stay.
   await expect(about).toContainText("Publication");
-  await expect(about).toContainText("Status");
 });
 
 test("a real STIG benchmark still shows its publisher status date, formatted as a date", async ({ page }) => {
@@ -267,6 +315,27 @@ test("a real STIG benchmark still shows its publisher status date, formatted as 
   await expect(facts).toContainText("Published status date");
   await expect(facts).toContainText("Jun 4, 2024");
   await expect(facts).not.toContainText("2024-06-04");
+});
+
+test("a STIG benchmark leads directly to its searchable rules", async ({ page }) => {
+  const benchmarkTitle = "Microsoft Windows 11 Security Technical Implementation Guide";
+  await openRecord(page, "/#/record/disa-stig/V-253254");
+  await page.getByRole("link", { name: "View publication", exact: true }).press("Enter");
+  await expect(page.getByRole("heading", { name: benchmarkTitle, level: 1 })).toBeVisible();
+  await expect(page.locator("aside.record-template-sidebar")).toContainText("Microsoft_Windows_11_STIG");
+  await page.getByRole("link", { name: "Search benchmark rules", exact: true }).press("Enter");
+  await expect(page.getByRole("combobox", { name: "Filter by benchmark" })).toHaveValue(benchmarkTitle);
+  const search = page.getByRole("searchbox", { name: "Search DISA STIG", exact: true });
+  await search.fill("V-253254");
+  await search.press("Enter");
+  const rows = page.locator(".catalog-record-row");
+  await expect(rows).toHaveCount(1);
+  await expect(rows).toContainText("Medium severity");
+  await rows.getByRole("link", { name: /V-253254/ }).press("Enter");
+  await expect(page.getByRole("heading", { name: "Check", exact: true })).toBeVisible();
+  await page.goBack();
+  await expect(search).toHaveValue("V-253254");
+  await expect(page.getByRole("combobox", { name: "Filter by benchmark" })).toHaveValue(benchmarkTitle);
 });
 
 test("a selection list item with no distinct title shows a snippet of its own text", async ({ page }) => {

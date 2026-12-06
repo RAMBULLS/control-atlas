@@ -14,9 +14,12 @@ import { createHash } from "node:crypto";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
+  buildExactSourceListPresentation,
+  buildPublisherClausePresentation,
   buildSourceTextPresentation,
   isValidSourceTextPresentation,
 } from "../src/shared/source-text-presentation.mjs";
+import { attachNistControlReferences } from "../src/shared/nist-control-references.mjs";
 import { writeJsonAtomically } from "./lib/write-json-atomically.mjs";
 import { restoreDisaHistory } from "./lib/disa-record-history.mjs";
 import { restoreDisaMapCitations } from "./lib/disa-map-citations.mjs";
@@ -1001,7 +1004,7 @@ function attachEntityProfilesAndEvidenceIntegrity(graph, registry) {
   }
 }
 
-function pushEligibleNode(state, registry, node, sourceId) {
+function pushEligibleNode(state, registry, node, sourceId, controlStatementParts) {
   const source = registry.byId.get(sourceId);
   if (!source?.graph_eligible) {
     state.findings.push({
@@ -1020,7 +1023,17 @@ function pushEligibleNode(state, registry, node, sourceId) {
       const profile = recordPresentationContract(node.metadata.catalog_id || "", node.node_type);
       for (const section of profile.sections.filter((entry) => entry.kind === "text")) {
         if (String(node.metadata[section.field] || "").trim()) {
-          presentation[section.field] = buildSourceTextPresentation(node.metadata[section.field]);
+          const value = node.metadata[section.field];
+          const objectives = node.node_type === "assessment_procedure" && section.field === "procedure_text"
+            ? node.metadata.assessment_objectives || []
+            : [];
+          const verifiedStructure = objectives.length
+            ? buildExactSourceListPresentation(value, objectives.map((objective) => objective.prose))
+            : null;
+          const statement = section.field === "description" && controlStatementParts
+            ? buildPublisherClausePresentation(value, controlStatementParts)
+            : null;
+          presentation[section.field] = statement || verifiedStructure || buildSourceTextPresentation(value);
         }
       }
     }
@@ -1220,6 +1233,9 @@ function buildNodes(registry) {
         related_categories: relatedCategories,
       });
       const publisherTitle = publisherTitleFor(record, catalogId);
+      const description = catalogId === "nist-mobile-threats" && record.type === "mobile_threat"
+        ? ""
+        : repairKnownSourceEncoding(record.description || "");
       pushEligibleNode(
         state,
         registry,
@@ -1250,10 +1266,7 @@ function buildNodes(registry) {
             // structured origin/examples/countermeasures. Older normalized
             // snapshots used a generated sentence when ThreatOrigin was
             // absent; never emit that adapter prose as publisher text.
-            description:
-              catalogId === "nist-mobile-threats" && record.type === "mobile_threat"
-                ? ""
-                : repairKnownSourceEncoding(record.description || ""),
+            description,
             // The catalogue legitimately has three title-only entries. Surface
             // that source coverage explicitly instead of rendering an empty
             // record or inventing explanatory publisher prose.
@@ -1394,6 +1407,9 @@ function buildNodes(registry) {
           },
         },
         sourceId,
+        catalogId === "nist-800-53" && record.description === description
+          ? record.metadata?.control_statement_parts
+          : undefined,
       );
 
       if (catalogId === "nist-800-53") {
@@ -3877,6 +3893,7 @@ export function buildFrameworkData({ generatedDirectory = DEFAULT_GENERATED } = 
   // artifact past the 20 MiB budget in scripts/check-data-size.mjs.
   // Stripped here, before the collections are compared with what is
   // already on disk, so an unchanged build keeps its generated_at.
+  attachNistControlReferences(graph.nodes);
   const strippedGraphNodes = graph.nodes.map(stripDeadNodeFields);
   const emittedNodes = strippedGraphNodes.map(
     ({ ancestor_path, ...node }) => node,

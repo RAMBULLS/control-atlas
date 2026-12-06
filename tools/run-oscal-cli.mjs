@@ -7,7 +7,7 @@ import { spawn } from 'node:child_process';
 
 const VERSION = '1.0.3';
 const ARCHIVE = `cli-core-${VERSION}-oscal-cli.zip`;
-const URL = `https://repo1.maven.org/maven2/gov/nist/secauto/oscal/tools/oscal-cli/cli-core/${VERSION}/${ARCHIVE}`;
+const URL = `https://repo.maven.apache.org/maven2/gov/nist/secauto/oscal/tools/oscal-cli/cli-core/${VERSION}/${ARCHIVE}`;
 const SHA1 = 'b42290e444f79fdcf5a055c6da058b135a8a7997';
 const installDir = join(
   process.cwd(),

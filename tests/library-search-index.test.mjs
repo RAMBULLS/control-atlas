@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import { createFederalGraphRuntime } from "../src/app/runtime.mjs";
+import { publicationSearchDestination, searchPublicationDestinations } from "../src/ui/lib/searchDestinations.mjs";
 
 function indexedRuntime() {
   const search = JSON.parse(readFileSync("data/generated/library-search.json", "utf8")).library_search;
@@ -123,4 +124,65 @@ test("MFA discovery preserves qualifiers, publication filters and exact IDs in b
     ]);
     assert.equal(ranked.searchLibrary("MFA contractor")[0].id, "fixture-external:z-title");
   }
+});
+
+test("approved Library defaults keep ambiguous identifiers, exact records and publication counts in both transports", () => {
+  const records = [
+    ["nist-800-53a", "AC-2", "Account Management Assessment"],
+    ["nist-800-53", "AC-2", "Account Management"],
+    ["nist-800-53a", "AC-2.1", "Account Management Enhancement Assessment"],
+    ["nist-800-53", "AC-2.1", "Account Management Enhancement"],
+    ["nist-800-171-rev2", "3.1.1", "Account Management"],
+    ["nist-800-171", "3.1.1", "Account Management"],
+    ["mitre-attack", "T1001", "Data Obfuscation"],
+    ["disa-cci", "CCI-000366", "Account Management"],
+    ["disa-stig", "V-253254", "Windows Account Management"],
+    ...Array.from({ length: 105 }, (_, index) => ["fixture", `X-${index}`, "Account Management"]),
+  ].map(([catalog_id, item_id, title]) => ({
+    catalog_id, item_id, title, id: `${catalog_id}:${item_id}`, official_text_preview: title,
+  }));
+  const fields = Object.keys(records[0]);
+  for (const librarySearch of [
+    { documents: records },
+    { documents: [], indexed_transport: { format: "columns-v1", fields, columns: fields.map((field) => records.map((record) => record[field])) } },
+  ]) {
+    const runtime = createFederalGraphRuntime({ sources: [], nodes: [], edges: [], evidence: [], findings: [], librarySearch });
+    for (const identifier of ["T1001", "CCI-000366", "V-253254"]) {
+      assert.equal(runtime.findUniqueLibraryIdentifier(identifier)?.item_id, identifier);
+    }
+    for (const identifier of ["AC-2", "AC-2(1)"]) {
+      const results = runtime.searchLibrary(identifier);
+      assert.deepEqual(results.map((item) => item.catalog_id), ["nist-800-53", "nist-800-53a"]);
+      assert.equal(runtime.findUniqueLibraryIdentifier(identifier), null);
+    }
+    assert.equal(runtime.findUniqueLibraryIdentifier("T100"), null);
+    assert.equal(runtime.findUniqueLibraryIdentifier("Data Obfuscation"), null);
+    assert.deepEqual(runtime.searchLibrary("3.1.1 Rev. 2").map((item) => item.catalog_id), ["nist-800-171-rev2"]);
+    assert.deepEqual(runtime.searchLibrary("3.1.1 Rev. 3").map((item) => item.catalog_id), ["nist-800-171"]);
+    assert.equal(runtime.searchLibrary("3.1.1 Rev. 2", { catalog_id: "nist-800-171" }).length, 0);
+    assert.equal(runtime.searchLibrary("account management").length, 100);
+    const groups = runtime.getLibraryPublicationContext("account management");
+    assert.equal(groups.find(({ id }) => id === "fixture")?.count, 105);
+    assert.equal(groups.find(({ id }) => id === "nist-800-53")?.count, 2);
+  }
+});
+
+test("named Library destinations link only to verified records and publication scopes", () => {
+  const catalogs = [{ id: "fedramp-rev5", name: "FedRAMP Rev. 5" }, { id: "disa-stig", name: "DISA STIG" }];
+  const moderateId = "fedramp-rev5:MODERATE";
+  const [moderate] = searchPublicationDestinations("FedRAMP Moderate", catalogs, (id) =>
+    id === moderateId ? { id, title: "Moderate Impact Baseline" } : null);
+  assert.equal(moderate.name, "Moderate Impact Baseline");
+  assert.deepEqual(publicationSearchDestination(moderate), { view: "library-detail", patch: { node: moderateId } });
+
+  const [fallback] = searchPublicationDestinations("FedRAMP Moderate", catalogs, () => null);
+  assert.deepEqual(publicationSearchDestination(fallback), {
+    view: "catalog-detail", patch: { catalog: "fedramp-rev5", family: "", query: "MODERATE", browseAll: "true" },
+  });
+  const [benchmarkScope] = searchPublicationDestinations("Windows Server 2022 STIG", catalogs);
+  assert.deepEqual(publicationSearchDestination(benchmarkScope), {
+    view: "catalog-detail", patch: { catalog: "disa-stig", family: "", query: "Windows Server 2022", browseAll: "" },
+  });
+  assert.deepEqual(searchPublicationDestinations("Windows Server 2022", catalogs), []);
+  assert.deepEqual(searchPublicationDestinations("CMMC Level 2", catalogs), []);
 });

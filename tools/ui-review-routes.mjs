@@ -40,6 +40,12 @@ export const UI_REVIEW_ROUTES = [
     owners: ["src/ui/pages/AtlasTerritoryPage.tsx", "src/ui/components/atlas-territory/", "styles/atlas-territory.css"],
   },
   {
+    id: "atlas-publication-focus",
+    path: "/#/atlas?atlasLimb=atlas:LIMB-ARCHITECTURE&atlasFramework=dod-zt&atlasJourney=zero-trust",
+    title: "Atlas — DoD Zero Trust publication focus",
+    owners: ["src/ui/components/atlas-territory/TerritoryMap.tsx", "src/ui/components/atlas-territory/Panels.tsx"],
+  },
+  {
     id: "library",
     path: "/#/library",
     title: "Library",
@@ -58,6 +64,12 @@ export const UI_REVIEW_ROUTES = [
     owners: ["src/ui/pages/ComparePage.tsx", "styles/compare.css"],
   },
   {
+    id: "compare-mode-choice",
+    path: "/#/compare",
+    title: "Compare — mode choice",
+    owners: ["src/ui/components/CompareModeTabs.tsx", "src/ui/pages/ComparePage.tsx", "src/ui/lib/compareModeState.ts"],
+  },
+  {
     id: "compare-baselines",
     path: "/#/compare/relationships?intent=baselines&source=nist-800-53b:MODERATE&target=fedramp-rev5:MODERATE&compareRun=true",
     title: "Compare baseline selections",
@@ -74,6 +86,12 @@ export const UI_REVIEW_ROUTES = [
     path: "/#/build",
     title: "Templates",
     owners: ["src/ui/pages/TemplatesPage.tsx", "styles/templates.css"],
+  },
+  {
+    id: "authorization-task",
+    path: "/#/build/tasks/build-authorization-package",
+    title: "Build an authorization package",
+    owners: ["src/ui/pages/TemplatesPage.tsx", "data/compliance-workflows.json"],
   },
   {
     id: "guides",

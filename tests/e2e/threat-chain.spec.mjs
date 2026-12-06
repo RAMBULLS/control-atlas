@@ -35,7 +35,7 @@ test("threat records open the supported Specific item comparison", async ({
 
   await page.locator(".record-actions-menu summary").click();
   await page.locator(".record-actions-popover")
-    .getByRole("link", { name: "Compare frameworks", exact: true })
+    .getByRole("link", { name: "Compare this record", exact: true })
     .click();
   await expect(page).toHaveURL(/#\/compare(?:\/relationships)?\?.*(source=mitre-attack.*items=T1033|items=T1033.*source=mitre-attack)/);
   // Compare loads its crosswalk data after the app reports ready, and shows

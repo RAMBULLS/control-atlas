@@ -16,9 +16,41 @@ async function openLibraryCompare(page, query) {
   await gotoApp(page, `/#/library?q=${encodeURIComponent(query)}`);
   await waitForAppReady(page, { allowPartial: true });
   await dismissOnboarding(page);
-  await page.getByRole("button", { name: "Compare", exact: true }).click();
+  await page.getByRole("button", { name: "Compare records", exact: true }).click();
   await expect(page.locator(".compare-tray")).toBeVisible();
 }
+
+test("canceling record selection preserves the AC-2 results and global Compare destination", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await openLibraryCompare(page, "AC-2");
+  const queryUrl = page.url();
+  const results = page.locator(".workspace-result-count");
+  await expect(selectionBoxes(page)).toHaveCount(2);
+  const initialCount = await results.textContent();
+  const tray = page.getByRole("region", { name: "Record comparison selection" });
+  await selectionBoxes(page).first().check();
+  await expect(tray.getByRole("status")).toHaveText("1 selected");
+
+  const cancel = page.getByRole("button", { name: "Cancel comparison", exact: true });
+  await expect(cancel).toHaveAttribute("aria-expanded", "true");
+  await cancel.press("Enter");
+  await expect(page.getByRole("button", { name: "Compare records", exact: true })).toBeFocused();
+  await expect(tray).toBeHidden();
+  await expect(selectionBoxes(page)).toHaveCount(0);
+  await expect(page).toHaveURL(queryUrl);
+  await expect(results).toHaveText(initialCount);
+
+  await page.getByRole("navigation", { name: "Primary navigation", exact: true }).getByRole("link", { name: "Compare", exact: true }).click();
+  await expect(page).toHaveURL(/#\/compare$/);
+  await page.goBack();
+  await expect(page).toHaveURL(queryUrl);
+
+  await page.getByRole("button", { name: "Compare records", exact: true }).click();
+  await page.getByRole("button", { name: "Clear Library search", exact: true }).click();
+  await expect(tray).toBeVisible();
+  await cancel.click();
+  await expect(tray).toBeHidden();
+});
 
 function selectionBoxes(page) {
   return page.locator('input[type="checkbox"][aria-label*="for comparison"]');
@@ -124,7 +156,7 @@ test("the tray fits the small-screen contract without page overflow", async ({ p
   await boxes.nth(1).click();
 
   const overflow = await page.evaluate(() => {
-    const root = document.documentElement;
+    const root = globalThis.document.documentElement;
     return root.scrollWidth - root.clientWidth;
   });
   expect(overflow).toBeLessThanOrEqual(0);

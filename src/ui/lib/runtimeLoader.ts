@@ -7,6 +7,7 @@ import { RUNTIME_CACHE_VERSION } from "../../shared/runtime-cache-version.mjs";
 import { takeRouteResponse } from "../../shared/route-prefetch.mjs";
 import { recordBootstrapSources } from "../../shared/record-source-bootstrap.mjs";
 import { decompressArtifactResponse } from "../../shared/gzip-response.mjs";
+import type { PublisherClause } from "../../shared/source-text-presentation.mjs";
 import type {
   CommonsResourceDataset,
   CommonsSearchIndex,
@@ -262,11 +263,13 @@ export type AtlasNeighborhoodNode = {
     implementation_examples?: string[];
     assessment_objectives?: Array<Record<string, unknown>>;
     assessment_method_details?: Array<Record<string, unknown>>;
+    publisher_control_references?: Record<string, string>;
     source_text_presentation?: Record<string, {
       version: 1;
       blocks: Array<
         | { kind: "paragraph" | "code"; start: number; end: number; language?: string }
         | { kind: "list"; ordered: boolean; items: Array<{ start: number; end: number }> }
+        | { kind: "clauses"; roots: PublisherClause[] }
       >;
     }>;
   };
@@ -1247,7 +1250,7 @@ async function loadRouteScopedPhase(
     plan.recordNodeId
       ? loadAtlasNeighborhood(plan.recordNodeId, bootstrapArtifact as Promise<{ catalog_bootstrap?: CatalogBootstrap }>)
       : Promise.resolve(null),
-    plan.registries
+    plan.registries || (plan.librarySearch && plan.commons)
       ? optionalArtifact<TemplateRegistry>("./data/template-registry.json", { templates: [] })
       : Promise.resolve({ templates: [] }),
     plan.registries

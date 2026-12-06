@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { IconBolt, IconBook2, IconCompass, IconExternalLink, IconInfoCircle } from "@tabler/icons-react";
 
 import { displayNameFor } from "../../app/display-names.mjs";
@@ -14,11 +14,11 @@ import { recordActionPolicy, recordRetirement, recordShowsChildInventory } from 
 import { CONTROL_CONTEXT_RELATIONSHIP_TYPE } from "../../shared/record-control-context.mjs";
 import authoritySpine from "../../../data/curated/authority-spine.json";
 import { AcronymText } from "../components/AccessibleTerm";
-import { AppLink } from "../components/AppLink";
+import { AppLink, shouldInterceptAppLink } from "../components/AppLink";
 import { CanonicalBreadcrumb } from "../components/CanonicalBreadcrumb";
 import { Button, ButtonLink } from "../components/lsm";
 import { publishedSectionsWithContent, RecordNativeFacts, RecordPublishedText, SourceSectionContent } from "../components/RecordPublishedText";
-import { RecordJumpButton, RecordRailSection, RecordSectionNavigation } from "../components/RecordDetailSupport";
+import { RecordJumpButton, RecordRailSection, RecordSectionNavigation, rememberRelatedRecord, restoreRelatedRecord } from "../components/RecordDetailSupport";
 import { TagExplanations, TaxonomyContext } from "../components/TaxonomyContext";
 import { catalogDisplayNameFor, catalogProfileFor } from "../lib/catalogProfiles";
 import { extendCuratedAuthorityTrace, type AtlasTraceHop } from "../lib/atlasTreeModel";
@@ -70,6 +70,49 @@ function RecordNotFound(props: {
   );
 }
 
+function RecordTitleActions({ primary, secondary, getUrl }: {
+  primary: ReactNode;
+  secondary?: ReactNode;
+  getUrl: () => string;
+}) {
+  const [status, setStatus] = useState<"idle" | "copied" | "error">("idle");
+  useEffect(() => {
+    if (status !== "copied") return;
+    const timer = setTimeout(() => setStatus("idle"), 1800);
+    return () => clearTimeout(timer);
+  }, [status]);
+
+  const copyLink = (
+    <Button onClick={async () => {
+      try {
+        const copied = await copyText(getUrl());
+        setStatus(copied ? "copied" : "error");
+      } catch {
+        setStatus("error");
+      }
+    }} type="button" variant="secondary">{status === "copied" ? "Link copied" : "Copy link"}</Button>
+  );
+  return (
+    <div className="record-title-actions" data-route-primary-support="true">
+      {primary}
+      {secondary ? (
+        <details className="record-actions-menu" onKeyDown={(event) => {
+          if (event.key !== "Escape" || !event.currentTarget.open) return;
+          event.preventDefault();
+          event.currentTarget.open = false;
+          event.currentTarget.querySelector<HTMLElement>("summary")?.focus();
+        }}>
+          <summary>More actions</summary>
+          <div className="record-actions-popover">{secondary}{copyLink}</div>
+        </details>
+      ) : copyLink}
+      <span aria-live="polite" className={status === "error" ? "support-meta" : "visually-hidden"}>
+        {status === "copied" ? "Link copied" : status === "error" ? "Copy failed. Use your browser’s share menu." : ""}
+      </span>
+    </div>
+  );
+}
+
 export function ObjectDetailPage(props: {
   bundle: RuntimeBundle;
   contextUnavailable?: boolean;
@@ -83,12 +126,7 @@ export function ObjectDetailPage(props: {
   const node = bundle.runtime.getNode(state.node);
   const document = bundle.runtime.getLibraryDocument(state.node);
   const RECORD_GROUP_SAMPLE = 5;
-  const [shareStatus, setShareStatus] = useState<"idle" | "copied" | "error">("idle");
-  const shareTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(() => {
-    setShareStatus("idle");
-    return () => { if (shareTimer.current) clearTimeout(shareTimer.current); };
-  }, [state.node]);
+  const sidebarRef = useRef<HTMLElement | null>(null);
 
   // A retired record keeps its data but not its page: send the old URL to the
   // destination that does the job, replacing history so Back is not trapped.
@@ -101,6 +139,35 @@ export function ObjectDetailPage(props: {
   useEffect(() => {
     if (retirement) onNavigate(retirement.view as ViewState["view"], retirement.patch as Partial<ViewState>, true, true);
   }, [retirementKey]);
+
+  const hasActiveRecord = Boolean(node && document && !retirement);
+  useLayoutEffect(() => {
+    const sidebar = sidebarRef.current;
+    if (!hasActiveRecord || !sidebar) return;
+    const root = window.document.documentElement;
+    const header = root.querySelector<HTMLElement>("[data-react-root] .site-header");
+
+    const evaluateFit = () => {
+      const panelHeight = sidebar.getBoundingClientRect().height;
+      const viewportHeight = Math.min(window.innerHeight, window.visualViewport?.height ?? window.innerHeight);
+      const safeOffset = Number.parseFloat(window.getComputedStyle(root).scrollPaddingTop) || 0;
+      const topOffset = Math.max(safeOffset, header?.getBoundingClientRect().height ?? 0);
+      sidebar.dataset.stickyFit = String(panelHeight > 0 && topOffset + panelHeight <= viewportHeight);
+    };
+
+    evaluateFit();
+    const resizeObserver = new ResizeObserver(evaluateFit);
+    resizeObserver.observe(sidebar);
+    if (header) resizeObserver.observe(header);
+    window.addEventListener("resize", evaluateFit);
+    window.visualViewport?.addEventListener("resize", evaluateFit);
+
+    return () => {
+      resizeObserver.disconnect();
+      window.removeEventListener("resize", evaluateFit);
+      window.visualViewport?.removeEventListener("resize", evaluateFit);
+    };
+  }, [hasActiveRecord, state.node]);
 
   if (!node || !document) return <RecordNotFound attemptedId={state.node} commitToken={recordCommitToken(bundle.runtime)} onNavigate={onNavigate} />;
   if (retirement) {
@@ -216,11 +283,13 @@ export function ObjectDetailPage(props: {
   });
   const exploreRelatedItems = buildExploreRelatedPivots({ tags: governedTaxonomyTags, connectionGroups: visibleConnectionGroups });
   const isTechnicalRule = ["stig_rule", "srg_requirement"].includes(presentation.record_type);
+  const isDoDCapability = document.catalog_id === "dod-zt" && presentation.record_type === "zt_capability";
+  const stigBenchmarkFamily = document.catalog_id === "disa-stig" && node.node_type === "benchmark" ? family : "";
   // The benchmark and publisher already frame a finding. Keep its H1 to the
   // native identifier without changing qualified identities in search/Atlas.
   const recordHeading = isTechnicalRule && !identityPresentation.stableIdIsGenerated
     ? String(node.metadata?.publisher_item_id || itemId).trim() || recordIdentity
-    : recordIdentity;
+    : isDoDCapability && publishedName ? `${itemId} — ${publishedName}` : recordIdentity;
   // Publication metadata belongs to the rail. Keep the publisher fields intact in the data.
   const overviewFields = presentation.metadata_facts.filter((field: string) => !field.startsWith("benchmark_"));
   const sectionNavItems: Array<{ id: string; label: string }> = [];
@@ -243,10 +312,13 @@ export function ObjectDetailPage(props: {
   // findings). Showing it elsewhere presented an ingestion timestamp as a
   // publisher-declared date on records the publisher never dated.
   const showsBenchmarkFacts = presentation.metadata_facts.includes("benchmark_status_date");
-  const publicationLabel = String(node.metadata?.benchmark_short_title || benchmarkTitle || sourcePublicationName)
-    .replace(/Security Technical Implementation Guide/g, "STIG");
+  const publicationLabel = String(benchmarkTitle || node.metadata?.benchmark_short_title || sourcePublicationName);
   const benchmarkParent = [...displayPath].reverse().find((entry) => entry.node_type === "benchmark" && bundle.runtime.getNode(entry.id));
   const publicationScope = { catalog: document.catalog_id, ...(benchmarkTitle && family ? { family } : {}) };
+  const benchmarkRules = stigBenchmarkFamily ? { catalog: document.catalog_id, family: stigBenchmarkFamily, browseAll: "true" } : null;
+  const publicationDestination = benchmarkParent
+    ? { view: "library-detail" as const, patch: { node: benchmarkParent.id } }
+    : { view: "catalog-detail" as const, patch: publicationScope };
   const actions = recordActionPolicy({
     catalogId: document.catalog_id, pageRole: presentation.page_role, hasItemId: Boolean(itemId),
     comparableEdgeCount: edges.filter(isComparisonCapableEdge).length,
@@ -254,6 +326,7 @@ export function ObjectDetailPage(props: {
     connectionCount: connectionGroups.reduce((total, group) => total + group.items.length, 0)
       + selectionSections.reduce((total: number, entry: { items: unknown[] }) => total + entry.items.length, 0),
   });
+  const atlasDestination = { view: "atlas-map" as const, patch: { node: node.id } };
   const canonicalRecordUrl = () => `${window.location.origin}${window.location.pathname}${serializeHashUrl(
     normalizeViewState("library-detail", { view: "library-detail", node: document.id }),
   )}`;
@@ -274,38 +347,47 @@ export function ObjectDetailPage(props: {
   };
 
   return (
-    <section className="detail-page record-template ca-record-page" data-page-role={presentation.page_role} data-record-content={state.node} data-record-commit={recordCommitToken(bundle.runtime)} data-record-context-ready={bundle.recordContextReady ? "true" : "false"} data-template="E">
-      <CanonicalBreadcrumb bundle={bundle} nodeId={node.id} recordLabel={recordHeading} />
+    <section
+      className="detail-page record-template ca-record-page"
+      data-dod-capability={isDoDCapability || undefined}
+      data-page-role={presentation.page_role}
+      data-record-commit={recordCommitToken(bundle.runtime)}
+      data-record-content={state.node}
+      data-record-context-ready={bundle.recordContextReady ? "true" : "false"}
+      data-template="E"
+    >
+      <CanonicalBreadcrumb
+        bundle={bundle}
+        nodeId={node.id}
+        onNavigate={onNavigate}
+        publication={catalog ? publicationDestination : undefined}
+        recordLabel={recordHeading}
+      />
       <div className="record-template-grid ca-record-layout">
         <header className={`record-title-block${identityPresentation.stableIdIsGenerated ? " record-title-block--generated" : ""}`}
           data-route-primary-header="true" data-route-primary-copy="true">
           <div className="ca-record-heading">
             <h1><AcronymText>{recordHeading}</AcronymText></h1>
-            {publishedName ? <p className="record-official-name"><AcronymText>{publishedName}</AcronymText></p> : null}
+            {publishedName && !isDoDCapability ? <p className="record-official-name"><AcronymText>{publishedName}</AcronymText></p> : null}
             {identityPresentation.stableIdIsGenerated ? <p className="record-identity-context"><AcronymText>{identityPresentation.context}</AcronymText></p> : null}
             {lifecycleStatus !== "active" ? <p className="record-identity-context" data-record-lifecycle={lifecycleStatus}>
               <Badge tone="warning">{displayNameFor("lifecycle_status", lifecycleStatus)}</Badge>
             </p> : null}
           </div>
           <TaxonomyContext onNavigate={onNavigate} showProvenance={false} tags={governedTaxonomyTags} />
-          <div className="record-title-actions" data-route-primary-support="true">
-            {officialSource.url ? <ButtonLink className="normal-case font-medium tracking-normal" href={officialSource.url} rel="noopener noreferrer" target="_blank" variant="primary">
-              {claimOrigin === "atlas_editorial" ? "View Atlas source" : officialSourceActionLabel(officialSource)}
-            </ButtonLink> : null}
-            {actions.atlas.header ? <AppLink className="normal-case font-medium tracking-normal" onNavigate={onNavigate} patch={{ node: node.id }} variant="secondary" view="atlas-map">See connections</AppLink> : null}
-            <details className="record-actions-menu" onKeyDown={(event) => {
-              if (event.key !== "Escape" || !event.currentTarget.open) return;
-              event.preventDefault(); event.currentTarget.open = false;
-              event.currentTarget.querySelector<HTMLElement>("summary")?.focus();
-            }}>
-              <summary>More actions</summary>
-              <div className="record-actions-popover">
-                {actions.compare ? <AppLink onNavigate={onNavigate} patch={{ crosswalk: "relationships", intent: "item-mapping", items: document.item_id, source: document.catalog_id }} variant="secondary" view="matrix">Compare frameworks</AppLink> : null}
-                {actions.templateFramework ? <AppLink onNavigate={onNavigate} patch={{ framework: actions.templateFramework }} variant="secondary" view="templates">Choose a template</AppLink> : null}
-                <Button onClick={() => { void copyText(canonicalRecordUrl()); }} type="button" variant="secondary">Copy link</Button>
-              </div>
-            </details>
-          </div>
+          <RecordTitleActions getUrl={canonicalRecordUrl} key={document.id}
+            primary={<>
+              {officialSource.url ? <ButtonLink className="normal-case font-medium tracking-normal" href={officialSource.url} rel="noopener noreferrer" target="_blank" variant="primary">
+                {claimOrigin === "atlas_editorial" ? "View Atlas source" : officialSourceActionLabel(officialSource)}
+              </ButtonLink> : null}
+              {benchmarkRules ? <AppLink onNavigate={onNavigate} patch={benchmarkRules} variant="secondary" view="catalog-detail">Search benchmark rules</AppLink> : null}
+              {actions.atlas.header ? <AppLink className="normal-case font-medium tracking-normal" onNavigate={onNavigate} variant="secondary" {...atlasDestination}>See connections</AppLink> : null}
+            </>}
+            secondary={actions.compare || actions.templateFramework ? <>
+              {actions.compare ? <AppLink onNavigate={onNavigate} patch={{ crosswalk: "relationships", intent: "item-mapping", items: document.item_id, source: document.catalog_id }} variant="secondary" view="matrix">Compare this record</AppLink> : null}
+              {actions.templateFramework ? <AppLink onNavigate={onNavigate} patch={{ framework: actions.templateFramework }} variant="secondary" view="templates">Choose a template</AppLink> : null}
+            </> : null}
+          />
         </header>
 
         <article className="record-template-main">
@@ -320,10 +402,6 @@ export function ObjectDetailPage(props: {
             <section className="record-context-note" aria-labelledby="cci-context-heading">
               <h2 id="cci-context-heading">Start here</h2>
               <p>CCI records deliberately publish a concise requirement, not an implementation procedure. Read the official requirement below, then use its evidence-backed related records to find the applicable STIG, SRG, or control material.</p>
-              <div className="card-actions">
-                <AppLink onNavigate={onNavigate} patch={{ node: node.id }} variant="secondary" view="atlas-map">Explore connections</AppLink>
-                {actions.compare ? <AppLink onNavigate={onNavigate} patch={{ crosswalk: "relationships", intent: "item-mapping", items: document.item_id, source: document.catalog_id }} variant="secondary" view="matrix">Compare this CCI</AppLink> : null}
-              </div>
             </section>
           ) : null}
           {isTechnicalRule && overviewFields.length ? <div id="section-overview">
@@ -334,7 +412,7 @@ export function ObjectDetailPage(props: {
             <h2>Source identity unavailable</h2><p>Can't confirm which publisher this came from, so it isn't shown as official yet.</p>
           </section> : missingSourceFields.length ? <section className="notice" data-record-source-error role="alert">
             <h2>Unable to load published text</h2><p>The published text for this record did not load.</p>
-          </section> : <RecordPublishedText claimOrigin={claimOrigin} metadata={sourceMetadata} sections={presentation.sections} />}
+          </section> : <RecordPublishedText claimOrigin={claimOrigin} metadata={sourceMetadata} onNavigate={onNavigate} sections={presentation.sections} />}
           {!missingSourceFields.length && !hasPublishedSectionContent ? <section className="record-source-absence" data-record-section="publisher-absence">
             <h2>Publisher description</h2><p>The publisher did not publish a separate description for this {sentenceCaseKind(kind)}.</p>
           </section> : null}
@@ -356,7 +434,7 @@ export function ObjectDetailPage(props: {
             <ul>{entry.items.slice(0, 25).map((target: any) => <li key={target.id}>
               <AppLink onNavigate={onNavigate} patch={{ node: target.id }} view="library-detail">{selectionItemLabel(target)}</AppLink>
             </li>)}</ul>
-            {entry.items.length > 25 ? <AppLink onNavigate={onNavigate} patch={{ node: node.id }} view="atlas-map">{`+${entry.items.length - 25} more — Explore in Atlas`}</AppLink> : null}
+            {entry.items.length > 25 ? <p className="record-connections-overflow">{entry.items.length - 25} more in Atlas</p> : null}
           </section>)}
           {showChildInventory ? <section className="record-child-inventory" data-record-section="child-inventory" id="section-children">
             <div className="section-header"><div><h2>{childHeading}</h2><p>Objects published directly beneath this record.</p></div>
@@ -365,7 +443,7 @@ export function ObjectDetailPage(props: {
             <ul>{structuralChildren.slice(0, 25).map((child: any) => <li key={child.id}>
               <AppLink onNavigate={onNavigate} patch={{ node: child.id }} view="library-detail">{recordDisplayTitle(child)}</AppLink>
             </li>)}</ul>
-            {structuralChildren.length > 25 ? <AppLink onNavigate={onNavigate} patch={{ node: node.id }} view="atlas-map">Browse all contents in Atlas</AppLink> : null}
+            {structuralChildren.length > 25 ? <p className="record-connections-overflow">{structuralChildren.length - 25} more in Atlas</p> : null}
           </section> : null}
           {bundle.recordContextReady === false || (bundle.recordContextReady === undefined && bundle.sourcesReady === false) ? (
             <section className="record-connections" data-record-section="related-records" id="section-related-records">
@@ -373,16 +451,17 @@ export function ObjectDetailPage(props: {
               <p role="status">{props.contextUnavailable ? "The source information for related records did not load." : "Loading source information for related records."}</p>
             </section>
           ) : visibleConnectionGroups.length > 0 ? (
-            <section className="record-connections record-connections--related" data-record-section="related-records" id="section-related-records">
+            <section className="record-connections record-connections--related" data-record-return-id={node.id} data-record-section="related-records" id="section-related-records" key={node.id} ref={restoreRelatedRecord}>
               <div className="section-header"><div><h2>Related records</h2><p>Formal published links to other publications.</p></div><Badge tone="info">{visibleConnectionCount}</Badge></div>
               <div className="record-connection-groups">
                 {visibleConnectionGroups.map((group) => {
                   const sampleLimit = group.treatment === RELATIONSHIP_TREATMENTS.SUMMARIZE ? 3 : RECORD_GROUP_SAMPLE;
                   const sample = document.catalog_id !== "disa-cci" ? group.items.slice(0, sampleLimit) : group.items;
                   const overflow = group.items.length - sample.length;
+                  const groupTitle = `${group.label} · ${displayNameFor("relationship_type", group.relationshipType)} · ${group.items.length}`;
                   const content = (
                     <section data-relationship-treatment={group.treatment} key={`${group.catalogId}:${group.relationshipType}`}>
-                      <h3>{group.label} · {displayNameFor("relationship_type", group.relationshipType)} · {group.items.length}</h3>
+                      <h3>{groupTitle}</h3>
                       <ul>{sample.map((item) => {
                         const relatedIdentity = runtimeRecordIdentityFor(bundle, item.nodeId);
                         const sourceEvidence = item.sourceRefs.map((reference) => {
@@ -397,6 +476,9 @@ export function ObjectDetailPage(props: {
                         const sourceNames = [...new Set(sourceEvidence.map((reference) => reference.source))];
                         return <li data-record-connection-id={item.edgeId} key={item.edgeId}>
                           <AppLink aria-label={relatedIdentity.stableIdIsGenerated ? `Open ${relatedIdentity.accessibleName}` : undefined}
+                            onClick={(event) => {
+                              if (shouldInterceptAppLink(event)) rememberRelatedRecord(event.currentTarget, item.edgeId);
+                            }}
                             onNavigate={onNavigate} patch={{ node: item.nodeId }} view="library-detail">
                             <strong>{relatedIdentity.stableIdIsGenerated ? relatedIdentity.primary : item.itemId}</strong>
                             {relatedIdentity.stableIdIsGenerated && relatedIdentity.context ? ` — ${relatedIdentity.context}`
@@ -418,30 +500,57 @@ export function ObjectDetailPage(props: {
                           </details>
                         </li>;
                       })}</ul>
-                      {overflow > 0 ? <AppLink className="record-connections-overflow" onNavigate={onNavigate} patch={{ node: node.id }} view="atlas-map">+{overflow} more — Explore in Atlas</AppLink> : null}
+                      {overflow > 0 ? <p className="record-connections-overflow">{overflow} more in Atlas</p> : null}
                     </section>
                   );
-                  return group.treatment === RELATIONSHIP_TREATMENTS.COLLAPSE ? <details className="record-relationship-disclosure" key={`${group.catalogId}:${group.relationshipType}`}>
-                    <summary>{group.label} · {group.items.length}</summary>{content}
+                  return group.treatment === RELATIONSHIP_TREATMENTS.COLLAPSE ? <details className="record-relationship-disclosure" data-record-connection-group={`${group.catalogId}:${group.relationshipType}`} key={`${group.catalogId}:${group.relationshipType}`}>
+                    <summary>{groupTitle}</summary>{content}
                   </details> : content;
                 })}
               </div>
               {governedConnectionGroups.some((group) => group.treatment === RELATIONSHIP_TREATMENTS.ATLAS_ONLY) ? <p className="support-meta">Additional valid connections are available in Atlas.</p> : null}
-              <AppLink className="record-connections-explore" onNavigate={onNavigate} patch={{ node: node.id }} view="atlas-map">Explore all connections in Atlas</AppLink>
             </section>
           ) : null}
         </article>
 
-        <aside className="record-template-sidebar" data-displayed-trace={displayedTrace.map((entry) => entry.id).join(">")}>
+        <aside
+          className="record-template-sidebar"
+          data-displayed-trace={displayedTrace.map((entry) => entry.id).join(">")}
+          ref={sidebarRef}
+        >
+          <RecordRailSection icon={<IconBook2 size={20} />} id="in-this-publication" key={`${node.id}:publication`} title="In this publication">
+            <p className="record-rail-publication-name">{catalog ? publicationLabel : sourcePublicationName}</p>
+            <dl className="record-source-detail-facts">
+              {showsBenchmarkFacts && node.metadata?.benchmark_version
+                ? <div><dt>Version</dt><dd>{node.metadata.benchmark_version}</dd></div>
+                : source?.version ? <div><dt>Version</dt><dd>{source.version}</dd></div> : null}
+              <div><dt>Status</dt><dd>{sourceLifecycleDisplayName(source?.lifecycle_status)}</dd></div>
+            </dl>
+            {catalog ? (
+              <ul className="record-rail-nav-list">
+                {benchmarkParent ? <li><AppLink onNavigate={onNavigate} {...publicationDestination}>View publication</AppLink></li> : null}
+                {benchmarkRules ? null : <li><AppLink onNavigate={onNavigate} patch={{ ...publicationScope, browseAll: "true" }} view="catalog-detail">Browse all {catalogProfile.recordLabel || "records"}</AppLink></li>}
+              </ul>
+            ) : null}
+          </RecordRailSection>
+          {actions.atlas.rail ? <RecordRailSection accent icon={<IconBolt size={20} />} id="do-more" key={`${node.id}:actions`} title="Do more">
+            <ul className="record-rail-nav-list">
+              <li><AppLink onNavigate={onNavigate} {...atlasDestination}>View in Atlas</AppLink></li>
+            </ul>
+          </RecordRailSection> : null}
+          {exploreRelatedItems.length ? <RecordRailSection icon={<IconCompass size={20} />} id="explore-related" key={`${node.id}:explore`} title="Explore related">
+            <ul className="record-rail-nav-list">{exploreRelatedItems.map((item) => <li key={item.key}>
+              {item.href ? <RecordJumpButton targetId={item.href.slice(1)}>{item.label}</RecordJumpButton>
+                : <AppLink onNavigate={onNavigate} patch={item.patch} view="search">{item.label}</AppLink>}
+            </li>)}</ul>
+          </RecordRailSection> : null}
           <RecordRailSection icon={<IconInfoCircle size={20} />} id="about-this-record" key={`${node.id}:about`} title="About this record">
             <dl className="record-source-facts">
               <div><dt>Record type</dt><dd>{kind}</dd></div>
               {publisherName ? <div><dt>Publisher</dt><dd>{publisherName}</dd></div> : null}
-              {benchmarkTitle ? <div><dt>Benchmark</dt><dd>{benchmarkTitle}</dd></div> : null}
-              {showsBenchmarkFacts && node.metadata?.benchmark_version ? <div><dt>Version</dt><dd>{node.metadata.benchmark_version}</dd></div> : null}
+              {benchmarkRules && node.metadata?.publisher_item_id ? <div><dt>Benchmark ID</dt><dd>{node.metadata.publisher_item_id}</dd></div> : null}
               {showsBenchmarkFacts && !deferPublicationFacts && node.metadata?.benchmark_status_date ? <div><dt>Benchmark date</dt><dd>{formatSourceDate(node.metadata.benchmark_status_date)}</dd></div> : null}
-              {!deferPublicationFacts ? <div><dt>Publication</dt><dd>{sourcePublicationName}{source?.version ? ` · ${source.version}` : ""}</dd></div> : null}
-              <div><dt>Status</dt><dd>{sourceLifecycleDisplayName(source?.lifecycle_status)}</dd></div>
+              {!deferPublicationFacts ? <div><dt>Publication</dt><dd>{sourcePublicationName}</dd></div> : null}
               <div><dt>{sourceFreshness.label}</dt><dd>{sourceFreshness.dateTime ? <time dateTime={sourceFreshness.dateTime}>{sourceFreshness.value}</time> : sourceFreshness.value}</dd></div>
             </dl>
             {deferPublicationFacts ? (
@@ -455,39 +564,17 @@ export function ObjectDetailPage(props: {
               </details>
             ) : source?.id ? <AppLink onNavigate={onNavigate} patch={{ source: source.id }} view="sources">View source details</AppLink> : null}
             <TagExplanations tags={governedTaxonomyTags} />
+            {actions.atlas.rail ? (
+              <ul className="record-rail-nav-list">
+                <li><a href="https://github.com/rambulls/control-atlas/issues/new?template=report-broken-link.yml" rel="noopener noreferrer" target="_blank">Report an issue <IconExternalLink aria-hidden="true" size={13} /></a></li>
+              </ul>
+            ) : null}
           </RecordRailSection>
-          {catalog ? <RecordRailSection icon={<IconBook2 size={20} />} id="in-this-publication" key={`${node.id}:publication`} title="In this publication">
-            <p className="record-rail-publication-name">{publicationLabel}</p>
+          {!actions.atlas.rail ? <RecordRailSection accent icon={<IconBolt size={20} />} id="do-more" key={`${node.id}:maintenance`} title="Do more">
             <ul className="record-rail-nav-list">
-              <li>{benchmarkParent ? <AppLink onNavigate={onNavigate} patch={{ node: benchmarkParent.id }} view="library-detail">View publication</AppLink>
-                : <AppLink onNavigate={onNavigate} patch={publicationScope} view="catalog-detail">View publication</AppLink>}</li>
-              <li><AppLink onNavigate={onNavigate} patch={{ ...publicationScope, browseAll: "true" }} view="catalog-detail">Browse all {catalogProfile.recordLabel || "records"}</AppLink></li>
-            </ul>
-          </RecordRailSection> : null}
-          {exploreRelatedItems.length ? <RecordRailSection icon={<IconCompass size={20} />} id="explore-related" key={`${node.id}:explore`} title="Explore related">
-            <ul className="record-rail-nav-list">{exploreRelatedItems.map((item) => <li key={item.key}>
-              {item.href ? <RecordJumpButton targetId={item.href.slice(1)}>{item.label}</RecordJumpButton>
-                : <AppLink onNavigate={onNavigate} patch={item.patch} view="search">{item.label}</AppLink>}
-            </li>)}</ul>
-          </RecordRailSection> : null}
-          <RecordRailSection accent icon={<IconBolt size={20} />} id="do-more" key={`${node.id}:actions`} title="Do more">
-            <ul className="record-rail-nav-list">
-              <li><AppLink onNavigate={onNavigate} patch={{ node: node.id }} view="atlas-map">View in Atlas</AppLink></li>
-              {actions.compare ? <li><AppLink onNavigate={onNavigate} patch={{ crosswalk: "relationships", intent: "item-mapping", items: document.item_id, source: document.catalog_id }} view="matrix">Compare this record</AppLink></li> : null}
-              <li><button onClick={async () => {
-                try {
-                  await navigator.clipboard.writeText(canonicalRecordUrl());
-                  setShareStatus("copied");
-                  if (shareTimer.current) clearTimeout(shareTimer.current);
-                  shareTimer.current = setTimeout(() => setShareStatus("idle"), 1800);
-                } catch { setShareStatus("error"); }
-              }} type="button">{shareStatus === "copied" ? "Link copied" : "Share this record"}</button></li>
               <li><a href="https://github.com/rambulls/control-atlas/issues/new?template=report-broken-link.yml" rel="noopener noreferrer" target="_blank">Report an issue <IconExternalLink aria-hidden="true" size={13} /></a></li>
             </ul>
-            <span aria-live="polite" className={shareStatus === "error" ? "support-meta" : "visually-hidden"}>
-              {shareStatus === "copied" ? "Link copied" : shareStatus === "error" ? "Copy failed. Use your browser’s share menu." : ""}
-            </span>
-          </RecordRailSection>
+          </RecordRailSection> : null}
         </aside>
       </div>
     </section>

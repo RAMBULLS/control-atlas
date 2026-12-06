@@ -27,6 +27,69 @@ async function scene(page, extra = {}, width = 1440) {
 }
 const PATH = { atlasResearch: "path", atlasFrom: "disa-cci", atlasTo: "disa-stig" };
 
+test("RMF offers its first working file before inspector scrolling and restores the journey on Back", async ({ page }) => {
+  await open(page, "/#/atlas", 1366);
+  await page.setViewportSize({ width: 1366, height: 768 });
+  const topic = page.getByRole("button", { name: "RMF & ATO", exact: true });
+  await topic.press("Enter");
+  const card = page.getByRole("group", { name: "RMF & ATO", exact: true });
+  const build = card.getByRole("link", { name: "Build an authorization package", exact: true });
+  await expect(build).toBeInViewport();
+  await expect(build).toHaveCount(1);
+  await expect(card.getByRole("link", { name: "Compare SP 800-53 Rev. 5 and 800-53B" })).toHaveCount(1);
+  const atlasUrl = page.url();
+  expect(params(page).get("atlasJourney")).toBe("rmf");
+
+  await page.getByRole("button", { name: "Close details", exact: true }).focus();
+  await page.keyboard.press("Tab");
+  await expect(build).toBeFocused();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/#\/build\/tasks\/build-authorization-package/);
+  await expect(page.getByRole("heading", { name: "Build an authorization package", exact: true })).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(atlasUrl);
+  await expect(build).toBeInViewport();
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  const steps = card.getByRole("heading", { name: "RMF steps", exact: true });
+  await expect(steps).toBeVisible();
+  expect((await build.boundingBox()).y).toBeLessThan((await steps.boundingBox()).y);
+});
+
+test("Zero Trust publication labels and the Library action stay readable beside the open inspector", async ({ page }) => {
+  await open(page, "/#/atlas?atlasLimb=atlas:LIMB-ARCHITECTURE&atlasFramework=dod-zt&atlasJourney=zero-trust", 1366);
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await expect(page.locator("svg.terr")).toHaveAttribute("aria-busy", "false");
+  const inspector = page.getByRole("complementary", { name: "Details", exact: true });
+  await expect(inspector.getByRole("heading", { name: "DoD Zero Trust", exact: true })).toBeVisible();
+  const library = inspector.getByRole("link", { name: "Open in the Library", exact: true });
+  await expect(library).toBeInViewport();
+
+  const iot = page.locator('[data-landmark="nist-iot-cybersecurity"] .lm__name, [data-landmark="nist-iot-cybersecurity"] .lm__type');
+  const zt = page.locator('[data-landmark="nist-zt"] .lm__name, [data-landmark="nist-zt"] .lm__type');
+  const readBoxes = (locator) => locator.evaluateAll((labels) => labels.map((label) => {
+    const { top, right, bottom, left } = label.getBoundingClientRect();
+    return { top, right, bottom, left };
+  }));
+  await expect(iot).toHaveCount(2);
+  await expect(zt).toHaveCount(2);
+  const [first, second] = await Promise.all([readBoxes(iot), readBoxes(zt)]);
+  const panel = await inspector.boundingBox();
+  for (const a of first) {
+    for (const b of second) {
+      const overlap = a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+      expect(overlap, `${JSON.stringify(a)} overlaps ${JSON.stringify(b)}`).toBe(false);
+    }
+  }
+  expect(Math.max(...[...first, ...second].map((box) => box.right))).toBeLessThanOrEqual(panel.x);
+  const atlasUrl = page.url();
+  await library.click();
+  await expect(page).toHaveURL(/#\/library\/publication\/dod-zt/);
+  await page.goBack();
+  await expect(page).toHaveURL(atlasUrl);
+  await expect(library).toBeInViewport();
+});
+
 test("there is no clear-everything action anywhere, on desktop or phone", async ({ page }) => {
   await scene(page, PATH);
   await expect(page.getByRole("button", { name: /reset/i })).toHaveCount(0);

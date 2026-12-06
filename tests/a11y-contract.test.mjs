@@ -312,13 +312,16 @@ test("Compare modes are accessible tabs and About is a navigable article", () =>
   const aboutPage = readFileSync("src/ui/pages/AboutPage.tsx", "utf8");
   const primitives = readFileSync("src/ui/lib/pagePrimitives.tsx", "utf8");
 
-  assert.match(comparePage, /aria-label="Comparison mode" className="compare-mode-tabs" role="tablist"/);
-  assert.match(comparePage, /aria-selected=\{mode === entry\.id\}/);
-  assert.match(comparePage, /role="tab"/);
+  const modeTabs = readFileSync("src/ui/components/CompareModeTabs.tsx", "utf8");
+  assert.match(comparePage, /<CompareModeTabs\b/);
+  assert.match(modeTabs, /aria-label="Comparison mode"[^\n]+role="tablist"/);
+  assert.match(modeTabs, /aria-selected=\{mode === entry\.id\}/);
+  assert.match(modeTabs, /aria-describedby=\{outcomeId\}/);
+  assert.match(modeTabs, /role="tab"/);
   assert.doesNotMatch(comparePage, /className="intent-card intent-card-button"/);
   assert.match(aboutPage, /<article className="learn-article">/);
-  assert.match(aboutPage, /<h2>Trace federal cybersecurity requirements to their sources<\/h2>/);
-  assert.match(aboutPage, /<h2>Built in the open<\/h2>/);
+  assert.match(aboutPage, /<h2>\{ABOUT_SECTIONS\.purpose\.label\}<\/h2>/);
+  assert.match(aboutPage, /<h2>\{ABOUT_SECTIONS\.project\.label\}<\/h2>/);
   assert.match(aboutPage, /aria-label="On this page"/);
   assert.match(aboutPage, /PageJumpNav ariaLabel="Jump to About section"/);
   assert.match(primitives, /aria-labelledby=\{props\.headingLevel \? titleId : undefined\}/);

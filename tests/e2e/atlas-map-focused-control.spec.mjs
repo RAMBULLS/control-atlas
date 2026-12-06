@@ -31,6 +31,37 @@ test("focused Atlas opens straight to the record, not a structural page", async 
   expect(await overflow(page)).toBeLessThanOrEqual(0);
 });
 
+test("focused record map keeps its labels clear of the tools and inspector when resized or reopened", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/#/atlas/nist-800-53:AC-2");
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  const atlas = page.locator(".atl-map");
+  const details = atlas.locator(".atl-inspector");
+  const checkLabels = async () => {
+    await expect(details).toContainText("AC-2");
+    await expect.poll(() => atlas.evaluate((element) => {
+      const bounds = element.getBoundingClientRect();
+      const panel = element.querySelector(".atl-inspector")?.getBoundingClientRect();
+      const labels = Array.from(element.querySelectorAll("svg.terr text"));
+      return ["RISK", "ARCHITECTURE", "DISA STIG"].every((name) => {
+        const label = labels.find((candidate) => candidate.textContent === name);
+        const position = label?.getBoundingClientRect();
+        return Boolean(position && panel && position.top >= bounds.top && position.bottom <= bounds.bottom
+          && position.left >= bounds.left && position.right <= panel.left);
+      });
+    })).toBe(true);
+  };
+  await checkLabels();
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await checkLabels();
+  await details.getByRole("button", { name: "Close details" }).click();
+  await expect(details).toHaveCount(0);
+  await atlas.getByRole("button", { name: "Record AC-2", exact: true }).press("Enter");
+  await checkLabels();
+});
+
 test("List uses the same published set and exposes traceable source references", async ({ page }) => {
   await page.goto("/#/explore?node=nist-800-53%3AAC-2&relationshipView=list");
   await waitForAppReady(page);
@@ -48,6 +79,30 @@ test("List uses the same published set and exposes traceable source references",
     /Structure|Applicability|Correlation|Implementation|Assessment|Process|Cross-framework|Threat/,
   );
   await expect(table.locator("tbody tr").first()).toContainText(/From selected record|To selected record/);
+});
+
+test("AC-2 desktop list masks the map and gives connected items room and publication context", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/#/atlas/nist-800-53:AC-2?relationshipView=list");
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  const region = page.getByRole("region", { name: "All connections · AC-2" });
+  const table = region.getByRole("table", { name: "Relationship table" });
+  await expect(table).toBeVisible();
+  await expect(page.locator("svg.terr")).toHaveCount(0);
+  await expect(table.locator("tbody tr").nth(2)).toBeInViewport({ ratio: 1 });
+  const requirement = table.getByRole("link", { name: /^3\.1\.1 — / }).first();
+  await expect(requirement.locator("..")).toContainText(/800-171/);
+  await expect(region.getByLabel("Relationship", { exact: true })).toBeInViewport();
+  const evidence = table.locator("details.relationship-source-refs").filter({ has: page.locator("li") }).first();
+  await evidence.locator("summary").press("Enter");
+  await expect(evidence.locator("li").first()).toBeVisible();
+  await region.getByRole("button", { name: "Back to the map" }).press("Enter");
+  await expect(page).toHaveURL(/#\/atlas\/nist-800-53:AC-2$/);
+  const fullList = page.getByRole("link", { name: "Full connection list" });
+  await expect(fullList).toBeFocused();
+  await fullList.press("Enter");
+  await expect(region.getByRole("heading", { name: "All connections · AC-2" })).toBeFocused();
 });
 
 test("zero-published-edge records render an honest empty list", async ({ page }) => {

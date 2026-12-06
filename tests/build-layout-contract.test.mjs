@@ -39,6 +39,8 @@ test('control atlas source of truth builds through Vite into the staged static o
 
   assert.equal(packageJson.scripts['build:site'], 'node ./tools/build-static-site.mjs');
   assert.match(siteBuilder, /build-framework-data\.mjs/);
+  assert.match(siteBuilder, /loadPublishableTemplateRegistry\(join\(ROOT, "data"\)\);/);
+  assert.match(readFileSync('scripts/build-discovery-index.mjs', 'utf8'), /loadPublishableTemplateRegistry\(join\(ROOT, "data"\)\)/);
   assert.match(siteBuilder, /node_modules\/vite\/bin\/vite\.js/);
   assert.match(siteBuilder, /dist\/site/);
   assert.match(siteBuilder, /stagedGeneratedDataMatches/);

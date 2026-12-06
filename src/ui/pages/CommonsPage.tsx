@@ -128,6 +128,7 @@ export function CommonsPage(props: {
   const switchView = (viewMode: string) => update({ viewMode: viewMode === "map" ? "map" : "list" });
   const renderFacets = (scope: "desktop" | "mobile") => (
     <div className="workspace-facet-controls" data-facet-set="collection,type,owner">
+      {activeFilters.length ? <button className="workspace-clear-filters" onClick={() => update({ collection: "", owner: "", resourceType: "" })} type="button">Clear all filters</button> : null}
       <CheckboxFacet
         label="Collection"
         onChange={(collection) => update({ collection, showAll: collection ? "true" : state.showAll })}
@@ -157,7 +158,6 @@ export function CommonsPage(props: {
         options={owners.map((owner) => ({ label: owner, value: owner }))}
         value={state.owner}
       />
-      {activeFilters.length ? <button className="workspace-clear-filters" onClick={() => update({ collection: "", owner: "", resourceType: "" })} type="button">Clear all filters</button> : null}
     </div>
   );
 
@@ -188,18 +188,28 @@ export function CommonsPage(props: {
       ) : null}
       compareControl={(
         <button
-          aria-pressed={compareMode}
+          aria-controls={compareMode ? "resource-compare-selection" : undefined}
+          aria-expanded={compareMode}
           className={`resource-compare-toggle${compareMode ? " is-active" : ""}`}
           onClick={() => {
             setCompareMode((value) => !value);
             setSelectedResourceIds([]);
-            if (state.viewMode === "map") switchView("list");
+            if (!compareMode && state.viewMode === "map") switchView("list");
           }}
           type="button"
         >
-          <IconGitCompare aria-hidden="true" size={17} />Compare
+          <IconGitCompare aria-hidden="true" size={17} />
+          {compareMode ? "Cancel comparison" : "Compare resources"}
         </button>
       )}
+      compareTray={compareMode ? (
+        <div aria-label="Resource comparison selection" className="compare-tray" id="resource-compare-selection" role="region">
+          <div className="compare-tray__status">
+            <strong role="status">{selectedResources.length} selected</strong>
+            <span className="compare-tray__hint">Select at least two resources to compare their details.</span>
+          </div>
+        </div>
+      ) : null}
       facetLabel="Resource filters"
       headerAction={(
         <nav aria-label="Resource companions" className="resource-context-links">
@@ -226,7 +236,7 @@ export function CommonsPage(props: {
       resultsId="resources-results"
       searchLabel="Find resources"
       searchPlaceholder="Search by name, topic, or owner"
-      showResultBar={resultsVisible}
+      showResultBar={resultsVisible || compareMode}
       sortLabel="Sort Resource results"
       sortOptions={[
         { label: "Relevance", value: "relevance" },
@@ -302,6 +312,8 @@ export function CommonsPage(props: {
             {filtered.map((resource) => {
               const selected = selectedResourceIds.includes(resource.id);
               const summary = resourceSummaryPresentation(resource);
+              const accessNote = resource.resourceType === "restricted_service" ? resource.publicAccessNotes?.trim() : "";
+              const accessNoteId = accessNote ? `resource-access-${resource.id}` : undefined;
               return (
                 <li key={resource.id}>
                   <article
@@ -321,6 +333,7 @@ export function CommonsPage(props: {
                       </label>
                     ) : null}
                     <AppLink
+                      aria-describedby={accessNoteId}
                       aria-label={`Open ${resource.name}`}
                       className="workspace-result-row__link"
                       onNavigate={onNavigate}
@@ -348,6 +361,12 @@ export function CommonsPage(props: {
                           <span className="resource-summary-copy__label">{summary.label}</span>
                           <p className="workspace-result-row__snippet">{summary.text}</p>
                         </div>
+                        {accessNote ? (
+                          <div className="resource-result-access">
+                            <p id={accessNoteId}>{accessNote}</p>
+                            <span>Review access details</span>
+                          </div>
+                        ) : null}
                         {resourceAccessLabel(resource) || resource.maintenanceStatus ? <div className="workspace-result-row__signals">
                           {resourceAccessLabel(resource) ? <span>{resourceAccessLabel(resource)}</span> : null}
                           {resource.maintenanceStatus ? <span>{resourceFieldLabel(resource.maintenanceStatus)}</span> : null}

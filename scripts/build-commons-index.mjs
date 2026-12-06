@@ -116,6 +116,10 @@ const indexDocuments = dataset.resources.map((res) => {
     artifactTypes: res.artifactTypes || [],
     technologyScopes: res.technologyScopes || [],
     accessType: res.accessType,
+    publicAccessNotes: res.resourceType === "restricted_service" && res.claimEvidence?.some((claim) =>
+      claim.fieldPath === "/publicAccessNotes" && claim.reviewStatus === "reviewed" && claim.evidenceRefs?.length)
+      ? res.publicAccessNotes
+      : undefined,
     costType: res.costType,
     maintenanceStatus: res.maintenanceStatus,
     lastCheckedAt: res.lastCheckedAt,

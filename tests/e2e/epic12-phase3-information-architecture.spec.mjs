@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { attachPageDiagnostics, clickAtlasPublication, gotoApp, waitForAppReady, expectVisibleWithDiagnostics } from "./support.mjs";
+import { attachPageDiagnostics, clickAtlasPublication, dismissOnboarding, gotoApp, waitForAppReady, expectVisibleWithDiagnostics } from "./support.mjs";
 
 const NAV = [
   { label: "Atlas", path: "/atlas", placement: "primary" },
@@ -264,6 +264,67 @@ test("DISA STIG publication entry points preserve the benchmark layer above V-ID
   await expect(rules.first()).toBeVisible({ timeout: 60_000 });
   expect(await rules.count()).toBeGreaterThan(0);
   await expect(rules.first().locator("strong")).toHaveText(/^V-\d+$/);
+});
+
+test("the STIG benchmark search remains usable deep in the list and Back restores that benchmark", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await gotoApp(page, "/#/library/publication/disa-stig");
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  const rows = page.locator('[data-published-tier="benchmark"]');
+  await expect(rows.first()).toBeVisible();
+  const count = await rows.count();
+  await expect(page.getByRole("heading", { name: "STIG benchmarks" })).toBeVisible();
+  await expect(page.getByText(`${count} benchmarks`, { exact: true })).toBeVisible();
+  const benchmark = rows.nth(Math.floor(count / 2));
+  await expect(benchmark.locator("small")).toHaveCount(0);
+  await benchmark.scrollIntoViewIfNeeded();
+  const browseY = await page.evaluate(() => globalThis.scrollY);
+  expect(browseY).toBeGreaterThan(1000);
+  const box = page.getByRole("searchbox", { name: "Search DISA STIG benchmarks" });
+  await expect(box).toBeInViewport({ ratio: 1 });
+  await box.focus();
+  await expect(box).toBeFocused();
+  await expect(benchmark).toContainText(/\d+ STIG rules/);
+  await benchmark.press("Enter");
+  await expect(page).toHaveURL(/[?&]family=/);
+  await expect(page.locator(".catalog-record-title").first()).toBeVisible({ timeout: 30_000 });
+
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/library\/publication\/disa-stig$/);
+  await expect(benchmark).toBeInViewport();
+  await expect.poll(() => page.evaluate((y) => Math.abs(globalThis.scrollY - y), browseY)).toBeLessThanOrEqual(32);
+});
+
+test("the STIG benchmark index recognizes product aliases and opens their rules", async ({ page }) => {
+  await gotoApp(page, "/#/library/publication/disa-stig");
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  const rows = page.locator('[data-published-tier="benchmark"]');
+  const search = page.getByRole("searchbox", { name: "Search DISA STIG benchmarks" });
+  const searchNames = async (query) => {
+    await search.fill(query);
+    await search.press("Enter");
+    await expect.poll(() => new URLSearchParams(new URL(page.url()).hash.split("?")[1]).get("q")).toBe(query);
+    await expect(rows.first()).toBeVisible();
+    return rows.locator("strong").allTextContents();
+  };
+
+  for (const [name, alias] of [
+    ["Windows 11", "Windows 11 STIG"],
+    ["Windows Server 2022", "Windows Server 2022 STIG"],
+    ["Red Hat Enterprise Linux 9", "RHEL 9 STIG"],
+  ]) {
+    expect(await searchNames(alias)).toEqual(await searchNames(name));
+  }
+  await searchNames("RHEL 9");
+  const benchmark = rows.filter({ hasText: /Red Hat Enterprise Linux 9\b/i }).first();
+  await benchmark.press("Enter");
+  await expect(page).toHaveURL(/[?&]family=/);
+  await expect(page.locator(".catalog-record-title").first()).toBeVisible({ timeout: 30_000 });
+  await page.goBack();
+  await expect(search).toHaveValue("RHEL 9");
+  await expect(benchmark).toBeVisible();
 });
 
 test("Phase 3 record actions and global footer expose the required hierarchy", async ({ page }) => {

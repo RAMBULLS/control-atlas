@@ -261,9 +261,10 @@ export function recordIdentityPresentationFor(input: {
   // the publisher's title. Baselines are keyed HIGH / LOW / MODERATE and titled
   // "High Impact Baseline"; stripping the key left every baseline as
   // "Impact Baseline".
-  const primary = publisherItemId
+  const isStigBenchmark = input.catalogId === "disa-stig" && input.objectType === "benchmark";
+  const primary = publisherItemId && !isStigBenchmark
     ? formatRecordTitle(publisherItemId, input.title)
-    : input.title.trim() || stableId;
+    : input.title.trim() || publisherItemId || stableId;
   const recordType = displayNameFor("object_type", input.objectType);
   const publication = input.publicationName?.trim() || input.catalogId;
   const context = [recordType, publication].filter(Boolean).join(" · ");

@@ -22,8 +22,9 @@ import {
   resourceTypeLabel,
 } from "../lib/resourceBrands.mjs";
 import { searchResourceDocuments } from "../lib/resourceSearch.mjs";
+import { publicationSearchDestination, searchDestinationFor, searchPublicationDestinations } from "../lib/searchDestinations.mjs";
 import type { RuntimeBundle } from "../lib/runtimeLoader";
-import { AppLink, type AppNavigate } from "./AppLink";
+import { AppLink, shouldInterceptAppLink, type AppNavigate } from "./AppLink";
 
 type SearchOverlayProps = {
   bundle: RuntimeBundle | null;
@@ -57,16 +58,31 @@ export function SearchOverlay(props: SearchOverlayProps) {
         communityResults: [],
         guideResults: [],
         sourceResults: [],
+        publicationResults: [],
+        workTemplate: null,
+        workResource: undefined,
+        directRecord: null,
+        matchingTags: [],
       };
     }
-    const libraryResults = bundle.runtime.searchLibrary(query.trim()).slice(0, 8);
+    const directRecord = bundle.librarySearchReady ? bundle.runtime.findUniqueLibraryIdentifier(query) : null;
+    const publicationResults = searchPublicationDestinations(query, bundle.runtime.getCatalogs(), bundle.runtime.getLibraryDocument);
+    const linkedRecords = new Set(publicationResults.map((publication) => publication.recordId));
+    const libraryResults = bundle.runtime.searchLibrary(query.trim())
+      .filter((document: any) => !linkedRecords.has(document.id))
+      .slice(0, 8);
+    const resourceDocuments = bundle.commonsSearchIndex?.documents || [];
+    const workDestination = searchDestinationFor(query, bundle.templateRegistry?.templates, resourceDocuments);
     const commonsResults = searchResourceDocuments(
-      bundle.commonsSearchIndex?.documents || [],
+      resourceDocuments,
       query,
       8,
     ).map((entry) => entry.document);
+    const workResource = workDestination?.kind === "resource"
+      ? resourceDocuments.find((document) => document.id === workDestination.id)
+      : undefined;
     const resourceResults = commonsResults
-      .filter((document) => document.resourceType !== "community_forum")
+      .filter((document) => document.resourceType !== "community_forum" && document.id !== workResource?.id)
       .slice(0, 4);
     const communityResults = commonsResults
       .filter((document) => document.resourceType === "community_forum")
@@ -96,15 +112,22 @@ export function SearchOverlay(props: SearchOverlayProps) {
 
     return {
       libraryResults,
-      resourceResults,
-      communityResults,
+      directRecord,
+      publicationResults,
+      resourceResults: directRecord ? [] : resourceResults,
+      communityResults: directRecord ? [] : communityResults,
       guideResults,
       sourceResults,
+      workTemplate: workDestination?.kind === "template" ? workDestination : null,
+      workResource,
       matchingTags,
     };
   }, [bundle, query]);
 
   const suggestions = useMemo(() => [
+    ...(results.workTemplate ? [{ id: results.workTemplate.id, kind: "template" }] : []),
+    ...(results.workResource ? [{ id: results.workResource.id, kind: "resource" }] : []),
+    ...results.publicationResults.map((publication) => ({ id: publication.id, kind: "publication" })),
     ...results.libraryResults.map((document: any) => ({ id: document.id, kind: "library" })),
     ...results.guideResults.map((guide) => ({ id: guide.id, kind: "guide" })),
     ...results.sourceResults.map((source: any) => ({ id: source.id, kind: "source" })),
@@ -133,6 +156,15 @@ export function SearchOverlay(props: SearchOverlayProps) {
   }
 
   function activateSuggestion(suggestion: { id: string; kind: string }) {
+    if (suggestion.kind === "publication") {
+      const publication = results.publicationResults.find((entry) => entry.id === suggestion.id);
+      if (publication) {
+        const destination = publicationSearchDestination(publication);
+        onOpenChange(false);
+        onNavigate(destination.view, destination.patch);
+      }
+      return;
+    }
     if (suggestion.kind === "library") {
       openResult(suggestion.id);
       return;
@@ -140,6 +172,11 @@ export function SearchOverlay(props: SearchOverlayProps) {
     if (suggestion.kind === "guide") {
       onOpenChange(false);
       onNavigate("patterns", { pattern: suggestion.id });
+      return;
+    }
+    if (suggestion.kind === "template") {
+      onOpenChange(false);
+      onNavigate("templates", { buildSection: "documents", query: query.trim(), templateType: suggestion.id }, true);
       return;
     }
     if (suggestion.kind === "source") {
@@ -161,10 +198,14 @@ export function SearchOverlay(props: SearchOverlayProps) {
       activateSuggestion(highlightedSuggestion);
       return;
     }
+    if (results.directRecord) {
+      openResult(results.directRecord.id);
+      return;
+    }
     // Enter must not discard known resource matches in favor of an empty
     // records-only page. Explicit Library and Resources links remain available.
     if (bundle?.librarySearchReady && results.libraryResults.length === 0
-      && (results.resourceResults.length > 0 || results.communityResults.length > 0)) {
+      && (results.workResource || results.resourceResults.length > 0 || results.communityResults.length > 0)) {
       onOpenChange(false);
       onNavigate("commons", { query: query.trim(), showAll: "true" }, true);
       return;
@@ -177,6 +218,9 @@ export function SearchOverlay(props: SearchOverlayProps) {
       (suggestion) => suggestion.kind === kind && suggestion.id === id,
     );
   }
+
+  const templateIndex = results.workTemplate ? suggestionIndex("template", results.workTemplate.id) : -1;
+  const workResourceIndex = results.workResource ? suggestionIndex("resource", results.workResource.id) : -1;
 
   return (
     <Dialog.Root onOpenChange={onOpenChange} open={open}>
@@ -264,12 +308,78 @@ export function SearchOverlay(props: SearchOverlayProps) {
                 <kbd>Ctrl</kbd><span>+</span><kbd>K</kbd> opens search from anywhere. <kbd>Esc</kbd> closes it.
               </p>
             </div>
-          ) : results.libraryResults.length === 0 && results.resourceResults.length === 0 && results.communityResults.length === 0 && results.guideResults.length === 0 && results.sourceResults.length === 0 && results.matchingTags.length === 0 ? (
+          ) : suggestions.length === 0 && results.matchingTags.length === 0 ? (
             <p className="field-hint">
               No records or resources match &quot;{query.trim()}&quot;.
             </p>
           ) : (
             <div className="search-overlay-results-container space-y-4">
+              {results.workTemplate || results.workResource ? (
+                <ul className="search-overlay-results">
+                  {results.workTemplate ? <li>
+                    <AppLink
+                      aria-label={results.workTemplate.label}
+                      className={`search-overlay-result${highlightedIndex === templateIndex ? " is-highlighted" : ""}`}
+                      id={`search-suggestion-${templateIndex}`}
+                      onClick={(event) => {
+                        if (shouldInterceptAppLink(event)) onOpenChange(false);
+                      }}
+                      onFocus={() => setHighlightedIndex(templateIndex)}
+                      onMouseEnter={() => setHighlightedIndex(templateIndex)}
+                      onNavigate={onNavigate}
+                      patch={{ buildSection: "documents", query: query.trim(), templateType: results.workTemplate.id }}
+                      view="templates"
+                    >
+                      <h3 className="search-overlay-result-title">{results.workTemplate.label}</h3>
+                      <span className="search-overlay-result-meta">Templates</span>
+                    </AppLink>
+                  </li> : null}
+                  {results.workResource ? <li>
+                    <AppLink
+                      aria-label={results.workResource.name}
+                      className={`search-overlay-result${highlightedIndex === workResourceIndex ? " is-highlighted" : ""}`}
+                      id={`search-suggestion-${workResourceIndex}`}
+                      onFocus={() => setHighlightedIndex(workResourceIndex)}
+                      onMouseEnter={() => setHighlightedIndex(workResourceIndex)}
+                      onNavigate={onNavigate}
+                      patch={{ id: results.workResource.id }}
+                      view="commons-detail"
+                    >
+                      <h3 className="search-overlay-result-title">{results.workResource.name}</h3>
+                      <span className="search-overlay-result-meta">
+                        {[resourceTypeLabel(results.workResource.resourceType), resourceAccessLabel(results.workResource)].filter(Boolean).join(" · ")}
+                      </span>
+                    </AppLink>
+                  </li> : null}
+                </ul>
+              ) : null}
+              {results.publicationResults.length > 0 ? (
+                <div>
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--ca-text-muted)] mb-2 px-3">
+                    Publications
+                  </div>
+                  <ul className="search-overlay-results">
+                    {results.publicationResults.map((publication) => {
+                      const index = suggestionIndex("publication", publication.id);
+                      return (
+                        <li key={publication.id}>
+                          <AppLink
+                            className={`search-overlay-result${highlightedIndex === index ? " is-highlighted" : ""}`}
+                            id={`search-suggestion-${index}`}
+                            onFocus={() => setHighlightedIndex(index)}
+                            onMouseEnter={() => setHighlightedIndex(index)}
+                            onNavigate={onNavigate}
+                            {...publicationSearchDestination(publication)}
+                          >
+                            <h3 className="search-overlay-result-title">{publication.recordId ? publication.name : catalogDisplayNameFor(publication.id, publication.name)}</h3>
+                            {!publication.recordId && (publication.family || publication.query) ? <span className="search-overlay-result-meta">{publication.family || publication.query}</span> : null}
+                          </AppLink>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                </div>
+              ) : null}
               {results.matchingTags.length > 0 ? (
                 <div>
                   <div className="text-[11px] font-bold uppercase tracking-wider text-[var(--ca-text-muted)] mb-2 px-3">
@@ -333,7 +443,7 @@ export function SearchOverlay(props: SearchOverlayProps) {
                             <span className="search-overlay-result-meta">
                               {identity.stableIdIsGenerated
                                 ? identity.context
-                                : `${publishedName ? `${publishedName} · ` : ""}${displayNameFor("object_type", document.object_type)}`}
+                                : [publishedName, publication, displayNameFor("object_type", document.object_type)].filter(Boolean).join(" · ")}
                             </span>
                             {searchPreviewText(document) ? <span className="search-overlay-result-summary">
                               <MarkedSearchText query={query} text={searchPreviewText(document)} />

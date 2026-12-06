@@ -18,6 +18,20 @@ test("Library area facets survive normalize, serialize, and parse", () => {
   assert.equal(parsed.area, "atlas:LIMB-ASSESSMENT");
 });
 
+test("Library publication grouping survives a copied Map link with its query and scope", () => {
+  const state = normalizeViewState("search", {
+    query: "phishing", sort: "identifier", kind: "requirements", viewMode: "map",
+    groupBy: "publication", publicationGroup: "disa-stig",
+  });
+  assert.equal(state.view, "search");
+  const parsed = parseViewState(serializeViewState(state));
+  assert.equal(parsed.view, "search");
+  for (const key of ["groupBy", "publicationGroup", "sort", "query", "kind", "viewMode"] as const) {
+    assert.equal(parsed[key], state[key]);
+  }
+  assert.equal(canonicalizeHashLocation("/library?q=phishing&group=publication&publicationGroup=disa-stig&view=map").requiresReplace, false);
+});
+
 test("Resources map view survives normalize, serialize, and parse", () => {
   const state = normalizeViewState("commons", {
     view: "commons",

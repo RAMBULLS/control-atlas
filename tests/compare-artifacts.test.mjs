@@ -23,6 +23,31 @@ test('Compare artifacts are deterministic and complete even across small chunk b
   assert.throws(() => buildComparisonArtifacts({ ...graph, evidence: [] }), /evidence missing/);
 });
 
+test('Compare artifacts retain a bounded publisher excerpt for number-only Rev. 2 requirements', () => {
+  const relationship = edge("171");
+  const [requirement] = JSON.parse(readFileSync("data/requirements-800-171-rev2.json", "utf8")).records;
+  const target = node(relationship.target_node_id, "nist-800-171-rev2");
+  Object.assign(target.metadata, {
+    item_id: requirement.id,
+    title: requirement.title,
+    description: requirement.description,
+  });
+  const comparison = buildComparisonArtifacts({
+    sources: [{ id: "publisher" }],
+    nodes: [node("a:1", "cmmc-2"), target],
+    edges: [relationship],
+    evidence: [{ id: relationship.evidence_ids[0], source_id: "publisher", locator: relationship.source_refs[0].locator }],
+  });
+  const manifest = JSON.parse(comparison.files.get(comparison.manifest["cmmc-2|nist-800-171-rev2"].path));
+  const [chunk] = manifest.chunks;
+  const compact = JSON.parse(comparison.files.get(chunk.path)).nodes.find((entry) => entry.id === target.id);
+  assert.equal(compact.metadata.title, requirement.title);
+  const excerpt = compact.metadata.comparison_excerpt;
+  assert.ok(excerpt.endsWith("…") && excerpt.length <= 120);
+  assert.ok(requirement.description.startsWith(excerpt.slice(0, -1)));
+  assert.equal(compact.metadata.description, undefined);
+});
+
 test('all generated Compare pairs reconcile to the admitted governed graph, including direction and evidence', () => {
   const generated = 'data/generated';
   const read = (path) => JSON.parse(readFileSync(`${generated}/${path}`, 'utf8'));

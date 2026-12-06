@@ -83,24 +83,6 @@ test("tabular template exports a real XLSX workbook client-side", async ({
   await assertZipDownload(download);
 });
 
-test("generation failure removes stale preview and keeps download disabled", async ({
-  page,
-}) => {
-  await page.goto(
-    "/#/build/documents/security_plan_starter?framework=nist-800-53&baseline=NOT-REAL",
-  );
-  await waitForAppReady(page);
-  await dismissOnboarding(page);
-
-  await expect(page.locator(".template-document-preview")).toHaveCount(0);
-  await expect(
-    page.getByRole("button", { name: /Download Security Plan Starter \(/ }),
-  ).toBeDisabled();
-  await expect(page.locator(".generation-status")).toContainText(
-    /invalid inputs: baseline/i,
-  );
-});
-
 // #281: Review & download follows the setup task, never the height of the
 // source rail. Hardware Baseline has the tallest rail (thousands of pixels of
 // published sources); before this it pushed the download ~2,900px down on

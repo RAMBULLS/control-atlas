@@ -57,6 +57,76 @@ test.beforeEach(async ({ page }) => {
   attachPageDiagnostics(page);
 });
 
+
+test("Compare explains each mode before selection and shows scope when a source is chosen", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await gotoApp(page, "/#/compare");
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  const modes = page.getByRole("tablist", { name: "Comparison mode" });
+  for (const [name, outcome] of [
+    ["Frameworks", "Explore published mappings across two frameworks."],
+    ["Implementation", "Compare published component support for controls."],
+    ["Specific item", "Trace published mappings from a single control, requirement, or rule."],
+    ["Baselines", "See which controls each baseline selects."],
+    ["Content & revisions", "See what was added, removed, or changed between editions."],
+  ]) {
+    const tab = modes.getByRole("tab", { name, exact: true });
+    await expect(tab).toHaveAccessibleDescription(outcome);
+    await expect(tab.getByText(outcome, { exact: true })).toBeVisible();
+  }
+  await assertViewportFits(page);
+
+  const scope = page.getByRole("complementary", { name: "Current scope" });
+  await expect(scope).toHaveCount(0);
+  await page.getByRole("button", { name: "SP 800-53 Rev. 5", exact: true }).click();
+  await expect(scope).toContainText("SP 800-53 Rev. 5");
+  await page.getByRole("button", { name: "Change source", exact: true }).click();
+  await expect(scope).toHaveCount(0);
+  await expect(page.getByRole("combobox", { name: /^Publication\b/ })).toHaveValue("");
+  await expect(modes.getByRole("tab", { name: "Frameworks", exact: true })).toHaveAttribute("aria-selected", "true");
+});
+
+test("CMMC Level 2 lists Rev. 2 requirements in natural order with publisher text", async ({ page }) => {
+  await gotoApp(page, "/#/compare/relationships?source=cmmc-2&target=nist-800-171-rev2&intent=frameworks&compareRun=true");
+  await waitForAppReady(page, { allowPartial: true });
+  await dismissOnboarding(page);
+  const row = page.getByRole("row").filter({ hasText: "Level 2" }).first();
+  const targets = row.locator(".target-mapping-item");
+  await expect(targets.nth(2)).toBeVisible();
+  await expect.poll(() => targets.evaluateAll((elements) =>
+    elements.slice(0, 3).map((element) => element.querySelector("strong")?.textContent),
+  )).toEqual(["3.1.1", "3.1.2", "3.1.3"]);
+  await expect(targets.first()).toContainText("Requires");
+  await expect(targets.first()).toContainText("Limit system access to authorized users");
+});
+
+test("published mapping headings meet the site header as readers scroll in either direction", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await gotoApp(page, "/#/compare/relationships?intent=frameworks&source=disa-stig&target=disa-cci&compareRun=true");
+  await waitForAppReady(page, { allowPartial: true });
+  await dismissOnboarding(page);
+  const table = page.getByRole("table", { name: "Published crosswalk mappings" });
+  const heading = table.getByRole("columnheader", { name: "From", exact: true });
+  const evidence = table.getByRole("row").nth(1).getByText(/^Evidence for .* mapping/);
+  await expect(heading).toBeVisible();
+  const originalTop = await table.evaluate((element) => element.getBoundingClientRect().top + globalThis.scrollY);
+
+  for (const evidenceOpen of [false, true]) {
+    if (evidenceOpen) {
+      await evidence.press("Enter");
+      await expect(evidence.locator("..")).toHaveAttribute("open", "");
+    }
+    for (const delta of [240, 160]) {
+      await page.evaluate((top) => globalThis.scrollTo({ top, behavior: "instant" }), originalTop + delta);
+      await expect.poll(async () => heading.evaluate((element) => {
+        const header = document.querySelector(".site-header");
+        return Math.abs(element.getBoundingClientRect().top - header.getBoundingClientRect().bottom);
+      })).toBeLessThanOrEqual(1);
+    }
+  }
+});
+
 test("published baseline selections reconcile, filter and export on desktop and mobile", async ({ page }, testInfo) => {
   test.setTimeout(120_000);
   const baselineRoute = "/#/compare/relationships?intent=baselines&source=nist-800-53b:MODERATE&target=fedramp-rev5:MODERATE&compareRun=true";

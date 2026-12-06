@@ -48,11 +48,17 @@ for (const viewport of [
     const task = page.locator(".compare-flow-task");
     const support = page.locator(".compare-flow-support");
     await expect(task).toBeInViewport();
+    await expect(support).toHaveCount(0);
+    await expectNoPageOverflow(page, `Compare setup at ${viewport.label}`);
+
+    await gotoApp(page, compareRoute);
+    await waitForAppReady(page);
+    await dismissOnboarding(page);
     if (viewport.width <= 900) {
       await support.scrollIntoViewIfNeeded();
     }
     await expect(support).toBeInViewport();
-    await expectNoPageOverflow(page, `Compare setup at ${viewport.label}`);
+    await expectNoPageOverflow(page, `Compare selected scope at ${viewport.label}`);
 
     const taskBox = await task.boundingBox();
     const supportBox = await support.boundingBox();
@@ -65,9 +71,6 @@ for (const viewport of [
       expect(taskBox.width).toBeGreaterThan(supportBox.width);
     }
 
-    await gotoApp(page, compareRoute);
-    await waitForAppReady(page);
-    await dismissOnboarding(page);
     await page.getByRole("button", { name: "Show published mappings" }).click();
 
     const table = page.getByRole("table", { name: "Published crosswalk mappings" });

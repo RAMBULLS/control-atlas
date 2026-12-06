@@ -10,6 +10,91 @@ async function open(page, route) {
 
 const resultCount = (page) => page.locator("#library-results .workspace-result-row").first();
 
+test("Library offers named work destinations for known searches without changing the query", async ({ page }) => {
+  for (const [query, label] of [
+    ["POA&M", "POA&M Working Register (Templates)"],
+    ["POAM", "POA&M Working Register (Templates)"],
+    ["evidence matrix", "Evidence Expectation Matrix (Templates)"],
+    ["how do I write a system security plan", "Security Plan Starter (Templates)"],
+    ["eMASS", "NISP eMASS (Resources)"],
+  ]) {
+    await open(page, `/#/library?q=${encodeURIComponent(query)}`);
+    const destination = page.getByRole("link", { name: label, exact: true });
+    await expect(destination).toBeVisible();
+    await destination.click();
+    await expect(page).toHaveURL(label.endsWith("(Templates)") ? /#\/build/ : /#\/resources\/service-dcsa-nisp-emass/);
+    await page.goBack();
+    expect(new URLSearchParams(new URL(page.url()).hash.split("?")[1]).get("q")).toBe(query);
+  }
+});
+
+test("global Search suggests the evidence matrix from Atlas", async ({ page }) => {
+  await open(page, "/#/atlas");
+  await page.getByRole("button", { name: "Open search" }).click();
+  const dialog = page.getByRole("dialog", { name: "Search Control Atlas" });
+  await dialog.getByRole("searchbox").fill("evidence matrix");
+  await dialog.getByRole("link", { name: "Evidence Expectation Matrix", exact: true }).click();
+  await expect(page).toHaveURL(/#\/build\/documents/);
+  expect(new URLSearchParams(new URL(page.url()).hash.split("?")[1]).get("q")).toBe("evidence matrix");
+});
+
+test("global Search opens a unique exact ID and keeps ambiguous controls as choices", async ({ page }) => {
+  await open(page, "/#/library");
+  await page.getByRole("button", { name: "Open search" }).click();
+  const dialog = page.getByRole("dialog", { name: "Search Control Atlas" });
+  const input = dialog.getByRole("searchbox");
+  await input.fill("V-253254");
+  await expect(dialog.getByRole("link", { name: /Open DISA Microsoft Windows 11 V-253254/ })).toBeVisible();
+  await expect(dialog.getByRole("link", { name: "Search Library records" })).toBeVisible();
+  await input.press("Enter");
+  await expect(page).toHaveURL(/#\/record\/disa-stig\/V-253254/);
+
+  await page.getByRole("button", { name: "Open search" }).click();
+  await input.fill("AC-2(1)");
+  await expect(dialog.locator('a[href^="#/record/nist-800-53/"]')).toHaveCount(1);
+  await expect(dialog.locator('a[href^="#/record/nist-800-53a/"]')).toHaveCount(1);
+  await input.press("Enter");
+  await expect(page).toHaveURL(/#\/library\?q=/);
+});
+
+test("Library publication choice survives the Map, a copied URL and Back from a record", async ({ page }) => {
+  await open(page, "/#/library?q=AC-2");
+  const groups = page.getByRole("navigation", { name: "Group results by publication" });
+  await groups.getByRole("button", { name: "Group by publication" }).click();
+  await expect(groups.getByRole("button", { name: /All results/ })).toBeVisible();
+  await expect(page).toHaveURL(/publicationGroup=nist-800-53/);
+  const listUrl = page.url();
+  const record = page.locator("#library-results a[href^='#/record/nist-800-53/']").first();
+  await expect(record).toBeVisible();
+  await record.press("Enter");
+  await page.goBack();
+  await expect(page).toHaveURL(listUrl);
+  await expect(record).toBeVisible();
+  await page.getByRole("button", { name: "Map", exact: true }).click();
+  await expect(page).toHaveURL(/view=map/);
+  await expect(page.locator(".workspace-result-count")).toContainText("matches mapped");
+  await page.reload();
+  await waitForAppReady(page);
+  await page.getByRole("button", { name: "List", exact: true }).click();
+  await expect(page).toHaveURL(listUrl);
+  await expect(groups.getByRole("button", { pressed: true, name: /^SP 800-53 Rev\. 5 [\d,]+$/ })).toHaveCount(1);
+});
+
+test("Library keeps the chosen publication when another filter makes the scope empty", async ({ page }) => {
+  await open(page, "/#/library?q=AC-2&kind=process-methods&group=publication&publicationGroup=nist-800-53");
+  await expect(page.getByRole("heading", { name: "Nothing matches these filters." })).toBeVisible();
+  await expect(page.locator("#library-results .workspace-result-row")).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Group results by publication" })
+    .getByRole("button", { pressed: true, name: /^SP 800-53 Rev\. 5 0$/ })).toBeVisible();
+
+  await page.getByRole("button", { name: "Remove SP 800-53 Rev. 5 filter", exact: true }).click();
+  await expect(page.locator("#library-results a[href^='#/record/nist-800-53a/']")).toBeVisible();
+  const params = new URLSearchParams(new URL(page.url()).hash.split("?")[1]);
+  expect(params.get("q")).toBe("AC-2");
+  expect(params.get("kind")).toBe("process-methods");
+  expect(params.has("publicationGroup")).toBe(false);
+});
+
 test("Library waits for its own index instead of announcing a previous route's results", async ({ page }) => {
   await open(page, "/#/record/nist-800-53/AC-2");
   let held = false;
@@ -101,6 +186,39 @@ test("Library: a search that is empty only because of filters says what removing
   await expect(page.getByRole("heading", { name: "Nothing matches these filters." })).toBeVisible({ timeout: 60000 });
   await expect(page.locator(".empty-state")).toContainText(/Without the filters, this search has [\d,]+ results?\./);
   await expect(page.getByRole("button", { name: "Clear filters" })).toBeVisible();
+});
+
+test("Library distinguishes Area inventory totals from STIG matches while applying and clearing a filter", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await open(page, "/#/library?q=STIG");
+  const summary = page.locator(".workspace-result-count");
+  await expect(summary).toHaveText(/^[\d,]+ matches/);
+  const unfiltered = await summary.innerText();
+  const areaSelector = '.workspace-checkbox-facet:has(fieldset[aria-label="Area"])';
+  const area = page.locator(areaSelector);
+  await area.locator("summary").press("Enter");
+  const areaOptions = area.getByRole("group", { name: "Area" });
+  await expect(areaOptions.getByText("Record totals across the Library")).toBeVisible();
+  const implementation = areaOptions.getByRole("checkbox", { name: "Implementation", exact: true });
+  await expect(implementation).toHaveAccessibleDescription(/^[\d,]+ records across the Library$/);
+  await implementation.press("Space");
+  await expect(implementation).toBeChecked();
+  await expect(page.getByRole("button", { name: "Remove Implementation filter" })).toBeVisible();
+  expect(new URLSearchParams(new URL(page.url()).hash.split("?")[1]).get("area")).toBe("atlas:LIMB-IMPLEMENTATION");
+  await expect(resultCount(page)).toBeVisible();
+  await expect(areaOptions.getByText("Record totals across the Library")).toBeVisible();
+  await page.getByRole("button", { name: "Remove Implementation filter" }).click();
+  await expect(page.getByRole("button", { name: "Remove Implementation filter" })).toHaveCount(0);
+  await expect(summary).toHaveText(unfiltered);
+  expect(new URLSearchParams(new URL(page.url()).hash.split("?")[1]).get("q")).toBe("STIG");
+
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.getByRole("button", { name: "Filters", exact: true }).click();
+  const mobileArea = page.locator(".workspace-filter-sheet").locator(areaSelector);
+  await mobileArea.locator("summary").press("Enter");
+  await expect(mobileArea.getByText("Record totals across the Library")).toBeVisible();
+  await expect(mobileArea.getByRole("checkbox", { name: "Implementation", exact: true }))
+    .toHaveAccessibleDescription(/^[\d,]+ records across the Library$/);
 });
 
 test("Library: a genuine zero stays honest and offers no invented suggestions", async ({ page }) => {

@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import commonsDataset from "../../data/commons-resource-dataset.json" with { type: "json" };
 
-import { attachPageDiagnostics, gotoApp, waitForAppReady } from "./support.mjs";
+import { attachPageDiagnostics, dismissOnboarding, gotoApp, waitForAppReady } from "./support.mjs";
 
 function supplyChainMatchCount() {
   const root = existsSync(join(process.cwd(), "dist", "site", "data", "generated"))
@@ -160,10 +160,10 @@ test("WS3 Resources shares Template C with real list, map, and comparison modes"
   await expect(map.locator('[data-map-node-id]')).toHaveCount(75);
   await expect(page.locator(".workspace-result-count")).toHaveText(`${resourceCount.toLocaleString("en-US")} results · mapping 75`);
   await workspace.getByRole("button", { name: "List", exact: true }).click();
-  const compare = workspace.getByRole("button", { name: "Compare", exact: true });
+  const compare = workspace.getByRole("button", { name: "Compare resources", exact: true });
   await expect(compare).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await compare.click();
-  await expect(compare).toHaveAttribute("aria-pressed", "true");
+  await expect(workspace.getByRole("button", { name: "Cancel comparison", exact: true })).toHaveAttribute("aria-expanded", "true");
   const selectors = page.getByRole("checkbox", { name: /^Select .* for comparison$/ });
   await selectors.nth(0).check();
   await selectors.nth(1).check();
@@ -171,6 +171,64 @@ test("WS3 Resources shares Template C with real list, map, and comparison modes"
   await expect(page.getByRole("table")).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
   expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth - globalThis.document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+});
+
+test("Resource comparison counts selections and cancel keeps the eMASS search", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await gotoApp(page, "/#/resources?q=eMASS");
+  await waitForAppReady(page, { allowPartial: true });
+  await dismissOnboarding(page);
+  const results = page.locator('[data-result-class="resource"]');
+  await expect(results.first()).toBeVisible();
+  const resultCount = await results.count();
+  const originalUrl = page.url();
+
+  await page.getByRole("button", { name: "Compare resources", exact: true }).click();
+  const tray = page.getByRole("region", { name: "Resource comparison selection" });
+  await expect(tray.getByRole("status")).toHaveText("0 selected");
+  const selectors = page.getByRole("checkbox", { name: /^Select .* for comparison$/ });
+  await selectors.first().check();
+  await expect(tray.getByRole("status")).toHaveText("1 selected");
+  await expect(page.getByRole("heading", { name: "Selected resources", level: 2 })).toHaveCount(0);
+  await page.getByRole("button", { name: "Cancel comparison", exact: true }).click();
+  await expect(tray).toBeHidden();
+  await expect(selectors).toHaveCount(0);
+  await expect(page).toHaveURL(originalUrl);
+  await expect(results).toHaveCount(resultCount);
+});
+
+test("eMASS results distinguish restricted service access from the developer client", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await gotoApp(page, "/#/resources?q=eMASS");
+  await waitForAppReady(page, { allowPartial: true });
+  await dismissOnboarding(page);
+
+  const resultsUrl = page.url();
+  const service = page.locator('[data-resource-id="service-dcsa-nisp-emass"]');
+  const tool = page.locator('[data-resource-id="tool-mitre-emass-client"]');
+  await expect(service).toContainText("Restricted service");
+  await expect(service).toContainText("Defense Counterintelligence and Security Agency");
+  await expect(service).toContainText("training and an approved account");
+  await expect(tool).toContainText("Open-source project");
+  await expect(tool.getByText("Review access details", { exact: true })).toHaveCount(0);
+  await expect(service.getByRole("link", { name: "Open NISP eMASS", exact: true })).toHaveAccessibleDescription(/training and an approved account/);
+
+  await service.getByText("Review access details", { exact: true }).click();
+  await expect(page.getByRole("heading", { name: "How to use or access", exact: true })).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(resultsUrl);
+  await expect(service).toBeVisible();
+
+  await page.getByRole("button", { name: "Map", exact: true }).click();
+  const map = page.getByRole("region", { name: "Map of Resource results", exact: true });
+  const serviceCollection = map.locator(".library-atlas-map__group").filter({ hasText: "Reciprocity and authorization reuse" });
+  const toolCollection = map.locator(".library-atlas-map__group").filter({ hasText: "Implementation and assessment tools" });
+  await expect(serviceCollection.locator('[data-map-node-id="service-dcsa-nisp-emass"]')).toBeVisible();
+  await expect(toolCollection.locator('[data-map-node-id="tool-mitre-emass-client"]')).toBeVisible();
+
+  await gotoApp(page, "/#/resources?q=MITRE+eMASS+client");
+  await waitForAppReady(page, { allowPartial: true });
+  await expect(page.locator('[data-result-class="resource"]').first()).toHaveAttribute("data-resource-id", "tool-mitre-emass-client");
 });
 
 test("WS3 Resource detail uses a knowledge-base reading sequence", async ({ page }) => {

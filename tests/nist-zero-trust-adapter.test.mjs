@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import { parseSp800207A, parseSp800207Core } from '../tools/importers/nist-zero-trust-adapter.mjs';
+import { parseNistBuildPage, parseSp800207A, parseSp800207Core } from '../tools/importers/nist-zero-trust-adapter.mjs';
 import { buildNistZeroTrustCatalog } from '../tools/importers/framework-adapters.mjs';
 import { assertPublisherVolume } from './helpers/publisher-volume.mjs';
 
@@ -79,4 +80,154 @@ test('NIST SP 1800-35 keeps the official collaborator roster distinct from mappi
   assert.ok(mappingContributors.every((record) => record.metadata.publisher_field === 'Collaborator'));
   assert.ok(catalog.records.filter((record) => record.type === 'zt_product_component')
     .every((record) => mappingContributors.some((contributor) => contributor.id === record.metadata.parent_id)));
+});
+
+test('NIST SP 1800-35 HTML parser preserves native table structure without altering canonical source fragments', () => {
+  const html = `
+    <article>
+      <h1>Synthetic Zero Trust Build<a class="headerlink" href="#top">#</a></h1>
+      <section id="technologies">
+        <h2>Technologies<a class="headerlink" href="#technologies">#</a></h2>
+        <p>Lead paragraph before table.</p>
+        <table>
+          <caption><p>Table 1 - Synthetic Products</p><a class="headerlink" href="#table-1">#</a></caption>
+          <thead>
+            <tr>
+              <th scope="col" rowspan="2"><p>Component</p></th>
+              <th scope="colgroup" colspan="2"><p>Implementation Details</p></th>
+            </tr>
+            <tr>
+              <th scope="col" colspan="1"><p>Product</p></th>
+              <th scope="col" rowspan="0"><p>Function</p></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row"><p>PE</p></th>
+              <td>
+                <p>Policy Engine A<br>
+Policy Engine B</p>
+                <p>Second paragraph wrapped
+ across lines.</p>
+              </td>
+              <td><p>   </p></td>
+            </tr>
+            <tr>
+              <th scope="invalid" colspan="bad"><p>PEP</p></th>
+              <td scope="col">
+                <p>Intro:</p>
+                <ul>
+                  <li>Gateway one</li>
+                  <li>Gateway two</li>
+                </ul>
+              </td>
+              <td></td>
+            </tr>
+          </tbody>
+        </table>
+        <ul>
+          <li>Ordinary list item one</li>
+          <li>Ordinary list item two</li>
+        </ul>
+        <pre>sudo zt-check --verify</pre>
+        <p>Trailing paragraph after table.</p>
+      </section>
+      <section id="no-thead-table">
+        <h2>Unheaded Table</h2>
+        <table>
+          <tbody>
+            <tr>
+              <td>Component</td>
+              <td>Product</td>
+            </tr>
+            <tr>
+              <th scope="row">PA</th>
+              <td>Controller</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+    </article>
+  `;
+  const url = 'https://example.test/build.html';
+  const pageId = 'nist-sp-1800-35-synthetic';
+  const parsed = parseNistBuildPage(html, pageId, url);
+  assert.equal(parsed.title, 'Synthetic Zero Trust Build');
+  assert.equal(parsed.sections.length, 2);
+
+  const technologies = parsed.sections[0];
+  assert.equal(technologies.id, 'technologies');
+  assert.deepEqual(technologies.structured_content, [
+    { type: 'paragraph', text: 'Lead paragraph before table.' },
+    {
+      type: 'table',
+      caption: 'Table 1 - Synthetic Products',
+      header_row_count: 2,
+      rows: [
+        [
+          { text: 'Component', header: true, scope: 'col', row_span: 2 },
+          { text: 'Implementation Details', header: true, scope: 'colgroup', col_span: 2 },
+        ],
+        [
+          { text: 'Product', header: true, scope: 'col' },
+          { text: 'Function', header: true, scope: 'col' },
+        ],
+        [
+          { text: 'PE', header: true, scope: 'row' },
+          { text: 'Policy Engine A\nPolicy Engine B\n\nSecond paragraph wrapped across lines.' },
+          { text: '' },
+        ],
+        [
+          { text: 'PEP', header: true },
+          { text: 'Intro:\n\nGateway one\nGateway two' },
+          { text: '' },
+        ],
+      ],
+    },
+    { type: 'unordered_list', items: ['Ordinary list item one', 'Ordinary list item two'] },
+    { type: 'code', text: 'sudo zt-check --verify' },
+    { type: 'paragraph', text: 'Trailing paragraph after table.' },
+  ]);
+
+  const expectedFragmentTexts = [
+    'Lead paragraph before table.',
+    'Table 1 - Synthetic Products',
+    'Component',
+    'Implementation Details',
+    'Product',
+    'Function',
+    'PE',
+    'Policy Engine A\n\nPolicy Engine B',
+    'Second paragraph wrapped\n across lines.',
+    'PEP',
+    'Intro:',
+    'Gateway one\nGateway two',
+    'Ordinary list item one\nOrdinary list item two',
+    'sudo zt-check --verify',
+    'Trailing paragraph after table.',
+  ];
+  assert.equal(technologies.source_fragments.length, expectedFragmentTexts.length);
+  expectedFragmentTexts.forEach((text, index) => {
+    const fragment = technologies.source_fragments[index];
+    assert.equal(fragment.source_key, pageId);
+    assert.equal(fragment.locator, `${url}#technologies:block-${index + 1}`);
+    assert.equal(fragment.text, text);
+    assert.equal(fragment.checksum, `sha256:${createHash('sha256').update(text).digest('hex')}`);
+    assert.equal(fragment.extraction_method, 'explicit-html-markup');
+  });
+
+  const unheaded = parsed.sections[1];
+  assert.equal(unheaded.id, 'no-thead-table');
+  assert.deepEqual(unheaded.structured_content, [
+    {
+      type: 'table',
+      rows: [
+        [{ text: 'Component' }, { text: 'Product' }],
+        [{ text: 'PA', header: true, scope: 'row' }, { text: 'Controller' }],
+      ],
+    },
+  ]);
+  assert.equal('caption' in unheaded.structured_content[0], false);
+  assert.equal('header_row_count' in unheaded.structured_content[0], false);
+  assert.deepEqual(unheaded.source_fragments, []);
 });

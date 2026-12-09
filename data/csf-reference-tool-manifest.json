@@ -1,8 +1,8 @@
 {
   "source": "https://csrc.nist.gov/extensions/nudp/services/json/csf/download?olirids=all",
-  "sha256": "sha256:b41f7d0d4015fdf6b556aa50cf6e9c2450a1c95e32de10cdb0b3167eb982fe1c",
-  "byte_length": 146546,
-  "retrieved_at": "2026-12-06T22:40:43.687Z",
+  "sha256": "sha256:a9467218cded100cb67a38bc2f9c860a3800345a8d5e3f40255afdaa44976f01",
+  "byte_length": 146544,
+  "retrieved_at": "2026-12-09T22:28:48.053Z",
   "reconciliation": {
     "functions": 6,
     "categories": 22,

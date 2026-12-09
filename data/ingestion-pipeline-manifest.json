@@ -13,8 +13,8 @@
     "reconcile",
     "publish"
   ],
-  "started_at": "2026-12-06T22:40:25.760Z",
-  "completed_at": "2026-12-06T22:46:00.141Z",
+  "started_at": "2026-12-09T22:28:33.110Z",
+  "completed_at": "2026-12-09T22:34:44.623Z",
   "status": "complete_with_quarantine",
   "failed_task": null,
   "results": [
@@ -30,7 +30,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 431,
+      "duration_ms": 407,
       "source_results": [
         {
           "source_id": "discover-nist-pages",
@@ -51,7 +51,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 11305,
+      "duration_ms": 9900,
       "source_results": [
         {
           "source_id": "discover-nist-structured-assets",
@@ -87,7 +87,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 2805,
+      "duration_ms": 1691,
       "source_results": [
         {
           "source_id": "observe-disa-sources",
@@ -109,7 +109,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 10801,
+      "duration_ms": 10386,
       "source_results": [
         {
           "source_id": "nist-800-53-rev5",
@@ -166,7 +166,7 @@
       ],
       "status": "quarantined",
       "attempts": 1,
-      "duration_ms": 649,
+      "duration_ms": 530,
       "source_results": [
         {
           "source_id": "fetch-fedramp-rules",
@@ -189,7 +189,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 2796,
+      "duration_ms": 2686,
       "source_results": [
         {
           "source_id": "fetch-nara-cui",
@@ -212,7 +212,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 16818,
+      "duration_ms": 49969,
       "source_results": [
         {
           "source_id": "fetch-olir-catalog",
@@ -235,7 +235,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 473,
+      "duration_ms": 476,
       "source_results": [
         {
           "source_id": "fetch-olir-mappings",
@@ -258,7 +258,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 3022,
+      "duration_ms": 1959,
       "source_results": [
         {
           "source_id": "fetch-ccis",
@@ -282,7 +282,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 39783,
+      "duration_ms": 39679,
       "source_results": [
         {
           "source_id": "fetch-disa-library",
@@ -306,7 +306,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 4540,
+      "duration_ms": 9332,
       "source_results": [
         {
           "source_id": "fetch-mitre",
@@ -330,7 +330,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 3052,
+      "duration_ms": 3401,
       "source_results": [
         {
           "source_id": "fetch-zero-trust-workbooks",
@@ -352,7 +352,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 4256,
+      "duration_ms": 4139,
       "source_results": [
         {
           "source_id": "fetch-nist-zero-trust",
@@ -376,7 +376,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 1987,
+      "duration_ms": 2036,
       "source_results": [
         {
           "source_id": "fetch-nist-structured-catalogs",
@@ -397,7 +397,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 553
+      "duration_ms": 560
     },
     {
       "task_id": "sync-zero-trust-registry",
@@ -415,7 +415,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 66
+      "duration_ms": 68
     },
     {
       "task_id": "sync-source-bundles",
@@ -429,7 +429,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 50
+      "duration_ms": 49
     },
     {
       "task_id": "migrate-source-truth-before-build",
@@ -445,7 +445,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 232
+      "duration_ms": 234
     },
     {
       "task_id": "sync-inventory-contracts",
@@ -460,7 +460,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 11280
+      "duration_ms": 11529
     },
     {
       "task_id": "hydrate-artifacts",
@@ -475,7 +475,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 39243,
+      "duration_ms": 42354,
       "source_results": [
         {
           "source_id": "artifact-nist-800-171-rev2",
@@ -946,7 +946,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 75866,
+      "duration_ms": 79123,
       "source_results": [
         {
           "source_id": "tool-grype-vulnerability-scanner",
@@ -1279,7 +1279,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 246
+      "duration_ms": 241
     },
     {
       "task_id": "reconcile-freshness",
@@ -1294,7 +1294,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 3824
+      "duration_ms": 3818
     },
     {
       "task_id": "build-taxonomy-registry",
@@ -1309,7 +1309,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 67
+      "duration_ms": 72
     },
     {
       "task_id": "build-framework-data",
@@ -1327,7 +1327,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 31951
+      "duration_ms": 31201
     },
     {
       "task_id": "build-source-inventory",
@@ -1343,7 +1343,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 13833
+      "duration_ms": 13891
     },
     {
       "task_id": "build-commons-index",
@@ -1360,7 +1360,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 196
+      "duration_ms": 183
     },
     {
       "task_id": "build-source-count-ledger",
@@ -1375,7 +1375,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 10830
+      "duration_ms": 10513
     },
     {
       "task_id": "check-data-size",
@@ -1389,7 +1389,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 1081
+      "duration_ms": 1097
     },
     {
       "task_id": "audit-coverage",
@@ -1403,7 +1403,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 2907
+      "duration_ms": 2943
     },
     {
       "task_id": "verify-discovery",
@@ -1417,7 +1417,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 181
+      "duration_ms": 170
     },
     {
       "task_id": "verify-manifests",
@@ -1433,7 +1433,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 9878
+      "duration_ms": 10069
     },
     {
       "task_id": "build-publication-identity-index",
@@ -1448,7 +1448,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 104
+      "duration_ms": 103
     },
     {
       "task_id": "build-publication-audit-report",
@@ -1463,7 +1463,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 73
+      "duration_ms": 71
     },
     {
       "task_id": "build-source-semantic-audit",
@@ -1478,7 +1478,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 1047
+      "duration_ms": 1043
     },
     {
       "task_id": "build-discovery-index",
@@ -1493,7 +1493,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 629
+      "duration_ms": 611
     },
     {
       "task_id": "verify-reference-relationships",
@@ -1508,7 +1508,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 5035
+      "duration_ms": 4616
     },
     {
       "task_id": "verify-completeness",
@@ -1538,7 +1538,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 5170
+      "duration_ms": 5017
     },
     {
       "task_id": "verify-resource-ingestion",
@@ -1555,7 +1555,7 @@
       ],
       "status": "complete",
       "attempts": 1,
-      "duration_ms": 108
+      "duration_ms": 87
     }
   ]
 }

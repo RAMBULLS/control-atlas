@@ -9243,8 +9243,8 @@
     "raw_identity_sha256": "sha256:6ca06c15edaca0311d22938bfd03ba705bcd9a7ca4c7ff75c659642c67ca54d1",
     "imported_identity_sha256": "sha256:6ceda3e66f0d8543a1682dc9fb8fd876c7f129436fad7e2063946f81299d85e1",
     "source_url": "https://csrc.nist.gov/extensions/nudp/services/json/csf/download?olirids=all",
-    "source_sha256": "sha256:b41f7d0d4015fdf6b556aa50cf6e9c2450a1c95e32de10cdb0b3167eb982fe1c",
-    "source_byte_length": 146546,
+    "source_sha256": "sha256:a9467218cded100cb67a38bc2f9c860a3800345a8d5e3f40255afdaa44976f01",
+    "source_byte_length": 146544,
     "publisher_version": "2.0"
   }
 }

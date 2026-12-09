@@ -2,8 +2,8 @@
   "schema_version": "1.0",
   "olir_id": 217,
   "source_artifact": "https://aamcyber.com/sdos/reference/sp-800-53/",
-  "sha256": "sha256:49bbb1c007fc785916755b37c64a163d2efd03ba9a6ea20ff4d22add6652cdaf",
-  "byte_length": 131088,
+  "sha256": "sha256:a6934a8974ef4a2972f810157b7366df09110aefa884afe6b554253e96197bf4",
+  "byte_length": 130726,
   "parser": "olir-html",
   "extraction_scope": "published_html_relationships",
   "relationships": [

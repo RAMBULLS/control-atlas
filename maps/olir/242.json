@@ -1,0 +1,2561 @@
+{
+  "schema_version": "1.0",
+  "olir_id": 242,
+  "source_artifact": "https://zenodo.org/records/23777315/files/OWASP-AISVS-v1.01-to-CSF-v2.0_1.0.0.xlsx?download=1",
+  "sha256": "sha256:07aa1e6f60608fd836179762e97b2f89f731e1e130e3e37331ae0fba40c2f122",
+  "byte_length": 63415,
+  "parser": "olir-xlsx",
+  "extraction_scope": "structured_artifact",
+  "relationships": [
+    {
+      "focal_id": "GV.SC-07",
+      "reference_id": "v1.01-C3.2.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Triggering security re-evaluation when a provider changes the model, version or routing is the AI-specific part of monitoring supplier products for risk-profile changes; without it GV.SC-07 is not met for provider-hosted models.",
+      "rationale": "The change originates at the supplier (GV.SC-07 Ex4). Precedent: SA-9, SR-6 -> GV.SC-07.",
+      "source_locator": "Relationships#row-36"
+    },
+    {
+      "focal_id": "ID.AM-02",
+      "reference_id": "v1.01-C3.1.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Maintaining a model registry of all deployed model artifacts and their origin is the AI-specific part of maintaining software inventories; without it ID.AM-02 is not met for deployed models.",
+      "rationale": "Precedent: NIST maps SP 800-53 CM-8 and PM-5 to ID.AM-02.",
+      "source_locator": "Relationships#row-43"
+    },
+    {
+      "focal_id": "ID.AM-02",
+      "reference_id": "v1.01-C3.5.4",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Registering fine-tuning checkpoints as distinct artifacts is one way to extend the inventory of software managed by the organization to intermediate model artifacts produced during fine-tuning.",
+      "rationale": "Precedent: NIST maps SP 800-53 CM-8 to ID.AM-02. 'example of': ID.AM-02 can be met for deployed models without registering every intermediate checkpoint.",
+      "source_locator": "Relationships#row-44"
+    },
+    {
+      "focal_id": "ID.AM-02",
+      "reference_id": "v1.01-C6.2.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Publishing a version-controlled, machine-readable AI BOM for every model artifact is one way to maintain an inventory of AI software and its components.",
+      "rationale": "The AI BOM inventories model artifacts and components first; dataset provenance is a part of it. Precedent: CM-8 -> ID.AM-02.",
+      "source_locator": "Relationships#row-45"
+    },
+    {
+      "focal_id": "ID.AM-02",
+      "reference_id": "v1.01-C6.2.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Automated AI BOM completeness checks are one way to keep the inventory of AI software components complete and accurate.",
+      "rationale": "Precedent: NIST maps SP 800-53 CM-8 to ID.AM-02.",
+      "source_locator": "Relationships#row-46"
+    },
+    {
+      "focal_id": "ID.AM-07",
+      "reference_id": "v1.01-C1.1.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Keeping an up-to-date inventory of every training-data source with origin, responsible party and processing history is the AI-specific part of maintaining data inventories with provenance and owner metadata; without it ID.AM-07 is not met for training data.",
+      "rationale": "Matches ID.AM-07 Ex4 (track provenance and data owner). Precedent: NIST maps SP 800-53 CM-12 and CM-13 to ID.AM-07.",
+      "source_locator": "Relationships#row-50"
+    },
+    {
+      "focal_id": "ID.AM-07",
+      "reference_id": "v1.01-C5.2.7",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Propagating data classification labels to embeddings, prompt caches and model outputs is one way to keep classification metadata attached to AI-derived instances of designated data types.",
+      "rationale": "Classification labels are homed at ID.AM-07 (Ex3). The relationship to PR.AA-05 is a prerequisite (precedes) relationship.",
+      "source_locator": "Relationships#row-51"
+    },
+    {
+      "focal_id": "ID.AM-07",
+      "reference_id": "v1.01-C6.2.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Listing datasets and data-origin statements in the AI BOM is one way to maintain data inventories with provenance metadata for the data behind each model.",
+      "rationale": "Matches ID.AM-07 Ex4 (track provenance). Precedent: NIST maps SP 800-53 CM-12 to ID.AM-07.",
+      "source_locator": "Relationships#row-52"
+    },
+    {
+      "focal_id": "ID.AM-07",
+      "reference_id": "v1.01-C12.5.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Recording the lineage of each training dataset and its components, including transformations, augmentations and merges, is one way to maintain detailed provenance metadata for training data.",
+      "rationale": "Matches ID.AM-07 Ex4 (track provenance). 'example of': source-level provenance and processing history are already required by v1.01-C1.1.2 (integral to); component-level lineage is a more detailed practice. No direct SP 800-53 precedent in NIST's CSF 2.0 informative references.",
+      "source_locator": "Relationships#row-53"
+    },
+    {
+      "focal_id": "ID.AM-07",
+      "reference_id": "v1.01-C12.5.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Recording labeling history is one way to maintain provenance metadata for training data, showing how each training label was produced or changed.",
+      "rationale": "Matches ID.AM-07 Ex4 (provenance). ML training labels are not the data-classification labels of Ex3.",
+      "source_locator": "Relationships#row-54"
+    },
+    {
+      "focal_id": "ID.AM-07",
+      "reference_id": "v1.01-C12.5.4",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Tagging every ingested document at write time with source, writer identity and timestamp is one way to maintain provenance and ownership metadata for knowledge-base data that feeds retrieval or memory.",
+      "rationale": "Matches ID.AM-07 Ex4 (provenance, data owner). 'example of': write-time tagging is one mechanism; provenance could also be kept in a separate ingestion record. No direct SP 800-53 precedent in NIST's CSF 2.0 informative references.",
+      "source_locator": "Relationships#row-55"
+    },
+    {
+      "focal_id": "ID.AM-08",
+      "reference_id": "v1.01-C1.1.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Restricting training data to the features and fields required for the model's stated purpose is one way to manage AI data across its life cycle with cybersecurity in mind, limiting sensitive data exposed to extraction or leakage.",
+      "rationale": "Precedent: NIST maps SP 800-53 SI-12 (incl. SI-12(1) limit PII elements) to ID.AM-08. Data minimization is one life-cycle practice among several.",
+      "source_locator": "Relationships#row-56"
+    },
+    {
+      "focal_id": "ID.AM-08",
+      "reference_id": "v1.01-C8.3.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Excluding expired vectors from retrieval results is the AI-specific part of enforcing data retention for vector memory; without it ID.AM-08 is not met for RAG indices.",
+      "rationale": "Precedent: NIST maps SP 800-53 SI-12 to ID.AM-08. The requirement states the result, not a mechanism, hence integral to.",
+      "source_locator": "Relationships#row-57"
+    },
+    {
+      "focal_id": "ID.AM-08",
+      "reference_id": "v1.01-C8.3.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "A memory reset capability is one way to dispose of AI memory content at revocation or tenant offboarding, managing that data through its life cycle.",
+      "rationale": "Precedent: NIST maps SP 800-53 SI-12 to ID.AM-08.",
+      "source_locator": "Relationships#row-58"
+    },
+    {
+      "focal_id": "ID.RA-01",
+      "reference_id": "v1.01-C1.3.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Evaluating models used in security-relevant decisions for bias patterns is one way to identify exploitable weaknesses, such as systematic blind spots attackers can use for evasion, in AI systems.",
+      "rationale": "Mixed purpose; only the security purpose (bias as an evasion weakness in security decisions) is mapped. Fairness aspects are outside CSF scope (see NIST AI RMF).",
+      "source_locator": "Relationships#row-60"
+    },
+    {
+      "focal_id": "ID.RA-01",
+      "reference_id": "v1.01-C2.2.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Evaluating prompt classification against unsupported, mixed and transliterated languages is one way to identify and validate a bypass weakness in the AI system's input screening controls.",
+      "rationale": "Mapped for the security purpose (language-based bypass of input controls); content-safety aspects are outside CSF scope.",
+      "source_locator": "Relationships#row-61"
+    },
+    {
+      "focal_id": "ID.RA-01",
+      "reference_id": "v1.01-C3.2.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Testing models' input validation and output sanitization before deployment is one way to identify vulnerabilities in organization-developed AI systems.",
+      "rationale": "Matches ID.RA-01 Ex3 (test organization-developed software). Precedent: NIST maps SP 800-53 SA-11(2) to ID.RA-01.",
+      "source_locator": "Relationships#row-62"
+    },
+    {
+      "focal_id": "ID.RA-01",
+      "reference_id": "v1.01-C11.1.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Evaluating models against known adversarial attack techniques for their modality is the AI-specific part of identifying vulnerabilities in assets; without it ID.RA-01 is not met for the model's attack surface.",
+      "rationale": "Matches ID.RA-01 Ex3 (test organization-developed software). Precedent: NIST maps SP 800-53 CA-8 and RA-5 to ID.RA-01.",
+      "source_locator": "Relationships#row-63"
+    },
+    {
+      "focal_id": "ID.RA-01",
+      "reference_id": "v1.01-C11.1.6",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Reporting adversarial evaluation results next to no-attack results for the same tasks and scoring is one way to validate and record AI model vulnerabilities, separating attack-induced failures from ordinary errors.",
+      "rationale": "Supports the 'validated and recorded' part of ID.RA-01.",
+      "source_locator": "Relationships#row-64"
+    },
+    {
+      "focal_id": "ID.RA-01",
+      "reference_id": "v1.01-C11.2.5",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Simulating membership-inference attacks to show attack accuracy does not exceed random guessing is one way to identify and validate a confidentiality vulnerability of the AI model.",
+      "rationale": "Precedent: NIST maps SP 800-53 CA-8 (penetration testing) to ID.RA-01.",
+      "source_locator": "Relationships#row-65"
+    },
+    {
+      "focal_id": "ID.RA-07",
+      "reference_id": "v1.01-C3.2.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Re-running the same test suite on a quantized model before deployment is one way to assess the risk impact of an AI model change, since quantization can weaken safeguards or hide backdoors.",
+      "rationale": "Prescribes a specific method (same suite on the compressed artifact); safety and alignment aspects are outside CSF scope. Precedent: NIST maps SP 800-53 CM-4 to ID.RA-07.",
+      "source_locator": "Relationships#row-71"
+    },
+    {
+      "focal_id": "ID.RA-07",
+      "reference_id": "v1.01-C3.2.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Assessing provider model, version or routing changes for security impact before continued use is the AI-specific part of assessing changes for risk impact; without it ID.RA-07 is not met for these changes.",
+      "rationale": "The requirement names no specific evaluation method. Precedent: NIST maps SP 800-53 CM-4 to ID.RA-07.",
+      "source_locator": "Relationships#row-72"
+    },
+    {
+      "focal_id": "ID.RA-07",
+      "reference_id": "v1.01-C3.3.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Rolling out model deployments in a controlled way with automated rollback triggers is one way to manage changes to production AI systems and to provide for rolling them back (ID.RA-07 Ex2).",
+      "rationale": "Precedent: NIST maps SP 800-53 CM-3 (configuration change control) to PR.PS-01 and ID.RA-07.",
+      "source_locator": "Relationships#row-73"
+    },
+    {
+      "focal_id": "ID.RA-07",
+      "reference_id": "v1.01-C10.4.8",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Re-approval of a changed MCP tool definition before use is one way to review and approve changes to third-party tools before they affect the AI system.",
+      "rationale": "Precedent: NIST maps SP 800-53 CM-3 and CM-4 to ID.RA-07.",
+      "source_locator": "Relationships#row-74"
+    },
+    {
+      "focal_id": "ID.RA-07",
+      "reference_id": "v1.01-C11.1.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Running a version-controlled alignment test suite, including jailbreak cases, on every model update or release is one way to assess model changes for security impact before they take effect.",
+      "rationale": "Mapped for the security purpose (jailbreak and policy-bypass regressions). Precedent: NIST maps SP 800-53 CM-4 (impact analyses) to ID.RA-07.",
+      "source_locator": "Relationships#row-75"
+    },
+    {
+      "focal_id": "ID.RA-07",
+      "reference_id": "v1.01-C12.5.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Generating audit records for every model change is the AI-specific part of recording and tracking changes; without it ID.RA-07 is not met for model artifacts. Immutability additionally protects the change history against tampering.",
+      "rationale": "The requirement targets the change history of models. Precedent: SP 800-53 CM-3 -> ID.RA-07.",
+      "source_locator": "Relationships#row-76"
+    },
+    {
+      "focal_id": "ID.RA-09",
+      "reference_id": "v1.01-C3.1.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Signing model artifacts by authorized entities is a prerequisite for assessing their authenticity and integrity before use; it is not itself the assessment.",
+      "rationale": "The assessment itself is covered by v1.01-C3.1.3. Precedent: NIST maps SP 800-53 SI-7 to ID.RA-09.",
+      "source_locator": "Relationships#row-78"
+    },
+    {
+      "focal_id": "ID.RA-09",
+      "reference_id": "v1.01-C3.1.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Verifying model signatures at deployment admission and on load is the AI-specific part of assessing software integrity and authenticity before use; without it ID.RA-09 is not met for deployed models.",
+      "rationale": "Precedent: NIST maps SP 800-53 SI-7 and SR-11 to ID.RA-09.",
+      "source_locator": "Relationships#row-79"
+    },
+    {
+      "focal_id": "ID.RA-09",
+      "reference_id": "v1.01-C3.5.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Verifying the integrity of reward and reference models before a training run is the AI-specific part of assessing software integrity before use; without it ID.RA-09 is not met for RLHF pipelines.",
+      "rationale": "Precedent: NIST maps SP 800-53 SI-7 and SA-10 to ID.RA-09.",
+      "source_locator": "Relationships#row-80"
+    },
+    {
+      "focal_id": "ID.RA-09",
+      "reference_id": "v1.01-C3.5.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Verifying each fine-tuning stage's output before the next stage consumes it is the AI-specific part of assessing software integrity before use; without it ID.RA-09 is not met for multi-stage pipelines.",
+      "rationale": "The requirement demands the assessment itself, without prescribing a technique. Precedent: SI-7, SA-10 -> ID.RA-09.",
+      "source_locator": "Relationships#row-81"
+    },
+    {
+      "focal_id": "ID.RA-09",
+      "reference_id": "v1.01-C4.1.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Attesting the execution environment before model loading is one way to assess the integrity of the hardware and software platform before an AI model is deployed on it.",
+      "rationale": "Precedent: NIST maps SP 800-53 SI-7 to ID.RA-09. Workload attestation is one specific technique, hence example of.",
+      "source_locator": "Relationships#row-82"
+    },
+    {
+      "focal_id": "ID.RA-09",
+      "reference_id": "v1.01-C4.2.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Verifying signed AI accelerator firmware through attestation at boot is one way to assess firmware integrity and authenticity before the accelerator is used.",
+      "rationale": "Integrity verification before use is the core of the requirement, version pinning is secondary. 'example of': boot-time attestation is one technique, consistent with v1.01-C4.1.3 and v1.01-C4.2.3. Precedent: NIST maps SP 800-53 SI-7 to ID.RA-09.",
+      "source_locator": "Relationships#row-83"
+    },
+    {
+      "focal_id": "ID.RA-09",
+      "reference_id": "v1.01-C4.2.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Validating AI accelerator integrity with hardware-based attestation before each workload is one way to assess hardware integrity before use.",
+      "rationale": "Precedent: NIST maps SP 800-53 SI-7 to ID.RA-09. Per-workload hardware attestation is a specific technique beyond boot-time checks, hence example of.",
+      "source_locator": "Relationships#row-84"
+    },
+    {
+      "focal_id": "ID.RA-09",
+      "reference_id": "v1.01-C4.3.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Validating signatures or checksums of models before loading on edge or mobile devices is the AI-specific part of assessing software integrity before use; without it ID.RA-09 is not met for on-device models.",
+      "rationale": "Precedent: NIST maps SP 800-53 SI-7 to ID.RA-09. Signing at packaging is the prerequisite contained in the same requirement.",
+      "source_locator": "Relationships#row-85"
+    },
+    {
+      "focal_id": "ID.RA-09",
+      "reference_id": "v1.01-C6.1.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Scanning models for malicious code before import is one way to assess the cybersecurity of acquired AI software before use, since serialized models can carry executable payloads.",
+      "rationale": "The scan is an assessment before use. Matches ID.RA-09 Ex1. 'example of': restricting model loading to serialization formats that cannot execute code (v1.01-C4.1.2) is an alternative. Precedent: NIST maps SP 800-53 SR-11 to ID.RA-09.",
+      "source_locator": "Relationships#row-86"
+    },
+    {
+      "focal_id": "ID.RA-09",
+      "reference_id": "v1.01-C6.1.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Ensuring every third-party model artifact can be integrity-verified is the AI-specific part of assessing acquired software integrity before use; without it ID.RA-09 is not met for third-party models.",
+      "rationale": "The requirement leaves the verification mechanism open, hence integral to. Precedent: SR-11, SI-7 -> ID.RA-09.",
+      "source_locator": "Relationships#row-87"
+    },
+    {
+      "focal_id": "ID.RA-09",
+      "reference_id": "v1.01-C6.1.4",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "A behavioral acceptance test suite run before promotion is one way to assess acquired models for hidden or malicious behavior before use, complementing integrity and code scanning.",
+      "rationale": "The section targets third-party models before use. Safety and alignment tests are outside CSF scope. Precedent: SA-11 -> ID.RA-09.",
+      "source_locator": "Relationships#row-88"
+    },
+    {
+      "focal_id": "ID.RA-09",
+      "reference_id": "v1.01-C6.2.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Signing AI BOMs is a prerequisite for assessing the authenticity and integrity of model components before use; it is not itself the assessment.",
+      "rationale": "Same pattern as model-artifact signing (v1.01-C3.1.2). Precedent: NIST maps SP 800-53 SI-7 to ID.RA-09.",
+      "source_locator": "Relationships#row-89"
+    },
+    {
+      "focal_id": "ID.RA-09",
+      "reference_id": "v1.01-C10.1.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Obtaining MCP components only from trusted sources and cryptographically verifying them is the AI-specific part of assessing software authenticity and integrity before use; without it ID.RA-09 is not met for MCP servers and tools.",
+      "rationale": "Precedent: NIST maps SP 800-53 SR-11 and SI-7 to ID.RA-09.",
+      "source_locator": "Relationships#row-90"
+    },
+    {
+      "focal_id": "PR.AA-01",
+      "reference_id": "v1.01-C9.2.9",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Keeping approval-signing key material and credentials outside the agent runtime is one key-management practice that protects the credentials of the approval service from misuse by the agent (Ex2).",
+      "rationale": "Precedent: IA-5 (authenticator management) -> PR.AA-01.",
+      "source_locator": "Relationships#row-99"
+    },
+    {
+      "focal_id": "PR.AA-01",
+      "reference_id": "v1.01-C9.4.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Giving each agent instance a unique cryptographic identity is the agent-specific part of managing identities and credentials for services; without it, agents share or borrow credentials and PR.AA-01 is not met for agents.",
+      "rationale": "Precedent: IA-4, IA-9 -> PR.AA-01. Unique identity is the requirement's main object.",
+      "source_locator": "Relationships#row-100"
+    },
+    {
+      "focal_id": "PR.AA-01",
+      "reference_id": "v1.01-C9.4.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Rotating agent identity credentials on a defined schedule is one credential-management practice (Ex2) that limits how long stolen agent credentials remain usable.",
+      "rationale": "Precedent: IA-5 (authenticator management) -> PR.AA-01.",
+      "source_locator": "Relationships#row-101"
+    },
+    {
+      "focal_id": "PR.AA-01",
+      "reference_id": "v1.01-C9.5.4",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Supplying agent credentials outside the model's observable context is one credential-handling practice that protects agent credentials from disclosure through the model.",
+      "rationale": "Precedent: IA-5 (authenticator management) -> PR.AA-01.",
+      "source_locator": "Relationships#row-102"
+    },
+    {
+      "focal_id": "PR.AA-01",
+      "reference_id": "v1.01-C10.2.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Not storing or persisting access tokens and user credentials in MCP resource servers is one way to manage credentials so they cannot be harvested from the tool layer of an AI system.",
+      "rationale": "'example of': credential non-persistence is one design choice; protected storage is an alternative. Precedent: IA-5 -> PR.AA-01.",
+      "source_locator": "Relationships#row-103"
+    },
+    {
+      "focal_id": "PR.AA-01",
+      "reference_id": "v1.01-C10.2.9",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Binding persisted OAuth client credentials of MCP clients to their issuing authorization server is one credential-management practice that keeps these credentials from being disclosed to a different authorization server.",
+      "rationale": "Precedent: NIST maps SP 800-53 IA-5 (authenticator management) to PR.AA-01. 'example of': a specific protection against authorization-server mix-up; other credential-handling designs can also meet PR.AA-01.",
+      "source_locator": "Relationships#row-104"
+    },
+    {
+      "focal_id": "PR.AA-03",
+      "reference_id": "v1.01-C4.2.5",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Authenticating endpoints on accelerator interconnects is one way to authenticate AI hardware before it exchanges data with other accelerators.",
+      "rationale": "Precedent: NIST maps SP 800-53 IA-3 to PR.AA-03.",
+      "source_locator": "Relationships#row-106"
+    },
+    {
+      "focal_id": "PR.AA-03",
+      "reference_id": "v1.01-C4.3.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Strong authentication of edge AI devices to central infrastructure is the AI-specific instance of authenticating hardware; without it PR.AA-03 is not met for edge AI deployments.",
+      "rationale": "Precedent: NIST maps SP 800-53 IA-3 to PR.AA-03. The mechanism is left open, hence integral to.",
+      "source_locator": "Relationships#row-107"
+    },
+    {
+      "focal_id": "PR.AA-03",
+      "reference_id": "v1.01-C5.1.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Requiring step-up authentication before high-risk AI operations such as model deployment or weight export is one way to authenticate users commensurate with risk.",
+      "rationale": "Precedent: NIST maps SP 800-53 IA-11 (re-authentication) to PR.AA-03 (Ex3: reauthenticate based on risk).",
+      "source_locator": "Relationships#row-108"
+    },
+    {
+      "focal_id": "PR.AA-03",
+      "reference_id": "v1.01-C5.1.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Token-based authentication of AI agents in federated or multi-system deployments is one way to authenticate services.",
+      "rationale": "Precedent: NIST maps SP 800-53 IA-9 to PR.AA-03.",
+      "source_locator": "Relationships#row-109"
+    },
+    {
+      "focal_id": "PR.AA-03",
+      "reference_id": "v1.01-C9.4.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Requiring each agent to authenticate as a first-class principal to downstream systems is the agent-specific instance of authenticating services; without it, downstream systems cannot authenticate the agents acting on them.",
+      "rationale": "Precedent: IA-9 (service identification and authentication) -> PR.AA-03.",
+      "source_locator": "Relationships#row-110"
+    },
+    {
+      "focal_id": "PR.AA-03",
+      "reference_id": "v1.01-C10.2.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Validating the access token on every request, rather than trusting the transport, is how MCP servers authenticate their callers; without it callers of MCP tools are not authenticated.",
+      "rationale": "The requirement is about authenticating every request, while v1.01-C10.2.2 covers how tokens are validated.",
+      "source_locator": "Relationships#row-111"
+    },
+    {
+      "focal_id": "PR.AA-03",
+      "reference_id": "v1.01-C10.4.18",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Confirming that the user completing a URL-mode elicitation is the user who initiated it is one authentication check that prevents binding one user's credentials to another user's session.",
+      "rationale": "Precedent: NIST maps SP 800-53 IA-2 to PR.AA-03.",
+      "source_locator": "Relationships#row-112"
+    },
+    {
+      "focal_id": "PR.AA-03",
+      "reference_id": "v1.01-C10.4.19",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Not issuing URLs that are pre-authenticated to a protected resource ensures the user completing the flow must still authenticate, one way to keep elicitation links from acting as bearer credentials.",
+      "rationale": "Precedent: IA-2 -> PR.AA-03.",
+      "source_locator": "Relationships#row-113"
+    },
+    {
+      "focal_id": "PR.AA-04",
+      "reference_id": "v1.01-C5.1.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Using short-lived, minimally scoped, cryptographically signed tokens is one way to protect and verify identity assertions exchanged by AI agents across federated systems.",
+      "rationale": "Precedent: NIST maps SP 800-53 IA-13 to PR.AA-04 (Ex2, Ex3). The requirement specifies assertion properties.",
+      "source_locator": "Relationships#row-114"
+    },
+    {
+      "focal_id": "PR.AA-04",
+      "reference_id": "v1.01-C9.2.8",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Cryptographically binding approvals to action parameters, requester identity, execution context and a single-use nonce is one way to protect and verify approval assertions against replay, theft and parameter swap.",
+      "rationale": "Precedent: IA-13 (assertions and access tokens) -> PR.AA-04, PR.AA-05. The requirement protects and verifies the approval artifact.",
+      "source_locator": "Relationships#row-115"
+    },
+    {
+      "focal_id": "PR.AA-04",
+      "reference_id": "v1.01-C9.5.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Propagating an integrity-protected token with the user's authorization context to every downstream call is how agents acting for a user protect, convey and verify the delegated assertion; without it PR.AA-04 is not met for delegated calls.",
+      "rationale": "Precedent: IA-13 -> PR.AA-04, PR.AA-05. The requirement centers on the delegated token.",
+      "source_locator": "Relationships#row-116"
+    },
+    {
+      "focal_id": "PR.AA-04",
+      "reference_id": "v1.01-C10.2.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Per-request token validation is the verification of the access token conveyed to the MCP server; an unverified token leaves PR.AA-04 unmet for MCP calls.",
+      "rationale": "Precedent: NIST maps SP 800-53 IA-13 (identity providers and authorization servers) to PR.AA-04.",
+      "source_locator": "Relationships#row-117"
+    },
+    {
+      "focal_id": "PR.AA-04",
+      "reference_id": "v1.01-C10.2.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Validating issuer, audience, expiration and scope claims of tokens presented to MCP servers per OAuth 2.1 is the standards-based verification of assertions that PR.AA-04 Ex3 describes.",
+      "rationale": "Precedent: IA-13 -> PR.AA-04.",
+      "source_locator": "Relationships#row-118"
+    },
+    {
+      "focal_id": "PR.AA-04",
+      "reference_id": "v1.01-C10.2.7",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Accepting only tokens issued for the MCP server and not passing them through to downstream APIs is part of verifying and protecting assertions; accepting foreign-audience tokens means assertions are not verified.",
+      "rationale": "Precedent: IA-13 -> PR.AA-04.",
+      "source_locator": "Relationships#row-119"
+    },
+    {
+      "focal_id": "PR.AA-04",
+      "reference_id": "v1.01-C10.3.5",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Sender-constraining MCP access tokens with mTLS or DPoP is one way to protect conveyed assertions against theft and replay by parties other than the legitimate MCP client.",
+      "rationale": "'example of': mTLS/DPoP are specific mechanisms. Precedent: IA-13 -> PR.AA-04.",
+      "source_locator": "Relationships#row-120"
+    },
+    {
+      "focal_id": "PR.AA-05",
+      "reference_id": "v1.01-C1.2.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Enforcing access control on who can create, modify or approve annotations is the AI-specific part of enforcing authorizations with separation of duties for labeling platforms; without it PR.AA-05 is not met there.",
+      "rationale": "Separating create/modify from approve rights reflects separation of duties. Precedent: NIST maps SP 800-53 AC-3 and AC-5 to PR.AA-05.",
+      "source_locator": "Relationships#row-121"
+    },
+    {
+      "focal_id": "PR.AA-05",
+      "reference_id": "v1.01-C5.2.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Enforcing allow-list, default-deny access control on every AI resource (datasets, endpoints, vector collections, compute) is the AI-specific part of enforcing least-privilege authorizations; without it PR.AA-05 is not met for the AI system.",
+      "rationale": "Precedent: NIST maps SP 800-53 AC-3 and AC-6 to PR.AA-05.",
+      "source_locator": "Relationships#row-122"
+    },
+    {
+      "focal_id": "PR.AA-05",
+      "reference_id": "v1.01-C5.2.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Enforcing the end user's authorization at every retrieval and assembly stage is the AI-specific part of enforcing access permissions; without it a RAG pipeline returns data to unentitled callers via its service account.",
+      "rationale": "Precedent: NIST maps SP 800-53 AC-3 to PR.AA-05 (Ex2: requester attributes in authorization decisions).",
+      "source_locator": "Relationships#row-123"
+    },
+    {
+      "focal_id": "PR.AA-05",
+      "reference_id": "v1.01-C5.2.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Keeping sensitive data in retrieval stores is a prerequisite for enforcing per-caller access permissions on it; it is not itself the enforcement.",
+      "rationale": "Precedent: NIST maps SP 800-53 AC-3 to PR.AA-05. The enforcement itself is covered by v1.01-C5.2.2.",
+      "source_locator": "Relationships#row-124"
+    },
+    {
+      "focal_id": "PR.AA-05",
+      "reference_id": "v1.01-C5.2.4",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Filtering model responses after inference against the requester's entitlements is one way to enforce access permissions on data an AI system could otherwise disclose to unauthorized users.",
+      "rationale": "Authorization-aware output filtering is homed at PR.AA-05, not PR.DS-02. Precedent: NIST maps SP 800-53 AC-3 to PR.AA-05.",
+      "source_locator": "Relationships#row-125"
+    },
+    {
+      "focal_id": "PR.AA-05",
+      "reference_id": "v1.01-C5.2.5",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Isolating the agent authorization policy decision point from the agent's execution environment is one design pattern that keeps authorization enforcement intact when the agent itself is compromised.",
+      "rationale": "Precedent: NIST maps SP 800-53 AC-3 to PR.AA-05. Architectural pattern, hence example of.",
+      "source_locator": "Relationships#row-126"
+    },
+    {
+      "focal_id": "PR.AA-05",
+      "reference_id": "v1.01-C5.2.6",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Granting privileged access to model weights, training pipelines and production AI configuration just in time with automatic expiry is one way to restrict privileges to the minimum necessary.",
+      "rationale": "Precedent: NIST maps SP 800-53 AC-6 to PR.AA-05 (Ex3). JIT access is one least-privilege technique.",
+      "source_locator": "Relationships#row-127"
+    },
+    {
+      "focal_id": "PR.AA-05",
+      "reference_id": "v1.01-C5.2.7",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Labels on derived AI resources are a prerequisite for enforcing label-based access permissions on embeddings, caches and outputs; propagating them is not itself the enforcement.",
+      "rationale": "Precedent: NIST maps SP 800-53 AC-16 (security and privacy attributes) to PR.AA-05.",
+      "source_locator": "Relationships#row-128"
+    },
+    {
+      "focal_id": "PR.AA-05",
+      "reference_id": "v1.01-C8.1.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Enforcing scope constraints on every retrieval from vector collections and memory is the AI-specific part of enforcing access permissions; without it PR.AA-05 is not met for RAG indices.",
+      "rationale": "Precedent: NIST maps SP 800-53 AC-3 to PR.AA-05.",
+      "source_locator": "Relationships#row-129"
+    },
+    {
+      "focal_id": "PR.AA-05",
+      "reference_id": "v1.01-C9.2.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Blocking privileged or irreversible agent actions until a verified human approval is received is one way to enforce authorization for the high-impact actions an AI agent attempts.",
+      "rationale": "Precedent: AC-3/AC-6 -> PR.AA-05. Human approval is one enforcement pattern; denying or narrowly scoping such actions could also achieve the outcome.",
+      "source_locator": "Relationships#row-130"
+    },
+    {
+      "focal_id": "PR.AA-05",
+      "reference_id": "v1.01-C9.2.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Showing approvers canonicalized, complete action parameters ensures the human authorization decision refers to the action actually executed; it is one safeguard for authorizations granted through agent approval gates.",
+      "rationale": "Defeats approval substitution (bait-and-switch). Mapped to PR.AA-05 because the approval is the authorization step for the action.",
+      "source_locator": "Relationships#row-131"
+    },
+    {
+      "focal_id": "PR.AA-05",
+      "reference_id": "v1.01-C9.2.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Assigning each high-impact agent action a trusted reversibility classification is a prerequisite for authorization rules that depend on action impact; the classification itself does not enforce any access decision.",
+      "rationale": "Precedent: AC-16 (security attributes) -> PR.AA-05. Declaring the classification precedes enforcing it (enforcement: v1.01-C9.2.4).",
+      "source_locator": "Relationships#row-132"
+    },
+    {
+      "focal_id": "PR.AA-05",
+      "reference_id": "v1.01-C9.2.4",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Enforcing reversibility classifications at runtime by blocking, requiring approval or restricting actions is one way to apply authorization decisions that take attributes of the requested action into account (Ex2).",
+      "rationale": "Precedent: AC-3 and AC-16 -> PR.AA-05. Reversibility-based gating is one risk-tiered enforcement approach.",
+      "source_locator": "Relationships#row-133"
+    },
+    {
+      "focal_id": "PR.AA-05",
+      "reference_id": "v1.01-C9.2.5",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Preventing an agent from extending its own tool list or parameters is one way to stop self-granted privilege escalation, keeping agent entitlements at the authorized minimum (Ex3).",
+      "rationale": "Precedent: AC-6 (least privilege) -> PR.AA-05.",
+      "source_locator": "Relationships#row-134"
+    },
+    {
+      "focal_id": "PR.AA-05",
+      "reference_id": "v1.01-C9.2.6",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "An AI-augmented review of planned high-risk actions, layered on the deterministic policy gate, is one additional mechanism for deciding whether an agent action may proceed.",
+      "rationale": "The review sits in the pre-execution approval path and adds to, not replaces, policy enforcement.",
+      "source_locator": "Relationships#row-135"
+    },
+    {
+      "focal_id": "PR.AA-05",
+      "reference_id": "v1.01-C9.2.8",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Rejecting approvals whose bound values changed or whose nonce is reused ensures an agent executes only the exact action that was authorized, one way to enforce approval-based authorizations.",
+      "rationale": "Precedent: IA-13 -> PR.AA-05.",
+      "source_locator": "Relationships#row-136"
+    },
+    {
+      "focal_id": "PR.AA-05",
+      "reference_id": "v1.01-C9.2.9",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Isolating approval-issuing keys and credentials from the agent runtime prevents the actor from approving its own actions; without it, separation of duties between agent and approver is not achieved for cryptographic approval gates.",
+      "rationale": "Precedent: AC-5 (separation of duties) -> PR.AA-05. The protected outcome is separation of duties.",
+      "source_locator": "Relationships#row-137"
+    },
+    {
+      "focal_id": "PR.AA-05",
+      "reference_id": "v1.01-C9.2.10",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Enforcing the highest-impact classification present anywhere in a multi-step or multi-agent chain, with the chain defined outside the gated agent, is one way to prevent risk laundering through delegated sub-actions.",
+      "rationale": "Precedent: AC-3/AC-6 -> PR.AA-05. Approval gates are treated as authorization controls.",
+      "source_locator": "Relationships#row-138"
+    },
+    {
+      "focal_id": "PR.AA-05",
+      "reference_id": "v1.01-C9.2.11",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Blocking agent execution that exceeds the approved action chain until a new approval is obtained is one way to keep an agent within its granted authorization, so stale approvals cannot become blanket authority.",
+      "rationale": "Precedent: AC-3 -> PR.AA-05. Approval gates are treated as authorization controls.",
+      "source_locator": "Relationships#row-139"
+    },
+    {
+      "focal_id": "PR.AA-05",
+      "reference_id": "v1.01-C9.3.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Running each tool in a least-privilege sandbox is one way to restrict the access and privileges of AI tools to the minimum necessary (Ex3).",
+      "rationale": "Precedent: AC-6 (least privilege) -> PR.AA-05.",
+      "source_locator": "Relationships#row-140"
+    },
+    {
+      "focal_id": "PR.AA-05",
+      "reference_id": "v1.01-C9.3.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Declaring required privileges, resource limits and output validation in tool manifests is a prerequisite for enforcing least privilege on AI tools; the declaration does not itself enforce any access decision.",
+      "rationale": "Declaration precedes enforcement (v1.01-C9.3.4). Precedent for the enforced outcome: AC-6 -> PR.AA-05.",
+      "source_locator": "Relationships#row-141"
+    },
+    {
+      "focal_id": "PR.AA-05",
+      "reference_id": "v1.01-C9.3.4",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Enforcing manifest-declared privileges at runtime is one way to restrict each AI tool's access to the minimum necessary, turning declared least privilege into enforced authorization.",
+      "rationale": "Privilege enforcement is the leading purpose. The output-validation part overlaps v1.01-C9.3.2 (PR.DS-10).",
+      "source_locator": "Relationships#row-142"
+    },
+    {
+      "focal_id": "PR.AA-05",
+      "reference_id": "v1.01-C9.5.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Runtime-enforced fine-grained policies on which tools an agent may invoke and with which parameter values are the agent-specific enforcement of defined authorizations and least privilege; without them PR.AA-05 is not met for agent actions.",
+      "rationale": "Precedent: AC-3, AC-6 -> PR.AA-05.",
+      "source_locator": "Relationships#row-143"
+    },
+    {
+      "focal_id": "PR.AA-05",
+      "reference_id": "v1.01-C9.5.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Scope-limiting the delegated token and enforcing it at every downstream call is one way to keep agent actions within the user's own entitlements (least privilege).",
+      "rationale": "Precedent: IA-13 -> PR.AA-05.",
+      "source_locator": "Relationships#row-144"
+    },
+    {
+      "focal_id": "PR.AA-05",
+      "reference_id": "v1.01-C9.5.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Keeping all access control decisions in application logic or a policy engine, never in the model, makes authorization enforcement deterministic; if the model decides access, authorizations are not reliably enforced and PR.AA-05 is not met.",
+      "rationale": "Precedent: AC-3 (access enforcement) -> PR.AA-05.",
+      "source_locator": "Relationships#row-145"
+    },
+    {
+      "focal_id": "PR.AA-05",
+      "reference_id": "v1.01-C9.5.5",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Restricting inter-agent task delegation by an explicit authorization policy is the multi-agent instance of defining and enforcing authorizations; without it, agents can hand tasks to peers outside policy and PR.AA-05 is not met.",
+      "rationale": "Precedent: NIST maps SP 800-53 AC-3 and AC-6 to PR.AA-05.",
+      "source_locator": "Relationships#row-146"
+    },
+    {
+      "focal_id": "PR.AA-05",
+      "reference_id": "v1.01-C9.5.6",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Re-evaluating current backend authorization policy on every privileged action in long-running agent sessions is one continuous-enforcement technique that applies revoked or changed privileges promptly (Ex1).",
+      "rationale": "Precedent: AC-3 -> PR.AA-05. Short-lived grants or revocation propagation are alternative techniques.",
+      "source_locator": "Relationships#row-147"
+    },
+    {
+      "focal_id": "PR.AA-05",
+      "reference_id": "v1.01-C9.5.7",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Ensuring delegated authority never exceeds the delegating agent's current authority is the delegation-specific form of least privilege; without it, delegation chains escalate privileges and PR.AA-05 is not met.",
+      "rationale": "Precedent: AC-6 (least privilege) -> PR.AA-05.",
+      "source_locator": "Relationships#row-148"
+    },
+    {
+      "focal_id": "PR.AA-05",
+      "reference_id": "v1.01-C9.6.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Blocking a pending action when its human approval is not given in time makes the approval gate fail closed, one way to ensure high-impact agent actions run only with an affirmative authorization.",
+      "rationale": "Approval gates are treated as authorization controls (AC-3 -> PR.AA-05). A fail-closed timeout is one design choice.",
+      "source_locator": "Relationships#row-149"
+    },
+    {
+      "focal_id": "PR.AA-05",
+      "reference_id": "v1.01-C10.1.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Running local MCP server processes with least privilege is one way to restrict the access and privileges of AI tool servers to the minimum necessary (Ex3).",
+      "rationale": "Precedent: NIST maps SP 800-53 AC-6 (least privilege) to PR.AA-05.",
+      "source_locator": "Relationships#row-150"
+    },
+    {
+      "focal_id": "PR.AA-05",
+      "reference_id": "v1.01-C10.2.4",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Filtering MCP tools/list results by the requester's authorized scopes, never by connection, is one way to apply least privilege to tool discovery in an AI system.",
+      "rationale": "'example of': authorization is still enforced at invocation (v1.01-C10.2.5); list filtering adds minimal exposure. Precedent: AC-3 -> PR.AA-05.",
+      "source_locator": "Relationships#row-151"
+    },
+    {
+      "focal_id": "PR.AA-05",
+      "reference_id": "v1.01-C10.2.5",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Enforcing access control on every MCP tool invocation, including the specific argument values, is the enforcement of authorizations for AI tool use; without it PR.AA-05 is not met for MCP tools.",
+      "rationale": "Precedent: NIST maps SP 800-53 AC-3 to PR.AA-05; argument-level checks reflect Ex2 (attributes of the requested resource).",
+      "source_locator": "Relationships#row-152"
+    },
+    {
+      "focal_id": "PR.AA-05",
+      "reference_id": "v1.01-C10.4.9",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Preventing an MCP client from inheriting authorization granted to another client behind a shared upstream OAuth identity is the enforcement of per-client authorizations; without it MCP proxies act as confused deputies.",
+      "rationale": "Precedent: AC-3 -> PR.AA-05.",
+      "source_locator": "Relationships#row-153"
+    },
+    {
+      "focal_id": "PR.AA-05",
+      "reference_id": "v1.01-C10.4.10",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Binding consent and authorization to the approved MCP server endpoint, with re-approval on change, keeps granted authorizations scoped to the resource they were granted for; otherwise an unapproved endpoint inherits them.",
+      "rationale": "Precedent: AC-3 -> PR.AA-05; reflects Ex2 (attributes of the requested resource).",
+      "source_locator": "Relationships#row-154"
+    },
+    {
+      "focal_id": "PR.AA-05",
+      "reference_id": "v1.01-C10.4.20",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Requiring explicit user consent with the full URL displayed before an MCP client opens a server-requested elicitation target is one human approval gate for actions initiated by an MCP server.",
+      "rationale": "The core control is user approval. Precedent: AC-3 -> PR.AA-05.",
+      "source_locator": "Relationships#row-155"
+    },
+    {
+      "focal_id": "PR.AA-05",
+      "reference_id": "v1.01-C12.4.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Requiring a security evaluation before an autonomous action is triggered is one way to make authorization decisions for agent actions risk-aware, taking attributes of the requesting agent and requested action into account.",
+      "rationale": "Matches PR.AA-05 Ex2 (attribute-aware authorization decisions). Precedent: SP 800-53 AC-24 -> PR.AA-05.",
+      "source_locator": "Relationships#row-156"
+    },
+    {
+      "focal_id": "PR.DS-01",
+      "reference_id": "v1.01-C1.1.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Providing integrity for stored training data is the AI-specific part of protecting data at rest; tampering with stored datasets poisons the model, so PR.DS-01 is not met for the AI system without it.",
+      "rationale": "Stored datasets are the dominant poisoning surface. Precedent: NIST maps SP 800-53 SC-28 and SI-7 to PR.DS-01.",
+      "source_locator": "Relationships#row-162"
+    },
+    {
+      "focal_id": "PR.DS-01",
+      "reference_id": "v1.01-C1.2.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Applying cryptographic integrity protection (hashes or signatures) to labeling artifacts is one way to protect the integrity of stored AI training data.",
+      "rationale": "Matches PR.DS-01 Ex1; cryptography is one mechanism, integrity could also be protected otherwise (e.g., immutable storage). Precedent: SC-28, SI-7 -> PR.DS-01.",
+      "source_locator": "Relationships#row-163"
+    },
+    {
+      "focal_id": "PR.DS-01",
+      "reference_id": "v1.01-C1.2.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Redacting, anonymizing or encrypting sensitive information before it enters labeling artifacts is one way to protect the confidentiality of stored AI training data handled by annotators.",
+      "rationale": "Precedent: NIST maps SP 800-53 SC-28 to PR.DS-01. The requirement lists alternative techniques, each one way to meet the outcome.",
+      "source_locator": "Relationships#row-164"
+    },
+    {
+      "focal_id": "PR.DS-01",
+      "reference_id": "v1.01-C3.1.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Cryptographically signing model artifacts (weights, configurations, tokenizers, adapters, safety models) is one way to protect the integrity of stored AI artifacts, as PR.DS-01 Ex1 names digital signatures.",
+      "rationale": "Signing directly provides tamper evidence for stored artifacts, whereas its role for ID.RA-09 is only preparatory. Precedent: SI-7 -> PR.DS-01.",
+      "source_locator": "Relationships#row-165"
+    },
+    {
+      "focal_id": "PR.DS-01",
+      "reference_id": "v1.01-C4.3.4",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Encrypting locally stored model weights with hardware-backed key stores or secure enclaves is one way to protect the confidentiality of AI data at rest.",
+      "rationale": "Precedent: NIST maps SP 800-53 SC-28 to PR.DS-01 (Ex1).",
+      "source_locator": "Relationships#row-166"
+    },
+    {
+      "focal_id": "PR.DS-01",
+      "reference_id": "v1.01-C4.3.5",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Encrypting models packaged in mobile, IoT or embedded applications is one way to protect model weights at rest against extraction from the app package or filesystem.",
+      "rationale": "Precedent: NIST maps SP 800-53 SC-28 to PR.DS-01. The stated aim is preventing extraction at rest.",
+      "source_locator": "Relationships#row-167"
+    },
+    {
+      "focal_id": "PR.DS-01",
+      "reference_id": "v1.01-C5.2.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Retrieving sensitive data at query time instead of training it into model weights is one way to keep it in protected stores rather than in a model artifact where its confidentiality cannot be controlled.",
+      "rationale": "The relationship to PR.AA-05 is a prerequisite (precedes) relationship. Precedent: NIST maps SP 800-53 SC-28 to PR.DS-01. Architectural pattern, hence example of.",
+      "source_locator": "Relationships#row-168"
+    },
+    {
+      "focal_id": "PR.DS-01",
+      "reference_id": "v1.01-C6.2.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Cryptographically signing AI BOMs before deployment is one way to protect the integrity of stored supply-chain metadata for AI systems.",
+      "rationale": "Signing directly provides tamper evidence (PR.DS-01 Ex1), whereas for ID.RA-09 it is only preparatory. Precedent: SI-7 -> PR.DS-01.",
+      "source_locator": "Relationships#row-169"
+    },
+    {
+      "focal_id": "PR.DS-01",
+      "reference_id": "v1.01-C8.1.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Enforcing tenant-unique vector identifiers and namespaces is one way to protect the integrity and confidentiality of vectors stored for multiple tenants against overwrite, aliasing and cross-tenant exposure.",
+      "rationale": "Precedent: NIST maps SP 800-53 SC-4 to PR.DS-01. Stored vectors are data at rest, so PR.DS-01 rather than PR.DS-10.",
+      "source_locator": "Relationships#row-170"
+    },
+    {
+      "focal_id": "PR.DS-01",
+      "reference_id": "v1.01-C8.1.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Making document metadata tags in vector stores immutable after the initial write is one way to protect the integrity of stored metadata such as tenant, classification, provenance and expiry.",
+      "rationale": "Precedent: NIST maps SP 800-53 SI-7 to PR.DS-01. Write-once metadata is one integrity technique; hashes or signatures are alternatives.",
+      "source_locator": "Relationships#row-171"
+    },
+    {
+      "focal_id": "PR.DS-01",
+      "reference_id": "v1.01-C8.2.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Detecting sensitive fields and masking, tokenizing or dropping them before embedding is one way to protect the confidentiality of sensitive data that would otherwise persist in vector stores.",
+      "rationale": "Precedent: NIST maps SP 800-53 SC-28 to PR.DS-01. Masking and tokenization are specific techniques, hence example of.",
+      "source_locator": "Relationships#row-172"
+    },
+    {
+      "focal_id": "PR.DS-01",
+      "reference_id": "v1.01-C8.2.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Blocking unvalidated writes to persistent agent memory is one way to protect the integrity of AI data at rest against memory poisoning.",
+      "rationale": "The protected object is persistent trusted memory (data at rest). Precedent: NIST maps SP 800-53 SI-7 to PR.DS-01.",
+      "source_locator": "Relationships#row-173"
+    },
+    {
+      "focal_id": "PR.DS-01",
+      "reference_id": "v1.01-C9.4.4",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Integrity-protecting agent state persisted between invocations, such as goals, memory and partial results, is the agent-specific part of protecting data-at-rest integrity; without it, persisted state can be poisoned and PR.DS-01 is not met.",
+      "rationale": "Precedent: SC-28 and SI-7 -> PR.DS-01. The requirement names no specific technique.",
+      "source_locator": "Relationships#row-174"
+    },
+    {
+      "focal_id": "PR.DS-01",
+      "reference_id": "v1.01-C11.2.4",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Using differentially private optimization when training on sensitive datasets is one way to protect the confidentiality of that data, which could otherwise be recovered from the stored model.",
+      "rationale": "No SP 800-53 precedent in NIST's CSF 2.0 informative references.",
+      "source_locator": "Relationships#row-175"
+    },
+    {
+      "focal_id": "PR.DS-02",
+      "reference_id": "v1.01-C1.1.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Providing integrity for training data while it is transferred is the AI-specific part of protecting data in transit; without it PR.DS-02 is not met for training-data flows.",
+      "rationale": "The requirement names no technique, so it is integral to both data-at-rest and data-in-transit outcomes. Precedent: NIST maps SP 800-53 SC-8 to PR.DS-02.",
+      "source_locator": "Relationships#row-176"
+    },
+    {
+      "focal_id": "PR.DS-02",
+      "reference_id": "v1.01-C7.3.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Detecting and blocking responses that disclose system prompt content or backend data is one way to prevent sensitive data from leaving the AI system in outbound communications.",
+      "rationale": "Matches PR.DS-02 Ex2 (block outbound communications that contain sensitive data). Precedent: NIST maps SP 800-53 SC-7 to PR.DS-02.",
+      "source_locator": "Relationships#row-177"
+    },
+    {
+      "focal_id": "PR.DS-02",
+      "reference_id": "v1.01-C7.3.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Blocking outbound requests triggered by model output is one way to prevent data exfiltration from the AI system through attacker-controlled destinations.",
+      "rationale": "Matches PR.DS-02 Ex2. Precedent: NIST maps SP 800-53 SC-7 to PR.DS-02.",
+      "source_locator": "Relationships#row-178"
+    },
+    {
+      "focal_id": "PR.DS-02",
+      "reference_id": "v1.01-C10.3.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Using authenticated, encrypted streamable HTTP for remote MCP transport is the protection of MCP tool traffic in transit; without it PR.DS-02 is not met for remote MCP connections.",
+      "rationale": "Precedent: NIST maps SP 800-53 SC-8 to PR.DS-02.",
+      "source_locator": "Relationships#row-179"
+    },
+    {
+      "focal_id": "PR.DS-02",
+      "reference_id": "v1.01-C10.3.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Restricting stdio to local use keeps unencrypted, unauthenticated MCP traffic off networks, which is one way to protect MCP data in transit.",
+      "rationale": "Precedent: SC-8 -> PR.DS-02.",
+      "source_locator": "Relationships#row-180"
+    },
+    {
+      "focal_id": "PR.DS-02",
+      "reference_id": "v1.01-C10.3.4",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Enforcing a minimum MCP protocol version without fallback prevents downgrade to revisions lacking security protections, one way to protect the integrity of MCP communications in transit.",
+      "rationale": "The threat addressed is a downgrade of the communication. Precedent: SC-8 -> PR.DS-02.",
+      "source_locator": "Relationships#row-181"
+    },
+    {
+      "focal_id": "PR.DS-02",
+      "reference_id": "v1.01-C10.4.6",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Signing MCP tool responses with a unique nonce and timestamp is one way to protect the integrity of tool results in transit and let clients detect replay beyond TLS termination points.",
+      "rationale": "Basis: PR.DS-02 Ex1 (digital signatures for integrity of communications). Precedent: SC-8 -> PR.DS-02.",
+      "source_locator": "Relationships#row-182"
+    },
+    {
+      "focal_id": "PR.DS-02",
+      "reference_id": "v1.01-C10.4.19",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Excluding end-user credentials and personal data from URL-mode elicitation URLs is one way to keep sensitive data out of communications that pass through the MCP client, browser and logs.",
+      "rationale": "Keeping credentials and personal data out of URLs is the first demand. Basis: PR.DS-02 Ex2. Precedent: SC-8 -> PR.DS-02.",
+      "source_locator": "Relationships#row-183"
+    },
+    {
+      "focal_id": "PR.DS-02",
+      "reference_id": "v1.01-C11.2.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Not returning model-inferred sensitive attributes in outputs is one way to prevent sensitive data from leaving the AI system in outbound communications.",
+      "rationale": "Matches PR.DS-02 Ex2 (block outbound communications containing sensitive data).",
+      "source_locator": "Relationships#row-184"
+    },
+    {
+      "focal_id": "PR.DS-02",
+      "reference_id": "v1.01-C11.2.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Calibrating model outputs to reduce overconfident predictions is one way to limit training-data membership signals that leave the AI system in responses.",
+      "rationale": "Same outcome as v1.01-C11.2.1; calibration reduces sensitive signal instead of blocking it.",
+      "source_locator": "Relationships#row-185"
+    },
+    {
+      "focal_id": "PR.DS-02",
+      "reference_id": "v1.01-C11.3.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Keeping raw model outputs inside the backend and calibrating externally visible responses to extraction risk is one way to limit sensitive model information leaving the AI system in responses.",
+      "rationale": "Same outcome pattern as v1.01-C11.2.1 (PR.DS-02 Ex2).",
+      "source_locator": "Relationships#row-186"
+    },
+    {
+      "focal_id": "PR.DS-10",
+      "reference_id": "v1.01-C2.1.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Normalizing inputs before tokenization or embedding is one way to protect the integrity of data in use in an AI system, because it removes representation variants that could otherwise evade downstream input validation.",
+      "rationale": "Precedent: NIST maps SP 800-53 SI-10 (information input validation) to PR.DS-10.",
+      "source_locator": "Relationships#row-187"
+    },
+    {
+      "focal_id": "PR.DS-10",
+      "reference_id": "v1.01-C2.1.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Detecting and mitigating encoding and representation smuggling in inputs is one way to protect the integrity of data in use, preventing hidden instructions from reaching the model context.",
+      "rationale": "Precedent: NIST maps SP 800-53 SI-10 (information input validation) to PR.DS-10.",
+      "source_locator": "Relationships#row-188"
+    },
+    {
+      "focal_id": "PR.DS-10",
+      "reference_id": "v1.01-C2.1.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Treating all inputs that can steer model behavior as untrusted and blocking those flagged by a prompt-injection ruleset or classifier is one way to protect the integrity of data in use in an AI system.",
+      "rationale": "Precedent: NIST maps SP 800-53 SI-10 (information input validation) to PR.DS-10. Detection can fail, so structural controls (e.g. v1.01-C9.3.5) are alternatives.",
+      "source_locator": "Relationships#row-189"
+    },
+    {
+      "focal_id": "PR.DS-10",
+      "reference_id": "v1.01-C2.1.4",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Rejecting inputs that exceed the context window instead of truncating them is one way to protect the integrity of data in use, so that oversized content cannot displace system instructions.",
+      "rationale": "Precedent: NIST maps SP 800-53 SI-10 (information input validation) to PR.DS-10.",
+      "source_locator": "Relationships#row-190"
+    },
+    {
+      "focal_id": "PR.DS-10",
+      "reference_id": "v1.01-C2.1.5",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Restricting inputs to an allow-listed character set is one way to protect the integrity of data in use in an AI system by excluding characters used for obfuscation or smuggling.",
+      "rationale": "Precedent: NIST maps SP 800-53 SI-10 (information input validation) to PR.DS-10.",
+      "source_locator": "Relationships#row-191"
+    },
+    {
+      "focal_id": "PR.DS-10",
+      "reference_id": "v1.01-C2.1.6",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Enforcing an instruction hierarchy in which untrusted content cannot gain priority over system and developer instructions, including via retrieval, tools or persistence, is one way to protect the integrity of data in use in an AI system.",
+      "rationale": "Precedent: NIST maps SP 800-53 SI-10 (information input validation) to PR.DS-10. Isolation of untrusted processing is an alternative approach.",
+      "source_locator": "Relationships#row-192"
+    },
+    {
+      "focal_id": "PR.DS-10",
+      "reference_id": "v1.01-C2.1.7",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Encoding reserved special tokens as literal characters is one way to protect the integrity of data in use, preventing user-supplied content from impersonating control tokens in the model context.",
+      "rationale": "Precedent: NIST maps SP 800-53 SI-10 (information input validation) to PR.DS-10.",
+      "source_locator": "Relationships#row-193"
+    },
+    {
+      "focal_id": "PR.DS-10",
+      "reference_id": "v1.01-C2.2.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Checking image, audio and video inputs for adversarial perturbations, steganographic payloads and hidden content is one way to protect the integrity of data in use in multimodal AI systems.",
+      "rationale": "Precedent: NIST maps SP 800-53 SI-10 (information input validation) to PR.DS-10.",
+      "source_locator": "Relationships#row-194"
+    },
+    {
+      "focal_id": "PR.DS-10",
+      "reference_id": "v1.01-C2.2.4",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Detecting and blocking coordinated attacks that combine several input types is one way to protect the integrity of data in use in multimodal AI systems.",
+      "rationale": "The requirement blocks the input. Precedent: NIST maps SP 800-53 SI-10 (information input validation) to PR.DS-10.",
+      "source_locator": "Relationships#row-195"
+    },
+    {
+      "focal_id": "PR.DS-10",
+      "reference_id": "v1.01-C3.3.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Isolating runtime state such as KV caches, prompt caches and session state between parallel model versions is the AI-specific part of protecting data in use from other processes on the same platform; without it PR.DS-10 is not met.",
+      "rationale": "Matches PR.DS-10 Ex2. Precedent: NIST maps SP 800-53 SC-4 and SC-39 to PR.DS-10.",
+      "source_locator": "Relationships#row-196"
+    },
+    {
+      "focal_id": "PR.DS-10",
+      "reference_id": "v1.01-C4.1.4",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Running confidential inference in isolated execution environments is one way to protect the confidentiality and integrity of model weights while they are in use.",
+      "rationale": "Precedent: NIST maps SP 800-53 SC-39 to PR.DS-10. Confidential computing is one technique for protecting data in use.",
+      "source_locator": "Relationships#row-197"
+    },
+    {
+      "focal_id": "PR.DS-10",
+      "reference_id": "v1.01-C4.2.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Executing AI workloads in a TEE with hardware-enforced isolation, memory encryption and integrity protection is one way to protect data in use, such as model weights and inference data.",
+      "rationale": "Precedent: NIST maps SP 800-53 SC-39 to PR.DS-10. TEEs are one technique among alternatives.",
+      "source_locator": "Relationships#row-198"
+    },
+    {
+      "focal_id": "PR.DS-10",
+      "reference_id": "v1.01-C4.2.4",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Isolating accelerator memory between workloads and sanitizing it between jobs is the AI-specific part of protecting data in use from other users and processes; without it PR.DS-10 is not met for shared GPUs.",
+      "rationale": "Precedent: NIST maps SP 800-53 SC-4 to PR.DS-10 (Ex1, Ex2).",
+      "source_locator": "Relationships#row-199"
+    },
+    {
+      "focal_id": "PR.DS-10",
+      "reference_id": "v1.01-C4.3.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Enforcing process, memory and file access isolation for inference runtimes is the AI-specific part of protecting data in use from other processes on the same platform; without it PR.DS-10 is not met.",
+      "rationale": "Precedent: NIST maps SP 800-53 SC-39 (process isolation) to PR.DS-10 (Ex2).",
+      "source_locator": "Relationships#row-200"
+    },
+    {
+      "focal_id": "PR.DS-10",
+      "reference_id": "v1.01-C4.3.5",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Decrypting packaged models only inside a trusted runtime or secure enclave is one way to protect model weights while in use on untrusted devices.",
+      "rationale": "Precedent: NIST maps SP 800-53 SC-39 to PR.DS-10.",
+      "source_locator": "Relationships#row-201"
+    },
+    {
+      "focal_id": "PR.DS-10",
+      "reference_id": "v1.01-C5.3.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Preventing one tenant's fine-tuning, inference or embedding operations from influencing or observing another's is the AI-specific part of protecting data in use from other users of the same platform; without it PR.DS-10 is not met.",
+      "rationale": "Precedent: NIST maps SP 800-53 SC-4 to PR.DS-10 (Ex2). The mechanism is left open, hence integral to.",
+      "source_locator": "Relationships#row-202"
+    },
+    {
+      "focal_id": "PR.DS-10",
+      "reference_id": "v1.01-C5.3.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Preventing cross-tenant influence and observation through shared AI compute is the AI-specific part of protecting data in use from other users of the same platform; without it PR.DS-10 is not met for shared accelerators.",
+      "rationale": "Precedent: NIST maps SP 800-53 SC-4 to PR.DS-10. Techniques are named only as alternatives, so the requirement states the outcome.",
+      "source_locator": "Relationships#row-203"
+    },
+    {
+      "focal_id": "PR.DS-10",
+      "reference_id": "v1.01-C7.1.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Validating every model output against a defined schema and rejecting non-conforming output is one way to protect the integrity of data in use, because model output becomes input to downstream components.",
+      "rationale": "Precedent: NIST maps SP 800-53 SI-10 (information input validation) to PR.DS-10. Model output is treated as untrusted input to the consuming component.",
+      "source_locator": "Relationships#row-204"
+    },
+    {
+      "focal_id": "PR.DS-10",
+      "reference_id": "v1.01-C7.3.4",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Checking model outputs for hidden, encoded or misleading content such as homoglyphs or concealed fields is one way to protect the integrity of data in use passed to users and downstream components.",
+      "rationale": "Precedent: NIST maps SP 800-53 SI-10 (information input validation) to PR.DS-10.",
+      "source_locator": "Relationships#row-205"
+    },
+    {
+      "focal_id": "PR.DS-10",
+      "reference_id": "v1.01-C7.4.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Deriving RAG attributions from retrieval metadata in the application layer rather than from model output is one way to protect the integrity of provenance data in use against fabrication or spoofing.",
+      "rationale": "Mapped for the integrity purpose (provenance spoofing); citation quality itself is outside CSF scope.",
+      "source_locator": "Relationships#row-206"
+    },
+    {
+      "focal_id": "PR.DS-10",
+      "reference_id": "v1.01-C8.2.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Requiring explicit source validation before agent or tool outputs are written to trusted agent memory is one way to protect the integrity of data in use against injected content becoming trusted context.",
+      "rationale": "Precedent: NIST maps SP 800-53 SI-10 to PR.DS-10.",
+      "source_locator": "Relationships#row-207"
+    },
+    {
+      "focal_id": "PR.DS-10",
+      "reference_id": "v1.01-C8.2.4",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Detecting and rejecting or quarantining content crafted to manipulate retrieval before vectorization is one way to protect the integrity of data that AI systems retrieve and use.",
+      "rationale": "Precedent: NIST maps SP 800-53 SI-10 to PR.DS-10. Inline input screening is homed at PR.DS-10, not DE.CM-09.",
+      "source_locator": "Relationships#row-208"
+    },
+    {
+      "focal_id": "PR.DS-10",
+      "reference_id": "v1.01-C9.2.7",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Hardening the AI reviewer against adversarial inputs and prompt injection is one way to protect the integrity of data in use by an AI security component, so attacker content cannot override its judgment.",
+      "rationale": "Precedent: NIST maps SP 800-53 SI-10 (information input validation) to PR.DS-10; prompt-injection defenses are treated as input validation.",
+      "source_locator": "Relationships#row-209"
+    },
+    {
+      "focal_id": "PR.DS-10",
+      "reference_id": "v1.01-C9.3.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Validating tool outputs against schemas before the agent consumes them is one way to protect the integrity of data in use, limiting crafted tool responses that steer agent reasoning.",
+      "rationale": "Precedent: NIST maps SP 800-53 SI-10 (information input validation) to PR.DS-10.",
+      "source_locator": "Relationships#row-210"
+    },
+    {
+      "focal_id": "PR.DS-10",
+      "reference_id": "v1.01-C9.3.9",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Services reachable from agent sandboxes enforcing run, task or tenant isolation on agent-writable state keep one agent run's data and instructions from reaching another; without it, data in use is not protected from other processes (Ex2).",
+      "rationale": "Precedent: SC-4 (information in shared system resources) -> PR.DS-10.",
+      "source_locator": "Relationships#row-211"
+    },
+    {
+      "focal_id": "PR.DS-10",
+      "reference_id": "v1.01-C9.5.4",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Keeping runtime secrets out of the model's context window, system prompts and tool-call parameters protects their confidentiality while the model processes data; secrets in context are exposed to extraction, so PR.DS-10 is not met.",
+      "rationale": "The exposure occurs while the model processes data. Precedent: NIST maps SP 800-53 SC-4 to PR.DS-10.",
+      "source_locator": "Relationships#row-212"
+    },
+    {
+      "focal_id": "PR.DS-10",
+      "reference_id": "v1.01-C10.2.8",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Integrity-protecting client-returned MCP requestState and rejecting state that fails verification is one way to protect the integrity of data the MCP server uses for authorization and business decisions.",
+      "rationale": "Treated as validation of untrusted input before use. Precedent: SI-10 -> PR.DS-10.",
+      "source_locator": "Relationships#row-213"
+    },
+    {
+      "focal_id": "PR.DS-10",
+      "reference_id": "v1.01-C10.2.10",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Enforcing server-side single use of MCP requestState is one way to protect the integrity of state consumed by the server against replay of an authentic value.",
+      "rationale": "Same home as v1.01-C10.2.8 for consistency. Precedent: SI-10 -> PR.DS-10.",
+      "source_locator": "Relationships#row-214"
+    },
+    {
+      "focal_id": "PR.DS-10",
+      "reference_id": "v1.01-C10.3.6",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Requiring MCP intermediaries to confirm a protocol revision with header/body validation before trusting mirrored headers is one way to keep policy decisions from relying on unvalidated input.",
+      "rationale": "Precedent: SI-10 -> PR.DS-10.",
+      "source_locator": "Relationships#row-215"
+    },
+    {
+      "focal_id": "PR.DS-10",
+      "reference_id": "v1.01-C10.4.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Validating MCP tools/list and tools/call responses against their declared schemas before they enter the model context is one way to protect the integrity of data in use in an AI system.",
+      "rationale": "Precedent: NIST maps SP 800-53 SI-10 to PR.DS-10.",
+      "source_locator": "Relationships#row-216"
+    },
+    {
+      "focal_id": "PR.DS-10",
+      "reference_id": "v1.01-C10.4.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Screening MCP tool responses for indirect prompt injection before they enter the model context is one way to protect the integrity of data in use in an AI system.",
+      "rationale": "Precedent: SI-10 -> PR.DS-10.",
+      "source_locator": "Relationships#row-217"
+    },
+    {
+      "focal_id": "PR.DS-10",
+      "reference_id": "v1.01-C10.4.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Rejecting unrecognized or oversized parameters in MCP function calls is one input validation technique that protects the integrity of data processed by MCP servers.",
+      "rationale": "Precedent: SI-10 -> PR.DS-10.",
+      "source_locator": "Relationships#row-218"
+    },
+    {
+      "focal_id": "PR.DS-10",
+      "reference_id": "v1.01-C10.4.4",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Enforcing strict schema validation in MCP servers is one way to protect the integrity of data in use when AI agents invoke tools.",
+      "rationale": "Precedent: SI-10 -> PR.DS-10.",
+      "source_locator": "Relationships#row-219"
+    },
+    {
+      "focal_id": "PR.DS-10",
+      "reference_id": "v1.01-C10.4.11",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Rejecting MCP tool definitions with invalid mirrored-header annotations is one validation technique that protects the integrity of tool metadata used by MCP clients.",
+      "rationale": "Rejecting invalid definitions is the requirement's core; per-tool exclusion is secondary. Precedent: SI-10 -> PR.DS-10.",
+      "source_locator": "Relationships#row-220"
+    },
+    {
+      "focal_id": "PR.DS-10",
+      "reference_id": "v1.01-C10.4.12",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Rejecting MCP requests whose decoded mirrored headers do not match the body is one validation technique that keeps gateway policy and executed operation consistent, protecting the integrity of data in use.",
+      "rationale": "Precedent: SI-10 -> PR.DS-10.",
+      "source_locator": "Relationships#row-221"
+    },
+    {
+      "focal_id": "PR.DS-10",
+      "reference_id": "v1.01-C10.4.15",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Rejecting MCP schemas with unresolved external $ref instead of treating them as permissive makes validation fail closed, one way to protect the integrity of data in use.",
+      "rationale": "Precedent: SI-10 and SC-24 -> PR.DS-10.",
+      "source_locator": "Relationships#row-222"
+    },
+    {
+      "focal_id": "PR.DS-10",
+      "reference_id": "v1.01-C10.4.16",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Reusing private-scoped MCP cached responses only within the authorization context that produced them protects data in use from other users of the same platform (PR.DS-10 Ex2); cross-context reuse discloses it.",
+      "rationale": "Precedent: NIST maps SP 800-53 SC-4 (information in shared system resources) to PR.DS-10.",
+      "source_locator": "Relationships#row-223"
+    },
+    {
+      "focal_id": "PR.DS-10",
+      "reference_id": "v1.01-C10.4.17",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Marking user-specific or authorization-filtered MCP results with a private cache scope is a prerequisite for keeping cached data separated between users; it is not itself the separation.",
+      "rationale": "Labels enable enforcement by v1.01-C10.4.16. Precedent: SC-4 -> PR.DS-10.",
+      "source_locator": "Relationships#row-224"
+    },
+    {
+      "focal_id": "PR.DS-10",
+      "reference_id": "v1.01-C10.4.18",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Not collecting secrets or payment credentials through form-mode elicitation keeps them out of the MCP client and model context, one way to protect the confidentiality of data in use.",
+      "rationale": "Secret exposure is the main threat. Precedent: SI-16, SC-4 -> PR.DS-10.",
+      "source_locator": "Relationships#row-225"
+    },
+    {
+      "focal_id": "PR.DS-10",
+      "reference_id": "v1.01-C10.4.21",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Opening URL-mode elicitation targets so neither the MCP client nor the model can observe page contents or user input keeps sensitive interaction data isolated from other processes (PR.DS-10 Ex2); otherwise it reaches the model context.",
+      "rationale": "Precedent: SC-4 and SC-39 -> PR.DS-10.",
+      "source_locator": "Relationships#row-226"
+    },
+    {
+      "focal_id": "PR.DS-10",
+      "reference_id": "v1.01-C11.3.5",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Constraining caller-supplied sampling and decoding parameters to server-side approved ranges is one way to protect the integrity of data in use at inference endpoints and to limit extraction-oriented probing.",
+      "rationale": "Precedent: NIST maps SP 800-53 SI-10 (information input validation) to PR.DS-10.",
+      "source_locator": "Relationships#row-227"
+    },
+    {
+      "focal_id": "PR.DS-10",
+      "reference_id": "v1.01-C11.4.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Gating inputs flagged as anomalous before they reach the model is one way to protect the integrity of data in use in an AI system.",
+      "rationale": "Precedent: NIST maps SP 800-53 SI-10 (information input validation) to PR.DS-10.",
+      "source_locator": "Relationships#row-228"
+    },
+    {
+      "focal_id": "PR.DS-11",
+      "reference_id": "v1.01-C3.3.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Retaining complete prior model states, including weights, configuration and adapters, so that a rollback can restore them is one way to maintain backups of critical AI artifacts.",
+      "rationale": "Plausibility: NIST IR 8596 (iprd) names backups of validated model versions under PR.DS-11.",
+      "source_locator": "Relationships#row-229"
+    },
+    {
+      "focal_id": "PR.PS-01",
+      "reference_id": "v1.01-C3.3.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Controlled rollout with automated rollback triggers is one change-control mechanism within configuration management for production AI model deployments.",
+      "rationale": "The requirement specifies a deployment mechanism (configuration change control) rather than change risk assessment. Precedent: NIST maps SP 800-53 CM-3 to PR.PS-01.",
+      "source_locator": "Relationships#row-231"
+    },
+    {
+      "focal_id": "PR.PS-01",
+      "reference_id": "v1.01-C4.2.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Pinning AI accelerator firmware to approved versions is one way to establish and enforce a configuration baseline for AI hardware.",
+      "rationale": "Precedent: NIST maps SP 800-53 CM-2 to PR.PS-01.",
+      "source_locator": "Relationships#row-232"
+    },
+    {
+      "focal_id": "PR.PS-01",
+      "reference_id": "v1.01-C9.2.5",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Runtime-enforced boundaries the agent cannot change keep its prompts, tool list and parameters under configuration control; without them the agent's configuration baseline is not managed and PR.PS-01 is not met for that agent.",
+      "rationale": "Precedent: CM-5 (access restrictions for change) -> PR.PS-01. The protected object is the agent's own configuration.",
+      "source_locator": "Relationships#row-233"
+    },
+    {
+      "focal_id": "PR.PS-01",
+      "reference_id": "v1.01-C10.3.4",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "A client-enforced minimum protocol version is one hardened configuration setting for MCP clients that enforces the organization's policy (PR.PS-01 Ex1).",
+      "rationale": "Precedent: NIST maps SP 800-53 CM-6 (configuration settings) to PR.PS-01.",
+      "source_locator": "Relationships#row-234"
+    },
+    {
+      "focal_id": "PR.PS-01",
+      "reference_id": "v1.01-C10.4.8",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Snapshotting MCP tool definitions and requiring re-approval before a changed tool can be invoked is one way to detect deviations from an approved baseline and control changes to AI tool integrations.",
+      "rationale": "Snapshot comparison matches PR.PS-01 Ex3. Precedent: CM-3 -> PR.PS-01, ID.RA-07.",
+      "source_locator": "Relationships#row-235"
+    },
+    {
+      "focal_id": "PR.PS-01",
+      "reference_id": "v1.01-C10.4.14",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Keeping external schema resolution disabled by default is one least-functionality configuration setting for MCP implementations (PR.PS-01 Ex1/Ex2).",
+      "rationale": "Precedent: NIST maps SP 800-53 CM-7 (least functionality) to PR.PS-01.",
+      "source_locator": "Relationships#row-236"
+    },
+    {
+      "focal_id": "PR.PS-04",
+      "reference_id": "v1.01-C9.4.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Cryptographically binding each agent-initiated step of an execution chain to the agent produces attributable, tamper-evident action records; this is one way to generate log records of agent activity for monitoring.",
+      "rationale": "NIST maps no CSF 2.0 Subcategory to AU-10 (non-repudiation); PR.PS-04 is the closest direct outcome (AU-2/AU-3 precedent).",
+      "source_locator": "Relationships#row-239"
+    },
+    {
+      "focal_id": "PR.PS-04",
+      "reference_id": "v1.01-C12.1.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Logging every AI interaction with session context and AI-specific telemetry is the AI-specific part of generating log records for continuous monitoring; without it PR.PS-04 is not met for the AI application's inference activity.",
+      "rationale": "Precedent: NIST maps SP 800-53 AU-2, AU-3 and AU-12 to PR.PS-04.",
+      "source_locator": "Relationships#row-240"
+    },
+    {
+      "focal_id": "PR.PS-04",
+      "reference_id": "v1.01-C12.1.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Logging guardrail and policy decisions, such as allowed or blocked prompt-injection, jailbreak and data-leak filtering, generates event records for the AI system's own protective controls; without them PR.PS-04 is not met for those controls.",
+      "rationale": "Mapped for the security purpose (guardrail decisions as security events); logging solely for content-safety moderation is outside CSF scope. Precedent: AU-2 -> PR.PS-04.",
+      "source_locator": "Relationships#row-241"
+    },
+    {
+      "focal_id": "PR.PS-04",
+      "reference_id": "v1.01-C12.1.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Requiring a structured, interoperable inference-log schema with model identifier, provider, token usage and operation type is one way to make AI log records usable by the organization's monitoring infrastructure.",
+      "rationale": "Prescribes a specific schema (e.g., OpenTelemetry GenAI conventions); PR.PS-04 can be met with other formats. Precedent: AU-3 -> PR.PS-04.",
+      "source_locator": "Relationships#row-242"
+    },
+    {
+      "focal_id": "PR.PS-04",
+      "reference_id": "v1.01-C12.1.4",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Logging RAG retrieval events with query, retrieved documents and knowledge source records what data entered the model's context; without it PR.PS-04 is not met for the retrieval component of the AI system.",
+      "rationale": "Precedent: NIST maps SP 800-53 AU-2 and AU-12 to PR.PS-04.",
+      "source_locator": "Relationships#row-243"
+    },
+    {
+      "focal_id": "PR.PS-04",
+      "reference_id": "v1.01-C12.4.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Audit logging of security-critical agent-initiated actions with approver identity, timestamp, parameters and outcome is the AI-specific part of generating log records; without it PR.PS-04 is not met for autonomous agent actions.",
+      "rationale": "Precedent: NIST maps SP 800-53 AU-2 and AU-3 to PR.PS-04.",
+      "source_locator": "Relationships#row-244"
+    },
+    {
+      "focal_id": "PR.PS-04",
+      "reference_id": "v1.01-C12.4.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Logging kill-switch activations and override commands records the most security-critical control events of an AI agent system; without these records PR.PS-04 is not met for the agent's emergency controls.",
+      "rationale": "Precedent: NIST maps SP 800-53 AU-2 and AU-12 to PR.PS-04.",
+      "source_locator": "Relationships#row-245"
+    },
+    {
+      "focal_id": "PR.PS-04",
+      "reference_id": "v1.01-C12.5.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Logging all labeling activities generates the records of who created or changed training labels and when; without them PR.PS-04 is not met for the annotation component of the AI development pipeline.",
+      "rationale": "The requirement demands log records. Precedent: SP 800-53 AU-2 and AU-12 -> PR.PS-04.",
+      "source_locator": "Relationships#row-246"
+    },
+    {
+      "focal_id": "PR.PS-04",
+      "reference_id": "v1.01-C12.5.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Model changes are security-relevant events of the AI system; generating audit records for them is part of producing the log records needed for continuous monitoring.",
+      "rationale": "Precedent: SP 800-53 AU-2 and AU-12 -> PR.PS-04. Immutability (AU-9) is not mapped separately.",
+      "source_locator": "Relationships#row-247"
+    },
+    {
+      "focal_id": "PR.PS-05",
+      "reference_id": "v1.01-C3.1.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Rejecting models whose signatures fail at deployment admission is one way to prevent installation and execution of unauthorized AI software.",
+      "rationale": "Signature verification at admission checks source and integrity before installation (PR.PS-05 Ex2). Precedent: NIST maps SP 800-53 CM-7(5) to PR.PS-05.",
+      "source_locator": "Relationships#row-248"
+    },
+    {
+      "focal_id": "PR.PS-05",
+      "reference_id": "v1.01-C4.1.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Allow-listing model serialization formats that cannot execute code during deserialization is one way to prevent execution of unauthorized code embedded in AI model artifacts.",
+      "rationale": "Precedent: NIST maps SP 800-53 CM-7(5) to PR.PS-05. Alternatives such as model scanning or isolated loading exist, hence example of.",
+      "source_locator": "Relationships#row-249"
+    },
+    {
+      "focal_id": "PR.PS-05",
+      "reference_id": "v1.01-C4.3.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Having the on-device runtime validate model signatures before loading is one way to prevent execution of tampered or unauthorized models (Ex2: verify integrity before installing).",
+      "rationale": "Precedent: NIST maps SP 800-53 CM-7(5) to PR.PS-05. Applies where failed validation blocks loading.",
+      "source_locator": "Relationships#row-250"
+    },
+    {
+      "focal_id": "PR.PS-05",
+      "reference_id": "v1.01-C6.1.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Blocking import of models in which malicious code is found is one way to prevent installation and execution of unauthorized software through AI artifacts.",
+      "rationale": "The scan gates import, so it blocks execution (PR.PS-05 Ex1). Precedent: NIST maps SP 800-53 CM-7(5) to PR.PS-05.",
+      "source_locator": "Relationships#row-251"
+    },
+    {
+      "focal_id": "PR.PS-05",
+      "reference_id": "v1.01-C6.1.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Restricting downloads of model weights, datasets and adapters to approved sources is one way to prevent installation and use of unauthorized AI software components.",
+      "rationale": "Source allow-listing is one mechanism; per-artifact approval is an alternative. Precedent: NIST maps SP 800-53 CM-7(4) and CM-7(5) to PR.PS-05.",
+      "source_locator": "Relationships#row-252"
+    },
+    {
+      "focal_id": "PR.PS-05",
+      "reference_id": "v1.01-C9.3.7",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Verifying that packages, servers or other resources named in model output are approved before the agent installs or invokes them is the agent-specific form of preventing unauthorized software installation and execution; otherwise PR.PS-05 is not met.",
+      "rationale": "Precedent: CM-7(5) (authorized software, allow-by-exception) -> PR.PS-05. Addresses hallucinated or attacker-named packages.",
+      "source_locator": "Relationships#row-253"
+    },
+    {
+      "focal_id": "PR.PS-05",
+      "reference_id": "v1.01-C10.1.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Restricting MCP component acquisition to trusted, verified sources is one way to prevent installation of unauthorized software in an AI tool integration.",
+      "rationale": "Basis: PR.PS-05 Ex2 (verify source and integrity before installing). Allow-listing (v1.01-C10.1.2) is an alternative route to the same outcome.",
+      "source_locator": "Relationships#row-254"
+    },
+    {
+      "focal_id": "PR.PS-05",
+      "reference_id": "v1.01-C10.1.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Permitting only allow-listed MCP servers is one way to restrict execution and use to authorized software (PR.PS-05 Ex1), preventing unauthorized MCP servers in an AI tool integration.",
+      "rationale": "Precedent: NIST maps SP 800-53 CM-7(5) (authorized software, allow-by-exception) to PR.PS-05. 'example of': verifying source and integrity before installation (v1.01-C10.1.1, Ex2) is an alternative route.",
+      "source_locator": "Relationships#row-255"
+    },
+    {
+      "focal_id": "PR.PS-05",
+      "reference_id": "v1.01-C10.4.7",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "An explicit consent dialogue with cancellation before installing a local MCP server is one way to prevent installation and execution of software the user has not approved.",
+      "rationale": "NIST maps CM-11 (user-installed software) to PR.PS-01/02; PR.PS-05 applies here because the consent gate blocks unapproved installation.",
+      "source_locator": "Relationships#row-256"
+    },
+    {
+      "focal_id": "PR.PS-06",
+      "reference_id": "v1.01-C1.3.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Building poisoning detection into training and fine-tuning pipelines is one secure development practice that protects organization-developed models from tampering before release.",
+      "rationale": "Pipeline-integrated control, so PR.PS-06 (Ex1, Ex2) applies in addition to the detection outcome. Precedent: NIST maps SP 800-53 SA-11 to PR.PS-06.",
+      "source_locator": "Relationships#row-257"
+    },
+    {
+      "focal_id": "PR.PS-06",
+      "reference_id": "v1.01-C1.3.5",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Implementing defenses against clean-label poisoning in the training process is one secure development practice that protects organization-developed models from tampering through correctly labeled but malicious samples.",
+      "rationale": "Clean-label samples pass integrity and label checks, so data-integrity outcomes (PR.DS-01) do not apply; PR.PS-06 Ex1 does. Precedent: SA-8 -> PR.PS-06.",
+      "source_locator": "Relationships#row-258"
+    },
+    {
+      "focal_id": "PR.PS-06",
+      "reference_id": "v1.01-C3.2.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Automated pre-deployment testing of input validation and output sanitization is one secure development practice that helps release AI models with minimal vulnerabilities.",
+      "rationale": "The requirement is a pre-release gate. Safety-evaluation testing is AI trustworthiness and not mapped. Precedent: SA-11 -> PR.PS-06.",
+      "source_locator": "Relationships#row-259"
+    },
+    {
+      "focal_id": "PR.PS-06",
+      "reference_id": "v1.01-C3.4.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Separating training environments from production is one secure development practice that protects organization-developed models and their pipeline from tampering and unauthorized access.",
+      "rationale": "Reflects PR.PS-06 Ex1 and secure-development-environment practices. Precedent: NIST maps SP 800-53 SA-3 to PR.PS-06.",
+      "source_locator": "Relationships#row-260"
+    },
+    {
+      "focal_id": "PR.PS-06",
+      "reference_id": "v1.01-C3.5.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Versioning and integrity-verifying models consumed by RLHF fine-tuning is one secure development practice that protects pipeline components of organization-developed models from tampering.",
+      "rationale": "Pipeline-stage integrity control (PR.PS-06 Ex1). Precedent: NIST maps SP 800-53 SA-10 to PR.PS-06.",
+      "source_locator": "Relationships#row-261"
+    },
+    {
+      "focal_id": "PR.PS-06",
+      "reference_id": "v1.01-C3.5.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Inter-stage integrity verification is one secure development practice that protects intermediate artifacts of organization-developed models from tampering within the fine-tuning pipeline.",
+      "rationale": "Pipeline-stage integrity (PR.PS-06 Ex1). Precedent: NIST maps SP 800-53 SA-10 to PR.PS-06.",
+      "source_locator": "Relationships#row-262"
+    },
+    {
+      "focal_id": "PR.PS-06",
+      "reference_id": "v1.01-C6.1.4",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Gating promotion of models beyond development on a behavioral acceptance test suite is one pre-release practice for releasing AI systems with minimal vulnerabilities.",
+      "rationale": "Pre-release pipeline gate (PR.PS-06 Ex2). Precedent: NIST maps SP 800-53 SA-11 to PR.PS-06.",
+      "source_locator": "Relationships#row-263"
+    },
+    {
+      "focal_id": "PR.PS-06",
+      "reference_id": "v1.01-C6.2.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Failing the build when AI BOM component metadata is missing is one secure development practice that enforces complete component records for organization-built AI systems.",
+      "rationale": "The requirement's own activity is a build-time gate. Precedent: NIST maps SP 800-53 SA-15 to PR.PS-06.",
+      "source_locator": "Relationships#row-264"
+    },
+    {
+      "focal_id": "PR.PS-06",
+      "reference_id": "v1.01-C11.1.4",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Hardening models against adversarial inputs, for example through adversarial training, is one secure development practice for releasing AI models with minimal vulnerabilities.",
+      "rationale": "Matches PR.PS-06 Ex2. Precedent: NIST maps SP 800-53 SA-8 (security engineering principles) to PR.PS-06.",
+      "source_locator": "Relationships#row-265"
+    },
+    {
+      "focal_id": "PR.PS-06",
+      "reference_id": "v1.01-C11.4.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Human review gates in the safety-feedback pipeline are one secure development practice that protects organization-developed models from tampering through manipulated feedback.",
+      "rationale": "Matches PR.PS-06 Ex1. Precedent: NIST maps SP 800-53 SA-10 to PR.PS-06.",
+      "source_locator": "Relationships#row-266"
+    },
+    {
+      "focal_id": "PR.IR-01",
+      "reference_id": "v1.01-C3.4.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Not sharing AI-specific runtime components such as model servers, registries or orchestration runtimes across development, staging and production is one way to separate environments by trust boundary (PR.IR-01 Ex1).",
+      "rationale": "Matches PR.IR-01 Ex1 (segment by trust boundaries). Precedent: NIST maps SP 800-53 SC-7 to PR.IR-01.",
+      "source_locator": "Relationships#row-268"
+    },
+    {
+      "focal_id": "PR.IR-01",
+      "reference_id": "v1.01-C3.4.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Isolating model training and fine-tuning environments from production is one way to protect the production AI environment from unauthorized logical access across trust boundaries (PR.IR-01 Ex1).",
+      "rationale": "Environment separation is a direct PR.IR-01 measure (Ex1). Precedent: SC-7 -> PR.IR-01.",
+      "source_locator": "Relationships#row-269"
+    },
+    {
+      "focal_id": "PR.IR-01",
+      "reference_id": "v1.01-C4.1.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Executing AI models in isolated sandboxes is one way to protect the hosting environment from unauthorized logical access and usage by untrusted or malicious model code.",
+      "rationale": "Precedent: NIST maps SP 800-53 SC-7 to PR.IR-01. Sandboxing is one isolation technique among alternatives (e.g., dedicated hosts).",
+      "source_locator": "Relationships#row-270"
+    },
+    {
+      "focal_id": "PR.IR-01",
+      "reference_id": "v1.01-C4.2.5",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Restricting accelerator interconnects to approved topologies and authenticated endpoints is one way to protect AI compute environments from unauthorized logical access over the GPU fabric.",
+      "rationale": "Precedent: NIST maps SP 800-53 SC-7 to PR.IR-01. Restricting communication paths is the dominant aspect of the requirement.",
+      "source_locator": "Relationships#row-271"
+    },
+    {
+      "focal_id": "PR.IR-01",
+      "reference_id": "v1.01-C7.3.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Preventing model output from triggering outbound requests is one way to protect the AI environment from unauthorized logical usage, closing egress paths such as rendered links or images used for exfiltration or SSRF.",
+      "rationale": "The control restricts the environment's egress. Precedent: NIST maps SP 800-53 SC-7 to PR.IR-01.",
+      "source_locator": "Relationships#row-272"
+    },
+    {
+      "focal_id": "PR.IR-01",
+      "reference_id": "v1.01-C9.3.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Isolating each tool or plugin from model operations is one way to place tool code behind a trust boundary in the AI runtime, protecting the agent environment from unauthorized logical access and usage.",
+      "rationale": "Precedent: SC-7 -> PR.IR-01. Isolation, not privilege scoping, is the requirement's core demand.",
+      "source_locator": "Relationships#row-273"
+    },
+    {
+      "focal_id": "PR.IR-01",
+      "reference_id": "v1.01-C9.3.5",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Isolating components that process untrusted data from tool-calling capabilities is one architectural separation by trust boundary, so injected content cannot drive unauthorized tool use in the agent environment.",
+      "rationale": "Precedent: SC-7, AC-4 -> PR.IR-01. Prescribes one design pattern (privilege-separated processing of untrusted content).",
+      "source_locator": "Relationships#row-274"
+    },
+    {
+      "focal_id": "PR.IR-01",
+      "reference_id": "v1.01-C9.3.6",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Architecturally separating the processing of untrusted tool outputs from agent operations is one way to segment the agent environment by trust boundary against injection through tool responses.",
+      "rationale": "Precedent: SC-7, AC-4 -> PR.IR-01.",
+      "source_locator": "Relationships#row-275"
+    },
+    {
+      "focal_id": "PR.IR-01",
+      "reference_id": "v1.01-C9.6.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Separating the kill-switch control channel from the agent runtime is one form of trust-boundary separation that protects the control plane from unauthorized logical access by the agent.",
+      "rationale": "Precedent: SC-7 (boundary protection) -> PR.IR-01.",
+      "source_locator": "Relationships#row-276"
+    },
+    {
+      "focal_id": "PR.IR-01",
+      "reference_id": "v1.01-C10.1.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Confining locally launched MCP servers to a sandbox with restricted file system, network and system access is one way to protect the host environment from unauthorized logical access and usage by untrusted tool code.",
+      "rationale": "Confinement by trust boundary is the core of the requirement. Precedent: SC-7 -> PR.IR-01.",
+      "source_locator": "Relationships#row-277"
+    },
+    {
+      "focal_id": "PR.IR-01",
+      "reference_id": "v1.01-C10.3.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Allowing the stdio MCP transport only in controlled local environments is one way to keep an unprotected, process-spawning channel within a trust boundary and protect environments from unauthorized usage.",
+      "rationale": "The requirement restricts where the transport may be used. Precedent: SC-7 -> PR.IR-01.",
+      "source_locator": "Relationships#row-278"
+    },
+    {
+      "focal_id": "PR.IR-01",
+      "reference_id": "v1.01-C10.3.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Validating Origin and Host headers on HTTP-based MCP transports is one way to prevent DNS rebinding from giving untrusted web origins logical access to local or internal MCP servers.",
+      "rationale": "Precedent: SC-7 (boundary protection) -> PR.IR-01.",
+      "source_locator": "Relationships#row-279"
+    },
+    {
+      "focal_id": "PR.IR-01",
+      "reference_id": "v1.01-C10.4.14",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Not dereferencing network $ref URIs by default, and blocking loopback, link-local and private addresses when enabled, is one egress restriction that keeps untrusted MCP schemas from reaching internal networks.",
+      "rationale": "The security purpose is preventing SSRF-style network access. Precedent: AC-4, SC-7 -> PR.IR-01.",
+      "source_locator": "Relationships#row-280"
+    },
+    {
+      "focal_id": "PR.IR-01",
+      "reference_id": "v1.01-C10.4.20",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Not pre-fetching elicitation URLs or their metadata is one way to stop an MCP server from making the client contact arbitrary targets before approval, limiting communications to necessary ones.",
+      "rationale": "Precedent: AC-4 -> PR.IR-01.",
+      "source_locator": "Relationships#row-281"
+    },
+    {
+      "focal_id": "PR.IR-01",
+      "reference_id": "v1.01-C11.2.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Enforcing per-principal and global rate limits sized to the extraction threat model is one way to protect the AI environment from abusive usage such as membership-inference or extraction query campaigns.",
+      "rationale": "Precedent: NIST maps SP 800-53 SC-5 (denial-of-service protection, incl. rate limiting) to PR.IR-01.",
+      "source_locator": "Relationships#row-282"
+    },
+    {
+      "focal_id": "PR.IR-03",
+      "reference_id": "v1.01-C7.1.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Bounding model output with length limits and termination controls is one way to keep AI services available under adverse conditions, preventing runaway generation from exhausting inference capacity.",
+      "rationale": "Precedent: NIST maps SP 800-53 SC-6 (resource availability) to PR.IR-03.",
+      "source_locator": "Relationships#row-284"
+    },
+    {
+      "focal_id": "PR.IR-03",
+      "reference_id": "v1.01-C7.1.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Not executing an action when the AI response is a refusal, an error or unparseable is one way to make AI-driven workflows fail into a known safe state in adverse situations.",
+      "rationale": "Precedent: NIST maps SP 800-53 SC-24 (fail in known state) to PR.IR-03 and PR.DS-10.",
+      "source_locator": "Relationships#row-285"
+    },
+    {
+      "focal_id": "PR.IR-03",
+      "reference_id": "v1.01-C9.1.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Runtime-enforced per-tool quotas and timeouts for CPU, memory, disk, egress and execution time are one way to keep agent tool execution from exhausting shared resources, supporting resilience of the AI system.",
+      "rationale": "Precedent: NIST maps SP 800-53 SC-6 (resource availability via quotas) to PR.IR-03.",
+      "source_locator": "Relationships#row-286"
+    },
+    {
+      "focal_id": "PR.IR-03",
+      "reference_id": "v1.01-C9.1.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Per-execution budgets on recursion depth, token use and monetary spend are one mechanism to stop runaway agent loops from exhausting compute or cost capacity, supporting resilience of agentic systems in adverse situations.",
+      "rationale": "Precedent: NIST maps SP 800-53 SC-6 (resource availability via quotas) to PR.IR-03.",
+      "source_locator": "Relationships#row-287"
+    },
+    {
+      "focal_id": "PR.IR-03",
+      "reference_id": "v1.01-C9.3.4",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Enforcing manifest-declared resource limits for tools is one quota mechanism that keeps tool execution from exhausting resources the AI system needs to stay available.",
+      "rationale": "Precedent: SC-6 (resource availability via quotas) -> PR.IR-03.",
+      "source_locator": "Relationships#row-288"
+    },
+    {
+      "focal_id": "PR.IR-03",
+      "reference_id": "v1.01-C10.4.5",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Maximum payload size limits on MCP transports are one resource-bounding mechanism that keeps MCP servers available under oversized or malformed traffic.",
+      "rationale": "Precedent: NIST maps SP 800-53 SC-6 (resource availability) to PR.IR-03.",
+      "source_locator": "Relationships#row-289"
+    },
+    {
+      "focal_id": "PR.IR-03",
+      "reference_id": "v1.01-C10.4.11",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Excluding only the affected tool instead of the whole tool list is one graceful-degradation mechanism that keeps a malformed tool from disabling unrelated MCP tools.",
+      "rationale": "Precedent: NIST maps SP 800-53 SC-24 (fail in known state) to PR.IR-03.",
+      "source_locator": "Relationships#row-290"
+    },
+    {
+      "focal_id": "PR.IR-03",
+      "reference_id": "v1.01-C10.4.13",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Bounding schema depth, element count or validation time in MCP implementations is one resource-limiting mechanism that keeps validation from exhausting resources.",
+      "rationale": "Precedent: SC-6 -> PR.IR-03.",
+      "source_locator": "Relationships#row-291"
+    },
+    {
+      "focal_id": "PR.IR-04",
+      "reference_id": "v1.01-C12.2.5",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Metering token consumption at granular attribution levels is one way to monitor usage of the AI system's compute resources so that adequate capacity for availability is maintained.",
+      "rationale": "Matches PR.IR-04 Ex1 (monitor resource usage). Precedent: SP 800-53 PM-3 -> PR.IR-04.",
+      "source_locator": "Relationships#row-292"
+    },
+    {
+      "focal_id": "DE.AE-02",
+      "reference_id": "v1.01-C12.2.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Custom detection rules for coordinated jailbreak, prompt-injection and system-prompt extraction patterns are one way to analyze potentially adverse AI events for known malicious activity.",
+      "rationale": "Matches DE.AE-02 Ex1 (tools monitoring log events for known malicious activity). Precedent: SP 800-53 AU-6 and SI-4 -> DE.AE-02.",
+      "source_locator": "Relationships#row-295"
+    },
+    {
+      "focal_id": "DE.AE-02",
+      "reference_id": "v1.01-C12.3.4",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Distinguishing unexplained behavioral shifts from expected operational drift, e.g. by correlating drift events with recorded changes, is one way to analyze potentially adverse AI events such as compromised components or backdoor activation.",
+      "rationale": "Mapped for the security purpose in the section description (security-relevant behavioral shifts). Precedent: SP 800-53 AU-6 and SI-4 -> DE.AE-02.",
+      "source_locator": "Relationships#row-296"
+    },
+    {
+      "focal_id": "DE.AE-06",
+      "reference_id": "v1.01-C8.2.5",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Raising alerts when memory contradictions are detected is one way to provide information on potentially adverse events to authorized staff and tools.",
+      "rationale": "Precedent: NIST maps SP 800-53 IR-4 to DE.AE-06 (Ex1).",
+      "source_locator": "Relationships#row-299"
+    },
+    {
+      "focal_id": "DE.AE-06",
+      "reference_id": "v1.01-C12.2.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Raising alerts when AI-specific attack inputs are detected is one way to provide information on adverse events to security operations staff and incident response tools.",
+      "rationale": "Alerts could also come from downstream SIEM analysis, hence example of. Precedent: SP 800-53 IR-4 -> DE.AE-06.",
+      "source_locator": "Relationships#row-300"
+    },
+    {
+      "focal_id": "DE.AE-06",
+      "reference_id": "v1.01-C12.2.4",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Enriching model-extraction alerts with the offending query metadata is one way to provide responders and response tools with actionable information on an AI-specific adverse event.",
+      "rationale": "Responders could alternatively obtain query details from logs (Ex2), hence example of. Precedent: SP 800-53 IR-4 -> DE.AE-06.",
+      "source_locator": "Relationships#row-301"
+    },
+    {
+      "focal_id": "DE.CM-01",
+      "reference_id": "v1.01-C12.2.6",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Monitoring LLM API traffic for covert-channel and command-and-control indicators is one way to monitor network services for potentially adverse events involving AI services.",
+      "rationale": "The requirement monitors network traffic to LLM APIs. Precedent: NIST maps SP 800-53 SI-4 to DE.CM-01.",
+      "source_locator": "Relationships#row-305"
+    },
+    {
+      "focal_id": "DE.CM-03",
+      "reference_id": "v1.01-C11.3.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Feeding query-pattern analysis into an extraction-attempt detector is one way to monitor usage of the AI system to find potentially adverse events such as model cloning.",
+      "rationale": "Behavior analytics as in DE.CM-03 Ex1, applied here to external API usage rather than insider threats. Precedent: NIST maps SP 800-53 CA-7 and AC-2 to DE.CM-03.",
+      "source_locator": "Relationships#row-307"
+    },
+    {
+      "focal_id": "DE.CM-03",
+      "reference_id": "v1.01-C12.2.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Using behavioral anomaly detection to identify unusual conversation patterns, excessive retries and probing is one way to monitor user and agent usage of the AI system for potentially adverse events.",
+      "rationale": "Behavior analytics matches DE.CM-03 Ex1; other techniques (e.g., detection rules) can also achieve the outcome. Precedent: SP 800-53 AC-2 and CA-7 -> DE.CM-03.",
+      "source_locator": "Relationships#row-308"
+    },
+    {
+      "focal_id": "DE.CM-03",
+      "reference_id": "v1.01-C12.2.5",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Tracking token usage per user, session, feature endpoint and workspace is one way to monitor technology usage of the AI system for adverse events such as denial-of-wallet abuse or extraction query farming.",
+      "rationale": "The section targets abuse detection. Precedent: SP 800-53 CA-7 -> DE.CM-03.",
+      "source_locator": "Relationships#row-309"
+    },
+    {
+      "focal_id": "DE.CM-03",
+      "reference_id": "v1.01-C12.4.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Analyzing behavior patterns of agent-initiated actions at trigger time is one way to monitor technology usage by autonomous AI agents to find potentially adverse events before they take effect.",
+      "rationale": "Requirement and section center on behavior-pattern monitoring. Precedent: SP 800-53 CA-7 -> DE.CM-03.",
+      "source_locator": "Relationships#row-310"
+    },
+    {
+      "focal_id": "DE.CM-09",
+      "reference_id": "v1.01-C1.1.4",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Monitoring training data for unauthorized modification or corruption is the AI-specific part of monitoring software and its data for adverse events such as tampering; without it DE.CM-09 is not met for training data.",
+      "rationale": "Matches DE.CM-09 Ex4 (monitor for signs of tampering). Precedent: NIST maps SP 800-53 SI-7 to DE.CM-09.",
+      "source_locator": "Relationships#row-312"
+    },
+    {
+      "focal_id": "DE.CM-09",
+      "reference_id": "v1.01-C1.3.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Detecting data poisoning or corruption in training and fine-tuning data is the AI-specific part of monitoring software and its data for adverse events; integrity monitoring alone misses poisoned data entering through legitimate channels.",
+      "rationale": "The requirement names the detection activity, not a specific technique. Precedent: NIST maps SP 800-53 SI-4 and SI-7 to DE.CM-09.",
+      "source_locator": "Relationships#row-313"
+    },
+    {
+      "focal_id": "DE.CM-09",
+      "reference_id": "v1.01-C1.3.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Applying confidence thresholds and consistency checks to machine-generated labels is one technique for detecting misleading labels, including label-flip poisoning, in AI training data.",
+      "rationale": "Mixed purpose (label quality and poisoning); only the security purpose is mapped. Precedent: NIST maps SP 800-53 SI-4 to DE.CM-09.",
+      "source_locator": "Relationships#row-314"
+    },
+    {
+      "focal_id": "DE.CM-09",
+      "reference_id": "v1.01-C2.1.8",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Detecting many-shot jailbreaking patterns is one way to monitor the AI system's runtime data for potentially adverse events targeting the model.",
+      "rationale": "Precedent: NIST maps SP 800-53 SI-4 (system monitoring) to DE.CM-09.",
+      "source_locator": "Relationships#row-315"
+    },
+    {
+      "focal_id": "DE.CM-09",
+      "reference_id": "v1.01-C2.2.4",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Detecting attacks that span several input types, such as steganographic images combined with text injection, is one way to monitor AI runtime data for potentially adverse events.",
+      "rationale": "Precedent: NIST maps SP 800-53 SI-4 to DE.CM-09.",
+      "source_locator": "Relationships#row-316"
+    },
+    {
+      "focal_id": "DE.CM-09",
+      "reference_id": "v1.01-C8.2.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Flagging vectors that fall outside normal clustering patterns is one way to monitor AI data for potentially adverse events such as embedding poisoning before it reaches production indices.",
+      "rationale": "Precedent: NIST maps SP 800-53 SI-4 to DE.CM-09. RS.MI-01 considered but not mapped: the quarantine precedes production use and follows from the detection, which is the requirement's core.",
+      "source_locator": "Relationships#row-317"
+    },
+    {
+      "focal_id": "DE.CM-09",
+      "reference_id": "v1.01-C8.2.5",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Checking new memory content for contradictions with stored content is one way to monitor AI data for potentially adverse events such as memory poisoning or forged corrections.",
+      "rationale": "The requirement's core is the contradiction check (monitoring). Mixed purpose; factual accuracy is not mapped. Precedent: SI-4 -> DE.CM-09.",
+      "source_locator": "Relationships#row-318"
+    },
+    {
+      "focal_id": "DE.CM-09",
+      "reference_id": "v1.01-C9.2.6",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Having a second model inspect planned agent actions for semantic risk is one way to monitor the agent runtime for potentially adverse events, such as hijacked goals, before they execute.",
+      "rationale": "Precedent: NIST maps SP 800-53 SI-4 (system monitoring) to DE.CM-09.",
+      "source_locator": "Relationships#row-319"
+    },
+    {
+      "focal_id": "DE.CM-09",
+      "reference_id": "v1.01-C11.4.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Passing inputs from external or untrusted sources through anomaly detection before inference is one way to monitor AI runtime data for manipulated, backdoor-triggering or adversarial content.",
+      "rationale": "Precedent: NIST maps SP 800-53 SI-4 to DE.CM-09.",
+      "source_locator": "Relationships#row-320"
+    },
+    {
+      "focal_id": "DE.CM-09",
+      "reference_id": "v1.01-C11.4.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Poisoning detection in the safety-feedback pipeline is one way to monitor data that flows back into model improvement for adversarial manipulation.",
+      "rationale": "Poisoning detection is named first, consistent with v1.01-C1.3.1. Precedent: SI-4 -> DE.CM-09.",
+      "source_locator": "Relationships#row-321"
+    },
+    {
+      "focal_id": "DE.CM-09",
+      "reference_id": "v1.01-C12.2.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Detecting jailbreak patterns, prompt-injection attempts and adversarial inputs is the AI-specific part of monitoring runtime environments and their data for adverse events; without it DE.CM-09 is not met for the model's primary attack vector.",
+      "rationale": "Precedent: NIST maps SP 800-53 SI-4 to DE.CM-09; model inputs are the AI analogue of Ex1 common attack vectors.",
+      "source_locator": "Relationships#row-322"
+    },
+    {
+      "focal_id": "DE.CM-09",
+      "reference_id": "v1.01-C12.2.6",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Inspecting LLM API traffic for malware communication signatures is one way to monitor a common attack vector for malware that abuses AI services for command and control.",
+      "rationale": "Matches DE.CM-09 Ex1 (monitor common attack vectors to detect malware). Precedent: SP 800-53 SI-4 -> DE.CM-09.",
+      "source_locator": "Relationships#row-323"
+    },
+    {
+      "focal_id": "DE.CM-09",
+      "reference_id": "v1.01-C12.3.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Statistically monitoring input-distribution drift is one way to monitor the AI system's runtime data for potentially adverse events, such as adversarially shaped or poisoned input streams.",
+      "rationale": "Mapped only for the security purpose stated in the C12.3 section description (security-relevant behavioral shifts); drift monitoring for model performance alone is AI trustworthiness (NIST AI RMF). Precedent: SI-4 -> DE.CM-09.",
+      "source_locator": "Relationships#row-324"
+    },
+    {
+      "focal_id": "RS.AN-06",
+      "reference_id": "v1.01-C12.4.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Automatically logging kill-switch activations and overrides is one way to record response actions taken on an AI agent during an incident, showing who halted, resumed or overrode it and when.",
+      "rationale": "Matches RS.AN-06 Ex1 (responders record their actions); responders could record actions by other means. Precedent: SP 800-53 AU-7 and IR-4 -> RS.AN-06.",
+      "source_locator": "Relationships#row-334"
+    },
+    {
+      "focal_id": "RS.AN-07",
+      "reference_id": "v1.01-C8.3.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Retaining quarantined AI content instead of deleting it is one way to preserve incident data for analysis of memory or RAG poisoning.",
+      "rationale": "Precedent: NIST maps SP 800-53 IR-4 to RS.AN-07. Integrity and chain of custody are not demanded, hence example of.",
+      "source_locator": "Relationships#row-335"
+    },
+    {
+      "focal_id": "RS.MI-01",
+      "reference_id": "v1.01-C8.3.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Excluding quarantined content from all retrieval results is one way to contain poisoned RAG or memory content while it remains stored.",
+      "rationale": "Precedent: NIST maps SP 800-53 IR-4 to RS.MI-01. Exclusion is the enforced effect.",
+      "source_locator": "Relationships#row-341"
+    },
+    {
+      "focal_id": "RS.MI-01",
+      "reference_id": "v1.01-C9.1.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "A swarm-level kill switch that halts all active agent instances is one way to contain an incident involving a runaway or compromised multi-agent system, letting responders perform containment manually (Ex2).",
+      "rationale": "Precedent: NIST maps SP 800-53 IR-4 to RS.MI-01. A kill switch is one containment technique among others.",
+      "source_locator": "Relationships#row-342"
+    },
+    {
+      "focal_id": "RS.MI-01",
+      "reference_id": "v1.01-C9.3.8",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Automatically stopping, isolating or revoking permissions of tools that violate policy is one way for technology to perform containment actions automatically (Ex1) when agent tools are compromised or misbehave.",
+      "rationale": "Precedent: NIST maps SP 800-53 IR-4 to RS.MI-01. Manual containment would be an alternative.",
+      "source_locator": "Relationships#row-343"
+    },
+    {
+      "focal_id": "RS.MI-01",
+      "reference_id": "v1.01-C9.6.1",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "A manual kill switch that immediately halts model inference and outputs is one way for responders to perform containment manually (Ex2) when an AI system is compromised or behaves harmfully.",
+      "rationale": "Precedent: NIST maps SP 800-53 IR-4 to RS.MI-01. A kill switch is one containment technique.",
+      "source_locator": "Relationships#row-344"
+    },
+    {
+      "focal_id": "RS.MI-01",
+      "reference_id": "v1.01-C9.6.3",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Delivering kill-switch commands through an out-of-band channel isolated from the agent runtime is one way to keep containment actions available even when a compromised agent tries to disable in-band shutdown.",
+      "rationale": "Precedent: IR-4 -> RS.MI-01. The purpose is assured containment.",
+      "source_locator": "Relationships#row-345"
+    },
+    {
+      "focal_id": "RS.MI-01",
+      "reference_id": "v1.01-C11.3.4",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Triggering response measures such as throttling or blocking when model extraction is suspected is one way to contain an AI-specific incident.",
+      "rationale": "Matches RS.MI-01 Ex1 (automatic containment actions). Precedent: NIST maps SP 800-53 IR-4 to RS.MI-01.",
+      "source_locator": "Relationships#row-346"
+    },
+    {
+      "focal_id": "RS.MI-02",
+      "reference_id": "v1.01-C8.3.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "Providing the ability to reset AI memory is one way to let responders eradicate persistent memory poisoning (Ex2: responders select and perform eradication actions).",
+      "rationale": "Precedent: NIST maps SP 800-53 IR-4 to RS.MI-02. The main threat is persistent poisoning.",
+      "source_locator": "Relationships#row-347"
+    },
+    {
+      "focal_id": "RC.RP-05",
+      "reference_id": "v1.01-C3.3.2",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": "N/A",
+      "relationship_explanation": "A rollback capability that restores the complete model state (weights, configuration, adapters, safety models, prompts) is one way to restore AI systems to a known-good, consistent operating state.",
+      "rationale": "The requirement demands the restore capability, not backup creation. Redeploying from backups is an alternative means. Precedent: CP-10 -> RC.RP-05.",
+      "source_locator": "Relationships#row-354"
+    }
+  ]
+}

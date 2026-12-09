@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "source_inventory": "data/nist-pages-discovery.json",
-  "source_inventory_sha256": "sha256:694ed0acd698f8de4a636431740e930e7e680a74b971d96974b7746210228b3d",
+  "source_inventory_sha256": "sha256:bc67fd80770c7bf56a3a233b6fc58a3b9f25b6e6fd53511e220481cfdbddb628",
   "reconciliation": {
     "projects_discovered": 257,
     "project_landing_pages_attempted": 257,

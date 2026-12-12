@@ -31,6 +31,9 @@ const SHARED_STYLESHEETS = [
   // record text painted. It adds about 2.5 KB gzip to Home, and every rule is
   // scoped to .ca-record-* or .ca-tag-explanations.
   "../styles/record-detail.css",
+  // Shared navigation, static Home and the common dialog. Each workspace
+  // keeps its own layout rules in the route sheets below.
+  "../styles/research.css",
 ];
 
 /** Route-scoped stylesheets and the page modules allowed to import them. */
@@ -100,7 +103,7 @@ test("every route-scoped stylesheet is actually split out of the entry bundle", 
 test("route-scoped rules do not leak into the shared sheets by selector", () => {
   // Cheap containment check on source, so it fails in lint/unit rather than
   // only after a build. These prefixes belong to one route each.
-  const shared = ["styles/base.css", "styles/components.css", "styles/surfaces.css", "styles/orbital.css"];
+  const shared = ["styles/base.css", "styles/components.css", "styles/surfaces.css", "styles/orbital.css", "styles/research.css"];
   const ROUTE_ONLY_PREFIXES = [".catalog-about__", ".catalog-work-group", ".publication-dates", ".publication-limitations", ".source-register-views"];
   for (const file of shared) {
     const css = read(file);

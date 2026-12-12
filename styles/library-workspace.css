@@ -576,3 +576,93 @@
   > [data-react-root] .workspace-template {
   padding-top: 0;
 }
+
+/* Compact research layout */
+body #app .workspace-result-row {
+  background: var(--ca-research-surface);
+  border-color: var(--ca-research-edge);
+  border-radius: 8px;
+  position: relative;
+}
+body #app .workspace-result-row:hover {
+  background: var(--ca-research-hover);
+}
+#app .workspace-result-row__body:has(.peek) .workspace-result-row__meta {
+  padding-right: 78px;
+}
+#app .peek {
+  position: absolute;
+  top: 12px;
+  right: 10px;
+  color: var(--ca-seafoam);
+  background: transparent;
+  font: 13px var(--ca-font-body);
+  min-height: 44px;
+  padding: 0 9px;
+  border: none;
+  z-index: 2;
+  cursor: pointer;
+}
+
+#app .workspace-facet-rail {
+  background: var(--ca-research-surface);
+  border: 1px solid var(--ca-research-edge);
+  border-radius: 8px;
+}
+#app .workspace-search input {
+  border-radius: 7px;
+}
+#app .workspace-search__submit {
+  background: var(--ca-copper);
+  border-radius: 7px;
+  color: var(--ca-research-ink);
+}
+#app .workspace-result-bar {
+  margin-bottom: 18px;
+}
+#app .workspace-template:has(#library-results) .page-summary {
+  display: none;
+}
+#app .workspace-template:has(#library-results) .page-header {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+#app .workspace-template:has(#library-results) .page-header h1 {
+  font-size: 28px;
+}
+#app .workspace-template:has(#library-results) .workspace-result-bar {
+  margin: 0 0 12px;
+  padding: 8px 0;
+}
+@media (max-width: 760px) {
+  #app .workspace-template .workspace-search {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  #app .workspace-search__submit {
+    padding-inline: 10px;
+    font: 600 14px var(--ca-font-body);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+}
+
+/* Keep a typed query, Clear and Search in separate targets at every width. */
+#app .workspace-template .workspace-search:has(.workspace-search__clear) {
+  grid-template-columns: minmax(0, 1fr) 44px auto;
+  gap: 4px;
+}
+#app .workspace-template .workspace-search__clear {
+  min-height: 44px;
+  width: 44px;
+  position: static;
+  transform: none;
+  align-self: center;
+}
+#app .workspace-template .workspace-search input[type="search"] {
+  min-width: 0;
+  padding-inline-end: 8px;
+}
+#root .workspace-search input::-webkit-search-cancel-button {
+  display: none;
+}

@@ -13,7 +13,7 @@ export const SITE_COPY = Object.freeze({
       "Understand what applies, what it means, and what to do next.",
     lead: "Search controls, STIGs, and guidance. Follow their connections back to the source.",
     examples: ["AC-2", "Zero Trust", "V-205646"],
-    searchPlaceholder: "Search by topic, title, or ID",
+    searchPlaceholder: "Topic, title, or ID",
     headlineLead: "Make federal cybersecurity",
     headlineSignal: "make sense.",
     // Home (issue 283, owner-approved layout and copy). Journeys come from

@@ -237,6 +237,15 @@ for (const width of WIDTHS) {
     await openHome(page, width);
     const home = page.locator("#workspace .home-entry");
     expect(await page.locator("html").evaluate((el) => el.scrollWidth - el.clientWidth), `${width}px overflow`).toBeLessThanOrEqual(1);
+    const clipped = await home.locator(".home-map").evaluate((map) => {
+      const outer = map.getBoundingClientRect();
+      return [...map.querySelectorAll(".home-map__area, .home-map__name")].filter((item) => {
+        const box = item.getBoundingClientRect();
+        return box.left < outer.left - 1 || box.right > outer.right + 1 ||
+          box.top < outer.top - 1 || box.bottom > outer.bottom + 1;
+      }).length;
+    });
+    expect(clipped, `${width}px shows every territory and label`).toBe(0);
     const [search, open, tools] = await Promise.all([
       home.locator(".home-search").boundingBox(),
       home.getByRole("link", { name: "Open the Atlas", exact: true }).boundingBox(),

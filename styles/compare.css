@@ -279,3 +279,87 @@
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+/* Compact research layout */
+@media (min-width: 761px) {
+  body #app .compare-page {
+    position: relative;
+    padding-left: calc(var(--ca-map-rail) + 30px);
+  }
+  #app .compare-mode-tabs {
+    position: absolute;
+    top: 30px;
+    left: 20px;
+    width: calc(var(--ca-map-rail) - 16px);
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    border: 0;
+    overflow: visible;
+  }
+  .compare-mode-tabs:before {
+    content: "Compare by";
+    margin: 2px 12px 10px;
+  }
+  #app .compare-mode-tab {
+    display: block;
+    text-align: left;
+    padding: 12px;
+    min-height: 45px;
+    background: none;
+    border: 0;
+    white-space: normal;
+    border-radius: 7px;
+    width: 100%;
+    font: 15px var(--ca-font-body);
+    color: var(--ca-research-text);
+  }
+  #app .compare-mode-tab:is([aria-selected="true"], [aria-pressed="true"], :hover) {
+    color: var(--ca-seafoam);
+    background: var(--ca-research-hover);
+  }
+  #app .compare-mode-outcome {
+    display: block;
+    line-height: 1.4;
+    margin-top: 5px;
+    font-size: 13px;
+  }
+  #root:has(.site-header[data-collapsed="true"]) #app .compare-page {
+    padding-left: 3vw;
+  }
+}
+@media (max-width: 760px) {
+  #app .compare-mode-tabs--detailed {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    padding-block: 6px;
+  }
+  #app .compare-mode-tabs--detailed > .compare-mode-tab {
+    flex: 1 0 auto;
+    justify-content: center;
+    align-items: center;
+    border: 1px solid var(--ca-research-edge);
+    border-radius: 6px;
+    min-height: 44px;
+  }
+  #app .compare-mode-tab[aria-selected="true"] {
+    background: var(--ca-research-hover);
+    color: var(--ca-seafoam);
+  }
+  #app .compare-mode-outcome {
+    position: absolute;
+    clip-path: inset(50%);
+    height: 1px;
+    width: 1px;
+    overflow: hidden;
+  }
+  #app .compare-page .page-header-eyebrow {
+    display: none;
+  }
+  #app .compare-page .page-header {
+    gap: 6px;
+    margin-bottom: 8px;
+    padding-bottom: 8px;
+  }
+}

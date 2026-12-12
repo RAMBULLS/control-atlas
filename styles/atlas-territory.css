@@ -271,3 +271,225 @@
 .atl--mobile .atl-connections { position: static; margin: var(--ca-space-3) 0; }
 .atl--mobile .atl-connections__body { overflow: visible; }
 .atl-inspector .atl-eyebrow { padding-right: 36px; }
+
+/* Compact research layout */
+#app .atl {
+  --atl-surface: var(--ca-research-surface);
+  --atl-raised: var(--ca-research-hover);
+  --atl-sea: var(--ca-research-canvas);
+  --atl-border: var(--ca-research-edge);
+  --atl-accent: var(--ca-seafoam);
+}
+#app .atl button {
+  font-family: var(--ca-font-body);
+}
+@media (min-width: 761px) {
+  #workspace:has(.atl) {
+    padding: 0;
+  }
+  /* Preserve the map's hit areas when a second panel would squeeze it.
+     Below 1500px the same controls dock above the map while details are open. */
+  #app .atl:not(.atl--rail) .atlas-sidebar {
+    display: contents;
+  }
+  #app .atl:not(.atl--rail) .atl-journeys__list {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: thin;
+  }
+  #app .atl:not(.atl--rail) .atl-journeys__list > * {
+    flex: none;
+  }
+  #app .atl:not(.atl--rail) .atl-journeys__list button {
+    white-space: nowrap;
+  }
+  #app .atl:not(.atl--rail) .atl-search {
+    width: min(28vw, 360px);
+  }
+  #app .atl--rail {
+    position: relative;
+    height: min(calc(100dvh - var(--atl-offset, var(--ca-navigation))), calc(66vw + 150px));
+    min-height: 520px;
+    padding-left: var(--ca-map-rail);
+  }
+  #app .atl--rail .atlas-sidebar {
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--ca-map-rail);
+    display: flex;
+    flex-direction: column;
+    z-index: 6;
+    background: var(--ca-research-surface);
+  }
+  #app .atl--rail .atl-top {
+    position: relative;
+    padding: 16px 12px 10px;
+    display: block;
+    border: none;
+    background: transparent;
+  }
+  #app .atl--rail .atl-journeys {
+    display: block;
+    flex: 1;
+    overflow: auto;
+    min-height: 0;
+    padding: 14px 12px;
+    background: none;
+    border: 0;
+    border-top: 1px solid var(--ca-research-edge);
+  }
+  #app .atl--rail .atl-mark {
+    font: 700 21px var(--ca-font-body);
+    text-transform: none;
+    letter-spacing: -0.04em;
+    margin: 0 0 13px 3px;
+  }
+  #app .atl--rail .atl-search input {
+    font-size: 14px;
+    border-radius: 7px;
+    padding: 0 10px;
+  }
+  #app .atl--rail .atl-search__results,
+  #app .atl--rail .atl-search__recovery {
+    width: 330px;
+    max-height: 58vh;
+    overflow-y: auto;
+  }
+  #app .atl--rail .atl-top__right {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    margin-top: 12px;
+  }
+  #app .atl--rail .atl-top__right button {
+    font: 13px var(--ca-font-body);
+    min-height: 44px;
+    padding: 0 6px;
+    border-radius: 7px;
+    background: var(--ca-research-hover);
+  }
+  #app .atl--rail .atl-top__right button[aria-expanded="true"] {
+    color: var(--ca-seafoam);
+    border-color: var(--ca-seafoam);
+  }
+  #app .atl--rail .atl-top__right button:nth-child(3) {
+    grid-column: 1/3;
+  }
+  #app .atl--rail .atl-top__right .atl-icon {
+    position: absolute;
+    right: 10px;
+    top: 4px;
+    width: 44px;
+    height: 44px;
+  }
+  #app .atl--rail .atl-top > .atl-pop {
+    top: 12px;
+    left: calc(100% + 10px);
+    right: auto;
+    width: min(420px, 100vw - var(--ca-map-rail) - 24px);
+    max-height: calc(100vh - 105px);
+    overflow: auto;
+  }
+  .atl--rail .atl-journeys:before {
+    content: "Topics";
+    margin-left: 9px;
+  }
+  #app .atl--rail .atl-journeys__list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2px;
+    margin-top: 9px;
+  }
+  #app .atl--rail .atl-journeys__list button {
+    width: 100%;
+    justify-content: flex-start;
+    text-align: left;
+    border-radius: 6px;
+    background: none;
+    border: 0;
+    font: 14px var(--ca-font-body);
+    padding: 8px 10px;
+    min-height: 44px;
+    color: var(--ca-research-text);
+  }
+  #app .atl--rail .atl-journeys__list button:is(:hover, [aria-pressed="true"]) {
+    background: var(--ca-research-selected);
+    color: var(--ca-seafoam);
+  }
+  #app .atl--rail .atl-journeys__policy {
+    margin: 8px 6px;
+  }
+  #app .atl--rail .atl-map {
+    border-left: 1px solid var(--ca-research-edge);
+  }
+  #app .atl--rail .atl-crumb {
+    position: static;
+    display: flex;
+    flex-wrap: wrap;
+    font-size: 12px;
+    margin-top: 8px;
+  }
+  #app .atl--rail .atl-journeys__list button {
+    line-height: 1.2;
+  }
+  #app .atl--rail .atl-top__right button {
+    justify-content: center;
+  }
+  #app .atl--rail .atl-top__right .atl-icon {
+    display: grid;
+    place-items: center;
+  }
+  #app .atl--rail .atl-top:has(.atl-search__results) .atl-search {
+    z-index: 7;
+  }
+  #root:has(.site-header[data-collapsed="true"]) #app .atl:not(.atl--mobile) {
+    padding-left: 0;
+  }
+}
+@media (max-width: 760px) {
+  #app .atl--mobile {
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    min-height: auto;
+  }
+  #app .atl--mobile .atl-search input {
+    border-radius: 7px;
+    font-size: 16px;
+  }
+  #app .atl--mobile .atl-m-sec {
+    margin-top: 10px;
+  }
+  #app .atl-m-district--rest svg {
+    max-height: 165px;
+  }
+  #app .atl-m-sec[aria-labelledby="atl-where"] .atl-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+  }
+  #app .atl-m-sec[aria-labelledby="atl-where"] .atl-list button {
+    padding: 10px 8px;
+    min-height: 45px;
+    font-size: 13px;
+  }
+  #app .atl-m-sec[aria-labelledby="atl-where"] .atl-list small {
+    display: none;
+  }
+  #app .atlas-tools summary {
+    padding: 12px 2px;
+    min-height: 44px;
+    color: var(--ca-seafoam);
+    cursor: pointer;
+  }
+  #app .atl-m-head {
+    position: absolute;
+    clip-path: inset(50%);
+    height: 1px;
+    width: 1px;
+    overflow: hidden;
+  }
+}
+#app .atl--mobile .atl-m-sec:has(#atl-where) .atl-list button {
+  min-height: 46px;
+}

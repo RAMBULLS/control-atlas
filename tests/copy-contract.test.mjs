@@ -74,7 +74,7 @@ test("site copy keeps every approved anchor exact", () => {
     SITE_COPY.home.lead,
     "Search controls, STIGs, and guidance. Follow their connections back to the source.",
   );
-  assert.equal(SITE_COPY.home.searchPlaceholder, "Search by topic, title, or ID");
+  assert.equal(SITE_COPY.home.searchPlaceholder, "Topic, title, or ID");
   assert.equal(SITE_COPY.home.atlas.heading, "See how federal cybersecurity fits together.");
   assert.equal(SITE_COPY.home.atlas.topicsLabel, "Atlas topics");
   assert.equal(SITE_COPY.home.start, undefined);

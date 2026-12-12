@@ -43,7 +43,7 @@ test("primary clicks expose transition feedback before the route replaces stale 
       globalThis.__transitionProbe.inert = Boolean(root?.querySelector("main[inert]"));
     }, { once: true });
   });
-  await page.getByRole("link", { name: "Atlas", exact: true }).click();
+  await page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Explore", exact: true }).click();
   await waitForReady(page);
   const probe = await page.evaluate(() => globalThis.__transitionProbe);
   expect(probe.shownAt - probe.clickAt).toBeLessThanOrEqual(100);
@@ -79,7 +79,7 @@ for (const viewport of [
     expect(await visibleCollisions(atlas.locator(".atl-top > *:visible, .atl-m-head > *:visible"))).toEqual([]);
     if (viewport.width < 1024) {
       const search = page.getByRole("button", { name: "Open search" });
-      const menu = page.getByRole("button", { name: "Open navigation menu" });
+      const menu = page.getByRole("button", { name: "Open more pages" });
       for (const control of [search, menu]) {
         const box = await control.boundingBox();
         expect(box?.width).toBeGreaterThanOrEqual(44);
@@ -221,7 +221,8 @@ test("desktop primary navigation remains visible and retired mode parameters can
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/?mode=novice#");
   await expect(page).not.toHaveURL(/mode=novice/);
-  for (const label of ["Atlas", "Library", "Compare", "Resources", "Templates"]) {
+  await expect(page.getByRole("button", { name: "Toolkit" })).toBeVisible();
+  for (const label of ["Explore", "Library", "Compare"]) {
     await expect(page.locator(".site-header .primary-nav:visible").getByRole("link", { name: label, exact: true })).toBeVisible();
   }
 });

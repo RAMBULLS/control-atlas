@@ -63,30 +63,14 @@ test("desktop header exposes task destinations, Search, and reference overflow",
   await waitForAppReady(page, { allowPartial: true });
 
   const primary = page.getByRole("navigation", { name: "Primary navigation" });
-  await expect(primary.getByRole("link")).toHaveText([
-    "Atlas",
-    "Library",
-    "Compare",
-    "Resources",
-    "Templates",
-  ]);
+  await expect(primary.getByRole("link")).toHaveText(["Explore", "Library", "Compare"]);
   await expect(page.getByRole("button", { name: "Open search" })).toBeVisible();
-  await expect(page.getByRole("button", { name: "Open navigation menu" })).toHaveCount(0);
-  // One hidden sizer reserves the width of the longest rotating word so the
-  // masthead cannot shift and no word is clipped. It must never be visible,
-  // and only one word may ever be readable at a time.
-  await expect(page.locator("header.site-header .brand-key-sizer")).toHaveCount(1);
-  await expect(page.locator("header.site-header .brand-key-sizer:visible")).toHaveCount(0);
-  await expect(page.locator("header.site-header .brand-key-word:visible")).toHaveCount(1);
-
+  await expect(page.locator("header.site-header .brand-key-word")).toHaveCount(0);
+  await primary.getByRole("button", { name: "Toolkit" }).click();
+  await expect(primary.locator(".toolkit").getByRole("link")).toHaveText(["Resources", "Templates", "Guides"]);
   await page.getByRole("button", { name: "Open more pages" }).click();
   const overflow = page.getByRole("navigation", { name: "More pages" });
-  await expect(overflow).toBeVisible();
-  await expect(overflow.getByRole("link")).toHaveText([
-    "Guides",
-    "Sources",
-    "About",
-  ]);
+  await expect(overflow.getByRole("link")).toHaveText(["Sources", "About"]);
 });
 
 test("WS0 static Home opens the right menu at each viewport size", async ({
@@ -94,7 +78,7 @@ test("WS0 static Home opens the right menu at each viewport size", async ({
 }) => {
   for (const { width, openLabel, navigationLabel } of [
     { width: 1440, openLabel: "Open more pages", navigationLabel: "More pages" },
-    { width: 800, openLabel: "Open navigation menu", navigationLabel: "Primary navigation (mobile)" },
+    { width: 390, openLabel: "Open more pages", navigationLabel: "More pages" },
   ]) {
     await page.setViewportSize({ width, height: 900 });
     await gotoApp(page, "/#/");
@@ -154,36 +138,16 @@ test("WS0 keeps the Sources identity visible until React owns the route", async 
   await expect(page.getByRole("heading", { name: "Sources", level: 1 })).toHaveCount(1);
 });
 
-test("WS0 tablet and mobile use one navigation control with every destination", async ({
-  page,
-}) => {
+test("WS0 tablet and mobile keep the four primary actions available", async ({ page }) => {
   for (const width of [800, 390]) {
     await page.setViewportSize({ width, height: 900 });
     await gotoApp(page, "/#/about");
     await waitForAppReady(page, { allowPartial: true });
-
-    await expect(
-      page.getByRole("navigation", { name: "Primary navigation" }),
-    ).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Open more pages" })).toHaveCount(0);
-
-    const menuButton = page.getByRole("button", { name: "Open navigation menu" });
-    await expect(menuButton).toBeVisible();
-    await menuButton.click();
-
-    const sheet = page.getByRole("navigation", { name: "Primary navigation (mobile)" });
-    await expect(sheet).toBeVisible();
-      await expect(sheet.getByRole("link")).toHaveText([
-        "Atlas",
-        "Library",
-        "Compare",
-        "Resources",
-        "Templates",
-        "Guides",
-        "Sources",
-        "About",
-      ]);
+    const primary = page.getByRole("navigation", { name: "Primary navigation" });
+    await expect(primary.getByRole("link")).toHaveText(["Explore", "Library", "Compare"]);
+    await primary.getByRole("button", { name: "Toolkit" }).click();
+    await expect(primary.locator(".toolkit").getByRole("link")).toHaveText(["Resources", "Templates", "Guides"]);
     await page.keyboard.press("Escape");
-    await expect(sheet).toHaveCount(0);
+    await expect(primary.locator(".toolkit")).toBeHidden();
   }
 });

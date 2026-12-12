@@ -1,3 +1,4 @@
+import * as Dialog from "@radix-ui/react-dialog";
 import { IconExternalLink } from "@tabler/icons-react";
 
 import { displayNameFor } from "../../app/display-names.mjs";
@@ -10,6 +11,7 @@ import {
 } from "../lib/publicationIdentity";
 import type { RuntimeBundle } from "../lib/runtimeLoader";
 import type { ViewState } from "../lib/viewState";
+import { useResearchPane } from "./useResearchPane";
 import { AppLink } from "./AppLink";
 import { AtlasTag } from "./AtlasTag";
 import { ButtonLink } from "./lsm/Button";
@@ -50,6 +52,7 @@ export function PublicationOverview(props: {
   onNavigate: Navigate;
 }) {
   const { bundle, catalog, trust, records, recordLabel, onNavigate } = props;
+  const pane = useResearchPane();
   const recordsReady = bundle.catalogRecordsReady !== false;
   const recordCount = Number(catalog.leaf_record_count ?? catalog.node_count ?? 0);
   const actions = publicationNextActions({ trust, recordLabel, recordCount, mappingSources: bundle.mappingSources || {} });
@@ -80,19 +83,16 @@ export function PublicationOverview(props: {
   );
 
   return (
-    <>
+    <Dialog.Root open={pane.open} onOpenChange={pane.setOpen}>
       <header className="catalog-detail-hero catalog-detail-hero--compact" data-publication-identity={catalog.id} data-route-primary-header="true">
-        <h1 data-route-primary-copy="true">{props.scopeName || trust.practitionerName}</h1>
+        <h1 data-route-primary-copy="true" title={props.scopeName}>
+          {props.scopeName?.replace(/Security Technical Implementation Guide$/i, "STIG") || trust.practitionerName}
+        </h1>
         {props.scopeName ? <p className="catalog-benchmark-scope">{trust.practitionerName}{props.scopeFacts ? ` · ${props.scopeFacts}` : ""}</p> : null}
         {!props.scopeName && trust.showsOfficialTitle ? (
           <p className="catalog-official-title" data-official-title="">
             <span className="catalog-official-title__label">Official title</span>{" "}
             <span>{trust.officialTitle}</span>
-          </p>
-        ) : null}
-        {trust.publisher ? (
-          <p className="catalog-publisher" data-route-primary-copy="true">
-            <span className="catalog-publisher__label">Published by</span> {publisherLine(trust)}
           </p>
         ) : null}
         {!props.scopeName ? publicationFacts : null}
@@ -106,14 +106,23 @@ export function PublicationOverview(props: {
               <IconExternalLink aria-hidden="true" size={16} />
             </ButtonLink>
           ) : null}
-          <AppLink className="catalog-source-details" onNavigate={onNavigate} patch={{ source: trust.sourceId } as Partial<ViewState>} view="sources">
-            Source details
-          </AppLink>
+          <Dialog.Trigger className="publication-info" aria-label="Details for this publication">Details</Dialog.Trigger>
         </div>
       </header>
 
-      <details className="catalog-about-disclosure" key={catalog.id}>
-        <summary>Publication details</summary>
+      <Dialog.Portal>
+        <Dialog.Overlay className="research-scrim" />
+        <Dialog.Content onCloseAutoFocus={pane.onCloseAutoFocus} className="research-pane" aria-describedby={undefined}>
+          <Dialog.Close className="close-pane" aria-label="Close publication details">×</Dialog.Close>
+          <Dialog.Title>{props.scopeName || trust.practitionerName}</Dialog.Title>
+        {trust.publisher ? (
+          <p className="catalog-publisher" data-route-primary-copy="true">
+            <span className="catalog-publisher__label">Published by</span> {publisherLine(trust)}
+          </p>
+        ) : null}
+          <AppLink className="catalog-source-details" onNavigate={onNavigate} patch={{ source: trust.sourceId } as Partial<ViewState>} view="sources">
+            Source details
+          </AppLink>
       <section aria-labelledby="catalog-about-title" className="catalog-about" data-publication-about={catalog.id}>
         <h2 className="visually-hidden" id="catalog-about-title">About {trust.practitionerName}</h2>
 
@@ -187,7 +196,7 @@ export function PublicationOverview(props: {
             ) : (
               <p><strong>{recordCount.toLocaleString()}</strong> {inlineLabel(recordLabel)}</p>
             )}
-            {props.tierCount > 1 ? <p>Organized the way the publisher organizes it: {props.tierCount.toLocaleString()} {props.tierLabelPlural}.</p> : null}
+            {props.tierCount > 1 ? <p>The publisher groups these records into {props.tierCount.toLocaleString()} {props.tierLabelPlural}.</p> : null}
             {crossConnected > 0 ? (
               <p>{crossConnected.toLocaleString()} {crossConnected === 1 ? "record connects" : "records connect"} to other publications through published relationships.</p>
             ) : (
@@ -233,8 +242,9 @@ export function PublicationOverview(props: {
           </section>
         ) : null}
       </section>
-      </details>
-    </>
+        </Dialog.Content>
+      </Dialog.Portal>
+    </Dialog.Root>
   );
 }
 

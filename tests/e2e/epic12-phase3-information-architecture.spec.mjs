@@ -3,12 +3,12 @@ import { expect, test } from "@playwright/test";
 import { attachPageDiagnostics, clickAtlasPublication, dismissOnboarding, gotoApp, waitForAppReady, expectVisibleWithDiagnostics } from "./support.mjs";
 
 const NAV = [
-  { label: "Atlas", path: "/atlas", placement: "primary" },
+  { label: "Explore", path: "/atlas", placement: "primary" },
   { label: "Library", path: "/library", placement: "primary" },
   { label: "Compare", path: "/compare", placement: "primary" },
-  { label: "Resources", path: "/resources", placement: "primary" },
-  { label: "Templates", path: "/build", placement: "primary" },
-  { label: "Guides", path: "/guides", placement: "overflow" },
+  { label: "Resources", path: "/resources", placement: "toolkit" },
+  { label: "Templates", path: "/build", placement: "toolkit" },
+  { label: "Guides", path: "/guides", placement: "toolkit" },
   { label: "Sources", path: "/sources", placement: "overflow" },
   { label: "About", path: "/about", placement: "overflow" },
 ];
@@ -26,12 +26,11 @@ test("header exposes task destinations directly from 1200px", async ({ page }) =
     await waitForAppReady(page, { allowPartial: true });
 
     const primary = page.locator('header.site-header nav[aria-label="Primary navigation"]');
-    await expect(primary.locator("a[href]")).toHaveCount(5);
-    await expect(primary.locator("a[href]")).toHaveText(["Atlas", "Library", "Compare", "Resources", "Templates"]);
+    await expect(primary.getByRole("button", { name: "Toolkit" })).toBeVisible();
+    await expect(primary.getByRole("link")).toHaveText(["Explore", "Library", "Compare"]);
     await expect(page.locator('header.site-header nav[aria-label="Utility navigation"]')).toHaveCount(0);
     await page.getByRole("button", { name: "Open more pages" }).click();
     await expect(page.getByRole("navigation", { name: "More pages" }).getByRole("link")).toHaveText([
-      "Guides",
       "Sources",
       "About",
     ]);
@@ -50,6 +49,7 @@ test("header exposes task destinations directly from 1200px", async ({ page }) =
   await waitForAppReady(page, { allowPartial: true });
   await expect(page.locator(".route-transition")).toBeHidden();
   for (const destination of NAV) {
+    if (destination.placement === "toolkit") await page.getByRole("button", { name: "Toolkit" }).click();
     if (destination.placement === "overflow") {
       await page.getByRole("button", { name: "Open more pages" }).click();
       await page.getByRole("navigation", { name: "More pages" })
@@ -61,6 +61,7 @@ test("header exposes task destinations directly from 1200px", async ({ page }) =
         .click();
     }
     await expect(page).toHaveURL(new RegExp(`#${destination.path}$`));
+    if (destination.placement === "toolkit") await page.getByRole("button", { name: "Toolkit" }).click();
     if (destination.placement === "overflow") {
       await page.getByRole("button", { name: "Open more pages" }).click();
       await expect(page.getByRole("navigation", { name: "More pages" })
@@ -71,6 +72,7 @@ test("header exposes task destinations directly from 1200px", async ({ page }) =
       await expect(page.getByRole("navigation", { name: "Primary navigation" })
         .getByRole("link", { name: destination.label, exact: true }))
         .toHaveAttribute("aria-current", "page");
+      if (destination.placement === "toolkit") await page.keyboard.press("Escape");
     }
   }
 });
@@ -171,7 +173,7 @@ test("Phase 3 record identity is canonical across Library, Atlas, and direct pat
   await expect(atlasPath).toContainText("Compliance");
   await expect(atlasPath).toContainText("SP 800-53 Rev. 5");
   await expect(atlasPath).toContainText("AC-2");
-  await expect(page.locator('header.site-header nav[aria-label="Primary navigation"] a[aria-current="page"]')).toHaveText("Atlas");
+  await expect(page.locator('header.site-header nav[aria-label="Primary navigation"] a[aria-current="page"]')).toHaveText("Explore");
 
   await gotoApp(page, "/#/record/nist-800-53/AC-2?from=search&returnTo=%2Flibrary");
   await waitForAppReady(page, { allowPartial: true });
@@ -231,10 +233,12 @@ test("DISA STIG publication entry points preserve the benchmark layer above V-ID
   const publication = page.locator(".catalog-detail-page");
   await expect(publication).toBeVisible();
   await expect(publication).not.toHaveClass(/\bpanel\b/);
-  await expect(publication.locator(".catalog-about-disclosure")).not.toHaveAttribute("open", "");
+  await expect(page.locator(".research-pane")).toHaveCount(0);
   await expect(publication.getByRole("heading", { name: "DISA STIG", level: 1 })).toBeVisible();
   await expect(publication.locator(".catalog-official-title")).toHaveText("Official title DISA Public STIG Library");
-  await expect(publication.locator(".catalog-publisher")).toHaveText("Published by Defense Information Systems Agency (DISA)");
+  await publication.getByRole("button", { name: "Details for this publication" }).click();
+  await expect(page.locator(".research-pane .catalog-publisher")).toHaveText("Published by Defense Information Systems Agency (DISA)");
+  await page.keyboard.press("Escape");
   await expect(publication.getByRole("link", { name: /^Open official publication for DISA Public STIG Library/ })).toBeVisible();
   const benchmarks = page.locator('[data-published-tier="benchmark"]');
   const benchmarkCount = await benchmarks.count();

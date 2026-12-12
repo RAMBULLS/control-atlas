@@ -25,11 +25,8 @@ test("landing presents Template B search, four destinations, and governed tag br
 
   await expect(page.getByRole("searchbox", { name: "Search Control Atlas" })).toBeVisible();
   await expect(page.locator(".home-search").getByRole("button", { name: "Search" })).toBeVisible();
-  // The brand keycap lives in the persistent header, which Home now shares.
-  await expect(page.locator(".site-header .brand-kbd")).toBeVisible();
-  // Acronyms such as NIST are valid signals. Rotation behavior is covered
-  // below; this assertion only requires a non-empty initial signal.
-  await expect(page.locator("[data-brand-word]")).toHaveText(/\S+/);
+  await expect(page.locator(".site-header .brand-name")).toHaveText("Control Atlas");
+  await expect(page.locator("[data-brand-word]")).toHaveCount(0);
   await expect(page.locator(".home-tools .home-tool")).toHaveCount(3);
   // Five practitioner questions, ordered the way the work runs. The sixth
   // card was a record-volume statistic, not a place to start.
@@ -58,18 +55,13 @@ test("the local release server mirrors production compression for built styles",
   expect(response.headers()["content-encoding"]).toBe("gzip");
 });
 
-test("Ctrl + Alt brand signature rotates and native Home history remains coherent", async ({
+test("Brand stays still and native Home history remains coherent", async ({
   page,
 }) => {
   await page.goto("/");
   await waitForAppReady(page);
 
-  const firstWord = await page.locator("[data-brand-word]").textContent();
-  await expect
-    .poll(() => page.locator("[data-brand-word]").textContent(), {
-      timeout: 15000,
-    })
-    .not.toBe(firstWord);
+  await expect(page.locator("[data-brand-word]")).toHaveCount(0);
 
   await page.getByRole("link", { name: "All records", exact: true }).click();
   await waitForAppReady(page);

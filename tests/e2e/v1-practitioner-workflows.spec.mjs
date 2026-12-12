@@ -533,7 +533,8 @@ test("V1 workflow 12 — defining work reflows at mobile, tablet, and desktop wi
     await page.setViewportSize(viewport);
     await open(page, "/#/");
     await expect(page.locator(".site-header:visible .brand-name").last()).toBeVisible();
-    await expect(page.getByRole("search")).toBeVisible();
+    await expect(page.getByRole("search", { name: "Global" })).toBeVisible();
+    await expect(page.getByRole("search", { name: "Search the Library" })).toBeVisible();
     const dimensions = await page.evaluate(() => ({
       client: globalThis.document.documentElement.clientWidth,
       scroll: globalThis.document.documentElement.scrollWidth,

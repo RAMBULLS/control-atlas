@@ -25,8 +25,8 @@ test("load resilience shows Search skeleton and allows offline navigation", asyn
   await gotoApp(page, "/#/search");
   await expect(page.locator("#root")).toHaveAttribute("data-react-active", "true", { timeout: 15000 });
   await expect(page.locator(".skeleton-card").first()).toBeVisible();
-  await page.getByRole("button", { name: "Open more pages" }).click();
-  await page.getByRole("navigation", { name: "More pages" })
+  await page.getByRole("button", { name: "Toolkit" }).click();
+  await page.getByRole("navigation", { name: "Primary navigation" })
     .getByRole("link", { name: "Guides", exact: true })
     .click();
   await expect(page).toHaveURL(/#\/guides/);

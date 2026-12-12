@@ -72,6 +72,33 @@
   --ca-document-border: #d6dee8;
   --ca-document-accent: var(--lsm-teal-deep);
 
+  /* Compact research workspace, shared by the static header and React. */
+  --ca-copper: #ffac76;
+  --ca-seafoam: #7ad7ca;
+  --ca-research-edge: #2a3b41;
+  --ca-research-edge-strong: #3a505a;
+  --ca-research-canvas: #0b1419;
+  --ca-research-header: #0e191e;
+  --ca-research-surface: #101d23;
+  --ca-research-input: #15242b;
+  --ca-research-hover: #1c3036;
+  --ca-research-selected: #213d42;
+  --ca-research-selected-hover: #27505a;
+  --ca-research-heading: #f0f5f2;
+  --ca-research-text: #e7efee;
+  --ca-research-label: #c5d2d7;
+  --ca-research-muted: #acbec6;
+  --ca-research-subtle: #9cb0b8;
+  --ca-research-ink: #13262d;
+  --ca-research-ink-muted: #52676e;
+  --ca-research-rule: #6a858c;
+  --ca-research-scrim: #040a0d99;
+  --ca-research-glow: #183639;
+  --ca-research-grid: #94d8d80e;
+  --ca-severity-low: #8cbadd;
+  --ca-severity-medium: #eab473;
+  --ca-severity-high: #ff837c;
+
   /* Semantic surfaces follow Orbital v1.8.0 exactly: Graphite ground, Slate
      surfaces, Alloy elevation, and Orbit only for deep surfaces. */
   --ca-bg: var(--lsm-color-semantic-background);

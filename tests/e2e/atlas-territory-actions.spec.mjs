@@ -51,6 +51,8 @@ test("RMF offers its first working file before inspector scrolling and restores 
   await expect(build).toBeInViewport();
 
   await page.setViewportSize({ width: 390, height: 844 });
+  await expect(page.locator(".atl--mobile")).toBeVisible();
+  await expect(build).toBeVisible();
   const steps = card.getByRole("heading", { name: "RMF steps", exact: true });
   await expect(steps).toBeVisible();
   expect((await build.boundingBox()).y).toBeLessThan((await steps.boundingBox()).y);

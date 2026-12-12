@@ -84,9 +84,8 @@ for (const viewport of VIEWPORTS) {
           const firstHeading = globalThis.document.querySelector("#workspace h1");
           const appShell = globalThis.document.querySelector("#app");
           const appBox = appShell?.getBoundingClientRect();
-          // The phone overview intentionally enlarges its SVG inside a clipped
-          // map link. Its visible boundary must still fit the app; clipping
-          // never exempts headings, controls, or an unbounded map container.
+          // Measure the phone overview at its viewport boundary. Clipping
+          // never exempts headings, controls or the map container itself.
           const isClippedMapElement = (element) => {
             const map = element.closest(".home-map");
             if (!map || !appBox || globalThis.getComputedStyle(map).overflowX !== "hidden") return false;

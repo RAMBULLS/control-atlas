@@ -97,7 +97,8 @@ test("opening and closing More pages keeps desktop Home in place", async ({ page
   await page.mouse.click(point.x, point.y);
   const menu = page.getByRole("navigation", { name: "More pages", exact: true });
   const links = menu.getByRole("link");
-  await expect(links).toHaveText(["Guides", "Sources", "About"]);
+  await expect(links).toHaveText(["Sources", "About"]);
+  await page.keyboard.press("Tab");
   await expect(links.first()).toBeFocused();
   expect(await readPosition()).toEqual(before);
 
@@ -111,12 +112,12 @@ test("Home holds the approved composition: hero with search and the Atlas, tools
   await openHome(page);
   const home = page.locator("#workspace .home-entry");
   await expect(home.getByRole("heading", { level: 1 })).toHaveText(HEADLINE);
-  await expect(home.locator(".home-lead")).toContainText("trace where requirements come from, see how they relate, and know what to do next.");
+  await expect(home.locator(".home-lead")).toContainText("Search controls, STIGs, and guidance. Follow their connections back to the source.");
   await expect(home.getByRole("searchbox", { name: "Search Control Atlas" })).toBeVisible();
   // Two real counts; the connection count left the hero.
   await expect(home.locator(".home-metrics")).toHaveText(/^\S+ records · \d+ sources$/);
   await expect(home.locator(".home-map__area")).toHaveCount(9);
-  await expect(home.getByRole("heading", { name: "See how federal cybersecurity fits together.", level: 2 })).toBeVisible();
+  await expect(home.getByRole("heading", { name: "See how federal cybersecurity fits together.", level: 2 })).toHaveCount(1);
   await expect(home.getByRole("link", { name: "Open the Atlas", exact: true })).toHaveAttribute("href", "#/atlas");
   await expect(home.locator(".home-start__link")).toHaveCount(0);
   await expect(home.getByRole("navigation", { name: "Tools" }).getByRole("link")).toHaveCount(3);
@@ -236,6 +237,15 @@ for (const width of WIDTHS) {
     await openHome(page, width);
     const home = page.locator("#workspace .home-entry");
     expect(await page.locator("html").evaluate((el) => el.scrollWidth - el.clientWidth), `${width}px overflow`).toBeLessThanOrEqual(1);
+    const clipped = await home.locator(".home-map").evaluate((map) => {
+      const outer = map.getBoundingClientRect();
+      return [...map.querySelectorAll(".home-map__area, .home-map__name")].filter((item) => {
+        const box = item.getBoundingClientRect();
+        return box.left < outer.left - 1 || box.right > outer.right + 1 ||
+          box.top < outer.top - 1 || box.bottom > outer.bottom + 1;
+      }).length;
+    });
+    expect(clipped, `${width}px shows every territory and label`).toBe(0);
     const [search, open, tools] = await Promise.all([
       home.locator(".home-search").boundingBox(),
       home.getByRole("link", { name: "Open the Atlas", exact: true }).boundingBox(),

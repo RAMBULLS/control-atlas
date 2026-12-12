@@ -46,47 +46,29 @@
         </span>
         <span class="brand-lockup">
           <span class="brand-name" id="static-brand-home-name">Control Atlas</span>
-          <span aria-hidden="true" class="brand-kbd">
-            <span class="brand-key">Ctrl</span>
-            <span class="brand-plus">+</span>
-            <span class="brand-key">Alt</span>
-            <span class="brand-plus">+</span>
-            <span class="brand-key brand-key--active">
-              <span class="brand-key-sizer">CONTROL_ATLAS_BRAND_SIGNAL_SIZER</span>
-              <span class="brand-key-word word-enter" data-brand-word>CONTROL_ATLAS_BRAND_SIGNAL_INITIAL</span>
-            </span>
-          </span>
         </span>
       </div>
-      <nav aria-label="Primary navigation" class="primary-nav ml-[32px] self-end mb-[-1px]">
-        <a data-route="#/atlas" href="#/atlas">Atlas</a>
+      <nav aria-label="Primary navigation" class="primary-nav">
+        <a data-route="#/atlas" href="#/atlas">Explore</a>
         <a data-route="#/library" href="#/library">Library</a>
         <a data-route="#/compare" href="#/compare">Compare</a>
-        <a data-route="#/resources" href="#/resources">Resources</a>
-        <a data-route="#/build" href="#/build">Templates</a>
-      </nav>
-      <div class="header-actions">
-        <button aria-label="Open search" class="button button--secondary header-search-trigger" data-static-search-open type="button"><svg aria-hidden="true" fill="none" height="16" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="16"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg><span>Search</span></button>
-        <button aria-expanded="false" aria-label="Open more pages" class="navigation-menu-toggle" data-static-menu-toggle type="button">
-          <span aria-hidden="true" class="navigation-menu-icon navigation-menu-icon--desktop">
-            <svg fill="currentColor" height="20" viewBox="0 0 24 24" width="20">
-              <circle cx="5" cy="12" r="1.6"></circle><circle cx="12" cy="12" r="1.6"></circle><circle cx="19" cy="12" r="1.6"></circle>
-            </svg>
-          </span>
-          <span aria-hidden="true" class="navigation-menu-icon navigation-menu-icon--mobile">
-            <svg fill="none" height="20" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" width="20">
-              <path d="M4 6h16M4 12h16M4 18h16"></path>
-            </svg>
-          </span>
-        </button>
-      </div>
-      <div class="overflow-nav-menu" id="static-overflow-nav-menu" hidden>
-        <nav aria-label="More pages">
+        <button type="button" popovertarget="initial-kit">Toolkit <span aria-hidden="true">⌄</span></button>
+        <div class="research-menu toolkit" id="initial-kit" popover>
+          <a data-route="#/resources" href="#/resources">Resources</a>
+          <a data-route="#/build" href="#/build">Templates</a>
           <a data-route="#/guides" href="#/guides">Guides</a>
-          <a data-route="#/sources" href="#/sources">Sources</a>
-          <a data-route="#/about" href="#/about">About</a>
-        </nav>
-      </div>
+        </div>
+      </nav>
+      <form class="global-search" data-global-search role="search" aria-label="Global">
+        <button aria-label="Open search" data-static-search-open class="header-search-trigger" type="button" title="Open search (Ctrl+K)"><svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="18"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg></button>
+        <input name="query" type="search" aria-label="Search all records" autocomplete="off" placeholder="Search all records">
+      </form>
+      <button aria-label="Open more pages" class="navigation-menu-toggle" popovertarget="initial-more" type="button">•••</button>
+      <nav aria-label="More pages" class="research-menu" id="initial-more" popover>
+        <a data-route="#/sources" href="#/sources">Sources</a>
+        <a data-route="#/about" href="#/about">About</a>
+        <button data-open-saved type="button">Saved records</button>
+      </nav>
     </header>
     <div data-static-home hidden>
     <main id="workspace" tabindex="-1">
@@ -133,8 +115,8 @@
         </div>
         <div class="page-header-action" data-static-resource-companions hidden>
           <nav aria-label="Resource companions" class="resource-context-links">
-            <a href="#/build">Looking for a starter document? Browse Templates →</a>
-            <a href="#/atlas">Need framework context? Explore Atlas →</a>
+            <a href="#/build">Browse Templates →</a>
+            <a href="#/atlas">Explore Atlas →</a>
           </nav>
         </div>
       </header>

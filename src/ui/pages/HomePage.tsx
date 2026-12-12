@@ -4,13 +4,13 @@ import { IconSearch } from "@tabler/icons-react";
 import { HOME_CONTENT, HOME_TOOLS } from "../../shared/home-content.mjs";
 import { HOME_SURFACE, type HomeMap } from "../../shared/home-surface";
 import { ATLAS_SCOPE_METRICS } from "../../shared/atlas-presentation";
-import { AppLink } from "../components/AppLink";
+import { AppLink, type AppNavigate } from "../components/AppLink";
+import type { ViewState } from "../lib/viewState";
 import { connectHomeDisclosure } from "../lib/homeDisclosure";
 import { HOME_LIBRARY_DISCOVERY } from "../lib/homeTagConstellation";
-import type { ViewState } from "../lib/viewState";
 
 type HomePageProps = {
-  onNavigate: (view: ViewState["view"], patch?: Partial<ViewState>) => void;
+  onNavigate: AppNavigate;
   onOpenSearch: () => void;
 };
 
@@ -61,18 +61,22 @@ export function HomePage({ onNavigate, onOpenSearch }: HomePageProps) {
       <div className="home-hero">
         <div className="home-wrap home-hero__grid">
           <div className="home-hero__identity">
-            <h1 id="home-title">{HOME_CONTENT.headline}</h1>
+            <p className="kicker">Federal cybersecurity</p>
+            <h1 id="home-title">{HOME_CONTENT.headlineLead} <span>{HOME_CONTENT.headlineSignal}</span></h1>
             <p className="home-lead">{HOME_CONTENT.lead}</p>
-            <button
-              aria-label="Search Control Atlas"
-              className="home-search home-search-trigger"
-              onClick={onOpenSearch}
-              type="button"
-            >
+            <form className="home-search" role="search" aria-label="Search the Library" onSubmit={(event) => {
+              event.preventDefault();
+              const query = String(new FormData(event.currentTarget).get("query") || "").trim();
+              if (query) onNavigate("search", { query }, true);
+              else onOpenSearch();
+            }}>
               <IconSearch aria-hidden="true" size={20} stroke={2} />
-              <span>{HOME_CONTENT.searchPlaceholder}</span>
-              <span className="home-search-trigger__action">Search</span>
-            </button>
+              <input aria-label="Search Control Atlas" name="query" placeholder={HOME_CONTENT.searchPlaceholder} type="search" />
+              <button className="home-search-submit" type="submit">Search</button>
+            </form>
+            <div className="examples">Try {HOME_CONTENT.examples.map((query) =>
+              <AppLink className="example-link" key={query} onNavigate={onNavigate} patch={{ query }} view="search">{query}</AppLink>
+            )}</div>
             {metrics ? <p className="home-metrics">{metrics}</p> : null}
             <AppLink className="home-guide-link" onNavigate={onNavigate} view="patterns">
               {HOME_CONTENT.guidesLabel}

@@ -11,29 +11,11 @@ export const SITE_COPY = Object.freeze({
     headline: "Make federal cybersecurity make sense.",
     definition:
       "Understand what applies, what it means, and what to do next.",
-    // The Home lead (issue 283). U+2060 keeps the dash on the line with "guidance",
-    // so a narrow screen never starts a line with it.
-    lead:
-      "Controls, STIGs, frameworks, and federal guidance⁠—connected so you can trace where requirements come from, see how they relate, and know what to do next.",
-    searchPlaceholder: "Search by topic, title, or ID",
-    // Depth-0 Signal cover (first paint, before the Home surface). Composed as
-    // the Orbital "editorial split, one invitation" landing recipe: eyebrow,
-    // display headline with a signal word, lead, one action, and an archival
-    // metadata aside.
-    cover: Object.freeze({
-      eyebrow: "Control Atlas",
-      headlineLead: "Make federal cybersecurity",
-      headlineSignal: "make sense.",
-      lead:
-        "A free, public research tool that connects the requirements, controls, and guidance published by NIST, DISA, FedRAMP, MITRE, and CISA. Not a government system and not a GRC platform — a place to find what applies to your system and what to do next.",
-      action: "Enter the Atlas",
-      // KPI values are computed at build time from generated data (see
-      // vite.config.ts renderStaticHome) — never hardcode counts here.
-      metaTitle: "At a glance",
-      freshnessLabel: "Source data",
-      railLeft: "Find what applies · understand it · act on it",
-      prompt: "Press Enter or select Enter the Atlas to start",
-    }),
+    lead: "Search controls, STIGs, and guidance. Follow their connections back to the source.",
+    examples: ["AC-2", "Zero Trust", "V-205646"],
+    searchPlaceholder: "Topic, title, or ID",
+    headlineLead: "Make federal cybersecurity",
+    headlineSignal: "make sense.",
     // Home (issue 283, owner-approved layout and copy). Journeys come from
     // src/ui/lib/atlasJourneys.ts and source changes from the Pulse artifact,
     // both at build time; nothing here names a journey or a count.

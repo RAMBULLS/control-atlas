@@ -3077,14 +3077,9 @@ a:focus-visible {
 
   .home-entry .home-atlas .home-map {
     overflow: hidden;
-    height: 160px;
-    -webkit-mask-image: linear-gradient(180deg, transparent 0, black 14%, black 86%, transparent 100%);
-    mask-image: linear-gradient(180deg, transparent 0, black 14%, black 86%, transparent 100%);
-  }
-
-  .home-map svg {
-    transform: scale(1.3);
-    transform-origin: 52% 50%;
+    height: clamp(160px, 51vw, 250px);
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 
   .home-map__alias {
@@ -5356,22 +5351,6 @@ input[type="checkbox"] {
 
   .site-header .brand-lockup {
     gap: 3px;
-  }
-
-  .site-header .brand-kbd {
-    display: inline-flex;
-    gap: 2px;
-    max-width: 100%;
-    font-size: 0.52rem;
-    letter-spacing: 0.03em;
-  }
-
-  .site-header .brand-key {
-    padding: 1px 3px;
-  }
-
-  .site-header .brand-plus {
-    padding: 0;
   }
 
   .site-header .brand-icon-mark {

@@ -368,6 +368,7 @@ test(`Resources keeps its identity and heading geometry at ${width}px until the 
     await expect(shell).not.toBeVisible();
     await expect(page.getByRole("heading", { name: "Templates", exact: true, level: 1 })).toBeVisible();
     await expect(page.locator("#workspace")).not.toHaveAttribute("aria-labelledby", "static-route-title");
+    await page.getByRole("button", { name: "Toolkit" }).click();
     await page.locator('.site-header a[href="#/resources"]').click();
     await expect(shell.getByRole("heading", { level: 1 })).toBeFocused();
     await page.goBack();
@@ -386,6 +387,7 @@ test(`Resources keeps its identity and heading geometry at ${width}px until the 
 test("client navigation to Resources retains its complete React masthead", async ({ page }) => {
   await page.goto("/#/guides");
   await waitForAppReady(page);
+  await page.getByRole("button", { name: "Toolkit" }).click();
   await page.locator('.site-header a[href="#/resources"]').click();
   await expect(page.getByRole("searchbox", { name: "Find resources" })).toBeVisible();
   await expect(page.locator("[data-static-route]")).toHaveCount(0);
@@ -886,7 +888,7 @@ test("catalog identity renders before its full record payload arrives", async ({
   ).toBeHidden({
     timeout: 15000,
   });
-  await expect(page.locator("#catalog-records-title")).toContainText(
-    "SP 800-53 Rev. 5",
-  );
+  await expect(page.getByRole("heading", { level: 1, name: "SP 800-53 Rev. 5" })).toBeVisible();
+  await expect(page.locator("#catalog-records-title")).toHaveText("Controls");
+  await expect(page.locator("#catalog-record-results :is(a, button)").first()).toBeVisible();
 });

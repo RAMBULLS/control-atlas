@@ -282,3 +282,19 @@
 @media (prefers-reduced-motion: reduce) {
   .ca-record-rail__chevron { transition: none; }
 }
+
+/* Compact research layout */
+#app .record-template {
+  width: 100%;
+  max-width: 100%;
+  padding: 22px;
+  box-sizing: border-box;
+}
+#app .ca-record-layout {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+#app .ca-record-layout > * {
+  min-width: 0;
+}

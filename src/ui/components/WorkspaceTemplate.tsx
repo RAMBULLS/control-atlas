@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   IconAdjustmentsHorizontal,
@@ -9,6 +10,7 @@ import {
   type ReactNode,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -259,38 +261,48 @@ export function WorkspaceTemplate(props: {
     return () => window.removeEventListener(CLOSE_OVERLAYS_EVENT, closeFilters);
   }, []);
 
+  // The Library uses the header field without losing filter, clear or focus behavior.
+  const [querySlot, setQuerySlot] = useState<HTMLElement | null>(null);
+  useLayoutEffect(() => {
+    setQuerySlot(props.resultsId === "library-results" ? document.getElementById("library-query") : null);
+  }, [props.resultsId]);
+
   const submit = (event: FormEvent) => {
     event.preventDefault();
     props.onSearch();
   };
 
+  const searchForm = (
+    <form className="workspace-search" onSubmit={submit} role="search">
+      <label>
+        {!querySlot && <IconSearch aria-hidden="true" size={18} />}
+        <input
+          aria-label={props.searchLabel}
+          onChange={(event) => props.onQueryDraftChange(event.target.value)}
+          placeholder={props.searchPlaceholder}
+          type="search"
+          value={props.queryDraft}
+        />
+      </label>
+      {props.queryDraft ? (
+        <button
+          aria-label={`Clear ${props.title} search`}
+          className="workspace-search__clear"
+          onClick={props.onClearQuery}
+          type="button"
+        >
+          <IconX aria-hidden="true" size={17} />
+        </button>
+      ) : null}
+      <button className="workspace-search__submit" type="submit">Search</button>
+    </form>
+  );
+
   return (
     <section className="workspace-template" data-page-template="workspace">
       <PageHeader action={props.headerAction} primary summary={props.purpose} title={props.title} />
 
-      <form className="workspace-search" onSubmit={submit} role="search">
-        <label>
-          <IconSearch aria-hidden="true" size={18} />
-          <input
-            aria-label={props.searchLabel}
-            onChange={(event) => props.onQueryDraftChange(event.target.value)}
-            placeholder={props.searchPlaceholder}
-            type="search"
-            value={props.queryDraft}
-          />
-        </label>
-        {props.queryDraft ? (
-          <button
-            aria-label={`Clear ${props.title} search`}
-            className="workspace-search__clear"
-            onClick={props.onClearQuery}
-            type="button"
-          >
-            <IconX aria-hidden="true" size={17} />
-          </button>
-        ) : null}
-        <button className="workspace-search__submit" type="submit">Search</button>
-      </form>
+      {querySlot ? createPortal(searchForm, querySlot) : searchForm}
 
       {props.showResultBar ? (
         <div className="workspace-result-bar" data-result-bar-order="count,sort,view,compare">

@@ -473,7 +473,7 @@ control_atlas_template:
 
 ### General
 
-- Fast static site. No login. No modals.
+- Keep the first paint fast and public. No login or introductory overlay. Open search, previews, and publication details on request, with keyboard dismissal and focus return.
 - Search accessible from every page. Supports IDs and plain language.
 - Control IDs and STIG IDs are always copyable.
 - Every object, mapping, and relationship shows provenance.
@@ -484,16 +484,14 @@ control_atlas_template:
 
 ### Homepage
 
-**Depth 0 / Signal landing (top to bottom):**
+Home opens directly on search and the territory map. The static first paint and the interactive view share the same copy, links, and layout.
 
-1. **Product identity** — "Control Atlas" in `--ca-font-display`, with the `Ctrl+Alt+[word]` signature as a subordinate flourish.
-2. **Product definition** — "Control Atlas brings the federal cybersecurity landscape together in one place—requirements, frameworks, controls, mappings, official guidance, tools, and practitioner resources—so you can see what applies, understand how it connects, and get to the next step faster."
-3. **Trust boundary** — public reference data, no account, no uploaded system data, and no claim of official authorization.
-4. **One primary action** — Start guided setup.
-5. **Search workbench** — direct ID and plain-language lookup remains immediately available.
-6. **Product entrances** — Atlas, Library, Start the work, and Tools and communities are visible without progressive-disclosure guesswork.
+1. Show the Control Atlas mark and name as a single home link. Keep Explore, Library, Compare, Toolkit, and search in the header at every width.
+2. Lead with the search field, real example queries and a direct link into the Atlas. Keep record and source totals near the search.
+3. Offer Compare, Templates, and Resources as shortcuts. Follow them with Library collections and recent changes from the publishers.
+4. Keep the public research boundary in the footer and About. State which publisher and edition a result came from in the workspace.
 
-All non-home routes expose a shared context rail with Depth 1 / Mission or Depth 2 / Systems, the active task, current scope, and a return path for detail surfaces.
+The Atlas keeps search and topics in a sidebar. Dock those controls above the map on portrait tablets and when a second panel would crowd the territory labels. On phones, show map search and territory selection first. See [page contracts](PAGE_CONTRACTS.md) for workspace and publication behavior.
 
 ### Accessibility
 
@@ -513,9 +511,7 @@ All non-home routes expose a shared context rail with Depth 1 / Mission or Depth
 
 **Product name:** Control Atlas
 
-**Hero tagline:** `Ctrl+Alt+[rotating word]` — signature hero element only. Not in the nav or header.
-
-**Static subtagline:** Federal cybersecurity reference and practitioner workbench.
+Home uses the static headline and lead from `src/shared/site-copy.mjs`. Keep the brand still.
 
 ### Visual Direction
 

@@ -1,5 +1,5 @@
 import * as Dialog from "@radix-ui/react-dialog";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useResearchPane } from "./useResearchPane";
 import { AppLink, type AppNavigate } from "./AppLink";
 
@@ -47,12 +47,16 @@ function useBookmarks() {
 
 export function SavedRecords({ onNavigate, onClose }: { onNavigate: AppNavigate; onClose: () => void }) {
   const { items, toggle, refresh, notice } = useBookmarks();
+  const returnToMenu = useRef(false);
   useEffect(refresh, [refresh]);
   return (
     <Dialog.Root
       open
       onOpenChange={(open) => {
-        if (!open) onClose();
+        if (!open) {
+          returnToMenu.current = true;
+          onClose();
+        }
       }}
     >
       <Dialog.Portal>
@@ -61,6 +65,7 @@ export function SavedRecords({ onNavigate, onClose }: { onNavigate: AppNavigate;
           className="research-pane"
           onCloseAutoFocus={(event) => {
             event.preventDefault();
+            if (!returnToMenu.current) return;
             document.querySelector<HTMLButtonElement>(".navigation-menu-toggle")?.focus();
           }}
         >

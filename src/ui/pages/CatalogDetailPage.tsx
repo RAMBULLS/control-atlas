@@ -449,7 +449,7 @@ export function CatalogDetailPage(props: {
                       ? title
                       : identity.secondary;
                   return (
-                    <li key={record.id}><article className={isStig ? "catalog-record-row stig-rule-row" : "catalog-record-row"}>
+                    <li key={record.id}><article className={isBenchmarkCatalog ? "catalog-record-row stig-rule-row" : "catalog-record-row"}>
                       <h3><AppLink
                         aria-label={`Open ${identity.accessibleName}`}
                         className="catalog-record-title"
@@ -466,7 +466,7 @@ export function CatalogDetailPage(props: {
                       {!benchmark && record.metadata?.family ? (
                         <small>{record.metadata.family}</small>
                       ) : null}
-                      {isStig && record.metadata?.severity ? (
+                      {isBenchmarkCatalog && record.metadata?.severity ? (
                         <small className="severity-mark" data-level={String(record.metadata.severity).toLowerCase()}>{displayNameFor("severity", record.metadata.severity)} severity</small>
                       ) : null}
                     </article></li>

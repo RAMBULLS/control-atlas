@@ -68,9 +68,13 @@ for (const width of [320, 390, 768, 1024, 1440]) {
   });
 }
 
-for (const panel of ['Library preview', 'publication details']) {
+for (const panel of ['Library preview', 'publication details', 'Saved records']) {
   test(`Global search replaces the ${panel} and receives keyboard input`, async ({ page }) => {
-    if (panel === 'Library preview') {
+    if (panel === 'Saved records') {
+      await gotoApp(page, '/#/');
+      await page.getByRole('button', { name: 'Open more pages' }).click();
+      await page.getByRole('button', { name: 'Saved records' }).click();
+    } else if (panel === 'Library preview') {
       await gotoApp(page, '/#/library?q=AC-2');
       await waitForAppReady(page);
       await page.locator('[data-record-id="nist-800-53:AC-2"]').getByRole('button', { name: /^Preview / }).click();
@@ -90,6 +94,13 @@ for (const panel of ['Library preview', 'publication details']) {
     await expect(page.getByRole('dialog')).toHaveCount(0);
   });
 }
+
+test('SRG benchmark rows show the published severity in words', async ({ page }) => {
+  const family = 'Network Device Management Security Requirements Guide';
+  await gotoApp(page, '/#/library/publication/disa-srg?' + new URLSearchParams({ family, browseAll: 'true' }));
+  const row = page.locator('.catalog-record-list > li').filter({ hasText: 'V-202013' });
+  await expect(row.locator('.severity-mark')).toHaveText(/medium severity/i);
+});
 
 test('A10 keeps eight full rules in view and the complete citation one click away', async ({ page }) => {
   await page.setViewportSize({ width: 1771, height: 707 });

@@ -74,6 +74,7 @@ export function AtlasTerritoryPage(props: { state: AtlasState; bundle: RuntimeBu
 function TerritorySheet(props: { state: AtlasState; bundle: RuntimeBundle; index: TerritoryIndex; model: TerritoryModel; onNavigate: Navigate; onOpenNode: (nodeId: string) => void }) {
   const { state, bundle, index, model, onNavigate } = props;
   const narrow = useNarrow(761);
+  const tablet = useNarrow(1024);
   const singlePanel = useNarrow(1500);
   const wrapRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLElement>(null);
@@ -239,6 +240,8 @@ function TerritorySheet(props: { state: AtlasState; bundle: RuntimeBundle; index
   const cardKey = showJourneyCard ? `journey:${journey!.id}` : showContextCard ? `context:${selectedContext.join(",")}` : evidenceEdge ? `edge:${evidenceEdge.id}` : selectedRoute ? `route:${selectedRoute.key}` : sharing ? "shared" : recordShared ? "rshared"
     : tracing ? `trail:${target.from}` : focusRecord ? `rec:${focusRecord}` : focusPublication ? `pub:${focusPublication}` : focusAreaId ? `area:${focusAreaId}` : "";
   const inspectorOpen = !!cardKey && closedFor !== cardKey;
+  // Keep the full map width on portrait tablets, even before a territory is selected.
+  const dockControls = tablet || (singlePanel && inspectorOpen);
   useEffect(() => { setClosedFor(""); }, [cardKey]);
 
   const handoff = compareHandoff(recordPins.length === 0 ? pubPins : [], new Set(model.publicationById.keys()));
@@ -487,7 +490,7 @@ function TerritorySheet(props: { state: AtlasState; bundle: RuntimeBundle; index
   }
 
   return (
-    <section aria-labelledby="atl-title" className={singlePanel && inspectorOpen ? "atl" : "atl atl--rail"} data-route-content-ready="true" ref={sheetRef} style={{ ["--atl-offset" as string]: `${offset}px` }}>
+    <section aria-labelledby="atl-title" className={dockControls ? "atl" : "atl atl--rail"} data-route-content-ready="true" ref={sheetRef} style={{ ["--atl-offset" as string]: `${offset}px` }}>
       <div className="atlas-sidebar">
       <header className="atl-top" data-route-primary-header="true">
         <h1 className="atl-mark" id="atl-title">Atlas</h1>

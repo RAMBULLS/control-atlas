@@ -491,7 +491,7 @@ Home opens directly on search and the territory map. The static first paint and 
 3. Offer Compare, Templates, and Resources as shortcuts. Follow them with Library collections and recent changes from the publishers.
 4. Keep the public research boundary in the footer and About. State which publisher and edition a result came from in the workspace.
 
-The Atlas keeps search and topics in a sidebar. Give the selected territory and its details room by docking those controls above the map when both panels would crowd it. On phones, show map search and territory selection first. See [page contracts](PAGE_CONTRACTS.md) for workspace and publication behavior.
+The Atlas keeps search and topics in a sidebar. Dock those controls above the map on portrait tablets and when a second panel would crowd the territory labels. On phones, show map search and territory selection first. See [page contracts](PAGE_CONTRACTS.md) for workspace and publication behavior.
 
 ### Accessibility
 

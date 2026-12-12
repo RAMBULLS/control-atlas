@@ -104,7 +104,7 @@ export function PublicationOverview(props: {
               <IconExternalLink aria-hidden="true" size={16} />
             </ButtonLink>
           ) : null}
-          <Dialog.Trigger className="pubInfo" aria-label="Publication details">Details</Dialog.Trigger>
+          <Dialog.Trigger className="publication-info" aria-label="Details for this publication">Details</Dialog.Trigger>
         </div>
       </header>
 

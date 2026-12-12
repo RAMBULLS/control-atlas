@@ -119,7 +119,7 @@ function renderStaticHome() {
           <p class="kicker">Federal cybersecurity</p>
           <h1 id="home-title">${escapeHtml(HOME_CONTENT.headlineLead)} <span>${escapeHtml(HOME_CONTENT.headlineSignal)}</span></h1>
           <p class="home-lead">${escapeHtml(HOME_CONTENT.lead)}</p>
-          <form class="home-search" data-home-search role="search">
+          <form class="home-search" data-home-search role="search" aria-label="Search the Library">
             <svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="20"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg>
             <input aria-label="Search Control Atlas" name="query" placeholder="${escapeHtml(HOME_CONTENT.searchPlaceholder)}" type="search">
             <button class="home-search-submit" type="submit">Search</button>

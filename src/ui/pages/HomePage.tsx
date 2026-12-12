@@ -4,13 +4,12 @@ import { IconSearch } from "@tabler/icons-react";
 import { HOME_CONTENT, HOME_TOOLS } from "../../shared/home-content.mjs";
 import { HOME_SURFACE, type HomeMap } from "../../shared/home-surface";
 import { ATLAS_SCOPE_METRICS } from "../../shared/atlas-presentation";
-import { AppLink } from "../components/AppLink";
+import { AppLink, type AppNavigate } from "../components/AppLink";
 import { connectHomeDisclosure } from "../lib/homeDisclosure";
 import { HOME_LIBRARY_DISCOVERY } from "../lib/homeTagConstellation";
-import type { ViewState } from "../lib/viewState";
 
 type HomePageProps = {
-  onNavigate: (view: ViewState["view"], patch?: Partial<ViewState>) => void;
+  onNavigate: AppNavigate;
   onOpenSearch: () => void;
 };
 
@@ -64,7 +63,7 @@ export function HomePage({ onNavigate, onOpenSearch }: HomePageProps) {
             <p className="kicker">Federal cybersecurity</p>
             <h1 id="home-title">{HOME_CONTENT.headlineLead} <span>{HOME_CONTENT.headlineSignal}</span></h1>
             <p className="home-lead">{HOME_CONTENT.lead}</p>
-            <form className="home-search" role="search" onSubmit={(event) => {
+            <form className="home-search" role="search" aria-label="Search the Library" onSubmit={(event) => {
               event.preventDefault();
               const query = String(new FormData(event.currentTarget).get("query") || "").trim();
               if (query) onNavigate("search", { query }, true);
@@ -75,7 +74,7 @@ export function HomePage({ onNavigate, onOpenSearch }: HomePageProps) {
               <button className="home-search-submit" type="submit">Search</button>
             </form>
             <div className="examples">Try {HOME_CONTENT.examples.map((query) =>
-              <AppLink key={query} onNavigate={onNavigate} patch={{ query }} view="search">{query}</AppLink>
+              <AppLink className="example-link" key={query} onNavigate={onNavigate} patch={{ query }} view="search">{query}</AppLink>
             )}</div>
             {metrics ? <p className="home-metrics">{metrics}</p> : null}
             <AppLink className="home-guide-link" onNavigate={onNavigate} view="patterns">

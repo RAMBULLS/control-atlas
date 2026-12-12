@@ -442,8 +442,7 @@ body {
   color: var(--ca-primary);
 }
 
-/* Keep decorative rotating text outside the link's spoken label while retaining
-   the complete brand area as a pointer and keyboard focus target. */
+/* The complete logo is a single pointer and keyboard target. */
 .brand-home { position: absolute; inset: 0; z-index: 1; color: inherit; text-decoration: none; }
 
 .brand-icon-mark {
@@ -460,97 +459,6 @@ body {
   letter-spacing: 0.08em;
   line-height: 1;
   text-transform: uppercase;
-}
-
-.brand-kbd {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  color: var(--ca-text-muted);
-  font-family: var(--ca-font-mono);
-  font-size: var(--ca-text-micro);
-  letter-spacing: 0.06em;
-  line-height: 1;
-}
-
-.brand-plus {
-  padding: 0 1px;
-  color: var(--ca-text-muted);
-  font-size: var(--ca-text-micro);
-}
-
-.brand-key {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 2px 5px;
-  border: 1px solid var(--ca-border-subtle);
-  border-bottom-color: var(--ca-border);
-  border-radius: var(--ca-radius-sm);
-  background: transparent;
-  color: inherit;
-  font-size: inherit;
-  font-weight: 500;
-  box-sizing: border-box;
-}
-
-/* Nixie tube: dark glass capsule with warm cathode filament glow. */
-.brand-key--active {
-  display: inline-grid;
-  text-align: center;
-  border-color: var(--ca-nixie-glass-edge);
-  border-radius: var(--ca-radius-md);
-  background:
-    radial-gradient(ellipse at 50% 30%, color-mix(in srgb, var(--ca-nixie-filament) 6%, transparent), transparent 70%),
-    var(--ca-nixie-glass);
-  box-shadow:
-    inset 0 1px 0 color-mix(in srgb, var(--lsm-bone) 8%, transparent),
-    0 0 8px var(--ca-nixie-aura),
-    0 0 2px color-mix(in srgb, var(--ca-nixie-glow) 18%, transparent);
-  color: var(--ca-nixie-filament);
-  text-shadow:
-    0 0 6px color-mix(in srgb, var(--ca-nixie-glow) 72%, transparent),
-    0 0 14px color-mix(in srgb, var(--ca-nixie-glow) 28%, transparent);
-}
-
-/* Both children share one grid cell: the hidden sizer sets the width to the
-   longest word, the visible word is centred inside it. */
-.brand-key-sizer,
-.brand-key-word {
-  grid-area: 1 / 1;
-  white-space: nowrap;
-}
-
-.brand-key-sizer {
-  visibility: hidden;
-  pointer-events: none;
-}
-
-.brand-key-word {
-  justify-self: center;
-  animation: nixie-swap 320ms ease forwards;
-}
-
-@keyframes nixie-swap {
-  0% {
-    opacity: 0;
-    filter: brightness(2.4);
-    transform: translateY(3px);
-  }
-  30% {
-    opacity: 0.6;
-    filter: brightness(1.6);
-  }
-  60% {
-    opacity: 0.92;
-    filter: brightness(1.1);
-    transform: translateY(-1px);
-  }
-  100% {
-    opacity: 1;
-    filter: brightness(1);
-    transform: translateY(0);
-  }
 }
 
 .primary-nav {
@@ -1508,11 +1416,5 @@ details > summary {
 
   table {
     min-width: 42rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .brand-key-word {
-    animation: none !important;
   }
 }

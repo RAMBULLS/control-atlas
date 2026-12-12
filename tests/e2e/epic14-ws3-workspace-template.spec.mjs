@@ -124,8 +124,8 @@ test("WS3 Resources shares Template C with real list, map, and comparison modes"
   await expect(companions).toHaveCount(1);
   const companionLinks = companions.getByRole("link");
   await expect(companionLinks).toHaveText([
-    "Looking for a starter document? Browse Templates →",
-    "Need framework context? Explore Atlas →",
+    "Browse Templates →",
+    "Explore Atlas →",
   ]);
   await expect(companionLinks.nth(0)).toHaveAttribute("href", "#/build");
   await expect(companionLinks.nth(1)).toHaveAttribute("href", "#/atlas");

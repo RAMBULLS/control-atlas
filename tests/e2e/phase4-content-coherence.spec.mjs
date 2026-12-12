@@ -129,7 +129,7 @@ test("Phase 4 route feedback honors reduced motion", async ({ page }) => {
     }, { once: true });
   });
 
-  await page.getByRole("link", { name: "Atlas", exact: true }).click();
+  await page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Explore", exact: true }).click();
   await waitForAppReady(page);
   expect(await page.evaluate(() => globalThis.__phase4MotionProbe)).toEqual({
     overlay: "none",

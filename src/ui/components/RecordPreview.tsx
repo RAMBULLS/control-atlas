@@ -44,24 +44,16 @@ function useBookmarks() {
   };
 }
 
-export function SavedRecords({ onNavigate }: { onNavigate: AppNavigate }) {
+export function SavedRecords({ onNavigate, onClose }: { onNavigate: AppNavigate; onClose: () => void }) {
   const { items, toggle, refresh, notice } = useBookmarks();
-  const [open, setOpen] = useState(false);
-  useEffect(() => {
-    const root = document.getElementById("root");
-    if (root?.hasAttribute("data-show-saved")) {
-      root.removeAttribute("data-show-saved");
-      setOpen(true);
-    }
-  }, []);
-  useEffect(() => {
-    if (open) refresh();
-  }, [open, refresh]);
+  useEffect(refresh, [refresh]);
   return (
-    <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger onClick={(event) => event.currentTarget.closest<HTMLElement>("[popover]")?.hidePopover()}>
-        Saved records
-      </Dialog.Trigger>
+    <Dialog.Root
+      open
+      onOpenChange={(open) => {
+        if (!open) onClose();
+      }}
+    >
       <Dialog.Portal>
         <Dialog.Overlay className="research-scrim" />
         <Dialog.Content

@@ -75,14 +75,36 @@ test('A10 keeps eight full rules in view and the complete citation one click awa
   const rows = page.locator('.catalog-record-list > li');
   await expect(rows).toHaveCount(34);
   await expect(rows.nth(7)).toBeInViewport({ ratio: 1 });
-  await page.getByRole('button', { name: 'Publication details' }).click();
+  await page.getByRole('button', { name: 'Details for this publication' }).click();
   const details = page.getByRole('dialog');
   await expect(details.getByRole('heading', { name: title, exact: true })).toBeVisible();
   await expect(details.getByRole('link', { name: 'Source details' })).toBeVisible();
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('button', { name: 'Publication details' })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Details for this publication' })).toBeFocused();
   await page.locator('.catalog-records input[type=search]').fill('V-237032');
   await page.keyboard.press('Enter');
   await expect(rows).toHaveCount(1);
   await expect(rows.first()).toContainText('V-237032');
+});
+
+test('Library saves only on request and reopens the saved record from Home', async ({ page }) => {
+  await gotoApp(page, '/#/library?q=AC-2');
+  await waitForAppReady(page);
+  const record = page.locator('[data-record-id="nist-800-53:AC-2"]');
+  await record.getByRole('button', { name: /^Preview / }).click();
+  const preview = page.getByRole('dialog');
+  await expect(preview.getByRole('link', { name: 'Find in Atlas' })).toHaveAttribute('href', /#\/atlas\/nist-800-53:AC-2/);
+  await expect(preview.getByRole('link', { name: 'Open full record' })).toHaveAttribute('href', /#\/record\/nist-800-53\/AC-2/);
+  expect(await page.evaluate(() => localStorage.getItem('atlas.bookmarks.v1'))).toBeNull();
+  await preview.getByRole('button', { name: 'Save record' }).click();
+  await expect(preview.getByRole('button', { name: 'Remove from saved' })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await page.goto('/#/');
+  await page.reload();
+  await page.getByRole('button', { name: 'Open more pages' }).click();
+  await page.getByRole('button', { name: 'Saved records' }).click();
+  const list = page.getByRole('dialog', { name: 'Saved records' });
+  await expect(list.getByRole('link', { name: /AC-2/ })).toHaveAttribute('href', /#\/record\/nist-800-53\/AC-2/);
+  await list.getByRole('button', { name: /^Remove / }).click();
+  await expect(list.getByText('No records saved yet.')).toBeVisible();
 });

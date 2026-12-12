@@ -277,8 +277,9 @@ test("search and glossary dialogs expose accessible control names", () => {
 test("Template B Home exposes one search, governed destinations, and labelled governed-tag navigation", () => {
   const homePage = readFileSync("src/ui/pages/HomePage.tsx", "utf8");
   assert.match(homePage, /data-template="B"/);
-  assert.match(homePage, /className="home-search home-search-trigger"/);
-  assert.match(homePage, /onClick=\{onOpenSearch\}/);
+  assert.match(homePage, /<form className="home-search" role="search" aria-label="Search the Library" onSubmit=/);
+  assert.match(homePage, /<button className="home-search-submit" type="submit">Search/);
+  assert.match(homePage, /aria-label="Search Control Atlas"[^>]*type="search"/);
   assert.match(homePage, /Search Control Atlas/);
   assert.match(homePage, /HOME_TOOLS\.map/);
   assert.match(homePage, /aria-label="Tools"/);

@@ -196,7 +196,7 @@ export function CatalogDetailPage(props: {
   const stigBenchmarks = isStig && showTierBrowser;
   const listingTitle = isStig
     ? (stigBenchmarks ? "STIG benchmarks" : "STIG rules")
-    : `Browse ${publicationTitle} ${inlineLabel(profile.recordLabel)}`;
+    : profile.recordLabel;
   const requestedPage = Number.parseInt(state.page || "1", 10);
   const page = paginateCatalogRecords(
     matchingRecords,
@@ -268,7 +268,9 @@ export function CatalogDetailPage(props: {
             {bundle.catalogRecordsReady !== false ? <p aria-live="polite">
               {showTierBrowser
                 ? `${filteredTierGroups.length.toLocaleString()} ${filteredTierGroups.length === 1 ? tierLabel : tierLabelPlural}`
-                : `${matchingRecords.length.toLocaleString()} matching records`}
+                : benchmark
+                  ? `${matchingRecords.length.toLocaleString()} ${matchingRecords.length === 1 ? "match" : "matches"}`
+                  : `${matchingRecords.length.toLocaleString()} matching ${matchingRecords.length === 1 ? "record" : "records"}`}
             </p> : null}
           </div>
         </div>
@@ -331,8 +333,8 @@ export function CatalogDetailPage(props: {
                     aria-label={showTierBrowser ? `Search ${publicationTitle} ${tierLabelPlural}` : `Search ${publicationTitle}`}
                     onChange={(event) => setQueryDraft(event.target.value)}
                     placeholder={showTierBrowser
-                      ? `Search ${tierLabelPlural} in ${publicationTitle}`
-                      : benchmark ? "Rule ID or title" : `Identifier or title in ${publicationTitle}`}
+                      ? `Search ${tierLabelPlural}`
+                      : benchmark ? "Rule ID or title" : "ID or title"}
                     type="search"
                     value={queryDraft}
                   />
@@ -446,7 +448,7 @@ export function CatalogDetailPage(props: {
                       ? title
                       : identity.secondary;
                   return (
-                    <li key={record.id}><article className={isStig ? "catalog-record-row ruleLine" : "catalog-record-row"}>
+                    <li key={record.id}><article className={isStig ? "catalog-record-row stig-rule-row" : "catalog-record-row"}>
                       <h3><AppLink
                         aria-label={`Open ${identity.accessibleName}`}
                         className="catalog-record-title"
@@ -464,7 +466,7 @@ export function CatalogDetailPage(props: {
                         <small>{record.metadata.family}</small>
                       ) : null}
                       {isStig && record.metadata?.severity ? (
-                        <small className="severityMark" data-level={String(record.metadata.severity).toLowerCase()}>{displayNameFor("severity", record.metadata.severity)} severity</small>
+                        <small className="severity-mark" data-level={String(record.metadata.severity).toLowerCase()}>{displayNameFor("severity", record.metadata.severity)} severity</small>
                       ) : null}
                     </article></li>
                   );

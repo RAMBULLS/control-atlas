@@ -214,10 +214,10 @@ export function CommonsPage(props: {
       headerAction={(
         <nav aria-label="Resource companions" className="resource-context-links">
           <AppLink onNavigate={onNavigate} view="templates">
-            Looking for a starter document? Browse Templates →
+            Browse Templates →
           </AppLink>
           <AppLink onNavigate={onNavigate} view="atlas-map">
-            Need framework context? Explore Atlas →
+            Explore Atlas →
           </AppLink>
         </nav>
       )}

@@ -98,7 +98,7 @@ test('production acceptance: CUI requirements connect to controls and remediatio
 
 test('production acceptance: current FedRAMP mappings export with source evidence', async ({ page }) => {
   await open(page, '/#/library/publication/fedramp-2026');
-  await page.getByRole('button', { name: 'Publication details' }).click();
+  await page.getByRole('button', { name: 'Details for this publication' }).click();
   await page.getByRole('link', { name: 'Compare with SP 800-53 Rev. 5', exact: true }).click();
   const region = page.getByRole('region', { name: 'FedRAMP Consolidated Rules for 2026 SP 800-53 Rev. 5', exact: true });
   const status = region.getByRole('status');

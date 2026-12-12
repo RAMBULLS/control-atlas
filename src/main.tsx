@@ -314,6 +314,8 @@ function connectStaticHome() {
       const query = new FormData(event.currentTarget as HTMLFormElement).get('query');
       if (typeof query === 'string' && query.trim()) {
         navigateFromStaticHome(`#/library?q=${encodeURIComponent(query.trim())}`);
+      } else {
+        rootElement.querySelector<HTMLButtonElement>('[data-static-search-open]')?.click();
       }
     });
 
@@ -345,7 +347,8 @@ function connectStaticHeader() {
   rootElement.querySelector<HTMLFormElement>('[data-global-search]')?.addEventListener('submit', (event) => {
     event.preventDefault();
     const query = new FormData(event.currentTarget as HTMLFormElement).get('query');
-    if (typeof query === 'string' && query.trim()) navigateFromStaticHome(`#/library?q=${encodeURIComponent(query.trim())}`);
+    const term = typeof query === 'string' ? query.trim() : '';
+    navigateFromStaticHome(term ? `#/library?q=${encodeURIComponent(term)}` : '#/library');
   });
   rootElement
     .querySelector<HTMLElement>('[data-static-search-open]')

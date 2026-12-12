@@ -73,7 +73,8 @@ export function AtlasTerritoryPage(props: { state: AtlasState; bundle: RuntimeBu
 
 function TerritorySheet(props: { state: AtlasState; bundle: RuntimeBundle; index: TerritoryIndex; model: TerritoryModel; onNavigate: Navigate; onOpenNode: (nodeId: string) => void }) {
   const { state, bundle, index, model, onNavigate } = props;
-  const narrow = useNarrow(760);
+  const narrow = useNarrow(761);
+  const singlePanel = useNarrow(1500);
   const wrapRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLElement>(null);
   const [offset, setOffset] = useState(122);
@@ -430,7 +431,7 @@ function TerritorySheet(props: { state: AtlasState; bundle: RuntimeBundle; index
   const crumbLabel = evidenceEdge ? "Why connected" : selectedRoute ? "Published connection" : sharing || recordShared ? "Shared ground" : tracing ? "Research path" : focusRecord ? label(focusRecord) : undefined;
   const crumbPublication = focusPublication || (focusRecord && isPublication(focusPublicationOfRecord) ? focusPublicationOfRecord : null);
   const crumb = <Breadcrumb areaId={contextAreaId} label={crumbLabel} model={model} publicationId={crumbPublication} />;
-  const search = <SearchBox placeholder="Find on map" hits={hits} noMatch={noMatch} onClose={() => { setQuery(""); setNoMatch(""); }} onNavigate={onNavigate} onPick={pick} onQuery={(value) => { setNoMatch(""); setQuery(value); }} onSubmit={() => submitSearch()} open={query.trim().length >= 2} query={query} ready={libraryReady} />;
+  const search = <SearchBox placeholder={narrow ? "Search, e.g. V-205646" : "Find on map"} hits={hits} noMatch={noMatch} onClose={() => { setQuery(""); setNoMatch(""); }} onNavigate={onNavigate} onPick={pick} onQuery={(value) => { setNoMatch(""); setQuery(value); }} onSubmit={() => submitSearch()} open={query.trim().length >= 2} query={query} ready={libraryReady} />;
 
   const backToJourney = journey && !showJourneyCard ? <button className="atl-back" onClick={() => openJourney(journey.id)} type="button">‹ Back to {journey.label}</button> : null;
   const journeyBar = <JourneyBar active={journey?.id || ""} onPick={(id) => { if (id) openJourney(id); else if (showJourneyCard && !inspectorOpen && !narrow) setClosedFor(""); else leaveJourney(); }} onPolicy={() => toggleMenu("policy")} phone={narrow} policyOpen={menu === "policy"} />;
@@ -442,14 +443,17 @@ function TerritorySheet(props: { state: AtlasState; bundle: RuntimeBundle; index
       <section aria-labelledby="atl-title" className="atl atl--mobile" data-route-content-ready="true">
         <header className="atl-m-head" data-route-primary-header="true"><h1 id="atl-title">Atlas</h1></header>
         {search}
-        <details className="atlas-tools">
+        <details className="atlas-tools" onToggle={(event) => {
+          if (!event.currentTarget.open) setMenu("");
+        }}>
           <summary>Topics, layers &amp; context</summary>
-        <div className="atl-m-row">
-          <button aria-expanded={menu === "context"} onClick={() => toggleMenu("context")} type="button">Context{contextOn ? ` · ${selectedContext.length}` : ""}</button>
-          <button aria-expanded={menu === "layers"} onClick={() => toggleMenu("layers")} type="button">Layers</button>
-          <button aria-expanded={menu === "other"} onClick={() => toggleMenu("other")} type="button">Other · {index.other.length}</button>
-          {shareButton}
-        </div>
+          <div className="atl-m-row">
+            <button aria-expanded={menu === "context"} onClick={() => toggleMenu("context")} type="button">Context{contextOn ? ` · ${selectedContext.length}` : ""}</button>
+            <button aria-expanded={menu === "layers"} onClick={() => toggleMenu("layers")} type="button">Layers</button>
+            <button aria-expanded={menu === "other"} onClick={() => toggleMenu("other")} type="button">Other · {index.other.length}</button>
+            {shareButton}
+          </div>
+          {menus}
           {listOpen ? null : journeyBar}
         </details>
         {zoomed || clear.path || clear.layer ? (
@@ -459,16 +463,14 @@ function TerritorySheet(props: { state: AtlasState; bundle: RuntimeBundle; index
             {clear.layer ? <button onClick={clearLayer} type="button">Clear layer</button> : null}
           </div>
         ) : null}
-        {menu !== "policy" ? menus : null}
         {contextBar}
-        {menu === "policy" ? menus : null}
         {listOpen ? connectionList : null}
         {inspector && !listOpen ? focusedSection : null}
         <section aria-labelledby="atl-where" className="atl-m-sec">
           <h2 id="atl-where">{area ? `Current area · ${area.label}` : "Territories"}</h2>
           <div className={`atl-m-district${area ? "" : " atl-m-district--rest"}`}>
             <MiniMap active={active} focusAreaId={contextAreaId} large={!area} model={model} onPick={(id) => actions.selectDistrict(id)} />
-            <div>{area ? <p>{area.blurb}</p> : <p>Pick a territory, or search for something you know.</p>}{crumb}</div>
+            <div>{area ? <p>{area.blurb}</p> : <p>Choose a territory to see its publications.</p>}{crumb}</div>
           </div>
           {!area ? <ul className="atl-list">{model.areas.map((a) => <li key={a.id}><button onClick={() => actions.selectDistrict(a.id)} type="button"><b>{a.label}</b><small>{a.empty ? "No publications placed yet" : a.blurb}</small></button></li>)}</ul> : null}
         </section>
@@ -485,7 +487,7 @@ function TerritorySheet(props: { state: AtlasState; bundle: RuntimeBundle; index
   }
 
   return (
-    <section aria-labelledby="atl-title" className="atl" data-route-content-ready="true" ref={sheetRef} style={{ ["--atl-offset" as string]: `${offset}px` }}>
+    <section aria-labelledby="atl-title" className={singlePanel && inspectorOpen ? "atl" : "atl atl--rail"} data-route-content-ready="true" ref={sheetRef} style={{ ["--atl-offset" as string]: `${offset}px` }}>
       <div className="atlas-sidebar">
       <header className="atl-top" data-route-primary-header="true">
         <h1 className="atl-mark" id="atl-title">Atlas</h1>

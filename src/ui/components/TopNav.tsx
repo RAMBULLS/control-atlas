@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { IconLayoutSidebar, IconSearch } from "@tabler/icons-react";
 import { AppLink } from "./AppLink";
 import { BrandMark } from "./BrandLockup";
@@ -10,7 +10,6 @@ import {
   UTILITY_NAV_ITEMS,
   type NavItem,
 } from "../lib/navigation";
-import { SavedRecords } from "./RecordPreview";
 import type { ViewState } from "../lib/viewState";
 import { CLOSE_OVERLAYS_EVENT } from "../../shared/navigation-events";
 
@@ -20,12 +19,22 @@ type TopNavProps = {
   onOpenSearch: () => void;
 };
 
+// Bookmarks are optional. Keep the dialog out of the initial record download.
+const SavedRecords = lazy(() => import("./RecordPreview").then(({ SavedRecords }) => ({ default: SavedRecords })));
 const tools = [...TOOLKIT_NAV_ITEMS, GUIDES_NAV_ITEM];
 
 export function TopNav({ viewState, onNavigate, onOpenSearch }: TopNavProps) {
   const activeView = activeNavForState(viewState);
   const [collapsedView, setCollapsedView] = useState<ViewState["view"] | null>(null);
   const collapsed = collapsedView === viewState.view;
+  const [showSaved, setShowSaved] = useState(false);
+  useEffect(() => {
+    const root = document.getElementById("root");
+    if (root?.hasAttribute("data-show-saved")) {
+      root.removeAttribute("data-show-saved");
+      setShowSaved(true);
+    }
+  }, []);
   const headerRef = useRef<HTMLElement>(null);
   const query = viewState.view === "search" ? viewState.query : "";
   const hasSidebar = ["atlas-map", "search", "commons", "matrix", "about"].includes(viewState.view);
@@ -58,8 +67,10 @@ export function TopNav({ viewState, onNavigate, onOpenSearch }: TopNavProps) {
   }, []);
 
   useEffect(() => {
-    const closeMenu = () =>
+    const closeMenu = () => {
+      setShowSaved(false);
       headerRef.current?.querySelectorAll<HTMLElement>(":popover-open").forEach((panel) => panel.hidePopover());
+    };
     window.addEventListener(CLOSE_OVERLAYS_EVENT, closeMenu);
     return () => window.removeEventListener(CLOSE_OVERLAYS_EVENT, closeMenu);
   }, []);
@@ -76,7 +87,12 @@ export function TopNav({ viewState, onNavigate, onOpenSearch }: TopNavProps) {
     </AppLink>
   );
   return (
-    <header className="site-header" ref={headerRef} data-collapsed={hasSidebar && collapsed}>
+    <header
+      className="site-header"
+      ref={headerRef}
+      data-view={viewState.view}
+      data-collapsed={hasSidebar && collapsed}
+    >
       {hasSidebar ? (
         <button
           className="sidebar-toggle"
@@ -161,8 +177,21 @@ export function TopNav({ viewState, onNavigate, onOpenSearch }: TopNavProps) {
       </button>
       <nav aria-label="More pages" className="research-menu" id="more-menu" popover="auto">
         {UTILITY_NAV_ITEMS.map(destination)}
-        <SavedRecords onNavigate={onNavigate} />
+        <button
+          type="button"
+          onClick={(event) => {
+            event.currentTarget.closest<HTMLElement>("[popover]")?.hidePopover();
+            setShowSaved(true);
+          }}
+        >
+          Saved records
+        </button>
       </nav>
+      {showSaved ? (
+        <Suspense fallback={<span role="status">Opening saved records…</span>}>
+          <SavedRecords onNavigate={onNavigate} onClose={() => setShowSaved(false)} />
+        </Suspense>
+      ) : null}
     </header>
   );
 }

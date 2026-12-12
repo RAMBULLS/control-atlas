@@ -117,7 +117,7 @@ test("Home holds the approved composition: hero with search and the Atlas, tools
   // Two real counts; the connection count left the hero.
   await expect(home.locator(".home-metrics")).toHaveText(/^\S+ records · \d+ sources$/);
   await expect(home.locator(".home-map__area")).toHaveCount(9);
-  await expect(home.getByRole("heading", { name: "See how federal cybersecurity fits together.", level: 2 })).toHaveCount(0);
+  await expect(home.getByRole("heading", { name: "See how federal cybersecurity fits together.", level: 2 })).toHaveCount(1);
   await expect(home.getByRole("link", { name: "Open the Atlas", exact: true })).toHaveAttribute("href", "#/atlas");
   await expect(home.locator(".home-start__link")).toHaveCount(0);
   await expect(home.getByRole("navigation", { name: "Tools" }).getByRole("link")).toHaveCount(3);

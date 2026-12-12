@@ -79,12 +79,9 @@ export function AboutPage() {
             </p>
           </section>
 
-          <section aria-labelledby="about-bookmarks">
-            <h2 id="about-bookmarks">Saved records</h2>
-            <p>When you save a record from a Library preview, its public identifier, name, and publication stay in this browser. Open More pages and choose Saved records to remove it.</p>
-          </section>
           <section id={ABOUT_SECTIONS.project.id}>
             <h2>{ABOUT_SECTIONS.project.label}</h2>
+            <p>Saved records stay in this browser. Saving a Library preview stores its public identifier, name, and publication. To remove it, open More pages and select Saved records.</p>
             <p>
               Control Atlas is a RAM.BULLS project, free and open source under
               the MIT license. You can <a href={PROJECT_URL} rel="noopener noreferrer" target="_blank">read the code</a>,

@@ -90,7 +90,7 @@ for (const catalogId of REPRESENTATIVE) {
     const heroBox = await hero.boundingBox();
     const recordsBox = await page.locator(".catalog-records").boundingBox();
     expect(heroBox.y).toBeLessThan(recordsBox.y);
-    await hero.getByRole("button", { name: "Publication details" }).click();
+    await hero.getByRole("button", { name: "Details for this publication" }).click();
     await expect(background.locator(".catalog-publisher")).toContainText(/^Published by .+/);
     await expect(background).toContainText("What Control Atlas indexes");
     await expect(background).toContainText("Edition and freshness");
@@ -130,7 +130,7 @@ test("Atlas, the Library and the publication page show one identity for DISA STI
 
   await open(page, "/#/library/publication/disa-stig");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("DISA STIG");
-  await page.getByRole("button", { name: "Publication details" }).click();
+  await page.getByRole("button", { name: "Details for this publication" }).click();
   await expect(page.locator(".catalog-publisher")).toContainText("(DISA)");
 });
 
@@ -194,7 +194,7 @@ test("historical and superseded editions are stated, never inferred", async ({ p
   // A retrieval date is not presented as the publisher's version.
   await open(page, "/#/library/publication/cmmc-2");
   await expect(page.locator(".catalog-trust-facts [data-version-state]")).toHaveText("Not stated by the publisher");
-  await page.getByRole("button", { name: "Publication details" }).click();
+  await page.getByRole("button", { name: "Details for this publication" }).click();
   await expect(page.locator('[data-limitation="retrieval_dated_version"]')).toBeVisible();
   // Said once, as a fact about the publisher, never as how the page labels it.
   const cmmcText = await page.locator("body").innerText();
@@ -204,7 +204,7 @@ test("historical and superseded editions are stated, never inferred", async ({ p
 
 test("Compare, templates and journeys appear only where governed data supports them", async ({ page }) => {
   await open(page, "/#/library/publication/disa-stig");
-  await page.getByRole("button", { name: "Publication details" }).click();
+  await page.getByRole("button", { name: "Details for this publication" }).click();
   const next = page.locator(".catalog-about").getByRole("region", { name: "Work with it" });
   await expect(next.getByRole("link", { name: "Compare with DISA CCI" })).toHaveAttribute("href", /compare\/relationships\?.*source=disa-stig.*target=disa-cci/);
   await expect(next.getByRole("link", { name: "Evidence Expectation Matrix" })).toBeVisible();
@@ -212,7 +212,7 @@ test("Compare, templates and journeys appear only where governed data supports t
 
   // A publication with no published crosswalk, journey or citing template offers none.
   await open(page, "/#/library/publication/nist-ai-rmf");
-  await page.getByRole("button", { name: "Publication details" }).press("Enter");
+  await page.getByRole("button", { name: "Details for this publication" }).press("Enter");
   await expect(page.locator('[data-publication-about="nist-ai-rmf"]')).toBeVisible();
   await expect(page.getByRole("region", { name: "Work with it" })).toHaveCount(0);
   // Its authority record states no basis document, only the recorded note.
@@ -309,7 +309,7 @@ for (const [label, path] of [
 test("390px Edition facts stack instead of squeezing the value into a sliver", async ({ page }) => {
   for (const id of ["nist-800-53", "cmmc-2", "fips-199"]) {
     await open(page, `/#/library/publication/${id}`, 390);
-    await page.getByRole("button", { name: "Publication details" }).press("Enter");
+    await page.getByRole("button", { name: "Details for this publication" }).press("Enter");
     await expect(page.locator(`[data-publication-about="${id}"]`)).toBeVisible();
     const rows = page.locator(".catalog-about .publication-dates > div");
     await expect(rows.first()).toBeVisible();
@@ -329,7 +329,8 @@ test("390px Edition facts stack instead of squeezing the value into a sliver", a
 
 test("Source details reads as an available action, not disabled text", async ({ page }) => {
   await open(page, "/#/library/publication/nist-800-53");
-  const details = page.locator(".catalog-source-actions").getByRole("link", { name: "Source details" });
+  await page.getByRole("button", { name: "Details for this publication" }).click();
+  const details = page.locator(".research-pane").getByRole("link", { name: "Source details" });
   await expect(details).toBeVisible();
   const [color, muted] = await Promise.all([
     details.evaluate((element) => element.ownerDocument.defaultView.getComputedStyle(element).color),

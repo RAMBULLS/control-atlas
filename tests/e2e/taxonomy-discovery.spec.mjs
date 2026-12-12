@@ -274,15 +274,15 @@ test("global navigation has no breakpoint dead zone", async ({ page }) => {
   for (const width of [1023, 1024, 1119, 1199]) {
     await page.setViewportSize({ width, height: 800 });
     await open(page, "/#/about");
-    const toggle = page.getByRole("button", { name: "Open navigation menu" });
+    const toggle = page.getByRole("button", { name: "Toolkit" });
     await expect(toggle).toBeVisible();
     await expect(toggle).toHaveCSS("min-height", "44px");
   }
 
   await page.setViewportSize({ width: 1024, height: 800 });
   await open(page, "/#/about");
-  await page.getByRole("button", { name: "Open navigation menu" }).click();
-  await page.getByRole("navigation", { name: "Primary navigation (mobile)" }).getByRole("link", { name: "Guides" }).click();
+  await page.getByRole("button", { name: "Toolkit" }).click();
+  await page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Guides" }).click();
   await expect(page).toHaveURL(/#\/guides$/);
   await page.goBack();
   await expect(page).toHaveURL(/#\/about$/);

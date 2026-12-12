@@ -217,12 +217,6 @@ test("critical path: retired Compare workflows recover to the published crosswal
 test("critical path: keyboard focus reaches primary nav and search", async ({
   page,
 }) => {
-  // 2026-08-03: utility navigation grew from 3 items to 5 (Resources/About
-  // joined Sources/Help/Atlas), which needs more header width before
-  // the full desktop chrome fits — see styles/orbital.css's compactNavigation
-  // breakpoint comment. Playwright's bare default viewport (1280x720) is
-  // below it now, so the primary nav this test exercises would otherwise be
-  // the (correctly) collapsed mobile-sheet version instead.
   await page.setViewportSize({ width: 1600, height: 900 });
   await gotoApp(page, "/?view=explore");
   await waitForAppReady(page);
@@ -237,10 +231,11 @@ test("critical path: keyboard focus reaches primary nav and search", async ({
   });
   await library.focus();
   await expect(library).toBeFocused();
-  const atlas = page.getByRole("banner").getByRole("link", {
-    name: "Atlas",
+  const atlas = primaryNav.getByRole("link", {
+    name: "Explore",
     exact: true,
   });
+  await expect(atlas).toHaveAttribute("href", "#/atlas");
   await atlas.focus();
   await expect(atlas).toBeFocused();
   await page.keyboard.press("Enter");

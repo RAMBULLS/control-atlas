@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { collectStructuredAssets } from '../scripts/discover-nist-structured-assets.mjs';
 import {
   extractNistPagesInventory,
   extractStructuredAssets,
@@ -37,17 +38,33 @@ test('structured asset discovery finds data files and bounded relevant child pag
   ]);
 });
 
-test('deeply nested publisher HTML defeats the parser, so callers must isolate the parse', () => {
-  // Regression guard for the 2026-09-09 refresh outage: a NIST Pages project
-  // page nested deeply enough overflows node-html-parser's stack, and the
-  // refresh aborted every remaining ingestion task. discover-nist-structured-assets
-  // now records such a page as `parse_failed` and continues, which is only
-  // correct while this call can still throw. If this assertion starts failing,
-  // the parser gained its own guard and that isolation can be revisited.
-  const deep = `${'<div>'.repeat(20000)}<a href="/x.csv">c</a>${'</div>'.repeat(20000)}`;
-  assert.throws(() => extractStructuredAssets(deep, 'https://pages.nist.gov/p/'), RangeError);
+test('deep and shallow publisher pages yield the same complete CSV evidence', () => {
+  const source = 'https://pages.nist.gov/p/';
+  for (const depth of [50, 20000]) {
+    const html = `${'<div>'.repeat(depth)}<a href="/x.csv">c</a>${'</div>'.repeat(depth)}`;
+    assert.deepEqual(extractStructuredAssets(html, source), [
+      { url: 'https://pages.nist.gov/x.csv', format: 'csv', label: 'c', source_page: source },
+    ]);
+  }
+});
 
-  // The same content shallow enough to parse is still extracted normally.
-  const shallow = `${'<div>'.repeat(50)}<a href="/x.csv">c</a>${'</div>'.repeat(50)}`;
-  assert.equal(extractStructuredAssets(shallow, 'https://pages.nist.gov/p/').length, 1);
+test('a parser failure is recorded without losing assets from the next page', () => {
+  const first = 'https://pages.nist.gov/p/';
+  const next = 'https://pages.nist.gov/p/data/';
+  const pages = [
+    { requested_url: first, url: first, status: 'fetched', depth: 0, html: '<div></div>' },
+    { requested_url: next, url: next, status: 'fetched', depth: 1, html: '<a href="x.csv">CSV</a>' },
+  ];
+  const results = [{ project: { repo_name: 'p' }, pages }];
+  const { assets, pageEvidence } = collectStructuredAssets(results, (html, url) => {
+    if (url === first) throw new RangeError('parser limit');
+    return extractStructuredAssets(html, url);
+  });
+  assert.deepEqual(pageEvidence, [
+    { requested_url: first, url: first, project: 'p', depth: 0, status: 'parse_failed', reason: 'parser limit', structured_assets: 0 },
+    { requested_url: next, url: next, project: 'p', depth: 1, status: 'fetched', structured_assets: 1 },
+  ]);
+  assert.deepEqual(assets, [
+    { url: next + 'x.csv', format: 'csv', labels: ['CSV'], projects: ['p'], source_pages: [next] },
+  ]);
 });

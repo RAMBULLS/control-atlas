@@ -31,6 +31,9 @@ export function inlineArrivalDelivery(html, bundle, rootDir, options, shell) {
       const chunk = bundle[file];
       if (chunk?.type === 'chunk') chunk.imports.forEach(visit);
     };
+    // The record cannot render until the main entry starts the app. Queue it
+    // before walking the page's support imports, after the shared data and UI.
+    if (route === 'record') files.add(report.home);
     visit(entry.file);
     return [route, [...files]];
   }));

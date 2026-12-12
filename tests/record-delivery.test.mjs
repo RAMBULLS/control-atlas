@@ -234,6 +234,11 @@ test('inline delivery admits only its exact bytes and starts the renderer first 
     if (hash.startsWith('#/record/')) {
       assert.equal(fonts.length, 0, 'record CSS chooses its actually used faces without forced weight requests');
       assert.equal(links[0].href, 'https://example.test/mirror/renderer.js');
+      const hints = links.map(link => new URL(link.href).pathname);
+      assert.deepEqual(hints, [
+        '/mirror/renderer.js', '/mirror/data-warmup.js', '/mirror/interactive-shell.js',
+        '/mirror/main.js', '/mirror/record.js', '/mirror/record-ui.js',
+      ]);
       assert.ok(requests.every(url => url.startsWith('https://example.test/mirror/data/')));
     } else { assert.equal(links.length, 0); assert.equal(requests.length, 0); assert.equal(fonts.length, 4); }
   }

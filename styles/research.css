@@ -263,6 +263,12 @@ body {
   letter-spacing: -0.03em;
   margin: 14px 0;
 }
+.research-pane > h2 a {
+  gap: 8px;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
 .research-pane p {
   font: 15px/1.55 var(--ca-font-body);
   margin: 12px 0;
@@ -275,8 +281,21 @@ body {
   gap: 10px;
   justify-content: space-between;
 }
-.research-pane .saved-row button,
+.research-pane .preview-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--ca-research-edge-strong);
+}
 .research-pane .save-record {
+  border: 1px solid var(--ca-research-edge-strong);
+  border-radius: 7px;
+  padding: 0 12px;
+  color: var(--ca-copper);
+}
+.research-pane .saved-row button {
   color: var(--ca-copper);
 }
 /* Interior pages and home */

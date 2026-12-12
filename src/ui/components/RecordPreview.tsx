@@ -115,19 +115,22 @@ export function RecordPreview(
             ×
           </Dialog.Close>
           <small>{publication}</small>
-          <Dialog.Title>{name}</Dialog.Title>
+          <Dialog.Title>
+            <AppLink onNavigate={onNavigate} patch={{ node: id }} view="library-detail">
+              {name} <span aria-hidden="true">→</span>
+            </AppLink>
+          </Dialog.Title>
           <Dialog.Description>{title || name}</Dialog.Description>
           {summary && <p>{summary}</p>}
           {connections && <p>{connections}</p>}
-          <AppLink onNavigate={onNavigate} patch={{ node: id }} view="library-detail">
-            Open full record
-          </AppLink>
-          <AppLink onNavigate={onNavigate} patch={{ node: id }} view="atlas-map">
-            Find in Atlas
-          </AppLink>
-          <button className="save-record" type="button" aria-pressed={saved} onClick={() => toggle(props)}>
-            {saved ? "Remove from saved" : "Save record"}
-          </button>
+          <div className="preview-actions">
+            <AppLink onNavigate={onNavigate} patch={{ node: id }} view="atlas-map">
+              Find in Atlas
+            </AppLink>
+            <button className="save-record" type="button" aria-pressed={saved} onClick={() => toggle(props)}>
+              {saved ? "Remove from saved" : "Save record"}
+            </button>
+          </div>
           {notice}
         </Dialog.Content>
       </Dialog.Portal>

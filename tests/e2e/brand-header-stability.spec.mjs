@@ -94,7 +94,7 @@ test('Library saves only on request and reopens the saved record from Home', asy
   await record.getByRole('button', { name: /^Preview / }).click();
   const preview = page.getByRole('dialog');
   await expect(preview.getByRole('link', { name: 'Find in Atlas' })).toHaveAttribute('href', /#\/atlas\/nist-800-53:AC-2/);
-  await expect(preview.getByRole('link', { name: 'Open full record' })).toHaveAttribute('href', /#\/record\/nist-800-53\/AC-2/);
+  await expect(preview.getByRole('heading').getByRole('link', { name: /AC-2/ })).toHaveAttribute('href', /#\/record\/nist-800-53\/AC-2/);
   expect(await page.evaluate(() => localStorage.getItem('atlas.bookmarks.v1'))).toBeNull();
   await preview.getByRole('button', { name: 'Save record' }).click();
   await expect(preview.getByRole('button', { name: 'Remove from saved' })).toBeVisible();

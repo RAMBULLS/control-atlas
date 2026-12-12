@@ -48,6 +48,40 @@ function mergeAsset(index, asset, projectName) {
   index.set(asset.url, existing);
 }
 
+export function collectStructuredAssets(pageResults, extract = extractStructuredAssets) {
+  const assetIndex = new Map();
+  const pageEvidence = [];
+  for (const result of pageResults) {
+    for (const page of result.pages) {
+      if (page.status === 'fetched') {
+        // A publisher page can be large or malformed enough to defeat the HTML
+        // parser. Record that page as unparsed and keep going: one bad page is
+        // not evidence that discovery itself is broken, and the fetch path above
+        // already isolates failures the same way.
+        let assets;
+        try {
+          assets = extract(page.html, page.url);
+        } catch (error) {
+          pageEvidence.push({ requested_url: page.requested_url, url: page.url, project: result.project.repo_name, depth: page.depth, status: 'parse_failed', reason: error.message, structured_assets: 0 });
+          continue;
+        }
+        for (const asset of assets) mergeAsset(assetIndex, asset, result.project.repo_name);
+        pageEvidence.push({ requested_url: page.requested_url, url: page.url, project: result.project.repo_name, depth: page.depth, status: page.status, structured_assets: assets.length });
+      } else {
+        pageEvidence.push({ requested_url: page.requested_url, url: page.url, project: result.project.repo_name, depth: page.depth, status: page.status, reason: page.reason, structured_assets: 0 });
+      }
+    }
+  }
+  const assets = [...assetIndex.values()].map((asset) => ({
+    url: asset.url,
+    format: asset.format,
+    labels: [...asset.labels].sort((a, b) => a.localeCompare(b, 'en')),
+    projects: [...asset.projects].sort((a, b) => a.localeCompare(b, 'en')),
+    source_pages: [...asset.source_pages].sort((a, b) => a.localeCompare(b, 'en')),
+  })).sort((a, b) => a.url.localeCompare(b.url, 'en'));
+  return { assets, pageEvidence };
+}
+
 async function main() {
   if (!existsSync(PROJECTS_PATH)) throw new Error('Run npm run discover:nist-pages first');
   const discovery = JSON.parse(readFileSync(PROJECTS_PATH, 'utf8'));
@@ -74,36 +108,7 @@ async function main() {
     return { project, pages };
   });
 
-  const assetIndex = new Map();
-  const pageEvidence = [];
-  for (const result of pageResults) {
-    for (const page of result.pages) {
-      if (page.status === 'fetched') {
-        // A publisher page can be large or malformed enough to defeat the HTML
-        // parser. Record that page as unparsed and keep going: one bad page is
-        // not evidence that discovery itself is broken, and the fetch path above
-        // already isolates failures the same way.
-        let assets;
-        try {
-          assets = extractStructuredAssets(page.html, page.url);
-        } catch (error) {
-          pageEvidence.push({ requested_url: page.requested_url, url: page.url, project: result.project.repo_name, depth: page.depth, status: 'parse_failed', reason: error.message, structured_assets: 0 });
-          continue;
-        }
-        for (const asset of assets) mergeAsset(assetIndex, asset, result.project.repo_name);
-        pageEvidence.push({ requested_url: page.requested_url, url: page.url, project: result.project.repo_name, depth: page.depth, status: page.status, structured_assets: assets.length });
-      } else {
-        pageEvidence.push({ requested_url: page.requested_url, url: page.url, project: result.project.repo_name, depth: page.depth, status: page.status, reason: page.reason, structured_assets: 0 });
-      }
-    }
-  }
-  const assets = [...assetIndex.values()].map((asset) => ({
-    url: asset.url,
-    format: asset.format,
-    labels: [...asset.labels].sort((a, b) => a.localeCompare(b, 'en')),
-    projects: [...asset.projects].sort((a, b) => a.localeCompare(b, 'en')),
-    source_pages: [...asset.source_pages].sort((a, b) => a.localeCompare(b, 'en')),
-  })).sort((a, b) => a.url.localeCompare(b.url, 'en'));
+  const { assets, pageEvidence } = collectStructuredAssets(pageResults);
   const output = {
     schema_version: '1.0',
     source_inventory: 'data/nist-pages-discovery.json',

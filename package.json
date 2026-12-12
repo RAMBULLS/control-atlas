@@ -368,7 +368,7 @@
     "ajv-formats-draft2019": "^1.6.1",
     "eslint": "^10.15.0",
     "fast-xml-parser": "^5.12.1",
-    "globals": "^17.7.0",
+    "globals": "^17.15.0",
     "make-fetch-happen": "^16.0.1",
     "pdf-parse": "^2.4.5",
     "read-excel-file": "^9.2.0",

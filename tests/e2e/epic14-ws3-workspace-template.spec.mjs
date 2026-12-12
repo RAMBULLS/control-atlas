@@ -183,6 +183,12 @@ test("Resource comparison counts selections and cancel keeps the eMASS search", 
   const resultCount = await results.count();
   const originalUrl = page.url();
 
+  const form = page.locator("#app .workspace-search");
+  const clear = await form.getByRole("button", { name: "Clear Resources search" }).boundingBox();
+  const submit = await form.getByRole("button", { name: "Search", exact: true }).boundingBox();
+  expect(clear.width).toBeGreaterThanOrEqual(44);
+  expect(clear.x + clear.width).toBeLessThanOrEqual(submit.x);
+
   await page.getByRole("button", { name: "Compare resources", exact: true }).click();
   const tray = page.getByRole("region", { name: "Resource comparison selection" });
   await expect(tray.getByRole("status")).toHaveText("0 selected");

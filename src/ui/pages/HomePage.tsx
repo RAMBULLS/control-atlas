@@ -5,6 +5,7 @@ import { HOME_CONTENT, HOME_TOOLS } from "../../shared/home-content.mjs";
 import { HOME_SURFACE, type HomeMap } from "../../shared/home-surface";
 import { ATLAS_SCOPE_METRICS } from "../../shared/atlas-presentation";
 import { AppLink, type AppNavigate } from "../components/AppLink";
+import type { ViewState } from "../lib/viewState";
 import { connectHomeDisclosure } from "../lib/homeDisclosure";
 import { HOME_LIBRARY_DISCOVERY } from "../lib/homeTagConstellation";
 

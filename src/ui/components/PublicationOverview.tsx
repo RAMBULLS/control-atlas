@@ -194,7 +194,7 @@ export function PublicationOverview(props: {
             ) : (
               <p><strong>{recordCount.toLocaleString()}</strong> {inlineLabel(recordLabel)}</p>
             )}
-            {props.tierCount > 1 ? <p>Organized the way the publisher organizes it: {props.tierCount.toLocaleString()} {props.tierLabelPlural}.</p> : null}
+            {props.tierCount > 1 ? <p>The publisher groups these records into {props.tierCount.toLocaleString()} {props.tierLabelPlural}.</p> : null}
             {crossConnected > 0 ? (
               <p>{crossConnected.toLocaleString()} {crossConnected === 1 ? "record connects" : "records connect"} to other publications through published relationships.</p>
             ) : (

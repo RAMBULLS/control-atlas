@@ -888,7 +888,7 @@ test("catalog identity renders before its full record payload arrives", async ({
   ).toBeHidden({
     timeout: 15000,
   });
-  await expect(page.locator("#catalog-records-title")).toContainText(
-    "SP 800-53 Rev. 5",
-  );
+  await expect(page.getByRole("heading", { level: 1, name: "SP 800-53 Rev. 5" })).toBeVisible();
+  await expect(page.locator("#catalog-records-title")).toHaveText("Controls");
+  await expect(page.locator("#catalog-record-results :is(a, button)").first()).toBeVisible();
 });

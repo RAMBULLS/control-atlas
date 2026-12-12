@@ -2,7 +2,7 @@
 
 - **Owner:** Product owner and Muse
 - **Status:** Canonical
-- **Last reviewed:** 2026-09-29
+- **Last reviewed:** 2026-12-12
 - **Supersession:** New owner-approved page direction replaces the affected section here and its tests in the same change.
 
 Every route uses one of six shared jobs. A route renders one `<main>` and must not mount another page beneath it.
@@ -10,6 +10,8 @@ Every route uses one of six shared jobs. A route renders one `<main>` and must n
 ## Shared shell
 
 The logo returns home. Explore opens the territory Atlas. Library and Compare sit beside it. Toolkit opens Resources, Templates and Guides. More pages holds Sources, About and Saved records. Header search stays available at every width. On Library it retains the current filters. Ctrl+K still opens global search.
+
+Use the shared spacing and width tokens. Give controls at least 44 pixels of target size, keep keyboard focus visible and pair color with a text label or symbol. Avoid page-level horizontal scrolling.
 
 On desktop, collapse the sidebar to give the map or results more width. Library previews and publication details open in a dismissible side panel. Saving a public record stores its identifier, name and publication in this browser only. On a benchmark, keep the short title, release, date and official link in view. The full title and source belong in Details. Keep the rule identifier, text and written severity together.
 
@@ -19,11 +21,11 @@ Start Here is consolidated into those destinations. Old `/#/start` bookmarks rep
 
 Home presents the product purpose, one primary search action, and concise entrances to Atlas, Library, and Resources. It does not duplicate legal, source, or provenance boilerplate already owned by About or the footer.
 
-The owner-approved composition (#283) is the specification. Three full-width regions on one 12-column grid:
+The compact redesign (#525) keeps the three regions from #283 on a shared 12-column grid.
 
-1. **Hero** — headline, one-sentence lead, search, two real counts (records and source publications), and a direct route to Guides beside a static drawing of the Atlas overview (the Atlas MiniMap geometry, built from `data/curated/atlas-territory-geography.json`). Under the map: "See how federal cybersecurity fits together.", **Open the Atlas**, and a closed-by-default list of the #282 journeys whose trigger names the first three and how many more there are; the list has no visible heading and the accessible name "Atlas topics".
-2. **Tools** — Compare, Templates and Resources, one band, three equal columns.
-3. **Library** — the five practitioner collections with their real counts, and source changes as a narrow sidecar: at most the two newest source changes (publications only, one per publication), then **All sources**. On a phone the sidecar is one row linking to Sources.
+1. **Hero** shows the headline, short lead, search, example queries, record and source counts, and a link to Guides. Draw the territory overview from `data/curated/atlas-territory-geography.json`. Offer **Open the Atlas** and an expandable list of Atlas topics. Show the first three topics and the count of remaining topics in the closed summary.
+2. **Tools** offers Compare, Templates and Resources in three equal columns.
+3. **Library** shows five collections with their record counts and up to two recent changes from different publications. Link to all sources. On phones, use one row linking to Sources.
 
 Journeys, the map and source changes are computed once at build time (`src/shared/home-surface-build.ts`) and shared by the static first paint and React, which must render the same page. Home loads no graph, Atlas index, search data or Pulse file. Source-change lines are composed from the recorded publication, counts and versions, never from the Pulse summary, and there is no product release feed on Home.
 
@@ -47,7 +49,7 @@ The page has these parts and never shows an empty inspector:
 
 1. **Atlas** — the title and, once something is selected, a breadcrumb (`Atlas › Area › Publication › Record`).
 2. **Search** — one box for records and publications. An exact record identifier opens that record; a publication name or alias opens the publication; ambiguous text hands off to Library search; no match stays on the page with "Search all records" and "Browse the Library".
-3. **Topics** — a list of practitioner journeys in the map sidebar, inside the topics disclosure on phones: RMF & ATO, STIGs & SRGs, Zero Trust, CMMC & CUI, FedRAMP, Controls & baselines, Assessment & evidence, Threats & defenses, Working files. Each opens a card of real destinations: publications with the practitioner name first and the exact publication identity beside it, records, Compare pairs that have published connections, templates and task guides, resources, and the policy cited for those publications. A journey is Control Atlas navigation; it never draws a line or claims applicability. **Policy & directives** sits at the end of the row as a secondary link to the statutes, regulations and directives, grouped as the source register groups them, each with its source record, official text and the publications that cite it.
+3. **Topics** — a list of practitioner journeys in the map sidebar, inside the topics disclosure on phones: RMF & ATO, STIGs & SRGs, Zero Trust, CMMC & CUI, FedRAMP, Controls & baselines, Assessment & evidence, Threats & defenses, Working files. Each opens a card of real destinations: publications with the practitioner name first and the exact publication identity beside it, records, Compare pairs that have published connections, templates and task guides, resources, and the policy cited for those publications. A journey is Control Atlas navigation; it never draws a line or claims applicability. **Policy & directives** sits at the end of the list as a secondary link to the statutes, regulations and directives, grouped as the source register groups them, each with its source record, official text and the publications that cite it.
 4. **Context** — narrow by Program, Product and Asset. Choices show as "Showing material for:" chips with Clear context; a publication is highlighted when some of its records match, never because it carries the choice itself.
 5. **Layers** — only layers the data supports. Today that is Publisher. A layer changes styling and never moves a landmark.
 6. **Share this view** — copies the canonical link and says "Link copied" only after the clipboard accepts it.

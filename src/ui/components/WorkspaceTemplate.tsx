@@ -273,30 +273,29 @@ export function WorkspaceTemplate(props: {
   };
 
   const searchForm = (
-      <form className="workspace-search" onSubmit={submit} role="search">
-        <label>
-          {!querySlot && <IconSearch aria-hidden="true" size={18} />}
-          <input
-            aria-label={props.searchLabel}
-            onChange={(event) => props.onQueryDraftChange(event.target.value)}
-            placeholder={props.searchPlaceholder}
-            type="search"
-            value={props.queryDraft}
-          />
-        </label>
-        {props.queryDraft ? (
-          <button
-            aria-label={`Clear ${props.title} search`}
-            className="workspace-search__clear"
-            onClick={props.onClearQuery}
-            type="button"
-          >
-            <IconX aria-hidden="true" size={17} />
-          </button>
-        ) : null}
-        <button className="workspace-search__submit" type="submit">Search</button>
-      </form>
-
+    <form className="workspace-search" onSubmit={submit} role="search">
+      <label>
+        {!querySlot && <IconSearch aria-hidden="true" size={18} />}
+        <input
+          aria-label={props.searchLabel}
+          onChange={(event) => props.onQueryDraftChange(event.target.value)}
+          placeholder={props.searchPlaceholder}
+          type="search"
+          value={props.queryDraft}
+        />
+      </label>
+      {props.queryDraft ? (
+        <button
+          aria-label={`Clear ${props.title} search`}
+          className="workspace-search__clear"
+          onClick={props.onClearQuery}
+          type="button"
+        >
+          <IconX aria-hidden="true" size={17} />
+        </button>
+      ) : null}
+      <button className="workspace-search__submit" type="submit">Search</button>
+    </form>
   );
 
   return (

@@ -124,7 +124,7 @@ function renderStaticHome() {
             <input aria-label="Search Control Atlas" name="query" placeholder="${escapeHtml(HOME_CONTENT.searchPlaceholder)}" type="search">
             <button class="home-search-submit" type="submit">Search</button>
           </form>
-          <div class="examples">Try ${HOME_CONTENT.examples.map((term) => link(`#/library?q=${encodeURIComponent(term)}`, 'example-link', escapeHtml(term))).join('')}</div>
+          <div class="examples">Try ${HOME_CONTENT.examples.map((term) => link(`#/library?${new URLSearchParams({ q: term })}`, 'example-link', escapeHtml(term))).join('')}</div>
           <p class="home-metrics">${escapeHtml(homeMetrics)}</p>
           ${link('#/guides', 'home-guide-link', escapeHtml(HOME_CONTENT.guidesLabel))}
         </div>

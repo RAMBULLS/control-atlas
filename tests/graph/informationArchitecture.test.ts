@@ -9,33 +9,40 @@ import {
   rawTypesForKind,
 } from "../../src/ui/lib/informationArchitecture";
 import {
+  ALL_NAV_ITEMS,
+  MOBILE_NAV_SECTIONS,
   OVERFLOW_NAV_ITEMS,
   PRIMARY_NAV_ITEMS,
   UTILITY_NAV_ITEMS,
 } from "../../src/ui/lib/navigation";
 
-test("primary navigation exposes Templates while reference pages remain in overflow", () => {
+test("Explore uses the Atlas route and Toolkit groups the three work destinations", () => {
   assert.deepEqual(
     PRIMARY_NAV_ITEMS.map(({ label, path }) => [label, path]),
     [
-      ["Atlas", "/atlas"],
+      ["Explore", "/atlas"],
       ["Library", "/library"],
       ["Compare", "/compare"],
+    ],
+  );
+  assert.deepEqual(
+    MOBILE_NAV_SECTIONS.find(({ label }) => label === "Toolkit")?.items.map(({ label, path }) => [label, path]),
+    [
       ["Resources", "/resources"],
       ["Templates", "/build"],
+      ["Guides", "/guides"],
     ],
   );
   assert.deepEqual(
     OVERFLOW_NAV_ITEMS.map(({ label, path }) => [label, path]),
     [
-      ["Guides", "/guides"],
       ["Sources", "/sources"],
       ["About", "/about"],
     ],
   );
   assert.deepEqual(UTILITY_NAV_ITEMS.map(({ label }) => label), ["Sources", "About"]);
   assert.equal(
-    new Set([...PRIMARY_NAV_ITEMS, ...OVERFLOW_NAV_ITEMS].map(({ path }) => path)).size,
+    new Set(ALL_NAV_ITEMS.map(({ path }) => path)).size,
     8,
   );
 });

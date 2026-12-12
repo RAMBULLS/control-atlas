@@ -235,7 +235,7 @@ export function CommonsPage(props: {
       resultCountLabel={resultCountLabel}
       resultsId="resources-results"
       searchLabel="Find resources"
-      searchPlaceholder="Search by name, topic, or owner"
+      searchPlaceholder="Name, topic, owner"
       showResultBar={resultsVisible || compareMode}
       sortLabel="Sort Resource results"
       sortOptions={[

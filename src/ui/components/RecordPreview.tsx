@@ -1,5 +1,6 @@
 import * as Dialog from "@radix-ui/react-dialog";
 import { useCallback, useEffect, useState } from "react";
+import { useResearchPane } from "./useResearchPane";
 import { AppLink, type AppNavigate } from "./AppLink";
 
 type Bookmark = { id: string; name: string; publication: string };
@@ -98,10 +99,13 @@ export function RecordPreview(
 ) {
   const { id, name, publication, title, summary, connections, onNavigate } = props;
   const { items, toggle, refresh, notice } = useBookmarks();
+  const pane = useResearchPane();
   const saved = items.some((item) => item.id === id);
   return (
     <Dialog.Root
+      open={pane.open}
       onOpenChange={(open) => {
+        pane.setOpen(open);
         if (open) refresh();
       }}
     >
@@ -110,7 +114,7 @@ export function RecordPreview(
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Overlay className="research-scrim" />
-        <Dialog.Content className="research-pane">
+        <Dialog.Content onCloseAutoFocus={pane.onCloseAutoFocus} className="research-pane">
           <Dialog.Close className="close-pane" aria-label="Close preview">
             ×
           </Dialog.Close>

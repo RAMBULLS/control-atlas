@@ -246,6 +246,7 @@ export function CatalogDetailPage(props: {
       ) : null}
 
       <PublicationOverview
+        key={benchmark?.name || catalog.id}
         bundle={bundle}
         catalog={catalog}
         catalogAtlasTagIds={catalogAtlasTagIds}

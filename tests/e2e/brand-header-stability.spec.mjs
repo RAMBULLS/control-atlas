@@ -68,6 +68,29 @@ for (const width of [320, 390, 768, 1024, 1440]) {
   });
 }
 
+for (const panel of ['Library preview', 'publication details']) {
+  test(`Global search replaces the ${panel} and receives keyboard input`, async ({ page }) => {
+    if (panel === 'Library preview') {
+      await gotoApp(page, '/#/library?q=AC-2');
+      await waitForAppReady(page);
+      await page.locator('[data-record-id="nist-800-53:AC-2"]').getByRole('button', { name: /^Preview / }).click();
+    } else {
+      const family = 'A10 Networks ADC ALG Security Technical Implementation Guide';
+      await gotoApp(page, '/#/library/publication/disa-stig?' + new URLSearchParams({ family, browseAll: 'true' }));
+      await page.getByRole('button', { name: 'Details for this publication' }).click();
+    }
+    await expect(page.locator('.research-pane')).toBeVisible();
+    await page.keyboard.press(panel === 'Library preview' ? 'Control+k' : 'Meta+k');
+    await expect(page.locator('.research-pane, .research-scrim')).toHaveCount(0);
+    const search = page.getByRole('dialog', { name: 'Search Control Atlas' }).getByRole('searchbox');
+    await expect(search).toBeFocused();
+    await page.keyboard.type('AC-2');
+    await expect(search).toHaveValue('AC-2');
+    await page.keyboard.press('Escape');
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+  });
+}
+
 test('A10 keeps eight full rules in view and the complete citation one click away', async ({ page }) => {
   await page.setViewportSize({ width: 1771, height: 707 });
   const title = 'A10 Networks ADC ALG Security Technical Implementation Guide';

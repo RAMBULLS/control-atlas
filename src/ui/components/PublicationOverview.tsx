@@ -11,6 +11,7 @@ import {
 } from "../lib/publicationIdentity";
 import type { RuntimeBundle } from "../lib/runtimeLoader";
 import type { ViewState } from "../lib/viewState";
+import { useResearchPane } from "./useResearchPane";
 import { AppLink } from "./AppLink";
 import { AtlasTag } from "./AtlasTag";
 import { ButtonLink } from "./lsm/Button";
@@ -51,6 +52,7 @@ export function PublicationOverview(props: {
   onNavigate: Navigate;
 }) {
   const { bundle, catalog, trust, records, recordLabel, onNavigate } = props;
+  const pane = useResearchPane();
   const recordsReady = bundle.catalogRecordsReady !== false;
   const recordCount = Number(catalog.leaf_record_count ?? catalog.node_count ?? 0);
   const actions = publicationNextActions({ trust, recordLabel, recordCount, mappingSources: bundle.mappingSources || {} });
@@ -81,7 +83,7 @@ export function PublicationOverview(props: {
   );
 
   return (
-    <Dialog.Root key={props.scopeName || catalog.id}>
+    <Dialog.Root open={pane.open} onOpenChange={pane.setOpen}>
       <header className="catalog-detail-hero catalog-detail-hero--compact" data-publication-identity={catalog.id} data-route-primary-header="true">
         <h1 data-route-primary-copy="true" title={props.scopeName}>
           {props.scopeName?.replace(/Security Technical Implementation Guide$/i, "STIG") || trust.practitionerName}
@@ -110,7 +112,7 @@ export function PublicationOverview(props: {
 
       <Dialog.Portal>
         <Dialog.Overlay className="research-scrim" />
-        <Dialog.Content className="research-pane" aria-describedby={undefined}>
+        <Dialog.Content onCloseAutoFocus={pane.onCloseAutoFocus} className="research-pane" aria-describedby={undefined}>
           <Dialog.Close className="close-pane" aria-label="Close publication details">×</Dialog.Close>
           <Dialog.Title>{props.scopeName || trust.practitionerName}</Dialog.Title>
         {trust.publisher ? (

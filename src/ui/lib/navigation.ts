@@ -45,7 +45,7 @@ export const TEMPLATES_NAV_ITEM: NavItem = {
 
 export const PRIMARY_NAV_ITEMS: NavItem[] = [
   {
-    label: routeIdentityFor("atlas-map").label,
+    label: "Explore",
     view: "atlas-map",
     path: routeIdentityFor("atlas-map").path,
     icon: IconTopologyStar3,
@@ -65,12 +65,15 @@ export const PRIMARY_NAV_ITEMS: NavItem[] = [
     icon: IconGitCompare,
     section: "discovery",
   },
+];
+
+export const TOOLKIT_NAV_ITEMS: NavItem[] = [
   {
     label: routeIdentityFor("commons").label,
     view: "commons",
     path: routeIdentityFor("commons").path,
     icon: IconUsersGroup,
-    section: "discovery",
+    section: "toolkit",
   },
   TEMPLATES_NAV_ITEM,
 ];
@@ -101,7 +104,6 @@ export const UTILITY_NAV_ITEMS: NavItem[] = [
 ];
 
 export const OVERFLOW_NAV_ITEMS: NavItem[] = [
-  GUIDES_NAV_ITEM,
   ...UTILITY_NAV_ITEMS,
 ];
 
@@ -110,11 +112,13 @@ export const MOBILE_NAV_SECTIONS: NavSection[] = [
     label: PRIMARY_SECTION_LABEL,
     items: PRIMARY_NAV_ITEMS.filter((item) => item.section === "discovery"),
   },
-  { label: TOOLKIT_SECTION_LABEL, items: [TEMPLATES_NAV_ITEM, GUIDES_NAV_ITEM] },
+  { label: TOOLKIT_SECTION_LABEL, items: [...TOOLKIT_NAV_ITEMS, GUIDES_NAV_ITEM] },
   { label: UTILITY_SECTION_LABEL, items: UTILITY_NAV_ITEMS },
 ];
 
 export const ALL_NAV_ITEMS = [
   ...PRIMARY_NAV_ITEMS,
+  ...TOOLKIT_NAV_ITEMS,
+  GUIDES_NAV_ITEM,
   ...OVERFLOW_NAV_ITEMS,
 ];

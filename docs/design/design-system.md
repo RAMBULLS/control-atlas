@@ -84,6 +84,6 @@ Decorative aerospace geometry (orbital rings, plotted paths, datum lines, grain,
 
 **Tagline:** The public map for federal cyber compliance.
 
-**Signature:** `Ctrl+Alt+[rotating word]` is a brand flourish, not a navigation model.
+The header uses the static mark and product name as one home link. Use the copper accent for primary actions and the map, with restrained teal for selected controls. No rotating word or entry screen precedes Home.
 
 The source design package is MIT licensed. Control Atlas adapts its system without copying product-specific content or fabricating official status.

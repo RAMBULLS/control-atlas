@@ -231,10 +231,12 @@ test("DISA STIG publication entry points preserve the benchmark layer above V-ID
   const publication = page.locator(".catalog-detail-page");
   await expect(publication).toBeVisible();
   await expect(publication).not.toHaveClass(/\bpanel\b/);
-  await expect(publication.locator(".catalog-about-disclosure")).not.toHaveAttribute("open", "");
+  await expect(page.locator(".research-pane")).toHaveCount(0);
   await expect(publication.getByRole("heading", { name: "DISA STIG", level: 1 })).toBeVisible();
   await expect(publication.locator(".catalog-official-title")).toHaveText("Official title DISA Public STIG Library");
-  await expect(publication.locator(".catalog-publisher")).toHaveText("Published by Defense Information Systems Agency (DISA)");
+  await publication.getByRole("button", { name: "Publication details" }).click();
+  await expect(page.locator(".research-pane .catalog-publisher")).toHaveText("Published by Defense Information Systems Agency (DISA)");
+  await page.keyboard.press("Escape");
   await expect(publication.getByRole("link", { name: /^Open official publication for DISA Public STIG Library/ })).toBeVisible();
   const benchmarks = page.locator('[data-published-tier="benchmark"]');
   const benchmarkCount = await benchmarks.count();

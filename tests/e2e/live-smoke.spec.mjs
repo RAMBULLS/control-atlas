@@ -36,9 +36,9 @@ test("live smoke: current Home contract and AC-2 record path", async ({ page }) 
   await expect(page.getByRole("searchbox", { name: "Search Control Atlas" })).toBeVisible();
   await expect(page.locator(".home-search").getByRole("button", { name: "Search" })).toBeVisible();
   await expect(page.locator(".home-tools .home-tool")).toHaveCount(3);
-  await expect(page.locator(".site-header .brand-key-word")).toBeVisible();
+  await expect(page.locator(".site-header .brand-name")).toBeVisible();
   await expect(page.locator(".home-lead")).toContainText(
-    "trace where requirements come from, see how they relate, and know what to do next.",
+    "Search controls, STIGs, and guidance. Follow their connections back to the source.",
   );
   await expect(page.locator(".home-library__list .home-library__item")).toHaveCount(5);
   await expect(page.locator(".home-trust-boundary")).toHaveCount(0);

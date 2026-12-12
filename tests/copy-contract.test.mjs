@@ -72,7 +72,7 @@ test("site copy keeps every approved anchor exact", () => {
   // Home (#283), owner-approved copy.
   assert.equal(
     SITE_COPY.home.lead,
-    "Controls, STIGs, frameworks, and federal guidance\u2060—connected so you can trace where requirements come from, see how they relate, and know what to do next.",
+    "Search controls, STIGs, and guidance. Follow their connections back to the source.",
   );
   assert.equal(SITE_COPY.home.searchPlaceholder, "Search by topic, title, or ID");
   assert.equal(SITE_COPY.home.atlas.heading, "See how federal cybersecurity fits together.");

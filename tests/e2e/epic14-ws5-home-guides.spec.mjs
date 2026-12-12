@@ -72,7 +72,7 @@ test("WS5 Home implements Template B with one search, the Atlas, three tools, an
   await expect(template.getByRole("link", { name: "Open the Atlas", exact: true })).toHaveAttribute("href", "#/atlas");
   await expect(template.locator(".home-start__link")).toHaveCount(0);
   await expect(template.getByRole("heading", { name: "Make federal cybersecurity make sense.", level: 1 })).toBeVisible();
-  await expect(template.locator(".home-lead")).toContainText("trace where requirements come from, see how they relate, and know what to do next.");
+  await expect(template.locator(".home-lead")).toContainText("Search controls, STIGs, and guidance. Follow their connections back to the source.");
   await expect(template.getByText(/publisher|provenance|mapping/i)).toHaveCount(0);
   await expect(template.locator(".home-ecosystem, .home-primary-actions")).toHaveCount(0);
   await expect(template.getByText("Start with your work", { exact: true })).toHaveCount(0);

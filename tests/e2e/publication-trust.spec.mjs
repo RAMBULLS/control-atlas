@@ -58,7 +58,7 @@ async function heroFacts(page) {
 test.beforeEach(async ({ page }) => attachPageDiagnostics(page));
 
 for (const catalogId of REPRESENTATIVE) {
-  test(`publication page answers the contract without a click: ${catalogId}`, async ({ page }) => {
+  test(`publication identity, search and source details: ${catalogId}`, async ({ page }) => {
     const { alias, official, sourceId } = expected(catalogId);
     await open(page, `/#/library/publication/${catalogId}`);
     const hero = page.locator(`[data-publication-identity="${catalogId}"]`);
@@ -67,7 +67,7 @@ for (const catalogId of REPRESENTATIVE) {
     await expect(hero.getByRole("heading", { level: 1 })).toHaveText(alias);
     if (alias !== official) await expect(hero.locator(".catalog-official-title")).toHaveText(`Official title ${official}`);
     else await expect(hero.locator(".catalog-official-title")).toHaveCount(0);
-    await expect(hero.locator(".catalog-publisher")).toContainText(/^Published by .+/);
+
 
     // Version, status, freshness and what Control Atlas holds are in view, not behind a disclosure.
     const facts = hero.locator(".catalog-trust-facts");
@@ -81,28 +81,26 @@ for (const catalogId of REPRESENTATIVE) {
     // Status is written out; colour is never the only signal.
     await expect(facts.locator("[data-lifecycle]")).toHaveText(/^(Active|Historical|Draft|Superseded|Not recorded)$/);
 
-    // What it is and what Control Atlas indexes.
-    await expect(page.locator(".catalog-about")).toContainText("What Control Atlas indexes");
-    await expect(page.locator(".catalog-about")).toContainText("Edition and freshness");
-
-    // Search is the primary action and starts on this page.
-    const background = page.locator(".catalog-about-disclosure");
-    await expect(background).not.toHaveAttribute("open", "");
+    const background = page.locator(".research-pane");
+    await expect(background).toHaveCount(0);
     await expect(page.locator(".catalog-records").getByRole("searchbox")).toBeVisible();
     await expect(hero.getByRole("link", { name: /^(Open|Download) official publication.* for .+ \(opens in a new tab\)$/ })).toBeVisible();
-    await expect(hero.getByRole("link", { name: "Source details", exact: true })).toHaveAttribute("href", new RegExp(`source=${sourceId}`));
 
     // Identity comes before the record inventory.
     const heroBox = await hero.boundingBox();
     const recordsBox = await page.locator(".catalog-records").boundingBox();
     expect(heroBox.y).toBeLessThan(recordsBox.y);
-    await background.locator("summary").click();
+    await hero.getByRole("button", { name: "Publication details" }).click();
+    await expect(background.locator(".catalog-publisher")).toContainText(/^Published by .+/);
+    await expect(background).toContainText("What Control Atlas indexes");
+    await expect(background).toContainText("Edition and freshness");
+    await expect(background.getByRole("link", { name: "Source details", exact: true })).toHaveAttribute("href", new RegExp(`source=${sourceId}`));
     await expect(background.getByRole("link", { name: "See it on the Atlas" })).toBeVisible();
     for (const part of await page.locator(".catalog-detail-hero, .catalog-about").all()) await expect(part).not.toContainText(LEAK);
 
     // Same identity and trust facts on the Sources register.
     const facts1440 = await heroFacts(page);
-    const publisher = (await hero.locator(".catalog-publisher").innerText()).replace(/^Published by\s+/i, "").trim();
+    const publisher = (await background.locator(".catalog-publisher").innerText()).replace(/^Published by\s+/i, "").trim();
     await open(page, `/#/sources?source=${sourceId}`);
     const inspector = page.locator(".sources-inspector-pane .source-inspector--inline");
     await expect(inspector.getByRole("heading", { level: 2 })).toHaveText(alias);
@@ -132,6 +130,7 @@ test("Atlas, the Library and the publication page show one identity for DISA STI
 
   await open(page, "/#/library/publication/disa-stig");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("DISA STIG");
+  await page.getByRole("button", { name: "Publication details" }).click();
   await expect(page.locator(".catalog-publisher")).toContainText("(DISA)");
 });
 
@@ -142,7 +141,7 @@ for (const width of [1440, 390]) {
     const firstBenchmark = page.locator(".catalog-index-row").first();
     await expect(search).toBeInViewport();
     await expect(firstBenchmark).toBeInViewport();
-    await expect(page.locator(".catalog-about-disclosure")).not.toHaveAttribute("open", "");
+    await expect(page.locator(".research-pane")).toHaveCount(0);
     await search.fill("Windows 11");
     await search.press("Enter");
     const windows = page.getByRole("button", { name: /Microsoft Windows 11.*V2R11/ });
@@ -195,17 +194,17 @@ test("historical and superseded editions are stated, never inferred", async ({ p
   // A retrieval date is not presented as the publisher's version.
   await open(page, "/#/library/publication/cmmc-2");
   await expect(page.locator(".catalog-trust-facts [data-version-state]")).toHaveText("Not stated by the publisher");
-  await page.locator(".catalog-about-disclosure > summary").click();
+  await page.getByRole("button", { name: "Publication details" }).click();
   await expect(page.locator('[data-limitation="retrieval_dated_version"]')).toBeVisible();
   // Said once, as a fact about the publisher, never as how the page labels it.
-  const cmmcText = await page.locator("main").innerText();
+  const cmmcText = await page.locator("body").innerText();
   expect(cmmcText.match(/does not state a version/g) || []).toHaveLength(1);
   expect(cmmcText).not.toMatch(/labell?ed here|by the date Control Atlas retrieved/i);
 });
 
 test("Compare, templates and journeys appear only where governed data supports them", async ({ page }) => {
   await open(page, "/#/library/publication/disa-stig");
-  await page.locator(".catalog-about-disclosure > summary").click();
+  await page.getByRole("button", { name: "Publication details" }).click();
   const next = page.locator(".catalog-about").getByRole("region", { name: "Work with it" });
   await expect(next.getByRole("link", { name: "Compare with DISA CCI" })).toHaveAttribute("href", /compare\/relationships\?.*source=disa-stig.*target=disa-cci/);
   await expect(next.getByRole("link", { name: "Evidence Expectation Matrix" })).toBeVisible();
@@ -213,9 +212,8 @@ test("Compare, templates and journeys appear only where governed data supports t
 
   // A publication with no published crosswalk, journey or citing template offers none.
   await open(page, "/#/library/publication/nist-ai-rmf");
-  await page.locator(".catalog-about-disclosure", {
-    has: page.locator('[data-publication-about="nist-ai-rmf"]'),
-  }).locator("summary").press("Enter");
+  await page.getByRole("button", { name: "Publication details" }).press("Enter");
+  await expect(page.locator('[data-publication-about="nist-ai-rmf"]')).toBeVisible();
   await expect(page.getByRole("region", { name: "Work with it" })).toHaveCount(0);
   // Its authority record states no basis document, only the recorded note.
   const basis = page.getByRole("region", { name: "Recorded policy basis" });
@@ -311,11 +309,8 @@ for (const [label, path] of [
 test("390px Edition facts stack instead of squeezing the value into a sliver", async ({ page }) => {
   for (const id of ["nist-800-53", "cmmc-2", "fips-199"]) {
     await open(page, `/#/library/publication/${id}`, 390);
-    const details = page.locator(".catalog-about-disclosure").filter({
-      has: page.locator(`[data-publication-about="${id}"]`),
-    });
-    await expect(details).not.toHaveAttribute("open", "");
-    await details.locator("summary").press("Enter");
+    await page.getByRole("button", { name: "Publication details" }).press("Enter");
+    await expect(page.locator(`[data-publication-about="${id}"]`)).toBeVisible();
     const rows = page.locator(".catalog-about .publication-dates > div");
     await expect(rows.first()).toBeVisible();
     const count = await rows.count();

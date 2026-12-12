@@ -113,7 +113,7 @@ test('Start Here bookmarks hand off without inventing a publication', async () =
   assert.equal(existsSync('src/ui/pages/StartHerePage.tsx'), false);
 });
 
-test('navigation exposes Templates directly and keeps Guides in overflow', () => {
+test('navigation groups Resources, Templates and Guides in Toolkit', () => {
   const routeIdentity = readFileSync('src/ui/lib/routeIdentity.ts', 'utf8');
   for (const [view, label] of [
     ['search', 'Library'],
@@ -138,17 +138,17 @@ test('navigation exposes Templates directly and keeps Guides in overflow', () =>
   const primaryViews = [...primaryItems[1].matchAll(/view: "([a-z-]+)"/g)].map(
     (match) => match[1],
   );
-  assert.deepEqual(primaryViews, ['atlas-map', 'search', 'matrix', 'commons']);
-  assert.match(primaryItems[1], /view: "commons"[\s\S]*TEMPLATES_NAV_ITEM/);
+  assert.deepEqual(primaryViews, ['atlas-map', 'search', 'matrix']);
+  assert.match(navigation, /TOOLKIT_NAV_ITEMS[\s\S]*view: "commons"[\s\S]*TEMPLATES_NAV_ITEM/);
 
   const overflowItems = navigation.match(
     /export const OVERFLOW_NAV_ITEMS: NavItem\[\] = \[(.*?)\n\];/s,
   );
   assert.ok(overflowItems, 'overflow navigation items must remain explicitly declared');
-  assert.match(overflowItems[1], /GUIDES_NAV_ITEM/);
+  assert.match(overflowItems[1], /UTILITY_NAV_ITEMS/);
   assert.doesNotMatch(overflowItems[1], /TEMPLATES_NAV_ITEM/);
   assert.match(navigation, /UTILITY_NAV_ITEMS[\s\S]*view: "sources"[\s\S]*view: "about"/);
-  assert.match(navigation, /MOBILE_NAV_SECTIONS[\s\S]*TOOLKIT_SECTION_LABEL[\s\S]*TEMPLATES_NAV_ITEM, GUIDES_NAV_ITEM[\s\S]*UTILITY_SECTION_LABEL/);
+  assert.match(navigation, /MOBILE_NAV_SECTIONS[\s\S]*TOOLKIT_SECTION_LABEL[\s\S]*TOOLKIT_NAV_ITEMS, GUIDES_NAV_ITEM[\s\S]*UTILITY_SECTION_LABEL/);
 });
 
 test('old public paths redirect into the Phase 3 canonical hierarchy', () => {

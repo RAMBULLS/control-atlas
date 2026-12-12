@@ -1,3 +1,4 @@
+import { RecordPreview } from "../components/RecordPreview";
 import "../../../styles/library-workspace.css";
 import {
   IconGitCompare,
@@ -846,6 +847,11 @@ export function ExplorePage(props: {
                     </label>
                   ) : null}
                   <div className="workspace-result-row__body">
+                    {!compareMode ? <RecordPreview
+                      id={row.document.id} name={row.identity} title={row.title} publication={row.publication}
+                      summary={searchPreviewText(row.document)} connections={connectionSummary(row.crossFrameworkCount, row.crossFrameworkCatalogCount)}
+                      onNavigate={onNavigate}
+                    /> : null}
                     <AppLink
                       aria-label={`Open ${row.accessibleName}`}
                       className="workspace-result-row__link"

@@ -14,7 +14,7 @@ test("Home is a calm, task-focused front door", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
     "Make federal cybersecurity make sense.",
   );
-  await expect(page.locator(".home-lead")).toContainText("trace where requirements come from, see how they relate, and know what to do next.");
+  await expect(page.locator(".home-lead")).toContainText("Search controls, STIGs, and guidance. Follow their connections back to the source.");
   await expect(page.getByRole("searchbox", { name: "Search Control Atlas" })).toBeVisible();
   await expect(page.locator(".home-search").getByRole("button", { name: "Search" })).toBeVisible();
   for (const entrance of ["Open the Atlas", "All records"]) {

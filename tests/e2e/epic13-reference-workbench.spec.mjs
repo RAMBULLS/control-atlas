@@ -11,7 +11,7 @@ test("homepage reads as a connected federal cybersecurity reference system", asy
   await gotoApp(page, "/");
 
   await expect(page.getByRole("heading", { name: "Make federal cybersecurity make sense." })).toBeVisible();
-  await expect(page.locator(".home-lead")).toContainText("trace where requirements come from");
+  await expect(page.locator(".home-lead")).toContainText("Follow their connections back to the source");
   await expect(page.locator(".home-ecosystem")).toHaveCount(0);
   await expect(page.getByRole("navigation", { name: "Tools" }).getByRole("link")).toHaveCount(3);
   await expect(page.getByRole("region", { name: "Browse the Library" }).locator(".home-library__item")).toHaveCount(5);

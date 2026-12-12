@@ -1,9 +1,4 @@
 import {
-  BRAND_ROTATION_INTERVAL_MS,
-  BRAND_ROTATION_TRANSITION_MS,
-  createBrandSignalPicker,
-} from './shared/brand-rotation';
-import {
   beginRouteTransition,
   completeRouteTransition,
   requestSearchOverlayOpen,
@@ -27,6 +22,7 @@ import '../styles/orbital.css';
 // Record styles ship with the first stylesheet. As a route chunk they were
 // found only after the record script ran, which delayed the record text.
 import '../styles/record-detail.css';
+import '../styles/research.css';
 
 // Anti-framing guard (TRUST-002): GitHub Pages cannot send response headers,
 // so frame-ancestors/X-Frame-Options are unavailable. Break out of hostile
@@ -47,8 +43,6 @@ if (!rootElement || !reactRootElement) {
   throw new Error('Control Atlas root elements are missing.');
 }
 
-let brandRotationInterval = 0;
-let brandRotationTransition = 0;
 let reactBoot: Promise<boolean> | null = null;
 let reactModules: Promise<
   [
@@ -57,8 +51,6 @@ let reactModules: Promise<
     typeof import('./ui/App'),
   ]
 > | null = null;
-let brandMotionMedia: MediaQueryList | null = null;
-
 function isPlainPrimaryNavigation(event: Event) {
   if (!(event instanceof MouseEvent)) return false;
   const target = event.currentTarget as HTMLAnchorElement | null;
@@ -196,45 +188,6 @@ function observeRouteHydration() {
   }, 15_000);
 }
 
-function stopBrandRotation() {
-  window.clearInterval(brandRotationInterval);
-  window.clearTimeout(brandRotationTransition);
-  brandMotionMedia?.removeEventListener('change', onBrandMotionChange);
-  brandMotionMedia = null;
-}
-
-function startBrandRotation() {
-  const wordElement = rootElement.querySelector<HTMLElement>('[data-brand-word]');
-  if (!wordElement) {
-    return;
-  }
-
-  const pickSignal = createBrandSignalPicker();
-  brandMotionMedia = window.matchMedia('(prefers-reduced-motion: reduce)');
-  brandMotionMedia.addEventListener('change', onBrandMotionChange);
-  wordElement.textContent = pickSignal().label;
-  if (brandMotionMedia.matches) return;
-
-  brandRotationInterval = window.setInterval(() => {
-    wordElement.classList.remove('word-enter');
-    wordElement.classList.add('word-exit');
-    brandRotationTransition = window.setTimeout(() => {
-      wordElement.textContent = pickSignal().label;
-      wordElement.classList.remove('word-exit');
-      wordElement.classList.add('word-enter');
-    }, BRAND_ROTATION_TRANSITION_MS);
-  }, BRAND_ROTATION_INTERVAL_MS);
-}
-
-function onBrandMotionChange() {
-  const wordElement = rootElement.querySelector<HTMLElement>('[data-brand-word]');
-  if (!wordElement) return;
-  stopBrandRotation();
-  wordElement.classList.remove('word-exit');
-  wordElement.classList.add('word-enter');
-  startBrandRotation();
-}
-
 function navigateFromStaticHome(target: string) {
   if (!beginRouteTransition("Opening Control Atlas", target)) return;
   if (window.location.hash !== target) {
@@ -334,81 +287,7 @@ function syncProgressiveShell() {
   }
 }
 
-function connectSignalCover() {
-  const cover = rootElement.querySelector<HTMLElement>('[data-signal-cover]');
-  if (!cover) return;
-  let seen: boolean;
-  try {
-    seen = window.sessionStorage.getItem('ca-cover-seen') === '1';
-  } catch {
-    seen = false;
-  }
-  // Automation (navigator.webdriver) and returning-this-session visitors never
-  // see the cover, so the e2e/visual suite runs against the real Home.
-  if (seen || window.navigator.webdriver) {
-    cover.remove();
-    return;
-  }
-  // Lift out of the Home shell's stacking context so the fixed overlay covers
-  // the sticky header too — a full Depth-0 takeover.
-  const enterButton = cover.querySelector<HTMLButtonElement>('[data-signal-cover-enter]');
-  const signalWord = cover.querySelector<HTMLElement>('[data-signal-cover-word]');
-  const pickSignal = createBrandSignalPicker();
-  if (signalWord) signalWord.textContent = pickSignal().label;
-  document.body.appendChild(cover);
-  cover.removeAttribute('hidden');
-  (enterButton || cover).focus();
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let signalInterval = 0;
-  let signalTransition = 0;
-  if (!reduce && signalWord) {
-    const advanceSignal = () => {
-      signalWord.classList.remove('signal-cover__brand-word--enter');
-      signalWord.classList.add('signal-cover__brand-word--exit');
-      signalTransition = window.setTimeout(() => {
-        signalWord.textContent = pickSignal().label;
-        signalWord.classList.remove('signal-cover__brand-word--exit');
-        void signalWord.offsetWidth;
-        signalWord.classList.add('signal-cover__brand-word--enter');
-      }, BRAND_ROTATION_TRANSITION_MS / 2);
-    };
-    signalInterval = window.setInterval(advanceSignal, BRAND_ROTATION_INTERVAL_MS);
-  }
-  let dismissed = false;
-  function dismiss() {
-    if (dismissed) return;
-    dismissed = true;
-    try {
-      window.sessionStorage.setItem('ca-cover-seen', '1');
-    } catch {
-      /* sessionStorage unavailable — dismiss anyway */
-    }
-    window.clearInterval(signalInterval);
-    window.clearTimeout(signalTransition);
-    window.removeEventListener('keydown', onCoverKey);
-    if (reduce) {
-      cover.remove();
-      return;
-    }
-    cover.classList.add('signal-cover--exiting');
-    window.setTimeout(() => cover.remove(), 460);
-  }
-  // Dismissal is intentionally narrow: only the Enter key or a direct click on
-  // the "Enter the Atlas" button ends the takeover. No click-anywhere, wheel,
-  // touchmove, Space, or Escape shortcuts — those let the cover disappear
-  // before a visitor has actually read or chosen to enter.
-  function onCoverKey(event: KeyboardEvent) {
-    if (event.key === 'Enter') {
-      event.preventDefault();
-      dismiss();
-    }
-  }
-  enterButton?.addEventListener('click', dismiss);
-  window.addEventListener('keydown', onCoverKey);
-}
-
 function connectStaticHome() {
-  connectSignalCover();
   rootElement.querySelector<HTMLElement>('[data-static-home]')?.removeAttribute('hidden');
   rootElement
     .querySelector<HTMLElement>('[data-skip-workspace]')
@@ -438,99 +317,21 @@ function connectStaticHome() {
       }
     });
 
-  startBrandRotation();
   window.addEventListener('keydown', onStaticSearchShortcut);
   rootElement
     .querySelector<HTMLElement>('.app-shell')
     ?.setAttribute('data-app-ready', 'true');
 }
 
-function openReactNavigationMenuWhenReady() {
-  const openMenu = () => {
-    const toggle = rootElement.querySelector<HTMLElement>(
-      '[data-react-root] .navigation-menu-toggle',
-    );
-    if (!toggle) return false;
-    toggle.click();
-    return true;
-  };
-  if (openMenu()) return Promise.resolve(true);
-
-  return new Promise<boolean>((resolve) => {
-    const observer = new MutationObserver(() => {
-      if (!openMenu()) return;
-      window.clearTimeout(timeout);
-      observer.disconnect();
-      resolve(true);
-    });
-    const timeout = window.setTimeout(() => {
-      observer.disconnect();
-      resolve(false);
-    }, 3000);
-    observer.observe(reactRootElement, { childList: true, subtree: true });
-  });
-}
-
-function connectStaticNavigationMenu() {
-  const toggle = rootElement.querySelector<HTMLButtonElement>('[data-static-menu-toggle]');
-  const menu = rootElement.querySelector<HTMLElement>('#static-overflow-nav-menu');
-  if (!toggle || !menu) return;
-  const compact = window.matchMedia('(max-width: 1199px)');
-  let listeners: AbortController | undefined;
-
-  const close = () => {
-    listeners?.abort();
-    listeners = undefined;
-    menu.hidden = true;
-    toggle.setAttribute('aria-expanded', 'false');
-    toggle.setAttribute('aria-label', compact.matches ? 'Open navigation menu' : 'Open more pages');
-    if (compact.matches) toggle.removeAttribute('aria-controls');
-    else toggle.setAttribute('aria-controls', menu.id);
-  };
-
-  compact.addEventListener('change', close);
-  close();
-  toggle.addEventListener('click', () => {
-    if (compact.matches) {
-      if (!beginRouteTransition('Opening navigation', 'static:menu')) return;
-      void bootReactApp().then(async (booted) => {
-        if (!booted) return;
-        await openReactNavigationMenuWhenReady();
-        completeRouteTransition();
-      });
-      return;
-    }
-    if (!menu.hidden) {
-      close();
-      return;
-    }
-
-    menu.hidden = false;
-    toggle.setAttribute('aria-expanded', 'true');
-    toggle.setAttribute('aria-label', 'Close more pages');
-    menu.querySelector('a')?.focus({ preventScroll: true });
-    listeners = new AbortController();
-    const { signal } = listeners;
-
-    document.addEventListener('keydown', (event) => {
-      if (event.key !== 'Escape' || !menu.isConnected) return;
-      event.preventDefault();
-      close();
-      toggle.focus({ preventScroll: true });
-    }, { signal });
-    document.addEventListener('pointerdown', (event) => {
-      const target = event.target as Node;
-      if (!menu.contains(target) && !toggle.contains(target)) close();
-    }, { signal });
-    document.addEventListener('focusin', (event) => {
-      const target = event.target as Node;
-      if (!menu.contains(target) && !toggle.contains(target)) close();
-    }, { signal });
-    menu.addEventListener('click', close, { signal });
-  });
-}
-
 function connectStaticHeader() {
+  rootElement.querySelector('[data-open-saved]')?.addEventListener('click', () => {
+    if (!beginRouteTransition('Opening saved records', 'static:saved')) return;
+    rootElement.setAttribute('data-show-saved', '');
+    void bootReactApp().then((booted) => {
+      if (!booted) rootElement.removeAttribute('data-show-saved');
+      completeRouteTransition();
+    });
+  });
   rootElement
     .querySelectorAll<HTMLElement>('[data-static-header] [data-route]')
     .forEach((control) => {
@@ -541,7 +342,11 @@ function connectStaticHeader() {
         if (target) navigateFromStaticHome(target);
       });
     });
-  connectStaticNavigationMenu();
+  rootElement.querySelector<HTMLFormElement>('[data-global-search]')?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const query = new FormData(event.currentTarget as HTMLFormElement).get('query');
+    if (typeof query === 'string' && query.trim()) navigateFromStaticHome(`#/library?q=${encodeURIComponent(query.trim())}`);
+  });
   rootElement
     .querySelector<HTMLElement>('[data-static-search-open]')
     ?.addEventListener('click', () => {
@@ -571,9 +376,7 @@ function onStaticSearchShortcut(event: KeyboardEvent) {
 async function bootReactApp() {
   if (reactBoot) return reactBoot;
 
-  document.querySelector('[data-signal-cover]')?.remove();
   window.removeEventListener('keydown', onStaticSearchShortcut);
-  stopBrandRotation();
   const staticHome = rootElement.querySelector<HTMLElement>('[data-static-home]');
   staticHome?.remove();
   // React owns the complete route once it boots. Removing the static Home node
@@ -621,7 +424,6 @@ async function bootReactApp() {
         staticHome?.removeAttribute('hidden');
         rootElement.dataset.reactActive = 'false';
         window.addEventListener('keydown', onStaticSearchShortcut);
-        startBrandRotation();
       }
       rootElement.dataset.reactBootError = "true";
       const routeSummary = rootElement.querySelector<HTMLElement>(
@@ -736,7 +538,7 @@ async function start() {
   );
 
   // Home stays on the static shell until a real interaction (nav click,
-  // search submit, Ctrl+K, or the mobile menu button) boots React — that is
+  // search submit, Ctrl+K, or saved records) boots React — that is
   // the whole point of the static shell, and tests/e2e/bootstrap-payload.spec
   // enforces it (exactly one script requested on first paint). The static
   // header carries the persistent nav markup so Home is never without

@@ -79,6 +79,10 @@ export function AboutPage() {
             </p>
           </section>
 
+          <section aria-labelledby="about-bookmarks">
+            <h2 id="about-bookmarks">Saved records</h2>
+            <p>When you save a record from a Library preview, its public identifier, name, and publication stay in this browser. Open More pages and choose Saved records to remove it.</p>
+          </section>
           <section id={ABOUT_SECTIONS.project.id}>
             <h2>{ABOUT_SECTIONS.project.label}</h2>
             <p>

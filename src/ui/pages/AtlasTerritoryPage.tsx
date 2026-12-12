@@ -430,7 +430,7 @@ function TerritorySheet(props: { state: AtlasState; bundle: RuntimeBundle; index
   const crumbLabel = evidenceEdge ? "Why connected" : selectedRoute ? "Published connection" : sharing || recordShared ? "Shared ground" : tracing ? "Research path" : focusRecord ? label(focusRecord) : undefined;
   const crumbPublication = focusPublication || (focusRecord && isPublication(focusPublicationOfRecord) ? focusPublicationOfRecord : null);
   const crumb = <Breadcrumb areaId={contextAreaId} label={crumbLabel} model={model} publicationId={crumbPublication} />;
-  const search = <SearchBox placeholder={narrow ? "Search, e.g. V-205646" : undefined} hits={hits} noMatch={noMatch} onClose={() => { setQuery(""); setNoMatch(""); }} onNavigate={onNavigate} onPick={pick} onQuery={(value) => { setNoMatch(""); setQuery(value); }} onSubmit={() => submitSearch()} open={query.trim().length >= 2} query={query} ready={libraryReady} />;
+  const search = <SearchBox placeholder="Find on map" hits={hits} noMatch={noMatch} onClose={() => { setQuery(""); setNoMatch(""); }} onNavigate={onNavigate} onPick={pick} onQuery={(value) => { setNoMatch(""); setQuery(value); }} onSubmit={() => submitSearch()} open={query.trim().length >= 2} query={query} ready={libraryReady} />;
 
   const backToJourney = journey && !showJourneyCard ? <button className="atl-back" onClick={() => openJourney(journey.id)} type="button">‹ Back to {journey.label}</button> : null;
   const journeyBar = <JourneyBar active={journey?.id || ""} onPick={(id) => { if (id) openJourney(id); else if (showJourneyCard && !inspectorOpen && !narrow) setClosedFor(""); else leaveJourney(); }} onPolicy={() => toggleMenu("policy")} phone={narrow} policyOpen={menu === "policy"} />;
@@ -442,12 +442,16 @@ function TerritorySheet(props: { state: AtlasState; bundle: RuntimeBundle; index
       <section aria-labelledby="atl-title" className="atl atl--mobile" data-route-content-ready="true">
         <header className="atl-m-head" data-route-primary-header="true"><h1 id="atl-title">Atlas</h1></header>
         {search}
+        <details className="atlas-tools">
+          <summary>Topics, layers &amp; context</summary>
         <div className="atl-m-row">
           <button aria-expanded={menu === "context"} onClick={() => toggleMenu("context")} type="button">Context{contextOn ? ` · ${selectedContext.length}` : ""}</button>
           <button aria-expanded={menu === "layers"} onClick={() => toggleMenu("layers")} type="button">Layers</button>
           <button aria-expanded={menu === "other"} onClick={() => toggleMenu("other")} type="button">Other · {index.other.length}</button>
           {shareButton}
         </div>
+          {listOpen ? null : journeyBar}
+        </details>
         {zoomed || clear.path || clear.layer ? (
           <div className="atl-m-row atl-m-actions">
             {zoomed ? <button onClick={overview} type="button">Atlas overview</button> : null}
@@ -457,7 +461,6 @@ function TerritorySheet(props: { state: AtlasState; bundle: RuntimeBundle; index
         ) : null}
         {menu !== "policy" ? menus : null}
         {contextBar}
-        {listOpen ? null : journeyBar}
         {menu === "policy" ? menus : null}
         {listOpen ? connectionList : null}
         {inspector && !listOpen ? focusedSection : null}
@@ -483,6 +486,7 @@ function TerritorySheet(props: { state: AtlasState; bundle: RuntimeBundle; index
 
   return (
     <section aria-labelledby="atl-title" className="atl" data-route-content-ready="true" ref={sheetRef} style={{ ["--atl-offset" as string]: `${offset}px` }}>
+      <div className="atlas-sidebar">
       <header className="atl-top" data-route-primary-header="true">
         <h1 className="atl-mark" id="atl-title">Atlas</h1>
         {search}
@@ -496,6 +500,7 @@ function TerritorySheet(props: { state: AtlasState; bundle: RuntimeBundle; index
         {menu === "layers" || menu === "help" || menu === "context" ? menus : null}
       </header>
       {journeyBar}
+      </div>
       {contextBar}
       {zoomed || clear.path || clear.layer ? (
         <div className="atl-map__actions">

@@ -332,14 +332,14 @@ export function CatalogDetailPage(props: {
                     onChange={(event) => setQueryDraft(event.target.value)}
                     placeholder={showTierBrowser
                       ? `Search ${tierLabelPlural} in ${publicationTitle}`
-                      : `Identifier or title in ${publicationTitle}`}
+                      : benchmark ? "Rule ID or title" : `Identifier or title in ${publicationTitle}`}
                     type="search"
                     value={queryDraft}
                   />
                 </span>
               </label>
             </div>
-            <Button type="submit" variant="secondary">{showTierBrowser ? `Search ${tierLabelPlural}` : "Search records"}</Button>
+            <Button type="submit" variant="secondary" aria-label={showTierBrowser ? `Search ${tierLabelPlural}` : "Search records"}>Search</Button>
           </form>
         </WorkbenchControlSurface>
 
@@ -446,7 +446,7 @@ export function CatalogDetailPage(props: {
                       ? title
                       : identity.secondary;
                   return (
-                    <li key={record.id}><article className="catalog-record-row">
+                    <li key={record.id}><article className={isStig ? "catalog-record-row ruleLine" : "catalog-record-row"}>
                       <h3><AppLink
                         aria-label={`Open ${identity.accessibleName}`}
                         className="catalog-record-title"
@@ -464,7 +464,7 @@ export function CatalogDetailPage(props: {
                         <small>{record.metadata.family}</small>
                       ) : null}
                       {isStig && record.metadata?.severity ? (
-                        <small>{displayNameFor("severity", record.metadata.severity)} severity</small>
+                        <small className="severityMark" data-level={String(record.metadata.severity).toLowerCase()}>{displayNameFor("severity", record.metadata.severity)} severity</small>
                       ) : null}
                     </article></li>
                   );

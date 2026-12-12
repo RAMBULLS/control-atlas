@@ -72,7 +72,7 @@ test('shell identifies Control Atlas and progressively boots the React workspace
   assert.equal(packageJson.dependencies['react-router'], undefined);
 });
 
-test('shell exposes Templates directly and keeps reference pages in overflow', () => {
+test('shell groups tools together and keeps reference pages in overflow', () => {
   assert.doesNotMatch(html, /btn-toggle-mode/);
   assert.doesNotMatch(html, /Plain labels/);
   assert.doesNotMatch(html, /Technical labels/);
@@ -97,9 +97,9 @@ test('shell exposes Templates directly and keeps reference pages in overflow', (
     navigation.match(/PRIMARY_NAV_ITEMS:[\s\S]*?\n\];/)?.[0] || "",
     /view: "patterns"/,
   );
-  assert.match(navigation, /OVERFLOW_NAV_ITEMS[\s\S]*GUIDES_NAV_ITEM[\s\S]*UTILITY_NAV_ITEMS/);
+  assert.match(navigation, /OVERFLOW_NAV_ITEMS[\s\S]*UTILITY_NAV_ITEMS/);
   assert.doesNotMatch(navigation.match(/OVERFLOW_NAV_ITEMS:[\s\S]*?\n\];/)?.[0] || "", /TEMPLATES_NAV_ITEM/);
-  assert.match(navigation, /MOBILE_NAV_SECTIONS[\s\S]*TOOLKIT_SECTION_LABEL[\s\S]*TEMPLATES_NAV_ITEM, GUIDES_NAV_ITEM[\s\S]*UTILITY_SECTION_LABEL/);
+  assert.match(navigation, /MOBILE_NAV_SECTIONS[\s\S]*TOOLKIT_SECTION_LABEL[\s\S]*TOOLKIT_NAV_ITEMS, GUIDES_NAV_ITEM[\s\S]*UTILITY_SECTION_LABEL/);
   assert.match(navigation, /UTILITY_NAV_ITEMS[\s\S]*view: "sources"[\s\S]*view: "about"/);
   assert.doesNotMatch(navigation, /The framework/);
   assert.doesNotMatch(navigation, /NAV_GROUPS/);
@@ -124,32 +124,12 @@ test('brand identity is immediate, generated, decorative, and motion-safe', () =
   assert.equal(name, 'Control Atlas — home');
   assert.equal(homeLink.getAttribute('href'), '#/');
   assert.equal(homeLink.querySelector('.brand-kbd'), null);
-  assert.ok(brandMarkup.querySelector('.brand-kbd[aria-hidden="true"]'));
-  const app = readFileSync('src/ui/App.tsx', 'utf8');
+  assert.equal(brandMarkup.querySelector('.brand-kbd'), null);
+  assert.ok(brandMarkup.querySelector('.brand-icon-mark[aria-hidden="true"]'));
   const brand = readFileSync('src/ui/components/BrandLockup.tsx', 'utf8');
-  const rotation = readFileSync('src/shared/brand-rotation.ts', 'utf8');
-  assert.doesNotMatch(app, /BrandEntranceOverlay/);
-  assert.match(brand, /BRAND_SIGNALS/);
-  assert.match(brand, /subscribeBrandRotation/);
-  assert.match(rotation, /ATLAS_BRAND_SIGNALS/);
-  assert.match(rotation, /BRAND_ROTATION_INTERVAL_MS = 2400/);
-  assert.match(rotation, /BRAND_ROTATION_SETTLE_MS = 2400/);
-  assert.match(rotation, /createBrandSignalPicker/);
-  assert.match(rotation, /Math\.random/);
-  assert.match(brand, /brand-key">Ctrl/);
-  assert.match(rotation, /BRAND_ROTATION_SETTLE_MS/);
-  assert.match(rotation, /setTimeout/);
-  assert.match(rotation, /setInterval/);
-  assert.doesNotMatch(brand, /classList/);
-  assert.doesNotMatch(app, /BRAND_SURFACE_VIEWS|activeBrandAction/);
-  assert.doesNotMatch(brand, /Keyboard shortcut|Press Ctrl|title=/);
-  assert.match(html, /class="brand-key">Ctrl/);
-  assert.match(html, /class="brand-key">Alt/);
-  assert.match(html, /data-brand-word>CONTROL_ATLAS_BRAND_SIGNAL_INITIAL/);
-  assert.match(mainEntrypoint, /prefers-reduced-motion: reduce/);
-  assert.match(mainEntrypoint, /createBrandSignalPicker/);
-  assert.doesNotMatch(mainEntrypoint, /ATLAS_SPLASH_SIGNALS/);
-  assert.match(mainEntrypoint, /addEventListener\('change', onBrandMotionChange\)/);
+  const header = readFileSync('src/ui/components/TopNav.tsx', 'utf8');
+  assert.match(header, /<BrandMark/);
+  assert.doesNotMatch(brand + header + mainEntrypoint + html, /data-brand-word|BrandFlourish|subscribeBrandRotation|createBrandSignalPicker/);
   assert.equal(typeof packageJson.dependencies['@xyflow/react'], 'string');
   assert.equal(typeof packageJson.dependencies.elkjs, 'string');
   assert.equal(packageJson.dependencies.cytoscape, undefined);
@@ -366,8 +346,8 @@ test('shared shell exposes visible search access and valid intent-card markup', 
   assert.match(topNav, /aria-label="Open search"/);
   assert.match(topNav, /<nav aria-label="Primary navigation"/);
   assert.match(topNav, /PRIMARY_NAV_ITEMS\.map/);
-  assert.match(topNav, /className=\{activeView === item\.view \? "nav-active"/);
-  assert.match(surfaces, /\.primary-nav a\.nav-active\s*\{[^}]*background:\s*transparent;/s);
+  assert.match(topNav, /aria-current=\{activeView === item\.view/);
+  assert.match(surfaces, /\.primary-nav/);
   assert.match(topNav, /<AppLink/);
   assert.doesNotMatch(topNav, /<Tabs/);
   assert.equal(SITE_COPY.routes.documents.title, "Templates");
@@ -392,18 +372,15 @@ test('landing page states what the product is before asking for action', () => {
   assert.match(homePage, /ATLAS_SCOPE_METRICS/);
   assert.match(homeContent, /SITE_COPY\.home/);
   assert.equal(HOME_CONTENT.headline, 'Make federal cybersecurity make sense.');
-  assert.match(HOME_CONTENT.lead, /trace where requirements come from, see how they relate, and know what to do next\.$/);
+  assert.equal(HOME_CONTENT.lead, 'Search controls, STIGs, and guidance. Follow their connections back to the source.');
   assert.match(homePage, /aria-label="Search Control Atlas"/);
   assert.match(homePage, /data-template="B"/);
   assert.match(html, /CONTROL_ATLAS_HOME/);
   assert.match(viteConfig, /renderStaticHome\(\)/);
   assert.match(viteConfig, /deriveAtlasScopeMetrics/);
-  assert.match(viteConfig, /cover\.headlineLead/);
-  assert.match(viteConfig, /signal-cover__signal-word/);
-  assert.match(
-    viteConfig,
-    /<aside class="signal-cover__meta"><p aria-hidden="true" class="signal-cover__brand-signature">[\s\S]*?signal-cover__meta-title/,
-  );
+  assert.match(viteConfig, /HOME_CONTENT\.headlineLead/);
+  assert.match(viteConfig, /data-home-search/);
+  assert.doesNotMatch(viteConfig, /signal-cover/);
   assert.match(viteConfig, /\.replace\('<!-- CONTROL_ATLAS_HOME -->'/);
   assert.deepEqual(HOME_TOOLS.map(({ label }) => label), ['Compare', 'Templates', 'Resources']);
   assert.doesNotMatch(homePage, /home-ecosystem-authorities/);

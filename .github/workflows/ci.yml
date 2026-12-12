@@ -533,6 +533,14 @@ jobs:
         with:
           name: site-build
           path: dist/site
+      - name: Check production navigation and benchmark journeys before deployment
+        if: matrix.shard == 1
+        env:
+          PLAYWRIGHT_BROWSER: chromium
+        run: >-
+          npm run test:e2e:run -- tests/e2e/critical-path-matrix.spec.mjs
+          tests/e2e/production-acceptance.spec.mjs
+          --grep 'critical path: keyboard focus reaches|production acceptance: STIG benchmark reaches'
       - name: Run semantic browser contracts
         env:
           PLAYWRIGHT_BROWSER: chromium

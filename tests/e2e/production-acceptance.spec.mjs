@@ -66,7 +66,16 @@ test('production acceptance: STIG benchmark reaches finding, CCI and current Vie
   await expect(page.getByRole('heading', { name: benchmarkTitle, exact: true })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Benchmark Summary', exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'Search benchmark rules', exact: true }).click();
-  await expect(page.getByRole('heading', { name: benchmarkTitle, level: 1 })).toBeVisible();
+  const title = page.getByRole('heading', { name: 'Microsoft Windows 11 STIG', level: 1, exact: true });
+  await expect(title).toBeVisible();
+  await expect(title).toHaveAttribute('title', benchmarkTitle);
+  const details = page.getByRole('button', { name: 'Details for this publication', exact: true });
+  await details.click();
+  const dialog = page.getByRole('dialog', { name: benchmarkTitle, exact: true });
+  await expect(dialog.getByRole('heading', { name: benchmarkTitle, exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(details).toBeFocused();
   await expect(page.getByRole('searchbox', { name: 'Search DISA STIG', exact: true })).toBeVisible();
   await page.getByRole('link', { name: /^Open DISA Microsoft Windows 11 V-253255$/ }).click();
   await page.getByRole('link', { name: 'CCI-002421', exact: true }).click();

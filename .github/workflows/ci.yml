@@ -777,10 +777,10 @@ jobs:
             echo
             echo "Head \`$HEAD_SHA\`"
             echo
-            echo "**Start here: [ui-review-summary]($SUMMARY_URL)** â€” one page, the representative"
+            echo "**Start here: [ui-review-summary]($SUMMARY_URL)** — one page, the representative"
             echo "before/after pairs at 1440 and 390, first viewport and full page."
             echo
-            echo "[Full ui-review artifact]($ARTIFACT_URL) â€” every captured route, for a closer look."
+            echo "[Full ui-review artifact]($ARTIFACT_URL) — every captured route, for a closer look."
             echo
             echo "Routes selected ($REASON): \`$ROUTES\`"
             echo

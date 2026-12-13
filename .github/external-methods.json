@@ -4,7 +4,7 @@
     {
       "path": ".github/workflows/ci.yml",
       "owner": "Tally",
-      "diffSha256": "2b4f272c740b66d708eee18be7c2e9a3d9b7ad99d4c6cd3284beac06b067ad37",
+      "diffSha256": "699e6d3491ba1f12197ad90bbd570eac2cc423f9f9d147c06c33784aa66528b8",
       "directRead": {
         "result": "selected",
         "evidence": [

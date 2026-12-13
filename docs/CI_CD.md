@@ -24,6 +24,40 @@ sharing one immutable site artifact.
 
 The final `checks` job mirrors `Required CI` for compatibility with the repository's existing protected-branch status context. It does not bypass or duplicate validation.
 
+Issue #531 binds the change-map artifact to its candidate SHA. `Required CI`
+checks actual hosted job results for each selected gate, including skipped or
+missing jobs, and recomputes the map from the comparison commits. The classifier,
+verifier, and their locked dependencies come from that comparison base. The first
+introduction has one visible bootstrap against the existing `ae08cda80` base and
+requires independent review. Manual standard runs compare with current main.
+Final compatibility checks fail when Required CI is skipped on a PR or push.
+A hand-written success claim cannot satisfy this check. This proves
+the selected hosted checks completed. Physical devices, manual accessibility,
+production acceptance, and semantic adequacy of tests retain their existing gates.
+
+Changed fetchers, discovery code, refresh orchestration, importer and relationship
+adapters require `.github/external-methods.json`. Its `version` is `1` and
+`integrations` lists one entry per affected path. Each entry supplies `path`, a named `owner`,
+`diffSha256` (SHA-256 of `git diff --no-ext-diff --raw --no-abbrev --no-renames -z BASE..HEAD -- PATH`),
+and `directRead`, `directCall`, `scriptedUi`. Owners use their existing board
+callsign. Each method supplies a `result` of `selected`, `rejected`, or
+`unavailable`, plus `evidence`, an array of `{path, sha256}` references to regular
+tracked test sources or fixtures under `tests/`. Exactly one method is selected.
+Unknown acceptance fields, stale fixture bytes and evidence symlinks fail.
+Detection covers network/SDK code, configuration, workflow, dependency, HTML,
+Vue and CSS integration surfaces, including old and new rename paths.
+This comparison records a decision supported by reviewed fixtures and source.
+Independent review establishes whether those fixtures justify the method choice.
+The comparison supplies no acceptance verdict or claim that an external call ran.
+Ordinary documentation and admitted source-data refreshes keep their existing
+paths and require no method record. Changed verification cannot introduce skipped
+or exclusive tests, ignored workflow failures, or remove/skip the evidence steps.
+Deleted test or assertion coverage needs replacement. These syntactic checks do
+not prove arbitrary assertion changes preserve their meaning. Protected workflow
+review remains necessary against deliberate replacement of the workflow itself.
+The two evidence jobs install only the base-locked runtime dependencies with
+scripts disabled so the existing YAML parser can validate actual step structure.
+
 Routine checkout uses depth 1 and fetches only the comparison base SHA. Full history is reserved for the scheduled deep secret scan.
 
 The deep secret scan retains all refs and full history. It disables rename

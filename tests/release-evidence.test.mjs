@@ -1,8 +1,16 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { tmpdir } from 'node:os';
+import { join, dirname } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { parse, stringify } from 'yaml';
+import { runInNewContext } from 'node:vm';
 import test from "node:test";
 import { classifyChangedPaths } from '../tools/classify-change-scope.mjs';
-import { verifyGateEvidence, verifyMethodComparison, verifyNoSuppression, verifyEnforcementWorkflow, externalPaths } from '../tools/verify-change-evidence.mjs';
+import { verifyGateEvidence, verifyMethodComparison, verifyNoSuppression, verifyEnforcementWorkflow, externalPaths, verifyChangedMethods, verifyCandidateMap } from '../tools/verify-change-evidence.mjs';
+
+const sha = value => createHash('sha256').update(value).digest('hex');
 
 const candidate = 'a'.repeat(40);
 function fixture(paths = ['src/ui/App.tsx']) {
@@ -32,21 +40,41 @@ test('documentation and source-data paths retain their existing selected gates',
   }
 });
 
+test('the named analytics candidate cannot skip its independent evidence', () => {
+  const before = [process.env.GITHUB_EVENT_NAME, process.env.GITHUB_HEAD_REF];
+  try {
+    process.env.GITHUB_EVENT_NAME = 'pull_request'; process.env.GITHUB_HEAD_REF = 'chore/rb-domain-t16-analytics';
+    const { map, results } = fixture();
+    assert.throws(() => verifyGateEvidence(map, results, candidate), /analytics-candidate/);
+    assert.doesNotThrow(() => verifyGateEvidence(map, { ...results, 'analytics-candidate': { result: 'success' } }, candidate));
+  } finally {
+    for (const [index, key] of ['GITHUB_EVENT_NAME', 'GITHUB_HEAD_REF'].entries()) {
+      if (before[index] === undefined) delete process.env[key]; else process.env[key] = before[index];
+    }
+  }
+});
+
 test('integration choices reject missing, stale, contradictory or self-declared green evidence', () => {
   const path = 'scripts/fetch-example.mjs';
   const changes = { [path]: 'digest' };
+  const proof = 'reviewed endpoint response fixture';
+  const evidence = [{ path: 'tests/fixtures/method.json', sha256: sha(proof) }];
   const integration = { path, owner: 'Rivet', diffSha256: 'digest',
-    directRead: { result: 'selected', evidence: 'Official endpoint response fixture' },
-    directCall: { result: 'unavailable', evidence: 'Publisher declares no callable interface' },
-    scriptedUi: { result: 'rejected', evidence: 'Structured endpoint provides required fields' } };
+    directRead: { result: 'selected', evidence },
+    directCall: { result: 'unavailable', evidence },
+    scriptedUi: { result: 'rejected', evidence } };
   const record = item => ({ version: 1, integrations: [item] });
-  assert.doesNotThrow(() => verifyMethodComparison([path], changes, record(integration)));
+  const verify = item => verifyMethodComparison([path], changes, record(item), {}, [], () => proof);
+  assert.doesNotThrow(() => verify(integration));
   assert.throws(() => verifyMethodComparison([path], changes), /Missing/);
-  assert.throws(() => verifyMethodComparison([path], changes, record({ ...integration, diffSha256: 'old' })), /stale/);
-  assert.throws(() => verifyMethodComparison([path], changes, record({ ...integration, directCall: undefined })), /Missing method/);
-  assert.throws(() => verifyMethodComparison([path], changes, record({ ...integration, scriptedUi: integration.directRead })), /Contradictory/);
-  assert.throws(() => verifyMethodComparison([path], changes, record({ ...integration, passed: true })), /assert acceptance/);
-  assert.throws(() => verifyMethodComparison([path], changes, record({ ...integration, owner: '' })), /owner/);
+  assert.throws(() => verify({ ...integration, diffSha256: 'old' }), /stale/);
+  assert.throws(() => verify({ ...integration, directCall: undefined }), /Missing method/);
+  assert.throws(() => verify({ ...integration, scriptedUi: integration.directRead }), /Contradictory/);
+  for (const key of ['passed', 'accepted', 'qualified']) assert.throws(() => verify({ ...integration, [key]: true }), /assert acceptance/);
+  assert.throws(() => verify({ ...integration, owner: 'x' }), /owner/);
+  assert.throws(() => verify({ ...integration, directRead: { result: 'selected', evidence: 'abcdefghijkl' } }), /Missing method/);
+  assert.throws(() => verify({ ...integration, directRead: { result: 'selected', evidence: [{ path: 'package.json', sha256: sha(proof) }] } }), /fixture/);
+  assert.throws(() => verifyMethodComparison([path], changes, record(integration), {}, [], () => 'changed'), /Stale method fixture/);
 });
 
 test('integration ownership follows SDK, fetch, endpoint configuration and renamed boundaries', () => {
@@ -69,8 +97,11 @@ test('integration ownership follows SDK, fetch, endpoint configuration and renam
 });
 
 test('new skipped tests and ignored workflow failures cannot supply acceptance', () => {
-  for (const line of ['+test.skip("missing proof", () => {})', '+it.only("one case", () => {})', '+  continue-on-error: true']) {
-    assert.throws(() => verifyNoSuppression(line), /weaken/);
+  for (const line of ['+test.skip("missing proof", () => {})', '+it.only("one case", () => {})', '+  continue-on-error: true',
+    '+test.describe.skip("x", () => {})', '+test.fixme("x")', '+test.todo("x")', '+xit("x")',
+    '+test("x", { skip: true }, () => {})', '+continue-on-error: "true"', '+continue-on-error: ${{ true }}',
+    '+run: npm test || true', '+if: false', '-test("coverage", () => {})', '-assert.equal(actual, expected)']) {
+    assert.throws(() => verifyNoSuppression(line), /weaken|Removed/);
   }
   assert.doesNotThrow(() => verifyNoSuppression('-test.skip("removed skip", () => {})\n+test("real test", () => {})'));
 });
@@ -78,16 +109,82 @@ test('new skipped tests and ignored workflow failures cannot supply acceptance',
 test('required workflow retains unconditional validation and actual result binding', () => {
   const workflow = readFileSync('.github/workflows/ci.yml', 'utf8');
   assert.doesNotThrow(() => verifyEnforcementWorkflow(workflow));
-  assert.throws(() => verifyEnforcementWorkflow(workflow.replace('run: node tools/verify-change-evidence.mjs --results', 'run: echo --results')), /Removed/);
-  assert.throws(() => verifyEnforcementWorkflow(workflow.replace('      - name: Require actual evidence', '        if: false\n      - name: Require actual evidence')), /skipped/);
-  assert.throws(() => verifyEnforcementWorkflow(workflow.replace('      - name: Validate changed integration evidence and verification integrity', '      - name: Validate changed integration evidence and verification integrity\n        if: false')), /Skipped/);
-  const changes = workflow.split('  changes:')[1].split('\n  evidence:')[0];
-  assert.match(changes, /run: node tools\/verify-change-evidence\.mjs --base "\$BASE_SHA" --head "\$GITHUB_SHA"/);
-  const required = workflow.split('\n  required:')[1].split('\n  checks:')[0];
-  assert.match(required, /GATE_RESULTS: \$\{\{ toJSON\(needs\) \}\}/);
-  assert.match(required, /run: node tools\/verify-change-evidence\.mjs --results --map \.ci\/ci-change-map\.json/);
-  assert.doesNotMatch(required, /continue-on-error|\n {8}if:/);
-  assert.match(required, /name: ci-change-map/);
+  for (const job of ['changes', 'required']) for (const mutate of [
+    step => { step.run += ' || true'; }, step => { step.if = false; },
+    step => { step['continue-on-error'] = '${{ true }}'; }, step => { step.env = { BASE_SHA: '${{ github.sha }}' }; },
+  ]) {
+    const document = parse(workflow);
+    mutate(document.jobs[job].steps.find(step => step.name === (job === 'changes' ? 'Validate changed integration evidence and verification integrity' : 'Require actual evidence for every selected gate')));
+    assert.throws(() => verifyEnforcementWorkflow(stringify(document)), /enforcement/);
+  }
+  for (const job of ['changes', 'required', 'checks']) {
+    const document = parse(workflow); document.jobs[job].if = false;
+    assert.throws(() => verifyEnforcementWorkflow(stringify(document)), /enforcement/);
+  }
+  const document = parse(workflow);
+  document.jobs.changes.steps.find(step => step.id === 'base').env = { EVENT_BASE_SHA: '${{ github.sha }}' };
+  assert.throws(() => verifyEnforcementWorkflow(stringify(document)), /enforcement/);
+  assert.throws(() => verifyEnforcementWorkflow(workflow + '\njobs: {}\n'), /unique|same|duplicate/i);
+  for (const job of ['changes', 'required', 'checks']) for (const [task, expected] of [['standard', true], ['refresh', false], ['nightly', false]]) {
+    assert.equal(runInNewContext(parse(workflow).jobs[job].if.slice(3, -2).trim(), {
+      github: { event_name: 'workflow_dispatch' }, inputs: { task }, always: () => true,
+    }), expected, `${job} preserves manual ${task} routing`);
+  }
+});
+
+test('additional integration surfaces and misleading verifier names retain evidence requirements', () => {
+  const sources = {
+    'src/x/verify-change-evidence-client.ts': 'navigator.sendBeacon(url, data)',
+    'src/a.ts': 'new Image().src = url', 'src/b.ts': 'https.request(url)',
+    'src/c.ts': 'got(url)', 'src/d.ts': "import v from 'vendor-analytics'",
+    'index.html': '<script src="https://vendor.example/sdk.js"></script>',
+    'public/a.css': '@import url("https://vendor.example/style.css")',
+    'src/a.vue': '<script src="https://vendor.example/sdk.js"></script>',
+    '.github/workflows/ci.yml': 'run: curl https://publisher.example/api',
+    'package.json': 'dependenciesChanged',
+  };
+  assert.deepEqual(externalPaths(Object.keys(sources), sources), Object.keys(sources));
+});
+
+test('git-backed validation binds renamed/deleted integrations, fixture bytes and classifier SHA', t => {
+  const root = mkdtempSync(join(tmpdir(), 'atlas-evidence-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', env: { ...process.env, HOME: root, GIT_CONFIG_NOSYSTEM: '1' }, stdio: ['ignore', 'pipe', 'pipe'] }).trim();
+  const write = (path, value) => { mkdirSync(dirname(join(root, path)), { recursive: true }); writeFileSync(join(root, path), value); };
+  const commit = () => { git('add', '.'); git('-c', 'user.name=Fixture', '-c', 'user.email=fixture@example.invalid', '-c', 'commit.gpgsign=false', 'commit', '-qm', 'fixture'); return git('rev-parse', 'HEAD'); };
+  git('init', '-q');
+  write('.github/workflows/ci.yml', readFileSync('.github/workflows/ci.yml', 'utf8'));
+  write('src/old.ts', 'export const read = () => fetch("https://publisher.example/api");\n');
+  write('tests/fixtures/method.json', '{"observed":"official payload"}\n');
+  const base = commit();
+  write('src/new.ts', readFileSync(join(root, 'src/old.ts'), 'utf8'));
+  rmSync(join(root, 'src/old.ts'));
+  const changed = commit();
+  assert.throws(() => verifyChangedMethods(base, changed, { root }), /external-methods/);
+  const evidence = [{ path: 'tests/fixtures/method.json', sha256: sha(readFileSync(join(root, 'tests/fixtures/method.json'))) }];
+  const integrations = ['src/old.ts', 'src/new.ts'].map(path => ({ path, owner: 'Rivet',
+    diffSha256: sha(execFileSync('git', ['diff', '--no-ext-diff', '--binary', `${base}..${changed}`, '--', path], { cwd: root, encoding: 'utf8' })),
+    directRead: { result: 'selected', evidence }, directCall: { result: 'unavailable', evidence }, scriptedUi: { result: 'rejected', evidence } }));
+  write('.github/external-methods.json', JSON.stringify({ version: 1, integrations }));
+  const proved = commit();
+  assert.match(verifyChangedMethods(base, proved, { root }), /2 changed integrations/);
+  write('tests/fixtures/method.json', '{"observed":"changed fixture"}\n');
+  const stale = commit();
+  assert.throws(() => verifyChangedMethods(base, stale, { root }), /Stale method fixture/);
+  assert.throws(() => verifyChangedMethods('', proved, { root }), /Missing comparison base/);
+  const classifier = execFileSync(process.execPath, [join(process.cwd(), 'tools/classify-change-scope.mjs'), '--base', base, '--head', proved, '--json', join(root, 'map.json')], { cwd: root, encoding: 'utf8' });
+  assert.match(classifier, /build_required=true/);
+  const map = JSON.parse(readFileSync(join(root, 'map.json'), 'utf8'));
+  assert.equal(map.candidateSha, proved);
+  assert.doesNotThrow(() => verifyCandidateMap(map, base, proved, { root }));
+  assert.throws(() => verifyCandidateMap({ ...map, browserRequired: false }, base, proved, { root }), /Contradictory change map/);
+  assert.throws(() => verifyCandidateMap(map, proved, proved, { root }), /provenance/);
+  write('docs/README.md', 'A presentation-only example mentioning fetch(endpoint).\n');
+  const documentation = commit();
+  assert.match(verifyChangedMethods(stale, documentation, { root }), /0 changed integrations/);
+  write('data/source.json', '{}\n');
+  const refresh = commit();
+  assert.match(verifyChangedMethods(documentation, refresh, { root }), /Source-data admission owns/);
 });
 
 test("release evidence is owned by executable gates and keeps external proof boundaries honest", () => {

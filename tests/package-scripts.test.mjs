@@ -79,7 +79,15 @@ test('PR CI is an independent gate DAG around one immutable artifact', () => {
   assert.match(ci, /--shard=\$\{\{ matrix\.shard \}\}\/2/);
   assert.match(ci, /npm run test:a11y:smoke/);
   assert.match(ci, /npm run test:performance:ci/);
-  assert.match(ci, /checks:\n\s+name: checks\n\s+if: \$\{\{ always\(\) && needs\.required\.result != 'skipped' \}\}\n\s+needs: required/);
+  const compatibility = parse(ci).jobs.checks;
+  assert.equal(compatibility.needs, 'required');
+  for (const event of ['push', 'pull_request']) {
+    assert.equal(runInNewContext(compatibility.if.slice(3, -2).trim(), {
+      always: () => true, github: { event_name: event }, inputs: {}, needs: { required: { result: 'skipped' } },
+    }), true, `${event} must publish failure when Required CI is skipped`);
+  }
+  assert.equal(compatibility.steps[0].env.REQUIRED_RESULT, '${{ needs.required.result }}');
+  assert.equal(compatibility.steps[0].run, 'test "$REQUIRED_RESULT" = success');
   assert.doesNotMatch(ci, /npm run audit:deps/);
 });
 

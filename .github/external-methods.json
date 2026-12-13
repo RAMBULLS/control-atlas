@@ -1,0 +1,37 @@
+{
+  "version": 1,
+  "integrations": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "owner": "Tally",
+      "diffSha256": "32c8b6f38670964aa7573846de0c40780adf05559b43431e5beaee1e73f6f325",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/release-evidence.test.mjs",
+            "sha256": "45a43c31fb54bfe625d6a5e446795f44740d7ef8e70e847413525163dfee4df0"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "rejected",
+        "evidence": [
+          {
+            "path": "tests/release-evidence.test.mjs",
+            "sha256": "45a43c31fb54bfe625d6a5e446795f44740d7ef8e70e847413525163dfee4df0"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "rejected",
+        "evidence": [
+          {
+            "path": "tests/release-evidence.test.mjs",
+            "sha256": "45a43c31fb54bfe625d6a5e446795f44740d7ef8e70e847413525163dfee4df0"
+          }
+        ]
+      }
+    }
+  ]
+}

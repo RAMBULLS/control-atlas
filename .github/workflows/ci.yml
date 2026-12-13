@@ -89,6 +89,10 @@ jobs:
           fetch-depth: 1
           persist-credentials: false
 
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
       - name: Fetch only the comparison base
         id: base
         env:
@@ -96,13 +100,41 @@ jobs:
         shell: bash
         run: |
           base="$EVENT_BASE_SHA"
-          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" || -z "$base" || "$base" =~ ^0+$ ]]; then
-            echo "base=" >> "$GITHUB_OUTPUT"
-            exit 0
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            git fetch --no-tags --depth=1 origin main
+            base="$(git rev-parse FETCH_HEAD)"
+          fi
+          if [[ -z "$base" || "$base" =~ ^0+$ ]]; then
+            echo 'A comparison base is required.' >&2
+            exit 1
           fi
           git fetch --no-tags --depth=1 origin "$base"
           git diff --check "$base..$GITHUB_SHA"
           echo "base=$base" >> "$GITHUB_OUTPUT"
+
+      - name: Load reviewed evidence tools
+        env:
+          BASE_SHA: ${{ steps.base.outputs.base }}
+        shell: bash
+        run: |
+          source="$BASE_SHA"
+          if ! git cat-file -e "$source:tools/verify-change-evidence.mjs" 2>/dev/null; then
+            if [[ "$source" != "ae08cda802c6b55c8a7584d403a891bf170c142f" ]]; then
+              echo 'Missing reviewed evidence tools in comparison base.' >&2
+              exit 1
+            fi
+            source="$GITHUB_SHA"
+            echo '::warning::Issue 531 bootstrap uses the independently reviewed candidate tools.'
+            echo 'Issue 531 bootstrap: candidate evidence tools need independent review.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+          mkdir -p .ci/trusted/tools
+          for tool in verify-change-evidence.mjs classify-change-scope.mjs automerge-source-refresh.mjs; do
+            git show "$source:tools/$tool" > ".ci/trusted/tools/$tool"
+          done
+          git show "$BASE_SHA:package.json" > .ci/trusted/package.json
+          git show "$BASE_SHA:package-lock.json" > .ci/trusted/package-lock.json
+
+      - run: npm ci --prefix .ci/trusted --ignore-scripts --omit=dev
 
       - name: Classify changed scope once
         id: scope
@@ -110,16 +142,13 @@ jobs:
           BASE_SHA: ${{ steps.base.outputs.base }}
         shell: bash
         run: |
-          node tools/classify-change-scope.mjs \
-            --base "$BASE_SHA" \
-            --head "$GITHUB_SHA" \
-            --json ci-change-map.json >> "$GITHUB_OUTPUT"
+          node .ci/trusted/tools/classify-change-scope.mjs --base "$BASE_SHA" --head "$GITHUB_SHA" --json ci-change-map.json >> "$GITHUB_OUTPUT"
           cat ci-change-map.json
 
       - name: Validate changed integration evidence and verification integrity
         env:
           BASE_SHA: ${{ steps.base.outputs.base }}
-        run: node tools/verify-change-evidence.mjs --base "$BASE_SHA" --head "$GITHUB_SHA"
+        run: node .ci/trusted/tools/verify-change-evidence.mjs --base "$BASE_SHA" --head "$GITHUB_SHA"
 
       - name: Select the public routes a person has to look at
         id: review
@@ -747,10 +776,10 @@ jobs:
             echo
             echo "Head \`$HEAD_SHA\`"
             echo
-            echo "**Start here: [ui-review-summary]($SUMMARY_URL)** — one page, the representative"
+            echo "**Start here: [ui-review-summary]($SUMMARY_URL)** â€” one page, the representative"
             echo "before/after pairs at 1440 and 390, first viewport and full page."
             echo
-            echo "[Full ui-review artifact]($ARTIFACT_URL) — every captured route, for a closer look."
+            echo "[Full ui-review artifact]($ARTIFACT_URL) â€” every captured route, for a closer look."
             echo
             echo "Routes selected ($REASON): \`$ROUTES\`"
             echo
@@ -785,13 +814,60 @@ jobs:
 
   required:
     name: Required CI
-    if: ${{ always() && needs.changes.result != 'skipped' }}
+    if: ${{ always() && (github.event_name == 'push' || github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.task == 'standard')) }}
     needs: [changes, prepush, evidence, automation, content, fast, generated, windows-process, unit, build, analytics-candidate, contracts, browser, accessibility, visual, lighthouse, workflow-lint, ui-review]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: Fetch only the comparison base
+        id: base
+        env:
+          EVENT_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        shell: bash
+        run: |
+          base="$EVENT_BASE_SHA"
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            git fetch --no-tags --depth=1 origin main
+            base="$(git rev-parse FETCH_HEAD)"
+          fi
+          if [[ -z "$base" || "$base" =~ ^0+$ ]]; then
+            echo 'A comparison base is required.' >&2
+            exit 1
+          fi
+          git fetch --no-tags --depth=1 origin "$base"
+          git diff --check "$base..$GITHUB_SHA"
+          echo "base=$base" >> "$GITHUB_OUTPUT"
+
+      - name: Load reviewed evidence tools
+        env:
+          BASE_SHA: ${{ steps.base.outputs.base }}
+        shell: bash
+        run: |
+          source="$BASE_SHA"
+          if ! git cat-file -e "$source:tools/verify-change-evidence.mjs" 2>/dev/null; then
+            if [[ "$source" != "ae08cda802c6b55c8a7584d403a891bf170c142f" ]]; then
+              echo 'Missing reviewed evidence tools in comparison base.' >&2
+              exit 1
+            fi
+            source="$GITHUB_SHA"
+            echo '::warning::Issue 531 bootstrap uses the independently reviewed candidate tools.'
+            echo 'Issue 531 bootstrap: candidate evidence tools need independent review.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+          mkdir -p .ci/trusted/tools
+          for tool in verify-change-evidence.mjs classify-change-scope.mjs automerge-source-refresh.mjs; do
+            git show "$source:tools/$tool" > ".ci/trusted/tools/$tool"
+          done
+          git show "$BASE_SHA:package.json" > .ci/trusted/package.json
+          git show "$BASE_SHA:package-lock.json" > .ci/trusted/package-lock.json
+
+      - run: npm ci --prefix .ci/trusted --ignore-scripts --omit=dev
+
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: ci-change-map
@@ -799,7 +875,8 @@ jobs:
       - name: Require actual evidence for every selected gate
         env:
           GATE_RESULTS: ${{ toJSON(needs) }}
-        run: node tools/verify-change-evidence.mjs --results --map .ci/ci-change-map.json
+          BASE_SHA: ${{ steps.base.outputs.base }}
+        run: node .ci/trusted/tools/verify-change-evidence.mjs --results --map .ci/ci-change-map.json
       - name: Require every selected gate
         env:
           RESULTS: >-
@@ -813,7 +890,7 @@ jobs:
 
   checks:
     name: checks
-    if: ${{ always() && needs.required.result != 'skipped' }}
+    if: ${{ always() && (github.event_name == 'push' || github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.task == 'standard')) }}
     needs: required
     runs-on: ubuntu-latest
     steps:

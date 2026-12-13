@@ -67,6 +67,7 @@ jobs:
           (github.event_name == 'workflow_dispatch' && inputs.task == 'standard') }}
     runs-on: ubuntu-latest
     outputs:
+      comparison_base: ${{ steps.base.outputs.base }}
       evidence_only: ${{ steps.scope.outputs.evidence_only }}
       content_changed: ${{ steps.scope.outputs.content_changed }}
       automation_changed: ${{ steps.scope.outputs.automation_changed }}
@@ -100,7 +101,7 @@ jobs:
         shell: bash
         run: |
           base="$EVENT_BASE_SHA"
-          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" && -z "$base" ]]; then
             git fetch --no-tags --depth=1 origin main
             base="$(git rev-parse FETCH_HEAD)"
           fi
@@ -828,11 +829,11 @@ jobs:
       - name: Fetch only the comparison base
         id: base
         env:
-          EVENT_BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          EVENT_BASE_SHA: ${{ needs.changes.outputs.comparison_base }}
         shell: bash
         run: |
           base="$EVENT_BASE_SHA"
-          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" && -z "$base" ]]; then
             git fetch --no-tags --depth=1 origin main
             base="$(git rev-parse FETCH_HEAD)"
           fi

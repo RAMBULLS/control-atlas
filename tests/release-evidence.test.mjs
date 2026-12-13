@@ -122,6 +122,9 @@ test('required workflow retains unconditional validation and actual result bindi
     assert.throws(() => verifyEnforcementWorkflow(stringify(document)), /enforcement/);
   }
   const document = parse(workflow);
+  const drifted = parse(workflow);
+  drifted.jobs.required.steps.find(step => step.id === 'base').env = { EVENT_BASE_SHA: '${{ github.event.pull_request.base.sha || github.event.before }}' };
+  assert.throws(() => verifyEnforcementWorkflow(stringify(drifted)), /enforcement/);
   document.jobs.changes.steps.find(step => step.id === 'base').env = { EVENT_BASE_SHA: '${{ github.sha }}' };
   assert.throws(() => verifyEnforcementWorkflow(stringify(document)), /enforcement/);
   assert.throws(() => verifyEnforcementWorkflow(workflow + '\njobs: {}\n'), /unique|same|duplicate/i);

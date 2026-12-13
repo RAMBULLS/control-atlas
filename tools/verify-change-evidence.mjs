@@ -93,7 +93,7 @@ export function verifyNoSuppression(diff) {
 
 export const STANDARD_CONDITION = "${{ github.event_name == 'push' || github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && inputs.task == 'standard') }}";
 export const BASE_STEP = `base="$EVENT_BASE_SHA"
-if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" && -z "$base" ]]; then
   git fetch --no-tags --depth=1 origin main
   base="$(git rev-parse FETCH_HEAD)"
 fi
@@ -145,8 +145,9 @@ export function verifyEnforcementWorkflow(workflow) {
   exact('required', 'Require actual evidence for every selected gate',
     'node .ci/trusted/tools/verify-change-evidence.mjs --results --map .ci/ci-change-map.json', { GATE_RESULTS: '${{ toJSON(needs) }}', BASE_SHA: '${{ steps.base.outputs.base }}' });
   exact('checks', 'Publish branch-protection compatibility status', 'test "$REQUIRED_RESULT" = success', { REQUIRED_RESULT: '${{ needs.required.result }}' });
+  if (jobs.changes.outputs?.comparison_base !== '${{ steps.base.outputs.base }}') fail();
   for (const job of ['changes', 'required']) {
-    exact(job, 'Fetch only the comparison base', BASE_STEP, { EVENT_BASE_SHA: '${{ github.event.pull_request.base.sha || github.event.before }}' });
+    exact(job, 'Fetch only the comparison base', BASE_STEP, { EVENT_BASE_SHA: job === 'changes' ? '${{ github.event.pull_request.base.sha || github.event.before }}' : '${{ needs.changes.outputs.comparison_base }}' });
     exact(job, 'Load reviewed evidence tools', TRUSTED_STEP, { BASE_SHA: '${{ steps.base.outputs.base }}' });
     const installs = jobs[job].steps.filter(step => step.run?.startsWith('npm ci'));
     if (installs.length !== 1 || installs[0].run !== 'npm ci --prefix .ci/trusted --ignore-scripts --omit=dev' || installs[0].if !== undefined || installs[0].env !== undefined) fail();

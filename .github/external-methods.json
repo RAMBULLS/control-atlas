@@ -4,13 +4,13 @@
     {
       "path": ".github/workflows/ci.yml",
       "owner": "Tally",
-      "diffSha256": "8c17472c27dac7f6c5e47d475141ec78286f12a68e691e2cb2e4944127480496",
+      "diffSha256": "2b4f272c740b66d708eee18be7c2e9a3d9b7ad99d4c6cd3284beac06b067ad37",
       "directRead": {
         "result": "selected",
         "evidence": [
           {
             "path": "tests/release-evidence.test.mjs",
-            "sha256": "17a16ffb9f278e64790e65d56d9dc2d637de26b0578e039e75164eae8a1ce488"
+            "sha256": "14f478874f282f5f6b37368dcb563c204923859dfbcff587abca5acf697357a9"
           }
         ]
       },
@@ -19,7 +19,7 @@
         "evidence": [
           {
             "path": "tests/release-evidence.test.mjs",
-            "sha256": "17a16ffb9f278e64790e65d56d9dc2d637de26b0578e039e75164eae8a1ce488"
+            "sha256": "14f478874f282f5f6b37368dcb563c204923859dfbcff587abca5acf697357a9"
           }
         ]
       },
@@ -28,7 +28,7 @@
         "evidence": [
           {
             "path": "tests/release-evidence.test.mjs",
-            "sha256": "17a16ffb9f278e64790e65d56d9dc2d637de26b0578e039e75164eae8a1ce488"
+            "sha256": "14f478874f282f5f6b37368dcb563c204923859dfbcff587abca5acf697357a9"
           }
         ]
       }

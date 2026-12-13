@@ -183,7 +183,7 @@ export function verifyChangedMethods(base, head, { root = process.cwd() } = {}) 
   }
   const affected = externalPaths(paths, sources, ownedPaths);
   const changes = Object.fromEntries(affected.map(path => [path,
-    createHash('sha256').update(git('diff', '--no-ext-diff', '--binary', `${base}..${head}`, '--', path)).digest('hex')]));
+    createHash('sha256').update(git('diff', '--no-ext-diff', '--raw', '--no-abbrev', '--no-renames', '-z', `${base}..${head}`, '--', path)).digest('hex')]));
   let record;
   if (Object.keys(changes).length) record = JSON.parse(git('show', `${head}:.github/external-methods.json`));
   verifyMethodComparison(paths, changes, record, sources, ownedPaths, path => {

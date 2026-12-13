@@ -166,10 +166,13 @@ test('git-backed validation binds renamed/deleted integrations, fixture bytes an
   assert.throws(() => verifyChangedMethods(base, changed, { root }), /external-methods/);
   const evidence = [{ path: 'tests/fixtures/method.json', sha256: sha(readFileSync(join(root, 'tests/fixtures/method.json'))) }];
   const integrations = ['src/old.ts', 'src/new.ts'].map(path => ({ path, owner: 'Rivet',
-    diffSha256: sha(execFileSync('git', ['diff', '--no-ext-diff', '--binary', `${base}..${changed}`, '--', path], { cwd: root, encoding: 'utf8' })),
+    diffSha256: sha(execFileSync('git', ['diff', '--no-ext-diff', '--raw', '--no-abbrev', '--no-renames', '-z', `${base}..${changed}`, '--', path], { cwd: root, encoding: 'utf8' })),
     directRead: { result: 'selected', evidence }, directCall: { result: 'unavailable', evidence }, scriptedUi: { result: 'rejected', evidence } }));
   write('.github/external-methods.json', JSON.stringify({ version: 1, integrations }));
   const proved = commit();
+  assert.match(verifyChangedMethods(base, proved, { root }), /2 changed integrations/);
+  // A shallow runner and the developer checkout need identical evidence identities.
+  execFileSync('git', ['config', '--local', 'core.abbrev', '12'], { cwd: root });
   assert.match(verifyChangedMethods(base, proved, { root }), /2 changed integrations/);
   write('tests/fixtures/method.json', '{"observed":"changed fixture"}\n');
   const stale = commit();

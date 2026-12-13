@@ -38,7 +38,7 @@ production acceptance, and semantic adequacy of tests retain their existing gate
 Changed fetchers, discovery code, refresh orchestration, importer and relationship
 adapters require `.github/external-methods.json`. Its `version` is `1` and
 `integrations` lists one entry per affected path. Each entry supplies `path`, a named `owner`,
-`diffSha256` (SHA-256 of `git diff --no-ext-diff --binary BASE..HEAD -- PATH`),
+`diffSha256` (SHA-256 of `git diff --no-ext-diff --raw --no-abbrev --no-renames -z BASE..HEAD -- PATH`),
 and `directRead`, `directCall`, `scriptedUi`. Owners use their existing board
 callsign. Each method supplies a `result` of `selected`, `rejected`, or
 `unavailable`, plus `evidence`, an array of `{path, sha256}` references to regular

@@ -24,6 +24,25 @@ sharing one immutable site artifact.
 
 The final `checks` job mirrors `Required CI` for compatibility with the repository's existing protected-branch status context. It does not bypass or duplicate validation.
 
+Issue #531 binds the change-map artifact to its candidate SHA. `Required CI`
+checks actual hosted job results for each selected gate, including skipped or
+missing jobs. A hand-written success claim cannot satisfy this check. This proves
+the selected hosted checks completed. Physical devices, manual accessibility,
+production acceptance, and semantic adequacy of tests retain their existing gates.
+
+Changed fetchers, discovery code, refresh orchestration, importer and relationship
+adapters require `.github/external-methods.json`. Its `version` is `1` and
+`integrations` lists one entry per affected path. Each entry supplies `path`, a named `owner`,
+`diffSha256` (SHA-256 of `git diff --no-ext-diff --binary BASE..HEAD -- PATH`),
+and `directRead`, `directCall`, `scriptedUi`. Each method supplies a `result`
+of `selected`, `rejected`, or `unavailable`, plus `evidence` explaining its observed
+source. Exactly one method is selected. Evidence should identify the official
+interface, recorded response or reviewed fixture. This comparison records the
+method decision and needs independent review. It supplies no acceptance verdict.
+Ordinary documentation and admitted source-data refreshes keep their existing
+paths and require no method record. Changed verification cannot introduce skipped
+or exclusive tests, ignored workflow failures, or remove/skip the evidence steps.
+
 Routine checkout uses depth 1 and fetches only the comparison base SHA. Full history is reserved for the scheduled deep secret scan.
 
 The deep secret scan retains all refs and full history. It disables rename

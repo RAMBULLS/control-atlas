@@ -41,6 +41,7 @@ const AUTOMATION_FILES = new Set([
   'tools/check-action-pins.mjs',
   'tools/check-licenses.mjs',
   'tools/classify-change-scope.mjs',
+  'tools/verify-change-evidence.mjs',
   'tools/ui-review-routes.mjs',
   'tools/capture-ui-review.mjs',
   'tools/build-ui-review-summary.mjs',
@@ -328,6 +329,8 @@ function runCli() {
     }
   }
 
+  result.candidateSha = execFileSync('git', ['rev-parse', head], { encoding: 'utf8' }).trim();
+  result.comparisonBase = base;
   const jsonPath = argumentValue('--json');
   if (jsonPath) writeFileSync(jsonPath, `${JSON.stringify(result, null, 2)}\n`);
   writeOutputs(result);

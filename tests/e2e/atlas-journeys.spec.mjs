@@ -18,6 +18,16 @@ async function open(page, path = "/#/atlas", width = 1440) {
 const query = (page) => new URLSearchParams(new URL(page.url()).hash.split("?")[1] || "");
 const card = (page) => page.locator(".atl-journey");
 
+async function openPhoneTopics(page) {
+  const tools = page.locator(".atlas-tools");
+  const summary = tools.locator("summary");
+  await expect(summary).toHaveText("Topics, layers & context");
+  await expect(tools).toHaveJSProperty("open", false);
+  await summary.press("Enter");
+  await expect(tools).toHaveJSProperty("open", true);
+  await expect(page.getByRole("heading", { name: "Topics", exact: true })).toBeVisible();
+}
+
 for (const journey of ["rmf", "controls"]) {
   test(`${journey} offers a usable baseline chooser`, async ({ page }) => {
     await open(page, `/#/atlas?atlasJourney=${journey}`);
@@ -124,6 +134,7 @@ for (const width of [320, 375, 390, 768, 1024, 1440]) {
       else await expect(page.getByRole("table", { name: "Relationship table" })).toBeVisible({ timeout: 20000 });
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
     }
+    if (width < 761) await openPhoneTopics(page);
     await page.getByRole("button", { name: "Policy & directives" }).click();
     await expect(page.getByRole("region", { name: /Policy & directives · \d+/ })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
@@ -135,6 +146,7 @@ for (const width of [320, 375, 390, 768, 1024, 1440]) {
 
 test("on a phone the journeys come before the territories and an open journey leads the page", async ({ page }) => {
   await open(page, "/#/atlas", 390);
+  await openPhoneTopics(page);
   const journeys = page.getByRole("heading", { name: "Topics", exact: true });
   const territories = page.getByRole("heading", { name: "Territories" });
   expect((await journeys.boundingBox()).y).toBeLessThan((await territories.boundingBox()).y);

@@ -3850,6 +3850,30 @@ export function attachRetainedRefreshes({ registry, byId }) {
   }
 }
 
+// A successful request for a dated eCFR edition only verifies that file.
+// Bind the receipt to its publication and accepted bytes before displaying it.
+export function attachRegulationChecks({ registry, byId }) {
+  for (const entry of registry.freshness?.sources || []) {
+    const proof = entry.retrieval_evidence;
+    if (proof?.scope !== "pinned_edition_retrieval" || proof.requests?.length !== 1) continue;
+    const request = proof.requests[0];
+    if (typeof request?.url !== "string" || typeof request.checked_at !== "string") continue;
+    const edition = /^https:\/\/www\.ecfr\.gov\/api\/versioner\/v1\/full\/(\d{4}-\d{2}-\d{2})\/title-32\.xml\?part=\d+$/.exec(request.url)?.[1];
+    const day = entry.last_retrieval_checked;
+    if (!edition || !day || edition > day || request.http !== 200 || !Number.isFinite(Date.parse(request.checked_at))
+      || !["remote", "revalidated"].includes(request.validation)
+      || request.checked_at !== proof.checked_at || request.checked_at.slice(0, 10) !== day
+      || (request.resolved_url && request.resolved_url !== request.url)
+      || !/^sha256:[a-f0-9]{64}$/.test(request.sha256) || !Number.isSafeInteger(request.byte_length) || request.byte_length <= 0) continue;
+    const matches = registry.artifacts.some((artifact) => artifact.publication_source_id === entry.source_id
+      && artifact.artifact_url === request.url && artifact.sha256 === request.sha256
+      && artifact.byte_length === request.byte_length);
+    const source = byId.get(entry.source_id);
+    if (!source || !matches) continue;
+    source.metadata = { ...source.metadata, regulation_file_check: { edition, checked_on: day } };
+  }
+}
+
 export function buildFrameworkData({ generatedDirectory = DEFAULT_GENERATED } = {}) {
   const GENERATED = generatedDirectory;
   const ATLAS_NEIGHBORHOOD_DIR = join(GENERATED, "atlas-neighborhood");
@@ -3857,6 +3881,7 @@ export function buildFrameworkData({ generatedDirectory = DEFAULT_GENERATED } = 
     readJson(join(ROOT, "data", "source-registry.json")),
   );
   attachRetainedRefreshes(registry);
+  attachRegulationChecks(registry);
   const nodeState = buildNodes(registry);
   const edgeState = buildEdges(registry, nodeState.nodes);
   const authoritySpine = applyAuthoritySpine(nodeState, edgeState, registry);

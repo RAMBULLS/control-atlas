@@ -9,7 +9,7 @@ import {
   parseOlirCsv,
   parseOlirExcel,
 } from "../tools/relationship-builders/olir-adapter.mjs";
-import { attachRetainedRefreshes, buildFrameworkData, cciClassificationLabel, lifecycleStatus, validateRecordPresentation } from "../scripts/build-framework-data.mjs";
+import { attachRegulationChecks, attachRetainedRefreshes, buildFrameworkData, cciClassificationLabel, lifecycleStatus, validateRecordPresentation } from "../scripts/build-framework-data.mjs";
 import { readGeneratedCollection } from "../scripts/lib/generated-graph-artifacts.mjs";
 import { evaluateTrunkReachability } from "../scripts/hierarchy-derivation.mjs";
 import { atlasNeighborhoodShardId } from "../src/app/atlas-neighborhood.mjs";
@@ -34,6 +34,33 @@ after(() => {
     assert.deepEqual(readFileSync(sharedManifestPath), sharedManifest, "fixture rebuild must preserve the shared generated manifest");
   } finally {
     rmSync(fixtureRoot, { recursive: true, force: true });
+  }
+});
+
+test("dated regulation checks require the correct publication and accepted file bytes", () => {
+  const { sources } = generated("sources");
+  for (const id of ["isoo-cui-regulation", "dod-cmmc-rule"]) {
+    const entry = sourceRegistry.freshness.sources.find((row) => row.source_id === id);
+    const artifact = sourceRegistry.artifacts.find((file) => file.publication_source_id === id);
+    const receipt = entry.retrieval_evidence;
+    const project = (file, evidence) => {
+      const source = { last_checked: entry.last_checked };
+      attachRegulationChecks({
+        registry: { artifacts: [file], freshness: { sources: [{ ...entry, retrieval_evidence: evidence }] } },
+        byId: new Map([[id, source]]),
+      });
+      assert.equal(source.last_checked, entry.last_checked);
+      return source.metadata?.regulation_file_check;
+    };
+    assert.equal(project(artifact, null), undefined);
+    if (receipt?.scope !== "pinned_edition_retrieval" || !artifact.artifact_url.includes("/full/")) continue;
+    const expected = { edition: artifact.artifact_url.split("/full/")[1].split("/")[0], checked_on: entry.last_retrieval_checked };
+    assert.deepEqual(project(artifact, receipt), expected);
+    assert.deepEqual(sources.find((source) => source.id === id).metadata.regulation_file_check, expected);
+    assert.equal(project({ ...artifact, publication_source_id: "other" }, receipt), undefined);
+    assert.equal(project({ ...artifact, byte_length: artifact.byte_length + 1 }, receipt), undefined);
+    assert.equal(project({ ...artifact, sha256: null }, receipt), undefined);
+    assert.equal(project(artifact, { ...receipt, requests: [{ ...receipt.requests[0], http: 404 }] }), undefined);
   }
 });
 

@@ -20,6 +20,11 @@ last successful check and acceptance dates independent. Omit operational
 errors. A failed attempt alone cannot establish a new edition. Rebuild
 from the active holds on every run so recovery clears the warning.
 
+For a dated Title 32 eCFR file, report a separate verification only for a
+successful pinned retrieval whose publication, URL, day, byte count and
+SHA-256 agree with the accepted file and receipt. A later file check
+does not advance the publication check.
+
 Control Atlas ingests only lawfully usable public material. It does not accept user, organization, system, asset, scan, finding, or evidence data. Importers run at build time; the browser consumes deterministic static bundles.
 
 Use discovery in this order: official documented API, stable official JSON, official page data, official download artifact, and explicitly invoked rendered discovery last. Required-fresh work may not silently fall back to stale data.

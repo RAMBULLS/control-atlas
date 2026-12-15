@@ -105,6 +105,20 @@ test("a recorded upstream review is reported, not inferred from a newer edition 
   assert.ok(!none.limitations.some((limitation) => limitation.code === "superseded_upstream"));
 });
 
+test("a newer file check explains the old publisher date without replacing it", () => {
+  const source = {
+    ...base, last_checked: "2026-06-13",
+    metadata: { regulation_file_check: { edition: "2026-08-01", checked_on: "2026-12-09" } },
+  };
+  const trust = publicationTrustFor({ source, datasetCheckedThrough: "2026-12-09" });
+  assert.equal(trust.freshness.date, "2026-06-13");
+  const warning = trust.limitations.find((item) => item.code === "check_older_than_window")?.text || "";
+  assert.match(warning, /Aug 1, 2026 regulation file on Dec 9, 2026/);
+  assert.match(warning, /publisher check was Jun 13, 2026/);
+  const recovered = publicationTrustFor({ source: { ...source, last_checked: "2026-12-09" }, datasetCheckedThrough: "2026-12-09" });
+  assert.ok(!recovered.limitations.some((item) => item.code === "check_older_than_window"));
+});
+
 test("a retained file discloses the attempted date without changing edition or verification", () => {
   const source = { ...base, last_checked: "2026-12-03", metadata: { retained_refresh: { attempted_on: "2026-12-09" } } };
   const trust = publicationTrustFor({ source });

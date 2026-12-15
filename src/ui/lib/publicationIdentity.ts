@@ -274,12 +274,17 @@ export function publicationTrustFor(input: PublicationTrustInput): PublicationTr
     const window = Number.isInteger(source?.stale_after_days) ? source.stale_after_days : DEFAULT_FRESHNESS_WINDOW_DAYS;
     const age = Math.floor((Date.parse(input.datasetCheckedThrough) - Date.parse(dates.checked)) / DAY_MS);
     if (age > window) {
+      const fileCheck = source?.metadata?.regulation_file_check;
+      const edition = isoDay(fileCheck?.edition);
+      const verified = isoDay(fileCheck?.checked_on);
       limitations.push({
         code: "check_older_than_window",
         // The window decides whether this warning appears. It is not the
         // warning: a reader does not need our freshness target narrated to
         // them, only the date and what it means for them.
-        text: `Last checked against the publisher on ${formatPublicationDate(dates.checked)}. The publisher may have changed it since then.`,
+        text: edition && verified > dates.checked
+          ? `Atlas verified the ${formatPublicationDate(edition)} regulation file on ${formatPublicationDate(verified)}. The last publisher check was ${formatPublicationDate(dates.checked)}. A newer edition may exist.`
+          : `Last checked against the publisher on ${formatPublicationDate(dates.checked)}. The publisher may have changed it since then.`,
       });
     }
   }

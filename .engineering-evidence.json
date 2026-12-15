@@ -24,9 +24,10 @@
     },
     {
       "path": "src/ui/lib/publicationIdentity.ts",
-      "content_sha256": "61887a309c9a388668b2e72d93ca42d4219e5b3e0d58c94c9ebd94a1c388cb7d",
+      "content_sha256": "2af680a233b2ca6e340ccbc99b7abfd796d775f30483433eb009bde73a241177",
       "cases": [
-        "tests/graph/publicationIdentity.test.ts::a retained file discloses the attempted date without changing edition or verification"
+        "tests/graph/publicationIdentity.test.ts::a retained file discloses the attempted date without changing edition or verification",
+        "tests/graph/publicationIdentity.test.ts::a newer file check explains the old publisher date without replacing it"
       ]
     },
     {
@@ -38,10 +39,11 @@
     },
     {
       "path": "scripts/build-framework-data.mjs",
-      "content_sha256": "269364e5f051d32dc8f73389aa818362ba0903c145a53f618aaa2c017f103e68",
+      "content_sha256": "e46037094964093a11ea3025465f93fa6855a36df128e62c780bf21f839024b8",
       "cases": [
         "tests/framework-data.test.mjs::dod-zt graph build emits pillars, capabilities, and overlay crosswalk edges",
-        "tests/framework-data.test.mjs::retained file checks follow their publication and clear on a recovered build"
+        "tests/framework-data.test.mjs::retained file checks follow their publication and clear on a recovered build",
+        "tests/framework-data.test.mjs::dated regulation checks require the correct publication and accepted file bytes"
       ]
     },
     {

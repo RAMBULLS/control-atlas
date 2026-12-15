@@ -3,7 +3,8 @@
 - **Owner:** Product owner
 - **Status:** Product constraints and deferred concepts. GitHub issues own current engineering work and acceptance evidence.
 - **Active epic:** [Control Atlas product overhaul #540](https://github.com/RAMBULLS/control-atlas/issues/540). Its 18 child issues cover the journey inventory, source integrity, experience design and live acceptance.
-- **Review:** The entries below date from 2026-10-20. Check each against the current contract and live product before use. Keep progress on the owning issue.
+- **Last reviewed:** 2026-12-15 for epic ownership. The deferred entries below date from 2026-10-20.
+- **Supersession:** Check each entry against the current contract and live product before use. Keep progress on the owning issue.
 
 | ID | Open outcome | Owner | Trigger |
 | --- | --- | --- | --- |

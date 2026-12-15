@@ -2,15 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-import {
-  buildPublicationRegister,
-  buildSupportingSourceInventory,
-  buildSourceLayers,
-  publicationReviewsForSource,
-  sourceLayerCompleteness,
-  sourceLayerEntityLabel,
-  sourceLayerOptions,
-} from "../../src/ui/lib/sourceRegister";
+import { buildPublicationRegister, buildSupportingSourceInventory, buildSourceLayers, publicationReviewsForSource, sourceLayerCompleteness, sourceLayerEntityLabel, sourceLayerOptions } from "../../src/ui/lib/sourceRegister";
 import { sourceIdentityPresentationFor } from "../../src/ui/lib/sourceIdentity";
 import {
   formatSourceDate,
@@ -238,7 +230,8 @@ test("a source held for review shows a blocked state and never the operational r
   // which is the leak docs/PAGE_CONTRACTS.md forbids: a reader learns nothing
   // useful from a checksum failure and it names our machinery. The public
   // sentence says only that the edition already added is what is shown.
-  assert.doesNotMatch(layers.lifecycle.reason, /checksum|publisher release/i);
+  assert.doesNotMatch(layers.lifecycle.reason, /checksum|publisher release|newer|supersed/i);
+  assert.match(layers.lifecycle.reason, /could not verify/i);
   assert.match(layers.lifecycle.reason, /edition Control Atlas last added/i);
   assert.equal(layers.lifecycle.value, null);
 });

@@ -1,13 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import {
-  datasetCheckedThroughFor,
-  publicationKindFor,
-  publicationTrustFor,
-  publicationsCitingPolicy,
-  recordedBasisFor,
-} from "../../src/ui/lib/publicationIdentity";
+import { datasetCheckedThroughFor, publicationKindFor, publicationTrustFor, publicationsCitingPolicy, recordedBasisFor } from "../../src/ui/lib/publicationIdentity";
 import { publicationNextActions } from "../../src/ui/lib/publicationActions";
 import { loadSourceRegistry } from "../../tools/validators/source-registry.mjs";
 import { sourceFreshnessPresentation } from "../../src/ui/lib/sourcePresentation";
@@ -109,6 +103,19 @@ test("a recorded upstream review is reported, not inferred from a newer edition 
   const none = publicationTrustFor({ source: base });
   assert.equal(none.review, null);
   assert.ok(!none.limitations.some((limitation) => limitation.code === "superseded_upstream"));
+});
+
+test("a retained file discloses the attempted date without changing edition or verification", () => {
+  const source = { ...base, last_checked: "2026-12-03", metadata: { retained_refresh: { attempted_on: "2026-12-09" } } };
+  const trust = publicationTrustFor({ source });
+  assert.equal(trust.dates.checked, "2026-12-03");
+  assert.equal(trust.version.value, base.version);
+  assert.equal(trust.lifecycle.label, "Active");
+  const notice = trust.limitations.find((item) => item.code === "held_for_review")?.text || "";
+  assert.match(notice, /Dec 9, 2026/);
+  assert.match(notice, /last accepted edition/);
+  assert.doesNotMatch(notice, /newer|supersed/i);
+  assert.ok(!publicationTrustFor({ source: base }).limitations.some((item) => item.code === "held_for_review"));
 });
 
 test("an update held for review never leaks the operational reason", () => {

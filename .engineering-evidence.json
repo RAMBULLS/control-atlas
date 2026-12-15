@@ -2,10 +2,25 @@
   "version": 1,
   "regression": [
     {
-      "path": "scripts/build-framework-data.mjs",
-      "content_sha256": "f2b09f18e58512acddff1c8f9f2830cc2295cc95c4db9bc6564431c9c8deebd8",
+      "path": "src/ui/lib/publicationIdentity.ts",
+      "content_sha256": "61887a309c9a388668b2e72d93ca42d4219e5b3e0d58c94c9ebd94a1c388cb7d",
       "cases": [
-        "tests/framework-data.test.mjs::dod-zt graph build emits pillars, capabilities, and overlay crosswalk edges"
+        "tests/graph/publicationIdentity.test.ts::a retained file discloses the attempted date without changing edition or verification"
+      ]
+    },
+    {
+      "path": "src/ui/lib/sourceRegister.ts",
+      "content_sha256": "46073df071de741fb7b423c71e1526791484570c6825625247d37b3faa13d0fa",
+      "cases": [
+        "tests/graph/sourceRegister.test.ts::a source held for review shows a blocked state and never the operational reason"
+      ]
+    },
+    {
+      "path": "scripts/build-framework-data.mjs",
+      "content_sha256": "269364e5f051d32dc8f73389aa818362ba0903c145a53f618aaa2c017f103e68",
+      "cases": [
+        "tests/framework-data.test.mjs::dod-zt graph build emits pillars, capabilities, and overlay crosswalk edges",
+        "tests/framework-data.test.mjs::retained file checks follow their publication and clear on a recovered build"
       ]
     },
     {

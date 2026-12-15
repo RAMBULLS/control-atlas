@@ -3832,12 +3832,31 @@ function applyOrganizingSpine(nodeState, edgeState, registry) {
   );
 }
 
+// A file can fail independently of the publication. Project only an active
+// hold and its latest attempt day. Never serialize the operator's error.
+export function attachRetainedRefreshes({ registry, byId }) {
+  const parents = new Map((registry.artifacts || []).map((file) => [file.id, file.publication_source_id]));
+  for (const entry of registry.quarantine || []) {
+    if (entry.disposition !== "retained_last_good") continue;
+    const source = byId.get(parents.get(entry.id) || entry.id);
+    if (!source) continue;
+    const instant = Date.parse(entry.attempted_at);
+    const day = Number.isFinite(instant) ? new Date(instant).toISOString().slice(0, 10) : null;
+    const prior = source.metadata?.retained_refresh?.attempted_on;
+    source.metadata = {
+      ...source.metadata,
+      retained_refresh: { attempted_on: prior && (!day || prior > day) ? prior : day },
+    };
+  }
+}
+
 export function buildFrameworkData({ generatedDirectory = DEFAULT_GENERATED } = {}) {
   const GENERATED = generatedDirectory;
   const ATLAS_NEIGHBORHOOD_DIR = join(GENERATED, "atlas-neighborhood");
   const registry = loadSourceRegistry(
     readJson(join(ROOT, "data", "source-registry.json")),
   );
+  attachRetainedRefreshes(registry);
   const nodeState = buildNodes(registry);
   const edgeState = buildEdges(registry, nodeState.nodes);
   const authoritySpine = applyAuthoritySpine(nodeState, edgeState, registry);

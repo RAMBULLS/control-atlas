@@ -9,7 +9,7 @@ import {
   parseOlirCsv,
   parseOlirExcel,
 } from "../tools/relationship-builders/olir-adapter.mjs";
-import { buildFrameworkData, cciClassificationLabel, lifecycleStatus, validateRecordPresentation } from "../scripts/build-framework-data.mjs";
+import { attachRetainedRefreshes, buildFrameworkData, cciClassificationLabel, lifecycleStatus, validateRecordPresentation } from "../scripts/build-framework-data.mjs";
 import { readGeneratedCollection } from "../scripts/lib/generated-graph-artifacts.mjs";
 import { evaluateTrunkReachability } from "../scripts/hierarchy-derivation.mjs";
 import { atlasNeighborhoodShardId } from "../src/app/atlas-neighborhood.mjs";
@@ -34,6 +34,34 @@ after(() => {
     assert.deepEqual(readFileSync(sharedManifestPath), sharedManifest, "fixture rebuild must preserve the shared generated manifest");
   } finally {
     rmSync(fixtureRoot, { recursive: true, force: true });
+  }
+});
+
+test("retained file checks follow their publication and clear on a recovered build", () => {
+  const artifacts = ["one", "two"].map((id) => ({ id, publication_source_id: "pub" }));
+  const build = (quarantine) => {
+    const byId = new Map([["pub", { last_checked: "2026-12-03", metadata: { identity_kind: "publication" } }], ["other", {}]]);
+    attachRetainedRefreshes({ registry: { artifacts, quarantine }, byId });
+    assert.deepEqual(byId.get("other"), {});
+    return byId.get("pub");
+  };
+  const hold = { disposition: "retained_last_good", reason: "internal error" };
+  const current = build([
+    { ...hold, id: "one", attempted_at: "2026-12-09T22:28:56Z" },
+    { ...hold, id: "two", attempted_at: "2026-12-05T10:00:00Z" },
+    { ...hold, id: "other", disposition: "resolved" },
+  ]);
+  assert.deepEqual(current, {
+    last_checked: "2026-12-03",
+    metadata: { identity_kind: "publication", retained_refresh: { attempted_on: "2026-12-09" } },
+  });
+  assert.deepEqual(build([{ ...hold, id: "pub" }]).metadata.retained_refresh, { attempted_on: null });
+  assert.equal(build([]).metadata.retained_refresh, undefined);
+  const { sources } = generated("sources");
+  for (const file of sourceRegistry.quarantine || []) {
+    const parent = sourceRegistry.artifacts.find((artifact) => artifact.id === file.id)?.publication_source_id;
+    if (!parent || file.disposition !== "retained_last_good") continue;
+    assert.ok(sources.find((source) => source.id === parent)?.metadata?.retained_refresh);
   }
 });
 

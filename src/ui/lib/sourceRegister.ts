@@ -181,7 +181,7 @@ export type SourceLayerCompleteness = {
  * What the public is told when an update to a source is on hold: that the
  * edition already added is what they are looking at, and nothing about why.
  */
-const HOLD_NOTICE = "Showing the edition Control Atlas last added; a newer one is not indexed yet.";
+const HOLD_NOTICE = "Atlas could not verify all source material. Showing the edition Control Atlas last added.";
 /** Internal marker for "a hold exists" when no reason was supplied. Never rendered. */
 const HOLD_MARKER = "hold-recorded";
 

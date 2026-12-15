@@ -13,6 +13,13 @@ parents before publication.
 
 ## Boundary
 
+An active `retained_last_good` artifact hold follows its explicit
+`publication_source_id` into the generated publication metadata. Display
+the latest affected attempt day when known. Keep the publisher lifecycle,
+last successful check and acceptance dates independent. Omit operational
+errors. A failed attempt alone cannot establish a new edition. Rebuild
+from the active holds on every run so recovery clears the warning.
+
 Control Atlas ingests only lawfully usable public material. It does not accept user, organization, system, asset, scan, finding, or evidence data. Importers run at build time; the browser consumes deterministic static bundles.
 
 Use discovery in this order: official documented API, stable official JSON, official page data, official download artifact, and explicitly invoked rendered discovery last. Required-fresh work may not silently fall back to stale data.

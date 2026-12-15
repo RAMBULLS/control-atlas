@@ -372,7 +372,7 @@ function TerritorySheet(props: { state: AtlasState; bundle: RuntimeBundle; index
   }, [listOpen, narrow]);
   const recordName = focusRecord ? focusInfo?.label || recordLabel(research.records, focusRecord) : "";
   const connectionList = listOpen ? (
-    <ConnectionList label={recordName} nodeId={focusRecord} onBack={() => go(keep({ list: false, listType: "" }))} onOpenNode={props.onOpenNode}
+    <ConnectionList key={focusRecord} label={recordName} mapCount={research.degree.get(focusRecord) ?? null} nodeId={focusRecord} onBack={() => go(keep({ list: false, listType: "" }))} onOpenNode={props.onOpenNode}
       onType={(t) => go(keep({ list: true, listType: t }))} type={state.relationshipType || ""} />
   ) : null;
   const journeyCard = journey ? (

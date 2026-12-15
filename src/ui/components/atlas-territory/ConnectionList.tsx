@@ -24,12 +24,13 @@ function useNeighborhood(nodeId: string) {
 const relation = (type: string) => displayNameFor("relationship_type", type) || type.replace(/_/g, " ");
 
 /**
- * Every published connection of one record, as a table: the same neighborhood data and the same
- * relationship classes the record's map view draws from. Direction is stated per row; nothing is
+ * Every published nonstructural connection in the neighborhood. The map
+ * separately counts cited publisher links. Direction is stated per row; nothing is
  * added, inferred or merged. Structural parent/child rows are the record's own decomposition and
  * stay on its record page.
  */
 export function ConnectionList(props: {
+  mapCount: number | null;
   nodeId: string; label: string; type: string; onType: (type: string) => void; onBack: () => void; onOpenNode: (nodeId: string) => void;
 }) {
   const { nodeId, label, type, onType } = props;
@@ -67,7 +68,11 @@ export function ConnectionList(props: {
       {status === "ready" && !everything.length ? <p className="atl-note">No published connections for {label}.</p> : null}
       {status === "ready" && everything.length ? (
         <>
-          <p className="atl-note">Published connections only.</p>
+          <p className="atl-note">
+            {everything.length.toLocaleString()} published {everything.length === 1 ? "relationship" : "relationships"} in total.
+            {props.mapCount !== null ? ` The map counts ${props.mapCount.toLocaleString()} cited publisher ${props.mapCount === 1 ? "link" : "links"}.` : null}
+            {" "}Parent and child records appear separately on the record page.
+          </p>
           {types.length > 1 ? (
             <div className="atl-connections__filter">
               <label htmlFor="atl-conn-type">Relationship</label>

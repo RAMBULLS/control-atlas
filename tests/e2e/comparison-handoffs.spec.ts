@@ -1,5 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import type { JourneyCard } from "../../src/ui/components/atlas-territory/JourneyPanels";
+import type { RecordCard } from "../../src/ui/components/atlas-territory/RecordPanels";
+import type { ConnectionList } from "../../src/ui/components/atlas-territory/ConnectionList";
 import type { AtlasTerritoryPage } from "../../src/ui/pages/AtlasTerritoryPage";
 import type { CommonsPage } from "../../src/ui/pages/CommonsPage";
 import { dismissOnboarding, gotoApp, waitForAppReady } from "./support.mjs";
@@ -13,6 +15,26 @@ async function arrive(page: Page, route: string) {
   await waitForAppReady(page);
   await dismissOnboarding(page);
 }
+
+test("Record and full list distinguish cited map links from all published relationships", async ({ page }) => {
+  const control: Pick<Parameters<typeof RecordCard>[0], "label"> & Pick<Parameters<typeof ConnectionList>[0], "nodeId"> =
+    { label: "AC-2", nodeId: "nist-800-53:AC-2" };
+  await arrive(page, "/#/atlas/" + control.nodeId);
+  const count = page.locator(".atl-card dd").filter({ hasText: /cited publisher link/ });
+  await expect(count).toBeVisible({ timeout: 90000 });
+  const mapCount = (await count.innerText()).split(" ")[0];
+  await page.getByRole("link", { name: "Full connection list" }).click();
+  const list = page.getByRole("region", { name: "All connections · " + control.label });
+  await expect(list).toContainText("The map counts " + mapCount + " cited publisher");
+  const filter = list.getByRole("combobox", { name: "Relationship" });
+  const total = (await filter.locator("option").first().innerText()).split(" · ")[1];
+  await expect(list).toContainText(total + " published relationships in total");
+  await filter.selectOption("assesses");
+  await expect(list.getByRole("row").nth(1)).toContainText("Assesses");
+  await expect(list).toContainText(total + " published relationships in total");
+  await list.getByRole("button", { name: "Back to the map" }).click();
+  await expect(count).toContainText(mapCount + " cited publisher");
+});
 
 test("Journey and pinned publication links both clear incompatible framework IDs", async ({ page }) => {
   const journey: Pick<Journey, "id" | "label"> = { id: "controls", label: "Controls & baselines" };

@@ -2,6 +2,20 @@
   "version": 1,
   "regression": [
     {
+      "path": "src/ui/components/atlas-territory/RecordPanels.tsx",
+      "content_sha256": "bacab2659ac6d5dbb2c37e9b89aab5b09dd65dbbcd3ddf9b42457d43009cea5f",
+      "cases": [
+        "tests/e2e/comparison-handoffs.spec.ts::Record and full list distinguish cited map links from all published relationships"
+      ]
+    },
+    {
+      "path": "src/ui/components/atlas-territory/ConnectionList.tsx",
+      "content_sha256": "5fe9d6d97e17eb02b03e9c6ec056497b6ee34a6de6cde9b280640367cdc016c0",
+      "cases": [
+        "tests/e2e/comparison-handoffs.spec.ts::Record and full list distinguish cited map links from all published relationships"
+      ]
+    },
+    {
       "path": "src/ui/lib/publicationIdentity.ts",
       "content_sha256": "61887a309c9a388668b2e72d93ca42d4219e5b3e0d58c94c9ebd94a1c388cb7d",
       "cases": [
@@ -53,9 +67,10 @@
     },
     {
       "path": "src/ui/pages/AtlasTerritoryPage.tsx",
-      "content_sha256": "b97289431f12f96dc27a123c39b33e9709b866b8e8046456951b54a829f517dd",
+      "content_sha256": "0a7e43d8dfb7a3a4e0b660b74517e7b3bc28e6c050d37065857e6bce0cf9c04c",
       "cases": [
-        "tests/e2e/comparison-handoffs.spec.ts::Journey and pinned publication links both clear incompatible framework IDs"
+        "tests/e2e/comparison-handoffs.spec.ts::Journey and pinned publication links both clear incompatible framework IDs",
+        "tests/e2e/comparison-handoffs.spec.ts::Record and full list distinguish cited map links from all published relationships"
       ]
     },
     {

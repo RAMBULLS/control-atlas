@@ -46,7 +46,7 @@ export function RecordCard(props: {
       </div>
       <dl>
         <dt>Where it sits</dt><dd>{props.areaLabel ? `${props.areaLabel} › ` : ""}{props.publication}</dd>
-        {props.degree !== null ? <><dt>Published connections</dt><dd>{plural(props.degree, "connection")} in the current data</dd></> : null}
+        {props.degree !== null ? <><dt>Map connections</dt><dd>{plural(props.degree, "cited publisher link")}. The full list can include other published relationships.</dd></> : null}
       </dl>
     </div>
   );

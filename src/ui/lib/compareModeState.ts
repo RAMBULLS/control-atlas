@@ -163,6 +163,18 @@ export function activateCompareMode(modeId: CompareModeId): Partial<CompareState
   };
 }
 
+// Atlas contains structural routes too. 53B selects individual controls, so
+// the reader must choose baseline records before there is anything to run.
+export function atlasComparison(source: string, target: string) {
+  if ([source, target].includes("nist-800-53b") && [source, target].includes("nist-800-53")) {
+    return { label: "Compare SP 800-53B baselines", patch: activateCompareMode("baselines") };
+  }
+  return {
+    label: null,
+    patch: { ...activateCompareMode("frameworks"), source, target, compareRun: "true" } as Partial<CompareState>,
+  };
+}
+
 const MODES_WITH_MAPPING_SOURCE = new Set(["frameworks", "implementation", "item-mapping"]);
 
 export type MappingSourceResolution =

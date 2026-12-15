@@ -6,6 +6,30 @@ import {
   waitForAppReady,
 } from "./support.mjs";
 
+test("resource selection instructions track the visible comparison and preserve filters", async ({ page }) => {
+  await gotoApp(page, "/#/resources?q=STIG&collection=dod-cybersecurity-portals&showAll=true");
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  await page.getByRole("button", { name: "Compare resources" }).click();
+  const viewer = page.getByRole("checkbox", { name: /Select Official DISA STIG Viewer/ });
+  const scanner = page.getByRole("checkbox", { name: /Select DISA SCAP Compliance Checker/ });
+  const tray = page.getByRole("region", { name: "Resource comparison selection" });
+  await expect(tray).toContainText("Select at least two");
+  await viewer.check();
+  await expect(tray).toContainText("Select one more");
+  await scanner.check();
+  await expect(tray).not.toContainText("Select at least two");
+  await tray.getByRole("button", { name: "View comparison" }).click();
+  await expect(page.getByRole("heading", { name: "Selected resources" })).toBeFocused();
+  await expect(page.getByRole("row", { name: /Purpose/ }).getByRole("cell")).toHaveCount(2);
+  await scanner.uncheck();
+  await expect(tray).toContainText("Select one more");
+  await page.getByRole("button", { name: "Cancel comparison" }).click();
+  await expect(tray).toHaveCount(0);
+  await expect(page).toHaveURL(/q=STIG/);
+  await expect(page).toHaveURL(/collection=dod-cybersecurity-portals/);
+});
+
 test("Resources filters resync after browser Back", async ({ page }) => {
   const owner = "National Institute of Standards and Technology";
   await gotoApp(page, `/#/resources?owner=${encodeURIComponent(owner)}`);

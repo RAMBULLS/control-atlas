@@ -1,0 +1,78 @@
+{
+  "version": 1,
+  "regression": [
+    {
+      "path": "scripts/build-framework-data.mjs",
+      "content_sha256": "f2b09f18e58512acddff1c8f9f2830cc2295cc95c4db9bc6564431c9c8deebd8",
+      "cases": [
+        "tests/framework-data.test.mjs::dod-zt graph build emits pillars, capabilities, and overlay crosswalk edges"
+      ]
+    },
+    {
+      "path": "scripts/lib/dod-zt-parents.mjs",
+      "content_sha256": "4bb34a2a48add8005b47dbf56827068718df61fb0bf75625104f49fadd92693d",
+      "cases": [
+        "tests/dod-zt-extract.test.mjs::capabilities and activities resolve to the named RA pillar regardless of document order"
+      ]
+    },
+    {
+      "path": "src/shared/home-surface-build.ts",
+      "content_sha256": "ec4390d974c7f638ef64a3781cb661ae5e85db5d8005bc3484d7f7b2e4cfd1e1",
+      "cases": [
+        "tests/graph/homeSurface.test.ts::a verified revision outranks older additions on desktop and phone"
+      ]
+    },
+    {
+      "path": "src/ui/lib/compareModeState.ts",
+      "content_sha256": "78bfbc33873b06c54437ef20cf33d5a10d8184809966b3dddd9dfe78d529b795",
+      "cases": [
+        "tests/graph/compareModeState.test.ts::Atlas uses the baseline chooser in both directions and runs real framework pairs"
+      ]
+    },
+    {
+      "path": "src/ui/components/atlas-territory/JourneyPanels.tsx",
+      "content_sha256": "a619d15588d4493cb51c83512b9a1f698bfade71b8f1d97b75c1d4d0ee469e4e",
+      "cases": [
+        "tests/e2e/comparison-handoffs.spec.ts::Journey and pinned publication links both clear incompatible framework IDs"
+      ]
+    },
+    {
+      "path": "src/ui/pages/AtlasTerritoryPage.tsx",
+      "content_sha256": "b97289431f12f96dc27a123c39b33e9709b866b8e8046456951b54a829f517dd",
+      "cases": [
+        "tests/e2e/comparison-handoffs.spec.ts::Journey and pinned publication links both clear incompatible framework IDs"
+      ]
+    },
+    {
+      "path": "src/ui/pages/CommonsPage.tsx",
+      "content_sha256": "a59891e04198aa91113ef14c51379510715ab3ee97ce526005f2d4c5c6969183",
+      "cases": [
+        "tests/e2e/comparison-handoffs.spec.ts::A resource comparison remains reachable after filtering to no results"
+      ]
+    }
+  ],
+  "integrations": [
+    {
+      "path": "src/ui/pages/CommonsPage.tsx",
+      "content_sha256": "a59891e04198aa91113ef14c51379510715ab3ee97ce526005f2d4c5c6969183",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "The curated Resources dataset contains Viewer and SCAP summaries and the directory already has their searchable records."
+        },
+        "direct_call": {
+          "status": "unavailable",
+          "summary": "There is no external API for local comparison selection or keyboard focus."
+        },
+        "ui": {
+          "status": "ok",
+          "summary": "On production ae08cda80, selecting Viewer and SCAP displayed both entries with an incorrect request to select two. The browser cases exercise the correction."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Reuse the directory records already loaded for selection and purpose. No new external request or access."
+      }
+    }
+  ]
+}

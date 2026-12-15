@@ -9,12 +9,7 @@ import {
   parseOlirCsv,
   parseOlirExcel,
 } from "../tools/relationship-builders/olir-adapter.mjs";
-import {
-  buildFrameworkData,
-  cciClassificationLabel,
-  lifecycleStatus,
-  validateRecordPresentation,
-} from "../scripts/build-framework-data.mjs";
+import { buildFrameworkData, cciClassificationLabel, lifecycleStatus, validateRecordPresentation } from "../scripts/build-framework-data.mjs";
 import { readGeneratedCollection } from "../scripts/lib/generated-graph-artifacts.mjs";
 import { evaluateTrunkReachability } from "../scripts/hierarchy-derivation.mjs";
 import { atlasNeighborhoodShardId } from "../src/app/atlas-neighborhood.mjs";
@@ -851,6 +846,16 @@ test("dod-zt graph build emits pillars, capabilities, and overlay crosswalk edge
   assert.ok(nodeIds.has("dod-zt:CATALOG"));
   assert.ok(nodeIds.has("dod-zt:TENET-1"));
   assert.ok(nodeIds.has("dod-zt:PILLAR-1"));
+  const capabilityEdges = edges.filter((edge) =>
+    edge.relationship_type === "contains" &&
+    edge.source_node_id.startsWith("dod-zt:PILLAR-") &&
+    edge.target_node_id.startsWith("dod-zt:CAP-"));
+  const expectedPillars = ["1", "2", "4", "5", "3", "7", "6"];
+  assert.equal(new Set(capabilityEdges.map((edge) => edge.target_node_id)).size, 45);
+  for (const edge of capabilityEdges) {
+    const group = Number(edge.target_node_id.split("-").at(-2));
+    assert.equal(edge.source_node_id, `dod-zt:PILLAR-${expectedPillars[group - 1]}`, edge.target_node_id);
+  }
   assert.ok(nodeIds.has("dod-zt:CAP-1-1"));
   assert.ok(nodeIds.has("dod-zt:ACT-1-1-1"));
 

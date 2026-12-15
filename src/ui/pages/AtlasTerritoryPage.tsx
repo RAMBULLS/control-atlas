@@ -27,6 +27,7 @@ import { EvidenceCard, RecordCard, RecordSharedCard, ResearchNotice, TrailCard, 
 import { JourneyBar, JourneyCard, PolicyPanel } from "../components/atlas-territory/JourneyPanels";
 import { ConnectionList } from "../components/atlas-territory/ConnectionList";
 import { journeyById, searchJourneys } from "../lib/atlasJourneys";
+import { atlasComparison } from "../lib/compareModeState";
 import "../../../styles/atlas-territory.css";
 
 type AtlasState = Extract<ViewState, { view: "atlas-map" }>;
@@ -401,8 +402,11 @@ function TerritorySheet(props: { state: AtlasState; bundle: RuntimeBundle; index
       <ContextResultsCard model={model} onClear={() => setContext([])} onRemove={(id) => setContext(toggleContext(selectedContext, id))} onSelect={actions.selectPublication} result={contextResult} terms={contextTerms} viewRecords={viewRecords} />
     ) : focusAreaId ? <TerritoryCard areaId={focusAreaId} model={model} onSelect={actions.selectPublication} /> : null;
 
-  const compare = handoff ? (
-    <AppLink className="atl-linkbtn" onNavigate={onNavigate} patch={{ crosswalk: "relationships", intent: "frameworks", source: handoff.source, target: handoff.target, compareRun: "true" } as Partial<ViewState>} view="matrix">Compare {model.alias(handoff.source)} and {model.alias(handoff.target)}</AppLink>
+  const comparison = handoff && atlasComparison(handoff.source, handoff.target);
+  const compare = handoff && comparison ? (
+    <AppLink className="atl-linkbtn" onNavigate={onNavigate} patch={comparison.patch} view="matrix">
+      {comparison.label ?? `Compare ${model.alias(handoff.source)} and ${model.alias(handoff.target)}`}
+    </AppLink>
   ) : null;
   const tray = (
     <PinTray

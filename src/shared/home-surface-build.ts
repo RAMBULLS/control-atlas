@@ -20,7 +20,7 @@ type PulseEvent = {
   timestamp: string;
   subject?: { kind: string; id: string; name: string };
   title: string;
-  counts?: { previous_records?: number; current_records?: number; added?: number; removed?: number; changed?: number; superseded?: number };
+  counts?: { previous_records?: number; current_records?: number; added?: number; removed?: number; revised?: number; superseded?: number };
   identity?: { publisher_version?: string; previous_publisher_version?: string };
   destination?: { label: string; view: string; patch: Record<string, unknown>; href: string };
 };
@@ -55,8 +55,8 @@ export function sourceChangeLine(event: PulseEvent, displayName = event.subject?
     if (isCount(c.removed) && c.removed > 0) fact = `${n(c.removed)} records removed.`;
   } else if (event.type === "records_removed" && isCount(c.removed) && c.removed > 0) {
     title = `${name}: ${n(c.removed)} records removed`;
-  } else if (event.type === "records_changed" && isCount(c.changed) && c.changed > 0) {
-    title = `${name}: ${n(c.changed)} records revised`;
+  } else if (event.type === "records_changed" && isCount(c.revised) && c.revised > 0) {
+    title = `${name}: ${n(c.revised)} ${c.revised === 1 ? "record" : "records"} revised`;
   } else if (event.type === "records_superseded" && isCount(c.superseded) && c.superseded > 0) {
     title = `${name}: ${n(c.superseded)} records superseded`;
   } else if (event.type === "snapshot_changed" && isCount(c.current_records) && isCount(c.previous_records)) {

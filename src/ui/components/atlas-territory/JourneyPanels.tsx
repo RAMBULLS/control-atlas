@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { atlasComparison } from "../../lib/compareModeState";
 import templateRegistry from "../../../../data/template-registry.json";
 import workflowRegistry from "../../../../data/compliance-workflows.json";
 import { JOURNEYS, policyForJourney, publicationsCitingPolicy, type Journey } from "../../lib/atlasJourneys";
@@ -143,11 +144,16 @@ export function JourneyCard(props: {
       {pairs.length ? (
         <Section title="Compare">
           <ul className="atl-plain">
-            {pairs.map(([a, b]) => (
-              <li key={`${a}|${b}`}>
-                <AppLink onNavigate={onNavigate} patch={{ crosswalk: "relationships", intent: "frameworks", source: a, target: b, compareRun: "true" } as Partial<ViewState>} view="matrix">Compare {model.alias(a)} and {model.alias(b)}</AppLink>
-              </li>
-            ))}
+            {pairs.map(([a, b]) => {
+              const comparison = atlasComparison(a, b);
+              return (
+                <li key={`${a}|${b}`}>
+                  <AppLink onNavigate={onNavigate} patch={comparison.patch} view="matrix">
+                    {comparison.label ?? `Compare ${model.alias(a)} and ${model.alias(b)}`}
+                  </AppLink>
+                </li>
+              );
+            })}
           </ul>
         </Section>
       ) : null}

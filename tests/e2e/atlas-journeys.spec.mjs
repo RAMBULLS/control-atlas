@@ -18,6 +18,16 @@ async function open(page, path = "/#/atlas", width = 1440) {
 const query = (page) => new URLSearchParams(new URL(page.url()).hash.split("?")[1] || "");
 const card = (page) => page.locator(".atl-journey");
 
+for (const journey of ["rmf", "controls"]) {
+  test(`${journey} offers a usable baseline chooser`, async ({ page }) => {
+    await open(page, `/#/atlas?atlasJourney=${journey}`);
+    await card(page).getByRole("link", { name: "Compare SP 800-53B baselines" }).click();
+    await expect(page.getByRole("combobox", { name: "Baseline A" })).toBeVisible();
+    await expect(page.getByRole("combobox", { name: "Baseline B" })).toBeVisible();
+    await expect(page.getByText("No published mapping is available for this pair.")).toHaveCount(0);
+  });
+}
+
 test("every practitioner journey is one click away without publication numbers", async ({ page }) => {
   await open(page);
   const bar = page.getByRole("navigation", { name: "Topics", exact: true });
@@ -40,7 +50,8 @@ test("RMF leads with the practitioner name and keeps the exact publication ident
   const rmf = card(page);
   await expect(rmf.getByRole("button", { name: /RMF process: NIST SP 800-37 Rev\. 2 Risk Management Framework/ })).toBeVisible();
   await expect(rmf.getByRole("button", { name: /Control catalog: NIST SP 800-53 Rev\. 5/ })).toBeVisible();
-  await expect(rmf.getByRole("link", { name: "Compare SP 800-53 Rev. 5 and 800-53B" })).toHaveAttribute("href", /compare\/relationships\?.*source=nist-800-53.*target=nist-800-53b/);
+  await expect(rmf.getByRole("link", { name: "Compare SP 800-53B baselines" })).toHaveAttribute("href", /compare\/relationships\?.*intent=baselines/);
+  await expect(rmf.getByRole("link", { name: "Compare SP 800-53 Rev. 5 and 800-53A" })).toHaveAttribute("href", /compare\/relationships\?.*source=nist-800-53.*target=nist-800-53a/);
   await expect(rmf.getByRole("link", { name: "Build an authorization package" })).toHaveAttribute("href", /#\/build\/tasks\/build-authorization-package/);
   await expect(rmf.getByRole("link", { name: "Security Plan Starter" })).toHaveAttribute("href", /#\/build\/documents\/security_plan_starter/);
   await expect(rmf.getByRole("link", { name: "DoD RMF Knowledge Service" })).toHaveAttribute("href", /#\/resources\/service-dod-rmf-knowledge-service/);

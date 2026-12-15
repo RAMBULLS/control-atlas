@@ -1,5 +1,11 @@
 # Control Atlas Data and Publisher-Structure Policy
 
+DoD Zero Trust capabilities and the reference architecture use different pillar
+numbering. Preserve the native identifiers. Derive containment by matching the
+capability family to the architecture title, including the reviewed singular
+and plural forms of Applications and Workload. Reject unknown or ambiguous
+parents before publication.
+
 - **Owner:** Forge and Sentinel
 - **Status:** Canonical
 - **Last reviewed:** 2026-08-28

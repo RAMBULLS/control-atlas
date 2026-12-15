@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { buildTemplateDataset } from "../src/app/template-engine.mjs";
 import { buildComparisonArtifacts } from "./lib/compare-artifacts.mjs";
+import { dodCapabilityParents } from "./lib/dod-zt-parents.mjs";
 import {
   existsSync,
   mkdirSync,
@@ -2154,6 +2155,7 @@ function addDodZeroTrustHierarchyEdges(state, registry, nodeIds) {
   const path = join(ROOT, "data", "dod-zt.json");
   if (!existsSync(path)) return;
   const document = readJson(path);
+  const capabilityParents = dodCapabilityParents(document.records);
   for (const record of document.records || []) {
     if (record.type === "zt_overlay_catalog") {
       // The overlay reference document itself (source of the 799 SP 800-53
@@ -2239,7 +2241,7 @@ function addDodZeroTrustHierarchyEdges(state, registry, nodeIds) {
       continue;
     const parentId =
       record.type === "zt_capability"
-        ? record.metadata?.pillar_id
+        ? capabilityParents.get(record.id)
         : record.metadata?.capability_id;
     if (!parentId) continue;
     const sourceNodeId = nodeId("dod-zt", parentId);

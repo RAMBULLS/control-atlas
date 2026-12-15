@@ -31,6 +31,14 @@ Journeys, the map and source changes are computed once at build time (`src/share
 
 ## B. Workspace
 
+The Resources selection tray asks for two resources, then one more. With two
+or more selected, View comparison focuses the table heading. Keep the selected
+comparison available while filtering. Include each resource's purpose.
+
+Atlas links between SP 800-53 and 800-53B open the Baselines chooser in either
+direction. Readers choose two baseline records before running the comparison.
+Ordinary published framework pairs still open their mapping results directly.
+
 Library and Resources share search, visible desktop facets, a compact responsive filter drawer, result count, sorting, and incrementally rendered results. Empty search presents useful browse choices rather than the full corpus.
 
 The Library Area filter labels its record totals as covering the full Library. The results bar reports the current query and selected filters.

@@ -6,6 +6,7 @@ import treeSpine from "../../data/curated/tree-spine.json";
 import { readGeneratedCollection } from "../../scripts/lib/generated-graph-artifacts.mjs";
 import { RELATIONSHIP_SET_ENDPOINTS } from "../../scripts/lib/catalog-refresh-profiles.mjs";
 import { buildPulseArtifact } from "../../scripts/build-pulse-artifact.mjs";
+import { sourceChangeLine } from "../../src/shared/home-surface-build";
 import { buildTerritoryIndex } from "../../src/ui/lib/atlasTerritoryIndex";
 import { normalizeJourneyId } from "../../src/ui/lib/atlasJourneyIds";
 import { canonicalizeHashLocation } from "../../src/ui/lib/routeIdentity";
@@ -24,6 +25,17 @@ const { index: territory } = buildTerritoryIndex({
 const routeKeys = new Set(territory.routes.map((r) => r.key));
 const pairKey = (a: string, b: string) => (a < b ? `${a}|${b}` : `${b}|${a}`);
 const pulse = buildPulseArtifact();
+
+test("Home can present each verified revision from the generated artifact", () => {
+  for (const event of pulse.events) {
+    if (event.type !== "records_changed" || !(event.counts.revised > 0)) continue;
+    const line = sourceChangeLine(event);
+    assert.ok(line, event.id);
+    assert.equal(line.date, event.date);
+    assert.equal(line.href, event.destination.href);
+    assert.ok(line.title.includes(event.counts.revised.toLocaleString("en-US")));
+  }
+});
 
 test("the Pulse artifact is rebuilt byte for byte from the same accepted inputs", () => {
   assert.equal(JSON.stringify(buildPulseArtifact()), JSON.stringify(pulse));

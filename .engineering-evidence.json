@@ -2,6 +2,13 @@
   "version": 1,
   "regression": [
     {
+      "path": "package.json",
+      "content_sha256": "ad3593f4384a8740250abf9c5b01e0f84d8904aa7190ef3973d13f43a44d1551",
+      "cases": [
+        "tests/package-scripts.test.mjs::hosted checks include publication trust and journey handoffs"
+      ]
+    },
+    {
       "path": "src/ui/components/atlas-territory/RecordPanels.tsx",
       "content_sha256": "bacab2659ac6d5dbb2c37e9b89aab5b09dd65dbbcd3ddf9b42457d43009cea5f",
       "cases": [
@@ -102,6 +109,28 @@
       "choice": {
         "method": "direct_read",
         "reason": "Reuse the directory records already loaded for selection and purpose. No new external request or access."
+      }
+    },
+    {
+      "path": "package.json",
+      "content_sha256": "ad3593f4384a8740250abf9c5b01e0f84d8904aa7190ef3973d13f43a44d1551",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "The two package scripts explicitly select test files and the hosted workflow invokes those scripts."
+        },
+        "direct_call": {
+          "status": "unavailable",
+          "summary": "The existing workflow has no input to add named tests to the two standard jobs."
+        },
+        "ui": {
+          "status": "unavailable",
+          "summary": "Manual browser inspection cannot add regression coverage to future commits."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use the existing package script test lists, with no dependency or workflow permission changes."
       }
     }
   ]

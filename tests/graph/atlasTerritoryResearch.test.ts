@@ -27,6 +27,28 @@ const catalogOf = (id: string) => engine.byId.get(id)?.identity.catalogId || "";
 const controlCatalogs = [...new Set(index.nodes.map((n) => n.identity.catalogId))].filter((c) => c && catalogProfileFor(c).publicationKind === "Control catalog");
 const START = "disa-stig:V-205646";
 
+test("AC-2 map links are a cited subset of full published relationships", (t) => {
+  const id = "nist-800-53:AC-2";
+  const incident = (edge: { source_node_id: string; target_node_id: string }) =>
+    edge.source_node_id === id || edge.target_node_id === id;
+  const full = edges.filter((edge: any) => incident(edge)
+    && edge.publication_status === "published" && edge.relationship_class !== "structural");
+  const fullIds = new Set(full.map((edge: any) => edge.id));
+  const mapIds = new Set(index.edges.filter(incident).map((edge) => edge.id));
+  assert.equal(fullIds.size, full.length);
+  assert.equal(engine.degree(id), mapIds.size);
+  assert.ok(mapIds.size > 0);
+  for (const edgeId of mapIds) assert.ok(fullIds.has(edgeId), edgeId);
+  const other = full.filter((edge: any) => !mapIds.has(edge.id));
+  assert.equal(mapIds.size + other.length, full.length);
+  const counts = new Map<string, number>();
+  for (const edge of other) {
+    const key = [edge.authority_class, edge.relationship_type, edge.provenance_class, edge.confidence].join("/");
+    counts.set(key, (counts.get(key) || 0) + 1);
+  }
+  t.diagnostic(JSON.stringify({ id, published: full.length, map: mapIds.size, outsideMap: Object.fromEntries(counts) }));
+});
+
 test("upstream from a STIG rule reaches the nearest control-catalog records through recorded connections", () => {
   assert.ok(engine.byId.has(START), "the flagship record exists in the accepted corpus");
   assert.ok(controlCatalogs.includes("nist-800-53"));

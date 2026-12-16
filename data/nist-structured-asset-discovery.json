@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "source_inventory": "data/nist-pages-discovery.json",
-  "source_inventory_sha256": "sha256:bc67fd80770c7bf56a3a233b6fc58a3b9f25b6e6fd53511e220481cfdbddb628",
+  "source_inventory_sha256": "sha256:70afec927752db079db27f75667850d571fdf9b9dafade0155f5d6d4f54b85ed",
   "reconciliation": {
     "projects_discovered": 257,
     "project_landing_pages_attempted": 257,
@@ -2051,7 +2051,7 @@
       "structured_assets": 0
     },
     {
-      "requested_url": "https://pages.nist.gov/OSCAL/resources",
+      "requested_url": "https://pages.nist.gov/OSCAL/resources/",
       "url": "https://pages.nist.gov/OSCAL/resources/",
       "project": "OSCAL",
       "depth": 1,

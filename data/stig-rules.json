@@ -566401,7 +566401,7 @@
       "vuln_id": "V-266953",
       "stig_id": "ARBA-ND-000298",
       "check_text": "Verify the AOS configuration with the following command:\nshow ntp servers\n\nIf at least two NTP servers are not configured, this is a finding.",
-      "fix_text": "Configure AOS with the following commands:\nconfigure terminal\nntp authentication-key (keyid #> sha1\nntp trusted-key\nntp server  key\nntp server  key\nntp authenticate\nwrite memory",
+      "fix_text": "Configure AOS with the following commands:\nconfigure terminal\nntp authentication-key (keyid #> sha1\nntp trusted-key <keyid #>\nntp server <first fqdn, ipv4, or ipv6 address> key <keyid #>\nntp server <second fqdn, ipv4, or ipv6 address> key <keyid #>\nntp authenticate\nwrite memory",
       "references": [],
       "source": {
         "key": "disa-stig-library",
@@ -566752,7 +566752,7 @@
       "vuln_id": "V-266976",
       "stig_id": "ARBA-ND-000347",
       "check_text": "1. Verify the AOS configuration with the following command:\nshow ntp status\n\nIf \"Authentication\" shows \"disabled\", this is a finding.\n\n2. show running-config | include ntp\n\nIf at least one trusted NTP authentication-key is not configured and at least one NTP server configured to use the key, this is a finding.",
-      "fix_text": "Configure AOS with the following commands:\nconfigure terminal\nntp authentication-key (keyid #> sha1\nntp trusted-key\nntp server  key\nntp server  key\nntp authenticate\nwrite memory",
+      "fix_text": "Configure AOS with the following commands:\nconfigure terminal\nntp authentication-key (keyid #> sha1\nntp trusted-key <keyid #>\nntp server <first fqdn, ipv4, or ipv6 address> key <keyid #>\nntp server <second fqdn, ipv4, or ipv6 address> key <keyid #>\nntp authenticate\nwrite memory",
       "references": [],
       "source": {
         "key": "disa-stig-library",
@@ -780918,9 +780918,9 @@
   ],
   "record_history": {
     "path": "data/curated/disa/stig-previous-editions.json",
-    "sha256": "sha256:b34ddef32ade308b7f5416afbb8875080c17e2106e032fca2f6a0b34c3f0d271",
-    "byte_length": 35643235,
+    "sha256": "sha256:25e72c169393247b69cc258134885b22722364883a98da0acea9c0c9a9229e8b",
+    "byte_length": 35648446,
     "record_count": 11726,
-    "edition_count": 11731
+    "edition_count": 11733
   }
 }

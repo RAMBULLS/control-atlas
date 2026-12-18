@@ -38,45 +38,38 @@ for (const viewport of [
     await waitForAppReady(page);
     await dismissOnboarding(page);
 
-    // The count is data, not a constant: it must match the publications offered.
-    await expect(page.locator(".compare-option").first()).toBeVisible();
-    await expect(page.locator(".page-header-eyebrow")).toHaveText(
-      `PUBLISHED CROSSWALKS / ${await page.locator(".compare-option").count()} CONNECTED PUBLICATIONS`,
-    );
-    await expect(page.getByRole("tablist", { name: "Comparison mode" })).toBeInViewport();
-    await expect(page.getByRole("navigation", { name: "Step progress" })).toBeInViewport();
-    const task = page.locator(".compare-flow-task");
-    const support = page.locator(".compare-flow-support");
-    await expect(task).toBeInViewport();
-    await expect(support).toHaveCount(0);
-    await expectNoPageOverflow(page, `Compare setup at ${viewport.label}`);
+    // Whole-framework results are the arrival state. Advanced actions stay available on demand.
+    await expect(page.getByLabel("From", {exact: true})).toHaveValue("nist-800-171");
+    await expect(page.getByLabel("To", {exact: true})).toHaveValue("nist-800-53");
+    const first = page.locator(".compare-results-table tbody tr").first();
+    await expect(first).toBeVisible();
+    await expect(first).toBeInViewport();
+    await expect(page.getByRole("heading", {level: 1, name: "Compare", exact: true})).toBeVisible();
+    await expect(page.locator(".compare-other-outcomes")).not.toHaveAttribute("open", "");
+    await expect(page.locator("details.compare-secondary-controls")).not.toHaveAttribute("open", "");
+    await expect(page.getByRole("navigation", {name: "Step progress"})).toHaveCount(0);
+    await expect(page.locator(".compare-flow-support")).toHaveCount(0);
+    await expectNoPageOverflow(page, `Compare arrival at ${viewport.label}`);
 
     await gotoApp(page, compareRoute);
     await waitForAppReady(page);
     await dismissOnboarding(page);
-    if (viewport.width <= 900) {
-      await support.scrollIntoViewIfNeeded();
-    }
-    await expect(support).toBeInViewport();
+    await expect(page.getByLabel("From", {exact: true})).toHaveValue("nist-800-53");
+    await expect(page.getByLabel("To", {exact: true})).toHaveValue("csf-2");
+    await expect(page.getByRole("button", {name: "Compare frameworks", exact: true})).toBeEnabled();
+    await expect(page.locator("#compare-results")).toHaveCount(0);
     await expectNoPageOverflow(page, `Compare selected scope at ${viewport.label}`);
-
-    const taskBox = await task.boundingBox();
-    const supportBox = await support.boundingBox();
-    expect(taskBox).not.toBeNull();
-    expect(supportBox).not.toBeNull();
-    if (viewport.width <= 900) {
-      expect(supportBox.y).toBeGreaterThan(taskBox.y);
-    } else {
-      expect(supportBox.x).toBeGreaterThan(taskBox.x);
-      expect(taskBox.width).toBeGreaterThan(supportBox.width);
-    }
-
-    await page.getByRole("button", { name: "Show published mappings" }).click();
+    await page.getByRole("button", {name: "Compare frameworks", exact: true}).click();
+    await expect(page).toHaveURL(/compareRun=true/);
+    await page.locator("details.compare-secondary-controls > summary").click();
+    await expect(page.getByRole("button", {name: "CSV", exact: true})).toBeVisible();
+    await expect(page.getByLabel("Search results by ID or title")).toBeVisible();
+    await page.locator("details.compare-secondary-controls > summary").click();
 
     const table = page.getByRole("table", { name: "Published crosswalk mappings" });
     await expect(table).toBeVisible({ timeout: 60000 });
     await expectNoPageOverflow(page, `Compare at ${viewport.label}`);
-    await expect(table.locator("thead th")).toHaveText(["From", "Maps to"]);
+    await expect(table.locator("thead th")).toHaveText(["From", "Referenced requirements"]);
     await expect(table.locator("tbody tr").first().locator("td")).toHaveCount(2);
     await expect(table.locator("tbody tr").first().locator("td[data-label]")).toHaveCount(2);
     expect(await table.evaluate((element) => element.scrollWidth <= element.clientWidth)).toBeTruthy();
@@ -95,7 +88,10 @@ for (const viewport of [
     await dismissOnboarding(page);
 
     const collections = page.locator(".workspace-browse-card--collection");
-    await expect(collections).toHaveCount(GOVERNED_COLLECTION_COUNT);
+    await expect(collections).toHaveCount(0);
+    await expect(page.getByRole("navigation", { name: "Resource categories" }).getByRole("link")).toHaveCount(7);
+    expect(GOVERNED_COLLECTION_COUNT).toBeGreaterThan(0);
+    await page.locator(".workspace-advanced-controls > summary").click();
     await expectNoPageOverflow(page, `Resources at ${viewport.label}`);
 
     const filters = page.getByRole("button", { name: "Filters", exact: true });

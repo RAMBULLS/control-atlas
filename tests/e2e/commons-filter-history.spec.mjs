@@ -10,6 +10,7 @@ test("resource selection instructions track the visible comparison and preserve 
   await gotoApp(page, "/#/resources?q=STIG&collection=dod-cybersecurity-portals&showAll=true");
   await waitForAppReady(page);
   await dismissOnboarding(page);
+  await page.locator(".workspace-advanced-controls > summary").click();
   await page.getByRole("button", { name: "Compare resources" }).click();
   const viewer = page.getByRole("checkbox", { name: /Select Official DISA STIG Viewer/ });
   const scanner = page.getByRole("checkbox", { name: /Select DISA SCAP Compliance Checker/ });
@@ -36,6 +37,7 @@ test("Resources filters resync after browser Back", async ({ page }) => {
   await waitForAppReady(page);
   await dismissOnboarding(page);
 
+  await page.locator(".workspace-advanced-controls > summary").click();
   const ownerFilter = page.getByRole("combobox", { name: "Owner" });
   await expect(ownerFilter).toHaveValue(owner);
   await ownerFilter.fill("");

@@ -778,6 +778,8 @@ function MappingComparePage(props: ComparePageProps) {
     );
   };
 
+  const ResultsControls = mode === "frameworks" ? "details" : "div";
+
   const singleMappingSource = mappingSourceOptions.length === 1
     ? mappingSourceOptions[0]
     : null;
@@ -824,6 +826,11 @@ function MappingComparePage(props: ComparePageProps) {
           </details>
         </>
       ) : <CompareModeTabs mode={mode} onChange={changeMode} showOutcomes={false} />}
+
+      {mode === "frameworks" && scopeComplete && state.compareRun !== "true" ? (
+        <Button type="button" variant="primary" disabled={!comparisonReady}
+          onClick={() => patchCompare({ compareRun: "true" })}>Compare frameworks</Button>
+      ) : null}
 
       {wrongScope ? (
         <section className="notice" role="status">
@@ -998,6 +1005,8 @@ function MappingComparePage(props: ComparePageProps) {
               {requestedPair?.scope === "implementation" ? (
                 <p className="notice">Published component-support mappings, not framework equivalence.</p>
               ) : null}
+              <ResultsControls className={mode === "frameworks" ? "compare-secondary-controls" : undefined}>
+                {mode === "frameworks" ? <summary>Filters and exports</summary> : null}
               <div className="compare-answer">
                 <div className="compare-answer-count">
                   <p aria-live="polite" className="compare-mapping-total" role="status">
@@ -1113,6 +1122,7 @@ function MappingComparePage(props: ComparePageProps) {
                   </Accordion.Content>
                 </Accordion.Item>
               </Accordion.Root>
+              </ResultsControls>
 
               {visibleAggregatedRows.length ? (
                 <>
@@ -1144,6 +1154,13 @@ function MappingComparePage(props: ComparePageProps) {
                                 onOpenNode={onOpenNode}
                                 row={row}
                               /> : <p>No documented reference in this crosswalk.</p>}
+                              {row.targets?.length ? <p className="compare-row-source">Source: {[...new Set<string>(
+                                row.targets.flatMap((target: any) => (target.source_refs || []).map((reference: any) => {
+                                  const source = bundle.runtime.getSource(reference.source_id || reference.sourceId);
+                                  const name = reference.source_name || source?.display_name || source?.name || reference.source_id || reference.sourceId;
+                                  return name ? [name, reference.source_version, source?.lifecycle_status === "draft" ? "Draft" : null].filter(Boolean).join(" · ") : "";
+                                })).filter(Boolean),
+                              )].join("; ")}</p> : null}
                               {row.targets?.length ? <LazyEvidenceDetails recordLabel={row.from_item_id} targets={row.targets} /> : null}
                             </td>
                           </tr>

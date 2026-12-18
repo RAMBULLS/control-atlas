@@ -59,3 +59,21 @@ test('measured orbital packing keeps each real term inside the field without ove
   }
  }
 });
+
+test('the initial full-width constellation gives real publications hierarchy without duplicate labels or V-ID dominance', async () => {
+  const { packEntranceTerms } = await import('../src/shared/library-entrance.mjs');
+  const ids = ['nist-800-53','disa-stig','fedramp-2026','nist-zt','cmmc-2','mitre-attack','nist-800-37','cui-policy'];
+  const publications = ids.map(id => ({ id, name: id }));
+  const documents = publications.map((catalog, i) => ({ ...record(i === 0 ? 'AC-2' : 'V-' + i, catalog.id), taxonomy_tags: [{ id:'program:cmmc', label:'CMMC' }] }));
+  const projection = buildLibraryEntrance(documents, publications);
+  const placed = packEntranceTerms(projection.terms, 0, 1200, 350);
+  const hero = placed.find(term => term.identity === 'publication:nist-800-53');
+  assert.ok(hero);
+  assert.equal(hero.label, 'NIST 800-53');
+  assert.equal(hero.fontSize, 60);
+  assert.ok(placed.filter(term => term.category === 'publication').length >= 4);
+  assert.ok(placed.filter(term => term.category === 'item').length <= 1);
+  const labels = placed.map(term => term.label.toLowerCase().replace(/[^a-z0-9]/g,''));
+  assert.equal(new Set(labels).size, labels.length);
+  assert.equal(projection.terms.filter(term => term.category === 'item').length, ids.length);
+});

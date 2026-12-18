@@ -1,3 +1,4 @@
+import { resourceCategoryId } from "./resourcesDirectory.mjs";
 import type { AppView } from "./viewState";
 import {
   isKnownBuildDocument,
@@ -188,7 +189,7 @@ const LEARN_PARAMS = new Set(["pattern"]);
 const BUILD_PARAMS = new Set(["templateType", "framework", "format", "environment", "baseline", "controlFamily", "category", "q"]);
 const SOURCE_PARAMS = new Set(["layer", "q", "source", "publisher", "provenance", "eligibility", "lifecycle", "access"]);
 const SOURCE_LAYERS = new Set(["all", "publication", "policy", "connection", "ingestion", "organization"]);
-const RESOURCE_PARAMS = new Set(["q", "resourceType", "collection", "owner", "sort", "showAll", "viewMode"]);
+const RESOURCE_PARAMS = new Set(["category", "q", "resourceType", "collection", "owner", "sort", "showAll", "viewMode"]);
 const RETIRED_PARAMS = new Set(["q"]);
 
 function normalizedPath(input: string): { path: string; params: URLSearchParams } {
@@ -203,6 +204,10 @@ function permittedParams(params: URLSearchParams, permitted: Set<string>): { par
   let discarded = false;
   for (const [key, value] of params) {
     if (!permitted.has(key) || value.length > (key === "atlasPins" ? 1800 : 240)) {
+      discarded = true;
+      continue;
+    }
+    if (key === "category" && permitted === RESOURCE_PARAMS && !resourceCategoryId(value)) {
       discarded = true;
       continue;
     }
@@ -299,6 +304,14 @@ function resolvePublicNameAlias(path: string): string {
 
 export function canonicalizeHashLocation(input: string): CanonicalRoute {
   const { path: initialPath, params: incoming } = normalizedPath(input);
+  // Validate the encoded path without replacing it. Identity parsing below still
+  // decodes each original segment exactly once, including literal percent signs.
+  try {
+    decodeURIComponent(initialPath);
+  } catch {
+    return { canonicalPath: "/not-found", requiresReplace: true,
+      recoveryMessage: "This link contains an unreadable identifier. Search the Library or return Home." };
+  }
   let path = resolvePublicNameAlias(initialPath);
   let params = incoming;
   let discarded = false;
@@ -434,7 +447,7 @@ export function canonicalizeHashLocation(input: string): CanonicalRoute {
   if (path === "/guides") permitted = LEARN_PARAMS;
   if (path === "/build" || /^\/build\/(?:tasks(?:\/[^/]+)?|documents(?:\/[^/]+)?)$/.test(path)) permitted = BUILD_PARAMS;
   if (path === "/sources") permitted = SOURCE_PARAMS;
-  if (path === "/pulse") permitted = new Set(["category", "event"]);
+  if (path === "/pulse") permitted = new Set(["category", "event", "page"]);
   if (path === "/retired") permitted = RETIRED_PARAMS;
   if (permitted) {
     const result = permittedParams(params, permitted);

@@ -38,6 +38,7 @@ const SHARED_STYLESHEETS = [
 
 /** Route-scoped stylesheets and the page modules allowed to import them. */
 const ROUTE_STYLESHEETS = {
+  "styles/home-entry.css": ["src/ui/pages/HomePage.tsx"],
   "styles/publication-trust.css": ["src/ui/pages/CatalogDetailPage.tsx", "src/ui/pages/SourcesPage.tsx"],
   "styles/atlas-territory.css": ["src/ui/pages/AtlasTerritoryPage.tsx"],
   "styles/resources.css": ["src/ui/pages/CommonsPage.tsx", "src/ui/pages/CommonsDetailPage.tsx"],

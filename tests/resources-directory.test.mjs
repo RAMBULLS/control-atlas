@@ -1,3 +1,4 @@
+import { RESOURCE_CATEGORIES, resourceCategoryFor } from "../src/ui/lib/resourcesDirectory.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -63,4 +64,16 @@ test("contextual recommendations expose derived provenance without structural pa
     assert.equal(recommendation.structural, false);
     assert.equal("parent" in recommendation, false);
   }
+});
+
+test("the six direct resource categories partition every admitted entry without hiding unknown or historical types", () => {
+  assert.deepEqual(RESOURCE_CATEGORIES.map(group => group.label), ['Tools','Communities','Portals & services','Training','Datasets','References & ecosystems']);
+  const ids = new Set(RESOURCE_CATEGORIES.map(group => group.id));
+  assert.ok(resources.every(resource => ids.has(resourceCategoryFor(resource))));
+  assert.equal(resourceCategoryFor({ resourceType: 'restricted_service' }), 'portals');
+  assert.equal(resourceCategoryFor({ resourceType: 'historical_reference' }), 'references');
+  assert.equal(resourceCategoryFor({ resourceType: 'unknown_future_type' }), 'references');
+  const partition = RESOURCE_CATEGORIES.flatMap(group => filterDirectoryResources(resources, { browseCategory: group.id }));
+  assert.equal(partition.length, resources.length);
+  assert.equal(new Set(partition.map(resource => resource.id)).size, resources.length);
 });

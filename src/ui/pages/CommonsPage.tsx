@@ -1,5 +1,6 @@
 import "../../../styles/category-buttons.css";
 import {
+  IconApps, IconTool, IconUsersGroup, IconWorld, IconSchool, IconDatabase, IconBooks,
   IconArrowRight,
   IconFlag,
   IconGitCompare,
@@ -28,6 +29,7 @@ import type { CommonsCollection, CommonsResource } from "../lib/commonsTypes";
 import { resourceAccessLabel, resourceFieldLabel, resourceOriginLabel, resourceTypeLabel } from "../lib/resourceBrands.mjs";
 import { resourceSummaryPresentation } from "../lib/commonsPresentation.mjs";
 import {
+  RESOURCE_CATEGORIES, resourceCategoryFor,
   filterDirectoryResources,
   searchDirectoryResources,
   sortDirectoryResources,
@@ -83,13 +85,15 @@ export function CommonsPage(props: {
       collection: state.collection,
       owner: state.owner,
       resourceType: state.resourceType,
+      browseCategory: state.category,
     });
     return sortDirectoryResources(searchDirectoryResources(eligible, state.query), state.sort);
-  }, [resources, state.collection, state.owner, state.query, state.resourceType, state.sort]);
+  }, [resources, state.collection, state.owner, state.query, state.resourceType, state.category, state.sort]);
 
   const resourceTypes = useMemo(() => unique(resources.map((resource) => resource.resourceType)), [resources]);
   const owners = useMemo(() => unique(resources.map((resource) => resource.publisher)), [resources]);
   const activeFilters = [
+    state.category && { key: "category", label: RESOURCE_CATEGORIES.find(group => group.id === state.category)?.label || state.category },
     state.collection && { key: "collection", label: collections.find((collection) => collection.id === state.collection)?.title || state.collection },
     state.resourceType && { key: "resourceType", label: resourceTypeLabel(state.resourceType) },
     state.owner && { key: "owner", label: state.owner },
@@ -110,6 +114,7 @@ export function CommonsPage(props: {
         id: resource.id,
         query: state.query,
         resourceType: state.resourceType,
+        category: state.category,
         collection: state.collection,
         owner: state.owner,
         sort: state.sort,
@@ -131,7 +136,7 @@ export function CommonsPage(props: {
   const switchView = (viewMode: string) => update({ viewMode: viewMode === "map" ? "map" : "list" });
   const renderFacets = (scope: "desktop" | "mobile") => (
     <div className="workspace-facet-controls" data-facet-set="collection,type,owner">
-      {activeFilters.length ? <button className="workspace-clear-filters" onClick={() => update({ collection: "", owner: "", resourceType: "" })} type="button">Clear all filters</button> : null}
+      {activeFilters.length ? <button className="workspace-clear-filters" onClick={() => update({ category: "", collection: "", owner: "", resourceType: "" })} type="button">Clear all filters</button> : null}
       <CheckboxFacet
         label="Collection"
         onChange={(collection) => update({ collection, showAll: collection ? "true" : state.showAll })}
@@ -186,7 +191,7 @@ export function CommonsPage(props: {
               {filter.label}<IconX aria-hidden="true" size={13} />
             </button>
           ))}
-          <button className="clear-filter-link" onClick={() => update({ collection: "", owner: "", resourceType: "" })} type="button">Clear all</button>
+          <button className="clear-filter-link" onClick={() => update({ category: "", collection: "", owner: "", resourceType: "" })} type="button">Clear all</button>
         </div>
       ) : null}
       compareControl={(
@@ -220,6 +225,13 @@ export function CommonsPage(props: {
           </div>
         </div>
       ) : null}
+      advancedMode="disclosure"
+      entrance={<CategoryButtons label="Resource categories" selected={state.category || (state.resourceType ? resourceCategoryFor({ resourceType: state.resourceType }) : "")} onNavigate={onNavigate}
+        items={[{ value: "", label: "All resources", view: "commons", patch: { ...state, category: "", resourceType: "", showAll: "true" }, icon: <IconApps size={17} aria-hidden="true" /> },
+          ...RESOURCE_CATEGORIES.filter(group => resources.some(resource => resourceCategoryFor(resource) === group.id)).map(group => {
+            const Icon = ({ tool: IconTool, community_forum: IconUsersGroup, portals: IconWorld, training: IconSchool, dataset: IconDatabase, references: IconBooks } as Record<string, typeof IconTool>)[group.id];
+            return { value: group.id, label: group.label, view: "commons" as const, patch: { ...state, category: group.id, resourceType: "", showAll: "true" }, icon: <Icon size={17} aria-hidden="true" />, id: "resource-category-" + group.id };
+          })]} />}
       facetLabel="Resource filters"
 
       onClearQuery={() => {
@@ -254,11 +266,6 @@ export function CommonsPage(props: {
       viewValue={state.viewMode}
     >
       <>
-      <CategoryButtons label="Resource categories" selected={state.resourceType} onNavigate={onNavigate}
-        items={[{ value: "", label: "All", view: "commons", patch: { ...state, resourceType: "", showAll: "true" } },
-          ...resourceTypes.map(resourceType => ({ value: resourceType, label: resourceTypeLabel(resourceType), view: "commons" as const,
-            patch: { ...state, resourceType, showAll: "true" }, icon: <ResourceTypeIcon resourceType={resourceType} size={17} />,
-            id: "resource-category-" + resourceType }))]} />
       <AppLink className="resource-sources-link" onNavigate={onNavigate} view="sources">Sources</AppLink>
       {compareMode && selectedResources.length >= 2 ? (
         <section aria-labelledby="resource-comparison-heading" className="resource-comparison">
@@ -351,6 +358,7 @@ export function CommonsPage(props: {
                         id: resource.id,
                         query: state.query,
                         resourceType: state.resourceType,
+        category: state.category,
                         collection: state.collection,
                         owner: state.owner,
                         sort: state.sort,

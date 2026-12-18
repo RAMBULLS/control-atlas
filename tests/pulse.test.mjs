@@ -334,11 +334,26 @@ test('retained briefing dates and omitted updates derive from the admitted histo
     filename: 'guide-' + i + '.zip', literal_url: 'https://dl.dod.cyber.mil/stigs/zip/guide-' + i + '.zip',
   }));
   const result = build({ disaManifest: { public_inventory: { reconciliation: { dispositions } } } });
-  assert.equal(result.briefing.length, 40);
+  assert.equal(result.briefing.length, 45);
   assert.deepEqual(result.briefing_history, {
     earliest_retained_date: '2026-11-30', latest_retained_date: '2026-11-30',
-    omitted_eligible_updates: 5, complete_publisher_history: false,
+    omitted_eligible_updates: 0, complete_publisher_history: false,
   });
   assert.equal(pulseBriefing([], null).length, 0);
   assert.equal(build().briefing_history.earliest_retained_date, null);
+});
+
+test('reader presentation omissions preserve actual shipped audit events without advertising withdrawn announcements', () => {
+  const item = { ...feature(309, 'Historical Home presentation'), reader_visibility: 'omit' };
+  const presentation = { schema_version: '1.0', features: [item] };
+  const result = build({ presentation, history: merged([[309, '2026-09-25T03:01:00Z']]) });
+  assert.equal(result.events.length, 1);
+  assert.equal(result.events[0].identity.pull_request, 309);
+  assert.equal(result.events[0].date, '2026-09-25');
+  assert.equal(result.briefing.length, 0);
+  assert.equal(result.briefing_history.omitted_eligible_updates, 0);
+  assert.equal(build({ presentation, history: merged([]) }).events.length, 0);
+  assert.throws(() => validatePresentation({ schema_version: '1.0', features: [{ ...item, reader_visibility: 'shipped' }] }), /may only omit/);
+  const current = build({ presentation: { schema_version: '1.0', features: [feature(309, 'Historical Home presentation')] }, history: merged([[309, '2026-09-25T03:01:00Z']]) });
+  assert.equal(current.briefing.length, 1);
 });

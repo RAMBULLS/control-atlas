@@ -32,3 +32,12 @@ export function connectHomeDisclosure(details: HTMLDetailsElement): () => void {
     document.removeEventListener("pointerdown", onPointerDown);
   };
 }
+
+// One in-memory selection per browser history entry, shared by cold and React Home.
+const homeAreaSelections = new Map<number, string>();
+export function selectedHomeArea(navigationKey: number): string {
+  return homeAreaSelections.get(navigationKey) || "";
+}
+export function rememberHomeArea(navigationKey: number, value: string): void {
+  homeAreaSelections.set(navigationKey, value);
+}

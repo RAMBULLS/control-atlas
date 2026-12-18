@@ -1,3 +1,4 @@
+import { resourceCategoryId } from "./resourcesDirectory.mjs";
 import { normalizeResearchState } from "./atlasResearchState";
 import { normalizeJourneyId } from "./atlasJourneyIds";
 import { normalizeContextIds } from "./atlasTerritoryContext";
@@ -75,7 +76,7 @@ function sourceLayerMode(value: unknown): SourceLayerMode {
 
 export type ViewState =
   | { view: "home" }
-  | { view: "pulse"; category: string; event: string }
+  | { view: "pulse"; category: string; event: string; page?: string }
   | {
       view: "atlas-map";
       atlasResearch?: string;
@@ -218,6 +219,7 @@ export type ViewState =
     }
   | {
       view: "commons-detail";
+      category?: string;
       id: string;
       query: string;
       resourceType: string;
@@ -328,7 +330,7 @@ export function parseViewState(search: string): ViewState {
     return { view: "home" };
   }
   if (view === "pulse") {
-    return { view, category: params.get("category") || "", event: params.get("event") || "" };
+    return { view, category: params.get("category") || "", event: params.get("event") || "", page: params.get("page") || "1" };
   }
 
   if (view === "atlas-map") {
@@ -461,7 +463,7 @@ export function parseViewState(search: string): ViewState {
       audience: "",
       accessType: "",
       resourceType: params.get("resourceType") || "",
-      category: "",
+      category: resourceCategoryId(params.get("category") || ""),
       collection: params.get("collection") || "",
       owner: params.get("owner") || "",
       costType: "",
@@ -475,6 +477,7 @@ export function parseViewState(search: string): ViewState {
     return {
       view,
       id: params.get("id") || "",
+      category: resourceCategoryId(params.get("category") || ""),
       query: params.get("q") || params.get("query") || "",
       resourceType: params.get("resourceType") || "",
       collection: params.get("collection") || "",
@@ -534,7 +537,7 @@ export function normalizeViewState(
 
   if (view === "pulse") {
     const incoming = state as Extract<ViewState, { view: "pulse" }>;
-    return { view, category: String(incoming.category || "").slice(0, 240), event: String(incoming.event || "").slice(0, 240) };
+    return { view, category: String(incoming.category || "").slice(0, 240), event: String(incoming.event || "").slice(0, 240), page: String(Math.max(1, Math.floor(Number(incoming.page) || 1))) };
   }
 
   if (view === "atlas-map") {
@@ -659,7 +662,7 @@ export function normalizeViewState(
       audience: "",
       accessType: "",
       resourceType: incoming.resourceType || "",
-      category: "",
+      category: resourceCategoryId(incoming.category || ""),
       collection: incoming.collection || "",
       owner: incoming.owner || "",
       costType: "",
@@ -674,6 +677,7 @@ export function normalizeViewState(
     return {
       view,
       id: incoming.id || "",
+      category: resourceCategoryId(incoming.category || ""),
       query: incoming.query || "",
       resourceType: incoming.resourceType || "",
       collection: incoming.collection || "",
@@ -738,6 +742,7 @@ export function serializeViewState(state: ViewState): string {
     params.set("view", "pulse");
     setIfValue(params, "category", state.category);
     setIfValue(params, "event", state.event);
+    if (state.page && state.page !== "1") setIfValue(params, "page", state.page);
   } else if (state.view === "atlas-map") {
     params.set("view", "atlas-map");
     const research = normalizeResearchState(state);
@@ -851,6 +856,7 @@ export function serializeViewState(state: ViewState): string {
     params.set("view", state.view);
     setIfValue(params, "q", state.query);
     setIfValue(params, "resourceType", state.resourceType);
+    setIfValue(params, "category", state.category || "");
     setIfValue(params, "collection", state.collection);
     setIfValue(params, "owner", state.owner);
     if (state.sort && state.sort !== "relevance") setIfValue(params, "sort", state.sort);
@@ -861,6 +867,7 @@ export function serializeViewState(state: ViewState): string {
     setIfValue(params, "id", state.id);
     setIfValue(params, "q", state.query);
     setIfValue(params, "resourceType", state.resourceType);
+    setIfValue(params, "category", state.category || "");
     setIfValue(params, "collection", state.collection);
     setIfValue(params, "owner", state.owner);
     if (state.sort && state.sort !== "relevance") setIfValue(params, "sort", state.sort);

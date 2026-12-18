@@ -82,7 +82,9 @@ test("record review states cover the required object classes and responsive temp
   assert.match(home, /data-visual-identity="universal-front-door"/);
   // Home destinations are named text with one arrow, the same in the static
   // first paint and React; no per-destination icon set (#283).
-  assert.match(home, /HOME_TOOLS\.map/);
+  // #540 keeps the front-door identity while replacing the former tools band.
+  assert.match(home, /HOME_SURFACE\.map\.areas\.map/);
+  assert.match(home, /HOME_SURFACE\.pulse\.changes\.map/);
   assert.doesNotMatch(home, /DESTINATION_ICONS/);
   assert.match(records, /data-template="E"/);
   assert.match(records, /<RecordPublishedText[\s\S]*claimOrigin={claimOrigin}/);

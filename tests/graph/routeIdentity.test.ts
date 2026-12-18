@@ -500,3 +500,28 @@ test("Pulse orientation is editorial and does not invent a focused subject",()=>
  assert.equal(context?.label,'Pulse');
  assert.equal(context?.scope,'');
 });
+
+test("malformed encoded identities recover at the parse boundary without double decoding valid identifiers", () => {
+  for (const path of ['/build/documents/%', '/build/tasks/%E0%A4%A', '/record/nist-800-53/%', '/record/%FF/AC-2', '/library/publication/%', '/resources/%C0%AF', '/atlas/%', '/compare/%']) {
+    const result = canonicalizeHashLocation(path);
+    assert.equal(result.canonicalPath, '/not-found', path);
+    assert.equal(result.requiresReplace, true);
+    assert.match(result.recoveryMessage, /unreadable identifier/);
+    assert.equal(parseHashLocation(path, '').view, 'not-found');
+  }
+  const literalPercent = parseHashLocation('/record/nist-800-53/AC%252F2', '');
+  assert.equal(literalPercent.view, 'library-detail');
+  if (literalPercent.view === 'library-detail') assert.equal(literalPercent.node, 'nist-800-53:AC%2F2');
+});
+
+test("Resources category survives detail links and old unsupported categories recover", () => {
+  const directory = parseHashLocation('/resources', '?category=portals&q=eMASS');
+  assert.equal(directory.view, 'commons');
+  if (directory.view === 'commons') assert.equal(directory.category, 'portals');
+  const detail = normalizeViewState('commons-detail', { id: 'tool-vulnerator', category: 'tool', query: 'STIG' });
+  const url = serializeHashLocation(detail);
+  assert.match(url, /category=tool/);
+  assert.match(url, /q=STIG/);
+  assert.equal(canonicalizeHashLocation('/resources?category=not-real').canonicalPath, '/resources');
+  assert.match(canonicalizeHashLocation('/resources?category=not-real').recoveryMessage, /unsupported/);
+});

@@ -73,3 +73,20 @@ test("PulseBriefingView discloses the retained history boundary even when a cate
     assert.doesNotMatch(boundary.textContent, /12/);
   }
 });
+
+test("PulseBriefingView retains older categories and expands history through a native restorable link", () => {
+  const rows = Array.from({ length: 45 }, (_, i) => ({ ...mysql, id: 'history-' + i, title: 'Posting ' + i,
+    category: i === 44 ? 'Older category' : 'Databases' }));
+  const first = render({}, { schema_version: '1.0', briefing: rows });
+  assert.equal(first.querySelectorAll('h3').length, 40);
+  assert.ok(first.querySelectorAll('nav[aria-label="Pulse categories"] a').some(link => link.textContent === 'Older category'));
+  const earlier = first.querySelector('nav[aria-label="Pulse history"] a')!;
+  assert.equal(earlier.textContent, 'Show earlier updates');
+  assert.equal(earlier.getAttribute('href'), '#/pulse?page=2');
+  const expanded = render({ page: '2' }, { schema_version: '1.0', briefing: rows });
+  assert.equal(expanded.querySelectorAll('h3').length, 45);
+  assert.equal(expanded.querySelectorAll('nav[aria-label="Pulse history"]').length, 0);
+  const older = render({ category: 'Older category' }, { schema_version: '1.0', briefing: rows });
+  assert.equal(older.querySelector('h3')!.textContent, 'Posting 44');
+  assert.doesNotMatch(older.textContent, /No .* updates in this period/);
+});

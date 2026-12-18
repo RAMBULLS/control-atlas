@@ -160,6 +160,11 @@ test("a topic opens its Atlas journey", async ({ page }) => {
   await page.locator("#workspace [data-home-topics] summary").click();
   await page.getByRole("navigation", { name: "Atlas topics" }).getByRole("link").first().click();
   await expect(page).toHaveURL((url) => url.hash === `#/atlas?atlasJourney=${JOURNEY_IDS[0]}`);
+  await page.goBack();
+  const restoredTopic = page.getByRole("navigation", { name: "Atlas topics" }).getByRole("link").first();
+  await expect(restoredTopic).toBeFocused();
+  await expect(restoredTopic).toBeInViewport();
+  await page.goForward();
   await expect(page.locator(".atl")).toBeVisible({ timeout: 30_000 });
 });
 

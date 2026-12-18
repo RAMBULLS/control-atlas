@@ -88,11 +88,13 @@ test('shell groups tools together and keeps reference pages in overflow', () => 
   assert.match(routeIdentity, /Sources/);
   assert.match(routeIdentity, /About/);
   const staticPrimaryNav = html.match(/<nav aria-label="Primary navigation"[\s\S]*?<\/nav>/)?.[0] || "";
-  assert.match(staticPrimaryNav, /#\/atlas[\s\S]*#\/library[\s\S]*#\/compare[\s\S]*#\/resources[\s\S]*#\/build/);
+  assert.match(staticPrimaryNav, /#\/atlas[\s\S]*#\/library[\s\S]*#\/compare[\s\S]*#\/resources[\s\S]*#\/pulse/);
+  assert.doesNotMatch(staticPrimaryNav, /#\/(?:build|guides)/);
+  assert.match(staticPrimaryNav, /href="#\/"/);
   assert.doesNotMatch(staticPrimaryNav, /#\/start/);
   assert.match(navigation, /PRIMARY_SECTION_LABEL = "Explore"/);
   assert.match(navigation, /UTILITY_SECTION_LABEL = "Reference"/);
-  assert.match(navigation, /PRIMARY_NAV_ITEMS[\s\S]*view: "atlas-map"[\s\S]*view: "search"[\s\S]*view: "matrix"[\s\S]*view: "commons"[\s\S]*TEMPLATES_NAV_ITEM/);
+  assert.match(navigation, /PRIMARY_NAV_ITEMS[\s\S]*view: "home"[\s\S]*view: "atlas-map"[\s\S]*view: "search"[\s\S]*view: "matrix"[\s\S]*view: "commons"[\s\S]*view: "pulse"/);
   assert.doesNotMatch(
     navigation.match(/PRIMARY_NAV_ITEMS:[\s\S]*?\n\];/)?.[0] || "",
     /view: "patterns"/,
@@ -516,7 +518,9 @@ test('result-affecting controls have one visible workbench owner', () => {
   assert.match(compare, /<CompareModeTabs\b/);
   const modeTabs = readFileSync('src/ui/components/CompareModeTabs.tsx', 'utf8');
   assert.match(modeTabs, /className=\{.compare-mode-tabs.*role="tablist"/);
-  assert.match(compare, /<StepIndicator currentStep=\{currentStep\}/);
+  assert.match(compare, /className="compare-pair-selectors"/);
+  assert.match(compare, /<details className="compare-other-outcomes">/);
+  assert.match(compare, /mode !== "frameworks" && !showResults/);
   assert.match(compare, /data-control-results/);
   assert.match(compare, /data-continuous-results/);
   assert.match(compare, /id="compare-results"/);
@@ -579,7 +583,12 @@ test('route interactions keep canonical context and synchronize visible state', 
   assert.doesNotMatch(searchOverlay, /doc\.resourceLane\.replaceAll/);
   assert.doesNotMatch(searchOverlay, />\{doc\.resourceType\}</);
   assert.match(explore, /SITE_COPY\.routes\.library\.purpose/);
-  assert.match(explore, /Browse the Library/);
+  assert.match(explore, /<LibraryEntrance/);
+  assert.match(explore, /libraryEntranceDocuments\(bundle\.runtime\.dataset\.librarySearch\)/);
+  const entrance = readFileSync('src/ui/components/LibraryEntrance.tsx', 'utf8');
+  assert.match(entrance, /aria-label="Publications"/);
+  assert.match(entrance, /data-publication-card=\{catalog\.id\}/);
+  assert.match(entrance, /<CategoryButtons/);
   assert.match(explore, /Nothing matches these filters\./);
   assert.match(explore, /No records found\./);
 });

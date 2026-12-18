@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
+import { summaryRouteIds } from "../tools/build-ui-review-summary.mjs";
 import { classifyChangedPaths } from "../tools/classify-change-scope.mjs";
 import { reviewSelection, reviewSelectionForChangeMap, UI_REVIEW_ROUTES } from "../tools/ui-review-routes.mjs";
 
@@ -127,6 +128,7 @@ test("CI captures both viewports and both page extents, and claims nothing about
 });
 
 test("the concise review set covers both viewports and both extents for its routes", () => {
+  assert.deepEqual(summaryRouteIds(["pulse-databases", "library", "pulse"]), ["library", "pulse", "pulse-databases"]);
   const summary = read("tools/build-ui-review-summary.mjs");
   assert.match(summary, /"desktop-1440", "phone-390"/);
   assert.match(summary, /"viewport", "fullpage"/);
@@ -140,7 +142,7 @@ test("the concise review set covers both viewports and both extents for its rout
 test("the review set falls back to what was captured when no representative route was", async () => {
   // An Atlas-only fix captured atlas-overview and nothing else; the summary was
   // empty and the job failed with nothing for the owner to review (PR 314).
-  const { summaryRouteIds } = await import("../tools/build-ui-review-summary.mjs");
+
   assert.deepEqual(summaryRouteIds(["atlas-overview"]), ["atlas-overview"]);
   assert.deepEqual(summaryRouteIds(["atlas-overview", "home"]), ["home", "atlas-overview"]);
   // When representative routes were captured, they stay the concise set.
@@ -151,7 +153,15 @@ test("the review set falls back to what was captured when no representative rout
   // Home and the Atlas are never dropped for the representative set (PR 316).
   assert.deepEqual(
     summaryRouteIds(["publication-800-53", "library", "home", "sources-publications", "atlas-overview"]),
-    ["home", "atlas-overview", "publication-800-53", "sources-publications"],
+    ["home", "atlas-overview", "library", "publication-800-53", "sources-publications"],
   );
   assert.deepEqual(summaryRouteIds([]), []);
+});
+
+test("Pulse history and the full Library entrance are captured when their actual surfaces change", () => {
+  assert.deepEqual(ids(reviewSelection(['src/ui/pages/PulsePage.tsx'])), ['pulse', 'pulse-databases']);
+  assert.deepEqual(ids(reviewSelection(['src/ui/components/LibraryEntrance.tsx'])), ['library']);
+  assert.equal(UI_REVIEW_ROUTES.find(route => route.id === 'library').path, '/#/library');
+  const summary = read('tools/build-ui-review-summary.mjs');
+  assert.match(summary, /ALWAYS_REVIEWED[^;]*"library"[^;]*"pulse"[^;]*"pulse-databases"/);
 });

@@ -83,7 +83,7 @@
     },
     {
       "path": "src/ui/pages/CommonsPage.tsx",
-      "content_sha256": "54048c3b4bfa732a902fe95f4dea27d14feae8a00be6546fd11bd057d7d54d77",
+      "content_sha256": "0403c03a9036d9b0096ab70e088843cecffc4a5b1a309c6c04a3777a7db888eb",
       "cases": [
         "tests/graph/destinationRendering.test.ts::CommonsPage renders historical tool membership with a native scoped detail destination"
       ]
@@ -104,7 +104,7 @@
     },
     {
       "path": "scripts/lib/pulse.mjs",
-      "content_sha256": "9d7d2b5d3bd0b378498cf42728538dc6efbb267794ea7d9b70be96732b23666c",
+      "content_sha256": "323130b9238d87163fd3c1be05dbde8a4ddb1b0f448bf4f6855f5ba827b91f2a",
       "cases": [
         "tests/pulse.test.mjs::briefing resolves exact benchmark destinations and technology categories"
       ]
@@ -125,7 +125,7 @@
     },
     {
       "path": "src/main.tsx",
-      "content_sha256": "959074c6c664244a82e76df501ce6759c53c64aaad4ca1c1bf42f59521cd625d",
+      "content_sha256": "49190c3436e0886ab5eaecb0c0a4215a2c05809b73b26a1656839ff94751cbef",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_static_entrypoints_keep_native_routes_and_shared_facts"
       ]
@@ -146,7 +146,7 @@
     },
     {
       "path": "src/shared/library-entrance.mjs",
-      "content_sha256": "6c1b9ec2912d95b148b2e80e43fe3ae41a397a745b2c0b9eb9404953464b86dc",
+      "content_sha256": "4e841461bc8e9e788dabd4727961dca2dbebd40ea677d3319b0631aec52a71c3",
       "cases": [
         "tests/library-entrance.test.mjs::measured orbital packing keeps each real term inside the field without overlapping targets"
       ]
@@ -195,14 +195,14 @@
     },
     {
       "path": "src/ui/components/LibraryEntrance.tsx",
-      "content_sha256": "9cde8c3880f320477866a81506571c780fd0c03028a520ed9b0a4065f0371954",
+      "content_sha256": "5d7a365057fdab9a3f71064ae84364fbe9694c32747ea7d9351a16e5b4881312",
       "cases": [
         "tests/graph/destinationRendering.test.ts::LibraryEntrance renders grouped publications and truthful direct destinations without a browser canvas"
       ]
     },
     {
       "path": "src/ui/components/OrbitalContextBar.tsx",
-      "content_sha256": "f5a36efa6e3befeb76b576b4847016fb37f9b1dbaf80d629b90e4c9a6ba0a13a",
+      "content_sha256": "4a9e2082388d71b26f32b14fb2be13cd8a6aee85b1b8c04edc809f9ca13ac0e1",
       "cases": [
         "tests/graph/routeIdentity.test.ts::Pulse orientation is editorial and does not invent a focused subject"
       ]
@@ -216,7 +216,7 @@
     },
     {
       "path": "src/ui/components/ToolRegistryDetail.tsx",
-      "content_sha256": "364536cd101c9bbb9ed16a3d9f52071fccc653e89e85ca3fc6cd8fd5ae5e480a",
+      "content_sha256": "a9d3959a92b9256fa9c58036ea8704ee0adadcce533108fac9e5a8841e8d2306",
       "cases": [
         "tests/graph/destinationRendering.test.ts::ToolRegistryDetail keeps historical and restricted tool provenance separate from verified claims"
       ]
@@ -265,14 +265,14 @@
     },
     {
       "path": "src/ui/lib/routeIdentity.ts",
-      "content_sha256": "fdfaa2401e0e4e3a5c09b0f5376e90653a5b479f26254a35f022ef50c736ec26",
+      "content_sha256": "e4bacabc95b8379d3e9f2f9c7e91d2399fa9adec8b474960c959bccb2e8885a3",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_routes_preserve_scope_and_human_control_of_arrival"
       ]
     },
     {
       "path": "src/ui/lib/routeOrientation.ts",
-      "content_sha256": "fdeeda3969912fbf4de176ce897d05cf9b27d74f380e5c4b3f3391281fb46a41",
+      "content_sha256": "773f8f66c3376088f5e8733e6548fab48d44f54512756ef116a866cf69c2ca91",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_routes_preserve_scope_and_human_control_of_arrival"
       ]
@@ -286,7 +286,7 @@
     },
     {
       "path": "src/ui/lib/viewState.ts",
-      "content_sha256": "e9913cbbe50675b27f503de7d1307e8de4c0d4f7f5b04496efcedfe22ef20687",
+      "content_sha256": "a40696c6f504a74eeed77b30266c4e3f64194b7193302ba3a06e9c3230ec625b",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_routes_preserve_scope_and_human_control_of_arrival"
       ]
@@ -300,49 +300,49 @@
     },
     {
       "path": "src/ui/pages/ComparePage.tsx",
-      "content_sha256": "b56635834d2b6e92924628940960455915339c977cd13552af6d5ded76f946ad",
+      "content_sha256": "f85ff3771c221832d2d8f21ae7e9e300b8a400700bf7acc96081b1edecd31dc6",
       "cases": [
         "tests/graph/destinationRendering.test.ts::ComparePage renders supported default-pair controls without reporting false zeros while data loads"
       ]
     },
     {
       "path": "src/ui/pages/ExplorePage.tsx",
-      "content_sha256": "3e60f6455149f950e8ba96c589c3ba654eab707d910b0bcb8d533e9356e4d874",
+      "content_sha256": "896503453fa816d0dbbcc8af84c40aff271883f5b653c357710a86bc0c6c6d23",
       "cases": [
         "tests/graph/destinationRendering.test.ts::ExplorePage renders a direct complete publication directory and one page search"
       ]
     },
     {
       "path": "src/ui/pages/HomePage.tsx",
-      "content_sha256": "42d994dd4737f969e3ad442c36c94fd812bc91af07bcbca7ab93253a45e06d3b",
+      "content_sha256": "5c9f4909882af1fdb14600f4ddb16b8890572350341139829037c935202f5d97",
       "cases": [
         "tests/graph/destinationRendering.test.ts::HomePage renders the actual Atlas geography with native discovery links and a search form"
       ]
     },
     {
       "path": "src/ui/pages/PulsePage.tsx",
-      "content_sha256": "70d9cd55ca8560bc3b1a5318fc2a0c0203da48c8f4f685652261518c50286bf7",
+      "content_sha256": "4bddf44ca06b28e21e72a2ec1febc445d129e9a6c113f49978fb0264e1d7947c",
       "cases": [
         "tests/graph/pulseRendering.test.ts::PulseBriefingView renders actual publisher posting dates and useful links without processing counts"
       ]
     },
     {
       "path": "src/ui/pages/SourcesPage.tsx",
-      "content_sha256": "2c2e9a415e048921163c5c446da207ed12729cba5ec080a7cda14ac597e53266",
+      "content_sha256": "6e054de38c452e72d9eae0a68ef24d032851862da15b4e97157715d38263bb6b",
       "cases": [
         "tests/graph/destinationRendering.test.ts::SourcesPage renders the actual SP 800-53 publication identity in its register"
       ]
     },
     {
       "path": "styles/category-buttons.css",
-      "content_sha256": "b4b9bba88b282582a72609851894427ccf5b86c15cf9ef6375aac07dd83e7bf1",
+      "content_sha256": "5929064245e78b57c60e67f734520d14bbed02211727524fbd3dbf1e2ce7029b",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_styles_keep_shared_targets_and_orbital_type_without_white_reading_panels"
       ]
     },
     {
       "path": "styles/compare.css",
-      "content_sha256": "66c3577c624affb3ba06fbdbebb5b9cfcf15084e98812ca86a318b50e2524f5a",
+      "content_sha256": "7b87eb21dcaffd573b32c3ef6f084d8f9a66fa72266c7fce72a22a6da896d6ad",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_styles_keep_shared_targets_and_orbital_type_without_white_reading_panels"
       ]
@@ -356,51 +356,114 @@
     },
     {
       "path": "styles/library-entrance.css",
-      "content_sha256": "f8273c42e64d8d2645b3c7636165a993f80770c275c556ed323f3eac6f408596",
+      "content_sha256": "93f5cb8950f4c66fbe965d67550aeb6fc58a18d2067520d2081bc863790e905f",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_styles_keep_shared_targets_and_orbital_type_without_white_reading_panels"
       ]
     },
     {
       "path": "styles/orbital.css",
-      "content_sha256": "4603f7ec1b525bdfce31a4b3289168a60e5c5352927ddacad0fa9357b1bbd60b",
+      "content_sha256": "9d5ae09548d44c7486316b3256f85d5b2428248a847d2370e11771fb442ddcbc",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_styles_keep_shared_targets_and_orbital_type_without_white_reading_panels"
       ]
     },
     {
       "path": "styles/pulse.css",
-      "content_sha256": "8b206ca4848bdc26a9becfe240a9879d24bf0e033143f32ab055866f73ce764b",
+      "content_sha256": "f8f7f5b45e306725787693a53819bd39b0c3b29fff5801af143c5bee0e149800",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_styles_keep_shared_targets_and_orbital_type_without_white_reading_panels"
       ]
     },
     {
       "path": "vite.config.ts",
-      "content_sha256": "da9ed28798eedabeccc04549242ce35069d42d5e4796230e6a5ac603798ca7b6",
+      "content_sha256": "a7a2f6973c6f6068cef7f00b85671dc30bfdc1ed488f6f80f5d4472e24ecee95",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_static_entrypoints_keep_native_routes_and_shared_facts"
       ]
     },
     {
       "path": "src/ui/components/WorkspaceTemplate.tsx",
-      "content_sha256": "322896c5ea07f5ebf95d3eccb7f32538afd8fb6cf88c28c7e0743fb9e69adb69",
+      "content_sha256": "ca3c366dea255c642153d091bbca8d01b4e02f743cdd361f7354ae8cdad8b641",
       "cases": [
         "tests/graph/destinationRendering.test.ts::WorkspaceTemplate renders one shared Library heading and keeps the search query and results accessible"
       ]
     },
     {
       "path": ".github/external-methods.json",
-      "content_sha256": "0fde8a61754df0268822552787c782e8e82ec329eea0d0334b1be6fa4e23ba39",
+      "content_sha256": "1b950c54b5d71303b1c8aa65d55bde4384388de3188de83b058eb5d7df554b1e",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_integration_methods_bind_the_actual_artifact_and_native_route_checks"
+      ]
+    },
+    {
+      "path": "config/experience-guardian/route-matrix.json",
+      "content_sha256": "c6c6046d842e94cab274b96591ba33d81e8af1ebd2fcb71956cea0deaf28a60f",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_guardian_includes_the_actual_pulse_route_and_filter_recovery"
+      ]
+    },
+    {
+      "path": "data/pulse-presentation.json",
+      "content_sha256": "ffec4b4ab29739c7be316be37fbde7092c98e5eddeb1c0173a2c6369ff13c852",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_withdrawn_product_announcement_keeps_dates_in_the_derived_audit"
+      ]
+    },
+    {
+      "path": "src/ui/lib/homeDisclosure.ts",
+      "content_sha256": "bcad19d36a9f03d31c896aa134a1102f3f4d6379f561f7ada40cee14029161ca",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_static_entrypoints_keep_native_routes_and_shared_facts"
+      ]
+    },
+    {
+      "path": "src/ui/lib/resourcesDirectory.mjs",
+      "content_sha256": "8881a11874d76dddb4efdc852d502301b1cfbc3ae68cbe37e10d06b108dd98f7",
+      "cases": [
+        "tests/resources-directory.test.mjs::the six direct resource categories partition every admitted entry without hiding unknown or historical types"
+      ]
+    },
+    {
+      "path": "src/ui/lib/searchDestinations.mjs",
+      "content_sha256": "5147839a3ef33117a249405af677fdbf2bb7c5e8342194f1837892f1d3d41d59",
+      "cases": [
+        "tests/library-search-index.test.mjs::CPG and FISMA searches expose supported references without admitting the two unverified stubs"
+      ]
+    },
+    {
+      "path": "styles/library-workspace.css",
+      "content_sha256": "5d971b13b657ebb50ff7c6dd74c2133c4b192ecf448606bed15aef3dc3c25103",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_shared_headers_and_browse_entrances_use_the_actual_orbital_system"
+      ]
+    },
+    {
+      "path": "styles/research.css",
+      "content_sha256": "e899f1791939746b07760fa5d113b3fdc1ee930a6f67561e4f6e352b1fb8f328",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_shared_headers_and_browse_entrances_use_the_actual_orbital_system"
+      ]
+    },
+    {
+      "path": "tools/build-ui-review-summary.mjs",
+      "content_sha256": "20cb214501bd27c850ec135d2175878d11e760d88cf0e55ad0bd766b6cd8e572",
+      "cases": [
+        "tests/ui-review-gate.test.mjs::the concise review set covers both viewports and both extents for its routes"
+      ]
+    },
+    {
+      "path": "tools/ui-review-routes.mjs",
+      "content_sha256": "1d5e745fbdbad5c805cd44bd45fb2e208448280ff5fc6b1142b6c68ebb91e3ef",
+      "cases": [
+        "tests/ui-review-gate.test.mjs::Pulse history and the full Library entrance are captured when their actual surfaces change"
       ]
     }
   ],
   "integrations": [
     {
       "path": "src/ui/pages/CommonsPage.tsx",
-      "content_sha256": "54048c3b4bfa732a902fe95f4dea27d14feae8a00be6546fd11bd057d7d54d77",
+      "content_sha256": "0403c03a9036d9b0096ab70e088843cecffc4a5b1a309c6c04a3777a7db888eb",
       "comparison": {
         "direct_read": {
           "status": "ok",
@@ -510,7 +573,7 @@
     },
     {
       "path": "src/ui/pages/PulsePage.tsx",
-      "content_sha256": "70d9cd55ca8560bc3b1a5318fc2a0c0203da48c8f4f685652261518c50286bf7",
+      "content_sha256": "4bddf44ca06b28e21e72a2ec1febc445d129e9a6c113f49978fb0264e1d7947c",
       "comparison": {
         "direct_read": {
           "status": "ok",

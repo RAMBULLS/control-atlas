@@ -620,17 +620,6 @@ body #app .workspace-result-row:hover {
 #app .workspace-result-bar {
   margin-bottom: 18px;
 }
-#app .workspace-template:has(#library-results) .page-summary {
-  display: none;
-}
-#app .workspace-template:has(#library-results) .page-header {
-  margin: 0;
-  padding: 0;
-  border: none;
-}
-#app .workspace-template:has(#library-results) .page-header h1 {
-  font-size: 28px;
-}
 #app .workspace-template:has(#library-results) .workspace-result-bar {
   margin: 0 0 12px;
   padding: 8px 0;
@@ -666,3 +655,12 @@ body #app .workspace-result-row:hover {
 #root .workspace-search input::-webkit-search-cancel-button {
   display: none;
 }
+
+/* Shared browse entrances span the page; refinements belong to result work. */
+#app .workspace-template:not([data-advanced-mode="visible"]) .workspace-layout { grid-template-columns: minmax(0, 1fr); }
+.workspace-advanced-controls { margin: 4px 0 18px; border-block: 1px solid var(--ca-border-subtle); }
+.workspace-advanced-controls > summary { display: flex; align-items: center; min-height: 44px; padding-block: 8px; cursor: pointer; color: var(--ca-text-muted); }
+.workspace-advanced-controls > summary::before { content: '+'; margin-right: 9px; color: var(--ca-accent); }
+.workspace-advanced-controls[open] > summary::before { content: '−'; }
+.workspace-disclosed-facets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; padding-block: 12px 20px; }
+@media(max-width:63.999rem) { .workspace-disclosed-facets { display: none; } }

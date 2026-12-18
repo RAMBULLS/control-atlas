@@ -122,15 +122,15 @@ test("WS3 Resources shares Template C with real list, map, and comparison modes"
   const heading = page.getByRole("heading", { name: "Resources", exact: true, level: 1 });
   await expect(heading).toHaveCount(1);
   await expect(heading).toBeVisible();
-  const companions = page.getByRole("navigation", { name: "Resource companions" });
-  await expect(companions).toHaveCount(1);
-  const companionLinks = companions.getByRole("link");
-  await expect(companionLinks).toHaveText([
-    "Browse Templates →",
-    "Explore Atlas →",
-  ]);
-  await expect(companionLinks.nth(0)).toHaveAttribute("href", "#/build");
-  await expect(companionLinks.nth(1)).toHaveAttribute("href", "#/atlas");
+  const categories = workspace.getByRole('navigation', { name: 'Resource categories' });
+  await expect(categories.getByRole('link')).toHaveText(['All resources','Tools','Communities','Portals & services','Training','Datasets','References & ecosystems']);
+  await expect(categories.getByRole('link')).toHaveCount(7);
+  await expect(categories.getByRole('link').first()).toHaveAttribute('aria-current', 'page');
+  await expect(categories.locator('a svg')).toHaveCount(7);
+  await expect(categories.locator('[role="img"]')).toHaveCount(0);
+  await expect(workspace.locator('.workspace-advanced-controls')).not.toHaveAttribute('open', '');
+  await expect(workspace.locator('.workspace-result-row--resource').first()).toBeVisible();
+  await workspace.locator('.workspace-advanced-controls > summary').click();
   // #540 exposes every resource immediately and offers native category filters.
   await expect(workspace.locator('[data-browse-state="resources"]')).toHaveCount(0);
   const rail = workspace.getByRole("complementary", { name: "Resource filters" });
@@ -140,17 +140,16 @@ test("WS3 Resources shares Template C with real list, map, and comparison modes"
   await expect(workspace.locator('.resource-sources-link')).toHaveAttribute('href', '#/sources');
   await expect(workspace.getByRole("heading", { name: "Contribute", level: 2 })).toBeVisible();
   await expect(workspace.locator(".page-header").getByRole("link", { name: "Submit resource" })).toHaveCount(0);
-  const categories = workspace.getByRole('navigation', { name: 'Resource categories' });
   await expect(categories).toBeVisible();
-  const all = categories.getByRole('link', { name: 'All', exact: true });
+  const all = categories.getByRole('link', { name: 'All resources', exact: true });
   await expect(all).toHaveAttribute('aria-current', 'page');
   const category = categories.getByRole('link').nth(1);
   await category.click();
   await expect(category).toHaveAttribute('aria-current', 'page');
-  await expect(page).toHaveURL(/resourceType=/);
+  await expect(page).toHaveURL(/category=/);
   await all.click();
   await expect(all).toHaveAttribute('aria-current', 'page');
-  await expect(page).not.toHaveURL(/resourceType=/);
+  await expect(page).not.toHaveURL(/category=/);
   await expect(page.locator('[data-result-bar-order="count,sort,view,compare"]')).toBeVisible();
   await expect(page.locator(".workspace-result-count")).toHaveText(`${resourceCount.toLocaleString("en-US")} results`);
   await expect(page.locator('[data-result-class="resource"]')).toHaveCount(resourceCount);
@@ -197,6 +196,7 @@ test("Resource comparison counts selections and cancel keeps the eMASS search", 
   expect(clear.width).toBeGreaterThanOrEqual(44);
   expect(clear.x + clear.width).toBeLessThanOrEqual(submit.x);
 
+  await page.locator(".workspace-advanced-controls > summary").click();
   await page.getByRole("button", { name: "Compare resources", exact: true }).click();
   const tray = page.getByRole("region", { name: "Resource comparison selection" });
   await expect(tray.getByRole("status")).toHaveText("0 selected");
@@ -289,14 +289,15 @@ test("WS3 Resource detail uses a knowledge-base reading sequence", async ({ page
 
 test("WS3 facets move to a modal sheet below the desktop breakpoint", async ({ page }) => {
   await page.setViewportSize({ width: 820, height: 900 });
-  for (const route of ["/#/library", "/#/resources"]) {
+  for (const route of ["/#/library?q=AC-2", "/#/resources"]) {
     await gotoApp(page, route);
     await waitForAppReady(page, { allowPartial: true });
     await expect(page.locator(".workspace-facet-rail")).toBeHidden();
+    if (route.startsWith("/#/resources")) await page.locator(".workspace-advanced-controls > summary").click();
     await page.getByRole("button", { name: "Filters" }).click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
-    if (route === "/#/library") {
+    if (route.startsWith("/#/library")) {
       const facetControls = dialog.locator('.workspace-facet-controls[data-facet-set="publication,kind,area,asset_class,domain,vendor_brand,program"]');
       await expect(
         facetControls.locator(":scope > .workspace-typeahead > span, :scope > .workspace-checkbox-facet > summary > .workspace-facet-group__label"),

@@ -1,27 +1,27 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import "../../../styles/home-entry.css";
 import { IconSearch } from "@tabler/icons-react";
 import { HOME_SURFACE } from "../../shared/home-surface";
 import { HOME_CONTENT } from "../../shared/home-content.mjs";
 import { AppLink, type AppNavigate } from "../components/AppLink";
-import { connectHomeDisclosure } from "../lib/homeDisclosure";
+import { connectHomeDisclosure, rememberHomeArea, selectedHomeArea } from "../lib/homeDisclosure";
 import { getNavigationKey } from "../lib/routeOrientation";
-const homeSelections = new Map<number, string>();
 export function HomePage({ onNavigate, onOpenSearch }: {
   onNavigate: AppNavigate;
   onOpenSearch: () => void;
 }) {
   const navigationKey = getNavigationKey();
-  const [selection, updateSelection] = useState(() => ({ key: navigationKey, value: homeSelections.get(navigationKey) || "" }));
-  const selected = selection.key === navigationKey ? selection.value : homeSelections.get(navigationKey) || "";
+  const [selection, updateSelection] = useState(() => ({ key: navigationKey, value: selectedHomeArea(navigationKey) }));
+  const selected = selection.key === navigationKey ? selection.value : selectedHomeArea(navigationKey);
   const setSelected = (value: string) => {
-    homeSelections.set(navigationKey, value);
+    rememberHomeArea(navigationKey, value);
     updateSelection({ key: navigationKey, value });
   };
   const topicsRef = useRef<HTMLDetailsElement>(null);
   useEffect(() => topicsRef.current ? connectHomeDisclosure(topicsRef.current) : undefined, []);
   const area = HOME_SURFACE.map.areas.find(item => item.id === selected);
   const name = area?.name.lines.join(" ");
-  return <section className="home-entry home-curated" aria-labelledby="home-title">
+  return <section className="home-entry home-curated" data-visual-identity="universal-front-door" aria-labelledby="home-title">
     <div className="home-wrap">
       <div className="home-heading">
         <h1 id="home-title">{HOME_CONTENT.headlineLead} <span>{HOME_CONTENT.headlineSignal}</span></h1>
@@ -41,7 +41,7 @@ export function HomePage({ onNavigate, onOpenSearch }: {
             <IconSearch size={20} aria-hidden="true" /><input
               aria-label="Search Control Atlas"
               name="query"
-              placeholder="Search by ID, title or technology"
+              placeholder="ID, title or technology"
               type="search" /><button type="submit">Search</button>
           </form>
           <div className="examples">Try <AppLink onNavigate={onNavigate} view="search" patch={{ query: "AC-2" }}>AC-2</AppLink><AppLink onNavigate={onNavigate} view="search" patch={{ query: "MySQL" }}>MySQL</AppLink><AppLink onNavigate={onNavigate} view="commons" patch={{ query: "STIG" }}>STIG tools</AppLink></div>

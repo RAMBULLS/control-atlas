@@ -848,7 +848,7 @@ export function SourcesPage(props: {
         <p className="source-register-boundary source-register-boundary--count">
           {registerView === "all"
             ? `${registerRows.length.toLocaleString()} publications and policy documents.`
-            : `${publicationCount.toLocaleString()} publications.`}
+            : `${viewCounts.publication.toLocaleString()} publications.`}
         </p>
       )}
 
@@ -857,10 +857,10 @@ export function SourcesPage(props: {
           All sources<small>{registerRows.length.toLocaleString()}</small>
         </button>
         <button aria-pressed={registerView === "publication"} onClick={() => switchView("publication")} type="button">
-          Publications<small>{publicationCount.toLocaleString()}</small>
+          Publications<small>{viewCounts.publication.toLocaleString()}</small>
         </button>
         <button aria-pressed={registerView === "policy"} onClick={() => switchView("policy")} type="button">
-          Policy &amp; directives<small>{policyCount.toLocaleString()}</small>
+          Policy &amp; directives<small>{viewCounts.policy.toLocaleString()}</small>
         </button>
       </nav>
 

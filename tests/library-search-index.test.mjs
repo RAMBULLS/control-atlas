@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import { createFederalGraphRuntime } from "../src/app/runtime.mjs";
-import { publicationSearchDestination, searchPublicationDestinations } from "../src/ui/lib/searchDestinations.mjs";
+import { matchingLibraryReferenceDestinations, publicationSearchDestination, searchPublicationDestinations } from "../src/ui/lib/searchDestinations.mjs";
 
 function indexedRuntime() {
   const search = JSON.parse(readFileSync("data/generated/library-search.json", "utf8")).library_search;
@@ -185,4 +185,16 @@ test("named Library destinations link only to verified records and publication s
   });
   assert.deepEqual(searchPublicationDestinations("Windows Server 2022", catalogs), []);
   assert.deepEqual(searchPublicationDestinations("CMMC Level 2", catalogs), []);
+});
+
+test("CPG and FISMA searches expose supported references without admitting the two unverified stubs", () => {
+  const catalogues = [{ id: 'fips-199', name: 'FIPS 199' }, { id: 'nist-800-53b', name: 'SP 800-53B' }, { id: 'fisma-reference', name: 'Unverified interpretation' }];
+  const fisma = searchPublicationDestinations('FISMA', catalogues);
+  assert.deepEqual(fisma.map(row => row.id), ['fips-199', 'nist-800-53b']);
+  assert.ok(fisma.every(row => !row.recordId && !row.family && !row.query));
+  const cisa = { name: 'CISA Cross-Sector Cybersecurity Performance Goals (CPGs)', href: 'https://www.cisa.gov/cross-sector-cybersecurity-performance-goals' };
+  assert.deepEqual(matchingLibraryReferenceDestinations('CISA CPG', [cisa]), [cisa]);
+  assert.deepEqual(matchingLibraryReferenceDestinations('CPGs', [cisa]), [cisa]);
+  assert.deepEqual(matchingLibraryReferenceDestinations('unrelated', [cisa]), []);
+  assert.deepEqual(searchPublicationDestinations('CISA CPG', [{ id: 'cisa-cpg', name: 'Unverified summary' }]), []);
 });

@@ -44,7 +44,8 @@
     "commons-detail",
     "about",
     "retired",
-    "not-found"
+    "not-found",
+    "pulse"
   ],
   "states": [
     { "id": "home", "route": "home", "path": "/#/", "layoutFamily": "shell-landing", "viewports": ["desktop", "mobile"], "breakpointSample": [320, 375, 390, 768, 1024, 1440], "keyboardContract": "route-standard", "recoveryContract": "route-reload-equivalent", "expectedIdentity": "universal-front-door", "primaryJourney": "Understand the product and begin one search." },
@@ -78,6 +79,9 @@
     { "id": "about", "route": "about", "path": "/#/about", "layoutFamily": "editorial", "viewports": ["desktop", "mobile"], "keyboardContract": "editorial-standard", "recoveryContract": "editorial-recovery", "primaryJourney": "Understand product scope, limits, attribution, and contribution paths." },
     { "id": "retired", "route": "retired", "path": "/#/retired?q=AC-2%20(1)", "layoutFamily": "editorial", "viewports": ["desktop", "mobile"], "keyboardContract": "editorial-standard", "recoveryContract": "editorial-recovery", "scenario": "retired", "primaryJourney": "Replace a retired identifier with a current destination." },
     { "id": "not-found", "route": "not-found", "path": "/#/not-a-real-page", "layoutFamily": "editorial", "viewports": ["desktop", "mobile"], "keyboardContract": "editorial-standard", "recoveryContract": "editorial-recovery", "scenario": "not-found", "primaryJourney": "Return to Home or Library from an invalid route." },
-    { "id": "loading", "route": "home", "path": "/#/library?q=access", "layoutFamily": "shell-landing", "viewports": ["desktop", "mobile"], "keyboardContract": "route-standard", "recoveryContract": "route-reload-equivalent", "scenario": "loading", "primaryJourney": "See honest pending feedback without a premature retry action." }
+    { "id": "loading", "route": "home", "path": "/#/library?q=access", "layoutFamily": "shell-landing", "viewports": ["desktop", "mobile"], "keyboardContract": "route-standard", "recoveryContract": "route-reload-equivalent", "scenario": "loading", "primaryJourney": "See honest pending feedback without a premature retry action." },
+    {"id": "pulse", "route": "pulse", "path": "/#/pulse", "layoutFamily": "editorial", "viewports": ["desktop", "mobile"], "keyboardContract": "editorial-standard", "recoveryContract": "browse-recovery", "primaryJourney": "Read dated publisher postings and open their actual material."},
+    {"id": "pulse-databases", "route": "pulse", "path": "/#/pulse?category=Databases", "layoutFamily": "editorial", "viewports": ["desktop", "mobile"], "keyboardContract": "editorial-standard", "recoveryContract": "browse-recovery", "primaryJourney": "Keep the database news scope across its benchmark destination and Back."},
+    {"id": "pulse-empty", "route": "pulse", "path": "/#/pulse?category=not-a-category", "layoutFamily": "editorial", "viewports": ["desktop", "mobile"], "keyboardContract": "editorial-standard", "recoveryContract": "browse-recovery", "primaryJourney": "Recover from an unmatched category without substituting another publication."}
   ]
 }

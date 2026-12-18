@@ -21,6 +21,8 @@ import { classifyChangedPaths } from "./classify-change-scope.mjs";
  * Paths are the real hash routes the site ships.
  */
 export const UI_REVIEW_ROUTES = [
+  { id: "pulse", path: "/#/pulse", title: "Pulse", owners: ["src/ui/pages/PulsePage.tsx", "styles/pulse.css"] },
+  { id: "pulse-databases", path: "/#/pulse?category=Databases", title: "Pulse database postings", owners: ["src/ui/pages/PulsePage.tsx", "styles/pulse.css"] },
   {
     id: "home",
     path: "/#/",
@@ -49,7 +51,7 @@ export const UI_REVIEW_ROUTES = [
     id: "library",
     path: "/#/library",
     title: "Library",
-    owners: ["src/ui/pages/ExplorePage.tsx", "styles/library-workspace.css"],
+    owners: ["src/ui/pages/ExplorePage.tsx", "src/ui/components/LibraryEntrance.tsx", "styles/library-entrance.css", "styles/library-workspace.css"],
   },
   {
     id: "record-control",

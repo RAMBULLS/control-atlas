@@ -21,7 +21,7 @@ export function ToolRegistryDetail({ resource, state, onNavigate }: {
     <AppLink
       onNavigate={onNavigate}
       view="commons"
-      patch={{ query: state.query, collection: state.collection, owner: state.owner, resourceType: state.resourceType, showAll: "true" }}>Back to Resources</AppLink>
+      patch={{ category: state.category || "", query: state.query, collection: state.collection, owner: state.owner, resourceType: state.resourceType, showAll: "true" }}>Back to Resources</AppLink>
     <MissionPageHeader primary title={resource.name} summary={resource.summary} />
     <p>{resource.publisher} · {tool.statusLabel}</p>
     <div className="card-actions"><a href={resource.canonicalUrl}>Open project ↗</a>{resource.repositoryUrl && resource.repositoryUrl !== resource.canonicalUrl ? <a href={resource.repositoryUrl}>Source repository ↗</a> : null}</div>

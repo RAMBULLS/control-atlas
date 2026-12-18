@@ -14,7 +14,7 @@ test('cold and hydrated destination copy share the exact approved title and acti
   expect(SITE_COPY.routes.resources.purpose).toBe('Find tools, official sites and practitioner communities.');
   expect(SITE_COPY.routes.sources.purpose).toBe('Browse the original publications and source files.');
 });
-for (const width of [320, 1440]) test(`primary destinations keep shared headers and six native navigation links at ${width}px`, async ({ page }) => {
+for (const width of [320, 390, 768, 1058, 1280, 1440]) test(`primary destinations keep shared headers and six native navigation links at ${width}px`, async ({ page }) => {
   await page.setViewportSize({ width, height: 900 });
   for (const [key, path] of destinations) {
     await gotoApp(page, '/#' + path);
@@ -23,6 +23,14 @@ for (const width of [320, 1440]) test(`primary destinations keep shared headers 
     await expect(page.getByRole('heading', { level: 1, name: SITE_COPY.routes[key].title, exact: true })).toBeVisible({ timeout: 30000 });
     const summaries = page.locator('[data-route-primary-header] .page-summary');
     await expect(summaries.filter({ hasText: SITE_COPY.routes[key].purpose }).first()).toBeVisible();
+    const typography = await page.locator('[data-route-primary-header] h1').evaluate(element => ({
+      family: globalThis.getComputedStyle(element).fontFamily,
+      left: element.getBoundingClientRect().left,
+      width: element.getBoundingClientRect().width,
+    }));
+    expect(typography.family).toMatch(/Oswald|ca-font-display/);
+    expect(typography.left).toBeGreaterThan(0);
+    expect(typography.left + typography.width).toBeLessThanOrEqual(width);
     const nav = page.getByRole('navigation', { name: 'Primary navigation', exact: true });
     for (const label of ['Home', 'Atlas', 'Library', 'Compare', 'Resources', 'Pulse']) {
       const link = nav.getByRole('link', { name: label, exact: true });

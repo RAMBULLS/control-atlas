@@ -664,6 +664,10 @@ export function ExplorePage(props: {
         </div>
         );
       })() : null}
+      entrance={<LibraryEntrance catalogs={directoryCatalogs.filter((catalog: any) => !state.area || areaPresentationForCatalog(catalog.id)?.id === state.area)} projection={state.area ? null : entranceProjection}
+        state={state} references={referenceResources} category={state.collection} hidden={Boolean(queryDraft.trim() || state.filter || state.kind || state.publisher || state.tags.length || connectedOnly)}
+        onNavigate={onNavigate} />}
+      advancedMode={Boolean(queryDraft.trim() || state.filter || state.kind || state.publisher || state.tags.length || connectedOnly || state.area) ? "visible" : "hidden"}
       facetLabel="Library filters"
       onClearQuery={() => {
         setQueryDraft("");
@@ -729,9 +733,6 @@ export function ExplorePage(props: {
           ))}
         </nav>
       ) : null}
-      <LibraryEntrance catalogs={directoryCatalogs.filter((catalog: any) => !state.area || areaPresentationForCatalog(catalog.id)?.id === state.area)} projection={state.area ? null : entranceProjection}
-        state={state} references={referenceResources} category={state.collection} hidden={Boolean(queryDraft.trim() || state.filter || state.kind || state.publisher || state.tags.length || connectedOnly)}
-        onNavigate={onNavigate} />
       {!searchStarted || state.collection === "references" ? null : state.viewMode === "map" ? (
         <LibraryAtlasMap
           description={rows.length > mapItems.length

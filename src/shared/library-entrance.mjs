@@ -1,3 +1,12 @@
+// Initial editorial anchors are real eligible destinations, never a cap on the pool.
+const ENTRANCE_LABELS = {
+  'nist-800-53': 'NIST 800-53', 'disa-stig': 'STIGs', 'fedramp-2026': 'FedRAMP',
+  'nist-zt': 'Zero Trust', 'cmmc-2': 'CMMC', 'mitre-attack': 'MITRE ATT&CK',
+  'nist-800-37': 'RMF', 'cui-policy': 'CUI', 'csf-2': 'CSF 2.0',
+};
+const INITIAL_ANCHORS = ['publication:nist-800-53', 'publication:disa-stig', 'publication:fedramp-2026',
+  'publication:nist-zt', 'item:nist-800-53:AC-2', 'publication:cmmc-2',
+  'publication:mitre-attack', 'publication:nist-800-37', 'publication:cui-policy'];
 export const LIBRARY_COLLECTIONS = [
   { id: 'configuration', name: 'STIGs & SRGs', heading: 'Configuration guidance', ids: ['disa-stig', 'disa-srg', 'disa-cci'] },
   { id: 'controls', name: 'Controls', heading: 'Controls & secure development', ids: ['nist-800-53', 'nist-800-171', 'nist-800-172', 'nist-ssdf', 'nist-critical-software', 'nist-800-171-rev2'] },
@@ -37,7 +46,7 @@ export function buildLibraryEntrance(documents, catalogs, taxonomy = new Map()) 
     if (!d.catalog_id || !names.has(d.catalog_id))
       continue;
     const publication = names.get(d.catalog_id);
-    add('publication:' + d.catalog_id, publication, 'publication', 'catalog-detail', { catalog: d.catalog_id }, d, publication);
+    add('publication:' + d.catalog_id, ENTRANCE_LABELS[d.catalog_id] || publication, 'publication', 'catalog-detail', { catalog: d.catalog_id }, d, publication);
     if (d.control_family)
       add('family:' + d.catalog_id + ':' + d.control_family, d.control_family, 'family', 'search', { query: d.control_family, filter: d.catalog_id }, d, d.control_family + ' in ' + publication);
     for (const tag of d.taxonomy_tags || []) {
@@ -50,9 +59,14 @@ export function buildLibraryEntrance(documents, catalogs, taxonomy = new Map()) 
   }
   return { schema_version: 1, terms: [...candidates.values()].map(({ records, ...e }) => ({ ...e, count: records.size, weight: Math.min(1.35, .85 + Math.log2(records.size + 1) / 28) })) };
 }
-export function entranceCapacity(width, height) { const columns = Math.max(1, Math.floor(width / (width < 600 ? 145 : 190))), rows = Math.max(1, Math.floor((height - 50) / 76)); return { columns, rows, limit: columns * rows }; }
+export function entranceCapacity(width, height) {
+  const columns = Math.max(1, Math.floor(width / (width < 600 ? 110 : 220)));
+  const rows = Math.max(1, Math.floor((height - 48) / (width < 600 ? 58 : 90)));
+  return { columns, rows, limit: Math.min(12, columns * rows) };
+}
 export function selectEntranceTerms(terms, turn = 0, limit = terms.length) {
-  const groups = ['publication', 'technology', 'topic', 'family', 'item'].map(c => terms.filter(t => t.category === c)), chosen = [];
+  const groups = ['publication', 'technology', 'topic', 'family', 'item'].map(c => terms.filter(t => t.category === c));
+  const chosen = turn === 0 ? INITIAL_ANCHORS.map(id => terms.find(term => term.identity === id)).filter(Boolean).slice(0, limit) : [];
   for (let slot = 0;chosen.length < Math.min(limit, terms.length) && slot < limit;slot++)
     for (const group of groups) {
       if (!group.length || chosen.length >= limit)
@@ -69,11 +83,16 @@ export function packEntranceTerms(terms, turn, width, height, measure = (label, 
     return [];
   const capacity = entranceCapacity(width, height), candidates = selectEntranceTerms(terms, turn, capacity.limit * 5), placed = [];
   const availableHeight = height - 48, margin = 8;
+  const visibleLabels = new Set();
   for (let i = 0;i < candidates.length;i++) {
     const term = candidates[i];
     const label = String(term.label).replace(/ Security Technical Implementation Guide$| Security Requirements Guide$/i, '');
-    const size = Math.round((width < 600 ? 20 : 27) * (term.category === 'publication' ? 1.2 : term.category === 'item' ? .94 : 1) * term.weight);
-    const maxWidth = Math.min(width < 600 ? width * .48 : width * .32, 310), natural = measure(label, size);
+    const identityLabel = label.toLowerCase().replace(/[^a-z0-9]/g, '');
+    if (visibleLabels.has(identityLabel) || (term.category === 'item' && placed.some(item => item.category === 'item'))) continue;
+    const hero = term.identity === 'publication:nist-800-53';
+    const size = width < 600 ? (hero ? 32 : term.category === 'publication' ? 23 : 19)
+      : hero ? 60 : term.category === 'publication' ? 35 : term.category === 'item' ? 23 : 26;
+    const maxWidth = Math.min(width < 600 ? width * (hero ? .64 : .48) : width * (hero ? .44 : .3), hero ? 520 : 310), natural = measure(label, size);
     const lines = Math.ceil(natural / Math.max(1, maxWidth - 16));
     const w = Math.min(maxWidth, Math.max(66, natural + 20)), h = Math.max(44, Math.min(3, lines) * size * 1.12 + 12);
     if (lines > 3 || w > width - margin * 2 || h > availableHeight - margin * 2)
@@ -86,6 +105,7 @@ export function packEntranceTerms(terms, turn, width, height, measure = (label, 
       if (placed.some(p => x < p.x + p.w + 10 && x + w + 10 > p.x && y < p.y + p.h + 8 && y + h + 8 > p.y))
         continue;
       placed.push({ ...term, label, ...box, fontSize: size });
+      visibleLabels.add(identityLabel);
       break;
     }
     if (placed.length >= capacity.limit)

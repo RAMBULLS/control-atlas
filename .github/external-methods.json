@@ -42,11 +42,11 @@
         "evidence": [
           {
             "path": "tests/browser-contract.test.mjs",
-            "sha256": "3892ba3393d3212f0c592fcae9f040f72d2257e376969ed824bae511cea6ef64"
+            "sha256": "12e3f918c2c057b96c067e5a8b75df5f5d81e95a46838c431b2013a31a549283"
           },
           {
             "path": "tests/e2e/home-atlas-pulse.spec.mjs",
-            "sha256": "baa6f9e38f319dd29f5ec18fdb07bbf1eb558039a5921878203f353e9c0eccf1"
+            "sha256": "575c28be3acd49f4e3e5efa0d9831087eb1d3a57674e1839d623f93de67b085d"
           }
         ]
       },
@@ -55,11 +55,11 @@
         "evidence": [
           {
             "path": "tests/browser-contract.test.mjs",
-            "sha256": "3892ba3393d3212f0c592fcae9f040f72d2257e376969ed824bae511cea6ef64"
+            "sha256": "12e3f918c2c057b96c067e5a8b75df5f5d81e95a46838c431b2013a31a549283"
           },
           {
             "path": "tests/e2e/home-atlas-pulse.spec.mjs",
-            "sha256": "baa6f9e38f319dd29f5ec18fdb07bbf1eb558039a5921878203f353e9c0eccf1"
+            "sha256": "575c28be3acd49f4e3e5efa0d9831087eb1d3a57674e1839d623f93de67b085d"
           }
         ]
       },
@@ -68,11 +68,11 @@
         "evidence": [
           {
             "path": "tests/browser-contract.test.mjs",
-            "sha256": "3892ba3393d3212f0c592fcae9f040f72d2257e376969ed824bae511cea6ef64"
+            "sha256": "12e3f918c2c057b96c067e5a8b75df5f5d81e95a46838c431b2013a31a549283"
           },
           {
             "path": "tests/e2e/home-atlas-pulse.spec.mjs",
-            "sha256": "baa6f9e38f319dd29f5ec18fdb07bbf1eb558039a5921878203f353e9c0eccf1"
+            "sha256": "575c28be3acd49f4e3e5efa0d9831087eb1d3a57674e1839d623f93de67b085d"
           }
         ]
       }
@@ -80,13 +80,13 @@
     {
       "path": "src/main.tsx",
       "owner": "Rivet",
-      "diffSha256": "77757c8e250fc89fbfd35c0b3f045d07ec69999be284ec9e1d1c19d485dbe4eb",
+      "diffSha256": "0b4a985cbaeb077830aeb3d115cdc282b7d6fbc1623d0fbfceeef9bed84f10bb",
       "directRead": {
         "result": "selected",
         "evidence": [
           {
             "path": "tests/e2e/home-atlas-pulse.spec.mjs",
-            "sha256": "baa6f9e38f319dd29f5ec18fdb07bbf1eb558039a5921878203f353e9c0eccf1"
+            "sha256": "575c28be3acd49f4e3e5efa0d9831087eb1d3a57674e1839d623f93de67b085d"
           }
         ]
       },
@@ -95,7 +95,7 @@
         "evidence": [
           {
             "path": "tests/e2e/home-atlas-pulse.spec.mjs",
-            "sha256": "baa6f9e38f319dd29f5ec18fdb07bbf1eb558039a5921878203f353e9c0eccf1"
+            "sha256": "575c28be3acd49f4e3e5efa0d9831087eb1d3a57674e1839d623f93de67b085d"
           }
         ]
       },
@@ -104,7 +104,7 @@
         "evidence": [
           {
             "path": "tests/e2e/home-atlas-pulse.spec.mjs",
-            "sha256": "baa6f9e38f319dd29f5ec18fdb07bbf1eb558039a5921878203f353e9c0eccf1"
+            "sha256": "575c28be3acd49f4e3e5efa0d9831087eb1d3a57674e1839d623f93de67b085d"
           }
         ]
       }
@@ -118,7 +118,7 @@
         "evidence": [
           {
             "path": "tests/e2e/compare-publication-entrance.spec.mjs",
-            "sha256": "13675407989eaccffc786ff9052d1b05be10bbf0e1a869ea063b16d1efdfbcfd"
+            "sha256": "2606cb3e83975dd927ecda251ab494ff290aa9d242f292d7fb265f3ea1f82247"
           },
           {
             "path": "tests/graph/runtimeLoader.test.ts",
@@ -131,7 +131,7 @@
         "evidence": [
           {
             "path": "tests/e2e/compare-publication-entrance.spec.mjs",
-            "sha256": "13675407989eaccffc786ff9052d1b05be10bbf0e1a869ea063b16d1efdfbcfd"
+            "sha256": "2606cb3e83975dd927ecda251ab494ff290aa9d242f292d7fb265f3ea1f82247"
           },
           {
             "path": "tests/graph/runtimeLoader.test.ts",
@@ -144,7 +144,7 @@
         "evidence": [
           {
             "path": "tests/e2e/compare-publication-entrance.spec.mjs",
-            "sha256": "13675407989eaccffc786ff9052d1b05be10bbf0e1a869ea063b16d1efdfbcfd"
+            "sha256": "2606cb3e83975dd927ecda251ab494ff290aa9d242f292d7fb265f3ea1f82247"
           },
           {
             "path": "tests/graph/runtimeLoader.test.ts",
@@ -156,13 +156,13 @@
     {
       "path": "src/ui/pages/PulsePage.tsx",
       "owner": "Rivet",
-      "diffSha256": "910c905d745ea4c06d009da95847138a8cdb9859127a56a23590fe1c159609f7",
+      "diffSha256": "ca764385fcaee9c3910fd4bf625451d55b4afafc3bbcf70d23c0969e03860fb1",
       "directRead": {
         "result": "selected",
         "evidence": [
           {
             "path": "tests/graph/pulseRendering.test.ts",
-            "sha256": "0705d9265d1538fd086d1459c426d17eee052d7cdd32e70a6ab0ae9068c1a158"
+            "sha256": "04afeb72840d572c98bebfc1302f2e029a4dcbefae5a47751efb2743a146b69d"
           }
         ]
       },
@@ -171,7 +171,7 @@
         "evidence": [
           {
             "path": "tests/graph/pulseRendering.test.ts",
-            "sha256": "0705d9265d1538fd086d1459c426d17eee052d7cdd32e70a6ab0ae9068c1a158"
+            "sha256": "04afeb72840d572c98bebfc1302f2e029a4dcbefae5a47751efb2743a146b69d"
           }
         ]
       },
@@ -180,7 +180,7 @@
         "evidence": [
           {
             "path": "tests/graph/pulseRendering.test.ts",
-            "sha256": "0705d9265d1538fd086d1459c426d17eee052d7cdd32e70a6ab0ae9068c1a158"
+            "sha256": "04afeb72840d572c98bebfc1302f2e029a4dcbefae5a47751efb2743a146b69d"
           }
         ]
       }

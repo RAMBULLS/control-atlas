@@ -113,19 +113,17 @@ test("V1 workflow 07 — compare with a shareable explicit configuration", async
   await expect(page).toHaveURL(/#\/compare\/relationships\?/);
   await expect(page).toHaveURL(/source=nist-800-53/);
   await expect(page).toHaveURL(/target=csf-2/);
+  await page.locator(".compare-other-outcomes summary").click();
   await expect(
     page.getByRole("tab", { name: "Frameworks" }),
   ).toHaveAttribute("aria-selected", "true");
-  await expect(
-    page.getByRole("heading", {
-      level: 2,
-      name: "Choose a framework to compare with",
-    }),
-  ).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "From", exact: true })).toHaveValue("nist-800-53");
+  await expect(page.getByRole("combobox", { name: "To", exact: true })).toHaveValue("csf-2");
   await expect(page.getByText("Crosswalk source", { exact: true })).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Show published mappings" }).click();
+  await page.getByRole("button", { name: "Compare frameworks" }).click();
   await expect(page).toHaveURL(/compareRun=true/);
+  await page.locator(".compare-secondary-controls summary").click();
   await expect(page.locator(".compare-crosswalk-source")).toContainText(
     "NIST CSF 2.0",
     { timeout: 30_000 },
@@ -139,7 +137,7 @@ test("V1 workflow 07 — compare with a shareable explicit configuration", async
   await expect(page.locator("#compare-results")).toHaveCount(0);
   // The target field is a searchable publication picker like step 1, so it
   // shows the publication's name rather than its catalog id.
-  await expect(page.getByRole("combobox", { name: /^Compare with/ })).toHaveValue("NIST CSF 2.0");
+  await expect(page.getByRole("combobox", { name: "To", exact: true })).toHaveValue("csf-2");
   await page.goForward();
   await waitForAppReady(page);
   await expect(

@@ -41,7 +41,9 @@ test("canceling record selection preserves the AC-2 results and global Compare d
   await expect(results).toHaveText(initialCount);
 
   await page.getByRole("navigation", { name: "Primary navigation", exact: true }).getByRole("link", { name: "Compare", exact: true }).click();
-  await expect(page).toHaveURL(/#\/compare$/);
+  await expect(page).toHaveURL(/source=nist-800-171/);
+  await expect(page).toHaveURL(/target=nist-800-53/);
+  await expect(page).toHaveURL(/compareRun=true/);
   await page.goBack();
   await expect(page).toHaveURL(queryUrl);
 
@@ -120,7 +122,8 @@ test("a two-publication selection hands off a complete, runnable comparison", as
   expect(hash).toContain("compareRun=true");
 
   // Lands on real results, not an unconfigured builder.
-  await expect(page.getByText(/published mapping across/i)).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("table", { name: "Published crosswalk mappings" })).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator("thead")).toContainText("Referenced requirements");
   await expect(page.locator("tbody tr")).not.toHaveCount(0);
 });
 

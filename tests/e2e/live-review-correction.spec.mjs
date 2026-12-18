@@ -43,7 +43,7 @@ test("primary clicks expose transition feedback before the route replaces stale 
       globalThis.__transitionProbe.inert = Boolean(root?.querySelector("main[inert]"));
     }, { once: true });
   });
-  await page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Explore", exact: true }).click();
+  await page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Atlas", exact: true }).click();
   await waitForReady(page);
   const probe = await page.evaluate(() => globalThis.__transitionProbe);
   expect(probe.shownAt - probe.clickAt).toBeLessThanOrEqual(100);

@@ -228,11 +228,11 @@ function relationshipEvent(entry, index, isLatest, { publications, relationshipS
 }
 
 export const PRESENTATION_PATH = 'data/pulse-presentation.json';
-const FEATURE_KEYS = ['pull_request', 'title', 'summary', 'destination'];
+const FEATURE_KEYS = ['pull_request', 'title', 'summary', 'destination', 'reader_visibility'];
 const RELEASE_KEYS = ['tag', 'title', 'summary', 'destination'];
 
 /**
- * Presentation text is only words and a destination. Any shipping fact (a date, a commit,
+ * Presentation supplies words, a destination and an optional editorial omission. Any shipping fact (a date, a commit,
  * an issue, a "shipped" flag) is rejected, so authored text can never make an event exist,
  * date it or order it.
  */
@@ -251,6 +251,7 @@ export function validatePresentation(document) {
   (document.features || []).forEach((entry, index) => {
     check(entry, FEATURE_KEYS, `features[${index}]`);
     if (!Number.isSafeInteger(entry.pull_request) || entry.pull_request < 1) problem(`features[${index}]`, 'pull_request must be a pull request number');
+    if (entry.reader_visibility !== undefined && entry.reader_visibility !== 'omit') problem(`features[${index}]`, 'reader_visibility may only omit a reader announcement');
     if (seen.has(`pr-${entry.pull_request}`)) problem(`features[${index}]`, 'duplicate pull request');
     seen.add(`pr-${entry.pull_request}`);
   });
@@ -331,7 +332,7 @@ function productEvents(presentation, history) {
 
 /** Reader news uses publisher posting evidence, not processing counters.
  * The accepted change events stay intact for audit and revision regressions. */
-export function pulseBriefing(events, disaManifest = null, benchmarks = [], limit = PULSE_EVENT_LIMIT) {
+export function pulseBriefing(events, disaManifest = null, benchmarks = [], limit = Infinity) {
   const found = new Map();
   const rows = disaManifest?.public_inventory?.reconciliation?.dispositions || [];
   for (const row of rows) {
@@ -432,8 +433,12 @@ export function buildPulse({ changeLog, baselines, presentation = null, history 
     ids.add(event.id);
   }
   const events = [...found.values()].sort(byRecency).slice(0, PULSE_EVENT_LIMIT);
-  const briefing = pulseBriefing(events, disaManifest, benchmarks);
-  const availableBriefing = pulseBriefing([...found.values()], disaManifest, benchmarks, Infinity);
+  // Editorial omission suppresses a current announcement, never its historical shipping proof.
+  const omittedAnnouncements = new Set((presentation?.features || [])
+    .filter(entry => entry.reader_visibility === 'omit').map(entry => entry.pull_request));
+  const readerVisible = event => !omittedAnnouncements.has(event.identity?.pull_request);
+  const briefing = pulseBriefing([...found.values()].filter(readerVisible), disaManifest, benchmarks);
+  const availableBriefing = briefing;
   const latest = events[0]?.date ?? null;
   const builtOn = utc(dataset.source_data_generated_at)?.slice(0, 10) ?? null;
   const quiet = !latest || (builtOn && daysBetween(latest, builtOn) > PULSE_QUIET_AFTER_DAYS);

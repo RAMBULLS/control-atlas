@@ -79,7 +79,12 @@ export function restoreSavedRouteFocus(): void {
     ? document.getElementById(target.id)
     : [...document.querySelectorAll<HTMLAnchorElement>("a[href]")]
       .filter(link => link.getAttribute("href") === target.href)[target.occurrence ?? 0];
-  if (!element || element.closest("[inert]") || !element.getClientRects().length) return;
+  if (!element || element.closest("[inert]")) return;
+  // A clicked link was visible inside its disclosure. Reopen that same ancestry on Back.
+  for (let ancestor = element.parentElement; ancestor; ancestor = ancestor.parentElement) {
+    if (ancestor instanceof HTMLDetailsElement) ancestor.open = true;
+  }
+  if (!element.getClientRects().length) return;
   const y = scrollPositions.get(key);
   if (y !== undefined) window.scrollTo({ top: y, behavior: "auto" });
   element.focus({ preventScroll: true });

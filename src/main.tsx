@@ -2,11 +2,13 @@ import {
   beginRouteTransition,
   completeRouteTransition,
   requestSearchOverlayOpen,
+  notifyRouteCommitted,
   ROUTE_COMMITTED_EVENT,
   ROUTE_TRANSITION_END_EVENT,
   SEARCH_RESULTS_FOCUS_EVENT,
 } from './shared/navigation-events';
-import { connectHomeDisclosure } from './ui/lib/homeDisclosure';
+import { connectHomeDisclosure, rememberHomeArea } from './ui/lib/homeDisclosure';
+import { getNavigationKey, nextNavigationKey, saveScrollPosition } from './ui/lib/routeOrientation';
 import { waitForStaticRoutePaint } from './shared/route-prefetch.mjs';
 // Orbital Archive No. 01 is the visual authority, not a copied palette. The
 // official release supplies the base recipes, DTCG tokens, and embedded fonts;
@@ -23,7 +25,6 @@ import '../styles/orbital.css';
 // found only after the record script ran, which delayed the record text.
 import '../styles/record-detail.css';
 import '../styles/research.css';
-import '../styles/home-entry.css';
 
 // Anti-framing guard (TRUST-002): GitHub Pages cannot send response headers,
 // so frame-ancestors/X-Frame-Options are unavailable. Break out of hostile
@@ -189,10 +190,21 @@ function observeRouteHydration() {
   }, 15_000);
 }
 
+function rememberStaticHome() {
+  const selected = rootElement.querySelector<HTMLElement>('[data-static-home] [data-home-area][aria-pressed="true"]');
+  rememberHomeArea(getNavigationKey(), selected?.dataset.homeArea || '');
+}
+
 function navigateFromStaticHome(target: string) {
   if (!beginRouteTransition("Opening Control Atlas", target)) return;
   if (window.location.hash !== target) {
-    window.location.hash = target.slice(1);
+    rememberStaticHome();
+    saveScrollPosition();
+    window.history.pushState(
+      { controlAtlasInternalNavigation: true, caNavKey: nextNavigationKey() },
+      '', target,
+    );
+    notifyRouteCommitted();
   }
   void bootReactApp();
 }
@@ -288,7 +300,14 @@ function syncProgressiveShell() {
   }
 }
 
-function connectStaticHome() {
+async function connectStaticHome() {
+  try {
+    await import('../styles/home-entry.css');
+  } catch {
+    // Preserve usable native search and navigation if only the route stylesheet fails.
+    rootElement.dataset.homeStyleError = 'true';
+  }
+  if (!isHomeHash() || reactBoot) return;
   rootElement.querySelector<HTMLElement>('[data-static-home]')?.removeAttribute('hidden');
   rootElement
     .querySelector<HTMLElement>('[data-skip-workspace]')
@@ -382,6 +401,7 @@ async function bootReactApp() {
 
   window.removeEventListener('keydown', onStaticSearchShortcut);
   const staticHome = rootElement.querySelector<HTMLElement>('[data-static-home]');
+  if (staticHome && isHomeHash()) rememberStaticHome();
   staticHome?.remove();
   // React owns the complete route once it boots. Removing the static Home node
   // atomically prevents its landmark from surviving beside the route landmark.
@@ -550,9 +570,9 @@ async function start() {
   // class="site-header">); every other route boots immediately after the
   // initial paint, same as before.
   if (isHomeHash()) {
-    connectStaticHome();
     window.addEventListener('hashchange', onLocationChange);
     window.addEventListener('popstate', onLocationChange);
+    await connectStaticHome();
     return;
   }
 
@@ -569,9 +589,9 @@ async function start() {
   // the connection. Data and UI then download together behind that stable shell.
   await warmInteractiveRoute();
   if (isHomeHash() && !reactBoot) {
-    connectStaticHome();
     window.addEventListener('hashchange', onLocationChange);
     window.addEventListener('popstate', onLocationChange);
+    await connectStaticHome();
     return;
   }
   void bootReactApp();

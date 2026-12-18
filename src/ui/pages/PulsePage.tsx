@@ -100,7 +100,9 @@ export function PulseBriefingView({ state, onNavigate, data, failed, onRetry }: 
   const events = data?.briefing ?? [];
   const categories = [...new Set(events.map(event => event.category))].sort();
   const matches = events.filter(event => (!state.category || event.category === state.category) && (!state.event || event.id === state.event));
-  const dates = [...new Set(matches.map(event => event.date))];
+  const page = Math.max(1, Math.min(Math.ceil(matches.length / 40) || 1, Number(state.page) || 1));
+  const visible = matches.slice(0, page * 40);
+  const dates = [...new Set(visible.map(event => event.date))];
   return <MissionPage className="pulse-page" maxWidth="workspace">
     <MissionPageHeader primary title="Pulse" summary={SITE_COPY.routes.pulse.purpose} />
     <CategoryButtons
@@ -114,7 +116,7 @@ export function PulseBriefingView({ state, onNavigate, data, failed, onRetry }: 
         : !matches.length ? <section><h2>{state.event ? "This update is not in the retained history" : state.category ? `No ${state.category} updates in this period` : "No updates in this period"}</h2><AppLink onNavigate={onNavigate} view="pulse">Show all updates</AppLink></section>
           : <div className="pulse-dates">{dates.map(day => <section className="pulse-date" key={day} aria-label={dateLabel(day)}>
             <h2><time dateTime={day}>{dateLabel(day)}</time></h2>
-            <ul>{matches.filter(event => event.date === day).map(event => <li key={event.id} id={`pulse-${event.id}`}>
+            <ul>{visible.filter(event => event.date === day).map(event => <li key={event.id} id={`pulse-${event.id}`}>
               <h3>{event.title}</h3>
               {event.summary ? <p>{event.summary}</p> : null}
               <div className="pulse-links">
@@ -128,6 +130,9 @@ export function PulseBriefingView({ state, onNavigate, data, failed, onRetry }: 
               </div>
             </li>)}</ul>
           </section>)}</div>}
+    {visible.length < matches.length ? <nav aria-label="Pulse history" className="pulse-history-navigation">
+      <AppLink key={page} onNavigate={onNavigate} view="pulse" patch={{ category: state.category, page: String(page + 1) }}>Show earlier updates</AppLink>
+    </nav> : null}
     {data?.briefing_history && data.briefing_history.omitted_eligible_updates > 0 ? <p className="pulse-history-boundary">
       Retained updates dated {dateLabel(data.briefing_history.earliest_retained_date!)} to {dateLabel(data.briefing_history.latest_retained_date!)}.
       {" "}<AppLink onNavigate={onNavigate} view="sources">Browse original publications</AppLink>

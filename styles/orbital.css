@@ -689,9 +689,9 @@ body {
   position: absolute;
   left: 0;
   bottom: -1px;
-  width: min(36%, 360px);
-  height: 1px;
-  background: linear-gradient(90deg, var(--ca-accent), transparent);
+  width: 9px;
+  height: 3px;
+  background: var(--ca-accent);
   content: "";
   opacity: 0.85;
 }
@@ -1434,3 +1434,7 @@ details > summary {
 }
 
 .site-header[data-static-header]:is([data-view="home"],[data-view="search"]) .global-search input { display:none; }
+
+/* One Orbital destination header for static and hydrated surfaces. */
+.mission-page-header h1 { font: 500 clamp(36px, 4.2vw, 58px)/1.05 var(--ca-font-display); letter-spacing: -.025em; text-transform: none; }
+.mission-page-header .page-summary { color: var(--ca-text-muted); max-width: 65ch; }

@@ -201,3 +201,7 @@ The existing Pulse producer retains accepted source-change events and their revi
 DISA posting dates and ZIP destinations come from the admitted public inventory reconciliation in the existing artifact manifest. An upload date is labelled posted, not released. Atlas destinations resolve the admitted benchmark title and edition where available, with the relevant publication query as fallback. Product dates come from reachable Git shipping evidence. Reader filters and event permalinks are URL-owned. No new crawler, external feed or ingestion pipeline is introduced.
 
 A retrieval-only source cannot gain checked_at in validation envelopes. An explicit valid source check remains distinct from the downloaded edition, acceptance date and file verification. Per-source holds keep accepted data and their own limited scope even when the refresh transaction succeeds.
+
+A product presentation may omit a superseded announcement from reader news with `reader_visibility: "omit"`. This editorial choice supplies no shipping or withdrawal fact. The actual Git-derived event remains in the processing audit; omission never creates an event or changes its date.
+
+Reader news retains every eligible entry from the available accepted inputs. The page expands in forty-entry increments through a native URL-owned history link; category choices are derived before that display boundary. Neither a large posting batch nor the bounded raw audit window may remove an older eligible category from reader discovery.

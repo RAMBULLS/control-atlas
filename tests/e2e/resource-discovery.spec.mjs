@@ -30,6 +30,8 @@ test("Resources is reachable from primary navigation and global search reaches c
     .getByRole("link", { name: "Resources", exact: true })
     .click();
   await waitForAppReady(page);
+  await expect(page.getByRole("navigation", { name: "Resource categories" })).toBeVisible();
+  await page.locator(".workspace-advanced-controls > summary").click();
   const resourceFilters = page.getByRole("complementary", { name: "Resource filters" });
   await expect(resourceFilters).toBeVisible();
 

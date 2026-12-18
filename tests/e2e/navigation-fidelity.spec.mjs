@@ -235,14 +235,14 @@ test('Back restores a scrolled Library directory anchor', async ({ page }) => {
   const link = page.locator('main a[href*="nist-800-171"]').first();
   await link.scrollIntoViewIfNeeded();
   await link.focus();
-  const before = await page.evaluate(() => window.scrollY);
+  const before = await page.evaluate(() => globalThis.window.scrollY);
   await link.press('Enter');
   await waitForAppReady(page);
   await page.goBack();
   await waitForAppReady(page);
   await expect(link).toBeFocused();
   await expect(link).toBeInViewport();
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeCloseTo(before, -1);
+  await expect.poll(() => page.evaluate(() => globalThis.window.scrollY)).toBeCloseTo(before, -1);
 });
 
 test('Forward retains the reader scroll position after returning to a directory', async ({ page }) => {
@@ -252,16 +252,16 @@ test('Forward retains the reader scroll position after returning to a directory'
   const origin = page.locator('.library-directory a[data-publication-card="nist-800-53"]').first();
   await origin.click();
   await waitForAppReady(page);
-  await page.evaluate(() => window.scrollTo(0, Math.min(600, document.documentElement.scrollHeight - innerHeight)));
-  const before = await page.evaluate(() => window.scrollY);
+  await page.evaluate(() => globalThis.window.scrollTo(0, Math.min(600, globalThis.document.documentElement.scrollHeight - globalThis.innerHeight)));
+  const before = await page.evaluate(() => globalThis.window.scrollY);
   expect(before).toBeGreaterThan(100);
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(before);
+  await expect.poll(() => page.evaluate(() => globalThis.window.scrollY)).toBe(before);
   await page.goBack();
   await waitForAppReady(page);
   await expect(origin).toBeFocused();
   await page.goForward();
   await waitForAppReady(page);
-  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeCloseTo(before, -1);
+  await expect.poll(() => page.evaluate(() => globalThis.window.scrollY)).toBeCloseTo(before, -1);
 });
 
 test('Forward settles a saved targetless publication position after delayed records enlarge the page', async ({ page }) => {
@@ -279,10 +279,10 @@ test('Forward settles a saved targetless publication position after delayed reco
     const origin = page.locator('.library-directory a[data-publication-card="nist-800-53"]').first();
     await origin.click();
     await expect(page.getByText("Loading this publication's records…")).toBeVisible();
-    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
-    const before = await page.evaluate(() => window.scrollY);
+    await page.evaluate(() => globalThis.window.scrollTo(0, globalThis.document.documentElement.scrollHeight));
+    const before = await page.evaluate(() => globalThis.window.scrollY);
     expect(before).toBeGreaterThan(100);
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(before);
+    await expect.poll(() => page.evaluate(() => globalThis.window.scrollY)).toBe(before);
     await page.goBack();
     await waitForAppReady(page);
     await expect(origin).toBeFocused();
@@ -291,6 +291,17 @@ test('Forward settles a saved targetless publication position after delayed reco
     await expect(page.getByText("Loading this publication's records…")).toBeVisible();
     release();
     await waitForAppReady(page);
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeCloseTo(before, -1);
+    await expect.poll(() => page.evaluate(() => globalThis.window.scrollY)).toBeCloseTo(before, -1);
   } finally { release(); }
+});
+
+test('malformed document and record identifiers recover without breaking global navigation', async ({ page }) => {
+  for (const path of ['/#/build/documents/%', '/#/record/nist-800-53/%']) {
+    await gotoApp(page, path);
+    await expect(page.getByRole('heading', { name: 'Page not found', exact: true })).toBeVisible();
+    await expect(page.locator('.route-recovery')).toContainText('unreadable identifier');
+    await page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('link', { name: 'Library', exact: true }).click();
+    await waitForAppReady(page);
+    await expect(page.getByRole('heading', { name: 'Library', exact: true, level: 1 })).toBeVisible();
+  }
 });

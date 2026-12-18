@@ -285,3 +285,60 @@ test("ExplorePage renders a direct complete publication directory and one page s
   assert.equal(new Set(ids).size,ids.length);
   assert.ok(root.querySelector('nav[aria-label="Library categories"]'));
 });
+
+test("LibraryEntrance exposes the actual CISA publisher reference for a typed CPG query", () => {
+  const previous = globalThis.__LIBRARY_REFERENCE_DESTINATIONS__;
+  const disposition = read('../../data/resource-ecosystem-disposition.json').candidates.find((item: any) => item.candidate === 'CISA Cross-Sector Cybersecurity Performance Goals (CPGs)');
+  try {
+    globalThis.__LIBRARY_REFERENCE_DESTINATIONS__ = [{ name: disposition.candidate, href: disposition.canonicalUrl }];
+    const root = render(React.createElement(LibraryEntrance, { catalogs: [], projection: null, category: '', hidden: true,
+      state: normalizeViewState('search', { query: 'CISA CPG' }) as any, references: [], onNavigate: navigate }));
+    const link = root.querySelector('nav[aria-label="Matching references"] a')!;
+    assert.equal(link.getAttribute('href'), disposition.canonicalUrl);
+    assert.match(link.textContent, /Publisher website/);
+    assert.ok(link.hasAttribute('data-route-return-focus'));
+    assert.equal(root.querySelectorAll('.library-constellation').length, 0);
+    assert.equal(root.querySelectorAll('a[href*="/record/cisa-cpg/"]').length, 0);
+  } finally { globalThis.__LIBRARY_REFERENCE_DESTINATIONS__ = previous; }
+});
+
+test("SourcesPage derives all register-view counts from the actual same register", () => {
+  const root = render(React.createElement(SourcesPage, { bundle: sourceBootstrapFixture(),
+    state: normalizeViewState('sources', {}) as any, onNavigate: navigate }));
+  const buttons = root.querySelectorAll('nav[aria-label="Source register views"] button');
+  assert.equal(buttons.length, 3);
+  const values = buttons.map(button => Number(button.querySelector('small')!.textContent.replaceAll(',', '')));
+  assert.ok(values.every(value => Number.isSafeInteger(value) && value >= 0));
+  assert.ok(values[0] > 0);
+  assert.equal(values[0], values[1] + values[2]);
+  assert.equal(buttons[0].getAttribute('aria-pressed'), 'true');
+});
+
+test("WorkspaceTemplate puts direct browsing before optional controls without reserving a sidebar", () => {
+  for (const advancedMode of ["hidden", "disclosure"] as const) {
+    const root = render(React.createElement(WorkspaceTemplate, {
+      title: "Resources", purpose: "Find tools, official sites and practitioner communities.",
+      queryDraft: "", resultCountLabel: "Resources", resultsId: "direct-results", searchLabel: "Search Resources",
+      searchPlaceholder: "ID, title or technology", facetLabel: "Resource filters", showResultBar: true,
+      sortLabel: "Sort resources", sortOptions: [{label: "Name", value: "name"}], sortValue: "name",
+      onClearQuery: navigate, onQueryDraftChange: navigate, onSearch: navigate, onSortChange: navigate,
+      advancedMode, entrance: React.createElement("nav", {id: "direct-categories"}, "Resource categories"),
+      renderFacets: () => React.createElement("p", null, "Type and owner"),
+      children: React.createElement("a", {href: "#/resources/tool-disa-stig-viewer"}, "STIG Viewer")
+    }));
+    const markup = root.toString();
+    assert.equal(root.querySelectorAll("h1").length, 1);
+    assert.equal(root.querySelectorAll(".workspace-facet-rail").length, 0);
+    assert.ok(markup.indexOf('role="search"') < markup.indexOf('id="direct-categories"'));
+    assert.ok(markup.indexOf('id="direct-categories"') < markup.indexOf('id="direct-results"'));
+    assert.ok(root.querySelector('a[href="#/resources/tool-disa-stig-viewer"]'));
+    const options = root.querySelector("details.workspace-advanced-controls");
+    if (advancedMode === "hidden") assert.equal(options, null);
+    else {
+      assert.ok(options);
+      assert.equal(options.hasAttribute("open"), false);
+      assert.equal(options.querySelector("summary")!.textContent, "Sort, filter or compare");
+      assert.ok(markup.indexOf('id="direct-categories"') < markup.indexOf('class="workspace-advanced-controls"'));
+    }
+  }
+});

@@ -222,6 +222,8 @@ export function TagFacet(props: {
 
 export function WorkspaceTemplate(props: {
   activeFilters?: ReactNode;
+  entrance?: ReactNode;
+  advancedMode?: "visible" | "disclosure" | "hidden";
   children: ReactNode;
   compareControl?: ReactNode;
   /** Docked selection tray, rendered below the results so it stays available
@@ -290,12 +292,8 @@ export function WorkspaceTemplate(props: {
     </form>
   );
 
-  return (
-    <section className="workspace-template" data-page-template="workspace">
-      <PageHeader action={props.headerAction} primary summary={props.purpose} title={props.title} />
-
-      {searchForm}
-
+  const advancedMode = props.advancedMode || "visible";
+  const controls = <>
       {props.showResultBar ? (
         <div className="workspace-result-bar" data-result-bar-order="count,sort,view,compare">
           <p aria-live="polite" className="workspace-result-count" role="status">
@@ -371,11 +369,26 @@ export function WorkspaceTemplate(props: {
         </Dialog.Portal>
       </Dialog.Root>
 
+  </>;
+
+  return (
+    <section className="workspace-template" data-page-template="workspace" data-advanced-mode={advancedMode}>
+      <PageHeader action={props.headerAction} primary summary={props.purpose} title={props.title} />
+
+      {searchForm}
+
+      {props.entrance}
+      {advancedMode === "disclosure" ? <details className="workspace-advanced-controls">
+        <summary>Sort, filter or compare</summary>
+        {controls}
+        <aside aria-label={props.facetLabel} className="workspace-disclosed-facets">{props.renderFacets("desktop")}</aside>
+      </details> : advancedMode === "visible" ? controls : null}
+
       <div className="workspace-layout">
-        <aside aria-label={props.facetLabel} className="workspace-facet-rail">
+{advancedMode === "visible" ? <aside aria-label={props.facetLabel} className="workspace-facet-rail">
           <div className="workspace-facet-heading"><strong>{props.facetLabel}</strong></div>
           {props.renderFacets("desktop")}
-        </aside>
+        </aside> : null}
         <div className="workspace-results" id={props.resultsId} tabIndex={-1}>{props.children}</div>
       </div>
       {props.compareTray}

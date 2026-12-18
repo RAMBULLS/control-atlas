@@ -5,17 +5,17 @@ import { CategoryButtons } from "./CategoryButtons";
 import type { ViewState } from "../lib/viewState";
 import { AppLink, type AppNavigate } from "./AppLink";
 import { getNavigationKey, restoreSavedRouteFocus } from "../lib/routeOrientation";
+import { matchingLibraryReferenceDestinations } from "../lib/searchDestinations.mjs";
 const icons = [IconAdjustments, IconShieldCheck, IconLayersIntersect, IconEye, IconRadar, IconCompass, IconLock, IconBooks];
 const accents = ['var(--lsm-relay)', 'var(--ca-area-compliance)', 'var(--lsm-orange)', 'var(--ca-area-assessment)', 'var(--ca-area-risk)', 'var(--ca-area-architecture)', 'var(--ca-area-threats-defense)', 'var(--ca-text-muted)'];
 const rememberedTurns = new Map<number, number>();
-const initialTurn = Math.floor(Date.now() / 18000);
+const initialTurn = 0;
 declare global {
   var __LIBRARY_REFERENCE_DESTINATIONS__: Array<{
     name: string;
     href: string;
   }> | undefined;
 }
-const publisherReferences = globalThis.__LIBRARY_REFERENCE_DESTINATIONS__ ?? [];
 type Props = {
   catalogs: Array<any>;
   projection: any;
@@ -33,6 +33,8 @@ type Props = {
 export function LibraryEntrance({ catalogs, projection, category, hidden, state, references, onNavigate }: Props) {
   const [paused, setPaused] = useState(false), [hovered, setHovered] = useState(false), [focused, setFocused] = useState(false), [reduced, setReduced] = useState(true);
   const engaged = hovered || focused;
+  const publisherReferences = matchingLibraryReferenceDestinations(state.query, globalThis.__LIBRARY_REFERENCE_DESTINATIONS__ ?? []);
+  const referenceQuery = state.query.trim().toLowerCase();
   const navigationKey = getNavigationKey();
   const [rotation, setRotation] = useState(() => ({ key: navigationKey, turn: rememberedTurns.get(navigationKey) ?? initialTurn }));
   const turn = rotation.key === navigationKey ? rotation.turn : rememberedTurns.get(navigationKey) ?? initialTurn;
@@ -76,8 +78,8 @@ export function LibraryEntrance({ catalogs, projection, category, hidden, state,
   }, [terms, navigationKey]);
   const groups = useMemo(() => {
     const known = new Set(LIBRARY_COLLECTIONS.flatMap((g: any) => g.ids));
-    return LIBRARY_COLLECTIONS.map((g: any) => ({ ...g, catalogs: [...g.ids.map((id: string) => catalogs.find(c => c.id === id)).filter(Boolean), ...(g.id === 'references' ? catalogs.filter(c => !known.has(c.id) || ['fips-199', 'nist-800-53b'].includes(c.id)) : [])] })).filter((g: any) => (!category || category === g.id) && (g.catalogs.length || (g.id === 'references' && (references.length || publisherReferences.length))));
-  }, [catalogs, category]);
+    return LIBRARY_COLLECTIONS.map((g: any) => ({ ...g, catalogs: [...g.ids.map((id: string) => catalogs.find(c => c.id === id)).filter(Boolean), ...(g.id === 'references' ? catalogs.filter(c => !known.has(c.id) || ['fips-199', 'nist-800-53b'].includes(c.id)) : [])] })).map((g: any) => ({ ...g, catalogs: g.id !== 'references' || !referenceQuery ? g.catalogs : g.catalogs.filter((c: any) => c.name.toLowerCase().includes(referenceQuery) || (/^fisma(?: references?)?$/.test(referenceQuery) && ['fips-199', 'nist-800-53b'].includes(c.id))) })).filter((g: any) => (!category || category === g.id) && (g.catalogs.length || (g.id === 'references' && (references.length || publisherReferences.length))));
+  }, [catalogs, category, referenceQuery, references.length, publisherReferences.length]);
   return <>
     <CategoryButtons
       label="Library categories"
@@ -129,6 +131,12 @@ export function LibraryEntrance({ catalogs, projection, category, hidden, state,
         disabled={reduced}>
         {paused || reduced ? <IconPlayerPlay size={16} aria-hidden="true" /> : <IconPlayerPause size={16} aria-hidden="true" />}{reduced ? 'Motion off' : paused ? 'Resume motion' : 'Pause motion'}</button>
     </section> : null}
+    {hidden && category !== 'references' && state.query.trim() && publisherReferences.length ? <nav aria-label="Matching references" className="workspace-result-groups">
+      {publisherReferences.map(reference => <a key={reference.href} href={reference.href}
+        id={'library-reference-result-' + encodeURIComponent(reference.href)} data-route-return-focus className="workspace-result-group">
+        {reference.name}<small>Publisher website</small>
+      </a>)}
+    </nav> : null}
     {(!hidden || category === 'references') ? <nav aria-label="Publications" className="library-directory">{groups.map((group: any) => {
       const index = LIBRARY_COLLECTIONS.findIndex((g: any) => g.id === group.id), Icon = icons[index];
       return <section
@@ -155,7 +163,7 @@ export function LibraryEntrance({ catalogs, projection, category, hidden, state,
         })}
         {group.id === 'references' ? publisherReferences.map(reference => <a
           key={reference.href}
-          id="library-cisa-cpg"
+          id={'library-publisher-reference-' + encodeURIComponent(reference.href)}
           data-route-return-focus
           className="library-publication"
           href={reference.href}><strong>{reference.name} ↗</strong><small>Publisher website</small></a>) : null}

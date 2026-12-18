@@ -52,6 +52,7 @@ export function resourceSearchEvidence(resource, query) {
 
 export function filterDirectoryResources(resources, filters = {}) {
   return resources.filter((resource) => {
+    if (filters.browseCategory && resourceCategoryFor(resource) !== filters.browseCategory) return false;
     if (filters.category && primaryBrowseCategory(resource) !== filters.category) return false;
     if (filters.collection && !(resource.featuredCollections || []).includes(filters.collection)) return false;
     if (filters.lane && filters.lane !== "all" && resource.resourceLane !== filters.lane) return false;
@@ -79,4 +80,23 @@ export function sortDirectoryResources(resources, sort = "relevance") {
   if (sort === "name") return [...resources].sort((left, right) => left.name.localeCompare(right.name));
   if (sort === "checked") return [...resources].sort((left, right) => String(right.lastCheckedAt).localeCompare(String(left.lastCheckedAt)) || left.name.localeCompare(right.name));
   return resources;
+}
+
+/** Reader categories preserve every resource type, including archived references. */
+export const RESOURCE_CATEGORIES = [
+  { id: 'tool', label: 'Tools' },
+  { id: 'community_forum', label: 'Communities' },
+  { id: 'portals', label: 'Portals & services' },
+  { id: 'training', label: 'Training' },
+  { id: 'dataset', label: 'Datasets' },
+  { id: 'references', label: 'References & ecosystems' },
+];
+export function resourceCategoryId(value) {
+  return RESOURCE_CATEGORIES.some(category => category.id === value) ? value : '';
+}
+export function resourceCategoryFor(resource) {
+  const type = resource.resourceType || '';
+  if (['tool', 'community_forum', 'training', 'dataset'].includes(type)) return type;
+  if (/portal|service|directory|marketplace/.test(type)) return 'portals';
+  return 'references';
 }

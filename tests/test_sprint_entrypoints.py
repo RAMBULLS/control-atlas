@@ -502,6 +502,20 @@ class FullSweepReaderIntegration(unittest.TestCase):
         self.assertIn('aria-label="Result kinds"', page)
         self.assertIn('aria-label="Matching publications"', page)
 
+    def test_rmf_select_uses_the_existing_evidenced_empty_baseline_handoff(self):
+        page = source("src/ui/pages/AtlasTerritoryPage.tsx")
+        select = next(row for row in json.loads(source("data/tasks-800-37.json"))["records"] if row["id"] == "RMF-SELECT")
+        baselines = [row["target_id"] for row in select["metadata"]["relationships"] if row["target_catalog"] == "nist-800-53b"]
+        self.assertIn("LOW", baselines)
+        self.assertIn("MODERATE", baselines)
+        self.assertIn('focusRecord === "nist-800-37:RMF-SELECT"', page)
+        self.assertIn('model.routeByKey.has("nist-800-53|nist-800-53b")', page)
+        self.assertIn('atlasComparison("nist-800-53", "nist-800-53b")', page)
+        self.assertIn('patch={selectBaselineComparison.patch} view="matrix"', page)
+        self.assertIn('selectBaselineComparison.label', page)
+        chooser = source("src/ui/pages/BaselineComparison.tsx")
+        self.assertIn('label="Baseline A" emptyLabel="Choose a baseline" options={options} value={state.source}', chooser)
+
     def test_atlas_list_reclaims_map_control_space_without_losing_evidence(self):
         page = source("src/ui/pages/AtlasTerritoryPage.tsx")
         styles = source("styles/atlas-territory.css")

@@ -102,20 +102,19 @@ export function JourneyCard(props: {
   const policies = policyForJourney(j).flatMap((entry) => { const item = props.policy(entry.id); return item ? [{ item, entry }] : []; });
   const tasks = j.tasks.filter((id) => TASK_TITLES.has(id));
   const templates = j.templates.filter((name) => TEMPLATE_NAMES.has(name));
+  const workingFiles = tasks.length || templates.length ? (
+    <Section title="Working files">
+      <ul className="atl-plain">
+        {tasks.map((id) => <li key={id}><AppLink onNavigate={onNavigate} patch={{ buildSection: "tasks", task: id } as Partial<ViewState>} view="templates">{TASK_TITLES.get(id)}</AppLink> <small>Task guide</small></li>)}
+        {templates.map((name) => <li key={name}><AppLink onNavigate={onNavigate} patch={{ buildSection: "documents", templateType: name } as Partial<ViewState>} view="templates">{TEMPLATE_NAMES.get(name)}</AppLink> <small>Template</small></li>)}
+      </ul>
+    </Section>
+  ) : null;
   return (
     <div aria-labelledby="atl-journey-h" className="atl-card atl-journey" role="group">
-      <p className="atl-eyebrow">Start here</p>
       <h2 id="atl-journey-h">{j.label}</h2>
       {j.expansion ? <p className="atl-journey__exp">{j.expansion}</p> : null}
       <p>{j.summary}</p>
-      {tasks.length || templates.length ? (
-        <Section title="Working files">
-          <ul className="atl-plain">
-            {tasks.map((id) => <li key={id}><AppLink onNavigate={onNavigate} patch={{ buildSection: "tasks", task: id } as Partial<ViewState>} view="templates">{TASK_TITLES.get(id)}</AppLink> <small>Task guide</small></li>)}
-            {templates.map((name) => <li key={name}><AppLink onNavigate={onNavigate} patch={{ buildSection: "documents", templateType: name } as Partial<ViewState>} view="templates">{TEMPLATE_NAMES.get(name)}</AppLink> <small>Template</small></li>)}
-          </ul>
-        </Section>
-      ) : null}
       {j.steps ? (
         <Section title={j.steps.heading}>
           <ol className="atl-journey__steps">
@@ -123,6 +122,7 @@ export function JourneyCard(props: {
           </ol>
         </Section>
       ) : null}
+      {j.steps || j.id === "working-files" ? workingFiles : null}
       {publications.length ? (
         <Section title="Publications">
           <ul className="atl-list">
@@ -141,6 +141,7 @@ export function JourneyCard(props: {
           </ul>
         </Section>
       ) : null}
+      {!j.steps && j.id !== "working-files" ? workingFiles : null}
       {pairs.length ? (
         <Section title="Compare">
           <ul className="atl-plain">

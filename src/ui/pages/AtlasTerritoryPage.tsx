@@ -382,6 +382,8 @@ function TerritorySheet(props: { state: AtlasState; bundle: RuntimeBundle; index
     <JourneyCard journey={journey} model={model} onNavigate={onNavigate} onPublication={(id) => go({ limb: model.areaOf(id).id, framework: id, pins, publisher })}
       onRecord={(id) => go({ node: id, pins, publisher })} policy={(id) => policyById.get(id)} />
   ) : null;
+  const selectBaselineComparison = focusRecord === "nist-800-37:RMF-SELECT" &&
+    model.routeByKey.has("nist-800-53|nist-800-53b") ? atlasComparison("nist-800-53", "nist-800-53b") : null;
   const inspector = showJourneyCard ? journeyCard : evidenceEdge ? (
     <EvidenceCard edge={evidenceEdge} getSource={getSource} onBack={() => setEdgeId("")} onNavigate={onNavigate} records={research.records} />
   ) : selectedRoute ? <RouteCard model={model} route={selectedRoute} />
@@ -392,7 +394,10 @@ function TerritorySheet(props: { state: AtlasState; bundle: RuntimeBundle; index
         onRecord={goRecord} pathIndex={pathIndex} research={research} selectedHop={selectedHop >= 0 ? selectedHop : null} to={target.to} />
     ) : focusRecord ? (
       <RecordCard areaLabel={focusInfo && isPublication(focusInfo.catalogId) ? model.areaOf(focusInfo.catalogId).label : ""} canTrace={!!focusInfo && research.status !== "error"} degree={research.degree.get(focusRecord) ?? null}
-        openRecord={retiresIntoAtlas(String(bundle.runtime.getNode(focusRecord)?.node_type || "")) ? null : <AppLink onNavigate={onNavigate} patch={{ node: focusRecord }} view="library-detail">Open the full record</AppLink>}
+        openRecord={<>
+          {retiresIntoAtlas(String(bundle.runtime.getNode(focusRecord)?.node_type || "")) ? null : <AppLink onNavigate={onNavigate} patch={{ node: focusRecord }} view="library-detail">Open the full record</AppLink>}
+          {selectBaselineComparison ? <AppLink onNavigate={onNavigate} patch={selectBaselineComparison.patch} view="matrix">{selectBaselineComparison.label}</AppLink> : null}
+        </>}
         notice={<>{research.failed ? <ResearchNotice research={research} what="Connection data" /> : null}
           {focusInfo && !recordMissing ? <ContextualCommonsModule bundle={bundle} contextType={focusInfo.catalogId === "disa-stig" ? "stig" : "control"}
             contextId={focusRecord} framework={focusInfo.publication} onNavigate={onNavigate} /> : null}</>}

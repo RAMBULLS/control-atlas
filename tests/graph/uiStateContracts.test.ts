@@ -3,8 +3,10 @@ import test from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { parse } from "node-html-parser";
-import { isRouteRestorationPending } from "../../src/ui/lib/routeOrientation";
-import { routeRestoration } from "../../src/ui/lib/homeDisclosure";
+import { JourneyCard } from "../../src/ui/components/atlas-territory/JourneyPanels";
+import { JOURNEYS } from "../../src/ui/lib/atlasJourneys";
+import { isRouteRestorationPending, restoreSavedRouteFocus } from "../../src/ui/lib/routeOrientation";
+import { routeRestoration, routeReturnFocusTargets, routeScrollPositions, saveScrollPosition } from "../../src/ui/lib/homeDisclosure";
 
 import {
   UI_WORKFLOW_STATES,
@@ -48,6 +50,113 @@ test("a departing ready observer cannot consume the next history entry restorati
     Object.assign(routeRestoration, previous);
     if (descriptor) Object.defineProperty(globalThis, "window", descriptor);
     else Reflect.deleteProperty(globalThis, "window");
+  }
+});
+
+test("Atlas return restores its saved inspector scrollport without moving the document to reveal clipped links", () => {
+  const names = ["window", "document", "HTMLElement", "HTMLAnchorElement", "HTMLDetailsElement"];
+  const descriptors = names.map(name => Object.getOwnPropertyDescriptor(globalThis, name));
+  const previous = { ...routeRestoration };
+  const key = 901;
+  const priorTarget = routeReturnFocusTargets.get(key);
+  const priorPosition = routeScrollPositions.get(key);
+  const inspector = {
+    scrollTop: 900, scrollHeight: 2000, clientHeight: 400, clientTop: 1,
+    getBoundingClientRect: () => ({ top: 200, bottom: 602 }),
+    scrollBy: ({ top }: { top: number }) => { inspector.scrollTop += top; },
+  };
+  class Element {
+    parentElement = null;
+    matches() { return false; }
+    closest(selector: string) { return selector === ".atl-inspector" ? inspector : null; }
+    getClientRects() { return [{}]; }
+  }
+  class Anchor extends Element {
+    hasAttribute(name: string) { return name === "href"; }
+    getAttribute() { return "#/compare?intent=baseline"; }
+    getBoundingClientRect() { const top = 201 + 1000 - inspector.scrollTop; return { top, bottom: top + 44 }; }
+    focus() { doc.activeElement = this; }
+  }
+  const anchor = new Anchor();
+  const doc = {
+    activeElement: anchor as Anchor | null,
+    querySelectorAll: (selector: string) => selector === "a[href]" ? [anchor] : [{ getBoundingClientRect: () => ({ bottom: 80, height: 80 }) }],
+  };
+  const outerMoves: number[] = [];
+  const values = [
+    { history: { state: { caNavKey: key, caScrollY: 0 } }, scrollY: 0, innerHeight: 844,
+      scrollTo: ({ top }: { top: number }) => { outerMoves.push(top); },
+      scrollBy: () => assert.fail("A clipped inspector link must not scroll the document") },
+    doc, Element, Anchor, class Details extends Element {},
+  ];
+  names.forEach((name, index) => Object.defineProperty(globalThis, name, { configurable: true, value: values[index] }));
+  try {
+    routeRestoration.key = null;
+    routeRestoration.interrupted = false;
+    saveScrollPosition();
+    assert.equal(routeReturnFocusTargets.get(key)?.inspectorScrollTop, 900);
+    inspector.scrollTop = 0;
+    doc.activeElement = null;
+    routeRestoration.key = key;
+    restoreSavedRouteFocus();
+    assert.equal(inspector.scrollTop, 900);
+    assert.equal(doc.activeElement, anchor);
+    assert.deepEqual(outerMoves, [0]);
+    assert.equal(routeRestoration.key, null);
+    const bounds = anchor.getBoundingClientRect();
+    assert.ok(bounds.top >= 201 && bounds.bottom <= 601);
+    // A saved link exactly at the inner edge is already visible: do not add padding drift.
+    routeReturnFocusTargets.get(key)!.inspectorScrollTop = 644;
+    inspector.scrollTop = 0;
+    routeRestoration.key = key;
+    restoreSavedRouteFocus();
+    assert.equal(inspector.scrollTop, 644);
+    assert.equal(anchor.getBoundingClientRect().bottom, 601);
+    // Old entries without inner-position metadata still reveal the actual link.
+    routeReturnFocusTargets.set(key, { href: "#/compare?intent=baseline", occurrence: 0 });
+    inspector.scrollTop = 0;
+    routeRestoration.key = key;
+    restoreSavedRouteFocus();
+    assert.ok(anchor.getBoundingClientRect().bottom <= 601);
+    // A real input cancellation must continue to win over delayed restoration.
+    routeRestoration.key = key;
+    routeRestoration.interrupted = true;
+    inspector.scrollTop = 0;
+    doc.activeElement = null;
+    restoreSavedRouteFocus();
+    assert.equal(inspector.scrollTop, 0);
+    assert.equal(doc.activeElement, null);
+  } finally {
+    Object.assign(routeRestoration, previous);
+    if (priorTarget) routeReturnFocusTargets.set(key, priorTarget); else routeReturnFocusTargets.delete(key);
+    if (priorPosition !== undefined) routeScrollPositions.set(key, priorPosition); else routeScrollPositions.delete(key);
+    names.forEach((name, index) => {
+      if (descriptors[index]) Object.defineProperty(globalThis, name, descriptors[index]!);
+      else Reflect.deleteProperty(globalThis, name);
+    });
+  }
+});
+
+test("JourneyPanels leads with RMF steps or publication evidence and preserves every working file", () => {
+  const navigate = () => {};
+  const publications = new Map(JOURNEYS.flatMap(journey => journey.publications.map(publication =>
+    [publication.id, { name: publication.id, publisher: "Test publisher" }] as const)));
+  const model = { publicationById: publications, routeByKey: new Map(), alias: (id: string) => id } as any;
+  for (const journey of JOURNEYS) {
+    const root = parse(renderToStaticMarkup(React.createElement(JourneyCard, { journey, model, policy: () => null, onNavigate: navigate, onPublication: navigate, onRecord: navigate })));
+    const headings = root.querySelectorAll("h3").map(heading => heading.textContent);
+    assert.equal(root.querySelector(".atl-eyebrow"), null);
+    const files = root.querySelectorAll("a").filter(link => link.getAttribute("href")?.startsWith("#/build/"));
+    assert.equal(files.length, journey.tasks.length + journey.templates.length, journey.id);
+    if (journey.id === "rmf") {
+      assert.deepEqual(headings.slice(0, 2), ["RMF steps", "Working files"]);
+      assert.deepEqual(root.querySelectorAll(".atl-journey__steps button").map(button => button.textContent),
+        ["Prepare", "Categorize", "Select", "Implement", "Assess", "Authorize", "Monitor"]);
+    } else if (journey.id === "working-files") {
+      assert.equal(headings[0], "Working files");
+    } else if (journey.publications.length) {
+      assert.equal(headings[0], "Publications", journey.id);
+    }
   }
 });
 

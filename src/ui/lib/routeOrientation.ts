@@ -52,9 +52,26 @@ export function restoreSavedRouteFocus(): void {
   if (document.activeElement === element) {
     const headerBottom = [...document.querySelectorAll<HTMLElement>(".site-header")]
       .map(header => header.getBoundingClientRect()).find(rect => rect.height > 0)?.bottom || 0;
-    const bounds = element.getBoundingClientRect();
-    if (bounds.top < headerBottom + 8) window.scrollBy({ top: bounds.top - headerBottom - 8, behavior: "instant" });
-    else if (bounds.bottom > window.innerHeight - 8) window.scrollBy({ top: bounds.bottom - window.innerHeight + 8, behavior: "instant" });
+    const inspector = element.closest<HTMLElement>(".atl-inspector");
+    if (inspector) {
+      // The Atlas inspector scrolls independently. Moving the document cannot
+      // reveal a link clipped inside it and can put the map under the header.
+      const saved = target.inspectorScrollTop;
+      const maximum = Math.max(0, inspector.scrollHeight - inspector.clientHeight);
+      if (typeof saved === "number" && Number.isFinite(saved) && saved >= 0 && saved <= maximum) {
+        inspector.scrollTop = saved;
+      }
+      const frame = inspector.getBoundingClientRect();
+      const top = Math.max(headerBottom, frame.top + inspector.clientTop);
+      const bottom = Math.min(window.innerHeight, frame.top + inspector.clientTop + inspector.clientHeight);
+      const bounds = element.getBoundingClientRect();
+      if (bounds.top < top) inspector.scrollBy({ top: bounds.top - top, behavior: "instant" });
+      else if (bounds.bottom > bottom) inspector.scrollBy({ top: bounds.bottom - bottom, behavior: "instant" });
+    } else {
+      const bounds = element.getBoundingClientRect();
+      if (bounds.top < headerBottom + 8) window.scrollBy({ top: bounds.top - headerBottom - 8, behavior: "instant" });
+      else if (bounds.bottom > window.innerHeight - 8) window.scrollBy({ top: bounds.bottom - window.innerHeight + 8, behavior: "instant" });
+    }
     routeRestoration.key = null;
     routeRestoration.removeListeners();
   }

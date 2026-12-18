@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { parse } from "node-html-parser";
 import { CommonsPage } from "../../src/ui/pages/CommonsPage";
 import { CommonsDetailPage } from "../../src/ui/pages/CommonsDetailPage";
+import { CatalogDetailPage } from "../../src/ui/pages/CatalogDetailPage";
 import { SourcesPage } from "../../src/ui/pages/SourcesPage";
 import { ComparePage } from "../../src/ui/pages/ComparePage";
 import { AtlasTerritoryPage } from "../../src/ui/pages/AtlasTerritoryPage";
@@ -14,6 +15,9 @@ import { createFederalGraphRuntime } from "../../src/app/runtime.mjs";
 import { HomePage } from "../../src/ui/pages/HomePage";
 import { CategoryButtons } from "../../src/ui/components/CategoryButtons";
 import { LibraryEntrance } from "../../src/ui/components/LibraryEntrance";
+import { OrbitalContextBar } from "../../src/ui/components/OrbitalContextBar";
+import { CanonicalBreadcrumb } from "../../src/ui/components/CanonicalBreadcrumb";
+import { ObjectDetailPage } from "../../src/ui/pages/ObjectDetailPage";
 import { ToolRegistryDetail } from "../../src/ui/components/ToolRegistryDetail";
 import { RecordPublishedText } from "../../src/ui/components/RecordPublishedText";
 import { TopNav } from "../../src/ui/components/TopNav";
@@ -22,7 +26,7 @@ import { HOME_SURFACE } from "../../src/shared/home-surface";
 import { JOURNEYS } from "../../src/ui/lib/atlasJourneys";
 import { homeMap } from "../../src/shared/home-surface-build";
 import { normalizeViewState } from "../../src/ui/lib/viewState";
-import { mergeResourceMembership } from "../../src/shared/resource-membership.mjs";
+import { mergeResourceMembership, applyResourceAccessObservations } from "../../src/shared/resource-membership.mjs";
 
 const read = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
 const render = (element: React.ReactElement) => parse(renderToStaticMarkup(element));
@@ -107,7 +111,8 @@ test("ToolRegistryDetail keeps historical and restricted tool provenance separat
     assert.equal(root.querySelector("time")!.getAttribute("datetime"), resource.toolRegistry.retrievedOn);
     assert.ok(root.textContent.includes(resource.toolRegistry.statusLabel));
     assert.doesNotMatch(root.textContent, /Last checked|Verified on|Verification passed/);
-    const back = root.querySelectorAll("a").find(link => link.textContent === "Back to Resources")!;
+    assert.equal(root.querySelectorAll("a").filter(link => /Back to Resources/i.test(link.textContent)).length, 0);
+    const back = render(React.createElement(OrbitalContextBar, {state: normalizeViewState("commons-detail", {id:resource.id, query:"STIG", context:"disa-stig"}), onNavigate:navigate})).querySelector("a.orbital-context-return")!;
     assert.equal(new URLSearchParams(back.getAttribute("href")!.split("?")[1]).get("q"), "STIG");
     assert.ok(!Object.hasOwn(resource, "lastCheckedAt"));
   }
@@ -199,7 +204,8 @@ test("CommonsDetailPage resolves registry-only tools and preserves the Resources
   assert.match(root.textContent, /Restricted access/);
   assert.match(root.textContent, /Tool information retrieved/);
   assert.ok(root.querySelectorAll("a").some(link => link.getAttribute("href") === resource.canonicalUrl));
-  const back = root.querySelectorAll("a").find(link => link.textContent === "Back to Resources")!;
+  assert.equal(root.querySelectorAll("a").filter(link => /Back to Resources/i.test(link.textContent)).length, 0);
+  const back = render(React.createElement(OrbitalContextBar, {state: normalizeViewState("commons-detail", {id:resource.id, query:"Evaluate-STIG", context:"disa-stig"}), onNavigate:navigate})).querySelector("a.orbital-context-return")!;
   assert.equal(new URLSearchParams(back.getAttribute("href")!.split("?")[1]).get("q"), "Evaluate-STIG");
   assert.doesNotMatch(root.textContent, /Last checked|Verified on/);
 });
@@ -341,4 +347,55 @@ test("WorkspaceTemplate puts direct browsing before optional controls without re
       assert.ok(markup.indexOf('id="direct-categories"') < markup.indexOf('class="workspace-advanced-controls"'));
     }
   }
+});
+
+test("ObjectDetailPage puts technical source text before facts and supplies exact-context resources", () => {
+  // Deliberately small synthetic publisher fixture tests layout, not any real publisher claim.
+  const id="disa-stig:fixture-rule";
+  const source={id:"fixture-stig",title:"Fixture security guide",owner:"Fixture publisher",catalog_browse_url:"https://example.org/guide"};
+  const metadata={catalog_id:"disa-stig",item_id:"fixture-rule",publisher_item_id:"fixture-rule",title:"Fixture technical requirement",description:"Fixture rationale.",check_text:"Check fixture state.\n  preserve indentation",fix_text:"Set fixture state.",severity:"high",rule_id:"fixture-rule-id",family:"fixture-benchmark",benchmark_title:"Fixture benchmark",benchmark_version:"V1R1"};
+  const node={id,node_type:"stig_rule",source_id:source.id,metadata};
+  const catalog={id:"disa-stig",name:"DISA STIG"};
+  const document={id,catalog_id:catalog.id,item_id:metadata.item_id,source_id:source.id,object_type:"stig_rule",title:metadata.title,description:metadata.description};
+  const runtime=createFederalGraphRuntime({nodes:[node],sources:[source],catalogs:[catalog],edges:[],evidence:[],findings:[],librarySearch:{documents:[document]}});
+  const membership=mergeResourceMembership(dataset.resources,registry);
+  const root=render(React.createElement(ObjectDetailPage,{bundle:{runtime,catalogSummaries:[catalog],commonsSearchIndex:{documents:membership.resources}} as any,state:normalizeViewState("library-detail",{node:id}) as any,onNavigate:navigate,onOpenGlossary:navigate,onOpenNode:navigate}));
+  const main=root.querySelector("article.record-template-main")!;
+  assert.ok(main.querySelector('[data-source-field="check_text"]'));
+  assert.ok(main.querySelector('[data-source-field="fix_text"]'));
+  assert.equal(main.querySelectorAll("#section-overview").length,0);
+  assert.equal(root.querySelectorAll("header .record-discovery-tags").length,0);
+  assert.match(root.querySelector("aside.record-template-sidebar")!.textContent,/Rule details/);
+  assert.ok(root.querySelector('[data-context-resource-id="tool-disa-stig-viewer"]'));
+  assert.equal(root.querySelectorAll(".record-title-actions > a").length,1);
+  const menu=root.querySelector("details.record-actions-menu")!;
+  assert.equal(menu.hasAttribute("open"),false);
+  assert.match(menu.textContent,/See connections|Compare this record/);
+  assert.ok(root.toString().indexOf('data-source-field="check_text"') < root.toString().indexOf('Rule details'));
+  const breadcrumb=render(React.createElement(CanonicalBreadcrumb,{bundle:{runtime,catalogSummaries:[catalog]} as any,nodeId:id,recordLabel:"fixture-rule",currentLabelHidden:true,publication:{view:"catalog-detail",patch:{catalog:"disa-stig"}},onNavigate:navigate}));
+  assert.ok(breadcrumb.querySelector('[aria-current="page"]')!.classList.contains("visually-hidden"));
+  assert.match(breadcrumb.querySelector('[data-canonical-breadcrumb]')!.getAttribute("data-canonical-breadcrumb")!,/fixture-rule/);
+  const context=render(React.createElement(OrbitalContextBar,{state:normalizeViewState("library-detail",{node:id}),entityName:metadata.title,onNavigate:navigate}));
+  assert.equal(context.querySelectorAll('[aria-label="Page context"]').length,0);
+});
+
+test("CommonsDetailPage shows the observed CIO access failure without a retirement claim", () => {
+  const observations=read("../../data/resource-ecosystem-disposition.json").accessObservations;
+  const root=render(React.createElement(CommonsDetailPage,{bundle:{commonsDataset:dataset,commonsSearchIndex:{documents:applyResourceAccessObservations(dataset.resources,observations)}} as any,viewState:normalizeViewState("commons-detail",{id:"portal-dod-cio-library"}) as any,onNavigate:navigate}));
+  assert.match(root.querySelector(".resource-detail-warning")!.textContent,/Access Denied \(HTTP 403\)/);
+  assert.equal(root.querySelector("a.resource-primary-link")!.getAttribute("href"),"https://dowcio.war.gov/Library/");
+  assert.doesNotMatch(root.querySelector(".resource-detail-hero")!.textContent,/Retired|Verified on/);
+});
+
+test("CatalogDetailPage reserves visible resource space only for explicit publication coverage", () => {
+  const membership=mergeResourceMembership(dataset.resources,registry);
+  const bundle={...sourceBootstrapFixture(),commonsSearchIndex:{documents:membership.resources}};
+  const root=render(React.createElement(CatalogDetailPage,{bundle,state:normalizeViewState("catalog-detail",{catalog:"nist-800-53"}) as any,onNavigate:navigate,onOpenNode:navigate}));
+  assert.equal(root.querySelectorAll('aside[aria-label="Related resources"]').length,1);
+  assert.ok(root.querySelector('[data-context-resource-id="community-reddit-nistcontrols"]'));
+  assert.match(root.querySelector(".catalog-reading-layout")!.classNames,/grid/);
+  const unrelated=render(React.createElement(CatalogDetailPage,{bundle,state:normalizeViewState("catalog-detail",{catalog:"nist-800-53a"}) as any,onNavigate:navigate,onOpenNode:navigate}));
+  assert.equal(unrelated.querySelectorAll('aside[aria-label="Related resources"]').length,0);
+  assert.doesNotMatch(unrelated.querySelector(".catalog-reading-layout")!.classNames,/grid/);
+  assert.equal(unrelated.querySelectorAll("h1").length,1);
 });

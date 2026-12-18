@@ -9,10 +9,8 @@
  * 5. Transition overlay (handled by navigation-events.ts — not duplicated here)
  */
 
-const scrollPositions = new Map<number, number>();
-type ReturnFocusTarget = { id?: string; href?: string; occurrence?: number };
-const returnFocusTargets = new Map<number, ReturnFocusTarget>();
-let lastNavigationKey = 0;
+import { getNavigationKey, routeScrollPositions as scrollPositions, routeReturnFocusTargets as returnFocusTargets } from "./homeDisclosure";
+export { getNavigationKey, nextNavigationKey, saveScrollPosition } from "./homeDisclosure";
 let restoringKey: number | null = null;
 let restorationInterrupted = false;
 let removeInterruptionListeners = () => {};
@@ -35,11 +33,6 @@ export function beginRouteRestoration(): void {
   };
 }
 
-export function getNavigationKey(): number {
-  const key = typeof window === "undefined" ? undefined : window.history.state?.caNavKey;
-  return typeof key === "number" ? key : 0;
-}
-
 /** Keep Forward positions as the reader scrolls, without replacing an async Back target. */
 export function trackRouteScroll(): () => void {
   const remember = () => {
@@ -47,27 +40,6 @@ export function trackRouteScroll(): () => void {
   };
   window.addEventListener("scroll", remember, { passive: true });
   return () => window.removeEventListener("scroll", remember);
-}
-
-export function nextNavigationKey(): number {
-  lastNavigationKey = Math.max(lastNavigationKey, getNavigationKey()) + 1;
-  return lastNavigationKey;
-}
-
-export function saveScrollPosition(): void {
-  const key = getNavigationKey();
-  scrollPositions.set(key, window.scrollY);
-  const active = document.activeElement;
-  if (active instanceof HTMLElement && active.matches("[data-route-return-focus][id]")) {
-    returnFocusTargets.set(key, { id: active.id });
-  } else if (active instanceof HTMLAnchorElement && active.hasAttribute("href")) {
-    const href = active.getAttribute("href")!;
-    const matches = [...document.querySelectorAll<HTMLAnchorElement>("a[href]")]
-      .filter(link => link.getAttribute("href") === href);
-    returnFocusTargets.set(key, { href, occurrence: matches.indexOf(active) });
-  } else {
-    returnFocusTargets.delete(key);
-  }
 }
 
 export function restoreSavedRouteFocus(): void {

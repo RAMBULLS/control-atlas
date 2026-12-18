@@ -16,7 +16,7 @@ test("the Atlas sheet has one plain title and no competing intro", () => {
   const explanation =
     "Federal cybersecurity material is spread across separate laws, agencies, and publications that were never organized together. Publishers wrote their own documents; Control Atlas drew the lines between them.";
   assert.equal(atlasPage.split(explanation).length - 1, 0);
-  assert.match(atlasPage, /<h1[^>]*id="atl-title">Atlas<\/h1>/);
+  assert.match(atlasPage, /<MissionPageHeader primary title=\{<span id="atl-title">Atlas<\/span>\} summary=\{SITE_COPY\.routes\.atlas\.purpose\}/);
   assert.doesNotMatch(atlasPage, /The roots show why the work exists; the canopy shows where the work lives\./);
 });
 
@@ -45,7 +45,7 @@ test("the practitioner story preserves publisher authority in plain language", (
 test("Atlas names the product surface consistently", () => {
   assert.match(explorePage, /label: "Map", value: "map"/);
   assert.match(objectDetailPage, /See connections/);
-  assert.match(atlasPage, /<h1[^>]*id="atl-title">Atlas<\/h1>/);
+  assert.match(atlasPage, /<MissionPageHeader primary title=\{<span id="atl-title">Atlas<\/span>\} summary=\{SITE_COPY\.routes\.atlas\.purpose\}/);
   assert.match(routeIdentity, /label: "Atlas"/);
   assert.doesNotMatch(atlasPage, /Federal cybersecurity, from authority to action/);
 });

@@ -202,6 +202,7 @@ export type ViewState =
     }
   | {
       view: "commons";
+      context?: string;
       query: string;
       lane: string;
       framework: string;
@@ -219,6 +220,7 @@ export type ViewState =
     }
   | {
       view: "commons-detail";
+      context?: string;
       category?: string;
       id: string;
       query: string;
@@ -464,6 +466,7 @@ export function parseViewState(search: string): ViewState {
       accessType: "",
       resourceType: params.get("resourceType") || "",
       category: resourceCategoryId(params.get("category") || ""),
+      context: params.get("context") || "",
       collection: params.get("collection") || "",
       owner: params.get("owner") || "",
       costType: "",
@@ -478,6 +481,7 @@ export function parseViewState(search: string): ViewState {
       view,
       id: params.get("id") || "",
       category: resourceCategoryId(params.get("category") || ""),
+      context: params.get("context") || "",
       query: params.get("q") || params.get("query") || "",
       resourceType: params.get("resourceType") || "",
       collection: params.get("collection") || "",
@@ -663,6 +667,7 @@ export function normalizeViewState(
       accessType: "",
       resourceType: incoming.resourceType || "",
       category: resourceCategoryId(incoming.category || ""),
+      context: incoming.context || "",
       collection: incoming.collection || "",
       owner: incoming.owner || "",
       costType: "",
@@ -678,6 +683,7 @@ export function normalizeViewState(
       view,
       id: incoming.id || "",
       category: resourceCategoryId(incoming.category || ""),
+      context: incoming.context || "",
       query: incoming.query || "",
       resourceType: incoming.resourceType || "",
       collection: incoming.collection || "",
@@ -857,6 +863,7 @@ export function serializeViewState(state: ViewState): string {
     setIfValue(params, "q", state.query);
     setIfValue(params, "resourceType", state.resourceType);
     setIfValue(params, "category", state.category || "");
+    setIfValue(params, "context", state.context || "");
     setIfValue(params, "collection", state.collection);
     setIfValue(params, "owner", state.owner);
     if (state.sort && state.sort !== "relevance") setIfValue(params, "sort", state.sort);
@@ -868,6 +875,7 @@ export function serializeViewState(state: ViewState): string {
     setIfValue(params, "q", state.query);
     setIfValue(params, "resourceType", state.resourceType);
     setIfValue(params, "category", state.category || "");
+    setIfValue(params, "context", state.context || "");
     setIfValue(params, "collection", state.collection);
     setIfValue(params, "owner", state.owner);
     if (state.sort && state.sort !== "relevance") setIfValue(params, "sort", state.sort);

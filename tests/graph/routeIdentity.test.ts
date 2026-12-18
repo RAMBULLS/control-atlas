@@ -525,3 +525,15 @@ test("Resources category survives detail links and old unsupported categories re
   assert.equal(canonicalizeHashLocation('/resources?category=not-real').canonicalPath, '/resources');
   assert.match(canonicalizeHashLocation('/resources?category=not-real').recoveryMessage, /unsupported/);
 });
+
+test("explicit contextual Resources scope survives native detail and return URLs", () => {
+  const directory=parseHashLocation('/resources','?context=disa-stig&category=tool');
+  assert.equal(directory.view,'commons');
+  if(directory.view==='commons') assert.equal(directory.context,'disa-stig');
+  const detail=normalizeViewState('commons-detail',{id:'tool-disa-stig-viewer',context:'disa-stig',category:'tool'});
+  const destination=serializeHashLocation(detail);
+  assert.match(destination,/context=disa-stig/);
+  const context=orbitalRouteContext(detail);
+  assert.equal((context.back?.patch as Record<string, unknown>)?.context,'disa-stig');
+  assert.equal((context.back?.patch as Record<string, unknown>)?.category,'tool');
+});

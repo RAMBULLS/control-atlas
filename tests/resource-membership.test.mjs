@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
-import { mergeResourceMembership, normalizeMembershipUrl } from '../src/shared/resource-membership.mjs';
+import { mergeResourceMembership, normalizeMembershipUrl, applyResourceAccessObservations } from '../src/shared/resource-membership.mjs';
 const read = path => JSON.parse(readFileSync(new URL(path,import.meta.url),'utf8'));
 const dataset = read('../data/commons-resource-dataset.json');
 const registry = read('../data/compliance-tool-registry.json');
@@ -70,4 +70,20 @@ test('ambiguous exact repositories stay unresolved rather than selecting a names
  assert.equal(result.audit[0].reason,'ambiguous_exact_urls');
  assert.equal(normalizeMembershipUrl('https://github.com/MITRE/EMASSER.git/#readme'),'https://github.com/mitre/emasser');
  assert.notEqual(normalizeMembershipUrl('https://example.org/a'),normalizeMembershipUrl('https://example.org/ab'));
+});
+
+test('reviewed resource access observations preserve accepted verification and lifecycle facts',()=>{
+ const observations=read('../data/resource-ecosystem-disposition.json').accessObservations;
+ const projected=applyResourceAccessObservations(dataset.resources,observations);
+ const original=dataset.resources.find(resource=>resource.id==='portal-dod-cio-library');
+ const result=projected.find(resource=>resource.id===original.id);
+ assert.match(result.warnings[0],/HTTP 403/);
+ assert.equal(result.lastCheckedAt,original.lastCheckedAt);
+ assert.deepEqual(result.lifecycle,original.lifecycle);
+ assert.equal(result.canonicalUrl,original.canonicalUrl);
+ assert.deepEqual(original.warnings,[]);
+ assert.equal(new Set(projected.map(resource=>resource.id)).size,dataset.resources.length);
+ for(const invalid of [{...observations[0],urls:['https://example.org/other']},{...observations[0],observedOn:'unknown'},{...observations[0],observedOn:'2026-02-31'},{...observations[0],resourceId:'unknown'}]) {
+  assert.equal(applyResourceAccessObservations([original],[invalid])[0],original);
+ }
 });

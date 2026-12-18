@@ -400,7 +400,7 @@ export function runtimeArtifactPlan(
   // network nor the hierarchy spine; a focused record adds only its own neighborhood shard.
   if (state.view === "atlas-map") {
     return { atlasSpine: false, catalogBootstrap: true, catalogId: "", catalogFamily: "",
-      commons: Boolean(options.searchOverlayOpen), fullGraph: false, librarySearch: atlasRecordFocused || Boolean(state.atlasResearch) || Boolean(options.librarySearchRequested) || Boolean(options.searchOverlayOpen), recordNodeId: atlasRecordFocused ? state.node : "",
+      commons: atlasRecordFocused || Boolean(state.atlasFramework) || Boolean(options.searchOverlayOpen), commonsDirectory: !options.searchOverlayOpen, fullGraph: false, librarySearch: atlasRecordFocused || Boolean(state.atlasResearch) || Boolean(options.librarySearchRequested) || Boolean(options.searchOverlayOpen), recordNodeId: atlasRecordFocused ? state.node : "",
       registries: false, sources: atlasRecordFocused || Boolean(state.atlasResearch) || Boolean(options.searchOverlayOpen) };
   }
   return {
@@ -415,12 +415,14 @@ export function runtimeArtifactPlan(
     catalogFamily:
       state.view === "catalog-detail" ? state.family : "",
     commons:
+      state.view === "catalog-detail" ||
+      state.view === "library-detail" ||
       state.view === "commons" ||
       state.view === "commons-detail" ||
       state.view === "search" ||
       buildContextRequested ||
       Boolean(options.searchOverlayOpen),
-    commonsDirectory: state.view === "commons" && !options.searchOverlayOpen,
+    commonsDirectory: ["commons", "catalog-detail", "library-detail"].includes(state.view) && !options.searchOverlayOpen,
     fullGraph,
     templateDataset,
     librarySearch:
@@ -1485,7 +1487,7 @@ export async function loadRuntimeDatasetStaged(handlers: {
         plan.commons
           ? optionalArtifact<CommonsSearchIndex | null>("./data/generated/commons-search-index.json", null)
           : Promise.resolve(null),
-        plan.commons
+        plan.commons && !plan.commonsDirectory
           ? optionalArtifact<CommonsResourceDataset | null>("./data/commons-resource-dataset.json", null)
           : Promise.resolve(null),
         officialPhase.bundle.sourcesReady || (officialPhase.bundle.recordContextReady && !handlers.searchOverlayOpen)

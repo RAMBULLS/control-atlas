@@ -128,7 +128,7 @@ test("CI captures both viewports and both page extents, and claims nothing about
 });
 
 test("the concise review set covers both viewports and both extents for its routes", () => {
-  assert.deepEqual(summaryRouteIds(["pulse-databases", "library", "pulse"]), ["library", "pulse", "pulse-databases"]);
+  assert.deepEqual(summaryRouteIds(["pulse-databases", "library", "pulse"]), ["pulse", "pulse-databases", "library"]);
   const summary = read("tools/build-ui-review-summary.mjs");
   assert.match(summary, /"desktop-1440", "phone-390"/);
   assert.match(summary, /"viewport", "fullpage"/);

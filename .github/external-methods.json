@@ -42,7 +42,7 @@
         "evidence": [
           {
             "path": "tests/browser-contract.test.mjs",
-            "sha256": "12e3f918c2c057b96c067e5a8b75df5f5d81e95a46838c431b2013a31a549283"
+            "sha256": "0da94a9238f3c81fd2809c2c90a60a0974ba485c27075fd536005ed1c927bce6"
           },
           {
             "path": "tests/e2e/home-atlas-pulse.spec.mjs",
@@ -55,7 +55,7 @@
         "evidence": [
           {
             "path": "tests/browser-contract.test.mjs",
-            "sha256": "12e3f918c2c057b96c067e5a8b75df5f5d81e95a46838c431b2013a31a549283"
+            "sha256": "0da94a9238f3c81fd2809c2c90a60a0974ba485c27075fd536005ed1c927bce6"
           },
           {
             "path": "tests/e2e/home-atlas-pulse.spec.mjs",
@@ -68,7 +68,7 @@
         "evidence": [
           {
             "path": "tests/browser-contract.test.mjs",
-            "sha256": "12e3f918c2c057b96c067e5a8b75df5f5d81e95a46838c431b2013a31a549283"
+            "sha256": "0da94a9238f3c81fd2809c2c90a60a0974ba485c27075fd536005ed1c927bce6"
           },
           {
             "path": "tests/e2e/home-atlas-pulse.spec.mjs",
@@ -80,7 +80,7 @@
     {
       "path": "src/main.tsx",
       "owner": "Rivet",
-      "diffSha256": "0b4a985cbaeb077830aeb3d115cdc282b7d6fbc1623d0fbfceeef9bed84f10bb",
+      "diffSha256": "19cecfe8c3c1bb30730b5afa0b9e9c8f7aecdc3947e97c1526981819f59486b4",
       "directRead": {
         "result": "selected",
         "evidence": [
@@ -112,7 +112,7 @@
     {
       "path": "src/ui/lib/runtimeLoader.ts",
       "owner": "Rivet",
-      "diffSha256": "309fc2313df7c7b6190e9936b6b3ccb9f63fd9fcc50b37d13c15f970e3e5aecb",
+      "diffSha256": "4e33b4ecc33a9bab4704ad9531f737815ef29971c18947a7ad8fa3ea5a65c298",
       "directRead": {
         "result": "selected",
         "evidence": [
@@ -122,7 +122,7 @@
           },
           {
             "path": "tests/graph/runtimeLoader.test.ts",
-            "sha256": "5ebd27c4052dc44351118d41f633fd97a2ddc21f9ca8373a489ba39a9a06b27b"
+            "sha256": "8baca9d112fbccff18ef0377acceff307292d808ec86a3e030ebc8cc38ceb457"
           }
         ]
       },
@@ -135,7 +135,7 @@
           },
           {
             "path": "tests/graph/runtimeLoader.test.ts",
-            "sha256": "5ebd27c4052dc44351118d41f633fd97a2ddc21f9ca8373a489ba39a9a06b27b"
+            "sha256": "8baca9d112fbccff18ef0377acceff307292d808ec86a3e030ebc8cc38ceb457"
           }
         ]
       },
@@ -148,7 +148,7 @@
           },
           {
             "path": "tests/graph/runtimeLoader.test.ts",
-            "sha256": "5ebd27c4052dc44351118d41f633fd97a2ddc21f9ca8373a489ba39a9a06b27b"
+            "sha256": "8baca9d112fbccff18ef0377acceff307292d808ec86a3e030ebc8cc38ceb457"
           }
         ]
       }

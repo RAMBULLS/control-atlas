@@ -1779,6 +1779,18 @@
       "actionTaken": "Accepted as a canonical Resource record with source, access, freshness, and collection metadata."
     }
   ],
+  "accessObservations": [
+    {
+      "resourceId": "portal-dod-cio-library",
+      "observedOn": "2026-12-17",
+      "outcome": "access_denied",
+      "urls": [
+        "https://dowcio.war.gov/Library/",
+        "https://dodcio.defense.gov/Library/DoD/"
+      ],
+      "note": "Both publisher Library addresses returned Access Denied (HTTP 403) during the December 17, 2026 review. Open the publisher site to check access from your network."
+    }
+  ],
   "accessibleResourceBoundary": {
     "rule": "A commercial publisher is eligible only when the linked artifact itself is clearly accessible without buying the publisher's product or service.",
     "examples": [

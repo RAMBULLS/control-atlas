@@ -14,6 +14,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import "../../../styles/library-workspace.css";
 import "../../../styles/resources.css";
+import { eligibleContextualResources, contextualScopeLabel } from "../lib/contextualResourceRecommendations.mjs";
 import { CategoryButtons } from "../components/CategoryButtons";
 import { AppLink } from "../components/AppLink";
 import { CollectionIcon } from "../components/CollectionIcon";
@@ -51,6 +52,7 @@ const EMPTY_STATE: CommonsState = {
   accessType: "",
   resourceType: "",
   category: "",
+  context: "",
   collection: "",
   owner: "",
   costType: "",
@@ -81,18 +83,20 @@ export function CommonsPage(props: {
   useLayoutEffect(() => setQueryDraft(state.query), [state.query]);
 
   const filtered = useMemo(() => {
-    const eligible = filterDirectoryResources(resources, {
+    const scoped = state.context ? eligibleContextualResources(resources, state.context) : resources;
+    const eligible = filterDirectoryResources(scoped, {
       collection: state.collection,
       owner: state.owner,
       resourceType: state.resourceType,
       browseCategory: state.category,
     });
     return sortDirectoryResources(searchDirectoryResources(eligible, state.query), state.sort);
-  }, [resources, state.collection, state.owner, state.query, state.resourceType, state.category, state.sort]);
+  }, [resources, state.collection, state.owner, state.query, state.resourceType, state.category, state.context, state.sort]);
 
   const resourceTypes = useMemo(() => unique(resources.map((resource) => resource.resourceType)), [resources]);
   const owners = useMemo(() => unique(resources.map((resource) => resource.publisher)), [resources]);
   const activeFilters = [
+    state.context && { key: "context", label: contextualScopeLabel(state.context) || "Unrecognized publication" },
     state.category && { key: "category", label: RESOURCE_CATEGORIES.find(group => group.id === state.category)?.label || state.category },
     state.collection && { key: "collection", label: collections.find((collection) => collection.id === state.collection)?.title || state.collection },
     state.resourceType && { key: "resourceType", label: resourceTypeLabel(state.resourceType) },
@@ -114,7 +118,7 @@ export function CommonsPage(props: {
         id: resource.id,
         query: state.query,
         resourceType: state.resourceType,
-        category: state.category,
+        category: state.category, context: state.context || "",
         collection: state.collection,
         owner: state.owner,
         sort: state.sort,
@@ -122,7 +126,7 @@ export function CommonsPage(props: {
         viewMode: state.viewMode,
       },
     },
-  })), [collectionTitles, filtered, state.collection, state.owner, state.query, state.resourceType, state.showAll, state.sort, state.viewMode]);
+  })), [collectionTitles, filtered, state.collection, state.owner, state.query, state.resourceType, state.category, state.context, state.showAll, state.sort, state.viewMode]);
   const resultCountLabel = state.viewMode === "map" && filtered.length > mapItems.length
     ? `${filtered.length.toLocaleString()} results · mapping ${mapItems.length.toLocaleString()}`
     : `${filtered.length.toLocaleString()} result${filtered.length === 1 ? "" : "s"}`;
@@ -136,7 +140,7 @@ export function CommonsPage(props: {
   const switchView = (viewMode: string) => update({ viewMode: viewMode === "map" ? "map" : "list" });
   const renderFacets = (scope: "desktop" | "mobile") => (
     <div className="workspace-facet-controls" data-facet-set="collection,type,owner">
-      {activeFilters.length ? <button className="workspace-clear-filters" onClick={() => update({ category: "", collection: "", owner: "", resourceType: "" })} type="button">Clear all filters</button> : null}
+      {activeFilters.length ? <button className="workspace-clear-filters" onClick={() => update({ context: "", category: "", collection: "", owner: "", resourceType: "" })} type="button">Clear all filters</button> : null}
       <CheckboxFacet
         label="Collection"
         onChange={(collection) => update({ collection, showAll: collection ? "true" : state.showAll })}
@@ -191,7 +195,7 @@ export function CommonsPage(props: {
               {filter.label}<IconX aria-hidden="true" size={13} />
             </button>
           ))}
-          <button className="clear-filter-link" onClick={() => update({ category: "", collection: "", owner: "", resourceType: "" })} type="button">Clear all</button>
+          <button className="clear-filter-link" onClick={() => update({ context: "", category: "", collection: "", owner: "", resourceType: "" })} type="button">Clear all</button>
         </div>
       ) : null}
       compareControl={(
@@ -358,7 +362,7 @@ export function CommonsPage(props: {
                         id: resource.id,
                         query: state.query,
                         resourceType: state.resourceType,
-        category: state.category,
+        category: state.category, context: state.context || "",
                         collection: state.collection,
                         owner: state.owner,
                         sort: state.sort,

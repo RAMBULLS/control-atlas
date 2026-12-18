@@ -1,4 +1,6 @@
 import assert from "assert";
+import test from "node:test";
+import { mergeResourceMembership } from "../src/shared/resource-membership.mjs";
 import { readFileSync, existsSync } from "fs";
 import { resolve } from "path";
 import Ajv from "ajv";
@@ -274,7 +276,12 @@ for (const rej of manifest.rejectedCandidates) {
 console.log(`  ✓ Candidate Manifest Audit Passed (${manifest.totalEvaluated} total evaluated: ${manifest.acceptedCount} accepted, ${manifest.rejectedCount} rejected with rationale)`);
 
 // 6. Search Index Relevance & Benchmark Audits
-assert.strictEqual(index.documents.length, dataset.resources.length, "Index document count matches dataset");
+test("the generated Resources index is the exact unique union of Commons and tool registry membership", () => {
+const registry=JSON.parse(readFileSync(resolve("data/compliance-tool-registry.json"),"utf8"));
+const membership=mergeResourceMembership(dataset.resources,registry);
+assert.strictEqual(index.documents.length,membership.resources.length,"Merged index count matches both admitted inputs");
+assert.strictEqual(new Set(index.documents.map(document=>document.id)).size,index.documents.length,"Merged IDs are unique");
+assert.deepStrictEqual(index.documents.map(document=>document.id).sort(),membership.resources.map(resource=>resource.id).sort(),"No missing or invented IDs");
 assert.strictEqual(
   index.builtAt,
   new Date(`${dataset.lastUpdated}T00:00:00.000Z`).toISOString(),
@@ -305,3 +312,4 @@ testSearch("PowerSTIG", "tool-powerstig");
 
 console.log("  ✓ Search Relevance & Benchmark Queries Passed");
 console.log("\n🎉 Control Commons Quality & Integrity Benchmark: 100% SUCCESS!\n");
+});

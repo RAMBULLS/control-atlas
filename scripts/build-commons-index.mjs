@@ -1,4 +1,4 @@
-import { mergeResourceMembership } from "../src/shared/resource-membership.mjs";
+import { mergeResourceMembership, applyResourceAccessObservations } from "../src/shared/resource-membership.mjs";
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -75,7 +75,8 @@ for (const resource of dataset.resources) {
 const toolRegistry = JSON.parse(readFileSync(join(ROOT, "data", "compliance-tool-registry.json"), "utf8"));
 const membership = mergeResourceMembership(dataset.resources, toolRegistry);
 // Build Search Index Documents
-const indexDocuments = membership.resources.map((res) => {
+const accessObservations = JSON.parse(readFileSync(join(ROOT, "data", "resource-ecosystem-disposition.json"), "utf8")).accessObservations || [];
+const indexDocuments = applyResourceAccessObservations(membership.resources, accessObservations).map((res) => {
   const searchableText = [
     res.name,
     res.shortName,
@@ -106,6 +107,8 @@ const indexDocuments = membership.resources.map((res) => {
 
   return {
     id: res.id,
+    accessObservation: res.accessObservation,
+    warnings: res.warnings || [],
     name: res.name,
     shortName: res.shortName,
     cardPurpose: res.cardPurpose,

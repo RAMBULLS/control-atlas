@@ -7,8 +7,7 @@ import {
   ROUTE_TRANSITION_END_EVENT,
   SEARCH_RESULTS_FOCUS_EVENT,
 } from './shared/navigation-events';
-import { connectHomeDisclosure, rememberHomeArea } from './ui/lib/homeDisclosure';
-import { getNavigationKey, nextNavigationKey, saveScrollPosition } from './ui/lib/routeOrientation';
+import { connectHomeDisclosure, rememberHomeArea, getNavigationKey, nextNavigationKey, saveScrollPosition } from './ui/lib/homeDisclosure';
 import { waitForStaticRoutePaint } from './shared/route-prefetch.mjs';
 // Orbital Archive No. 01 is the visual authority, not a copied palette. The
 // official release supplies the base recipes, DTCG tokens, and embedded fonts;

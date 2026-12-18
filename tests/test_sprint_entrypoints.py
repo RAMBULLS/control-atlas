@@ -82,13 +82,17 @@ class SprintEntrypoints(unittest.TestCase):
         self.assertIn('selectedHomeArea(navigationKey)', home)
         self.assertIn('rememberHomeArea(navigationKey, value)', home)
         library = source("src/ui/components/LibraryEntrance.tsx")
-        self.assertIn('rememberedTurns.get(navigationKey)', library)
+        self.assertIn('arrivalFor(navigationKey)', library)
+        self.assertIn('seed: previous.seed, turn: previous.turn + 1', library)
+        self.assertIn('const turn = arrival.seed + arrival.turn', library)
         self.assertIn('rememberedTurns.set(navigationKey, next)', library)
         self.assertIn('requestAnimationFrame(restoreSavedRouteFocus)', library)
         self.assertIn('[terms, navigationKey]', library)
         self.assertNotIn('let rememberedTurn =', library)
         self.assertIn('"wheel", "touchstart", "pointerdown", "keydown"', orientation)
-        self.assertIn('active.matches("[data-route-return-focus][id]")', orientation)
+        self.assertIn('active.matches("[data-route-return-focus][id]")', source("src/ui/lib/homeDisclosure.ts"))
+        self.assertNotIn("from './ui/lib/routeOrientation'", source("src/main.tsx"))
+        self.assertIn('routeReturnFocusTargets as returnFocusTargets', orientation)
         self.assertIn('getAttribute("href") === target.href', orientation)
         state = source("src/ui/lib/viewState.ts")
         self.assertIn('libraryCollection(incoming.collection || "")', state)
@@ -131,6 +135,8 @@ class SprintEntrypoints(unittest.TestCase):
         index = source("scripts/build-commons-index.mjs")
         self.assertIn("mergeResourceMembership(dataset.resources, toolRegistry)", index)
         self.assertIn("membershipAudit: membership.audit", index)
+        self.assertIn("accessObservation: res.accessObservation", index)
+        self.assertIn("applyResourceAccessObservations(membership.resources, accessObservations)", index)
         detail = source("src/ui/pages/CommonsDetailPage.tsx")
         self.assertIn('entry.membershipKind === "tool_registry_projection"', detail)
         self.assertIn("<ToolRegistryDetail", detail)
@@ -182,6 +188,19 @@ class SprintEntrypoints(unittest.TestCase):
         self.assertIn("tests/e2e/destination-headers.spec.mjs", scripts["test:e2e:smoke"])
         self.assertIn("tests/e2e/library-entrance.spec.mjs", scripts["test:e2e:smoke"])
         self.assertNotIn("||", scripts["test:graph"])
+
+    def test_cio_library_access_warning_does_not_claim_retirement_or_a_new_verification(self):
+        resources = json.loads(source("data/commons-resource-dataset.json"))["resources"]
+        cio = next(row for row in resources if row["id"] == "portal-dod-cio-library")
+        observations = json.loads(source("data/resource-ecosystem-disposition.json"))["accessObservations"]
+        observation = next(row for row in observations if row["resourceId"] == cio["id"])
+        self.assertIn("HTTP 403", observation["note"])
+        self.assertEqual(observation["observedOn"], "2026-12-17")
+        self.assertEqual(observation["outcome"], "access_denied")
+        self.assertEqual(cio["lifecycle"]["status"], "unknown")
+        self.assertEqual(cio["lastCheckedAt"], "2026-08-03")
+        self.assertEqual(cio["canonicalUrl"], "https://dowcio.war.gov/Library/")
+        self.assertEqual(cio["alternateUrls"], ["https://dodcio.defense.gov/Library/DoD/"])
 
     def test_withdrawn_product_announcement_keeps_dates_in_the_derived_audit(self):
         presentation = json.loads(source("data/pulse-presentation.json"))

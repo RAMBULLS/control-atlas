@@ -2,7 +2,7 @@ import { AppLink, type AppNavigate } from "./AppLink";
 import { MissionPage, MissionPageHeader } from "../lib/pagePrimitives";
 import type { ViewState } from "../lib/viewState";
 /** Registry facts have their own provenance and never acquire Commons claims. */
-export function ToolRegistryDetail({ resource, state, onNavigate }: {
+export function ToolRegistryDetail({ resource, onNavigate }: {
   resource: any;
   state: Extract<ViewState, {
     view: "commons-detail";
@@ -18,10 +18,6 @@ export function ToolRegistryDetail({ resource, state, onNavigate }: {
     string[]
   ]>;
   return <MissionPage maxWidth="reading">
-    <AppLink
-      onNavigate={onNavigate}
-      view="commons"
-      patch={{ category: state.category || "", query: state.query, collection: state.collection, owner: state.owner, resourceType: state.resourceType, showAll: "true" }}>Back to Resources</AppLink>
     <MissionPageHeader primary title={resource.name} summary={resource.summary} />
     <p>{resource.publisher} · {tool.statusLabel}</p>
     <div className="card-actions"><a href={resource.canonicalUrl}>Open project ↗</a>{resource.repositoryUrl && resource.repositoryUrl !== resource.canonicalUrl ? <a href={resource.repositoryUrl}>Source repository ↗</a> : null}</div>

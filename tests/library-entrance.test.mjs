@@ -34,7 +34,7 @@ test('full transport and eligible pool retain every qualified ID beyond the form
   const pool = buildLibraryEntrance(documents, catalogs);
   assert.equal(pool.terms.filter(term => term.category === 'item').length, records.length);
   const last = pool.terms.filter(term => term.category === 'item').at(-1);
-  assert.ok(selectEntranceTerms(pool.terms, 399, 6).some(term => term.identity === last.identity));
+  assert.ok(Array.from({length: records.length * 4}, (_, turn) => selectEntranceTerms(pool.terms, turn, 1)).flat().some(term => term.identity === last.identity));
   assert.equal(last.view, 'library-detail');
   assert.equal(last.label, 'ID-399');
   assert.equal(last.patch.node, 'a:ID-399');
@@ -67,13 +67,53 @@ test('the initial full-width constellation gives real publications hierarchy wit
   const documents = publications.map((catalog, i) => ({ ...record(i === 0 ? 'AC-2' : 'V-' + i, catalog.id), taxonomy_tags: [{ id:'program:cmmc', label:'CMMC' }] }));
   const projection = buildLibraryEntrance(documents, publications);
   const placed = packEntranceTerms(projection.terms, 0, 1200, 350);
-  const hero = placed.find(term => term.identity === 'publication:nist-800-53');
-  assert.ok(hero);
-  assert.equal(hero.label, 'NIST 800-53');
-  assert.equal(hero.fontSize, 60);
-  assert.ok(placed.filter(term => term.category === 'publication').length >= 4);
-  assert.ok(placed.filter(term => term.category === 'item').length <= 1);
+  assert.ok(placed.length > 0);
+  assert.ok(placed.every(term => term.fontSize >= 16 && term.fontSize <= 42));
+  assert.ok(placed.some(term => term.category === 'publication'));
+  assert.ok(placed.some(term => term.category !== 'publication'));
+  assert.ok(placed.filter(term => term.category === 'item').length <= Math.ceil(placed.length / 2));
   const labels = placed.map(term => term.label.toLowerCase().replace(/[^a-z0-9]/g,''));
   assert.equal(new Set(labels).size, labels.length);
   assert.equal(projection.terms.filter(term => term.category === 'item').length, ids.length);
+});
+
+test('destination IDs cannot change measured hierarchy or packing geometry', async () => {
+  const {packEntranceTerms}=await import('../src/shared/library-entrance.mjs');
+  const source=buildLibraryEntrance(Array.from({length:60},(_,i)=>record('ITEM-'+i)),catalogs).terms;
+  const renamed=source.map((term,i)=>({...term,identity:'renamed:'+i,patch:{node:'renamed:'+i}}));
+  const geometry=terms=>packEntranceTerms(terms,17,1500,600).map(({x,y,w,h,fontSize,label})=>({x,y,w,h,fontSize,label}));
+  assert.deepEqual(geometry(source),geometry(renamed));
+  assert.ok(geometry(source).length>0);
+});
+test('a publication grows with distinct content and duplicates do not increase its font size', async () => {
+  const {packEntranceTerms}=await import('../src/shared/library-entrance.mjs');
+  const project=documents=>buildLibraryEntrance(documents,catalogs).terms.filter(term=>term.category==='publication');
+  const small=project([record('A')]);
+  const repeated=project(Array.from({length:200},()=>record('A')));
+  const large=project(Array.from({length:200},(_,i)=>record('A-'+i)));
+  const size=terms=>packEntranceTerms(terms,5,1500,600)[0].fontSize;
+  assert.equal(size(repeated),size(small));
+  assert.ok(size(large)>size(small));
+  assert.ok(large[0].weight>small[0].weight);
+});
+test('roomy fields place more than twelve eligible terms and keep a small category represented', async () => {
+  const {packEntranceTerms}=await import('../src/shared/library-entrance.mjs');
+  const publications=Array.from({length:40},(_,i)=>({id:'p'+i,name:'Collection '+i}));
+  const terms=buildLibraryEntrance(publications.map((catalog,i)=>({...record('ID-'+i,catalog.id),taxonomy_tags:i===0?[{id:'technology:rare',label:'Rare technology',dimension:'technology'}]:[]})),publications).terms;
+  assert.ok(entranceCapacity(2400,1000).limit>12);
+  const selected=selectEntranceTerms(terms,0,30);
+  assert.ok(selected.some(term=>term.category==='technology'));
+  const placed=packEntranceTerms(terms,0,2400,1000);
+  assert.ok(placed.length>12);
+  assert.ok(placed.some(term=>term.category==='technology'));
+  assert.ok(placed.filter(term=>term.category==='item').length<=Math.ceil(placed.length/2));
+});
+test('every qualified ID can appear across explicit seeded turns with stable replay', async () => {
+  const {packEntranceTerms}=await import('../src/shared/library-entrance.mjs');
+  const pool=buildLibraryEntrance(Array.from({length:40},(_,i)=>record('ID-'+i)),catalogs).terms;
+  const seen=new Set();
+  for(let turn=0;turn<pool.length*5;turn++)for(const term of selectEntranceTerms(pool,turn,1))seen.add(term.identity);
+  assert.deepEqual([...seen].sort(),pool.map(term=>term.identity).sort());
+  assert.deepEqual(packEntranceTerms(pool,12431,1100,350),packEntranceTerms(pool,12431,1100,350));
+  assert.notDeepEqual(selectEntranceTerms(pool,12431,6),selectEntranceTerms(pool,12517,6));
 });

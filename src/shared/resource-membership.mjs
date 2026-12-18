@@ -113,3 +113,18 @@ export function mergeResourceMembership(resources, registry) {
   }
   return { resources: [...resources, ...additions], additions, audit };
 }
+
+/** A reviewed access observation is not a new source verification or lifecycle verdict. */
+export function applyResourceAccessObservations(resources, observations = []) {
+  return resources.map(resource => {
+    const knownUrls = new Set([resource.canonicalUrl, ...(resource.alternateUrls || [])]);
+    const observation = observations.find(entry => entry.resourceId === resource.id &&
+      entry.outcome === 'access_denied' && typeof entry.note === 'string' && entry.note.trim() &&
+      /^\d{4}-\d{2}-\d{2}$/.test(entry.observedOn || '') &&
+      Number.isFinite(Date.parse(entry.observedOn + 'T00:00:00Z')) &&
+      new Date(entry.observedOn + 'T00:00:00Z').toISOString().slice(0, 10) === entry.observedOn &&
+      Array.isArray(entry.urls) && entry.urls.length > 0 && entry.urls.every(url => knownUrls.has(url)));
+    return observation ? { ...resource, warnings: [...new Set([...(resource.warnings || []), observation.note])],
+      accessObservation: observation } : resource;
+  });
+}

@@ -1,11 +1,9 @@
 import React, { useMemo } from "react";
-import { IconBook2, IconExternalLink, IconChevronRight } from "@tabler/icons-react";
 import type { RuntimeBundle } from "../lib/runtimeLoader";
 import type { ViewState } from "../lib/viewState";
-import { contextualResourceRecommendations } from "../lib/contextualResourceRecommendations.mjs";
-import { resourceFieldLabel } from "../lib/resourceBrands.mjs";
+import { contextualResourceRecommendations, contextualScopeLabel, eligibleContextualResources } from "../lib/contextualResourceRecommendations.mjs";
+import { resourceAccessLabel, resourceOriginLabel, resourceTypeLabel } from "../lib/resourceBrands.mjs";
 import { AppLink } from "./AppLink";
-
 type ContextualCommonsModuleProps = {
   bundle: RuntimeBundle | null;
   contextType: "control" | "catalog" | "stig" | "template" | "compare" | "guide" | "workforce";
@@ -16,111 +14,51 @@ type ContextualCommonsModuleProps = {
   title?: string;
   maxItems?: number;
 };
-
-export function ContextualCommonsModule({
-  bundle,
-  contextType,
-  contextId = "",
-  query = "",
-  framework = "",
-  onNavigate,
-  title,
-  maxItems = 3
-}: ContextualCommonsModuleProps) {
-  const dataset = bundle?.commonsDataset;
-
-  const recommendations = useMemo(() => {
-    if (!dataset?.resources) return [];
-    return contextualResourceRecommendations({ resources: dataset.resources, contextType, contextId, query, framework, maxItems });
-  }, [dataset, contextType, contextId, query, framework, maxItems]);
-
-  if (recommendations.length === 0) return null;
-
-  const defaultContextLabels: Record<typeof contextType, string> = {
-    // Never "implementation guidance" — these are search-relevance matches
-    // (see contextualResourceRecommendations' "relation" field below), not a
-    // verified graph edge. Calling a keyword match implementation guidance
-    // is exactly the false claim this label exists to avoid.
-    control: "Related by search relevance, not a verified implementation link",
-    catalog: "Official and practitioner material for this framework",
-    stig: "Supporting material for this STIG",
-    template: "Templates and OSCAL models that may help",
-    compare: "Crosswalks and reference datasets for this comparison",
-    guide: "Practitioner guides and community channels",
-    workforce: "Workforce qualification and skilling material"
-  };
-
-  const contextLabel = title || defaultContextLabels[contextType];
-
-  return (
-    <aside aria-label={`Related resources: ${contextLabel}`} className="contextual-resources rounded-md border border-[color-mix(in_srgb,var(--ca-primary)_20%,transparent)] bg-[var(--ca-surface-deep)] p-4 shadow-md">
-      <div className="flex items-center justify-between mb-3 border-b border-[var(--ca-border)] pb-2">
-        <div className="flex items-center gap-2">
-          <span className="p-1 rounded bg-[color-mix(in_srgb,var(--ca-primary)_20%,transparent)] text-[var(--ca-primary)]">
-            <IconBook2 size={16} />
-          </span>
-          <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--ca-text)]">
-            Related resources
-          </h3>
-        </div>
-
-        {onNavigate ? (
-          <AppLink
-            className="text-[11px] font-semibold bg-transparent text-[var(--ca-text)] hover:underline inline-flex items-center gap-1"
-            onNavigate={onNavigate}
-            patch={{ query: query || contextId || framework }}
-            view="commons"
-          >
-            <span>See all resources ({dataset?.resources.length})</span>
-            <IconChevronRight size={12} />
-          </AppLink>
-        ) : null}
-      </div>
-      <p className="contextual-resources-label">{contextLabel}</p>
-
-      <div className="space-y-2.5">
-        {recommendations.map(({ resource: res, target, relation, reason, provenance, reviewDate }) => (
-          <div
-            key={res.id}
-            className="p-2.5 rounded-sm border border-[var(--ca-border)] bg-[var(--ca-surface)] hover:bg-[var(--ca-surface-raised)] transition-colors flex items-start justify-between gap-3"
-          >
-            <div>
-              <div className="flex items-center gap-2">
-                {onNavigate ? <AppLink
-                  className="text-xs font-semibold bg-transparent text-[var(--ca-text)] hover:text-[var(--ca-primary)] text-left"
-                  onNavigate={onNavigate}
-                  patch={{ id: res.id }}
-                  view="commons-detail"
-                >
-                  {res.name}
-                </AppLink> : <span className="text-xs font-semibold text-[var(--ca-text)]">{res.name}</span>}
-                <span className="text-[10px] px-1.5 py-0.2 rounded bg-[var(--ca-surface-raised)] text-[var(--ca-text)]">
-                  {resourceFieldLabel(res.resourceLane)}
-                </span>
-              </div>
-              <p className="text-[11px] text-[var(--ca-secondary)] mt-0.5">
-                {reason}
-              </p>
-              <dl className="mt-2 grid gap-1 text-[10px] text-[var(--ca-text-muted)]">
-                <div><dt className="inline font-semibold">Target: </dt><dd className="inline">{target}</dd></div>
-                <div><dt className="inline font-semibold">Relation: </dt><dd className="inline">{relation}</dd></div>
-                <div><dt className="inline font-semibold">Provenance: </dt><dd className="inline">{provenance}</dd></div>
-                <div><dt className="inline font-semibold">Reviewed: </dt><dd className="inline">{reviewDate}</dd></div>
-              </dl>
-            </div>
-
-            <a
-              href={res.canonicalUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[var(--ca-secondary)] hover:text-[var(--ca-primary)] p-1 shrink-0"
-              title="Open canonical source link"
-            >
-              <IconExternalLink size={14} />
-            </a>
-          </div>
-        ))}
-      </div>
-    </aside>
-  );
+export function contextualCommonsMatches({ bundle, contextType, contextId = "", maxItems = 3 }: ContextualCommonsModuleProps): any[] {
+  const resources = (bundle?.commonsSearchIndex?.documents || bundle?.commonsDataset?.resources || []) as Array<any>;
+  if (!contextualScopeLabel(contextId))
+    return [];
+  const eligible = contextualResourceRecommendations({ resources, contextType, contextId, context: contextId, maxItems: resources.length });
+  const community = eligible.find((entry: any) => entry.resource.resourceType === "community_forum");
+  const selected = eligible.slice(0, maxItems);
+  if (community && maxItems > (contextId.split(":")[0] === "disa-stig" ? 2 : 1) && !selected.some((entry: any) => entry.resource.id === community.resource.id))
+    selected[selected.length - 1] = community;
+  return selected;
+}
+export function ContextualCommonsModule({ bundle, contextType, contextId = "", onNavigate, maxItems = 3 }: ContextualCommonsModuleProps) {
+  const catalog = contextId.split(":")[0];
+  const scopeLabel = contextualScopeLabel(catalog);
+  const recommendations = useMemo(() => contextualCommonsMatches({ bundle, contextType, contextId, maxItems }), [bundle, contextType, contextId, maxItems]);
+  const hasMore = eligibleContextualResources(bundle?.commonsSearchIndex?.documents || bundle?.commonsDataset?.resources || [], catalog).length > recommendations.length;
+  if (!recommendations.length)
+    return null;
+  return <aside
+    className="contextual-resources space-y-3"
+    aria-label="Related resources"
+    data-context-catalog={catalog}>
+    <h3>Related resources</h3>
+    <ul className="space-y-4">{recommendations.map(({ resource }) => {
+      const registry = resource.toolRegistry;
+      const identity = resource.resourceType === "community_forum" && resource.resourceLane === "practitioner"
+        ? "Independent community" : [resourceOriginLabel(resource.resourceLane), registry ? "Tool registry" : resourceTypeLabel(resource.resourceType)].filter(Boolean).join(" · ");
+      const access = registry ? registry.accessRequirements?.join(" ") : resourceAccessLabel(resource);
+      return <li key={resource.id} data-context-resource-id={resource.id}>
+        {onNavigate ? <AppLink
+          id={`context-resource-${contextId}-${resource.id}`}
+          data-route-return-focus
+          onNavigate={onNavigate}
+          view="commons-detail"
+          patch={{ id: resource.id }}>{resource.name}</AppLink> : <strong>{resource.name}</strong>}
+        <p>{identity}{resource.publisher ? ` · ${resource.publisher}` : ""}</p>
+        <p>{resource.cardPurpose || resource.summary}</p>
+        {access ? <p>{access}</p> : null}
+        {registry?.statusLabel ? <p>{registry.statusLabel}</p> : null}
+        {resource.maintenanceStatus && !["active", "maintained", "unknown"].includes(resource.maintenanceStatus) ? <p>{resource.maintenanceStatus}</p> : null}
+        {resource.lifecycle?.status && !["active", "unknown"].includes(resource.lifecycle.status) ? <p>{resource.lifecycle.status}</p> : null}
+        {registry?.retrievedOn ? <p>Tool information retrieved <time dateTime={registry.retrievedOn}>{registry.retrievedOn}</time>.</p> : null}
+        <a href={resource.canonicalUrl} rel="noopener noreferrer" target="_blank">Open {resourceTypeLabel(resource.resourceType).toLowerCase()} ↗</a>
+      </li>;
+    })}</ul>
+    {onNavigate && hasMore ? <AppLink onNavigate={onNavigate} view="commons" patch={{ context: catalog, query: "" }}>More resources for {scopeLabel}</AppLink> : null}
+  </aside>;
 }

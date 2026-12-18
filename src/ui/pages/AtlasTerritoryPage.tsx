@@ -1,3 +1,4 @@
+import { ContextualCommonsModule } from "../components/ContextualCommonsModule";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { displayNameFor } from "../../app/display-names.mjs";
 import { retiresIntoAtlas } from "../../shared/record-acceptance.mjs";
@@ -392,14 +393,18 @@ function TerritorySheet(props: { state: AtlasState; bundle: RuntimeBundle; index
     ) : focusRecord ? (
       <RecordCard areaLabel={focusInfo && isPublication(focusInfo.catalogId) ? model.areaOf(focusInfo.catalogId).label : ""} canTrace={!!focusInfo && research.status !== "error"} degree={research.degree.get(focusRecord) ?? null}
         openRecord={retiresIntoAtlas(String(bundle.runtime.getNode(focusRecord)?.node_type || "")) ? null : <AppLink onNavigate={onNavigate} patch={{ node: focusRecord }} view="library-detail">Open the full record</AppLink>}
-        notice={research.failed ? <ResearchNotice research={research} what="Connection data" /> : null}
+        notice={<>{research.failed ? <ResearchNotice research={research} what="Connection data" /> : null}
+          {focusInfo && !recordMissing ? <ContextualCommonsModule bundle={bundle} contextType={focusInfo.catalogId === "disa-stig" ? "stig" : "control"}
+            contextId={focusRecord} framework={focusInfo.publication} onNavigate={onNavigate} /> : null}</>}
         fullList={<AppLink data-atlas-list-trigger onNavigate={onNavigate} patch={territoryPatch({ ...target, list: true, listType: "" })} view="atlas-map">Full connection list</AppLink>}
         label={focusInfo?.label || recordLabel(research.records, focusRecord)} loading={!focusInfo && !recordMissing} missing={recordMissing} onTrace={() => go({ node: focusRecord, pins, publisher, mode: "upstream", from: focusRecord })}
         pin={pinControl(focusRecord)} publication={focusInfo?.publication || ""} title={focusInfo?.title || ""} tracing={false} />
     ) : focusPublication ? (
       <PublicationCard id={focusPublication} model={model} onNavigate={onNavigate} onRoute={actions.selectRoute} onShowAll={() => setShowAll(true)}
         onToggleType={(t) => setTypes((cur) => (cur.includes(t) ? cur.filter((x) => x !== t) : [...cur, t]))} pin={pinControl(focusPublication)} reveal={reveal} types={types}
-        extra={contextOn ? <ContextMatchSection match={contextResult.publications.get(focusPublication)} terms={contextTerms} viewRecords={viewRecords(focusPublication)} /> : null} />
+        extra={<>{contextOn ? <ContextMatchSection match={contextResult.publications.get(focusPublication)} terms={contextTerms} viewRecords={viewRecords(focusPublication)} /> : null}
+          <ContextualCommonsModule bundle={bundle} contextType={focusPublication === "disa-stig" ? "stig" : "catalog"}
+            contextId={focusPublication} framework={model.alias(focusPublication)} onNavigate={onNavigate} /></>} />
     ) : contextOn ? (
       <ContextResultsCard model={model} onClear={() => setContext([])} onRemove={(id) => setContext(toggleContext(selectedContext, id))} onSelect={actions.selectPublication} result={contextResult} terms={contextTerms} viewRecords={viewRecords} />
     ) : focusAreaId ? <TerritoryCard areaId={focusAreaId} model={model} onSelect={actions.selectPublication} /> : null;

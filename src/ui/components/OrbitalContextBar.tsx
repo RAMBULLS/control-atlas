@@ -48,6 +48,7 @@ export function orbitalRouteContext(state: ViewState, entityName = ""): RouteCon
             query: state.query,
             resourceType: state.resourceType,
             category: state.category || "",
+            context: state.context || "",
             collection: state.collection,
             owner: state.owner,
             sort: state.sort,
@@ -163,7 +164,7 @@ export function OrbitalContextBar(props: {
   // The bar earns its space only when it adds something the page header does
   // not already say: a real subject, or a way back to a parent. Otherwise it
   // was a second copy of the page title under a generic "Section" chip.
-  if (props.state.view === "home" || (!context.scope && !context.back)) {
+  if (props.state.view === "home" || props.state.view === "library-detail" || (!context.scope && !context.back)) {
     return null;
   }
 

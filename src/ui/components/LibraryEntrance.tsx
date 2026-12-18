@@ -8,8 +8,15 @@ import { getNavigationKey, restoreSavedRouteFocus } from "../lib/routeOrientatio
 import { matchingLibraryReferenceDestinations } from "../lib/searchDestinations.mjs";
 const icons = [IconAdjustments, IconShieldCheck, IconLayersIntersect, IconEye, IconRadar, IconCompass, IconLock, IconBooks];
 const accents = ['var(--lsm-relay)', 'var(--ca-area-compliance)', 'var(--lsm-orange)', 'var(--ca-area-assessment)', 'var(--ca-area-risk)', 'var(--ca-area-architecture)', 'var(--ca-area-threats-defense)', 'var(--ca-text-muted)'];
-const rememberedTurns = new Map<number, number>();
-const initialTurn = 0;
+const rememberedTurns = new Map<number, { seed: number; turn: number }>();
+function arrivalFor(key: number) {
+  let arrival = rememberedTurns.get(key);
+  if (!arrival) {
+    arrival = { seed: Math.floor(Math.random() * 0x7fffffff), turn: 0 };
+    rememberedTurns.set(key, arrival);
+  }
+  return arrival;
+}
 declare global {
   var __LIBRARY_REFERENCE_DESTINATIONS__: Array<{
     name: string;
@@ -35,9 +42,10 @@ export function LibraryEntrance({ catalogs, projection, category, hidden, state,
   const engaged = hovered || focused;
   const publisherReferences = matchingLibraryReferenceDestinations(state.query, globalThis.__LIBRARY_REFERENCE_DESTINATIONS__ ?? []);
   const referenceQuery = state.query.trim().toLowerCase();
-  const navigationKey = getNavigationKey();
-  const [rotation, setRotation] = useState(() => ({ key: navigationKey, turn: rememberedTurns.get(navigationKey) ?? initialTurn }));
-  const turn = rotation.key === navigationKey ? rotation.turn : rememberedTurns.get(navigationKey) ?? initialTurn;
+  const navigationKey = typeof window === "undefined" ? -1 : getNavigationKey();
+  const [rotation, setRotation] = useState(() => ({ key: navigationKey, ...arrivalFor(navigationKey) }));
+  const arrival = rotation.key === navigationKey ? rotation : arrivalFor(navigationKey);
+  const turn = arrival.seed + arrival.turn;
   const [size, setSize] = useState({ width: 0, height: 0 });
   const fieldRef = useRef<HTMLElement>(null);
   useEffect(() => { const media = window.matchMedia('(prefers-reduced-motion: reduce)'), update = () => setReduced(media.matches); update(); media.addEventListener('change', update); return () => media.removeEventListener('change', update); }, []);
@@ -53,9 +61,10 @@ export function LibraryEntrance({ catalogs, projection, category, hidden, state,
     if (paused || engaged || reduced || hidden || category)
       return;
     const timer = window.setInterval(() => {
-      const next = (rememberedTurns.get(navigationKey) ?? turn) + 1;
+      const previous = arrivalFor(navigationKey);
+      const next = { seed: previous.seed, turn: previous.turn + 1 };
       rememberedTurns.set(navigationKey, next);
-      setRotation({ key: navigationKey, turn: next });
+      setRotation({ key: navigationKey, ...next });
     }, 18000);
     return () => window.clearInterval(timer);
   }, [paused, engaged, reduced, hidden, category, navigationKey, turn]);

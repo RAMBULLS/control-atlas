@@ -1,3 +1,4 @@
+import { ContextualCommonsModule, contextualCommonsMatches } from "../components/ContextualCommonsModule";
 import { IconArrowLeft, IconSearch } from "@tabler/icons-react";
 import { useLayoutEffect, useMemo, useState } from "react";
 import { RETIRED_RECORD_TYPES } from "../../shared/record-acceptance.mjs";
@@ -260,6 +261,9 @@ export function CatalogDetailPage(props: {
         trust={trust}
       />
 
+      <div className={contextualCommonsMatches({ bundle, contextType: isStig ? "stig" : "catalog", contextId: catalog.id }).length
+        ? "catalog-reading-layout grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(220px,280px)]"
+        : "catalog-reading-layout"}>
       <section aria-labelledby="catalog-records-title" className="catalog-records">
         <div className="catalog-records-heading">
           <div>
@@ -506,6 +510,9 @@ export function CatalogDetailPage(props: {
           )}
         </div>
       </section>
+      <ContextualCommonsModule bundle={bundle} contextType={isStig ? "stig" : "catalog"}
+        contextId={catalog.id} framework={catalog.name} onNavigate={onNavigate} />
+      </div>
     </section>
   );
 }

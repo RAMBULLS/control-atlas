@@ -69,16 +69,16 @@
     },
     {
       "path": "src/ui/components/atlas-territory/JourneyPanels.tsx",
-      "content_sha256": "02d60debca95a2da9006b598bf106302145db1fa548c8150f22622ec744116cd",
+      "content_sha256": "72db809188ffee567bf2ed29f3a374746c6c3a417c26cce08c8241edcff498eb",
       "cases": [
-        "tests/graph/destinationRendering.test.ts::JourneyPanels assessment handoff opens the exact reviewed resource scope"
+        "tests/graph/uiStateContracts.test.ts::JourneyPanels leads with RMF steps or publication evidence and preserves every working file"
       ]
     },
     {
       "path": "src/ui/pages/AtlasTerritoryPage.tsx",
-      "content_sha256": "6b56baf29be03764cd02c10648911a153c198d57b9720aff71a1a42e0ae6004c",
+      "content_sha256": "675d5a07fb964cd576ae7bfe8f469c63d77452c91ff13862dae40cb18b16a982",
       "cases": [
-        "tests/test_sprint_entrypoints.py::test_atlas_list_reclaims_map_control_space_without_losing_evidence"
+        "tests/test_sprint_entrypoints.py::test_rmf_select_uses_the_existing_evidenced_empty_baseline_handoff"
       ]
     },
     {
@@ -275,9 +275,9 @@
     },
     {
       "path": "src/ui/lib/routeOrientation.ts",
-      "content_sha256": "aa944fe4f79e79cc6e11f2b031d39521bae64de1e5f2fd201858aa791b260857",
+      "content_sha256": "ca8d55e9e837b477769a72a3b50878191f3ce375da4fa85dbcb63c39450a27e5",
       "cases": [
-        "tests/graph/uiStateContracts.test.ts::a departing ready observer cannot consume the next history entry restoration"
+        "tests/graph/uiStateContracts.test.ts::Atlas return restores its saved inspector scrollport without moving the document to reveal clipped links"
       ]
     },
     {
@@ -415,9 +415,9 @@
     },
     {
       "path": "src/ui/lib/homeDisclosure.ts",
-      "content_sha256": "2c017aa2f7a2c5c1568055d2394182aa4cc326ff516de280bc5478406193d2ea",
+      "content_sha256": "27b76588d49d5047ca23c6c488a26dc7ffb21a5147e3e2e2ffa20f6bc1f1c398",
       "cases": [
-        "tests/test_sprint_entrypoints.py::test_routes_preserve_scope_and_human_control_of_arrival"
+        "tests/graph/uiStateContracts.test.ts::Atlas return restores its saved inspector scrollport without moving the document to reveal clipped links"
       ]
     },
     {
@@ -606,9 +606,9 @@
     },
     {
       "path": "styles/atlas-territory.css",
-      "content_sha256": "1cf7c1a655b3319ce3880bb12a9987fa385f5ff80eba0dbf31d2e3c1dd6bf569",
+      "content_sha256": "385e52660df7c9a07afd738b346ecf16aa38ade6d10797d08265c8b1b074d172",
       "cases": [
-        "tests/test_sprint_entrypoints.py::test_atlas_list_reclaims_map_control_space_without_losing_evidence"
+        "tests/test_sprint_entrypoints.py::test_compact_rmf_inspector_changes_spacing_without_reducing_action_targets"
       ]
     },
     {

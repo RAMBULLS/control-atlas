@@ -44,7 +44,7 @@ export function rememberHomeArea(navigationKey: number, value: string): void {
 
 // The cold shell saves only the native history handoff. React owns restoration.
 export const routeScrollPositions = new Map<number, number>();
-export const routeReturnFocusTargets = new Map<number, { id?: string; href?: string; occurrence?: number }>();
+export const routeReturnFocusTargets = new Map<number, { id?: string; href?: string; occurrence?: number; inspectorScrollTop?: number }>();
 let lastNavigationKey = 0;
 let activeEntryKey: number | null = null;
 export function getNavigationKey(): number {
@@ -74,6 +74,9 @@ export function saveScrollPosition(): void {
   } else {
     routeReturnFocusTargets.delete(key);
   }
+  const target = routeReturnFocusTargets.get(key);
+  const inspector = active instanceof HTMLElement ? active.closest<HTMLElement>(".atl-inspector") : null;
+  if (target && inspector) target.inspectorScrollTop = inspector.scrollTop;
 }
 
 export const routeRestoration: { key: number | null; interrupted: boolean; removeListeners: () => void } = {

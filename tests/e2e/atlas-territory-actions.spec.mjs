@@ -42,6 +42,10 @@ test("RMF offers its first working file before inspector scrolling and restores 
 
   await page.getByRole("button", { name: "Close details", exact: true }).focus();
   await page.keyboard.press("Tab");
+  // CA-09.2 supersedes the historical file-first tab assertion: all seven
+  // process steps now precede files, without losing the original file handoff.
+  await expect(card.getByRole("button", { name: "Prepare", exact: true })).toBeFocused();
+  for (let index = 0; index < 7; index += 1) await page.keyboard.press("Tab");
   await expect(build).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/#\/build\/tasks\/build-authorization-package/);
@@ -55,8 +59,51 @@ test("RMF offers its first working file before inspector scrolling and restores 
   await expect(build).toBeVisible();
   const steps = card.getByRole("heading", { name: "RMF steps", exact: true });
   await expect(steps).toBeVisible();
-  expect((await build.boundingBox()).y).toBeLessThan((await steps.boundingBox()).y);
+  expect((await steps.boundingBox()).y).toBeLessThan((await build.boundingBox()).y);
 });
+
+for (const viewport of [{ width: 1920, height: 911 }, { width: 1366, height: 768 }]) {
+  test(`RMF comparison Back restores the inspector before one immediate Select click at ${viewport.width}px`, async ({ page }) => {
+    await open(page, "/#/atlas?atlasJourney=rmf", viewport.width);
+    await page.setViewportSize(viewport);
+    const inspector = page.getByRole("complementary", { name: "Details", exact: true });
+    const comparison = inspector.getByRole("link", { name: "Compare SP 800-53B baselines", exact: true });
+    await comparison.scrollIntoViewIfNeeded();
+    const before = await page.evaluate(() => ({ outer: globalThis.scrollY, inner: globalThis.document.querySelector(".atl-inspector").scrollTop }));
+    await comparison.click();
+    await expect(page.getByRole("combobox", { name: "Baseline A", exact: true })).toBeVisible();
+    await page.goBack();
+    await expect(comparison).toBeFocused();
+    const geometry = await comparison.evaluate(element => {
+      const frame = element.closest(".atl-inspector");
+      const link = element.getBoundingClientRect();
+      const box = frame.getBoundingClientRect();
+      const header = globalThis.document.querySelector(".site-header").getBoundingClientRect();
+      return { outer: globalThis.scrollY, inner: frame.scrollTop, linkTop: link.top, linkBottom: link.bottom,
+        frameTop: box.top + frame.clientTop, frameBottom: box.top + frame.clientTop + frame.clientHeight, headerBottom: header.bottom,
+        hit: element.contains(globalThis.document.elementFromPoint(link.x + link.width / 2, link.y + link.height / 2)) };
+    });
+    expect(geometry.outer).toBeCloseTo(before.outer, 0);
+    expect(geometry.inner).toBeCloseTo(before.inner, 0);
+    expect(geometry.linkTop).toBeGreaterThanOrEqual(Math.max(geometry.frameTop, geometry.headerBottom));
+    expect(geometry.linkBottom).toBeLessThanOrEqual(Math.min(geometry.frameBottom, viewport.height));
+    expect(geometry.hit).toBe(true);
+    await comparison.click();
+    await expect(page.getByRole("combobox", { name: "Baseline A", exact: true })).toBeVisible();
+    await page.goBack();
+    // No readiness wait or second activation between Back and the actual pointer click.
+    await inspector.getByRole("button", { name: "Select", exact: true }).click();
+    await expect(page).toHaveURL(/#\/atlas\/nist-800-37:RMF-SELECT\?atlasJourney=rmf/);
+    await expect(inspector.getByRole("heading", { name: /RMF-SELECT|Select/i, level: 2 })).toBeVisible();
+    const selectBaseline = inspector.getByRole("link", { name: "Compare SP 800-53B baselines", exact: true });
+    await expect(selectBaseline).toHaveCount(1);
+    await selectBaseline.click();
+    await expect(page.getByRole("combobox", { name: "Baseline A", exact: true })).toHaveValue("");
+    await page.goBack();
+    await expect(page).toHaveURL(/#\/atlas\/nist-800-37:RMF-SELECT\?atlasJourney=rmf/);
+    await expect(selectBaseline).toBeFocused();
+  });
+}
 
 test("Zero Trust publication labels and the Library action stay readable beside the open inspector", async ({ page }) => {
   await open(page, "/#/atlas?atlasLimb=atlas:LIMB-ARCHITECTURE&atlasFramework=dod-zt&atlasJourney=zero-trust", 1366);

@@ -502,6 +502,31 @@ class FullSweepReaderIntegration(unittest.TestCase):
         self.assertIn('aria-label="Result kinds"', page)
         self.assertIn('aria-label="Matching publications"', page)
 
+    def test_compact_rmf_inspector_changes_spacing_without_reducing_action_targets(self):
+        styles = source("styles/atlas-territory.css")
+        self.assertIn('.atl .atl-journey__steps button { min-height: 44px;', styles)
+        self.assertIn('.atl-plain a, .atl-policy__links a, .atl-pop--other a { display: inline-flex; align-items: center; min-height: 44px; }', styles)
+        desktop = styles[styles.index('@media (min-width: 761px) {'):]
+        self.assertIn('.atl-journey--steps { padding-top: var(--ca-space-3); }', desktop)
+        self.assertIn('.atl-journey--steps h2 { margin-top: 0; margin-bottom: var(--ca-space-1); }', desktop)
+        self.assertIn('.atl-journey--steps > .atl-journey__sec { margin-top: var(--ca-space-2); }', desktop)
+        self.assertIn('.atl-journey--steps > .atl-journey__sec > h3 { margin-bottom: var(--ca-space-1); }', desktop)
+        self.assertIn('max-height: calc(100% - 80px); overflow: auto;', styles)
+
+    def test_rmf_select_uses_the_existing_evidenced_empty_baseline_handoff(self):
+        page = source("src/ui/pages/AtlasTerritoryPage.tsx")
+        select = next(row for row in json.loads(source("data/tasks-800-37.json"))["records"] if row["id"] == "RMF-SELECT")
+        baselines = [row["target_id"] for row in select["metadata"]["relationships"] if row["target_catalog"] == "nist-800-53b"]
+        self.assertIn("LOW", baselines)
+        self.assertIn("MODERATE", baselines)
+        self.assertIn('focusRecord === "nist-800-37:RMF-SELECT"', page)
+        self.assertIn('model.routeByKey.has("nist-800-53|nist-800-53b")', page)
+        self.assertIn('atlasComparison("nist-800-53", "nist-800-53b")', page)
+        self.assertIn('patch={selectBaselineComparison.patch} view="matrix"', page)
+        self.assertIn('selectBaselineComparison.label', page)
+        chooser = source("src/ui/pages/BaselineComparison.tsx")
+        self.assertIn('label="Baseline A" emptyLabel="Choose a baseline" options={options} value={state.source}', chooser)
+
     def test_atlas_list_reclaims_map_control_space_without_losing_evidence(self):
         page = source("src/ui/pages/AtlasTerritoryPage.tsx")
         styles = source("styles/atlas-territory.css")

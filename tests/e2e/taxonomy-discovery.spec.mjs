@@ -271,24 +271,22 @@ test("record and Resource governed tags hand off to the filtered Library", async
 });
 
 test("global navigation has no breakpoint dead zone", async ({ page }) => {
-  for (const width of [1023, 1024, 1119, 1199]) {
+for (const width of [1023, 1024, 1119, 1199]) {
     await page.setViewportSize({ width, height: 800 });
     await open(page, "/#/about");
-    const toggle = page.getByRole("button", { name: "Toolkit" });
-    await expect(toggle).toBeVisible();
-    await expect(toggle).toHaveCSS("min-height", "44px");
+    const links = page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link");
+    await expect(links).toHaveText(["Home", "Atlas", "Library", "Compare", "Resources", "Pulse"]);
+    const targets = await links.evaluateAll(elements => elements.map(element => element.getBoundingClientRect().height));
+    expect(targets.every(height => height >= 44)).toBe(true);
   }
-
-  await page.setViewportSize({ width: 1024, height: 800 });
-  await open(page, "/#/about");
-  await page.getByRole("button", { name: "Toolkit" }).click();
-  await page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Guides" }).click();
-  await expect(page).toHaveURL(/#\/guides$/);
+  const guides = page.getByRole("navigation", { name: "Footer navigation" }).getByRole("link", { name: "Guides", exact: true });
+  await guides.click();
+  await expect(page).toHaveURL(/#\/guides/);
+  await expect(page.getByRole("heading", { name: "Guides", level: 1 })).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL(/#\/about$/);
   await page.goForward();
   await expect(page).toHaveURL(/#\/guides$/);
-
   await page.setViewportSize({ width: 1200, height: 800 });
   await open(page, "/#/about");
   await expect(page.getByRole("navigation", { name: "Primary navigation" })).toBeVisible();
@@ -323,9 +321,8 @@ test("Home exposes compact release, source, and contribution trust links", async
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
     await page.goto("/");
-    const home = page.locator("[data-static-home]:not([hidden])");
-    await expect(home.locator('[data-app-ready="true"]')).toBeVisible();
-    const footer = home.locator(".home-footer");
+    await expect(page.locator(".home-curated").first()).toBeVisible();
+    const footer = page.locator("footer.site-footer");
     await expect(footer).toContainText("Free and open source. Not a government system.");
     await expect(footer).toContainText("Product release");
     await expect(footer).toContainText("Source data built");
@@ -341,7 +338,8 @@ test("record footer keeps navigation and attribution in a compact desktop layout
   const footer = page.locator("footer.site-footer");
   await expect(footer).toContainText("Open source under the MIT license.");
   const links = footer.getByRole("navigation", { name: "Footer navigation" }).getByRole("link");
-  await expect(links).toHaveCount(8);
+  await expect(links).toHaveCount(10);
+  for (const name of ["Home", "Atlas", "Library", "Compare", "Resources", "Pulse", "Templates", "Guides", "Sources", "About"]) await expect(links.filter({ hasText: new RegExp("^" + name + "$") })).toHaveCount(1);
   const first = await links.nth(0).boundingBox();
   const second = await links.nth(1).boundingBox();
   expect(first.y).toBe(second.y);

@@ -19,7 +19,7 @@ test("landing presents Template B search, four destinations, and governed tag br
 
   await expect(
     page.getByRole("heading", {
-      name: "Make federal cybersecurity make sense.",
+      name: "Find security controls and guidance.",
     }),
   ).toBeVisible();
 
@@ -27,10 +27,11 @@ test("landing presents Template B search, four destinations, and governed tag br
   await expect(page.locator(".home-search").getByRole("button", { name: "Search" })).toBeVisible();
   await expect(page.locator(".site-header .brand-name")).toHaveText("Control Atlas");
   await expect(page.locator("[data-brand-word]")).toHaveCount(0);
-  await expect(page.locator(".home-tools .home-tool")).toHaveCount(3);
-  // Five practitioner questions, ordered the way the work runs. The sixth
-  // card was a record-volume statistic, not a place to start.
-  await expect(page.locator(".home-library__list .home-library__item")).toHaveCount(5);
+  await expect(page.locator(".home-cartography [role=button]")).toHaveCount(9);
+  await expect(page.locator(".home-tools, .home-metrics")).toHaveCount(0);
+  // #540 replaces the former shortcut band with the Atlas and two direct editorial destinations.
+  await expect(page.locator(".home-resource-feature a")).toHaveAttribute("href", "#/resources");
+  await expect(page.locator(".home-section-heading a")).toHaveAttribute("href", "#/pulse");
   await expect(page.locator(".home-ecosystem, .home-capability-preview")).toHaveCount(0);
 
   const urlBeforeSkip = page.url();
@@ -63,7 +64,7 @@ test("Brand stays still and native Home history remains coherent", async ({
 
   await expect(page.locator("[data-brand-word]")).toHaveCount(0);
 
-  await page.getByRole("link", { name: "All records", exact: true }).click();
+  await page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Library", exact: true }).click();
   await waitForAppReady(page);
   await expect(page).toHaveURL(/#\/library/);
 
@@ -71,7 +72,7 @@ test("Brand stays still and native Home history remains coherent", async ({
   await waitForAppReady(page);
   await expect(
     page.getByRole("heading", {
-      name: "Make federal cybersecurity make sense.",
+      name: "Find security controls and guidance.",
     }),
   ).toBeVisible();
 
@@ -98,7 +99,7 @@ test("landing search and brand-home flow work without legacy onboarding surfaces
     .click();
   await expect(
     page.getByRole("heading", {
-      name: "Make federal cybersecurity make sense.",
+      name: "Find security controls and guidance.",
     }),
   ).toBeVisible({
     timeout: 15000,

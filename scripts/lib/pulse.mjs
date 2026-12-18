@@ -331,7 +331,7 @@ function productEvents(presentation, history) {
 
 /** Reader news uses publisher posting evidence, not processing counters.
  * The accepted change events stay intact for audit and revision regressions. */
-export function pulseBriefing(events, disaManifest = null, benchmarks = []) {
+export function pulseBriefing(events, disaManifest = null, benchmarks = [], limit = PULSE_EVENT_LIMIT) {
   const found = new Map();
   const rows = disaManifest?.public_inventory?.reconciliation?.dispositions || [];
   for (const row of rows) {
@@ -383,7 +383,7 @@ export function pulseBriefing(events, disaManifest = null, benchmarks = []) {
     ...ordered.filter(item => item.subject.id === 'disa-srg').slice(0, 3)];
   const selected = new Map(reserved.map(item => [item.id, item]));
   for (const item of ordered) {
-    if (selected.size >= PULSE_EVENT_LIMIT) break;
+    if (selected.size >= limit) break;
     selected.set(item.id, item);
   }
   return [...selected.values()].sort(byRecency);
@@ -432,6 +432,8 @@ export function buildPulse({ changeLog, baselines, presentation = null, history 
     ids.add(event.id);
   }
   const events = [...found.values()].sort(byRecency).slice(0, PULSE_EVENT_LIMIT);
+  const briefing = pulseBriefing(events, disaManifest, benchmarks);
+  const availableBriefing = pulseBriefing([...found.values()], disaManifest, benchmarks, Infinity);
   const latest = events[0]?.date ?? null;
   const builtOn = utc(dataset.source_data_generated_at)?.slice(0, 10) ?? null;
   const quiet = !latest || (builtOn && daysBetween(latest, builtOn) > PULSE_QUIET_AFTER_DAYS);
@@ -446,7 +448,13 @@ export function buildPulse({ changeLog, baselines, presentation = null, history 
       ? { available: true, build_head: history.head, basis: 'merged pull requests on the first-parent history of the build commit; tags reachable from it' }
       : { available: false, reason: history?.reason || 'not_read' },
     events,
-    briefing: pulseBriefing(events, disaManifest, benchmarks),
+    briefing,
+    briefing_history: {
+      earliest_retained_date: briefing.at(-1)?.date ?? null,
+      latest_retained_date: briefing[0]?.date ?? null,
+      omitted_eligible_updates: availableBriefing.length - briefing.length,
+      complete_publisher_history: false,
+    },
     withheld,
     quarantine: (registry?.quarantine || []).map((item) => ({
       id: item.id, refresh_source_id: item.refresh_source_id, attempted_at: item.attempted_at ?? null,

@@ -4,9 +4,11 @@ import { LIBRARY_COLLECTIONS, packEntranceTerms } from "../../shared/library-ent
 import { CategoryButtons } from "./CategoryButtons";
 import type { ViewState } from "../lib/viewState";
 import { AppLink, type AppNavigate } from "./AppLink";
+import { getNavigationKey, restoreSavedRouteFocus } from "../lib/routeOrientation";
 const icons = [IconAdjustments, IconShieldCheck, IconLayersIntersect, IconEye, IconRadar, IconCompass, IconLock, IconBooks];
 const accents = ['var(--lsm-relay)', 'var(--ca-area-compliance)', 'var(--lsm-orange)', 'var(--ca-area-assessment)', 'var(--ca-area-risk)', 'var(--ca-area-architecture)', 'var(--ca-area-threats-defense)', 'var(--ca-text-muted)'];
-let rememberedTurn = Math.floor(Date.now() / 18000);
+const rememberedTurns = new Map<number, number>();
+const initialTurn = Math.floor(Date.now() / 18000);
 declare global {
   var __LIBRARY_REFERENCE_DESTINATIONS__: Array<{
     name: string;
@@ -31,7 +33,9 @@ type Props = {
 export function LibraryEntrance({ catalogs, projection, category, hidden, state, references, onNavigate }: Props) {
   const [paused, setPaused] = useState(false), [hovered, setHovered] = useState(false), [focused, setFocused] = useState(false), [reduced, setReduced] = useState(true);
   const engaged = hovered || focused;
-  const [turn, setTurn] = useState(() => rememberedTurn);
+  const navigationKey = getNavigationKey();
+  const [rotation, setRotation] = useState(() => ({ key: navigationKey, turn: rememberedTurns.get(navigationKey) ?? initialTurn }));
+  const turn = rotation.key === navigationKey ? rotation.turn : rememberedTurns.get(navigationKey) ?? initialTurn;
   const [size, setSize] = useState({ width: 0, height: 0 });
   const fieldRef = useRef<HTMLElement>(null);
   useEffect(() => { const media = window.matchMedia('(prefers-reduced-motion: reduce)'), update = () => setReduced(media.matches); update(); media.addEventListener('change', update); return () => media.removeEventListener('change', update); }, []);
@@ -46,10 +50,13 @@ export function LibraryEntrance({ catalogs, projection, category, hidden, state,
   useEffect(() => {
     if (paused || engaged || reduced || hidden || category)
       return;
-    const timer = window.setInterval(() => setTurn(n => n + 1), 18000);
+    const timer = window.setInterval(() => {
+      const next = (rememberedTurns.get(navigationKey) ?? turn) + 1;
+      rememberedTurns.set(navigationKey, next);
+      setRotation({ key: navigationKey, turn: next });
+    }, 18000);
     return () => window.clearInterval(timer);
-  }, [paused, engaged, reduced, hidden, category]);
-  useEffect(() => { rememberedTurn = turn; }, [turn]);
+  }, [paused, engaged, reduced, hidden, category, navigationKey, turn]);
   const terms = useMemo(() => {
     if (!size.width || typeof document === "undefined") return [];
     const canvas = document.createElement('canvas'), context = canvas.getContext('2d');
@@ -61,6 +68,12 @@ export function LibraryEntrance({ catalogs, projection, category, hidden, state,
       return context.measureText(label).width;
     });
   }, [projection, turn, size.width, size.height]);
+  // The measured links commit after the directory and route-ready marker.
+  // Retry only through the shared cancellation guard, so a late fit cannot steal focus.
+  useEffect(() => {
+    const frame = requestAnimationFrame(restoreSavedRouteFocus);
+    return () => cancelAnimationFrame(frame);
+  }, [terms, navigationKey]);
   const groups = useMemo(() => {
     const known = new Set(LIBRARY_COLLECTIONS.flatMap((g: any) => g.ids));
     return LIBRARY_COLLECTIONS.map((g: any) => ({ ...g, catalogs: [...g.ids.map((id: string) => catalogs.find(c => c.id === id)).filter(Boolean), ...(g.id === 'references' ? catalogs.filter(c => !known.has(c.id) || ['fips-199', 'nist-800-53b'].includes(c.id)) : [])] })).filter((g: any) => (!category || category === g.id) && (g.catalogs.length || (g.id === 'references' && (references.length || publisherReferences.length))));

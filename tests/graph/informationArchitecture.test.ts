@@ -20,9 +20,12 @@ test("Explore uses the Atlas route and Toolkit groups the three work destination
   assert.deepEqual(
     PRIMARY_NAV_ITEMS.map(({ label, path }) => [label, path]),
     [
-      ["Explore", "/atlas"],
+      ["Home", "/"],
+      ["Atlas", "/atlas"],
       ["Library", "/library"],
       ["Compare", "/compare"],
+      ["Resources", "/resources"],
+      ["Pulse", "/pulse"],
     ],
   );
   assert.deepEqual(
@@ -43,7 +46,7 @@ test("Explore uses the Atlas route and Toolkit groups the three work destination
   assert.deepEqual(UTILITY_NAV_ITEMS.map(({ label }) => label), ["Sources", "About"]);
   assert.equal(
     new Set(ALL_NAV_ITEMS.map(({ path }) => path)).size,
-    8,
+    10,
   );
 });
 

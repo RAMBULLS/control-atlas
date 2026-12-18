@@ -19,17 +19,18 @@ test("critical path: Template B landing hero and four entry cards are visible", 
 
   await expect(
     page.getByRole("heading", {
-      name: "Make federal cybersecurity make sense.",
+      name: "Find security controls and guidance.",
     }),
   ).toBeVisible();
 
   await expect(page.getByRole("searchbox", { name: "Search Control Atlas" })).toBeVisible();
   await expect(page.locator(".home-search").getByRole("button", { name: "Search" })).toBeVisible();
-  await expect(page.locator('[data-template="B"]')).toBeVisible();
-  await expect(page.locator(".home-tools .home-tool")).toHaveCount(3);
-  // Five practitioner questions, ordered the way the work runs. The sixth
-  // card was a record-volume statistic, not a place to start.
-  await expect(page.locator(".home-library__list .home-library__item")).toHaveCount(5);
+  await expect(page.locator(".home-cartography")).toBeVisible();
+  await expect(page.locator(".home-cartography [role=button]")).toHaveCount(9);
+  await expect(page.locator(".home-tools, .home-metrics")).toHaveCount(0);
+  // #540 replaces the former shortcut band with the Atlas and two direct editorial destinations.
+  await expect(page.locator(".home-resource-feature a")).toHaveAttribute("href", "#/resources");
+  await expect(page.locator(".home-section-heading a")).toHaveAttribute("href", "#/pulse");
 });
 
 test("critical path: the Atlas connection list walks to a published connected record", async ({
@@ -79,7 +80,7 @@ test("critical path: browser back returns from a record to the original search",
   await page.goBack();
 
   await expect(page).toHaveURL(/#\/library\?q=AC-2/);
-  await expect(page.getByLabel("Filter results by ID, title, or topic")).toHaveValue(
+  await expect(page.getByLabel("Search by ID, title or technology")).toHaveValue(
     "AC-2",
   );
 });

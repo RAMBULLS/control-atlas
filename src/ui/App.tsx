@@ -65,7 +65,9 @@ import {
 import {
   focusRouteHeading,
   beginRouteRestoration,
+  trackRouteScroll,
   restoreSavedRouteFocus,
+  restoreReadyRoutePosition,
   nextNavigationKey,
   restoreScrollPosition,
   saveScrollPosition,
@@ -237,6 +239,7 @@ function routeTransitionScope(state: ViewState): string {
 
 export function App() {
   const [location, setLocation] = useState(readHashLocation);
+  useEffect(trackRouteScroll, []);
   const pushNavigationRef = useRef(false);
   const routerNavigate = useCallback(
     (to: string, options?: { replace?: boolean }) => {
@@ -741,10 +744,14 @@ export function App() {
 
   useEffect(() => {
     if (readyState !== "true") return;
-    window.addEventListener(ROUTE_TRANSITION_END_EVENT, restoreSavedRouteFocus);
-    const frame = window.requestAnimationFrame(restoreSavedRouteFocus);
+    const restoreReadyRoute = () => {
+      restoreSavedRouteFocus();
+      restoreReadyRoutePosition();
+    };
+    window.addEventListener(ROUTE_TRANSITION_END_EVENT, restoreReadyRoute);
+    const frame = window.requestAnimationFrame(restoreReadyRoute);
     return () => {
-      window.removeEventListener(ROUTE_TRANSITION_END_EVENT, restoreSavedRouteFocus);
+      window.removeEventListener(ROUTE_TRANSITION_END_EVENT, restoreReadyRoute);
       window.cancelAnimationFrame(frame);
     };
   }, [readyState, routeScopePending, viewState]);

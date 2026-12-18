@@ -303,3 +303,22 @@ test("source changes are publications only: a desktop sidecar of at most two and
     await expect(change).not.toContainText('Last checked');
   }
 });
+
+test("Home restores each history entry's selected map area and originating link", async ({ page }) => {
+  await openHome(page);
+  await page.getByRole('button', { name: 'Select Risk', exact: true }).click();
+  const risk = page.getByRole('link', { name: 'Open Risk', exact: true });
+  await risk.click();
+  await page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('link', { name: 'Home', exact: true }).click();
+  await page.getByRole('button', { name: 'Select Compliance', exact: true }).click();
+  const compliance = page.getByRole('link', { name: 'Open Compliance', exact: true });
+  await compliance.click();
+  await page.goBack();
+  await expect(compliance).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Select Compliance', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await page.goBack();
+  await expect(page).toHaveURL(/#\/atlas/);
+  await page.goBack();
+  await expect(risk).toBeFocused();
+  await expect(page.getByRole('button', { name: 'Select Risk', exact: true })).toHaveAttribute('aria-pressed', 'true');
+});

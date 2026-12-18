@@ -326,3 +326,19 @@ test('briefing resolves exact benchmark destinations and technology categories',
   assert.equal(event.destination.patch.family, benchmarks[0].title);
   assert.equal(event.destination.patch.browseAll, 'true');
 });
+
+test('retained briefing dates and omitted updates derive from the admitted history', () => {
+  const dispositions = Array.from({ length: 45 }, (_, i) => ({
+    publisher_id: String(i), disposition: 'active_manual_candidate', accepted_filename_coverage: true,
+    family: 'Technology_' + i, kind: 'stig', publisher_upload_date: '2026-11-30',
+    filename: 'guide-' + i + '.zip', literal_url: 'https://dl.dod.cyber.mil/stigs/zip/guide-' + i + '.zip',
+  }));
+  const result = build({ disaManifest: { public_inventory: { reconciliation: { dispositions } } } });
+  assert.equal(result.briefing.length, 40);
+  assert.deepEqual(result.briefing_history, {
+    earliest_retained_date: '2026-11-30', latest_retained_date: '2026-11-30',
+    omitted_eligible_updates: 5, complete_publisher_history: false,
+  });
+  assert.equal(pulseBriefing([], null).length, 0);
+  assert.equal(build().briefing_history.earliest_retained_date, null);
+});

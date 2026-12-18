@@ -104,7 +104,7 @@
     },
     {
       "path": "scripts/lib/pulse.mjs",
-      "content_sha256": "4bb98d4f7490f0a4bb7a1c3d2f27c7352600f3ca8cb7ac6f0397a86d06a296af",
+      "content_sha256": "9d7d2b5d3bd0b378498cf42728538dc6efbb267794ea7d9b70be96732b23666c",
       "cases": [
         "tests/pulse.test.mjs::briefing resolves exact benchmark destinations and technology categories"
       ]
@@ -181,7 +181,7 @@
     },
     {
       "path": "src/ui/App.tsx",
-      "content_sha256": "f10d67436d1a63879471fabed0250792b14a178b2d958f2122bfec2e498c347f",
+      "content_sha256": "95e8a9c607ce3d44fed105b2d65f9ae8dd029d79aeae3e20bd1438b705c8ff32",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_routes_preserve_scope_and_human_control_of_arrival"
       ]
@@ -195,7 +195,7 @@
     },
     {
       "path": "src/ui/components/LibraryEntrance.tsx",
-      "content_sha256": "9523f351f9b1adcece909d632092bd3c793e29b80fa1027c8060fe5f82574cf3",
+      "content_sha256": "9cde8c3880f320477866a81506571c780fd0c03028a520ed9b0a4065f0371954",
       "cases": [
         "tests/graph/destinationRendering.test.ts::LibraryEntrance renders grouped publications and truthful direct destinations without a browser canvas"
       ]
@@ -272,7 +272,7 @@
     },
     {
       "path": "src/ui/lib/routeOrientation.ts",
-      "content_sha256": "3bba2f1a9cd8a425d34fd7459233527a6ca92e95da631fea5dc416845f40e728",
+      "content_sha256": "fdeeda3969912fbf4de176ce897d05cf9b27d74f380e5c4b3f3391281fb46a41",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_routes_preserve_scope_and_human_control_of_arrival"
       ]
@@ -314,14 +314,14 @@
     },
     {
       "path": "src/ui/pages/HomePage.tsx",
-      "content_sha256": "a3e5f985e0cbfe6a7705b74269f70138e7e104a18855fe2af8d9a999b7c09b41",
+      "content_sha256": "42d994dd4737f969e3ad442c36c94fd812bc91af07bcbca7ab93253a45e06d3b",
       "cases": [
         "tests/graph/destinationRendering.test.ts::HomePage renders the actual Atlas geography with native discovery links and a search form"
       ]
     },
     {
       "path": "src/ui/pages/PulsePage.tsx",
-      "content_sha256": "6135f39dc9c9b48863df3f570d2b4da2d6b5ab47f81f0a831779bab64880b0f9",
+      "content_sha256": "70d9cd55ca8560bc3b1a5318fc2a0c0203da48c8f4f685652261518c50286bf7",
       "cases": [
         "tests/graph/pulseRendering.test.ts::PulseBriefingView renders actual publisher posting dates and useful links without processing counts"
       ]
@@ -349,7 +349,7 @@
     },
     {
       "path": "styles/home-entry.css",
-      "content_sha256": "fa88ac001fe9b713016c3bc48c094e17280e2c957d07e7aa8a1195d098df9663",
+      "content_sha256": "d8d5cd11c69fcd1695d7dee6465dbc443facfe3e3487ce6aeb9abc1523743877",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_styles_keep_shared_targets_and_orbital_type_without_white_reading_panels"
       ]
@@ -387,6 +387,13 @@
       "content_sha256": "322896c5ea07f5ebf95d3eccb7f32538afd8fb6cf88c28c7e0743fb9e69adb69",
       "cases": [
         "tests/graph/destinationRendering.test.ts::WorkspaceTemplate renders one shared Library heading and keeps the search query and results accessible"
+      ]
+    },
+    {
+      "path": ".github/external-methods.json",
+      "content_sha256": "0fde8a61754df0268822552787c782e8e82ec329eea0d0334b1be6fa4e23ba39",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_integration_methods_bind_the_actual_artifact_and_native_route_checks"
       ]
     }
   ],
@@ -503,7 +510,7 @@
     },
     {
       "path": "src/ui/pages/PulsePage.tsx",
-      "content_sha256": "6135f39dc9c9b48863df3f570d2b4da2d6b5ab47f81f0a831779bab64880b0f9",
+      "content_sha256": "70d9cd55ca8560bc3b1a5318fc2a0c0203da48c8f4f685652261518c50286bf7",
       "comparison": {
         "direct_read": {
           "status": "ok",

@@ -7,9 +7,9 @@ import { roundCssPixels, waitForAppReady } from './support.mjs';
 
 test('B1: Library opens with a curated browse state instead of ranked rows', async ({ page }) => {
   await page.goto('/#/library');
-  await expect(page.locator('[data-browse-state="library"]')).toBeVisible({ timeout: 15000 });
-  expect(await page.locator('.workspace-browse-card').count()).toBeGreaterThan(0);
-  expect(await page.locator('.workspace-area-card').count()).toBeGreaterThan(0);
+  await expect(page.locator('.library-directory')).toBeVisible({ timeout: 15000 });
+  expect(await page.locator('.library-publication').count()).toBeGreaterThan(0);
+  expect(await page.locator('.library-category-buttons a, .category-buttons[aria-label="Library categories"] a').count()).toBeGreaterThan(0);
   await expect(page.locator('.workspace-result-row')).toHaveCount(0);
   await expect(page.locator('.workspace-result-count')).toHaveCount(0);
   await expect(page.locator('.empty-state')).toHaveCount(0);
@@ -21,7 +21,7 @@ test('B1: a query replaces browse cards with ranked rows', async ({ page }) => {
   const narrowed = Number((await page.locator('.workspace-result-count').innerText()).replace(/[^0-9]/g, ''));
   expect(narrowed).toBeGreaterThan(0);
   await page.goto('/#/library');
-  await expect(page.locator('[data-browse-state="library"]')).toBeVisible({ timeout: 15000 });
+  await expect(page.locator('.library-directory')).toBeVisible({ timeout: 15000 });
   await expect(page.locator('.workspace-result-count')).toHaveCount(0);
 });
 
@@ -35,7 +35,7 @@ test('B2: the Map toggle renders nodes for a non-empty query', async ({ page }) 
 
 test('B3: Tools & communities is reachable from home in <=2 clicks', async ({ page }) => {
   await page.goto('/#/');
-  const direct = page.locator('.home-tool[href="#/resources"]');
+  const direct = page.locator('.home-resource-feature a[href="#/resources"]');
   await expect(direct).toBeVisible();
   await direct.click();
   await expect(page).toHaveURL(/#\/resources/);
@@ -49,32 +49,25 @@ test('B4: the Atlas map is reachable from home in one click', async ({ page }) =
 
 test('B5: the hero has no reserved-but-empty second column', async ({ page }) => {
   await page.goto('/#/');
-  const hero = page.locator('.home-hero');
-  await expect(hero).toBeVisible();
-  const tracks = await hero.evaluate((el) => {
-    const cols = globalThis.getComputedStyle(el).gridTemplateColumns.trim();
-    return cols === 'none' ? [] : cols.split(/\s+/);
-  });
-  expect(tracks.length).toBeLessThanOrEqual(1);
-  expect(await hero.evaluate((el) => el.children.length)).toBe(1);
+  const heading = page.locator('.home-heading');
+  await expect(heading).toBeVisible();
+  await expect(heading.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(heading.locator('form[role="search"]')).toBeVisible();
+  const children = await heading.evaluate(element => [...element.children].map(child => ({ width: child.getBoundingClientRect().width, text: child.textContent.trim() })));
+  expect(children.length).toBeGreaterThan(1);
+  expect(children.every(child => child.width > 0 && child.text.length > 0)).toBe(true);
 });
 
 test('B6: the Home tools band holds three equal columns', async ({ page }) => {
   await page.goto('/#/');
-  const band = page.locator('.home-tools > ul');
-  await expect(band).toBeVisible();
-  const info = await band.evaluate((el) => {
-    const cs = globalThis.getComputedStyle(el);
-    const kids = /** @type {HTMLElement[]} */ ([...el.children]);
-    return {
-      display: cs.display,
-      count: kids.length,
-      widths: kids.map((kid) => kid.getBoundingClientRect().width),
-    };
-  });
-  expect(info.display).toBe('grid');
-  expect(info.count).toBe(3);
-  expect(Math.max(...info.widths) - Math.min(...info.widths)).toBeLessThanOrEqual(2);
+  const editorial = page.locator('.home-editorial');
+  await expect(editorial).toBeVisible();
+  await expect(editorial.getByRole('heading', { name: 'Pulse', exact: true })).toBeVisible();
+  await expect(editorial.getByRole('heading', { name: 'Resources', exact: true })).toBeVisible();
+  await expect(editorial.getByRole('link', { name: /All updates/ })).toHaveAttribute('href', '#/pulse');
+  await expect(editorial.locator('.home-resource-feature a')).toHaveAttribute('href', '#/resources');
+  await expect(page.locator('.home-tools')).toHaveCount(0);
+  expect(await editorial.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
 });
 
 test('B9: overlay result descriptions clamp within their rows', async ({ page }) => {

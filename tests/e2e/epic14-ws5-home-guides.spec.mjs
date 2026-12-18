@@ -32,8 +32,8 @@ test("a visitor can start from Guides on Home without opening the header menu", 
   await page.setViewportSize({ width: 1366, height: 768 });
   await gotoApp(page, "/");
   await dismissOnboarding(page);
-  const guides = page.getByRole("main").getByRole("link", { name: "Start with Guides", exact: true });
-  await expect(guides).toBeInViewport();
+  const guides = page.getByRole("navigation", { name: "Footer navigation" }).getByRole("link", { name: "Guides", exact: true });
+  await expect(guides).toHaveAttribute("href", "#/guides");
   await guides.click();
   await expect(page.getByRole("heading", { name: "Guides", level: 1 })).toBeVisible();
   await expect(page.getByRole("link", { name: /Starting an authorization/i })).toBeVisible();
@@ -62,91 +62,56 @@ test("WS5 Home implements Template B with one search, the Atlas, three tools, an
   await page.setViewportSize({ width: 1440, height: 1000 });
   await gotoApp(page, "/");
   await waitForAppReady(page, { allowPartial: true });
-
-  const template = page.locator('[data-template="B"]');
-  await expect(template).toBeVisible();
-  await expect(template.locator(".home-hero")).toHaveCount(1);
-  await expect(template.locator(".home-search")).toHaveCount(1);
-  await expect(template.locator(".home-tools .home-tool")).toHaveCount(3);
-  await expect(template.locator(".home-tool__label")).toHaveText(["Compare", "Templates", "Resources"]);
-  await expect(template.getByRole("link", { name: "Open the Atlas", exact: true })).toHaveAttribute("href", "#/atlas");
-  await expect(template.locator(".home-start__link")).toHaveCount(0);
-  await expect(template.getByRole("heading", { name: "Make federal cybersecurity make sense.", level: 1 })).toBeVisible();
-  await expect(template.locator(".home-lead")).toContainText("Search controls, STIGs, and guidance. Follow their connections back to the source.");
-  await expect(template.getByText(/publisher|provenance|mapping/i)).toHaveCount(0);
-  await expect(template.locator(".home-ecosystem, .home-primary-actions")).toHaveCount(0);
-  await expect(template.getByText("Start with your work", { exact: true })).toHaveCount(0);
-
-  const libraryDiscovery = template.getByRole("region", { name: "Browse the Library" });
-  const discoveryLinks = libraryDiscovery.locator(".home-library__item");
-  await expect(libraryDiscovery.getByRole("heading", { name: "Browse the Library", level: 2 })).toBeVisible();
-  await expect(discoveryLinks).toHaveCount(5);
-  // The practitioner question leads and the collection name is the headline;
-  // the record count is footer metadata, never the reason to look.
-  await expect(discoveryLinks.locator(".home-library__question")).toHaveText([
-    "What you have to do",
-    "What applies to your system",
-    "How it gets checked",
-    "How systems get hardened",
-    "What it defends against",
-  ]);
-  await expect(discoveryLinks.locator(".home-library__label")).toHaveText([
-    "Controls & requirements",
-    "Baselines & profiles",
-    "Assessment & process",
-    "Configuration rules",
-    "Threats & defenses",
-  ]);
-  const discoveryCounts = await discoveryLinks.locator(".home-library__count").allTextContents();
-  expect(discoveryCounts).toHaveLength(5);
-  expect(discoveryCounts.every((count) => /^\d[\d,]* records\s*→?$/.test(count))).toBe(true);
-  await expect(libraryDiscovery.getByRole("link", { name: "All records", exact: true })).toBeVisible();
-  await expect(template.getByText(/more records|bigger tag/i)).toHaveCount(0);
-  await expect(template.locator("[data-tag-count-scale]")).toHaveCount(0);
-  await expect(template.locator(".home-area-browse, .home-ecosystem-areas, .home-area-link")).toHaveCount(0);
-  // One taxonomy only: every card filters by record kind, never by tag.
-  expect(await discoveryLinks.evaluateAll((links) => links.map((link) => link.getAttribute("href")))).toEqual([
-    "#/library?kind=requirements",
-    "#/library?kind=baselines-profiles",
-    "#/library?kind=process-methods",
-    "#/library?kind=technical-rules",
-    "#/library?kind=threats-defenses",
-  ]);
-
-  const accentColors = await template.locator(".home-tool__action").evaluateAll((actions) => (
-    actions.map((action) => globalThis.getComputedStyle(action).color)
-  ));
-  expect(new Set(accentColors).size).toBe(1);
+  const home = page.locator(".home-curated");
+  await expect(home).toBeVisible();
+  await expect(home.locator(".home-search")).toHaveCount(1);
+  await expect(home.locator(".home-search input[type=search]")).toBeVisible();
+  await expect(home.locator(".home-cartography")).toBeVisible();
+  await expect(home.locator('.home-cartography [role="button"]')).toHaveCount(9);
+  await expect(home.locator(".home-map-inspector").getByRole("link", { name: "Open the Atlas", exact: true })).toHaveAttribute("href", "#/atlas");
+  await expect(home.getByRole("heading", { level: 1 })).toHaveCount(1);
+  await expect(home.locator(".home-editorial").getByRole("heading", { name: "Pulse", exact: true })).toBeVisible();
+  await expect(home.locator(".home-editorial").getByRole("link", { name: /All updates/ })).toHaveAttribute("href", "#/pulse");
+  await expect(home.locator(".home-resource-feature").getByRole("link")).toHaveAttribute("href", "#/resources");
+  await expect(home.locator(".home-tools, .home-library__list, .home-start__link, [data-tag-count-scale]")).toHaveCount(0);
+  const reset = home.getByRole("button", { name: "Reset map", exact: true });
+  await expect(reset).toBeDisabled();
+  const topic = home.locator('.home-cartography [role="button"]').first();
+  await topic.press("Space");
+  await expect(topic).toBeFocused();
+  await expect(topic).toHaveAttribute("aria-pressed", "true");
+  await expect(reset).toBeEnabled();
+  await expect(home.locator(".home-map-inspector a")).toHaveAttribute("href", /atlasLimb=/);
+  await reset.click();
+  await expect(home.locator('.home-cartography [aria-pressed="true"]')).toHaveCount(0);
+  await expect(reset).toBeDisabled();
+  const search = home.locator(".home-search input");
+  await search.fill("MySQL");
+  await search.press("Enter");
+  await expect(page).toHaveURL(/#\/library\?q=MySQL/);
 });
 
 test("WS5 Library discovery cards open the counted canonical filter states", async ({ page }) => {
-  // Five full app loads and five Library data loads in one test. That fits the
-  // 30s default alone but not beside three other workers, and the filter chip
-  // is the first thing rendered after the Library's own data lands — so the
-  // assertion below was racing that load on a 5s default rather than testing
-  // the product.
   test.setTimeout(120_000);
-  const discoveries = [
-    ["Controls & requirements", "Requirements"],
-    ["Baselines & profiles", "Baselines & profiles"],
-    ["Assessment & process", "Process & methods"],
-    ["Configuration rules", "Technical rules"],
-    ["Threats & defenses", "Threats & defenses"],
+  const scopes = [
+    ["controls", "requirements"], ["frameworks", "baselines-profiles"],
+    ["assessment", "process-methods"], ["configuration", "technical-rules"], ["threats", "threats-defenses"],
   ];
-
-  for (const [label, filterLabel] of discoveries) {
-    await gotoApp(page, "/");
+  for (const [collection, legacyKind] of scopes) {
+    await gotoApp(page, "/#/library");
     await waitForAppReady(page, { allowPartial: true });
-    const discovery = page.locator(".home-library__item").filter({ hasText: label });
-    const count = (await discovery.locator(".home-library__count").innerText()).replace(/\s+records\s*→?$/i, "");
-    expect(count).toMatch(/^\d[\d,]*$/);
-    await discovery.click();
-
-    await expect(page).toHaveURL(/#\/library\?kind=/);
-    await expect(
-      page.getByLabel("Active filters").getByRole("button", { name: filterLabel }),
-    ).toBeVisible({ timeout: 30_000 });
-    await expect(page.getByRole("status")).toContainText(count);
+    const category = page.getByRole("navigation", { name: "Library categories" }).locator(`#library-category-${collection}`);
+    await category.click();
+    await expect(page).toHaveURL(new RegExp("collection=" + collection));
+    await expect(category).toHaveAttribute("aria-current", "page");
+    const publication = page.locator(".library-directory a.library-publication").first();
+    await expect(publication).toBeVisible();
+    const destination = await publication.getAttribute("href");
+    await publication.click();
+    await expect.poll(() => page.evaluate(() => globalThis.location.hash)).toBe(destination);
+    // Older public kind links remain valid even though Home no longer advertises a shortcut strip.
+    await gotoApp(page, "/#/library?kind=" + legacyKind);
+    await waitForAppReady(page);
     await expect(page.getByRole("list", { name: "Search results" }).getByRole("listitem").first()).toBeVisible();
   }
 });
@@ -155,20 +120,23 @@ test("WS5 Library discovery remains bounded and usable at all supported widths",
   test.setTimeout(90_000);
   for (const width of [320, 375, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: width < 768 ? 844 : 900 });
-    await gotoApp(page, "/");
-    await waitForAppReady(page, { allowPartial: true });
-
-    const navigation = page.getByRole("region", { name: "Browse the Library" });
-    await expect(navigation.locator(".home-library__item")).toHaveCount(5);
-    expect(
-      await page.locator("html").evaluate((element) => element.scrollWidth - element.clientWidth),
-      `${width}px Home overflow`,
-    ).toBeLessThanOrEqual(1);
-    const targets = await navigation.locator(".home-library__item").evaluateAll((links) => links.map((link) => {
-      const box = link.getBoundingClientRect();
-      return { height: box.height, width: box.width };
-    }));
-    expect(targets.every((target) => target.height >= 44 && target.width >= 44), `${width}px discovery targets`).toBe(true);
+    await gotoApp(page, "/#/library");
+    await waitForAppReady(page);
+    const directory = page.getByRole("navigation", { name: "Publications", exact: true });
+    await expect(directory).toBeVisible();
+    await expect(directory.locator('a[data-publication-card="disa-stig"]')).toBeVisible();
+    await expect(directory.locator('a[data-publication-card="disa-srg"]')).toBeVisible();
+    expect(await directory.locator("a.library-publication").count()).toBeGreaterThan(6);
+    expect(await page.locator("html").evaluate(element => element.scrollWidth - element.clientWidth), `${width}px Library overflow`).toBeLessThanOrEqual(1);
+    const targets = await directory.locator("a.library-publication").evaluateAll(links => links.map(link => ({ height: link.getBoundingClientRect().height, width: link.getBoundingClientRect().width })));
+    expect(targets.every(target => target.height >= 44 && target.width >= 44), `${width}px directory targets`).toBe(true);
+    await expect(page.locator(".library-constellation")).toBeVisible();
+    const search = page.locator(".workspace-search input");
+    await search.fill("AC-2");
+    await expect(page.locator(".library-constellation")).toHaveCount(0);
+    await search.fill("");
+    await expect(page.locator(".library-constellation")).toBeVisible();
+    await expect(directory).toBeVisible();
   }
 });
 

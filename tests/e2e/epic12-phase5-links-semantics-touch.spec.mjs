@@ -175,8 +175,7 @@ test("Phase 5 keeps every visible enabled interaction at least 44 by 44 at 375px
   }
 
   await openReady(page, "/#/about");
-  await page.getByRole("button", { name: "Toolkit" }).click();
-  const mobileTargets = await page.locator('.site-header .toolkit a[href]').evaluateAll((links) => links.map((link) => {
+  const mobileTargets = await page.locator('.site-header .primary-nav a[href]').evaluateAll((links) => links.map((link) => {
     const rect = link.getBoundingClientRect();
     return { width: rect.width, height: rect.height };
   }));
@@ -199,10 +198,10 @@ test("Phase 5 closes overlays on route changes and never stacks them", async ({ 
   await expect(page).toHaveURL(/#\/about$/);
   await expect(page.getByRole("dialog")).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Toolkit" }).click();
-  await expect(page.locator(".site-header .toolkit")).toBeVisible();
+  await page.getByRole("button", { name: "Open more pages" }).click();
+  await expect(page.locator(".site-header #more-menu")).toBeVisible();
   await page.keyboard.press("Control+k");
-  await expect(page.locator(".site-header .toolkit")).toBeHidden();
+  await expect(page.locator(".site-header #more-menu")).toBeHidden();
   await expect(page.getByRole("dialog", { name: "Search Control Atlas" })).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(1);
 });
@@ -210,17 +209,17 @@ test("Phase 5 closes overlays on route changes and never stacks them", async ({ 
 test("Phase 5 applies aria-current only to the canonical active destination", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   const cases = [
-    ["/#/start", "Explore"],
+    ["/#/start", "Atlas"],
     ["/#/library", "Library"],
     ["/#/library/publication/nist-800-53", "Library"],
-    ["/#/build", "Templates"],
-    ["/#/guides", "Guides"],
+    ["/#/build", null],
+    ["/#/guides", null],
   ];
   for (const [route, label] of cases) {
     await openReady(page, route);
     const current = page.locator('header.site-header nav a[aria-current="page"]');
-    await expect(current).toHaveCount(1);
-    await expect(current).toHaveText(label);
+    await expect(current).toHaveCount(label ? 1 : 0);
+    if (label) await expect(current).toHaveText(label);
   }
 
   for (const [route, label] of [["/#/sources", "Sources"], ["/#/about", "About"]]) {

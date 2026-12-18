@@ -30,17 +30,17 @@ test("live smoke: current Home contract and AC-2 record path", async ({ page }) 
   }
   await expect(
     page.getByRole("heading", {
-      name: "Make federal cybersecurity make sense.",
+      name: "Find security controls and guidance.",
     }),
   ).toBeVisible();
   await expect(page.getByRole("searchbox", { name: "Search Control Atlas" })).toBeVisible();
   await expect(page.locator(".home-search").getByRole("button", { name: "Search" })).toBeVisible();
-  await expect(page.locator(".home-tools .home-tool")).toHaveCount(3);
+  await expect(page.locator(".home-cartography [role=button]")).toHaveCount(9);
+  await expect(page.locator(".home-tools, .home-metrics")).toHaveCount(0);
   await expect(page.locator(".site-header .brand-name")).toBeVisible();
-  await expect(page.locator(".home-lead")).toContainText(
-    "Search controls, STIGs, and guidance. Follow their connections back to the source.",
-  );
-  await expect(page.locator(".home-library__list .home-library__item")).toHaveCount(5);
+  await expect(page.locator(".home-map-inspector")).toContainText("Select a topic to explore related publications.");
+  await expect(page.locator(".home-resource-feature a")).toHaveAttribute("href", "#/resources");
+  await expect(page.locator(".home-section-heading a")).toHaveAttribute("href", "#/pulse");
   await expect(page.locator(".home-trust-boundary")).toHaveCount(0);
 
   await gotoApp(page, "/#/library?q=AC-2");

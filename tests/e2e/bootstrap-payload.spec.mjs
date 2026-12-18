@@ -349,7 +349,7 @@ test(`Resources keeps its identity and heading geometry at ${width}px until the 
     expect(Math.abs(afterHeading.y - beforeHeading.y), "masthead vertical handoff").toBeLessThanOrEqual(1);
     expect(Math.abs(afterHeading.height - beforeHeading.height), "masthead height handoff").toBeLessThanOrEqual(1);
     expect(Math.abs(afterHeading.width - beforeHeading.width), "masthead width handoff").toBeLessThanOrEqual(1);
-    const companions = page.getByRole("navigation", { name: "Resource companions" });
+    const companions = page.getByRole("navigation", { name: "Footer navigation" });
     await expect(companions).toHaveCount(1);
     const headerBox = await shell.locator("header").boundingBox();
     const searchBox = await page.locator(".workspace-search").boundingBox();
@@ -364,11 +364,11 @@ test(`Resources keeps its identity and heading geometry at ${width}px until the 
     await expect(page).toHaveURL(/q=zero\+trust/);
     await expect(page.getByRole("heading", { name: "Resources", exact: true, level: 1 })).toHaveCount(1);
     await expect(page.getByRole("searchbox", { name: "Find resources" })).toBeFocused();
-    await companions.getByRole("link", { name: /Browse Templates/ }).click();
+    await companions.getByRole("link", { name: "Templates", exact: true }).click();
     await expect(shell).not.toBeVisible();
     await expect(page.getByRole("heading", { name: "Templates", exact: true, level: 1 })).toBeVisible();
     await expect(page.locator("#workspace")).not.toHaveAttribute("aria-labelledby", "static-route-title");
-    await page.getByRole("button", { name: "Toolkit" }).click();
+
     await page.locator('.site-header a[href="#/resources"]').click();
     await expect(shell.getByRole("heading", { level: 1 })).toBeFocused();
     await page.goBack();
@@ -387,13 +387,13 @@ test(`Resources keeps its identity and heading geometry at ${width}px until the 
 test("client navigation to Resources retains its complete React masthead", async ({ page }) => {
   await page.goto("/#/guides");
   await waitForAppReady(page);
-  await page.getByRole("button", { name: "Toolkit" }).click();
+
   await page.locator('.site-header a[href="#/resources"]').click();
   await expect(page.getByRole("searchbox", { name: "Find resources" })).toBeVisible();
   await expect(page.locator("[data-static-route]")).toHaveCount(0);
   await expect(page.locator(".workspace-template > .page-header")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Resources", exact: true, level: 1 })).toHaveCount(1);
-  await expect(page.getByRole("navigation", { name: "Resource companions" })).toHaveCount(1);
+  await expect(page.getByRole("navigation", { name: "Footer navigation" }).getByRole("link", { name: "Templates", exact: true })).toHaveAttribute("href", "#/build");
 });
 
 test("Resources exposes recovery when a delayed page module fails", async ({ page }) => {
@@ -696,7 +696,7 @@ test("home bootstrap avoids graph JSON artifacts", async ({ page }) => {
   ).toBe(false);
   for (const script of scripts) {
     expect(script, "Home must not load a route chunk").not.toMatch(
-      /\/assets\/(?:AtlasTerritoryPage|ExplorePage|ComparePage|TemplatesPage|SourcesPage|CatalogDetailPage|ObjectDetailPage|CommonsPage|PlaybooksPage|AboutPage)-/,
+      /\/assets\/(?:AtlasTerritoryPage|ExplorePage|LibraryEntrance|PulsePage|ComparePage|TemplatesPage|SourcesPage|CatalogDetailPage|ObjectDetailPage|CommonsPage|PlaybooksPage|AboutPage)-/,
     );
   }
 

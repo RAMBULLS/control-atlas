@@ -46,17 +46,18 @@ for (const width of [320, 390, 768, 1024, 1440]) {
       const header = page.locator('.site-header:visible');
       await expect(header.locator('.brand-name')).toHaveText('Control Atlas');
       await expect(header.locator('.brand-kbd, [data-brand-word]')).toHaveCount(0);
-      await expect(header.getByRole('searchbox')).toBeVisible();
-      await expect(header.getByRole('link', { name: 'Explore' })).toHaveAttribute('href', '#/atlas');
+      await expect(header.getByRole('button', { name: 'Open search' })).toBeVisible();
+      await expect(page.locator('.home-search input, .workspace-search input').first()).toBeVisible();
+      await expect(header.getByRole('link', { name: 'Atlas' })).toHaveAttribute('href', '#/atlas');
+      await expect(header.getByRole('navigation', { name: 'Primary navigation' }).getByRole('link')).toHaveText(['Home', 'Atlas', 'Library', 'Compare', 'Resources', 'Pulse']);
       expect(await header.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
       const before = await header.boundingBox();
-      for (const label of ['Toolkit', 'Open more pages']) {
+      for (const label of ['Open more pages']) {
         const toggle = header.getByRole('button', { name: label });
         await toggle.focus();
         await page.keyboard.press('Enter');
         const panel = header.locator(':popover-open');
-        await expect(panel.getByRole('link')).toHaveText(label === 'Toolkit'
-          ? ['Resources', 'Templates', 'Guides'] : ['Sources', 'About']);
+        await expect(panel.getByRole('link')).toHaveText(['Sources', 'About']);
         await page.keyboard.press('Tab');
         await expect(panel.getByRole('link').first()).toBeFocused();
         await page.keyboard.press('Escape');

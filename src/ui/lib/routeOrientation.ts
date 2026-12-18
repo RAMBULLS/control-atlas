@@ -36,8 +36,17 @@ export function beginRouteRestoration(): void {
 }
 
 export function getNavigationKey(): number {
-  const key = window.history.state?.caNavKey;
+  const key = typeof window === "undefined" ? undefined : window.history.state?.caNavKey;
   return typeof key === "number" ? key : 0;
+}
+
+/** Keep Forward positions as the reader scrolls, without replacing an async Back target. */
+export function trackRouteScroll(): () => void {
+  const remember = () => {
+    if (restoringKey === null) scrollPositions.set(getNavigationKey(), window.scrollY);
+  };
+  window.addEventListener("scroll", remember, { passive: true });
+  return () => window.removeEventListener("scroll", remember);
 }
 
 export function nextNavigationKey(): number {
@@ -78,6 +87,17 @@ export function restoreSavedRouteFocus(): void {
     restoringKey = null;
     removeInterruptionListeners();
   }
+}
+
+/** A Forward destination may have a saved position without an originating link.
+ * Only App's ready-state effect calls this, after the loading layout has grown. */
+export function restoreReadyRoutePosition(): void {
+  const key = getNavigationKey();
+  if (restoringKey !== key || restorationInterrupted || returnFocusTargets.has(key)) return;
+  const y = scrollPositions.get(key);
+  if (y !== undefined) window.scrollTo({ top: y, behavior: "auto" });
+  restoringKey = null;
+  removeInterruptionListeners();
 }
 
 export function restoreScrollPosition(): boolean {

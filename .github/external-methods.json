@@ -32,6 +32,158 @@
           }
         ]
       }
+    },
+    {
+      "path": "src/index.html",
+      "owner": "Rivet",
+      "diffSha256": "1e059c0f0cc3b0d1fea990e32d55680ef02a5fb4871fdab82b4d3be269ad9fff",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/browser-contract.test.mjs",
+            "sha256": "3892ba3393d3212f0c592fcae9f040f72d2257e376969ed824bae511cea6ef64"
+          },
+          {
+            "path": "tests/e2e/home-atlas-pulse.spec.mjs",
+            "sha256": "baa6f9e38f319dd29f5ec18fdb07bbf1eb558039a5921878203f353e9c0eccf1"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "rejected",
+        "evidence": [
+          {
+            "path": "tests/browser-contract.test.mjs",
+            "sha256": "3892ba3393d3212f0c592fcae9f040f72d2257e376969ed824bae511cea6ef64"
+          },
+          {
+            "path": "tests/e2e/home-atlas-pulse.spec.mjs",
+            "sha256": "baa6f9e38f319dd29f5ec18fdb07bbf1eb558039a5921878203f353e9c0eccf1"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "rejected",
+        "evidence": [
+          {
+            "path": "tests/browser-contract.test.mjs",
+            "sha256": "3892ba3393d3212f0c592fcae9f040f72d2257e376969ed824bae511cea6ef64"
+          },
+          {
+            "path": "tests/e2e/home-atlas-pulse.spec.mjs",
+            "sha256": "baa6f9e38f319dd29f5ec18fdb07bbf1eb558039a5921878203f353e9c0eccf1"
+          }
+        ]
+      }
+    },
+    {
+      "path": "src/main.tsx",
+      "owner": "Rivet",
+      "diffSha256": "77757c8e250fc89fbfd35c0b3f045d07ec69999be284ec9e1d1c19d485dbe4eb",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/e2e/home-atlas-pulse.spec.mjs",
+            "sha256": "baa6f9e38f319dd29f5ec18fdb07bbf1eb558039a5921878203f353e9c0eccf1"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "rejected",
+        "evidence": [
+          {
+            "path": "tests/e2e/home-atlas-pulse.spec.mjs",
+            "sha256": "baa6f9e38f319dd29f5ec18fdb07bbf1eb558039a5921878203f353e9c0eccf1"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "rejected",
+        "evidence": [
+          {
+            "path": "tests/e2e/home-atlas-pulse.spec.mjs",
+            "sha256": "baa6f9e38f319dd29f5ec18fdb07bbf1eb558039a5921878203f353e9c0eccf1"
+          }
+        ]
+      }
+    },
+    {
+      "path": "src/ui/lib/runtimeLoader.ts",
+      "owner": "Rivet",
+      "diffSha256": "309fc2313df7c7b6190e9936b6b3ccb9f63fd9fcc50b37d13c15f970e3e5aecb",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/e2e/compare-publication-entrance.spec.mjs",
+            "sha256": "13675407989eaccffc786ff9052d1b05be10bbf0e1a869ea063b16d1efdfbcfd"
+          },
+          {
+            "path": "tests/graph/runtimeLoader.test.ts",
+            "sha256": "5ebd27c4052dc44351118d41f633fd97a2ddc21f9ca8373a489ba39a9a06b27b"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "rejected",
+        "evidence": [
+          {
+            "path": "tests/e2e/compare-publication-entrance.spec.mjs",
+            "sha256": "13675407989eaccffc786ff9052d1b05be10bbf0e1a869ea063b16d1efdfbcfd"
+          },
+          {
+            "path": "tests/graph/runtimeLoader.test.ts",
+            "sha256": "5ebd27c4052dc44351118d41f633fd97a2ddc21f9ca8373a489ba39a9a06b27b"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "rejected",
+        "evidence": [
+          {
+            "path": "tests/e2e/compare-publication-entrance.spec.mjs",
+            "sha256": "13675407989eaccffc786ff9052d1b05be10bbf0e1a869ea063b16d1efdfbcfd"
+          },
+          {
+            "path": "tests/graph/runtimeLoader.test.ts",
+            "sha256": "5ebd27c4052dc44351118d41f633fd97a2ddc21f9ca8373a489ba39a9a06b27b"
+          }
+        ]
+      }
+    },
+    {
+      "path": "src/ui/pages/PulsePage.tsx",
+      "owner": "Rivet",
+      "diffSha256": "910c905d745ea4c06d009da95847138a8cdb9859127a56a23590fe1c159609f7",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/graph/pulseRendering.test.ts",
+            "sha256": "0705d9265d1538fd086d1459c426d17eee052d7cdd32e70a6ab0ae9068c1a158"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "rejected",
+        "evidence": [
+          {
+            "path": "tests/graph/pulseRendering.test.ts",
+            "sha256": "0705d9265d1538fd086d1459c426d17eee052d7cdd32e70a6ab0ae9068c1a158"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "rejected",
+        "evidence": [
+          {
+            "path": "tests/graph/pulseRendering.test.ts",
+            "sha256": "0705d9265d1538fd086d1459c426d17eee052d7cdd32e70a6ab0ae9068c1a158"
+          }
+        ]
+      }
     }
   ]
 }

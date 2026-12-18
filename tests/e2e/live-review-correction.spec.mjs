@@ -221,8 +221,8 @@ test("desktop primary navigation remains visible and retired mode parameters can
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/?mode=novice#");
   await expect(page).not.toHaveURL(/mode=novice/);
-  await expect(page.getByRole("button", { name: "Toolkit" })).toBeVisible();
-  for (const label of ["Explore", "Library", "Compare"]) {
+  await expect(page.getByRole("button", { name: "Toolkit" })).toHaveCount(0);
+  for (const label of ["Home", "Atlas", "Library", "Compare", "Resources", "Pulse"]) {
     await expect(page.locator(".site-header .primary-nav:visible").getByRole("link", { name: label, exact: true })).toBeVisible();
   }
 });

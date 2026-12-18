@@ -64,9 +64,9 @@ const PUBLIC_COPY_FILES = [
 ];
 
 test("site copy keeps every approved anchor exact", () => {
-  assert.equal(SITE_COPY.home.headline, "Make federal cybersecurity make sense.");
+  assert.equal(SITE_COPY.home.headline, "Find security controls and guidance.");
   assert.equal(SITE_COPY.home.definition, "Understand what applies, what it means, and what to do next.");
-  assert.equal(SITE_COPY.product.searchPlaceholder, "Search by topic, title, or identifier.");
+  assert.equal(SITE_COPY.product.searchPlaceholder, "Search by ID, title or technology");
   assert.equal(SITE_COPY.product.definition, "Control Atlas is a public research tool for federal cybersecurity requirements, controls, techniques, and guidance.");
   assert.equal(SITE_COPY.product.boundary, "Use Control Atlas for research, not compliance or authorization decisions.");
   // Home (#283), owner-approved copy.

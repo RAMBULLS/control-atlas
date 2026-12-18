@@ -12,18 +12,19 @@ async function open(page, path) {
 test("Home is a calm, task-focused front door", async ({ page }) => {
   await open(page, "/#/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Make federal cybersecurity make sense.",
+    "Find security controls and guidance.",
   );
-  await expect(page.locator(".home-lead")).toContainText("Search controls, STIGs, and guidance. Follow their connections back to the source.");
+  await expect(page.locator(".home-map-inspector")).toContainText("Select a topic to explore related publications.");
   await expect(page.getByRole("searchbox", { name: "Search Control Atlas" })).toBeVisible();
   await expect(page.locator(".home-search").getByRole("button", { name: "Search" })).toBeVisible();
-  for (const entrance of ["Open the Atlas", "All records"]) {
-    await expect(page.getByRole("link", { name: entrance, exact: true })).toBeVisible();
+  for (const entrance of ["Atlas", "Library", "Resources", "Pulse"]) {
+    await expect(page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: entrance, exact: true })).toBeVisible();
   }
-  await expect(page.getByRole("navigation", { name: "Tools" }).getByRole("link")).toHaveCount(3);
-  // Five practitioner questions, ordered the way the work runs. The sixth
-  // card was a record-volume statistic, not a place to start.
-  await expect(page.locator(".home-library__list .home-library__item")).toHaveCount(5);
+  await expect(page.locator(".home-cartography [role=button]")).toHaveCount(9);
+  await expect(page.locator(".home-map-inspector").getByRole("link", { name: "Open the Atlas", exact: true })).toBeVisible();
+  // #540 replaces the former shortcut band with the Atlas and two direct editorial destinations.
+  await expect(page.locator(".home-resource-feature a")).toHaveAttribute("href", "#/resources");
+  await expect(page.locator(".home-section-heading a")).toHaveAttribute("href", "#/pulse");
 });
 
 test("record leads with publisher text and contains no generated guidance", async ({ page }) => {

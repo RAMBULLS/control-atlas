@@ -19,12 +19,12 @@ test("PulseBriefingView distinguishes unavailable data from an empty history", (
   const loading = render({}, null);
   assert.equal(loading.querySelector('[role="status"]')!.textContent, "Loading Pulse…");
   assert.equal(loading.querySelectorAll('.pulse-date').length, 0);
-  assert.doesNotMatch(loading.textContent, /No updates match/);
+  assert.doesNotMatch(loading.textContent, /No updates in this period/);
   const failure = render({}, null, true);
   assert.match(failure.querySelector('[role="alert"]')!.textContent, /Pulse could not load/);
   assert.ok(failure.querySelector('[role="alert"] button'));
   assert.ok(failure.querySelector('a[href="#/sources"]'));
-  assert.doesNotMatch(failure.textContent, /No updates match/);
+  assert.doesNotMatch(failure.textContent, /No updates in this period/);
 });
 
 test("PulseBriefingView renders actual publisher posting dates and useful links without processing counts", () => {
@@ -41,7 +41,7 @@ test("PulseBriefingView renders actual publisher posting dates and useful links 
 
 test("PulseBriefingView recovers an unmatched category without substituting another source", () => {
   const root = render({ category: "unknown" }, { schema_version: "1.0", briefing: news });
-  assert.match(root.textContent, /No updates match this view/);
+  assert.match(root.textContent, /No unknown updates in this period/);
   assert.equal(root.querySelectorAll('.pulse-date').length, 0);
   assert.ok(root.querySelectorAll('a[href="#/pulse"]').some(node => node.textContent === "Show all updates"));
   assert.doesNotMatch(root.textContent, /CUI Program|DISA posted/);
@@ -56,5 +56,20 @@ test("PulseBriefingView event permalinks retain the exact selected news subject"
   assert.equal(new URLSearchParams(permalink.getAttribute('href')!.split('?')[1]).get('event'), mysql.id);
   const missing = render({ event: "unknown" }, { schema_version: "1.0", briefing: news });
   assert.equal(missing.querySelectorAll('h3').length, 0);
-  assert.match(missing.textContent, /No updates match this view/);
+  assert.match(missing.textContent, /This update is not in the retained history/);
+});
+
+test("PulseBriefingView discloses the retained history boundary even when a category is empty", () => {
+  const data = { schema_version: "1.0", briefing: news, briefing_history: {
+    earliest_retained_date: "2026-10-15", latest_retained_date: "2026-11-30",
+    omitted_eligible_updates: 12, complete_publisher_history: false,
+  } };
+  for (const patch of [{}, { category: "unknown" }]) {
+    const root = render(patch, data);
+    const boundary = root.querySelector('.pulse-history-boundary')!;
+    assert.match(boundary.textContent, /Retained updates dated October 15, 2026 to November 30, 2026/);
+    assert.ok(root.innerHTML.indexOf('class="pulse-history-boundary"') > root.innerHTML.indexOf('class="category-buttons'));
+    assert.equal(boundary.querySelector('a')!.getAttribute('href'), '#/sources');
+    assert.doesNotMatch(boundary.textContent, /12/);
+  }
 });

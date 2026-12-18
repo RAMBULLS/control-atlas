@@ -4,11 +4,19 @@ import { HOME_SURFACE } from "../../shared/home-surface";
 import { HOME_CONTENT } from "../../shared/home-content.mjs";
 import { AppLink, type AppNavigate } from "../components/AppLink";
 import { connectHomeDisclosure } from "../lib/homeDisclosure";
+import { getNavigationKey } from "../lib/routeOrientation";
+const homeSelections = new Map<number, string>();
 export function HomePage({ onNavigate, onOpenSearch }: {
   onNavigate: AppNavigate;
   onOpenSearch: () => void;
 }) {
-  const [selected, setSelected] = useState("");
+  const navigationKey = getNavigationKey();
+  const [selection, updateSelection] = useState(() => ({ key: navigationKey, value: homeSelections.get(navigationKey) || "" }));
+  const selected = selection.key === navigationKey ? selection.value : homeSelections.get(navigationKey) || "";
+  const setSelected = (value: string) => {
+    homeSelections.set(navigationKey, value);
+    updateSelection({ key: navigationKey, value });
+  };
   const topicsRef = useRef<HTMLDetailsElement>(null);
   useEffect(() => topicsRef.current ? connectHomeDisclosure(topicsRef.current) : undefined, []);
   const area = HOME_SURFACE.map.areas.find(item => item.id === selected);

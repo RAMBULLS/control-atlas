@@ -2,6 +2,8 @@ import { expect, test } from "@playwright/test";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import commonsDataset from "../../data/commons-resource-dataset.json" with { type: "json" };
+import toolRegistry from "../../data/compliance-tool-registry.json" with { type: "json" };
+import { mergeResourceMembership } from "../../src/shared/resource-membership.mjs";
 
 import { attachPageDiagnostics, dismissOnboarding, gotoApp, waitForAppReady } from "./support.mjs";
 
@@ -59,7 +61,7 @@ test("WS3 Library uses Template C browse, facets, and fully linked record rows",
   // Empty editorial areas are intentionally not selectable Library facets.
   await expect(workspace.locator(".workspace-area-card .bucket-tag")).toHaveCount(7);
 
-  await page.getByRole("searchbox", { name: "Filter results by ID, title, or topic" }).fill("3.1.1");
+  await page.getByRole("searchbox", { name: "Search by ID, title or technology" }).fill("3.1.1");
   await page.getByRole("button", { name: "Search", exact: true }).click();
   await expect(page.locator('[data-result-bar-order="count,sort,view,compare"]')).toBeVisible();
   const row = page.locator('[data-result-class="published-record"]').first();
@@ -109,7 +111,7 @@ test("WS3 Library communicates visible, loaded, and total search scope", async (
 });
 
 test("WS3 Resources shares Template C with real list, map, and comparison modes", async ({ page }) => {
-  const resourceCount = commonsDataset.resources.length;
+  const resourceCount = mergeResourceMembership(commonsDataset.resources, toolRegistry).resources.length;
   expect(resourceCount).toBeGreaterThan(75);
   await page.setViewportSize({ width: 1440, height: 1000 });
   await gotoApp(page, "/#/resources");
@@ -129,20 +131,26 @@ test("WS3 Resources shares Template C with real list, map, and comparison modes"
   ]);
   await expect(companionLinks.nth(0)).toHaveAttribute("href", "#/build");
   await expect(companionLinks.nth(1)).toHaveAttribute("href", "#/atlas");
-  await expect(workspace.locator('[data-browse-state="resources"]')).toBeVisible();
+  // #540 exposes every resource immediately and offers native category filters.
+  await expect(workspace.locator('[data-browse-state="resources"]')).toHaveCount(0);
   const rail = workspace.getByRole("complementary", { name: "Resource filters" });
   await expect(rail).toBeVisible();
   await expect(rail.locator('[data-facet-set="collection,type,owner"]')).toBeVisible();
   await expect(workspace.getByRole("button", { name: "Filters" })).toBeHidden();
-  await expect(workspace.locator('[data-browse-state="resources"] .eyebrow')).toHaveCount(0);
+  await expect(workspace.locator('.resource-sources-link')).toHaveAttribute('href', '#/sources');
   await expect(workspace.getByRole("heading", { name: "Contribute", level: 2 })).toBeVisible();
   await expect(workspace.locator(".page-header").getByRole("link", { name: "Submit resource" })).toHaveCount(0);
-  const browseColumnCount = await workspace
-    .locator('[data-browse-state="resources"] .workspace-browse-grid')
-    .evaluate((element) => globalThis.getComputedStyle(element).gridTemplateColumns.split(" ").length);
-  expect(browseColumnCount).toBeGreaterThanOrEqual(3);
-
-  await workspace.getByRole("button", { name: /Browse all \d+ resources/ }).click();
+  const categories = workspace.getByRole('navigation', { name: 'Resource categories' });
+  await expect(categories).toBeVisible();
+  const all = categories.getByRole('link', { name: 'All', exact: true });
+  await expect(all).toHaveAttribute('aria-current', 'page');
+  const category = categories.getByRole('link').nth(1);
+  await category.click();
+  await expect(category).toHaveAttribute('aria-current', 'page');
+  await expect(page).toHaveURL(/resourceType=/);
+  await all.click();
+  await expect(all).toHaveAttribute('aria-current', 'page');
+  await expect(page).not.toHaveURL(/resourceType=/);
   await expect(page.locator('[data-result-bar-order="count,sort,view,compare"]')).toBeVisible();
   await expect(page.locator(".workspace-result-count")).toHaveText(`${resourceCount.toLocaleString("en-US")} results`);
   await expect(page.locator('[data-result-class="resource"]')).toHaveCount(resourceCount);

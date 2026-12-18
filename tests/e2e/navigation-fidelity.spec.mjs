@@ -160,7 +160,7 @@ test('full-page search fields wait for explicit submission', async ({ page }) =>
   await waitForAppReady(page);
   await dismissOnboarding(page);
   const librarySearch = page.getByRole('searchbox', {
-    name: 'Filter results by ID, title, or topic',
+    name: 'Search by ID, title or technology',
   });
   await librarySearch.fill('account management');
   await expect(page).toHaveURL(/#\/library\?q=AC-2/);
@@ -243,4 +243,54 @@ test('Back restores a scrolled Library directory anchor', async ({ page }) => {
   await expect(link).toBeFocused();
   await expect(link).toBeInViewport();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeCloseTo(before, -1);
+});
+
+test('Forward retains the reader scroll position after returning to a directory', async ({ page }) => {
+  await gotoApp(page, '/#/library');
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  const origin = page.locator('.library-directory a[data-publication-card="nist-800-53"]').first();
+  await origin.click();
+  await waitForAppReady(page);
+  await page.evaluate(() => window.scrollTo(0, Math.min(600, document.documentElement.scrollHeight - innerHeight)));
+  const before = await page.evaluate(() => window.scrollY);
+  expect(before).toBeGreaterThan(100);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(before);
+  await page.goBack();
+  await waitForAppReady(page);
+  await expect(origin).toBeFocused();
+  await page.goForward();
+  await waitForAppReady(page);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeCloseTo(before, -1);
+});
+
+test('Forward settles a saved targetless publication position after delayed records enlarge the page', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 300 });
+  let release;
+  const records = new Promise(resolve => { release = resolve; });
+  await page.route('**/data/generated/catalog-records/nist-800-53.json*', async route => {
+    await records;
+    await route.continue();
+  });
+  try {
+    await gotoApp(page, '/#/library');
+    await waitForAppReady(page);
+    await dismissOnboarding(page);
+    const origin = page.locator('.library-directory a[data-publication-card="nist-800-53"]').first();
+    await origin.click();
+    await expect(page.getByText("Loading this publication's records…")).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    const before = await page.evaluate(() => window.scrollY);
+    expect(before).toBeGreaterThan(100);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(before);
+    await page.goBack();
+    await waitForAppReady(page);
+    await expect(origin).toBeFocused();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goForward();
+    await expect(page.getByText("Loading this publication's records…")).toBeVisible();
+    release();
+    await waitForAppReady(page);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeCloseTo(before, -1);
+  } finally { release(); }
 });

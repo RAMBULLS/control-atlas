@@ -61,6 +61,21 @@ class SprintEntrypoints(unittest.TestCase):
         orientation = source("src/ui/lib/routeOrientation.ts")
         self.assertIn('element.focus({ preventScroll: true })', orientation)
         self.assertIn("restorationInterrupted", orientation)
+        self.assertIn('if (restoringKey === null) scrollPositions.set(getNavigationKey(), window.scrollY)', orientation)
+        self.assertIn('window.addEventListener("scroll", remember, { passive: true })', orientation)
+        self.assertIn('useEffect(trackRouteScroll, [])', app)
+        self.assertIn('restoreReadyRoutePosition();', app)
+        self.assertIn('restorationInterrupted || returnFocusTargets.has(key)', orientation)
+        self.assertIn('const y = scrollPositions.get(key);', orientation)
+        home = source("src/ui/pages/HomePage.tsx")
+        self.assertIn('homeSelections.get(navigationKey)', home)
+        self.assertIn('homeSelections.set(navigationKey, value)', home)
+        library = source("src/ui/components/LibraryEntrance.tsx")
+        self.assertIn('rememberedTurns.get(navigationKey)', library)
+        self.assertIn('rememberedTurns.set(navigationKey, next)', library)
+        self.assertIn('requestAnimationFrame(restoreSavedRouteFocus)', library)
+        self.assertIn('[terms, navigationKey]', library)
+        self.assertNotIn('let rememberedTurn =', library)
         self.assertIn('"wheel", "touchstart", "pointerdown", "keydown"', orientation)
         self.assertIn('active.matches("[data-route-return-focus][id]")', orientation)
         self.assertIn('getAttribute("href") === target.href', orientation)
@@ -89,7 +104,9 @@ class SprintEntrypoints(unittest.TestCase):
         self.assertIn("accepted_filename_coverage", news)
         self.assertIn("row.disposition !== 'active_manual_candidate'", news)
         self.assertIn("current_snapshot_presence", producer)
-        self.assertIn("briefing: pulseBriefing(events, disaManifest, benchmarks)", news)
+        self.assertIn("const briefing = pulseBriefing(events, disaManifest, benchmarks)", news)
+        self.assertIn("earliest_retained_date: briefing.at(-1)?.date ?? null", news)
+        self.assertIn("complete_publisher_history: false", news)
         home = source("src/shared/home-surface-build.ts")
         self.assertIn("pulse.briefing ?? pulse.events", home)
         self.assertIn("event.download", home)
@@ -154,6 +171,25 @@ class SprintEntrypoints(unittest.TestCase):
         self.assertIn("tests/e2e/destination-headers.spec.mjs", scripts["test:e2e:smoke"])
         self.assertIn("tests/e2e/library-entrance.spec.mjs", scripts["test:e2e:smoke"])
         self.assertNotIn("||", scripts["test:graph"])
+
+    def test_integration_methods_bind_the_actual_artifact_and_native_route_checks(self):
+        document = json.loads(source(".github/external-methods.json"))
+        rows = {row["path"]: row for row in document["integrations"]}
+        expected = {
+            "src/index.html": "tests/e2e/home-atlas-pulse.spec.mjs",
+            "src/main.tsx": "tests/e2e/home-atlas-pulse.spec.mjs",
+            "src/ui/lib/runtimeLoader.ts": "tests/e2e/compare-publication-entrance.spec.mjs",
+            "src/ui/pages/PulsePage.tsx": "tests/graph/pulseRendering.test.ts",
+        }
+        for path, proof in expected.items():
+            row = rows[path]
+            self.assertEqual(row["owner"], "Rivet")
+            self.assertEqual([key for key in ("directRead", "directCall", "scriptedUi") if row[key]["result"] == "selected"], ["directRead"])
+            self.assertIn(proof, [item["path"] for item in row["directRead"]["evidence"]])
+            self.assertRegex(row["diffSha256"], r"^[a-f0-9]{64}$")
+        pulse = source("src/ui/pages/PulsePage.tsx")
+        self.assertIn('fetch("./data/generated/pulse.json", { signal: controller.signal })', pulse)
+        self.assertNotIn("https://", pulse)
 
     def test_styles_keep_shared_targets_and_orbital_type_without_white_reading_panels(self):
         paths = ("styles/category-buttons.css", "styles/home-entry.css", "styles/library-entrance.css", "styles/pulse.css", "styles/compare.css", "styles/orbital.css")

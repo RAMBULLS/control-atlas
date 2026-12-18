@@ -3,12 +3,14 @@ import { expect, test } from "@playwright/test";
 import { attachPageDiagnostics, clickAtlasPublication, dismissOnboarding, gotoApp, waitForAppReady, expectVisibleWithDiagnostics } from "./support.mjs";
 
 const NAV = [
-  { label: "Explore", path: "/atlas", placement: "primary" },
+  { label: "Home", path: "/", placement: "primary" },
+  { label: "Atlas", path: "/atlas", placement: "primary" },
   { label: "Library", path: "/library", placement: "primary" },
   { label: "Compare", path: "/compare", placement: "primary" },
-  { label: "Resources", path: "/resources", placement: "toolkit" },
-  { label: "Templates", path: "/build", placement: "toolkit" },
-  { label: "Guides", path: "/guides", placement: "toolkit" },
+  { label: "Resources", path: "/resources", placement: "primary" },
+  { label: "Pulse", path: "/pulse", placement: "primary" },
+  { label: "Templates", path: "/build", placement: "footer" },
+  { label: "Guides", path: "/guides", placement: "footer" },
   { label: "Sources", path: "/sources", placement: "overflow" },
   { label: "About", path: "/about", placement: "overflow" },
 ];
@@ -24,55 +26,26 @@ test("header exposes task destinations directly from 1200px", async ({ page }) =
     await page.setViewportSize({ width, height: 900 });
     await gotoApp(page, "/#/library?q=access+control");
     await waitForAppReady(page, { allowPartial: true });
-
-    const primary = page.locator('header.site-header nav[aria-label="Primary navigation"]');
-    await expect(primary.getByRole("button", { name: "Toolkit" })).toBeVisible();
-    await expect(primary.getByRole("link")).toHaveText(["Explore", "Library", "Compare"]);
-    await expect(page.locator('header.site-header nav[aria-label="Utility navigation"]')).toHaveCount(0);
-    await page.getByRole("button", { name: "Open more pages" }).click();
-    await expect(page.getByRole("navigation", { name: "More pages" }).getByRole("link")).toHaveText([
-      "Sources",
-      "About",
-    ]);
-    await page.keyboard.press("Escape");
-    const geometry = await page.locator("header.site-header").evaluate((header) => ({
-      clientWidth: header.clientWidth,
-      fontSizes: [...header.querySelectorAll('nav[aria-label="Primary navigation"] a[href]')].map((link) => globalThis.getComputedStyle(link).fontSize),
-      scrollWidth: header.scrollWidth,
-    }));
-    expect(new Set(geometry.fontSizes).size).toBe(1);
-    expect(geometry.scrollWidth).toBeLessThanOrEqual(geometry.clientWidth);
+    const primary = page.getByRole("navigation", { name: "Primary navigation" });
+    await expect(primary.getByRole("link")).toHaveText(["Home", "Atlas", "Library", "Compare", "Resources", "Pulse"]);
+    expect(await primary.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
+    const links = primary.getByRole("link");
+    await expect(links).toHaveCount(6);
+    const fonts = await links.evaluateAll(elements => elements.map(element => globalThis.getComputedStyle(element).fontSize));
+    expect(new Set(fonts).size).toBe(1);
   }
-
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await gotoApp(page, "/#/about");
-  await waitForAppReady(page, { allowPartial: true });
-  await expect(page.locator(".route-transition")).toBeHidden();
   for (const destination of NAV) {
-    if (destination.placement === "toolkit") await page.getByRole("button", { name: "Toolkit" }).click();
+    if (destination.placement === "overflow") await page.getByRole("button", { name: "Open more pages" }).click();
+    const navigation = page.getByRole("navigation", { name: destination.placement === "footer" ? "Footer navigation" : destination.placement === "overflow" ? "More pages" : "Primary navigation" });
+    await navigation.getByRole("link", { name: destination.label, exact: true }).click();
+    await expect(page).toHaveURL(new RegExp("#" + destination.path + "(?:[/?]|$)"));
+    if (destination.placement === "primary") await expect(page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: destination.label, exact: true })).toHaveAttribute("aria-current", "page");
     if (destination.placement === "overflow") {
       await page.getByRole("button", { name: "Open more pages" }).click();
-      await page.getByRole("navigation", { name: "More pages" })
-        .getByRole("link", { name: destination.label, exact: true })
-        .click();
-    } else {
-      await page.getByRole("navigation", { name: "Primary navigation" })
-        .getByRole("link", { name: destination.label, exact: true })
-        .click();
-    }
-    await expect(page).toHaveURL(new RegExp(`#${destination.path}$`));
-    if (destination.placement === "toolkit") await page.getByRole("button", { name: "Toolkit" }).click();
-    if (destination.placement === "overflow") {
-      await page.getByRole("button", { name: "Open more pages" }).click();
-      await expect(page.getByRole("navigation", { name: "More pages" })
-        .getByRole("link", { name: destination.label, exact: true }))
-        .toHaveAttribute("aria-current", "page");
+      const more = page.getByRole("navigation", { name: "More pages" });
+      await expect(more.getByRole("link", { name: destination.label, exact: true })).toHaveAttribute("aria-current", "page");
       await page.keyboard.press("Escape");
-    } else {
-      await expect(page.getByRole("navigation", { name: "Primary navigation" })
-        .getByRole("link", { name: destination.label, exact: true }))
-        .toHaveAttribute("aria-current", "page");
-      if (destination.placement === "toolkit") await page.keyboard.press("Escape");
+      await expect(more).toBeHidden();
     }
   }
 });
@@ -87,13 +60,16 @@ test("Phase 3 Library searches published records while Resources stays first-cla
   await expect(page.locator('[data-result-class="published-record"]').first()).toBeVisible();
   await expect(page.locator('[data-result-class="resource"]')).toHaveCount(0);
   await expect(page.locator('[data-result-class="source"]')).toHaveCount(0);
-  await expect(page.getByRole("searchbox", { name: "Filter results by ID, title, or topic" })).toHaveValue("NIST");
+  await expect(page.getByRole("searchbox", { name: "Search by ID, title or technology" })).toHaveValue("NIST");
 
   await gotoApp(page, "/#/catalog");
   await expect(page).toHaveURL(/#\/library$/);
   await gotoApp(page, "/#/resources");
   await expect(page).toHaveURL(/#\/resources$/);
-  await expect(page.locator('[data-browse-state="resources"]')).toBeVisible();
+  await expect(page.locator('.resource-catalog-grid .workspace-result-row').first()).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Resource categories" })).toBeVisible();
+  await expect(page.locator('.resource-sources-link')).toHaveAttribute("href", "#/sources");
+  await expect(page.locator('[data-browse-state="resources"]')).toHaveCount(0);
   await gotoApp(page, "/#/resources/official-nist-oscal");
   await expect(page).toHaveURL(/#\/resources\/official-nist-oscal$/);
 });
@@ -173,7 +149,7 @@ test("Phase 3 record identity is canonical across Library, Atlas, and direct pat
   await expect(atlasPath).toContainText("Compliance");
   await expect(atlasPath).toContainText("SP 800-53 Rev. 5");
   await expect(atlasPath).toContainText("AC-2");
-  await expect(page.locator('header.site-header nav[aria-label="Primary navigation"] a[aria-current="page"]')).toHaveText("Explore");
+  await expect(page.locator('header.site-header nav[aria-label="Primary navigation"] a[aria-current="page"]')).toHaveText("Atlas");
 
   await gotoApp(page, "/#/record/nist-800-53/AC-2?from=search&returnTo=%2Flibrary");
   await waitForAppReady(page, { allowPartial: true });
@@ -217,17 +193,18 @@ test("Phase 3 List and Map preserve Library state and never drop non-empty resul
 test("Template B offers guided setup beside the Atlas and retires the legacy work-map card", async ({ page }) => {
   await gotoApp(page, "/#/");
   await waitForAppReady(page, { allowPartial: true });
-  await expect(page.locator(".home-start__link")).toHaveCount(0);
-  const homeTools = await page.locator(".home-tool__label").allTextContents();
-  expect(homeTools).toEqual(["Compare", "Templates", "Resources"]);
-  await expect(page.locator(".home-work-map span")).toHaveCount(0);
-  await expect(page.getByText("Start with your work", { exact: true })).toHaveCount(0);
+  await expect(page.locator(".home-cartography")).toBeVisible();
+  await expect(page.locator('.home-cartography [role="button"]')).toHaveCount(9);
+  await expect(page.locator(".home-search input")).toBeVisible();
+  await expect(page.locator(".home-editorial").getByRole("link", { name: /All updates/ })).toHaveAttribute("href", "#/pulse");
+  await expect(page.locator(".home-resource-feature").getByRole("link")).toHaveAttribute("href", "#/resources");
+  await expect(page.locator(".home-tools, .home-work-map, .home-start__link")).toHaveCount(0);
 });
 
 test("DISA STIG publication entry points preserve the benchmark layer above V-IDs", async ({ page }) => {
   await gotoApp(page, "/#/library");
   await waitForAppReady(page, { allowPartial: true });
-  await page.getByRole("button", { name: /DISA STIG/ }).click();
+  await page.locator("#library-publication-disa-stig").click();
   await expect(page).toHaveURL(/#\/library\/publication\/disa-stig$/);
   await waitForAppReady(page);
   const publication = page.locator(".catalog-detail-page");

@@ -32,6 +32,12 @@ type BriefingEvent = {
 type Briefing = {
   schema_version: string;
   briefing: BriefingEvent[];
+  briefing_history?: {
+    earliest_retained_date: string | null;
+    latest_retained_date: string | null;
+    omitted_eligible_updates: number;
+    complete_publisher_history: false;
+  };
 };
 const dateLabel = (day: string) => new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`));
 let cachedBriefing: Briefing | null = null;
@@ -105,7 +111,7 @@ export function PulseBriefingView({ state, onNavigate, data, failed, onRetry }: 
       ...categories.map(category => ({ value: category, label: category, view: "pulse" as const, patch: { category }, icon: technologyIcon(category), id: "pulse-category-" + encodeURIComponent(category) }))]} />
     {failed ? <section role="alert"><h2>Pulse could not load</h2><button type="button" onClick={onRetry}>Try again</button><AppLink onNavigate={onNavigate} view="sources">Open Sources</AppLink></section>
       : !data ? <p role="status">Loading Pulse…</p>
-        : !matches.length ? <section><h2>No updates match this view</h2><AppLink onNavigate={onNavigate} view="pulse">Show all updates</AppLink></section>
+        : !matches.length ? <section><h2>{state.event ? "This update is not in the retained history" : state.category ? `No ${state.category} updates in this period` : "No updates in this period"}</h2><AppLink onNavigate={onNavigate} view="pulse">Show all updates</AppLink></section>
           : <div className="pulse-dates">{dates.map(day => <section className="pulse-date" key={day} aria-label={dateLabel(day)}>
             <h2><time dateTime={day}>{dateLabel(day)}</time></h2>
             <ul>{matches.filter(event => event.date === day).map(event => <li key={event.id} id={`pulse-${event.id}`}>
@@ -122,5 +128,9 @@ export function PulseBriefingView({ state, onNavigate, data, failed, onRetry }: 
               </div>
             </li>)}</ul>
           </section>)}</div>}
+    {data?.briefing_history && data.briefing_history.omitted_eligible_updates > 0 ? <p className="pulse-history-boundary">
+      Retained updates dated {dateLabel(data.briefing_history.earliest_retained_date!)} to {dateLabel(data.briefing_history.latest_retained_date!)}.
+      {" "}<AppLink onNavigate={onNavigate} view="sources">Browse original publications</AppLink>
+    </p> : null}
   </MissionPage>;
 }

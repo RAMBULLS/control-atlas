@@ -58,11 +58,11 @@ export function inlineArrivalDelivery(html, bundle, rootDir, options, shell) {
 export function inlineAnalyticsConsent(html, source) {
   if (typeof html !== 'string' || typeof source !== 'string' || !source.trim()) throw new Error('Consent delivery requires HTML and nonempty source.');
   // HTML normalizes CR/NUL. Refuse bytes that could differ from the admitted hash.
-  if (/[\r\u0000]/.test(source) || /<\/script/i.test(source)) throw new Error('Consent source must use exact LF text without a script end tag or NUL.');
+  if (source.includes('\r') || source.includes('\u0000') || /<\/script/i.test(source)) throw new Error('Consent source must use exact LF text without a script end tag or NUL.');
   const tags = [...html.matchAll(/<script\b[^>]*>/gi)].filter(match => /analytics-consent/i.test(match[0]));
   if (tags.length !== 1) throw new Error('Consent delivery requires exactly one external consent script.');
   const tag = tags[0];
-  if (!/^<script defer src="\/analytics-consent\.js" data-hostname="[a-z0-9.-]+" data-token="[^"]+">$/.test(tag[0]) || html.slice(tag.index + tag[0].length, tag.index + tag[0].length + 9) !== '</script>')
+  if (!/^<script defer src="(?:\.\/|\/)analytics-consent\.js" data-hostname="[a-z0-9.-]+" data-token="[^"]+">$/.test(tag[0]) || html.slice(tag.index + tag[0].length, tag.index + tag[0].length + 9) !== '</script>')
     throw new Error('Consent delivery requires the unchanged external script tag and attributes.');
   const tokenMatch = tag[0].match(/data-token="([^"]+)"/);
   if (!tokenMatch || !/^[a-f0-9]{32}$/.test(tokenMatch[1]))
@@ -83,7 +83,7 @@ export function inlineAnalyticsConsent(html, source) {
   const permission = `'sha256-${digest}'`;
   const nextPolicy = policy.replace(/(^|;)(\s*script-src)(\s+[^;]*)/, (_match, prefix, name, values) =>
     `${prefix}${name}${values}${values.split(/\s+/).includes(permission) ? '' : ' ' + permission}`);
-  const inline = tag[0].replace(' src="/analytics-consent.js"', '').replace(/>$/, ' data-inline-consent>') + source + '</script>';
+  const inline = tag[0].replace(/ src="(?:\.\/|\/)analytics-consent\.js"/, '').replace(/>$/, ' data-inline-consent>') + source + '</script>';
   // Replace the later script first so the original CSP offsets remain valid.
   const next = html.slice(0, tag.index) + inline + html.slice(tag.index + tag[0].length + 9);
   return next.slice(0, meta.index) + meta[0].replace(policy, nextPolicy) + next.slice(meta.index + meta[0].length);

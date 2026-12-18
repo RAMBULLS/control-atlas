@@ -391,7 +391,7 @@
     },
     {
       "path": ".github/external-methods.json",
-      "content_sha256": "93c8c313812caeb990261b018969d0a85dc40aa89b5036806f319baf730d4930",
+      "content_sha256": "5c92f7e9195b82aa661952026e35f36ece71393cfc44da61b5471ae877962304",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_integration_methods_bind_the_actual_artifact_and_native_route_checks"
       ]
@@ -580,7 +580,7 @@
     },
     {
       "path": "tools/record-delivery.mjs",
-      "content_sha256": "3ff2948c59046bfd57848e6e551dfd7bcf4be61cba30b5c12b7fd825fc33c5e0",
+      "content_sha256": "076492c5c637563a92d166c39a4af997fd0a82ab2e28faafbab756be62bce98a",
       "cases": [
         "tests/record-delivery.test.mjs::consent inlining preserves actual source bytes, attributes, position and an exact CSP hash"
       ]

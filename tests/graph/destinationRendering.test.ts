@@ -179,7 +179,7 @@ test("CommonsPage renders historical tool membership with a native scoped detail
   assert.ok(row);
   assert.match(row.textContent, /Historical reference/);
   const link = row.querySelector("a")!;
-  assert.ok(link.getAttribute("href")!.startsWith("#/resources/resource/" + resource.id));
+  assert.ok(link.getAttribute("href")!.startsWith("#/resources/" + resource.id));
   const params = new URLSearchParams(link.getAttribute("href")!.split("?")[1]);
   assert.equal(params.get("q"), "Vulnerator");
   assert.equal(params.get("resourceType"), "tool");
@@ -188,7 +188,7 @@ test("CommonsPage renders historical tool membership with a native scoped detail
 
 test("CommonsPage distinguishes a loaded empty search from an invented available resource", () => {
   const root = render(React.createElement(CommonsPage, { bundle: { commonsDataset: dataset } as any,
-    viewState: normalizeViewState("commons", { query: "__no_matching_resource_983401__", showAll: "true" }), onNavigate: navigate }));
+    viewState: normalizeViewState("commons", { query: "zzqxv983401zzqxv", showAll: "true" }), onNavigate: navigate }));
   assert.match(root.textContent, /No resources match/);
   assert.equal(root.querySelectorAll("[data-resource-id]").length, 0);
   assert.ok(root.querySelectorAll("button").some(button => button.textContent === "Clear filters"));
@@ -373,9 +373,11 @@ test("ObjectDetailPage puts technical source text before facts and supplies exac
   assert.match(root.querySelector("aside.record-template-sidebar")!.textContent,/Overview/);
   assert.ok(root.querySelector('[data-context-resource-id="tool-disa-stig-viewer"]'));
   assert.equal(root.querySelectorAll(".record-title-actions > a").length,1);
-  const menu=root.querySelector("details.record-actions-menu")!;
-  assert.equal(menu.hasAttribute("open"),false);
-  assert.match(menu.textContent,/See connections|Compare this record/);
+  // This isolated fixture has no children or evidenced connections. The
+  // action policy keeps its share action usable without inventing comparisons.
+  const menu=root.querySelector("details.record-actions-menu");
+  assert.equal(menu,null);
+  assert.ok(root.querySelector(".record-title-actions")!.querySelectorAll("button").some(button=>button.textContent==='Copy link'));
   assert.ok(root.toString().indexOf('data-source-field="check_text"') < root.toString().indexOf('Overview'));
   const breadcrumb=render(React.createElement(CanonicalBreadcrumb,{bundle:{runtime,catalogSummaries:[catalog]} as any,nodeId:id,recordLabel:"fixture-rule",currentLabelHidden:true,publication:{view:"catalog-detail",patch:{catalog:"disa-stig"}},onNavigate:navigate}));
   assert.ok(breadcrumb.querySelector('[aria-current="page"]')!.classList.contains("visually-hidden"));
@@ -409,7 +411,7 @@ test("JourneyPanels assessment handoff opens the exact reviewed resource scope",
  const journey=JOURNEYS.find(item=>item.id==='assessment')!;
  const model={publicationById:new Map(),routeByKey:new Map(),alias:(id:string)=>id} as any;
  const root=render(React.createElement(JourneyCard,{journey,model,policy:()=>null,onNavigate:navigate,onPublication:navigate,onRecord:navigate}));
- for(const resource of journey.resources) assert.ok(root.querySelectorAll('a').some(link=>link.getAttribute('href')==='#/resources/resource/'+resource.id));
+ for(const resource of journey.resources) assert.ok(root.querySelectorAll('a').some(link=>link.getAttribute('href')==='#/resources/'+resource.id));
  const scoped=root.querySelectorAll('a').find(link=>link.textContent==='View assessment resources')!;
  assert.equal(new URLSearchParams(scoped.getAttribute('href')!.split('?')[1]).get('context'),'task:assessment');
  assert.equal(root.querySelectorAll('[role="dialog"]').length,0);

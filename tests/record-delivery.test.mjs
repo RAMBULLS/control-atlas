@@ -266,7 +266,7 @@ test('actual Vite HTML hook returns iterable tags and the bound pinned font and 
   const environment = { result: null, inlineArrivalDelivery, inlineAnalyticsConsent, inlineOrbitalFontStyles, rootDir: root,
     RUNTIME_CACHE_VERSION: 'fixture', ATLAS_NEIGHBORHOOD_SHARD_COUNT,
     orbitalFonts: externalizeOrbitalFonts(css), context: { bundle: current },
-    html: readFileSync(new URL('../src/index.html', import.meta.url), 'utf8'),
+    html: readFileSync(new URL('../src/index.html', import.meta.url), 'utf8').replace('src="/analytics-consent.js"', 'src="./analytics-consent.js"'),
     resolve: (...parts) => parts.join('/'),
     readFileSync: path => {
       if (path === `${root}/src/public/analytics-consent.js`) return consentSource;
@@ -644,4 +644,17 @@ test('consent inlining fails closed for ambiguous tags, mutated bytes and insuff
     assert.throws(() => inlineAnalyticsConsent(value, source), /preceding CSP/);
   for (const policy of ["default-src 'self';", "script-src 'self' 'unsafe-inline';", "script-src 'self' 'unsafe-eval';", "script-src 'self';script-src 'self';", "script-src 'self';script-src-elem 'self';", "default-src 'self';default-src 'none';script-src 'self';"])
     assert.throws(() => inlineAnalyticsConsent(html.replace(meta, `<meta http-equiv="Content-Security-Policy" content="${policy}">`), source), /strict script-src|unambiguous CSP/);
+});
+
+
+test('consent delivery accepts the exact Vite public-base rewrite without accepting another URL', () => {
+  const html = readFileSync(new URL('../src/index.html', import.meta.url), 'utf8');
+  const transformed = html.replace('src="/analytics-consent.js"', 'src="./analytics-consent.js"');
+  const source = readFileSync(new URL('../src/public/analytics-consent.js', import.meta.url), 'utf8');
+  const output = inlineAnalyticsConsent(transformed, source);
+  assert.equal(output.match(/<script[^>]*data-inline-consent>([\s\S]*?)<\/script>/)[1], source);
+  assert.doesNotMatch(output, /<script[^>]*src=["'][^"']*analytics-consent/);
+  for (const path of ['../analytics-consent.js', './analytics-consent.js?other', 'https://example.test/analytics-consent.js']) {
+    assert.throws(() => inlineAnalyticsConsent(html.replace('src="/analytics-consent.js"', `src="${path}"`), source), /unchanged external/);
+  }
 });

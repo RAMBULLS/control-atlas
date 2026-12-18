@@ -220,13 +220,13 @@
     {
       "path": "tools/record-delivery.mjs",
       "owner": "Rivet",
-      "diffSha256": "e17df5c22f3fbafb770c0957078a459d64fc4a505c8f62a99431607eee3c9d9e",
+      "diffSha256": "c7e333975e73e57510c102c682fb98921ec21c4d831dff9ea33aa1b6c1e6e1ea",
       "directRead": {
         "result": "selected",
         "evidence": [
           {
             "path": "tests/record-delivery.test.mjs",
-            "sha256": "12e9ab50ea3f8c98a5c9086aade647c9522b1e5ddcccbd8576410057d5c0288b"
+            "sha256": "c7f4b94b5e01edc2b8e1563c2eb56be73ecd9c67a746313c846ba6ed59ed8c7a"
           },
           {
             "path": "tests/e2e/analytics-consent-delivery.spec.mjs",
@@ -239,7 +239,7 @@
         "evidence": [
           {
             "path": "tests/record-delivery.test.mjs",
-            "sha256": "12e9ab50ea3f8c98a5c9086aade647c9522b1e5ddcccbd8576410057d5c0288b"
+            "sha256": "c7f4b94b5e01edc2b8e1563c2eb56be73ecd9c67a746313c846ba6ed59ed8c7a"
           },
           {
             "path": "tests/e2e/analytics-consent-delivery.spec.mjs",
@@ -252,7 +252,7 @@
         "evidence": [
           {
             "path": "tests/record-delivery.test.mjs",
-            "sha256": "12e9ab50ea3f8c98a5c9086aade647c9522b1e5ddcccbd8576410057d5c0288b"
+            "sha256": "c7f4b94b5e01edc2b8e1563c2eb56be73ecd9c67a746313c846ba6ed59ed8c7a"
           },
           {
             "path": "tests/e2e/analytics-consent-delivery.spec.mjs",

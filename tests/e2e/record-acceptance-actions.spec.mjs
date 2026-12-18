@@ -332,7 +332,9 @@ test("a STIG benchmark leads directly to its searchable rules", async ({ page })
   await expect(page.getByRole("combobox", { name: "Benchmark release" })).toHaveValue("V2R11");
   const search = page.getByRole("searchbox", { name: "Search DISA STIG", exact: true });
   await search.fill("V-253254");
+  await expect(search).toHaveValue("V-253254");
   await search.press("Enter");
+  await expect(page).toHaveURL(/q=V-253254/);
   const rows = page.locator(".catalog-record-row");
   await expect(rows).toHaveCount(1);
   await expect(rows).toContainText("Medium severity");

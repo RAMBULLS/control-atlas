@@ -76,7 +76,7 @@
     },
     {
       "path": "src/ui/pages/AtlasTerritoryPage.tsx",
-      "content_sha256": "39d56fc0f030ca434081a237f688e7c8e2e701efdbbfff0ff9e8f4744fe7db75",
+      "content_sha256": "6b56baf29be03764cd02c10648911a153c198d57b9720aff71a1a42e0ae6004c",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_atlas_list_reclaims_map_control_space_without_losing_evidence"
       ]
@@ -184,9 +184,9 @@
     },
     {
       "path": "src/ui/App.tsx",
-      "content_sha256": "110f802529c0db29f18eb2331a004cf90138d1613d6fdc210e089d849b7c84ea",
+      "content_sha256": "c55cb13a36c1e2504f27afd7fdc738f3dde2c8a90eb3fdb975e82d06536f06fd",
       "cases": [
-        "tests/test_sprint_entrypoints.py::test_routes_preserve_scope_and_human_control_of_arrival"
+        "tests/test_sprint_entrypoints.py::test_committed_controls_release_inert_before_deferred_heading_focus"
       ]
     },
     {
@@ -303,7 +303,7 @@
     },
     {
       "path": "src/ui/pages/ComparePage.tsx",
-      "content_sha256": "29888d2eb5b82c6c647ff438d0d5e95a74f77f4e2bb74117ed6cbf2432c23b17",
+      "content_sha256": "bad7835616f87773fdfdfa188b1ae000265445e3e416d8da33a4e1287cb9798d",
       "cases": [
         "tests/graph/destinationRendering.test.ts::ComparePage gives completed framework results a pair-specific accessible region"
       ]
@@ -345,9 +345,9 @@
     },
     {
       "path": "styles/compare.css",
-      "content_sha256": "1121af3b825388e83a42b9a1a09ad55ddda0a3437adce730d94e204ca775a85b",
+      "content_sha256": "b5776610985e95850acb5630849be535d8e2664076f24076585b47af861dc3d8",
       "cases": [
-        "tests/test_sprint_entrypoints.py::test_styles_keep_shared_targets_and_orbital_type_without_white_reading_panels"
+        "tests/test_sprint_entrypoints.py::test_hover_cannot_duplicate_the_selected_compare_mode"
       ]
     },
     {
@@ -606,7 +606,7 @@
     },
     {
       "path": "styles/atlas-territory.css",
-      "content_sha256": "8a58dfc93801a93fe800a34f9113a3cb382e2a0a276260e50d9e2c28851beb95",
+      "content_sha256": "1cf7c1a655b3319ce3880bb12a9987fa385f5ff80eba0dbf31d2e3c1dd6bf569",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_atlas_list_reclaims_map_control_space_without_losing_evidence"
       ]
@@ -616,6 +616,13 @@
       "content_sha256": "2aa81da75ffed340e3ba8d2098924714ae8f489f3ec6597e99b9cfb4aad72633",
       "cases": [
         "tests/pulse.test.mjs::reader topics consolidate actual publisher tags while retaining exact legacy category scopes"
+      ]
+    },
+    {
+      "path": "src/ui/components/RecordPreview.tsx",
+      "content_sha256": "ab21f99e22202031299ed126a0cf8a6b2bbd819807676f2ebc5d1d0b31e36493",
+      "cases": [
+        "tests/graph/destinationRendering.test.ts::RecordPreview does not read browser storage before the reader asks to open a preview"
       ]
     }
   ],

@@ -223,7 +223,17 @@ test("Specific item reveals only targets with a real mapping for the exact item"
   // progress wizard. Verify the real item/publication inputs before continuing.
   await expect(page.getByRole("navigation", { name: "Step progress" })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Choose an item", exact: true })).toBeVisible();
-  await expect(page.getByRole("combobox", { name: "Publication", exact: true })).toBeVisible();
+  const activeMode = page.getByRole("tab", { name: "Specific item", exact: true });
+  const otherMode = page.getByRole("tab", { name: "Implementation", exact: true });
+  await otherMode.hover();
+  await expect(page.getByRole("tablist", { name: "Comparison mode" }).locator('[aria-selected="true"]')).toHaveCount(1);
+  await expect(otherMode).toHaveAttribute("aria-selected", "false");
+  const activeBackground = await activeMode.evaluate(element => globalThis.getComputedStyle(element).backgroundColor);
+  const hoverBackground = await otherMode.evaluate(element => globalThis.getComputedStyle(element).backgroundColor);
+  expect(hoverBackground).not.toBe(activeBackground);
+  const publication = page.getByRole("combobox", { name: "Publication", exact: true });
+  await expect(publication).toBeVisible();
+  await expect(publication).toHaveAccessibleDescription(/publications are connected by.*crosswalks/);
   await expect(page.getByLabel("Control / requirement / rule")).toBeVisible();
 
   await page.getByRole("combobox", { name: "Publication" }).fill(

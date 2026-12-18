@@ -501,8 +501,8 @@ function TerritorySheet(props: { state: AtlasState; bundle: RuntimeBundle; index
   }
 
   return (
-    <section aria-labelledby="atl-title" className={`${dockControls ? "atl" : "atl atl--rail"}${listOpen ? " atl--connections" : ""}`} data-route-content-ready="true" ref={sheetRef} style={{ ["--atl-offset" as string]: `${offset}px` }}>
-      <div className="atlas-sidebar">
+    <section aria-labelledby="atl-title" className={`atl${!dockControls && !listOpen ? " atl--rail" : ""}${listOpen ? " atl--connections" : ""}`} data-route-content-ready="true" ref={sheetRef} style={{ ["--atl-offset" as string]: `${offset}px` }}>
+      {!listOpen && <div className="atlas-sidebar">
       <header className="atl-top">
         {search}
         {crumb}
@@ -515,9 +515,9 @@ function TerritorySheet(props: { state: AtlasState; bundle: RuntimeBundle; index
         {menu === "layers" || menu === "help" || menu === "context" ? menus : null}
       </header>
       {journeyBar}
-      </div>
-      {contextBar}
-      {zoomed || clear.path || clear.layer ? (
+      </div>}
+      {!listOpen ? contextBar : null}
+      {!listOpen && (zoomed || clear.path || clear.layer) ? (
         <div className="atl-map__actions">
           {zoomed ? <button className="atl-pill" onClick={overview} type="button">◂ Atlas overview</button> : null}
           {clear.path ? <button className="atl-pill" onClick={clearPath} type="button">Clear path</button> : null}

@@ -1,3 +1,4 @@
+import { RecordPreview } from "../../src/ui/components/RecordPreview";
 import { PublicationOverview } from "../../src/ui/components/PublicationOverview";
 import { publicationTrustFor } from "../../src/ui/lib/publicationIdentity";
 import { ConnectionList } from "../../src/ui/components/atlas-territory/ConnectionList";
@@ -562,4 +563,39 @@ test("ComparePage gives completed framework results a pair-specific accessible r
   assert.equal(results.getAttribute("aria-label"), "SP 800-171 Rev. 3 compared with SP 800-53 Rev. 5");
   assert.equal(root.querySelectorAll("h1").length, 1);
   assert.equal(root.querySelectorAll(".compare-pair-selectors select").length, 2);
+});
+
+test("RecordPreview does not read browser storage before the reader asks to open a preview", () => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  let accessAttempts = 0;
+  try {
+    Object.defineProperty(globalThis, "localStorage", { configurable: true, get() {
+      accessAttempts += 1;
+      throw new Error("Storage is unavailable in this rendering fixture");
+    } });
+    const root = render(React.createElement(RecordPreview, { id: "nist-800-53:AC-2", name: "AC-2",
+      publication: "SP 800-53 Rev. 5", title: "Account Management", summary: "", connections: "", onNavigate: navigate }));
+    assert.equal(accessAttempts, 0);
+    const trigger = root.querySelector('button[aria-label="Preview AC-2 in SP 800-53 Rev. 5"]')!;
+    assert.ok(trigger);
+    assert.equal(trigger.getAttribute("aria-expanded"), "false");
+    assert.equal(root.querySelectorAll('[role="alert"]').length, 0);
+    assert.doesNotMatch(root.textContent, /No records saved yet|Remove from saved/);
+  } finally {
+    if (previous) Object.defineProperty(globalThis, "localStorage", previous);
+    else Reflect.deleteProperty(globalThis, "localStorage");
+  }
+});
+
+test("ComparePage separates a specific-item publication name from its explanatory hint", () => {
+  const state = normalizeViewState("matrix", { crosswalk: "relationships", intent: "item-mapping", source: "", target: "", items: "" }) as any;
+  const root = render(React.createElement(ComparePage, { bundle: sourceBootstrapFixture(), state, onNavigate: navigate, onOpenNode: navigate }));
+  const publication = root.querySelector('input[aria-label="Publication"]')!;
+  assert.ok(publication);
+  assert.equal(publication.getAttribute("type"), "search");
+  const hintId = publication.getAttribute("aria-describedby")!;
+  assert.ok(hintId);
+  assert.match(root.querySelector(`[id=${JSON.stringify(hintId)}]`)!.textContent, /publications are connected by.*crosswalks/);
+  assert.ok(root.querySelector(`[id=${JSON.stringify(publication.getAttribute("list"))}]`)!.querySelectorAll("option").length > 0);
+  assert.equal(root.querySelectorAll('[role="tab"][aria-selected="true"]').length, 1);
 });

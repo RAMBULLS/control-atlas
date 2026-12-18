@@ -342,6 +342,19 @@ test("CA-04.3 CCI-000185 preserves four edition-specific references and distingu
       }
     }
     await expect(references).not.toContainText(/equivalent to|satisfies this CCI|implements this CCI/i);
+    const current = entries.nth(3).getByRole("link");
+    await current.focus();
+    await expect(current).toBeFocused();
+    await current.press("Enter");
+    await expect(page).toHaveURL(/#\/record\/nist-800-53\/IA-5\.2$/);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("IA-5.2");
+    await expect(page.getByRole("heading", { name: "Control Statement", exact: true })).toBeVisible();
+    await page.goBack();
+    await expect(page).toHaveURL(/#\/record\/disa-cci\/CCI-000185$/);
+    await expect(entries).toHaveCount(4);
+    await expect(current).toBeFocused();
+    await expect(current).toBeInViewport();
+    await expect(entries.nth(3)).toContainText("IA-5 (2) (b) (1)");
     expect(await page.locator("html").evaluate(root => root.scrollWidth - root.clientWidth)).toBeLessThanOrEqual(1);
   }
 });

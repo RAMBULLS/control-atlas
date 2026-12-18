@@ -162,9 +162,14 @@ for (const width of [1440, 390]) {
     await expect(page.locator(".catalog-record-list > li")).toHaveCount(2);
     await release.selectOption("V2R11");
     await ruleSearch.fill("V-253266");
+    await expect(ruleSearch).toHaveValue("V-253266");
     await ruleSearch.press("Enter");
+    await expect(page).toHaveURL(/q=V-253266/);
+    await expect(release).toHaveValue("V2R11");
+    await expect(page.locator(".catalog-record-row")).toHaveCount(1);
     const rule = page.getByRole("link", { name: /Open .*V-253266/ });
     await rule.press("Enter");
+    await expect(page).toHaveURL(/#\/record\/disa-stig\/V-253266$/);
     await expect(page.getByRole("heading", { name: "Check", exact: true })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Fix", exact: true })).toBeVisible();
     await page.getByRole("link", { name: "CCI-000366", exact: true }).click();

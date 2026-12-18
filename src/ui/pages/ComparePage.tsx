@@ -130,6 +130,8 @@ function SearchablePublicationField(props: {
     <Field label={props.label}>
       <input
         aria-autocomplete="list"
+        aria-label={props.label}
+        aria-describedby={`${inputId}-hint`}
         autoComplete="off"
         id={inputId}
         list={listId}
@@ -162,7 +164,7 @@ function SearchablePublicationField(props: {
           <option key={option.value} value={option.label} />
         ))}
       </datalist>
-      <p className="field-hint">
+      <p className="field-hint" id={`${inputId}-hint`}>
         {props.hint ||
           `Search ${props.options.length.toLocaleString()} publications with published crosswalks.`}
       </p>

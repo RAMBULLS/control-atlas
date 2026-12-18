@@ -407,3 +407,16 @@ test('reader topics consolidate actual publisher tags while retaining exact lega
   assert.equal(original.category, 'Windows');
   assert.equal(original.id, 'fixture-windows');
 });
+
+test('a retained record absent from the current snapshot is not a publisher withdrawal or removal notice', () => {
+  const before = [rec('R-1', { current_snapshot_presence: true })];
+  const after = [rec('R-1', { current_snapshot_presence: false })];
+  const changeLog = mergeChangeLog(null, [entry({ diff: diffCatalogRecords(before, after), fromCount: 1, toCount: 1 })]);
+  const pulse = build({ changeLog, baselines: { catalogs: { 'disa-stig': baselineFor(1, 2) } } });
+  assert.equal(pulse.events.length, 1);
+  assert.equal(pulse.events[0].type, 'records_changed');
+  assert.equal(pulse.events[0].counts.revised, 1);
+  assert.equal(pulse.events[0].counts.removed, 0);
+  assert.equal(pulse.events[0].counts.superseded, undefined);
+  assert.deepEqual(pulseBriefing(pulse.events), [], 'a presence flag alone cannot establish a reader-facing amendment or retirement');
+});

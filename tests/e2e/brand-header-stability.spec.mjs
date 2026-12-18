@@ -17,8 +17,8 @@ for (const width of [390, 1440]) {
     await gotoApp(page, '/#/library');
     await waitForAppReady(page);
     await dismissOnboarding(page);
-    const home = page.getByRole('link', { name: 'Control Atlas — home', exact: true });
-    await expect(home).toHaveAccessibleName('Control Atlas — home');
+    const home = page.getByRole('link', { name: 'Control Atlas â€” home', exact: true });
+    await expect(home).toHaveAccessibleName('Control Atlas â€” home');
     await expect(page.locator('.brand-name')).toHaveText('Control Atlas');
     const target = await home.boundingBox();
     expect(target.width).toBeGreaterThanOrEqual(44);
@@ -148,4 +148,131 @@ test('Library saves only on request and reopens the saved record from Home', asy
   await expect(list.getByRole('link', { name: /AC-2/ })).toHaveAttribute('href', /#\/record\/nist-800-53\/AC-2/);
   await list.getByRole('button', { name: /^Remove / }).click();
   await expect(list.getByText('No records saved yet.')).toBeVisible();
+});
+
+
+async function installBookmarkStoragePolicy(page, existing = []) {
+  await page.addInitScript(({ existing }) => {
+    const key = 'atlas.bookmarks.v1';
+    const read = globalThis.Storage.prototype.getItem;
+    const write = globalThis.Storage.prototype.setItem;
+    write.call(globalThis.localStorage, key, JSON.stringify(existing));
+    Reflect.set(globalThis, '__bookmarkStoragePolicy', { readDenied: false, writeDenied: false });
+    Reflect.set(globalThis, '__bookmarkWriteAttempts', 0);
+    globalThis.Storage.prototype.getItem = function (name) {
+      if (name === key && Reflect.get(globalThis, '__bookmarkStoragePolicy').readDenied) {
+        throw new globalThis.DOMException('Storage read denied by this test fixture', 'SecurityError');
+      }
+      return read.call(this, name);
+    };
+    globalThis.Storage.prototype.setItem = function (name, value) {
+      if (name === key) {
+        Reflect.set(globalThis, '__bookmarkWriteAttempts', Reflect.get(globalThis, '__bookmarkWriteAttempts') + 1);
+        if (Reflect.get(globalThis, '__bookmarkStoragePolicy').writeDenied) {
+          throw new globalThis.DOMException('Storage write denied by this test fixture', 'QuotaExceededError');
+        }
+      }
+      return write.call(this, name, value);
+    };
+  }, { existing });
+}
+
+async function bookmarkPolicy(page, patch) {
+  await page.evaluate(patch => Reflect.set(globalThis, '__bookmarkStoragePolicy', {
+    ...Reflect.get(globalThis, '__bookmarkStoragePolicy'), ...patch,
+  }), patch);
+}
+
+async function openSavedRecords(page) {
+  await page.getByRole('button', { name: 'Open more pages', exact: true }).click();
+  await page.getByRole('button', { name: 'Saved records', exact: true }).click();
+  return page.getByRole('dialog', { name: 'Saved records', exact: true });
+}
+
+test('saved records distinguish denied reads from an empty list and recover without losing earlier choices', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const existing = [{ id: 'nist-800-53:IA-5', name: 'IA-5', publication: 'SP 800-53 Rev. 5' }];
+  await installBookmarkStoragePolicy(page, existing);
+  await gotoApp(page, '/#/');
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  await bookmarkPolicy(page, { readDenied: true });
+  const list = await openSavedRecords(page);
+  await expect(list.getByRole('alert')).toHaveText('Your browser could not read saved records.');
+  await expect(list.getByText('No records saved yet.', { exact: true })).toHaveCount(0);
+  await expect(list.getByRole('link')).toHaveCount(0);
+  expect(await list.evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
+  await list.getByRole('button', { name: 'Close saved records', exact: true }).click();
+  await bookmarkPolicy(page, { readDenied: false });
+  const recovered = await openSavedRecords(page);
+  await expect(recovered.getByRole('alert')).toHaveCount(0);
+  await expect(recovered.getByRole('link', { name: /IA-5/ })).toHaveAttribute('href', '#/record/nist-800-53/IA-5');
+  expect(await page.evaluate(() => JSON.parse(globalThis.localStorage.getItem('atlas.bookmarks.v1')))).toEqual(existing);
+});
+
+test('a denied bookmark write reports failure and does not claim a record was saved', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await installBookmarkStoragePolicy(page);
+  await gotoApp(page, '/#/library?q=AC-2');
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  await page.locator('[data-record-id="nist-800-53:AC-2"]').getByRole('button', { name: /^Preview / }).click();
+  const preview = page.getByRole('dialog');
+  await bookmarkPolicy(page, { writeDenied: true });
+  await preview.getByRole('button', { name: 'Save record', exact: true }).click();
+  await expect(preview.getByRole('alert')).toHaveText('Your browser could not save this change.');
+  await expect(preview.getByRole('button', { name: 'Save record', exact: true })).toHaveAttribute('aria-pressed', 'false');
+  await expect(preview.getByRole('button', { name: 'Remove from saved', exact: true })).toHaveCount(0);
+  expect(await page.evaluate(() => JSON.parse(globalThis.localStorage.getItem('atlas.bookmarks.v1')))).toEqual([]);
+  await bookmarkPolicy(page, { writeDenied: false });
+  await preview.getByRole('button', { name: 'Save record', exact: true }).click();
+  await expect(preview.getByRole('button', { name: 'Remove from saved', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expect(preview.getByRole('alert')).toHaveCount(0);
+  expect(await page.evaluate(() => JSON.parse(globalThis.localStorage.getItem('atlas.bookmarks.v1')).map(item => item.id))).toEqual(['nist-800-53:AC-2']);
+});
+
+test('losing bookmark read access before Save never overwrites an unknown previous list', async ({ page }) => {
+  const existing = [{ id: 'nist-800-53:IA-5', name: 'IA-5', publication: 'SP 800-53 Rev. 5' }];
+  await installBookmarkStoragePolicy(page, existing);
+  await gotoApp(page, '/#/library?q=AC-2');
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  await page.locator('[data-record-id="nist-800-53:AC-2"]').getByRole('button', { name: /^Preview / }).click();
+  const preview = page.getByRole('dialog');
+  await expect(preview.getByRole('button', { name: 'Save record', exact: true })).toBeVisible();
+  await bookmarkPolicy(page, { readDenied: true });
+  await preview.getByRole('button', { name: 'Save record', exact: true }).click();
+  await expect(preview.getByRole('alert')).toHaveText('Your browser could not read saved records.');
+  const retry = preview.getByRole('button', { name: 'Try reading saved records', exact: true });
+  await expect(retry).not.toHaveAttribute('aria-pressed', /true|false/);
+  expect(await page.evaluate(() => Reflect.get(globalThis, '__bookmarkWriteAttempts'))).toBe(0);
+  await bookmarkPolicy(page, { readDenied: false });
+  await retry.click();
+  await expect(preview.getByRole('alert')).toHaveCount(0);
+  await expect(preview.getByRole('button', { name: 'Save record', exact: true })).toHaveAttribute('aria-pressed', 'false');
+  expect(await page.evaluate(() => JSON.parse(globalThis.localStorage.getItem('atlas.bookmarks.v1')))).toEqual(existing);
+});
+
+test('a stale saved identifier opens an honest missing record and can be removed without losing valid entries', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const existing = [
+    { id: 'nist-800-53:CA-SAVED-MISSING', name: 'Unavailable saved test entry', publication: 'SP 800-53 Rev. 5' },
+    { id: 'nist-800-53:AC-2', name: 'AC-2', publication: 'SP 800-53 Rev. 5' },
+  ];
+  await installBookmarkStoragePolicy(page, existing);
+  await gotoApp(page, '/#/');
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  const list = await openSavedRecords(page);
+  await list.getByRole('link', { name: /Unavailable saved test entry/ }).click();
+  await expect(page).toHaveURL(/#\/record\/nist-800-53\/CA-SAVED-MISSING$/);
+  await expect(page.getByRole('heading', { name: 'Record not found', exact: true })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Browse the Library', exact: true })).toBeVisible();
+  await page.goBack();
+  await waitForAppReady(page);
+  const returned = await openSavedRecords(page);
+  await returned.getByRole('button', { name: 'Remove Unavailable saved test entry', exact: true }).click();
+  await expect(returned.getByRole('link', { name: /Unavailable saved test entry/ })).toHaveCount(0);
+  await expect(returned.getByRole('link', { name: /AC-2/ })).toHaveAttribute('href', '#/record/nist-800-53/AC-2');
+  expect(await page.evaluate(() => JSON.parse(globalThis.localStorage.getItem('atlas.bookmarks.v1')).map(item => item.id))).toEqual(['nist-800-53:AC-2']);
 });

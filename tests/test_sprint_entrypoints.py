@@ -499,7 +499,10 @@ class FullSweepReaderIntegration(unittest.TestCase):
         page = source("src/ui/pages/AtlasTerritoryPage.tsx")
         styles = source("styles/atlas-territory.css")
         self.assertIn('listOpen ? " atl--connections" : ""', page)
-        self.assertIn('.atl--connections > :is(.atlas-sidebar, .atl-context, .atl-map__actions) { display: none; }', styles)
+        self.assertIn('!listOpen && <div className="atlas-sidebar">', page)
+        self.assertIn('!listOpen && (zoomed || clear.path || clear.layer)', page)
+        self.assertIn('!dockControls && !listOpen ? " atl--rail" : ""', page)
+        self.assertNotIn('.atl--connections > :is(.atlas-sidebar', styles)
         self.assertIn('.atl--connections .atl-map { flex: 1; min-height: 0; }', styles)
         self.assertIn('listOpen ? connectionList', page)
         self.assertNotIn('.atl--connections .atl-connections > .atl-note { display: none; }', styles)
@@ -509,6 +512,37 @@ class FullSweepReaderIntegration(unittest.TestCase):
         self.assertIn('useEffect(() => setDraftValue(props.value), [props.value]);', source_text)
         self.assertIn('checked={draftValue === option.value}', source_text)
         self.assertLess(source_text.index('setDraftValue(nextValue);'), source_text.index('props.onChange(nextValue);'))
+
+
+class SavedRecordStorageTruth(unittest.TestCase):
+    def test_saved_records_keep_unknown_storage_distinct_from_an_empty_list(self):
+        text = source("src/ui/components/RecordPreview.tsx")
+        self.assertIn('return { items: [], error: true };', text)
+        self.assertIn('loaded && !unavailable && !items.length', text)
+        self.assertIn('!loaded && <p role="status">Loading saved records…</p>', text)
+        self.assertIn('aria-pressed={unavailable ? undefined : saved}', text)
+        toggle = text.split('function toggle(', 1)[1].split('const refresh =', 1)[0]
+        guard = toggle.split('if (current.error)', 1)[1].split('const next =', 1)[0]
+        self.assertIn('return;', guard)
+        self.assertNotIn('localStorage.setItem', guard)
+        self.assertLess(toggle.index('if (current.error)'), toggle.index('localStorage.setItem'))
+
+
+class CommittedWorkspaceInteractivity(unittest.TestCase):
+    def test_committed_controls_release_inert_before_deferred_heading_focus(self):
+        app = source("src/ui/App.tsx")
+        owner = app.split('  useLayoutEffect(() => {\n    // The destination DOM is committed.', 1)[1].split('  }, [viewState]);', 1)[0]
+        self.assertLess(owner.index('completeRouteTransition();'), owner.index('window.requestAnimationFrame'))
+        self.assertIn('const cancelHeadingFocus = () => { pushNavigationRef.current = false; };', owner)
+        self.assertIn('window.removeEventListener(event, cancelHeadingFocus, true)', owner)
+        self.assertIn('focusRouteHeading();', owner)
+        self.assertEqual(owner.count('completeRouteTransition();'), 1)
+
+    def test_hover_cannot_duplicate_the_selected_compare_mode(self):
+        styles = source("styles/compare.css")
+        self.assertNotIn('.compare-mode-tab:is([aria-selected="true"], [aria-pressed="true"], :hover)', styles)
+        self.assertIn('.compare-mode-tab:hover:not([aria-selected="true"]):not([aria-pressed="true"])', styles)
+        self.assertIn('background: var(--ca-research-hover)', styles)
 
 
 if __name__ == "__main__":

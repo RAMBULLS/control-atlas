@@ -314,9 +314,14 @@
     font: 15px var(--ca-font-body);
     color: var(--ca-research-text);
   }
-  #app .compare-mode-tab:is([aria-selected="true"], [aria-pressed="true"], :hover) {
+  #app .compare-mode-tab:is([aria-selected="true"], [aria-pressed="true"]) {
     color: var(--ca-seafoam);
     background: var(--ca-research-hover);
+  }
+  #app .compare-mode-tab:hover:not([aria-selected="true"]):not([aria-pressed="true"]) {
+    color: var(--ca-bone);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
   #app .compare-mode-outcome {
     display: block;

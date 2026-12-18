@@ -99,7 +99,10 @@ test("WS0 restores an interactive Home landmark when React boot fails", async ({
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.route(/\/assets\/(?:App|interactive-shell)-[^/]+\.js$/, (route) => route.abort());
   await gotoApp(page, "/#/");
-  await page.reload();
+  // This fixture deliberately aborts the module graph; waiting for window.load
+  // is not the fallback's contract. Match gotoApp's document commit, then
+  // prove the actual failure message and usable non-inert Home below.
+  await page.reload({ waitUntil: "domcontentloaded" });
 
   await page.getByRole("button", { name: "Open search", exact: true }).click();
   const homeMain = page.locator("[data-static-home] main#workspace");

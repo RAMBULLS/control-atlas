@@ -736,7 +736,10 @@ export function App() {
     viewState.view === "search";
   const routeContext = orbitalRouteContext(viewState, routeEntityName);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    // The destination DOM is committed. Release its native controls before
+    // paint, rather than leaving a ready-looking page inert for two frames.
+    completeRouteTransition();
     if (!pushNavigationRef.current) restoreScrollPosition();
     // An early input, link activation or scroll owns focus from this point.
     // Never let queued route-heading focus consume its next key press.
@@ -746,10 +749,8 @@ export function App() {
     let completionFrame = 0;
     const frame = window.requestAnimationFrame(() => {
       completionFrame = window.requestAnimationFrame(() => {
-        completeRouteTransition();
         for (const event of focusEvents) window.removeEventListener(event, cancelHeadingFocus, true);
-        // The workspace is inert during the transition. Focus only after it
-        // becomes interactive again, or the heading focus is discarded.
+        // Orient the new route after paint unless the reader engaged first.
         if (pushNavigationRef.current) {
           pushNavigationRef.current = false;
           focusRouteHeading();

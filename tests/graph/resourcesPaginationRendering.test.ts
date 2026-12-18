@@ -13,7 +13,7 @@ import { mergeResourceMembership } from "../../src/shared/resource-membership.mj
 const read = (file: string) => JSON.parse(readFileSync(new URL(file, import.meta.url), "utf8"));
 const dataset = read("../../data/commons-resource-dataset.json");
 const tools = read("../../data/compliance-tool-registry.json");
-const membership = mergeResourceMembership(dataset.resources, tools.tools);
+const membership = mergeResourceMembership(dataset.resources, tools);
 const bundle = { commonsSearchIndex: { documents: membership.resources, collections: dataset.collections } } as any;
 const navigate = () => { };
 const renderResources = (patch = {}) => parse(renderToStaticMarkup(React.createElement(CommonsPage, {
@@ -95,5 +95,64 @@ test("Resources keeps cancellation beside active selections outside advanced dis
   assert.equal(root.querySelectorAll('button').filter(button => button.textContent.includes('Compare resources')).length, 0);
   for (const disclosure of root.querySelectorAll('details')) {
     assert.equal(disclosure.querySelector('#resource-compare-selection'), null);
+  }
+});
+
+
+test("Resources sorts the complete merged directory and every registry addition with its selected control", () => {
+  const expected = [...membership.resources].sort((left: any, right: any) => left.name.localeCompare(right.name, "en", { sensitivity: "base", numeric: true }) || left.id.localeCompare(right.id)).map((resource: any) => resource.id);
+  for (const patch of [{}, { sort: "name" }]) {
+    const root = renderResources(patch);
+    const rows = root.querySelectorAll("[data-resource-id]");
+    assert.equal(rows.length, 206);
+    assert.deepEqual(rows.map(row => row.getAttribute("data-resource-id")), expected);
+    const select = root.querySelector('select[aria-label="Sort Resource results"]') || root.querySelectorAll('select').find(select => select.querySelector('option[value="checked"]'));
+    assert.ok(select);
+    assert.equal(select!.querySelector('option[selected]')?.getAttribute("value"), "name");
+    for (const addition of membership.additions) {
+      assert.ok(expected.indexOf(addition.id) < expected.indexOf("tool-zeek"), addition.id);
+    }
+  }
+  const checked = renderResources({ sort: "checked" }).querySelectorAll("[data-resource-id]").map(row => row.getAttribute("data-resource-id"));
+  assert.equal(checked.length, 206);
+  assert.deepEqual([...checked].sort(), [...expected].sort());
+  assert.deepEqual(checked.slice(-4).sort(), membership.additions.map((resource: any) => resource.id).sort());
+});
+
+test("Resources formats inline checklist names and all four registry-only tool identities without changing authority", () => {
+  const root = renderResources();
+  const viewer = root.querySelector('[data-resource-id="tool-disa-stig-viewer"]')!;
+  assert.deepEqual(viewer.querySelectorAll(".workspace-result-row__snippet code").map(code => code.textContent), [".cklb", ".ckl"]);
+  assert.ok(!viewer.querySelector(".workspace-result-row__snippet")!.textContent.includes("`"));
+  assert.ok(membership.resources.find((resource: any) => resource.id === "tool-disa-stig-viewer").summary.includes("`.cklb`"));
+  assert.equal(membership.additions.length, 4);
+  for (const addition of membership.additions) {
+    const row = root.querySelector(`[data-resource-id="${addition.id}"]`)!;
+    assert.ok(row, addition.id);
+    assert.equal(row.querySelectorAll(".workspace-kind-tag").length, 1);
+    assert.equal(row.querySelector(".workspace-kind-tag")!.textContent, "Tool");
+    assert.match(row.querySelector(".workspace-result-row__meta")!.textContent, /Publisher/);
+    assert.ok(!/Tool\s*Tool/.test(row.textContent));
+    assert.ok(!row.querySelector(".workspace-result-row__signals")!.querySelectorAll("span").some(span => span.textContent === "maintained"));
+    if (addition.toolRegistry.status === "maintained") assert.match(row.textContent, /Maintained/);
+    if (addition.toolRegistry.status === "historical_reference") assert.match(row.textContent, /Historical reference/);
+    if (addition.toolRegistry.status === "access_restricted") assert.match(row.textContent, /Restricted access/);
+    assert.equal(row.querySelector("a.resource-open-link")!.getAttribute("href"), addition.canonicalUrl);
+    assert.ok(!row.textContent.includes("Last checked"));
+  }
+});
+
+test("Resources access notes retain credentials and roles while trimming only the two unrelated commercial asides", () => {
+  const root = renderResources();
+  for (const [id, text] of [
+    ["service-dcsa-nisp-emass", "Authorized NISP users need required training and an approved account."],
+    ["service-sprs-cyber-reports", "PIEE registration and the appropriate SPRS Cyber Vendor or government role are required."],
+  ]) {
+    const row = root.querySelector(`[data-resource-id="${id}"]`)!;
+    const note = row.querySelector(".resource-result-access p")!;
+    assert.equal(note.textContent, text);
+    assert.equal(row.querySelector("a.resource-open-link")!.getAttribute("aria-describedby"), note.id);
+    assert.equal(row.querySelector("a.workspace-result-row__link")!.getAttribute("aria-describedby"), note.id);
+    assert.ok(dataset.resources.find((resource: any) => resource.id === id).publicAccessNotes.includes("not a paid product"));
   }
 });

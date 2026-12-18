@@ -75,6 +75,10 @@ class SprintEntrypoints(unittest.TestCase):
         self.assertIn('if (changesWorkspace) scrollToTop();', app)
         self.assertIn('if (event.type === "popstate")', app)
         self.assertIn("beginRouteRestoration();", app)
+        self.assertIn('window.addEventListener(ROUTE_COMMITTED_EVENT, syncLocation)', app)
+        self.assertIn('window.removeEventListener(ROUTE_COMMITTED_EVENT, syncLocation)', app)
+        self.assertIn('syncLocation(new Event(ROUTE_COMMITTED_EVENT))', app)
+        self.assertIn('serializeHashLocation(latestNavStateRef.current)', app)
         self.assertIn("[readyState, routeScopePending, viewState, bundle]", app)
         self.assertIn('if (readyState !== "true") return;', app)
         orientation = source("src/ui/lib/routeOrientation.ts")
@@ -205,6 +209,10 @@ class SprintEntrypoints(unittest.TestCase):
         self.assertNotIn("RESOURCE_PAGE_SIZE", directory)
         self.assertNotIn("pageResources", directory)
 
+        self.assertIn(".resource-catalog-grid .workspace-result-row__content", styles)
+        self.assertIn("grid-auto-rows: max-content", styles)
+        self.assertIn("align-self: start", styles)
+
     def test_supporting_directory_parse_uses_the_existing_off_thread_transport(self):
         loader = source("src/ui/lib/runtimeLoader.ts")
         self.assertIn('path.includes("library-search") || path.includes("commons-search-index")', loader)
@@ -289,6 +297,7 @@ class SprintEntrypoints(unittest.TestCase):
         self.assertEqual(app["compilerOptions"]["jsx"], "react-jsx")
         self.assertEqual(scripts["test:graph"].count("--tsconfig tsconfig.app.json"), 2)
         self.assertIn("register-ssr-css.mjs", scripts["test:graph"])
+        self.assertIn("--tsconfig tsconfig.app.json", scripts["test:record-presentation"])
 
     def test_resource_desktop_tiles_cover_the_complete_unscaled_composition(self):
         visual = source("tests/e2e/visual-regression.spec.mjs")

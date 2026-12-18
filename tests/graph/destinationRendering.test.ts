@@ -378,7 +378,9 @@ test("ObjectDetailPage puts technical source text before facts and supplies exac
   const menu=root.querySelector("details.record-actions-menu");
   assert.equal(menu,null);
   assert.ok(root.querySelector(".record-title-actions")!.querySelectorAll("button").some(button=>button.textContent==='Copy link'));
-  assert.ok(root.toString().indexOf('data-source-field="check_text"') < root.toString().indexOf('Overview'));
+  const facts=root.querySelector('#section-overview');
+  assert.ok(facts);
+  assert.ok(root.toString().indexOf('data-source-field="check_text"') < root.toString().indexOf(facts.toString()));
   const breadcrumb=render(React.createElement(CanonicalBreadcrumb,{bundle:{runtime,catalogSummaries:[catalog]} as any,nodeId:id,recordLabel:"fixture-rule",currentLabelHidden:true,publication:{view:"catalog-detail",patch:{catalog:"disa-stig"}},onNavigate:navigate}));
   assert.ok(breadcrumb.querySelector('[aria-current="page"]')!.classList.contains("visually-hidden"));
   assert.match(breadcrumb.querySelector('[data-canonical-breadcrumb]')!.getAttribute("data-canonical-breadcrumb")!,/fixture-rule/);

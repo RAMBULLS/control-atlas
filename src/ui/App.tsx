@@ -60,6 +60,7 @@ import {
   consumeSearchOverlayOpenRequest,
   notifyRouteCommitted,
   OPEN_SEARCH_OVERLAY_EVENT,
+  ROUTE_COMMITTED_EVENT,
   ROUTE_TRANSITION_END_EVENT,
 } from "../shared/navigation-events";
 import {
@@ -327,8 +328,13 @@ export function App() {
         pushNavigationRef.current = false;
         beginRouteRestoration();
       }
-      closeOverlays();
       const nextLocation = readHashLocation();
+      // Static controls can still be visible for the first React frame. Their
+      // pushState commits use the shared event rather than native hashchange.
+      // Our own router has already committed the same state and needs no replay.
+      if (event.type === ROUTE_COMMITTED_EVENT &&
+          serializeHashLocation(latestNavStateRef.current) === `${nextLocation.pathname}${nextLocation.search}`) return;
+      closeOverlays();
       const nextState = parseHashLocation(nextLocation.pathname, nextLocation.search);
       if (routeTransitionScope(latestNavStateRef.current) !== routeTransitionScope(nextState)) {
         beginRouteTransition("Opening the selected workspace", window.location.hash);
@@ -337,9 +343,13 @@ export function App() {
     };
     window.addEventListener("hashchange", syncLocation);
     window.addEventListener("popstate", syncLocation);
+    window.addEventListener(ROUTE_COMMITTED_EVENT, syncLocation);
+    // Also reconcile a static commit made between render and listener setup.
+    syncLocation(new Event(ROUTE_COMMITTED_EVENT));
     return () => {
       window.removeEventListener("hashchange", syncLocation);
       window.removeEventListener("popstate", syncLocation);
+      window.removeEventListener(ROUTE_COMMITTED_EVENT, syncLocation);
     };
   }, [closeOverlays]);
 

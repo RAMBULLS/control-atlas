@@ -74,7 +74,7 @@ for (const width of [390, 1440]) {
     await settings.click();
     await panel.getByRole("button", { name: "Decline", exact: true }).click();
     expect(await page.evaluate(() => JSON.parse(globalThis.localStorage.getItem("rambulls.analytics.choice")).choice)).toBe("deny");
-    expect(await page.evaluate(() => [...globalThis.document.querySelectorAll('meta[http-equiv="Content-Security-Policy"]')].some(meta => meta.content === "connect-src 'self'"))).toBe(true);
+    expect(await page.evaluate(() => [...globalThis.document.querySelectorAll('meta[http-equiv="Content-Security-Policy"]')].some(meta => meta.getAttribute("content") === "connect-src 'self'"))).toBe(true);
     expect(await page.evaluate(async () => { try { await globalThis.fetch("https://cloudflareinsights.com/cdn-cgi/rum", { method: "POST", body: "{}" }); return false; } catch { return true; } })).toBe(true);
     expect(await page.evaluate(async () => (await globalThis.fetch("/analytics-consent.js")).status)).toBe(200);
     // Reset through a real same-origin second-tab storage event, as in the
@@ -92,8 +92,11 @@ for (const width of [390, 1440]) {
       const original = globalThis.document.querySelector("script[data-inline-consent]");
       const copy = globalThis.document.createElement("script");
       copy.textContent = original.textContent;
-      copy.dataset.hostname = original.dataset.hostname;
-      copy.dataset.token = original.dataset.token;
+      const host = original.getAttribute("data-hostname");
+      const projectKey = original.getAttribute("data-token");
+      if (!host || !projectKey) throw new Error("Consent attributes are missing");
+      copy.setAttribute("data-hostname", host);
+      copy.setAttribute("data-token", projectKey);
       globalThis.document.head.appendChild(copy);
     });
     await expect(page.locator("#rb-analytics-root")).toHaveCount(1);

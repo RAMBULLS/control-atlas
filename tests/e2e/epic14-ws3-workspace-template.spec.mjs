@@ -155,6 +155,17 @@ test("WS3 Resources shares Template C with real list, map, and comparison modes"
   await expect(page.locator('[data-result-class="resource"]')).toHaveCount(resourceCount);
   const firstRow = page.locator('[data-result-class="resource"]').first();
   await expect(firstRow).toBeVisible();
+  const tilePositions = await page.locator('.resource-catalog-grid [data-resource-id]').evaluateAll(rows => rows.map(row => ({
+    id: row.getAttribute('data-resource-id'),
+    top: row.getBoundingClientRect().top,
+    identityTop: row.querySelector('.workspace-result-row__content').getBoundingClientRect().top,
+  })));
+  expect(tilePositions).toHaveLength(resourceCount);
+  for (let index = 0; index + 1 < tilePositions.length; index += 2) {
+    const [left, right] = tilePositions.slice(index, index + 2);
+    expect(Math.abs(left.top - right.top), `adjacent resource tiles ${left.id} and ${right.id}`).toBeLessThanOrEqual(1);
+    expect(Math.abs(left.identityTop - right.identityTop), `top-aligned identities ${left.id} and ${right.id}`).toBeLessThanOrEqual(1);
+  }
   await expect(firstRow.locator(".resource-type-icon")).toBeVisible();
   await expect(firstRow.locator(".workspace-kind-tag")).toBeVisible();
   await expect(firstRow.getByRole("link")).toHaveCount(2);

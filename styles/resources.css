@@ -1024,3 +1024,22 @@
   align-self: stretch;
   min-height: 44px;
 }
+
+/* Equal-height tiles keep each identity and full purpose at the top, including
+   the anchor's implicit grid row and its inner content grid. */
+#app .resource-catalog-grid .workspace-result-row--resource .workspace-result-row__link {
+  align-self: start;
+  align-items: start;
+  align-content: start;
+}
+#app .resource-catalog-grid .workspace-result-row__content {
+  align-self: start;
+  align-content: start;
+  grid-auto-rows: max-content;
+}
+#app .resource-catalog-grid .resource-open-link { align-self: start; }
+#app .resource-catalog-grid .workspace-result-row__snippet code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 0.95em;
+}

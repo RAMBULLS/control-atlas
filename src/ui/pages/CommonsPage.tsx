@@ -10,7 +10,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 import { SITE_COPY } from "../../shared/site-copy.mjs";
-import { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import "../../../styles/library-workspace.css";
 import "../../../styles/resources.css";
@@ -63,6 +63,26 @@ const EMPTY_STATE: CommonsState = {
   viewMode: "list",
 };
 
+// Only matched inline-code delimiters are presentation syntax; source text stays intact.
+function resourcePurpose(text: string) {
+  const parts: ReactNode[] = [];
+  let offset = 0;
+  for (const match of text.matchAll(/`([^`\n]+)`/g)) {
+    parts.push(text.slice(offset, match.index));
+    parts.push(<code key={match.index}>{match[1]}</code>);
+    offset = match.index! + match[0].length;
+  }
+  parts.push(text.slice(offset));
+  return parts;
+}
+
+function resourceAccessNote(resource: CommonsResource) {
+  const text = resource.resourceType === "restricted_service" ? resource.publicAccessNotes?.trim() || "" : "";
+  const suffix = resource.id === "service-dcsa-nisp-emass" ? "; this is a government workflow, not a paid product."
+    : resource.id === "service-sprs-cyber-reports" ? "; this is not a paid product." : "";
+  return suffix && text.endsWith(suffix) ? text.slice(0, -suffix.length) + "." : text;
+}
+
 function unique(values: string[]) {
   return [...new Set(values.filter(Boolean))].sort((left, right) => left.localeCompare(right));
 }
@@ -75,6 +95,7 @@ export function CommonsPage(props: {
   const { bundle, viewState, onNavigate } = props;
   const state = viewState.view === "commons" ? viewState : EMPTY_STATE;
   const [queryDraft, setQueryDraft] = useState(state.query);
+  const effectiveSort = state.sort === "relevance" && !state.query.trim() ? "name" : state.sort;
   const [selectionDraft, setSelectionDraft] = useState(state.selectedResources || "");
   const compareMode = state.compareResources === "true";
   const selectedResourceIds = selectionDraft.split(",").filter(Boolean);
@@ -97,8 +118,8 @@ export function CommonsPage(props: {
       resourceType: state.resourceType,
       browseCategory: state.category,
     });
-    return sortDirectoryResources(searchDirectoryResources(eligible, state.query), state.sort);
-  }, [resources, state.collection, state.owner, state.query, state.resourceType, state.category, state.context, state.sort]);
+    return sortDirectoryResources(searchDirectoryResources(eligible, state.query), effectiveSort, state.query);
+  }, [resources, state.collection, state.owner, state.query, state.resourceType, state.category, state.context, effectiveSort]);
 
   // Preserve old page bookmarks as return context; the full directory is directly visible.
   const page = state.page || "1";
@@ -271,7 +292,7 @@ export function CommonsPage(props: {
         { label: "Name", value: "name" },
         { label: "Recently checked", value: "checked" },
       ]}
-      sortValue={state.sort}
+      sortValue={effectiveSort}
       title="Resources"
       viewLabel="Resources view"
       viewOptions={[
@@ -343,7 +364,8 @@ export function CommonsPage(props: {
               const selected = selectedResourceIds.includes(resource.id);
               const toolRegistry = (resource as any).toolRegistry;
               const summary = resourceSummaryPresentation(resource);
-              const accessNote = resource.resourceType === "restricted_service" ? resource.publicAccessNotes?.trim() : "";
+              const accessNote = resourceAccessNote(resource);
+              const registryStatus = toolRegistry?.statusLabel && /^[a-z][a-z_ ]+$/.test(toolRegistry.statusLabel) ? resourceFieldLabel(toolRegistry.statusLabel) : toolRegistry?.statusLabel;
               const accessNoteId = accessNote ? `resource-access-${resource.id}` : undefined;
               return (
                 <li key={resource.id}>
@@ -399,11 +421,11 @@ export function CommonsPage(props: {
                       <div className="workspace-result-row__content">
                         <div className="workspace-result-row__meta">
                           <span className="workspace-kind-tag">{resourceTypeLabel(resource.resourceType)}</span>
-                          <span>{toolRegistry ? "Tool" : resourceOriginLabel(resource.resourceLane)} · {resource.publisher}</span>
+                          <span>{toolRegistry && !resource.resourceLane ? "Publisher" : resourceOriginLabel(resource.resourceLane)} · {resource.publisher}</span>
                         </div>
                         <h3>{resource.name}</h3>
                         <div className="resource-summary-copy resource-summary-copy--row" data-summary-origin={summary.origin} title={summary.label}>
-                          <p className="workspace-result-row__snippet">{summary.text}</p>
+                          <p className="workspace-result-row__snippet">{resourcePurpose(summary.text)}</p>
                         </div>
                         {accessNote ? (
                           <div className="resource-result-access">
@@ -412,7 +434,7 @@ export function CommonsPage(props: {
                           </div>
                         ) : null}
                         {toolRegistry || resourceAccessLabel(resource) || resource.maintenanceStatus ? <div className="workspace-result-row__signals">
-                          {toolRegistry ? <span>{toolRegistry.statusLabel}</span> : null}
+                          {registryStatus ? <span>{registryStatus}</span> : null}
                           {resourceAccessLabel(resource) ? <span>{resourceAccessLabel(resource)}</span> : null}
                           {resource.maintenanceStatus ? <span>{resourceFieldLabel(resource.maintenanceStatus)}</span> : null}
                         </div> : null}

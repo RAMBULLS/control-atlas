@@ -3,7 +3,7 @@
   "regression": [
     {
       "path": "package.json",
-      "content_sha256": "92a3e4a5c4b3b7e69b75f44bc4aa05f2562e831cdd7a01872c0f634262e49102",
+      "content_sha256": "9e000f4aaf07bf1798e4f997ae2a342c86e43f74139ac21332a0d850ae1237a1",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_running_suites_include_actual_rendering_and_source_contracts"
       ]
@@ -83,9 +83,12 @@
     },
     {
       "path": "src/ui/pages/CommonsPage.tsx",
-      "content_sha256": "923b9db9b4494b1e145cddf7fef10fc5b6fd2586b1c80bd81df3bd05a00e9ef1",
+      "content_sha256": "65fbb62634b88d00beaceaaacebe54c218ce86369934766033b3fec2d84497f4",
       "cases": [
-        "tests/graph/resourcesPaginationRendering.test.ts::Resources bounds each list page while every merged resource remains reachable through URL pagination"
+        "tests/graph/resourcesPaginationRendering.test.ts::Resources bounds each list page while every merged resource remains reachable through URL pagination",
+        "tests/graph/resourcesPaginationRendering.test.ts::Resources sorts the complete merged directory and every registry addition with its selected control",
+        "tests/graph/resourcesPaginationRendering.test.ts::Resources formats inline checklist names and all four registry-only tool identities without changing authority",
+        "tests/graph/resourcesPaginationRendering.test.ts::Resources access notes retain credentials and roles while trimming only the two unrelated commercial asides"
       ]
     },
     {
@@ -181,7 +184,7 @@
     },
     {
       "path": "src/ui/App.tsx",
-      "content_sha256": "72eb1cc69bdf4f35b13145e71cc1cce68f7ebe6e833119a564c1b09ed61893aa",
+      "content_sha256": "5a155e011b7e86badf916b09b986685c77baab179077563f1930421b7504ac8b",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_routes_preserve_scope_and_human_control_of_arrival"
       ]
@@ -391,7 +394,7 @@
     },
     {
       "path": ".github/external-methods.json",
-      "content_sha256": "5c92f7e9195b82aa661952026e35f36ece71393cfc44da61b5471ae877962304",
+      "content_sha256": "7e20c6c3088f46a0da78543c812a1a46206bf359195aa4b74673aa7e4affea1c",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_integration_methods_bind_the_actual_artifact_and_native_route_checks"
       ]
@@ -419,9 +422,9 @@
     },
     {
       "path": "src/ui/lib/resourcesDirectory.mjs",
-      "content_sha256": "8881a11874d76dddb4efdc852d502301b1cfbc3ae68cbe37e10d06b108dd98f7",
+      "content_sha256": "454f61214a439d374ccef8006d715216c2665ddef81569a382a4d2a35acbfa70",
       "cases": [
-        "tests/resources-directory.test.mjs::the six direct resource categories partition every admitted entry without hiding unknown or historical types"
+        "tests/resources-directory.test.mjs::merged Resources order covers every admitted tool and never promotes retrieval-only entries as recently checked"
       ]
     },
     {
@@ -531,7 +534,7 @@
     },
     {
       "path": "styles/resources.css",
-      "content_sha256": "2ea2b9d1528201a6d1c18b6c7442d8f4d7695d78fdee890d700f99415ddc840b",
+      "content_sha256": "9b5950cd7725cc842083b2ee4d092075efba3846e7bb19597cf45f9409a09697",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_wide_resources_keeps_every_entry_legible_without_changing_phone_layout"
       ]
@@ -589,7 +592,7 @@
   "integrations": [
     {
       "path": "src/ui/pages/CommonsPage.tsx",
-      "content_sha256": "923b9db9b4494b1e145cddf7fef10fc5b6fd2586b1c80bd81df3bd05a00e9ef1",
+      "content_sha256": "65fbb62634b88d00beaceaaacebe54c218ce86369934766033b3fec2d84497f4",
       "comparison": {
         "direct_read": {
           "status": "ok",
@@ -611,7 +614,7 @@
     },
     {
       "path": "package.json",
-      "content_sha256": "92a3e4a5c4b3b7e69b75f44bc4aa05f2562e831cdd7a01872c0f634262e49102",
+      "content_sha256": "9e000f4aaf07bf1798e4f997ae2a342c86e43f74139ac21332a0d850ae1237a1",
       "comparison": {
         "direct_read": {
           "status": "ok",

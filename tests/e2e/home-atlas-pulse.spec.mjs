@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { attachPageDiagnostics, dismissOnboarding, gotoApp, waitForAppReady } from "./support.mjs";
+import { attachPageDiagnostics, dismissOnboarding, expectVisibleWithDiagnostics, gotoApp, waitForAppReady } from "./support.mjs";
 
 const WIDTHS = [320, 375, 390, 768, 1024, 1440];
 const HEADLINE = "Find security controls and guidance.";
@@ -337,7 +337,10 @@ test("Home restores each history entry's selected map area and originating link"
   const risk = page.getByRole('link', { name: 'Open Risk', exact: true });
   await risk.click();
   await page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('link', { name: 'Home', exact: true }).click();
-  await page.getByRole('button', { name: 'Select Compliance', exact: true }).click();
+  await expect(page).toHaveURL(url => url.hash === '#/');
+  const complianceChoice = page.getByRole('button', { name: 'Select Compliance', exact: true });
+  await expectVisibleWithDiagnostics(page, complianceChoice, '[aria-label="Select Compliance"]');
+  await complianceChoice.click();
   const compliance = page.getByRole('link', { name: 'Open Compliance', exact: true });
   await compliance.click();
   await page.goBack();
@@ -348,4 +351,27 @@ test("Home restores each history entry's selected map area and originating link"
   await page.goBack();
   await expect(risk).toBeFocused();
   await expect(page.getByRole('button', { name: 'Select Risk', exact: true })).toHaveAttribute('aria-pressed', 'true');
+});
+
+
+test("progressive shell route commits reach an already mounted React router", async ({ page }) => {
+  await gotoApp(page, '/#/atlas?atlasLimb=risk');
+  await waitForAppReady(page);
+  await expect(page.locator('.atl')).toBeVisible();
+  await expect(page.locator('#root')).toHaveAttribute('data-react-shell-ready', 'true');
+  // Exercise the same native boundary used by the still-visible static header.
+  // pushState alone emits neither hashchange nor popstate.
+  await page.evaluate(eventName => {
+    const state = globalThis.history.state || {};
+    globalThis.history.pushState({ ...state, caNavKey: (state.caNavKey || 0) + 1 }, '', '#/');
+    globalThis.dispatchEvent(new Event(eventName));
+  }, "control-atlas:route-committed");
+  await expect(page.locator('#workspace .home-entry')).toBeVisible();
+  await expect(page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('link', { name: 'Home', exact: true })).toHaveAttribute('aria-current', 'page');
+  const compliance = page.getByRole('button', { name: 'Select Compliance', exact: true });
+  await compliance.click();
+  await expect(compliance).toHaveAttribute('aria-pressed', 'true');
+  await page.goBack();
+  await expect(page).toHaveURL(url => url.hash === '#/atlas?atlasLimb=risk');
+  await expect(page.locator('.atl')).toBeVisible();
 });

@@ -117,3 +117,46 @@ test('every qualified ID can appear across explicit seeded turns with stable rep
   assert.deepEqual(packEntranceTerms(pool,12431,1100,350),packEntranceTerms(pool,12431,1100,350));
   assert.notDeepEqual(selectEntranceTerms(pool,12431,6),selectEntranceTerms(pool,12517,6));
 });
+
+
+test('identifier type is restrained and measured with its actual category while every term remains eligible', async () => {
+  const {packEntranceTerms}=await import('../src/shared/library-entrance.mjs');
+  const projection=buildLibraryEntrance(Array.from({length:500},(_,i)=>record('ID-'+i)),catalogs);
+  const calls=[];
+  const placed=packEntranceTerms(projection.terms,2,1440,350,(label,size,category)=>{calls.push(category);return label.length*size*(category==='item'?.62:.55);});
+  assert.ok(calls.includes('publication')&&calls.includes('item'));
+  assert.ok(placed.find(term=>term.category==='publication').fontSize>placed.find(term=>term.category==='item').fontSize);
+  assert.ok(placed.filter(term=>term.category==='item').every(term=>term.fontSize<22));
+  assert.equal(projection.terms.filter(term=>term.category==='item').length,500);
+});
+
+
+test('short mono IDs retain a full single line even when the initial font measurement is too narrow', async () => {
+  const {packEntranceTerms}=await import('../src/shared/library-entrance.mjs');
+  for(const label of ['V-205646','AC-2.1','GV.OC-02','3.1.2'])for(const width of [358,1440]){
+    const term={identity:'item:'+label,label,category:'item',weight:.9,patch:{node:label}};
+    const [placed]=packEntranceTerms([term],0,width,350,()=>20);
+    assert.equal(placed.singleLine,true,label);
+    assert.ok(placed.w-24>=label.length*placed.fontSize*.63,label);
+    assert.ok(placed.h>=44);
+  }
+});
+
+
+test('wrapping titles reserve natural word-fit lines and the full vertical orbit clearance', async () => {
+  const {packEntranceTerms}=await import('../src/shared/library-entrance.mjs');
+  const cases=[
+    {label:'Microsoft Word 2010 STIG',width:320,weight:.9,expectedLines:3},
+    {label:'NIST SP 800-53 Rev. 5',width:768,weight:1.2,expectedLines:3},
+    {label:'FedRAMP Consolidated Rules for 2026',width:1058,weight:1.15,expectedLines:3},
+  ];
+  for(const {label,width,weight,expectedLines}of cases){
+    const measure=(text,size)=>text.length*size*.55;
+    const [term]=packEntranceTerms([{identity:'publication:'+label,label,category:'publication',weight}],0,width,350,measure);
+    assert.ok(term,label);
+    assert.equal(term.singleLine,false,label);
+    assert.ok(term.h>=expectedLines*term.fontSize*1.12+14,label);
+    assert.ok(term.x>=0&&term.x+term.w<=width);
+    assert.ok(term.y>=0&&term.y+term.h<=302);
+  }
+});

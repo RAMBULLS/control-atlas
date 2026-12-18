@@ -149,9 +149,10 @@
     },
     {
       "path": "src/shared/library-entrance.mjs",
-      "content_sha256": "4666fd83ab4d357fe397292d1a12a543b2ef3c0afc019a2603e3038baaf7adf9",
+      "content_sha256": "c276b29897e29e154a0540dc5cf28981a2e454431405a0d598271dad67688756",
       "cases": [
-        "tests/library-entrance.test.mjs::measured orbital packing keeps each real term inside the field without overlapping targets"
+        "tests/library-entrance.test.mjs::wrapping titles reserve natural word-fit lines and the full vertical orbit clearance",
+        "tests/library-entrance.test.mjs::full transport and eligible pool retain every qualified ID beyond the former cap"
       ]
     },
     {
@@ -198,9 +199,9 @@
     },
     {
       "path": "src/ui/components/LibraryEntrance.tsx",
-      "content_sha256": "ef867dfc9eed47fb99917de94ffc556235adac74a45f095f268f6b3d6916380d",
+      "content_sha256": "83d1c094dc59589a054c2d3f64c6e6b41fe160078cc132dc6f449a5e372bd16e",
       "cases": [
-        "tests/graph/destinationRendering.test.ts::LibraryEntrance renders grouped publications and truthful direct destinations without a browser canvas"
+        "tests/graph/uiStateContracts.test.ts::LibraryEntrance renders a safe static first frame and decorative trace without claiming mappings"
       ]
     },
     {
@@ -359,9 +360,9 @@
     },
     {
       "path": "styles/library-entrance.css",
-      "content_sha256": "b760fd865857bee23851059542e90221d79d64d76eaf11e8e82355b65d74cce2",
+      "content_sha256": "db89f0e9359650626a1dd1d3c764abd9e80a3ae2dd77ab62d381b0d89c3fbec3",
       "cases": [
-        "tests/test_sprint_entrypoints.py::test_styles_keep_shared_targets_and_orbital_type_without_white_reading_panels"
+        "tests/test_sprint_entrypoints.py::test_constellation_motion_uses_stationary_targets_and_locks_only_engaged_labels"
       ]
     },
     {

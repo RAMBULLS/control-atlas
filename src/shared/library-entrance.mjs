@@ -51,8 +51,8 @@ export function buildLibraryEntrance(documents, catalogs, taxonomy = new Map()) 
   return { schema_version: 1, terms: [...candidates.values()].map(({ records, ...e }) => ({ ...e, count: records.size, weight: Math.min(1.35, .85 + Math.log2(records.size + 1) / 28) })) };
 }
 export function entranceCapacity(width, height) {
-  const columns = Math.max(1, Math.floor(width / (width < 600 ? 110 : 170)));
-  const rows = Math.max(1, Math.floor((height - 48) / 66));
+  const columns = Math.max(1, Math.floor(width / (width < 600 ? 110 : 220)));
+  const rows = Math.max(1, Math.floor((height - 48) / 80));
   return { columns, rows, limit: columns * rows };
 }
 const boundedWeight = term => Math.max(.85, Math.min(1.35, Number.isFinite(term.weight)
@@ -87,8 +87,33 @@ export function selectEntranceTerms(terms, turn = 0, limit = terms.length) {
   }
   return chosen;
 }
+/** Match natural word wrapping without synchronous DOM reads. Long words can break anywhere. */
+function entranceTextLines(label, available, size, category, measure) {
+  const widthOf = text => Math.max(measure(text, size, category), category === 'item' ? text.length * size * .63 : 0);
+  const space = widthOf(' ');
+  let lines = 1, used = 0;
+  for (const word of label.trim().split(/\s+/)) {
+    const width = widthOf(word);
+    if (width <= available) {
+      if (used && used + space + width > available) { lines++; used = width; }
+      else used += (used ? space : 0) + width;
+      continue;
+    }
+    if (used) { lines++; used = 0; }
+    const glyphs = [...word].map(widthOf);
+    const total = glyphs.reduce((sum, glyph) => sum + glyph, 0);
+    const scale = total ? Math.max(1, width / total) : 1;
+    for (const glyph of glyphs) {
+      const advance = glyph * scale;
+      if (used && used + advance > available) { lines++; used = 0; }
+      used += advance;
+    }
+  }
+  return lines;
+}
+
 /** Fit real term bounds along an irregular orbital field, with no overlapping targets. */
-export function packEntranceTerms(terms, turn, width, height, measure = (label, size) => label.length * size * .55) {
+export function packEntranceTerms(terms, turn, width, height, measure = (label, size, category) => label.length * size * (category === 'item' ? .62 : .55)) {
   if (width < 80 || height < 80)
     return [];
   const capacity = entranceCapacity(width, height), candidates = selectEntranceTerms(terms, turn, capacity.limit * 5), placed = [];
@@ -102,10 +127,17 @@ export function packEntranceTerms(terms, turn, width, height, measure = (label, 
     if (visibleLabels.has(identityLabel)) continue;
     if (typeCount > 1 && term.category === 'item' && placed.filter(item => item.category === 'item').length >= Math.max(1, Math.ceil(placed.length / typeCount))) continue;
     const prominence = (boundedWeight(term) - .85) / .5;
-    const size = width < 600 ? 16 + prominence * 10 : 20 + prominence * 22;
-    const maxWidth = Math.min(width < 600 ? width * .48 : width * .3, 340), natural = measure(label, size);
-    const lines = Math.ceil(natural / Math.max(1, maxWidth - 16));
-    const w = Math.min(maxWidth, Math.max(66, natural + 20)), h = Math.max(44, Math.min(3, lines) * size * 1.12 + 12);
+    const size = term.category === 'item'
+      ? (width < 600 ? 16 : 17) + prominence * 4
+      : width < 600 ? 16 + prominence * 10 : 20 + prominence * 22;
+    const maxWidth = Math.min(width < 600 ? width * .48 : width * .3, 340), inlinePadding = 24;
+    const measured = measure(label, size, term.category);
+    // Mono fonts can arrive after the first canvas measurement. Keep IDs wide
+    // enough for their actual glyphs, without per-term synchronous layout reads.
+    const natural = term.category === 'item' ? Math.max(measured, label.length * size * .63) : measured;
+    const w = Math.min(maxWidth, Math.max(66, Math.ceil(natural + inlinePadding)));
+    const lines = entranceTextLines(label, Math.max(1, w - inlinePadding), size, term.category, measure);
+    const h = Math.max(44, Math.ceil(lines * size * 1.12 + 14));
     if (lines > 3 || w > width - margin * 2 || h > availableHeight - margin * 2)
       continue;
     const attempts = Math.min(360, Math.max(90, capacity.limit * 6));
@@ -116,7 +148,7 @@ export function packEntranceTerms(terms, turn, width, height, measure = (label, 
       const box = { x, y, w, h };
       if (placed.some(p => x < p.x + p.w + 10 && x + w + 10 > p.x && y < p.y + p.h + 8 && y + h + 8 > p.y))
         continue;
-      placed.push({ ...term, label, ...box, fontSize: size });
+      placed.push({ ...term, label, ...box, fontSize: size, singleLine: lines === 1 });
       visibleLabels.add(identityLabel);
       break;
     }

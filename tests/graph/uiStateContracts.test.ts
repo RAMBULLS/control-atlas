@@ -3,6 +3,8 @@ import test from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { parse } from "node-html-parser";
+import { LibraryEntrance } from "../../src/ui/components/LibraryEntrance";
+import { normalizeViewState } from "../../src/ui/lib/viewState";
 import { JourneyCard } from "../../src/ui/components/atlas-territory/JourneyPanels";
 import { JOURNEYS } from "../../src/ui/lib/atlasJourneys";
 import { isRouteRestorationPending, restoreSavedRouteFocus } from "../../src/ui/lib/routeOrientation";
@@ -171,6 +173,21 @@ test("JourneyPanels leads with RMF steps or publication evidence and preserves e
       assert.equal(headings[0], "Publications", journey.id);
     }
   }
+});
+
+test("LibraryEntrance renders a safe static first frame and decorative trace without claiming mappings", () => {
+  const root = parse(renderToStaticMarkup(React.createElement(LibraryEntrance, {
+    catalogs: [], projection: { terms: [{ identity: "publication:nist-800-53", label: "SP 800-53" }] },
+    category: "", hidden: false, state: normalizeViewState("search", {}) as any,
+    references: [], onNavigate: () => {},
+  })));
+  const field = root.querySelector('[aria-label="Explore Library terms"]')!;
+  assert.equal(field.getAttribute("data-paused"), "true");
+  assert.equal(field.getAttribute("data-engaged"), "false");
+  assert.equal(field.querySelector("svg")!.getAttribute("aria-hidden"), "true");
+  assert.ok(field.querySelector(".library-passing-trace"));
+  assert.match(field.textContent, /decorative and do not represent mappings/);
+  assert.ok(field.querySelector(".library-motion-control")!.hasAttribute("disabled"));
 });
 
 test("repeated select labels have separate descriptions and keep their native required state", () => {

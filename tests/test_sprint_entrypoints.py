@@ -502,6 +502,19 @@ class FullSweepReaderIntegration(unittest.TestCase):
         self.assertIn('aria-label="Result kinds"', page)
         self.assertIn('aria-label="Matching publications"', page)
 
+    def test_constellation_motion_uses_stationary_targets_and_locks_only_engaged_labels(self):
+        styles = source("styles/library-entrance.css")
+        component = source("src/ui/components/LibraryEntrance.tsx")
+        self.assertIn('.library-star {position:absolute;min-height:44px;', styles)
+        self.assertIn(".library-star[data-engaged='true'] .library-star-drift", styles)
+        self.assertNotIn('.library-constellation:hover', styles)
+        self.assertNotIn('.library-constellation:focus-within', styles)
+        self.assertIn('data-paused={paused || reduced}', component)
+        self.assertIn('if (paused || engaged || reduced || hidden || category)', component)
+        self.assertIn('translate(-8px,0)', styles)
+        self.assertIn('translate(0,7px)', styles)
+        self.assertIn('@media(prefers-reduced-motion:reduce){.library-star-drift,.library-passing-trace {animation:none}}', styles)
+
     def test_compact_rmf_inspector_changes_spacing_without_reducing_action_targets(self):
         styles = source("styles/atlas-territory.css")
         self.assertIn('.atl .atl-journey__steps button { min-height: 44px;', styles)

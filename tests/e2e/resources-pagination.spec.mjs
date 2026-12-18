@@ -13,6 +13,7 @@ test("Resources paginates the full directory with native actions and restores pa
   await expect(outbound).toHaveAttribute("target", "_blank");
   await expect(first.locator("a a")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Original sources", exact: true })).toHaveAttribute("href", "#/sources");
+  await page.locator(".workspace-advanced-controls > summary").click();
   await page.getByRole("button", { name: "Compare resources", exact: true }).click();
   await first.getByRole("checkbox").check();
   const firstId = await first.getAttribute("data-resource-id");

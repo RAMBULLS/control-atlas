@@ -125,8 +125,8 @@ test("Atlas, the Library and the publication page show one identity for DISA STI
   await open(page, "/#/library");
   const row = page.locator('[data-publication-card="disa-stig"]');
   await expect(row.locator("strong")).toHaveText("DISA STIG");
-  await expect(row).toContainText("DISA Public STIG Library");
-  await expect(row.locator("span")).toHaveText("DISA");
+  await expect(row).toHaveAttribute("title", "DISA Public STIG Library");
+  await expect(row).toHaveAccessibleName("DISA STIG");
 
   await open(page, "/#/library/publication/disa-stig");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("DISA STIG");

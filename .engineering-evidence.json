@@ -3,7 +3,7 @@
   "regression": [
     {
       "path": "package.json",
-      "content_sha256": "a6a159ccd3cda05578ec3f1b4abc58e2949edf56dad92730155e8540b7738249",
+      "content_sha256": "7aa7c6dd8d05f6a433e55ee3623182914e32dc2d13dd2189bc568dafc8638c83",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_running_suites_include_actual_rendering_and_source_contracts"
       ]
@@ -195,7 +195,7 @@
     },
     {
       "path": "src/ui/components/LibraryEntrance.tsx",
-      "content_sha256": "6609fd232c904e283ce8559132c72d5981f0211c54dab28a0bf887ef24de590d",
+      "content_sha256": "ef867dfc9eed47fb99917de94ffc556235adac74a45f095f268f6b3d6916380d",
       "cases": [
         "tests/graph/destinationRendering.test.ts::LibraryEntrance renders grouped publications and truthful direct destinations without a browser canvas"
       ]
@@ -555,7 +555,7 @@
     },
     {
       "path": "package.json",
-      "content_sha256": "a6a159ccd3cda05578ec3f1b4abc58e2949edf56dad92730155e8540b7738249",
+      "content_sha256": "7aa7c6dd8d05f6a433e55ee3623182914e32dc2d13dd2189bc568dafc8638c83",
       "comparison": {
         "direct_read": {
           "status": "ok",

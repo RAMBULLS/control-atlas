@@ -71,6 +71,7 @@ test('phone directory entries remain distinct full-width links with complete acc
  expect(boxes[1].y).toBeGreaterThanOrEqual(boxes[0].y+boxes[0].height);
  expect(boxes[0].width).toBeGreaterThan(300);
  const cover=page.locator('[data-publication-card="disa-stig"]');
- await expect(cover).toHaveAttribute('aria-label',/Security Technical Implementation Guide/);
+ await expect(cover).toHaveAccessibleName('DISA STIG');
+ await expect(cover).toHaveAttribute('title','DISA Public STIG Library');
  await expect(page.locator('.workspace-search input')).toHaveAttribute('placeholder','ID, title or technology');
 });

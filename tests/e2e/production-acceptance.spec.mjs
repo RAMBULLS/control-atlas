@@ -161,7 +161,8 @@ for (const query of ['AC-2', 'SP 800-37', 'POA&M', 'Windows 11', 'manage user ac
     } else {
       await expect(page.getByRole('heading', { name: 'No records found.', exact: true })).toBeVisible();
       await page.getByRole('button', { name: 'Clear Library search', exact: true }).click();
-      await expect(page.getByRole('heading', { name: 'Browse the Library', exact: true })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Library', exact: true, level: 1 })).toBeVisible();
+      await expect(page.getByRole('navigation', { name: 'Publications', exact: true })).toBeVisible();
     }
   });
 }

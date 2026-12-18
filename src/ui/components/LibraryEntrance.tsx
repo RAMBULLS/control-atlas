@@ -161,7 +161,7 @@ export function LibraryEntrance({ catalogs, projection, category, hidden, state,
             data-route-return-focus
             className={'library-publication' + (cover ? ' library-publication-cover' : '')}
             data-publication-card={catalog.id}
-            aria-label={catalog.officialTitle || catalog.name}
+            aria-label={catalog.name}
             title={catalog.officialTitle || catalog.name}
             onNavigate={onNavigate}
             view="catalog-detail"

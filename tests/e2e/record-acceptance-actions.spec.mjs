@@ -103,6 +103,8 @@ test("AC-2 offers one route to its connections, item comparison and template han
     await page.goBack();
     await expect(page).toHaveURL(originalUrl);
     await expect(record.getByRole("heading", { name: /NIST AC-2/, level: 1 })).toBeVisible();
+    // Back restores the originating action inside its disclosure, not just its heading.
+    await expect(record.getByRole("link", { name: label, exact: true })).toBeFocused();
   }
   const menu = await openActionsMenu(page);
   const template = menu.getByRole("link", { name: "Choose a template" });

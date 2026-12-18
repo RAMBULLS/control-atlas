@@ -187,6 +187,8 @@ class SprintEntrypoints(unittest.TestCase):
         self.assertIn("tests/graph/compareInventory.test.ts", scripts["test:graph"])
         self.assertIn("tests/e2e/destination-headers.spec.mjs", scripts["test:e2e:smoke"])
         self.assertIn("tests/e2e/library-entrance.spec.mjs", scripts["test:e2e:smoke"])
+        self.assertIn("tests/e2e/navigation-fidelity.spec.mjs", scripts["test:e2e:smoke"])
+        self.assertIn("tests/e2e/template-factory.spec.mjs", scripts["test:e2e:smoke"])
         self.assertNotIn("||", scripts["test:graph"])
 
     def test_cio_library_access_warning_does_not_claim_retirement_or_a_new_verification(self):

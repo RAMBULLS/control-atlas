@@ -291,6 +291,9 @@ test("ExplorePage renders a direct complete publication directory and one page s
   const ids=directory.querySelectorAll('[id]').map(item=>item.id);
   assert.equal(new Set(ids).size,ids.length);
   assert.ok(root.querySelector('nav[aria-label="Library categories"]'));
+  const stig = directory.querySelector('[data-publication-card="disa-stig"]')!;
+  assert.equal(stig.getAttribute("aria-label"), stig.querySelector("strong")!.textContent);
+  assert.equal(stig.getAttribute("title"), "DISA Public STIG Library");
 });
 
 test("LibraryEntrance exposes the actual CISA publisher reference for a typed CPG query", () => {

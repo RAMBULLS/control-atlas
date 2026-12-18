@@ -356,12 +356,16 @@ test('a native record action opened while supporting context is loading survives
     const summary=menu.locator(':scope > summary');
     await expect(summary).toBeVisible();
     await expect(page.locator('#workspace')).not.toHaveAttribute('inert','');
-    await expect.poll(()=>held).toBe(true);
-    await summary.press('Enter');
+    // Activate the first interactive native control before waiting for the supporting request.
+    await summary.click();
     await expect(menu).toHaveAttribute('open','');
     await expect(summary).toBeFocused();
     const original=await summary.elementHandle();
-    release(); await waitForAppReady(page);
+    await expect.poll(()=>held).toBe(true);
+    release();
+    // Official-phase readiness precedes this context commit; wait for the actual resource.
+    await expect(page.locator('[data-context-resource-id="community-reddit-nistcontrols"]')).toBeVisible();
+    await waitForAppReady(page);
     expect(await original.evaluate(element=>element.isConnected)).toBe(true);
     await expect(menu).toHaveAttribute('open','');
     await expect(summary).toBeFocused();

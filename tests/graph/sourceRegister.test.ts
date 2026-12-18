@@ -636,3 +636,17 @@ test("supporting files join registry identity and URL without verification or du
  assert.equal(buildSupportingSourceInventory([],[],{query:'not-a-match'},[sample]).length,0);
  assert.equal(buildSupportingSourceInventory([],[],{},[{...sample,download_url:'javascript:alert(1)'}]).length,0);
 });
+
+test("deduplicated source files retain searchable alias identities and titles",()=>{
+ const artifacts=JSON.parse(readFileSync('data/official-artifact-registry.json','utf8')).artifacts;
+ for(const id of ['disa-stig-viewer-csv-contract-v1r7','disa-stig-viewer-cklb-emass-guidance-v1r7']){
+  const artifact=artifacts.find((entry:any)=>entry.artifact_id===id); assert.ok(artifact,id);
+  for(const query of [id,artifact.title]){
+   const rows=buildSupportingSourceInventory([],[],{query},artifacts);
+   const match=rows.filter(row=>row.registryArtifact?.ids.includes(id));
+   assert.equal(match.length,1,query);
+   assert.ok(match[0].registryArtifact!.aliasTitles.includes(artifact.title));
+   assert.equal(match[0].officialLink,artifact.download_url || artifact.landing_url);
+  }
+ }
+});

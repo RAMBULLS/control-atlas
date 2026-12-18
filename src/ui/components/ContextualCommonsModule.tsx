@@ -50,7 +50,7 @@ export function ContextualCommonsModule({ bundle, contextType, contextId = "", o
           data-route-return-focus
           onNavigate={onNavigate}
           view="commons-detail"
-          patch={{ id: resource.id }}>{resource.name}</AppLink> : <strong>{resource.name}</strong>}
+          patch={{ id: resource.id, context: catalog }}>{resource.name}</AppLink> : <strong>{resource.name}</strong>}
         <p>{identity}{resource.publisher ? ` · ${resource.publisher}` : ""}</p>
         <p>{resource.cardPurpose || resource.summary}</p>
         {access ? <p>{access}</p> : null}

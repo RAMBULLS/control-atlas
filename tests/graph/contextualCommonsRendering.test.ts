@@ -35,7 +35,8 @@ test("ContextualCommonsModule retains independently provided control practitione
   assert.ok(community.textContent.includes((dataset.resources.find((resource: any) => resource.id === "community-reddit-nistcontrols").cardPurpose || dataset.resources.find((resource: any) => resource.id === "community-reddit-nistcontrols").summary)));
   const link = community.querySelector('a[href^="#/resources/resource/"]')!;
   assert.ok(link.hasAttribute("data-route-return-focus"));
-  assert.equal(link.getAttribute("href"), "#/resources/resource/community-reddit-nistcontrols");
+  assert.equal(link.getAttribute("href")!.split("?")[0], "#/resources/resource/community-reddit-nistcontrols");
+  assert.equal(new URLSearchParams(link.getAttribute("href")!.split("?")[1]).get("context"), "nist-800-53");
 });
 test("ContextualCommonsModule never promotes shared summary words or unknown contexts", () => {
   const source = dataset.resources.find((item: any) => item.id === "tool-disa-stig-viewer");
@@ -76,4 +77,10 @@ test("assessment procedures show task preparation help rather than an implementa
  assert.ok(root.querySelector('a[href="#/atlas?atlasJourney=assessment"]'));
  assert.doesNotMatch(root.textContent,/implements AC-2|verifies AC-2|Lists .*coverage/);
  assert.equal(root.querySelectorAll("a").filter(link=>/More resources/.test(link.textContent)).length,0);
+});
+
+test("assessment resource details retain the exact task scope for the native Resources return",()=>{
+ const root=render('nist-800-53a:AC-2','control');
+ const link=root.querySelector('[data-context-resource-id="tool-mitre-heimdall"] a')!;
+ assert.equal(new URLSearchParams(link.getAttribute('href')!.split('?')[1]).get('context'),'task:assessment');
 });

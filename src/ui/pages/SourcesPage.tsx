@@ -1151,6 +1151,7 @@ export function SourcesPage(props: {
                           </a>
                         ) : row.displayTitle}
                         {row.registryArtifact ? <>
+                          {row.registryArtifact.aliasTitles.slice(1).map(title => <p key={title}>{title}</p>)}
                           <p>{[row.registryArtifact.classification === "community_reference" ? "Community reference" : row.registryArtifact.classification === "unverified" ? "Unverified reference" : row.registryArtifact.classification === "schema_aligned" ? "Schema-aligned reference" : "Publisher file", row.version.value, row.format.value].filter(Boolean).join(" · ")}</p>
                           {row.registryArtifact.publisherUrl && row.registryArtifact.publisherUrl !== row.officialLink ? <a href={row.registryArtifact.publisherUrl} rel="noopener noreferrer" target="_blank">Publisher page ↗</a> : null}
                           {row.registryArtifact.limitations.map(note => <p key={note}>{note}</p>)}

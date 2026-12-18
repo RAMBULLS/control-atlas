@@ -41,7 +41,6 @@ import type { ViewState } from "../lib/viewState";
 type CommonsState = Extract<ViewState, { view: "commons" }>;
 
 const RESOURCE_MAP_LIMIT = 75;
-export const RESOURCE_PAGE_SIZE = 24;
 
 const EMPTY_STATE: CommonsState = {
   view: "commons",
@@ -99,17 +98,8 @@ export function CommonsPage(props: {
     return sortDirectoryResources(searchDirectoryResources(eligible, state.query), state.sort);
   }, [resources, state.collection, state.owner, state.query, state.resourceType, state.category, state.context, state.sort]);
 
-  const pageCount = Math.max(1, Math.ceil(filtered.length / RESOURCE_PAGE_SIZE));
-  const requestedPage = Number(state.page || 1);
-  const page = Math.min(pageCount, Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1);
-  const pageResources = filtered.slice((page - 1) * RESOURCE_PAGE_SIZE, page * RESOURCE_PAGE_SIZE);
-  const pagination = pageCount > 1 ? (
-    <nav className="resource-pagination" aria-label="Resource pages">
-      {page > 1 ? <AppLink data-route-return-focus id="resource-page-previous" onNavigate={onNavigate} view="commons" patch={{ ...state, page: String(page - 1) }} rel="prev">Previous page</AppLink> : <span />}
-      <span aria-live="polite">Page {page} of {pageCount}</span>
-      {page < pageCount ? <AppLink data-route-return-focus id="resource-page-next" onNavigate={onNavigate} view="commons" patch={{ ...state, page: String(page + 1) }} rel="next">Next page</AppLink> : <span />}
-    </nav>
-  ) : null;
+  // Preserve old page bookmarks as return context; the full directory is directly visible.
+  const page = state.page || "1";
 
   const resourceTypes = useMemo(() => unique(resources.map((resource) => resource.resourceType)), [resources]);
   const owners = useMemo(() => unique(resources.map((resource) => resource.publisher)), [resources]);
@@ -343,7 +333,7 @@ export function CommonsPage(props: {
               navigating by heading. */}
           <h2 className="visually-hidden" id="resource-results-heading">Resources</h2>
           <ul aria-labelledby="resource-results-heading" className="workspace-result-list resource-catalog-grid">
-            {pageResources.map((resource) => {
+            {filtered.map((resource) => {
               const selected = selectedResourceIds.includes(resource.id);
               const toolRegistry = (resource as any).toolRegistry;
               const summary = resourceSummaryPresentation(resource);
@@ -423,7 +413,6 @@ export function CommonsPage(props: {
               );
             })}
           </ul>
-          {pagination}
         </>
       ) : (
         <section className="empty-state" data-control-results>

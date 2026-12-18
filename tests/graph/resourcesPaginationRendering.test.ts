@@ -21,22 +21,21 @@ const renderResources = (patch = {}) => parse(renderToStaticMarkup(React.createE
 })));
 test("Resources bounds each list page while every merged resource remains reachable through URL pagination", () => {
   assert.equal(membership.resources.length, 206);
-  const seen = new Set<string>();
-  for (let page = 1;page <= 9;page += 1) {
-    const root = renderResources({ page: String(page), sort: "name" });
+  // Historical test identifier retained: pagination is now intentionally absent.
+  for (const page of ["1", "3", "9"]) {
+    const root = renderResources({ page, sort: "name" });
     const rows = root.querySelectorAll("[data-resource-id]");
-    assert.equal(rows.length, page === 9 ? 14 : 24);
-    for (const row of rows) {
-      const id = row.getAttribute("data-resource-id")!;
-      assert.ok(!seen.has(id), id);
-      seen.add(id);
-      const detail = row.querySelector("a.workspace-result-row__link")!;
-      if (page > 1)
-        assert.equal(new URLSearchParams(detail.getAttribute("href")!.split("?")[1]).get("page"), String(page));
-    }
-    assert.ok(root.querySelector('[aria-label="Resource pages"]'));
+    assert.equal(rows.length, 206);
+    const ids = rows.map(row => row.getAttribute("data-resource-id")!);
+    assert.equal(new Set(ids).size, 206);
+    assert.deepEqual(ids.sort(), membership.resources.map((resource: any) => resource.id).sort());
+    assert.equal(root.querySelector('[aria-label="Resource pages"]'), null);
+    assert.ok(rows.every(row => row.querySelector("a.workspace-result-row__link")));
+    assert.ok(root.querySelector('a.resource-sources-link'));
+    assert.equal(root.querySelector('[aria-label="Resource categories"]')?.querySelectorAll('a').length, 7);
+    assert.ok(rows.every(row => row.querySelector('a.resource-open-link')?.getAttribute('target') === '_blank'));
+    assert.equal(root.querySelectorAll('a a').length, 0);
   }
-  assert.deepEqual([...seen].sort(), membership.resources.map((resource: any) => resource.id).sort());
 });
 test("Resources exposes full purpose and native sibling external action without repeated author boilerplate", () => {
   const resource = membership.resources.find((entry: any) => entry.name === "abuse.ch")!;

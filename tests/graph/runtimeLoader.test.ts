@@ -13,6 +13,7 @@ import {
   loadIndexedLibrarySearchColumns,
   parseJsonResponseOffThread,
   runtimeArtifactPlan,
+  loadFullGraphPhase,
 } from "../../src/ui/lib/runtimeLoader";
 import type { RuntimeBundle } from "../../src/ui/lib/runtimeLoader";
 import { ATLAS_NEIGHBORHOOD_SHARD_COUNT, atlasNeighborhoodShardId, atlasNeighborhoodSourceIds, buildAtlasNeighborhoodShards } from "../../src/app/atlas-neighborhood.mjs";
@@ -1059,4 +1060,14 @@ test("Sources loads the existing linked-file registry without unrelated workflow
  assert.equal(plan.officialFiles,true); assert.equal(plan.registries,false);
  assert.equal(plan.commons,false); assert.equal(plan.fullGraph,false);
  assert.equal(runtimeArtifactPlan(normalizeViewState('home')).officialFiles,false);
+});
+
+test("full graph completion retains the loaded linked-file registry disposition",async()=>{
+ const originalFetch=globalThis.fetch;clearRuntimeArtifactCache();
+ globalThis.fetch=(async()=>new Response(JSON.stringify({sources:[],nodes:[],edges:[],evidence:[],findings:[]}))) as typeof fetch;
+ try{
+  const full=await loadFullGraphPhase({librarySearch:{documents:[]}} as any,{templates:[]},{artifacts:[]},{workflows:[]},{tools:[]},{},undefined,undefined,[],{},undefined,'unavailable');
+  assert.equal(full.graphReady,true);assert.equal(full.sourceFilesStatus,'unavailable');
+  assert.deepEqual(full.officialArtifactRegistry,{artifacts:[]});
+ }finally{globalThis.fetch=originalFetch;clearRuntimeArtifactCache();}
 });

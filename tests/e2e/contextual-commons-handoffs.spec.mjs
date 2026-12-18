@@ -10,7 +10,7 @@ for (const width of [390, 1440])
     await expect(module).toBeVisible();
     await expect(module.locator('[data-context-resource-id="tool-disa-stig-viewer"]')).toBeVisible();
     await expect(module.locator('[data-context-resource-id="tool-disa-scap-compliance-checker"]')).toBeVisible();
-    const link = module.locator('a[href="#/resources/resource/tool-disa-stig-viewer"]');
+    const link = module.locator('a[href^="#/resources/resource/tool-disa-stig-viewer?"]');
     await link.scrollIntoViewIfNeeded();
     await link.click();
     await waitForAppReady(page);
@@ -30,7 +30,7 @@ test("Atlas focused control offers the same independent community without adding
   const community = module.locator('[data-context-resource-id="community-reddit-nistcontrols"]');
   await expect(community).toContainText("Independent community");
   await expect(module).not.toContainText("Suggestions from recorded coverage");
-  await expect(community.locator('a[href^="#/resources/resource/"]')).toHaveAttribute("href", "#/resources/resource/community-reddit-nistcontrols");
+  await expect(community.locator('a[href^="#/resources/resource/"]')).toHaveAttribute("href", "#/resources/resource/community-reddit-nistcontrols?context=nist-800-53");
 });
 test("record reading and additional resources keep the same explicit coverage scope", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });

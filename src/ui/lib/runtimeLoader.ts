@@ -1040,6 +1040,7 @@ export async function loadFullGraphPhase(
   catalogSummaries: Array<Record<string, any>> = [],
   mappingSources: Record<string, Array<{ value: string; label: string }>> = {},
   atlasSpine?: AtlasSpine,
+  sourceFilesStatus?: RuntimeBundle["sourceFilesStatus"],
 ): Promise<RuntimeBundle> {
   const [sources, nodes, edges, evidence, findings] = await Promise.all([
     fetchCollection(artifactPath("sources.json"), "sources"),
@@ -1062,6 +1063,7 @@ export async function loadFullGraphPhase(
     runtime,
     templateRegistry,
     officialArtifactRegistry,
+    sourceFilesStatus,
     complianceWorkflowRegistry,
     complianceToolRegistry,
     fedrampTransitionIndex,
@@ -1545,6 +1547,7 @@ export async function loadRuntimeDatasetStaged(handlers: {
       routePhase.bundle.catalogSummaries || [],
       routePhase.bundle.mappingSources || {},
       routePhase.bundle.atlasSpine,
+      routePhase.bundle.sourceFilesStatus,
     );
     if (handlers.signal?.aborted) return;
     handlers.onFullReady(fullBundle);

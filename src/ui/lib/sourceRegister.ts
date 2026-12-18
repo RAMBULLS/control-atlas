@@ -119,7 +119,7 @@ export type SourceRegisterRow = {
   provenance: string;
   eligibility: string;
   access: string;
-  registryArtifact?: { ids: string[]; publisherUrl: string; classification: string; status: string; limitations: string[] };
+  registryArtifact?: { ids: string[]; aliasTitles: string[]; publisherUrl: string; classification: string; status: string; limitations: string[] };
 };
 
 export type PublicationRegisterRow = SourceRegisterRow & {
@@ -849,12 +849,17 @@ export function buildSupportingSourceInventory(
     const key = canonicalUrl(target);
     if (!key || !artifact.artifact_id || !artifact.title || sourceUrls.has(key)) continue;
     const prior = registryRows.get(key);
-    if (prior) { prior.registryArtifact!.ids.push(artifact.artifact_id); continue; }
+    if (prior) {
+      if (!prior.registryArtifact!.ids.includes(artifact.artifact_id)) prior.registryArtifact!.ids.push(artifact.artifact_id);
+      if (!prior.registryArtifact!.aliasTitles.includes(artifact.title)) prior.registryArtifact!.aliasTitles.push(artifact.title);
+      prior.coverage.value = [...new Set([...(prior.coverage.value || []), artifact.artifact_id, artifact.title, artifact.summary].filter(Boolean))];
+      continue;
+    }
     const historical = /legacy|archived|deprecated|historical/i.test(String(artifact.status) + " " + String(artifact.classification));
     const row: SourceRegisterRow = {
       id: "registry-artifact:" + artifact.artifact_id, layer: "ingestion", displayTitle: artifact.title,
       publicationSourceId: null, publisher: stringField(artifact.publisher, "Publisher not recorded."),
-      coverage: recorded([artifact.artifact_family, artifact.summary].filter(Boolean)),
+      coverage: recorded([artifact.artifact_id, artifact.artifact_family, artifact.summary].filter(Boolean)),
       format: stringField((artifact.formats || []).join(", "), "Format not recorded."),
       version: stringField(artifact.version, "Version not recorded."),
       retrievedAt: stringField(artifact.retrieved_on, "Retrieval date not recorded."),
@@ -864,7 +869,7 @@ export function buildSupportingSourceInventory(
       relationshipCount: notApplicable("This is not a crosswalk."),
       officialLink: target, artifactLink: artifact.download_url || "", provenance: artifact.classification || "unverified",
       eligibility: "reference_only", access: "not_recorded",
-      registryArtifact: { ids: [artifact.artifact_id], publisherUrl: artifact.landing_url || "",
+      registryArtifact: { ids: [artifact.artifact_id], aliasTitles: [artifact.title], publisherUrl: artifact.landing_url || "",
         classification: artifact.classification || "unverified", status: artifact.status || "",
         limitations: Array.isArray(artifact.limitations) ? artifact.limitations : [] },
     };

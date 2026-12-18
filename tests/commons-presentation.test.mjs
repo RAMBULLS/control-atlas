@@ -518,7 +518,7 @@ test("Resource routes follow the Orbital catalog and knowledge-base compositions
   assert.match(directory, /resource-compare-toggle/);
   assert.match(directory, /advancedMode="disclosure"/);
   assert.match(directory, /resource-sources-link/);
-  assert.match(directory, /view="sources">Sources<\/AppLink>/);
+  assert.match(directory, /view="sources"><IconBooks[^>]+\/>Original sources<\/AppLink>/);
 
   for (const heading of [
     "What it is",

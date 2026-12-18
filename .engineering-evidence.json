@@ -32,7 +32,7 @@
     },
     {
       "path": "src/ui/lib/sourceRegister.ts",
-      "content_sha256": "d979522971e120583fdb90e8049cf37323dcbca4996f999a2a8699c17cfb58b9",
+      "content_sha256": "541f07e38b7be865c0233ae975bd62ecfd3f43e4a2b1a4711f3f2e05f8896b85",
       "cases": [
         "tests/graph/sourceRegister.test.ts::supporting files join registry identity and URL without verification or duplicate publication claims"
       ]
@@ -83,7 +83,7 @@
     },
     {
       "path": "src/ui/pages/CommonsPage.tsx",
-      "content_sha256": "1fc40ec84abf8fa94b0eed6c6745810b9f8117c0234372889335212a436a6262",
+      "content_sha256": "1813df0835e6e3b815ac2460219f7543722de44d7a97bf659da8b83d35b6099b",
       "cases": [
         "tests/graph/resourcesPaginationRendering.test.ts::Resources bounds each list page while every merged resource remains reachable through URL pagination"
       ]
@@ -279,7 +279,7 @@
     },
     {
       "path": "src/ui/lib/runtimeLoader.ts",
-      "content_sha256": "cc5dea0ee361e00e7cf3c67d27f628cc01cbc599a60dfb353447e05b28a8da46",
+      "content_sha256": "afed0e869ec91b1ab12b507a28947090b220c980fdd9483eaa87423a9e84b8af",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_comparison_requires_validated_inventory_and_keeps_unmapped_records"
       ]
@@ -328,7 +328,7 @@
     },
     {
       "path": "src/ui/pages/SourcesPage.tsx",
-      "content_sha256": "d47e16d59fe3e52426e6b686c391b3e8beb66b0d70c0791ae5b01095fb2b2f4e",
+      "content_sha256": "4e58cc9806821871073ac7cd9b5fdf3f2d95137c161720e3ad8f60e2438a5b89",
       "cases": [
         "tests/graph/destinationRendering.test.ts::SourcesPage search exposes missing recorded files without promoting them to publications"
       ]
@@ -391,7 +391,7 @@
     },
     {
       "path": ".github/external-methods.json",
-      "content_sha256": "fa3003fa597db979eb0b0f16d63ae45084605e593489ff85af683c0610453994",
+      "content_sha256": "25a9dff4906f8c5146caed4b2d1264d279b020d1676a7c626e9483bed983359c",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_integration_methods_bind_the_actual_artifact_and_native_route_checks"
       ]
@@ -468,7 +468,7 @@
     },
     {
       "path": "src/ui/components/ContextualCommonsModule.tsx",
-      "content_sha256": "0b20a5f4b734b46dbd9c1cee13b14e7e94a53833560ff59a5d65a11ed4760c36",
+      "content_sha256": "a759292a90393bbe49ee6666039b41a3fa9e4910a8f257c6d9e6e130860f9d86",
       "cases": [
         "tests/graph/contextualCommonsRendering.test.ts::ContextualCommonsModule and directory eligibility use the exact same uncapped set"
       ]
@@ -533,7 +533,7 @@
   "integrations": [
     {
       "path": "src/ui/pages/CommonsPage.tsx",
-      "content_sha256": "1fc40ec84abf8fa94b0eed6c6745810b9f8117c0234372889335212a436a6262",
+      "content_sha256": "1813df0835e6e3b815ac2460219f7543722de44d7a97bf659da8b83d35b6099b",
       "comparison": {
         "direct_read": {
           "status": "ok",
@@ -599,7 +599,7 @@
     },
     {
       "path": "src/ui/lib/runtimeLoader.ts",
-      "content_sha256": "cc5dea0ee361e00e7cf3c67d27f628cc01cbc599a60dfb353447e05b28a8da46",
+      "content_sha256": "afed0e869ec91b1ab12b507a28947090b220c980fdd9483eaa87423a9e84b8af",
       "comparison": {
         "direct_read": {
           "status": "ok",

@@ -496,7 +496,7 @@ test("Templates find work files by title words and clear an empty search", async
 async function revealLibraryControls(page) {
   const controls = page.locator("details.workspace-advanced-controls");
   await expect(controls).toBeVisible();
-  if (!(await controls.evaluate(element => element.open))) {
+  if (!(await controls.evaluate(element => element.hasAttribute("open")))) {
     await controls.locator(":scope > summary").click();
   }
   await expect(controls).toHaveJSProperty("open", true);

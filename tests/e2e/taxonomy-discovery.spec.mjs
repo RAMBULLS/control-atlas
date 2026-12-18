@@ -9,7 +9,10 @@ async function open(page, route) {
 }
 
 async function resultTotal(page) {
-  const label = await page.locator(".workspace-result-count").innerText();
+  // Counts remain available while a modal is open or optional controls are
+  // collapsed. Inspect their semantic text; hidden innerText changes whitespace.
+  const label = (await page.locator(".workspace-result-count").textContent() || "").replace(/\s+/g, " ").trim();
+  expect(label).toMatch(/^[\d,]+ (?:matches|results?)\b/);
   const matches = label.match(/([\d,]+) matches/i);
   const showing = label.match(/of ([\d,]+) results?/i);
   const exact = label.match(/([\d,]+) results?/i);
@@ -141,7 +144,7 @@ test("governed tags keep stable URL, OR/AND, alias, count, and unavailable-value
 
   await open(page, "/#/library?tag=asset.iot");
   const options = page.locator('details.workspace-advanced-controls');
-  if (!(await options.evaluate(element => element.open))) await options.locator(':scope > summary').click();
+  if (!(await options.evaluate(element => element.hasAttribute("open")))) await options.locator(':scope > summary').click();
   const contextualVendorDisclosure = page.locator('.workspace-disclosed-facets [data-taxonomy-dimension="vendor_brand"]');
   await expect(contextualVendorDisclosure).toHaveCount(0);
 });
@@ -411,7 +414,7 @@ test("Compare shows shared and differing governed tags at desktop and narrow wid
     // Secondary evidence stays inside the same explicit framework controls.
     const controls = page.locator("details.compare-secondary-controls");
     // Resizing/revisiting the same URL preserves the reader's open disclosure.
-    if (!(await controls.evaluate(element => element.open))) await controls.locator(":scope > summary").click();
+    if (!(await controls.evaluate(element => element.hasAttribute("open")))) await controls.locator(":scope > summary").click();
     await expect(controls).toHaveAttribute("open", "");
     await expect(page.getByText(/\d+ shared · \d+ only in SP 800-53 Rev\. 5 · \d+ only in NIST CSF 2\.0/)).toBeVisible();
     const trigger = page.getByRole("button", { name: /Related tags/ });

@@ -243,7 +243,9 @@ test("Library: the Atlas matching-records handoff still shows the same populatio
   const tags = ["asset.server", "product.microsoft-windows", "program.stig"];
   const rows = page.locator("#library-results .workspace-result-row");
   const population = async () => {
+    await revealLibraryControls(page);
     const summary = page.locator(".workspace-result-count");
+    await expect(summary).toBeVisible();
     await expect(summary).toHaveText(/^[\d,]+ (?:matches|results?)\b/, { timeout: 30_000 });
     const match = (await summary.innerText()).match(/^([\d,]+) /);
     const count = Number(match[1].replace(/,/g, ""));
@@ -295,7 +297,7 @@ test("Library: the Atlas matching-records handoff still shows the same populatio
 async function revealLibraryControls(page) {
   const controls = page.locator("details.workspace-advanced-controls");
   await expect(controls).toBeVisible();
-  if (!(await controls.evaluate(element => element.open))) {
+  if (!(await controls.evaluate(element => element.hasAttribute("open")))) {
     await controls.locator(":scope > summary").click();
   }
   await expect(controls).toHaveJSProperty("open", true);

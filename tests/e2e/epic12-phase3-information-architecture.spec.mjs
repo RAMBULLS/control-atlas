@@ -385,7 +385,7 @@ test("Phase 3 Atlas shows honest integer counts and no obsolete work-surface lab
 async function revealLibraryControls(page) {
   const controls = page.locator("details.workspace-advanced-controls");
   await expect(controls).toBeVisible();
-  if (!(await controls.evaluate(element => element.open))) {
+  if (!(await controls.evaluate(element => element.hasAttribute("open")))) {
     await controls.locator(":scope > summary").click();
   }
   await expect(controls).toHaveJSProperty("open", true);

@@ -541,7 +541,7 @@ for (const width of [320, 390]) {
     await expect(filters).toHaveCount(0);
     await slider.click();
     const type = filters.locator('details').filter({ has: page.locator('summary', { hasText: /^Type/ }) });
-    if (!(await type.evaluate(element => element.open))) await type.locator(':scope > summary').click();
+    if (!(await type.evaluate(element => element.hasAttribute("open")))) await type.locator(':scope > summary').click();
     await expect(tool).not.toBeChecked();
     await tool.check();
     await expect(tool).toBeChecked();

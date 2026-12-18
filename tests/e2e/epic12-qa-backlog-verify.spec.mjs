@@ -18,7 +18,13 @@ test('B1: Library opens with a curated browse state instead of ranked rows', asy
 test('B1: a query replaces browse cards with ranked rows', async ({ page }) => {
   await page.goto('/#/library?q=access+control');
   await expect(page.locator('#library-results .workspace-result-row').first()).toBeVisible({ timeout: 15000 });
-  const narrowed = Number((await page.locator('.workspace-result-count').innerText()).replace(/[^0-9]/g, ''));
+  const controls = page.locator('details.workspace-advanced-controls');
+  await expect(controls).not.toHaveAttribute('open', '');
+  await controls.locator(':scope > summary').click();
+  const count = page.locator('.workspace-result-count');
+  await expect(count).toBeVisible();
+  await expect(count).toHaveText(/^[\d,]+ matches\b/);
+  const narrowed = Number((await count.innerText()).match(/^([\d,]+)/)[1].replaceAll(',', ''));
   expect(narrowed).toBeGreaterThan(0);
   await page.goto('/#/library');
   await expect(page.locator('.library-directory')).toBeVisible({ timeout: 15000 });

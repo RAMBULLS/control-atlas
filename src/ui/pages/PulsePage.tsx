@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { IconLink, IconApps, IconDatabase, IconDeviceMobile, IconDeviceDesktop, IconCode, IconNetwork, IconFileText, IconCompass } from "@tabler/icons-react";
+import { IconLink, IconApps, IconDatabase, IconDeviceMobile, IconDeviceDesktop, IconCode, IconNetwork, IconFileText, IconCompass, IconCloud, IconTool } from "@tabler/icons-react";
+import { pulseEventTopic, pulseLegacyScopeLabel } from "../../shared/pulse-topics.mjs";
 import { SITE_COPY } from "../../shared/site-copy.mjs";
 import { restoreSavedRouteFocus } from "../lib/routeOrientation";
 import { CategoryButtons } from "../components/CategoryButtons";
@@ -13,6 +14,7 @@ type BriefingEvent = {
   title: string;
   summary: string;
   category: string;
+  topic?: string;
   subject: {
     kind: string;
     id: string;
@@ -43,9 +45,10 @@ const dateLabel = (day: string) => new Intl.DateTimeFormat("en-US", { month: "lo
 let cachedBriefing: Briefing | null = null;
 function technologyIcon(category: string) {
   const Icon = category === "Databases" ? IconDatabase : category === "Mobility" ? IconDeviceMobile
-    : ["Windows", "macOS", "Operating Systems", "Operating System"].includes(category) ? IconDeviceDesktop
-      : category === "Control Atlas" ? IconCompass : /Network/.test(category) ? IconNetwork
-        : /Application/.test(category) ? IconCode : IconFileText;
+    : category === "Operating systems" ? IconDeviceDesktop
+      : category === "Control Atlas" ? IconCompass : category === "Networks" ? IconNetwork
+        : category === "Applications" ? IconCode : category === "Cloud" ? IconCloud
+          : category === "Tools" ? IconTool : IconFileText;
   return <Icon size={17} aria-hidden="true" />;
 }
 export function PulsePage({ state, onNavigate }: {
@@ -98,8 +101,12 @@ export function PulseBriefingView({ state, onNavigate, data, failed, onRetry }: 
   onRetry: () => void;
 }) {
   const events = data?.briefing ?? [];
-  const categories = [...new Set(events.map(event => event.category))].sort();
-  const matches = events.filter(event => (!state.category || event.category === state.category) && (!state.event || event.id === state.event));
+  const categories = [...new Set(events.map(event => pulseEventTopic(event)))].sort();
+  const legacyScope = Boolean(state.category && !categories.includes(state.category) &&
+    events.some(event => event.category === state.category));
+  const matches = events.filter(event => (!state.category ||
+    (legacyScope ? event.category === state.category : pulseEventTopic(event) === state.category)) &&
+    (!state.event || event.id === state.event));
   const page = Math.max(1, Math.min(Math.ceil(matches.length / 40) || 1, Number(state.page) || 1));
   const visible = matches.slice(0, page * 40);
   const dates = [...new Set(visible.map(event => event.date))];
@@ -110,7 +117,10 @@ export function PulseBriefingView({ state, onNavigate, data, failed, onRetry }: 
       selected={state.event ? "event:" + state.event : state.category}
       onNavigate={onNavigate}
       items={[{ value: "", label: "All", view: "pulse", icon: <IconApps size={17} aria-hidden="true" /> },
-      ...categories.map(category => ({ value: category, label: category, view: "pulse" as const, patch: { category }, icon: technologyIcon(category), id: "pulse-category-" + encodeURIComponent(category) }))]} />
+      ...categories.map(category => ({ value: category, label: category, view: "pulse" as const, patch: { category }, icon: technologyIcon(category), id: "pulse-category-" + encodeURIComponent(category) })),
+      ...(legacyScope ? [{ value: state.category, label: `${pulseLegacyScopeLabel(state.category)} only`, view: "pulse" as const,
+        patch: { category: state.category }, icon: technologyIcon(pulseEventTopic(matches[0])),
+        id: "pulse-category-" + encodeURIComponent(state.category) }] : [])]} />
     {failed ? <section role="alert"><h2>Pulse could not load</h2><button type="button" onClick={onRetry}>Try again</button><AppLink onNavigate={onNavigate} view="sources">Open Sources</AppLink></section>
       : !data ? <p role="status">Loading Pulse…</p>
         : !matches.length ? <section><h2>{state.event ? "This update is not in the retained history" : state.category ? `No ${state.category} updates in this period` : "No updates in this period"}</h2><AppLink onNavigate={onNavigate} view="pulse">Show all updates</AppLink></section>

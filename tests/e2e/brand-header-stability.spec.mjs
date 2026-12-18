@@ -110,16 +110,22 @@ test('A10 keeps eight full rules in view and the complete citation one click awa
   const rows = page.locator('.catalog-record-list > li');
   await expect(rows).toHaveCount(34);
   await expect(rows.nth(7)).toBeInViewport({ ratio: 1 });
+  const sourceDetails = page.locator('.catalog-source-actions').getByRole('link', { name: 'Source details', exact: true });
+  await expect(sourceDetails).toBeVisible();
+  await expect(sourceDetails).toHaveAttribute('href', '#/sources?source=disa-stig-library');
   await page.getByRole('button', { name: 'Details for this publication' }).click();
   const details = page.getByRole('dialog');
   await expect(details.getByRole('heading', { name: title, exact: true })).toBeVisible();
-  await expect(details.getByRole('link', { name: 'Source details' })).toBeVisible();
+  await expect(details.locator('.catalog-official-title')).toContainText('DISA Public STIG Library');
   await page.keyboard.press('Escape');
   await expect(page.getByRole('button', { name: 'Details for this publication' })).toBeFocused();
   await page.locator('.catalog-records input[type=search]').fill('V-237032');
   await page.keyboard.press('Enter');
   await expect(rows).toHaveCount(1);
   await expect(rows.first()).toContainText('V-237032');
+  await sourceDetails.click();
+  await expect(page).toHaveURL(/#\/sources\?source=disa-stig-library$/);
+  await expect(page.getByRole('heading', { name: 'Sources', level: 1, exact: true })).toBeVisible();
 });
 
 test('Library saves only on request and reopens the saved record from Home', async ({ page }) => {

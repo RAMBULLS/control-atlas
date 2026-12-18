@@ -1,3 +1,4 @@
+import { PULSE_TOPICS, pulseTopicFor, pulseEventTopic, pulseLegacyScopeLabel } from '../src/shared/pulse-topics.mjs';
 import { buildPulsePointers, pulsePointerFor } from "../src/shared/pulse-pointers.mjs";
 import { pulseBriefing } from "../scripts/lib/pulse.mjs";
 // Pulse, Phase 1: every shown event is backed by accepted evidence, nothing
@@ -324,6 +325,7 @@ test('briefing resolves exact benchmark destinations and technology categories',
   const [event] = pulseBriefing([], { public_inventory: { reconciliation: { dispositions: [row] } } }, benchmarks);
   assert.equal(event.title, 'DISA posted MySQL 9.x STIG V1R1');
   assert.equal(event.category, 'Databases');
+  assert.equal(event.topic, 'Databases');
   assert.equal(event.destination.patch.family, benchmarks[0].title);
   assert.equal(event.destination.patch.browseAll, 'true');
 });
@@ -380,4 +382,28 @@ test('Pulse pointers share the exact briefing event and reject unrelated files a
   assert.equal(pulsePointerFor(pointers, { sourceId: '__proto__' }), null);
   assert.equal(pulsePointerFor(null, { sourceId: 'disa-stig-library' }), null);
   assert.equal(briefing[0].destination.patch.edition, 'V1R1');
+});
+
+test('reader topics consolidate actual publisher tags while retaining exact legacy category scopes', () => {
+  for (const [tags, expected] of [
+    [['Operating System', 'General Purpose OS'], 'Operating systems'],
+    [['Operating Systems', 'Windows'], 'Operating systems'],
+    [['Operating Systems', 'Mac OS'], 'Operating systems'],
+    [['Operating System', 'Mobility'], 'Mobility'],
+    [['Application Security', 'Database'], 'Databases'],
+    [['Network Infrastructure', 'Network/Perimeter/Wireless'], 'Networks'],
+    [['DoD Cloud Computing Security (DCCS)', 'Cloud Security'], 'Cloud'],
+    [['Application Security', 'Container Platform'], 'Applications'],
+    [['SCAP 1.3', 'Automation'], 'Tools'],
+  ]) assert.equal(pulseTopicFor(tags), expected);
+  assert.equal(pulseTopicFor([], { category: 'DoD' }), 'Guidance');
+  assert.equal(pulseTopicFor([], { product: true }), 'Control Atlas');
+  assert.equal(new Set(PULSE_TOPICS).size, PULSE_TOPICS.length);
+  assert.equal(pulseLegacyScopeLabel('Network/Perimeter/Wireless'), 'Perimeter & wireless');
+  assert.equal(pulseEventTopic({ category: 'Operating System' }), 'Operating systems');
+  assert.equal(pulseEventTopic(undefined), 'Guidance');
+  const original = { id: 'fixture-windows', category: 'Windows', topic: 'Operating systems' };
+  assert.equal(pulseEventTopic(original), 'Operating systems');
+  assert.equal(original.category, 'Windows');
+  assert.equal(original.id, 'fixture-windows');
 });

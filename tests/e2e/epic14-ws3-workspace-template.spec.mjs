@@ -59,7 +59,15 @@ test("WS3 Library uses Template C browse, facets, and fully linked record rows",
     width: Math.round(element.getBoundingClientRect().width),
   }));
   expect(railStyle).toEqual({ position: "sticky", width: 280 });
-  await expect(workspace.getByRole("button", { name: "Filters" })).toBeHidden();
+  const filterTrigger = workspace.getByRole("button", { name: "Filters", exact: true });
+  await expect(filterTrigger).toBeVisible();
+  await filterTrigger.click();
+  const filterDialog = page.getByRole("dialog", { name: "Library filters", exact: true });
+  await expect(page.getByRole("dialog")).toHaveCount(1);
+  await expect(filterDialog).toBeVisible();
+  await filterDialog.getByRole("button", { name: "Close filters", exact: true }).click();
+  await expect(filterDialog).toHaveCount(0);
+  await expect(filterTrigger).toBeFocused();
   // Empty editorial areas are intentionally not selectable Library facets.
   await expect(workspace.getByRole("navigation", { name: "Library categories" }).getByRole("link")).toHaveCount(9);
 
@@ -136,7 +144,15 @@ test("WS3 Resources shares Template C with real list, map, and comparison modes"
   const rail = workspace.getByRole("complementary", { name: "Resource filters" });
   await expect(rail).toBeVisible();
   await expect(rail.locator('[data-facet-set="collection,type,owner"]')).toBeVisible();
-  await expect(workspace.getByRole("button", { name: "Filters" })).toBeHidden();
+  const filterTrigger = workspace.getByRole("button", { name: "Filters", exact: true });
+  await expect(filterTrigger).toBeVisible();
+  await filterTrigger.click();
+  const filterDialog = page.getByRole("dialog", { name: "Resource filters", exact: true });
+  await expect(page.getByRole("dialog")).toHaveCount(1);
+  await expect(filterDialog).toBeVisible();
+  await filterDialog.getByRole("button", { name: "Close filters", exact: true }).click();
+  await expect(filterDialog).toHaveCount(0);
+  await expect(filterTrigger).toBeFocused();
   await expect(workspace.locator('.resource-sources-link')).toHaveAttribute('href', '#/sources');
   await expect(workspace.getByRole("heading", { name: "Contribute", level: 2 })).toBeVisible();
   await expect(workspace.locator(".page-header").getByRole("link", { name: "Submit resource" })).toHaveCount(0);

@@ -81,6 +81,10 @@ for (const catalogId of REPRESENTATIVE) {
     // Status is written out; colour is never the only signal.
     await expect(facts.locator("[data-lifecycle]")).toHaveText(/^(Active|Historical|Draft|Superseded|Not recorded)$/);
 
+    const sourceDetails = hero.locator(".catalog-source-actions").getByRole("link", { name: "Source details", exact: true });
+    await expect(sourceDetails).toBeVisible();
+    await expect(sourceDetails).toHaveJSProperty("tagName", "A");
+    await expect(sourceDetails).toHaveAttribute("href", new RegExp(`^#/sources\\?source=${sourceId}(?:&|$)`));
     const background = page.locator(".research-pane");
     await expect(background).toHaveCount(0);
     await expect(page.locator(".catalog-records").getByRole("searchbox")).toBeVisible();
@@ -94,7 +98,7 @@ for (const catalogId of REPRESENTATIVE) {
     await expect(background.locator(".catalog-publisher")).toContainText(/^Published by .+/);
     await expect(background).toContainText("What Control Atlas indexes");
     await expect(background).toContainText("Edition and freshness");
-    await expect(background.getByRole("link", { name: "Source details", exact: true })).toHaveAttribute("href", new RegExp(`source=${sourceId}`));
+    await expect(background.getByRole("link", { name: "Source details", exact: true })).toHaveCount(0);
     await expect(background.getByRole("link", { name: "See it on the Atlas" })).toBeVisible();
     for (const part of await page.locator(".catalog-detail-hero, .catalog-about").all()) await expect(part).not.toContainText(LEAK);
 
@@ -329,9 +333,11 @@ test("390px Edition facts stack instead of squeezing the value into a sliver", a
 
 test("Source details reads as an available action, not disabled text", async ({ page }) => {
   await open(page, "/#/library/publication/nist-800-53");
-  await page.getByRole("button", { name: "Details for this publication" }).click();
-  const details = page.locator(".research-pane").getByRole("link", { name: "Source details" });
+  const details = page.locator(".catalog-source-actions").getByRole("link", { name: "Source details", exact: true });
+  await expect(page.locator(".research-pane")).toHaveCount(0);
   await expect(details).toBeVisible();
+  await expect(details).toHaveJSProperty("tagName", "A");
+  await expect(details).toHaveAttribute("href", "#/sources?source=nist-800-53");
   const [color, muted] = await Promise.all([
     details.evaluate((element) => element.ownerDocument.defaultView.getComputedStyle(element).color),
     page.evaluate(() => {
@@ -344,4 +350,7 @@ test("Source details reads as an available action, not disabled text", async ({ 
     }),
   ]);
   expect(color).not.toBe(muted);
+  await details.click();
+  await expect(page).toHaveURL(/#\/sources\?source=nist-800-53$/);
+  await expect(page.locator(".sources-inspector-pane .source-inspector--inline").getByRole("heading", { level: 2 })).toHaveText(expected("nist-800-53").alias);
 });

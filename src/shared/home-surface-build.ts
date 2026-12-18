@@ -21,6 +21,7 @@ type PulseEvent = {
   subject?: { kind: string; id: string; name: string };
   title: string;
   category?: string;
+  topic?: string;
   download?: { href: string; label: string };
   counts?: { previous_records?: number; current_records?: number; added?: number; removed?: number; revised?: number; superseded?: number };
   identity?: { publisher_version?: string; previous_publisher_version?: string };
@@ -39,14 +40,15 @@ const d = (points: readonly Pt[]) => `M${points.map((p) => `${Math.round(p[0])} 
 export function sourceChangeLine(event: PulseEvent, displayName = event.subject?.name): HomeSourceChange | null {
   const subject = event.subject;
   const destination = event.destination;
-  if (!subject || !["publication", "product"].includes(subject.kind) || !destination?.href?.startsWith("#/")) return null;
+  const readerRelationship = Boolean(event.category || event.topic) && subject?.kind === "relationship_set";
+  if (!subject || (!readerRelationship && !["publication", "product"].includes(subject.kind)) || !destination?.href?.startsWith("#/")) return null;
   const c = event.counts || {};
   const name = displayName?.trim() || subject.name;
   // One event, one useful fact. Version changes do not also narrate ingestion
   // counts. Unknown event types do not fall back to pipeline-authored copy.
   let title: string;
   let fact = "";
-  if (event.type === "publisher_posted" || (event as any).category) {
+  if (event.type === "publisher_posted" || (event.category || event.topic)) {
     title = event.title;
   } else if (event.type === "publication_updated" && event.identity?.publisher_version) {
     title = `${name} updated`;
@@ -87,11 +89,14 @@ export function sourceChangeLine(event: PulseEvent, displayName = event.subject?
   };
 }
 
-/** Source changes only, newest change per publication, newest first. */
+/** The reader briefing stays in producer order; legacy audit rows retain publication deduplication. */
 export function homePulse(pulse: PulseArtifact, limit = 2, displayNames: Readonly<Record<string, { alias: string }>> = {}): HomePulse {
   const seen = new Set<string>();
   const newestPerPublication: { event: PulseEvent; line: HomeSourceChange }[] = [];
-  for (const event of [...(pulse.briefing ?? pulse.events)].sort((a, b) => b.timestamp.localeCompare(a.timestamp))) {
+  // Reader briefing already has the producer's date and tie-break order.
+  // Do not drop comparison updates or reorder it independently of Pulse.
+  const ordered = pulse.briefing ?? [...pulse.events].sort((a, b) => b.timestamp.localeCompare(a.timestamp));
+  for (const event of ordered) {
     const line = sourceChangeLine(event, displayNames[event.subject?.id || ""]?.alias);
     if (!line || seen.has(pulse.briefing ? event.id : event.subject!.id)) continue;
     seen.add(pulse.briefing ? event.id : event.subject!.id);

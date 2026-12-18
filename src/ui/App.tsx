@@ -68,6 +68,7 @@ import {
   trackRouteScroll,
   restoreSavedRouteFocus,
   restoreReadyRoutePosition,
+  isRouteRestorationPending,
   nextNavigationKey,
   restoreScrollPosition,
   saveScrollPosition,
@@ -293,8 +294,8 @@ export function App() {
     return () => window.removeEventListener("control-atlas:request-search-index", request);
   }, []);
 
-  const closeOverlays = useCallback((preserveLibraryFilters = false) => {
-    window.dispatchEvent(new CustomEvent(CLOSE_OVERLAYS_EVENT, { detail: { preserveLibraryFilters } }));
+  const closeOverlays = useCallback((preserveWorkspaceFilters = false) => {
+    window.dispatchEvent(new CustomEvent(CLOSE_OVERLAYS_EVENT, { detail: { preserveWorkspaceFilters } }));
     setSearchOverlayOpen(false);
     setHelpOpen(false);
     setGlossaryFocusTermId("");
@@ -667,8 +668,10 @@ export function App() {
     } as Partial<ViewState>);
     const nextLocation = serializeHashLocation(nextState);
     const changesWorkspace = routeTransitionScope(current) !== routeTransitionScope(nextState);
-    closeOverlays(!changesWorkspace && current.view === "search" && nextView === "search" &&
-      Boolean(document.activeElement?.closest(".workspace-filter-sheet")));
+    const preserveWorkspaceFilters = !changesWorkspace && current.view === nextView &&
+      (nextView === "search" || nextView === "commons") &&
+      Boolean(document.activeElement?.closest(".workspace-filter-sheet"));
+    closeOverlays(preserveWorkspaceFilters);
     if (nextLocation === serializeHashLocation(current)) return;
     if (changesWorkspace) {
       // The transition is presentation state. A stale or duplicate visual
@@ -721,6 +724,7 @@ export function App() {
       ? "true"
     : routeBundle?.routeReady &&
         (viewState.view !== "sources" || routeBundle.sourcesReady) &&
+        (viewState.view !== "catalog-detail" || (!routeScopePending && routeBundle.catalogRecordsReady !== false)) &&
         (!requiresFullGraph(viewState) || routeBundle.graphReady || routeBundle.templateDataReady)
       ? "true"
       : routeBundle
@@ -754,13 +758,24 @@ export function App() {
 
   useEffect(() => {
     if (readyState !== "true") return;
+    if ((!canRenderWithoutBundle && routeScopePending) || !isRouteRestorationPending()) return;
+    const observer = new MutationObserver(() => restoreReadyRoute());
     const restoreReadyRoute = () => {
+      if (!isRouteRestorationPending()) { observer.disconnect(); return; }
+      if (viewState.view === "catalog-detail") {
+        const reader = document.querySelector<HTMLElement>("#workspace .catalog-detail-page");
+        if (!reader || reader.dataset.recordsLoading === "true") return;
+      }
       restoreSavedRouteFocus();
       restoreReadyRoutePosition();
+      if (!isRouteRestorationPending()) observer.disconnect();
     };
+    const workspace = document.getElementById("workspace");
+    if (workspace) observer.observe(workspace, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-records-loading", "inert"] });
     window.addEventListener(ROUTE_TRANSITION_END_EVENT, restoreReadyRoute);
     const frame = window.requestAnimationFrame(restoreReadyRoute);
     return () => {
+      observer.disconnect();
       window.removeEventListener(ROUTE_TRANSITION_END_EVENT, restoreReadyRoute);
       window.cancelAnimationFrame(frame);
     };

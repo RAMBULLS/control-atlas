@@ -531,8 +531,13 @@ test("V1 workflow 12 — defining work reflows at mobile, tablet, and desktop wi
     await page.setViewportSize(viewport);
     await open(page, "/#/");
     await expect(page.locator(".site-header:visible .brand-name").last()).toBeVisible();
-    await expect(page.getByRole("search", { name: "Global" })).toBeVisible();
-    await expect(page.getByRole("search", { name: "Search the Library" })).toBeVisible();
+    await expect(page.locator(".site-header").getByRole("button", { name: "Open search", exact: true })).toBeVisible();
+    await expect(page.getByRole("search", { name: "Global" })).toHaveCount(0);
+    const homeSearch = page.getByRole("search", { name: "Search the Library" });
+    await expect(homeSearch).toBeVisible();
+    await expect(homeSearch).toHaveJSProperty("tagName", "FORM");
+    await expect(homeSearch.getByRole("searchbox", { name: "Search Control Atlas" })).toBeVisible();
+    await expect(homeSearch.getByRole("button", { name: "Search", exact: true })).toHaveAttribute("type", "submit");
     const dimensions = await page.evaluate(() => ({
       client: globalThis.document.documentElement.clientWidth,
       scroll: globalThis.document.documentElement.scrollWidth,

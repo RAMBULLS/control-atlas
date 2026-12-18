@@ -40,7 +40,7 @@ for (const width of [320, 390, 1440]) {
       expect(bounds.every(box => box.x >= 0 && box.x + box.width <= width + 1), "every mode stays inside the phone").toBe(true);
       const sizes = await tabList.getByRole("tab").evaluateAll(elements => elements.map(element => ({
         label: element.getAttribute("aria-label"), height: element.getBoundingClientRect().height,
-        minHeight: Number.parseFloat(getComputedStyle(element).minHeight),
+        minHeight: Number.parseFloat(globalThis.getComputedStyle(element).minHeight),
       })));
       expect(sizes.every(size => roundCssPixels(size.height) >= 44), "mode target heights: " + JSON.stringify(sizes)).toBe(true);
       expect(sizes.every(size => size.minHeight >= 44), "mode CSS minimum: " + JSON.stringify(sizes)).toBe(true);

@@ -49,6 +49,18 @@ export function CatalogDetailPage(props: {
   const { bundle, state, onNavigate, onOpenNode } = props;
   const [queryDraft, setQueryDraft] = useState(state.query);
   const [submittedQuery, setSubmittedQuery] = useState<string | null>(null);
+  const [recordsLayoutSettled, setRecordsLayoutSettled] = useState(bundle.catalogRecordsReady !== false);
+  useLayoutEffect(() => {
+    if (bundle.catalogRecordsReady === false) {
+      setRecordsLayoutSettled(false);
+      return;
+    }
+    let settledFrame = 0;
+    const frame = requestAnimationFrame(() => {
+      settledFrame = requestAnimationFrame(() => setRecordsLayoutSettled(true));
+    });
+    return () => { cancelAnimationFrame(frame); cancelAnimationFrame(settledFrame); };
+  }, [bundle.catalogRecordsReady]);
   const awaitingQuery = submittedQuery !== null && submittedQuery !== state.query;
   useLayoutEffect(() => {
     setQueryDraft(state.query);
@@ -226,7 +238,7 @@ export function CatalogDetailPage(props: {
     : undefined;
 
   return (
-    <section className="catalog-detail-page" data-records-loading={bundle.catalogRecordsReady === false ? "true" : undefined} data-visual-identity="publisher-research-library">
+    <section className="catalog-detail-page" data-records-loading={!recordsLayoutSettled ? "true" : undefined} data-visual-identity="publisher-research-library">
       {benchmark ? <AppLink
         className="back-link"
         onNavigate={onNavigate}

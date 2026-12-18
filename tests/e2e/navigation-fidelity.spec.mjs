@@ -3,6 +3,7 @@ import {
   attachPageDiagnostics,
   dismissOnboarding,
   gotoApp,
+  roundCssPixels,
   waitForAppReady,
 } from './support.mjs';
 
@@ -444,6 +445,7 @@ test('one route restoration owner preserves a full-document reload without nativ
   await page.evaluate(() => globalThis.scrollTo({ top: 600, behavior: 'instant' }));
   const before = await page.evaluate(() => globalThis.scrollY);
   expect(before).toBeGreaterThan(100);
+  await expect.poll(() => page.evaluate(() => globalThis.history.state?.caScrollY)).toBe(before);
   await page.reload();
   await waitForAppReady(page);
   await expect.poll(() => page.evaluate(() => globalThis.scrollY)).toBeCloseTo(before, -1);
@@ -505,3 +507,49 @@ test('ordinary reader content keeps its visible position when related resources 
     expect(await clause.evaluate(element => element.getBoundingClientRect().top)).toBeCloseTo(before, 0);
   } finally { release(); }
 });
+
+for (const width of [320, 390]) {
+  test(`Resources filter slider and advanced actions share one panel at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await gotoApp(page, '/#/resources');
+    await waitForAppReady(page);
+    await dismissOnboarding(page);
+    const slider = page.getByRole('button', { name: 'Filters', exact: true });
+    await expect(slider).toBeVisible();
+    const bounds = await slider.evaluate(element => {
+      const { width, height } = element.getBoundingClientRect();
+      const style = globalThis.getComputedStyle(element);
+      return { width, height, cssWidth: Number.parseFloat(style.width), minHeight: Number.parseFloat(style.minHeight) };
+    });
+    expect(roundCssPixels(bounds.width), JSON.stringify(bounds)).toBeGreaterThanOrEqual(44);
+    expect(roundCssPixels(bounds.height), JSON.stringify(bounds)).toBeGreaterThanOrEqual(44);
+    expect(bounds.cssWidth).toBeGreaterThanOrEqual(44);
+    expect(bounds.minHeight).toBeGreaterThanOrEqual(44);
+    await slider.click();
+    const filters = page.getByRole('dialog', { name: 'Resource filters', exact: true });
+    await expect(page.getByRole('dialog')).toHaveCount(1);
+    await filters.locator('summary').filter({ hasText: /^Type/ }).click();
+    const tool = filters.getByRole('checkbox', { name: 'Tool', exact: true });
+    await tool.check();
+    await expect(page).toHaveURL(/resourceType=tool/);
+    await expect(filters).toBeVisible();
+    await expect(tool).toBeChecked();
+    await expect(page.getByRole('dialog')).toHaveCount(1);
+    await filters.getByRole('button', { name: 'Show results', exact: true }).click();
+    await expect(filters).toHaveCount(0);
+    await expect(slider).toBeFocused();
+    const advanced = page.locator('details.workspace-advanced-controls');
+    await advanced.locator(':scope > summary').click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await advanced.getByRole('combobox', { name: 'Sort Resource results', exact: true }).selectOption('checked');
+    await expect(page).toHaveURL(/sort=checked/);
+    await advanced.getByRole('button', { name: 'Compare resources', exact: true }).click();
+    const tray = page.getByRole('region', { name: 'Resource comparison selection' });
+    await expect(tray).toContainText('0 selected');
+    await expect(page.locator('.workspace-result-select input').first()).toBeVisible();
+    await tray.getByRole('button', { name: 'Cancel comparison', exact: true }).click();
+    await expect(tray).toHaveCount(0);
+    await expect(page).toHaveURL(/resourceType=tool/);
+    expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth - globalThis.document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+  });
+}

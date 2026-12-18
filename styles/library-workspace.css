@@ -719,6 +719,7 @@ body #app .workspace-result-row:hover {
 }
 
 #app .workspace-template .workspace-filter-button {
+  margin: 0;
   width: 44px;
   min-height: 44px;
   padding: 0;

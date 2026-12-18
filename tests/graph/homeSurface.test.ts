@@ -140,3 +140,19 @@ test("map engraving keeps natural interactive names without changing the geograp
   assert.equal(homeAreaLabel(["COMPLIANCE"]), "Compliance");
   assert.equal(homeAreaLabel(["THREATS &", "DEFENSE"]), "Threats & Defense");
 });
+
+test("Home and Pulse retain the same reader briefing order including evidenced comparison updates", () => {
+  const comparison = event({ id: "comparison", type: "relationships_changed", date: "2026-12-03", timestamp: "2026-12-03T00:00:00Z",
+    category: "NIST", topic: "Guidance", title: "Fixture crosswalk connections updated in Atlas",
+    subject: { kind: "relationship_set", id: "fixture-map", name: "Fixture comparison" },
+    destination: { label: "Compare frameworks", view: "matrix", patch: { source: "nist-800-171", target: "nist-800-53" }, href: "#/compare?source=nist-800-171&target=nist-800-53" } });
+  const posting = event({ id: "posting", type: "publisher_posted", date: "2026-11-30", timestamp: "2026-11-30T00:00:00Z", category: "Databases", title: "Fixture posting" });
+  const briefing = [comparison, posting];
+  const home = homePulse({ events: [], briefing });
+  assert.deepEqual(home.changes.map(line => line.id), briefing.map(item => item.id));
+  assert.deepEqual(home.changes.map(line => line.date), briefing.map(item => item.date));
+  assert.deepEqual(home.changes.map(line => line.title), briefing.map(item => item.title));
+  assert.equal(home.changes[0].href, comparison.destination.href);
+  assert.equal(home.changes[0].view, "matrix");
+  assert.equal(home.recent!.date, "2026-12-03");
+});

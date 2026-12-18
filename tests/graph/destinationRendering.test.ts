@@ -160,6 +160,11 @@ test("WorkspaceTemplate renders one shared Library heading and keeps the search 
   assert.equal(root.querySelector('#test-library-results')!.getAttribute("tabindex"), "-1");
   assert.match(root.querySelector('#test-library-results')!.textContent, /MySQL requirements/);
   assert.ok(root.querySelector('aside[aria-label="Library filters"]'));
+  const filters = root.querySelectorAll('form[role="search"] button.workspace-mobile-filter-button.workspace-filter-button');
+  assert.equal(filters.length, 1);
+  assert.equal(filters[0].getAttribute("aria-label"), "Filters");
+  assert.equal(filters[0].getAttribute("aria-expanded"), "false");
+  assert.equal(filters[0].getAttribute("type"), "button");
 });
 
 
@@ -343,6 +348,7 @@ test("WorkspaceTemplate puts direct browsing before optional controls without re
     const markup = root.toString();
     assert.equal(root.querySelectorAll("h1").length, 1);
     assert.equal(root.querySelectorAll(".workspace-facet-rail").length, 0);
+    assert.equal(root.querySelectorAll('form[role="search"] button.workspace-mobile-filter-button[aria-label="Filters"]').length, 1);
     assert.ok(root.querySelector('form[role="search"] button[aria-label="Filters"]'), "advanced filters remain reachable beside search before a query");
     assert.ok(markup.indexOf('role="search"') < markup.indexOf('id="direct-categories"'));
     assert.ok(markup.indexOf('id="direct-categories"') < markup.indexOf('id="direct-results"'));

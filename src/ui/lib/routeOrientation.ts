@@ -11,6 +11,10 @@
 
 import { getNavigationKey, routeRestoration, routeScrollPositions as scrollPositions, routeReturnFocusTargets as returnFocusTargets } from "./homeDisclosure";
 export { beginRouteRestoration, getNavigationKey, nextNavigationKey, saveScrollPosition } from "./homeDisclosure";
+export function isRouteRestorationPending(): boolean {
+  return routeRestoration.key === getNavigationKey() && !routeRestoration.interrupted;
+}
+
 /** Keep Forward positions as the reader scrolls, without replacing an async Back target. */
 export function trackRouteScroll(): () => void {
   const remember = () => {
@@ -61,6 +65,10 @@ export function restoreReadyRoutePosition(): void {
   const key = getNavigationKey();
   if (routeRestoration.key !== key || routeRestoration.interrupted || returnFocusTargets.has(key)) return;
   const y = scrollPositions.get(key);
+  // Keep intent when an asynchronous page has not grown to its saved position.
+  // Trusted input still cancels this before a later content commit can move it.
+  const available = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  if (y !== undefined && y > available + 1) return;
   if (y !== undefined) window.scrollTo({ top: y, behavior: "instant" });
   routeRestoration.key = null;
   routeRestoration.removeListeners();

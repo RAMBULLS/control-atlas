@@ -1,3 +1,4 @@
+import { pulseEventTopic } from "../../src/shared/pulse-topics.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 import React from "react";
@@ -79,7 +80,7 @@ test("PulseBriefingView retains older categories and expands history through a n
     category: i === 44 ? 'Older category' : 'Databases' }));
   const first = render({}, { schema_version: '1.0', briefing: rows });
   assert.equal(first.querySelectorAll('h3').length, 40);
-  assert.ok(first.querySelectorAll('nav[aria-label="Pulse categories"] a').some(link => link.textContent === 'Older category'));
+  assert.ok(first.querySelectorAll('nav[aria-label="Pulse categories"] a').some(link => link.textContent === 'Guidance'));
   const earlier = first.querySelector('nav[aria-label="Pulse history"] a')!;
   assert.equal(earlier.textContent, 'Show earlier updates');
   assert.equal(earlier.getAttribute('href'), '#/pulse?page=2');
@@ -89,4 +90,27 @@ test("PulseBriefingView retains older categories and expands history through a n
   const older = render({ category: 'Older category' }, { schema_version: '1.0', briefing: rows });
   assert.equal(older.querySelector('h3')!.textContent, 'Posting 44');
   assert.doesNotMatch(older.textContent, /No .* updates in this period/);
+});
+
+test("PulseBriefingView groups the real complete feed without duplicate raw categories or lost legacy scopes", () => {
+  const root = render({}, { schema_version: '1.0', briefing: news });
+  const buttons = root.querySelectorAll('nav[aria-label="Pulse categories"] a');
+  const topics = [...new Set(news.map(pulseEventTopic))].sort();
+  assert.deepEqual(buttons.map(link => link.textContent.trim()), ['All', ...topics]);
+  assert.ok(buttons.length <= 9, 'The actual admitted posting topics fit a compact phone control');
+  assert.equal(root.querySelector('h3')!.textContent, news[0].title);
+  assert.equal(root.querySelector('.pulse-date time')!.getAttribute('datetime'), news[0].date);
+  assert.ok(buttons.every(link => link.querySelector('svg')));
+  for (const category of new Set(news.map((event: any) => event.category))) {
+    const filtered = render({ category }, { schema_version: '1.0', briefing: news, });
+    const expected = topics.includes(category) ? news.filter((event: any) => pulseEventTopic(event) === category)
+      : news.filter((event: any) => event.category === category);
+    assert.equal(filtered.querySelectorAll('h3').length, Math.min(expected.length, 40));
+    assert.deepEqual(filtered.querySelectorAll('h3').map(node => node.textContent), expected.slice(0, 40).map((event: any) => event.title));
+    const selected = filtered.querySelector('nav[aria-label="Pulse categories"] a[aria-current="page"]')!;
+    assert.ok(selected);
+    assert.equal(new URLSearchParams(selected.getAttribute('href')!.split('?')[1]).get('category'), category);
+  }
+  const expanded = render({ page: '999' }, { schema_version: '1.0', briefing: news });
+  assert.equal(expanded.querySelectorAll('h3').length, news.length);
 });

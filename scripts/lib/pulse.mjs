@@ -11,6 +11,7 @@
 // the change log; an entry that does not match the accepted chain is withheld and
 // listed with its reason, so every shown and every withheld item can be audited.
 import { createHash } from 'node:crypto';
+import { pulseTopicFor } from '../../src/shared/pulse-topics.mjs';
 import { CONTENT_DIFF_BASIS, observeRelationshipSet } from './source-change-evidence.mjs';
 
 export const PULSE_SCHEMA_VERSION = '1.0';
@@ -358,7 +359,7 @@ export function pulseBriefing(events, disaManifest = null, benchmarks = [], limi
     found.set(id, {
       id, type: 'publisher_posted', date: day, timestamp: `${day}T00:00:00.000Z`, date_kind: 'posted',
       title: `DISA posted ${name} ${row.kind.toUpperCase()}${row.version ? ` ${row.version}` : ''}`,
-      summary: '', category,
+      summary: '', category, topic: pulseTopicFor(categoryNames, { category }),
       subject: { kind: 'publication', id: catalog, name, publisher: 'DISA' },
       destination: { label: 'Read in Atlas', view: 'catalog-detail', patch: match ? { catalog, family: match.title, edition: match.version, browseAll: 'true' } : { catalog, query: name } },
       download: { href: row.literal_url, label: `${name} ZIP` },
@@ -376,7 +377,7 @@ export function pulseBriefing(events, disaManifest = null, benchmarks = [], limi
       : event.type === 'publication_updated'
         ? `${event.subject.name} ${event.identity.publisher_version} is available in Atlas`
         : `${event.subject.name} connections updated in Atlas`;
-    found.set(event.id, { ...event, title, summary: product ? event.summary : '', category: product ? 'Control Atlas' : event.subject.publisher });
+    found.set(event.id, { ...event, title, summary: product ? event.summary : '', category: product ? 'Control Atlas' : event.subject.publisher, topic: pulseTopicFor([], { product }) });
   }
   const ordered = [...found.values()].sort(byRecency);
   // Retain a route into each kind of news even during a large STIG posting batch.

@@ -6,3 +6,5 @@
 @media(max-width:650px){.pulse-date{grid-template-columns:1fr;gap:12px;padding-block:20px}.pulse-dates{margin-top:16px}}
 
 .pulse-history-navigation a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 0; color: var(--ca-link); }
+
+.pulse-page .category-buttons > a { overflow-wrap: normal; word-break: normal; }

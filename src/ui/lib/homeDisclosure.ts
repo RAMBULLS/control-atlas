@@ -59,6 +59,7 @@ export function nextNavigationKey(): number {
 export function saveScrollPosition(): void {
   const key = getNavigationKey();
   routeScrollPositions.set(key, window.scrollY);
+  persistEntryScrollPosition();
   const active = document.activeElement;
   if (active instanceof HTMLElement && active.matches("[data-route-return-focus][id]")) {
     routeReturnFocusTargets.set(key, { id: active.id });
@@ -107,13 +108,33 @@ export function connectRouteRestoration(): void {
     routeScrollPositions.set(getNavigationKey(), saved);
     beginRouteRestoration();
   }
-  window.addEventListener("pagehide", () => {
-    saveScrollPosition();
-    const state = window.history.state;
-    try {
-      window.history.replaceState({ ...(state && typeof state === "object" ? state : {}), caScrollY: window.scrollY }, "");
-    } catch {
-      // The in-memory route cache still works if history persistence is denied.
-    }
-  });
+  // Persist the first movement and the settled position of each scroll gesture.
+  // Reload can capture its entry before pagehide's history mutation is retained.
+  let scrolling = false;
+  let settleTimer = 0;
+  const settled = () => {
+    scrolling = false;
+    window.clearTimeout(settleTimer);
+    persistEntryScrollPosition();
+  };
+  window.addEventListener("scroll", () => {
+    if (!scrolling) { scrolling = true; persistEntryScrollPosition(); }
+    window.clearTimeout(settleTimer);
+    settleTimer = window.setTimeout(settled, 120);
+  }, { passive: true });
+  window.addEventListener("scrollend", settled, { passive: true });
+  window.addEventListener("pagehide", saveScrollPosition);
+}
+
+function persistEntryScrollPosition(): void {
+  // A temporarily clamped loading shell must never replace the saved reader position.
+  if (routeRestoration.key !== null) return;
+  const y = window.scrollY;
+  const state = window.history.state;
+  if (state?.caScrollY === y) return;
+  try {
+    window.history.replaceState({ ...(state && typeof state === "object" ? state : {}), caScrollY: window.scrollY }, "");
+  } catch {
+    // In-memory restoration still works when entry persistence is denied.
+  }
 }

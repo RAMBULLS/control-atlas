@@ -375,3 +375,34 @@ test("progressive shell route commits reach an already mounted React router", as
   await expect(page).toHaveURL(url => url.hash === '#/atlas?atlasLimb=risk');
   await expect(page.locator('.atl')).toBeVisible();
 });
+
+for (const width of [320, 390, 1440]) {
+  test(`Home and Pulse show the same latest news with compact complete topic filters at ${width}px`, async ({ page }) => {
+    await openHome(page, width);
+    const headlines = await page.locator('.home-briefing li strong').allTextContents();
+    const dates = await page.locator('.home-briefing li time').evaluateAll(elements => elements.map(element => element.getAttribute('datetime')));
+    expect(headlines.length).toBeGreaterThan(0);
+    await page.locator('.home-section-heading a[href="#/pulse"]').click();
+    await waitForAppReady(page);
+    const news = page.locator('.pulse-date li');
+    await expect(news.first().locator('h3')).toHaveText(headlines[0]);
+    await expect(news.first().locator('h3')).toBeInViewport({ ratio: 1 });
+    for (let index = 0; index < headlines.length; index++) {
+      await expect(news.nth(index).locator('h3')).toHaveText(headlines[index]);
+      await expect(news.nth(index).locator('xpath=ancestor::section[1]').locator('time')).toHaveAttribute('datetime', dates[index]);
+    }
+    const topics = page.getByRole('navigation', { name: 'Pulse categories', exact: true }).getByRole('link');
+    const labels = (await topics.allTextContents()).map(text => text.trim());
+    expect(labels.length).toBeLessThanOrEqual(10);
+    expect(labels.length).toBe(new Set(labels).size);
+    expect(labels).not.toContain('Operating System');
+    expect(labels).not.toContain('Operating Systems');
+    expect(labels).not.toContain('Network/Perimeter/Wireless');
+    expect(labels.some(label => /DoD Cloud|Network Infrastructure/.test(label))).toBe(false);
+    await expect(topics.first()).toHaveAttribute('aria-current', 'page');
+    for (const topic of await topics.all()) await expect(topic).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth - globalThis.document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+    await page.goBack();
+    await expect(page.locator('.home-briefing li strong')).toHaveText(headlines);
+  });
+}

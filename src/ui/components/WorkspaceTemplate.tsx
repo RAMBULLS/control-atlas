@@ -257,7 +257,7 @@ export function WorkspaceTemplate(props: {
 
   useEffect(() => {
     const closeFilters = (event: Event) => {
-      if (event instanceof CustomEvent && event.detail?.preserveLibraryFilters) return;
+      if (event instanceof CustomEvent && event.detail?.preserveWorkspaceFilters) return;
       setFiltersOpen(false);
     };
     window.addEventListener(CLOSE_OVERLAYS_EVENT, closeFilters);
@@ -269,10 +269,27 @@ export function WorkspaceTemplate(props: {
     props.onSearch();
   };
 
+  const filterTrigger = (
+    <Dialog.Trigger asChild>
+      <button aria-label="Filters" title="Filters" className="button button--secondary workspace-mobile-filter-button workspace-filter-button" type="button">
+        <IconAdjustmentsHorizontal aria-hidden="true" size={18} />
+      </button>
+    </Dialog.Trigger>
+  );
+
   const filterPortal = (
     <Dialog.Portal>
       <Dialog.Overlay className="workspace-filter-overlay" />
-      <Dialog.Content className="workspace-filter-sheet">
+      <Dialog.Content className="workspace-filter-sheet" onEscapeKeyDown={(event) => {
+        const active = document.activeElement;
+        const facet = active instanceof Element ? active.closest<HTMLDetailsElement>("details.workspace-facet-group[open]") : null;
+        if (!facet) return;
+        // Radix owns Escape at the document boundary before React bubbling.
+        // Close only the engaged nested facet on the first press.
+        event.preventDefault();
+        facet.open = false;
+        facet.querySelector<HTMLElement>(":scope > summary")?.focus();
+      }}>
         <header>
           <div>
             <p className="eyebrow">{props.title}</p>
@@ -313,11 +330,7 @@ export function WorkspaceTemplate(props: {
         </button>
       ) : null}
       <button className="workspace-search__submit" type="submit">Search</button>
-      <Dialog.Trigger asChild>
-        <button aria-label="Filters" title="Filters" className="button button--secondary workspace-filter-button" type="button">
-          <IconAdjustmentsHorizontal aria-hidden="true" size={18} />
-        </button>
-      </Dialog.Trigger>
+      {filterTrigger}
     </form>
   );
 

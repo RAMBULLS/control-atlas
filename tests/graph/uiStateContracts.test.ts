@@ -3,6 +3,8 @@ import test from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { parse } from "node-html-parser";
+import { isRouteRestorationPending } from "../../src/ui/lib/routeOrientation";
+import { routeRestoration } from "../../src/ui/lib/homeDisclosure";
 
 import {
   UI_WORKFLOW_STATES,
@@ -20,6 +22,34 @@ import {
   SourceProvenanceSummary,
   stepEyebrow,
 } from "../../src/ui/lib/pagePrimitives";
+
+test("a departing ready observer cannot consume the next history entry restoration", () => {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, "window");
+  const previous = { ...routeRestoration };
+  let key = 41;
+  Object.defineProperty(globalThis, "window", {
+    configurable: true, value: { history: { get state() { return { caNavKey: key }; } } },
+  });
+  try {
+    routeRestoration.key = 41;
+    routeRestoration.interrupted = false;
+    assert.equal(isRouteRestorationPending(41), true);
+    key = 42;
+    routeRestoration.key = 42;
+    assert.equal(isRouteRestorationPending(41), false);
+    assert.equal(isRouteRestorationPending(42), true);
+    assert.equal(isRouteRestorationPending(), true);
+    routeRestoration.interrupted = true;
+    assert.equal(isRouteRestorationPending(42), false);
+    routeRestoration.interrupted = false;
+    routeRestoration.key = null;
+    assert.equal(isRouteRestorationPending(42), false);
+  } finally {
+    Object.assign(routeRestoration, previous);
+    if (descriptor) Object.defineProperty(globalThis, "window", descriptor);
+    else Reflect.deleteProperty(globalThis, "window");
+  }
+});
 
 test("repeated select labels have separate descriptions and keep their native required state", () => {
   const choice = { value: "", options: [{ value: "ALL", label: "All controls" }], onChange: () => {} };

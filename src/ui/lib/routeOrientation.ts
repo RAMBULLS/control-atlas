@@ -11,8 +11,9 @@
 
 import { getNavigationKey, routeRestoration, routeScrollPositions as scrollPositions, routeReturnFocusTargets as returnFocusTargets } from "./homeDisclosure";
 export { beginRouteRestoration, getNavigationKey, nextNavigationKey, saveScrollPosition } from "./homeDisclosure";
-export function isRouteRestorationPending(): boolean {
-  return routeRestoration.key === getNavigationKey() && !routeRestoration.interrupted;
+export function isRouteRestorationPending(expectedKey = getNavigationKey()): boolean {
+  return getNavigationKey() === expectedKey &&
+    routeRestoration.key === expectedKey && !routeRestoration.interrupted;
 }
 
 /** Keep Forward positions as the reader scrolls, without replacing an async Back target. */

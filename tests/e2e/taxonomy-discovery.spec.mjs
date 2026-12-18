@@ -359,8 +359,11 @@ test("record footer keeps navigation and attribution in a compact desktop layout
   const links = footer.getByRole("navigation", { name: "Footer navigation" }).getByRole("link");
   await expect(links).toHaveCount(10);
   for (const name of ["Home", "Atlas", "Library", "Compare", "Resources", "Pulse", "Templates", "Guides", "Sources", "About"]) await expect(links.filter({ hasText: new RegExp("^" + name + "$") })).toHaveCount(1);
-  const first = await links.nth(0).boundingBox();
-  const second = await links.nth(1).boundingBox();
+  // Compare one rendered frame, rather than positions separated by deferred content arrival.
+  const [first, second] = await links.evaluateAll(elements => elements.slice(0, 2).map(element => {
+    const bounds = element.getBoundingClientRect();
+    return { y: bounds.y, height: bounds.height };
+  }));
   expect(first.y).toBe(second.y);
   expect(first.height).toBeGreaterThanOrEqual(44);
   expect((await footer.boundingBox()).height).toBeLessThan(500);

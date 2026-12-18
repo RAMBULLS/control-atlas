@@ -184,7 +184,7 @@
     },
     {
       "path": "src/ui/App.tsx",
-      "content_sha256": "c55cb13a36c1e2504f27afd7fdc738f3dde2c8a90eb3fdb975e82d06536f06fd",
+      "content_sha256": "3d9ad96df262497443dd4982e1b009e9102c75c692c7c1880b3cbf99f63b2e5f",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_committed_controls_release_inert_before_deferred_heading_focus"
       ]
@@ -275,9 +275,9 @@
     },
     {
       "path": "src/ui/lib/routeOrientation.ts",
-      "content_sha256": "6d570f166d0e9fbd7ec5c5d9c4c6211edff1645d0f890fcc69c7b3d96b1df08e",
+      "content_sha256": "aa944fe4f79e79cc6e11f2b031d39521bae64de1e5f2fd201858aa791b260857",
       "cases": [
-        "tests/test_sprint_entrypoints.py::test_routes_preserve_scope_and_human_control_of_arrival"
+        "tests/graph/uiStateContracts.test.ts::a departing ready observer cannot consume the next history entry restoration"
       ]
     },
     {

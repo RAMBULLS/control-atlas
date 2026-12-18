@@ -767,16 +767,26 @@ export function App() {
   useEffect(() => {
     if (readyState !== "true") return;
     if ((!canRenderWithoutBundle && routeScopePending) || !isRouteRestorationPending()) return;
+    const restorationKey = getNavigationKey();
+    const restorationRoute = serializeHashLocation(viewState);
+    const ownsRestoration = () => {
+      const current = readHashLocation();
+      return isRouteRestorationPending(restorationKey) &&
+        serializeHashLocation(parseHashLocation(current.pathname, current.search)) === restorationRoute;
+    };
+    // A location update can precede viewState's commit. Never let that old
+    // ready layout, or its still-attached transition listener, consume a new entry.
+    if (!ownsRestoration()) return;
     const observer = new MutationObserver(() => restoreReadyRoute());
     const restoreReadyRoute = () => {
-      if (!isRouteRestorationPending()) { observer.disconnect(); return; }
+      if (!ownsRestoration()) { observer.disconnect(); return; }
       if (viewState.view === "catalog-detail") {
         const reader = document.querySelector<HTMLElement>("#workspace .catalog-detail-page");
         if (!reader || reader.dataset.recordsLoading === "true") return;
       }
       restoreSavedRouteFocus();
       restoreReadyRoutePosition();
-      if (!isRouteRestorationPending()) observer.disconnect();
+      if (!ownsRestoration()) observer.disconnect();
     };
     const workspace = document.getElementById("workspace");
     if (workspace) observer.observe(workspace, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-records-loading", "inert"] });

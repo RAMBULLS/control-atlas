@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { IconShieldCheck, IconAdjustments, IconLayersIntersect, IconEye, IconRadar, IconCompass, IconLock, IconBooks, IconApps, IconPlayerPause, IconPlayerPlay } from "@tabler/icons-react";
-import { LIBRARY_COLLECTIONS, packEntranceTerms } from "../../shared/library-entrance.mjs";
+import { LIBRARY_COLLECTIONS, packEntranceTerms, libraryEntranceDestination } from "../../shared/library-entrance.mjs";
 import { CategoryButtons } from "./CategoryButtons";
 import type { ViewState } from "../lib/viewState";
 import { AppLink, type AppNavigate } from "./AppLink";
@@ -126,7 +126,9 @@ export function LibraryEntrance({ catalogs, projection, category, hidden, state,
         <g className="library-field-points"><circle cx="125" cy="232" r="2" /><circle cx="320" cy="74" r="2" /><circle cx="560" cy="180" r="2.5" /><circle cx="790" cy="92" r="2" /><circle cx="1010" cy="210" r="2" /></g>
         <path className="library-orbit-warm" d="M75 205Q140 152 235 123" /></svg>
       <p className="visually-hidden">Terms open Library content. The lines are decorative and do not represent mappings.</p>
-      {terms.map((term: any, i: number) => <AppLink
+      {terms.map((term: any, i: number) => {
+        const destination = libraryEntranceDestination(term, catalogs);
+        return <AppLink
         key={term.identity}
         id={'library-term-' + encodeURIComponent(term.identity)}
         data-route-return-focus
@@ -144,9 +146,9 @@ export function LibraryEntrance({ catalogs, projection, category, hidden, state,
         aria-label={term.context}
         title={term.context}
         onNavigate={onNavigate}
-        view={term.view}
-        patch={term.patch}
-        style={{ left: term.x, top: term.y, width: term.w, height: term.h, '--term-size': term.fontSize + 'px', '--term-delay': (i * -1.7) + 's', '--term-period': (12 + i % 6 * 1.4) + 's', '--term-tone': termTone(term), '--term-family': term.category === 'item' ? 'var(--ca-font-mono)' : 'var(--ca-font-display)' } as CSSProperties}><span className="library-star-drift"><span className="library-star-name">{term.label}</span></span></AppLink>)}
+        view={destination.view}
+        patch={destination.patch}
+        style={{ left: term.x, top: term.y, width: term.w, height: term.h, '--term-size': term.fontSize + 'px', '--term-delay': (i * -1.7) + 's', '--term-period': (12 + i % 6 * 1.4) + 's', '--term-tone': termTone(term), '--term-family': term.category === 'item' ? 'var(--ca-font-mono)' : 'var(--ca-font-display)' } as CSSProperties}><span className="library-star-drift"><span className="library-star-name">{term.label}</span></span></AppLink>; })}
       <button
         className="library-motion-control"
         type="button"

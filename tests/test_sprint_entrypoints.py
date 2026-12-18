@@ -502,6 +502,17 @@ class FullSweepReaderIntegration(unittest.TestCase):
         self.assertIn('aria-label="Result kinds"', page)
         self.assertIn('aria-label="Matching publications"', page)
 
+    def test_library_family_links_consume_exact_destinations_and_the_existing_page_scopes_all_catalogs(self):
+        component = source("src/ui/components/LibraryEntrance.tsx")
+        self.assertIn('libraryEntranceDestination(term, catalogs)', component)
+        self.assertIn('view={destination.view}', component)
+        self.assertIn('patch={destination.patch}', component)
+        page = source("src/ui/pages/CatalogDetailPage.tsx")
+        self.assertIn('(!state.family || record.metadata?.family === state.family)', page)
+        loader = source("src/ui/lib/runtimeLoader.ts")
+        self.assertIn('(group) => group.name === plan.catalogFamily', loader)
+        self.assertIn('catalog-records/${selectedPublishedGroup.path}', loader)
+
     def test_constellation_motion_uses_stationary_targets_and_locks_only_engaged_labels(self):
         styles = source("styles/library-entrance.css")
         component = source("src/ui/components/LibraryEntrance.tsx")

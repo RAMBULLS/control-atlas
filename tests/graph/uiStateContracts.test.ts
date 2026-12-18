@@ -3,6 +3,8 @@ import test from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { parse } from "node-html-parser";
+import { AppLink, appHref } from "../../src/ui/components/AppLink";
+import { buildLibraryEntrance, libraryEntranceDestination } from "../../src/shared/library-entrance.mjs";
 import { LibraryEntrance } from "../../src/ui/components/LibraryEntrance";
 import { normalizeViewState } from "../../src/ui/lib/viewState";
 import { JourneyCard } from "../../src/ui/components/atlas-territory/JourneyPanels";
@@ -188,6 +190,29 @@ test("LibraryEntrance renders a safe static first frame and decorative trace wit
   assert.ok(field.querySelector(".library-passing-trace"));
   assert.match(field.textContent, /decorative and do not represent mappings/);
   assert.ok(field.querySelector(".library-motion-control")!.hasAttribute("disabled"));
+});
+
+test("fresh and cached family terms render the actual exact catalog route without a free-text query", () => {
+  const family = "Apple iOS/iPadOS 27 Security Technical Implementation Guide";
+  const catalogs = [{ id: "disa-stig", name: "DISA STIG" }];
+  const term = buildLibraryEntrance([{ id: "disa-stig:V-288302", item_id: "V-288302", catalog_id: "disa-stig", control_family: family }], catalogs).terms.find(entry => entry.category === "family")!;
+  for (const entry of [term, { ...term, view: "search", patch: { query: family, filter: "disa-stig" } }]) {
+    const destination = libraryEntranceDestination(entry, catalogs);
+    const root = parse(renderToStaticMarkup(React.createElement(AppLink, { ...destination, onNavigate: () => {}, children: entry.label })));
+    const href = root.querySelector("a")!.getAttribute("href")!;
+    assert.equal(href.split("?")[0], "#/library/publication/disa-stig");
+    const query = new URLSearchParams(href.split("?")[1]);
+    assert.equal(query.get("family"), family);
+    assert.equal(query.get("browseAll"), "true");
+    assert.equal(query.has("q"), false);
+    assert.equal(query.has("filter"), false);
+    assert.equal(entry.identity, "family:disa-stig:" + family);
+  }
+  // The existing benchmark UI carries its search only as the serialized return hint.
+  const benchmarkHref = appHref("catalog-detail", { ...term.patch, benchmarkQuery: "Apple iOS/iPadOS 27" });
+  const benchmarkParams = new URLSearchParams(benchmarkHref.split("?")[1]);
+  assert.equal(benchmarkParams.has("q"), false);
+  assert.equal(benchmarkParams.get("benchmarkQ"), "Apple iOS/iPadOS 27");
 });
 
 test("repeated select labels have separate descriptions and keep their native required state", () => {

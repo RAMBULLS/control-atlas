@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { buildLibraryEntrance, selectEntranceTerms, libraryEntranceDocuments, entranceCapacity } from "../src/shared/library-entrance.mjs";
+import { readFileSync } from "node:fs";
+import { buildLibraryEntrance, libraryEntranceDestination, selectEntranceTerms, libraryEntranceDocuments, entranceCapacity } from "../src/shared/library-entrance.mjs";
 
 const catalogs = [{ id: "a", name: "Framework A" }, { id: "b", name: "Assessment procedures" }];
 const record = (id, catalog = "a") => ({ id: catalog + ":" + id, item_id: id, catalog_id: catalog,
@@ -159,4 +160,40 @@ test('wrapping titles reserve natural word-fit lines and the full vertical orbit
     assert.ok(term.x>=0&&term.x+term.w<=width);
     assert.ok(term.y>=0&&term.y+term.h<=302);
   }
+});
+
+
+test('real Apple 27 family terms use exact publication scope despite version digits in older IDs', () => {
+  const family='Apple iOS/iPadOS 27 Security Technical Implementation Guide';
+  const records=JSON.parse(readFileSync('data/stig-rules.json','utf8')).records;
+  const rows=records.filter(r=>r.metadata?.benchmark_title===family||['V-250927','V-250969'].includes(r.id));
+  const documents=rows.map(r=>({id:'disa-stig:'+r.id,item_id:r.id,catalog_id:'disa-stig',title:r.title,control_family:r.metadata.benchmark_title,official_text_preview:r.stig_id+' - '+r.description}));
+  const known=[{id:'disa-stig',name:'DISA STIG'}];
+  const term=buildLibraryEntrance(documents,known).terms.find(t=>t.identity==='family:disa-stig:'+family);
+  assert.equal(term.count,89);
+  assert.deepEqual({view:term.view,patch:term.patch},{view:'catalog-detail',patch:{catalog:'disa-stig',family,browseAll:'true'}});
+  // These real older records contain the version digits in different identifiers.
+  assert.ok(documents.find(row=>row.id==='disa-stig:V-250927').item_id.includes('27'));
+  assert.ok(documents.find(row=>row.id==='disa-stig:V-250969').official_text_preview.startsWith('AIOS-15-012700 -'));
+  const exact=documents.filter(row=>row.catalog_id===term.patch.catalog&&row.control_family===term.patch.family);
+  assert.equal(exact.length,89);
+  assert.equal(exact[0].id,'disa-stig:V-288302');
+  assert.ok(exact.every(row=>!['disa-stig:V-250927','disa-stig:V-250969'].includes(row.id)));
+  const legacy={...term,view:'search',patch:{query:family,filter:'disa-stig'}};
+  assert.deepEqual(libraryEntranceDestination(legacy,known),{view:term.view,patch:term.patch});
+});
+
+test('cached family destinations keep catalog namesakes exact and leave unrelated or unavailable scopes alone', () => {
+  const known=[{id:'nist-800-53'},{id:'nist-800-53a'},{id:'disa-srg'}];
+  for(const catalog of known){
+    const family=catalog.id==='disa-srg'?'General Application (GAPP) Security Requirements Guide':'Access Control';
+    const legacy={identity:'family:'+catalog.id+':'+family,category:'family',view:'search',patch:{query:family,filter:catalog.id}};
+    assert.deepEqual(libraryEntranceDestination(legacy,known),{view:'catalog-detail',patch:{catalog:catalog.id,family,browseAll:'true'}});
+  }
+  for(const term of [
+    {identity:'family:unavailable:Access',category:'family',view:'search',patch:{filter:'unavailable',query:'Access'}},
+    {identity:'family:broken',category:'family',view:'search',patch:{query:'Keep this'}},
+    {identity:'item:nist-800-53:AC-2',category:'item',view:'library-detail',patch:{node:'nist-800-53:AC-2'}},
+    {identity:'topic:technology:mysql',category:'technology',view:'search',patch:{tags:['technology:mysql']}},
+  ]) assert.deepEqual(libraryEntranceDestination(term,known),{view:term.view,patch:term.patch});
 });

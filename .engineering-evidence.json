@@ -149,10 +149,10 @@
     },
     {
       "path": "src/shared/library-entrance.mjs",
-      "content_sha256": "c276b29897e29e154a0540dc5cf28981a2e454431405a0d598271dad67688756",
+      "content_sha256": "8725d49e1e66aff7139e3e57f132a59c38cf864ab9518618dce94105ae0ce971",
       "cases": [
-        "tests/library-entrance.test.mjs::wrapping titles reserve natural word-fit lines and the full vertical orbit clearance",
-        "tests/library-entrance.test.mjs::full transport and eligible pool retain every qualified ID beyond the former cap"
+        "tests/library-entrance.test.mjs::real Apple 27 family terms use exact publication scope despite version digits in older IDs",
+        "tests/library-entrance.test.mjs::cached family destinations keep catalog namesakes exact and leave unrelated or unavailable scopes alone"
       ]
     },
     {
@@ -199,9 +199,11 @@
     },
     {
       "path": "src/ui/components/LibraryEntrance.tsx",
-      "content_sha256": "83d1c094dc59589a054c2d3f64c6e6b41fe160078cc132dc6f449a5e372bd16e",
+      "content_sha256": "19f738eaad39b8bfe495ecd14c38c150d34503a4e25e798d835773e77efaca8a",
       "cases": [
-        "tests/graph/uiStateContracts.test.ts::LibraryEntrance renders a safe static first frame and decorative trace without claiming mappings"
+        "tests/graph/uiStateContracts.test.ts::LibraryEntrance renders a safe static first frame and decorative trace without claiming mappings",
+        "tests/graph/uiStateContracts.test.ts::fresh and cached family terms render the actual exact catalog route without a free-text query",
+        "tests/test_sprint_entrypoints.py::test_library_family_links_consume_exact_destinations_and_the_existing_page_scopes_all_catalogs"
       ]
     },
     {

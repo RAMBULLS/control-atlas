@@ -185,8 +185,10 @@ async function openTools(page) {
 }
 
 const mappingsIn = async (page) => {
-  const text = await page.locator(".compare-mapping-total").innerText();
-  return Number((text.match(/^([\d,]+)/) || [])[1].replace(/,/g, ""));
+  const text = (await page.locator(".compare-mapping-total").textContent()).trim();
+  const match = text.match(/^([\d,]+)(?: of [\d,]+)? references/);
+  expect(match, "the complete reference total is present even when optional tools are closed").not.toBeNull();
+  return Number(match[1].replace(/,/g, ""));
 };
 
 const layout = (page) => page.evaluate(() => {
@@ -292,10 +294,14 @@ test("every record shows all of its targets with no reveal click", async ({ page
   const rows = page.locator(ROWS);
   const counts = await rows.evaluateAll((trs) => trs.map((tr) => ({
     shown: tr.querySelectorAll(".target-mapping-item").length,
-    total: Number(tr.querySelector(".mapping-row-details > summary").textContent.match(/for ([\d,]+) mapping/)[1].replace(/,/g, "")),
+    total: Number((tr.querySelector(".mapping-row-details > summary")?.textContent.match(/for ([\d,]+) mapping/) || [0, "0"])[1].replace(/,/g, "")),
+    unmapped: tr.textContent.includes("No documented reference in this crosswalk."),
   })));
   expect(counts.some((row) => row.total > 5), "the page includes a one-to-many record").toBe(true);
-  for (const row of counts) expect(row.shown).toBe(row.total);
+  for (const row of counts) {
+    expect(row.shown).toBe(row.total);
+    if (row.total === 0) expect(row.unmapped, "a source without references has an explicit explanation").toBe(true);
+  }
 });
 
 // One DISA CCI maps to thousands of STIG rules. Such a record keeps every
@@ -311,7 +317,7 @@ test("an extreme one-to-many record shows its true total in a bounded window, no
     if (request.url().includes("/compare-data/disa-cci--disa-stig-")) pairRequests.push(request.url());
   });
   await open(page, DENSE);
-  await expect(page.locator(".compare-mapping-total")).toContainText(`${pair.edge_count.toLocaleString()} published mappings`);
+  await expect(page.locator(".compare-mapping-total")).toContainText(`${pair.edge_count.toLocaleString()} references`);
   expect(pairRequests.length).toBe(index.chunks.length + 1);
   expect(new Set(pairRequests).size).toBe(pairRequests.length);
   expect(Math.max(...index.chunks.map((chunk) => chunk.bytes))).toBeLessThanOrEqual(512 * 1024);
@@ -430,6 +436,7 @@ test("dense mapping evidence stays bounded and reaches the same final target by 
 test("filtering, the taxonomy disclosure and pagination work by keyboard and keep counts honest", async ({ page }) => {
   test.setTimeout(120_000);
   await open(page, PAIR);
+  await openTools(page);
   const trigger = page.getByRole("button", { name: /Related tags/ });
   await trigger.focus();
   await page.keyboard.press("Enter");
@@ -462,7 +469,8 @@ test("an empty search is truthful and recoverable, and back returns to the resul
   await page.getByRole("button", { name: "Clear search" }).click();
   await expect(page.locator(ROWS).first()).toBeVisible();
 
-  await page.getByRole("button", { name: "Compare with another" }).click();
+  // The always-visible pair chooser replaces the retired result-header action.
+  await page.getByLabel("To", { exact: true }).selectOption("");
   await expect(page.locator("#compare-results")).toHaveCount(0);
   await expect(page).not.toHaveURL(/target=/);
   await page.goBack();

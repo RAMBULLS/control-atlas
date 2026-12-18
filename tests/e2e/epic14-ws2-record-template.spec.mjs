@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
+import { atlasNeighborhoodShardId } from "../../src/app/atlas-neighborhood.mjs";
 
-import { revealRecordActions, attachPageDiagnostics, dismissOnboarding, OFFICIAL_SOURCE_ACTION, waitForAppReady } from "./support.mjs";
+import { readServedArtifact, revealRecordActions, attachPageDiagnostics, dismissOnboarding, OFFICIAL_SOURCE_ACTION, waitForAppReady } from "./support.mjs";
 
 async function openRecord(page, route) {
   attachPageDiagnostics(page);
@@ -155,16 +156,34 @@ test("WS2 related records exclude structural parents and public pages expose no 
 });
 
 test("STIG overview labels and values line up across the four findings fields", async ({ page }) => {
-  await page.setViewportSize({ width: 1366, height: 768 });
-  for (const id of ["V-243447", "V-253254"]) {
-    await openRecord(page, `/#/record/disa-stig/${id}`);
-    const overview = page.locator("#section-overview .record-source-facts");
-    await expect(overview.locator("dt")).toHaveText(["Finding / Vuln ID", "Rule ID", "STIG ID", "Severity"]);
-    for (const tag of ["dt", "dd"]) {
-      const tops = await overview.locator(tag).evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().top));
-      expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(1);
+  for (const width of [1366, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const id of ["V-243447", "V-253254"]) {
+      await openRecord(page, `/#/record/disa-stig/${id}`);
+      const artifact = await readServedArtifact(page, `atlas-neighborhood/${atlasNeighborhoodShardId("disa-stig:" + id)}.json`);
+      const metadata = artifact.atlas_neighborhood_shard.records["disa-stig:" + id].center_node.metadata;
+      const overview = page.locator("#section-overview .record-source-facts");
+      const fields = [["Finding / Vuln ID", "vuln_id"], ["Rule ID", "rule_id"], ["STIG ID", "stig_id"], ["Severity", "severity"]];
+      await expect(overview.locator("dt")).toHaveText(fields.map(([label]) => label));
+      await expect(overview.locator(":scope > div")).toHaveCount(4);
+      for (const [label, field] of fields) {
+        const row = overview.locator(":scope > div").filter({ has: page.locator("dt", { hasText: new RegExp("^" + label + "$") }) });
+        await expect(row.locator("dt")).toBeVisible();
+        await expect(row.locator("dd")).toBeVisible();
+        expect(metadata[field], `${id} publisher ${field}`).toBeTruthy();
+        await expect(row.locator("dd")).toHaveText(String(metadata[field]));
+        const fit = await row.evaluate(element => {
+          const row = element.getBoundingClientRect(), label = element.querySelector("dt").getBoundingClientRect(), value = element.querySelector("dd").getBoundingClientRect();
+          return { separate: value.left >= label.right - 1 || value.top >= label.bottom - 1,
+            contained: [label, value].every(box => box.left >= row.left - 1 && box.right <= row.right + 1 && box.top >= row.top - 1 && box.bottom <= row.bottom + 1),
+            overflow: element.querySelector("dd").scrollWidth - element.querySelector("dd").clientWidth };
+        });
+        expect(fit.separate, `${id} ${label} and value never overlap`).toBe(true);
+        expect(fit.contained, `${id} ${label} stays in its own row`).toBe(true);
+        expect(fit.overflow).toBeLessThanOrEqual(1);
+      }
+      expect(await page.locator("html").evaluate(root => root.scrollWidth)).toBeLessThanOrEqual(width);
     }
-    expect(await page.locator("html").evaluate((root) => root.scrollWidth)).toBeLessThanOrEqual(1366);
   }
 });
 

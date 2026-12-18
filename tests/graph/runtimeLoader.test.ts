@@ -175,7 +175,7 @@ function recordStageFixture(compact = false, atomic = false, scoped = false) {
     else if (url.includes("sources.json")) body = { schema_version: "1.0", sources: [source] };
     else if (url.includes("library-search-index")) body = { library_search_index: { format: "columns-v1", fields: ["id"], columns: [] } };
     else if (url.includes("library-search.json")) body = { library_search: { documents: [] } };
-    else if (url.includes("commons-search-index")) body = { resources: [] };
+    else if (url.includes("commons-search-index") || url.includes("resource-context/")) body = { documents: [], resources: [] };
     else if (url.includes("commons-resource-dataset")) body = { resources: [] };
     else throw new Error(`Unexpected fixture request: ${url}`);
     return new Response(JSON.stringify(body), { status: 200 });
@@ -539,7 +539,8 @@ test("record first delivery preserves publisher content and edges through render
     assert.equal(final[0].atlasSpine, undefined);
     assert.equal(final[0].recordContextReady, true);
     assert.ok(!fixture.requests.some(url => /atlas-spine/.test(url)), "record authority uses its existing curated data");
-    assert.ok(fixture.requests.some(url => /commons-search-index/.test(url)), "contextual help consumes the merged index only after the record paint acknowledgment");
+    assert.ok(fixture.requests.some(url => /resource-context\/nist-800-53/.test(url)), "contextual help consumes only its matching projection after record paint acknowledgment");
+    assert.ok(!fixture.requests.some(url => /commons-search-index/.test(url)), "a closed search never needs the full directory index");
     assert.ok(!fixture.requests.some(url => /commons-resource-dataset/.test(url)), "the merged index avoids downloading the raw resource dataset twice");
     assert.ok(final[0].commonsSearchIndex);
     assert.deepEqual(final[0].runtime.getNode(fixture.id), first[0].runtime.getNode(fixture.id));

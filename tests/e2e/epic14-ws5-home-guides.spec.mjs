@@ -34,9 +34,14 @@ test("a visitor can start from Guides on Home without opening the header menu", 
   await dismissOnboarding(page);
   const guides = page.getByRole("navigation", { name: "Footer navigation" }).getByRole("link", { name: "Guides", exact: true });
   await expect(guides).toHaveAttribute("href", "#/guides");
+  await expect(page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link")).toHaveText(["Home", "Atlas", "Library", "Compare", "Resources", "Pulse"]);
   await guides.click();
   await expect(page.getByRole("heading", { name: "Guides", level: 1 })).toBeVisible();
   await expect(page.getByRole("link", { name: /Starting an authorization/i })).toBeVisible();
+  await page.goBack();
+  await waitForAppReady(page);
+  await expect(guides).toBeFocused();
+  await expect(page.locator("#workspace .home-map")).toBeVisible();
 });
 
 test("a publication opened from a guide keeps a contextual return alongside Library browsing", async ({ page }) => {
@@ -74,6 +79,10 @@ test("WS5 Home implements Template B with one search, the Atlas, three tools, an
   await expect(home.locator(".home-editorial").getByRole("link", { name: /All updates/ })).toHaveAttribute("href", "#/pulse");
   await expect(home.locator(".home-resource-feature").getByRole("link")).toHaveAttribute("href", "#/resources");
   await expect(home.locator(".home-tools, .home-library__list, .home-start__link, [data-tag-count-scale]")).toHaveCount(0);
+  const mapBounds = await home.locator(".home-cartography").boundingBox();
+  const editorialBounds = await home.locator(".home-editorial").boundingBox();
+  expect(mapBounds.width).toBeGreaterThanOrEqual(1000);
+  expect(editorialBounds.y).toBeGreaterThanOrEqual(mapBounds.y + mapBounds.height);
   const reset = home.getByRole("button", { name: "Reset map", exact: true });
   await expect(reset).toBeDisabled();
   const topic = home.locator('.home-cartography [role="button"]').first();

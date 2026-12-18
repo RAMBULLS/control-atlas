@@ -347,7 +347,7 @@ test('expanded Pulse history preserves permalink Back and Forward and respects i
 test('a native record action opened while supporting context is loading survives its arrival',async({page})=>{
   let release=()=>{}; let held=false;
   const released=new Promise(resolve=>{release=()=>resolve(undefined);});
-  await page.route(/\/data\/generated\/commons-search-index\.json(?:\.gz)?(?:\?|$)/,async route=>{
+  await page.route(/\/data\/generated\/resource-context\/nist-800-53\.json(?:\.gz)?(?:\?|$)/,async route=>{
     held=true; await released; await route.continue();
   });
   try{

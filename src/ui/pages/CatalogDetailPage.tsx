@@ -1,3 +1,4 @@
+import { PulsePointerLink } from "../components/PulsePointerLink";
 import { ContextualCommonsModule, contextualCommonsMatches } from "../components/ContextualCommonsModule";
 import { IconArrowLeft, IconSearch } from "@tabler/icons-react";
 import { useLayoutEffect, useMemo, useState } from "react";
@@ -261,6 +262,7 @@ export function CatalogDetailPage(props: {
         trust={trust}
       />
 
+      <PulsePointerLink index={bundle.pulsePointers} scope={{ catalog: catalog.id, family: benchmark?.name, edition: release?.version }} label="This posting in Pulse" onNavigate={onNavigate} />
       <div className={contextualCommonsMatches({ bundle, contextType: isStig ? "stig" : "catalog", contextId: catalog.id }).length
         ? "catalog-reading-layout grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(220px,280px)]"
         : "catalog-reading-layout"}>

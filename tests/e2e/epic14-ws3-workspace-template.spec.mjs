@@ -35,9 +35,11 @@ test("WS3 Library uses Template C browse, facets, and fully linked record rows",
   const workspace = page.locator('[data-page-template="workspace"]');
   await expect(workspace).toBeVisible();
   await expect(workspace.getByRole("heading", { name: "Library", level: 1 })).toBeVisible();
-  await expect(workspace.locator('[data-browse-state="library"]')).toBeVisible();
+  await expect(workspace.locator(".library-directory")).toBeVisible();
   await expect(workspace.getByRole("list", { name: "Search results" })).toHaveCount(0);
 
+  await page.getByRole("searchbox", { name: "Search by ID, title or technology" }).fill("3.1.1");
+  await page.getByRole("button", { name: "Search", exact: true }).click();
   const rail = workspace.getByRole("complementary", { name: "Library filters" });
   await expect(rail).toBeVisible();
   const facetControls = rail.locator('.workspace-facet-controls[data-facet-set="publication,kind,area,asset_class,domain,vendor_brand,program"]');
@@ -59,10 +61,8 @@ test("WS3 Library uses Template C browse, facets, and fully linked record rows",
   expect(railStyle).toEqual({ position: "sticky", width: 280 });
   await expect(workspace.getByRole("button", { name: "Filters" })).toBeHidden();
   // Empty editorial areas are intentionally not selectable Library facets.
-  await expect(workspace.locator(".workspace-area-card .bucket-tag")).toHaveCount(7);
+  await expect(workspace.getByRole("navigation", { name: "Library categories" }).getByRole("link")).toHaveCount(9);
 
-  await page.getByRole("searchbox", { name: "Search by ID, title or technology" }).fill("3.1.1");
-  await page.getByRole("button", { name: "Search", exact: true }).click();
   await expect(page.locator('[data-result-bar-order="count,sort,view,compare"]')).toBeVisible();
   const row = page.locator('[data-result-class="published-record"]').first();
   await expect(row).toBeVisible();
@@ -157,7 +157,11 @@ test("WS3 Resources shares Template C with real list, map, and comparison modes"
   await expect(firstRow).toBeVisible();
   await expect(firstRow.locator(".resource-type-icon")).toBeVisible();
   await expect(firstRow.locator(".workspace-kind-tag")).toBeVisible();
-  await expect(firstRow.getByRole("link")).toHaveCount(1);
+  await expect(firstRow.getByRole("link")).toHaveCount(2);
+  await expect(firstRow.locator("a.workspace-result-row__link")).toHaveAttribute("href", /^#\/resources\//);
+  await expect(firstRow.locator("a.resource-open-link")).toHaveAttribute("href", /^https?:\/\//);
+  await expect(firstRow.locator("a.resource-open-link")).toHaveAttribute("target", "_blank");
+  await expect(firstRow.locator("a a")).toHaveCount(0);
   await expect(page.getByRole("link", { name: /Open resource/i })).toHaveCount(0);
 
   await workspace.getByRole("button", { name: "Map", exact: true }).click();
@@ -227,7 +231,10 @@ test("eMASS results distinguish restricted service access from the developer cli
   await expect(tool.getByText("Review access details", { exact: true })).toHaveCount(0);
   await expect(service.getByRole("link", { name: "Open NISP eMASS", exact: true })).toHaveAccessibleDescription(/training and an approved account/);
 
-  await service.getByText("Review access details", { exact: true }).click();
+  const detail = service.getByRole("link", { name: "View details for NISP eMASS", exact: true });
+  await expect(detail).toHaveAccessibleDescription(/training and an approved account/);
+  await expect(detail).toHaveAttribute("href", /^#\/resources\/service-dcsa-nisp-emass/);
+  await detail.click();
   await expect(page.getByRole("heading", { name: "How to use or access", exact: true })).toBeVisible();
   const accessSummary = page.locator(".resource-detail-hero #resource-access-summary");
   await expect(accessSummary).toContainText("training and an approved account");

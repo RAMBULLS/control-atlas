@@ -17,13 +17,16 @@ test("resource selection instructions track the visible comparison and preserve 
   const tray = page.getByRole("region", { name: "Resource comparison selection" });
   await expect(tray).toContainText("Select at least two");
   await viewer.check();
+  await expect(viewer).toBeChecked();
   await expect(tray).toContainText("Select one more");
   await scanner.check();
+  await expect(scanner).toBeChecked();
   await expect(tray).not.toContainText("Select at least two");
   await tray.getByRole("button", { name: "View comparison" }).click();
   await expect(page.getByRole("heading", { name: "Selected resources" })).toBeFocused();
   await expect(page.getByRole("row", { name: /Purpose/ }).getByRole("cell")).toHaveCount(2);
   await scanner.uncheck();
+  await expect(scanner).not.toBeChecked();
   await expect(tray).toContainText("Select one more");
   await page.getByRole("button", { name: "Cancel comparison" }).click();
   await expect(tray).toHaveCount(0);
@@ -93,6 +96,7 @@ test("Resource detail has one return action and preserves the Resources workspac
     const resourceSearch = page.getByRole("searchbox", { name: "Find resources" });
     await expect(resourceSearch).toBeVisible();
     await expect(resourceSearch).toHaveValue("ScubaGear");
+    await page.locator(".workspace-advanced-controls > summary").click();
     await expect(page.getByRole("button", { name: "Map" })).toHaveAttribute("aria-pressed", "true");
     await expect(page).toHaveURL(/collection=cloud-devsecops-software-factories/);
     await expect(page).toHaveURL(/resourceType=tool/);
@@ -105,6 +109,7 @@ test("Resource detail has one return action and preserves the Resources workspac
     await page.goForward();
     await waitForAppReady(page);
     await expect(page.getByRole("searchbox", { name: "Find resources" })).toBeVisible();
+    await page.locator(".workspace-advanced-controls > summary").click();
     await expect(page.getByRole("button", { name: "Map" })).toHaveAttribute("aria-pressed", "true");
   }
 });

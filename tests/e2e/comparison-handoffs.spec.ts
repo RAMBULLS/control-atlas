@@ -54,6 +54,7 @@ test("Journey and pinned publication links both clear incompatible framework IDs
 test("A resource comparison remains reachable after filtering to no results", async ({ page }) => {
   const scope: Pick<Directory, "collection" | "showAll"> = { collection: "dod-cybersecurity-portals", showAll: "true" };
   await arrive(page, "/#/resources?" + new URLSearchParams(scope));
+  await page.locator(".workspace-advanced-controls > summary").click();
   await page.getByRole("button", { name: "Compare resources" }).click();
   await page.getByRole("checkbox", { name: /Select Official DISA STIG Viewer/ }).check();
   await page.getByRole("checkbox", { name: /Select DISA SCAP Compliance Checker/ }).check();

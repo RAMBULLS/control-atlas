@@ -1,3 +1,4 @@
+import { resourceContextFile } from "./contextualResourceRecommendations.mjs";
 import { isComparisonRecord } from "../../shared/content-comparison.mjs";
 import { comparisonPairKey, comparisonScopeAllowed } from "../../shared/compare-scope.mjs";
 import { isBaselineSelection, isComparisonCapableEdge, mappingSourceIdsForEdge } from "../../shared/compare-capability.mjs";
@@ -199,6 +200,7 @@ export type CatalogPublishedGroup = {
 };
 
 export type RuntimeBundle = {
+  pulsePointers?: unknown;
   runtime: ReturnType<typeof createFederalGraphRuntime>;
   recordContextReady?: boolean;
   sourceFilesStatus?: "ready" | "unavailable";
@@ -1248,6 +1250,7 @@ async function loadRouteScopedPhase(
     fedrampTransitionIndexRaw,
     commonsSearchIndexRaw,
     commonsDatasetRaw,
+    pulsePointersRaw,
   ] = await Promise.all([
     plan.librarySearch
       ? loadLibrarySearchBootstrap()
@@ -1290,6 +1293,9 @@ async function loadRouteScopedPhase(
       : Promise.resolve(null),
     plan.commons && !plan.commonsDirectory
       ? optionalArtifact<CommonsResourceDataset | null>("./data/commons-resource-dataset.json", null)
+      : Promise.resolve(null),
+    plan.catalogId || plan.officialFiles
+      ? optionalArtifact<unknown>(artifactPath("pulse-links.json"), null)
       : Promise.resolve(null),
   ]);
 
@@ -1369,6 +1375,7 @@ async function loadRouteScopedPhase(
   return {
     bundle: {
       runtime,
+      pulsePointers: pulsePointersRaw,
       templateRegistry,
       officialArtifactRegistry,
       sourceFilesStatus: plan.officialFiles ? officialArtifactRegistryRaw && Array.isArray((officialArtifactRegistryRaw as OfficialArtifactRegistry).artifacts) ? "ready" : "unavailable" : undefined,
@@ -1493,8 +1500,10 @@ export async function loadRuntimeDatasetStaged(handlers: {
       if (handlers.signal?.aborted) return;
       const [spineArtifact, commonsIndex, commonsDataset, supportingPhase] = await Promise.all([
         plan.atlasSpine ? fetchArtifact(artifactPath("atlas-spine.json")) : Promise.resolve(null),
-        plan.commons
-          ? optionalArtifact<CommonsSearchIndex | null>("./data/generated/commons-search-index.json", null)
+        plan.commons && (handlers.searchOverlayOpen || resourceContextFile(plan.recordNodeId))
+          ? optionalArtifact<CommonsSearchIndex | null>(handlers.searchOverlayOpen
+            ? "./data/generated/commons-search-index.json"
+            : artifactPath(resourceContextFile(plan.recordNodeId)), null)
           : Promise.resolve(null),
         plan.commons && !plan.commonsDirectory
           ? optionalArtifact<CommonsResourceDataset | null>("./data/commons-resource-dataset.json", null)

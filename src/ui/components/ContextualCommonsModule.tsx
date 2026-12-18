@@ -61,6 +61,6 @@ export function ContextualCommonsModule({ bundle, contextType, contextId = "", o
         <a href={resource.canonicalUrl} rel="noopener noreferrer" target="_blank">Open {resourceTypeLabel(resource.resourceType).toLowerCase()} ↗</a>
       </li>;
     })}</ul>
-    {onNavigate && hasMore ? <AppLink onNavigate={onNavigate} view="commons" patch={{ context: catalog, query: "" }}>More resources for {scopeLabel}</AppLink> : null}
+    {onNavigate && hasMore ? <AppLink id={`context-resources-more-${contextId}`} data-route-return-focus onNavigate={onNavigate} view="commons" patch={{ context: catalog, query: "" }}>More resources for {scopeLabel}</AppLink> : null}
   </aside>;
 }

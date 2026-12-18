@@ -33,9 +33,9 @@ test("ContextualCommonsModule retains independently provided control practitione
   assert.ok(community);
   assert.match(community.textContent, /Independent community/);
   assert.ok(community.textContent.includes((dataset.resources.find((resource: any) => resource.id === "community-reddit-nistcontrols").cardPurpose || dataset.resources.find((resource: any) => resource.id === "community-reddit-nistcontrols").summary)));
-  const link = community.querySelector('a[href^="#/resources/resource/"]')!;
+  const link = community.querySelector('a[href^="#/resources/"]')!;
   assert.ok(link.hasAttribute("data-route-return-focus"));
-  assert.equal(link.getAttribute("href")!.split("?")[0], "#/resources/resource/community-reddit-nistcontrols");
+  assert.equal(link.getAttribute("href")!.split("?")[0], "#/resources/community-reddit-nistcontrols");
   assert.equal(new URLSearchParams(link.getAttribute("href")!.split("?")[1]).get("context"), "nist-800-53");
 });
 test("ContextualCommonsModule never promotes shared summary words or unknown contexts", () => {

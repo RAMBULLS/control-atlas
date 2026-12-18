@@ -360,7 +360,7 @@ export function pulseBriefing(events, disaManifest = null, benchmarks = [], limi
       title: `DISA posted ${name} ${row.kind.toUpperCase()}${row.version ? ` ${row.version}` : ''}`,
       summary: '', category,
       subject: { kind: 'publication', id: catalog, name, publisher: 'DISA' },
-      destination: { label: 'Read in Atlas', view: 'catalog-detail', patch: match ? { catalog, family: match.title, browseAll: 'true' } : { catalog, query: name } },
+      destination: { label: 'Read in Atlas', view: 'catalog-detail', patch: match ? { catalog, family: match.title, edition: match.version, browseAll: 'true' } : { catalog, query: name } },
       download: { href: row.literal_url, label: `${name} ZIP` },
       evidence: { basis: 'publisher_upload_date', pointer: `data/disa-artifact-manifest.json#public_inventory.reconciliation.dispositions.${row.publisher_id}`, filename: row.filename },
     });

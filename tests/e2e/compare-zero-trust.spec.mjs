@@ -24,6 +24,9 @@ for (const width of [320, 390, 1440]) {
     const requests = [];
     page.on("request", (request) => requests.push(request.url()));
     await open(page, EXACT);
+    const otherComparisons = page.locator("details.compare-other-outcomes");
+    await otherComparisons.locator(":scope > summary").click();
+    await expect(otherComparisons).toHaveAttribute("open", "");
     if (width <= 480) {
       const tabList = page.getByRole("tablist", { name: "Comparison mode" });
       await expect(tabList.getByRole("tab")).toHaveCount(5);
@@ -45,7 +48,7 @@ for (const width of [320, 390, 1440]) {
     await expect(results(page).first()).toBeVisible({ timeout: 30_000 });
     await expect(page).toHaveURL(/intent=implementation/);
     await expect(page.getByText("Published component-support mappings, not framework equivalence.", { exact: true })).toBeVisible();
-    await expect(page.locator(".compare-mapping-total")).toContainText("632 published mappings");
+    await expect(page.locator(".compare-mapping-total")).toContainText("632 references");
     expect(requests.some(fullGraphRequest)).toBe(false);
     const paths = requests.filter((url) => url.includes("/compare-data/")).map((url) => new URL(url).pathname);
     expect(paths.length).toBe(7); // Pair index and all six bounded chunks.
@@ -106,7 +109,7 @@ test("reversing the selected publications reverses the displayed support predica
 test("reversed Zero Trust exports retain the native assertion in CSV and Excel", async ({ page }) => {
   test.setTimeout(120_000);
   await open(page, IMPLEMENTATION);
-  await expect(page.locator(".compare-mapping-total")).toContainText("632 published mappings");
+  await expect(page.locator(".compare-mapping-total")).toContainText("632 references");
   const [csvDownload] = await Promise.all([
     page.waitForEvent("download"), page.getByRole("button", { name: "CSV", exact: true }).click(),
   ]);

@@ -1,5 +1,6 @@
 /* global document, Element, MutationObserver */
 import { expect, test } from "@playwright/test";
+import { SITE_COPY } from "../../src/shared/site-copy.mjs";
 import { atlasNeighborhoodShardId } from "../../src/app/atlas-neighborhood.mjs";
 import { gzipSync, gunzipSync } from "node:zlib";
 
@@ -280,7 +281,9 @@ test("returning Home during the initial loader wait never commits the stale reco
     // The classic arrival script may already have requested its one compact
     // cohort before React's loader was held. Returning Home must add no more.
     expect(requested.filter(url => /atlas-neighborhood/.test(url)).length).toBeLessThanOrEqual(1);
-    await page.getByRole("link", { name: "All records", exact: true }).click();
+    const library = page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Library", exact: true });
+    await expect(library).toHaveAttribute("href", "#/library");
+    await library.click();
     await waitForAppReady(page);
     await expect(page).toHaveURL(/#\/library/);
     await expect(page.locator('[data-record-content]')).toHaveCount(0);
@@ -314,7 +317,11 @@ test(`Resources keeps its identity and heading geometry at ${width}px until the 
     const shell = page.locator("[data-static-route]");
     await expect(shell).toBeVisible();
     await expect(shell.getByRole("heading", { level: 1 })).toHaveText("Resources");
-    await expect(shell.getByRole("navigation", { name: "Resource companions" })).toBeVisible();
+    await expect(shell.locator("[data-static-route-summary]")).toBeVisible();
+    await expect(shell.locator("[data-static-route-summary]")).toHaveText(SITE_COPY.routes.resources.purpose);
+    const primary = page.getByRole("navigation", { name: "Primary navigation" });
+    await expect(primary.getByRole("link", { name: "Resources", exact: true })).toHaveAttribute("href", "#/resources");
+    await expect(primary.getByRole("link", { name: "Library", exact: true })).toHaveAttribute("href", "#/library");
     await expect(page.locator("#root")).toHaveAttribute("data-static-route-kind", "resources");
     await expect(page.locator("#root")).not.toHaveAttribute("data-react-active", "true");
     await expect(shell).toHaveCSS("position", "relative");
@@ -421,12 +428,24 @@ test("legacy record staging commits official content without a whole-tree or Res
   await useLegacyRecordBootstrap(page);
   await page.setViewportSize({ width: 412, height: 823 });
   const resourceRequests = [];
+  const contextRequests = [];
+  await page.addInitScript(() => {
+    globalThis.__contextualFetches = [];
+    const fetch = globalThis.fetch;
+    globalThis.fetch = (...args) => {
+      const url = String(args[0]);
+      if (/\/resource-context\//.test(url)) globalThis.__contextualFetches.push({ url,
+        afterPaint: performance.getEntriesByName("atlas:record-paint-opportunity").length > 0 });
+      return Reflect.apply(fetch, globalThis, args);
+    };
+  });
   const sourceRequests = [];
   const sourceRecordRequests = [];
   const manifestRequests = [];
   let spineRequests = 0;
   page.on("request", request => {
     if (/commons-search-index|commons-resource-dataset/.test(request.url())) resourceRequests.push(request.url());
+    if (/\/resource-context\//.test(request.url())) contextRequests.push(request.url());
     if (/atlas-spine/.test(request.url())) spineRequests += 1;
     if (/\/sources\.json(?:\.gz)?(?:\?|$)/.test(request.url())) sourceRequests.push(request.url());
     if (/\/source-records\//.test(request.url())) sourceRecordRequests.push(request.url());
@@ -454,6 +473,7 @@ test("legacy record staging commits official content without a whole-tree or Res
     expect(sourceRequests, "the source register waits for published record paint").toEqual([]);
     expect(manifestRequests, "the admitted partition metadata is already in the catalog bootstrap").toEqual([]);
     expect(spineRequests).toBe(0);
+    expect(contextRequests, "contextual resources wait for the accepted record paint").toEqual([]);
     releaseRecord();
     const published = page.locator('[data-record-section="official-text"]');
     await expect(published).toBeVisible();
@@ -470,7 +490,13 @@ test("legacy record staging commits official content without a whole-tree or Res
     await expect(page.locator('[data-record-content="nist-800-53:AC-2"]')).toHaveAttribute("data-record-commit", /^\d+$/);
     await expect(page.locator('[data-record-section="official-text"]')).toContainText("Define and document the types of accounts allowed");
     expect(spineRequests, "the complete record authority chain needs no whole-tree download").toBe(0);
-    expect(resourceRequests, "a closed-search record needs no Resources payload").toEqual([]);
+    expect(resourceRequests, "a closed-search record needs no whole Resources index or raw dataset").toEqual([]);
+    expect(contextRequests).toHaveLength(1);
+    expect(contextRequests[0]).toMatch(/\/resource-context\/nist-800-53\.json(?:\.gz)?(?:\?|$)/);
+    const contextualFetches = await page.evaluate(() => globalThis.__contextualFetches);
+    expect(contextualFetches).toHaveLength(1);
+    expect(contextualFetches.every(request => request.afterPaint)).toBe(true);
+    await expect(page.locator('[data-context-resource-id="community-reddit-nistcontrols"]')).toBeVisible();
     const coldTransfer = await page.evaluate(() => {
       const entries = /** @type {PerformanceResourceTiming[]} */ (performance.getEntriesByType("resource"));
       return {
@@ -700,7 +726,9 @@ test("home bootstrap avoids graph JSON artifacts", async ({ page }) => {
     );
   }
 
-  await page.getByRole("link", { name: "All records", exact: true }).click();
+  const library = page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Library", exact: true });
+  await expect(library).toHaveAttribute("href", "#/library");
+  await library.click();
   await waitForAppReady(page);
   await expect(page).toHaveURL(/#\/library/);
   expect(scripts.length).toBeGreaterThan(1);

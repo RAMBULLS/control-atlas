@@ -1,3 +1,4 @@
+import { PulsePointerLink } from "../../src/ui/components/PulsePointerLink";
 import { ExplorePage } from "../../src/ui/pages/ExplorePage";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -433,4 +434,38 @@ test("SourcesPage distinguishes unavailable linked-file data from a valid empty 
  assert.match(root.querySelector('[role="alert"]')!.textContent,/linked-file registry could not load/);
  assert.ok(root.querySelectorAll('button').some(button=>button.textContent==='Reload Sources'));
  assert.equal(root.querySelectorAll('[data-supporting-source-id^="registry-artifact:"]').length,0);
+});
+
+
+test("PulsePointerLink exposes only exact same-event native destinations", () => {
+  const pointer = { id: "posted-test", date: "2026-11-30", title: "Publisher posting" };
+  const index = { schema_version: "1.0", bySource: { "disa-stig-library": pointer }, byFile: {}, byBenchmark: {} };
+  const link = render(React.createElement(PulsePointerLink, { index, scope: { sourceId: "disa-stig-library" }, label: "Latest in Pulse", onNavigate: navigate })).querySelector("a")!;
+  assert.equal(link.getAttribute("href"), "#/pulse?event=posted-test");
+  assert.equal(link.getAttribute("data-pulse-event"), pointer.id);
+  assert.equal(link.getAttribute("id"), "pulse-pointer-source-disa-stig-library");
+  assert.ok(link.hasAttribute("data-route-return-focus"));
+  assert.equal(link.getAttribute("title"), pointer.title);
+  assert.match(link.textContent, /Latest in Pulse/);
+  assert.equal(render(React.createElement(PulsePointerLink, { index, scope: { sourceId: "isoo-cui" }, label: "Latest in Pulse", onNavigate: navigate })).querySelector("a"), null);
+});
+
+
+test("RecordPublishedText gives each real CCI-000185 citation its own edition and purpose", () => {
+  const record = read('../../data/ccis.json').records.find((row: any) => row.id === 'CCI-000185');
+  const root = render(React.createElement(RecordPublishedText, { sections: [{ field: 'references', title: 'Publisher References', kind: 'references' }] as any,
+    metadata: { references: record.references }, onNavigate: navigate, hasRecord: (id: string) => id === 'nist-800-53:IA-5.2' }));
+  const entries = root.querySelectorAll('li');
+  assert.equal(entries.length, 4);
+  for (const [position, reference] of record.references.entries()) {
+    const entry = entries[position];
+    assert.ok(entry.textContent.includes(reference.title));
+    assert.ok(entry.textContent.includes(reference.index));
+    assert.ok(entry.textContent.includes('Version ' + reference.version));
+    assert.equal(entry.getAttribute('data-publisher-location'), reference.location);
+    assert.match(entry.textContent, reference.title.includes('53A') ? /Assessment procedure/ : /Control requirement/);
+  }
+  assert.equal(entries[3].querySelector('a')!.getAttribute('href'), '#/record/nist-800-53/IA-5.2');
+  assert.deepEqual(entries.slice(0, 3).map(entry => entry.querySelector('a')!.getAttribute('href')), [
+    'https://csrc.nist.gov/pubs/sp/800/53/r3/upd3/final', 'https://csrc.nist.gov/pubs/sp/800/53/a/r1/final', 'https://csrc.nist.gov/pubs/sp/800/53/r4/upd3/final']);
 });

@@ -75,8 +75,9 @@ export function CommonsPage(props: {
   const { bundle, viewState, onNavigate } = props;
   const state = viewState.view === "commons" ? viewState : EMPTY_STATE;
   const [queryDraft, setQueryDraft] = useState(state.query);
+  const [selectionDraft, setSelectionDraft] = useState(state.selectedResources || "");
   const compareMode = state.compareResources === "true";
-  const selectedResourceIds = (state.selectedResources || "").split(",").filter(Boolean);
+  const selectedResourceIds = selectionDraft.split(",").filter(Boolean);
   const directoryAvailable = Boolean(bundle?.commonsSearchIndex || bundle?.commonsDataset);
   const resources = (bundle?.commonsSearchIndex?.documents || bundle?.commonsDataset?.resources || []) as CommonsResource[];
   const collections = (bundle?.commonsSearchIndex?.collections || bundle?.commonsDataset?.collections || []) as CommonsCollection[];
@@ -86,6 +87,7 @@ export function CommonsPage(props: {
   };
 
   useLayoutEffect(() => setQueryDraft(state.query), [state.query]);
+  useLayoutEffect(() => setSelectionDraft(state.selectedResources || ""), [state.selectedResources]);
 
   const filtered = useMemo(() => {
     const scoped = state.context ? eligibleContextualResources(resources, state.context) : resources;
@@ -352,7 +354,14 @@ export function CommonsPage(props: {
                         <input
                           aria-label={`Select ${resource.name} for comparison`}
                           checked={selected}
-                          onChange={() => update({ selectedResources: (selected ? selectedResourceIds.filter((id) => id !== resource.id) : [...selectedResourceIds, resource.id]).join(",") })}
+                          onChange={event => {
+                            const next = (event.currentTarget.checked
+                              ? [...new Set([...selectedResourceIds, resource.id])]
+                              : selectedResourceIds.filter(id => id !== resource.id)).join(",");
+                            // Native checked state must commit before the URL is parsed by the route effect.
+                            setSelectionDraft(next);
+                            update({ selectedResources: next });
+                          }}
                           type="checkbox"
                         />
                       </label>
@@ -405,7 +414,7 @@ export function CommonsPage(props: {
                         </div> : null}
                       </div>
                     </AppLink>
-                    {/^https?:\/\//i.test(resource.canonicalUrl || "") ? <a className="resource-open-link" href={resource.canonicalUrl} target="_blank" rel="noopener noreferrer">
+                    {/^https?:\/\//i.test(resource.canonicalUrl || "") ? <a className="resource-open-link" aria-describedby={accessNoteId} href={resource.canonicalUrl} target="_blank" rel="noopener noreferrer">
                       Open {resource.name}<IconExternalLink aria-hidden="true" size={15} />
                     </a> : null}
                   </article>

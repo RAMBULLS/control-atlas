@@ -47,7 +47,7 @@ export function restoreSavedRouteFocus(): void {
   if (restoringKey !== key || restorationInterrupted) return;
   const target = returnFocusTargets.get(key);
   if (!target) return;
-  const element = target.id
+  let element = target.id
     ? document.getElementById(target.id)
     : [...document.querySelectorAll<HTMLAnchorElement>("a[href]")]
       .filter(link => link.getAttribute("href") === target.href)[target.occurrence ?? 0];
@@ -56,7 +56,13 @@ export function restoreSavedRouteFocus(): void {
   for (let ancestor = element.parentElement; ancestor; ancestor = ancestor.parentElement) {
     if (ancestor instanceof HTMLDetailsElement) ancestor.open = true;
   }
-  if (!element.getClientRects().length) return;
+  if (!element.getClientRects().length && target.href) {
+    // A cold-shell link can have a visible hydrated counterpart after Back.
+    // Preserve exact IDs and disclosure ancestry first; only replace a still-hidden shell link.
+    element = [...document.querySelectorAll<HTMLAnchorElement>("a[href]")].find(link =>
+      link.getAttribute("href") === target.href && link.getClientRects().length > 0 && !link.closest("[inert]"));
+  }
+  if (!element || !element.getClientRects().length) return;
   const y = scrollPositions.get(key);
   if (y !== undefined) window.scrollTo({ top: y, behavior: "auto" });
   element.focus({ preventScroll: true });

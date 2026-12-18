@@ -84,6 +84,7 @@ test('a direct Pulse category and Back reveal the active choice after asynchrono
   await page.mouse.wheel(-800, 0);
   await expect.poll(() => nav.evaluate(element => element.scrollLeft)).toBe(0);
   await page.setViewportSize({ width: 375, height: 844 });
+  await page.evaluate(() => new Promise(resolve => globalThis.requestAnimationFrame(() => globalThis.requestAnimationFrame(resolve))));
   await expect.poll(() => nav.evaluate(element => element.scrollLeft)).toBe(0);
   expect(await page.evaluate(() => globalThis.scrollY)).toBe(y);
 });

@@ -2,7 +2,7 @@ import { ASSESSMENT_RESOURCE_CONTEXT, resourceTaskContext } from "../src/shared/
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
-import { eligibleContextualResources, contextualResourceSet, contextualScopeLabel, contextualResourceRecommendations } from '../src/ui/lib/contextualResourceRecommendations.mjs';
+import { RESOURCE_CONTEXT_IDS, resourceContextFile, contextualResourceProjection, eligibleContextualResources, contextualResourceSet, contextualScopeLabel, contextualResourceRecommendations } from '../src/ui/lib/contextualResourceRecommendations.mjs';
 import { mergeResourceMembership } from '../src/shared/resource-membership.mjs';
 const read = name => JSON.parse(readFileSync(new URL(name, import.meta.url), 'utf8'));
 const dataset = read('../data/commons-resource-dataset.json');
@@ -53,4 +53,26 @@ test('assessment context uses the existing task references without claiming proc
  assert.equal(contextualScopeLabel('task:assessment'),'Assessment preparation');
  assert.ok(ids.every(id=>resources.some(resource=>resource.id===id)));
  assert.ok(contextualResourceSet(resources,'task:assessment').every(row=>row.structural===false && row.relation==='reviewed task reference'));
+});
+
+
+test('small context delivery retains the exact complete eligibility and practical resource facts', () => {
+  for (const context of RESOURCE_CONTEXT_IDS) {
+    const projected = contextualResourceProjection(resources, context);
+    assert.deepEqual(projected.map(row => row.id), eligibleContextualResources(resources, context).map(row => row.id));
+    assert.ok(resourceContextFile(context).startsWith('resource-context/'));
+    assert.ok(!resourceContextFile(context).includes(':'));
+    for (const row of projected) {
+      const original = resources.find(resource => resource.id === row.id);
+      for (const key of ['name', 'canonicalUrl', 'summary', 'cardPurpose', 'frameworks', 'artifactTypes', 'toolRegistry', 'accessType'])
+        assert.deepEqual(row[key], original[key], `${context} ${row.id} ${key}`);
+      assert.equal('searchableText' in row, false);
+    }
+  }
+  assert.deepEqual(contextualResourceProjection(resources, 'unknown'), []);
+  assert.equal(resourceContextFile('unknown:AC-2'), '');
+  assert.equal(resourceContextFile('nist-800-53:AC-2'), 'resource-context/nist-800-53.json');
+  assert.equal(resourceContextFile('nist-800-53a:AC-2'), 'resource-context/task-assessment.json');
+  assert.ok(contextualResourceProjection(resources, 'disa-stig').some(row => row.id === 'tool-disa-stig-viewer'));
+  assert.ok(contextualResourceProjection(resources, 'disa-stig').some(row => row.id === 'tool-disa-scap-compliance-checker'));
 });

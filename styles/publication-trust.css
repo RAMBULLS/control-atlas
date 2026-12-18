@@ -1341,7 +1341,7 @@ body #app .catalog-detail-page {
 }
 @media (min-width: 961px) {
   #app .catalog-record-list .catalog-record-row.stig-rule-row {
-    padding: 3px 8px;
+    padding: 0 8px;
     min-height: 44px;
   }
   #app .catalog-record-list .stig-rule-row .catalog-record-title {

@@ -197,6 +197,63 @@ class SprintEntrypoints(unittest.TestCase):
         self.assertIn("await parseJsonResponseOffThread(decompressedResponse)", loader)
         self.assertIn("await parseJsonResponseOffThread(fallbackResponse)", loader)
 
+    def test_record_context_uses_existing_producer_without_a_whole_directory(self):
+        producer = source("scripts/build-commons-index.mjs")
+        loader = source("src/ui/lib/runtimeLoader.ts")
+        self.assertIn("contextualResourceProjection(indexDocuments, context)", producer)
+        self.assertIn("resourceContextFile(context)", producer)
+        self.assertIn("for (const context of RESOURCE_CONTEXT_IDS)", producer)
+        self.assertIn("artifactPath(resourceContextFile(plan.recordNodeId))", loader)
+        self.assertIn('handlers.searchOverlayOpen\n            ? "./data/generated/commons-search-index.json"', loader)
+
+    def test_pulse_pointers_use_one_producer_and_never_join_record_requests(self):
+        producer = source("scripts/build-pulse-artifact.mjs")
+        loader = source("src/ui/lib/runtimeLoader.ts")
+        self.assertIn('buildPulsePointers(pulse.briefing, registry)', producer)
+        self.assertIn('join(directory, "pulse-links.json")', producer)
+        self.assertIn('plan.catalogId || plan.officialFiles', loader)
+        self.assertIn('optionalArtifact<unknown>(artifactPath("pulse-links.json"), null)', loader)
+        sources = source("src/ui/pages/SourcesPage.tsx")
+        catalog = source("src/ui/pages/CatalogDetailPage.tsx")
+        self.assertIn('scope={{ sourceId: row.id }}', sources)
+        self.assertIn('scope={{ fileUrl: row.artifactLink || row.officialLink }}', sources)
+        self.assertIn('family: benchmark?.name, edition: release?.version', catalog)
+
+    def test_home_uses_one_full_width_container_and_native_readable_footer_links(self):
+        style = source("styles/home-entry.css")
+        shell = source("src/index.html")
+        self.assertIn(".home-entry.home-curated > .home-wrap", style)
+        self.assertIn("display: block", style)
+        self.assertIn("max-width: 1200px", style)
+        self.assertIn('aria-label="Footer navigation"', shell)
+        self.assertIn('href="#/guides" data-route="#/guides" data-route-return-focus', shell)
+        self.assertIn(".home-entry.home-curated .home-briefing li a", style)
+        self.assertIn("min-height: 44px", style)
+
+    def test_immediate_resource_selection_preserves_native_input_and_route_state(self):
+        page = source("src/ui/pages/CommonsPage.tsx")
+        styles = source("styles/resources.css")
+        self.assertIn("const [selectionDraft, setSelectionDraft]", page)
+        self.assertIn("event.currentTarget.checked", page)
+        self.assertLess(page.index("setSelectionDraft(next)"), page.index("update({ selectedResources: next })"))
+        self.assertIn("setSelectionDraft(state.selectedResources", page)
+        self.assertIn(".workspace-template:has(#resources-results) .compare-tray", styles)
+        self.assertIn("position: static", styles)
+        self.assertIn('aria-describedby={accessNoteId} href={resource.canonicalUrl}', page)
+
+    def test_reused_site_artifacts_deliver_the_current_small_projections(self):
+        builder = source("tools/build-static-site.mjs")
+        self.assertIn('cpSync(join(ROOT, "data/generated/pulse-links.json"), join(DIST, "data/generated/pulse-links.json"))', builder)
+        self.assertIn('cpSync(join(ROOT, "data/generated/resource-context"), join(DIST, "data/generated/resource-context"), { recursive: true })', builder)
+        self.assertLess(builder.index('data/generated/pulse-links.json'), builder.index('Compressing changed JSON files'))
+
+    def test_stig_density_preserves_native_targets_without_redundant_row_padding(self):
+        styles = source("styles/publication-trust.css")
+        self.assertIn("#app .catalog-record-list .catalog-record-row.stig-rule-row", styles)
+        self.assertIn("padding: 0 8px", styles)
+        self.assertIn("min-height: 44px", styles)
+        self.assertIn(".catalog-record-title", styles)
+
     def test_running_suites_include_actual_rendering_and_source_contracts(self):
         scripts = json.loads(source("package.json"))["scripts"]
         self.assertIn("test_sprint_entrypoints.py", scripts["test:data"])

@@ -301,3 +301,47 @@ test("compact finding identity generalizes to SRGs without changing other record
   await openRecord(page, "/#/record/nist-800-53/AC-2");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("NIST AC-2");
 });
+
+
+test("CA-04.3 CCI-000185 preserves four edition-specific references and distinguishes assessment from control destinations", async ({ page }) => {
+  const catalog = JSON.parse(readFileSync("data/ccis.json", "utf8"));
+  const record = catalog.records.find(record => record.id === "CCI-000185");
+  expect(record.references.map(reference => [reference.title, reference.version, reference.index])).toEqual([
+    ["NIST SP 800-53", "3", "IA-5 (2)"],
+    ["NIST SP 800-53A", "1", "IA-5 (2).1"],
+    ["NIST SP 800-53 Revision 4", "4", "IA-5 (2) (a)"],
+    ["NIST SP 800-53 Revision 5", "5", "IA-5 (2) (b) (1)"],
+  ]);
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await openRecord(page, "/#/record/disa-cci/CCI-000185");
+    const references = page.locator('[data-source-field="references"]');
+    await expect(references.getByRole("heading", { name: "Publisher References", exact: true })).toBeVisible();
+    const entries = references.getByRole("listitem");
+    await expect(entries).toHaveCount(4);
+    for (const [index, reference] of record.references.entries()) {
+      const entry = entries.nth(index);
+      await expect(entry).toContainText(reference.title);
+      await expect(entry).toContainText(reference.index);
+      await expect(entry).toContainText(new RegExp("(?:Version|Revision|Rev\\.?)\\s*" + reference.version, "i"));
+      await expect(entry).toContainText(reference.title.includes("53A") ? /assessment (?:procedure|objective)/i : /control requirement/i);
+      const destination = reference.version === "5" ? entry.locator('a[href="#/record/nist-800-53/IA-5.2"]') : entry.getByRole("link");
+      await expect(destination).toHaveCount(1);
+      if (reference.version === "5") {
+        // The cited clause belongs to this retained enhancement; it is not a new equivalence.
+        await expect(destination).toHaveAttribute("href", "#/record/nist-800-53/IA-5.2");
+        await expect(entry).toContainText("IA-5 (2) (b) (1)");
+      } else {
+        // Older source editions are not silently replaced by a current control or procedure.
+        await expect(entry).toContainText(/edition.*not.*(?:Atlas|retained|imported)|not.*(?:retained|imported)/i);
+        await expect(destination).toHaveAccessibleName(new RegExp(reference.title, "i"));
+        const editions = ["https://csrc.nist.gov/pubs/sp/800/53/r3/upd3/final", "https://csrc.nist.gov/pubs/sp/800/53/a/r1/final", "https://csrc.nist.gov/pubs/sp/800/53/r4/upd3/final"];
+        await expect(destination).toHaveAttribute("href", editions[index]);
+        await expect(entry).toContainText(/NIST marks this edition withdrawn/);
+        await expect(destination).not.toHaveAttribute("href", /PubsSPs\.html|#\/record\/nist-800-53a?\//i);
+      }
+    }
+    await expect(references).not.toContainText(/equivalent to|satisfies this CCI|implements this CCI/i);
+    expect(await page.locator("html").evaluate(root => root.scrollWidth - root.clientWidth)).toBeLessThanOrEqual(1);
+  }
+});

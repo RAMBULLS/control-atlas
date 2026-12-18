@@ -48,7 +48,7 @@ for (const width of [320, 390, 768, 1024, 1440]) {
       await expect(header.locator('.brand-kbd, [data-brand-word]')).toHaveCount(0);
       await expect(header.getByRole('button', { name: 'Open search' })).toBeVisible();
       await expect(page.locator('.home-search input, .workspace-search input').first()).toBeVisible();
-      await expect(header.getByRole('link', { name: 'Atlas' })).toHaveAttribute('href', '#/atlas');
+      await expect(header.getByRole('link', { name: 'Atlas', exact: true })).toHaveAttribute('href', '#/atlas');
       await expect(header.getByRole('navigation', { name: 'Primary navigation' }).getByRole('link')).toHaveText(['Home', 'Atlas', 'Library', 'Compare', 'Resources', 'Pulse']);
       expect(await header.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(1);
       const before = await header.boundingBox();

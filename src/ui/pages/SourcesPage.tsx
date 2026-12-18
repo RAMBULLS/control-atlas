@@ -1,3 +1,4 @@
+import { PulsePointerLink } from "../components/PulsePointerLink";
 import {
   IconExternalLink,
   IconFileText,
@@ -1050,6 +1051,7 @@ export function SourcesPage(props: {
                             >
                               {row.trust.practitionerName}
                             </button>
+                            <PulsePointerLink index={bundle?.pulsePointers} scope={{ sourceId: row.id }} label="Latest in Pulse" onNavigate={onNavigate} />
                             {row.trust.showsOfficialTitle ? (
                               <span className="source-official-title">{row.trust.officialTitle}</span>
                             ) : null}
@@ -1150,6 +1152,7 @@ export function SourcesPage(props: {
                             {row.displayTitle}<span className="visually-hidden"> (opens in a new tab)</span>
                           </a>
                         ) : row.displayTitle}
+                        <PulsePointerLink index={bundle?.pulsePointers} scope={{ fileUrl: row.artifactLink || row.officialLink }} label="Posting in Pulse" onNavigate={onNavigate} />
                         {row.registryArtifact ? <>
                           {row.registryArtifact.aliasTitles.slice(1).map(title => <p key={title}>{title}</p>)}
                           <p>{[row.registryArtifact.classification === "community_reference" ? "Community reference" : row.registryArtifact.classification === "unverified" ? "Unverified reference" : row.registryArtifact.classification === "schema_aligned" ? "Schema-aligned reference" : "Publisher file", row.version.value, row.format.value].filter(Boolean).join(" · ")}</p>

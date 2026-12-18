@@ -3,7 +3,7 @@
 import { readFileSync } from "node:fs";
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { attachPageDiagnostics, dismissOnboarding, gotoApp } from "./support.mjs";
+import { attachPageDiagnostics, dismissOnboarding, gotoApp, waitForAppReady } from "./support.mjs";
 
 const WIDTHS = [320, 375, 390, 768, 1024, 1440];
 const HEADLINE = "Find security controls and guidance.";
@@ -161,7 +161,10 @@ test("a topic opens its Atlas journey", async ({ page }) => {
   await page.getByRole("navigation", { name: "Atlas topics" }).getByRole("link").first().click();
   await expect(page).toHaveURL((url) => url.hash === `#/atlas?atlasJourney=${JOURNEY_IDS[0]}`);
   await page.goBack();
-  const restoredTopic = page.getByRole("navigation", { name: "Atlas topics" }).getByRole("link").first();
+  await waitForAppReady(page);
+  const restoredTopic = page.locator(`[id="home-topic-${JOURNEY_IDS[0]}"]`);
+  await expect(page.locator("#workspace [data-home-topics]")).toHaveAttribute("open", "");
+  await expect(restoredTopic).toHaveAttribute("href", `#/atlas?atlasJourney=${JOURNEY_IDS[0]}`);
   await expect(restoredTopic).toBeFocused();
   await expect(restoredTopic).toBeInViewport();
   await page.goForward();
@@ -171,6 +174,8 @@ test("a topic opens its Atlas journey", async ({ page }) => {
 test("the static first paint and the React Home render the same page", async ({ page }) => {
   await openHome(page);
   const staticHome = await homeSnapshot(page);
+  await expect(page.locator("#workspace .home-editorial")).toBeVisible();
+  await expect(page.locator("#workspace .home-map-inspector a")).toBeVisible();
   expect(staticHome.links.length).toBeGreaterThan(10);
 
   await page.getByRole("link", { name: "Open the Atlas", exact: true }).click();
@@ -178,6 +183,8 @@ test("the static first paint and the React Home render the same page", async ({ 
   await expect(page.locator(".atl")).toBeVisible({ timeout: 30_000 });
   await page.locator("a[href='#/']").first().click();
   await expect(page.locator("#workspace .home-entry")).toBeVisible();
+  await waitForAppReady(page);
+  await expect(page.locator("#workspace .home-editorial")).toBeVisible();
   const reactHome = await homeSnapshot(page);
   expect(reactHome).toEqual(staticHome);
 });
@@ -241,15 +248,21 @@ for (const width of WIDTHS) {
       }).length;
     });
     expect(clipped, `${width}px shows every territory and label`).toBe(0);
-    const [search, open, editorial] = await Promise.all([
+    const [search, open, editorial, map, heading] = await Promise.all([
       home.locator(".home-search").boundingBox(),
       home.getByRole("link", { name: "Open the Atlas", exact: true }).boundingBox(),
       home.locator(".home-editorial").boundingBox(),
+      home.locator(".home-map").boundingBox(),
+      home.locator("h1").boundingBox(),
     ]);
     const viewportHeight = width < 768 ? 844 : 1000;
     expect(search.y + search.height, `${width}px search in the first viewport`).toBeLessThanOrEqual(viewportHeight);
     expect(open.y, `${width}px Atlas below search`).toBeGreaterThan(search.y);
     expect(editorial.y, `${width}px Pulse and Resources after the Atlas`).toBeGreaterThan(open.y);
+    expect(editorial.y, `${width}px editorial does not collide with the map`).toBeGreaterThanOrEqual(map.y + map.height);
+    expect(map.width, `${width}px map spans the entrance`).toBeGreaterThanOrEqual(Math.min(1000, width - 64) * 0.9);
+    expect(search.width, `${width}px search remains usable`).toBeGreaterThanOrEqual(Math.min(320, width - 64));
+    expect(search.x >= heading.x + heading.width - 1 || search.y >= heading.y + heading.height - 1, `${width}px title and search do not collide`).toBe(true);
     // WCAG 2.5.8: a standalone target is at least 24px; a link inside a sentence is exempt.
     const targets = await home.locator("a[href]:not([tabindex='-1']), summary").evaluateAll((nodes) => nodes
       .filter((node) => node.getClientRects().length && node.parentElement?.tagName !== "P")

@@ -115,3 +115,22 @@ export function eligibleContextualResources(resources, context) {
 export function contextualScopeLabel(context) {
   return resourceTaskContext(context)?.label || scopes[String(context || '').split(':')[0]]?.query || '';
 }
+
+
+/** One eligibility owner for small contextual delivery and the full directory. */
+export const RESOURCE_CONTEXT_IDS = Object.freeze([...Object.keys(scopes), "task:assessment"]);
+export function resourceContextId(value) {
+  const task = resourceTaskContext(value);
+  if (task) return task.id;
+  const catalog = String(value || "").split(":")[0];
+  return Object.hasOwn(scopes, catalog) ? catalog : "";
+}
+export function resourceContextFile(value) {
+  const context = resourceContextId(value);
+  return context ? `resource-context/${context.replace(/:/g, "-")}.json` : "";
+}
+export function contextualResourceProjection(resources, context) {
+  const searchOnly = new Set(["searchableText", "claimEvidence", "searchAliases", "searchKeywords", "whyIncluded"]);
+  return eligibleContextualResources(resources, context).map(resource =>
+    Object.fromEntries(Object.entries(resource).filter(([key]) => !searchOnly.has(key))));
+}

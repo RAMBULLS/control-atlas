@@ -1,3 +1,4 @@
+import { RESOURCE_CONTEXT_IDS, resourceContextFile, contextualResourceProjection } from "../src/ui/lib/contextualResourceRecommendations.mjs";
 import { mergeResourceMembership, applyResourceAccessObservations } from "../src/shared/resource-membership.mjs";
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
@@ -122,6 +123,7 @@ const indexDocuments = applyResourceAccessObservations(membership.resources, acc
     resourceType: res.resourceType,
     frameworks: res.frameworks || [],
     programs: res.programs || [],
+    controlFamilies: res.controlFamilies || [],
     lifecycleStages: res.lifecycleStages || [],
     audiences: res.audiences || [],
     artifactTypes: res.artifactTypes || [],
@@ -171,3 +173,12 @@ if (!existsSync(dirname(outputPath))) {
 
 writeFileSync(outputPath, JSON.stringify(generatedArtifact, null, 2), "utf8");
 console.log(`Successfully generated Commons Search Index artifact at ${outputPath}`);
+
+// Contextual help shares this producer and eligibility; record routes need no full search index.
+for (const context of RESOURCE_CONTEXT_IDS) {
+  const contextPath = join(dirname(outputPath), resourceContextFile(context));
+  mkdirSync(dirname(contextPath), { recursive: true });
+  const documents = contextualResourceProjection(indexDocuments, context);
+  writeFileSync(contextPath, JSON.stringify({ builtAt: generatedArtifact.builtAt, context,
+    totalCount: documents.length, collections: [], documents }), "utf8");
+}

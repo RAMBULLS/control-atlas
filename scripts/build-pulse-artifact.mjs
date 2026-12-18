@@ -1,3 +1,4 @@
+import { buildPulsePointers } from "../src/shared/pulse-pointers.mjs";
 // Builds data/generated/pulse.json from accepted lifecycle evidence only.
 // Run with `node --import tsx` so destinations use the app's own route serializer.
 import { createHash } from "node:crypto";
@@ -75,6 +76,8 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
   for (const directory of outputs) {
     mkdirSync(directory, { recursive: true });
     writeFileSync(join(directory, "pulse.json"), text);
+    const registry = JSON.parse(readFileSync(join(ROOT, "data/source-registry.json"), "utf8"));
+    writeFileSync(join(directory, "pulse-links.json"), JSON.stringify(buildPulsePointers(pulse.briefing, registry)), "utf8");
   }
   console.log(`Pulse: ${pulse.events.length} events (${pulse.withheld.length} accepted log entries withheld with a reason); latest ${pulse.status.latest_event_date || "none"}.`);
 }

@@ -1,3 +1,4 @@
+import { buildPulsePointers, pulsePointerFor } from "../src/shared/pulse-pointers.mjs";
 import { pulseBriefing } from "../scripts/lib/pulse.mjs";
 // Pulse, Phase 1: every shown event is backed by accepted evidence, nothing
 // quarantined, rejected, unaccepted or merely re-stamped can surface, and the
@@ -356,4 +357,27 @@ test('reader presentation omissions preserve actual shipped audit events without
   assert.throws(() => validatePresentation({ schema_version: '1.0', features: [{ ...item, reader_visibility: 'shipped' }] }), /may only omit/);
   const current = build({ presentation: { schema_version: '1.0', features: [feature(309, 'Historical Home presentation')] }, history: merged([[309, '2026-09-25T03:01:00Z']]) });
   assert.equal(current.briefing.length, 1);
+});
+
+
+test('Pulse pointers share the exact briefing event and reject unrelated files and editions', () => {
+  const row = { publisher_id: 'File-2045', filename: 'U_Oracle_MySQL_9-x_V1R1_STIG.zip', literal_url: 'https://dl.dod.cyber.mil/stigs/U_Oracle_MySQL_9-x_V1R1_STIG.zip', publisher_upload_date: '2026-11-30', disposition: 'active_manual_candidate', accepted_filename_coverage: 'standalone', family: 'Oracle_MySQL_9-x', kind: 'stig', version: 'V1R1', publisher_download_types: 'Application Security;Database' };
+  const benchmark = { kind: 'stig', version: 'V1R1', locator: row.filename, title: 'Oracle MySQL 9.x Security Technical Implementation Guide' };
+  const briefing = pulseBriefing([], { public_inventory: { reconciliation: { dispositions: [row] } } }, [benchmark]);
+  const registry = JSON.parse(readFileSync('data/source-registry.json', 'utf8'));
+  const pointers = buildPulsePointers(briefing, registry);
+  const expected = { id: briefing[0].id, date: row.publisher_upload_date, title: briefing[0].title };
+  assert.deepEqual(pulsePointerFor(pointers, { sourceId: 'disa-stig-library' }), expected);
+  assert.deepEqual(pulsePointerFor(pointers, { fileUrl: row.literal_url }), expected);
+  assert.deepEqual(pulsePointerFor(pointers, { catalog: 'disa-stig', family: benchmark.title, edition: 'V1R1' }), expected);
+  assert.equal(pulsePointerFor(pointers, { sourceId: 'disa-srg-library' }), null);
+  assert.equal(pulsePointerFor(pointers, { sourceId: 'artifact-disa-stig-srg-cci-references' }), null);
+  const sibling = buildPulsePointers(briefing, { ...registry, sources: [{ id: 'sibling', metadata: { frameworks: ['disa-stig'] } }] });
+  assert.equal(pulsePointerFor(sibling, { sourceId: 'sibling' }), null);
+  assert.equal(pulsePointerFor(pointers, { fileUrl: row.literal_url + '?other' }), null);
+  assert.equal(pulsePointerFor(pointers, { catalog: 'disa-stig', family: benchmark.title, edition: 'V1R2' }), null);
+  assert.equal(pulsePointerFor(pointers, { catalog: 'disa-stig', family: benchmark.title }), null);
+  assert.equal(pulsePointerFor(pointers, { sourceId: '__proto__' }), null);
+  assert.equal(pulsePointerFor(null, { sourceId: 'disa-stig-library' }), null);
+  assert.equal(briefing[0].destination.patch.edition, 'V1R1');
 });

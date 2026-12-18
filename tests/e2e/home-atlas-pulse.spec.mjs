@@ -207,6 +207,15 @@ test("the same compact Pulse briefing remains readable on desktop and phone", as
     for (const item of await changes.all()) {
       await expect(item.locator("time")).toHaveAttribute("datetime", /^\d{4}-\d{2}-\d{2}$/);
       await expect(item.locator("a").first()).toHaveAttribute("href", /^#\//);
+      const actions = item.locator('.home-briefing-actions');
+      await expect(actions).toHaveCount(1);
+      const boxes = await actions.locator('a').evaluateAll(links => links.map(link => {
+        const rect = link.getBoundingClientRect();
+        return { top: rect.top, left: rect.left, right: rect.right, height: rect.height };
+      }));
+      expect(boxes.every(box => box.height >= 44)).toBe(true);
+      if (width === 1440 && boxes.length > 1) expect(Math.abs(boxes[0].top - boxes[1].top)).toBeLessThanOrEqual(1);
+      expect(boxes.every(box => box.left >= 0 && box.right <= width)).toBe(true);
     }
   }
 });

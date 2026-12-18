@@ -8,7 +8,7 @@ import { resolve } from 'node:path';
 import { RUNTIME_CACHE_VERSION } from './src/shared/runtime-cache-version.mjs';
 import { ATLAS_NEIGHBORHOOD_SHARD_COUNT } from './src/app/atlas-neighborhood.mjs';
 import { buildRouteChoices } from './src/shared/build-route-choices.mjs';
-import { inlineArrivalDelivery, inlineOrbitalFontStyles, materializeOrbitalFonts, planInteractiveDelivery, recordChunkGroups, verifyRecordDelivery } from './tools/record-delivery.mjs';
+import { inlineAnalyticsConsent, inlineArrivalDelivery, inlineOrbitalFontStyles, materializeOrbitalFonts, planInteractiveDelivery, recordChunkGroups, verifyRecordDelivery } from './tools/record-delivery.mjs';
 import { HOME_CONTENT } from './src/shared/home-content.mjs';
 import { FIRST_PAINT_ROUTE_COPY, SITE_COPY } from './src/shared/site-copy.mjs';
 import {
@@ -98,8 +98,8 @@ function renderHomeMap() {
 // compares the two.
 function renderStaticHome() {
   const link = (href: string, text: string) => `<a data-route="${escapeHtml(href)}" href="${escapeHtml(href)}">${escapeHtml(text)}</a>`;
-  const updates = homeSurface.pulse.changes.map(change => `<li><time datetime="${change.date}">${escapeHtml(change.dateLabel)}</time><div><strong>${escapeHtml(change.title)}</strong>${link(change.href, change.linkLabel)}${change.download ? `<a href="${escapeHtml(change.download.href)}">${escapeHtml(change.download.label)}</a>` : ''}</div></li>`).join('');
-  const topics = homeSurface.topics.map(topic => link(topic.href, topic.label)).join('');
+  const updates = homeSurface.pulse.changes.map(change => `<li><time datetime="${change.date}">${escapeHtml(change.dateLabel)}</time><div><strong>${escapeHtml(change.title)}</strong><div class="home-briefing-actions">${link(change.href, change.linkLabel)}${change.download ? `<a href="${escapeHtml(change.download.href)}">${escapeHtml(change.download.label)}</a>` : ''}</div></div></li>`).join('');
+  const topics = homeSurface.topics.map(topic => `<a id="home-topic-${escapeHtml(topic.id)}" data-route-return-focus data-route="${escapeHtml(topic.href)}" href="${escapeHtml(topic.href)}">${escapeHtml(topic.label)}</a>`).join('');
   return `<section class="home-entry home-curated" data-visual-identity="universal-front-door" aria-labelledby="home-title"><div class="home-wrap">
     <div class="home-heading"><h1 id="home-title">${escapeHtml(HOME_CONTENT.headlineLead)} <span>${escapeHtml(HOME_CONTENT.headlineSignal)}</span></h1><div>
       <form class="home-search" data-home-search role="search" aria-label="Search the Library"><svg aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input aria-label="Search Control Atlas" name="query" placeholder="ID, title or technology" type="search"><button type="submit">Search</button></form>
@@ -205,7 +205,10 @@ export default defineConfig(({ command }) => ({
         handler(_html, context) {
           if (!context.bundle) return [];
           return {
-            html: inlineArrivalDelivery(inlineOrbitalFontStyles(_html, orbitalFonts.css), context.bundle, rootDir,
+            html: inlineArrivalDelivery(inlineAnalyticsConsent(
+              inlineOrbitalFontStyles(_html, orbitalFonts.css),
+              readFileSync(resolve(rootDir, 'src/public/analytics-consent.js'), 'utf8'),
+            ), context.bundle, rootDir,
               { version: RUNTIME_CACHE_VERSION, shardCount: ATLAS_NEIGHBORHOOD_SHARD_COUNT },
               readFileSync(resolve(rootDir, 'src/public/progressive-shell.js'), 'utf8')),
             tags: [],

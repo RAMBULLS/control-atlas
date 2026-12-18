@@ -7,7 +7,7 @@ import {
   ROUTE_TRANSITION_END_EVENT,
   SEARCH_RESULTS_FOCUS_EVENT,
 } from './shared/navigation-events';
-import { connectHomeDisclosure, rememberHomeArea, getNavigationKey, nextNavigationKey, saveScrollPosition } from './ui/lib/homeDisclosure';
+import { beginRouteRestoration, connectHomeDisclosure, rememberHomeArea, getNavigationKey, nextNavigationKey, saveScrollPosition } from './ui/lib/homeDisclosure';
 import { waitForStaticRoutePaint } from './shared/route-prefetch.mjs';
 // Orbital Archive No. 01 is the visual authority, not a copied palette. The
 // official release supplies the base recipes, DTCG tokens, and embedded fonts;
@@ -562,6 +562,8 @@ async function start() {
   connectStaticHeader();
   syncProgressiveShell();
   window.addEventListener('hashchange', syncProgressiveShell);
+  // This lightweight listener survives the asynchronous cold-to-React handoff.
+  window.addEventListener('popstate', beginRouteRestoration);
   window.addEventListener('popstate', syncProgressiveShell);
   window.addEventListener(ROUTE_COMMITTED_EVENT, syncProgressiveShell);
   window.addEventListener(

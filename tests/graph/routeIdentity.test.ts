@@ -537,3 +537,13 @@ test("explicit contextual Resources scope survives native detail and return URLs
   assert.equal((context.back?.patch as Record<string, unknown>)?.context,'disa-stig');
   assert.equal((context.back?.patch as Record<string, unknown>)?.category,'tool');
 });
+
+
+test("encoded path validation consumes its decoded value and rejects null identifiers", () => {
+  for (const route of ["/build/documents/%", "/record/nist-800-53/%", "/record/nist-800-53/%00"]) {
+    const result = canonicalizeHashLocation(route);
+    assert.equal(result.canonicalPath, "/not-found");
+    assert.match(result.recoveryMessage, /unreadable identifier/);
+  }
+  assert.equal(canonicalizeHashLocation("/record/nist-800-53/AC%2525").canonicalPath, "/record/nist-800-53/AC%2525");
+});

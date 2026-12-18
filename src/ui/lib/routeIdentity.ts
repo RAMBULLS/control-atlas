@@ -311,16 +311,12 @@ function resolvePublicNameAlias(path: string): string {
   return path;
 }
 
-export function canonicalizeHashLocation(input: string): CanonicalRoute {
+function canonicalizeReadableHashLocation(input: string): CanonicalRoute {
   const { path: initialPath, params: incoming } = normalizedPath(input);
   // Validate the encoded path without replacing it. Identity parsing below still
   // decodes each original segment exactly once, including literal percent signs.
-  try {
-    decodeURIComponent(initialPath);
-  } catch {
-    return { canonicalPath: "/not-found", requiresReplace: true,
-      recoveryMessage: "This link contains an unreadable identifier. Search the Library or return Home." };
-  }
+  const decoded = decodeURIComponent(initialPath);
+  if (decoded.includes("\u0000")) throw new URIError("Unreadable path");
   let path = resolvePublicNameAlias(initialPath);
   let params = incoming;
   let discarded = false;
@@ -510,4 +506,16 @@ export function canonicalizeHashLocation(input: string): CanonicalRoute {
         ? "Some unsupported link settings were removed. You can continue from this page."
         : "",
   };
+}
+
+
+/** Every route decoder stays inside the public recovery boundary. */
+export function canonicalizeHashLocation(input: string): CanonicalRoute {
+  try {
+    return canonicalizeReadableHashLocation(input);
+  } catch (error) {
+    if (!(error instanceof URIError)) throw error;
+    return { canonicalPath: "/not-found", requiresReplace: true,
+      recoveryMessage: "This link contains an unreadable identifier. Search the Library or return Home." };
+  }
 }

@@ -50,6 +50,45 @@ export function inlineArrivalDelivery(html, bundle, rootDir, options, shell) {
     .replace('<title>Control Atlas</title>', `<title>Control Atlas</title>\n<script data-arrival-delivery>${source}</script>`);
 }
 
+/** Inline only the existing first-party consent controller, with its exact CSP hash.
+ * Its currentScript data attributes and all runtime privacy/host guards remain intact.
+ * @param {string} html
+ * @param {string} source
+ */
+export function inlineAnalyticsConsent(html, source) {
+  if (typeof html !== 'string' || typeof source !== 'string' || !source.trim()) throw new Error('Consent delivery requires HTML and nonempty source.');
+  // HTML normalizes CR/NUL. Refuse bytes that could differ from the admitted hash.
+  if (/[\r\u0000]/.test(source) || /<\/script/i.test(source)) throw new Error('Consent source must use exact LF text without a script end tag or NUL.');
+  const tags = [...html.matchAll(/<script\b[^>]*>/gi)].filter(match => /analytics-consent/i.test(match[0]));
+  if (tags.length !== 1) throw new Error('Consent delivery requires exactly one external consent script.');
+  const tag = tags[0];
+  if (!/^<script defer src="\/analytics-consent\.js" data-hostname="[a-z0-9.-]+" data-token="[^"]+">$/.test(tag[0]) || html.slice(tag.index + tag[0].length, tag.index + tag[0].length + 9) !== '</script>')
+    throw new Error('Consent delivery requires the unchanged external script tag and attributes.');
+  const tokenMatch = tag[0].match(/data-token="([^"]+)"/);
+  if (!tokenMatch || !/^[a-f0-9]{32}$/.test(tokenMatch[1]))
+    throw new Error('Consent delivery requires the unchanged external script tag and attributes.');
+  const metas = [...html.matchAll(/<meta\b[^>]*>/gi)].filter(match => /http-equiv\s*=\s*["']Content-Security-Policy["']/i.test(match[0]));
+  if (metas.length !== 1 || metas[0].index >= tag.index) throw new Error('Consent delivery requires one preceding CSP meta.');
+  const meta = metas[0];
+  const policy = meta[0].match(/^<meta http-equiv="Content-Security-Policy" content="([^"]+)">$/)?.[1];
+  if (!policy || /[&<>]/.test(policy)) throw new Error('Consent delivery requires the existing unambiguous CSP meta.');
+  const directives = policy.split(';').map(value => value.trim()).filter(Boolean);
+  const names = directives.map(value => value.split(/\s+/)[0]);
+  if (new Set(names).size !== names.length) throw new Error('Consent delivery requires unambiguous CSP directives.');
+  const scriptPolicies = directives.filter(value => /^script-src(?:\s|$)/.test(value));
+  if (scriptPolicies.length !== 1 || !scriptPolicies[0].split(/\s+/).includes("'self'") ||
+      /'unsafe-inline'|'unsafe-eval'|'none'/.test(scriptPolicies[0]) || directives.some(value => /^script-src-(?:elem|attr)(?:\s|$)/.test(value)))
+    throw new Error('Consent delivery requires one strict script-src policy without overrides.');
+  const digest = createHash('sha256').update(source, 'utf8').digest('base64');
+  const permission = `'sha256-${digest}'`;
+  const nextPolicy = policy.replace(/(^|;)(\s*script-src)(\s+[^;]*)/, (_match, prefix, name, values) =>
+    `${prefix}${name}${values}${values.split(/\s+/).includes(permission) ? '' : ' ' + permission}`);
+  const inline = tag[0].replace(' src="/analytics-consent.js"', '').replace(/>$/, ' data-inline-consent>') + source + '</script>';
+  // Replace the later script first so the original CSP offsets remain valid.
+  const next = html.slice(0, tag.index) + inline + html.slice(tag.index + tag[0].length + 9);
+  return next.slice(0, meta.index) + meta[0].replace(policy, nextPolicy) + next.slice(meta.index + meta[0].length);
+}
+
 export const HOME_SHELL_MODULES = Object.freeze([
   'src/shared/atlas-presentation.ts',
   'src/shared/brand-rotation.ts',

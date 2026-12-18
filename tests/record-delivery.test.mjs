@@ -11,10 +11,11 @@ import { recordBootstrapSources } from '../src/shared/record-source-bootstrap.mj
 import { decompressArtifactResponse } from '../src/shared/gzip-response.mjs';
 import { buildRouteChoices } from '../src/shared/build-route-choices.mjs';
 import { atlasNeighborhoodShardId, ATLAS_NEIGHBORHOOD_SHARD_COUNT } from '../src/app/atlas-neighborhood.mjs';
-import { externalizeOrbitalFonts, inlineArrivalDelivery, inlineOrbitalFontStyles, HOME_SHELL_MODULES, ORBITAL_FONT_HASHES, planInteractiveDelivery, recordChunkGroups, RECORD_UI_MODULES, verifyRecordDelivery } from '../tools/record-delivery.mjs';
+import { externalizeOrbitalFonts, inlineArrivalDelivery, inlineAnalyticsConsent, inlineOrbitalFontStyles, HOME_SHELL_MODULES, ORBITAL_FONT_HASHES, planInteractiveDelivery, recordChunkGroups, RECORD_UI_MODULES, verifyRecordDelivery } from '../tools/record-delivery.mjs';
 
 const require = createRequire(import.meta.url);
 const css = readFileSync(require.resolve('orbital-archive-no-01/fonts.css'), 'utf8');
+const consentSource = readFileSync(new URL('../src/public/analytics-consent.js', import.meta.url), 'utf8');
 const progressiveShell = readFileSync(new URL('../src/public/progressive-shell.js', import.meta.url), 'utf8');
 const root = '/workspace/control-atlas';
 
@@ -262,18 +263,24 @@ test('actual Vite HTML hook returns iterable tags and the bound pinned font and 
   delete current['loader.js'];
   current['interactive-shell.js'] = chunk('interactive-shell.js', ['src/ui/App.tsx']);
   current['resources-detail.js'] = chunk('resources-detail.js', ['src/ui/pages/CommonsDetailPage.tsx']);
-  const environment = { result: null, inlineArrivalDelivery, inlineOrbitalFontStyles, rootDir: root,
+  const environment = { result: null, inlineArrivalDelivery, inlineAnalyticsConsent, inlineOrbitalFontStyles, rootDir: root,
     RUNTIME_CACHE_VERSION: 'fixture', ATLAS_NEIGHBORHOOD_SHARD_COUNT,
     orbitalFonts: externalizeOrbitalFonts(css), context: { bundle: current },
-    html: '<meta http-equiv="Content-Security-Policy" content="script-src \'self\';"><title>Control Atlas</title>',
+    html: readFileSync(new URL('../src/index.html', import.meta.url), 'utf8'),
     resolve: (...parts) => parts.join('/'),
-    readFileSync: path => { assert.equal(path, `${root}/src/public/progressive-shell.js`); return progressiveShell; } };
+    readFileSync: path => {
+      if (path === `${root}/src/public/analytics-consent.js`) return consentSource;
+      assert.equal(path, `${root}/src/public/progressive-shell.js`); return progressiveShell;
+    } };
   const execute = () => runInNewContext(`result = (function(_html, context) ${handler.body.getText(config)})(html, context);`, environment);
   execute();
   assert.ok(Array.isArray(environment.result.tags));
   assert.deepEqual([...environment.result.tags], [], 'Vite iterates tags even when only HTML was changed');
   assert.match(environment.result.html, /<style data-orbital-fonts>/);
   assert.match(environment.result.html, /<script data-arrival-delivery>/);
+  assert.equal(environment.result.html.match(/<script[^>]*data-inline-consent>([\s\S]*?)<\/script>/)[1], consentSource);
+  assert.doesNotMatch(environment.result.html, /<script[^>]*src=["'][^"']*analytics-consent/);
+  assert.ok(environment.result.html.includes("'sha256-" + createHash('sha256').update(consentSource).digest('base64') + "'"));
   assert.match(environment.result.html, /document\.fonts\.load/);
   environment.context = {};
   execute();
@@ -599,4 +606,42 @@ test('existing data preloader is queued before the record route import and every
   assert.deepEqual(config.ci.assert.assertions['largest-contentful-paint'], ['error', { maxNumericValue: 2500, aggregationMethod: 'median' }]);
   assert.deepEqual(config.ci.assert.assertions['total-blocking-time'], ['error', { maxNumericValue: 200, aggregationMethod: 'median' }]);
   assert.deepEqual(config.ci.assert.assertions['cumulative-layout-shift'], ['error', { maxNumericValue: 0.1, aggregationMethod: 'median' }]);
+});
+
+
+test('consent inlining preserves actual source bytes, attributes, position and an exact CSP hash', () => {
+  const html = readFileSync(new URL('../src/index.html', import.meta.url), 'utf8');
+  const original = readFileSync(new URL('../src/public/analytics-consent.js', import.meta.url));
+  const source = original.toString('utf8');
+  const result = inlineAnalyticsConsent(html, source);
+  const match = result.match(/(<script[^>]*data-inline-consent>)([\s\S]*?)<\/script>/);
+  assert.ok(match);
+  assert.deepEqual(Buffer.from(match[2], 'utf8'), original);
+  assert.ok(match[1].includes('data-hostname="atlas.rambulls.dev"'));
+  assert.ok(match[1].includes(html.match(/data-token="[^"]+"/)[0]));
+  assert.equal((result.match(/data-inline-consent/g) || []).length, 1);
+  assert.doesNotMatch(result, /<script[^>]*src=["'][^"']*analytics-consent/);
+  const policy = result.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
+  assert.ok(policy.includes("'sha256-" + createHash('sha256').update(original).digest('base64') + "'"));
+  assert.doesNotMatch(policy.match(/script-src[^;]*/)[0], /unsafe-inline|unsafe-eval/);
+  assert.ok(result.indexOf('http-equiv="Content-Security-Policy"') < result.indexOf('data-inline-consent'));
+  assert.ok(result.indexOf('analytics-consent.css') < result.indexOf('data-inline-consent'));
+  assert.ok(result.indexOf('data-inline-consent') < result.indexOf('</head>'));
+  assert.throws(() => inlineAnalyticsConsent(result, source), /exactly one external|unchanged external/);
+});
+
+test('consent inlining fails closed for ambiguous tags, mutated bytes and insufficient CSP', () => {
+  const html = readFileSync(new URL('../src/index.html', import.meta.url), 'utf8');
+  const source = readFileSync(new URL('../src/public/analytics-consent.js', import.meta.url), 'utf8');
+  const tag = html.match(/<script defer src="\/analytics-consent.js"[^>]*><\/script>/)[0];
+  for (const value of ['', null, undefined]) assert.throws(() => inlineAnalyticsConsent(html, value), /nonempty source/);
+  for (const value of ['</script><script>bad()</script>', '<ScRiPt>bad</ScRiPt>', source + '\r\n', source + '\u0000'])
+    assert.throws(() => inlineAnalyticsConsent(html, value), /exact LF/);
+  for (const value of [html.replace(tag, ''), html + tag, html.replace('src="/analytics-consent.js"', 'src="/analytics-consent.js?v=other"'), html.replace(/data-token="[^"]+"/, '')])
+    assert.throws(() => inlineAnalyticsConsent(value, source), /external consent|unchanged external/);
+  const meta = html.match(/<meta http-equiv="Content-Security-Policy"[^>]*>/)[0];
+  for (const value of [html.replace(meta, ''), html + meta, html.replace(meta, '').replace('</head>', meta + '</head>')])
+    assert.throws(() => inlineAnalyticsConsent(value, source), /preceding CSP/);
+  for (const policy of ["default-src 'self';", "script-src 'self' 'unsafe-inline';", "script-src 'self' 'unsafe-eval';", "script-src 'self';script-src 'self';", "script-src 'self';script-src-elem 'self';", "default-src 'self';default-src 'none';script-src 'self';"])
+    assert.throws(() => inlineAnalyticsConsent(html.replace(meta, `<meta http-equiv="Content-Security-Policy" content="${policy}">`), source), /strict script-src|unambiguous CSP/);
 });

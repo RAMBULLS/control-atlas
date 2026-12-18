@@ -41,7 +41,6 @@ test('resource directory desktop composition', async ({ page }) => {
   expect(new Set(await rows.evaluateAll(elements => elements.map(element => element.getAttribute('data-resource-id')))).size).toBe(206);
   // Keep the complete composition at its native scale. Very tall Chromium captures
   // can fail before returning pixels; adjoining tiles keep every pixel under review.
-  const tileHeight = 2800;
   const samplePath = test.info().snapshotPath('resources-desktop-01.png');
   const suffix = basename(samplePath).split('resources-desktop-01')[1];
   // Read before missing-baseline capture can write anything. A removed whole tile
@@ -51,15 +50,35 @@ test('resource directory desktop composition', async ({ page }) => {
     name.endsWith(suffix) && /^\d{2,}$/.test(name.slice('resources-desktop-'.length, -suffix.length))).sort();
   const expectedTiles = [];
   let coveredThrough = y;
-  for (let top = y, part = 1; top < bottom; top += tileHeight, part += 1) {
-    const height = Math.min(tileHeight, bottom - top);
+  for (let top = y, part = 1; top < bottom; part += 1) {
     expect(top).toBe(coveredThrough);
+    const viewport = await page.evaluate(async targetTop => {
+      const obstruction = () => Math.ceil(Math.max(0, ...[
+        ...globalThis.document.querySelectorAll('.site-header, .orbital-context-bar'),
+      ].map(element => {
+        const style = globalThis.getComputedStyle(element);
+        const rect = element.getBoundingClientRect();
+        return (style.position === 'fixed' || style.position === 'sticky') && rect.top <= 160 && rect.height > 0
+          ? rect.bottom : 0;
+      })));
+      globalThis.scrollTo({ top: Math.max(0, targetTop - obstruction()), behavior: 'instant' });
+      await new Promise(resolve => globalThis.requestAnimationFrame(() => globalThis.requestAnimationFrame(resolve)));
+      return { scrollY: globalThis.scrollY, height: globalThis.innerHeight, obstruction: obstruction() };
+    }, top);
+    const clipTop = top - viewport.scrollY;
+    expect(clipTop).toBeGreaterThanOrEqual(viewport.obstruction);
+    const height = Math.min(viewport.height - clipTop, bottom - top);
+    expect(height).toBeGreaterThan(0);
+    expect(height).toBeLessThanOrEqual(1000);
     const name = `resources-desktop-${String(part).padStart(2, '0')}.png`;
     expectedTiles.push(basename(test.info().snapshotPath(name)));
+    // The installed Playwright viewport path clips relative to the visible viewport.
+    // It avoids the failing beyond-viewport capture path without shrinking the image.
     await expect.soft(page).toHaveScreenshot(name, {
-      fullPage: true, clip: { x, y: top, width: right - x, height },
+      fullPage: false, clip: { x, y: clipTop, width: right - x, height },
     });
     coveredThrough = top + height;
+    top = coveredThrough;
   }
   expect(coveredThrough).toBe(bottom);
   expect(baselineTiles).toEqual(expectedTiles.sort());

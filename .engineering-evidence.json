@@ -3,7 +3,7 @@
   "regression": [
     {
       "path": "package.json",
-      "content_sha256": "436906e0eab6cafa8d2a1829a00e2903b0f4cba9bbb550dff4d45285f4a44ef0",
+      "content_sha256": "92a3e4a5c4b3b7e69b75f44bc4aa05f2562e831cdd7a01872c0f634262e49102",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_running_suites_include_actual_rendering_and_source_contracts"
       ]
@@ -125,7 +125,7 @@
     },
     {
       "path": "src/main.tsx",
-      "content_sha256": "463b3befb240e161571db93632f82b5e51d9f39905bfeb393cb0c4f8a6f80feb",
+      "content_sha256": "8aed204ebbd5497870dc3649a80213f186e41de57285b0174370bb6d0f2a65c5",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_static_entrypoints_keep_native_routes_and_shared_facts"
       ]
@@ -265,14 +265,14 @@
     },
     {
       "path": "src/ui/lib/routeIdentity.ts",
-      "content_sha256": "36d83ed9209b0843c2529216296e4d5612e1e7fb682255d5f1d959f731481ded",
+      "content_sha256": "ed2adbbb06a26089ebec778aa98f55f6cdf460c60b9a50c8f1cd5b66ea47b4e2",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_routes_preserve_scope_and_human_control_of_arrival"
       ]
     },
     {
       "path": "src/ui/lib/routeOrientation.ts",
-      "content_sha256": "3aa1e068c3722dc8377aff63b42cb919d4bdf093e24e53ee7e849dd3f5565ffb",
+      "content_sha256": "71d434f0bcd7d114096c9c80b29b358a3e819c2aa897366d04e638d52b971ce3",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_routes_preserve_scope_and_human_control_of_arrival"
       ]
@@ -377,7 +377,7 @@
     },
     {
       "path": "vite.config.ts",
-      "content_sha256": "e9d4fcb953a5451786b5976b407d68ba469a3830c5c188ca06fce4872c6e8bcc",
+      "content_sha256": "ad7ea586ebb2186a92e8f9f906cb2c2991477f90919159b55117dec2637d883b",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_static_entrypoints_keep_native_routes_and_shared_facts"
       ]
@@ -391,7 +391,7 @@
     },
     {
       "path": ".github/external-methods.json",
-      "content_sha256": "29dbfc838b5ccd8eee807455e5621f53259615c0925728f290a72de95ab39145",
+      "content_sha256": "93c8c313812caeb990261b018969d0a85dc40aa89b5036806f319baf730d4930",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_integration_methods_bind_the_actual_artifact_and_native_route_checks"
       ]
@@ -412,9 +412,9 @@
     },
     {
       "path": "src/ui/lib/homeDisclosure.ts",
-      "content_sha256": "d59aed73358cc89cc7599b84d047c1cda28901e4645c64a7af8ec035f8de68c7",
+      "content_sha256": "03b615a46938eaa15330e05866d34449b62b261ac5dacf486e6d0913ddd70148",
       "cases": [
-        "tests/test_sprint_entrypoints.py::test_static_entrypoints_keep_native_routes_and_shared_facts"
+        "tests/test_sprint_entrypoints.py::test_routes_preserve_scope_and_human_control_of_arrival"
       ]
     },
     {
@@ -577,6 +577,13 @@
       "cases": [
         "tests/test_sprint_entrypoints.py::test_reused_site_artifacts_deliver_the_current_small_projections"
       ]
+    },
+    {
+      "path": "tools/record-delivery.mjs",
+      "content_sha256": "3ff2948c59046bfd57848e6e551dfd7bcf4be61cba30b5c12b7fd825fc33c5e0",
+      "cases": [
+        "tests/record-delivery.test.mjs::consent inlining preserves actual source bytes, attributes, position and an exact CSP hash"
+      ]
     }
   ],
   "integrations": [
@@ -604,7 +611,7 @@
     },
     {
       "path": "package.json",
-      "content_sha256": "436906e0eab6cafa8d2a1829a00e2903b0f4cba9bbb550dff4d45285f4a44ef0",
+      "content_sha256": "92a3e4a5c4b3b7e69b75f44bc4aa05f2562e831cdd7a01872c0f634262e49102",
       "comparison": {
         "direct_read": {
           "status": "ok",

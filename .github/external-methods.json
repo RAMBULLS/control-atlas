@@ -78,7 +78,7 @@
           },
           {
             "path": "tests/e2e/home-atlas-pulse.spec.mjs",
-            "sha256": "8a15ebf38a997ba0f5c966f5e2e396992eff6f772e70a8916d27eabf8fb8851c"
+            "sha256": "febaa3b3c5616e93271b870a9b393410db93ff911d8606a06b92a07ea8a46a5b"
           }
         ]
       },
@@ -91,7 +91,7 @@
           },
           {
             "path": "tests/e2e/home-atlas-pulse.spec.mjs",
-            "sha256": "8a15ebf38a997ba0f5c966f5e2e396992eff6f772e70a8916d27eabf8fb8851c"
+            "sha256": "febaa3b3c5616e93271b870a9b393410db93ff911d8606a06b92a07ea8a46a5b"
           }
         ]
       },
@@ -104,7 +104,7 @@
           },
           {
             "path": "tests/e2e/home-atlas-pulse.spec.mjs",
-            "sha256": "8a15ebf38a997ba0f5c966f5e2e396992eff6f772e70a8916d27eabf8fb8851c"
+            "sha256": "febaa3b3c5616e93271b870a9b393410db93ff911d8606a06b92a07ea8a46a5b"
           }
         ]
       }
@@ -112,13 +112,13 @@
     {
       "path": "src/main.tsx",
       "owner": "Rivet",
-      "diffSha256": "ac2d49626ca85f98a9a2a99149edd4b2442364d1095d5512d0d1014b90a268a2",
+      "diffSha256": "3c748f99b7220b5334c9b9f0c1b847870e7243b3014e66cf6d3e175b41f57641",
       "directRead": {
         "result": "selected",
         "evidence": [
           {
             "path": "tests/e2e/home-atlas-pulse.spec.mjs",
-            "sha256": "8a15ebf38a997ba0f5c966f5e2e396992eff6f772e70a8916d27eabf8fb8851c"
+            "sha256": "febaa3b3c5616e93271b870a9b393410db93ff911d8606a06b92a07ea8a46a5b"
           }
         ]
       },
@@ -127,7 +127,7 @@
         "evidence": [
           {
             "path": "tests/e2e/home-atlas-pulse.spec.mjs",
-            "sha256": "8a15ebf38a997ba0f5c966f5e2e396992eff6f772e70a8916d27eabf8fb8851c"
+            "sha256": "febaa3b3c5616e93271b870a9b393410db93ff911d8606a06b92a07ea8a46a5b"
           }
         ]
       },
@@ -136,7 +136,7 @@
         "evidence": [
           {
             "path": "tests/e2e/home-atlas-pulse.spec.mjs",
-            "sha256": "8a15ebf38a997ba0f5c966f5e2e396992eff6f772e70a8916d27eabf8fb8851c"
+            "sha256": "febaa3b3c5616e93271b870a9b393410db93ff911d8606a06b92a07ea8a46a5b"
           }
         ]
       }
@@ -213,6 +213,50 @@
           {
             "path": "tests/graph/pulseRendering.test.ts",
             "sha256": "d15313147ede1aee91816bb3663d7a30d199013226ca602f3f301c79fe212977"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tools/record-delivery.mjs",
+      "owner": "Rivet",
+      "diffSha256": "e17df5c22f3fbafb770c0957078a459d64fc4a505c8f62a99431607eee3c9d9e",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/record-delivery.test.mjs",
+            "sha256": "12e9ab50ea3f8c98a5c9086aade647c9522b1e5ddcccbd8576410057d5c0288b"
+          },
+          {
+            "path": "tests/e2e/analytics-consent-delivery.spec.mjs",
+            "sha256": "e83f345e321656ae08e063d38b5ade023a37899f5e72b0b3ed01c9669360d907"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "rejected",
+        "evidence": [
+          {
+            "path": "tests/record-delivery.test.mjs",
+            "sha256": "12e9ab50ea3f8c98a5c9086aade647c9522b1e5ddcccbd8576410057d5c0288b"
+          },
+          {
+            "path": "tests/e2e/analytics-consent-delivery.spec.mjs",
+            "sha256": "e83f345e321656ae08e063d38b5ade023a37899f5e72b0b3ed01c9669360d907"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "rejected",
+        "evidence": [
+          {
+            "path": "tests/record-delivery.test.mjs",
+            "sha256": "12e9ab50ea3f8c98a5c9086aade647c9522b1e5ddcccbd8576410057d5c0288b"
+          },
+          {
+            "path": "tests/e2e/analytics-consent-delivery.spec.mjs",
+            "sha256": "e83f345e321656ae08e063d38b5ade023a37899f5e72b0b3ed01c9669360d907"
           }
         ]
       }

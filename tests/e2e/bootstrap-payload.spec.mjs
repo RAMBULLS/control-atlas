@@ -1,5 +1,6 @@
 /* global document, Element, MutationObserver */
 import { expect, test } from "@playwright/test";
+import { createHash } from "node:crypto";
 import { SITE_COPY } from "../../src/shared/site-copy.mjs";
 import { atlasNeighborhoodShardId } from "../../src/app/atlas-neighborhood.mjs";
 import { gzipSync, gunzipSync } from "node:zlib";
@@ -713,10 +714,19 @@ test("home bootstrap avoids graph JSON artifacts", async ({ page }) => {
   const consentScripts = scripts.filter(
     (url) => new URL(url).pathname === "/analytics-consent.js",
   );
-  expect(consentScripts).toHaveLength(1);
-  const consentResponse = await page.request.get(consentScripts[0]);
+  expect(consentScripts).toHaveLength(0);
+  const inlineConsent = page.locator('script[data-inline-consent]');
+  await expect(inlineConsent).toHaveCount(1);
+  const consentResponse = await page.request.get('/analytics-consent.js');
   expect(consentResponse.ok()).toBeTruthy();
-  expect((await consentResponse.body()).length).toBeLessThanOrEqual(14 * 1024);
+  const consentBytes = await consentResponse.body();
+  expect(consentBytes.length).toBeLessThanOrEqual(14 * 1024);
+  const consentText = consentBytes.toString('utf8').replace(/\r\n/g, '\n');
+  expect(await inlineConsent.textContent()).toBe(consentText);
+  const consentHash = createHash('sha256').update(consentText).digest('base64');
+  await expect(page.locator('meta[http-equiv="Content-Security-Policy"]').first()).toHaveAttribute('content', expect.stringContaining(`'sha256-${consentHash}'`));
+  await expect(inlineConsent).toHaveAttribute('data-hostname', 'atlas.rambulls.dev');
+  await expect(inlineConsent).toHaveAttribute('data-token', /^[a-f0-9]{32}$/i);
   expect(
     scripts.filter((url) => !consentScripts.includes(url)).length,
     "Home's application budget stays at four scripts",

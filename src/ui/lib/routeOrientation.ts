@@ -9,34 +9,12 @@
  * 5. Transition overlay (handled by navigation-events.ts — not duplicated here)
  */
 
-import { getNavigationKey, routeScrollPositions as scrollPositions, routeReturnFocusTargets as returnFocusTargets } from "./homeDisclosure";
-export { getNavigationKey, nextNavigationKey, saveScrollPosition } from "./homeDisclosure";
-let restoringKey: number | null = null;
-let restorationInterrupted = false;
-let removeInterruptionListeners = () => {};
-
-/** User input after Back wins over a late catalog or record response. */
-export function beginRouteRestoration(): void {
-  removeInterruptionListeners();
-  restoringKey = getNavigationKey();
-  restorationInterrupted = false;
-  const interrupt = (event: Event) => {
-    if (!event.isTrusted) return;
-    restorationInterrupted = true;
-    restoringKey = null;
-    removeInterruptionListeners();
-  };
-  const events = ["wheel", "touchstart", "pointerdown", "keydown"];
-  for (const event of events) window.addEventListener(event, interrupt, { passive: true, capture: true });
-  removeInterruptionListeners = () => {
-    for (const event of events) window.removeEventListener(event, interrupt, true);
-  };
-}
-
+import { getNavigationKey, routeRestoration, routeScrollPositions as scrollPositions, routeReturnFocusTargets as returnFocusTargets } from "./homeDisclosure";
+export { beginRouteRestoration, getNavigationKey, nextNavigationKey, saveScrollPosition } from "./homeDisclosure";
 /** Keep Forward positions as the reader scrolls, without replacing an async Back target. */
 export function trackRouteScroll(): () => void {
   const remember = () => {
-    if (restoringKey === null) scrollPositions.set(getNavigationKey(), window.scrollY);
+    if (routeRestoration.key === null) scrollPositions.set(getNavigationKey(), window.scrollY);
   };
   window.addEventListener("scroll", remember, { passive: true });
   return () => window.removeEventListener("scroll", remember);
@@ -44,7 +22,7 @@ export function trackRouteScroll(): () => void {
 
 export function restoreSavedRouteFocus(): void {
   const key = getNavigationKey();
-  if (restoringKey !== key || restorationInterrupted) return;
+  if (routeRestoration.key !== key || routeRestoration.interrupted) return;
   const target = returnFocusTargets.get(key);
   if (!target) return;
   let element = target.id
@@ -64,16 +42,16 @@ export function restoreSavedRouteFocus(): void {
   }
   if (!element || !element.getClientRects().length) return;
   const y = scrollPositions.get(key);
-  if (y !== undefined) window.scrollTo({ top: y, behavior: "auto" });
+  if (y !== undefined) window.scrollTo({ top: y, behavior: "instant" });
   element.focus({ preventScroll: true });
   if (document.activeElement === element) {
     const headerBottom = [...document.querySelectorAll<HTMLElement>(".site-header")]
       .map(header => header.getBoundingClientRect()).find(rect => rect.height > 0)?.bottom || 0;
     const bounds = element.getBoundingClientRect();
-    if (bounds.top < headerBottom + 8) window.scrollBy({ top: bounds.top - headerBottom - 8, behavior: "auto" });
-    else if (bounds.bottom > window.innerHeight - 8) window.scrollBy({ top: bounds.bottom - window.innerHeight + 8, behavior: "auto" });
-    restoringKey = null;
-    removeInterruptionListeners();
+    if (bounds.top < headerBottom + 8) window.scrollBy({ top: bounds.top - headerBottom - 8, behavior: "instant" });
+    else if (bounds.bottom > window.innerHeight - 8) window.scrollBy({ top: bounds.bottom - window.innerHeight + 8, behavior: "instant" });
+    routeRestoration.key = null;
+    routeRestoration.removeListeners();
   }
 }
 
@@ -81,20 +59,20 @@ export function restoreSavedRouteFocus(): void {
  * Only App's ready-state effect calls this, after the loading layout has grown. */
 export function restoreReadyRoutePosition(): void {
   const key = getNavigationKey();
-  if (restoringKey !== key || restorationInterrupted || returnFocusTargets.has(key)) return;
+  if (routeRestoration.key !== key || routeRestoration.interrupted || returnFocusTargets.has(key)) return;
   const y = scrollPositions.get(key);
-  if (y !== undefined) window.scrollTo({ top: y, behavior: "auto" });
-  restoringKey = null;
-  removeInterruptionListeners();
+  if (y !== undefined) window.scrollTo({ top: y, behavior: "instant" });
+  routeRestoration.key = null;
+  routeRestoration.removeListeners();
 }
 
 export function restoreScrollPosition(): boolean {
   const key = getNavigationKey();
   const y = scrollPositions.get(key);
-  if (y != null && restoringKey === key && !restorationInterrupted) {
+  if (y != null && routeRestoration.key === key && !routeRestoration.interrupted) {
     window.requestAnimationFrame(() => {
-      if (getNavigationKey() === key && restoringKey === key && !restorationInterrupted)
-        window.scrollTo({ top: y, behavior: "auto" });
+      if (getNavigationKey() === key && routeRestoration.key === key && !routeRestoration.interrupted)
+        window.scrollTo({ top: y, behavior: "instant" });
     });
     return true;
   }
@@ -102,7 +80,7 @@ export function restoreScrollPosition(): boolean {
 }
 
 export function scrollToTop(): void {
-  window.scrollTo({ top: 0, behavior: "auto" });
+  window.scrollTo({ top: 0, behavior: "instant" });
 }
 
 export function focusRouteHeading(): void {

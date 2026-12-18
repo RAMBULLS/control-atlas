@@ -319,7 +319,7 @@ test('Forward settles a saved targetless publication position after delayed reco
 });
 
 test('malformed document and record identifiers recover without breaking global navigation', async ({ page }) => {
-  for (const path of ['/#/build/documents/%', '/#/record/nist-800-53/%']) {
+  for (const path of ['/#/build/documents/%', '/#/record/nist-800-53/%', '/#/record/nist-800-53/%00']) {
     await gotoApp(page, path);
     await expect(page.getByRole('heading', { name: 'Page not found', exact: true })).toBeVisible();
     await expect(page.locator('.route-recovery')).toContainText('unreadable identifier');
@@ -415,7 +415,7 @@ test('a real wheel interruption wins over a targetless restore still awaiting pu
     await origin.click();
     const loading = page.getByText("Loading this publication's records…");
     await expect(loading).toBeVisible();
-    await page.evaluate(() => globalThis.scrollTo(0, globalThis.document.documentElement.scrollHeight));
+    await page.evaluate(() => globalThis.scrollTo({ top: globalThis.document.documentElement.scrollHeight, behavior: "instant" }));
     const saved = await page.evaluate(() => globalThis.scrollY);
     expect(saved).toBeGreaterThan(100);
     await page.goBack();
@@ -430,7 +430,7 @@ test('a real wheel interruption wins over a targetless restore still awaiting pu
     await expect(loading).toBeVisible();
     release();
     await waitForAppReady(page);
-    await expect(page.locator('.catalog-record-list > li').first()).toBeAttached();
+    await expect(page.getByRole('button', { name: /^Family Access Control / })).toBeAttached();
     await page.evaluate(() => new Promise(resolve => globalThis.requestAnimationFrame(() => globalThis.requestAnimationFrame(resolve))));
     expect(await page.evaluate(() => globalThis.scrollY)).toBeCloseTo(userPosition, 0);
   } finally { release(); }

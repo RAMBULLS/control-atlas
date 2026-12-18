@@ -174,7 +174,7 @@ test("WS3 Resources shares Template C with real list, map, and comparison modes"
   const compare = workspace.getByRole("button", { name: "Compare resources", exact: true });
   await expect(compare).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await compare.click();
-  await expect(workspace.getByRole("button", { name: "Cancel comparison", exact: true })).toHaveAttribute("aria-expanded", "true");
+  await expect(workspace.getByRole("region", { name: "Resource comparison selection" }).getByRole("button", { name: "Cancel comparison", exact: true })).toBeVisible();
   const selectors = page.getByRole("checkbox", { name: /^Select .* for comparison$/ });
   await selectors.nth(0).check();
   await selectors.nth(1).check();

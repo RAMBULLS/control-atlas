@@ -284,7 +284,7 @@ test("Template B Home exposes one search, governed destinations, and labelled go
   assert.match(homePage, /Search Control Atlas/);
   assert.match(homePage, /HOME_SURFACE\.map\.areas\.map/);
   assert.match(homePage, /role="button"\s+tabIndex=\{0\}/);
-  assert.match(homePage, /aria-label=\{`Select \$\{item\.name\.lines\.join/);
+  assert.match(homePage, /aria-label=\{`Select \$\{homeAreaLabel\(item\.name\.lines\)/);
   assert.match(homePage, /HOME_SURFACE\.topics\.map/);
   assert.match(homePage, /aria-label="Atlas topics"/);
   assert.match(homePage, /data-route-return-focus/);

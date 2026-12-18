@@ -71,3 +71,25 @@ export function saveScrollPosition(): void {
     routeReturnFocusTargets.delete(key);
   }
 }
+
+export const routeRestoration: { key: number | null; interrupted: boolean; removeListeners: () => void } = {
+  key: null, interrupted: false, removeListeners: () => {},
+};
+
+/** User input after Back wins over a late catalog or record response. */
+export function beginRouteRestoration(): void {
+  routeRestoration.removeListeners();
+  routeRestoration.key = getNavigationKey();
+  routeRestoration.interrupted = false;
+  const interrupt = (event: Event) => {
+    if (!event.isTrusted) return;
+    routeRestoration.interrupted = true;
+    routeRestoration.key = null;
+    routeRestoration.removeListeners();
+  };
+  const events = ["wheel", "touchstart", "pointerdown", "keydown"];
+  for (const event of events) window.addEventListener(event, interrupt, { passive: true, capture: true });
+  routeRestoration.removeListeners = () => {
+    for (const event of events) window.removeEventListener(event, interrupt, true);
+  };
+}

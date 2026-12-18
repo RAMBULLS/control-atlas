@@ -69,7 +69,7 @@
     },
     {
       "path": "src/ui/components/atlas-territory/JourneyPanels.tsx",
-      "content_sha256": "001ee45648dad82490cd331c69aa4f6aa68dffe95cebb950e8d1f22f2727ba46",
+      "content_sha256": "72db809188ffee567bf2ed29f3a374746c6c3a417c26cce08c8241edcff498eb",
       "cases": [
         "tests/graph/uiStateContracts.test.ts::JourneyPanels leads with RMF steps or publication evidence and preserves every working file"
       ]
@@ -606,9 +606,9 @@
     },
     {
       "path": "styles/atlas-territory.css",
-      "content_sha256": "1cf7c1a655b3319ce3880bb12a9987fa385f5ff80eba0dbf31d2e3c1dd6bf569",
+      "content_sha256": "385e52660df7c9a07afd738b346ecf16aa38ade6d10797d08265c8b1b074d172",
       "cases": [
-        "tests/test_sprint_entrypoints.py::test_atlas_list_reclaims_map_control_space_without_losing_evidence"
+        "tests/test_sprint_entrypoints.py::test_compact_rmf_inspector_changes_spacing_without_reducing_action_targets"
       ]
     },
     {

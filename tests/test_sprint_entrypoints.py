@@ -502,6 +502,17 @@ class FullSweepReaderIntegration(unittest.TestCase):
         self.assertIn('aria-label="Result kinds"', page)
         self.assertIn('aria-label="Matching publications"', page)
 
+    def test_compact_rmf_inspector_changes_spacing_without_reducing_action_targets(self):
+        styles = source("styles/atlas-territory.css")
+        self.assertIn('.atl .atl-journey__steps button { min-height: 44px;', styles)
+        self.assertIn('.atl-plain a, .atl-policy__links a, .atl-pop--other a { display: inline-flex; align-items: center; min-height: 44px; }', styles)
+        desktop = styles[styles.index('@media (min-width: 761px) {'):]
+        self.assertIn('.atl-journey--steps { padding-top: var(--ca-space-3); }', desktop)
+        self.assertIn('.atl-journey--steps h2 { margin-top: 0; margin-bottom: var(--ca-space-1); }', desktop)
+        self.assertIn('.atl-journey--steps > .atl-journey__sec { margin-top: var(--ca-space-2); }', desktop)
+        self.assertIn('.atl-journey--steps > .atl-journey__sec > h3 { margin-bottom: var(--ca-space-1); }', desktop)
+        self.assertIn('max-height: calc(100% - 80px); overflow: auto;', styles)
+
     def test_rmf_select_uses_the_existing_evidenced_empty_baseline_handoff(self):
         page = source("src/ui/pages/AtlasTerritoryPage.tsx")
         select = next(row for row in json.loads(source("data/tasks-800-37.json"))["records"] if row["id"] == "RMF-SELECT")

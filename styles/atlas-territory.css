@@ -233,6 +233,7 @@
 @media(max-width:359px) { .atl--mobile .atl-journeys__list {grid-template-columns:repeat(2,minmax(0,1fr))} }
 .atl-journeys__more { margin-top: 8px; }
 .atl--mobile .atl-journeys__policy { min-height: 44px; padding-left: 0; }
+.atl-journey--steps .atl-journey__intro { margin-top: var(--ca-space-3); }
 .atl-journey__exp { color: var(--atl-muted); font-size: 0.85rem !important; }
 .atl-journey__sec { margin: 14px 0 0; }
 .atl-journey__sec h3, .atl-policy__group h3 { margin: 0 0 6px; font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--atl-muted); }
@@ -288,6 +289,11 @@
   font-family: var(--ca-font-body);
 }
 @media (min-width: 761px) {
+  /* Fit all seven process steps and the first file in a short inspector. */
+  .atl-journey--steps { padding-top: var(--ca-space-3); }
+  .atl-journey--steps h2 { margin-top: 0; margin-bottom: var(--ca-space-1); }
+  .atl-journey--steps > .atl-journey__sec { margin-top: var(--ca-space-2); }
+  .atl-journey--steps > .atl-journey__sec > h3 { margin-bottom: var(--ca-space-1); }
   #workspace:has(.atl) {
     padding: 0;
   }

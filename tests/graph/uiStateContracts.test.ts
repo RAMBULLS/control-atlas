@@ -146,6 +146,19 @@ test("JourneyPanels leads with RMF steps or publication evidence and preserves e
     const root = parse(renderToStaticMarkup(React.createElement(JourneyCard, { journey, model, policy: () => null, onNavigate: navigate, onPublication: navigate, onRecord: navigate })));
     const headings = root.querySelectorAll("h3").map(heading => heading.textContent);
     assert.equal(root.querySelector(".atl-eyebrow"), null);
+    const card = root.querySelector(".atl-journey")!;
+    const introduction = root.querySelector(".atl-journey__intro")!;
+    assert.ok(introduction.textContent.includes(journey.summary), journey.id);
+    if (journey.expansion) assert.ok(introduction.textContent.includes(journey.expansion), journey.id);
+    const children = card.childNodes;
+    const filesSection = card.querySelectorAll("section").find(section => section.querySelector("h3")?.textContent === "Working files");
+    if (journey.steps) {
+      assert.ok(children.indexOf(filesSection!) < children.indexOf(introduction));
+      assert.ok(card.classNames.includes("atl-journey--steps"));
+    } else {
+      assert.equal(children[1], introduction, journey.id);
+      assert.equal(card.classNames.includes("atl-journey--steps"), false);
+    }
     const files = root.querySelectorAll("a").filter(link => link.getAttribute("href")?.startsWith("#/build/"));
     assert.equal(files.length, journey.tasks.length + journey.templates.length, journey.id);
     if (journey.id === "rmf") {

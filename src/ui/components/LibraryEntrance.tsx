@@ -7,7 +7,14 @@ import { AppLink, type AppNavigate } from "./AppLink";
 import { getNavigationKey, restoreSavedRouteFocus } from "../lib/routeOrientation";
 import { matchingLibraryReferenceDestinations } from "../lib/searchDestinations.mjs";
 const icons = [IconAdjustments, IconShieldCheck, IconLayersIntersect, IconEye, IconRadar, IconCompass, IconLock, IconBooks];
+const termTones: Record<string, string> = { publication: 'var(--ca-text)', family: 'var(--ca-area-architecture)', technology: 'var(--lsm-relay)', topic: 'var(--ca-area-assessment)', item: 'color-mix(in srgb, var(--lsm-orange) 45%, var(--ca-text))' };
 const accents = ['var(--lsm-relay)', 'var(--ca-area-compliance)', 'var(--lsm-orange)', 'var(--ca-area-assessment)', 'var(--ca-area-risk)', 'var(--ca-area-architecture)', 'var(--ca-area-threats-defense)', 'var(--ca-text-muted)'];
+function termTone(term: { category: string; weight?: number }) {
+  if (term.category !== 'publication') return termTones[term.category] || 'var(--ca-text-muted)';
+  const weight = Number.isFinite(term.weight) ? term.weight! : .85;
+  const bone = Math.round(35 + Math.max(0, Math.min(1, (weight - 1.1) / .25)) * 65);
+  return `color-mix(in srgb, var(--ca-text) ${bone}%, var(--lsm-relay))`;
+}
 const rememberedTurns = new Map<number, { seed: number; turn: number }>();
 function arrivalFor(key: number) {
   let arrival = rememberedTurns.get(key);
@@ -38,8 +45,11 @@ type Props = {
   onNavigate: AppNavigate;
 };
 export function LibraryEntrance({ catalogs, projection, category, hidden, state, references, onNavigate }: Props) {
-  const [paused, setPaused] = useState(false), [hovered, setHovered] = useState(false), [focused, setFocused] = useState(false), [reduced, setReduced] = useState(true);
-  const engaged = hovered || focused;
+  const [paused, setPaused] = useState(false), [reduced, setReduced] = useState(true);
+  const [hovered, setHovered] = useState<string | null>(null);
+  const [focused, setFocused] = useState<string | null>(null);
+  const [touched, setTouched] = useState<string | null>(null);
+  const engaged = Boolean(hovered || focused || touched);
   const publisherReferences = matchingLibraryReferenceDestinations(state.query, globalThis.__LIBRARY_REFERENCE_DESTINATIONS__ ?? []);
   const referenceQuery = state.query.trim().toLowerCase();
   const navigationKey = typeof window === "undefined" ? -1 : getNavigationKey();
@@ -71,11 +81,13 @@ export function LibraryEntrance({ catalogs, projection, category, hidden, state,
   const terms = useMemo(() => {
     if (!size.width || typeof document === "undefined") return [];
     const canvas = document.createElement('canvas'), context = canvas.getContext('2d');
-    const family = fieldRef.current ? getComputedStyle(fieldRef.current).getPropertyValue('--ca-font-display') : 'Oswald';
-    return packEntranceTerms(projection?.terms || [], turn, size.width, size.height, (label: string, fontSize: number) => {
+    const styles = fieldRef.current ? getComputedStyle(fieldRef.current) : null;
+    const family = styles?.getPropertyValue('--ca-font-display') || 'Oswald';
+    const mono = styles?.getPropertyValue('--ca-font-mono') || 'monospace';
+    return packEntranceTerms(projection?.terms || [], turn, size.width, size.height, (label: string, fontSize: number, category: string) => {
       if (!context)
         return label.length * fontSize * .55;
-      context.font = `500 ${fontSize}px ${family}`;
+      context.font = `500 ${fontSize}px ${category === "item" ? mono : family}`;
       return context.measureText(label).width;
     });
   }, [projection, turn, size.width, size.height]);
@@ -102,36 +114,39 @@ export function LibraryEntrance({ catalogs, projection, category, hidden, state,
       ref={fieldRef}
       className="library-constellation"
       aria-label="Explore Library terms"
-      data-paused={paused || engaged || reduced}
-      onPointerEnter={() => setHovered(true)}
-      onPointerLeave={() => setHovered(false)}
-      onFocusCapture={() => setFocused(true)}
-      onBlurCapture={e => {
-        if (!(e.relatedTarget instanceof Node) || !e.currentTarget.contains(e.relatedTarget))
-          setFocused(false);
-      }}
-      onTouchStart={e => {
-        if (!(e.target instanceof Element) || !e.target.closest('.library-motion-control'))
-          setPaused(true);
-      }}>
+      data-paused={paused || reduced}
+      data-engaged={engaged}>
       <svg
         className="library-orbits"
         viewBox="0 0 1100 320"
         preserveAspectRatio="none"
         aria-hidden="true"><ellipse cx="550" cy="160" rx="475" ry="125" /><ellipse cx="550" cy="160" rx="330" ry="145" transform="rotate(-9 550 160)" /><path
-          d="M35 240Q410 28 1065 112M110 60Q760 302 1060 264M550 137v46m-23-23h46M40 160h18m984 0h18" /><path className="library-orbit-warm" d="M75 205Q140 152 235 123" /></svg>
+          d="M35 240Q410 28 1065 112M110 60Q760 302 1060 264M550 137v46m-23-23h46M40 160h18m984 0h18" />
+        <path className="library-passing-trace" d="M125 232 320 74 560 180 790 92 1010 210" />
+        <g className="library-field-points"><circle cx="125" cy="232" r="2" /><circle cx="320" cy="74" r="2" /><circle cx="560" cy="180" r="2.5" /><circle cx="790" cy="92" r="2" /><circle cx="1010" cy="210" r="2" /></g>
+        <path className="library-orbit-warm" d="M75 205Q140 152 235 123" /></svg>
       <p className="visually-hidden">Terms open Library content. The lines are decorative and do not represent mappings.</p>
       {terms.map((term: any, i: number) => <AppLink
         key={term.identity}
         id={'library-term-' + encodeURIComponent(term.identity)}
         data-route-return-focus
         className="library-star"
+        data-term-category={term.category}
+        data-single-line={term.singleLine}
+        data-engaged={hovered === term.identity || focused === term.identity || touched === term.identity}
+        onPointerEnter={event => { if (event.pointerType !== 'touch') setHovered(term.identity); }}
+        onPointerLeave={() => setHovered(current => current === term.identity ? null : current)}
+        onFocus={() => setFocused(term.identity)}
+        onBlur={() => setFocused(current => current === term.identity ? null : current)}
+        onPointerDown={event => { if (event.pointerType === 'touch') setTouched(term.identity); }}
+        onPointerUp={() => setTouched(null)}
+        onPointerCancel={() => setTouched(null)}
         aria-label={term.context}
         title={term.context}
         onNavigate={onNavigate}
         view={term.view}
         patch={term.patch}
-        style={{ left: term.x, top: term.y, width: term.w, height: term.h, '--term-size': term.fontSize + 'px', '--term-delay': (i * -2.3) + 's' } as CSSProperties}><span>{term.label}</span></AppLink>)}
+        style={{ left: term.x, top: term.y, width: term.w, height: term.h, '--term-size': term.fontSize + 'px', '--term-delay': (i * -1.7) + 's', '--term-period': (12 + i % 6 * 1.4) + 's', '--term-tone': termTone(term), '--term-family': term.category === 'item' ? 'var(--ca-font-mono)' : 'var(--ca-font-display)' } as CSSProperties}><span className="library-star-drift"><span className="library-star-name">{term.label}</span></span></AppLink>)}
       <button
         className="library-motion-control"
         type="button"

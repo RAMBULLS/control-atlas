@@ -139,19 +139,23 @@ test("Library hover and keyboard focus keep the engaged term identity and hit ta
   const id = await first.getAttribute("id");
   const target = field.locator(`[id=${JSON.stringify(id)}]`);
   await target.hover();
-  await expect(field).toHaveAttribute("data-paused", "true");
+  await expect(field).toHaveAttribute("data-paused", "false");
+  await expect(field).toHaveAttribute("data-engaged", "true");
+  await expect(target).toHaveAttribute("data-engaged", "true");
   const hoveredTargets = await entranceTargets(field);
   const hoveredBox = await target.boundingBox();
   await page.clock.fastForward(36_100);
   expect(await entranceTargets(field)).toEqual(hoveredTargets);
   expect(await target.boundingBox()).toEqual(hoveredBox);
-  await expect(target.locator("span")).toHaveCSS("animation-play-state", "paused");
+  await expect(target.locator(":scope > span")).toHaveCSS("animation-play-state", "paused");
 
   await leaveEntrance(page);
   await expect(field).toHaveAttribute("data-paused", "false");
   await target.focus();
   await expect(target).toBeFocused();
-  await expect(field).toHaveAttribute("data-paused", "true");
+  await expect(field).toHaveAttribute("data-paused", "false");
+  await expect(field).toHaveAttribute("data-engaged", "true");
+  await expect(target).toHaveAttribute("data-engaged", "true");
   const focusedTargets = await entranceTargets(field);
   const focusedBox = await target.boundingBox();
   await page.clock.fastForward(36_100);
@@ -163,6 +167,7 @@ test("Library hover and keyboard focus keep the engaged term identity and hit ta
   await expect(field).toHaveAttribute("data-paused", "false");
 });
 
+// Historical test ID retained: its native touch activates the explicit Pause control.
 test("Library touch pauses motion until an explicit Resume without activating a term", async ({ browser, baseURL }) => {
   const context = await browser.newContext({ baseURL, hasTouch: true });
   const page = await context.newPage();
@@ -171,6 +176,10 @@ test("Library touch pauses motion until an explicit Resume without activating a 
     const originalURL = page.url();
     // Packing reserves a border inset; tap the real field, outside every term and the motion control.
     await field.tap({ position: { x: 4, y: 4 } });
+    // Blank touch no longer freezes the field. Pause is an explicit user choice.
+    await expect(field).toHaveAttribute("data-paused", "false");
+    await expect(page).toHaveURL(originalURL);
+    await field.getByRole("button", { name: "Pause motion", exact: true }).tap();
     const resume = field.getByRole("button", { name: "Resume motion", exact: true });
     await expect(resume).toHaveAttribute("aria-pressed", "true");
     await leaveEntrance(page);
@@ -186,6 +195,107 @@ test("Library touch pauses motion until an explicit Resume without activating a 
   } finally {
     await context.close();
   }
+});
+
+test("Library blank-space touch leaves motion and idle cycling active without navigation", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, hasTouch: true });
+  const page = await context.newPage();
+  try {
+    const field = await openMotionEntrance(page);
+    const originalURL = page.url();
+    const before = await entranceTargets(field);
+    await field.tap({ position: { x: 4, y: 4 } });
+    await expect(field).toHaveAttribute("data-paused", "false");
+    await expect(field).toHaveAttribute("data-engaged", "false");
+    await expect(page).toHaveURL(originalURL);
+    await page.clock.fastForward(18_100);
+    await expect.poll(() => entranceTargets(field)).not.toEqual(before);
+  } finally { await context.close(); }
+});
+
+async function measureRenderedEntrance(field, milliseconds = 1600) {
+  return field.evaluate(async (element, duration) => {
+    const links = [...element.querySelectorAll(".library-star")];
+    const records = links.map(link => ({ id: link.id, xs: [], ys: [], ax: [], ay: [], overflow: [] }));
+    const colors = new Set(links.map(link => globalThis.getComputedStyle(link.querySelector(".library-star-name")).color));
+    const trace = element.querySelector(".library-passing-trace");
+    const traceOffsets = [];
+    const start = globalThis.performance.now();
+    await new Promise(resolve => {
+      const sample = () => {
+        links.forEach((link, index) => {
+          const text = link.querySelector(".library-star-drift").getBoundingClientRect();
+          const target = link.getBoundingClientRect();
+          records[index].xs.push(text.x); records[index].ys.push(text.y);
+          records[index].ax.push(target.x); records[index].ay.push(target.y);
+        records[index].overflow.push(Math.max(0, target.left - text.left, text.right - target.right, target.top - text.top, text.bottom - target.bottom));
+        });
+        traceOffsets.push(parseFloat(globalThis.getComputedStyle(trace).strokeDashoffset));
+        if (globalThis.performance.now() - start < duration) { globalThis.requestAnimationFrame(sample); return; }
+        resolve(undefined);
+      };
+      globalThis.requestAnimationFrame(sample);
+    });
+    const range = values => Math.max(...values) - Math.min(...values);
+    return { colors: [...colors], traceTravel: range(traceOffsets), terms: records.map(record => ({
+      id: record.id, x: range(record.xs), y: range(record.ys), targetX: range(record.ax), targetY: range(record.ay), overflow: Math.max(...record.overflow),
+    })) };
+  }, milliseconds);
+}
+
+test("Library paints distinct label colors and perceptible two-axis motion without moving its hit targets", async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await gotoApp(page, "/#/library"); await waitForAppReady(page); await dismissOnboarding(page);
+  const field = page.getByRole("region", { name: "Explore Library terms" });
+  await expect(field.locator(".library-star").first()).toBeVisible();
+  await page.evaluate(() => globalThis.document.fonts.ready);
+  // The reserved border is blank space, and must not pause the whole panel.
+  await field.hover({ position: { x: 4, y: 4 } });
+  await expect(field).toHaveAttribute("data-paused", "false");
+  await expect(field).toHaveAttribute("data-engaged", "false");
+  const sample = await measureRenderedEntrance(field);
+  expect(sample.colors.length).toBeGreaterThanOrEqual(3);
+  expect(Math.max(...sample.terms.map(term => term.x))).toBeGreaterThan(1.5);
+  expect(Math.max(...sample.terms.map(term => term.y))).toBeGreaterThan(1.5);
+  expect(sample.traceTravel).toBeGreaterThan(100);
+  for (const term of sample.terms) {
+    expect(term.targetX).toBeLessThan(.1); expect(term.targetY).toBeLessThan(.1);
+    expect(term.overflow).toBeLessThan(.1);
+  }
+  const target = field.locator(".library-star").first();
+  const id = await target.getAttribute("id");
+  await target.hover();
+  await expect(target.locator(".library-star-drift")).toHaveCSS("animation-play-state", "paused");
+  // Allow the compositor to commit Pause before sampling the locked position.
+  await page.evaluate(() => new Promise(resolve => globalThis.requestAnimationFrame(resolve)));
+  const engaged = await measureRenderedEntrance(field);
+  const locked = engaged.terms.find(term => term.id === id);
+  expect(locked.x).toBeLessThan(.1); expect(locked.y).toBeLessThan(.1);
+  expect(engaged.terms.some(term => term.id !== id && (term.x > 1.5 || term.y > 1.5))).toBe(true);
+});
+
+test("a real touch holds the chosen Library term through release and opens its exact destination", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, hasTouch: true, viewport: { width: 390, height: 844 }, reducedMotion: "no-preference" });
+  const page = await context.newPage();
+  try {
+    await gotoApp(page, "/#/library"); await waitForAppReady(page); await dismissOnboarding(page);
+    const term = page.locator(".library-star").first();
+    await expect(term).toBeVisible();
+    const href = await term.getAttribute("href");
+    await term.evaluate(element => element.addEventListener("pointerup", event => {
+      Reflect.set(globalThis, "__libraryTouchRelease", {
+        trusted: event.isTrusted, pointerType: event instanceof globalThis.PointerEvent ? event.pointerType : null,
+        engaged: element.getAttribute("data-engaged"),
+        playState: globalThis.getComputedStyle(element.querySelector(".library-star-drift")).animationPlayState,
+        href: element.getAttribute("href"),
+      });
+    }, { once: true }));
+    await term.tap();
+    const release = await page.evaluate(() => Reflect.get(globalThis, "__libraryTouchRelease"));
+    expect(release).toEqual({ trusted: true, pointerType: "touch", engaged: "true", playState: "paused", href });
+    await expect(page).toHaveURL(new RegExp(href.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$"));
+  } finally { await context.close(); }
 });
 
 test("Library reduced motion disables drift and idle cycling while keeping native content links available", async ({ page }) => {

@@ -985,6 +985,7 @@ function MappingComparePage(props: ComparePageProps) {
 
           {showResults ? (
             <section
+              aria-label={`${sourceLabel} compared with ${targetLabel}`}
               className="compare-results-panel"
               data-control-results
               data-continuous-results

@@ -51,7 +51,11 @@ test("Phase 2 search results answer access-control questions before the click", 
   expect(await rows.locator("mark").count()).toBeGreaterThan(0);
   await expect(page.getByRole("button", { name: /open (record|in atlas)/i })).toHaveCount(0);
 
-  const rail = page.locator(".workspace-facet-rail");
+  const options = page.locator("details.workspace-advanced-controls");
+  await expect(options).not.toHaveAttribute("open", "");
+  await expect(rows.first()).toBeInViewport();
+  await options.locator(":scope > summary").click();
+  const rail = page.locator(".workspace-disclosed-facets");
   await expect(rail).toBeVisible();
   const railBox = await rail.boundingBox();
   expect(railBox).not.toBeNull();

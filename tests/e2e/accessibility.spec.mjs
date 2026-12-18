@@ -181,10 +181,14 @@ test("a11y: compare detailed mappings table has no serious or critical violation
   await waitForAppReady(page);
   await dismissOnboarding(page);
 
-  // Framework pairs now show the same detailed table immediately. Open its
-  // secondary evidence controls before auditing the whole results region.
+  // A selected-pair URL without compareRun preserves the unsubmitted state.
+  // Exercise its real action, then audit the populated table and evidence controls.
+  await expect(page.getByRole("combobox", { name: "From", exact: true })).toHaveValue("nist-800-53");
+  await expect(page.getByRole("combobox", { name: "To", exact: true })).toHaveValue("csf-2");
+  await page.getByRole("button", { name: "Compare frameworks", exact: true }).click();
+  await expect(page).toHaveURL(/compareRun=true/);
   await expect(page.locator(".compare-crosswalk-source:visible")).toHaveCount(0);
-  const table = page.getByRole("table", { name: "Published crosswalk mappings" });
+  const table = page.getByRole("table", { name: "Published crosswalk mappings", exact: true });
   await expect(table).toBeVisible({ timeout: 30_000 });
   await expect(table.getByRole("columnheader", { name: "From", exact: true })).toBeVisible();
   await expect(table.getByRole("row").nth(1)).toBeVisible();

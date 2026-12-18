@@ -738,10 +738,16 @@ export function App() {
 
   useEffect(() => {
     if (!pushNavigationRef.current) restoreScrollPosition();
+    // An early input, link activation or scroll owns focus from this point.
+    // Never let queued route-heading focus consume its next key press.
+    const cancelHeadingFocus = () => { pushNavigationRef.current = false; };
+    const focusEvents = ["focusin", "pointerdown", "keydown", "wheel", "touchstart"] as const;
+    for (const event of focusEvents) window.addEventListener(event, cancelHeadingFocus, { capture: true, passive: true });
     let completionFrame = 0;
     const frame = window.requestAnimationFrame(() => {
       completionFrame = window.requestAnimationFrame(() => {
         completeRouteTransition();
+        for (const event of focusEvents) window.removeEventListener(event, cancelHeadingFocus, true);
         // The workspace is inert during the transition. Focus only after it
         // becomes interactive again, or the heading focus is discarded.
         if (pushNavigationRef.current) {
@@ -753,6 +759,7 @@ export function App() {
     return () => {
       window.cancelAnimationFrame(frame);
       window.cancelAnimationFrame(completionFrame);
+      for (const event of focusEvents) window.removeEventListener(event, cancelHeadingFocus, true);
     };
   }, [viewState]);
 

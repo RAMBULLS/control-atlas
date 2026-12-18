@@ -89,6 +89,9 @@ class SprintEntrypoints(unittest.TestCase):
         self.assertIn('window.addEventListener("scroll", remember, { passive: true })', orientation)
         self.assertIn('useEffect(trackRouteScroll, [])', app)
         self.assertIn('restoreReadyRoutePosition();', app)
+        self.assertIn('const cancelHeadingFocus = () => { pushNavigationRef.current = false; };', app)
+        self.assertIn('["focusin", "pointerdown", "keydown", "wheel", "touchstart"] as const', app)
+        self.assertIn('window.removeEventListener(event, cancelHeadingFocus, true)', app)
         self.assertIn('routeRestoration.interrupted || returnFocusTargets.has(key)', orientation)
         self.assertIn('const y = scrollPositions.get(key);', orientation)
         home = source("src/ui/pages/HomePage.tsx")
@@ -481,6 +484,32 @@ class SprintEntrypoints(unittest.TestCase):
         self.assertNotIn("#ffffff", styles["styles/pulse.css"].lower())
         self.assertIn("primary-nav", styles["styles/orbital.css"])
         self.assertIn('grid-template-columns:repeat(2,minmax(0,1fr))', styles["styles/compare.css"])
+
+class FullSweepReaderIntegration(unittest.TestCase):
+    def test_library_secondary_controls_leave_actual_results_direct(self):
+        page = source("src/ui/pages/ExplorePage.tsx")
+        self.assertIn('secondaryControls={<>', page)
+        self.assertIn('? "disclosure" : "hidden"', page)
+        self.assertLess(page.index('secondaryControls={<>'), page.index('resultsId="library-results"'))
+        self.assertIn('aria-label="Group results by publication"', page)
+        self.assertIn('aria-label="Result kinds"', page)
+        self.assertIn('aria-label="Matching publications"', page)
+
+    def test_atlas_list_reclaims_map_control_space_without_losing_evidence(self):
+        page = source("src/ui/pages/AtlasTerritoryPage.tsx")
+        styles = source("styles/atlas-territory.css")
+        self.assertIn('listOpen ? " atl--connections" : ""', page)
+        self.assertIn('.atl--connections > :is(.atlas-sidebar, .atl-context, .atl-map__actions) { display: none; }', styles)
+        self.assertIn('.atl--connections .atl-map { flex: 1; min-height: 0; }', styles)
+        self.assertIn('listOpen ? connectionList', page)
+        self.assertNotIn('.atl--connections .atl-connections > .atl-note { display: none; }', styles)
+
+    def test_native_checkbox_feedback_precedes_url_transition(self):
+        source_text = source("src/ui/components/WorkspaceTemplate.tsx")
+        self.assertIn('useEffect(() => setDraftValue(props.value), [props.value]);', source_text)
+        self.assertIn('checked={draftValue === option.value}', source_text)
+        self.assertLess(source_text.index('setDraftValue(nextValue);'), source_text.index('props.onChange(nextValue);'))
+
 
 if __name__ == "__main__":
     unittest.main()

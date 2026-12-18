@@ -79,7 +79,11 @@ test("large Compare results use restorable 25-row pages while totals and exports
   await page.locator("details.compare-secondary-controls > summary").click();
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "CSV", exact: true }).click();
-  const csv = readFileSync(await (await download).path(), "utf8");
+  const csvBytes = readFileSync(await (await download).path());
+  // The delivered export has a UTF-8 BOM for spreadsheet readers. Decode that
+  // transport marker before the strict publisher CSV parser sees field quotes.
+  expect([...csvBytes.subarray(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
+  const csv = new TextDecoder("utf-8", { fatal: true }).decode(csvBytes);
   const exportedRows = csvRows(csv);
   expect(exportedRows[0].slice(0, 4)).toEqual(["Source Publication", "Source Version", "Source ID", "Source Title"]);
   expect(exportedRows.every(row => row.length === exportedRows[0].length)).toBe(true);

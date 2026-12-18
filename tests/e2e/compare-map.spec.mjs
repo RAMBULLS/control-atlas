@@ -150,7 +150,17 @@ test("Frameworks reveals connected targets and a two-column published result", a
   await expect(page.locator(".compare-mapping-total")).toContainText("of 746 references match");
   const searchedSourceRows = await table.locator("tbody tr").count();
   expect(searchedSourceRows).toBeGreaterThan(0);
-  expect(searchedSourceRows).toBeLessThan(allSourceRows);
+  expect(searchedSourceRows).toBeLessThanOrEqual(allSourceRows);
+  // Both the full and narrowed inventories can fill a 25-row page. Verify the
+  // total actually narrows and every displayed row matches on either side.
+  const matchingReferences = Number((await page.locator(".compare-mapping-total").innerText())
+    .match(/^([\d,]+) of 746 references match/)[1].replaceAll(",", ""));
+  expect(matchingReferences).toBeGreaterThan(0);
+  expect(matchingReferences).toBeLessThan(746);
+  for (const row of await table.locator("tbody tr").all()) {
+    const searchableText = await row.locator("td:first-child, .target-mapping-item").allTextContents();
+    expect(searchableText.some(text => text.toLocaleLowerCase().includes(firstSourceId.trim().toLocaleLowerCase()))).toBe(true);
+  }
 
   const csvDownloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: "CSV", exact: true }).click();
@@ -209,9 +219,11 @@ test("Specific item reveals only targets with a real mapping for the exact item"
   await expect(
     page.getByRole("tab", { name: "Specific item" }),
   ).toHaveAttribute("aria-selected", "true");
-  await expect(
-    page.getByRole("navigation", { name: "Step progress" }).locator("li"),
-  ).toHaveText([/^01Item/, /^02Compare with/, /^03Results/]);
+  // The supported item comparison remains available without the retired
+  // progress wizard. Verify the real item/publication inputs before continuing.
+  await expect(page.getByRole("navigation", { name: "Step progress" })).toHaveCount(0);
+  await expect(page.getByRole("heading", { name: "Choose an item", exact: true })).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "Publication", exact: true })).toBeVisible();
   await expect(page.getByLabel("Control / requirement / rule")).toBeVisible();
 
   await page.getByRole("combobox", { name: "Publication" }).fill(

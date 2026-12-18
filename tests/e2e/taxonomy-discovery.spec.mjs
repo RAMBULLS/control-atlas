@@ -42,6 +42,9 @@ test("primary taxonomy dimensions stay discoverable at every workspace breakpoin
       viewportWidth: globalThis.innerWidth,
     }));
     expect(overflow.documentWidth).toBeLessThanOrEqual(overflow.viewportWidth);
+    await page.getByRole("dialog", { name: "Library filters", exact: true })
+      .getByRole("button", { name: "Close filters", exact: true }).click();
+    await expect(page.getByRole("button", { name: "Filters", exact: true })).toBeFocused();
   }
 });
 
@@ -137,7 +140,9 @@ test("governed tags keep stable URL, OR/AND, alias, count, and unavailable-value
   await expect.poll(() => resultTotal(page)).toBe(andTotal);
 
   await open(page, "/#/library?tag=asset.iot");
-  const contextualVendorDisclosure = page.locator('.workspace-facet-rail [data-taxonomy-dimension="vendor_brand"]');
+  const options = page.locator('details.workspace-advanced-controls');
+  if (!(await options.evaluate(element => element.open))) await options.locator(':scope > summary').click();
+  const contextualVendorDisclosure = page.locator('.workspace-disclosed-facets [data-taxonomy-dimension="vendor_brand"]');
   await expect(contextualVendorDisclosure).toHaveCount(0);
 });
 
@@ -404,8 +409,10 @@ test("Compare shows shared and differing governed tags at desktop and narrow wid
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
     await open(page, "/#/compare/relationships?intent=frameworks&source=nist-800-53&target=csf-2&compareRun=true");
     // Secondary evidence stays inside the same explicit framework controls.
-    await page.getByText("Filters and exports", { exact: true }).click();
-    await expect(page.locator(".compare-secondary-controls")).toHaveAttribute("open", "");
+    const controls = page.locator("details.compare-secondary-controls");
+    // Resizing/revisiting the same URL preserves the reader's open disclosure.
+    if (!(await controls.evaluate(element => element.open))) await controls.locator(":scope > summary").click();
+    await expect(controls).toHaveAttribute("open", "");
     await expect(page.getByText(/\d+ shared · \d+ only in SP 800-53 Rev\. 5 · \d+ only in NIST CSF 2\.0/)).toBeVisible();
     const trigger = page.getByRole("button", { name: /Related tags/ });
     if ((await trigger.getAttribute("aria-expanded")) !== "true") await trigger.click();

@@ -106,6 +106,7 @@ test("Phase 4 Library sort stays in place without route-blocking feedback", asyn
     });
   });
 
+  await revealLibraryControls(page);
   await page.getByRole("combobox", { name: "Sort Library results" }).selectOption("title");
   await expect(page).toHaveURL(/sort=title/);
   await expect(page.locator(".route-transition")).toBeHidden();
@@ -491,3 +492,12 @@ test("Templates find work files by title words and clear an empty search", async
   await expect(search).toHaveValue("");
   await expect(page.getByRole("link", { name: /^Evidence Expectation Matrix\b/i })).toBeVisible();
 });
+
+async function revealLibraryControls(page) {
+  const controls = page.locator("details.workspace-advanced-controls");
+  await expect(controls).toBeVisible();
+  if (!(await controls.evaluate(element => element.open))) {
+    await controls.locator(":scope > summary").click();
+  }
+  await expect(controls).toHaveJSProperty("open", true);
+}

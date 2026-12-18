@@ -144,7 +144,11 @@ test("Phase 4 places comparison limits with results and removes menu methodology
   await page.locator(".compare-other-outcomes > summary").click();
   const modes = page.getByRole("tablist", { name: "Comparison mode" }).getByRole("tab");
   await expect(modes).toHaveCount(5);
-  await expect(modes).toHaveText(["Frameworks", "Implementation", "Specific item", "Baselines", "Content & revisions"]);
+  const labels = ["Frameworks", "Implementation", "Specific item", "Baselines", "Content & revisions"];
+  await expect(modes.locator(":scope > span:first-child")).toHaveText(labels);
+  for (const [index, label] of labels.entries()) {
+    await expect(modes.nth(index)).toHaveAccessibleName(label);
+  }
   await expect(page.locator(".compare-other-outcomes .compare-decision-boundary")).toHaveCount(0);
 
   await gotoApp(

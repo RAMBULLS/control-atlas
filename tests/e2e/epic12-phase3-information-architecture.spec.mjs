@@ -80,7 +80,8 @@ test("Phase 3 filters stay stable, bounded, and free of hierarchy node types", a
   for (const query of ["access control", "Platform One"]) {
     await gotoApp(page, `/#/library?q=${encodeURIComponent(query)}`);
     await waitForAppReady(page);
-    const rail = page.locator('[data-react-root] .workspace-facet-rail');
+    await revealLibraryControls(page);
+    const rail = page.locator('[data-react-root] .workspace-disclosed-facets');
     await expect(rail).toBeVisible();
     const facetControls = rail.locator('.workspace-facet-controls[data-facet-set="publication,kind,area,asset_class,domain,vendor_brand,program"]');
     const primaryFacets = facetControls.locator(
@@ -104,7 +105,7 @@ test("Phase 3 filters stay stable, bounded, and free of hierarchy node types", a
   // accessibility tree until the group is opened. Opening it here also proves
   // the disclosure works.
   const kindGroup = page
-    .locator(".workspace-facet-rail .workspace-checkbox-facet")
+    .locator(".workspace-disclosed-facets .workspace-checkbox-facet")
     .filter({ has: page.locator("summary", { hasText: "Content kind" }) })
     .first();
   await expect(kindGroup).toHaveJSProperty("open", false);
@@ -163,6 +164,9 @@ test("Phase 3 List and Map preserve Library state and never drop non-empty resul
   await gotoApp(page, "/#/library?q=access+control&kind=requirements&sort=identifier");
   await waitForAppReady(page);
   await expect(page.locator(".route-transition")).toBeHidden();
+  await expect(page.locator("details.workspace-advanced-controls")).not.toHaveAttribute("open", "");
+  await expect(page.locator("#library-results .workspace-result-row").first()).toBeInViewport();
+  await revealLibraryControls(page);
   await expect(page.getByRole("group", { name: "Library view" })).toBeVisible();
   const resultCount = Number((await page.locator(".workspace-result-count").textContent())?.match(/\d+/)?.[0] || 0);
   expect(resultCount).toBeGreaterThan(0);
@@ -188,6 +192,7 @@ test("Phase 3 List and Map preserve Library state and never drop non-empty resul
   await gotoApp(page, "/#/library?q=zzzzqqqq-no-results");
   await waitForAppReady(page);
   await expect(page.locator(".route-transition")).toBeHidden();
+  await revealLibraryControls(page);
   await expect(page.getByRole("group", { name: "Library view" })).toBeVisible();
 });
 
@@ -376,3 +381,12 @@ test("Phase 3 Atlas shows honest integer counts and no obsolete work-surface lab
   await expect(page.locator(".atl-inspector")).toContainText(/\d[\d,]* other publications? share published connections/);
   await expect(page.locator(".atl-inspector")).toContainText(/Records\s*1,196/);
 });
+
+async function revealLibraryControls(page) {
+  const controls = page.locator("details.workspace-advanced-controls");
+  await expect(controls).toBeVisible();
+  if (!(await controls.evaluate(element => element.open))) {
+    await controls.locator(":scope > summary").click();
+  }
+  await expect(controls).toHaveJSProperty("open", true);
+}

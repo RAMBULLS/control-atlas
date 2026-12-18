@@ -260,6 +260,9 @@
 .atl-pop--other li { display: grid; gap: 2px; }
 
 /* The connection list occupies the map workspace. Its body scrolls below the controls. */
+.atl--connections > :is(.atlas-sidebar, .atl-context, .atl-map__actions) { display: none; }
+.atl--connections .atl-map { flex: 1; min-height: 0; }
+.atl--connections .atl-connections__body { overflow: auto; }
 .atl-connections { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; padding: var(--ca-space-2) var(--ca-space-3); background: var(--atl-raised); }
 .atl-connections__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
 .atl-connections h2 { margin: 0; font-family: var(--ca-font-display, inherit); font-size: 1.35rem; overflow-wrap: anywhere; }

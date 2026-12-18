@@ -92,13 +92,17 @@ export function CheckboxFacet(props: {
   defaultOpen?: boolean;
   countScope?: string;
 }) {
-  const selected = props.options.find((option) => option.value === props.value);
+  // Commit the native checkbox immediately while its URL transition loads.
+  // Later route changes (including Back) remain authoritative.
+  const [draftValue, setDraftValue] = useState(props.value);
+  useEffect(() => setDraftValue(props.value), [props.value]);
+  const selected = props.options.find((option) => option.value === draftValue);
   const countIdPrefix = useId();
 
   return (
     <details
       className="workspace-checkbox-facet workspace-facet-group"
-      open={Boolean(props.value) || props.defaultOpen}
+      open={Boolean(draftValue) || props.defaultOpen}
     >
       <summary>
         <span className="workspace-facet-group__label">{props.label}</span>
@@ -118,8 +122,12 @@ export function CheckboxFacet(props: {
             <label key={option.value}>
               <input
                 aria-describedby={countId}
-                checked={props.value === option.value}
-                onChange={(event) => props.onChange(event.target.checked ? option.value : "")}
+                checked={draftValue === option.value}
+                onChange={(event) => {
+                  const nextValue = event.target.checked ? option.value : "";
+                  setDraftValue(nextValue);
+                  props.onChange(nextValue);
+                }}
                 type="checkbox"
               />
               <span>{option.label}</span>
@@ -224,6 +232,7 @@ export function WorkspaceTemplate(props: {
   activeFilters?: ReactNode;
   entrance?: ReactNode;
   advancedMode?: "visible" | "disclosure" | "hidden";
+  secondaryControls?: ReactNode;
   children: ReactNode;
   compareControl?: ReactNode;
   /** Docked selection tray, rendered below the results so it stays available
@@ -371,7 +380,7 @@ export function WorkspaceTemplate(props: {
         </div>
       ) : null}
 
-      {props.activeFilters}
+      {props.secondaryControls}
 
       {props.mobilePrimaryFilters ? (
         <section aria-label="Primary taxonomy filters" className="workspace-mobile-primary-filters">
@@ -396,6 +405,7 @@ export function WorkspaceTemplate(props: {
         {filterPortal}
 
         {props.entrance}
+        {props.activeFilters}
         {advancedMode === "disclosure" ? <details className="workspace-advanced-controls">
           <summary>Sort, filter or compare</summary>
           {controls}

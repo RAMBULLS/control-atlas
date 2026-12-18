@@ -40,7 +40,11 @@ test("WS3 Library uses Template C browse, facets, and fully linked record rows",
 
   await page.getByRole("searchbox", { name: "Search by ID, title or technology" }).fill("3.1.1");
   await page.getByRole("button", { name: "Search", exact: true }).click();
-  const rail = workspace.getByRole("complementary", { name: "Library filters" });
+  const options = workspace.locator("details.workspace-advanced-controls");
+  await expect(options).not.toHaveAttribute("open", "");
+  await expect(page.locator('[data-result-class="published-record"]').first()).toBeInViewport();
+  await options.locator(":scope > summary").click();
+  const rail = workspace.locator(".workspace-disclosed-facets");
   await expect(rail).toBeVisible();
   const facetControls = rail.locator('.workspace-facet-controls[data-facet-set="publication,kind,area,asset_class,domain,vendor_brand,program"]');
   await expect(facetControls).toBeVisible();
@@ -58,7 +62,10 @@ test("WS3 Library uses Template C browse, facets, and fully linked record rows",
     position: element.ownerDocument.defaultView.getComputedStyle(element).position,
     width: Math.round(element.getBoundingClientRect().width),
   }));
-  expect(railStyle).toEqual({ position: "sticky", width: 280 });
+  // VIII's full-width entrance/results replace the old permanent 280px rail.
+  expect(railStyle.position).not.toBe("sticky");
+  expect(railStyle.width).toBeGreaterThan(280);
+  await expect(workspace.locator(".workspace-facet-rail")).toHaveCount(0);
   const filterTrigger = workspace.getByRole("button", { name: "Filters", exact: true });
   await expect(filterTrigger).toBeVisible();
   await filterTrigger.click();
@@ -109,6 +116,9 @@ test("WS3 Library communicates visible, loaded, and total search scope", async (
     `${total.toLocaleString("en-US")} matches · showing 50 of the 100 most relevant · narrow with filters to reach the rest`,
   );
 
+  const options = page.locator("details.workspace-advanced-controls");
+  await expect(options).not.toHaveAttribute("open", "");
+  await options.locator(":scope > summary").click();
   await page.getByRole("button", { name: "Map", exact: true }).click();
   const map = page.getByRole("region", { name: "Map of Library results" });
   await expect(map.getByRole("heading", { name: "75 of 100 loaded records mapped" })).toBeVisible();

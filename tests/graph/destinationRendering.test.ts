@@ -26,7 +26,7 @@ import { ObjectDetailPage } from "../../src/ui/pages/ObjectDetailPage";
 import { ToolRegistryDetail } from "../../src/ui/components/ToolRegistryDetail";
 import { RecordPublishedText } from "../../src/ui/components/RecordPublishedText";
 import { TopNav } from "../../src/ui/components/TopNav";
-import { WorkspaceTemplate } from "../../src/ui/components/WorkspaceTemplate";
+import { CheckboxFacet, WorkspaceTemplate } from "../../src/ui/components/WorkspaceTemplate";
 import { HOME_SURFACE } from "../../src/shared/home-surface";
 import { JOURNEYS } from "../../src/ui/lib/atlasJourneys";
 import { homeMap } from "../../src/shared/home-surface-build";
@@ -342,6 +342,8 @@ test("WorkspaceTemplate puts direct browsing before optional controls without re
       sortLabel: "Sort resources", sortOptions: [{label: "Name", value: "name"}], sortValue: "name",
       onClearQuery: navigate, onQueryDraftChange: navigate, onSearch: navigate, onSortChange: navigate,
       advancedMode, entrance: React.createElement("nav", {id: "direct-categories"}, "Resource categories"),
+      secondaryControls: React.createElement("button", {type: "button", id: "group-results"}, "Group by publication"),
+      activeFilters: React.createElement("button", {type: "button", id: "active-choice"}, "Remove selected filter"),
       renderFacets: () => React.createElement("p", null, "Type and owner"),
       children: React.createElement("a", {href: "#/resources/tool-disa-stig-viewer"}, "STIG Viewer")
     }));
@@ -359,6 +361,10 @@ test("WorkspaceTemplate puts direct browsing before optional controls without re
       assert.ok(options);
       assert.equal(options.hasAttribute("open"), false);
       assert.equal(options.querySelector("summary")!.textContent, "Sort, filter or compare");
+      assert.ok(options.querySelector("#group-results"));
+      assert.equal(options.querySelector("#active-choice"), null);
+      assert.ok(root.querySelector("#active-choice"));
+      assert.equal(root.querySelector("#direct-results #group-results"), null);
       assert.ok(markup.indexOf('id="direct-categories"') < markup.indexOf('class="workspace-advanced-controls"'));
     }
   }
@@ -532,4 +538,28 @@ test("PublicationOverview keeps the exact source destination visible before open
   assert.equal(root.querySelectorAll(".catalog-source-details").length, 1);
   assert.equal(root.querySelectorAll("[role=dialog]").length, 0);
   assert.ok(root.querySelector('button[aria-label="Details for this publication"]'));
+});
+
+test("CheckboxFacet preserves a selected native checkbox and its accessible text", () => {
+  const root = render(React.createElement(CheckboxFacet, { label: "Type", value: "tool",
+    options: [{ value: "tool", label: "Tool", textLabel: "Tool" }, { value: "community", label: "Community", textLabel: "Community" }], onChange: navigate }));
+  assert.ok(root.querySelector('input[type="checkbox"][checked]'));
+  assert.equal(root.querySelectorAll('input[type="checkbox"][checked]').length, 1);
+  assert.equal(root.querySelector('details')!.hasAttribute("open"), true);
+  assert.equal(root.querySelector('summary .workspace-facet-group__selection')!.textContent, "Tool");
+  assert.equal(root.querySelectorAll('label').length, 2);
+});
+
+test("ComparePage gives completed framework results a pair-specific accessible region", () => {
+  const bundle = sourceBootstrapFixture();
+  // A completed empty comparison fixture tests the region identity without
+  // inventing a publisher relationship. The browser suite scans actual rows.
+  bundle.comparisonStatus = "ready";
+  const state = normalizeViewState("matrix", {}) as Extract<ReturnType<typeof normalizeViewState>, { view: "matrix" }>;
+  const root = render(React.createElement(ComparePage, { bundle, state, onNavigate: navigate, onOpenNode: navigate }));
+  const results = root.querySelector("section#compare-results")!;
+  assert.ok(results);
+  assert.equal(results.getAttribute("aria-label"), "SP 800-171 Rev. 3 compared with SP 800-53 Rev. 5");
+  assert.equal(root.querySelectorAll("h1").length, 1);
+  assert.equal(root.querySelectorAll(".compare-pair-selectors select").length, 2);
 });

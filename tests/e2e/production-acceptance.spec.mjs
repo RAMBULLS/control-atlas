@@ -110,8 +110,9 @@ test('production acceptance: current FedRAMP mappings export with source evidenc
   await open(page, '/#/library/publication/fedramp-2026');
   await page.getByRole('button', { name: 'Details for this publication' }).click();
   await page.getByRole('link', { name: 'Compare with SP 800-53 Rev. 5', exact: true }).click();
-  const region = page.locator('#compare-results');
-  await expect(region.getByRole('heading', { level: 2 })).toContainText('FedRAMP Consolidated Rules for 2026');
+  const region = page.getByRole('region', { name: 'FedRAMP Consolidated Rules for 2026 compared with SP 800-53 Rev. 5', exact: true });
+  await expect(region).toBeVisible();
+  await expect(region.getByRole('table', { name: 'Published crosswalk mappings', exact: true })).toBeVisible();
   await expect(page.getByLabel('From', { exact: true })).toHaveValue('fedramp-2026');
   await expect(page.getByLabel('To', { exact: true })).toHaveValue('nist-800-53');
   await page.getByText('Filters and exports', { exact: true }).click();

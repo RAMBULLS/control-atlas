@@ -76,9 +76,9 @@
     },
     {
       "path": "src/ui/pages/AtlasTerritoryPage.tsx",
-      "content_sha256": "451fe4a91c0dd6c15fc068aea5e650b669af98f76ef0e743a1ec85988cf995f6",
+      "content_sha256": "39d56fc0f030ca434081a237f688e7c8e2e701efdbbfff0ff9e8f4744fe7db75",
       "cases": [
-        "tests/graph/destinationRendering.test.ts::AtlasTerritoryPage initial render reports loading without fabricating a cached map or retry error"
+        "tests/test_sprint_entrypoints.py::test_atlas_list_reclaims_map_control_space_without_losing_evidence"
       ]
     },
     {
@@ -184,7 +184,7 @@
     },
     {
       "path": "src/ui/App.tsx",
-      "content_sha256": "1c055f3b7e5a2d9b2f66ea48a79dd29e50eb1374b6e1e30e9558008785061f62",
+      "content_sha256": "110f802529c0db29f18eb2331a004cf90138d1613d6fdc210e089d849b7c84ea",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_routes_preserve_scope_and_human_control_of_arrival"
       ]
@@ -303,16 +303,16 @@
     },
     {
       "path": "src/ui/pages/ComparePage.tsx",
-      "content_sha256": "1d26d61ab02c08be7c80f75b2aae6496bdcf4e936c753fe3ffa6b89a6aa762a6",
+      "content_sha256": "29888d2eb5b82c6c647ff438d0d5e95a74f77f4e2bb74117ed6cbf2432c23b17",
       "cases": [
-        "tests/graph/destinationRendering.test.ts::ComparePage renders supported default-pair controls without reporting false zeros while data loads"
+        "tests/graph/destinationRendering.test.ts::ComparePage gives completed framework results a pair-specific accessible region"
       ]
     },
     {
       "path": "src/ui/pages/ExplorePage.tsx",
-      "content_sha256": "c0e71de7ed7e2a5fd7f81ce99903a93499580b6542e7b2206c31257828847941",
+      "content_sha256": "00a0e3913a2b1e4e4cc5519f351de6b49fc65cafbdc02c21bb72804eb9e614a6",
       "cases": [
-        "tests/graph/destinationRendering.test.ts::ExplorePage renders a direct complete publication directory and one page search"
+        "tests/test_sprint_entrypoints.py::test_library_secondary_controls_leave_actual_results_direct"
       ]
     },
     {
@@ -387,9 +387,9 @@
     },
     {
       "path": "src/ui/components/WorkspaceTemplate.tsx",
-      "content_sha256": "56a0f218546a77fe5175cb306c966892818aecac876b07605b2f3e43bf621309",
+      "content_sha256": "dc69c14b674868790b38a72ded2b8054fa73c7d08804a4565e987cd87b78dd91",
       "cases": [
-        "tests/graph/destinationRendering.test.ts::WorkspaceTemplate renders one shared Library heading and keeps the search query and results accessible"
+        "tests/graph/destinationRendering.test.ts::WorkspaceTemplate puts direct browsing before optional controls without reserving a sidebar"
       ]
     },
     {
@@ -606,9 +606,9 @@
     },
     {
       "path": "styles/atlas-territory.css",
-      "content_sha256": "15b86f3269be7fcc22effc6d16283b0154583167455684d9f137445040d8a225",
+      "content_sha256": "8a58dfc93801a93fe800a34f9113a3cb382e2a0a276260e50d9e2c28851beb95",
       "cases": [
-        "tests/test_sprint_entrypoints.py::test_shared_headers_and_browse_entrances_use_the_actual_orbital_system"
+        "tests/test_sprint_entrypoints.py::test_atlas_list_reclaims_map_control_space_without_losing_evidence"
       ]
     },
     {

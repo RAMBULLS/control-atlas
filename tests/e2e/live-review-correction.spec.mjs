@@ -197,7 +197,11 @@ test("ranked search exposes desktop filters, sort, active chips, and mobile draw
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/#/search?q=access&kind=requirements&sort=identifier");
   await waitForReady(page);
-  await expect(page.locator(".workspace-facet-rail")).toBeVisible();
+  const options = page.locator("details.workspace-advanced-controls");
+  await expect(options).not.toHaveAttribute("open", "");
+  await expect(page.locator("#library-results .workspace-result-row").first()).toBeInViewport();
+  await options.locator(":scope > summary").click();
+  await expect(page.locator(".workspace-disclosed-facets")).toBeVisible();
   await expect(page.locator(".workspace-result-count")).toContainText(/match/);
   await expect(page.getByLabel("Sort Library results")).toHaveValue("identifier");
   await expect(page.locator(".search-result-groups")).toHaveCount(0);

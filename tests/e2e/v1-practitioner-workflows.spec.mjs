@@ -505,17 +505,20 @@ test("V1 workflow 11 — refresh and browser history preserve valid URL state", 
   page,
 }) => {
   await open(page, "/#/library?q=AC-2&kind=requirements&sort=identifier");
+  await revealLibraryControls(page);
   const kindFilter = page.getByRole("group", { name: "Content kind" }).getByRole("checkbox", { name: /Requirements/ });
   const sort = page.getByLabel("Sort Library results");
   await expect(kindFilter).toBeChecked();
   await expect(sort).toHaveValue("identifier");
   await page.reload();
   await waitForAppReady(page);
+  await revealLibraryControls(page);
   await expect(kindFilter).toBeChecked();
   await expect(sort).toHaveValue("identifier");
   await sort.selectOption("title");
   await expect(page).toHaveURL(/sort=title/);
   await page.goBack();
+  await revealLibraryControls(page);
   await expect(kindFilter).toBeChecked();
   await expect(sort).toHaveValue("identifier");
 });
@@ -580,3 +583,12 @@ test("opening Setup and use on Hardware Baseline preserves Software Baseline geo
   expect(Math.abs(afterSummaryBox.y - beforeSummaryBox.y)).toBeLessThanOrEqual(1);
   expect(Math.abs(afterSummaryBox.height - beforeSummaryBox.height)).toBeLessThanOrEqual(1);
 });
+
+async function revealLibraryControls(page) {
+  const controls = page.locator("details.workspace-advanced-controls");
+  await expect(controls).toBeVisible();
+  if (!(await controls.evaluate(element => element.open))) {
+    await controls.locator(":scope > summary").click();
+  }
+  await expect(controls).toHaveJSProperty("open", true);
+}

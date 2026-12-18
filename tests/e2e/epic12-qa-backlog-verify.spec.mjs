@@ -142,7 +142,11 @@ test('B16: Compare exposes all five supported modes', async ({ page }) => {
   await expect(modes).toBeVisible({ timeout: 15000 });
   const choices = modes.getByRole('tab');
   await expect(choices).toHaveCount(5);
-  await expect(choices).toHaveText(['Frameworks', 'Implementation', 'Specific item', 'Baselines', 'Content & revisions']);
+  const labels = ['Frameworks', 'Implementation', 'Specific item', 'Baselines', 'Content & revisions'];
+  await expect(choices.locator(':scope > span:first-child')).toHaveText(labels);
+  for (const [index, label] of labels.entries()) {
+    await expect(choices.nth(index)).toHaveAccessibleName(label);
+  }
   await expect(choices.first()).toHaveAttribute('aria-selected', 'true');
 });
 
@@ -163,7 +167,11 @@ test('route semantic polish holds at all required viewport widths', async ({ pag
     await page.locator('.compare-other-outcomes > summary').click();
     const choices = page.getByRole('tablist', { name: 'Comparison mode' }).getByRole('tab');
     await expect(choices).toHaveCount(5);
-    await expect(choices).toHaveText(['Frameworks', 'Implementation', 'Specific item', 'Baselines', 'Content & revisions']);
+    const labels = ['Frameworks', 'Implementation', 'Specific item', 'Baselines', 'Content & revisions'];
+    await expect(choices.locator(':scope > span:first-child')).toHaveText(labels);
+    for (const [index, label] of labels.entries()) {
+      await expect(choices.nth(index)).toHaveAccessibleName(label);
+    }
     for (const choice of await choices.all()) {
       expect(roundCssPixels(await choice.evaluate((element) => element.getBoundingClientRect().height))).toBeGreaterThanOrEqual(44);
     }

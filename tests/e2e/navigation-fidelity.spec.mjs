@@ -534,6 +534,18 @@ for (const width of [320, 390]) {
     await expect(page).toHaveURL(/resourceType=tool/);
     await expect(filters).toBeVisible();
     await expect(tool).toBeChecked();
+    // The native control must respond before an asynchronous route settles,
+    // and history remains authoritative over its immediate local feedback.
+    await page.goBack();
+    await expect(page).not.toHaveURL(/resourceType=tool/);
+    await expect(filters).toHaveCount(0);
+    await slider.click();
+    const type = filters.locator('details').filter({ has: page.locator('summary', { hasText: /^Type/ }) });
+    if (!(await type.evaluate(element => element.open))) await type.locator(':scope > summary').click();
+    await expect(tool).not.toBeChecked();
+    await tool.check();
+    await expect(tool).toBeChecked();
+    await expect(page).toHaveURL(/resourceType=tool/);
     await expect(page.getByRole('dialog')).toHaveCount(1);
     await filters.getByRole('button', { name: 'Show results', exact: true }).click();
     await expect(filters).toHaveCount(0);

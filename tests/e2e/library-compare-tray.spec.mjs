@@ -16,6 +16,9 @@ async function openLibraryCompare(page, query) {
   await gotoApp(page, `/#/library?q=${encodeURIComponent(query)}`);
   await waitForAppReady(page, { allowPartial: true });
   await dismissOnboarding(page);
+  await expect(page.locator("details.workspace-advanced-controls")).not.toHaveAttribute("open", "");
+  await expect(page.locator("#library-results .workspace-result-row").first()).toBeInViewport();
+  await revealLibraryControls(page);
   await page.getByRole("button", { name: "Compare records", exact: true }).click();
   await expect(page.locator(".compare-tray")).toBeVisible();
 }
@@ -47,6 +50,7 @@ test("canceling record selection preserves the AC-2 results and global Compare d
   await page.goBack();
   await expect(page).toHaveURL(queryUrl);
 
+  await revealLibraryControls(page);
   await page.getByRole("button", { name: "Compare records", exact: true }).click();
   await page.getByRole("button", { name: "Clear Library search", exact: true }).click();
   await expect(tray).toBeVisible();
@@ -165,3 +169,12 @@ test("the tray fits the small-screen contract without page overflow", async ({ p
   expect(overflow).toBeLessThanOrEqual(0);
   await expect(page.locator(".compare-tray")).toBeVisible();
 });
+
+async function revealLibraryControls(page) {
+  const controls = page.locator("details.workspace-advanced-controls");
+  await expect(controls).toBeVisible();
+  if (!(await controls.evaluate(element => element.open))) {
+    await controls.locator(":scope > summary").click();
+  }
+  await expect(controls).toHaveJSProperty("open", true);
+}

@@ -501,7 +501,7 @@ function TerritorySheet(props: { state: AtlasState; bundle: RuntimeBundle; index
   }
 
   return (
-    <section aria-labelledby="atl-title" className={dockControls ? "atl" : "atl atl--rail"} data-route-content-ready="true" ref={sheetRef} style={{ ["--atl-offset" as string]: `${offset}px` }}>
+    <section aria-labelledby="atl-title" className={`${dockControls ? "atl" : "atl atl--rail"}${listOpen ? " atl--connections" : ""}`} data-route-content-ready="true" ref={sheetRef} style={{ ["--atl-offset" as string]: `${offset}px` }}>
       <div className="atlas-sidebar">
       <header className="atl-top">
         {search}

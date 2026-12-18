@@ -668,7 +668,60 @@ export function ExplorePage(props: {
       entrance={<LibraryEntrance catalogs={directoryCatalogs.filter((catalog: any) => !state.area || areaPresentationForCatalog(catalog.id)?.id === state.area)} projection={state.area ? null : entranceProjection}
         state={state} references={referenceResources} category={state.collection} hidden={Boolean(queryDraft.trim() || state.filter || state.kind || state.publisher || state.tags.length || connectedOnly)}
         onNavigate={onNavigate} />}
-      advancedMode={(compareMode || queryDraft.trim() || state.filter || state.kind || state.publisher || state.tags.length || connectedOnly || state.area) ? "visible" : "hidden"}
+      advancedMode={(compareMode || queryDraft.trim() || state.filter || state.kind || state.publisher || state.tags.length || connectedOnly || state.area) ? "disclosure" : "hidden"}
+      secondaryControls={<>
+        {publicationGroups.length > 1 || selectedPublicationGroup ? (
+          <nav aria-label="Group results by publication" className="workspace-result-groups">
+            <button
+              aria-pressed={state.groupBy === "publication"}
+              className="workspace-result-group"
+              onClick={() => onNavigate("search", state.groupBy === "publication"
+                ? { groupBy: undefined, publicationGroup: "" }
+                : { groupBy: "publication", publicationGroup: publicationGroups[0].id })}
+              type="button"
+            >
+              Group by publication
+            </button>
+            {state.groupBy === "publication" ? (
+              <>
+                <button aria-pressed={!selectedPublicationGroup} className="workspace-result-group"
+                  onClick={() => onNavigate("search", { publicationGroup: "" })} type="button">
+                  All results<small>{publicationGroups.reduce((total, group) => total + group.count, 0).toLocaleString()}</small>
+                </button>
+                {visiblePublicationGroups.map((group) => (
+                  <button aria-pressed={selectedPublicationGroup?.id === group.id} className="workspace-result-group"
+                    key={group.id} onClick={() => onNavigate("search", { publicationGroup: group.id })} type="button">
+                    {catalogDisplayNameFor(group.id, catalogNames.get(group.id))}<small>{group.count.toLocaleString()}</small>
+                  </button>
+                ))}
+              </>
+            ) : null}
+          </nav>
+        ) : null}
+        {kindGroups.length > 1 ? (
+          <nav aria-label="Result kinds" className="workspace-result-groups" data-group-count={kindGroups.length}>
+            <button
+              aria-pressed={!state.kind}
+              className="workspace-result-group"
+              onClick={() => onNavigate("search", { kind: "" })}
+              type="button"
+            >
+              All results<small>{(kindContext?.result_count ?? resultContext.result_count).toLocaleString()}</small>
+            </button>
+            {kindGroups.map((kind) => (
+              <button
+                aria-pressed={state.kind === kind.id}
+                className="workspace-result-group"
+                key={kind.id}
+                onClick={() => onNavigate("search", { kind: state.kind === kind.id ? "" : kind.id })}
+                type="button"
+              >
+                {kind.label}<small>{kind.count.toLocaleString()}</small>
+              </button>
+            ))}
+          </nav>
+        ) : null}
+      </>}
       facetLabel="Library filters"
       onClearQuery={() => {
         setQueryDraft("");
@@ -748,57 +801,6 @@ export function ExplorePage(props: {
         />
       ) : (
         <>
-        {publicationGroups.length > 1 || selectedPublicationGroup ? (
-          <nav aria-label="Group results by publication" className="workspace-result-groups">
-            <button
-              aria-pressed={state.groupBy === "publication"}
-              className="workspace-result-group"
-              onClick={() => onNavigate("search", state.groupBy === "publication"
-                ? { groupBy: undefined, publicationGroup: "" }
-                : { groupBy: "publication", publicationGroup: publicationGroups[0].id })}
-              type="button"
-            >
-              Group by publication
-            </button>
-            {state.groupBy === "publication" ? (
-              <>
-                <button aria-pressed={!selectedPublicationGroup} className="workspace-result-group"
-                  onClick={() => onNavigate("search", { publicationGroup: "" })} type="button">
-                  All results<small>{publicationGroups.reduce((total, group) => total + group.count, 0).toLocaleString()}</small>
-                </button>
-                {visiblePublicationGroups.map((group) => (
-                  <button aria-pressed={selectedPublicationGroup?.id === group.id} className="workspace-result-group"
-                    key={group.id} onClick={() => onNavigate("search", { publicationGroup: group.id })} type="button">
-                    {catalogDisplayNameFor(group.id, catalogNames.get(group.id))}<small>{group.count.toLocaleString()}</small>
-                  </button>
-                ))}
-              </>
-            ) : null}
-          </nav>
-        ) : null}
-        {kindGroups.length > 1 ? (
-          <nav aria-label="Result kinds" className="workspace-result-groups" data-group-count={kindGroups.length}>
-            <button
-              aria-pressed={!state.kind}
-              className="workspace-result-group"
-              onClick={() => onNavigate("search", { kind: "" })}
-              type="button"
-            >
-              All results<small>{(kindContext?.result_count ?? resultContext.result_count).toLocaleString()}</small>
-            </button>
-            {kindGroups.map((kind) => (
-              <button
-                aria-pressed={state.kind === kind.id}
-                className="workspace-result-group"
-                key={kind.id}
-                onClick={() => onNavigate("search", { kind: state.kind === kind.id ? "" : kind.id })}
-                type="button"
-              >
-                {kind.label}<small>{kind.count.toLocaleString()}</small>
-              </button>
-            ))}
-          </nav>
-        ) : null}
         {/* Each result card titles itself with an h3. Without this heading the
             nearest one above was the page h1, so a screen-reader user paging by
             heading level met up to 100 cards nested under nothing. */}

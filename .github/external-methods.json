@@ -226,7 +226,7 @@
         "evidence": [
           {
             "path": "tests/record-delivery.test.mjs",
-            "sha256": "c7f4b94b5e01edc2b8e1563c2eb56be73ecd9c67a746313c846ba6ed59ed8c7a"
+            "sha256": "a499e3a826e1d9ddd2ba78cfb823bedfd5121ff4043c7ec729e7d32044339913"
           },
           {
             "path": "tests/e2e/analytics-consent-delivery.spec.mjs",
@@ -239,7 +239,7 @@
         "evidence": [
           {
             "path": "tests/record-delivery.test.mjs",
-            "sha256": "c7f4b94b5e01edc2b8e1563c2eb56be73ecd9c67a746313c846ba6ed59ed8c7a"
+            "sha256": "a499e3a826e1d9ddd2ba78cfb823bedfd5121ff4043c7ec729e7d32044339913"
           },
           {
             "path": "tests/e2e/analytics-consent-delivery.spec.mjs",
@@ -252,7 +252,7 @@
         "evidence": [
           {
             "path": "tests/record-delivery.test.mjs",
-            "sha256": "c7f4b94b5e01edc2b8e1563c2eb56be73ecd9c67a746313c846ba6ed59ed8c7a"
+            "sha256": "a499e3a826e1d9ddd2ba78cfb823bedfd5121ff4043c7ec729e7d32044339913"
           },
           {
             "path": "tests/e2e/analytics-consent-delivery.spec.mjs",

@@ -61,42 +61,152 @@ const bundle = () => ({
 });
 
 test('head delivery configures the parsed route shell before deferred modules, without waiting for DOMContentLoaded', () => {
+  const geography = JSON.parse(readFileSync(new URL('../data/curated/atlas-territory-geography.json', import.meta.url), 'utf8'));
+  const index = readFileSync(new URL('../src/index.html', import.meta.url), 'utf8');
+  const primaryMarkup = index.match(/<nav[^>]*class="primary-nav"[^>]*>([\s\S]*?)<\/nav>/)[1];
+  const primaryHrefs = [...primaryMarkup.matchAll(/href="([^"]+)"/g)].map(match => match[1]);
   for (const hash of ['#/resources', '#/record/nist-800-53/AC-2', '#/']) {
     const listeners = new Map();
-    const nodes = new Map();
-    const element = () => ({ dataset: {}, hidden: false, textContent: '',
-      querySelector(selector) {
-        if (!nodes.has(selector)) nodes.set(selector, element());
-        return nodes.get(selector);
-      },
-      toggleAttribute(name, value) { this[name] = value; },
-      removeAttribute(name) { this[name] = false; },
-      remove() { this.removed = true; },
-    });
-    const root = element();
+    // Each element owns its children and attributes. Unknown selectors return
+    // null rather than silently manufacturing a shared element for every scope.
+    const element = (tag, initial = {}, children = []) => {
+      const attrs = new Map(Object.entries(initial));
+      const classes = new Set(String(initial.class || '').split(/\s+/).filter(Boolean));
+      const node = { tag, dataset: {}, children, parentElement: null, textContent: '', disabled: false, removed: false,
+        setAttribute(name, value) { attrs.set(name, String(value)); },
+        getAttribute(name) { return attrs.get(name) ?? null; },
+        removeAttribute(name) { attrs.delete(name); },
+        toggleAttribute(name, force = !attrs.has(name)) { if (force) attrs.set(name, ''); else attrs.delete(name); return force; },
+        remove() { this.removed = true; },
+        matches(selector) {
+          if (selector.startsWith('.')) return classes.has(selector.slice(1));
+          if (selector.startsWith('[')) return attrs.has(selector.slice(1, -1));
+          return tag.toLowerCase() === selector.toLowerCase();
+        },
+        closest(selector) {
+          for (let current = this; current; current = current.parentElement)
+            if (selector.split(',').some(part => current.matches(part.trim()))) return current;
+          return null;
+        },
+        querySelectorAll(selector) {
+          const result = [];
+          const visit = child => {
+            if (child.removed) return;
+            const matches = selector === '.primary-nav a[href]'
+              ? child.tag === 'a' && child.getAttribute('href') !== null && child.parentElement?.matches('.primary-nav')
+              : child.matches(selector);
+            if (matches) result.push(child);
+            child.children.forEach(visit);
+          };
+          this.children.forEach(visit);
+          return result;
+        },
+        querySelector(selector) { return this.querySelectorAll(selector)[0] || null; },
+      };
+      node.classList = {
+        contains: name => classes.has(name),
+        toggle(name, force = !classes.has(name)) {
+          if (force) classes.add(name); else classes.delete(name);
+          attrs.set('class', [...classes].join(' '));
+          return force;
+        },
+      };
+      Object.defineProperty(node, 'hidden', { get: () => attrs.has('hidden'), set: value => { if (value) attrs.set('hidden', ''); else attrs.delete('hidden'); } });
+      children.forEach(child => { child.parentElement = node; });
+      return node;
+    };
+    const links = primaryHrefs.map(href => element('a', { href }));
+    const header = element('header', { 'data-static-header': '' }, [element('nav', { class: 'primary-nav' }, links)]);
+    const title = element('h1', { 'data-static-route-title': '' });
+    const companions = element('nav', { 'data-static-resource-companions': '' });
+    const shell = element('section', { 'data-static-route': '' }, [element('span', { 'data-static-route-eyebrow': '' }), title, element('p', { 'data-static-route-summary': '' }), companions]);
+    const search = element('section', { 'data-static-search': '' }, [element('input', { 'data-static-search-input': '' })]);
+    const areas = geography.territories.map(area => element('g', { 'data-home-area': area.id, 'aria-label': 'Select ' + area.name.lines.join(' '), 'aria-pressed': 'false' }, [element('path', { class: 'home-map__area' })]));
+    const heading = element('h2');
+    const purpose = element('p');
+    const open = element('a', { href: '#/atlas', 'data-route': '#/atlas', 'aria-label': 'Open the Atlas' });
+    const reset = element('button', { 'data-home-reset': '' });
+    reset.disabled = true;
+    const inspector = element('div', { class: 'home-map-inspector' }, [heading, purpose, open, reset]);
+    const home = element('section', { class: 'home-curated' }, [element('svg', {}, areas), inspector]);
+    const root = element('div', {}, [header, shell, search, element('div', { 'data-static-home': '' }, [home])]);
+    assert.notEqual(title, heading);
+    assert.notEqual(areas[0].querySelector('path'), areas[1].querySelector('path'));
     let parsed = false;
     const document = {
       readyState: 'loading',
       getElementById: id => id === 'root' && parsed ? root : null,
       addEventListener: (name, listener) => listeners.set(name, listener),
-      removeEventListener: name => listeners.delete(name),
+      removeEventListener: (name, listener) => { assert.equal(listeners.get(name), listener); listeners.delete(name); },
     };
-    runInNewContext(progressiveShell, { document, window: { location: { hash, origin: 'https://example.test' } }, URL, URLSearchParams });
+    const location = { hash, origin: 'https://example.test' };
+    runInNewContext(progressiveShell, { document, window: { location }, URL, URLSearchParams });
     assert.equal(root.dataset.staticRouteKind, undefined);
-    assert.deepEqual([...listeners.keys()], ['readystatechange']);
+    assert.deepEqual([...listeners.keys()], ['click', 'keydown', 'readystatechange']);
+    const click = listeners.get('click'), keydown = listeners.get('keydown');
     listeners.get('readystatechange')();
-    assert.equal(listeners.size, 1, 'loading events must not consume the initialization');
+    assert.equal(listeners.size, 3, 'loading events must not consume the initialization');
     parsed = true;
+    const fire = (type, target, key) => {
+      let prevented = false;
+      listeners.get(type)({ type, target, key, preventDefault() { prevented = true; } });
+      return prevented;
+    };
+    const assertSelection = area => {
+      const id = area?.getAttribute('data-home-area') || '';
+      const name = area?.getAttribute('aria-label').replace(/^Select /, '') || '';
+      assert.deepEqual(areas.map(node => node.getAttribute('aria-pressed')), areas.map(node => node === area ? 'true' : 'false'));
+      for (const node of areas) assert.equal(node.querySelector('path').classList.contains('is-selected'), node === area);
+      assert.equal(heading.textContent, name || 'Atlas');
+      assert.equal(purpose.textContent, name ? `Explore publications about ${name.toLowerCase()}.` : 'Select a topic to explore related publications.');
+      const href = id ? '#/atlas?atlasLimb=' + encodeURIComponent(id).replace(/%3A/g, ':') : '#/atlas';
+      assert.equal(open.getAttribute('href'), href);
+      assert.equal(open.getAttribute('data-route'), href);
+      assert.equal(open.getAttribute('aria-label'), name ? `Open ${name}` : 'Open the Atlas');
+      assert.equal(open.textContent, (name ? `Open ${name}` : 'Open the Atlas') + ' →');
+      assert.equal(reset.disabled, !id);
+      assert.equal(location.hash, hash, 'preview choices never navigate');
+    };
+    if (hash === '#/') {
+      // Real head-registered delegates handle an SVG path before parser-ready.
+      const risk = areas.find(area => area.getAttribute('data-home-area') === geography.territories.find(area => area.key === 'risk').id);
+      const others = areas.filter(area => area !== risk);
+      assert.equal(document.readyState, 'loading');
+      assert.equal(fire('click', risk.querySelector('path')), true);
+      assertSelection(risk);
+      assert.equal(fire('keydown', others[0].querySelector('path'), 'Enter'), true);
+      assertSelection(others[0]);
+      assert.equal(fire('keydown', others[1], ' '), true);
+      assertSelection(others[1]);
+      assert.equal(fire('keydown', risk, 'ArrowDown'), false);
+      assertSelection(others[1]);
+      const nativeResourceLink = links.find(link => link.getAttribute('href') === '#/resources');
+      assert.equal(fire('click', nativeResourceLink), false);
+      assert.equal(fire('keydown', nativeResourceLink, 'Enter'), false);
+      assert.equal(nativeResourceLink.getAttribute('href'), '#/resources');
+      assertSelection(others[1]);
+      assert.equal(fire('click', reset), true);
+      assertSelection(null);
+    }
     document.readyState = 'interactive';
     listeners.get('readystatechange')();
-    assert.equal(listeners.size, 0, 'the parser listener is removed after one initialization');
+    assert.equal(listeners.size, 2, 'only the parser listener is removed after initialization');
+    assert.equal(listeners.get('click'), click);
+    assert.equal(listeners.get('keydown'), keydown);
+    const current = hash === '#/' ? '#/' : hash === '#/resources' ? '#/resources' : '#/library';
+    assert.deepEqual(links.map(link => link.getAttribute('aria-current')), primaryHrefs.map(href => href === current ? 'page' : null));
+    assert.equal(header.getAttribute('data-view'), hash === '#/' ? 'home' : hash === '#/resources' ? 'resources' : 'record');
     if (hash === '#/') {
-      assert.equal(nodes.get('[data-static-route]').removed, true);
-      assert.equal(nodes.get('[data-static-search]').removed, true);
+      assert.equal(shell.removed, true);
+      assert.equal(search.removed, true);
+      assert.equal(fire('click', areas[0].querySelector('path')), true);
+      assertSelection(areas[0]);
+      assert.equal(fire('click', reset), true);
+      assertSelection(null);
     } else {
       assert.equal(root.dataset.staticRouteKind, hash === '#/resources' ? 'resources' : 'record');
-      assert.equal(nodes.get('[data-static-route-title]').textContent, hash === '#/resources' ? 'Resources' : 'AC-2');
-      assert.equal(nodes.get('[data-static-resource-companions]').hidden, hash !== '#/resources');
+      assert.equal(title.textContent, hash === '#/resources' ? 'Resources' : 'AC-2');
+      assert.equal(companions.hidden, hash !== '#/resources');
     }
   }
 });

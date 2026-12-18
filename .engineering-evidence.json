@@ -394,7 +394,7 @@
     },
     {
       "path": ".github/external-methods.json",
-      "content_sha256": "7e20c6c3088f46a0da78543c812a1a46206bf359195aa4b74673aa7e4affea1c",
+      "content_sha256": "0d991310dab3272ad488a2e42f44fb7b95d5f8c60a21a763de793fcfb662dded",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_integration_methods_bind_the_actual_artifact_and_native_route_checks"
       ]

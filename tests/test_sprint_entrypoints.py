@@ -179,6 +179,24 @@ class SprintEntrypoints(unittest.TestCase):
         context = source("src/ui/components/OrbitalContextBar.tsx")
         self.assertIn('case "pulse":', context)
 
+    def test_wide_resources_keeps_every_entry_legible_without_changing_phone_layout(self):
+        styles = source("styles/resources.css")
+        directory = source("src/ui/pages/CommonsPage.tsx")
+        self.assertIn("@media (min-width: 80rem)", styles)
+        self.assertIn("#app .resource-catalog-grid.workspace-result-list", styles)
+        self.assertIn("grid-template-columns: repeat(2, minmax(0, 1fr))", styles)
+        self.assertIn("{filtered.map((resource)", directory)
+        self.assertNotIn("RESOURCE_PAGE_SIZE", directory)
+        self.assertNotIn("pageResources", directory)
+
+    def test_supporting_directory_parse_uses_the_existing_off_thread_transport(self):
+        loader = source("src/ui/lib/runtimeLoader.ts")
+        self.assertIn('path.includes("library-search") || path.includes("commons-search-index")', loader)
+        self.assertIn("await handlers.onRecordRendered?.(officialPhase.bundle)", loader)
+        self.assertLess(loader.index("await handlers.onRecordRendered?.(officialPhase.bundle)"), loader.index("const [spineArtifact, commonsIndex"))
+        self.assertIn("await parseJsonResponseOffThread(decompressedResponse)", loader)
+        self.assertIn("await parseJsonResponseOffThread(fallbackResponse)", loader)
+
     def test_running_suites_include_actual_rendering_and_source_contracts(self):
         scripts = json.loads(source("package.json"))["scripts"]
         self.assertIn("test_sprint_entrypoints.py", scripts["test:data"])

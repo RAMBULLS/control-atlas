@@ -528,7 +528,8 @@ export async function fetchArtifact(path: string, options: ArtifactFetchOptions 
     // Search payloads are intentionally handled off the main thread. The
     // columnar index avoids eager record expansion, and this keeps parsing its
     // bounded chunks from delaying route paint.
-    const parseOffThread = path.includes("library-search");
+    // Supporting directory JSON must not occupy the record's rendering thread.
+    const parseOffThread = path.includes("library-search") || path.includes("commons-search-index");
     if (!options.preferNativeEncoding) {
       try {
         return await withDeadline(

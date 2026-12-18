@@ -28,3 +28,18 @@ test("resource Search uses one MiniSearch owner with stable match evidence", () 
   assert.ok(result[0].evidence.length > 0);
   assert.equal(searchResourceDocuments(documents, "not-present").length, 0);
 });
+
+
+test("exact resource names retain their identity instead of expanding domain tokens", () => {
+  const resources = [
+    { id: "ecosystem-abuse-ch", name: "abuse.ch", shortName: "abuse.ch", summary: "Threat intelligence", searchableText: "" },
+    { id: "check", name: "Configuration Checker", shortName: "Checker", summary: "Checks configuration", searchableText: "" },
+    { id: "stig", name: "STIG Viewer", shortName: "Viewer", summary: "STIG tools for checklists", searchableText: "STIG tools" },
+  ];
+  for (const query of ["abuse.ch", " ABUSE.CH "]) {
+    assert.deepEqual(searchResourceDocuments(resources, query).map(row => row.document.id), ["ecosystem-abuse-ch"]);
+    assert.deepEqual(searchResourceDocuments(resources, query)[0].evidence, ["name", "shortName"]);
+  }
+  assert.deepEqual(searchResourceDocuments(resources, "STIG tools").map(row => row.document.id), ["stig"]);
+  assert.ok(searchResourceDocuments(resources, "Check").some(row => row.document.id === "check"));
+});

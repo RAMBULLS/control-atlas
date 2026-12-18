@@ -56,3 +56,34 @@ test('Pulse category and benchmark destination survive a return visit', async ({
   await expect(page).toHaveURL(/pulse\?category=Databases/);
   await expect(open).toBeFocused();
 });
+
+
+test('a direct Pulse category and Back reveal the active choice after asynchronous items arrive', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await gotoApp(page, '/#/pulse?category=Databases');
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  const nav = page.getByRole('navigation', { name: 'Pulse categories' });
+  const selected = nav.getByRole('link', { name: 'Databases', exact: true });
+  const fullyVisible = () => selected.evaluate(element => {
+    const parent = element.parentElement.getBoundingClientRect();
+    const link = element.getBoundingClientRect();
+    return link.left >= parent.left - 1 && link.right <= parent.right + 1;
+  });
+  await expect(selected).toHaveAttribute('aria-current', 'page');
+  await expect.poll(fullyVisible).toBe(true);
+  await page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('link', { name: 'Library', exact: true }).click();
+  await waitForAppReady(page);
+  await page.goBack();
+  await waitForAppReady(page);
+  await expect(selected).toHaveAttribute('aria-current', 'page');
+  await expect.poll(fullyVisible).toBe(true);
+  // Moving this strip manually must not move the document or be undone on resize.
+  const y = await page.evaluate(() => globalThis.scrollY);
+  await nav.hover();
+  await page.mouse.wheel(-800, 0);
+  await expect.poll(() => nav.evaluate(element => element.scrollLeft)).toBe(0);
+  await page.setViewportSize({ width: 375, height: 844 });
+  await expect.poll(() => nav.evaluate(element => element.scrollLeft)).toBe(0);
+  expect(await page.evaluate(() => globalThis.scrollY)).toBe(y);
+});

@@ -412,23 +412,14 @@ test("Resources lists every matching entry without Show more and retains type fi
     await gotoApp(page, path);
     await waitForAppReady(page);
     const rows = page.locator('[data-result-class="resource"]');
-    const seen = [];
-    for (let number = 1; number <= Math.ceil(expected.length / 24); number += 1) {
-      await expect(rows).toHaveCount(Math.min(24, expected.length - (number - 1) * 24));
-      const ids = await rows.evaluateAll(elements => elements.map(element => element.getAttribute("data-resource-id")));
-      expect(ids.every(id => !seen.includes(id))).toBe(true);
-      seen.push(...ids);
-      await expect(page.getByRole("button", { name: /^Show \d+ more$/ })).toHaveCount(0);
-      const next = page.getByRole("link", { name: "Next page", exact: true });
-      if (seen.length < expected.length) {
-        await expect(next).toHaveAttribute("href", new RegExp(`page=${number + 1}(?:&|$)`));
-        await next.click();
-        await expect(page).toHaveURL(new RegExp(`page=${number + 1}(?:&|$)`));
-      } else {
-        await expect(next).toHaveCount(0);
-      }
-    }
-    expect(seen.sort()).toEqual(expected.map(resource => resource.id).sort());
+    await expect(rows).toHaveCount(expected.length);
+    const ids = await rows.evaluateAll(elements => elements.map(element => element.getAttribute("data-resource-id")));
+    expect(new Set(ids).size).toBe(expected.length);
+    expect(ids.sort()).toEqual(expected.map(resource => resource.id).sort());
+    await expect(page.getByRole("button", { name: /^Show \d+ more$/ })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Next page", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("navigation", { name: "Resource pages" })).toHaveCount(0);
+    for (const id of ids) expect(id).toBeTruthy();
   };
   await collectPages("/#/resources?showAll=true", membership.resources);
   const served = await readServedArtifact(page, "commons-search-index.json");

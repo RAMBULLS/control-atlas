@@ -1064,7 +1064,9 @@ test("Sources loads the existing linked-file registry without unrelated workflow
 
 test("full graph completion retains the loaded linked-file registry disposition",async()=>{
  const originalFetch=globalThis.fetch;clearRuntimeArtifactCache();
- globalThis.fetch=(async()=>new Response(JSON.stringify({sources:[],nodes:[],edges:[],evidence:[],findings:[]}))) as typeof fetch;
+ globalThis.fetch=(async(input)=>String(input).includes('.json.gz')
+  ? new Response('',{status:404})
+  : new Response(JSON.stringify({schema_version:'1.0',sources:[],nodes:[],edges:[],evidence:[],findings:[]}))) as typeof fetch;
  try{
   const full=await loadFullGraphPhase({librarySearch:{documents:[]}} as any,{templates:[]},{artifacts:[]},{workflows:[]},{tools:[]},{},undefined,undefined,[],{},undefined,'unavailable');
   assert.equal(full.graphReady,true);assert.equal(full.sourceFilesStatus,'unavailable');

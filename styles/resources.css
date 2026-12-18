@@ -995,3 +995,19 @@
 #app .resource-catalog-grid .workspace-result-row__content h3 {
   overflow-wrap: anywhere;
 }
+
+/* Wide screens can show adjacent directory entries without shortening their purpose. */
+@media (min-width: 80rem) {
+  #app .resource-catalog-grid.workspace-result-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ca-space-4);
+    align-items: stretch;
+  }
+  #app .resource-catalog-grid.workspace-result-list > li {
+    min-width: 0;
+  }
+  #app .resource-catalog-grid .workspace-result-row--resource {
+    height: 100%;
+  }
+}

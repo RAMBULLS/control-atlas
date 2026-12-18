@@ -188,7 +188,7 @@
     },
     {
       "path": "src/ui/components/CategoryButtons.tsx",
-      "content_sha256": "cacb4e30b926af031e5ec8626fa972f74402f9a1b1537c3d75b435617246dc18",
+      "content_sha256": "7836ef4a5f61cb6843cac9425e87029a280f0129ba83493cdf2023fc46c37a18",
       "cases": [
         "tests/graph/destinationRendering.test.ts::CategoryButtons preserves a Library query while making the selected collection a native link"
       ]
@@ -279,7 +279,7 @@
     },
     {
       "path": "src/ui/lib/runtimeLoader.ts",
-      "content_sha256": "afed0e869ec91b1ab12b507a28947090b220c980fdd9483eaa87423a9e84b8af",
+      "content_sha256": "f00b3d733406c37c264f67b27c8530a2fca6da27572665f636cf7b451e0a834f",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_comparison_requires_validated_inventory_and_keeps_unmapped_records"
       ]
@@ -391,7 +391,7 @@
     },
     {
       "path": ".github/external-methods.json",
-      "content_sha256": "25a9dff4906f8c5146caed4b2d1264d279b020d1676a7c626e9483bed983359c",
+      "content_sha256": "060af07cb926266e4bee011ae91679c2456be9d24a13b717f48b294a0d28b749",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_integration_methods_bind_the_actual_artifact_and_native_route_checks"
       ]
@@ -528,6 +528,20 @@
       "cases": [
         "tests/test_sprint_entrypoints.py::test_record_overview_stays_navigable_in_the_visible_single_column_rail"
       ]
+    },
+    {
+      "path": "styles/resources.css",
+      "content_sha256": "e2a57ec42a153f904d7cec4667fc6bcffa55888b6e91d3135f404120cdcf0467",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_wide_resources_keeps_every_entry_legible_without_changing_phone_layout"
+      ]
+    },
+    {
+      "path": "src/ui/lib/resourceSearch.mjs",
+      "content_sha256": "fb76a29ec0ec2285c04b1de3c8a38ab504b98f39ab4bc971f15b3f9cc2790695",
+      "cases": [
+        "tests/resource-search.test.mjs::exact resource names retain their identity instead of expanding domain tokens"
+      ]
     }
   ],
   "integrations": [
@@ -599,7 +613,7 @@
     },
     {
       "path": "src/ui/lib/runtimeLoader.ts",
-      "content_sha256": "afed0e869ec91b1ab12b507a28947090b220c980fdd9483eaa87423a9e84b8af",
+      "content_sha256": "f00b3d733406c37c264f67b27c8530a2fca6da27572665f636cf7b451e0a834f",
       "comparison": {
         "direct_read": {
           "status": "ok",

@@ -56,6 +56,7 @@ test("Resource search considers items beyond the current page and list purposes 
   await expect(page).not.toHaveURL(/page=/);
   const rows = page.locator(".resource-catalog-grid [data-resource-id]");
   await expect(rows).toHaveCount(1);
+  await expect(rows).toHaveAttribute("data-resource-id", "ecosystem-abuse-ch");
   await expect(rows.first().getByRole("heading", { name: "abuse.ch", exact: true })).toBeVisible();
   expect(await rows.first().locator(".workspace-result-row__snippet").evaluate(el => ({ overflow: getComputedStyle(el).overflow, visible: el.scrollHeight <= el.clientHeight + 1 }))).toEqual({ overflow: "visible", visible: true });
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);

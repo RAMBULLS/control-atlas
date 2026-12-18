@@ -20,6 +20,21 @@ export function* libraryEntranceDocuments(librarySearch) {
   else
     yield* librarySearch?.documents || [];
 }
+function exactFamilyDestination(catalog, family) {
+  return { view: 'catalog-detail', patch: { catalog, family, browseAll: 'true' } };
+}
+
+/** Normalize older cached terms at use time, against the current admitted inventory. */
+export function libraryEntranceDestination(term, catalogs = []) {
+  if (term.category === 'family' && typeof term.identity === 'string' && term.identity.startsWith('family:')) {
+    const separator = term.identity.indexOf(':', 'family:'.length);
+    const catalog = term.identity.slice('family:'.length, separator);
+    const family = separator < 0 ? '' : term.identity.slice(separator + 1);
+    if (family && catalogs.some(entry => entry.id === catalog)) return exactFamilyDestination(catalog, family);
+  }
+  return { view: term.view, patch: term.patch };
+}
+
 /** Complete eligible term pool, with qualified record identities and distinct-record weights. */
 export function buildLibraryEntrance(documents, catalogs, taxonomy = new Map()) {
   const names = new Map(catalogs.map(c => [c.id, c.name || c.id])), candidates = new Map();
@@ -38,8 +53,10 @@ export function buildLibraryEntrance(documents, catalogs, taxonomy = new Map()) 
       continue;
     const publication = names.get(d.catalog_id);
     add('publication:' + d.catalog_id, publication, 'publication', 'catalog-detail', { catalog: d.catalog_id }, d, publication);
-    if (d.control_family)
-      add('family:' + d.catalog_id + ':' + d.control_family, d.control_family, 'family', 'search', { query: d.control_family, filter: d.catalog_id }, d, d.control_family + ' in ' + publication);
+    if (d.control_family) {
+      const destination = exactFamilyDestination(d.catalog_id, d.control_family);
+      add('family:' + d.catalog_id + ':' + d.control_family, d.control_family, 'family', destination.view, destination.patch, d, d.control_family + ' in ' + publication);
+    }
     for (const tag of d.taxonomy_tags || []) {
       const def = taxonomy.get(tag.id) || tag, label = def.label || def.name;
       if (tag.id && label)

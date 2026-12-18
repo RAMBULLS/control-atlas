@@ -1,3 +1,4 @@
+import { buildLibraryEntrance } from "../../src/shared/library-entrance.mjs";
 import { expect, test } from "@playwright/test";
 import { dismissOnboarding, gotoApp, waitForAppReady } from "./support.mjs";
 
@@ -314,4 +315,41 @@ test("Library reduced motion disables drift and idle cycling while keeping nativ
   await expect(term).toHaveAttribute("href", targets[0].href);
   await term.press("Enter");
   await expect(page).toHaveURL(new RegExp(targets[0].href.replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "$"));
+});
+
+
+for (const width of [390, 1440]) test(`Apple 27 family destination excludes older version distractors and restores its benchmark at ${width}px`, async ({ page }) => {
+  const family = "Apple iOS/iPadOS 27 Security Technical Implementation Guide";
+  const term = buildLibraryEntrance([{ id: "disa-stig:V-288302", item_id: "V-288302", catalog_id: "disa-stig", control_family: family }], [{ id: "disa-stig", name: "DISA STIG" }]).terms.find(entry => entry.category === "family");
+  expect(term.view).toBe("catalog-detail");
+  await page.setViewportSize({ width, height: 844 });
+  await gotoApp(page, "/#/library/publication/disa-stig"); await waitForAppReady(page); await dismissOnboarding(page);
+  const search = page.getByRole("searchbox", { name: "Search DISA STIG benchmarks" });
+  await search.fill("Apple iOS/iPadOS 27"); await search.press("Enter");
+  await expect(page.locator("[data-catalog-query]")).toHaveAttribute("data-catalog-query", "Apple iOS/iPadOS 27");
+  const origin = page.getByRole("link", { name: /Apple iOS\/iPadOS 27.*V1R1/ });
+  const href = await origin.getAttribute("href");
+  const linkScope = new URLSearchParams(href.split("?")[1]);
+  expect(linkScope.get("family")).toBe(term.patch.family);
+  expect(linkScope.has("q")).toBe(false);
+  expect(linkScope.get("benchmarkQ")).toBe("Apple iOS/iPadOS 27");
+  await origin.click(); await waitForAppReady(page);
+  await expect(page).toHaveURL(new RegExp("/library/publication/disa-stig\\?"));
+  const scope = new URLSearchParams(new URL(page.url()).hash.split("?")[1]);
+  expect(scope.get("family")).toBe(term.patch.family);
+  expect(scope.has("q")).toBe(false);
+  const rows = page.locator("article.catalog-record-row");
+  const links = rows.locator("a.catalog-record-title");
+  await expect(rows).toHaveCount(89);
+  await expect(links).toHaveCount(89);
+  await expect(links.first()).toHaveAttribute("href", /record\/disa-stig\/V-288302/);
+  const hrefs = await links.evaluateAll(elements => elements.map(element => element.getAttribute("href")));
+  expect(hrefs.some(value => value.includes("V-250927") || value.includes("V-250969"))).toBe(false);
+  await links.first().click(); await waitForAppReady(page);
+  await expect(page).toHaveURL(/record\/disa-stig\/V-288302/);
+  await page.goBack(); await waitForAppReady(page);
+  await expect(links.first()).toBeFocused();
+  await page.goBack(); await waitForAppReady(page);
+  await expect(origin).toBeFocused(); await expect(origin).toBeInViewport();
+  await expect(search).toHaveValue("Apple iOS/iPadOS 27");
 });

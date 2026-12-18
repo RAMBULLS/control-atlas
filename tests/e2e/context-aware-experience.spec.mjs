@@ -31,7 +31,9 @@ test("Home is a calm, task-focused front door", async ({ page }) => {
 test("record leads with publisher text and contains no generated guidance", async ({ page }) => {
   await open(page, "/#/record/nist-800-53/AC-2");
   await expect(page.getByRole("heading", { name: "Control Statement", exact: true })).toBeVisible();
-  await expect(page.locator('[data-source-field="description"] p')).not.toBeEmpty();
+  const statement = page.locator('[data-source-field="description"] .source-text-blocks');
+  await expect(statement).not.toBeEmpty();
+  await expect(statement.locator('[data-source-clause="ac-2_smt.a"]')).toContainText("Define and document the types of accounts allowed");
   await expect(page.locator('[data-editorial-boundary="explicit"]')).toHaveCount(0);
   await expect(page.getByText(/What this is|What you need to do|How to satisfy it/i)).toHaveCount(0);
 });
@@ -59,7 +61,9 @@ test("record actions preserve durable context across features", async ({ page })
   await expect(page).toHaveURL(/#\/atlas\/nist-800-53(?::|%3A)AC-2/);
 
   await open(page, "/#/record/nist-800-53/AC-2");
-  await page.locator(".record-actions-menu summary").click();
+  // The retained same-record entry can already have an open native disclosure.
+  // Its captured input snapshot showed that clicking again correctly closed it.
+  await revealRecordActions(page);
   await expect(page.locator(".record-actions-menu")).toHaveAttribute("open", "");
   await page.locator(".record-actions-popover").getByRole("link", { name: "Compare this record", exact: true }).click();
   await expect(page).toHaveURL(/#\/compare(?:\/relationships)?\?.*(source=nist-800-53.*items=AC-2|items=AC-2.*source=nist-800-53)/);

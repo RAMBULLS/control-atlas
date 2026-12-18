@@ -21,11 +21,12 @@ const card = (page) => page.locator(".atl-journey");
 async function openPhoneTopics(page) {
   const tools = page.locator(".atlas-tools");
   const summary = tools.locator("summary");
-  await expect(summary).toHaveText("Topics, layers & context");
+  await expect(summary).toHaveText("Layers & context");
   await expect(tools).toHaveJSProperty("open", false);
+  await expect(page.getByRole("heading", { name: "Topics", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: "RMF & ATO", exact: true })).toBeInViewport();
   await summary.press("Enter");
   await expect(tools).toHaveJSProperty("open", true);
-  await expect(page.getByRole("heading", { name: "Topics", exact: true })).toBeVisible();
 }
 
 for (const journey of ["rmf", "controls"]) {

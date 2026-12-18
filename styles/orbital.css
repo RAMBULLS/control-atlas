@@ -1438,3 +1438,10 @@ details > summary {
 /* One Orbital destination header for static and hydrated surfaces. */
 .mission-page-header h1 { font: 500 clamp(36px, 4.2vw, 58px)/1.05 var(--ca-font-display); letter-spacing: -.025em; text-transform: none; }
 .mission-page-header .page-summary { color: var(--ca-text-muted); max-width: 65ch; }
+
+/* Only loading publications and active route transitions yield position to the
+   route owner. Ordinary reader content retains native anchor preservation. */
+#root:has(.catalog-detail-page[data-records-loading="true"]),
+#root[data-route-transition="pending"] {
+  overflow-anchor: none;
+}

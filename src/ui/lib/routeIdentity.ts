@@ -1,5 +1,5 @@
 import { LIBRARY_COLLECTIONS } from "../../shared/library-entrance.mjs";
-import { resourceCategoryId } from "./resourcesDirectory.mjs";
+import { resourceCategoryId } from "../../shared/resource-categories.mjs";
 import type { AppView } from "./viewState";
 import {
   isKnownBuildDocument,

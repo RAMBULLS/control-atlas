@@ -136,6 +136,8 @@ test('B14: every Library select exposes a non-empty accessible name', async ({ p
 
 test('B16: Compare exposes all five supported modes', async ({ page }) => {
   await page.goto('/#/compare');
+  await expect(page.locator('#compare-results tbody tr').first()).toBeVisible({ timeout: 15000 });
+  await page.locator('.compare-other-outcomes > summary').click();
   const modes = page.getByRole('tablist', { name: 'Comparison mode' });
   await expect(modes).toBeVisible({ timeout: 15000 });
   const choices = modes.getByRole('tab');
@@ -157,6 +159,8 @@ test('route semantic polish holds at all required viewport widths', async ({ pag
     await page.setViewportSize(viewport);
 
     await page.goto('/#/compare');
+    await expect(page.locator('#compare-results tbody tr').first()).toBeVisible({ timeout: 15000 });
+    await page.locator('.compare-other-outcomes > summary').click();
     const choices = page.getByRole('tablist', { name: 'Comparison mode' }).getByRole('tab');
     await expect(choices).toHaveCount(5);
     await expect(choices).toHaveText(['Frameworks', 'Implementation', 'Specific item', 'Baselines', 'Content & revisions']);

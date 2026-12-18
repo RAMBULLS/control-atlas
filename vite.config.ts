@@ -8,7 +8,7 @@ import { resolve } from 'node:path';
 import { RUNTIME_CACHE_VERSION } from './src/shared/runtime-cache-version.mjs';
 import { ATLAS_NEIGHBORHOOD_SHARD_COUNT } from './src/app/atlas-neighborhood.mjs';
 import { buildRouteChoices } from './src/shared/build-route-choices.mjs';
-import { inlineAnalyticsConsent, inlineArrivalDelivery, inlineOrbitalFontStyles, materializeOrbitalFonts, planInteractiveDelivery, recordChunkGroups, verifyRecordDelivery } from './tools/record-delivery.mjs';
+import { inlineAnalyticsStyles, inlineAnalyticsConsent, inlineArrivalDelivery, inlineOrbitalFontStyles, materializeOrbitalFonts, planInteractiveDelivery, recordChunkGroups, verifyRecordDelivery } from './tools/record-delivery.mjs';
 import { HOME_CONTENT } from './src/shared/home-content.mjs';
 import { FIRST_PAINT_ROUTE_COPY, SITE_COPY } from './src/shared/site-copy.mjs';
 import {
@@ -206,7 +206,8 @@ export default defineConfig(({ command }) => ({
           if (!context.bundle) return [];
           return {
             html: inlineArrivalDelivery(inlineAnalyticsConsent(
-              inlineOrbitalFontStyles(_html, orbitalFonts.css),
+              inlineAnalyticsStyles(inlineOrbitalFontStyles(_html, orbitalFonts.css),
+                readFileSync(resolve(rootDir, 'src/public/analytics-consent.css'), 'utf8')),
               readFileSync(resolve(rootDir, 'src/public/analytics-consent.js'), 'utf8'),
             ), context.bundle, rootDir,
               { version: RUNTIME_CACHE_VERSION, shardCount: ATLAS_NEIGHBORHOOD_SHARD_COUNT },

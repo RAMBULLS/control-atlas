@@ -26,6 +26,10 @@ async function serve(context, page, baseURL, tamper = false) {
   const stylesheet = await page.request.get(new URL("analytics-consent.css", local).href);
   expect(stylesheet.ok()).toBe(true);
   const css = await stylesheet.text();
+  const styles = [...html.matchAll(/<style data-inline-consent-style>([\s\S]*?)<\/style>/g)];
+  expect(styles).toHaveLength(1);
+  expect(styles[0][1]).toBe(css);
+  expect(html).not.toMatch(/<link[^>]*analytics-consent\.css/);
   // The original URL remains an actual served candidate asset for the existing
   // withdrawal qualification; only its automatic HTML dependency is removed.
   const standalone = await page.request.get(new URL("analytics-consent.js", local).href);
@@ -34,7 +38,7 @@ async function serve(context, page, baseURL, tamper = false) {
   const controller = tamper ? scripts[0][0].replace(source, source + "\n// unadmitted byte") : scripts[0][0];
   // Only the already-built consent element, CSP and stylesheet are isolated;
   // the actual emitted controller is never regenerated or re-hashed here.
-  const fixture = `<!doctype html><html><head>${csp[0]}<link rel="stylesheet" href="/analytics-consent.css">${controller}</head><body><h1>Consent delivery</h1></body></html>`;
+  const fixture = `<!doctype html><html><head>${csp[0]}${styles[0][0]}${controller}</head><body><h1>Consent delivery</h1></body></html>`;
   const requests = [];
   await context.route("**/*", async route => {
     const url = new URL(route.request().url());

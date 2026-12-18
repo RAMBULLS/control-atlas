@@ -7,7 +7,7 @@ import {
   ROUTE_TRANSITION_END_EVENT,
   SEARCH_RESULTS_FOCUS_EVENT,
 } from './shared/navigation-events';
-import { beginRouteRestoration, connectHomeDisclosure, rememberHomeArea, getNavigationKey, nextNavigationKey, saveScrollPosition } from './ui/lib/homeDisclosure';
+import { beginRouteRestoration, connectRouteRestoration, connectHomeDisclosure, rememberHomeArea, getNavigationKey, nextNavigationKey, saveScrollPosition } from './ui/lib/homeDisclosure';
 import { waitForStaticRoutePaint } from './shared/route-prefetch.mjs';
 // Orbital Archive No. 01 is the visual authority, not a copied palette. The
 // official release supplies the base recipes, DTCG tokens, and embedded fonts;
@@ -208,16 +208,26 @@ function navigateFromStaticHome(target: string) {
   void bootReactApp();
 }
 
+let cancelSearchResultsFocus = () => {};
 function focusSearchResultsWhenReady() {
+  cancelSearchResultsFocus();
+  const requestedHash = window.location.hash;
+  let canceled = false;
   let observer: MutationObserver | null = null;
   let timeout = 0;
-
+  const interrupts = ["pointerdown", "keydown", "wheel", "touchstart"];
   const cleanup = () => {
+    canceled = true;
     observer?.disconnect();
     window.removeEventListener(ROUTE_TRANSITION_END_EVENT, focusResults);
+    for (const type of interrupts) window.removeEventListener(type, interrupt, true);
     window.clearTimeout(timeout);
   };
+  const interrupt = (event: Event) => { if (event.isTrusted) cleanup(); };
+  cancelSearchResultsFocus = cleanup;
   const focusResults = () => {
+    if (canceled) return false;
+    if (window.location.hash !== requestedHash) { cleanup(); return false; }
     const results = reactRootElement.querySelector<HTMLElement>('#library-results');
     if (!results || results.closest('[inert]')) return false;
     results.focus();
@@ -226,6 +236,7 @@ function focusSearchResultsWhenReady() {
     return true;
   };
   if (focusResults()) return;
+  for (const type of interrupts) window.addEventListener(type, interrupt, { capture: true, passive: true });
 
   observer = new MutationObserver(() => {
     focusResults();
@@ -558,6 +569,7 @@ async function start() {
     applyLegacyQueryRedirect();
   }
 
+  connectRouteRestoration();
   connectStaticSearch();
   connectStaticHeader();
   syncProgressiveShell();

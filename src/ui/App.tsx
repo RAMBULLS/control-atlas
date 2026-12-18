@@ -65,7 +65,6 @@ import {
 } from "../shared/navigation-events";
 import {
   focusRouteHeading,
-  beginRouteRestoration,
   trackRouteScroll,
   restoreSavedRouteFocus,
   restoreReadyRoutePosition,
@@ -294,8 +293,8 @@ export function App() {
     return () => window.removeEventListener("control-atlas:request-search-index", request);
   }, []);
 
-  const closeOverlays = useCallback(() => {
-    window.dispatchEvent(new Event(CLOSE_OVERLAYS_EVENT));
+  const closeOverlays = useCallback((preserveLibraryFilters = false) => {
+    window.dispatchEvent(new CustomEvent(CLOSE_OVERLAYS_EVENT, { detail: { preserveLibraryFilters } }));
     setSearchOverlayOpen(false);
     setHelpOpen(false);
     setGlossaryFocusTermId("");
@@ -326,7 +325,7 @@ export function App() {
       // Back/Forward can interrupt a push before its heading receives focus.
       if (event.type === "popstate") {
         pushNavigationRef.current = false;
-        beginRouteRestoration();
+        // The persistent lightweight shell owns restoration and interruption.
       }
       const nextLocation = readHashLocation();
       // Static controls can still be visible for the first React frame. Their
@@ -659,7 +658,6 @@ export function App() {
     reset = false,
     replace = false,
   ) {
-    closeOverlays();
     const current = latestNavStateRef.current;
     const nextState = normalizeViewState(nextView, {
       ...(!reset && current.view === nextView
@@ -668,8 +666,10 @@ export function App() {
       ...(patch as Record<string, unknown>),
     } as Partial<ViewState>);
     const nextLocation = serializeHashLocation(nextState);
-    if (nextLocation === serializeHashLocation(current)) return;
     const changesWorkspace = routeTransitionScope(current) !== routeTransitionScope(nextState);
+    closeOverlays(!changesWorkspace && current.view === "search" && nextView === "search" &&
+      Boolean(document.activeElement?.closest(".workspace-filter-sheet")));
+    if (nextLocation === serializeHashLocation(current)) return;
     if (changesWorkspace) {
       // The transition is presentation state. A stale or duplicate visual
       // transition must never veto the underlying route change.

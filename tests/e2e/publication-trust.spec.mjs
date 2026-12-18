@@ -144,7 +144,7 @@ for (const width of [1440, 390]) {
     await expect(page.locator(".research-pane")).toHaveCount(0);
     await search.fill("Windows 11");
     await search.press("Enter");
-    const windows = page.getByRole("button", { name: /Microsoft Windows 11.*V2R11/ });
+    const windows = page.getByRole("link", { name: /Microsoft Windows 11.*V2R11/ });
     await expect(windows).toContainText("257 STIG rules");
     await windows.press("Enter");
     await expect(page.getByRole("heading", { name: /Microsoft Windows 11/, level: 1 })).toBeVisible();

@@ -205,7 +205,7 @@ test("Template B offers guided setup beside the Atlas and retires the legacy wor
 test("DISA STIG publication entry points preserve the benchmark layer above V-IDs", async ({ page }) => {
   await gotoApp(page, "/#/library");
   await waitForAppReady(page, { allowPartial: true });
-  await page.locator("#library-publication-disa-stig").click();
+  await page.locator('a[data-publication-card="disa-stig"]').click();
   await expect(page).toHaveURL(/#\/library\/publication\/disa-stig$/);
   await waitForAppReady(page);
   const publication = page.locator(".catalog-detail-page");
@@ -290,6 +290,13 @@ test("the STIG benchmark index recognizes product aliases and opens their rules"
     await search.press("Enter");
     await expect.poll(() => new URLSearchParams(new URL(page.url()).hash.split("?")[1]).get("q")).toBe(query);
     await expect(rows.first()).toBeVisible();
+    // Hash navigation commits before React paints the corresponding filtered rows.
+    // Require the current product, so an already-visible prior result cannot satisfy readiness.
+    const product = query.toLowerCase().replace(/\brhel\b/g, "red hat enterprise linux").replace(/ stig$/, "");
+    await expect.poll(async () => {
+      const names = await rows.locator("strong").allTextContents();
+      return names.length > 0 && names.every(name => name.toLowerCase().includes(product));
+    }).toBe(true);
     return rows.locator("strong").allTextContents();
   };
 

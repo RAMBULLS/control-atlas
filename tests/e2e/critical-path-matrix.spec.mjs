@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
-import { revealRecordActions,
+import {
+  revealRecordActions,
   attachPageDiagnostics,
   dismissOnboarding,
   gotoApp,
@@ -49,7 +50,7 @@ test("critical path: the Atlas connection list walks to a published connected re
   await expect(page).toHaveURL(/#\/record\//);
   await expect(page).not.toHaveURL(/AC-2$/);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  // …and back into Atlas for that record's own connections.
+  // And back into Atlas for that record's own connections.
   await revealRecordActions(page);
   await page.getByRole("link", { name: "See connections", exact: true }).click();
   await expect(page).toHaveURL(/#\/atlas\//);
@@ -97,14 +98,16 @@ test("critical path: Compare keeps evidence subordinate to the two-column crossw
   await waitForAppReady(page);
   await dismissOnboarding(page);
 
-  await page.getByRole("button", { name: "Show published mappings" }).click();
+  await expect(page.getByLabel("From", { exact: true })).toHaveValue("nist-800-53");
+  await expect(page.getByLabel("To", { exact: true })).toHaveValue("csf-2");
+  await page.getByRole("button", { name: "Compare frameworks", exact: true }).click();
   await expect(page.locator("#compare-results")).toBeVisible({
     timeout: 15000,
   });
 
   const table = page.getByRole("table", { name: "Published crosswalk mappings" });
   await expect(table).toBeVisible();
-  await expect(table.locator("thead th")).toHaveText(["From", "Maps to"]);
+  await expect(table.locator("thead th")).toHaveText(["From", "Referenced requirements"]);
   const evidence = table.locator("details.mapping-row-details").first();
   await expect(evidence).not.toHaveAttribute("open", "");
   await evidence.locator("summary").click();
@@ -210,9 +213,9 @@ test("critical path: retired Compare workflows recover to the published crosswal
     await expect(
       page.getByRole("heading", { level: 1, name: "Compare" }),
     ).toBeVisible();
-    await expect(
-      page.getByRole("tab", { name: "Frameworks" }),
-    ).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByLabel("From", { exact: true })).toHaveValue("nist-800-171");
+    await expect(page.getByLabel("To", { exact: true })).toHaveValue("nist-800-53");
+    await expect(page.locator("#compare-results tbody tr").first()).toBeVisible();
     await expect(page.locator(".chain-grid")).toHaveCount(0);
     await expect(page.getByLabel("Baseline A")).toHaveCount(0);
   }

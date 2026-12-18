@@ -68,7 +68,7 @@
     {
       "path": "src/index.html",
       "owner": "Rivet",
-      "diffSha256": "fb67e2bc82f690a1c36de62d66cb1bd19f6bb1bd38ab8d5761655d601ea3eb8a",
+      "diffSha256": "fd8208ffd8c36ce4f7f81e4bf0b25dacac99620423df53dbeab73d4fbf12a0fd",
       "directRead": {
         "result": "selected",
         "evidence": [
@@ -112,7 +112,7 @@
     {
       "path": "src/main.tsx",
       "owner": "Rivet",
-      "diffSha256": "3c748f99b7220b5334c9b9f0c1b847870e7243b3014e66cf6d3e175b41f57641",
+      "diffSha256": "7f8d469d8fec3d4b54e4d1b64a34abce9e425666f2dba19c23da093ac8b4923e",
       "directRead": {
         "result": "selected",
         "evidence": [
@@ -220,17 +220,17 @@
     {
       "path": "tools/record-delivery.mjs",
       "owner": "Rivet",
-      "diffSha256": "c7e333975e73e57510c102c682fb98921ec21c4d831dff9ea33aa1b6c1e6e1ea",
+      "diffSha256": "f4e2b2dd9829abdd8ff2aed07c3f45372716f04711948a5bbb91df98e1dee118",
       "directRead": {
         "result": "selected",
         "evidence": [
           {
             "path": "tests/record-delivery.test.mjs",
-            "sha256": "a499e3a826e1d9ddd2ba78cfb823bedfd5121ff4043c7ec729e7d32044339913"
+            "sha256": "bbfcdb9292c9454e5f38181e82ad3dab7409864b9fc21c27f78c45bd4c80be04"
           },
           {
             "path": "tests/e2e/analytics-consent-delivery.spec.mjs",
-            "sha256": "90ce54330a2133aad2b2c2de0034e39252437ea78f3e8a5800ff5b1016c2e52e"
+            "sha256": "5b9351c7f2eee527c349ed4cd63482d6a27e94f619dd1eced5fa0dc63bcfd76b"
           }
         ]
       },
@@ -239,11 +239,11 @@
         "evidence": [
           {
             "path": "tests/record-delivery.test.mjs",
-            "sha256": "a499e3a826e1d9ddd2ba78cfb823bedfd5121ff4043c7ec729e7d32044339913"
+            "sha256": "bbfcdb9292c9454e5f38181e82ad3dab7409864b9fc21c27f78c45bd4c80be04"
           },
           {
             "path": "tests/e2e/analytics-consent-delivery.spec.mjs",
-            "sha256": "90ce54330a2133aad2b2c2de0034e39252437ea78f3e8a5800ff5b1016c2e52e"
+            "sha256": "5b9351c7f2eee527c349ed4cd63482d6a27e94f619dd1eced5fa0dc63bcfd76b"
           }
         ]
       },
@@ -252,11 +252,11 @@
         "evidence": [
           {
             "path": "tests/record-delivery.test.mjs",
-            "sha256": "a499e3a826e1d9ddd2ba78cfb823bedfd5121ff4043c7ec729e7d32044339913"
+            "sha256": "bbfcdb9292c9454e5f38181e82ad3dab7409864b9fc21c27f78c45bd4c80be04"
           },
           {
             "path": "tests/e2e/analytics-consent-delivery.spec.mjs",
-            "sha256": "90ce54330a2133aad2b2c2de0034e39252437ea78f3e8a5800ff5b1016c2e52e"
+            "sha256": "5b9351c7f2eee527c349ed4cd63482d6a27e94f619dd1eced5fa0dc63bcfd76b"
           }
         ]
       }

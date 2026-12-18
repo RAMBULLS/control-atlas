@@ -56,10 +56,12 @@
         <a data-route="#/resources" href="#/resources">Resources</a>
         <a data-route="#/pulse" href="#/pulse">Pulse</a>
       </nav>
-      <form class="global-search" data-global-search role="search" aria-label="Global">
+      <div class="global-search">
         <button aria-label="Open search" data-static-search-open class="header-search-trigger" type="button" title="Open search (Ctrl+K)"><svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="18"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg></button>
-        <input name="query" type="search" aria-label="Search all records" autocomplete="off" placeholder="Search all records">
-      </form>
+        <form class="global-query" data-global-search role="search" aria-label="Global">
+          <input name="query" type="search" aria-label="Search all records" autocomplete="off" placeholder="Search all records">
+        </form>
+      </div>
       <button aria-label="Open more pages" class="navigation-menu-toggle" popovertarget="initial-more" type="button">•••</button>
       <nav aria-label="More pages" class="research-menu" id="initial-more" popover>
         <a data-route="#/sources" href="#/sources">Sources</a>

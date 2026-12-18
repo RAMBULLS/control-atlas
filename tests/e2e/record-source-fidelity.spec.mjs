@@ -246,7 +246,7 @@ test("finding cleanup trims repetition without removing tags, source facts, or t
     await openRecord(page, "/#/record/disa-stig/V-205646");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("V-205646");
     await expect(page.locator(".record-official-name")).toHaveText("Windows Server 2019 domain controller PKI certificates must be issued by the DOD PKI or an approved External Certificate Authority (ECA).");
-    const crumbs = (await page.locator("[data-canonical-breadcrumb]").innerText()).split(" › ");
+    const crumbs = (await page.locator('[data-canonical-breadcrumb] > :not([aria-hidden="true"]):not(.visually-hidden)').allTextContents()).map(text => text.trim());
     expect(crumbs).toHaveLength(3);
     expect((await page.locator("[data-canonical-breadcrumb]").getAttribute("data-canonical-breadcrumb")).split(" › ")).toHaveLength(4);
     expect(crumbs[0]).toBe("Implementation");

@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import readXlsxFile from "read-excel-file/node";
-import { dismissOnboarding, gotoApp, waitForAppReady } from "./support.mjs";
+import { dismissOnboarding, gotoApp, roundCssPixels, waitForAppReady } from "./support.mjs";
 
 const EXACT = "/#/compare/relationships?source=csf-2&target=nist-zt&intent=frameworks&compareRun=true";
 const IMPLEMENTATION = EXACT.replace("intent=frameworks", "intent=implementation");
@@ -38,7 +38,12 @@ for (const width of [320, 390, 1440]) {
         box.x + box.width <= other.x + 1 || other.x + other.width <= box.x + 1 ||
         box.y + box.height <= other.y + 1 || other.y + other.height <= box.y + 1)), "all five mode targets remain separate at any wrap").toBe(true);
       expect(bounds.every(box => box.x >= 0 && box.x + box.width <= width + 1), "every mode stays inside the phone").toBe(true);
-      expect(bounds.every(box => box.height >= 44), "mode target heights").toBe(true);
+      const sizes = await tabList.getByRole("tab").evaluateAll(elements => elements.map(element => ({
+        label: element.getAttribute("aria-label"), height: element.getBoundingClientRect().height,
+        minHeight: Number.parseFloat(getComputedStyle(element).minHeight),
+      })));
+      expect(sizes.every(size => roundCssPixels(size.height) >= 44), "mode target heights: " + JSON.stringify(sizes)).toBe(true);
+      expect(sizes.every(size => size.minHeight >= 44), "mode CSS minimum: " + JSON.stringify(sizes)).toBe(true);
       for (const tab of tabs) {
         expect(await tab.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
       }

@@ -12,7 +12,7 @@
 .library-collection h2 {display:flex;align-items:center;gap:9px;color:var(--ca-text);font:500 21px var(--ca-font-display,'Oswald',sans-serif);margin:0 0 12px}
 .library-collection h2 svg {color:var(--entrance-accent);flex-shrink:0;stroke-width:1.3}
 .library-publication {position:relative;display:flex;align-items:center;min-height:44px;padding:8px 0;color:var(--ca-research-text);text-decoration:none;overflow:hidden}
-.library-publication strong {position:relative;font:400 14px var(--ca-font-body);line-height:1.4}
+.library-publication strong {min-width:0;overflow-wrap:anywhere;position:relative;font:400 14px var(--ca-font-body);line-height:1.4}
 .library-publication:hover,.library-publication:focus-visible {color:var(--entrance-accent);background:var(--ca-research-hover)}
 .library-publication-cover {min-height:116px;padding:15px;background:linear-gradient(100deg,color-mix(in srgb,var(--ca-research-selected) 48%,transparent),var(--ca-research-canvas));border-top:1px solid var(--entrance-accent);margin-bottom:8px}
 .library-publication-cover strong {max-width:80%;font:500 27px var(--ca-font-display,'Oswald',sans-serif);line-height:1.15;color:var(--ca-text);text-shadow:0 2px 5px var(--ca-research-canvas)}
@@ -26,3 +26,6 @@
 /* Override the shared mobile inline-anchor recipe for directory entries. */
 #app .library-collection .library-publication {display:flex;width:100%;box-sizing:border-box;}
 @media(max-width:650px){#app .library-directory{grid-template-columns:minmax(0,1fr)}#app .library-publication-cover{min-height:96px;padding:14px}#app .library-publication-cover strong{max-width:100%;font-size:27px}}
+
+.library-publication:not(.library-publication-cover) {flex-wrap:wrap;column-gap:8px}
+.library-publication small {color:var(--ca-text-muted);white-space:normal;overflow-wrap:anywhere}

@@ -225,6 +225,8 @@
     var header = root.querySelector("[data-static-header]");
     if (header) header.setAttribute("data-view", home ? "home" : search ? "search" : identity ? identity.kind : "");
     if (header) {
+      var globalQuery = header.querySelector("[data-global-search]");
+      if (globalQuery) globalQuery.toggleAttribute("hidden", home || search);
       var route = (window.location.hash.replace(/^#/, "") || "/").split("?", 1)[0].split("/")[1] || "";
       var current = home ? "#/" : route === "record" || route === "library" ? "#/library"
         : ["atlas", "compare", "resources", "pulse"].includes(route) ? "#/" + route : "";

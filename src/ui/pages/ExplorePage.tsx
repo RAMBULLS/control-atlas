@@ -1,3 +1,4 @@
+import { requestSearchResultsFocus } from "../../shared/navigation-events";
 import "../../../styles/library-entrance.css";
 import "../../../styles/category-buttons.css";
 import { buildLibraryEntrance, libraryEntranceDocuments, LIBRARY_COLLECTIONS } from "../../shared/library-entrance.mjs";
@@ -680,6 +681,7 @@ export function ExplorePage(props: {
       onSearch={() => {
         const query = queryDraft.trim();
         onNavigate("search", { query, publicationGroup: query === state.query ? state.publicationGroup : "" });
+        requestSearchResultsFocus();
       }}
       onSortChange={(sort) => onNavigate("search", { sort })}
       onViewChange={switchView}

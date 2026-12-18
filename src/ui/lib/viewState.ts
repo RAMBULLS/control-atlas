@@ -1,4 +1,4 @@
-import { resourceCategoryId } from "./resourcesDirectory.mjs";
+import { resourceCategoryId } from "../../shared/resource-categories.mjs";
 import { normalizeResearchState } from "./atlasResearchState";
 import { normalizeJourneyId } from "./atlasJourneyIds";
 import { normalizeContextIds } from "./atlasTerritoryContext";

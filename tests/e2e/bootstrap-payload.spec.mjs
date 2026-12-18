@@ -530,6 +530,10 @@ test("legacy record staging commits official content without a whole-tree or Res
 test("atomic record arrival includes complete source context without another source fetch", async ({ page }) => {
   await page.setViewportSize({ width: 412, height: 823 });
   const sourceRequests = [];
+  const cacheModuleRequests = [];
+  page.on("request", request => {
+    if (/\/assets\/recordRouteModule-[^/]+\.js(?:\?|$)/.test(request.url())) cacheModuleRequests.push(request.url());
+  });
   page.on("request", request => {
     if (/\/sources\.json(?:\.gz)?(?:\?|$)|\/source-records\//.test(request.url())) sourceRequests.push(request.url());
   });
@@ -540,6 +544,14 @@ test("atomic record arrival includes complete source context without another sou
   await expect(record.locator('[data-record-section="related-records"] details.record-relationship-disclosure').first()).toBeAttached();
   await expect(record).not.toContainText("Loading source information for related records.");
   expect(sourceRequests).toEqual([]);
+  expect(cacheModuleRequests, "the shared record cache is included in data-warmup, not a separate cold request").toEqual([]);
+  const deliveryResponse = await page.request.get("/record-delivery-chunks.json");
+  expect(deliveryResponse.ok()).toBe(true);
+  const delivery = await deliveryResponse.json();
+  const warmupModules = delivery.runtimeLoaderClosure.flatMap(chunk => chunk.modules);
+  expect(warmupModules.some(id => id.endsWith("src/shared/resource-categories.mjs"))).toBe(true);
+  expect(warmupModules.some(id => id.endsWith("src/ui/lib/recordRouteModule.ts"))).toBe(true);
+  expect(warmupModules.filter(id => /minisearch|resourceSearch\.mjs|resourcesDirectory\.mjs/.test(id)), "closed-search record loading has no directory search engine").toEqual([]);
 });
 
 test("a fulfilled record warm-up renders accepted text without another route fallback", async ({ page }) => {

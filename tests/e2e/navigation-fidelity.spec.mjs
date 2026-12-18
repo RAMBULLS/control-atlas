@@ -275,7 +275,7 @@ test('Forward retains the reader scroll position after returning to a directory'
   const origin = page.locator('.library-directory a[data-publication-card="nist-800-53"]').first();
   await origin.click();
   await waitForAppReady(page);
-  await page.evaluate(() => globalThis.window.scrollTo(0, Math.min(600, globalThis.document.documentElement.scrollHeight - globalThis.innerHeight)));
+  await page.evaluate(() => globalThis.window.scrollTo({ top: Math.min(600, globalThis.document.documentElement.scrollHeight - globalThis.innerHeight), behavior: "instant" }));
   const before = await page.evaluate(() => globalThis.window.scrollY);
   expect(before).toBeGreaterThan(100);
   await expect.poll(() => page.evaluate(() => globalThis.window.scrollY)).toBe(before);
@@ -302,7 +302,7 @@ test('Forward settles a saved targetless publication position after delayed reco
     const origin = page.locator('.library-directory a[data-publication-card="nist-800-53"]').first();
     await origin.click();
     await expect(page.getByText("Loading this publication's records…")).toBeVisible();
-    await page.evaluate(() => globalThis.window.scrollTo(0, globalThis.document.documentElement.scrollHeight));
+    await page.evaluate(() => globalThis.window.scrollTo({ top: globalThis.document.documentElement.scrollHeight, behavior: "instant" }));
     const before = await page.evaluate(() => globalThis.window.scrollY);
     expect(before).toBeGreaterThan(100);
     await expect.poll(() => page.evaluate(() => globalThis.window.scrollY)).toBe(before);
@@ -430,8 +430,78 @@ test('a real wheel interruption wins over a targetless restore still awaiting pu
     await expect(loading).toBeVisible();
     release();
     await waitForAppReady(page);
-    await expect(page.getByRole('button', { name: /^Family Access Control / })).toBeAttached();
+    await expect(page.getByRole('link', { name: /^Family Access Control / })).toBeAttached();
     await page.evaluate(() => new Promise(resolve => globalThis.requestAnimationFrame(() => globalThis.requestAnimationFrame(resolve))));
     expect(await page.evaluate(() => globalThis.scrollY)).toBeCloseTo(userPosition, 0);
+  } finally { release(); }
+});
+
+test('one route restoration owner preserves a full-document reload without native scroll racing Back', async ({ page }) => {
+  await gotoApp(page, '/#/library/publication/nist-800-53');
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  expect(await page.evaluate(() => globalThis.history.scrollRestoration)).toBe('manual');
+  await page.evaluate(() => globalThis.scrollTo({ top: 600, behavior: 'instant' }));
+  const before = await page.evaluate(() => globalThis.scrollY);
+  expect(before).toBeGreaterThan(100);
+  await page.reload();
+  await waitForAppReady(page);
+  await expect.poll(() => page.evaluate(() => globalThis.scrollY)).toBeCloseTo(before, -1);
+  expect(await page.evaluate(() => globalThis.history.scrollRestoration)).toBe('manual');
+});
+
+test('Library refinements preserve only the filter panel and same-workspace search still dismisses', async ({ page }) => {
+  await gotoApp(page, '/#/library');
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  const trigger = page.getByRole('button', { name: 'Filters', exact: true });
+  await trigger.click();
+  const filters = page.getByRole('dialog', { name: 'Library filters', exact: true });
+  const asset = filters.locator('[data-taxonomy-dimension="asset_class"]');
+  await asset.locator('summary').click();
+  await asset.getByRole('checkbox', { name: /Server/ }).check();
+  await expect(page).toHaveURL(/tag=asset\.server/);
+  await expect(filters).toBeVisible();
+  await expect(asset.getByRole('checkbox', { name: /Server/ })).toBeChecked();
+  await page.keyboard.press('Escape');
+  await expect(filters).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(filters).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+  await page.getByRole('button', { name: 'Open search', exact: true }).click();
+  const search = page.getByRole('dialog', { name: 'Search Control Atlas', exact: true });
+  await search.getByRole('searchbox').fill('access control');
+  await search.getByRole('searchbox').press('Enter');
+  await expect(page).toHaveURL(/#\/library\?q=access\+control/);
+  await expect(search).toHaveCount(0);
+  await expect(filters).toHaveCount(0);
+});
+
+test('ordinary reader content keeps its visible position when related resources arrive', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  let release = () => {};
+  let held = false;
+  const pending = new Promise(resolve => { release = () => resolve(undefined); });
+  await page.route(/\/data\/generated\/resource-context\/nist-800-53\.json(?:\.gz)?(?:\?|$)/, async route => {
+    held = true;
+    await pending;
+    await route.continue();
+  });
+  try {
+    await gotoApp(page, '/#/record/nist-800-53/AC-2');
+    const clause = page.locator('[data-source-field="description"] li').first();
+    await expect(clause).toBeVisible();
+    await waitForAppReady(page);
+    await dismissOnboarding(page);
+    await page.evaluate(() => globalThis.document.fonts.ready);
+    await expect.poll(() => held).toBe(true);
+    const anchors = await page.locator('#root').evaluate(element => ({ supported: globalThis.CSS.supports('overflow-anchor', 'auto'), value: globalThis.getComputedStyle(element).getPropertyValue('overflow-anchor') }));
+    expect(anchors.value).toBe(anchors.supported ? 'auto' : '');
+    await clause.scrollIntoViewIfNeeded();
+    const before = await clause.evaluate(element => element.getBoundingClientRect().top);
+    release();
+    await expect(page.locator('[data-context-resource-id="community-reddit-nistcontrols"]')).toBeAttached();
+    await page.evaluate(() => new Promise(resolve => globalThis.requestAnimationFrame(() => globalThis.requestAnimationFrame(resolve))));
+    expect(await clause.evaluate(element => element.getBoundingClientRect().top)).toBeCloseTo(before, 0);
   } finally { release(); }
 });

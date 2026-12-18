@@ -89,6 +89,32 @@ export function inlineAnalyticsConsent(html, source) {
   return next.slice(0, meta.index) + meta[0].replace(policy, nextPolicy) + next.slice(meta.index + meta[0].length);
 }
 
+/** Remove one render-blocking request without changing the served consent CSS. */
+export function inlineAnalyticsStyles(html, source) {
+  if (typeof html !== 'string' || typeof source !== 'string' || !source.trim())
+    throw new Error('Consent styles require HTML and nonempty source.');
+  if (source.includes('\r') || source.includes('\u0000') || /<\/style/i.test(source))
+    throw new Error('Consent styles require exact LF text without a style end tag or NUL.');
+  // Moving relative imports or URLs into HTML would change their resolution.
+  if (/@import\b|url\s*\(/i.test(source)) throw new Error('Consent styles cannot contain URL dependencies.');
+  const links = [...html.matchAll(/<link\b[^>]*>/gi)].filter(match => /analytics-consent\.css/i.test(match[0]));
+  if (links.length !== 1 || !/^<link rel="stylesheet" href="(?:\.\/|\/)analytics-consent\.css">$/.test(links[0][0]))
+    throw new Error('Consent styles require exactly one unchanged stylesheet link.');
+  const metas = [...html.matchAll(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/g)];
+  if (metas.length !== 1 || metas[0].index >= links[0].index)
+    throw new Error('Consent styles require one preceding CSP meta.');
+  const policy = metas[0][1];
+  const directives = policy.split(';').map(value => value.trim()).filter(Boolean);
+  const names = directives.map(value => value.split(/\s+/)[0]);
+  const styles = directives.filter(value => /^style-src(?:\s|$)/.test(value));
+  if (new Set(names).size !== names.length || styles.length !== 1 ||
+      !styles[0].split(/\s+/).includes("'unsafe-inline'") || /[&<>]/.test(policy) ||
+      directives.some(value => /^style-src-(?:elem|attr)(?:\s|$)/.test(value)))
+    throw new Error('Consent styles require the existing inline style policy without overrides.');
+  const link = links[0];
+  return html.slice(0, link.index) + '<style data-inline-consent-style>' + source + '</style>' + html.slice(link.index + link[0].length);
+}
+
 export const HOME_SHELL_MODULES = Object.freeze([
   'src/shared/atlas-presentation.ts',
   'src/shared/brand-rotation.ts',
@@ -142,7 +168,10 @@ export function planInteractiveDelivery(moduleIds, info, rootDir) {
   // Use the bundler's resolved static graph. Dynamic page imports stay separate,
   // and shared Home/data modules cannot acquire a dependency on React.
   const home = closure([source('src/main.tsx')]);
-  const warmup = closure([source('src/ui/lib/runtimeLoader.ts'), source('src/ui/lib/hashRoutes.ts')]);
+  // This cache has no React dependency. Deliver it with the data loader
+  // already required by both the early record import and its renderer,
+  // instead of spending a separate request on a few hundred bytes.
+  const warmup = closure([source('src/ui/lib/runtimeLoader.ts'), source('src/ui/lib/hashRoutes.ts'), source('src/ui/lib/recordRouteModule.ts')]);
   const renderer = new Set(ids.filter(id => /\/node_modules\/(?:react(?:-dom)?|scheduler)\//.test(normalized(id))));
   const interactive = closure([source('src/ui/App.tsx'), ...renderer]);
   const record = closure([source('src/ui/pages/ObjectDetailPage.tsx')]);
@@ -154,11 +183,8 @@ export function planInteractiveDelivery(moduleIds, info, rootDir) {
   for (const id of home) { interactive.delete(id); warmup.delete(id); }
   for (const id of warmup) interactive.delete(id);
   for (const id of renderer) interactive.delete(id);
-  // This tiny route import must remain available before the renderer arrives.
-  interactive.delete(source('src/ui/lib/recordRouteModule.ts'));
   const support = entries => new Set([...closure(entries)].filter(id =>
     !home.has(id) && !warmup.has(id) && !interactive.has(id) && !renderer.has(id) &&
-    id !== source('src/ui/lib/recordRouteModule.ts') &&
     !/\/src\/ui\/pages\/[^/]+Page\.tsx$/.test(normalized(id))));
   const recordSupport = support([source('src/ui/pages/ObjectDetailPage.tsx')]);
   const resourceSupport = support([source('src/ui/pages/CommonsPage.tsx')]);

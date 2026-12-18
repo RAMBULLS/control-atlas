@@ -8,7 +8,7 @@ import {
 
 const QUERY_ROUTE = "/#/library?q=access+control";
 const GLOBAL_PLACEHOLDER =
-  "Search by topic, title, or identifier.";
+  "Search by ID, title or technology";
 
 test.beforeEach(async ({ page }) => {
   attachPageDiagnostics(page);

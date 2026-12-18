@@ -158,7 +158,7 @@ test("focused Atlas record stays collision and overflow free across desktop and 
 
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator("#atl-focus")).toContainText("AC-2");
-  expect(await visibleCollisions(page.locator(".atl--mobile > *:visible"), 4)).toEqual([]);
+  expect(await visibleCollisions(page.locator(".atl--mobile > *:visible:not(.atl-sr)"), 4)).toEqual([]);
   expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth - globalThis.document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
 });
 
@@ -183,9 +183,9 @@ test("global Search handles empty, IME, exact-ID, Enter, Clear, Close, and Escap
   await expect(page).toHaveURL(/#\/about/);
   await search.dispatchEvent("compositionend");
   await search.press("Enter");
-  await expect(page).toHaveURL(/#\/library\?q=T1195\.002/);
+  await expect(page).toHaveURL(/#\/record\/mitre-attack\/T1195\.002$/);
   await waitForReady(page);
-  const title = await page.locator('.workspace-result-row[data-result-class="published-record"] h3').first().innerText();
+  const title = await page.locator('.record-title-block h1').innerText();
   expect((title.match(/T1195\.002/gi) || []).length).toBe(1);
   await page.getByRole("button", { name: "Open search" }).click();
   await page.getByRole("dialog", { name: "Search Control Atlas" }).getByRole("searchbox").fill("access control");

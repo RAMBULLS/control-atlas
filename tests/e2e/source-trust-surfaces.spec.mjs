@@ -39,7 +39,9 @@ test("source register, inspector, catalog, and record use one official publicati
   await expect(page.locator('[data-rail-section="in-this-publication"] dl')).toContainText("StatusActive");
   await expect(facts).toContainText(/Source last checked\w{3} \d{1,2}, \d{4}/);
   await expect(facts).not.toContainText("DISA Public STIG Library");
-  const sourceDetails = page.locator("[data-record-source-details]");
+  const about = page.locator('[data-rail-section="about-this-record"]');
+  if (await about.getAttribute("open") === null) await about.locator(":scope > summary").click();
+  const sourceDetails = about.locator("[data-record-source-details]");
   await expect(sourceDetails).not.toHaveAttribute("open", "");
   await sourceDetails.locator("summary").click();
   // Publisher refreshes advance the benchmark version; identity and a complete

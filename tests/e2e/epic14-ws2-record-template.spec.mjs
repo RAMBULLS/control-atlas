@@ -425,6 +425,9 @@ test("WS2 desktop uses the locked two-column reading layout", async ({ page }) =
   expect(columns).toHaveLength(2);
   const sidebar = page.locator(".record-template-sidebar");
   await expect(sidebar).toBeVisible();
+  // Fit is measured against the final sidebar, including the real scoped help.
+  await expect(sidebar.locator('[data-context-resource-id="community-reddit-nistcontrols"]')).toBeVisible();
+  await page.evaluate(() => globalThis.document.fonts.ready);
   const fitHeight = await sidebar.evaluate((element) => {
     const rootStyle = globalThis.getComputedStyle(globalThis.document.documentElement);
     const safeOffset = parseFloat(rootStyle.scrollPaddingTop) || 0;
@@ -435,6 +438,7 @@ test("WS2 desktop uses the locked two-column reading layout", async ({ page }) =
   await page.setViewportSize({ width: 1440, height: fitHeight - 24 });
   await expect(sidebar).toHaveCSS("position", "static");
   await page.setViewportSize({ width: 1440, height: fitHeight + 24 });
+  await expect(sidebar).toHaveAttribute("data-sticky-fit", "true");
   await expect(sidebar).toHaveCSS("position", "sticky");
 });
 

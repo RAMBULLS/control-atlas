@@ -23,7 +23,24 @@ test("retired threat-chain links recover to the published crosswalk", async ({
     "This Compare link used a retired workflow. Start a published crosswalk here.",
     { exact: true },
   )).toBeVisible();
-  await expect(page.getByRole("tab", { name: "Frameworks" })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByLabel("From", { exact: true })).toHaveValue("nist-800-171");
+  await expect(page.getByLabel("To", { exact: true })).toHaveValue("nist-800-53");
+  const mapped = page.locator(".compare-results-table tbody tr").filter({ has: page.locator(".target-mapping-item") }).first();
+  await expect(mapped).toBeVisible();
+  await expect(mapped.locator('td[data-label="From"] a').first()).toHaveAttribute("href", /^#\/record\/nist-800-171\//);
+  await expect(mapped.locator(".target-mapping-item a").first()).toHaveAttribute("href", /^#\/record\/nist-800-53\//);
+  await expect(mapped.locator(".compare-record-title").first()).toBeVisible();
+  await expect(mapped.locator(".target-mapping-item strong").first()).not.toHaveText("");
+  const other = page.locator("details.compare-other-outcomes");
+  await expect(other).not.toHaveAttribute("open", "");
+  await other.locator(":scope > summary").press("Enter");
+  await expect(other).toHaveAttribute("open", "");
+  const individual = other.getByRole("tab", { name: "Specific item", exact: true });
+  await expect(individual).toBeVisible();
+  await individual.press("Enter");
+  await expect(page).toHaveURL(/intent=item-mapping/);
+  await expect(page.getByRole("tab", { name: "Specific item", exact: true })).toHaveAttribute("aria-selected", "true");
+  await expect(page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Compare", exact: true })).toHaveAttribute("aria-current", "page");
 });
 
 test("threat records open the supported Specific item comparison", async ({

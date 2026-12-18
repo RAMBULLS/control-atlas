@@ -110,9 +110,15 @@ test('production acceptance: current FedRAMP mappings export with source evidenc
   await open(page, '/#/library/publication/fedramp-2026');
   await page.getByRole('button', { name: 'Details for this publication' }).click();
   await page.getByRole('link', { name: 'Compare with SP 800-53 Rev. 5', exact: true }).click();
-  const region = page.getByRole('region', { name: 'FedRAMP Consolidated Rules for 2026 SP 800-53 Rev. 5', exact: true });
-  const status = region.getByRole('status');
-  await expect(status).toHaveText(/^[\d,]+ published mappings/);
+  const region = page.locator('#compare-results');
+  await expect(region.getByRole('heading', { level: 2 })).toContainText('FedRAMP Consolidated Rules for 2026');
+  await expect(page.getByLabel('From', { exact: true })).toHaveValue('fedramp-2026');
+  await expect(page.getByLabel('To', { exact: true })).toHaveValue('nist-800-53');
+  await page.getByText('Filters and exports', { exact: true }).click();
+  await page.getByLabel('References', { exact: true }).selectOption('mapped');
+  await expect(page).toHaveURL(/referencePresence=mapped/);
+  const status = region.locator('.compare-mapping-total');
+  await expect(status).toHaveText(/^[\d,]+ references · [\d,]+ source requirements/);
   const count = Number((await status.innerText()).match(/^([\d,]+)/)[1].replaceAll(',', ''));
   expect(count).toBeGreaterThan(0);
   const event = page.waitForEvent('download');
@@ -125,6 +131,9 @@ test('production acceptance: current FedRAMP mappings export with source evidenc
   expect(rows[0]).toContain('Published Source ID');
   expect(rows).toHaveLength(count + 1);
   for (const row of rows) expect(row).toHaveLength(rows[0].length);
+  const publishedSource = rows[0].indexOf('Published Source ID');
+  expect(rows.slice(1).every(row => row[publishedSource].trim().length > 0)).toBe(true);
+  expect(rows.slice(1).some(row => row.includes('No documented reference in this crosswalk'))).toBe(false);
 });
 
 test('production acceptance: ATT&CK connects to a published defensive countermeasure', async ({ page }) => {

@@ -11,7 +11,7 @@ import { recordBootstrapSources } from '../src/shared/record-source-bootstrap.mj
 import { decompressArtifactResponse } from '../src/shared/gzip-response.mjs';
 import { buildRouteChoices } from '../src/shared/build-route-choices.mjs';
 import { atlasNeighborhoodShardId, ATLAS_NEIGHBORHOOD_SHARD_COUNT } from '../src/app/atlas-neighborhood.mjs';
-import { externalizeOrbitalFonts, inlineArrivalDelivery, inlineAnalyticsConsent, inlineOrbitalFontStyles, HOME_SHELL_MODULES, ORBITAL_FONT_HASHES, planInteractiveDelivery, recordChunkGroups, RECORD_UI_MODULES, verifyRecordDelivery } from '../tools/record-delivery.mjs';
+import { externalizeOrbitalFonts, inlineArrivalDelivery, inlineAnalyticsConsent, inlineAnalyticsStyles, inlineOrbitalFontStyles, HOME_SHELL_MODULES, ORBITAL_FONT_HASHES, planInteractiveDelivery, recordChunkGroups, RECORD_UI_MODULES, verifyRecordDelivery } from '../tools/record-delivery.mjs';
 
 const require = createRequire(import.meta.url);
 const css = readFileSync(require.resolve('orbital-archive-no-01/fonts.css'), 'utf8');
@@ -116,7 +116,8 @@ test('head delivery configures the parsed route shell before deferred modules, w
       return node;
     };
     const links = primaryHrefs.map(href => element('a', { href }));
-    const header = element('header', { 'data-static-header': '' }, [element('nav', { class: 'primary-nav' }, links)]);
+    const globalQuery = element('form', { 'data-global-search': '' });
+    const header = element('header', { 'data-static-header': '' }, [element('nav', { class: 'primary-nav' }, links), globalQuery]);
     const title = element('h1', { 'data-static-route-title': '' });
     const companions = element('nav', { 'data-static-resource-companions': '' });
     const shell = element('section', { 'data-static-route': '' }, [element('span', { 'data-static-route-eyebrow': '' }), title, element('p', { 'data-static-route-summary': '' }), companions]);
@@ -196,6 +197,7 @@ test('head delivery configures the parsed route shell before deferred modules, w
     const current = hash === '#/' ? '#/' : hash === '#/resources' ? '#/resources' : '#/library';
     assert.deepEqual(links.map(link => link.getAttribute('aria-current')), primaryHrefs.map(href => href === current ? 'page' : null));
     assert.equal(header.getAttribute('data-view'), hash === '#/' ? 'home' : hash === '#/resources' ? 'resources' : 'record');
+    assert.equal(globalQuery.hidden, hash === '#/', 'cold Home uses the same single main search as React');
     if (hash === '#/') {
       assert.equal(shell.removed, true);
       assert.equal(search.removed, true);
@@ -273,6 +275,11 @@ test('resolved static graph batches interactive code while preserving Home, warm
   for (const path of ['src/main.tsx', 'src/shared/navigation-events.ts', 'src/ui/lib/runtimeLoader.ts', 'src/ui/lib/hashRoutes.ts', 'src/ui/lib/recordRouteModule.ts', 'src/ui/pages/ObjectDetailPage.tsx', 'src/ui/pages/ComparePage.tsx']) assert.equal(shell.test(id(path)), false, path);
   assert.equal(warmup.test(id('src/ui/lib/runtimeLoader.ts')), true);
   assert.equal(warmup.test(id('src/app/runtime.mjs')), true);
+  assert.equal(warmup.test(id('src/ui/lib/recordRouteModule.ts')), true, 'one shared cache arrives in the already-required React-free data chunk');
+  assert.equal(plan.recordSupport.has(id('src/ui/lib/recordRouteModule.ts')), false);
+  assert.equal(plan.resourceSupport.has(id('src/ui/lib/recordRouteModule.ts')), false);
+  assert.equal(warmup.test(id('src/ui/pages/ObjectDetailPage.tsx')), false, 'the record page remains lazy');
+  assert.equal(groups.find(group => group.name === 'home-shell').test(id('src/ui/lib/recordRouteModule.ts')), false, 'Home does not acquire the record cache');
   assert.equal(warmup.test(id('src/shared/navigation-events.ts')), false);
   assert.equal(warmup.test(id('node_modules/react/index.js')), false);
   assert.throws(() => planInteractiveDelivery([], () => null, root), /missing/);
@@ -373,13 +380,14 @@ test('actual Vite HTML hook returns iterable tags and the bound pinned font and 
   delete current['loader.js'];
   current['interactive-shell.js'] = chunk('interactive-shell.js', ['src/ui/App.tsx']);
   current['resources-detail.js'] = chunk('resources-detail.js', ['src/ui/pages/CommonsDetailPage.tsx']);
-  const environment = { result: null, inlineArrivalDelivery, inlineAnalyticsConsent, inlineOrbitalFontStyles, rootDir: root,
+  const environment = { result: null, inlineArrivalDelivery, inlineAnalyticsConsent, inlineAnalyticsStyles, inlineOrbitalFontStyles, rootDir: root,
     RUNTIME_CACHE_VERSION: 'fixture', ATLAS_NEIGHBORHOOD_SHARD_COUNT,
     orbitalFonts: externalizeOrbitalFonts(css), context: { bundle: current },
     html: readFileSync(new URL('../src/index.html', import.meta.url), 'utf8').replace('src="/analytics-consent.js"', 'src="./analytics-consent.js"'),
     resolve: (...parts) => parts.join('/'),
     readFileSync: path => {
       if (path === `${root}/src/public/analytics-consent.js`) return consentSource;
+      if (path === `${root}/src/public/analytics-consent.css`) return readFileSync(new URL('../src/public/analytics-consent.css', import.meta.url), 'utf8');
       assert.equal(path, `${root}/src/public/progressive-shell.js`); return progressiveShell;
     } };
   const execute = () => runInNewContext(`result = (function(_html, context) ${handler.body.getText(config)})(html, context);`, environment);
@@ -387,6 +395,7 @@ test('actual Vite HTML hook returns iterable tags and the bound pinned font and 
   assert.ok(Array.isArray(environment.result.tags));
   assert.deepEqual([...environment.result.tags], [], 'Vite iterates tags even when only HTML was changed');
   assert.match(environment.result.html, /<style data-orbital-fonts>/);
+  assert.equal(environment.result.html.match(/<style data-inline-consent-style>([\s\S]*?)<\/style>/)[1], readFileSync(new URL('../src/public/analytics-consent.css', import.meta.url), 'utf8'));
   assert.match(environment.result.html, /<script data-arrival-delivery>/);
   assert.equal(environment.result.html.match(/<script[^>]*data-inline-consent>([\s\S]*?)<\/script>/)[1], consentSource);
   assert.doesNotMatch(environment.result.html, /<script[^>]*src=["'][^"']*analytics-consent/);
@@ -767,4 +776,23 @@ test('consent delivery accepts the exact Vite public-base rewrite without accept
   for (const path of ['../analytics-consent.js', './analytics-consent.js?other', 'https://example.test/analytics-consent.js']) {
     assert.throws(() => inlineAnalyticsConsent(html.replace('src="/analytics-consent.js"', `src="${path}"`), source), /unchanged external/);
   }
+});
+
+test('consent stylesheet inlining preserves exact bytes, cascade position, CSP and served source', () => {
+  const html = readFileSync(new URL('../src/index.html', import.meta.url), 'utf8');
+  const css = readFileSync(new URL('../src/public/analytics-consent.css', import.meta.url), 'utf8');
+  const output = inlineAnalyticsStyles(html, css);
+  const style = output.match(/<style data-inline-consent-style>([\s\S]*?)<\/style>/g);
+  assert.equal(style.length, 1);
+  assert.equal(style[0], '<style data-inline-consent-style>' + css + '</style>');
+  assert.equal(output.replace(style[0], '<link rel="stylesheet" href="/analytics-consent.css">'), html);
+  assert.equal(output.match(/<meta http-equiv="Content-Security-Policy"[^>]*>/)[0], html.match(/<meta http-equiv="Content-Security-Policy"[^>]*>/)[0]);
+  assert.doesNotMatch(output, /<link[^>]*analytics-consent\.css/);
+  assert.equal(inlineAnalyticsStyles(html.replace('href="/analytics-consent.css"', 'href="./analytics-consent.css"'), css), output);
+  for (const invalid of ['', null, undefined]) assert.throws(() => inlineAnalyticsStyles(html, invalid), /nonempty/);
+  for (const invalid of [css + '\r', css + '\u0000', css + '</style>']) assert.throws(() => inlineAnalyticsStyles(html, invalid), /exact LF/);
+  for (const invalid of ['@import "other.css";', 'body { background: url(./image.png); }']) assert.throws(() => inlineAnalyticsStyles(html, invalid), /URL dependencies/);
+  for (const invalid of [output, html.replace('href="/analytics-consent.css"', 'href="https://example.test/analytics-consent.css"')]) assert.throws(() => inlineAnalyticsStyles(invalid, css), /unchanged stylesheet/);
+  assert.throws(() => inlineAnalyticsStyles(html.replace("style-src 'self' 'unsafe-inline'", "style-src 'self'"), css), /inline style policy/);
+  assert.throws(() => inlineAnalyticsStyles(html.replace("style-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline'; style-src-elem 'self'"), css), /inline style policy/);
 });

@@ -48,7 +48,12 @@ export function CatalogDetailPage(props: {
 }) {
   const { bundle, state, onNavigate, onOpenNode } = props;
   const [queryDraft, setQueryDraft] = useState(state.query);
-  useLayoutEffect(() => setQueryDraft(state.query), [state.query, state.family, state.edition]);
+  const [submittedQuery, setSubmittedQuery] = useState<string | null>(null);
+  const awaitingQuery = submittedQuery !== null && submittedQuery !== state.query;
+  useLayoutEffect(() => {
+    setQueryDraft(state.query);
+    setSubmittedQuery(null);
+  }, [state.query, state.family, state.edition]);
   const catalogs =
     bundle.catalogSummaries?.length
       ? bundle.catalogSummaries
@@ -221,7 +226,7 @@ export function CatalogDetailPage(props: {
     : undefined;
 
   return (
-    <section className="catalog-detail-page" data-visual-identity="publisher-research-library">
+    <section className="catalog-detail-page" data-records-loading={bundle.catalogRecordsReady === false ? "true" : undefined} data-visual-identity="publisher-research-library">
       {benchmark ? <AppLink
         className="back-link"
         onNavigate={onNavigate}
@@ -289,7 +294,7 @@ export function CatalogDetailPage(props: {
           <form
             aria-label="Catalog record controls"
             className="catalog-record-toolbar"
-            onSubmit={(event) => { event.preventDefault(); const query = queryDraft.trim(); if (query !== state.query) update({ query, browseAll: showTierBrowser ? "" : "true", page: "" }); }}
+            onSubmit={(event) => { event.preventDefault(); const query = queryDraft.trim(); if (query !== state.query) { setSubmittedQuery(query); update({ query, browseAll: showTierBrowser ? "" : "true", page: "" }); } }}
             role="search"
           >
             <div className="catalog-record-filters">
@@ -352,7 +357,7 @@ export function CatalogDetailPage(props: {
           </form>
         </WorkbenchControlSurface>
 
-        <div data-control-results id="catalog-record-results">
+        <div aria-busy={awaitingQuery} inert={awaitingQuery} data-catalog-query={state.query} data-control-results id="catalog-record-results">
           {bundle.catalogRecordsReady === false ? (
             <p className="notice-inline" role="status">
               Loading this publication's records…
@@ -361,23 +366,23 @@ export function CatalogDetailPage(props: {
             <>
               <div className="catalog-index-list">
                 {filteredTierGroups.map((group) => (
-                  <button
+                  <AppLink
                     className="catalog-index-row"
                     data-published-tier={tierLabel}
                     data-route-return-focus=""
                     id={`catalog-group-${encodeURIComponent(group.name)}`}
                     key={group.name}
-                    onClick={() =>
-                      update({
-                        family: group.name,
-                        query: stigBenchmarks ? "" : state.query,
-                        benchmarkQuery: isBenchmarkCatalog ? state.query : "",
-                        edition: "",
-                        browseAll: "true",
-                        page: "",
-                      })
-                    }
-                    type="button"
+                    onNavigate={onNavigate}
+                    view="catalog-detail"
+                    patch={{
+                      ...state,
+                      family: group.name,
+                      query: stigBenchmarks ? "" : state.query,
+                      benchmarkQuery: isBenchmarkCatalog ? state.query : "",
+                      edition: "",
+                      browseAll: "true",
+                      page: "",
+                    }}
                   >
                     <span>
                       {stigBenchmarks ? null : <small>{tierLabelHeading}</small>}
@@ -393,7 +398,7 @@ export function CatalogDetailPage(props: {
                     <span>
                       {group.count.toLocaleString()} {profile.recordLabel}
                     </span>
-                  </button>
+                  </AppLink>
                 ))}
               </div>
               {publishedGroups.length ? null : (

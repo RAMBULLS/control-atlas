@@ -96,7 +96,11 @@ test("live smoke: compare hub loads", async ({ page }) => {
   await waitForAppReady(page);
   await dismissOnboarding(page);
   await expect(page.getByRole("heading", { name: "Compare", level: 1 })).toBeVisible();
-  await expect(page.getByText("See how frameworks connect using published crosswalks.", { exact: true })).toBeVisible();
+  await expect(page.getByText("See how requirements in one framework relate to another.", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("From", { exact: true })).toHaveValue("nist-800-171");
+  await expect(page.getByLabel("To", { exact: true })).toHaveValue("nist-800-53");
+  await expect(page.locator(".compare-results-table tbody tr").first()).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Compare", exact: true })).toHaveAttribute("aria-current", "page");
 });
 
 test("live smoke: baseline comparison filters and exports complete selections", async ({ page }) => {

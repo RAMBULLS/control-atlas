@@ -33,7 +33,6 @@ export function JourneyBar(props: { active: string; onPick: (id: string) => void
       <section aria-labelledby="atl-journeys-h" className="atl-m-sec">
         <h2 id="atl-journeys-h">{LEAD}</h2>
         <ul className="atl-journeys__list">{buttons}</ul>
-        <div className="atl-journeys__more">{policy}</div>
       </section>
     );
   }

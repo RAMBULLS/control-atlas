@@ -456,18 +456,19 @@ function TerritorySheet(props: { state: AtlasState; bundle: RuntimeBundle; index
     return (
       <section aria-labelledby="atl-title" className="atl atl--mobile" data-route-content-ready="true">
         {search}
+        {listOpen ? null : journeyBar}
         <details className="atlas-tools" onToggle={(event) => {
           if (!event.currentTarget.open) setMenu("");
         }}>
-          <summary>Topics, layers &amp; context</summary>
+          <summary>Layers &amp; context</summary>
           <div className="atl-m-row">
             <button aria-expanded={menu === "context"} onClick={() => toggleMenu("context")} type="button">Context{contextOn ? ` · ${selectedContext.length}` : ""}</button>
             <button aria-expanded={menu === "layers"} onClick={() => toggleMenu("layers")} type="button">Layers</button>
             <button aria-expanded={menu === "other"} onClick={() => toggleMenu("other")} type="button">Other · {index.other.length}</button>
+            <button aria-expanded={menu === "policy"} onClick={() => toggleMenu("policy")} type="button">Policy &amp; directives</button>
             {shareButton}
           </div>
           {menus}
-          {listOpen ? null : journeyBar}
         </details>
         {zoomed || clear.path || clear.layer ? (
           <div className="atl-m-row atl-m-actions">

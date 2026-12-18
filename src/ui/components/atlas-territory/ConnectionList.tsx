@@ -57,7 +57,6 @@ export function ConnectionList(props: {
     <section aria-labelledby="atl-conn-h" className="atl-connections" data-route-content-ready="true">
       <div className="atl-connections__head">
         <div>
-          <p className="atl-eyebrow">Full connection list</p>
           <h2 id="atl-conn-h" tabIndex={-1}>All connections · {label}</h2>
         </div>
         <button onClick={props.onBack} type="button">Back to the map</button>

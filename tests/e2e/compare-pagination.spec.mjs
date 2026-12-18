@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { gunzipSync } from "node:zlib";
+import { csvRows } from "../../scripts/lib/publisher-inventory.mjs";
 
 import { dismissOnboarding, gotoApp, waitForAppReady } from "./support.mjs";
 
@@ -29,11 +30,15 @@ function expectedMappings() {
       sources.add(source.slice("nist-800-53:".length));
     }
   }
-  return { mappings, sourceIds: [...sources].sort((a, b) => a.localeCompare(b)) };
+  const inventory = JSON.parse(readFileSync("data/controls-800-53.json", "utf8")).records;
+  const sourceIds = inventory.map(record => record.id).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+  expect(sourceIds.length).toBe(new Set(sourceIds).size);
+  expect([...sources].every(id => sourceIds.includes(id))).toBe(true);
+  return { mappings, sourceIds, unmapped: sourceIds.filter(id => !sources.has(id)).length };
 }
 
 test("large Compare results use restorable 25-row pages while totals and exports remain complete", async ({ page }) => {
-  const { mappings, sourceIds } = expectedMappings();
+  const { mappings, sourceIds, unmapped } = expectedMappings();
   const totalPages = Math.ceil(sourceIds.length / PAGE);
   const lastPageIds = sourceIds.slice((totalPages - 1) * PAGE);
   const format = (count) => count.toLocaleString("en-US");
@@ -45,7 +50,7 @@ test("large Compare results use restorable 25-row pages while totals and exports
   await dismissOnboarding(page);
 
   await expect(page.locator(".compare-mapping-total")).toHaveText(
-    `${format(mappings)} published mappings across ${format(sourceIds.length)} source records`,
+    `${format(mappings)} references · ${format(sourceIds.length)} source requirements`,
   );
   const tableRows = page.locator(".compare-results-table tbody tr");
   await expect(tableRows).toHaveCount(PAGE);
@@ -71,6 +76,21 @@ test("large Compare results use restorable 25-row pages while totals and exports
   await expect(tableRows).toHaveCount(lastPageIds.length);
   await expect(displayedSourceIds()).toHaveText(lastPageIds);
 
+  await page.locator("details.compare-secondary-controls > summary").click();
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "CSV", exact: true }).click();
+  const csv = readFileSync(await (await download).path(), "utf8");
+  const exportedRows = csvRows(csv);
+  expect(exportedRows[0].slice(0, 4)).toEqual(["Source Publication", "Source Version", "Source ID", "Source Title"]);
+  expect(exportedRows.every(row => row.length === exportedRows[0].length)).toBe(true);
+  expect(exportedRows.length - 1).toBe(mappings + unmapped);
+  expect(exportedRows.slice(1).filter(row => row.some(cell => cell === "No documented reference in this crosswalk")).length).toBe(unmapped);
+  await page.goBack();
+  await expect(page).toHaveURL(/page=3/);
+  await expect(displayedSourceIds()).toHaveText(sourceIds.slice(PAGE * 2, PAGE * 3));
+  await page.goBack();
+  await expect(page).toHaveURL(/page=2/);
+  await expect(displayedSourceIds()).toHaveText(sourceIds.slice(PAGE, PAGE * 2));
   await page.setViewportSize({ width: 390, height: 844 });
   expect(
     await page.evaluate(

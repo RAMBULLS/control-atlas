@@ -5,7 +5,7 @@ import commonsDataset from "../../data/commons-resource-dataset.json" with { typ
 import toolRegistry from "../../data/compliance-tool-registry.json" with { type: "json" };
 import { mergeResourceMembership } from "../../src/shared/resource-membership.mjs";
 
-import { attachPageDiagnostics, dismissOnboarding, gotoApp, waitForAppReady } from "./support.mjs";
+import { attachPageDiagnostics, dismissOnboarding, gotoApp, roundCssPixels, waitForAppReady } from "./support.mjs";
 
 function supplyChainMatchCount() {
   const root = existsSync(join(process.cwd(), "dist", "site", "data", "generated"))
@@ -208,7 +208,8 @@ test("Resource comparison counts selections and cancel keeps the eMASS search", 
   const form = page.locator("#app .workspace-search");
   const clear = await form.getByRole("button", { name: "Clear Resources search" }).boundingBox();
   const submit = await form.getByRole("button", { name: "Search", exact: true }).boundingBox();
-  expect(clear.width).toBeGreaterThanOrEqual(44);
+  expect(roundCssPixels(clear.width)).toBeGreaterThanOrEqual(44);
+  expect(await form.getByRole("button", { name: "Clear Resources search" }).evaluate(element => Number.parseFloat(globalThis.getComputedStyle(element).width))).toBeGreaterThanOrEqual(44);
   expect(clear.x + clear.width).toBeLessThanOrEqual(submit.x);
 
   await page.locator(".workspace-advanced-controls > summary").click();

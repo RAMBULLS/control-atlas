@@ -93,3 +93,27 @@ export function beginRouteRestoration(): void {
     for (const event of events) window.removeEventListener(event, interrupt, true);
   };
 }
+
+/** The app restores route entries. Native auto restoration must not race it.
+ * Keep full-document reload/return positions in this entry's own history state. */
+export function connectRouteRestoration(): void {
+  try {
+    window.history.scrollRestoration = "manual";
+  } catch {
+    // Older/embedded browsers can retain their native fallback.
+  }
+  const saved = window.history.state?.caScrollY;
+  if (typeof saved === "number" && Number.isFinite(saved) && saved >= 0) {
+    routeScrollPositions.set(getNavigationKey(), saved);
+    beginRouteRestoration();
+  }
+  window.addEventListener("pagehide", () => {
+    saveScrollPosition();
+    const state = window.history.state;
+    try {
+      window.history.replaceState({ ...(state && typeof state === "object" ? state : {}), caScrollY: window.scrollY }, "");
+    } catch {
+      // The in-memory route cache still works if history persistence is denied.
+    }
+  });
+}

@@ -28,9 +28,8 @@ test("primary taxonomy dimensions stay discoverable at every workspace breakpoin
     await page.setViewportSize({ width, height: width <= 390 ? 844 : 900 });
     await open(page, "/#/library");
 
-    const primary = width >= 1024
-      ? page.locator(".workspace-facet-rail .workspace-primary-taxonomy-facets")
-      : page.locator(".workspace-mobile-primary-filters");
+    await page.getByRole("button", { name: "Filters", exact: true }).click();
+    const primary = page.locator(".workspace-filter-sheet .workspace-primary-taxonomy-facets");
     await expect(primary).toBeVisible();
     for (const [dimensionId, label] of primaryDimensions) {
       const disclosure = primary.locator(`[data-taxonomy-dimension="${dimensionId}"]`);
@@ -50,7 +49,11 @@ test("compact primary facets open by keyboard and Escape returns focus", async (
   await page.setViewportSize({ width: 390, height: 844 });
   await open(page, "/#/library");
 
-  const primary = page.locator(".workspace-mobile-primary-filters");
+  const filters = page.getByRole("button", { name: "Filters", exact: true });
+  await filters.focus();
+  await page.keyboard.press("Enter");
+  const primary = page.locator(".workspace-filter-sheet .workspace-primary-taxonomy-facets");
+  await expect(primary).toBeVisible();
   const assetDisclosure = primary.locator('[data-taxonomy-dimension="asset_class"]');
   const summary = assetDisclosure.locator("summary");
   await summary.focus();
@@ -60,6 +63,9 @@ test("compact primary facets open by keyboard and Escape returns focus", async (
   await page.keyboard.press("Escape");
   await expect(assetDisclosure).not.toHaveAttribute("open", "");
   await expect(summary).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: "Library filters" })).toHaveCount(0);
+  await expect(filters).toBeFocused();
 });
 
 test("a phone search shows a Library result before opening its single filter control", async ({ page }) => {
@@ -91,7 +97,8 @@ test("governed tags keep stable URL, OR/AND, alias, count, and unavailable-value
   // combine (OR within a dimension widens, AND across dimensions narrows, history
   // restores), never the size of the corpus. The bare Library shows no total.
 
-  const facets = page.locator(".workspace-facet-rail");
+  await page.getByRole("button", { name: "Filters", exact: true }).click();
+  const facets = page.getByRole("dialog", { name: "Library filters", exact: true });
   const assetDisclosure = facets.locator('[data-taxonomy-dimension="asset_class"]');
   await assetDisclosure.locator("summary").click();
   const assetFacet = assetDisclosure.getByRole("group", { name: "Asset and system" });
@@ -103,7 +110,8 @@ test("governed tags keep stable URL, OR/AND, alias, count, and unavailable-value
   await expect(page).toHaveURL(/tag=asset\.server/);
   const serverCount = await resultTotal(page);
   expect(serverCount).toBeGreaterThan(0);
-  await expect(page.getByRole("button", { name: "Remove Server filter" })).toBeVisible();
+  await expect(facets).toBeVisible();
+  await expect(page.locator('.active-filter-row button[aria-label="Remove Server filter"]')).toBeVisible();
 
   await assetFacet.getByRole("checkbox", { name: /Workstation/ }).click();
   await expect(page).toHaveURL(/tag=asset\.server.*tag=asset\.workstation/);
@@ -118,6 +126,8 @@ test("governed tags keep stable URL, OR/AND, alias, count, and unavailable-value
   await expect.poll(() => resultTotal(page)).toBeLessThan(orTotal);
   const andTotal = await resultTotal(page);
   expect(andTotal).toBeGreaterThan(0);
+  await facets.getByRole("button", { name: "Show results", exact: true }).click();
+  await expect(facets).toHaveCount(0);
 
   await page.goBack();
   await expect(page).toHaveURL(/tag=asset\.server.*tag=asset\.workstation/);
@@ -221,7 +231,8 @@ test("Advanced keeps secondary dimensions without duplicating promoted taxonomy"
   await page.setViewportSize({ width: 1440, height: 900 });
   await open(page, "/#/library");
 
-  const advanced = page.locator(".workspace-facet-rail details.workspace-advanced-facets");
+  await page.getByRole("button", { name: "Filters", exact: true }).click();
+  const advanced = page.locator(".workspace-filter-sheet details.workspace-advanced-facets");
   await advanced.locator(":scope > summary").click();
   for (const [, label] of primaryDimensions) {
     await expect(advanced.getByRole("group", { name: label })).toHaveCount(0);
@@ -267,7 +278,7 @@ test("record and Resource governed tags hand off to the filtered Library", async
   const taxonomyContext = page.locator('[data-record-section="taxonomy-context"]');
   await taxonomyContext.getByRole("link", { name: /Microsoft Windows/ }).click();
   await expect(page).toHaveURL(/#\/library\?tag=product\.microsoft-windows/);
-  await expect(page.getByRole("button", { name: /Microsoft Windows/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Remove Microsoft Windows filter", exact: true })).toBeVisible();
 });
 
 test("global navigation has no breakpoint dead zone", async ({ page }) => {
@@ -322,7 +333,7 @@ test("Home exposes compact release, source, and contribution trust links", async
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
     await page.goto("/");
     await expect(page.locator(".home-curated").first()).toBeVisible();
-    const footer = page.locator("footer.site-footer");
+    const footer = page.locator("footer.home-footer:visible, footer.site-footer:visible");
     await expect(footer).toContainText("Free and open source. Not a government system.");
     await expect(footer).toContainText("Product release");
     await expect(footer).toContainText("Source data built");
@@ -392,7 +403,9 @@ test("Compare shows shared and differing governed tags at desktop and narrow wid
   for (const width of [1440, 390]) {
     await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
     await open(page, "/#/compare/relationships?intent=frameworks&source=nist-800-53&target=csf-2&compareRun=true");
-    // Related tags is a collapsed inline disclosure with its own one-line summary.
+    // Secondary evidence stays inside the same explicit framework controls.
+    await page.getByText("Filters and exports", { exact: true }).click();
+    await expect(page.locator(".compare-secondary-controls")).toHaveAttribute("open", "");
     await expect(page.getByText(/\d+ shared · \d+ only in SP 800-53 Rev\. 5 · \d+ only in NIST CSF 2\.0/)).toBeVisible();
     const trigger = page.getByRole("button", { name: /Related tags/ });
     if ((await trigger.getAttribute("aria-expanded")) !== "true") await trigger.click();

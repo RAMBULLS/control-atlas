@@ -181,11 +181,15 @@ test("a11y: compare detailed mappings table has no serious or critical violation
   await waitForAppReady(page);
   await dismissOnboarding(page);
 
-  await expect(page.getByText("Crosswalk source", { exact: true })).toHaveCount(0);
-  await page.getByRole("button", { name: "Show published mappings" }).click();
-  await expect(
-    page.getByRole("table", { name: "Published crosswalk mappings" }),
-  ).toBeVisible({ timeout: 30_000 });
+  // Framework pairs now show the same detailed table immediately. Open its
+  // secondary evidence controls before auditing the whole results region.
+  await expect(page.locator(".compare-crosswalk-source:visible")).toHaveCount(0);
+  const table = page.getByRole("table", { name: "Published crosswalk mappings" });
+  await expect(table).toBeVisible({ timeout: 30_000 });
+  await expect(table.getByRole("columnheader", { name: "From", exact: true })).toBeVisible();
+  await expect(table.getByRole("row").nth(1)).toBeVisible();
+  await page.getByText("Filters and exports", { exact: true }).click();
+  await expect(page.locator(".compare-secondary-controls")).toHaveAttribute("open", "");
   await expect(page.locator(".compare-crosswalk-source")).toContainText(
     "NIST CSF 2.0",
   );

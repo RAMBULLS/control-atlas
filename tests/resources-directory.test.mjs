@@ -1,3 +1,4 @@
+import { RESOURCE_CATEGORIES as routeCategories, resourceCategoryId as routeCategoryId, resourceCategoryFor as routeCategoryFor } from "../src/shared/resource-categories.mjs";
 import { RESOURCE_CATEGORIES, resourceCategoryFor } from "../src/ui/lib/resourcesDirectory.mjs";
 import assert from "node:assert/strict";
 import { mergeResourceMembership } from "../src/shared/resource-membership.mjs";
@@ -96,4 +97,14 @@ test("merged Resources order covers every admitted tool and never promotes retri
   assert.deepEqual(merged.resources.map(resource => resource.id), before, "sorting never mutates accepted membership order");
   const matches = searchDirectoryResources(merged.resources, "STIG");
   assert.deepEqual(sortDirectoryResources(matches, "relevance", "STIG"), matches, "a query retains its actual relevance rank");
+});
+
+test("route category validation shares the complete directory taxonomy without importing search", () => {
+  assert.equal(routeCategories, RESOURCE_CATEGORIES);
+  assert.equal(routeCategoryFor, resourceCategoryFor);
+  for (const category of RESOURCE_CATEGORIES) assert.equal(routeCategoryId(category.id), category.id);
+  for (const value of ["", "unknown", null, undefined]) assert.equal(routeCategoryId(value), "");
+  assert.equal(routeCategoryFor({ resourceType: "tool" }), "tool");
+  assert.equal(routeCategoryFor({ resourceType: "official_portal" }), "portals");
+  assert.equal(routeCategoryFor({ resourceType: "archived_reference" }), "references");
 });

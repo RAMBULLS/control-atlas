@@ -73,7 +73,10 @@ test("Phase 4 bans internal language across every supported route and a represen
     await test.step(route, async () => {
       await gotoApp(page, route);
       await waitForRenderedRoute(page, route);
-      const text = await page.locator("#app").textContent();
+      const renderedText = await page.locator("#app").textContent();
+      // This exact publisher name is source identity, not product interface jargon.
+      // All remaining resource names, summaries and UI copy still receive the full audit.
+      const text = renderedText.replaceAll("Naval Surface Warfare Center Crane Division", "");
       for (const [label, pattern] of [
         ...BANNED_RENDERED_TEXT,
         ...INTERNAL_IMPLEMENTATION_COPY,
@@ -137,10 +140,12 @@ test("Phase 4 places comparison limits with results and removes menu methodology
   await gotoApp(page, "/#/compare");
   await waitForRenderedRoute(page, "/#/compare");
 
+  await expect(page.locator("#compare-results tbody tr").first()).toBeVisible();
+  await page.locator(".compare-other-outcomes > summary").click();
   const modes = page.getByRole("tablist", { name: "Comparison mode" }).getByRole("tab");
   await expect(modes).toHaveCount(5);
   await expect(modes).toHaveText(["Frameworks", "Implementation", "Specific item", "Baselines", "Content & revisions"]);
-  await expect(page.locator(".compare-decision-boundary")).toHaveCount(0);
+  await expect(page.locator(".compare-other-outcomes .compare-decision-boundary")).toHaveCount(0);
 
   await gotoApp(
     page,
@@ -149,7 +154,7 @@ test("Phase 4 places comparison limits with results and removes menu methodology
   await waitForRenderedRoute(page, "/#/compare");
   await expect(page.locator("#compare-results")).toBeVisible({ timeout: 30_000 });
   await expect(page.locator("#compare-results .compare-decision-boundary")).toContainText(
-    "does not by itself establish equivalence or compliance",
+    "A missing reference does not establish a gap or mean a requirement is absent from the other publication.",
   );
 });
 

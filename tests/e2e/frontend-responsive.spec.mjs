@@ -123,6 +123,7 @@ for (const viewport of VIEWPORTS) {
                 '.resources-filter-toggle',
                 '.search-mobile-filter-button',
                 '.workspace-mobile-filter-button',
+                '.workspace-filter-button',
                 '.drawer-tab',
                 '.compare-mode-tab',
                 '.atlas-decomp__orientation-button',
@@ -130,7 +131,14 @@ for (const viewport of VIEWPORTS) {
               return [...globalThis.document.querySelectorAll(selectors.join(','))]
                 .filter((control) => {
                   const box = control.getBoundingClientRect();
-                  return box.width > 0 && box.height > 0;
+                  if (box.width <= 0 || box.height <= 0 || globalThis.getComputedStyle(control).visibility !== "visible") return false;
+                  // Closed native details can retain child DOMRects while none
+                  // of that content is painted. Audit the actual visible targets.
+                  for (let ancestor = control.parentElement; ancestor; ancestor = ancestor.parentElement) {
+                    if (ancestor.tagName === "DETAILS" && !ancestor.hasAttribute("open") &&
+                        !ancestor.querySelector(":scope > summary")?.contains(control)) return false;
+                  }
+                  return true;
                 })
                 .map((control) => {
                   const style = globalThis.getComputedStyle(control);
@@ -139,6 +147,7 @@ for (const viewport of VIEWPORTS) {
                   const iconBox = icon?.getBoundingClientRect();
                   return {
                     selector: `${control.tagName.toLowerCase()}.${[...control.classList].join('.')}`,
+                    label: control.getAttribute("aria-label") || control.textContent?.trim().slice(0, 100),
                     display: style.display,
                     alignItems: style.alignItems,
                     justifyContent: style.justifyContent,

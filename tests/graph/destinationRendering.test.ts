@@ -1,3 +1,6 @@
+import { PublicationOverview } from "../../src/ui/components/PublicationOverview";
+import { publicationTrustFor } from "../../src/ui/lib/publicationIdentity";
+import { ConnectionList } from "../../src/ui/components/atlas-territory/ConnectionList";
 import { PulsePointerLink } from "../../src/ui/components/PulsePointerLink";
 import { ExplorePage } from "../../src/ui/pages/ExplorePage";
 import assert from "node:assert/strict";
@@ -340,6 +343,7 @@ test("WorkspaceTemplate puts direct browsing before optional controls without re
     const markup = root.toString();
     assert.equal(root.querySelectorAll("h1").length, 1);
     assert.equal(root.querySelectorAll(".workspace-facet-rail").length, 0);
+    assert.ok(root.querySelector('form[role="search"] button[aria-label="Filters"]'), "advanced filters remain reachable beside search before a query");
     assert.ok(markup.indexOf('role="search"') < markup.indexOf('id="direct-categories"'));
     assert.ok(markup.indexOf('id="direct-categories"') < markup.indexOf('id="direct-results"'));
     assert.ok(root.querySelector('a[href="#/resources/tool-disa-stig-viewer"]'));
@@ -495,4 +499,31 @@ test("ObjectDetailPage passes retained-record availability into the real CCI cit
   assert.equal(references.querySelectorAll('a[href="#/record/nist-800-53/IA-5.2"]').length, 1);
   assert.match(references.textContent, /Assessment procedure/);
   assert.match(references.textContent, /Control requirement/);
+});
+
+test("ConnectionList renders one clear heading and its native return without a redundant overline", () => {
+  const root = render(React.createElement(ConnectionList, { mapCount: null, nodeId: "nist-800-53:AC-2", label: "AC-2", type: "",
+    onType: navigate, onBack: navigate, onOpenNode: navigate }));
+  assert.equal(root.querySelector('h2')!.textContent, "All connections · AC-2");
+  assert.equal(root.querySelector('button')!.textContent, "Back to the map");
+  assert.equal(root.querySelector('.atl-eyebrow'), null);
+  assert.equal(root.querySelector('section')!.getAttribute('aria-labelledby'), "atl-conn-h");
+});
+
+test("PublicationOverview keeps the exact source destination visible before opening publication details", () => {
+  const bundle = sourceBootstrapFixture();
+  const catalog = bundle.catalogSummaries.find((item: any) => item.id === "nist-800-53");
+  assert.ok(catalog);
+  const source = bundle.runtime.getSource(catalog.source_id);
+  assert.ok(source);
+  const trust = publicationTrustFor({ source, catalogId: catalog.id });
+  const root = render(React.createElement(PublicationOverview, { bundle, catalog, trust, records: [], recordLabel: "controls",
+    tierCount: 0, tierLabelPlural: "families", catalogAtlasTagIds: [], onNavigate: navigate }));
+  const direct = root.querySelector(".catalog-source-actions a.catalog-source-details")!;
+  assert.ok(direct);
+  assert.equal(direct.textContent.trim(), "Source details");
+  assert.equal(new URLSearchParams(direct.getAttribute("href")!.split("?")[1]).get("source"), source.id);
+  assert.equal(root.querySelectorAll(".catalog-source-details").length, 1);
+  assert.equal(root.querySelectorAll("[role=dialog]").length, 0);
+  assert.ok(root.querySelector('button[aria-label="Details for this publication"]'));
 });

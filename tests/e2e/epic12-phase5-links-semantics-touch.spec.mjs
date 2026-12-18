@@ -79,9 +79,10 @@ test("Phase 5 renders canonical destinations as native links with working modifi
   await revealRecordActions(page);
   await expect(page.getByRole("link", { name: "See connections", exact: true })).toHaveAttribute("href", /^#\/atlas(?:\/|\?)/);
 
+  await expect(page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link")).toHaveText(["Home", "Atlas", "Library", "Compare", "Resources", "Pulse"]);
   const destinationButtons = page.locator([
     "button.brand",
-    "header.site-header nav button:not([aria-controls])",
+    "header.site-header nav.primary-nav button:not([aria-controls])",
     "footer.site-footer button[role=link]",
     "button.workspace-result-row__link",
     "button.catalog-record-title",

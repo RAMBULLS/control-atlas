@@ -256,7 +256,10 @@ export function WorkspaceTemplate(props: {
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   useEffect(() => {
-    const closeFilters = () => setFiltersOpen(false);
+    const closeFilters = (event: Event) => {
+      if (event instanceof CustomEvent && event.detail?.preserveLibraryFilters) return;
+      setFiltersOpen(false);
+    };
     window.addEventListener(CLOSE_OVERLAYS_EVENT, closeFilters);
     return () => window.removeEventListener(CLOSE_OVERLAYS_EVENT, closeFilters);
   }, []);
@@ -265,6 +268,27 @@ export function WorkspaceTemplate(props: {
     event.preventDefault();
     props.onSearch();
   };
+
+  const filterPortal = (
+    <Dialog.Portal>
+      <Dialog.Overlay className="workspace-filter-overlay" />
+      <Dialog.Content className="workspace-filter-sheet">
+        <header>
+          <div>
+            <p className="eyebrow">{props.title}</p>
+            <Dialog.Title>{props.facetLabel}</Dialog.Title>
+          </div>
+          <Dialog.Close aria-label="Close filters" type="button">
+            <IconX aria-hidden="true" size={20} />
+          </Dialog.Close>
+        </header>
+        <div className="workspace-filter-sheet__body">{props.renderFacets("mobile")}</div>
+        <footer>
+          <Dialog.Close className="button button--primary" type="button">Show results</Dialog.Close>
+        </footer>
+      </Dialog.Content>
+    </Dialog.Portal>
+  );
 
   const searchForm = (
     <form className="workspace-search" onSubmit={submit} role="search">
@@ -289,6 +313,11 @@ export function WorkspaceTemplate(props: {
         </button>
       ) : null}
       <button className="workspace-search__submit" type="submit">Search</button>
+      <Dialog.Trigger asChild>
+        <button aria-label="Filters" title="Filters" className="button button--secondary workspace-filter-button" type="button">
+          <IconAdjustmentsHorizontal aria-hidden="true" size={18} />
+        </button>
+      </Dialog.Trigger>
     </form>
   );
 
@@ -343,55 +372,32 @@ export function WorkspaceTemplate(props: {
         </section>
       ) : null}
 
-      <Dialog.Root onOpenChange={setFiltersOpen} open={filtersOpen}>
-        <Dialog.Trigger asChild>
-          <button className="button button--secondary workspace-mobile-filter-button" type="button">
-            <IconAdjustmentsHorizontal aria-hidden="true" size={17} /> Filters
-          </button>
-        </Dialog.Trigger>
-        <Dialog.Portal>
-          <Dialog.Overlay className="workspace-filter-overlay" />
-          <Dialog.Content className="workspace-filter-sheet">
-            <header>
-              <div>
-                <p className="eyebrow">{props.title}</p>
-                <Dialog.Title>{props.facetLabel}</Dialog.Title>
-              </div>
-              <Dialog.Close aria-label="Close filters" type="button">
-                <IconX aria-hidden="true" size={20} />
-              </Dialog.Close>
-            </header>
-            <div className="workspace-filter-sheet__body">{props.renderFacets("mobile")}</div>
-            <footer>
-              <Dialog.Close className="button button--primary" type="button">Show results</Dialog.Close>
-            </footer>
-          </Dialog.Content>
-        </Dialog.Portal>
-      </Dialog.Root>
-
   </>;
 
   return (
-    <section className="workspace-template" data-page-template="workspace" data-advanced-mode={advancedMode}>
-      <PageHeader action={props.headerAction} primary summary={props.purpose} title={props.title} />
+    <Dialog.Root onOpenChange={setFiltersOpen} open={filtersOpen}>
+      <section className="workspace-template" data-page-template="workspace" data-advanced-mode={advancedMode}>
+        <PageHeader action={props.headerAction} primary summary={props.purpose} title={props.title} />
 
-      {searchForm}
+        {searchForm}
+        {filterPortal}
 
-      {props.entrance}
-      {advancedMode === "disclosure" ? <details className="workspace-advanced-controls">
-        <summary>Sort, filter or compare</summary>
-        {controls}
-        <aside aria-label={props.facetLabel} className="workspace-disclosed-facets">{props.renderFacets("desktop")}</aside>
-      </details> : advancedMode === "visible" ? controls : null}
+        {props.entrance}
+        {advancedMode === "disclosure" ? <details className="workspace-advanced-controls">
+          <summary>Sort, filter or compare</summary>
+          {controls}
+          <aside aria-label={props.facetLabel} className="workspace-disclosed-facets">{props.renderFacets("desktop")}</aside>
+        </details> : advancedMode === "visible" ? controls : null}
 
-      <div className="workspace-layout">
-{advancedMode === "visible" ? <aside aria-label={props.facetLabel} className="workspace-facet-rail">
-          <div className="workspace-facet-heading"><strong>{props.facetLabel}</strong></div>
-          {props.renderFacets("desktop")}
-        </aside> : null}
-        <div className="workspace-results" id={props.resultsId} tabIndex={-1}>{props.children}</div>
-      </div>
-      {props.compareTray}
-    </section>
+        <div className="workspace-layout">
+  {advancedMode === "visible" ? <aside aria-label={props.facetLabel} className="workspace-facet-rail">
+            <div className="workspace-facet-heading"><strong>{props.facetLabel}</strong></div>
+            {props.renderFacets("desktop")}
+          </aside> : null}
+          <div className="workspace-results" id={props.resultsId} tabIndex={-1}>{props.children}</div>
+        </div>
+        {props.compareTray}
+      </section>
+    </Dialog.Root>
   );
 }

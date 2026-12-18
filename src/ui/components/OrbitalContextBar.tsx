@@ -18,6 +18,8 @@ type RouteContext = {
 
 export function orbitalRouteContext(state: ViewState, entityName = ""): RouteContext {
   switch (state.view) {
+    case "pulse":
+      return { depth: 0, mode: "editorial", label: "Pulse", scope: "" };
     case "home":
       return {
         depth: 0,

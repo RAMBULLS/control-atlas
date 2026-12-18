@@ -1,0 +1,126 @@
+import { useEffect, useState } from "react";
+import { IconApps, IconDatabase, IconDeviceMobile, IconDeviceDesktop, IconCode, IconNetwork, IconFileText, IconCompass } from "@tabler/icons-react";
+import { SITE_COPY } from "../../shared/site-copy.mjs";
+import { restoreSavedRouteFocus } from "../lib/routeOrientation";
+import { CategoryButtons } from "../components/CategoryButtons";
+import { AppLink, type AppNavigate } from "../components/AppLink";
+import { MissionPage, MissionPageHeader } from "../lib/pagePrimitives";
+import type { ViewState } from "../lib/viewState";
+type BriefingEvent = {
+  id: string;
+  date: string;
+  date_kind: string;
+  title: string;
+  summary: string;
+  category: string;
+  subject: {
+    kind: string;
+    id: string;
+    name: string;
+  };
+  destination: {
+    view: ViewState["view"];
+    patch: Partial<ViewState>;
+    label: string;
+    href: string;
+  };
+  download?: {
+    href: string;
+    label: string;
+  };
+};
+type Briefing = {
+  schema_version: string;
+  briefing: BriefingEvent[];
+};
+const dateLabel = (day: string) => new Intl.DateTimeFormat("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`));
+let cachedBriefing: Briefing | null = null;
+function technologyIcon(category: string) {
+  const Icon = category === "Databases" ? IconDatabase : category === "Mobility" ? IconDeviceMobile
+    : ["Windows", "macOS", "Operating Systems", "Operating System"].includes(category) ? IconDeviceDesktop
+      : category === "Control Atlas" ? IconCompass : /Network/.test(category) ? IconNetwork
+        : /Application/.test(category) ? IconCode : IconFileText;
+  return <Icon size={17} aria-hidden="true" />;
+}
+export function PulsePage({ state, onNavigate }: {
+  state: Extract<ViewState, {
+    view: "pulse";
+  }>;
+  onNavigate: AppNavigate;
+}) {
+  const [data, setData] = useState<Briefing | null>(cachedBriefing);
+  const [failed, setFailed] = useState(false);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    if (cachedBriefing && !attempt)
+      return;
+    const controller = new AbortController();
+    setFailed(false);
+    fetch("./data/generated/pulse.json", { signal: controller.signal })
+      .then(response => {
+        if (!response.ok)
+          throw new Error("Pulse unavailable");
+        return response.json();
+      })
+      .then(value => {
+        if (value.schema_version !== "1.0" || !Array.isArray(value.briefing))
+          throw new Error("Pulse unavailable");
+        if (!controller.signal.aborted) {
+          cachedBriefing = value;
+          setData(value);
+        }
+      }).catch(() => {
+        if (!controller.signal.aborted)
+          setFailed(true);
+      });
+    return () => controller.abort();
+  }, [attempt]);
+  useEffect(() => {
+    if (!data)
+      return;
+    const frame = requestAnimationFrame(restoreSavedRouteFocus);
+    return () => cancelAnimationFrame(frame);
+  }, [data, state]);
+  return <PulseBriefingView state={state} onNavigate={onNavigate} data={data} failed={failed} onRetry={() => setAttempt(value => value + 1)} />;
+}
+
+export function PulseBriefingView({ state, onNavigate, data, failed, onRetry }: {
+  state: Extract<ViewState, { view: "pulse" }>;
+  onNavigate: AppNavigate;
+  data: Briefing | null;
+  failed: boolean;
+  onRetry: () => void;
+}) {
+  const events = data?.briefing ?? [];
+  const categories = [...new Set(events.map(event => event.category))].sort();
+  const matches = events.filter(event => (!state.category || event.category === state.category) && (!state.event || event.id === state.event));
+  const dates = [...new Set(matches.map(event => event.date))];
+  return <MissionPage className="pulse-page" maxWidth="workspace">
+    <MissionPageHeader primary title="Pulse" summary={SITE_COPY.routes.pulse.purpose} />
+    <CategoryButtons
+      label="Pulse categories"
+      selected={state.event ? "event:" + state.event : state.category}
+      onNavigate={onNavigate}
+      items={[{ value: "", label: "All", view: "pulse", icon: <IconApps size={17} aria-hidden="true" /> },
+      ...categories.map(category => ({ value: category, label: category, view: "pulse" as const, patch: { category }, icon: technologyIcon(category), id: "pulse-category-" + encodeURIComponent(category) }))]} />
+    {failed ? <section role="alert"><h2>Pulse could not load</h2><button type="button" onClick={onRetry}>Try again</button><AppLink onNavigate={onNavigate} view="sources">Open Sources</AppLink></section>
+      : !data ? <p role="status">Loading Pulse…</p>
+        : !matches.length ? <section><h2>No updates match this view</h2><AppLink onNavigate={onNavigate} view="pulse">Show all updates</AppLink></section>
+          : <div className="pulse-dates">{dates.map(day => <section className="pulse-date" key={day} aria-label={dateLabel(day)}>
+            <h2><time dateTime={day}>{dateLabel(day)}</time></h2>
+            <ul>{matches.filter(event => event.date === day).map(event => <li key={event.id} id={`pulse-${event.id}`}>
+              <h3>{event.title}</h3>
+              {event.summary ? <p>{event.summary}</p> : null}
+              <div className="pulse-links">
+                <AppLink onNavigate={onNavigate} view={event.destination.view} patch={event.destination.patch}>{event.destination.label}</AppLink>
+                {event.download ? <a href={event.download.href}>{event.download.label}</a> : null}
+                <AppLink
+                  onNavigate={onNavigate}
+                  view="pulse"
+                  patch={{ event: event.id }}
+                  aria-label={`Link to ${event.title}`}>Permalink</AppLink>
+              </div>
+            </li>)}</ul>
+          </section>)}</div>}
+  </MissionPage>;
+}

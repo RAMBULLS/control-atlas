@@ -193,3 +193,11 @@ sources; they are not content equality. CSV includes every filtered result,
 complete inventory totals, compared fields, source URLs and locators. Pagination
 bounds rendering only. Content projections reuse the bounded compare-data
 transport and are disposable views of governed records, not a new source registry.
+
+## Pulse reader news and processing evidence (#542, #554)
+
+The existing Pulse producer retains accepted source-change events and their revision counters as auditable processing evidence. Reader news is a separate projection in the same artifact. It never treats file checksums, retrieval stamps, formatting metadata or current-snapshot presence flags as publisher amendments. Older revision counters without semantic text proof remain out of reader headlines.
+
+DISA posting dates and ZIP destinations come from the admitted public inventory reconciliation in the existing artifact manifest. An upload date is labelled posted, not released. Atlas destinations resolve the admitted benchmark title and edition where available, with the relevant publication query as fallback. Product dates come from reachable Git shipping evidence. Reader filters and event permalinks are URL-owned. No new crawler, external feed or ingestion pipeline is introduced.
+
+A retrieval-only source cannot gain checked_at in validation envelopes. An explicit valid source check remains distinct from the downloaded edition, acceptance date and file verification. Per-source holds keep accepted data and their own limited scope even when the refresh transaction succeeds.

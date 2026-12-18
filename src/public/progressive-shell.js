@@ -54,6 +54,10 @@
     var route = segments[0] || "";
     var query = routeUrl.searchParams;
 
+    if (route === "pulse") {
+      var pulseCopy = sharedCopy("pulse") || { title: "Pulse", summary: "See updates to the security guidance you use." };
+      return { eyebrow: "", kind: "pulse", summary: pulseCopy.summary, title: pulseCopy.title };
+    }
     if (route === "atlas") {
       var atlasCopy = sharedCopy("atlas") || { eyebrow: "THE WHOLE LANDSCAPE", summary: "Open any part of the landscape to see what is published inside it, and how much.", title: "Atlas" };
       var rawNode = query.get("node") || "";
@@ -173,6 +177,33 @@
     return route === "" || route === "/" || route.indexOf("/?") === 0;
   }
 
+  function activateStaticArea(event) {
+    var target = event.target.closest && event.target.closest('[data-home-area], [data-home-reset]');
+    if (!target || (event.type === 'keydown' && event.key !== 'Enter' && event.key !== ' ')) return;
+    event.preventDefault();
+    var home = target.closest('.home-curated');
+    if (!home) return;
+    var area = target.getAttribute('data-home-area') || '';
+    var name = area ? target.getAttribute('aria-label').replace(/^Select /, '') : '';
+    home.querySelectorAll('[data-home-area]').forEach(function (node) {
+      var selected = node.getAttribute('data-home-area') === area;
+      node.setAttribute('aria-pressed', selected ? 'true' : 'false');
+      node.querySelector('path').classList.toggle('is-selected', selected);
+    });
+    var inspector = home.querySelector('.home-map-inspector');
+    inspector.querySelector('h2').textContent = name || 'Atlas';
+    inspector.querySelector('p').textContent = name ? 'Explore publications about ' + name.toLowerCase() + '.' : 'Select a topic to explore related publications.';
+    var open = inspector.querySelector('a');
+    var href = area ? '#/atlas?atlasLimb=' + encodeURIComponent(area).replace(/%3A/g, ':') : '#/atlas';
+    open.setAttribute('aria-label', name ? 'Open ' + name : 'Open the Atlas');
+    open.setAttribute('href', href);
+    open.setAttribute('data-route', href);
+    open.textContent = (name ? 'Open ' + name : 'Open the Atlas') + ' →';
+    inspector.querySelector('button').disabled = !area;
+  }
+  document.addEventListener('click', activateStaticArea);
+  document.addEventListener('keydown', activateStaticArea);
+
   function isSearch() {
     return window.location.hash.replace(/^#/, "").indexOf("/library") === 0;
   }
@@ -191,6 +222,8 @@
     var home = isHome();
     var search = isSearch();
     var identity = routeIdentity();
+    var header = root.querySelector("[data-static-header]");
+    if (header) header.setAttribute("data-view", home ? "home" : search ? "search" : identity ? identity.kind : "");
     var shell = root.querySelector("[data-static-route]");
 
     if (home) {

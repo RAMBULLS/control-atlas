@@ -1,0 +1,8 @@
+.category-buttons { display:flex; gap:8px; flex-wrap:wrap; margin-block:16px 24px; align-items:center; }
+.category-buttons>a { display:inline-flex; align-items:center; gap:7px; min-height:44px; padding:9px 13px; border:1px solid var(--ca-border); border-radius:3px; color:var(--ca-text-muted); text-decoration:none; font:500 .875rem var(--ca-font-body); background:transparent; }
+.category-buttons>a[aria-current=page] { color:var(--ca-text); border-color:var(--ca-accent); background:color-mix(in srgb,var(--ca-accent) 12%,transparent); }
+.category-buttons>a:hover { color:var(--ca-text); border-color:currentColor; }
+.category-buttons>a:focus-visible { outline:2px solid var(--ca-focus); outline-offset:3px; }
+.category-buttons svg { flex:none; color:var(--ca-accent); }
+@media(max-width:650px) { .category-buttons { flex-wrap:nowrap; overflow:auto; padding:3px 3px 8px; } .category-buttons>a { flex:none; } }
+@media(min-width:900px) and (max-width:1050px) { .category-buttons { gap:5px; } .category-buttons>a { padding-inline:8px; } }

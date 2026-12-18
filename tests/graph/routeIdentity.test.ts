@@ -468,3 +468,35 @@ test("Sources defaults to the complete register and preserves explicit category 
     assert.equal(serializeHashLocation(filtered), route);
   }
 });
+
+test("Pulse filters and event links remain bookmarkable and unknown categories stay recoverable", () => {
+ const path="/pulse?category=Databases&event=posted-example";
+ assert.equal(canonicalizeHashLocation(path).canonicalPath,path);
+ assert.equal(serializeHashLocation(parseHashLocation('/pulse','?category=Databases&event=posted-example')),path);
+ assert.equal(selectedNavFor('pulse'),'pulse');
+});
+
+test("bare Compare derives a supported initial pair without adding history", () => {
+ const state=parseHashLocation('/compare','');
+ assert.equal(state.view,'matrix');
+ if(state.view!=='matrix')throw new Error('Expected Compare');
+ assert.equal(state.source,'nist-800-171');assert.equal(state.target,'nist-800-53');
+ const scoped=parseHashLocation('/compare','?source=disa-cci&target=nist-800-53&intent=frameworks&q=AC-2&referencePresence=unmapped');
+ assert.match(serializeHashLocation(scoped),/q=AC-2/);
+ assert.match(serializeHashLocation(scoped),/referencePresence=unmapped/);
+});
+
+test("Library category and query compose through native links and reload", () => {
+ const path='/library?q=MySQL&collection=configuration';
+ assert.equal(canonicalizeHashLocation(path).canonicalPath,path);
+ assert.equal(serializeHashLocation(parseHashLocation('/library','?q=MySQL&collection=configuration')),path);
+ const unknown=parseHashLocation('/library','?collection=unknown');
+ assert.equal(unknown.view,'search');if(unknown.view==='search')assert.equal(unknown.collection,'');
+});
+
+test("Pulse orientation is editorial and does not invent a focused subject",()=>{
+ const context=orbitalRouteContext(normalizeViewState('pulse',{}));
+ assert.equal(context?.mode,'editorial');
+ assert.equal(context?.label,'Pulse');
+ assert.equal(context?.scope,'');
+});

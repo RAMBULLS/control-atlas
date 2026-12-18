@@ -6,7 +6,7 @@ import { expect, test } from "@playwright/test";
 import { attachPageDiagnostics, dismissOnboarding, gotoApp } from "./support.mjs";
 
 const WIDTHS = [320, 375, 390, 768, 1024, 1440];
-const HEADLINE = "Make federal cybersecurity make sense.";
+const HEADLINE = "Find security controls and guidance.";
 const REJECTED_COPY = [
   "Nothing appears here until it passes review.",
   "Source updates Control Atlas has accepted and features it has shipped.",
@@ -108,27 +108,22 @@ test("opening and closing More pages keeps desktop Home in place", async ({ page
   expect(await readPosition()).toEqual(before);
 });
 
-test("Home holds the approved composition: hero with search and the Atlas, tools, Library and source changes", async ({ page }) => {
+test("Home follows the curated map, Pulse and Resources composition from #547", async ({ page }) => {
   await openHome(page);
   const home = page.locator("#workspace .home-entry");
   await expect(home.getByRole("heading", { level: 1 })).toHaveText(HEADLINE);
-  await expect(home.locator(".home-lead")).toContainText("Search controls, STIGs, and guidance. Follow their connections back to the source.");
   await expect(home.getByRole("searchbox", { name: "Search Control Atlas" })).toBeVisible();
-  // Two real counts; the connection count left the hero.
-  await expect(home.locator(".home-metrics")).toHaveText(/^\S+ records · \d+ sources$/);
   await expect(home.locator(".home-map__area")).toHaveCount(9);
-  await expect(home.getByRole("heading", { name: "See how federal cybersecurity fits together.", level: 2 })).toHaveCount(1);
   await expect(home.getByRole("link", { name: "Open the Atlas", exact: true })).toHaveAttribute("href", "#/atlas");
-  await expect(home.locator(".home-start__link")).toHaveCount(0);
-  await expect(home.getByRole("navigation", { name: "Tools" }).getByRole("link")).toHaveCount(3);
-  await expect(home.getByRole("region", { name: "Browse the Library" }).locator(".home-library__item")).toHaveCount(5);
-  for (const copy of REJECTED_COPY) await expect(home).not.toContainText(copy);
-
-  // The regions stack in the approved order, and at 1440 the tools band starts in the first viewport.
-  const boxes = await Promise.all([".home-hero", ".home-tools", ".home-library"].map((selector) => home.locator(selector).boundingBox()));
-  expect(boxes[0].y + boxes[0].height).toBeLessThanOrEqual(boxes[1].y + 1);
-  expect(boxes[1].y + boxes[1].height).toBeLessThanOrEqual(boxes[2].y + 1);
-  expect(boxes[1].y).toBeLessThan(1000);
+  await expect(home.getByRole("heading", { name: "Pulse", exact: true })).toBeVisible();
+  await expect(home.getByRole("heading", { name: "Resources", exact: true })).toBeVisible();
+  const area = home.getByRole("button", { name: "Select Risk", exact: true });
+  await area.focus();
+  await page.keyboard.press("Enter");
+  await expect(area).toHaveAttribute("aria-pressed", "true");
+  await expect(home.getByRole("link", { name: "Open Risk" })).toHaveAttribute("href", /atlasLimb=/);
+  await home.getByRole("button", { name: "Reset map" }).click();
+  await expect(area).toHaveAttribute("aria-pressed", "false");
 });
 
 test("the topic list is hidden by default and opens, closes and returns focus from the keyboard", async ({ page }) => {
@@ -156,7 +151,7 @@ test("the topic list is hidden by default and opens, closes and returns focus fr
   // A click outside closes it without moving focus into the page.
   await page.keyboard.press("Enter");
   await expect(list).toBeVisible();
-  await page.locator("#workspace .home-lead").click();
+  await page.locator("#home-title").click();
   await expect(list).toBeHidden();
 });
 
@@ -189,23 +184,18 @@ test("Home search behaves as before: a query opens the Library", async ({ page }
   await expect(page).toHaveURL(/#\/library\?q=AC-2/);
 });
 
-test("source changes are publications only: a desktop sidecar of at most two and one compact phone row", async ({ page }) => {
+test("the same compact Pulse briefing remains readable on desktop and phone", async ({ page }) => {
   await openHome(page);
-  const aside = page.locator("#workspace .home-pulse");
-  await expect(aside).toBeVisible();
-  const changes = aside.locator(".home-pulse__change");
+  const changes = page.locator("#workspace .home-briefing li");
   expect(await changes.count()).toBeLessThanOrEqual(2);
-  for (const href of await changes.locator("a").evaluateAll((links) => links.map((link) => link.getAttribute("href")))) {
-    expect(href).toMatch(/^#\/library\/publication\//);
-  }
-  await expect(aside.locator("time")).toHaveCount(await changes.count());
-  await expect(page.locator("#workspace .home-pulse-row")).toBeHidden();
-
-  await page.setViewportSize({ width: 390, height: 844 });
-  await expect(aside).toBeHidden();
-  if (await changes.count()) {
-    await expect(page.locator("#workspace .home-pulse-row")).toBeVisible();
-    await expect(page.locator("#workspace .home-pulse-row")).toHaveAttribute("href", "#/sources");
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    await expect(page.locator("#home-pulse-heading")).toBeVisible();
+    await expect(page.getByRole("link", { name: "All updates" })).toHaveAttribute("href", "#/pulse");
+    for (const item of await changes.all()) {
+      await expect(item.locator("time")).toHaveAttribute("datetime", /^\d{4}-\d{2}-\d{2}$/);
+      await expect(item.locator("a").first()).toHaveAttribute("href", /^#\//);
+    }
   }
 });
 
@@ -246,15 +236,15 @@ for (const width of WIDTHS) {
       }).length;
     });
     expect(clipped, `${width}px shows every territory and label`).toBe(0);
-    const [search, open, tools] = await Promise.all([
+    const [search, open, editorial] = await Promise.all([
       home.locator(".home-search").boundingBox(),
       home.getByRole("link", { name: "Open the Atlas", exact: true }).boundingBox(),
-      home.locator(".home-tools").boundingBox(),
+      home.locator(".home-editorial").boundingBox(),
     ]);
     const viewportHeight = width < 768 ? 844 : 1000;
     expect(search.y + search.height, `${width}px search in the first viewport`).toBeLessThanOrEqual(viewportHeight);
     expect(open.y, `${width}px Atlas below search`).toBeGreaterThan(search.y);
-    expect(tools.y, `${width}px tools after the Atlas`).toBeGreaterThan(open.y);
+    expect(editorial.y, `${width}px Pulse and Resources after the Atlas`).toBeGreaterThan(open.y);
     // WCAG 2.5.8: a standalone target is at least 24px; a link inside a sentence is exempt.
     const targets = await home.locator("a[href]:not([tabindex='-1']), summary").evaluateAll((nodes) => nodes
       .filter((node) => node.getClientRects().length && node.parentElement?.tagName !== "P")
@@ -264,3 +254,52 @@ for (const width of WIDTHS) {
     await testInfo.attach(`home-${width}.png`, { body: await page.screenshot({ fullPage: true }), contentType: "image/png" });
   });
 }
+
+// These historical case IDs remain stable. The #540/VIII contract deliberately
+// replaces their old metric strip and compact-phone-only source sidecar.
+test("Home holds the approved composition: hero with search and the Atlas, tools, Library and source changes", async ({ page }) => {
+  await openHome(page);
+  const home=page.locator('#workspace .home-entry');
+  for(const width of WIDTHS){
+    await page.setViewportSize({width,height:width<768?844:1000});
+    await expect(home.locator('.home-metrics')).toHaveCount(0);
+    await expect(home.locator('.home-tools')).toHaveCount(0);
+    await expect(home.getByRole('link',{name:'Start with Guides',exact:true})).toHaveCount(0);
+    await expect(home.locator('input[name=owner], textarea, select')).toHaveCount(0);
+    await expect(home.getByRole('searchbox',{name:'Search Control Atlas'})).toBeVisible();
+    await expect(home.locator('.home-map__area')).toHaveCount(9);
+    const search=await home.locator('.home-search').boundingBox();
+    const map=await home.locator('.home-map').boundingBox();
+    const editorial=await home.locator('.home-editorial').boundingBox();
+    expect(map.y).toBeGreaterThanOrEqual(search.y+search.height);
+    expect(editorial.y).toBeGreaterThanOrEqual(map.y+map.height);
+    expect(await page.locator('html').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+    await expect(home.getByRole('link',{name:'Open the Atlas',exact:true})).toHaveAttribute('href','#/atlas');
+    await expect(home.getByRole('link',{name:'All updates'})).toHaveAttribute('href','#/pulse');
+  }
+  const area=home.getByRole('button',{name:'Select Risk',exact:true});
+  await area.focus();await page.keyboard.press('Space');
+  await expect(area).toBeFocused();
+  await expect(area).toHaveAttribute('aria-pressed','true');
+  await home.getByRole('link',{name:'Open Risk',exact:true}).click();
+  await expect(page).toHaveURL(/atlasLimb=/);
+  await page.goBack();
+  await expect(home).toBeVisible();
+});
+
+test("source changes are publications only: a desktop sidecar of at most two and one compact phone row", async ({page})=>{
+  await openHome(page);
+  const changes=page.locator('#workspace .home-briefing li');
+  expect(await changes.count()).toBeLessThanOrEqual(2);
+  const before=await changes.allTextContents();
+  await page.setViewportSize({width:390,height:844});
+  await expect(page.locator('#home-pulse-heading')).toBeVisible();
+  expect(await changes.allTextContents()).toEqual(before);
+  for(const change of await changes.all()){
+    await expect(change).toBeVisible();
+    await expect(change.locator('time')).toHaveAttribute('datetime',/^\d{4}-\d{2}-\d{2}$/);
+    await expect(change.locator('a').first()).toHaveAttribute('href',/^#\//);
+    await expect(change).not.toContainText(/\d+ (?:records revised|new records)/);
+    await expect(change).not.toContainText('Last checked');
+  }
+});

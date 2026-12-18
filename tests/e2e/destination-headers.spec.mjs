@@ -1,0 +1,50 @@
+import { expect, test } from '@playwright/test';
+import { SITE_COPY, FIRST_PAINT_ROUTE_COPY } from '../../src/shared/site-copy.mjs';
+import { gotoApp, waitForAppReady, dismissOnboarding } from './support.mjs';
+
+const destinations = [
+  ['atlas', '/atlas'], ['library', '/library'], ['compare', '/compare'],
+  ['resources', '/resources'], ['pulse', '/pulse'], ['sources', '/sources'],
+];
+test('cold and hydrated destination copy share the exact approved title and action sentence', () => {
+  for (const [key] of destinations) {
+    expect(FIRST_PAINT_ROUTE_COPY[key].title).toBe(SITE_COPY.routes[key].title);
+    expect(FIRST_PAINT_ROUTE_COPY[key].summary).toBe(SITE_COPY.routes[key].purpose);
+  }
+  expect(SITE_COPY.routes.resources.purpose).toBe('Find tools, official sites and practitioner communities.');
+  expect(SITE_COPY.routes.sources.purpose).toBe('Browse the original publications and source files.');
+});
+for (const width of [320, 1440]) test(`primary destinations keep shared headers and six native navigation links at ${width}px`, async ({ page }) => {
+  await page.setViewportSize({ width, height: 900 });
+  for (const [key, path] of destinations) {
+    await gotoApp(page, '/#' + path);
+    await waitForAppReady(page);
+    await dismissOnboarding(page);
+    await expect(page.getByRole('heading', { level: 1, name: SITE_COPY.routes[key].title, exact: true })).toBeVisible({ timeout: 30000 });
+    const summaries = page.locator('[data-route-primary-header] .page-summary');
+    await expect(summaries.filter({ hasText: SITE_COPY.routes[key].purpose }).first()).toBeVisible();
+    const nav = page.getByRole('navigation', { name: 'Primary navigation', exact: true });
+    for (const label of ['Home', 'Atlas', 'Library', 'Compare', 'Resources', 'Pulse']) {
+      const link = nav.getByRole('link', { name: label, exact: true });
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAttribute('href', /^#\//);
+      expect((await link.boundingBox()).height).toBeGreaterThanOrEqual(44);
+    }
+    expect(await page.locator('html').evaluate(element => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
+  }
+});
+
+test('Pulse category and benchmark destination survive a return visit', async ({ page }) => {
+  await gotoApp(page, '/#/pulse?category=Databases');
+  await waitForAppReady(page);
+  await expect(page.getByRole('heading', { name: /DISA posted MySQL 9.x STIG V1R1/ })).toBeVisible();
+  const open = page.locator('.pulse-date li').filter({ hasText: 'MySQL 9.x' }).getByRole('link', { name: 'Read in Atlas', exact: true });
+  await expect(open).toHaveAttribute('href', /library\/publication\/disa-stig.*family=/);
+  await open.click();
+  await waitForAppReady(page);
+  await expect(page.locator('#workspace')).toContainText('MySQL');
+  await page.goBack();
+  await waitForAppReady(page);
+  await expect(page).toHaveURL(/pulse\?category=Databases/);
+  await expect(open).toBeFocused();
+});

@@ -23,6 +23,7 @@ import '../styles/orbital.css';
 // found only after the record script ran, which delayed the record text.
 import '../styles/record-detail.css';
 import '../styles/research.css';
+import '../styles/home-entry.css';
 
 // Anti-framing guard (TRUST-002): GitHub Pages cannot send response headers,
 // so frame-ancestors/X-Frame-Options are unavailable. Break out of hostile

@@ -1,3 +1,4 @@
+import { sourceCheckedAt } from "../src/shared/source-freshness.mjs";
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
@@ -43,4 +44,12 @@ test('newcomer-facing freshness wording names the source check date exactly', ()
     'No source check date is recorded. Open the official source for the latest version.',
   );
   assert.equal(sourceFreshnessWarning(fresh, now), null);
+});
+
+test('verification dates never fall back to retrieval or edition dates', () => {
+  const retrievalOnly = { retrieved_at: '2026-12-09T12:00:00Z', snapshot_date: '2026-12-09', version: '2026-08-01' };
+  assert.equal(sourceCheckedAt(retrievalOnly), null);
+  assert.equal(sourceCheckedAt({ ...retrievalOnly, last_checked: '2026-02-30' }), null);
+  assert.equal(sourceCheckedAt({ ...retrievalOnly, last_checked: '2026-06-13' }), '2026-06-13');
+  assert.equal(sourceFreshness(retrievalOnly, now).age_days, null);
 });

@@ -31,6 +31,7 @@ export type HomeSourceChange = {
   view: string;
   patch: Record<string, unknown>;
   linkLabel: string;
+  download?: { href: string; label: string };
 };
 export type HomePulse = {
   /** Newest source change per publication, newest first. */

@@ -809,9 +809,6 @@ export function SourcesPage(props: {
     });
   };
 
-  const publicationCount = viewCounts.publication;
-  const policyCount = viewCounts.policy;
-  const eyebrow = `SOURCE REGISTER / ${publicationCount} PUBLICATIONS / ${policyCount} POLICY DOCUMENTS`;
   const switchView = (layer: RegisterView) =>
     onNavigate("sources", { ...state, layer, publisher: "", lifecycle: "", source: "" });
 
@@ -840,9 +837,8 @@ export function SourcesPage(props: {
             Supporting files
           </Button>
         )}
-        eyebrow={eyebrow}
         primary
-        summary="Who published each source Control Atlas uses, which edition it holds, and how recently it was checked."
+        summary={SITE_COPY.routes.sources.purpose}
         title={SITE_COPY.routes.sources.title}
       />
 

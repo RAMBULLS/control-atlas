@@ -1,3 +1,4 @@
+import { pulseBriefing } from "../scripts/lib/pulse.mjs";
 // Pulse, Phase 1: every shown event is backed by accepted evidence, nothing
 // quarantined, rejected, unaccepted or merely re-stamped can surface, and the
 // same inputs always give the same artifact with the same event ids.
@@ -302,4 +303,26 @@ test('Git: without full history nothing is asserted as shipped', (t) => {
   const shallow = build({ presentation: { schema_version: '1.0', features: [feature(10, 'Shipped')] }, history: { available: false, reason: 'shallow_history' } });
   assert.deepEqual(shallow.events, []);
   assert.deepEqual([shallow.withheld[0].reason, shallow.product_history], ['git_history_unavailable', { available: false, reason: 'shallow_history' }]);
+});
+
+test('briefing uses admitted publisher dates and literal ZIP links, not revision counters', () => {
+  const row = { publisher_id: 'x', filename: 'U_MySQL.zip', literal_url: 'https://dl.dod.cyber.mil/stigs/U_MySQL.zip', publisher_upload_date: '2026-11-30', disposition: 'active_manual_candidate', accepted_filename_coverage: 'standalone', family: 'MySQL_9.x', kind: 'stig', version: 'V1R1' };
+  const manifest = dispositions => ({ public_inventory: { reconciliation: { dispositions } } });
+  const news = pulseBriefing([], manifest([row, row, { ...row, publisher_upload_date: '2026-02-30' }, { ...row, disposition: 'excluded' }]));
+  assert.equal(news.length, 1);
+  assert.equal(news[0].date, '2026-11-30');
+  assert.equal(news[0].title, 'DISA posted MySQL 9.x STIG V1R1');
+  assert.equal(news[0].download.href, row.literal_url);
+  assert.equal(news[0].destination.patch.catalog, 'disa-stig');
+  assert.deepEqual(pulseBriefing([{ id: 'hash', type: 'records_changed', subject: { id: 'cui', publisher: 'NARA' }, counts: { revised: 126 } }]), []);
+});
+
+test('briefing resolves exact benchmark destinations and technology categories', () => {
+  const row = { publisher_id: 'File-2045', filename: 'U_Oracle_MySQL_9-x_V1R1_STIG.zip', literal_url: 'https://dl.dod.cyber.mil/stigs/U_Oracle_MySQL_9-x_V1R1_STIG.zip', publisher_upload_date: '2026-11-30', disposition: 'active_manual_candidate', accepted_filename_coverage: 'standalone', family: 'Oracle_MySQL_9-x', kind: 'stig', version: 'V1R1', publisher_download_types: 'Application Security;Database' };
+  const benchmarks = [{ kind: 'stig', title: 'Oracle MySQL 9.x Security Technical Implementation Guide', version: 'V1R1', locator: 'U_Oracle_MySQL_9-x_STIG_V1R1_Manual.xml#V-1' }];
+  const [event] = pulseBriefing([], { public_inventory: { reconciliation: { dispositions: [row] } } }, benchmarks);
+  assert.equal(event.title, 'DISA posted MySQL 9.x STIG V1R1');
+  assert.equal(event.category, 'Databases');
+  assert.equal(event.destination.patch.family, benchmarks[0].title);
+  assert.equal(event.destination.patch.browseAll, 'true');
 });

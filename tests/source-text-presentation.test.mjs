@@ -1,3 +1,4 @@
+import { readableSourceParagraphs } from "../src/shared/source-text-presentation.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -61,4 +62,13 @@ test("source text presentation leaves ambiguous prose as a paragraph", () => {
     version: 1,
     blocks: [{ kind: "paragraph", start: 0, end: text.length }],
   });
+});
+
+test('long prose gains reading breaks while preserving every source character', async () => {
+  const source = 'Define the types of accounts allowed and prohibited within the system. Create accounts according to approved procedures and document the assigned users and their responsibilities. Specify authorized users, membership, privileges, and access authorization for each account. Authorize access based on a valid need and the system security plan. Monitor the use of accounts and report unexpected activity to the designated owner. Disable accounts that are expired, inactive, or no longer associated with an authorized user.';
+  const paragraphs = readableSourceParagraphs(source);
+  assert.ok(paragraphs.length >= 5);
+  assert.equal(paragraphs.join(' '), source);
+  const code = '# command --a 1\n# command --b 2';
+  assert.deepEqual(readableSourceParagraphs(code), [code]);
 });

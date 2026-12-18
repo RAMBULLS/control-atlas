@@ -18,6 +18,7 @@ import { canonicalizeHashLocation, routeIdentityFor } from "./routeIdentity";
  */
 const VIEW_TO_PATH: Record<AppView, string> = {
   home: routeIdentityFor("home").path,
+  pulse: routeIdentityFor("pulse").path,
   "start-here": routeIdentityFor("start-here").path,
   "atlas-map": routeIdentityFor("atlas-map").path,
   search: routeIdentityFor("search").path,
@@ -36,6 +37,7 @@ const VIEW_TO_PATH: Record<AppView, string> = {
 
 const PATH_TO_VIEW: Record<string, AppView> = {
   "/": "home",
+  "/pulse": "pulse",
   "/start": "start-here",
   "/atlas": "atlas-map",
   "/library": "search",

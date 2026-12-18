@@ -1,3 +1,4 @@
+import "../../../styles/category-buttons.css";
 import {
   IconArrowRight,
   IconFlag,
@@ -12,6 +13,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import "../../../styles/library-workspace.css";
 import "../../../styles/resources.css";
+import { CategoryButtons } from "../components/CategoryButtons";
 import { AppLink } from "../components/AppLink";
 import { CollectionIcon } from "../components/CollectionIcon";
 import { LibraryAtlasMap, type LibraryMapItem } from "../components/LibraryAtlasMap";
@@ -92,7 +94,7 @@ export function CommonsPage(props: {
     state.resourceType && { key: "resourceType", label: resourceTypeLabel(state.resourceType) },
     state.owner && { key: "owner", label: state.owner },
   ].filter(Boolean) as Array<{ key: keyof CommonsState; label: string }>;
-  const resultsVisible = Boolean(state.showAll || state.query.trim() || activeFilters.length);
+  const resultsVisible = true;
   const selectedResources = resources.filter((resource) => selectedResourceIds.includes(resource.id));
   const comparisonHeading = useRef<HTMLHeadingElement>(null);
   const collectionTitles = useMemo(() => new Map(collections.map((collection) => [collection.id, collection.title])), [collections]);
@@ -219,16 +221,7 @@ export function CommonsPage(props: {
         </div>
       ) : null}
       facetLabel="Resource filters"
-      headerAction={(
-        <nav aria-label="Resource companions" className="resource-context-links">
-          <AppLink onNavigate={onNavigate} view="templates">
-            Browse Templates →
-          </AppLink>
-          <AppLink onNavigate={onNavigate} view="atlas-map">
-            Explore Atlas →
-          </AppLink>
-        </nav>
-      )}
+
       onClearQuery={() => {
         setQueryDraft("");
         update({ query: "", showAll: activeFilters.length ? state.showAll : "" });
@@ -261,6 +254,12 @@ export function CommonsPage(props: {
       viewValue={state.viewMode}
     >
       <>
+      <CategoryButtons label="Resource categories" selected={state.resourceType} onNavigate={onNavigate}
+        items={[{ value: "", label: "All", view: "commons", patch: { ...state, resourceType: "", showAll: "true" } },
+          ...resourceTypes.map(resourceType => ({ value: resourceType, label: resourceTypeLabel(resourceType), view: "commons" as const,
+            patch: { ...state, resourceType, showAll: "true" }, icon: <ResourceTypeIcon resourceType={resourceType} size={17} />,
+            id: "resource-category-" + resourceType }))]} />
+      <AppLink className="resource-sources-link" onNavigate={onNavigate} view="sources">Sources</AppLink>
       {compareMode && selectedResources.length >= 2 ? (
         <section aria-labelledby="resource-comparison-heading" className="resource-comparison">
           <h2 id="resource-comparison-heading" ref={comparisonHeading} tabIndex={-1}>Selected resources</h2>
@@ -320,6 +319,7 @@ export function CommonsPage(props: {
           <ul aria-labelledby="resource-results-heading" className="workspace-result-list resource-catalog-grid">
             {filtered.map((resource) => {
               const selected = selectedResourceIds.includes(resource.id);
+              const toolRegistry = (resource as any).toolRegistry;
               const summary = resourceSummaryPresentation(resource);
               const accessNote = resource.resourceType === "restricted_service" ? resource.publicAccessNotes?.trim() : "";
               const accessNoteId = accessNote ? `resource-access-${resource.id}` : undefined;
@@ -363,7 +363,7 @@ export function CommonsPage(props: {
                       <div className="workspace-result-row__content">
                         <div className="workspace-result-row__meta">
                           <span className="workspace-kind-tag">{resourceTypeLabel(resource.resourceType)}</span>
-                          <span>{resourceOriginLabel(resource.resourceLane)} · {resource.publisher}</span>
+                          <span>{toolRegistry ? "Tool" : resourceOriginLabel(resource.resourceLane)} · {resource.publisher}</span>
                         </div>
                         <h3>{resource.name}</h3>
                         <div className="resource-summary-copy resource-summary-copy--row">
@@ -376,7 +376,8 @@ export function CommonsPage(props: {
                             <span>Review access details</span>
                           </div>
                         ) : null}
-                        {resourceAccessLabel(resource) || resource.maintenanceStatus ? <div className="workspace-result-row__signals">
+                        {toolRegistry || resourceAccessLabel(resource) || resource.maintenanceStatus ? <div className="workspace-result-row__signals">
+                          {toolRegistry ? <span>{toolRegistry.statusLabel}</span> : null}
                           {resourceAccessLabel(resource) ? <span>{resourceAccessLabel(resource)}</span> : null}
                           {resource.maintenanceStatus ? <span>{resourceFieldLabel(resource.maintenanceStatus)}</span> : null}
                         </div> : null}

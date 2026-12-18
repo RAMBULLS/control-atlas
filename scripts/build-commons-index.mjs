@@ -1,3 +1,4 @@
+import { mergeResourceMembership } from "../src/shared/resource-membership.mjs";
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -69,8 +70,12 @@ for (const resource of dataset.resources) {
   }
 }
 
+// Preserve the validated Commons corpus. Registry-only tools use a separate,
+// faithful display projection rather than invented Commons claim evidence.
+const toolRegistry = JSON.parse(readFileSync(join(ROOT, "data", "compliance-tool-registry.json"), "utf8"));
+const membership = mergeResourceMembership(dataset.resources, toolRegistry);
 // Build Search Index Documents
-const indexDocuments = dataset.resources.map((res) => {
+const indexDocuments = membership.resources.map((res) => {
   const searchableText = [
     res.name,
     res.shortName,
@@ -91,9 +96,12 @@ const indexDocuments = dataset.resources.map((res) => {
     ...(res.lifecycleStages || []),
     ...(res.technologyScopes || []),
     ...(res.featuredCollections || []),
-    ...dataset.collections.filter((collection) => res.featuredCollections.includes(collection.id)).flatMap((collection) => [collection.title, collection.summary]),
+    ...dataset.collections.filter((collection) => (res.featuredCollections || []).includes(collection.id)).flatMap((collection) => [collection.title, collection.summary]),
     ...(res.searchAliases || []),
-    ...(res.searchKeywords || [])
+    ...(res.searchKeywords || []),
+    res.toolRegistry?.statusLabel,
+    ...(res.toolRegistry?.accessRequirements || []),
+    ...(res.toolRegistry?.limitations || [])
   ].filter(Boolean).join(" ").toLowerCase();
 
   return {
@@ -127,7 +135,13 @@ const indexDocuments = dataset.resources.map((res) => {
     authenticationRequired: res.authenticationRequired,
     origin: res.origin,
     claimEvidence: res.claimEvidence,
-    openSource: res.openSource || false,
+    openSource: res.membershipKind === "tool_registry_projection" ? undefined : res.openSource || false,
+    membershipKind: res.membershipKind,
+    toolRegistry: res.toolRegistry,
+    repositoryUrl: res.repositoryUrl,
+    license: res.license,
+    licenseUrl: res.licenseUrl,
+    sourceRefs: res.sourceRefs,
     popularitySignals: res.popularitySignals || {},
     companionResources: res.companionResources || [],
     featuredCollections: res.featuredCollections || [],
@@ -144,6 +158,7 @@ const generatedArtifact = {
   builtAt: new Date(`${dataset.lastUpdated}T00:00:00.000Z`).toISOString(),
   totalCount: indexDocuments.length,
   collections: dataset.collections,
+  membershipAudit: membership.audit,
   documents: indexDocuments
 };
 

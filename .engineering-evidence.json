@@ -3,9 +3,9 @@
   "regression": [
     {
       "path": "package.json",
-      "content_sha256": "ad3593f4384a8740250abf9c5b01e0f84d8904aa7190ef3973d13f43a44d1551",
+      "content_sha256": "1f8fe237a82888535db68cc2613cf2ef32afc7a11b51cc209d4097a7eeed2dea",
       "cases": [
-        "tests/package-scripts.test.mjs::hosted checks include publication trust and journey handoffs"
+        "tests/test_sprint_entrypoints.py::test_running_suites_include_actual_rendering_and_source_contracts"
       ]
     },
     {
@@ -55,9 +55,9 @@
     },
     {
       "path": "src/shared/home-surface-build.ts",
-      "content_sha256": "ec4390d974c7f638ef64a3781cb661ae5e85db5d8005bc3484d7f7b2e4cfd1e1",
+      "content_sha256": "2370bcba06cb1b2e825508cc3f7f1d71cc5447261220f66ed5573e35e89e0fda",
       "cases": [
-        "tests/graph/homeSurface.test.ts::a verified revision outranks older additions on desktop and phone"
+        "tests/test_sprint_entrypoints.py::test_reader_news_uses_existing_admitted_evidence_not_processing_counts"
       ]
     },
     {
@@ -76,63 +76,451 @@
     },
     {
       "path": "src/ui/pages/AtlasTerritoryPage.tsx",
-      "content_sha256": "0a7e43d8dfb7a3a4e0b660b74517e7b3bc28e6c050d37065857e6bce0cf9c04c",
+      "content_sha256": "eeb39d68b2c0be9a784f94fa99af8eb8cf3607b7d51914c28c46c750bfbba380",
       "cases": [
-        "tests/e2e/comparison-handoffs.spec.ts::Journey and pinned publication links both clear incompatible framework IDs",
-        "tests/e2e/comparison-handoffs.spec.ts::Record and full list distinguish cited map links from all published relationships"
+        "tests/graph/destinationRendering.test.ts::AtlasTerritoryPage initial render reports loading without fabricating a cached map or retry error"
       ]
     },
     {
       "path": "src/ui/pages/CommonsPage.tsx",
-      "content_sha256": "a59891e04198aa91113ef14c51379510715ab3ee97ce526005f2d4c5c6969183",
+      "content_sha256": "54048c3b4bfa732a902fe95f4dea27d14feae8a00be6546fd11bd057d7d54d77",
       "cases": [
-        "tests/e2e/comparison-handoffs.spec.ts::A resource comparison remains reachable after filtering to no results"
+        "tests/graph/destinationRendering.test.ts::CommonsPage renders historical tool membership with a native scoped detail destination"
+      ]
+    },
+    {
+      "path": "scripts/build-commons-index.mjs",
+      "content_sha256": "22fa44701846f6f257adab54311516977d65d00b6b5425187f6c7e5969e71ef1",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_resource_membership_does_not_promote_registry_claims"
+      ]
+    },
+    {
+      "path": "scripts/build-pulse-artifact.mjs",
+      "content_sha256": "c03e5a7e48e0a8234f5a948eebec8a650b2b5f1a9f3b2ef40155086ab04ee4f6",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_reader_news_uses_existing_admitted_evidence_not_processing_counts"
+      ]
+    },
+    {
+      "path": "scripts/lib/pulse.mjs",
+      "content_sha256": "4bb98d4f7490f0a4bb7a1c3d2f27c7352600f3ca8cb7ac6f0397a86d06a296af",
+      "cases": [
+        "tests/pulse.test.mjs::briefing resolves exact benchmark destinations and technology categories"
+      ]
+    },
+    {
+      "path": "scripts/verify-source-truth.mjs",
+      "content_sha256": "ccb3a970284b5c9fac57683160d0f6be998156223f68a308ad4de0b369c92187",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_reader_news_uses_existing_admitted_evidence_not_processing_counts"
+      ]
+    },
+    {
+      "path": "src/index.html",
+      "content_sha256": "87991f93299779ceae586f7bf2cb75d70235fbf97f483a95f002f2c9b316fe71",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_static_entrypoints_keep_native_routes_and_shared_facts"
+      ]
+    },
+    {
+      "path": "src/main.tsx",
+      "content_sha256": "959074c6c664244a82e76df501ce6759c53c64aaad4ca1c1bf42f59521cd625d",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_static_entrypoints_keep_native_routes_and_shared_facts"
+      ]
+    },
+    {
+      "path": "src/public/progressive-shell.js",
+      "content_sha256": "97b957bc3f6ebf265a918abf6a174a973643cea4cb2f98a7df582827a78278d4",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_static_entrypoints_keep_native_routes_and_shared_facts"
+      ]
+    },
+    {
+      "path": "src/shared/home-surface.ts",
+      "content_sha256": "714bb8c8cc16894d653f9e7510d0574d7a97a6c43c93af852a70b9fabd93d7d0",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_reader_news_uses_existing_admitted_evidence_not_processing_counts"
+      ]
+    },
+    {
+      "path": "src/shared/library-entrance.mjs",
+      "content_sha256": "6c1b9ec2912d95b148b2e80e43fe3ae41a397a745b2c0b9eb9404953464b86dc",
+      "cases": [
+        "tests/library-entrance.test.mjs::measured orbital packing keeps each real term inside the field without overlapping targets"
+      ]
+    },
+    {
+      "path": "src/shared/resource-membership.mjs",
+      "content_sha256": "6c398f4cfd73e93f777e8e001784509b2a28693e0d73bc075d6218fdf9093b02",
+      "cases": [
+        "tests/resource-membership.test.mjs::all eleven tools reconcile by stored URL while every Commons resource is preserved"
+      ]
+    },
+    {
+      "path": "src/shared/site-copy.mjs",
+      "content_sha256": "29f0f37d454e9ced99ee60e7d4d156d8dff1544c6008773712da47c914fd9e6b",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_main_destinations_consume_shared_copy_and_keep_search_on_the_page"
+      ]
+    },
+    {
+      "path": "src/shared/source-freshness.mjs",
+      "content_sha256": "1ac4363d3091b6b3d16ac74769e6413e2cc7003007b162c6ee91a0ec49f25287",
+      "cases": [
+        "tests/source-freshness.test.mjs::verification dates never fall back to retrieval or edition dates"
+      ]
+    },
+    {
+      "path": "src/shared/source-text-presentation.mjs",
+      "content_sha256": "cebbd98ae2137379f434a88bac049d848f538db78d1172d7ed1a96454fa0a89e",
+      "cases": [
+        "tests/source-text-presentation.test.mjs::long prose gains reading breaks while preserving every source character"
+      ]
+    },
+    {
+      "path": "src/ui/App.tsx",
+      "content_sha256": "f10d67436d1a63879471fabed0250792b14a178b2d958f2122bfec2e498c347f",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_routes_preserve_scope_and_human_control_of_arrival"
+      ]
+    },
+    {
+      "path": "src/ui/components/CategoryButtons.tsx",
+      "content_sha256": "cacb4e30b926af031e5ec8626fa972f74402f9a1b1537c3d75b435617246dc18",
+      "cases": [
+        "tests/graph/destinationRendering.test.ts::CategoryButtons preserves a Library query while making the selected collection a native link"
+      ]
+    },
+    {
+      "path": "src/ui/components/LibraryEntrance.tsx",
+      "content_sha256": "9523f351f9b1adcece909d632092bd3c793e29b80fa1027c8060fe5f82574cf3",
+      "cases": [
+        "tests/graph/destinationRendering.test.ts::LibraryEntrance renders grouped publications and truthful direct destinations without a browser canvas"
+      ]
+    },
+    {
+      "path": "src/ui/components/OrbitalContextBar.tsx",
+      "content_sha256": "f5a36efa6e3befeb76b576b4847016fb37f9b1dbaf80d629b90e4c9a6ba0a13a",
+      "cases": [
+        "tests/graph/routeIdentity.test.ts::Pulse orientation is editorial and does not invent a focused subject"
+      ]
+    },
+    {
+      "path": "src/ui/components/RecordPublishedText.tsx",
+      "content_sha256": "cfc37ab09f9ae63987f24309593d891197f190077064a67b073afd76317605bf",
+      "cases": [
+        "tests/graph/destinationRendering.test.ts::RecordPublishedText preserves actual SP 800-171 wording in readable paragraphs with assignments"
+      ]
+    },
+    {
+      "path": "src/ui/components/ToolRegistryDetail.tsx",
+      "content_sha256": "364536cd101c9bbb9ed16a3d9f52071fccc653e89e85ca3fc6cd8fd5ae5e480a",
+      "cases": [
+        "tests/graph/destinationRendering.test.ts::ToolRegistryDetail keeps historical and restricted tool provenance separate from verified claims"
+      ]
+    },
+    {
+      "path": "src/ui/components/TopNav.tsx",
+      "content_sha256": "98d8d8cfed3cf2766a3311a8244896ec0790eb875c0c66280eac7f2ce8b0d9d2",
+      "cases": [
+        "tests/graph/destinationRendering.test.ts::TopNav provides all six destination links and one current page without opening saved-record UI"
+      ]
+    },
+    {
+      "path": "src/ui/lib/compareExport.ts",
+      "content_sha256": "530f866bd6b11f667c0d4dfd0a9b308c9efc0f7d0b022674a6b48abadb247f90",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_comparison_requires_validated_inventory_and_keeps_unmapped_records"
+      ]
+    },
+    {
+      "path": "src/ui/lib/compareInventory.ts",
+      "content_sha256": "116a484e81cd168633e05e082d6cebd33eeead8a05336de9eaf02a429cbb4122",
+      "cases": [
+        "tests/graph/compareInventory.test.ts::retains mapped rows and includes admitted requirements without references"
+      ]
+    },
+    {
+      "path": "src/ui/lib/hashRoutes.ts",
+      "content_sha256": "e3ccfc46bc8360a64568fd4cdb4e74198b713009953e4702a37348424a0565fa",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_routes_preserve_scope_and_human_control_of_arrival"
+      ]
+    },
+    {
+      "path": "src/ui/lib/navigation.ts",
+      "content_sha256": "cac53bfa6fb6b1d03441be577830e8dfaab9a7ef555615b208ed347577f4b5c4",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_routes_preserve_scope_and_human_control_of_arrival"
+      ]
+    },
+    {
+      "path": "src/ui/lib/navigationState.ts",
+      "content_sha256": "3f7dd899b611ff32d3c754fe981043852e030ebea6b2aceec4f910bf52267cce",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_routes_preserve_scope_and_human_control_of_arrival"
+      ]
+    },
+    {
+      "path": "src/ui/lib/routeIdentity.ts",
+      "content_sha256": "fdfaa2401e0e4e3a5c09b0f5376e90653a5b479f26254a35f022ef50c736ec26",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_routes_preserve_scope_and_human_control_of_arrival"
+      ]
+    },
+    {
+      "path": "src/ui/lib/routeOrientation.ts",
+      "content_sha256": "3bba2f1a9cd8a425d34fd7459233527a6ca92e95da631fea5dc416845f40e728",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_routes_preserve_scope_and_human_control_of_arrival"
+      ]
+    },
+    {
+      "path": "src/ui/lib/runtimeLoader.ts",
+      "content_sha256": "e903b35401498874d79ea99876370ac4e16160ec41713899edfdd15f91e0fb54",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_comparison_requires_validated_inventory_and_keeps_unmapped_records"
+      ]
+    },
+    {
+      "path": "src/ui/lib/viewState.ts",
+      "content_sha256": "e9913cbbe50675b27f503de7d1307e8de4c0d4f7f5b04496efcedfe22ef20687",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_routes_preserve_scope_and_human_control_of_arrival"
+      ]
+    },
+    {
+      "path": "src/ui/pages/CommonsDetailPage.tsx",
+      "content_sha256": "ae7d32d7948044e6bbcf5b3118cff88f99e4ff5c36bb2f97ca0d649b81c2c5d1",
+      "cases": [
+        "tests/graph/destinationRendering.test.ts::CommonsDetailPage resolves registry-only tools and preserves the Resources return query"
+      ]
+    },
+    {
+      "path": "src/ui/pages/ComparePage.tsx",
+      "content_sha256": "b56635834d2b6e92924628940960455915339c977cd13552af6d5ded76f946ad",
+      "cases": [
+        "tests/graph/destinationRendering.test.ts::ComparePage renders supported default-pair controls without reporting false zeros while data loads"
+      ]
+    },
+    {
+      "path": "src/ui/pages/ExplorePage.tsx",
+      "content_sha256": "3e60f6455149f950e8ba96c589c3ba654eab707d910b0bcb8d533e9356e4d874",
+      "cases": [
+        "tests/graph/destinationRendering.test.ts::ExplorePage renders a direct complete publication directory and one page search"
+      ]
+    },
+    {
+      "path": "src/ui/pages/HomePage.tsx",
+      "content_sha256": "a3e5f985e0cbfe6a7705b74269f70138e7e104a18855fe2af8d9a999b7c09b41",
+      "cases": [
+        "tests/graph/destinationRendering.test.ts::HomePage renders the actual Atlas geography with native discovery links and a search form"
+      ]
+    },
+    {
+      "path": "src/ui/pages/PulsePage.tsx",
+      "content_sha256": "6135f39dc9c9b48863df3f570d2b4da2d6b5ab47f81f0a831779bab64880b0f9",
+      "cases": [
+        "tests/graph/pulseRendering.test.ts::PulseBriefingView renders actual publisher posting dates and useful links without processing counts"
+      ]
+    },
+    {
+      "path": "src/ui/pages/SourcesPage.tsx",
+      "content_sha256": "2c2e9a415e048921163c5c446da207ed12729cba5ec080a7cda14ac597e53266",
+      "cases": [
+        "tests/graph/destinationRendering.test.ts::SourcesPage renders the actual SP 800-53 publication identity in its register"
+      ]
+    },
+    {
+      "path": "styles/category-buttons.css",
+      "content_sha256": "b4b9bba88b282582a72609851894427ccf5b86c15cf9ef6375aac07dd83e7bf1",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_styles_keep_shared_targets_and_orbital_type_without_white_reading_panels"
+      ]
+    },
+    {
+      "path": "styles/compare.css",
+      "content_sha256": "66c3577c624affb3ba06fbdbebb5b9cfcf15084e98812ca86a318b50e2524f5a",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_styles_keep_shared_targets_and_orbital_type_without_white_reading_panels"
+      ]
+    },
+    {
+      "path": "styles/home-entry.css",
+      "content_sha256": "fa88ac001fe9b713016c3bc48c094e17280e2c957d07e7aa8a1195d098df9663",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_styles_keep_shared_targets_and_orbital_type_without_white_reading_panels"
+      ]
+    },
+    {
+      "path": "styles/library-entrance.css",
+      "content_sha256": "f8273c42e64d8d2645b3c7636165a993f80770c275c556ed323f3eac6f408596",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_styles_keep_shared_targets_and_orbital_type_without_white_reading_panels"
+      ]
+    },
+    {
+      "path": "styles/orbital.css",
+      "content_sha256": "4603f7ec1b525bdfce31a4b3289168a60e5c5352927ddacad0fa9357b1bbd60b",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_styles_keep_shared_targets_and_orbital_type_without_white_reading_panels"
+      ]
+    },
+    {
+      "path": "styles/pulse.css",
+      "content_sha256": "8b206ca4848bdc26a9becfe240a9879d24bf0e033143f32ab055866f73ce764b",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_styles_keep_shared_targets_and_orbital_type_without_white_reading_panels"
+      ]
+    },
+    {
+      "path": "vite.config.ts",
+      "content_sha256": "da9ed28798eedabeccc04549242ce35069d42d5e4796230e6a5ac603798ca7b6",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_static_entrypoints_keep_native_routes_and_shared_facts"
+      ]
+    },
+    {
+      "path": "src/ui/components/WorkspaceTemplate.tsx",
+      "content_sha256": "322896c5ea07f5ebf95d3eccb7f32538afd8fb6cf88c28c7e0743fb9e69adb69",
+      "cases": [
+        "tests/graph/destinationRendering.test.ts::WorkspaceTemplate renders one shared Library heading and keeps the search query and results accessible"
       ]
     }
   ],
   "integrations": [
     {
       "path": "src/ui/pages/CommonsPage.tsx",
-      "content_sha256": "a59891e04198aa91113ef14c51379510715ab3ee97ce526005f2d4c5c6969183",
+      "content_sha256": "54048c3b4bfa732a902fe95f4dea27d14feae8a00be6546fd11bd057d7d54d77",
       "comparison": {
         "direct_read": {
           "status": "ok",
-          "summary": "The curated Resources dataset contains Viewer and SCAP summaries and the directory already has their searchable records."
+          "summary": "Read the current repository inputs and the existing route/producer contract for src/ui/pages/CommonsPage.tsx. The chosen mechanism uses the same admitted local data and native route APIs. This is source inspection, not a claim that candidate runtime verification passed."
         },
         "direct_call": {
-          "status": "unavailable",
-          "summary": "There is no external API for local comparison selection or keyboard focus."
+          "status": "not_run",
+          "summary": "The named component, source and browser cases are wired into the existing GitHub-hosted checks; candidate execution is pending."
         },
         "ui": {
-          "status": "ok",
-          "summary": "On production ae08cda80, selecting Viewer and SCAP displayed both entries with an incorrect request to select two. The browser cases exercise the correction."
+          "status": "not_run",
+          "summary": "The candidate built-in browser walkthrough follows its hosted build. Prior production or prototype screenshots are not proof of this candidate."
         }
       },
       "choice": {
         "method": "direct_read",
-        "reason": "Reuse the directory records already loaded for selection and purpose. No new external request or access."
+        "reason": "Reuse the existing pipeline and route mechanism. No new external service, ingestion job, data authority or permission is introduced."
       }
     },
     {
       "path": "package.json",
-      "content_sha256": "ad3593f4384a8740250abf9c5b01e0f84d8904aa7190ef3973d13f43a44d1551",
+      "content_sha256": "1f8fe237a82888535db68cc2613cf2ef32afc7a11b51cc209d4097a7eeed2dea",
       "comparison": {
         "direct_read": {
           "status": "ok",
-          "summary": "The two package scripts explicitly select test files and the hosted workflow invokes those scripts."
+          "summary": "Read the current repository inputs and the existing route/producer contract for package.json. The chosen mechanism uses the same admitted local data and native route APIs. This is source inspection, not a claim that candidate runtime verification passed."
         },
         "direct_call": {
-          "status": "unavailable",
-          "summary": "The existing workflow has no input to add named tests to the two standard jobs."
+          "status": "not_run",
+          "summary": "The named component, source and browser cases are wired into the existing GitHub-hosted checks; candidate execution is pending."
         },
         "ui": {
-          "status": "unavailable",
-          "summary": "Manual browser inspection cannot add regression coverage to future commits."
+          "status": "not_run",
+          "summary": "The candidate built-in browser walkthrough follows its hosted build. Prior production or prototype screenshots are not proof of this candidate."
         }
       },
       "choice": {
         "method": "direct_read",
-        "reason": "Use the existing package script test lists, with no dependency or workflow permission changes."
+        "reason": "Reuse the existing pipeline and route mechanism. No new external service, ingestion job, data authority or permission is introduced."
+      }
+    },
+    {
+      "path": "src/index.html",
+      "content_sha256": "87991f93299779ceae586f7bf2cb75d70235fbf97f483a95f002f2c9b316fe71",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the current repository inputs and the existing route/producer contract for src/index.html. The chosen mechanism uses the same admitted local data and native route APIs. This is source inspection, not a claim that candidate runtime verification passed."
+        },
+        "direct_call": {
+          "status": "not_run",
+          "summary": "The named component, source and browser cases are wired into the existing GitHub-hosted checks; candidate execution is pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "The candidate built-in browser walkthrough follows its hosted build. Prior production or prototype screenshots are not proof of this candidate."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Reuse the existing pipeline and route mechanism. No new external service, ingestion job, data authority or permission is introduced."
+      }
+    },
+    {
+      "path": "src/ui/lib/runtimeLoader.ts",
+      "content_sha256": "e903b35401498874d79ea99876370ac4e16160ec41713899edfdd15f91e0fb54",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the current repository inputs and the existing route/producer contract for src/ui/lib/runtimeLoader.ts. The chosen mechanism uses the same admitted local data and native route APIs. This is source inspection, not a claim that candidate runtime verification passed."
+        },
+        "direct_call": {
+          "status": "not_run",
+          "summary": "The named component, source and browser cases are wired into the existing GitHub-hosted checks; candidate execution is pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "The candidate built-in browser walkthrough follows its hosted build. Prior production or prototype screenshots are not proof of this candidate."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Reuse the existing pipeline and route mechanism. No new external service, ingestion job, data authority or permission is introduced."
+      }
+    },
+    {
+      "path": "src/ui/pages/CommonsDetailPage.tsx",
+      "content_sha256": "ae7d32d7948044e6bbcf5b3118cff88f99e4ff5c36bb2f97ca0d649b81c2c5d1",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the current repository inputs and the existing route/producer contract for src/ui/pages/CommonsDetailPage.tsx. The chosen mechanism uses the same admitted local data and native route APIs. This is source inspection, not a claim that candidate runtime verification passed."
+        },
+        "direct_call": {
+          "status": "not_run",
+          "summary": "The named component, source and browser cases are wired into the existing GitHub-hosted checks; candidate execution is pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "The candidate built-in browser walkthrough follows its hosted build. Prior production or prototype screenshots are not proof of this candidate."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Reuse the existing pipeline and route mechanism. No new external service, ingestion job, data authority or permission is introduced."
+      }
+    },
+    {
+      "path": "src/ui/pages/PulsePage.tsx",
+      "content_sha256": "6135f39dc9c9b48863df3f570d2b4da2d6b5ab47f81f0a831779bab64880b0f9",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the current repository inputs and the existing route/producer contract for src/ui/pages/PulsePage.tsx. The chosen mechanism uses the same admitted local data and native route APIs. This is source inspection, not a claim that candidate runtime verification passed."
+        },
+        "direct_call": {
+          "status": "not_run",
+          "summary": "The named component, source and browser cases are wired into the existing GitHub-hosted checks; candidate execution is pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "The candidate built-in browser walkthrough follows its hosted build. Prior production or prototype screenshots are not proof of this candidate."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Reuse the existing pipeline and route mechanism. No new external service, ingestion job, data authority or permission is introduced."
       }
     }
   ]

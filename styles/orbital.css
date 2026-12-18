@@ -1418,3 +1418,19 @@ details > summary {
     min-width: 42rem;
   }
 }
+
+/* Six direct destinations share the same header on every screen. */
+.site-header .primary-nav > a { min-height: 44px; }
+@media (max-width: 880px) {
+  .site-header { grid-template-columns: auto minmax(0,1fr) auto auto; gap: 4px; padding-inline: 12px; }
+  .site-header .sidebar-toggle { grid-column: 1; grid-row: 1; }
+  .site-header .brand { grid-column: 2; grid-row: 1; min-width: 0; }
+  .site-header .global-search { grid-column: 3; grid-row: 1; }
+  .site-header .navigation-menu-toggle { grid-column: 4; grid-row: 1; }
+  .site-header .global-query { display: none; }
+  .site-header .header-search-trigger { display: inline-flex; min-width: 44px; min-height: 44px; }
+  .site-header .primary-nav { display: flex; grid-column: 1 / -1; grid-row: 2; width: 100%; justify-content: space-between; gap: 0; min-width: 0; }
+  .site-header .primary-nav > a { padding-inline: 3px; min-width: 44px; font-size: .75rem; justify-content: center; }
+}
+
+.site-header[data-static-header]:is([data-view="home"],[data-view="search"]) .global-search input { display:none; }

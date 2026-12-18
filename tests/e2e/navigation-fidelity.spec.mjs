@@ -227,3 +227,20 @@ test('Atlas landing renders the territory sheet from its own small index, not th
   await expect(page.locator('.react-flow')).toHaveCount(0);
   expect(requests.some((url) => /RelationshipGraph-|atlas-network|atlas-spine|atlas-research\//.test(url))).toBe(false);
 });
+
+test('Back restores a scrolled Library directory anchor', async ({ page }) => {
+  await gotoApp(page, '/#/library');
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  const link = page.locator('main a[href*="nist-800-171"]').first();
+  await link.scrollIntoViewIfNeeded();
+  await link.focus();
+  const before = await page.evaluate(() => window.scrollY);
+  await link.press('Enter');
+  await waitForAppReady(page);
+  await page.goBack();
+  await waitForAppReady(page);
+  await expect(link).toBeFocused();
+  await expect(link).toBeInViewport();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeCloseTo(before, -1);
+});

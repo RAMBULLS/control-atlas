@@ -16,6 +16,9 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 const INPUTS = [
   "data/source-change-log.json",
+  "data/disa-artifact-manifest.json",
+  "data/stig-rules.json",
+  "data/srg-requirements.json",
   "data/source-baselines.json",
   PRESENTATION_PATH,
   "data/source-registry.json",
@@ -34,8 +37,17 @@ export function buildPulseArtifact(root = ROOT, { head = process.env.CONTROL_ATL
   const presentation = json(PRESENTATION_PATH);
   // Shipping facts come from the Git history of the commit being built, never from the presentation file.
   const history = readProductHistory(root, { head, tags: (presentation?.releases || []).map((entry) => entry.tag) });
+  const benchmarks = [...new Map([
+    ...['stig', 'srg'].flatMap(kind => (json(kind === 'stig' ? "data/stig-rules.json" : "data/srg-requirements.json")?.records || [])
+      .filter(record => record.metadata?.benchmark_title && record.metadata?.current_snapshot_presence !== false)
+      .map(record => [`${kind}|${record.metadata.benchmark_id}|${record.source?.version}`, {
+        kind, title: record.metadata.benchmark_title, locator: record.source?.locator || '', version: record.source?.version,
+      }])),
+  ]).values()];
   const pulse = buildPulse({
     changeLog: json("data/source-change-log.json"),
+    disaManifest: json("data/disa-artifact-manifest.json"),
+    benchmarks,
     baselines: json("data/source-baselines.json"),
     presentation,
     history,
@@ -49,7 +61,7 @@ export function buildPulseArtifact(root = ROOT, { head = process.env.CONTROL_ATL
     },
     inputs: Object.fromEntries([...bytes].map(([path, value]) => [path, `sha256:${createHash("sha256").update(value).digest("hex")}`])),
   });
-  for (const event of pulse.events) {
+  for (const event of [...pulse.events, ...pulse.briefing]) {
     event.destination.href = serializeHashUrl(normalizeViewState(event.destination.view, event.destination.patch));
   }
   return pulse;

@@ -1,0 +1,170 @@
+"""Structural contracts for side-effect entrypoints, paired with rendered/browser tests.
+
+These checks inspect the real integration surfaces. They do not claim browser,
+layout, source availability, or publisher-content verification.
+"""
+import json
+import re
+import unittest
+from html.parser import HTMLParser
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+def source(path):
+    return (ROOT / path).read_text(encoding="utf-8")
+
+class PrimaryLinks(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.inside = False
+        self.links = []
+    def handle_starttag(self, tag, attributes):
+        fields = dict(attributes)
+        if tag == "nav" and fields.get("aria-label") == "Primary navigation":
+            self.inside = True
+        if self.inside and tag == "a":
+            self.links.append(fields.get("href"))
+    def handle_endtag(self, tag):
+        if tag == "nav":
+            self.inside = False
+
+class SprintEntrypoints(unittest.TestCase):
+    def test_static_entrypoints_keep_native_routes_and_shared_facts(self):
+        html = source("src/index.html")
+        links = PrimaryLinks()
+        links.feed(html)
+        self.assertEqual(links.links, ["#/", "#/atlas", "#/library", "#/compare", "#/resources", "#/pulse"])
+        self.assertNotIn('popovertarget="initial-kit"', html)
+        self.assertIn('data-static-route-summary', html)
+        bootstrap = source("src/main.tsx")
+        self.assertIn("../styles/home-entry.css", bootstrap)
+        self.assertIn("staticRoutePersistent", bootstrap)
+        shell = source("src/public/progressive-shell.js")
+        self.assertIn("sharedCopy(\"pulse\")", shell)
+        self.assertIn("aria-pressed", shell)
+        self.assertIn("data-home-reset", shell)
+        self.assertNotIn("window.location.hash = '/atlas?atlasLimb='", shell)
+        build = source("vite.config.ts")
+        self.assertIn("homeSurface.pulse.changes", build)
+        self.assertIn("change.download.href", build)
+        self.assertIn("JSON.stringify(homeSurface)", build)
+        self.assertIn("data/resource-ecosystem-disposition.json", build)
+
+    def test_routes_preserve_scope_and_human_control_of_arrival(self):
+        app = source("src/ui/App.tsx")
+        self.assertLess(app.index("saveScrollPosition();"), app.index("window.history.pushState("))
+        self.assertIn('if (changesWorkspace) scrollToTop();', app)
+        self.assertIn('if (event.type === "popstate")', app)
+        self.assertIn("beginRouteRestoration();", app)
+        self.assertIn('if (readyState !== "true") return;', app)
+        orientation = source("src/ui/lib/routeOrientation.ts")
+        self.assertIn('element.focus({ preventScroll: true })', orientation)
+        self.assertIn("restorationInterrupted", orientation)
+        self.assertIn('"wheel", "touchstart", "pointerdown", "keydown"', orientation)
+        self.assertIn('active.matches("[data-route-return-focus][id]")', orientation)
+        self.assertIn('getAttribute("href") === target.href', orientation)
+        state = source("src/ui/lib/viewState.ts")
+        self.assertIn('libraryCollection(incoming.collection || "")', state)
+        self.assertIn('setIfValue(params, "collection", state.collection)', state)
+        self.assertIn('setIfValue(params, "q", state.query)', state)
+        self.assertIn('referencePresence', state)
+        hashes = source("src/ui/lib/hashRoutes.ts")
+        self.assertIn('"/pulse": "pulse"', hashes)
+        identity = source("src/ui/lib/routeIdentity.ts")
+        self.assertIn('new Set(["category", "event"])', identity)
+        navigation = source("src/ui/lib/navigation.ts")
+        self.assertIn('view: "pulse"', navigation)
+        self.assertIn('view: "commons"', navigation)
+        readiness = source("src/ui/lib/navigationState.ts")
+        self.assertIn('view === "pulse"', readiness)
+
+    def test_reader_news_uses_existing_admitted_evidence_not_processing_counts(self):
+        producer = source("scripts/build-pulse-artifact.mjs")
+        self.assertIn('"data/disa-artifact-manifest.json"', producer)
+        self.assertIn("benchmarks,", producer)
+        self.assertIn("[...pulse.events, ...pulse.briefing]", producer)
+        news = source("scripts/lib/pulse.mjs")
+        self.assertIn("publisher_upload_date", news)
+        self.assertIn("accepted_filename_coverage", news)
+        self.assertIn("row.disposition !== 'active_manual_candidate'", news)
+        self.assertIn("current_snapshot_presence", producer)
+        self.assertIn("briefing: pulseBriefing(events, disaManifest, benchmarks)", news)
+        home = source("src/shared/home-surface-build.ts")
+        self.assertIn("pulse.briefing ?? pulse.events", home)
+        self.assertIn("event.download", home)
+        model = source("src/shared/home-surface.ts")
+        self.assertIn("download?:", model)
+        checks = source("scripts/verify-source-truth.mjs")
+        self.assertEqual(checks.count("checkedAt: sourceCheckedAt("), 4)
+        self.assertNotRegex(checks, r"checkedAt: (?:source|publication|artifact)\.retrieved_at")
+
+    def test_resource_membership_does_not_promote_registry_claims(self):
+        index = source("scripts/build-commons-index.mjs")
+        self.assertIn("mergeResourceMembership(dataset.resources, toolRegistry)", index)
+        self.assertIn("membershipAudit: membership.audit", index)
+        detail = source("src/ui/pages/CommonsDetailPage.tsx")
+        self.assertIn('entry.membershipKind === "tool_registry_projection"', detail)
+        self.assertIn("<ToolRegistryDetail", detail)
+        directory = source("src/ui/pages/CommonsPage.tsx")
+        self.assertIn("toolRegistry.statusLabel", directory)
+        self.assertIn("resource.publicAccessNotes", directory)
+        self.assertIn('label="Resource categories"', directory)
+
+    def test_comparison_requires_validated_inventory_and_keeps_unmapped_records(self):
+        loader = source("src/ui/lib/runtimeLoader.ts")
+        self.assertIn("loadInventories([state.source])", loader)
+        self.assertIn("Invalid content inventory", loader)
+        self.assertIn('Invalid comparison artifact path', loader)
+        export = source("src/ui/lib/compareExport.ts")
+        self.assertIn("if (!row.targets?.length)", export)
+        self.assertIn("No documented reference in this crosswalk", export)
+        page = source("src/ui/pages/ComparePage.tsx")
+        self.assertIn('summary={SITE_COPY.routes.compare.purpose}', page)
+        self.assertIn("completeCompareInventory", page)
+        self.assertIn('referencePresence: "all"', page)
+        self.assertIn('targets.includes(state.target) ? state.target : ""', page)
+        self.assertNotIn('setResultQuery', page)
+
+    def test_main_destinations_consume_shared_copy_and_keep_search_on_the_page(self):
+        copy = source("src/shared/site-copy.mjs")
+        self.assertRegex(copy, r'resources: Object.freeze\(\{\s*title: "Resources",\s*purpose:\s*"Find tools, official sites and practitioner communities\."')
+        self.assertRegex(copy, r'sources: Object.freeze\(\{\s*title: "Sources",\s*purpose:\s*"Browse the original publications and source files\."')
+        library = source("src/ui/pages/ExplorePage.tsx")
+        self.assertIn("libraryEntranceDocuments(bundle.runtime.dataset.librarySearch)", library)
+        self.assertIn("state.collection", library)
+        self.assertNotIn("requestAnimationFrame", library[library.index("onSearch={() => {"):library.index("onSortChange=")])
+        register = source("src/ui/pages/SourcesPage.tsx")
+        self.assertIn("summary={SITE_COPY.routes.sources.purpose}", register)
+        self.assertNotIn('eyebrow={eyebrow}', register)
+        atlas = source("src/ui/pages/AtlasTerritoryPage.tsx")
+        self.assertIn("summary={SITE_COPY.routes.atlas.purpose}", atlas)
+        workspace = source("src/ui/components/WorkspaceTemplate.tsx")
+        self.assertNotIn("createPortal", workspace)
+        self.assertIn('value={props.queryDraft}', workspace)
+        context = source("src/ui/components/OrbitalContextBar.tsx")
+        self.assertIn('case "pulse":', context)
+
+    def test_running_suites_include_actual_rendering_and_source_contracts(self):
+        scripts = json.loads(source("package.json"))["scripts"]
+        self.assertIn("test_sprint_entrypoints.py", scripts["test:data"])
+        self.assertIn("tests/graph/destinationRendering.test.ts", scripts["test:graph"])
+        self.assertIn("tests/graph/pulseRendering.test.ts", scripts["test:graph"])
+        self.assertIn("tests/graph/compareInventory.test.ts", scripts["test:graph"])
+        self.assertIn("tests/e2e/destination-headers.spec.mjs", scripts["test:e2e:smoke"])
+        self.assertIn("tests/e2e/library-entrance.spec.mjs", scripts["test:e2e:smoke"])
+        self.assertNotIn("||", scripts["test:graph"])
+
+    def test_styles_keep_shared_targets_and_orbital_type_without_white_reading_panels(self):
+        paths = ("styles/category-buttons.css", "styles/home-entry.css", "styles/library-entrance.css", "styles/pulse.css", "styles/compare.css", "styles/orbital.css")
+        styles = {path: source(path) for path in paths}
+        self.assertRegex(styles["styles/category-buttons.css"], r"min-height:\s*44px")
+        self.assertIn("aria-current=page", styles["styles/category-buttons.css"])
+        self.assertIn("prefers-reduced-motion", styles["styles/library-entrance.css"])
+        self.assertIn("--ca-font-display", styles["styles/home-entry.css"])
+        self.assertNotIn("#ffffff", styles["styles/pulse.css"].lower())
+        self.assertIn("primary-nav", styles["styles/orbital.css"])
+        self.assertIn('grid-template-columns:repeat(2,minmax(0,1fr))', styles["styles/compare.css"])
+
+if __name__ == "__main__":
+    unittest.main()

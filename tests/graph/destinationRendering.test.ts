@@ -1,0 +1,287 @@
+import { ExplorePage } from "../../src/ui/pages/ExplorePage";
+import assert from "node:assert/strict";
+import test from "node:test";
+import { readFileSync } from "node:fs";
+import React from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { parse } from "node-html-parser";
+import { CommonsPage } from "../../src/ui/pages/CommonsPage";
+import { CommonsDetailPage } from "../../src/ui/pages/CommonsDetailPage";
+import { SourcesPage } from "../../src/ui/pages/SourcesPage";
+import { ComparePage } from "../../src/ui/pages/ComparePage";
+import { AtlasTerritoryPage } from "../../src/ui/pages/AtlasTerritoryPage";
+import { createFederalGraphRuntime } from "../../src/app/runtime.mjs";
+import { HomePage } from "../../src/ui/pages/HomePage";
+import { CategoryButtons } from "../../src/ui/components/CategoryButtons";
+import { LibraryEntrance } from "../../src/ui/components/LibraryEntrance";
+import { ToolRegistryDetail } from "../../src/ui/components/ToolRegistryDetail";
+import { RecordPublishedText } from "../../src/ui/components/RecordPublishedText";
+import { TopNav } from "../../src/ui/components/TopNav";
+import { WorkspaceTemplate } from "../../src/ui/components/WorkspaceTemplate";
+import { HOME_SURFACE } from "../../src/shared/home-surface";
+import { JOURNEYS } from "../../src/ui/lib/atlasJourneys";
+import { homeMap } from "../../src/shared/home-surface-build";
+import { normalizeViewState } from "../../src/ui/lib/viewState";
+import { mergeResourceMembership } from "../../src/shared/resource-membership.mjs";
+
+const read = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
+const render = (element: React.ReactElement) => parse(renderToStaticMarkup(element));
+const navigate = () => {};
+const registry = read("../../data/compliance-tool-registry.json");
+const dataset = read("../../data/commons-resource-dataset.json");
+const geometry = read("../../data/curated/atlas-territory-geography.json");
+
+test("HomePage renders the actual Atlas geography with native discovery links and a search form", () => {
+  const previous = { ...HOME_SURFACE };
+  try {
+    const tokens = Object.fromEntries(geometry.territories.map((area: any) => [area.id, "--ca-area-" + area.key]));
+    Object.assign(HOME_SURFACE, { map: homeMap(geometry, tokens),
+      topics: JOURNEYS.map(topic => ({ ...topic, href: `#/atlas?atlasJourney=${topic.id}` })),
+      topicsHint: "", pulse: { changes: [], recent: null } });
+    const root = render(React.createElement(HomePage, { onNavigate: navigate, onOpenSearch: navigate }));
+    assert.equal(root.querySelectorAll("h1").length, 1);
+    assert.equal(root.querySelectorAll('svg[aria-label="Atlas topics"] g[role="button"]').length, geometry.territories.length);
+    assert.ok(root.querySelector('form[role="search"] input[type="search"][name="query"]'));
+    assert.ok(root.querySelector('form[role="search"] button[type="submit"]'));
+    assert.ok(root.querySelector('a[href="#/library?q=AC-2"]'));
+    assert.ok(root.querySelector('a[href="#/library?q=MySQL"]'));
+    assert.ok(root.querySelector('a[href="#/resources?q=STIG"]'));
+    assert.ok(root.querySelector('a[href="#/pulse"]'));
+    assert.equal(root.querySelectorAll(".home-topic-list a[data-route-return-focus]").length, JOURNEYS.length);
+  } finally { Object.assign(HOME_SURFACE, previous); }
+});
+
+test("CategoryButtons preserves a Library query while making the selected collection a native link", () => {
+  const root = render(React.createElement(CategoryButtons, { label: "Library categories", selected: "controls", onNavigate: navigate,
+    items: [{ value: "", label: "All", view: "search", patch: { query: "AC-2", collection: "" }, id: "test-library-all" },
+      { value: "controls", label: "Controls", view: "search", patch: { query: "AC-2", collection: "controls" }, id: "test-library-controls" }] }));
+  const selected = root.querySelector('#test-library-controls')!;
+  const params = new URLSearchParams(selected.getAttribute("href")!.split("?")[1]);
+  assert.equal(selected.tagName, "A");
+  assert.equal(selected.getAttribute("aria-current"), "page");
+  assert.equal(params.get("q"), "AC-2");
+  assert.equal(params.get("collection"), "controls");
+  assert.ok(selected.hasAttribute("data-route-return-focus"));
+  assert.equal(root.querySelector('#test-library-all')!.getAttribute("aria-current"), undefined);
+});
+
+test("CategoryButtons keeps AC-2 control and assessment procedure destinations distinct", () => {
+  const root = render(React.createElement(CategoryButtons, { label: "Namesake requirements", selected: "", onNavigate: navigate,
+    items: [{ value: "control", label: "AC-2 control", view: "library-detail", patch: { node: "nist-800-53:AC-2" } },
+      { value: "procedure", label: "AC-2 assessment procedure", view: "library-detail", patch: { node: "nist-800-53a:AC-2" } }] }));
+  const links = root.querySelectorAll("a");
+  assert.deepEqual(links.map(link => link.getAttribute("href")), ["#/record/nist-800-53/AC-2", "#/record/nist-800-53a/AC-2"]);
+  assert.match(links[1].textContent, /assessment procedure/);
+  assert.notEqual(links[0].getAttribute("href"), links[1].getAttribute("href"));
+});
+
+test("LibraryEntrance renders grouped publications and truthful direct destinations without a browser canvas", () => {
+  const ids = ["disa-stig", "disa-srg", "nist-800-53", "nist-800-53a", "csf-2"];
+  const catalogs = ids.map(id => ({ id, name: geometry.presentation[id].alias }));
+  const root = render(React.createElement(LibraryEntrance, { catalogs, projection: { terms: [] }, category: "", hidden: false,
+    state: normalizeViewState("search", {}) as any, references: [], onNavigate: navigate }));
+  const directory = root.querySelector('nav[aria-label="Publications"]')!;
+  assert.ok(directory);
+  for (const id of ids) {
+    const link = directory.querySelector(`[data-publication-card="${id}"]`)!;
+    assert.ok(link, id);
+    assert.equal(link.tagName, "A");
+    assert.equal(link.getAttribute("href"), "#/library/publication/" + id);
+    assert.ok(link.hasAttribute("data-route-return-focus"));
+  }
+  assert.match(directory.textContent, /Configuration guidance/);
+  assert.match(directory.textContent, /Assessment & baselines/);
+  assert.equal(directory.querySelectorAll(".library-publication-cover").length, 3);
+  assert.equal(root.querySelectorAll(".library-star").length, 0);
+});
+
+test("ToolRegistryDetail keeps historical and restricted tool provenance separate from verified claims", () => {
+  const { additions } = mergeResourceMembership(dataset.resources, registry);
+  assert.equal(additions.length, 4);
+  for (const resource of additions) {
+    const root = render(React.createElement(ToolRegistryDetail, { resource,
+      state: normalizeViewState("commons-detail", { id: resource.id, query: "STIG", collection: "tools" }) as any, onNavigate: navigate }));
+    assert.equal(root.querySelector("h1")!.textContent, resource.name);
+    assert.ok(root.querySelectorAll("a").some(link => link.getAttribute("href") === resource.canonicalUrl));
+    assert.match(root.textContent, /Tool information retrieved/);
+    assert.equal(root.querySelector("time")!.getAttribute("datetime"), resource.toolRegistry.retrievedOn);
+    assert.ok(root.textContent.includes(resource.toolRegistry.statusLabel));
+    assert.doesNotMatch(root.textContent, /Last checked|Verified on|Verification passed/);
+    const back = root.querySelectorAll("a").find(link => link.textContent === "Back to Resources")!;
+    assert.equal(new URLSearchParams(back.getAttribute("href")!.split("?")[1]).get("q"), "STIG");
+    assert.ok(!Object.hasOwn(resource, "lastCheckedAt"));
+  }
+});
+
+test("RecordPublishedText preserves actual SP 800-171 wording in readable paragraphs with assignments", () => {
+  const publication = read("../../data/requirements-800-171.json");
+  const record = publication.records.find((item: any) => item.id === "3.1.1");
+  assert.ok(record);
+  const root = render(React.createElement(RecordPublishedText, { sections: [{ field: "description", heading: "Requirement", kind: "text" }],
+    metadata: { description: record.description }, claimOrigin: "publisher" }));
+  const paragraphs = root.querySelectorAll('[data-source-field="description"] .source-text-blocks p');
+  assert.ok(paragraphs.length > 1);
+  assert.equal(paragraphs.map(item => item.textContent).join(" ").replace(/\s+/g, " "), record.description.replace(/\s+/g, " "));
+  assert.equal(root.querySelector('[data-claim-origin="publisher"]')!.getAttribute("data-source-text"), "published");
+  assert.match(root.textContent, /\[Assignment: time period\]/);
+  assert.equal(root.querySelectorAll("h2").length, 1);
+});
+
+test("TopNav provides all six destination links and one current page without opening saved-record UI", () => {
+  const root = render(React.createElement(TopNav, { viewState: normalizeViewState("search", {}), onNavigate: navigate, onOpenSearch: navigate }));
+  const links = root.querySelectorAll('nav[aria-label="Primary navigation"] a');
+  for (const title of ["Home", "Atlas", "Library", "Compare", "Resources", "Pulse"]) assert.ok(links.some(link => link.textContent === title), title);
+  const selected = links.filter(link => link.getAttribute("aria-current") === "page");
+  assert.equal(selected.length, 1);
+  assert.equal(selected[0].textContent, "Library");
+  assert.ok(links.every(link => link.getAttribute("href")?.startsWith("#/")));
+  assert.equal(root.querySelectorAll('[role="dialog"]').length, 0);
+});
+
+test("WorkspaceTemplate renders one shared Library heading and keeps the search query and results accessible", () => {
+  const root = render(React.createElement(WorkspaceTemplate, { title: "Library", purpose: "Browse publications or search by title, technology or control ID.",
+    queryDraft: "MySQL", resultCountLabel: "Matching requirements", resultsId: "test-library-results", searchLabel: "Search by ID, title or technology",
+    searchPlaceholder: "Search", facetLabel: "Library filters", showResultBar: true, sortLabel: "Sort Library results", sortOptions: [{ label: "Relevance", value: "relevance" }], sortValue: "relevance",
+    onClearQuery: navigate, onQueryDraftChange: navigate, onSearch: navigate, onSortChange: navigate,
+    renderFacets: () => React.createElement("p", null, "Publication filter"), children: React.createElement("p", null, "MySQL requirements") }));
+  assert.equal(root.querySelectorAll("h1").length, 1);
+  assert.equal(root.querySelector("h1")!.textContent, "Library");
+  assert.equal(root.querySelector('form[role="search"] input[type="search"]')!.getAttribute("value"), "MySQL");
+  assert.equal(root.querySelector('#test-library-results')!.getAttribute("tabindex"), "-1");
+  assert.match(root.querySelector('#test-library-results')!.textContent, /MySQL requirements/);
+  assert.ok(root.querySelector('aside[aria-label="Library filters"]'));
+});
+
+
+function sourceBootstrapFixture() {
+  const bootstrap = read("../../data/generated/catalog-bootstrap.json").catalog_bootstrap;
+  const sources = read("../../data/generated/sources.json").sources;
+  const runtime = createFederalGraphRuntime({ catalogs: bootstrap.catalogs, sources, nodes: [], edges: [], evidence: [], findings: [] });
+  return { runtime, catalogSummaries: bootstrap.catalogs, mappingSources: bootstrap.mapping_sources,
+    comparisonPairs: bootstrap.comparison_pairs, graphReady: false, comparisonStatus: "idle" } as any;
+}
+
+test("CommonsPage renders historical tool membership with a native scoped detail destination", () => {
+  const membership = mergeResourceMembership(dataset.resources, registry);
+  const resource = membership.additions.find((item: any) => item.toolRegistry.toolId === "vulnerator");
+  assert.ok(resource);
+  const state = normalizeViewState("commons", { query: "Vulnerator", resourceType: "tool", showAll: "true" });
+  const root = render(React.createElement(CommonsPage, { bundle: { commonsSearchIndex: { documents: membership.resources, collections: dataset.collections } } as any,
+    viewState: state, onNavigate: navigate }));
+  const row = root.querySelector(`[data-resource-id="${resource.id}"]`)!;
+  assert.ok(row);
+  assert.match(row.textContent, /Historical reference/);
+  const link = row.querySelector("a")!;
+  assert.ok(link.getAttribute("href")!.startsWith("#/resources/resource/" + resource.id));
+  const params = new URLSearchParams(link.getAttribute("href")!.split("?")[1]);
+  assert.equal(params.get("q"), "Vulnerator");
+  assert.equal(params.get("resourceType"), "tool");
+  assert.doesNotMatch(row.textContent, /Last checked|Verified on|actively maintained/i);
+});
+
+test("CommonsPage distinguishes a loaded empty search from an invented available resource", () => {
+  const root = render(React.createElement(CommonsPage, { bundle: { commonsDataset: dataset } as any,
+    viewState: normalizeViewState("commons", { query: "__no_matching_resource_983401__", showAll: "true" }), onNavigate: navigate }));
+  assert.match(root.textContent, /No resources match/);
+  assert.equal(root.querySelectorAll("[data-resource-id]").length, 0);
+  assert.ok(root.querySelectorAll("button").some(button => button.textContent === "Clear filters"));
+  assert.equal(root.querySelectorAll("h1").length, 1);
+});
+
+test("CommonsDetailPage resolves registry-only tools and preserves the Resources return query", () => {
+  const membership = mergeResourceMembership(dataset.resources, registry);
+  const resource = membership.additions.find((item: any) => item.toolRegistry.toolId === "disa-evaluate-stig");
+  assert.ok(resource);
+  const root = render(React.createElement(CommonsDetailPage, { bundle: { commonsDataset: dataset,
+    commonsSearchIndex: { documents: membership.resources } } as any,
+    viewState: normalizeViewState("commons-detail", { id: resource.id, query: "Evaluate-STIG" }) as any, onNavigate: navigate }));
+  assert.equal(root.querySelector("h1")!.textContent, resource.name);
+  assert.match(root.textContent, /Restricted access/);
+  assert.match(root.textContent, /Tool information retrieved/);
+  assert.ok(root.querySelectorAll("a").some(link => link.getAttribute("href") === resource.canonicalUrl));
+  const back = root.querySelectorAll("a").find(link => link.textContent === "Back to Resources")!;
+  assert.equal(new URLSearchParams(back.getAttribute("href")!.split("?")[1]).get("q"), "Evaluate-STIG");
+  assert.doesNotMatch(root.textContent, /Last checked|Verified on/);
+});
+
+test("CommonsDetailPage renders an existing Commons source without replacing it with registry claims", () => {
+  const resource = dataset.resources.find((item: any) => item.id === "tool-disa-stig-viewer");
+  assert.ok(resource);
+  const membership = mergeResourceMembership(dataset.resources, registry);
+  const root = render(React.createElement(CommonsDetailPage, { bundle: { commonsDataset: dataset,
+    commonsSearchIndex: { documents: membership.resources } } as any,
+    viewState: normalizeViewState("commons-detail", { id: resource.id }) as any, onNavigate: navigate }));
+  assert.equal(root.querySelector("h1")!.textContent, resource.name);
+  assert.equal(root.querySelector("a.resource-primary-link")!.getAttribute("href"), resource.canonicalUrl);
+  assert.doesNotMatch(root.textContent, /Tool information retrieved/);
+});
+
+test("CommonsDetailPage not-found state does not borrow a different tool or external destination", () => {
+  const root = render(React.createElement(CommonsDetailPage, { bundle: { commonsDataset: dataset,
+    commonsSearchIndex: { documents: [] } } as any,
+    viewState: normalizeViewState("commons-detail", { id: "unknown-resource-983401" }) as any, onNavigate: navigate }));
+  assert.equal(root.querySelector("h1")!.textContent, "Resource not found");
+  assert.match(root.textContent, /unknown-resource-983401/);
+  assert.equal(root.querySelectorAll("a.resource-primary-link").length, 0);
+  assert.doesNotMatch(root.textContent, /Evaluate-STIG|Vulnerator/);
+});
+
+test("SourcesPage filtered-empty register keeps its search and recovery controls", () => {
+  const root = render(React.createElement(SourcesPage, { bundle: sourceBootstrapFixture(),
+    state: normalizeViewState("sources", { query: "__no_matching_publication_983401__" }) as any, onNavigate: navigate }));
+  assert.match(root.textContent, /No publications match these filters/);
+  assert.equal(root.querySelector('input[aria-label="Search publications"]')!.getAttribute("value"), "__no_matching_publication_983401__");
+  assert.ok(root.querySelectorAll("button").some(button => /Clear/.test(button.textContent)));
+});
+
+test("SourcesPage renders the actual SP 800-53 publication identity in its register", () => {
+  const root = render(React.createElement(SourcesPage, { bundle: sourceBootstrapFixture(),
+    state: normalizeViewState("sources", { query: "nist-800-53" }) as any, onNavigate: navigate }));
+  const publication = root.querySelector('[id="source-trigger-nist-800-53"]')!;
+  assert.ok(publication);
+  assert.match(publication.textContent, /800-53/);
+  assert.equal(publication.tagName, "BUTTON");
+  assert.equal(publication.getAttribute("aria-expanded"), "false");
+  assert.doesNotMatch(root.textContent, /No publications match these filters/);
+});
+
+test("ComparePage renders supported default-pair controls without reporting false zeros while data loads", () => {
+  const bundle = sourceBootstrapFixture();
+  const state = normalizeViewState("matrix", {}) as Extract<ReturnType<typeof normalizeViewState>, { view: "matrix" }>;
+  assert.equal(state.source, "nist-800-171");
+  assert.equal(state.target, "nist-800-53");
+  assert.ok(bundle.mappingSources[state.source + "|" + state.target]?.length);
+  const root = render(React.createElement(ComparePage, { bundle, state, onNavigate: navigate, onOpenNode: navigate }));
+  const selects = root.querySelectorAll(".compare-pair-selectors select");
+  assert.equal(selects.length, 2);
+  assert.equal(selects[0].querySelector('option[selected]')!.getAttribute("value"), state.source);
+  assert.equal(selects[1].querySelector('option[selected]')!.getAttribute("value"), state.target);
+  assert.ok(root.querySelector('button[aria-label="Swap frameworks"]'));
+  assert.match(root.textContent, /Loading the selected published mappings/);
+  assert.equal(root.querySelectorAll(".compare-mapping-total").length, 0);
+  assert.equal(root.querySelectorAll("h1").length, 1);
+});
+
+test("AtlasTerritoryPage initial render reports loading without fabricating a cached map or retry error", () => {
+  const root = render(React.createElement(AtlasTerritoryPage, { bundle: sourceBootstrapFixture(),
+    state: normalizeViewState("atlas-map", {}) as any, onNavigate: navigate, onOpenNode: navigate }));
+  assert.equal(root.querySelector('[role="status"]')!.getAttribute("aria-busy"), "true");
+  assert.equal(root.querySelector("h1")!.textContent, "Loading the Atlas");
+  assert.equal(root.querySelectorAll('[role="alert"]').length, 0);
+  assert.equal(root.querySelectorAll("button").filter(button => button.textContent === "Try again").length, 0);
+});
+
+test("ExplorePage renders a direct complete publication directory and one page search", () => {
+  const bundle=sourceBootstrapFixture();
+  const root=render(React.createElement(ExplorePage,{bundle,state:normalizeViewState("search",{}) as any,
+    graphReady:false,onNavigate:navigate,onOpenNode:navigate,onRequestFullGraph:navigate,onOpenGlossary:navigate}));
+  assert.equal(root.querySelectorAll('h1').length,1);
+  assert.equal(root.querySelector('h1')!.textContent,'Library');
+  assert.equal(root.querySelectorAll('form.workspace-search input[type="search"]').length,1);
+  const directory=root.querySelector('nav[aria-label="Publications"]')!;
+  assert.ok(directory);
+  for(const catalog of bundle.runtime.getCatalogs())assert.ok(directory.querySelector(`a[data-publication-card="${catalog.id}"]`),catalog.id);
+  const ids=directory.querySelectorAll('[id]').map(item=>item.id);
+  assert.equal(new Set(ids).size,ids.length);
+  assert.ok(root.querySelector('nav[aria-label="Library categories"]'));
+});

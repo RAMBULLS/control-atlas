@@ -16,6 +16,8 @@ import type { RuntimeBundle } from "../lib/runtimeLoader";
 import { useTerritoryResearch, type ResearchRequest } from "../lib/useTerritoryResearch";
 import { serializeHashUrl } from "../lib/hashRoutes";
 import { normalizeViewState, type ViewState } from "../lib/viewState";
+import { SITE_COPY } from "../../shared/site-copy.mjs";
+import { MissionPage, MissionPageHeader } from "../lib/pagePrimitives";
 import { AppLink } from "../components/AppLink";
 import { MiniMap, TerritoryMap, type MapActions, type MapHop, type MapRecord } from "../components/atlas-territory/TerritoryMap";
 import {
@@ -69,7 +71,7 @@ export function AtlasTerritoryPage(props: { state: AtlasState; bundle: RuntimeBu
   const model = useMemo(() => (index ? buildTerritoryModel(index) : null), [index]);
   if (error) return <section className="atl-status" role="alert"><h1>The Atlas could not load</h1><p>The map data did not arrive. Check your connection and try again.</p><button onClick={retry} type="button">Try again</button></section>;
   if (!index || !model) return <section aria-busy="true" className="atl-status" role="status"><h1>Loading the Atlas</h1></section>;
-  return <TerritorySheet bundle={bundle} index={index} model={model} onNavigate={onNavigate} onOpenNode={props.onOpenNode} state={state} />;
+  return <MissionPage maxWidth="workspace"><MissionPageHeader primary title={<span id="atl-title">Atlas</span>} summary={SITE_COPY.routes.atlas.purpose} /><TerritorySheet bundle={bundle} index={index} model={model} onNavigate={onNavigate} onOpenNode={props.onOpenNode} state={state} /></MissionPage>;
 }
 
 function TerritorySheet(props: { state: AtlasState; bundle: RuntimeBundle; index: TerritoryIndex; model: TerritoryModel; onNavigate: Navigate; onOpenNode: (nodeId: string) => void }) {
@@ -448,7 +450,6 @@ function TerritorySheet(props: { state: AtlasState; bundle: RuntimeBundle; index
     const area = contextAreaId ? model.areaById.get(contextAreaId)! : null;
     return (
       <section aria-labelledby="atl-title" className="atl atl--mobile" data-route-content-ready="true">
-        <header className="atl-m-head" data-route-primary-header="true"><h1 id="atl-title">Atlas</h1></header>
         {search}
         <details className="atlas-tools" onToggle={(event) => {
           if (!event.currentTarget.open) setMenu("");
@@ -496,8 +497,7 @@ function TerritorySheet(props: { state: AtlasState; bundle: RuntimeBundle; index
   return (
     <section aria-labelledby="atl-title" className={dockControls ? "atl" : "atl atl--rail"} data-route-content-ready="true" ref={sheetRef} style={{ ["--atl-offset" as string]: `${offset}px` }}>
       <div className="atlas-sidebar">
-      <header className="atl-top" data-route-primary-header="true">
-        <h1 className="atl-mark" id="atl-title">Atlas</h1>
+      <header className="atl-top">
         {search}
         {crumb}
         <div className="atl-top__right">

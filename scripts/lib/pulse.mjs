@@ -329,6 +329,66 @@ function productEvents(presentation, history) {
   return results;
 }
 
+/** Reader news uses publisher posting evidence, not processing counters.
+ * The accepted change events stay intact for audit and revision regressions. */
+export function pulseBriefing(events, disaManifest = null, benchmarks = []) {
+  const found = new Map();
+  const rows = disaManifest?.public_inventory?.reconciliation?.dispositions || [];
+  for (const row of rows) {
+    const day = row.publisher_upload_date;
+    if (row.disposition !== 'active_manual_candidate' || !row.accepted_filename_coverage ||
+        !row.family || !['stig', 'srg'].includes(row.kind) ||
+        !/^\d{4}-\d{2}-\d{2}$/.test(day || '') ||
+        !Number.isFinite(Date.parse(`${day}T00:00:00Z`)) ||
+        new Date(`${day}T00:00:00Z`).toISOString().slice(0, 10) !== day) continue;
+    let url;
+    try { url = new URL(row.literal_url); } catch { continue; }
+    if (url.protocol !== 'https:' || url.hostname !== 'dl.dod.cyber.mil' ||
+        !url.pathname.endsWith(`/${row.filename}`) || !row.filename.endsWith('.zip')) continue;
+    const name = row.family.replaceAll('_', ' ').replace(/^Oracle (?=MySQL)/, '').replace(/^Apple (?=(?:macOS|visionOS|iOS|iPadOS))/, '').replace(/(\d+)-x\b/g, '$1.x');
+    const canonical = value => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+    const match = benchmarks.find(item => item.kind === row.kind && item.version === row.version && canonical(item.locator).includes(canonical(row.family)));
+    const categoryNames = row.publisher_download_types?.split(';') || [];
+    const category = categoryNames.includes('Database') ? 'Databases' : categoryNames.includes('Mobility') ? 'Mobility'
+      : categoryNames.includes('MacOS') ? 'macOS' : categoryNames.includes('Windows') ? 'Windows'
+      : categoryNames.filter(value => !['STIGs', 'SRGs'].includes(value))[0] || row.kind.toUpperCase();
+    const catalog = row.kind === 'srg' ? 'disa-srg' : 'disa-stig';
+    const id = `posted-${sha12(`${row.literal_url}|${day}`)}`;
+    found.set(id, {
+      id, type: 'publisher_posted', date: day, timestamp: `${day}T00:00:00.000Z`, date_kind: 'posted',
+      title: `DISA posted ${name} ${row.kind.toUpperCase()}${row.version ? ` ${row.version}` : ''}`,
+      summary: '', category,
+      subject: { kind: 'publication', id: catalog, name, publisher: 'DISA' },
+      destination: { label: 'Read in Atlas', view: 'catalog-detail', patch: match ? { catalog, family: match.title, browseAll: 'true' } : { catalog, query: name } },
+      download: { href: row.literal_url, label: `${name} ZIP` },
+      evidence: { basis: 'publisher_upload_date', pointer: `data/disa-artifact-manifest.json#public_inventory.reconciliation.dispositions.${row.publisher_id}`, filename: row.filename },
+    });
+  }
+  for (const event of events) {
+    if (event.subject?.id === 'disa-stig' || event.subject?.id === 'disa-srg') continue;
+    const product = event.subject?.kind === 'product';
+    // Older revised counters include formatting, file hashes and presence flags.
+    // They cannot establish a reader-facing amendment or a publisher retirement.
+    if (!product && !['publication_updated', 'records_added', 'relationships_changed'].includes(event.type)) continue;
+    const title = product ? event.title : event.type === 'records_added'
+      ? `${event.subject.name} additions are available in Atlas`
+      : event.type === 'publication_updated'
+        ? `${event.subject.name} ${event.identity.publisher_version} is available in Atlas`
+        : `${event.subject.name} connections updated in Atlas`;
+    found.set(event.id, { ...event, title, summary: product ? event.summary : '', category: product ? 'Control Atlas' : event.subject.publisher });
+  }
+  const ordered = [...found.values()].sort(byRecency);
+  // Retain a route into each kind of news even during a large STIG posting batch.
+  const reserved = [...ordered.filter(item => item.subject.kind === 'product').slice(0, 3),
+    ...ordered.filter(item => item.subject.id === 'disa-srg').slice(0, 3)];
+  const selected = new Map(reserved.map(item => [item.id, item]));
+  for (const item of ordered) {
+    if (selected.size >= PULSE_EVENT_LIMIT) break;
+    selected.set(item.id, item);
+  }
+  return [...selected.values()].sort(byRecency);
+}
+
 const byRecency = (left, right) => right.date.localeCompare(left.date)
   || (right.timestamp || '').localeCompare(left.timestamp || '')
   || left.id.localeCompare(right.id);
@@ -351,7 +411,7 @@ const daysBetween = (fromDate, toDate) => Math.round((Date.parse(`${toDate}T00:0
  * @param {{dataset_id:string, source_data_generated_at:string}} input.dataset
  * @param {Record<string,string>} input.inputs input file path -> sha256 of its bytes
  */
-export function buildPulse({ changeLog, baselines, presentation = null, history = null, registry, publications, relationshipSets, servedSets, dataset, inputs }) {
+export function buildPulse({ changeLog, baselines, presentation = null, history = null, registry, publications, relationshipSets, servedSets, dataset, inputs, disaManifest = null, benchmarks = [] }) {
   const found = new Map();
   const withheld = [];
   const keep = (result) => {
@@ -386,6 +446,7 @@ export function buildPulse({ changeLog, baselines, presentation = null, history 
       ? { available: true, build_head: history.head, basis: 'merged pull requests on the first-parent history of the build commit; tags reachable from it' }
       : { available: false, reason: history?.reason || 'not_read' },
     events,
+    briefing: pulseBriefing(events, disaManifest, benchmarks),
     withheld,
     quarantine: (registry?.quarantine || []).map((item) => ({
       id: item.id, refresh_source_id: item.refresh_source_id, attempted_at: item.attempted_at ?? null,

@@ -4,6 +4,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
+import { sourceCheckedAt } from "../src/shared/source-freshness.mjs";
 import { validateMitreReleaseAdmission } from "./fetch-mitre-data.mjs";
 import {
   assertionEnvelopeForEdge,
@@ -221,7 +222,7 @@ for (const artifact of sourceRegistry.artifacts || []) {
     parserId: artifact.parser || "artifact-acquisition",
     parserVersion: artifact.parser_version || "1.0.0",
     retrievedAt: artifact.retrieved_at || null,
-    checkedAt: artifact.retrieved_at || null,
+    checkedAt: sourceCheckedAt(artifact),
   }), artifact.id);
 }
 for (const source of sourceRegistry.sources || []) {
@@ -239,7 +240,7 @@ for (const source of sourceRegistry.sources || []) {
     parserId: source.metadata?.parser || "source-acquisition",
     parserVersion: source.parser_version || "1.0.0",
     retrievedAt: source.retrieved_at || null,
-    checkedAt: source.retrieved_at || null,
+    checkedAt: sourceCheckedAt(source),
   }), source.id);
 }
 for (const publication of sourceRegistry.publications || []) {
@@ -255,7 +256,7 @@ for (const publication of sourceRegistry.publications || []) {
     parserId: publication.metadata?.parser || "publication-registry",
     parserVersion: "1.0.0",
     retrievedAt: publication.retrieved_at || null,
-    checkedAt: publication.retrieved_at || null,
+    checkedAt: sourceCheckedAt(publication),
   }), publication.id);
 }
 
@@ -297,7 +298,7 @@ for (const node of nodes) {
     parserId: source.metadata?.parser || source.parser || "catalog-adapter",
     parserVersion: source.parser_version || "1.0.0",
     retrievedAt: source.retrieved_at || null,
-    checkedAt: source.last_checked || source.retrieved_at || null,
+    checkedAt: sourceCheckedAt(source),
   }), node.id);
 }
 

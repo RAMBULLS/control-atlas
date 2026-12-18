@@ -64,6 +64,7 @@ import {
 } from "../shared/navigation-events";
 import {
   focusRouteHeading,
+  beginRouteRestoration,
   restoreSavedRouteFocus,
   nextNavigationKey,
   restoreScrollPosition,
@@ -89,6 +90,8 @@ function recoverRouteLoad<T>(pending: Promise<T>): Promise<T> {
 function lazyRoute<T extends ComponentType<any>>(load: () => Promise<{ default: T }>) {
   return lazy(() => recoverRouteLoad(load()));
 }
+
+const PulsePage = lazyRoute(() => Promise.all([import("./pages/PulsePage"), import("../../styles/pulse.css")]).then(([module]) => ({ default: module.PulsePage })));
 
 const HomePage = lazyRoute(() =>
   import("./pages/HomePage").then(module => ({ default: module.HomePage })),
@@ -317,7 +320,10 @@ export function App() {
   useEffect(() => {
     const syncLocation = (event: Event) => {
       // Back/Forward can interrupt a push before its heading receives focus.
-      if (event.type === "popstate") pushNavigationRef.current = false;
+      if (event.type === "popstate") {
+        pushNavigationRef.current = false;
+        beginRouteRestoration();
+      }
       closeOverlays();
       const nextLocation = readHashLocation();
       const nextState = parseHashLocation(nextLocation.pathname, nextLocation.search);
@@ -734,14 +740,14 @@ export function App() {
   }, [viewState]);
 
   useEffect(() => {
-    if (viewState.view !== "catalog-detail" || routeScopePending) return;
+    if (readyState !== "true") return;
     window.addEventListener(ROUTE_TRANSITION_END_EVENT, restoreSavedRouteFocus);
     const frame = window.requestAnimationFrame(restoreSavedRouteFocus);
     return () => {
       window.removeEventListener(ROUTE_TRANSITION_END_EVENT, restoreSavedRouteFocus);
       window.cancelAnimationFrame(frame);
     };
-  }, [routeScopePending, viewState]);
+  }, [readyState, routeScopePending, viewState]);
 
   return (
     <>
@@ -953,6 +959,8 @@ function AppContent(props: {
       />
     );
   }
+
+  if (state.view === "pulse") return <PulsePage state={state} onNavigate={onNavigate} />;
 
   if (state.view === "home") {
     return <HomePage onNavigate={onNavigate} onOpenSearch={onOpenSearch} />;

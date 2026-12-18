@@ -9,6 +9,7 @@ import {
 import { useMemo, useState, type ReactNode } from "react";
 
 import "../../../styles/resources.css";
+import { ToolRegistryDetail } from "../components/ToolRegistryDetail";
 import { ResourceIdentityMark } from "../components/CommonsResourceCard";
 import { AppLink } from "../components/AppLink";
 import type { CommonsResource } from "../lib/commonsTypes";
@@ -49,6 +50,9 @@ export function CommonsDetailPage({ bundle, viewState, onNavigate }: Props) {
   const [copied, setCopied] = useState(false);
   const dataset = bundle?.commonsDataset;
   const resource = useMemo(() => dataset?.resources.find((entry) => entry.id === id) as CommonsResource | undefined, [dataset, id]);
+
+  const registryResource = (bundle?.commonsSearchIndex?.documents as Array<any> | undefined)?.find(entry => entry.id === id && entry.membershipKind === "tool_registry_projection");
+  if (!resource && registryResource) return <ToolRegistryDetail resource={registryResource} state={viewState} onNavigate={onNavigate} />;
 
   if (!resource) {
     return <div className="resource-detail-page"><section className="empty-state"><IconAlertTriangle aria-hidden="true" size={36} /><h1>Resource not found</h1><p>This directory does not contain “{id}”.</p></section></div>;

@@ -182,6 +182,17 @@ export function buildCompareExportData(
   const crosswalk: string[][] = [Array.from(CROSSWALK_COLUMNS)];
 
   for (const row of input.rows) {
+    if (!row.targets?.length) {
+      crosswalk.push([
+        input.sourceCatalog.name || input.sourceCatalog.id || "",
+        input.sourceCatalog.source_version || sourceCatalogSource?.version || "",
+        row.from_item_id || row.from_id || "", row.from_title || "",
+        "No documented reference in this crosswalk",
+        input.targetCatalog.name || input.targetCatalog.id || "",
+        input.targetCatalog.source_version || targetCatalogSource?.version || "",
+        ...Array(10).fill(""),
+      ]);
+    }
     for (const target of row.targets || []) {
       const references = target.source_refs || [];
       const referenceDetails = references.map((reference) => {

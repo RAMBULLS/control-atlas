@@ -11,6 +11,12 @@ function utcDay(value) {
   return timestamp;
 }
 
+// A download, edition date or accepted snapshot is not a source check.
+// Keep the absence explicit in validation envelopes and reader surfaces.
+export function sourceCheckedAt(source) {
+  return utcDay(source?.last_checked) === null ? null : source.last_checked;
+}
+
 export function sourceFreshness(source, now = new Date()) {
   const checkedAt = utcDay(source?.last_checked);
   const nowDay = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate());

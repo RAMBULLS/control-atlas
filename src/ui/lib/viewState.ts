@@ -4,6 +4,7 @@ import { normalizeContextIds } from "./atlasTerritoryContext";
 
 export type AppView =
   | "home"
+  | "pulse"
   | "atlas-map"
   | "search"
   | "catalog-detail"
@@ -36,6 +37,9 @@ export type SourceLayerMode =
   | "connection"
   | "ingestion"
   | "organization";
+
+const LIBRARY_COLLECTIONS = new Set(["configuration", "controls", "frameworks", "assessment", "risk", "architecture", "threats", "references"]);
+const libraryCollection = (value: string) => LIBRARY_COLLECTIONS.has(value) ? value : "";
 
 const SOURCE_LAYER_MODES = new Set<SourceLayerMode>([
   "all",
@@ -71,6 +75,7 @@ function sourceLayerMode(value: unknown): SourceLayerMode {
 
 export type ViewState =
   | { view: "home" }
+  | { view: "pulse"; category: string; event: string }
   | {
       view: "atlas-map";
       atlasResearch?: string;
@@ -145,6 +150,8 @@ export type ViewState =
     }
   | {
       view: "matrix";
+      query: string;
+      referencePresence: string;
       crosswalk: CompareCrosswalk;
       source: string;
       target: string;
@@ -271,6 +278,8 @@ function atlasMapState(): Extract<ViewState, { view: "atlas-map" }> {
 function compareState(): Extract<ViewState, { view: "matrix" }> {
   return {
     view: "matrix",
+    query: "",
+    referencePresence: "all",
     crosswalk: "intent",
     source: "",
     target: "",
@@ -317,6 +326,9 @@ export function parseViewState(search: string): ViewState {
 
   if (view === "home") {
     return { view: "home" };
+  }
+  if (view === "pulse") {
+    return { view, category: params.get("category") || "", event: params.get("event") || "" };
   }
 
   if (view === "atlas-map") {
@@ -372,6 +384,9 @@ export function parseViewState(search: string): ViewState {
   }
 
   if (view === "matrix") {
+    if (!["source", "target", "items", "intent", "crosswalk", "workbench"].some(key => params.has(key))) {
+      return { ...compareState(), crosswalk: "relationships", source: "nist-800-171", target: "nist-800-53", intent: "frameworks", compareRun: "true", query, referencePresence: ["mapped", "unmapped"].includes(params.get("referencePresence") || "") ? params.get("referencePresence")! : "all" };
+    }
     const state = compareState();
     return {
       ...state,
@@ -381,6 +396,8 @@ export function parseViewState(search: string): ViewState {
       source: params.get("source") || "",
       target: params.get("target") || "",
       items: params.get("items") || "",
+      query,
+      referencePresence: ["mapped", "unmapped"].includes(params.get("referencePresence") || "") ? params.get("referencePresence")! : "all",
       relationshipType: params.get("relationshipType") || "",
       provenance: params.get("provenance") || "",
       confidence: params.get("confidence") || "",
@@ -499,7 +516,7 @@ export function parseViewState(search: string): ViewState {
       ? params.get("sort") || "relevance"
       : "relevance",
     viewMode: params.get("view") === "map" ? "map" : "list",
-    collection: "",
+    collection: libraryCollection(params.get("collection") || ""),
     groupBy: params.get("group") === "publication" ? "publication" : undefined,
     publicationGroup: params.get("group") === "publication" ? params.get("publicationGroup") || "" : "",
     area: params.get("area") || "",
@@ -513,6 +530,11 @@ export function normalizeViewState(
 ): ViewState {
   if (view === "home") {
     return { view: "home" };
+  }
+
+  if (view === "pulse") {
+    const incoming = state as Extract<ViewState, { view: "pulse" }>;
+    return { view, category: String(incoming.category || "").slice(0, 240), event: String(incoming.event || "").slice(0, 240) };
   }
 
   if (view === "atlas-map") {
@@ -575,11 +597,13 @@ export function normalizeViewState(
 
   if (view === "matrix") {
     const incoming = state as Extract<ViewState, { view: "matrix" }>;
+    if (!Object.keys(incoming).length) return { ...compareState(), crosswalk: "relationships", source: "nist-800-171", target: "nist-800-53", intent: "frameworks", compareRun: "true" };
     return {
       ...compareState(),
       ...incoming,
       view,
       crosswalk: incoming.crosswalk || (incoming as any).workbench || "intent",
+      referencePresence: ["mapped", "unmapped"].includes(incoming.referencePresence) ? incoming.referencePresence : "all",
     };
   }
 
@@ -694,7 +718,7 @@ export function normalizeViewState(
     sourceClass: "",
     controlFamily: "",
     severity: "",
-    collection: "",
+    collection: libraryCollection(incoming.collection || ""),
     tags: Array.isArray(incoming.tags) ? [...new Set(incoming.tags.filter(Boolean))].sort() : [],
   };
 }
@@ -710,6 +734,10 @@ export function serializeViewState(state: ViewState): string {
 
   if (state.view === "home") {
     setIfValue(params, "view", "home");
+  } else if (state.view === "pulse") {
+    params.set("view", "pulse");
+    setIfValue(params, "category", state.category);
+    setIfValue(params, "event", state.event);
   } else if (state.view === "atlas-map") {
     params.set("view", "atlas-map");
     const research = normalizeResearchState(state);
@@ -744,6 +772,7 @@ export function serializeViewState(state: ViewState): string {
       setIfValue(params, "publicationGroup", state.publicationGroup || "");
     }
     setIfValue(params, "area", state.area);
+    setIfValue(params, "collection", state.collection);
     for (const tag of [...new Set(state.tags)].sort()) params.append("tag", tag);
   } else if (state.view === "catalog-detail") {
     params.set("view", state.view);
@@ -778,6 +807,8 @@ export function serializeViewState(state: ViewState): string {
     setIfValue(params, "relationshipSearch", state.relationshipSearch || "");
   } else if (state.view === "matrix") {
     params.set("view", state.view);
+    setIfValue(params, "q", state.query);
+    if (state.referencePresence !== "all") setIfValue(params, "referencePresence", state.referencePresence);
     setIfValue(params, "crosswalk", state.crosswalk);
     setIfValue(params, "source", state.source);
     setIfValue(params, "target", state.target);

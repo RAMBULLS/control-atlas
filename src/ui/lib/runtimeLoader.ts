@@ -1579,23 +1579,9 @@ export async function loadComparePhase(
     }
     return load(path);
   };
-  try {
-    // Exact-item target choices have their own small index. Merely typing an
-    // item must not download all crosswalks to discover eligible destinations.
-    if (state.intent === "item-mapping" && state.source && state.items.trim()) {
-      const path = bundle.comparisonItems?.[state.source];
-      if (path) {
-        const index = await checkedLoad(path);
-        if (index.catalog !== state.source || !index.items || typeof index.items !== "object") throw new Error("Invalid item mapping index");
-        base.comparisonItemTargets = index.items;
-      } else base.comparisonItemTargets = {};
-    }
-    if (state.compareRun !== "true" || !state.source || !state.target) return base;
-    if (state.intent === "content") {
-      const ids = [...new Set([state.source, state.target])];
-      if (ids.some((id) => !bundle.comparisonContent?.[id])) return { ...base, comparisonStatus: "unsupported" };
-      const inventories = await mapBounded(ids, async (catalog) => {
-        const entry = bundle.comparisonContent![catalog];
+  const loadInventories = async (ids: string[]) => mapBounded(ids, async (catalog) => {
+        const entry = bundle.comparisonContent?.[catalog];
+        if (!entry) throw new Error("Publication inventory unavailable");
         const header = await checkedLoad(entry.path);
         if (header.schema_version !== 1 || header.catalog !== catalog || header.record_count !== entry.record_count ||
           !Array.isArray(header.chunks) || !header.chunks.length) throw new Error("Invalid content inventory");
@@ -1614,6 +1600,22 @@ export async function loadComparePhase(
         }
         return records;
       }, 1);
+  try {
+    // Exact-item target choices have their own small index. Merely typing an
+    // item must not download all crosswalks to discover eligible destinations.
+    if (state.intent === "item-mapping" && state.source && state.items.trim()) {
+      const path = bundle.comparisonItems?.[state.source];
+      if (path) {
+        const index = await checkedLoad(path);
+        if (index.catalog !== state.source || !index.items || typeof index.items !== "object") throw new Error("Invalid item mapping index");
+        base.comparisonItemTargets = index.items;
+      } else base.comparisonItemTargets = {};
+    }
+    if (state.compareRun !== "true" || !state.source || !state.target) return base;
+    if (state.intent === "content") {
+      const ids = [...new Set([state.source, state.target])];
+      if (ids.some((id) => !bundle.comparisonContent?.[id])) return { ...base, comparisonStatus: "unsupported" };
+      const inventories = await loadInventories(ids);
       const pair = bundle.comparisonPairs?.[comparisonPairKey(state.source, state.target)];
       const mapped = pair ? await loadComparePhase({ ...state, intent: pair.scope }, bundle, signal, load) : null;
       if (mapped && mapped.comparisonStatus !== "ready") throw new Error("Published mappings unavailable");
@@ -1683,6 +1685,10 @@ export async function loadComparePhase(
       for (const [id, node] of selection.nodes) nodes.set(id, node);
       for (const [id, edge] of selection.edges) edges.set(id, edge);
       for (const [id, item] of selection.evidence) evidence.set(id, item);
+    }
+    if (!baselineMode && (!state.intent || state.intent === "frameworks")) {
+      const [inventory] = await loadInventories([state.source]);
+      for (const node of inventory) if (!nodes.has(node.id)) nodes.set(node.id, node);
     }
     const runtime = createFederalGraphRuntime({
       sources: bundle.runtime.getSources(), catalogs: bundle.catalogSummaries || [],

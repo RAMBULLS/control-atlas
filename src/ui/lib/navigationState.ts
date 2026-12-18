@@ -9,6 +9,7 @@ export function isStaticViewWithoutBundle(view: ViewState["view"]) {
   return (
     view === "about" ||
     view === "home" ||
+    view === "pulse" ||
     view === "patterns" ||
     view === "start-here" ||
     view === "search" ||

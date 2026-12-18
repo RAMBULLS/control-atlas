@@ -3,7 +3,7 @@ import React, { createContext, Fragment, useCallback, useContext, useId, useStat
 import { RECORD_FACT_LABELS } from "../../shared/record-fact-labels.mjs";
 import { translateMicrosoftZtCategory } from "../../shared/microsoft-zt-category-labels.mjs";
 import { parseControlContext } from "../../shared/record-control-context.mjs";
-import { isValidSourceTextPresentation, type PublisherClause } from "../../shared/source-text-presentation.mjs";
+import { buildSourceTextPresentation, readableSourceParagraphs, isValidSourceTextPresentation, type PublisherClause } from "../../shared/source-text-presentation.mjs";
 import { formatSourceDate } from "../lib/sourcePresentation";
 import { AppLink, type AppNavigate } from "./AppLink";
 import { Button } from "./lsm";
@@ -189,7 +189,7 @@ function SourceTextBlocks(props: { value: string; presentation?: any }) {
   const text = String(props.value || "");
   const resolvedPresentation = isValidSourceTextPresentation(text, props.presentation)
     ? props.presentation
-    : { version: 1, blocks: [{ kind: "paragraph", start: 0, end: text.length }] };
+    : buildSourceTextPresentation(text);
   const blocks = resolvedPresentation.blocks;
   const rendered: ReactNode[] = [];
 
@@ -241,7 +241,8 @@ function SourceTextBlocks(props: { value: string; presentation?: any }) {
       continue;
     }
     rendered.push(
-      <p key={`paragraph-${block.start}-${index}`}>{renderPublisherInlineText(text.slice(block.start, block.end))}</p>,
+      ...readableSourceParagraphs(text.slice(block.start, block.end)).map((paragraph: string, part: number) =>
+        <p key={`paragraph-${block.start}-${index}-${part}`}>{renderPublisherInlineText(paragraph)}</p>),
     );
   }
 

@@ -1,4 +1,3 @@
-import { createPortal } from "react-dom";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   IconAdjustmentsHorizontal,
@@ -10,7 +9,6 @@ import {
   type ReactNode,
   useEffect,
   useId,
-  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -261,12 +259,6 @@ export function WorkspaceTemplate(props: {
     return () => window.removeEventListener(CLOSE_OVERLAYS_EVENT, closeFilters);
   }, []);
 
-  // The Library uses the header field without losing filter, clear or focus behavior.
-  const [querySlot, setQuerySlot] = useState<HTMLElement | null>(null);
-  useLayoutEffect(() => {
-    setQuerySlot(props.resultsId === "library-results" ? document.getElementById("library-query") : null);
-  }, [props.resultsId]);
-
   const submit = (event: FormEvent) => {
     event.preventDefault();
     props.onSearch();
@@ -275,7 +267,7 @@ export function WorkspaceTemplate(props: {
   const searchForm = (
     <form className="workspace-search" onSubmit={submit} role="search">
       <label>
-        {!querySlot && <IconSearch aria-hidden="true" size={18} />}
+        <IconSearch aria-hidden="true" size={18} />
         <input
           aria-label={props.searchLabel}
           onChange={(event) => props.onQueryDraftChange(event.target.value)}
@@ -302,7 +294,7 @@ export function WorkspaceTemplate(props: {
     <section className="workspace-template" data-page-template="workspace">
       <PageHeader action={props.headerAction} primary summary={props.purpose} title={props.title} />
 
-      {querySlot ? createPortal(searchForm, querySlot) : searchForm}
+      {searchForm}
 
       {props.showResultBar ? (
         <div className="workspace-result-bar" data-result-bar-order="count,sort,view,compare">

@@ -10,8 +10,30 @@
  */
 
 const scrollPositions = new Map<number, number>();
-const returnFocusIds = new Map<number, string>();
+type ReturnFocusTarget = { id?: string; href?: string; occurrence?: number };
+const returnFocusTargets = new Map<number, ReturnFocusTarget>();
 let lastNavigationKey = 0;
+let restoringKey: number | null = null;
+let restorationInterrupted = false;
+let removeInterruptionListeners = () => {};
+
+/** User input after Back wins over a late catalog or record response. */
+export function beginRouteRestoration(): void {
+  removeInterruptionListeners();
+  restoringKey = getNavigationKey();
+  restorationInterrupted = false;
+  const interrupt = (event: Event) => {
+    if (!event.isTrusted) return;
+    restorationInterrupted = true;
+    restoringKey = null;
+    removeInterruptionListeners();
+  };
+  const events = ["wheel", "touchstart", "pointerdown", "keydown"];
+  for (const event of events) window.addEventListener(event, interrupt, { passive: true, capture: true });
+  removeInterruptionListeners = () => {
+    for (const event of events) window.removeEventListener(event, interrupt, true);
+  };
+}
 
 export function getNavigationKey(): number {
   const key = window.history.state?.caNavKey;
@@ -28,29 +50,44 @@ export function saveScrollPosition(): void {
   scrollPositions.set(key, window.scrollY);
   const active = document.activeElement;
   if (active instanceof HTMLElement && active.matches("[data-route-return-focus][id]")) {
-    returnFocusIds.set(key, active.id);
+    returnFocusTargets.set(key, { id: active.id });
+  } else if (active instanceof HTMLAnchorElement && active.hasAttribute("href")) {
+    const href = active.getAttribute("href")!;
+    const matches = [...document.querySelectorAll<HTMLAnchorElement>("a[href]")]
+      .filter(link => link.getAttribute("href") === href);
+    returnFocusTargets.set(key, { href, occurrence: matches.indexOf(active) });
   } else {
-    returnFocusIds.delete(key);
+    returnFocusTargets.delete(key);
   }
 }
 
 export function restoreSavedRouteFocus(): void {
   const key = getNavigationKey();
-  const id = returnFocusIds.get(key);
-  const element = id ? document.getElementById(id) : null;
-  if (!element || element.closest("[inert]")) return;
-  window.scrollTo({ top: scrollPositions.get(key), behavior: "auto" });
+  if (restoringKey !== key || restorationInterrupted) return;
+  const target = returnFocusTargets.get(key);
+  if (!target) return;
+  const element = target.id
+    ? document.getElementById(target.id)
+    : [...document.querySelectorAll<HTMLAnchorElement>("a[href]")]
+      .filter(link => link.getAttribute("href") === target.href)[target.occurrence ?? 0];
+  if (!element || element.closest("[inert]") || !element.getClientRects().length) return;
+  const y = scrollPositions.get(key);
+  if (y !== undefined) window.scrollTo({ top: y, behavior: "auto" });
   element.focus({ preventScroll: true });
-  if (document.activeElement === element) returnFocusIds.delete(key);
+  if (document.activeElement === element) {
+    restoringKey = null;
+    removeInterruptionListeners();
+  }
 }
 
 export function restoreScrollPosition(): boolean {
   const key = getNavigationKey();
   const y = scrollPositions.get(key);
-  if (y != null) {
-    window.requestAnimationFrame(() =>
-      window.scrollTo({ top: y, behavior: "auto" }),
-    );
+  if (y != null && restoringKey === key && !restorationInterrupted) {
+    window.requestAnimationFrame(() => {
+      if (getNavigationKey() === key && restoringKey === key && !restorationInterrupted)
+        window.scrollTo({ top: y, behavior: "auto" });
+    });
     return true;
   }
   return false;

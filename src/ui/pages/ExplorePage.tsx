@@ -1,3 +1,7 @@
+import "../../../styles/library-entrance.css";
+import "../../../styles/category-buttons.css";
+import { buildLibraryEntrance, libraryEntranceDocuments, LIBRARY_COLLECTIONS } from "../../shared/library-entrance.mjs";
+import { LibraryEntrance } from "../components/LibraryEntrance";
 import { RecordPreview } from "../components/RecordPreview";
 import "../../../styles/library-workspace.css";
 import {
@@ -138,7 +142,7 @@ export function ExplorePage(props: {
   const selectedPublicationGroup = state.groupBy === "publication" && !state.filter && state.publicationGroup
     ? runtimeCatalogs.find((catalog: any) => catalog.id === state.publicationGroup)
     : undefined;
-  const hasFilters = Boolean(state.filter || selectedPublicationGroup || state.publisher || state.kind || state.area || state.tags.length || connectedOnly);
+  const hasFilters = Boolean(state.filter || selectedPublicationGroup || state.publisher || state.kind || state.area || state.collection || state.tags.length || connectedOnly);
   const searchStarted = Boolean(state.query.trim() || hasFilters);
   const workDestination = searchDestinationFor(
     state.query,
@@ -170,14 +174,14 @@ export function ExplorePage(props: {
     () => buildCatalogCoverageList(runtimeCatalogs, 1),
     [runtimeCatalogs],
   );
-  const selectedAreaCatalogIds = useMemo(
-    () => state.area
-      ? runtimeCatalogs
-        .filter((catalog: any) => areaPresentationForCatalog(catalog.id)?.id === state.area)
-        .map((catalog: any) => String(catalog.id))
-      : [],
-    [runtimeCatalogs, state.area],
-  );
+  const selectedAreaCatalogIds = useMemo(() => {
+    const collection = LIBRARY_COLLECTIONS.find((group: any) => group.id === state.collection);
+    const known = new Set(LIBRARY_COLLECTIONS.flatMap((group: any) => group.ids));
+    return !state.area && !collection ? [] : runtimeCatalogs
+      .filter((catalog: any) => (!state.area || areaPresentationForCatalog(catalog.id)?.id === state.area) &&
+        (!collection || collection.ids.includes(catalog.id) || (collection.id === "references" && !known.has(catalog.id))))
+      .map((catalog: any) => String(catalog.id));
+  }, [runtimeCatalogs, state.area, state.collection]);
 
   useEffect(() => setQueryDraft(state.query), [state.query]);
 
@@ -187,11 +191,11 @@ export function ExplorePage(props: {
     if (!searchStarted) return;
     const frame = window.requestAnimationFrame(() => setDetailsReady(true));
     return () => window.cancelAnimationFrame(frame);
-  }, [searchStarted, state.area, state.connectedOnly, state.filter, state.kind, state.publisher, state.query, state.sort, state.groupBy, state.publicationGroup]);
+  }, [searchStarted, state.area, state.collection, state.connectedOnly, state.filter, state.kind, state.publisher, state.query, state.sort, state.groupBy, state.publicationGroup]);
 
   const baseLibraryFilters = useMemo(() => ({
     catalog_id: state.filter || undefined,
-    catalog_ids: selectedAreaCatalogIds,
+    catalog_ids: (state.area || state.collection) && !selectedAreaCatalogIds.length ? [""] : selectedAreaCatalogIds,
     connected_only: connectedOnly,
     object_types: state.kind ? [...rawTypesForKind(state.kind)] : [],
     publisher_name: state.publisher || undefined,
@@ -212,16 +216,20 @@ export function ExplorePage(props: {
     catalog_id: selectedPublicationGroup?.id || baseLibraryFilters.catalog_id,
     taxonomy_tag_groups: taxonomyTagGroups(state.tags),
   }), [baseLibraryFilters, selectedPublicationGroup, state.tags]);
+  const referenceResources = useMemo(() => (bundle.commonsSearchIndex?.documents || [])
+    .filter((entry: any) => ["specification", "documentation", "historical_reference"].includes(entry.resourceType))
+    .filter((entry: any) => !queryDraft.trim() || `${entry.name} ${entry.summary || ""}`.toLowerCase().includes(queryDraft.trim().toLowerCase())),
+    [bundle.commonsSearchIndex, queryDraft]);
   const publicationDestinations = useMemo(
-    () => searchPublicationDestinations(state.query, runtimeCatalogs, bundle.runtime.getLibraryDocument),
-    [bundle.runtime, runtimeCatalogs, state.query],
+    () => state.collection === "references" ? [] : searchPublicationDestinations(state.query, runtimeCatalogs, bundle.runtime.getLibraryDocument),
+    [bundle.runtime, runtimeCatalogs, state.query, state.collection],
   );
 
   const documents = useMemo(() => {
-    if (!searchStarted) return [];
+    if (!searchStarted || (state.collection === "references" && !selectedAreaCatalogIds.length)) return [];
     const matches = bundle.runtime.searchLibrary(state.query, resultsFilters);
     return [...new Map(matches.map((item: any) => [item.id, item] as const)).values()];
-  }, [bundle.runtime, resultsFilters, searchStarted, state.query]);
+  }, [bundle.runtime, resultsFilters, searchStarted, state.query, state.collection, selectedAreaCatalogIds.length]);
 
   const resultContext = useMemo(() => {
     if (!searchStarted) return { result_count: 0, tags: {} as Record<string, number> };
@@ -321,8 +329,11 @@ export function ExplorePage(props: {
     return prepared;
   }, [bundle.runtime, catalogCoverage, catalogNames, documents, state.query, state.sort]);
 
+  const entranceProjection = useMemo(() => searchStarted ? null : buildLibraryEntrance(
+    libraryEntranceDocuments(bundle.runtime.dataset.librarySearch), runtimeCatalogs, TAXONOMY_TAG_BY_ID),
+    [bundle.runtime, runtimeCatalogs, searchStarted]);
   const publishers = libraryFacets.publishers || [];
-  const topCatalogs = useMemo(() => runtimeCatalogs
+  const directoryCatalogs = useMemo(() => runtimeCatalogs
     .map((catalog: any) => {
       // The governed identity every surface shares (issue 284): practitioner name,
       // exact official title, and the register's publisher.
@@ -335,9 +346,7 @@ export function ExplorePage(props: {
         publisher: trust?.publisher || "",
       };
     })
-    .filter((catalog: any) => catalog.leaf_record_count > 0)
-    .sort((left: any, right: any) => right.leaf_record_count - left.leaf_record_count || left.name.localeCompare(right.name))
-    .slice(0, 6), [bundle.runtime, runtimeCatalogs]);
+    .sort((left: any, right: any) => right.leaf_record_count - left.leaf_record_count || left.name.localeCompare(right.name)), [bundle.runtime, runtimeCatalogs]);
   const areaCounts = useMemo(() => AREA_PRESENTATIONS.map((area) => ({
     ...area,
     count: runtimeCatalogs
@@ -447,6 +456,7 @@ export function ExplorePage(props: {
     selectedPublicationGroup && { key: "publicationGroup", label: catalogNames.get(selectedPublicationGroup.id) || selectedPublicationGroup.id },
     state.publisher && { key: "publisher", label: state.publisher },
     state.kind && { key: "kind", label: libraryKindLabel(state.kind) },
+    state.collection && { key: "collection", label: LIBRARY_COLLECTIONS.find((g: any) => g.id === state.collection)?.name || state.collection },
     state.area && { key: "area", label: AREA_PRESENTATIONS.find((area) => area.id === state.area)?.label || state.area },
     ...state.tags.flatMap((id) => {
       const tag = TAXONOMY_TAG_BY_ID.get(id);
@@ -456,6 +466,7 @@ export function ExplorePage(props: {
   ].filter(Boolean) as Array<{ key: keyof SearchState; label: string; tagId?: string }>;
 
   const clearFilters = () => onNavigate("search", {
+    collection: "",
     area: "",
     connectedOnly: "",
     filter: "",
@@ -658,15 +669,13 @@ export function ExplorePage(props: {
         setQueryDraft("");
         onNavigate("search", { query: "", publicationGroup: "" });
       }}
-      onQueryDraftChange={setQueryDraft}
+      onQueryDraftChange={(query) => {
+        setQueryDraft(query);
+        if (!query && state.query) onNavigate("search", { query: "", publicationGroup: "" });
+      }}
       onSearch={() => {
         const query = queryDraft.trim();
         onNavigate("search", { query, publicationGroup: query === state.query ? state.publicationGroup : "" });
-        window.requestAnimationFrame(() => {
-          window.requestAnimationFrame(() => {
-            document.getElementById("library-results")?.focus();
-          });
-        });
       }}
       onSortChange={(sort) => onNavigate("search", { sort })}
       onViewChange={switchView}
@@ -675,9 +684,9 @@ export function ExplorePage(props: {
       renderFacets={renderFacets}
       resultCountLabel={activeViewCountLabel}
       resultsId="library-results"
-      searchLabel="Filter results by ID, title, or topic"
+      searchLabel="Search by ID, title or technology"
       searchPlaceholder={SITE_COPY.product.searchPlaceholder}
-      showResultBar={searchStarted || compareMode}
+      showResultBar={(searchStarted && state.collection !== "references") || compareMode}
       sortLabel="Sort Library results"
       sortOptions={[
         { label: "Relevance", value: "relevance" },
@@ -720,45 +729,10 @@ export function ExplorePage(props: {
           ))}
         </nav>
       ) : null}
-      {!searchStarted ? (
-        <section aria-labelledby="library-browse-heading" className="workspace-browse-state" data-browse-state="library">
-          <h2 id="library-browse-heading">Browse the Library</h2>
-          <section aria-labelledby="top-publications-heading">
-            <h3 id="top-publications-heading">Top publications</h3>
-            <div className="workspace-browse-grid">
-              {topCatalogs.map((catalog: any) => (
-                <button className="workspace-browse-card" data-publication-card={catalog.id} key={catalog.id} onClick={() => onNavigate("catalog-detail", { catalog: catalog.id })} type="button">
-                  <strong>{catalog.name}</strong>
-                  {catalog.officialTitle ? <small className="workspace-browse-card__official">{catalog.officialTitle}</small> : null}
-                  {catalog.publisher ? <span>{catalog.publisher}</span> : null}
-                  <small>{catalog.leaf_record_count.toLocaleString()} records</small>
-                </button>
-              ))}
-            </div>
-          </section>
-          <section aria-labelledby="browse-area-heading">
-            <h3 id="browse-area-heading">Browse by area</h3>
-            <div className="workspace-area-grid">
-              {areaCounts.map((area) => (
-                <button className="workspace-area-card" key={area.id} onClick={() => onNavigate("search", { area: area.id })} type="button">
-                  <BucketTag area={area.id}>{area.label}</BucketTag>
-                  <small>{area.count.toLocaleString()} records</small>
-                </button>
-              ))}
-            </div>
-          </section>
-          <section aria-labelledby="browse-kind-heading">
-            <h3 id="browse-kind-heading">Content kinds</h3>
-            <div className="workspace-kind-list">
-              {kindCounts.map((kind) => (
-                <button key={kind.id} onClick={() => onNavigate("search", { kind: kind.id })} type="button">
-                  <span>{kind.label}</span><small>{kind.count.toLocaleString()}</small>
-                </button>
-              ))}
-            </div>
-          </section>
-        </section>
-      ) : state.viewMode === "map" ? (
+      <LibraryEntrance catalogs={directoryCatalogs.filter((catalog: any) => !state.area || areaPresentationForCatalog(catalog.id)?.id === state.area)} projection={state.area ? null : entranceProjection}
+        state={state} references={referenceResources} category={state.collection} hidden={Boolean(queryDraft.trim() || state.filter || state.kind || state.publisher || state.tags.length || connectedOnly)}
+        onNavigate={onNavigate} />
+      {!searchStarted || state.collection === "references" ? null : state.viewMode === "map" ? (
         <LibraryAtlasMap
           description={rows.length > mapItems.length
             ? `Showing the ${mapItems.length.toLocaleString()} most relevant loaded records, grouped by publication. Refine the query or filters to change this map.`

@@ -9,7 +9,7 @@ Every route uses one of six shared jobs. A route renders one `<main>` and must n
 
 ## Shared shell
 
-The logo returns home. Explore opens the territory Atlas. Library and Compare sit beside it. Toolkit opens Resources, Templates and Guides. More pages holds Sources, About and Saved records. Header search stays available at every width. On Library it retains the current filters. Ctrl+K still opens global search.
+The six primary destinations are Home, Atlas, Library, Compare, Resources and Pulse. Each stays one click away on desktop and phones. Sources, About and Saved records remain in More pages and the footer. Existing Guides and Templates routes and downloads stay accessible through relevant research and resource links. Header search stays available at every width. Ctrl+K opens global search.
 
 Use the shared spacing and width tokens. Give controls at least 44 pixels of target size, keep keyboard focus visible and pair color with a text label or symbol. Avoid page-level horizontal scrolling.
 
@@ -21,13 +21,13 @@ Start Here is consolidated into those destinations. Old `/#/start` bookmarks rep
 
 Home presents the product purpose, one primary search action, and concise entrances to Atlas, Library, and Resources. It does not duplicate legal, source, or provenance boilerplate already owned by About or the footer.
 
-The compact redesign (#525) keeps the three regions from #283 on a shared 12-column grid.
+The reconciled #540 sprint and approved VIII composition supersede the older #283/#525 region arrangement.
 
-1. **Hero** shows the headline, short lead, search, example queries, record and source counts, and a link to Guides. Draw the territory overview from `data/curated/atlas-territory-geography.json`. Offer **Open the Atlas** and an expandable list of Atlas topics. Show the first three topics and the count of remaining topics in the closed summary.
-2. **Tools** offers Compare, Templates and Resources in three equal columns.
-3. **Library** shows five collections with their record counts and up to two recent changes from different publications. Link to all sources. On phones, use one row linking to Sources.
+Home leads with one working search and the existing Atlas geography. Selecting a territory updates its preview in place, keeps the current scroll and offers an explicit link into Atlas. Enter and Space match pointer selection, including before hydration. Reset clears the preview without changing the route. Native topic links remain available when the illustration cannot be used.
 
-Journeys, the map and source changes are computed once at build time (`src/shared/home-surface-build.ts`) and shared by the static first paint and React, which must render the same page. Home loads no graph, Atlas index, search data or Pulse file. Source-change lines are composed from the recorded publication, counts and versions, never from the Pulse summary, and there is no product release feed on Home.
+The same bounded generated Pulse briefing appears on Home and its dedicated page with the same titles, dates and destinations. Resources remains adjacent. Home does not fetch the full graph, Library search index, constellation pool or complete Pulse history.
+
+All main destination headers use MissionPageHeader and SITE_COPY for one Oswald title, one Inter action sentence and the common datum rule. Library, Resources and Pulse share CategoryButtons with meaningful Tabler icons, text, a selected state and 44px targets. Library uses the eight publication groups from VIII, with its full direct directory below an optional constellation. The constellation derives every eligible term from the existing Library index, measures its rendered text, packs nonoverlapping targets and preserves a complete rotation pool. Hover, focus, touch, manual pause and reduced motion stop target replacement. Search typing and category scope hide it immediately. Back restores the actual originating link.
 
 ## B. Workspace
 

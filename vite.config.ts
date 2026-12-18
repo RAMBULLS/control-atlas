@@ -8,23 +8,29 @@ import { resolve } from 'node:path';
 import { RUNTIME_CACHE_VERSION } from './src/shared/runtime-cache-version.mjs';
 import { ATLAS_NEIGHBORHOOD_SHARD_COUNT } from './src/app/atlas-neighborhood.mjs';
 import { buildRouteChoices } from './src/shared/build-route-choices.mjs';
-import { inlineArrivalDelivery, inlineOrbitalFontStyles, materializeOrbitalFonts, planInteractiveDelivery, recordChunkGroups, verifyRecordDelivery } from './tools/record-delivery.mjs';
-import { HOME_CONTENT, HOME_TOOLS } from './src/shared/home-content.mjs';
+import { inlineAnalyticsStyles, inlineAnalyticsConsent, inlineArrivalDelivery, inlineOrbitalFontStyles, materializeOrbitalFonts, planInteractiveDelivery, recordChunkGroups, verifyRecordDelivery } from './tools/record-delivery.mjs';
+import { HOME_CONTENT } from './src/shared/home-content.mjs';
 import { FIRST_PAINT_ROUTE_COPY, SITE_COPY } from './src/shared/site-copy.mjs';
 import {
   deriveAtlasScopeMetrics,
 } from './src/shared/brand-signals.mjs';
-import { HOME_LIBRARY_DISCOVERY } from './src/ui/lib/homeTagConstellation.ts';
+
 import { JOURNEYS } from './src/ui/lib/atlasJourneys.ts';
 import { TERRITORY_GEOMETRY } from './src/ui/lib/atlasTerritoryGeography.ts';
 import { AREA_PRESENTATIONS } from './src/ui/lib/areaVisualLanguage.ts';
 import { serializeHashUrl } from './src/ui/lib/hashRoutes.ts';
 import { normalizeViewState } from './src/ui/lib/viewState.ts';
 import { buildHomeSurface } from './src/shared/home-surface-build.ts';
-import type { HomeSurface } from './src/shared/home-surface.ts';
+import { homeAreaLabel, type HomeSurface } from './src/shared/home-surface.ts';
 
 const rootDir = fileURLToPath(new URL('.', import.meta.url));
 const orbitalFonts = materializeOrbitalFonts(rootDir);
+// The prior curation disposition routes this official publication to Library.
+// It is a direct publisher destination, not the unadmitted one-record stub.
+const cisaReference = JSON.parse(readFileSync(resolve(rootDir, 'data/resource-ecosystem-disposition.json'), 'utf8')).candidates
+  .find((entry: any) => entry.candidate === 'CISA Cross-Sector Cybersecurity Performance Goals (CPGs)');
+const libraryReferenceDestinations = cisaReference ? [{ name: cisaReference.candidate, href: cisaReference.canonicalUrl }] : [];
+
 
 function readGeneratedJson(relativePath: string) {
   return JSON.parse(readFileSync(resolve(rootDir, 'data/generated', relativePath), 'utf8'));
@@ -81,85 +87,29 @@ function escapeHtml(value: string) {
 /** Must match HomeAtlasMap in HomePage.tsx exactly. */
 function renderHomeMap() {
   const { map } = homeSurface;
-  const area = (token: string) => `style="--ca-area-color-on-dark: var(${token}-on-dark)"`;
-  const areas = map.areas.map((a) => `<path class="home-map__area${a.empty ? ' is-empty' : ''}" d="${a.d}" ${area(a.token)}></path>`).join('');
-  const names = map.areas.map((a) => `<text class="home-map__name${a.empty ? ' is-empty' : ''}" x="${a.name.x}" y="${a.name.y}" ${area(a.token)}>${a.name.lines.map((line, index) => `<tspan dy="${index ? 34 : 0}" x="${a.name.x}">${escapeHtml(line)}</tspan>`).join('')}</text>`).join('');
-  const marks = map.landmarks.map((l) => `<g class="home-map__landmark"><circle class="home-map__ring" cx="${l.x}" cy="${l.y}" r="13"></circle><circle class="home-map__point" cx="${l.x}" cy="${l.y}" r="6"></circle><text class="home-map__alias" x="${l.x + 20}" y="${l.y + 8}">${escapeHtml(l.alias)}</text></g>`).join('');
-  return `<svg aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMid meet" viewBox="${map.viewBox}"><path class="home-map__coast" d="${map.coast}"></path>${areas}${names}${marks}</svg>`;
+  const area = (token: string) => `style="--ca-area-color-on-dark: var(${token}-on-dark);--home-area:var(${token}-on-dark)"`;
+  const areas = map.areas.map(a => `<g role="button" tabindex="0" aria-pressed="false" aria-label="Select ${escapeHtml(homeAreaLabel(a.name.lines))}" data-home-area="${escapeHtml(a.id)}" ${area(a.token)}><path class="home-map__area" d="${a.d}"></path><text class="home-map__name" x="${a.name.x}" y="${a.name.y}">${a.name.lines.map((line,index)=>`<tspan x="${a.name.x}" dy="${index ? 34 : 0}">${escapeHtml(line)}</tspan>`).join('')}</text></g>`).join('');
+  const marks = map.landmarks.map(l => `<g class="home-map__landmark" aria-hidden="true"><circle class="home-map__point" cx="${l.x}" cy="${l.y}" r="6"></circle><text class="home-map__alias" x="${l.x + 16}" y="${l.y + 8}">${escapeHtml(l.alias)}</text></g>`).join('');
+  return `<svg role="group" aria-label="Atlas topics" preserveAspectRatio="xMidYMid meet" viewBox="${map.viewBox}"><path class="home-map__coast" d="${map.coast}"></path>${areas}${marks}</svg>`;
 }
 
 // Must match HomePage.tsx exactly: any difference here is a visible swap when
 // React takes over the pre-rendered shell. tests/e2e/home-atlas-pulse.spec.mjs
 // compares the two.
 function renderStaticHome() {
-  const arrow = '<span aria-hidden="true">→</span>';
-  const link = (href: string, className: string, body: string, extra = '') =>
-    `<a class="${className}" data-route="${escapeHtml(href)}" href="${escapeHtml(href)}"${extra}>${body}</a>`;
-  const libraryItems = HOME_LIBRARY_DISCOVERY.map((item) => {
-    const params = new URLSearchParams();
-    if (item.patch.kind) params.set('kind', item.patch.kind);
-    for (const tag of item.patch.tags || []) params.append('tag', tag);
-    return `<li>${link(`#/library?${params.toString()}`, 'home-library__item', `<span class="home-library__question">${escapeHtml(item.question)}</span><span class="home-library__label">${escapeHtml(item.label)}</span><span class="home-library__description">${escapeHtml(item.description)}</span><span class="home-library__count">${item.count.toLocaleString('en-US')} records ${arrow}</span>`)}</li>`;
-  }).join('');
-  const tools = HOME_TOOLS.map((tool) => `<li>${link(tool.href, 'home-tool', `<strong class="home-tool__label">${escapeHtml(tool.label)}</strong><span class="home-tool__description">${escapeHtml(tool.description)}</span><span class="home-tool__action">${escapeHtml(tool.action)} ${arrow}</span>`)}</li>`).join('');
-  const topics = homeSurface.topics.map((topic) => `<li>${link(topic.href, 'home-topics__link', escapeHtml(topic.label), topic.expansion ? ` title="${escapeHtml(topic.expansion)}"` : '')}</li>`).join('');
-  const { changes, recent } = homeSurface.pulse;
-  const pulseBody = changes.length
-    ? `<ol class="home-pulse__list">${changes.map((change) => `<li class="home-pulse__change"><time datetime="${change.date}">${escapeHtml(change.dateLabel)}</time><strong>${escapeHtml(change.title)}</strong>${change.fact ? `<p>${escapeHtml(change.fact)}</p>` : ''}${link(change.href, 'home-pulse__open', `${escapeHtml(change.linkLabel)} ${arrow}`)}</li>`).join('')}</ol>`
-    : `<p class="home-pulse__quiet">${escapeHtml(HOME_CONTENT.pulse.quiet)}</p>`;
-  const pulseRow = recent
-    ? link('#/sources', 'home-pulse-row', `<span class="home-pulse-row__label">${escapeHtml(HOME_CONTENT.pulse.compactLabel)}</span><span class="home-pulse-row__text">${recent.count} ${recent.count === 1 ? 'publication' : 'publications'} · <time datetime="${recent.date}">${escapeHtml(recent.dateLabel)}</time></span>${arrow}`)
-    : '';
-  const atlas = HOME_CONTENT.atlas;
-  const library = HOME_CONTENT.library;
-  return `<section class="home-entry" aria-labelledby="home-title" data-template="B" data-visual-identity="universal-front-door">
-    <div class="home-hero">
-      <div class="home-wrap home-hero__grid">
-        <div class="home-hero__identity">
-          <p class="kicker">Federal cybersecurity</p>
-          <h1 id="home-title">${escapeHtml(HOME_CONTENT.headlineLead)} <span>${escapeHtml(HOME_CONTENT.headlineSignal)}</span></h1>
-          <p class="home-lead">${escapeHtml(HOME_CONTENT.lead)}</p>
-          <form class="home-search" data-home-search role="search" aria-label="Search the Library">
-            <svg aria-hidden="true" fill="none" height="20" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="20"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg>
-            <input aria-label="Search Control Atlas" name="query" placeholder="${escapeHtml(HOME_CONTENT.searchPlaceholder)}" type="search">
-            <button class="home-search-submit" type="submit">Search</button>
-          </form>
-          <div class="examples">Try ${HOME_CONTENT.examples.map((term) => link(`#/library?${new URLSearchParams({ q: term })}`, 'example-link', escapeHtml(term))).join('')}</div>
-          <p class="home-metrics">${escapeHtml(homeMetrics)}</p>
-          ${link('#/guides', 'home-guide-link', escapeHtml(HOME_CONTENT.guidesLabel))}
-        </div>
-        <div class="home-atlas">
-          ${link('#/atlas', 'home-map', renderHomeMap(), ' aria-hidden="true" tabindex="-1"')}
-          <div class="home-atlas__caption">
-            <p class="home-eyebrow">${escapeHtml(atlas.eyebrow)}</p>
-            <h2 class="home-atlas__heading">${escapeHtml(atlas.heading)}</h2>
-            <div class="home-atlas__actions">
-              ${link('#/atlas', 'home-atlas__open', `${escapeHtml(atlas.action)} ${arrow}`)}
-              <details class="home-topics" data-home-topics>
-                <summary>${escapeHtml(homeSurface.topicsHint)} <span aria-hidden="true">▾</span></summary>
-                <nav aria-label="${escapeHtml(atlas.topicsLabel)}" class="home-topics__panel"><ul>${topics}</ul></nav>
-              </details>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-    <nav aria-label="Tools" class="home-tools"><ul class="home-wrap">${tools}</ul></nav>
-    <section aria-labelledby="home-library-heading" class="home-library">
-      <div class="home-wrap">
-        <div class="home-library__main">
-          <div class="home-library__head"><div><p class="home-eyebrow">${escapeHtml(library.eyebrow)}</p><h2 id="home-library-heading">${escapeHtml(library.heading)}</h2><p>${escapeHtml(library.lead)}</p></div>${link('#/library', 'home-library__all', `${escapeHtml(library.all)} ${arrow}`)}</div>
-          <ul class="home-library__list">${libraryItems}</ul>
-          ${pulseRow}
-        </div>
-        <aside aria-labelledby="home-pulse-heading" class="home-pulse">
-          <h2 id="home-pulse-heading">${escapeHtml(HOME_CONTENT.pulse.heading)}</h2>
-          ${pulseBody}
-          ${link('#/sources', 'home-pulse__all', `${escapeHtml(HOME_CONTENT.pulse.all)} ${arrow}`)}
-        </aside>
-      </div>
-    </section>
-  </section>`;
+  const link = (href: string, text: string) => `<a data-route="${escapeHtml(href)}" href="${escapeHtml(href)}">${escapeHtml(text)}</a>`;
+  const updates = homeSurface.pulse.changes.map(change => `<li><time datetime="${change.date}">${escapeHtml(change.dateLabel)}</time><div><strong>${escapeHtml(change.title)}</strong><div class="home-briefing-actions">${link(change.href, change.linkLabel)}${change.download ? `<a href="${escapeHtml(change.download.href)}">${escapeHtml(change.download.label)}</a>` : ''}</div></div></li>`).join('');
+  const topics = homeSurface.topics.map(topic => `<a id="home-topic-${escapeHtml(topic.id)}" data-route-return-focus data-route="${escapeHtml(topic.href)}" href="${escapeHtml(topic.href)}">${escapeHtml(topic.label)}</a>`).join('');
+  return `<section class="home-entry home-curated" data-visual-identity="universal-front-door" aria-labelledby="home-title"><div class="home-wrap">
+    <div class="home-heading"><h1 id="home-title">${escapeHtml(HOME_CONTENT.headlineLead)} <span>${escapeHtml(HOME_CONTENT.headlineSignal)}</span></h1><div>
+      <form class="home-search" data-home-search role="search" aria-label="Search the Library"><svg aria-hidden="true" width="20" height="20" fill="none" stroke="currentColor" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg><input aria-label="Search Control Atlas" name="query" placeholder="ID, title or technology" type="search"><button type="submit">Search</button></form>
+      <div class="examples">Try ${link('#/library?q=AC-2','AC-2')}${link('#/library?q=MySQL','MySQL')}${link('#/resources?q=STIG','STIG tools')}</div></div></div>
+    <section class="home-cartography" aria-label="Atlas preview"><div class="home-map-stage home-map">${renderHomeMap()}
+      <div class="home-map-inspector" aria-live="polite"><div><h2>Atlas</h2><p>${escapeHtml(SITE_COPY.routes.atlas.purpose)}</p></div><a data-route="#/atlas" href="#/atlas" aria-label="Open the Atlas">Open the Atlas →</a><button type="button" data-home-reset disabled>Reset map</button></div></div>
+      <details class="home-topic-list" data-home-topics><summary>Browse Atlas topics</summary><nav aria-label="Atlas topics">${topics}</nav></details></section>
+    <div class="home-editorial"><section aria-labelledby="home-pulse-heading"><div class="home-section-heading"><h2 id="home-pulse-heading">Pulse</h2>${link('#/pulse','All updates →')}</div>${updates ? `<ol class="home-briefing">${updates}</ol>` : `<p>${escapeHtml(HOME_CONTENT.pulse.quiet)}</p>`}</section>
+      <aside class="home-resource-feature"><h2>Resources</h2><p>Checklist viewers, automated checks and practitioner communities.</p>${link('#/resources','Find your resources →')}</aside></div>
+  </div></section>`;
 }
 
 function getBuildSha(): string {
@@ -191,6 +141,7 @@ export default defineConfig(({ command }) => ({
     )),
     'globalThis.__ATLAS_SCOPE_METRICS__': JSON.stringify(atlasScopeMetrics),
     'globalThis.__HOME_SURFACE__': JSON.stringify(homeSurface),
+    'globalThis.__LIBRARY_REFERENCE_DESTINATIONS__': JSON.stringify(libraryReferenceDestinations),
   },
   plugins: [
     {
@@ -254,7 +205,11 @@ export default defineConfig(({ command }) => ({
         handler(_html, context) {
           if (!context.bundle) return [];
           return {
-            html: inlineArrivalDelivery(inlineOrbitalFontStyles(_html, orbitalFonts.css), context.bundle, rootDir,
+            html: inlineArrivalDelivery(inlineAnalyticsConsent(
+              inlineAnalyticsStyles(inlineOrbitalFontStyles(_html, orbitalFonts.css),
+                readFileSync(resolve(rootDir, 'src/public/analytics-consent.css'), 'utf8')),
+              readFileSync(resolve(rootDir, 'src/public/analytics-consent.js'), 'utf8'),
+            ), context.bundle, rootDir,
               { version: RUNTIME_CACHE_VERSION, shardCount: ATLAS_NEIGHBORHOOD_SHARD_COUNT },
               readFileSync(resolve(rootDir, 'src/public/progressive-shell.js'), 'utf8')),
             tags: [],

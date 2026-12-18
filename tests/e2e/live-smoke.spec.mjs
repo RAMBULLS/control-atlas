@@ -30,17 +30,17 @@ test("live smoke: current Home contract and AC-2 record path", async ({ page }) 
   }
   await expect(
     page.getByRole("heading", {
-      name: "Make federal cybersecurity make sense.",
+      name: "Find security controls and guidance.",
     }),
   ).toBeVisible();
   await expect(page.getByRole("searchbox", { name: "Search Control Atlas" })).toBeVisible();
   await expect(page.locator(".home-search").getByRole("button", { name: "Search" })).toBeVisible();
-  await expect(page.locator(".home-tools .home-tool")).toHaveCount(3);
+  await expect(page.locator(".home-cartography [role=button]")).toHaveCount(9);
+  await expect(page.locator(".home-tools, .home-metrics")).toHaveCount(0);
   await expect(page.locator(".site-header .brand-name")).toBeVisible();
-  await expect(page.locator(".home-lead")).toContainText(
-    "Search controls, STIGs, and guidance. Follow their connections back to the source.",
-  );
-  await expect(page.locator(".home-library__list .home-library__item")).toHaveCount(5);
+  await expect(page.locator(".home-map-inspector")).toContainText("Select a topic to explore related publications.");
+  await expect(page.locator(".home-resource-feature a")).toHaveAttribute("href", "#/resources");
+  await expect(page.locator(".home-section-heading a")).toHaveAttribute("href", "#/pulse");
   await expect(page.locator(".home-trust-boundary")).toHaveCount(0);
 
   await gotoApp(page, "/#/library?q=AC-2");
@@ -96,7 +96,11 @@ test("live smoke: compare hub loads", async ({ page }) => {
   await waitForAppReady(page);
   await dismissOnboarding(page);
   await expect(page.getByRole("heading", { name: "Compare", level: 1 })).toBeVisible();
-  await expect(page.getByText("See how frameworks connect using published crosswalks.", { exact: true })).toBeVisible();
+  await expect(page.getByText("See how requirements in one framework relate to another.", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("From", { exact: true })).toHaveValue("nist-800-171");
+  await expect(page.getByLabel("To", { exact: true })).toHaveValue("nist-800-53");
+  await expect(page.locator(".compare-results-table tbody tr").first()).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Compare", exact: true })).toHaveAttribute("aria-current", "page");
 });
 
 test("live smoke: baseline comparison filters and exports complete selections", async ({ page }) => {

@@ -6,12 +6,41 @@ import {
   waitForAppReady,
 } from "./support.mjs";
 
+test("resource selection instructions track the visible comparison and preserve filters", async ({ page }) => {
+  await gotoApp(page, "/#/resources?q=STIG&collection=dod-cybersecurity-portals&showAll=true");
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  await page.locator(".workspace-advanced-controls > summary").click();
+  await page.getByRole("button", { name: "Compare resources" }).click();
+  const viewer = page.getByRole("checkbox", { name: /Select Official DISA STIG Viewer/ });
+  const scanner = page.getByRole("checkbox", { name: /Select DISA SCAP Compliance Checker/ });
+  const tray = page.getByRole("region", { name: "Resource comparison selection" });
+  await expect(tray).toContainText("Select at least two");
+  await viewer.check();
+  await expect(viewer).toBeChecked();
+  await expect(tray).toContainText("Select one more");
+  await scanner.check();
+  await expect(scanner).toBeChecked();
+  await expect(tray).not.toContainText("Select at least two");
+  await tray.getByRole("button", { name: "View comparison" }).click();
+  await expect(page.getByRole("heading", { name: "Selected resources" })).toBeFocused();
+  await expect(page.getByRole("row", { name: /Purpose/ }).getByRole("cell")).toHaveCount(2);
+  await scanner.uncheck();
+  await expect(scanner).not.toBeChecked();
+  await expect(tray).toContainText("Select one more");
+  await page.getByRole("button", { name: "Cancel comparison" }).click();
+  await expect(tray).toHaveCount(0);
+  await expect(page).toHaveURL(/q=STIG/);
+  await expect(page).toHaveURL(/collection=dod-cybersecurity-portals/);
+});
+
 test("Resources filters resync after browser Back", async ({ page }) => {
   const owner = "National Institute of Standards and Technology";
   await gotoApp(page, `/#/resources?owner=${encodeURIComponent(owner)}`);
   await waitForAppReady(page);
   await dismissOnboarding(page);
 
+  await page.locator(".workspace-advanced-controls > summary").click();
   const ownerFilter = page.getByRole("combobox", { name: "Owner" });
   await expect(ownerFilter).toHaveValue(owner);
   await ownerFilter.fill("");
@@ -67,6 +96,7 @@ test("Resource detail has one return action and preserves the Resources workspac
     const resourceSearch = page.getByRole("searchbox", { name: "Find resources" });
     await expect(resourceSearch).toBeVisible();
     await expect(resourceSearch).toHaveValue("ScubaGear");
+    await page.locator(".workspace-advanced-controls > summary").click();
     await expect(page.getByRole("button", { name: "Map" })).toHaveAttribute("aria-pressed", "true");
     await expect(page).toHaveURL(/collection=cloud-devsecops-software-factories/);
     await expect(page).toHaveURL(/resourceType=tool/);
@@ -79,6 +109,7 @@ test("Resource detail has one return action and preserves the Resources workspac
     await page.goForward();
     await waitForAppReady(page);
     await expect(page.getByRole("searchbox", { name: "Find resources" })).toBeVisible();
+    await page.locator(".workspace-advanced-controls > summary").click();
     await expect(page.getByRole("button", { name: "Map" })).toHaveAttribute("aria-pressed", "true");
   }
 });
@@ -122,4 +153,38 @@ test("Resource maintenance dates are semantic, consistent, and compact", async (
   await expect(maintenance.locator("dt", { hasText: "Last checked" })).toHaveCount(1);
   await expect(maintenance.locator('time[datetime="2026-08-03"]')).toHaveText("August 3, 2026");
   await expect(maintenance.locator('time[datetime="2026-11-03"]')).toHaveText("November 3, 2026");
+});
+
+
+test("an additional resource selection and removal preserve the Viewer and SCAP pair", async ({ page }) => {
+  await page.goto('/#/resources?q=STIG&collection=dod-cybersecurity-portals&showAll=true');
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  const options = page.locator('details.workspace-advanced-controls');
+  if (!(await options.evaluate(element => element.hasAttribute('open')))) await options.locator(':scope > summary').click();
+  await page.getByRole('button', { name: 'Compare resources', exact: true }).click();
+  const viewer = page.getByRole('checkbox', { name: /Select Official DISA STIG Viewer/ });
+  const scanner = page.getByRole('checkbox', { name: /Select DISA SCAP Compliance Checker/ });
+  await viewer.check();
+  await scanner.check();
+  const extra = page.locator('.workspace-result-select input[type="checkbox"]:not(:checked)').first();
+  const extraLabel = await extra.getAttribute('aria-label');
+  expect(extraLabel).toMatch(/^Select .+ for comparison$/);
+  await extra.check();
+  const tray = page.getByRole('region', { name: 'Resource comparison selection', exact: true });
+  await expect(tray).toContainText('3 selected');
+  await tray.getByRole('button', { name: 'View comparison', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Selected resources', exact: true })).toBeFocused();
+  await expect(page.getByRole('row', { name: /Purpose/ }).getByRole('cell')).toHaveCount(3);
+  const selectedExtra = page.getByRole('checkbox', { name: extraLabel, exact: true });
+  await selectedExtra.uncheck();
+  await expect(selectedExtra).not.toBeChecked();
+  await expect(tray).toContainText('2 selected');
+  await expect(viewer).toBeChecked();
+  await expect(scanner).toBeChecked();
+  await expect(page.getByRole('row', { name: /Purpose/ }).getByRole('cell')).toHaveCount(2);
+  await tray.getByRole('button', { name: 'Cancel comparison', exact: true }).click();
+  await expect(tray).toHaveCount(0);
+  await expect(page).toHaveURL(/q=STIG/);
+  await expect(page).toHaveURL(/collection=dod-cybersecurity-portals/);
 });

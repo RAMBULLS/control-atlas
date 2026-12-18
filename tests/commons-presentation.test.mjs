@@ -511,14 +511,14 @@ test("Resource routes follow the Orbital catalog and knowledge-base compositions
   const detail = readFileSync(resolve("src/ui/pages/CommonsDetailPage.tsx"), "utf8");
   const styles = readFileSync(resolve("styles/resources.css"), "utf8");
 
-  assert.match(directory, /headerAction=\{\(/);
-  assert.match(directory, /<h2 id="resource-collections-heading">Browse by Collection<\/h2>/);
+  assert.match(directory, /entrance=\{<CategoryButtons/);
+  assert.match(directory, /label="Resource categories"/);
   assert.doesNotMatch(directory, /<p className="eyebrow">Resources<\/p>/);
   assert.ok(directory.indexOf("resource-contribute-heading") > directory.indexOf("resource-catalog-grid"));
   assert.match(directory, /resource-compare-toggle/);
-  assert.match(directory, /aria-label="Resource companions"/);
-  assert.match(directory, /view="templates">[\s\S]*Browse Templates →[\s\S]*<\/AppLink>/);
-  assert.match(directory, /view="atlas-map">[\s\S]*Explore Atlas →[\s\S]*<\/AppLink>/);
+  assert.match(directory, /advancedMode="disclosure"/);
+  assert.match(directory, /resource-sources-link/);
+  assert.match(directory, /view="sources"><IconBooks[^>]+\/>Original sources<\/AppLink>/);
 
   for (const heading of [
     "What it is",

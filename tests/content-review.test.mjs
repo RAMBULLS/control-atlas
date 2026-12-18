@@ -138,8 +138,13 @@ test('navigation groups Resources, Templates and Guides in Toolkit', () => {
   const primaryViews = [...primaryItems[1].matchAll(/view: "([a-z-]+)"/g)].map(
     (match) => match[1],
   );
-  assert.deepEqual(primaryViews, ['atlas-map', 'search', 'matrix']);
-  assert.match(navigation, /TOOLKIT_NAV_ITEMS[\s\S]*view: "commons"[\s\S]*TEMPLATES_NAV_ITEM/);
+  assert.deepEqual(primaryViews, ['home', 'atlas-map', 'search', 'matrix', 'commons', 'pulse']);
+  const header = readFileSync('src/ui/components/TopNav.tsx', 'utf8');
+  const footer = readFileSync('src/ui/components/SiteFooter.tsx', 'utf8');
+  assert.match(header, /PRIMARY_NAV_ITEMS\.map\(destination\)/);
+  assert.doesNotMatch(header, /Toolkit|TOOLKIT_NAV_ITEMS/);
+  assert.match(footer, /ALL_NAV_ITEMS\.map/);
+  assert.match(navigation, /ALL_NAV_ITEMS[\s\S]*TOOLKIT_NAV_ITEMS[\s\S]*GUIDES_NAV_ITEM/);
 
   const overflowItems = navigation.match(
     /export const OVERFLOW_NAV_ITEMS: NavItem\[\] = \[(.*?)\n\];/s,
@@ -176,17 +181,16 @@ test('Home is an entry surface, not a lesson about the data model', () => {
   const viteConfig = readFileSync('vite.config.ts', 'utf8');
   assert.match(homeContent, /SITE_COPY\.home/);
   assert.match(homePage, /HOME_CONTENT\.headline/);
-  assert.match(homePage, /home-library/);
-  assert.match(homePage, /library\.heading/);
-  // Cards lead with the practitioner question and the collection name; the
-  // record count is supporting metadata, never the headline.
-  assert.match(homePage, /home-library__question/);
-  assert.match(homePage, /home-library__label/);
+  assert.match(homePage, /home-cartography/);
+  assert.match(homePage, /className="home-search"/);
+  // The actual map and search lead. Pulse and Resources retain native destinations.
+  assert.match(homePage, /role="button"/);
+  assert.match(homePage, /home-map-inspector/);
+  assert.match(homePage, /HOME_SURFACE\.pulse\.changes/);
+  assert.match(homePage, /view="pulse"/);
+  assert.match(homePage, /view="commons"/);
   assert.doesNotMatch(homePage, /More records, bigger tag|data-tag-count-scale|--tag-scale/);
-  assert.doesNotMatch(
-    readFileSync('src/ui/lib/homeTagConstellation.ts', 'utf8'),
-    /scale:|logRange|minimumLogCount|maximumLogCount|Math\.log10/,
-  );
+  assert.doesNotMatch(homePage, /buildLibraryEntrance|libraryEntranceDocuments/);
   assert.doesNotMatch(homePage, /home-ecosystem-authorities|Federal cybersecurity ecosystem preview/);
   assert.match(viteConfig, /renderStaticHome/);
   for (const path of ['src/ui/pages/HomePage.tsx', 'src/index.html']) {

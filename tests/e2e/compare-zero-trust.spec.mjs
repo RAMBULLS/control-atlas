@@ -3,7 +3,7 @@ import { readFile } from "node:fs/promises";
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import readXlsxFile from "read-excel-file/node";
-import { dismissOnboarding, gotoApp, waitForAppReady } from "./support.mjs";
+import { dismissOnboarding, gotoApp, roundCssPixels, waitForAppReady } from "./support.mjs";
 
 const EXACT = "/#/compare/relationships?source=csf-2&target=nist-zt&intent=frameworks&compareRun=true";
 const IMPLEMENTATION = EXACT.replace("intent=frameworks", "intent=implementation");
@@ -24,6 +24,9 @@ for (const width of [320, 390, 1440]) {
     const requests = [];
     page.on("request", (request) => requests.push(request.url()));
     await open(page, EXACT);
+    const otherComparisons = page.locator("details.compare-other-outcomes");
+    await otherComparisons.locator(":scope > summary").click();
+    await expect(otherComparisons).toHaveAttribute("open", "");
     if (width <= 480) {
       const tabList = page.getByRole("tablist", { name: "Comparison mode" });
       await expect(tabList.getByRole("tab")).toHaveCount(5);
@@ -31,8 +34,16 @@ for (const width of [320, 390, 1440]) {
       const bounds = await Promise.all(tabs.map((tab) => tab.boundingBox()));
       expect(bounds).toHaveLength(5);
       expect(bounds.every(Boolean)).toBe(true);
-      expect(bounds[0].x + bounds[0].width).toBeLessThanOrEqual(bounds[1].x + 1);
-      expect(bounds[2].y).toBeGreaterThanOrEqual(bounds[0].y + bounds[0].height - 1);
+      expect(bounds.every((box, index) => bounds.slice(index + 1).every(other =>
+        box.x + box.width <= other.x + 1 || other.x + other.width <= box.x + 1 ||
+        box.y + box.height <= other.y + 1 || other.y + other.height <= box.y + 1)), "all five mode targets remain separate at any wrap").toBe(true);
+      expect(bounds.every(box => box.x >= 0 && box.x + box.width <= width + 1), "every mode stays inside the phone").toBe(true);
+      const sizes = await tabList.getByRole("tab").evaluateAll(elements => elements.map(element => ({
+        label: element.getAttribute("aria-label"), height: element.getBoundingClientRect().height,
+        minHeight: Number.parseFloat(globalThis.getComputedStyle(element).minHeight),
+      })));
+      expect(sizes.every(size => roundCssPixels(size.height) >= 44), "mode target heights: " + JSON.stringify(sizes)).toBe(true);
+      expect(sizes.every(size => size.minHeight >= 44), "mode CSS minimum: " + JSON.stringify(sizes)).toBe(true);
       for (const tab of tabs) {
         expect(await tab.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
       }
@@ -45,7 +56,7 @@ for (const width of [320, 390, 1440]) {
     await expect(results(page).first()).toBeVisible({ timeout: 30_000 });
     await expect(page).toHaveURL(/intent=implementation/);
     await expect(page.getByText("Published component-support mappings, not framework equivalence.", { exact: true })).toBeVisible();
-    await expect(page.locator(".compare-mapping-total")).toContainText("632 published mappings");
+    await expect(page.locator(".compare-mapping-total")).toContainText("632 references");
     expect(requests.some(fullGraphRequest)).toBe(false);
     const paths = requests.filter((url) => url.includes("/compare-data/")).map((url) => new URL(url).pathname);
     expect(paths.length).toBe(7); // Pair index and all six bounded chunks.
@@ -106,7 +117,7 @@ test("reversing the selected publications reverses the displayed support predica
 test("reversed Zero Trust exports retain the native assertion in CSV and Excel", async ({ page }) => {
   test.setTimeout(120_000);
   await open(page, IMPLEMENTATION);
-  await expect(page.locator(".compare-mapping-total")).toContainText("632 published mappings");
+  await expect(page.locator(".compare-mapping-total")).toContainText("632 references");
   const [csvDownload] = await Promise.all([
     page.waitForEvent("download"), page.getByRole("button", { name: "CSV", exact: true }).click(),
   ]);

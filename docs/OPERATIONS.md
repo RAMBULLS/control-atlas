@@ -169,6 +169,10 @@ rolled back and never recorded.
 
 ## Pulse
 
+For accepted content revisions, the generator publishes the measured count as
+`counts.revised`. Home reads that field before ranking the newest eligible
+change per publication. A missing or zero count cannot establish a revision.
+
 Pulse is an output of accepted lifecycle data and Git history, not a crawler:
 accepted refresh or merged release, then governed diff, then Pulse artifact, then
 site build. `build:site` runs `scripts/build-pulse-artifact.mjs`, which writes

@@ -11,6 +11,26 @@ import {
   parseOtActivitiesFromFragments,
 } from '../tools/importers/dod-zt-extract.mjs';
 import { buildDodZeroTrustCatalog } from '../tools/importers/framework-adapters.mjs';
+import { dodCapabilityParents } from '../scripts/lib/dod-zt-parents.mjs';
+
+test('capabilities and activities resolve to the named RA pillar regardless of document order', () => {
+  const { records } = JSON.parse(readFileSync('data/dod-zt.json', 'utf8'));
+  const parents = dodCapabilityParents(records);
+  const expected = ['User', 'Device', 'Applications and Workload', 'Data',
+    'Network and Environment', 'Automation and Orchestration', 'Visibility and Analytics'];
+  assert.equal(parents.size, 45);
+  assert.deepEqual(parents, dodCapabilityParents([...records].reverse()));
+  for (const [id, parent] of parents) {
+    assert.equal(records.find((r) => r.id === parent)?.title, expected[Number(id.split('-')[1]) - 1], id);
+  }
+  for (const activity of records.filter((r) => r.type === 'zt_activity')) {
+    assert.ok(parents.has(activity.metadata.capability_id), activity.id);
+  }
+  const app = records.find((r) => r.id === 'PILLAR-4');
+  assert.equal(parents.get('CAP-3-1'), app.id);
+  assert.throws(() => dodCapabilityParents(records.filter((r) => r !== app)), /Unknown DoD/);
+  assert.throws(() => dodCapabilityParents([...records, { ...app, id: 'duplicate' }]), /Ambiguous DoD/);
+});
 
 test('normalizeControlId preserves NIST 800-53 Rev 5 identifiers', () => {
   assert.equal(normalizeControlId('AC-2'), 'AC-2');

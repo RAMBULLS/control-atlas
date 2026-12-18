@@ -1,0 +1,57 @@
+import { expect, test } from "@playwright/test";
+import { gotoApp, waitForAppReady, dismissOnboarding } from "./support.mjs";
+for (const width of [390, 1440])
+  test(`contextual STIG resources remain visible and return to their origin at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await gotoApp(page, "/#/library/publication/disa-stig");
+    await waitForAppReady(page);
+    await dismissOnboarding(page);
+    const module = page.getByRole("complementary", { name: "Related resources", exact: true });
+    await expect(module).toBeVisible();
+    await expect(module.locator('[data-context-resource-id="tool-disa-stig-viewer"]')).toBeVisible();
+    await expect(module.locator('[data-context-resource-id="tool-disa-scap-compliance-checker"]')).toBeVisible();
+    const link = module.locator('a[href^="#/resources/tool-disa-stig-viewer?"]');
+    await link.scrollIntoViewIfNeeded();
+    await link.click();
+    await waitForAppReady(page);
+    await expect(page.locator("h1")).toContainText("STIG Viewer");
+    await page.goBack();
+    await waitForAppReady(page);
+    await expect(page).toHaveURL(/#\/library\/publication\/disa-stig$/);
+    await expect(link).toBeFocused();
+    await expect(module.locator("details")).toHaveCount(0);
+  });
+test("Atlas focused control offers the same independent community without adding a graph claim", async ({ page }) => {
+  await gotoApp(page, "/#/atlas/nist-800-53:AC-2");
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  const module = page.getByRole("complementary", { name: "Related resources", exact: true });
+  await expect(module).toBeVisible();
+  const community = module.locator('[data-context-resource-id="community-reddit-nistcontrols"]');
+  await expect(community).toContainText("Independent community");
+  await expect(module).not.toContainText("Suggestions from recorded coverage");
+  await expect(community.locator('a[href^="#/resources/"]')).toHaveAttribute("href", "#/resources/community-reddit-nistcontrols?context=nist-800-53");
+});
+test("record reading and additional resources keep the same explicit coverage scope", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await gotoApp(page, "/#/record/disa-stig/V-205646");
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  const main = page.locator("article.record-template-main");
+  await expect(main.locator('[data-source-field="check_text"]')).toBeVisible();
+  await expect(main.locator('[data-source-field="fix_text"]')).toBeVisible();
+  await expect(page.getByRole("region", { name: "Page context", exact: true })).toHaveCount(0);
+  await expect(page.locator(".record-title-block .record-discovery-tags")).toHaveCount(0);
+  await expect(page.locator(".record-title-actions > a")).toHaveCount(1);
+  const module = page.getByRole("complementary", { name: "Related resources", exact: true });
+  await expect(module).toBeVisible();
+  const more = module.getByRole("link", { name: "More resources for STIG", exact: true });
+  await more.click();
+  await waitForAppReady(page);
+  await expect(page).toHaveURL(/context=disa-stig/);
+  await expect(page.locator('[data-resource-id="tool-disa-stig-viewer"]')).toBeVisible();
+  await expect(page.locator('[data-resource-id="tool-disa-scap-compliance-checker"]')).toBeVisible();
+  await page.goBack();
+  await waitForAppReady(page);
+  await expect(more).toBeFocused();
+});

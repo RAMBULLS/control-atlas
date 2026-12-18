@@ -1,4 +1,6 @@
+import { ASSESSMENT_RESOURCE_CONTEXT } from "../../../shared/practitioner-resource-context.mjs";
 import type { ReactNode } from "react";
+import { atlasComparison } from "../../lib/compareModeState";
 import templateRegistry from "../../../../data/template-registry.json";
 import workflowRegistry from "../../../../data/compliance-workflows.json";
 import { JOURNEYS, policyForJourney, publicationsCitingPolicy, type Journey } from "../../lib/atlasJourneys";
@@ -31,7 +33,6 @@ export function JourneyBar(props: { active: string; onPick: (id: string) => void
       <section aria-labelledby="atl-journeys-h" className="atl-m-sec">
         <h2 id="atl-journeys-h">{LEAD}</h2>
         <ul className="atl-journeys__list">{buttons}</ul>
-        <div className="atl-journeys__more">{policy}</div>
       </section>
     );
   }
@@ -143,11 +144,16 @@ export function JourneyCard(props: {
       {pairs.length ? (
         <Section title="Compare">
           <ul className="atl-plain">
-            {pairs.map(([a, b]) => (
-              <li key={`${a}|${b}`}>
-                <AppLink onNavigate={onNavigate} patch={{ crosswalk: "relationships", intent: "frameworks", source: a, target: b, compareRun: "true" } as Partial<ViewState>} view="matrix">Compare {model.alias(a)} and {model.alias(b)}</AppLink>
-              </li>
-            ))}
+            {pairs.map(([a, b]) => {
+              const comparison = atlasComparison(a, b);
+              return (
+                <li key={`${a}|${b}`}>
+                  <AppLink onNavigate={onNavigate} patch={comparison.patch} view="matrix">
+                    {comparison.label ?? `Compare ${model.alias(a)} and ${model.alias(b)}`}
+                  </AppLink>
+                </li>
+              );
+            })}
           </ul>
         </Section>
       ) : null}
@@ -156,6 +162,7 @@ export function JourneyCard(props: {
           <ul className="atl-plain">
             {j.collections.map((c) => <li key={c.id}><AppLink onNavigate={onNavigate} patch={{ collection: c.id } as Partial<ViewState>} view="commons">{c.label}</AppLink> <small>Collection</small></li>)}
             {j.resources.map((r) => <li key={r.id}><AppLink onNavigate={onNavigate} patch={{ id: r.id } as Partial<ViewState>} view="commons-detail">{r.label}</AppLink></li>)}
+              {j.id === "assessment" ? <li><AppLink onNavigate={onNavigate} view="commons" patch={{context:ASSESSMENT_RESOURCE_CONTEXT.id}}>View assessment resources</AppLink></li> : null}
           </ul>
         </Section>
       ) : null}

@@ -97,7 +97,8 @@ test("STIG desktop composition aligns the action cluster and utility rail beside
   expect(Math.abs(actions.y - identity.y)).toBeLessThanOrEqual(8);
   expect(rail.x).toBeGreaterThan(actions.x + actions.width);
   expect(Math.abs(rail.y - identity.y)).toBeLessThanOrEqual(8);
-  await expect(page.locator(".record-title-block [data-discovery-tags]")).toHaveCount(1);
+  await expect(page.locator(".record-title-block [data-discovery-tags]")).toHaveCount(0);
+  await expect(page.locator(".record-template-sidebar [data-discovery-tags]")).toHaveCount(1);
   await expect(page.locator(".record-template-sidebar > details[data-rail-section]")).toHaveCount(4);
   await expect(page.locator('[data-rail-section="do-more"]')).toHaveClass(/ca-record-rail--actions/);
   await expect(page.locator('#section-overview dt').filter({ hasText: "Benchmark" })).toHaveCount(0);

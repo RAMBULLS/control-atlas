@@ -16,6 +16,9 @@ async function openLibraryCompare(page, query) {
   await gotoApp(page, `/#/library?q=${encodeURIComponent(query)}`);
   await waitForAppReady(page, { allowPartial: true });
   await dismissOnboarding(page);
+  await expect(page.locator("details.workspace-advanced-controls")).not.toHaveAttribute("open", "");
+  await expect(page.locator("#library-results .workspace-result-row").first()).toBeInViewport();
+  await revealLibraryControls(page);
   await page.getByRole("button", { name: "Compare records", exact: true }).click();
   await expect(page.locator(".compare-tray")).toBeVisible();
 }
@@ -41,10 +44,13 @@ test("canceling record selection preserves the AC-2 results and global Compare d
   await expect(results).toHaveText(initialCount);
 
   await page.getByRole("navigation", { name: "Primary navigation", exact: true }).getByRole("link", { name: "Compare", exact: true }).click();
-  await expect(page).toHaveURL(/#\/compare$/);
+  await expect(page).toHaveURL(/source=nist-800-171/);
+  await expect(page).toHaveURL(/target=nist-800-53/);
+  await expect(page).toHaveURL(/compareRun=true/);
   await page.goBack();
   await expect(page).toHaveURL(queryUrl);
 
+  await revealLibraryControls(page);
   await page.getByRole("button", { name: "Compare records", exact: true }).click();
   await page.getByRole("button", { name: "Clear Library search", exact: true }).click();
   await expect(tray).toBeVisible();
@@ -120,7 +126,8 @@ test("a two-publication selection hands off a complete, runnable comparison", as
   expect(hash).toContain("compareRun=true");
 
   // Lands on real results, not an unconfigured builder.
-  await expect(page.getByText(/published mapping across/i)).toBeVisible({ timeout: 30_000 });
+  await expect(page.getByRole("table", { name: "Published crosswalk mappings" })).toBeVisible({ timeout: 30_000 });
+  await expect(page.locator("thead")).toContainText("Referenced requirements");
   await expect(page.locator("tbody tr")).not.toHaveCount(0);
 });
 
@@ -162,3 +169,12 @@ test("the tray fits the small-screen contract without page overflow", async ({ p
   expect(overflow).toBeLessThanOrEqual(0);
   await expect(page.locator(".compare-tray")).toBeVisible();
 });
+
+async function revealLibraryControls(page) {
+  const controls = page.locator("details.workspace-advanced-controls");
+  await expect(controls).toBeVisible();
+  if (!(await controls.evaluate(element => element.hasAttribute("open")))) {
+    await controls.locator(":scope > summary").click();
+  }
+  await expect(controls).toHaveJSProperty("open", true);
+}

@@ -106,6 +106,7 @@ test("Phase 4 Library sort stays in place without route-blocking feedback", asyn
     });
   });
 
+  await revealLibraryControls(page);
   await page.getByRole("combobox", { name: "Sort Library results" }).selectOption("title");
   await expect(page).toHaveURL(/sort=title/);
   await expect(page.locator(".route-transition")).toBeHidden();
@@ -129,7 +130,7 @@ test("Phase 4 route feedback honors reduced motion", async ({ page }) => {
     }, { once: true });
   });
 
-  await page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Explore", exact: true }).click();
+  await page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: "Atlas", exact: true }).click();
   await waitForAppReady(page);
   expect(await page.evaluate(() => globalThis.__phase4MotionProbe)).toEqual({
     overlay: "none",
@@ -491,3 +492,12 @@ test("Templates find work files by title words and clear an empty search", async
   await expect(search).toHaveValue("");
   await expect(page.getByRole("link", { name: /^Evidence Expectation Matrix\b/i })).toBeVisible();
 });
+
+async function revealLibraryControls(page) {
+  const controls = page.locator("details.workspace-advanced-controls");
+  await expect(controls).toBeVisible();
+  if (!(await controls.evaluate(element => element.hasAttribute("open")))) {
+    await controls.locator(":scope > summary").click();
+  }
+  await expect(controls).toHaveJSProperty("open", true);
+}

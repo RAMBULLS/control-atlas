@@ -1,3 +1,6 @@
+import { PULSE_TOPICS, pulseTopicFor, pulseEventTopic, pulseLegacyScopeLabel } from '../src/shared/pulse-topics.mjs';
+import { buildPulsePointers, pulsePointerFor } from "../src/shared/pulse-pointers.mjs";
+import { pulseBriefing } from "../scripts/lib/pulse.mjs";
 // Pulse, Phase 1: every shown event is backed by accepted evidence, nothing
 // quarantined, rejected, unaccepted or merely re-stamped can surface, and the
 // same inputs always give the same artifact with the same event ids.
@@ -302,4 +305,118 @@ test('Git: without full history nothing is asserted as shipped', (t) => {
   const shallow = build({ presentation: { schema_version: '1.0', features: [feature(10, 'Shipped')] }, history: { available: false, reason: 'shallow_history' } });
   assert.deepEqual(shallow.events, []);
   assert.deepEqual([shallow.withheld[0].reason, shallow.product_history], ['git_history_unavailable', { available: false, reason: 'shallow_history' }]);
+});
+
+test('briefing uses admitted publisher dates and literal ZIP links, not revision counters', () => {
+  const row = { publisher_id: 'x', filename: 'U_MySQL.zip', literal_url: 'https://dl.dod.cyber.mil/stigs/U_MySQL.zip', publisher_upload_date: '2026-11-30', disposition: 'active_manual_candidate', accepted_filename_coverage: 'standalone', family: 'MySQL_9.x', kind: 'stig', version: 'V1R1' };
+  const manifest = dispositions => ({ public_inventory: { reconciliation: { dispositions } } });
+  const news = pulseBriefing([], manifest([row, row, { ...row, publisher_upload_date: '2026-02-30' }, { ...row, disposition: 'excluded' }]));
+  assert.equal(news.length, 1);
+  assert.equal(news[0].date, '2026-11-30');
+  assert.equal(news[0].title, 'DISA posted MySQL 9.x STIG V1R1');
+  assert.equal(news[0].download.href, row.literal_url);
+  assert.equal(news[0].destination.patch.catalog, 'disa-stig');
+  assert.deepEqual(pulseBriefing([{ id: 'hash', type: 'records_changed', subject: { id: 'cui', publisher: 'NARA' }, counts: { revised: 126 } }]), []);
+});
+
+test('briefing resolves exact benchmark destinations and technology categories', () => {
+  const row = { publisher_id: 'File-2045', filename: 'U_Oracle_MySQL_9-x_V1R1_STIG.zip', literal_url: 'https://dl.dod.cyber.mil/stigs/U_Oracle_MySQL_9-x_V1R1_STIG.zip', publisher_upload_date: '2026-11-30', disposition: 'active_manual_candidate', accepted_filename_coverage: 'standalone', family: 'Oracle_MySQL_9-x', kind: 'stig', version: 'V1R1', publisher_download_types: 'Application Security;Database' };
+  const benchmarks = [{ kind: 'stig', title: 'Oracle MySQL 9.x Security Technical Implementation Guide', version: 'V1R1', locator: 'U_Oracle_MySQL_9-x_STIG_V1R1_Manual.xml#V-1' }];
+  const [event] = pulseBriefing([], { public_inventory: { reconciliation: { dispositions: [row] } } }, benchmarks);
+  assert.equal(event.title, 'DISA posted MySQL 9.x STIG V1R1');
+  assert.equal(event.category, 'Databases');
+  assert.equal(event.topic, 'Databases');
+  assert.equal(event.destination.patch.family, benchmarks[0].title);
+  assert.equal(event.destination.patch.browseAll, 'true');
+});
+
+test('retained briefing dates and omitted updates derive from the admitted history', () => {
+  const dispositions = Array.from({ length: 45 }, (_, i) => ({
+    publisher_id: String(i), disposition: 'active_manual_candidate', accepted_filename_coverage: true,
+    family: 'Technology_' + i, kind: 'stig', publisher_upload_date: '2026-11-30',
+    filename: 'guide-' + i + '.zip', literal_url: 'https://dl.dod.cyber.mil/stigs/zip/guide-' + i + '.zip',
+  }));
+  const result = build({ disaManifest: { public_inventory: { reconciliation: { dispositions } } } });
+  assert.equal(result.briefing.length, 45);
+  assert.deepEqual(result.briefing_history, {
+    earliest_retained_date: '2026-11-30', latest_retained_date: '2026-11-30',
+    omitted_eligible_updates: 0, complete_publisher_history: false,
+  });
+  assert.equal(pulseBriefing([], null).length, 0);
+  assert.equal(build().briefing_history.earliest_retained_date, null);
+});
+
+test('reader presentation omissions preserve actual shipped audit events without advertising withdrawn announcements', () => {
+  const item = { ...feature(309, 'Historical Home presentation'), reader_visibility: 'omit' };
+  const presentation = { schema_version: '1.0', features: [item] };
+  const result = build({ presentation, history: merged([[309, '2026-09-25T03:01:00Z']]) });
+  assert.equal(result.events.length, 1);
+  assert.equal(result.events[0].identity.pull_request, 309);
+  assert.equal(result.events[0].date, '2026-09-25');
+  assert.equal(result.briefing.length, 0);
+  assert.equal(result.briefing_history.omitted_eligible_updates, 0);
+  assert.equal(build({ presentation, history: merged([]) }).events.length, 0);
+  assert.throws(() => validatePresentation({ schema_version: '1.0', features: [{ ...item, reader_visibility: 'shipped' }] }), /may only omit/);
+  const current = build({ presentation: { schema_version: '1.0', features: [feature(309, 'Historical Home presentation')] }, history: merged([[309, '2026-09-25T03:01:00Z']]) });
+  assert.equal(current.briefing.length, 1);
+});
+
+
+test('Pulse pointers share the exact briefing event and reject unrelated files and editions', () => {
+  const row = { publisher_id: 'File-2045', filename: 'U_Oracle_MySQL_9-x_V1R1_STIG.zip', literal_url: 'https://dl.dod.cyber.mil/stigs/U_Oracle_MySQL_9-x_V1R1_STIG.zip', publisher_upload_date: '2026-11-30', disposition: 'active_manual_candidate', accepted_filename_coverage: 'standalone', family: 'Oracle_MySQL_9-x', kind: 'stig', version: 'V1R1', publisher_download_types: 'Application Security;Database' };
+  const benchmark = { kind: 'stig', version: 'V1R1', locator: row.filename, title: 'Oracle MySQL 9.x Security Technical Implementation Guide' };
+  const briefing = pulseBriefing([], { public_inventory: { reconciliation: { dispositions: [row] } } }, [benchmark]);
+  const registry = JSON.parse(readFileSync('data/source-registry.json', 'utf8'));
+  const pointers = buildPulsePointers(briefing, registry);
+  const expected = { id: briefing[0].id, date: row.publisher_upload_date, title: briefing[0].title };
+  assert.deepEqual(pulsePointerFor(pointers, { sourceId: 'disa-stig-library' }), expected);
+  assert.deepEqual(pulsePointerFor(pointers, { fileUrl: row.literal_url }), expected);
+  assert.deepEqual(pulsePointerFor(pointers, { catalog: 'disa-stig', family: benchmark.title, edition: 'V1R1' }), expected);
+  assert.equal(pulsePointerFor(pointers, { sourceId: 'disa-srg-library' }), null);
+  assert.equal(pulsePointerFor(pointers, { sourceId: 'artifact-disa-stig-srg-cci-references' }), null);
+  const sibling = buildPulsePointers(briefing, { ...registry, sources: [{ id: 'sibling', metadata: { frameworks: ['disa-stig'] } }] });
+  assert.equal(pulsePointerFor(sibling, { sourceId: 'sibling' }), null);
+  assert.equal(pulsePointerFor(pointers, { fileUrl: row.literal_url + '?other' }), null);
+  assert.equal(pulsePointerFor(pointers, { catalog: 'disa-stig', family: benchmark.title, edition: 'V1R2' }), null);
+  assert.equal(pulsePointerFor(pointers, { catalog: 'disa-stig', family: benchmark.title }), null);
+  assert.equal(pulsePointerFor(pointers, { sourceId: '__proto__' }), null);
+  assert.equal(pulsePointerFor(null, { sourceId: 'disa-stig-library' }), null);
+  assert.equal(briefing[0].destination.patch.edition, 'V1R1');
+});
+
+test('reader topics consolidate actual publisher tags while retaining exact legacy category scopes', () => {
+  for (const [tags, expected] of [
+    [['Operating System', 'General Purpose OS'], 'Operating systems'],
+    [['Operating Systems', 'Windows'], 'Operating systems'],
+    [['Operating Systems', 'Mac OS'], 'Operating systems'],
+    [['Operating System', 'Mobility'], 'Mobility'],
+    [['Application Security', 'Database'], 'Databases'],
+    [['Network Infrastructure', 'Network/Perimeter/Wireless'], 'Networks'],
+    [['DoD Cloud Computing Security (DCCS)', 'Cloud Security'], 'Cloud'],
+    [['Application Security', 'Container Platform'], 'Applications'],
+    [['SCAP 1.3', 'Automation'], 'Tools'],
+  ]) assert.equal(pulseTopicFor(tags), expected);
+  assert.equal(pulseTopicFor([], { category: 'DoD' }), 'Guidance');
+  assert.equal(pulseTopicFor([], { product: true }), 'Control Atlas');
+  assert.equal(new Set(PULSE_TOPICS).size, PULSE_TOPICS.length);
+  assert.equal(pulseLegacyScopeLabel('Network/Perimeter/Wireless'), 'Perimeter & wireless');
+  assert.equal(pulseEventTopic({ category: 'Operating System' }), 'Operating systems');
+  assert.equal(pulseEventTopic(undefined), 'Guidance');
+  const original = { id: 'fixture-windows', category: 'Windows', topic: 'Operating systems' };
+  assert.equal(pulseEventTopic(original), 'Operating systems');
+  assert.equal(original.category, 'Windows');
+  assert.equal(original.id, 'fixture-windows');
+});
+
+test('a retained record absent from the current snapshot is not a publisher withdrawal or removal notice', () => {
+  const before = [rec('R-1', { current_snapshot_presence: true })];
+  const after = [rec('R-1', { current_snapshot_presence: false })];
+  const changeLog = mergeChangeLog(null, [entry({ diff: diffCatalogRecords(before, after), fromCount: 1, toCount: 1 })]);
+  const pulse = build({ changeLog, baselines: { catalogs: { 'disa-stig': baselineFor(1, 2) } } });
+  assert.equal(pulse.events.length, 1);
+  assert.equal(pulse.events[0].type, 'records_changed');
+  assert.equal(pulse.events[0].counts.revised, 1);
+  assert.equal(pulse.events[0].counts.removed, 0);
+  assert.equal(pulse.events[0].counts.superseded, undefined);
+  assert.deepEqual(pulseBriefing(pulse.events), [], 'a presence flag alone cannot establish a reader-facing amendment or retirement');
 });

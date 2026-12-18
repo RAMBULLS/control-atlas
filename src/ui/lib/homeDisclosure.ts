@@ -32,3 +32,121 @@ export function connectHomeDisclosure(details: HTMLDetailsElement): () => void {
     document.removeEventListener("pointerdown", onPointerDown);
   };
 }
+
+// One in-memory selection per browser history entry, shared by cold and React Home.
+const homeAreaSelections = new Map<number, string>();
+export function selectedHomeArea(navigationKey: number): string {
+  return homeAreaSelections.get(navigationKey) || "";
+}
+export function rememberHomeArea(navigationKey: number, value: string): void {
+  homeAreaSelections.set(navigationKey, value);
+}
+
+// The cold shell saves only the native history handoff. React owns restoration.
+export const routeScrollPositions = new Map<number, number>();
+export const routeReturnFocusTargets = new Map<number, { id?: string; href?: string; occurrence?: number }>();
+let lastNavigationKey = 0;
+let activeEntryKey: number | null = null;
+export function getNavigationKey(): number {
+  const key = typeof window === "undefined" ? undefined : window.history.state?.caNavKey;
+  return typeof key === "number" ? key : 0;
+}
+
+export function nextNavigationKey(): number {
+  lastNavigationKey = Math.max(lastNavigationKey, getNavigationKey()) + 1;
+  activeEntryKey = lastNavigationKey;
+  return lastNavigationKey;
+}
+
+export function saveScrollPosition(): void {
+  const key = getNavigationKey();
+  activeEntryKey = key;
+  routeScrollPositions.set(key, window.scrollY);
+  persistEntryScrollPosition();
+  const active = document.activeElement;
+  if (active instanceof HTMLElement && active.matches("[data-route-return-focus][id]")) {
+    routeReturnFocusTargets.set(key, { id: active.id });
+  } else if (active instanceof HTMLAnchorElement && active.hasAttribute("href")) {
+    const href = active.getAttribute("href")!;
+    const matches = [...document.querySelectorAll<HTMLAnchorElement>("a[href]")]
+      .filter(link => link.getAttribute("href") === href);
+    routeReturnFocusTargets.set(key, { href, occurrence: matches.indexOf(active) });
+  } else {
+    routeReturnFocusTargets.delete(key);
+  }
+}
+
+export const routeRestoration: { key: number | null; interrupted: boolean; removeListeners: () => void } = {
+  key: null, interrupted: false, removeListeners: () => {},
+};
+
+/** User input after Back wins over a late catalog or record response. */
+export function beginRouteRestoration(): void {
+  const nextKey = getNavigationKey();
+  // popstate has already selected its destination history entry, while the
+  // viewport still belongs to the outgoing page. A scroll event can be queued
+  // behind this event, so capture that entry before applying the destination.
+  if (activeEntryKey !== null && activeEntryKey !== nextKey && routeRestoration.key === null) {
+    routeScrollPositions.set(activeEntryKey, window.scrollY);
+  }
+  activeEntryKey = nextKey;
+  routeRestoration.removeListeners();
+  routeRestoration.key = nextKey;
+  routeRestoration.interrupted = false;
+  const interrupt = (event: Event) => {
+    if (!event.isTrusted) return;
+    routeRestoration.interrupted = true;
+    routeRestoration.key = null;
+    routeRestoration.removeListeners();
+  };
+  const events = ["wheel", "touchstart", "pointerdown", "keydown"];
+  for (const event of events) window.addEventListener(event, interrupt, { passive: true, capture: true });
+  routeRestoration.removeListeners = () => {
+    for (const event of events) window.removeEventListener(event, interrupt, true);
+  };
+}
+
+/** The app restores route entries. Native auto restoration must not race it.
+ * Keep full-document reload/return positions in this entry's own history state. */
+export function connectRouteRestoration(): void {
+  activeEntryKey = getNavigationKey();
+  try {
+    window.history.scrollRestoration = "manual";
+  } catch {
+    // Older/embedded browsers can retain their native fallback.
+  }
+  const saved = window.history.state?.caScrollY;
+  if (typeof saved === "number" && Number.isFinite(saved) && saved >= 0) {
+    routeScrollPositions.set(getNavigationKey(), saved);
+    beginRouteRestoration();
+  }
+  // Persist the first movement and the settled position of each scroll gesture.
+  // Reload can capture its entry before pagehide's history mutation is retained.
+  let scrolling = false;
+  let settleTimer = 0;
+  const settled = () => {
+    scrolling = false;
+    window.clearTimeout(settleTimer);
+    persistEntryScrollPosition();
+  };
+  window.addEventListener("scroll", () => {
+    if (!scrolling) { scrolling = true; persistEntryScrollPosition(); }
+    window.clearTimeout(settleTimer);
+    settleTimer = window.setTimeout(settled, 120);
+  }, { passive: true });
+  window.addEventListener("scrollend", settled, { passive: true });
+  window.addEventListener("pagehide", saveScrollPosition);
+}
+
+function persistEntryScrollPosition(): void {
+  // A temporarily clamped loading shell must never replace the saved reader position.
+  if (routeRestoration.key !== null) return;
+  const y = window.scrollY;
+  const state = window.history.state;
+  if (state?.caScrollY === y) return;
+  try {
+    window.history.replaceState({ ...(state && typeof state === "object" ? state : {}), caScrollY: window.scrollY }, "");
+  } catch {
+    // In-memory restoration still works when entry persistence is denied.
+  }
+}

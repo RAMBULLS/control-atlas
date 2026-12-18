@@ -1,3 +1,4 @@
+import { homeAreaLabel } from "../../src/shared/home-surface";
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -43,6 +44,16 @@ test("Home source changes come only from publications, newest change per publica
   // Two publications changed on the newest source-change date; product and
   // relationship-set events never count.
   assert.deepEqual(home.recent, { count: 2, date: "2026-01-10", dateLabel: "Jan 10" });
+});
+
+test("a verified revision outranks older additions on desktop and phone", () => {
+  const revision = event({ id: "revision", type: "records_changed", counts: { revised: 126 } });
+  const older = event({ timestamp: "2026-01-08T00:00:00.000Z", date: "2026-01-08" });
+  const home = homePulse({ events: [older, revision] });
+  assert.deepEqual(home.changes.map((line) => line.title), ["Publication A: 126 records revised"]);
+  assert.equal(home.recent?.date, revision.date);
+  assert.equal(sourceChangeLine(event({ type: "records_changed", counts: { revised: 0 } })), null);
+  assert.equal(sourceChangeLine(event({ type: "records_changed", counts: {} })), null);
 });
 
 test("Home composes each line from recorded counts and versions, never from the Pulse summary", () => {
@@ -121,4 +132,27 @@ test("Home source events use governed short names and never guess from a net del
   assert.equal(sourceChangeLine(event({ type: "future_event" })), null);
   assert.equal(sourceChangeLine(event({ counts: { added: 0 } })), null);
   assert.equal(sourceChangeLine(event({ type: "snapshot_changed", counts: { previous_records: 8, current_records: 8 } })), null);
+});
+
+
+test("map engraving keeps natural interactive names without changing the geography", () => {
+  assert.equal(homeAreaLabel(["RISK"]), "Risk");
+  assert.equal(homeAreaLabel(["COMPLIANCE"]), "Compliance");
+  assert.equal(homeAreaLabel(["THREATS &", "DEFENSE"]), "Threats & Defense");
+});
+
+test("Home and Pulse retain the same reader briefing order including evidenced comparison updates", () => {
+  const comparison = event({ id: "comparison", type: "relationships_changed", date: "2026-12-03", timestamp: "2026-12-03T00:00:00Z",
+    category: "NIST", topic: "Guidance", title: "Fixture crosswalk connections updated in Atlas",
+    subject: { kind: "relationship_set", id: "fixture-map", name: "Fixture comparison" },
+    destination: { label: "Compare frameworks", view: "matrix", patch: { source: "nist-800-171", target: "nist-800-53" }, href: "#/compare?source=nist-800-171&target=nist-800-53" } });
+  const posting = event({ id: "posting", type: "publisher_posted", date: "2026-11-30", timestamp: "2026-11-30T00:00:00Z", category: "Databases", title: "Fixture posting" });
+  const briefing = [comparison, posting];
+  const home = homePulse({ events: [], briefing });
+  assert.deepEqual(home.changes.map(line => line.id), briefing.map(item => item.id));
+  assert.deepEqual(home.changes.map(line => line.date), briefing.map(item => item.date));
+  assert.deepEqual(home.changes.map(line => line.title), briefing.map(item => item.title));
+  assert.equal(home.changes[0].href, comparison.destination.href);
+  assert.equal(home.changes[0].view, "matrix");
+  assert.equal(home.recent!.date, "2026-12-03");
 });

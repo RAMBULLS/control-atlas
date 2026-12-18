@@ -1,3 +1,5 @@
+import { resourceCategoryFor } from "../../shared/resource-categories.mjs";
+export { RESOURCE_CATEGORIES, resourceCategoryId, resourceCategoryFor } from "../../shared/resource-categories.mjs";
 import { COMMONS_GROUPS } from "./commonsPresentation.mjs";
 import { searchResourceDocuments } from "./resourceSearch.mjs";
 import { searchDestinationFor } from "./searchDestinations.mjs";
@@ -52,6 +54,7 @@ export function resourceSearchEvidence(resource, query) {
 
 export function filterDirectoryResources(resources, filters = {}) {
   return resources.filter((resource) => {
+    if (filters.browseCategory && resourceCategoryFor(resource) !== filters.browseCategory) return false;
     if (filters.category && primaryBrowseCategory(resource) !== filters.category) return false;
     if (filters.collection && !(resource.featuredCollections || []).includes(filters.collection)) return false;
     if (filters.lane && filters.lane !== "all" && resource.resourceLane !== filters.lane) return false;
@@ -75,8 +78,15 @@ export function searchDirectoryResources(resources, query) {
   return selected ? [selected, ...results.filter((resource) => resource.id !== destination.id)] : results;
 }
 
-export function sortDirectoryResources(resources, sort = "relevance") {
-  if (sort === "name") return [...resources].sort((left, right) => left.name.localeCompare(right.name));
-  if (sort === "checked") return [...resources].sort((left, right) => String(right.lastCheckedAt).localeCompare(String(left.lastCheckedAt)) || left.name.localeCompare(right.name));
+export function sortDirectoryResources(resources, sort = "relevance", query = "") {
+  const byName = (left, right) => left.name.localeCompare(right.name, "en", { sensitivity: "base", numeric: true }) || left.id.localeCompare(right.id);
+  if (sort === "name" || (sort === "relevance" && !String(query).trim())) return [...resources].sort(byName);
+  if (sort === "checked") {
+    const checked = resource => {
+      const value = typeof resource.lastCheckedAt === "string" ? Date.parse(resource.lastCheckedAt) : NaN;
+      return Number.isFinite(value) ? value : -Infinity;
+    };
+    return [...resources].sort((left, right) => checked(left) === checked(right) ? byName(left, right) : checked(right) - checked(left));
+  }
   return resources;
 }

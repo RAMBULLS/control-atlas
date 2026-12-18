@@ -1,3 +1,4 @@
+import { ContextualCommonsModule } from "../components/ContextualCommonsModule";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { displayNameFor } from "../../app/display-names.mjs";
 import { retiresIntoAtlas } from "../../shared/record-acceptance.mjs";
@@ -16,6 +17,8 @@ import type { RuntimeBundle } from "../lib/runtimeLoader";
 import { useTerritoryResearch, type ResearchRequest } from "../lib/useTerritoryResearch";
 import { serializeHashUrl } from "../lib/hashRoutes";
 import { normalizeViewState, type ViewState } from "../lib/viewState";
+import { SITE_COPY } from "../../shared/site-copy.mjs";
+import { MissionPage, MissionPageHeader } from "../lib/pagePrimitives";
 import { AppLink } from "../components/AppLink";
 import { MiniMap, TerritoryMap, type MapActions, type MapHop, type MapRecord } from "../components/atlas-territory/TerritoryMap";
 import {
@@ -27,6 +30,7 @@ import { EvidenceCard, RecordCard, RecordSharedCard, ResearchNotice, TrailCard, 
 import { JourneyBar, JourneyCard, PolicyPanel } from "../components/atlas-territory/JourneyPanels";
 import { ConnectionList } from "../components/atlas-territory/ConnectionList";
 import { journeyById, searchJourneys } from "../lib/atlasJourneys";
+import { atlasComparison } from "../lib/compareModeState";
 import "../../../styles/atlas-territory.css";
 
 type AtlasState = Extract<ViewState, { view: "atlas-map" }>;
@@ -68,7 +72,7 @@ export function AtlasTerritoryPage(props: { state: AtlasState; bundle: RuntimeBu
   const model = useMemo(() => (index ? buildTerritoryModel(index) : null), [index]);
   if (error) return <section className="atl-status" role="alert"><h1>The Atlas could not load</h1><p>The map data did not arrive. Check your connection and try again.</p><button onClick={retry} type="button">Try again</button></section>;
   if (!index || !model) return <section aria-busy="true" className="atl-status" role="status"><h1>Loading the Atlas</h1></section>;
-  return <TerritorySheet bundle={bundle} index={index} model={model} onNavigate={onNavigate} onOpenNode={props.onOpenNode} state={state} />;
+  return <MissionPage maxWidth="workspace"><MissionPageHeader primary title={<span id="atl-title">Atlas</span>} summary={SITE_COPY.routes.atlas.purpose} /><TerritorySheet bundle={bundle} index={index} model={model} onNavigate={onNavigate} onOpenNode={props.onOpenNode} state={state} /></MissionPage>;
 }
 
 function TerritorySheet(props: { state: AtlasState; bundle: RuntimeBundle; index: TerritoryIndex; model: TerritoryModel; onNavigate: Navigate; onOpenNode: (nodeId: string) => void }) {
@@ -371,7 +375,7 @@ function TerritorySheet(props: { state: AtlasState; bundle: RuntimeBundle; index
   }, [listOpen, narrow]);
   const recordName = focusRecord ? focusInfo?.label || recordLabel(research.records, focusRecord) : "";
   const connectionList = listOpen ? (
-    <ConnectionList label={recordName} nodeId={focusRecord} onBack={() => go(keep({ list: false, listType: "" }))} onOpenNode={props.onOpenNode}
+    <ConnectionList key={focusRecord} label={recordName} mapCount={research.degree.get(focusRecord) ?? null} nodeId={focusRecord} onBack={() => go(keep({ list: false, listType: "" }))} onOpenNode={props.onOpenNode}
       onType={(t) => go(keep({ list: true, listType: t }))} type={state.relationshipType || ""} />
   ) : null;
   const journeyCard = journey ? (
@@ -389,20 +393,27 @@ function TerritorySheet(props: { state: AtlasState; bundle: RuntimeBundle; index
     ) : focusRecord ? (
       <RecordCard areaLabel={focusInfo && isPublication(focusInfo.catalogId) ? model.areaOf(focusInfo.catalogId).label : ""} canTrace={!!focusInfo && research.status !== "error"} degree={research.degree.get(focusRecord) ?? null}
         openRecord={retiresIntoAtlas(String(bundle.runtime.getNode(focusRecord)?.node_type || "")) ? null : <AppLink onNavigate={onNavigate} patch={{ node: focusRecord }} view="library-detail">Open the full record</AppLink>}
-        notice={research.failed ? <ResearchNotice research={research} what="Connection data" /> : null}
+        notice={<>{research.failed ? <ResearchNotice research={research} what="Connection data" /> : null}
+          {focusInfo && !recordMissing ? <ContextualCommonsModule bundle={bundle} contextType={focusInfo.catalogId === "disa-stig" ? "stig" : "control"}
+            contextId={focusRecord} framework={focusInfo.publication} onNavigate={onNavigate} /> : null}</>}
         fullList={<AppLink data-atlas-list-trigger onNavigate={onNavigate} patch={territoryPatch({ ...target, list: true, listType: "" })} view="atlas-map">Full connection list</AppLink>}
         label={focusInfo?.label || recordLabel(research.records, focusRecord)} loading={!focusInfo && !recordMissing} missing={recordMissing} onTrace={() => go({ node: focusRecord, pins, publisher, mode: "upstream", from: focusRecord })}
         pin={pinControl(focusRecord)} publication={focusInfo?.publication || ""} title={focusInfo?.title || ""} tracing={false} />
     ) : focusPublication ? (
       <PublicationCard id={focusPublication} model={model} onNavigate={onNavigate} onRoute={actions.selectRoute} onShowAll={() => setShowAll(true)}
         onToggleType={(t) => setTypes((cur) => (cur.includes(t) ? cur.filter((x) => x !== t) : [...cur, t]))} pin={pinControl(focusPublication)} reveal={reveal} types={types}
-        extra={contextOn ? <ContextMatchSection match={contextResult.publications.get(focusPublication)} terms={contextTerms} viewRecords={viewRecords(focusPublication)} /> : null} />
+        extra={<>{contextOn ? <ContextMatchSection match={contextResult.publications.get(focusPublication)} terms={contextTerms} viewRecords={viewRecords(focusPublication)} /> : null}
+          <ContextualCommonsModule bundle={bundle} contextType={focusPublication === "disa-stig" ? "stig" : "catalog"}
+            contextId={focusPublication} framework={model.alias(focusPublication)} onNavigate={onNavigate} /></>} />
     ) : contextOn ? (
       <ContextResultsCard model={model} onClear={() => setContext([])} onRemove={(id) => setContext(toggleContext(selectedContext, id))} onSelect={actions.selectPublication} result={contextResult} terms={contextTerms} viewRecords={viewRecords} />
     ) : focusAreaId ? <TerritoryCard areaId={focusAreaId} model={model} onSelect={actions.selectPublication} /> : null;
 
-  const compare = handoff ? (
-    <AppLink className="atl-linkbtn" onNavigate={onNavigate} patch={{ crosswalk: "relationships", intent: "frameworks", source: handoff.source, target: handoff.target, compareRun: "true" } as Partial<ViewState>} view="matrix">Compare {model.alias(handoff.source)} and {model.alias(handoff.target)}</AppLink>
+  const comparison = handoff && atlasComparison(handoff.source, handoff.target);
+  const compare = handoff && comparison ? (
+    <AppLink className="atl-linkbtn" onNavigate={onNavigate} patch={comparison.patch} view="matrix">
+      {comparison.label ?? `Compare ${model.alias(handoff.source)} and ${model.alias(handoff.target)}`}
+    </AppLink>
   ) : null;
   const tray = (
     <PinTray
@@ -444,20 +455,20 @@ function TerritorySheet(props: { state: AtlasState; bundle: RuntimeBundle; index
     const area = contextAreaId ? model.areaById.get(contextAreaId)! : null;
     return (
       <section aria-labelledby="atl-title" className="atl atl--mobile" data-route-content-ready="true">
-        <header className="atl-m-head" data-route-primary-header="true"><h1 id="atl-title">Atlas</h1></header>
         {search}
+        {listOpen ? null : journeyBar}
         <details className="atlas-tools" onToggle={(event) => {
           if (!event.currentTarget.open) setMenu("");
         }}>
-          <summary>Topics, layers &amp; context</summary>
+          <summary>Layers &amp; context</summary>
           <div className="atl-m-row">
             <button aria-expanded={menu === "context"} onClick={() => toggleMenu("context")} type="button">Context{contextOn ? ` · ${selectedContext.length}` : ""}</button>
             <button aria-expanded={menu === "layers"} onClick={() => toggleMenu("layers")} type="button">Layers</button>
             <button aria-expanded={menu === "other"} onClick={() => toggleMenu("other")} type="button">Other · {index.other.length}</button>
+            <button aria-expanded={menu === "policy"} onClick={() => toggleMenu("policy")} type="button">Policy &amp; directives</button>
             {shareButton}
           </div>
           {menus}
-          {listOpen ? null : journeyBar}
         </details>
         {zoomed || clear.path || clear.layer ? (
           <div className="atl-m-row atl-m-actions">
@@ -490,10 +501,9 @@ function TerritorySheet(props: { state: AtlasState; bundle: RuntimeBundle; index
   }
 
   return (
-    <section aria-labelledby="atl-title" className={dockControls ? "atl" : "atl atl--rail"} data-route-content-ready="true" ref={sheetRef} style={{ ["--atl-offset" as string]: `${offset}px` }}>
-      <div className="atlas-sidebar">
-      <header className="atl-top" data-route-primary-header="true">
-        <h1 className="atl-mark" id="atl-title">Atlas</h1>
+    <section aria-labelledby="atl-title" className={`atl${!dockControls && !listOpen ? " atl--rail" : ""}${listOpen ? " atl--connections" : ""}`} data-route-content-ready="true" ref={sheetRef} style={{ ["--atl-offset" as string]: `${offset}px` }}>
+      {!listOpen && <div className="atlas-sidebar">
+      <header className="atl-top">
         {search}
         {crumb}
         <div className="atl-top__right">
@@ -505,9 +515,9 @@ function TerritorySheet(props: { state: AtlasState; bundle: RuntimeBundle; index
         {menu === "layers" || menu === "help" || menu === "context" ? menus : null}
       </header>
       {journeyBar}
-      </div>
-      {contextBar}
-      {zoomed || clear.path || clear.layer ? (
+      </div>}
+      {!listOpen ? contextBar : null}
+      {!listOpen && (zoomed || clear.path || clear.layer) ? (
         <div className="atl-map__actions">
           {zoomed ? <button className="atl-pill" onClick={overview} type="button">◂ Atlas overview</button> : null}
           {clear.path ? <button className="atl-pill" onClick={clearPath} type="button">Clear path</button> : null}

@@ -1,4 +1,3 @@
-import { createPortal } from "react-dom";
 import * as Dialog from "@radix-ui/react-dialog";
 import {
   IconAdjustmentsHorizontal,
@@ -10,7 +9,6 @@ import {
   type ReactNode,
   useEffect,
   useId,
-  useLayoutEffect,
   useRef,
   useState,
 } from "react";
@@ -94,13 +92,17 @@ export function CheckboxFacet(props: {
   defaultOpen?: boolean;
   countScope?: string;
 }) {
-  const selected = props.options.find((option) => option.value === props.value);
+  // Commit the native checkbox immediately while its URL transition loads.
+  // Later route changes (including Back) remain authoritative.
+  const [draftValue, setDraftValue] = useState(props.value);
+  useEffect(() => setDraftValue(props.value), [props.value]);
+  const selected = props.options.find((option) => option.value === draftValue);
   const countIdPrefix = useId();
 
   return (
     <details
       className="workspace-checkbox-facet workspace-facet-group"
-      open={Boolean(props.value) || props.defaultOpen}
+      open={Boolean(draftValue) || props.defaultOpen}
     >
       <summary>
         <span className="workspace-facet-group__label">{props.label}</span>
@@ -120,8 +122,12 @@ export function CheckboxFacet(props: {
             <label key={option.value}>
               <input
                 aria-describedby={countId}
-                checked={props.value === option.value}
-                onChange={(event) => props.onChange(event.target.checked ? option.value : "")}
+                checked={draftValue === option.value}
+                onChange={(event) => {
+                  const nextValue = event.target.checked ? option.value : "";
+                  setDraftValue(nextValue);
+                  props.onChange(nextValue);
+                }}
                 type="checkbox"
               />
               <span>{option.label}</span>
@@ -224,6 +230,9 @@ export function TagFacet(props: {
 
 export function WorkspaceTemplate(props: {
   activeFilters?: ReactNode;
+  entrance?: ReactNode;
+  advancedMode?: "visible" | "disclosure" | "hidden";
+  secondaryControls?: ReactNode;
   children: ReactNode;
   compareControl?: ReactNode;
   /** Docked selection tray, rendered below the results so it stays available
@@ -256,26 +265,61 @@ export function WorkspaceTemplate(props: {
   const [filtersOpen, setFiltersOpen] = useState(false);
 
   useEffect(() => {
-    const closeFilters = () => setFiltersOpen(false);
+    const closeFilters = (event: Event) => {
+      if (event instanceof CustomEvent && event.detail?.preserveWorkspaceFilters) return;
+      setFiltersOpen(false);
+    };
     window.addEventListener(CLOSE_OVERLAYS_EVENT, closeFilters);
     return () => window.removeEventListener(CLOSE_OVERLAYS_EVENT, closeFilters);
   }, []);
-
-  // The Library uses the header field without losing filter, clear or focus behavior.
-  const [querySlot, setQuerySlot] = useState<HTMLElement | null>(null);
-  useLayoutEffect(() => {
-    setQuerySlot(props.resultsId === "library-results" ? document.getElementById("library-query") : null);
-  }, [props.resultsId]);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
     props.onSearch();
   };
 
+  const filterTrigger = (
+    <Dialog.Trigger asChild>
+      <button aria-label="Filters" title="Filters" className="button button--secondary workspace-mobile-filter-button workspace-filter-button" type="button">
+        <IconAdjustmentsHorizontal aria-hidden="true" size={18} />
+      </button>
+    </Dialog.Trigger>
+  );
+
+  const filterPortal = (
+    <Dialog.Portal>
+      <Dialog.Overlay className="workspace-filter-overlay" />
+      <Dialog.Content className="workspace-filter-sheet" onEscapeKeyDown={(event) => {
+        const active = document.activeElement;
+        const facet = active instanceof Element ? active.closest<HTMLDetailsElement>("details.workspace-facet-group[open]") : null;
+        if (!facet) return;
+        // Radix owns Escape at the document boundary before React bubbling.
+        // Close only the engaged nested facet on the first press.
+        event.preventDefault();
+        facet.open = false;
+        facet.querySelector<HTMLElement>(":scope > summary")?.focus();
+      }}>
+        <header>
+          <div>
+            <p className="eyebrow">{props.title}</p>
+            <Dialog.Title>{props.facetLabel}</Dialog.Title>
+          </div>
+          <Dialog.Close aria-label="Close filters" type="button">
+            <IconX aria-hidden="true" size={20} />
+          </Dialog.Close>
+        </header>
+        <div className="workspace-filter-sheet__body">{props.renderFacets("mobile")}</div>
+        <footer>
+          <Dialog.Close className="button button--primary" type="button">Show results</Dialog.Close>
+        </footer>
+      </Dialog.Content>
+    </Dialog.Portal>
+  );
+
   const searchForm = (
     <form className="workspace-search" onSubmit={submit} role="search">
       <label>
-        {!querySlot && <IconSearch aria-hidden="true" size={18} />}
+        <IconSearch aria-hidden="true" size={18} />
         <input
           aria-label={props.searchLabel}
           onChange={(event) => props.onQueryDraftChange(event.target.value)}
@@ -295,15 +339,12 @@ export function WorkspaceTemplate(props: {
         </button>
       ) : null}
       <button className="workspace-search__submit" type="submit">Search</button>
+      {filterTrigger}
     </form>
   );
 
-  return (
-    <section className="workspace-template" data-page-template="workspace">
-      <PageHeader action={props.headerAction} primary summary={props.purpose} title={props.title} />
-
-      {querySlot ? createPortal(searchForm, querySlot) : searchForm}
-
+  const advancedMode = props.advancedMode || "visible";
+  const controls = <>
       {props.showResultBar ? (
         <div className="workspace-result-bar" data-result-bar-order="count,sort,view,compare">
           <p aria-live="polite" className="workspace-result-count" role="status">
@@ -339,7 +380,7 @@ export function WorkspaceTemplate(props: {
         </div>
       ) : null}
 
-      {props.activeFilters}
+      {props.secondaryControls}
 
       {props.mobilePrimaryFilters ? (
         <section aria-label="Primary taxonomy filters" className="workspace-mobile-primary-filters">
@@ -353,40 +394,33 @@ export function WorkspaceTemplate(props: {
         </section>
       ) : null}
 
-      <Dialog.Root onOpenChange={setFiltersOpen} open={filtersOpen}>
-        <Dialog.Trigger asChild>
-          <button className="button button--secondary workspace-mobile-filter-button" type="button">
-            <IconAdjustmentsHorizontal aria-hidden="true" size={17} /> Filters
-          </button>
-        </Dialog.Trigger>
-        <Dialog.Portal>
-          <Dialog.Overlay className="workspace-filter-overlay" />
-          <Dialog.Content className="workspace-filter-sheet">
-            <header>
-              <div>
-                <p className="eyebrow">{props.title}</p>
-                <Dialog.Title>{props.facetLabel}</Dialog.Title>
-              </div>
-              <Dialog.Close aria-label="Close filters" type="button">
-                <IconX aria-hidden="true" size={20} />
-              </Dialog.Close>
-            </header>
-            <div className="workspace-filter-sheet__body">{props.renderFacets("mobile")}</div>
-            <footer>
-              <Dialog.Close className="button button--primary" type="button">Show results</Dialog.Close>
-            </footer>
-          </Dialog.Content>
-        </Dialog.Portal>
-      </Dialog.Root>
+  </>;
 
-      <div className="workspace-layout">
-        <aside aria-label={props.facetLabel} className="workspace-facet-rail">
-          <div className="workspace-facet-heading"><strong>{props.facetLabel}</strong></div>
-          {props.renderFacets("desktop")}
-        </aside>
-        <div className="workspace-results" id={props.resultsId} tabIndex={-1}>{props.children}</div>
-      </div>
-      {props.compareTray}
-    </section>
+  return (
+    <Dialog.Root onOpenChange={setFiltersOpen} open={filtersOpen}>
+      <section className="workspace-template" data-page-template="workspace" data-advanced-mode={advancedMode}>
+        <PageHeader action={props.headerAction} primary summary={props.purpose} title={props.title} />
+
+        {searchForm}
+        {filterPortal}
+
+        {props.entrance}
+        {props.activeFilters}
+        {advancedMode === "disclosure" ? <details className="workspace-advanced-controls">
+          <summary>Sort, filter or compare</summary>
+          {controls}
+          <aside aria-label={props.facetLabel} className="workspace-disclosed-facets">{props.renderFacets("desktop")}</aside>
+        </details> : advancedMode === "visible" ? controls : null}
+
+        <div className="workspace-layout">
+  {advancedMode === "visible" ? <aside aria-label={props.facetLabel} className="workspace-facet-rail">
+            <div className="workspace-facet-heading"><strong>{props.facetLabel}</strong></div>
+            {props.renderFacets("desktop")}
+          </aside> : null}
+          <div className="workspace-results" id={props.resultsId} tabIndex={-1}>{props.children}</div>
+        </div>
+        {props.compareTray}
+      </section>
+    </Dialog.Root>
   );
 }

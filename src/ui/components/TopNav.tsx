@@ -4,9 +4,7 @@ import { AppLink } from "./AppLink";
 import { BrandMark } from "./BrandLockup";
 import {
   activeNavForState,
-  GUIDES_NAV_ITEM,
   PRIMARY_NAV_ITEMS,
-  TOOLKIT_NAV_ITEMS,
   UTILITY_NAV_ITEMS,
   type NavItem,
 } from "../lib/navigation";
@@ -21,7 +19,6 @@ type TopNavProps = {
 
 // Bookmarks are optional. Keep the dialog out of the initial record download.
 const SavedRecords = lazy(() => import("./RecordPreview").then(({ SavedRecords }) => ({ default: SavedRecords })));
-const tools = [...TOOLKIT_NAV_ITEMS, GUIDES_NAV_ITEM];
 
 export function TopNav({ viewState, onNavigate, onOpenSearch }: TopNavProps) {
   const activeView = activeNavForState(viewState);
@@ -124,16 +121,7 @@ export function TopNav({ viewState, onNavigate, onOpenSearch }: TopNavProps) {
       </div>
       <nav aria-label="Primary navigation" className="primary-nav">
         {PRIMARY_NAV_ITEMS.map(destination)}
-        <button
-          type="button"
-          popoverTarget="toolkit-menu"
-          className={tools.some((item) => item.view === activeView) ? "nav-active" : ""}
-        >
-          Toolkit <span aria-hidden="true">⌄</span>
-        </button>
-        <div id="toolkit-menu" className="research-menu toolkit" popover="auto">
-          {tools.map(destination)}
-        </div>
+
       </nav>
       <div className="global-search">
         <button
@@ -145,6 +133,7 @@ export function TopNav({ viewState, onNavigate, onOpenSearch }: TopNavProps) {
         >
           <IconSearch aria-hidden="true" size={18} />
         </button>
+        {viewState.view !== "home" && viewState.view !== "search" ? (
         <form
           className="global-query"
           role="search"
@@ -165,7 +154,7 @@ export function TopNav({ viewState, onNavigate, onOpenSearch }: TopNavProps) {
             type="search"
           />
         </form>
-        <div id="library-query" />
+        ) : null}
       </div>
       <button
         aria-label="Open more pages"

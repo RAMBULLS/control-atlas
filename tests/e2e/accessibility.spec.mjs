@@ -181,11 +181,19 @@ test("a11y: compare detailed mappings table has no serious or critical violation
   await waitForAppReady(page);
   await dismissOnboarding(page);
 
-  await expect(page.getByText("Crosswalk source", { exact: true })).toHaveCount(0);
-  await page.getByRole("button", { name: "Show published mappings" }).click();
-  await expect(
-    page.getByRole("table", { name: "Published crosswalk mappings" }),
-  ).toBeVisible({ timeout: 30_000 });
+  // A selected-pair URL without compareRun preserves the unsubmitted state.
+  // Exercise its real action, then audit the populated table and evidence controls.
+  await expect(page.getByRole("combobox", { name: "From", exact: true })).toHaveValue("nist-800-53");
+  await expect(page.getByRole("combobox", { name: "To", exact: true })).toHaveValue("csf-2");
+  await page.getByRole("button", { name: "Compare frameworks", exact: true }).click();
+  await expect(page).toHaveURL(/compareRun=true/);
+  await expect(page.locator(".compare-crosswalk-source:visible")).toHaveCount(0);
+  const table = page.getByRole("table", { name: "Published crosswalk mappings", exact: true });
+  await expect(table).toBeVisible({ timeout: 30_000 });
+  await expect(table.getByRole("columnheader", { name: "From", exact: true })).toBeVisible();
+  await expect(table.getByRole("row").nth(1)).toBeVisible();
+  await page.getByText("Filters and exports", { exact: true }).click();
+  await expect(page.locator(".compare-secondary-controls")).toHaveAttribute("open", "");
   await expect(page.locator(".compare-crosswalk-source")).toContainText(
     "NIST CSF 2.0",
   );

@@ -63,11 +63,10 @@ test("desktop header exposes task destinations, Search, and reference overflow",
   await waitForAppReady(page, { allowPartial: true });
 
   const primary = page.getByRole("navigation", { name: "Primary navigation" });
-  await expect(primary.getByRole("link")).toHaveText(["Explore", "Library", "Compare"]);
+  await expect(primary.getByRole("link")).toHaveText(["Home", "Atlas", "Library", "Compare", "Resources", "Pulse"]);
   await expect(page.getByRole("button", { name: "Open search" })).toBeVisible();
   await expect(page.locator("header.site-header .brand-key-word")).toHaveCount(0);
-  await primary.getByRole("button", { name: "Toolkit" }).click();
-  await expect(primary.locator(".toolkit").getByRole("link")).toHaveText(["Resources", "Templates", "Guides"]);
+
   await page.getByRole("button", { name: "Open more pages" }).click();
   const overflow = page.getByRole("navigation", { name: "More pages" });
   await expect(overflow.getByRole("link")).toHaveText(["Sources", "About"]);
@@ -100,7 +99,10 @@ test("WS0 restores an interactive Home landmark when React boot fails", async ({
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.route(/\/assets\/(?:App|interactive-shell)-[^/]+\.js$/, (route) => route.abort());
   await gotoApp(page, "/#/");
-  await page.reload();
+  // This fixture deliberately aborts the module graph; waiting for window.load
+  // is not the fallback's contract. Match gotoApp's document commit, then
+  // prove the actual failure message and usable non-inert Home below.
+  await page.reload({ waitUntil: "domcontentloaded" });
 
   await page.getByRole("button", { name: "Open search", exact: true }).click();
   const homeMain = page.locator("[data-static-home] main#workspace");
@@ -144,10 +146,14 @@ test("WS0 tablet and mobile keep the four primary actions available", async ({ p
     await gotoApp(page, "/#/about");
     await waitForAppReady(page, { allowPartial: true });
     const primary = page.getByRole("navigation", { name: "Primary navigation" });
-    await expect(primary.getByRole("link")).toHaveText(["Explore", "Library", "Compare"]);
-    await primary.getByRole("button", { name: "Toolkit" }).click();
-    await expect(primary.locator(".toolkit").getByRole("link")).toHaveText(["Resources", "Templates", "Guides"]);
+    await expect(primary.getByRole("link")).toHaveText(["Home", "Atlas", "Library", "Compare", "Resources", "Pulse"]);
+    const footer = page.getByRole("navigation", { name: "Footer navigation" });
+    await expect(footer.getByRole("link", { name: "Guides", exact: true })).toHaveAttribute("href", "#/guides");
+    await expect(footer.getByRole("link", { name: "Templates", exact: true })).toHaveAttribute("href", "#/build");
+    const menu = page.getByRole("button", { name: "Open more pages" });
+    await menu.press("Enter");
+    await expect(page.getByRole("navigation", { name: "More pages" })).toBeVisible();
     await page.keyboard.press("Escape");
-    await expect(primary.locator(".toolkit")).toBeHidden();
+    await expect(menu).toBeFocused();
   }
 });

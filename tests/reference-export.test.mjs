@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 import { ITEM_COLUMNS, CONNECTION_COLUMNS, csvRow, referenceItemRow, referenceConnectionRow, validateReferenceIdentity } from '../scripts/lib/reference-export.mjs';
 import { csvRows } from '../scripts/lib/publisher-inventory.mjs';
 import { csvRecords } from '../scripts/lib/csv-records.mjs';
 import { readGeneratedCollection } from '../scripts/lib/generated-graph-artifacts.mjs';
-import { reconcileReferenceRelationships } from '../scripts/lib/reference-reconciliation.mjs';
+import { createHash } from 'node:crypto';
+import { reconcileReferenceRelationships, supportingReferenceInventory } from '../scripts/lib/reference-reconciliation.mjs';
 const base = resolve('.local-agent/reference-export/test-fixtures');
 const fixture = (t) => {
   mkdirSync(base, { recursive: true }); const root = mkdtempSync(join(base, 'case-'));
@@ -86,4 +87,63 @@ test('retained workbook categories cannot disappear merely because normalization
   assert.match(result.errors.join('\n'), /retained-csf11-row.*publisher clause missing/);
   assert.equal(result.zero_trust_workbooks.csf_1_1.source_rows, 1);
   assert.equal(result.zero_trust_workbooks.csf_1_1.represented_rows, 0);
+});
+
+
+test('legacy map inventory retains exact file identities, rows, bytes and digests without Compare eligibility', () => {
+  const { snapshots, errors } = supportingReferenceInventory(resolve('.'));
+  const legacy = snapshots.filter((row) => row.kind === 'legacy_map');
+  assert.deepEqual(errors, []);
+  assert.deepEqual(legacy.map((row) => [row.path, row.source_id, row.retained_rows]), [
+    ['maps/800-53-to-800-37.json', 'map-800-53-to-800-37', 1],
+    ['maps/800-53-to-fisma.json', 'map-800-53-to-fisma', 3],
+    ['maps/csf-to-cpg.json', 'csf-to-cpg', 1],
+  ]);
+  assert.equal(new Set(snapshots.map((row) => row.path)).size, snapshots.length);
+  for (const row of legacy) {
+    const bytes = readFileSync(row.path);
+    assert.equal(row.byte_length, bytes.length);
+    assert.equal(row.sha256, createHash('sha256').update(bytes).digest('hex'));
+    assert.equal(row.compare_eligible, false);
+    assert.deepEqual(row.connection_ids, []);
+    assert.match(row.disposition, /excluded from current Compare/);
+  }
+});
+
+test('supporting map accounting preserves all OLIR snapshots alongside canonical map reconciliation', (t) => {
+  const root = fixture(t);
+  write(root, 'data/curated/nist-zt/mappings.json', { records: [] });
+  for (let i = 0; i < 43; i += 1) write(root, `maps/olir/snapshot-${i}.json`, { source_key: 'shared-publisher-edition', records: [{ id: i }] });
+  const maps = Array.from({ length: 9 }, (_, i) => [`canonical-${i}.json`, 'a', 'b']);
+  for (const [file] of maps) write(root, `maps/${file}`, { relationships: [] });
+  write(root, 'maps/800-53-to-800-37.json', { source_key: 'map-800-53-to-800-37', relationships: [{ source_id: 'AC-2', target_id: 'RMF-AC-2' }] });
+  const result = reconcileReferenceRelationships(root, { nodes: [], edges: [] }, { catalogs: [], maps });
+  assert.equal(result.status, 'PASSED');
+  assert.equal(result.supporting_snapshots.filter((row) => row.kind === 'olir_snapshot').length, 43);
+  assert.equal(result.supporting_snapshots.length, 44);
+  assert.equal(result.counts.asserted_relationship_rows, 0);
+  assert.ok(result.supporting_snapshots.every((row) => !row.compare_eligible && row.connection_ids.length === 0));
+});
+
+test('duplicate map accounting and promotion of retained legacy assertions fail closed', (t) => {
+  const root = fixture(t);
+  write(root, 'data/curated/nist-zt/mappings.json', { records: [] });
+  write(root, 'maps/csf-to-cpg.json', { source_key: 'csf-to-cpg', relationships: [{ source_id: 'PR.AA-01', target_id: 'CPG-2.1' }] });
+  const map = ['csf-to-cpg.json', 'csf-2', 'cisa-cpg'];
+  const result = reconcileReferenceRelationships(root, { nodes: [], edges: [] }, { catalogs: [], maps: [map, map] });
+  assert.equal(result.status, 'FAILED');
+  assert.match(result.errors.join('\n'), /duplicate canonical map accounting/);
+  assert.match(result.errors.join('\n'), /supporting file cannot be admitted/);
+  assert.equal(result.supporting_snapshots.length, 1);
+  assert.deepEqual(result.rows, []);
+  assert.equal(result.counts.asserted_relationship_rows, 0);
+});
+
+test('a legacy map cannot borrow another retained map source identity', (t) => {
+  const root = fixture(t);
+  write(root, 'maps/800-53-to-fisma.json', { source_key: 'map-800-53-to-800-37', relationships: [] });
+  const result = supportingReferenceInventory(root);
+  assert.match(result.errors.join('\n'), /supporting source identity must be map-800-53-to-fisma/);
+  assert.equal(result.snapshots[0].compare_eligible, false);
+  assert.deepEqual(result.snapshots[0].connection_ids, []);
 });

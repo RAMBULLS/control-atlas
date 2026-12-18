@@ -119,6 +119,7 @@ export type SourceRegisterRow = {
   provenance: string;
   eligibility: string;
   access: string;
+  registryArtifact?: { ids: string[]; aliasTitles: string[]; publisherUrl: string; classification: string; status: string; limitations: string[] };
 };
 
 export type PublicationRegisterRow = SourceRegisterRow & {
@@ -181,7 +182,7 @@ export type SourceLayerCompleteness = {
  * What the public is told when an update to a source is on hold: that the
  * edition already added is what they are looking at, and nothing about why.
  */
-const HOLD_NOTICE = "Showing the edition Control Atlas last added; a newer one is not indexed yet.";
+const HOLD_NOTICE = "Atlas could not verify all source material. Showing the edition Control Atlas last added.";
 /** Internal marker for "a hold exists" when no reason was supplied. Never rendered. */
 const HOLD_MARKER = "hold-recorded";
 
@@ -832,17 +833,49 @@ export function buildSourceLayers(
 
 /** All noncanonical ledger entries, without promoting them to publication identities. */
 export function buildSupportingSourceInventory(
-  sources: any[],
-  catalogs: CatalogSummary[],
-  filters: SourceRegisterFilters = {},
+  sources: any[], catalogs: CatalogSummary[], filters: SourceRegisterFilters = {}, artifacts: any[] = [],
 ): SourceRegisterRow[] {
-  const canonicalIds = new Set(
-    publicationIdentityIndexArtifact.identities.map((identity) => identity.id),
-  );
-  return Object.values(buildSourceLayers(sources, catalogs, filters))
-    .flat()
-    .filter((row) => !canonicalIds.has(row.id))
-    .sort((left, right) => left.displayTitle.localeCompare(right.displayTitle));
+  const canonicalIds = new Set(publicationIdentityIndexArtifact.identities.map(identity => identity.id));
+  const rows = Object.values(buildSourceLayers(sources, catalogs, filters)).flat().filter(row => !canonicalIds.has(row.id));
+  const canonicalUrl = (value: unknown) => {
+    try { const url = new URL(String(value || "")); if (!["https:", "http:"].includes(url.protocol)) return ""; url.hash = ""; return url.href; }
+    catch { return ""; }
+  };
+  // A file already attached to a publication remains there, never a second identity.
+  const sourceUrls = new Set(sources.flatMap(source => [officialSourceFor(source).url, retrievedArtifactFor(source).url, source.url, source.download_url]).map(canonicalUrl).filter(Boolean));
+  const registryRows = new Map<string, SourceRegisterRow>();
+  for (const artifact of artifacts) {
+    const target = String(artifact.download_url || artifact.landing_url || "");
+    const key = canonicalUrl(target);
+    if (!key || !artifact.artifact_id || !artifact.title || sourceUrls.has(key)) continue;
+    const prior = registryRows.get(key);
+    if (prior) {
+      if (!prior.registryArtifact!.ids.includes(artifact.artifact_id)) prior.registryArtifact!.ids.push(artifact.artifact_id);
+      if (!prior.registryArtifact!.aliasTitles.includes(artifact.title)) prior.registryArtifact!.aliasTitles.push(artifact.title);
+      prior.coverage.value = [...new Set([...(prior.coverage.value || []), artifact.artifact_id, artifact.title, artifact.summary].filter(Boolean))];
+      continue;
+    }
+    const historical = /legacy|archived|deprecated|historical/i.test(String(artifact.status) + " " + String(artifact.classification));
+    const row: SourceRegisterRow = {
+      id: "registry-artifact:" + artifact.artifact_id, layer: "ingestion", displayTitle: artifact.title,
+      publicationSourceId: null, publisher: stringField(artifact.publisher, "Publisher not recorded."),
+      coverage: recorded([artifact.artifact_id, artifact.artifact_family, artifact.summary].filter(Boolean)),
+      format: stringField((artifact.formats || []).join(", "), "Format not recorded."),
+      version: stringField(artifact.version, "Version not recorded."),
+      retrievedAt: stringField(artifact.retrieved_on, "Retrieval date not recorded."),
+      verifiedAt: missing("No verification check is recorded for this registry entry."),
+      lifecycle: historical ? recorded("historical", "The registry identifies a historical or archived file.") : missing("Lifecycle not recorded independently of the registry snapshot."),
+      recordCount: notApplicable("This is a linked file, not an imported record collection."),
+      relationshipCount: notApplicable("This is not a crosswalk."),
+      officialLink: target, artifactLink: artifact.download_url || "", provenance: artifact.classification || "unverified",
+      eligibility: "reference_only", access: "not_recorded",
+      registryArtifact: { ids: [artifact.artifact_id], aliasTitles: [artifact.title], publisherUrl: artifact.landing_url || "",
+        classification: artifact.classification || "unverified", status: artifact.status || "",
+        limitations: Array.isArray(artifact.limitations) ? artifact.limitations : [] },
+    };
+    registryRows.set(key, row);
+  }
+  return [...rows, ...registryRows.values()].filter(row => matchesFilters(row, filters)).sort((a,b) => a.displayTitle.localeCompare(b.displayTitle));
 }
 
 export function sourceLayerOptions(rows: SourceRegisterRow[]): SourceLayerOptions {

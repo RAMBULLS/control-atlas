@@ -1,3 +1,5 @@
+import { resourceTaskContext } from "../../shared/practitioner-resource-context.mjs";
+
 function textMatch(value, query) {
   return String(value || "").toLowerCase().includes(query);
 }
@@ -26,7 +28,8 @@ function metadataMatch(resource, contextType, query) {
   return "";
 }
 
-export function contextualResourceRecommendations({ resources, contextType, contextId = "", query = "", framework = "", maxItems = 3 }) {
+export function contextualResourceRecommendations({ resources, contextType, contextId = "", query = "", framework = "", maxItems = 3, context = "" }) {
+  if (context) return contextualResourceSet(resources, context).slice(0, maxItems);
   const normalizedQuery = String(query || contextId || framework).toLowerCase().trim();
   return resources
     .map((resource) => ({ resource, match: metadataMatch(resource, contextType, normalizedQuery) }))
@@ -46,4 +49,88 @@ export function contextualResourceRecommendations({ resources, contextType, cont
       reviewDate: resource.lastCheckedAt,
       structural: false,
     }));
+}
+
+const normalized = (value) => String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+const scopes = {
+  "disa-stig": { query: "STIG", aliases: ["DISA STIG", "DoD STIG", "STIG"] },
+  "disa-srg": { query: "SRG", aliases: ["DISA SRG", "SRG"] },
+  "nist-800-53": { query: "800-53", aliases: ["NIST SP 800-53", "NIST 800-53", "800-53"] },
+  "nist-800-53a": { query: "800-53A", aliases: ["NIST SP 800-53A", "NIST 800-53A", "800-53A"] },
+  "nist-800-171": { query: "800-171", aliases: ["NIST SP 800-171", "NIST 800-171", "800-171"] },
+  "nist-800-171-rev2": { query: "800-171", aliases: ["NIST SP 800-171", "NIST 800-171", "800-171"] },
+  "nist-800-37": { query: "RMF", aliases: ["NIST SP 800-37", "NIST 800-37", "DoD RMF", "RMF"] },
+  "fedramp-2026": { query: "FedRAMP", aliases: ["FedRAMP", "FedRAMP 20x", "FedRAMP 2026"] },
+  "fedramp-rev5": { query: "FedRAMP", aliases: ["FedRAMP", "FedRAMP Rev5", "FedRAMP Rev. 5"] },
+  "cmmc-2": { query: "CMMC", aliases: ["CMMC", "CMMC 2.0"] },
+  "mitre-attack": { query: "ATT&CK", aliases: ["MITRE ATT&CK", "ATT&CK"] },
+  "mitre-d3fend": { query: "D3FEND", aliases: ["MITRE D3FEND", "D3FEND"] },
+};
+
+/** Explicit structured associations qualify a suggestion. Prose overlap cannot. */
+function qualification(resource, catalog, aliases) {
+  const frameworks = (resource.frameworks || []);
+  const values = [...frameworks, ...(resource.programs || []), ...(resource.controlFamilies || [])];
+  if (catalog === "fedramp-2026" && frameworks.some(value => /fedramprev5/.test(normalized(value))) &&
+      !frameworks.some(value => /fedramp(?:20x|2026)/.test(normalized(value)))) return "";
+  if (catalog === "fedramp-rev5" && frameworks.some(value => /fedramp20x/.test(normalized(value))) &&
+      !frameworks.some(value => /fedramprev5/.test(normalized(value)))) return "";
+  const found = values.find(value => aliases.some(alias => {
+    const key = normalized(alias), actual = normalized(value);
+    return actual === key || new RegExp("^" + key + "(?:rev(?:ision)?[0-9]|[0-9])").test(actual);
+  }));
+  if (found) return `Lists ${found} in its framework or program coverage.`;
+  if (catalog === "disa-stig" && (resource.artifactTypes || []).some((value) => /^stig_/.test(value)))
+    return "Lists STIG assessment artifacts as supported inputs or outputs.";
+  return "";
+}
+
+
+/** Full eligible set shared by contextual modules and the Resources directory. */
+export function contextualResourceSet(resources, context) {
+  const task=resourceTaskContext(context);
+  if(task) return task.resources.flatMap(reference=>{
+    const resource=resources.find(entry=>entry.id===reference.id);
+    return resource ? [{resource,reason:"Selected for the existing assessment preparation task.",target:task.id,
+      relation:"reviewed task reference",provenance:"Control Atlas assessment journey",structural:false}] : [];
+  });
+  const catalog = String(context || '').split(':')[0];
+  const scope = scopes[catalog];
+  if (!scope) return [];
+  const seen = new Set();
+  return resources.flatMap(resource => {
+    const reason = qualification(resource, catalog, scope.aliases);
+    if (!reason || seen.has(resource.id)) return [];
+    seen.add(resource.id);
+    return [{ resource, reason, target: 'catalog:' + catalog, relation: 'contextual metadata match',
+      provenance: 'Derived from explicit Resources coverage metadata', structural: false }];
+  }).sort((left, right) => {
+    const priority = entry => catalog === 'disa-stig' && ['tool-disa-stig-viewer', 'tool-disa-scap-compliance-checker'].includes(entry.resource.id) ? 3 : entry.resource.resourceLane === 'official' ? entry.resource.resourceType === 'tool' ? 2 : 1 : 0;
+    return priority(right) - priority(left) || left.resource.name.localeCompare(right.resource.name);
+  });
+}
+export function eligibleContextualResources(resources, context) {
+  return contextualResourceSet(resources, context).map(entry => entry.resource);
+}
+export function contextualScopeLabel(context) {
+  return resourceTaskContext(context)?.label || scopes[String(context || '').split(':')[0]]?.query || '';
+}
+
+
+/** One eligibility owner for small contextual delivery and the full directory. */
+export const RESOURCE_CONTEXT_IDS = Object.freeze([...Object.keys(scopes), "task:assessment"]);
+export function resourceContextId(value) {
+  const task = resourceTaskContext(value);
+  if (task) return task.id;
+  const catalog = String(value || "").split(":")[0];
+  return Object.hasOwn(scopes, catalog) ? catalog : "";
+}
+export function resourceContextFile(value) {
+  const context = resourceContextId(value);
+  return context ? `resource-context/${context.replace(/:/g, "-")}.json` : "";
+}
+export function contextualResourceProjection(resources, context) {
+  const searchOnly = new Set(["searchableText", "claimEvidence", "searchAliases", "searchKeywords", "whyIncluded"]);
+  return eligibleContextualResources(resources, context).map(resource =>
+    Object.fromEntries(Object.entries(resource).filter(([key]) => !searchOnly.has(key))));
 }

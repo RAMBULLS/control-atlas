@@ -1,3 +1,5 @@
+import { publishedReferenceDestination } from "../src/shared/published-reference-destinations.mjs";
+import { readableSourceParagraphs } from "../src/shared/source-text-presentation.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -61,4 +63,33 @@ test("source text presentation leaves ambiguous prose as a paragraph", () => {
     version: 1,
     blocks: [{ kind: "paragraph", start: 0, end: text.length }],
   });
+});
+
+test('long prose gains reading breaks while preserving every source character', async () => {
+  const source = 'Define the types of accounts allowed and prohibited within the system. Create accounts according to approved procedures and document the assigned users and their responsibilities. Specify authorized users, membership, privileges, and access authorization for each account. Authorize access based on a valid need and the system security plan. Monitor the use of accounts and report unexpected activity to the designated owner. Disable accounts that are expired, inactive, or no longer associated with an authorized user.';
+  const paragraphs = readableSourceParagraphs(source);
+  assert.ok(paragraphs.length >= 5);
+  assert.equal(paragraphs.join(' '), source);
+  const code = '# command --a 1\n# command --b 2';
+  assert.deepEqual(readableSourceParagraphs(code), [code]);
+});
+
+
+test('CCI citations resolve only retained control editions and never substitute current assessment procedures', () => {
+  const control = { title: 'NIST SP 800-53 Revision 5', version: '5', index: 'IA-5 (2) (b) (1)', location: 'http://csrc.nist.gov/publications/PubsSPs.html' };
+  const present = publishedReferenceDestination(control, id => id === 'nist-800-53:IA-5.2');
+  assert.equal(present.node, 'nist-800-53:IA-5.2');
+  assert.equal(present.purpose, 'Control requirement');
+  const missing = publishedReferenceDestination(control, () => false);
+  assert.equal(missing.node, '');
+  assert.equal(missing.fallback, 'https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final');
+  for (const reference of [{ ...control, version: '3' }, { ...control, version: '4' }, { ...control, title: 'NIST SP 800-53A', version: '1' }]) {
+    const result = publishedReferenceDestination(reference, () => { throw new Error('Older editions cannot consult current targets'); });
+    assert.equal(result.node, '');
+    assert.match(result.note, /edition is not retained/);
+    assert.equal(result.purpose, reference.title.endsWith('53A') ? 'Assessment procedure' : 'Control requirement');
+    assert.ok(result.label.includes(reference.title));
+    assert.ok(!result.fallback.includes('PubsSPs'));
+  }
+  assert.equal(publishedReferenceDestination({ title: 'Unknown publication' }), null);
 });

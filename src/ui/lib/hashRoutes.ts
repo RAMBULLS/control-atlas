@@ -18,6 +18,7 @@ import { canonicalizeHashLocation, routeIdentityFor } from "./routeIdentity";
  */
 const VIEW_TO_PATH: Record<AppView, string> = {
   home: routeIdentityFor("home").path,
+  pulse: routeIdentityFor("pulse").path,
   "start-here": routeIdentityFor("start-here").path,
   "atlas-map": routeIdentityFor("atlas-map").path,
   search: routeIdentityFor("search").path,
@@ -36,6 +37,7 @@ const VIEW_TO_PATH: Record<AppView, string> = {
 
 const PATH_TO_VIEW: Record<string, AppView> = {
   "/": "home",
+  "/pulse": "pulse",
   "/start": "start-here",
   "/atlas": "atlas-map",
   "/library": "search",
@@ -170,7 +172,14 @@ function parseNodeIdFromPath(pathname: string): {
 export function parseHashLocation(pathname: string, search: string): ViewState {
   const canonical = canonicalizeHashLocation(`${pathname}${search}`);
   const [normalizedPath, canonicalSearch = ""] = canonical.canonicalPath.split("?", 2);
-  const { basePath, nodeId, catalogId, resourceId, taskId, documentId, buildSection } = parseNodeIdFromPath(normalizedPath);
+  let parts: ReturnType<typeof parseNodeIdFromPath>;
+  try {
+    parts = parseNodeIdFromPath(normalizedPath);
+  } catch (error) {
+    if (!(error instanceof URIError)) throw error;
+    return normalizeViewState("not-found", {});
+  }
+  const { basePath, nodeId, catalogId, resourceId, taskId, documentId, buildSection } = parts;
   // Root resolves to home; any other unrecognized path is an honest not-found
   // rather than silently rendering home.
   const view =

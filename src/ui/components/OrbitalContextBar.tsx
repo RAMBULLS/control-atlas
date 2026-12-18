@@ -18,6 +18,8 @@ type RouteContext = {
 
 export function orbitalRouteContext(state: ViewState, entityName = ""): RouteContext {
   switch (state.view) {
+    case "pulse":
+      return { depth: 0, mode: "editorial", label: "Pulse", scope: "" };
     case "home":
       return {
         depth: 0,
@@ -45,6 +47,11 @@ export function orbitalRouteContext(state: ViewState, entityName = ""): RouteCon
           patch: {
             query: state.query,
             resourceType: state.resourceType,
+            ...(state.category ? { category: state.category } : {}),
+            ...(state.context ? { context: state.context } : {}),
+            ...(state.page && state.page !== "1" ? { page: state.page } : {}),
+            ...(state.selectedResources ? { selectedResources: state.selectedResources } : {}),
+            ...(state.compareResources === "true" ? { compareResources: "true" } : {}),
             collection: state.collection,
             owner: state.owner,
             sort: state.sort,
@@ -160,7 +167,7 @@ export function OrbitalContextBar(props: {
   // The bar earns its space only when it adds something the page header does
   // not already say: a real subject, or a way back to a parent. Otherwise it
   // was a second copy of the page title under a generic "Section" chip.
-  if (props.state.view === "home" || (!context.scope && !context.back)) {
+  if (props.state.view === "home" || props.state.view === "library-detail" || (!context.scope && !context.back)) {
     return null;
   }
 

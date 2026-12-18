@@ -30,6 +30,7 @@
       "pull_request": 309,
       "title": "Home shows what changed",
       "summary": "Accepted source updates and shipped features now appear on Home, each with its date and a link to where you can see it.",
+      "reader_visibility": "omit",
       "destination": { "label": "See where source updates are recorded", "view": "sources", "patch": {} }
     }
   ],

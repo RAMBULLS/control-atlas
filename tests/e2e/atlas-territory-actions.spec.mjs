@@ -36,7 +36,7 @@ test("RMF offers its first working file before inspector scrolling and restores 
   const build = card.getByRole("link", { name: "Build an authorization package", exact: true });
   await expect(build).toBeInViewport();
   await expect(build).toHaveCount(1);
-  await expect(card.getByRole("link", { name: "Compare SP 800-53 Rev. 5 and 800-53B" })).toHaveCount(1);
+  await expect(card.getByRole("link", { name: "Compare SP 800-53B baselines" })).toHaveCount(1);
   const atlasUrl = page.url();
   expect(params(page).get("atlasJourney")).toBe("rmf");
 

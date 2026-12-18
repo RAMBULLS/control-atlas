@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { mergeResourceMembership } from "../../src/shared/resource-membership.mjs";
 import { expect, test } from "@playwright/test";
 
 import { gotoApp, waitForAppReady, readServedArtifact, expectVisibleWithDiagnostics } from "./support.mjs";
@@ -39,7 +40,7 @@ test.describe("Sources Inspector State & Trust Workflow", () => {
     await expect(table).toBeVisible();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Sources");
     await expect(page.locator(".sources-page .page-header")).toContainText(
-      "Who published each source Control Atlas uses, which edition it holds, and how recently it was checked.",
+      "Browse the original publications and source files.",
     );
     await expect(table.getByRole("columnheader")).toHaveText([
       "Publication",
@@ -400,13 +401,31 @@ test("Resources to Sources waits for metadata instead of painting missing fields
 
 test("Resources lists every matching entry without Show more and retains type filtering", async ({ page }) => {
   const resources = JSON.parse(readFileSync("data/commons-resource-dataset.json", "utf8")).resources;
-  await gotoApp(page, "/#/resources?showAll=true");
-  await waitForAppReady(page);
-  await expect(page.locator('[data-result-class="resource"]')).toHaveCount(resources.length);
-  await expect(page.getByRole("button", { name: /^Show \d+ more$/ })).toHaveCount(0);
-  await gotoApp(page, "/#/resources?showAll=true&resourceType=template");
-  await waitForAppReady(page);
-  await expect(page.locator('[data-result-class="resource"]')).toHaveCount(resources.filter((resource) => resource.resourceType === "template").length);
+  const registry = JSON.parse(readFileSync("data/compliance-tool-registry.json", "utf8"));
+  const membership = mergeResourceMembership(resources, registry);
+  expect(resources).toHaveLength(202); // Raw Commons inventory remains distinct from registry additions.
+  expect(membership.resources).toHaveLength(206);
+  expect(membership.additions.map(resource => resource.id).sort()).toEqual([
+    "tool-disa-evaluate-stig", "tool-mitre-emasser", "tool-stig-manager-client-modules", "tool-vulnerator",
+  ]);
+  const collectPages = async (path, expected) => {
+    await gotoApp(page, path);
+    await waitForAppReady(page);
+    const rows = page.locator('[data-result-class="resource"]');
+    await expect(rows).toHaveCount(expected.length);
+    const ids = await rows.evaluateAll(elements => elements.map(element => element.getAttribute("data-resource-id")));
+    expect(new Set(ids).size).toBe(expected.length);
+    expect(ids.sort()).toEqual(expected.map(resource => resource.id).sort());
+    await expect(page.getByRole("button", { name: /^Show \d+ more$/ })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: "Next page", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("navigation", { name: "Resource pages" })).toHaveCount(0);
+    for (const id of ids) expect(id).toBeTruthy();
+  };
+  await collectPages("/#/resources?showAll=true", membership.resources);
+  const served = await readServedArtifact(page, "commons-search-index.json");
+  expect(served.documents.map(resource => resource.id).sort()).toEqual(membership.resources.map(resource => resource.id).sort());
+  expect(served.membershipAudit).toHaveLength(registry.tools.length);
+  await collectPages("/#/resources?showAll=true&resourceType=template", membership.resources.filter(resource => resource.resourceType === "template"));
 });
 
 

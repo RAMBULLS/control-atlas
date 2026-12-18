@@ -14,7 +14,7 @@ import {
 // Bounds come from the measured production baseline for SP 800-53 Rev. 5 <-> NIST CSF 2.0
 // before this change: first mapping 1,342 px (desktop) / 2,180 px (phone) below the results
 // heading, page 43,535 px / 77,433 px tall, 100 rows, 28 controls before the first mapping,
-// a "Show published mappings" click after choosing both frameworks.
+// a "Compare frameworks" click after choosing both frameworks.
 const CONFIGURED = "/#/compare/relationships?intent=frameworks&source=nist-800-53&target=csf-2";
 const PAIR = `${CONFIGURED}&compareRun=true`;
 const ROWS = ".compare-results-table tbody tr";
@@ -63,6 +63,7 @@ test("Compare explains each mode before selection and shows scope when a source 
   await gotoApp(page, "/#/compare");
   await waitForAppReady(page);
   await dismissOnboarding(page);
+  await page.locator(".compare-other-outcomes > summary").click();
   const modes = page.getByRole("tablist", { name: "Comparison mode" });
   for (const [name, outcome] of [
     ["Frameworks", "Explore published mappings across two frameworks."],
@@ -73,17 +74,16 @@ test("Compare explains each mode before selection and shows scope when a source 
   ]) {
     const tab = modes.getByRole("tab", { name, exact: true });
     await expect(tab).toHaveAccessibleDescription(outcome);
-    await expect(tab.getByText(outcome, { exact: true })).toBeVisible();
+    await expect(tab.getByText(outcome, { exact: true })).toHaveClass(/visually-hidden/);
   }
   await assertViewportFits(page);
 
   const scope = page.getByRole("complementary", { name: "Current scope" });
   await expect(scope).toHaveCount(0);
-  await page.getByRole("button", { name: "SP 800-53 Rev. 5", exact: true }).click();
-  await expect(scope).toContainText("SP 800-53 Rev. 5");
-  await page.getByRole("button", { name: "Change source", exact: true }).click();
-  await expect(scope).toHaveCount(0);
-  await expect(page.getByRole("combobox", { name: /^Publication\b/ })).toHaveValue("");
+  await expect(page.getByLabel("From", { exact: true })).toHaveValue("nist-800-171");
+  await expect(page.getByLabel("To", { exact: true })).toHaveValue("nist-800-53");
+  await page.getByLabel("From", { exact: true }).selectOption("nist-800-53");
+  await expect(page.getByLabel("To", { exact: true })).toHaveValue("");
   await expect(modes.getByRole("tab", { name: "Frameworks", exact: true })).toHaveAttribute("aria-selected", "true");
 });
 
@@ -147,9 +147,11 @@ test("published baseline selections reconcile, filter and export on desktop and 
   expect(csv.split("\r\n")).toHaveLength(shared + 1);
   expect(csv).toContain('"Shared"'); expect(csv).not.toContain('"Only in A"');
   expect(csv).toContain("https://"); expect(csv).toContain("fedramp.gov");
+  await openTools(page);
   await page.getByLabel("Search results by ID or title").fill("no-such-control-zzzz");
   await expect(page.getByText("No controls match these filters.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Download CSV" })).toBeDisabled();
+  await openTools(page);
   await page.getByLabel("Search results by ID or title").fill("");
   await page.getByLabel("Baseline B").selectOption("nist-800-53b:MODERATE");
   await expect(page.locator("#compare-results")).toContainText(/0 only in A · [\d,]+ shared · 0 only in B/);
@@ -163,8 +165,8 @@ test("published baseline selections reconcile, filter and export on desktop and 
   }
   await testInfo.attach("baseline-comparison-mobile", { body: await page.screenshot({ fullPage: true }), contentType: "image/png" });
   await page.getByRole("tab", { name: "Frameworks", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Choose a framework", exact: true })).toBeVisible();
-  await expect(page.getByPlaceholder("Search published frameworks", { exact: true })).toHaveValue("");
+  await expect(page.getByLabel("From", { exact: true })).toBeVisible();
+  await expect(page.getByLabel("From", { exact: true })).toHaveValue("");
   await expect(page.locator("[data-baseline-result]")).toHaveCount(0);
 });
 
@@ -177,9 +179,16 @@ async function open(page, route, size = { width: 1440, height: 900 }) {
   await expect(page.locator(ROWS).first()).toBeVisible();
 }
 
+async function openTools(page) {
+  const tools = page.locator("details.compare-secondary-controls");
+  if (await tools.count() && await tools.getAttribute("open") === null) await tools.locator(":scope > summary").click();
+}
+
 const mappingsIn = async (page) => {
-  const text = await page.locator(".compare-mapping-total").innerText();
-  return Number((text.match(/^([\d,]+)/) || [])[1].replace(/,/g, ""));
+  const text = (await page.locator(".compare-mapping-total").textContent()).trim();
+  const match = text.match(/^([\d,]+)(?: of [\d,]+)? references/);
+  expect(match, "the complete reference total is present even when optional tools are closed").not.toBeNull();
+  return Number(match[1].replace(/,/g, ""));
 };
 
 const layout = (page) => page.evaluate(() => {
@@ -204,10 +213,10 @@ test("choosing the second framework runs the comparison with no extra step", asy
   await gotoApp(page, "/#/compare");
   await waitForAppReady(page);
   await dismissOnboarding(page);
-  await page.getByRole("button", { name: "SP 800-53 Rev. 5", exact: true }).click();
-  await page.getByRole("button", { name: "NIST CSF 2.0", exact: true }).click();
+  await page.getByLabel("From", { exact: true }).selectOption("nist-800-53");
+  await page.getByLabel("To", { exact: true }).selectOption("csf-2");
   await expect(page.locator("#compare-results")).toBeVisible({ timeout: 90_000 });
-  await expect(page.getByRole("button", { name: "Show published mappings" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Compare frameworks" })).toHaveCount(0);
   await expect(page.locator("#compare-results h2")).toContainText("SP 800-53 Rev. 5 ↔ NIST CSF 2.0");
   await expect(page.locator(ROWS).first()).toBeVisible();
 });
@@ -217,7 +226,7 @@ test("a link that only names both publications waits for one explained, primary 
   await gotoApp(page, CONFIGURED);
   await waitForAppReady(page);
   await dismissOnboarding(page);
-  const button = page.getByRole("button", { name: "Show published mappings" });
+  const button = page.getByRole("button", { name: "Compare frameworks" });
   await expect(button).toBeVisible();
   await expect(page.getByText(/loads the full published connection data/)).toHaveCount(0);
   await expect(page.locator("#compare-results")).toHaveCount(0);
@@ -230,7 +239,7 @@ test("handoff links that carry compareRun land straight on the result", async ({
   test.setTimeout(120_000);
   await open(page, PAIR);
   await expect(page.locator("#compare-results h2")).toContainText("NIST CSF 2.0");
-  await expect(page.getByRole("button", { name: "Show published mappings" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Compare frameworks" })).toHaveCount(0);
 });
 
 test("the answer leads at desktop: summary first, the first mapping close, controls few, page bounded", async ({ page }) => {
@@ -243,8 +252,10 @@ test("the answer leads at desktop: summary first, the first mapping close, contr
   expect(m.pageHeight, "page height (baseline 43,535)").toBeLessThan(15_000);
   expect(m.maxRowHeight, "no single record dominates (baseline 2,628)").toBeLessThan(1000);
   // Refinement is visible in the toolbar; the taxonomy wall is a collapsed inline disclosure.
+  await expect(page.getByLabel("Search results by ID or title")).toBeHidden();
+  await openTools(page);
   await expect(page.getByLabel("Search results by ID or title")).toBeVisible();
-  await expect(page.getByLabel("Connection type")).toBeVisible();
+  await expect(page.getByLabel("References", { exact: true })).toBeVisible();
   await expect(page.getByText("Refine results", { exact: true })).toHaveCount(0);
   await expect(page.locator(".compare-taxonomy-context")).toHaveCount(0);
   await expect(page.getByText(/\d+ shared · \d+ only in SP 800-53 Rev\. 5 · \d+ only in NIST CSF 2\.0/)).toBeVisible();
@@ -283,10 +294,14 @@ test("every record shows all of its targets with no reveal click", async ({ page
   const rows = page.locator(ROWS);
   const counts = await rows.evaluateAll((trs) => trs.map((tr) => ({
     shown: tr.querySelectorAll(".target-mapping-item").length,
-    total: Number(tr.querySelector(".mapping-row-details > summary").textContent.match(/for ([\d,]+) mapping/)[1].replace(/,/g, "")),
+    total: Number((tr.querySelector(".mapping-row-details > summary")?.textContent.match(/for ([\d,]+) mapping/) || [0, "0"])[1].replace(/,/g, "")),
+    unmapped: tr.textContent.includes("No documented reference in this crosswalk."),
   })));
   expect(counts.some((row) => row.total > 5), "the page includes a one-to-many record").toBe(true);
-  for (const row of counts) expect(row.shown).toBe(row.total);
+  for (const row of counts) {
+    expect(row.shown).toBe(row.total);
+    if (row.total === 0) expect(row.unmapped, "a source without references has an explicit explanation").toBe(true);
+  }
 });
 
 // One DISA CCI maps to thousands of STIG rules. Such a record keeps every
@@ -302,7 +317,7 @@ test("an extreme one-to-many record shows its true total in a bounded window, no
     if (request.url().includes("/compare-data/disa-cci--disa-stig-")) pairRequests.push(request.url());
   });
   await open(page, DENSE);
-  await expect(page.locator(".compare-mapping-total")).toContainText(`${pair.edge_count.toLocaleString()} published mappings`);
+  await expect(page.locator(".compare-mapping-total")).toContainText(`${pair.edge_count.toLocaleString()} references`);
   expect(pairRequests.length).toBe(index.chunks.length + 1);
   expect(new Set(pairRequests).size).toBe(pairRequests.length);
   expect(Math.max(...index.chunks.map((chunk) => chunk.bytes))).toBeLessThanOrEqual(512 * 1024);
@@ -359,24 +374,30 @@ test("export says what it covers and delivers every matching mapping, not the pa
   await open(page, PAIR);
   const total = await mappingsIn(page);
   await expect(page.locator(".compare-export-actions small")).toHaveText(
-    `Exports all ${total.toLocaleString("en-US")} mappings, not just this page.`,
+    /Exports all [\d,]+ source requirements and [\d,]+ mappings.*not just this page\./,
   );
+  await openTools(page);
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "CSV" }).click()]);
   const rows = (await readFile(await download.path(), "utf8")).split(/\r\n/).filter(Boolean);
-  expect(rows.length - 1, "CSV rows equal the mapping count, more than one page holds").toBe(total);
+  const withoutReference = rows.slice(1).filter(row => row.includes('"No documented reference in this crosswalk"'));
+  expect(rows.length - 1 - withoutReference.length, "CSV includes every mapping plus the complete declared unmapped inventory").toBe(total);
+  expect(rows[0]).toContain("Source ID");
+  expect(rows[0]).toContain("Crosswalk Source");
 
+  await openTools(page);
   await page.getByLabel("Search results by ID or title").fill("AC-1");
-  await expect(page.locator(".compare-mapping-total")).toContainText(/of [\d,]+ published mappings match/);
+  await expect(page.locator(".compare-mapping-total")).toContainText(/of [\d,]+ references match/);
   const narrowed = await mappingsIn(page);
   expect(narrowed).toBeLessThan(total);
   await expect(page.locator(".compare-export-actions small")).toHaveText(
-    `Exports all ${narrowed.toLocaleString("en-US")} ${narrowed === 1 ? "mapping" : "mappings"} matching your search and filters, not just this page.`,
+    /Exports all [\d,]+ source requirements and [\d,]+ mappings? matching your search and filters, not just this page\./,
   );
 });
 
 test("dense mapping evidence stays bounded and reaches the same final target by keyboard", async ({ page }) => {
   test.setTimeout(120_000);
   await open(page, DENSE);
+  await openTools(page);
   await page.getByLabel("Search results by ID or title").fill("CCI-000366");
   const rows = page.locator(ROWS);
   await expect(rows).toHaveCount(1);
@@ -415,6 +436,7 @@ test("dense mapping evidence stays bounded and reaches the same final target by 
 test("filtering, the taxonomy disclosure and pagination work by keyboard and keep counts honest", async ({ page }) => {
   test.setTimeout(120_000);
   await open(page, PAIR);
+  await openTools(page);
   const trigger = page.getByRole("button", { name: /Related tags/ });
   await trigger.focus();
   await page.keyboard.press("Enter");
@@ -422,14 +444,17 @@ test("filtering, the taxonomy disclosure and pagination work by keyboard and kee
   await page.keyboard.press("Enter");
   await expect(page.getByRole("region", { name: "Related tags" })).toHaveCount(0);
 
-  const type = page.getByLabel("Connection type");
+  // This pair has one connection type, so no redundant type chooser is rendered.
+  // The inventory filter remains meaningful for its mapped and unmapped requirements.
+  const type = page.getByLabel("References", { exact: true });
   const before = await mappingsIn(page);
   const options = await type.locator("option").allInnerTexts();
   expect(options.length).toBeGreaterThanOrEqual(2);
-  await type.selectOption({ index: 1 });
+  await type.selectOption("mapped");
+  await expect(page).toHaveURL(/referencePresence=mapped/);
   expect(await mappingsIn(page)).toBeLessThanOrEqual(before);
 
-  await type.selectOption({ index: 0 });
+  await type.selectOption("all");
   await expect.poll(() => mappingsIn(page)).toBe(before);
   await page.getByRole("button", { name: "Next page" }).focus();
   await page.keyboard.press("Enter");
@@ -440,13 +465,15 @@ test("filtering, the taxonomy disclosure and pagination work by keyboard and kee
 test("an empty search is truthful and recoverable, and back returns to the result", async ({ page }) => {
   test.setTimeout(120_000);
   await open(page, PAIR);
+  await openTools(page);
   await page.getByLabel("Search results by ID or title").fill("zzzzqq");
   await expect(page.getByRole("heading", { name: "No published mappings match this search." })).toBeVisible();
   await expect(page.getByText(/found between these selections/)).toHaveCount(0);
   await page.getByRole("button", { name: "Clear search" }).click();
   await expect(page.locator(ROWS).first()).toBeVisible();
 
-  await page.getByRole("button", { name: "Compare with another" }).click();
+  // The always-visible pair chooser replaces the retired result-header action.
+  await page.getByLabel("To", { exact: true }).selectOption("");
   await expect(page.locator("#compare-results")).toHaveCount(0);
   await expect(page).not.toHaveURL(/target=/);
   await page.goBack();
@@ -480,8 +507,10 @@ test("content revisions compare complete inventories, source fields and CSV with
   expect(csv).toContain("Complete A records"); expect(csv).toContain("semantic equivalence");
   expect(csv).toContain("https://");
   expect(csv.split("\r\n").length).toBeGreaterThan(26);
+  await openTools(page);
   await page.getByLabel("Search results by ID or title").fill("no-such-record-zzzz");
   await expect(rows).toHaveCount(0); await expect(page.getByRole("button", { name: "Download CSV" })).toBeDisabled();
+  await openTools(page);
   await page.getByLabel("Search results by ID or title").fill("");
   await page.getByLabel("Publication B", { exact: true }).selectOption("nist-800-171-rev2");
   await expect(page.locator('[data-content-result="shared"]').first()).toBeVisible();

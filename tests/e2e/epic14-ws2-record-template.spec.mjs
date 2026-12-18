@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
+import { gunzipSync } from "node:zlib";
+import { atlasNeighborhoodShardId } from "../../src/app/atlas-neighborhood.mjs";
 
-import { attachPageDiagnostics, dismissOnboarding, OFFICIAL_SOURCE_ACTION, waitForAppReady } from "./support.mjs";
+import { revealRecordActions, attachPageDiagnostics, dismissOnboarding, OFFICIAL_SOURCE_ACTION, waitForAppReady } from "./support.mjs";
 
 async function openRecord(page, route) {
   attachPageDiagnostics(page);
@@ -155,16 +157,39 @@ test("WS2 related records exclude structural parents and public pages expose no 
 });
 
 test("STIG overview labels and values line up across the four findings fields", async ({ page }) => {
-  await page.setViewportSize({ width: 1366, height: 768 });
-  for (const id of ["V-243447", "V-253254"]) {
-    await openRecord(page, `/#/record/disa-stig/${id}`);
-    const overview = page.locator("#section-overview .record-source-facts");
-    await expect(overview.locator("dt")).toHaveText(["Finding / Vuln ID", "Rule ID", "STIG ID", "Severity"]);
-    for (const tag of ["dt", "dd"]) {
-      const tops = await overview.locator(tag).evaluateAll((nodes) => nodes.map((node) => node.getBoundingClientRect().top));
-      expect(Math.max(...tops) - Math.min(...tops)).toBeLessThanOrEqual(1);
+  for (const width of [1366, 390]) {
+    await page.setViewportSize({ width, height: 844 });
+    for (const id of ["V-243447", "V-253254"]) {
+      await openRecord(page, `/#/record/disa-stig/${id}`);
+      // Neighborhoods ship gzip-only; the raw duplicate is deliberately absent.
+      const url = new URL(`./data/generated/atlas-neighborhood/${atlasNeighborhoodShardId("disa-stig:" + id)}.json.gz`, page.url().split("#")[0]);
+      const response = await page.request.get(url.href);
+      expect(response.ok(), "the exact served neighborhood is available").toBe(true);
+      const bytes = await response.body();
+      const artifact = JSON.parse((bytes[0] === 0x1f && bytes[1] === 0x8b ? gunzipSync(bytes) : bytes).toString("utf8"));
+      const metadata = artifact.atlas_neighborhood_shard.records["disa-stig:" + id].center_node.metadata;
+      const overview = page.locator("#section-overview .record-source-facts");
+      const fields = [["Finding / Vuln ID", "vuln_id"], ["Rule ID", "rule_id"], ["STIG ID", "stig_id"], ["Severity", "severity"]];
+      await expect(overview.locator("dt")).toHaveText(fields.map(([label]) => label));
+      await expect(overview.locator(":scope > div")).toHaveCount(4);
+      for (const [label, field] of fields) {
+        const row = overview.locator(":scope > div").filter({ has: page.locator("dt", { hasText: new RegExp("^" + label + "$") }) });
+        await expect(row.locator("dt")).toBeVisible();
+        await expect(row.locator("dd")).toBeVisible();
+        expect(metadata[field], `${id} publisher ${field}`).toBeTruthy();
+        await expect(row.locator("dd")).toHaveText(String(metadata[field]));
+        const fit = await row.evaluate(element => {
+          const row = element.getBoundingClientRect(), label = element.querySelector("dt").getBoundingClientRect(), value = element.querySelector("dd").getBoundingClientRect();
+          return { separate: value.left >= label.right - 1 || value.top >= label.bottom - 1,
+            contained: [label, value].every(box => box.left >= row.left - 1 && box.right <= row.right + 1 && box.top >= row.top - 1 && box.bottom <= row.bottom + 1),
+            overflow: element.querySelector("dd").scrollWidth - element.querySelector("dd").clientWidth };
+        });
+        expect(fit.separate, `${id} ${label} and value never overlap`).toBe(true);
+        expect(fit.contained, `${id} ${label} stays in its own row`).toBe(true);
+        expect(fit.overflow).toBeLessThanOrEqual(1);
+      }
+      expect(await page.locator("html").evaluate(root => root.scrollWidth)).toBeLessThanOrEqual(width);
     }
-    expect(await page.locator("html").evaluate((root) => root.scrollWidth)).toBeLessThanOrEqual(1366);
   }
 });
 
@@ -220,6 +245,7 @@ test("WS2 keeps governed related-record samples human-readable and bounded at ev
     await expect(link).toContainText("Appgate Headless Client");
     await expect(link).toContainText("Product component · NIST Zero Trust");
     await expect(related).not.toContainText(stableId);
+    await revealRecordActions(page);
     await expect(page.getByRole("link", { name: "See connections", exact: true })).toBeVisible();
     expect(
       await page.evaluate(
@@ -246,6 +272,7 @@ test("WS2 CCI records expose publisher references and a bounded first set of con
   await expect(connected.locator(".relationship-meta").first()).toContainText("Published connection");
   await expect(connected.locator(".relationship-citation").first()).toContainText("Source");
   await expect(connected.locator("details.relationship-source-evidence")).toHaveCount(12);
+  await revealRecordActions(page);
   await expect(page.getByRole("link", { name: "See connections", exact: true })).toBeVisible();
 });
 
@@ -398,6 +425,9 @@ test("WS2 desktop uses the locked two-column reading layout", async ({ page }) =
   expect(columns).toHaveLength(2);
   const sidebar = page.locator(".record-template-sidebar");
   await expect(sidebar).toBeVisible();
+  // Fit is measured against the final sidebar, including the real scoped help.
+  await expect(sidebar.locator('[data-context-resource-id="community-reddit-nistcontrols"]')).toBeVisible();
+  await page.evaluate(() => globalThis.document.fonts.ready);
   const fitHeight = await sidebar.evaluate((element) => {
     const rootStyle = globalThis.getComputedStyle(globalThis.document.documentElement);
     const safeOffset = parseFloat(rootStyle.scrollPaddingTop) || 0;
@@ -408,6 +438,7 @@ test("WS2 desktop uses the locked two-column reading layout", async ({ page }) =
   await page.setViewportSize({ width: 1440, height: fitHeight - 24 });
   await expect(sidebar).toHaveCSS("position", "static");
   await page.setViewportSize({ width: 1440, height: fitHeight + 24 });
+  await expect(sidebar).toHaveAttribute("data-sticky-fit", "true");
   await expect(sidebar).toHaveCSS("position", "sticky");
 });
 

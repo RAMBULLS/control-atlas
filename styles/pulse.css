@@ -1,0 +1,10 @@
+@import "./category-buttons.css";
+.pulse-dates{margin-top:24px}.pulse-date{display:grid;grid-template-columns:180px minmax(0,1fr);gap:32px;border-top:1px solid var(--ca-border);padding-block:24px}
+.pulse-date>h2{font:500 .875rem var(--ca-font-mono);color:var(--ca-text-muted);margin:5px 0}
+.pulse-date ul{list-style:none;padding:0;margin:0}.pulse-date li+li{margin-top:24px}.pulse-date h3{font:500 clamp(1.2rem,2vw,1.55rem)/1.35 var(--ca-font-body);color:var(--ca-text);margin:0 0 8px}
+.pulse-date p{max-width:65ch;color:var(--ca-text-muted);margin-block:8px}.pulse-links{display:flex;flex-wrap:wrap;gap:6px 20px}.pulse-links a{min-height:44px;display:inline-flex;align-items:center;color:var(--ca-accent);font-size:.9rem}
+@media(max-width:650px){.pulse-date{grid-template-columns:1fr;gap:12px;padding-block:20px}.pulse-dates{margin-top:16px}}
+
+.pulse-history-navigation a { display: inline-flex; align-items: center; min-height: 44px; padding: 8px 0; color: var(--ca-link); }
+
+.pulse-page .category-buttons > a { overflow-wrap: normal; word-break: normal; }

@@ -1,3 +1,4 @@
+import { mergeResourceMembership } from "../src/shared/resource-membership.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -191,6 +192,21 @@ test("computed resource, manifest, collection, and index counts agree", () => {
   assert.equal(manifest.acceptedCount, dataset.resources.length);
   assert.equal(manifest.rejectedCount, manifest.rejectedCandidates.length);
   assert.equal(manifest.totalEvaluated, manifest.acceptedCount + manifest.rejectedCount);
-  assert.equal(index.totalCount, dataset.resources.length);
-  assert.equal(index.documents.length, dataset.resources.length);
+  const tools = readJson("data/compliance-tool-registry.json");
+  const membership = mergeResourceMembership(dataset.resources, tools);
+  assert.equal(index.totalCount, membership.resources.length);
+  assert.equal(index.documents.length, membership.resources.length);
+  assert.deepEqual(index.documents.map(resource => resource.id), membership.resources.map(resource => resource.id));
+  assert.deepEqual(index.membershipAudit, membership.audit);
+  assert.equal(index.membershipAudit.length, tools.tools.length);
+  assert.equal(membership.additions.length, 4);
+  assert.deepEqual(membership.additions.map(resource => resource.toolRegistry.toolId).sort(),
+    ["disa-evaluate-stig", "mitre-emasser", "stig-manager-client-modules", "vulnerator"]);
+  assert.equal(new Set(index.documents.map(resource => resource.id)).size, index.totalCount);
+  for (const addition of membership.additions) {
+    const generated = index.documents.find(resource => resource.id === addition.id);
+    assert.equal(generated.membershipKind, "tool_registry_projection");
+    assert.equal(generated.toolRegistry.retrievedOn, addition.toolRegistry.retrievedOn);
+    assert.equal(Object.hasOwn(generated, "lastCheckedAt"), false);
+  }
 });

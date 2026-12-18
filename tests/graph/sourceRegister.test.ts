@@ -2,15 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-import {
-  buildPublicationRegister,
-  buildSupportingSourceInventory,
-  buildSourceLayers,
-  publicationReviewsForSource,
-  sourceLayerCompleteness,
-  sourceLayerEntityLabel,
-  sourceLayerOptions,
-} from "../../src/ui/lib/sourceRegister";
+import { buildPublicationRegister, buildSupportingSourceInventory, buildSourceLayers, publicationReviewsForSource, sourceLayerCompleteness, sourceLayerEntityLabel, sourceLayerOptions } from "../../src/ui/lib/sourceRegister";
 import { sourceIdentityPresentationFor } from "../../src/ui/lib/sourceIdentity";
 import {
   formatSourceDate,
@@ -238,7 +230,8 @@ test("a source held for review shows a blocked state and never the operational r
   // which is the leak docs/PAGE_CONTRACTS.md forbids: a reader learns nothing
   // useful from a checksum failure and it names our machinery. The public
   // sentence says only that the edition already added is what is shown.
-  assert.doesNotMatch(layers.lifecycle.reason, /checksum|publisher release/i);
+  assert.doesNotMatch(layers.lifecycle.reason, /checksum|publisher release|newer|supersed/i);
+  assert.match(layers.lifecycle.reason, /could not verify/i);
   assert.match(layers.lifecycle.reason, /edition Control Atlas last added/i);
   assert.equal(layers.lifecycle.value, null);
 });
@@ -623,4 +616,37 @@ test("a genuinely absent source never receives an invented active status or chec
     && publicationIdentityIndex.identities.some((entry: any) => entry.id === source.id));
   assert.ok(retired, "the fixture includes the historical FedRAMP canonical source");
   assert.equal(buildPublicationRegister(sources.sources, catalogs).find((row) => row.id === retired.id)?.trust.lifecycle.value, "historical");
+});
+
+test("supporting files join registry identity and URL without verification or duplicate publication claims",()=>{
+ const artifacts=JSON.parse(readFileSync('data/official-artifact-registry.json','utf8')).artifacts;
+ const rows=buildSupportingSourceInventory(sources.sources,catalogs,{},artifacts);
+ const missingIds=['fedramp-schema-advisor-information-2026-06-24','fedramp-schema-assessor-information-2026-06-24','fedramp-schema-common-definitions-2026-06-24','fedramp-schema-historical-ver-activity-2026-06-24','fedramp-schema-incident-report-2026-06-24','fedramp-schema-significant-change-notification-2026-06-24','fedramp-legacy-assets-2026-transition','fedramp-legacy-cryptographic-modules','dcsa-access-authorization-2020','dcsa-privileged-access-authorization-2020','dcsa-upgrade-downgrade-record-2020','dcsa-mobility-system-plan-2020'];
+ for(const id of missingIds){
+  const row=rows.find(entry=>entry.registryArtifact?.ids.includes(id));
+  const input=artifacts.find((entry:any)=>entry.artifact_id===id);
+  assert.ok(row,id); assert.equal(row!.artifactLink,input.download_url);
+  assert.equal(row!.publisher.value,input.publisher); assert.equal(row!.verifiedAt.value,null);
+  assert.equal(row!.retrievedAt.value,input.retrieved_on); assert.deepEqual(row!.registryArtifact!.limitations,input.limitations);
+ }
+ assert.ok(!rows.some(row=>row.registryArtifact?.ids.includes('fedramp-2026-consolidated-rules-json')));
+ const sample=artifacts.find((entry:any)=>entry.artifact_id==='dcsa-mobility-system-plan-2020');
+ const duplicate=buildSupportingSourceInventory([],[],{},[sample,{...sample,artifact_id:'same-file-alias'}]);
+ assert.equal(duplicate.length,1); assert.deepEqual(duplicate[0].registryArtifact?.ids,[sample.artifact_id,'same-file-alias']);
+ assert.equal(buildSupportingSourceInventory([],[],{query:'not-a-match'},[sample]).length,0);
+ assert.equal(buildSupportingSourceInventory([],[],{},[{...sample,download_url:'javascript:alert(1)'}]).length,0);
+});
+
+test("deduplicated source files retain searchable alias identities and titles",()=>{
+ const artifacts=JSON.parse(readFileSync('data/official-artifact-registry.json','utf8')).artifacts;
+ for(const id of ['disa-stig-viewer-csv-contract-v1r7','disa-stig-viewer-cklb-emass-guidance-v1r7']){
+  const artifact=artifacts.find((entry:any)=>entry.artifact_id===id); assert.ok(artifact,id);
+  for(const query of [id,artifact.title]){
+   const rows=buildSupportingSourceInventory([],[],{query},artifacts);
+   const match=rows.filter(row=>row.registryArtifact?.ids.includes(id));
+   assert.equal(match.length,1,query);
+   assert.ok(match[0].registryArtifact!.aliasTitles.includes(artifact.title));
+   assert.equal(match[0].officialLink,artifact.download_url || artifact.landing_url);
+  }
+ }
 });

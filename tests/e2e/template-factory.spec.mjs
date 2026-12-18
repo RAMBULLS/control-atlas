@@ -1,6 +1,8 @@
 /* global document */
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import readXlsxFile from "read-excel-file/node";
+import { strFromU8, unzipSync } from "fflate";
 
 import {
   attachPageDiagnostics,
@@ -125,4 +127,41 @@ test("a chosen template shows its purpose and every setup field with no reveal c
   const nav = page.getByRole("navigation", { name: "Step progress" });
   await expect(nav.locator('[aria-current="step"]')).toContainText("Set up");
   await expect(page.locator(".template-setup .label")).toHaveText("02 / Set up");
+});
+
+test("Moderate Evidence Matrix opens in an independent spreadsheet reader with every admitted baseline control", async ({ page }) => {
+  const manifest = JSON.parse(readFileSync('data/nist-800-53b-profile-manifest.json', 'utf8'));
+  const moderate = manifest.profiles.find(profile => /_MODERATE-baseline_profile\.json$/.test(profile.url));
+  expect(moderate).toBeTruthy();
+  const expected = [...moderate.control_ids].sort();
+  expect(expected.length).toBeGreaterThan(0);
+  expect(new Set(expected).size).toBe(expected.length);
+  await page.goto('/#/build/documents/evidence_expectation_matrix?framework=nist-800-53&baseline=MODERATE&format=xlsx');
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  const event = page.waitForEvent('download');
+  await page.getByRole('button', { name: 'Download Evidence Expectation Matrix (Excel)', exact: true }).click();
+  const download = await event;
+  expect(await download.failure()).toBeNull();
+  const file = await download.path();
+  expect(file).toBeTruthy();
+  const sheets = await readXlsxFile(file);
+  const register = sheets.find(sheet => sheet.sheet === 'Evidence Expectations');
+  expect(register).toBeTruthy();
+  const headers = register.data[0];
+  const idColumn = headers.indexOf('Control ID');
+  expect(idColumn).toBeGreaterThanOrEqual(0);
+  const ids = register.data.slice(1).map(row => String(row[idColumn]));
+  expect(ids.length).toBe(new Set(ids).size);
+  expect(ids.slice().sort()).toEqual(expected);
+  const instructions = sheets.find(sheet => sheet.sheet === 'Read Me');
+  expect(instructions).toBeTruthy();
+  expect(instructions.data.flat().join(' ')).toMatch(/moderate/i);
+  expect(instructions.data.flat().join(' ')).toMatch(/(?:NIST|SP 800-53)/i);
+  const files = unzipSync(readFileSync(file));
+  for (const [name, bytes] of Object.entries(files)) {
+    if (/^xl\/worksheets\/sheet\d+\.xml$/.test(name)) {
+      expect(strFromU8(bytes)).not.toMatch(/<f(?:\s|>)/);
+    }
+  }
 });

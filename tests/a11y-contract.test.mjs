@@ -276,21 +276,23 @@ test("search and glossary dialogs expose accessible control names", () => {
 
 test("Template B Home exposes one search, governed destinations, and labelled governed-tag navigation", () => {
   const homePage = readFileSync("src/ui/pages/HomePage.tsx", "utf8");
-  assert.match(homePage, /data-template="B"/);
-  assert.match(homePage, /<form className="home-search" role="search" aria-label="Search the Library" onSubmit=/);
-  assert.match(homePage, /<button className="home-search-submit" type="submit">Search/);
+  // #540 keeps accessible native search and replaces the retired card band.
+  assert.match(homePage, /aria-labelledby="home-title"/);
+  assert.match(homePage, /<form\s+className="home-search"\s+role="search"\s+aria-label="Search the Library"/);
+  assert.match(homePage, /<button type="submit">Search/);
   assert.match(homePage, /aria-label="Search Control Atlas"[^>]*type="search"/);
   assert.match(homePage, /Search Control Atlas/);
-  assert.match(homePage, /HOME_TOOLS\.map/);
-  assert.match(homePage, /aria-label="Tools"/);
-  assert.match(homePage, /aria-labelledby="home-library-heading"/);
-  assert.match(homePage, /HOME_LIBRARY_DISCOVERY\.map/);
-  assert.match(homePage, /home-library__list/);
-  assert.match(homePage, /className="home-library__item"/);
+  assert.match(homePage, /HOME_SURFACE\.map\.areas\.map/);
+  assert.match(homePage, /role="button"\s+tabIndex=\{0\}/);
+  assert.match(homePage, /aria-label=\{`Select \$\{homeAreaLabel\(item\.name\.lines\)/);
+  assert.match(homePage, /HOME_SURFACE\.topics\.map/);
+  assert.match(homePage, /aria-label="Atlas topics"/);
+  assert.match(homePage, /data-route-return-focus/);
+  assert.match(homePage, /event\.key === "Enter" \|\| event\.key === " "/);
   assert.doesNotMatch(homePage, /data-record-count|tag-count-scale|More records, bigger tag/);
   assert.equal((homePage.match(/onOpenSearch/g) || []).length >= 2, true);
   assert.doesNotMatch(homePage, /home-ecosystem-authorities|home-start-here/);
-  assert.doesNotMatch(homePage, /RMF|Risk Management Framework/);
+  assert.doesNotMatch(homePage, /home-tools|home-metrics/);
   assert.doesNotMatch(homePage, /Choose a starting point/);
 });
 

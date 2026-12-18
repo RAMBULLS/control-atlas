@@ -21,7 +21,7 @@ test("V1 workflow 01 — find a known identifier", async ({ page }) => {
 
 test("V1 workflow 02 — search a topic without an identifier", async ({ page }) => {
   await open(page, "/#/search?q=account%20management");
-  await expect(page.getByLabel("Filter results by ID, title, or topic")).toHaveValue(
+  await expect(page.getByLabel("Search by ID, title or technology")).toHaveValue(
     "account management",
   );
   await expect(page.locator("#library-results .workspace-result-row").first()).toBeVisible();
@@ -75,7 +75,7 @@ test("V1 workflow 05 — follow a record and return without losing search state"
   await expect(page).toHaveURL(/#\/record\/nist-800-53\/AC-2/);
   await page.goBack();
   await expect(page).toHaveURL(/#\/library\?q=AC-2/);
-  await expect(page.getByLabel("Filter results by ID, title, or topic")).toHaveValue("AC-2");
+  await expect(page.getByLabel("Search by ID, title or technology")).toHaveValue("AC-2");
 });
 
 test("V1 workflow 06 — explore one record on the map, through its full connection list, to its record page", async ({
@@ -113,19 +113,17 @@ test("V1 workflow 07 — compare with a shareable explicit configuration", async
   await expect(page).toHaveURL(/#\/compare\/relationships\?/);
   await expect(page).toHaveURL(/source=nist-800-53/);
   await expect(page).toHaveURL(/target=csf-2/);
+  await page.locator(".compare-other-outcomes summary").click();
   await expect(
     page.getByRole("tab", { name: "Frameworks" }),
   ).toHaveAttribute("aria-selected", "true");
-  await expect(
-    page.getByRole("heading", {
-      level: 2,
-      name: "Choose a framework to compare with",
-    }),
-  ).toBeVisible();
+  await expect(page.getByRole("combobox", { name: "From", exact: true })).toHaveValue("nist-800-53");
+  await expect(page.getByRole("combobox", { name: "To", exact: true })).toHaveValue("csf-2");
   await expect(page.getByText("Crosswalk source", { exact: true })).toHaveCount(0);
 
-  await page.getByRole("button", { name: "Show published mappings" }).click();
+  await page.getByRole("button", { name: "Compare frameworks" }).click();
   await expect(page).toHaveURL(/compareRun=true/);
+  await page.locator(".compare-secondary-controls summary").click();
   await expect(page.locator(".compare-crosswalk-source")).toContainText(
     "NIST CSF 2.0",
     { timeout: 30_000 },
@@ -139,7 +137,7 @@ test("V1 workflow 07 — compare with a shareable explicit configuration", async
   await expect(page.locator("#compare-results")).toHaveCount(0);
   // The target field is a searchable publication picker like step 1, so it
   // shows the publication's name rather than its catalog id.
-  await expect(page.getByRole("combobox", { name: /^Compare with/ })).toHaveValue("NIST CSF 2.0");
+  await expect(page.getByRole("combobox", { name: "To", exact: true })).toHaveValue("csf-2");
   await page.goForward();
   await waitForAppReady(page);
   await expect(
@@ -507,17 +505,20 @@ test("V1 workflow 11 — refresh and browser history preserve valid URL state", 
   page,
 }) => {
   await open(page, "/#/library?q=AC-2&kind=requirements&sort=identifier");
+  await revealLibraryControls(page);
   const kindFilter = page.getByRole("group", { name: "Content kind" }).getByRole("checkbox", { name: /Requirements/ });
   const sort = page.getByLabel("Sort Library results");
   await expect(kindFilter).toBeChecked();
   await expect(sort).toHaveValue("identifier");
   await page.reload();
   await waitForAppReady(page);
+  await revealLibraryControls(page);
   await expect(kindFilter).toBeChecked();
   await expect(sort).toHaveValue("identifier");
   await sort.selectOption("title");
   await expect(page).toHaveURL(/sort=title/);
   await page.goBack();
+  await revealLibraryControls(page);
   await expect(kindFilter).toBeChecked();
   await expect(sort).toHaveValue("identifier");
 });
@@ -533,8 +534,13 @@ test("V1 workflow 12 — defining work reflows at mobile, tablet, and desktop wi
     await page.setViewportSize(viewport);
     await open(page, "/#/");
     await expect(page.locator(".site-header:visible .brand-name").last()).toBeVisible();
-    await expect(page.getByRole("search", { name: "Global" })).toBeVisible();
-    await expect(page.getByRole("search", { name: "Search the Library" })).toBeVisible();
+    await expect(page.locator(".site-header").getByRole("button", { name: "Open search", exact: true })).toBeVisible();
+    await expect(page.getByRole("search", { name: "Global" })).toHaveCount(0);
+    const homeSearch = page.getByRole("search", { name: "Search the Library" });
+    await expect(homeSearch).toBeVisible();
+    await expect(homeSearch).toHaveJSProperty("tagName", "FORM");
+    await expect(homeSearch.getByRole("searchbox", { name: "Search Control Atlas" })).toBeVisible();
+    await expect(homeSearch.getByRole("button", { name: "Search", exact: true })).toHaveAttribute("type", "submit");
     const dimensions = await page.evaluate(() => ({
       client: globalThis.document.documentElement.clientWidth,
       scroll: globalThis.document.documentElement.scrollWidth,
@@ -577,3 +583,12 @@ test("opening Setup and use on Hardware Baseline preserves Software Baseline geo
   expect(Math.abs(afterSummaryBox.y - beforeSummaryBox.y)).toBeLessThanOrEqual(1);
   expect(Math.abs(afterSummaryBox.height - beforeSummaryBox.height)).toBeLessThanOrEqual(1);
 });
+
+async function revealLibraryControls(page) {
+  const controls = page.locator("details.workspace-advanced-controls");
+  await expect(controls).toBeVisible();
+  if (!(await controls.evaluate(element => element.hasAttribute("open")))) {
+    await controls.locator(":scope > summary").click();
+  }
+  await expect(controls).toHaveJSProperty("open", true);
+}

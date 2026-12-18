@@ -49,20 +49,19 @@
         </span>
       </div>
       <nav aria-label="Primary navigation" class="primary-nav">
-        <a data-route="#/atlas" href="#/atlas">Explore</a>
+        <a data-route="#/" href="#/">Home</a>
+        <a data-route="#/atlas" href="#/atlas">Atlas</a>
         <a data-route="#/library" href="#/library">Library</a>
         <a data-route="#/compare" href="#/compare">Compare</a>
-        <button type="button" popovertarget="initial-kit">Toolkit <span aria-hidden="true">⌄</span></button>
-        <div class="research-menu toolkit" id="initial-kit" popover>
-          <a data-route="#/resources" href="#/resources">Resources</a>
-          <a data-route="#/build" href="#/build">Templates</a>
-          <a data-route="#/guides" href="#/guides">Guides</a>
-        </div>
+        <a data-route="#/resources" href="#/resources">Resources</a>
+        <a data-route="#/pulse" href="#/pulse">Pulse</a>
       </nav>
-      <form class="global-search" data-global-search role="search" aria-label="Global">
+      <div class="global-search">
         <button aria-label="Open search" data-static-search-open class="header-search-trigger" type="button" title="Open search (Ctrl+K)"><svg aria-hidden="true" fill="none" height="18" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" width="18"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.35-4.35"></path></svg></button>
-        <input name="query" type="search" aria-label="Search all records" autocomplete="off" placeholder="Search all records">
-      </form>
+        <form class="global-query" data-global-search role="search" aria-label="Global">
+          <input name="query" type="search" aria-label="Search all records" autocomplete="off" placeholder="Search all records">
+        </form>
+      </div>
       <button aria-label="Open more pages" class="navigation-menu-toggle" popovertarget="initial-more" type="button">•••</button>
       <nav aria-label="More pages" class="research-menu" id="initial-more" popover>
         <a data-route="#/sources" href="#/sources">Sources</a>
@@ -87,11 +86,15 @@
       </section>
     </main>
     <footer class="home-footer">
+      <nav aria-label="Footer navigation">
+        <a href="#/guides" data-route="#/guides" data-route-return-focus>Guides</a>
+        <a href="#/build/documents" data-route="#/build/documents" data-route-return-focus>Working files</a>
+      </nav>
       <div class="home-footer__trust">
         <p>Free and open source. Not a government system.</p>
         <p>Product release CONTROL_ATLAS_RELEASE_DATE.</p>
         <p>Source data built CONTROL_ATLAS_SOURCE_DATA_DATE.</p>
-        <a data-route="#/sources" href="#/sources">Source attribution</a>
+        <a data-route="#/sources" href="#/sources">Sources</a>
         <a href="https://github.com/rambulls/control-atlas/issues/new?template=submit-resource.yml" rel="noopener noreferrer" target="_blank">Submit resource</a>
         <a href="https://github.com/rambulls/control-atlas/issues/new?template=report-broken-link.yml" rel="noopener noreferrer" target="_blank">Report a problem</a>
         <a href="https://rambulls.dev/" rel="noopener noreferrer">A RAM.BULLS project</a>
@@ -113,12 +116,7 @@
               Opening the page.
             </p>
         </div>
-        <div class="page-header-action" data-static-resource-companions hidden>
-          <nav aria-label="Resource companions" class="resource-context-links">
-            <a href="#/build">Browse Templates →</a>
-            <a href="#/atlas">Explore Atlas →</a>
-          </nav>
-        </div>
+
       </header>
     </section>
     <section
@@ -130,7 +128,7 @@
         <div class="page-header-row">
           <div>
             <h1 id="static-search-title">Library</h1>
-            <p class="page-summary">Search by identifier, title, or topic.</p>
+            <p class="page-summary">Browse publications or search by title, technology or control ID.</p>
           </div>
           <div class="page-header-action">
             <button class="button button--secondary" data-static-search-catalog type="button">Browse publications</button>
@@ -140,13 +138,13 @@
       <p class="notice-inline" data-static-search-status role="status">Loading the Library…</p>
       <form class="static-search-form" data-static-search-form>
         <label>
-          <span>Search by identifier, title, or topic</span>
+          <span>Search by ID, title or technology</span>
           <input
-            aria-label="Search by identifier, title, or topic"
+            aria-label="Search by ID, title or technology"
             data-static-search-input
             id="static-library-search"
             name="query"
-            placeholder="Search by topic, title, or identifier."
+            placeholder="Search by ID, title or technology"
             type="search"
           >
         </label>

@@ -3,8 +3,32 @@ import {
   attachPageDiagnostics,
   dismissOnboarding,
   gotoApp,
+  roundCssPixels,
   waitForAppReady,
 } from './support.mjs';
+
+async function settledWheel(page, delta) {
+  await page.evaluate(() => {
+    globalThis.__atlasWheelSettled = new Promise(resolve => {
+      let previous = globalThis.scrollY;
+      let changed = false;
+      let lastChange = globalThis.performance.now();
+      const check = () => {
+        const current = globalThis.scrollY;
+        if (current !== previous) {
+          previous = current;
+          changed = true;
+          lastChange = globalThis.performance.now();
+        }
+        if (changed && globalThis.performance.now() - lastChange >= 120) resolve(current);
+        else globalThis.requestAnimationFrame(check);
+      };
+      globalThis.requestAnimationFrame(check);
+    });
+  });
+  await page.mouse.wheel(0, delta);
+  return Number(await page.evaluate(() => globalThis.__atlasWheelSettled));
+}
 
 test.beforeEach(async ({ page }) => {
   attachPageDiagnostics(page);
@@ -160,7 +184,7 @@ test('full-page search fields wait for explicit submission', async ({ page }) =>
   await waitForAppReady(page);
   await dismissOnboarding(page);
   const librarySearch = page.getByRole('searchbox', {
-    name: 'Filter results by ID, title, or topic',
+    name: 'Search by ID, title or technology',
   });
   await librarySearch.fill('account management');
   await expect(page).toHaveURL(/#\/library\?q=AC-2/);
@@ -227,3 +251,317 @@ test('Atlas landing renders the territory sheet from its own small index, not th
   await expect(page.locator('.react-flow')).toHaveCount(0);
   expect(requests.some((url) => /RelationshipGraph-|atlas-network|atlas-spine|atlas-research\//.test(url))).toBe(false);
 });
+
+test('Back restores a scrolled Library directory anchor', async ({ page }) => {
+  await gotoApp(page, '/#/library');
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  const link = page.locator('main a[href*="nist-800-171"]').first();
+  await link.scrollIntoViewIfNeeded();
+  await link.focus();
+  const before = await page.evaluate(() => globalThis.window.scrollY);
+  await link.press('Enter');
+  await waitForAppReady(page);
+  await page.goBack();
+  await waitForAppReady(page);
+  await expect(link).toBeFocused();
+  await expect(link).toBeInViewport();
+  await expect.poll(() => page.evaluate(() => globalThis.window.scrollY)).toBeCloseTo(before, -1);
+});
+
+test('Forward retains the reader scroll position after returning to a directory', async ({ page }) => {
+  await gotoApp(page, '/#/library');
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  const origin = page.locator('.library-directory a[data-publication-card="nist-800-53"]').first();
+  await origin.click();
+  await waitForAppReady(page);
+  await page.evaluate(() => globalThis.window.scrollTo({ top: Math.min(600, globalThis.document.documentElement.scrollHeight - globalThis.innerHeight), behavior: "instant" }));
+  const before = await page.evaluate(() => globalThis.window.scrollY);
+  expect(before).toBeGreaterThan(100);
+  await expect.poll(() => page.evaluate(() => globalThis.window.scrollY)).toBe(before);
+  await page.goBack();
+  await waitForAppReady(page);
+  await expect(origin).toBeFocused();
+  await page.goForward();
+  await waitForAppReady(page);
+  await expect.poll(() => page.evaluate(() => globalThis.window.scrollY)).toBeCloseTo(before, -1);
+});
+
+test('Forward settles a saved targetless publication position after delayed records enlarge the page', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 300 });
+  let release = () => {};
+  const records = new Promise(resolve => { release = () => resolve(undefined); });
+  await page.route('**/data/generated/catalog-records/nist-800-53.json*', async route => {
+    await records;
+    await route.continue();
+  });
+  try {
+    await gotoApp(page, '/#/library');
+    await waitForAppReady(page);
+    await dismissOnboarding(page);
+    const origin = page.locator('.library-directory a[data-publication-card="nist-800-53"]').first();
+    await origin.click();
+    await expect(page.getByText("Loading this publication's records…")).toBeVisible();
+    await page.evaluate(() => globalThis.window.scrollTo({ top: globalThis.document.documentElement.scrollHeight, behavior: "instant" }));
+    const before = await page.evaluate(() => globalThis.window.scrollY);
+    expect(before).toBeGreaterThan(100);
+    await expect.poll(() => page.evaluate(() => globalThis.window.scrollY)).toBe(before);
+    await page.goBack();
+    await waitForAppReady(page);
+    await expect(origin).toBeFocused();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await page.goForward();
+    await expect(page.getByText("Loading this publication's records…")).toBeVisible();
+    release();
+    await waitForAppReady(page);
+    await expect.poll(() => page.evaluate(() => globalThis.window.scrollY)).toBeCloseTo(before, -1);
+  } finally { release(); }
+});
+
+test('malformed document and record identifiers recover without breaking global navigation', async ({ page }) => {
+  for (const path of ['/#/build/documents/%', '/#/record/nist-800-53/%', '/#/record/nist-800-53/%00']) {
+    await gotoApp(page, path);
+    await expect(page.getByRole('heading', { name: 'Page not found', exact: true })).toBeVisible();
+    await expect(page.locator('.route-recovery')).toContainText('unreadable identifier');
+    await page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('link', { name: 'Library', exact: true }).click();
+    await waitForAppReady(page);
+    await expect(page.getByRole('heading', { name: 'Library', exact: true, level: 1 })).toBeVisible();
+  }
+});
+
+test('expanded Pulse history preserves permalink Back and Forward and respects interrupted scrolling', async ({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await gotoApp(page,'/#/pulse'); await waitForAppReady(page); await dismissOnboarding(page);
+  const earlier=page.getByRole('link',{name:'Show earlier updates',exact:true});
+  await expect(earlier).toBeVisible(); await earlier.click();
+  await expect(page).toHaveURL(/page=2/);
+  await expect.poll(()=>page.locator('.pulse-date li').count()).toBeGreaterThan(40);
+  const entry=page.locator('.pulse-date li').last();
+  const id=await entry.getAttribute('id');
+  const permalink=entry.getByRole('link',{name:/^Link to /});
+  const href=await permalink.getAttribute('href');
+  await permalink.scrollIntoViewIfNeeded();
+  const position=await page.evaluate(()=>globalThis.scrollY);
+  await permalink.click(); await waitForAppReady(page);
+  const detailUrl=page.url();
+  expect(detailUrl).toContain('event=');
+  await expect(page.locator('.pulse-date li')).toHaveCount(1);
+  await page.goBack(); await waitForAppReady(page);
+  await expect(page).toHaveURL(/page=2/);
+  const returned=page.locator(`[id="${id}"]`).getByRole('link',{name:/^Link to /});
+  await expect(returned).toHaveAttribute('href',href);
+  await expect(returned).toBeFocused();
+  await expect.poll(()=>page.evaluate(()=>globalThis.scrollY)).toBeCloseTo(position,-1);
+  await page.goForward(); await waitForAppReady(page);
+  await expect(page).toHaveURL(detailUrl);
+  await page.goBack();
+  await expect.poll(()=>page.locator(".pulse-date li").count()).toBeGreaterThan(40);
+  const beforeWheel=await page.evaluate(()=>globalThis.scrollY);
+  const afterWheel = await settledWheel(page, beforeWheel > 600 ? -450 : 600);
+  expect(afterWheel).not.toBe(beforeWheel);
+  await waitForAppReady(page);
+  // Compare only after native wheel animation settles, not during its last frames.
+  await page.evaluate(()=>new Promise(resolve=>globalThis.requestAnimationFrame(()=>globalThis.requestAnimationFrame(resolve))));
+  expect(await page.evaluate(()=>globalThis.scrollY)).toBeCloseTo(Number(afterWheel),0);
+  await expect(page).toHaveURL(/page=2/);
+});
+
+test('a native record action opened while supporting context is loading survives its arrival',async({page})=>{
+  let release=()=>{}; let held=false;
+  const released=new Promise(resolve=>{release=()=>resolve(undefined);});
+  await page.route(/\/data\/generated\/resource-context\/nist-800-53\.json(?:\.gz)?(?:\?|$)/,async route=>{
+    held=true; await released; await route.continue();
+  });
+  try{
+    await gotoApp(page,'/#/record/nist-800-53/AC-2');
+    const menu=page.locator('details.record-actions-menu');
+    const summary=menu.locator(':scope > summary');
+    await expect(summary).toBeVisible();
+    await expect(page.locator('#workspace')).not.toHaveAttribute('inert','');
+    // Activate the first interactive native control before waiting for the supporting request.
+    await summary.click();
+    await expect(menu).toHaveAttribute('open','');
+    await expect(summary).toBeFocused();
+    const original=await summary.elementHandle();
+    await expect.poll(()=>held).toBe(true);
+    release();
+    // Official-phase readiness precedes this context commit; wait for the actual resource.
+    await expect(page.locator('[data-context-resource-id="community-reddit-nistcontrols"]')).toBeVisible();
+    await waitForAppReady(page);
+    expect(await original.evaluate(element=>element.isConnected)).toBe(true);
+    await expect(menu).toHaveAttribute('open','');
+    await expect(summary).toBeFocused();
+    await expect(menu.getByRole('link',{name:'See connections',exact:true})).toBeVisible();
+    await summary.press('Escape');
+    await expect(menu).not.toHaveAttribute('open','');
+    await expect(summary).toBeFocused();
+  }finally{release();}
+});
+
+
+test('a real wheel interruption wins over a targetless restore still awaiting publication records', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 300 });
+  let release = () => {};
+  const records = new Promise(resolve => { release = () => resolve(undefined); });
+  await page.route('**/data/generated/catalog-records/nist-800-53.json*', async route => {
+    await records;
+    await route.continue();
+  });
+  try {
+    await gotoApp(page, '/#/library');
+    await waitForAppReady(page);
+    await dismissOnboarding(page);
+    const origin = page.locator('.library-directory a[data-publication-card="nist-800-53"]').first();
+    await origin.click();
+    const loading = page.getByText("Loading this publication's records…");
+    await expect(loading).toBeVisible();
+    await page.evaluate(() => globalThis.scrollTo({ top: globalThis.document.documentElement.scrollHeight, behavior: "instant" }));
+    const saved = await page.evaluate(() => globalThis.scrollY);
+    expect(saved).toBeGreaterThan(100);
+    await page.goBack();
+    await waitForAppReady(page);
+    await expect(origin).toBeFocused();
+    await page.goForward();
+    await expect(loading).toBeVisible();
+    await expect.poll(() => page.evaluate(() => globalThis.scrollY)).toBeCloseTo(saved, -1);
+    const userPosition = await settledWheel(page, -Math.max(100, saved - 60));
+    expect(userPosition).not.toBe(saved);
+    // The response is genuinely held until after the trusted movement has settled.
+    await expect(loading).toBeVisible();
+    release();
+    await waitForAppReady(page);
+    await expect(page.getByRole('link', { name: /^Family Access Control / })).toBeAttached();
+    await page.evaluate(() => new Promise(resolve => globalThis.requestAnimationFrame(() => globalThis.requestAnimationFrame(resolve))));
+    expect(await page.evaluate(() => globalThis.scrollY)).toBeCloseTo(userPosition, 0);
+  } finally { release(); }
+});
+
+test('one route restoration owner preserves a full-document reload without native scroll racing Back', async ({ page }) => {
+  await gotoApp(page, '/#/library/publication/nist-800-53');
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  expect(await page.evaluate(() => globalThis.history.scrollRestoration)).toBe('manual');
+  await page.evaluate(() => globalThis.scrollTo({ top: 600, behavior: 'instant' }));
+  const before = await page.evaluate(() => globalThis.scrollY);
+  expect(before).toBeGreaterThan(100);
+  await expect.poll(() => page.evaluate(() => globalThis.history.state?.caScrollY)).toBe(before);
+  await page.reload();
+  await waitForAppReady(page);
+  await expect.poll(() => page.evaluate(() => globalThis.scrollY)).toBeCloseTo(before, -1);
+  expect(await page.evaluate(() => globalThis.history.scrollRestoration)).toBe('manual');
+});
+
+test('Library refinements preserve only the filter panel and same-workspace search still dismisses', async ({ page }) => {
+  await gotoApp(page, '/#/library');
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  const trigger = page.getByRole('button', { name: 'Filters', exact: true });
+  await trigger.click();
+  const filters = page.getByRole('dialog', { name: 'Library filters', exact: true });
+  const asset = filters.locator('[data-taxonomy-dimension="asset_class"]');
+  await asset.locator('summary').click();
+  await asset.getByRole('checkbox', { name: /Server/ }).check();
+  await expect(page).toHaveURL(/tag=asset\.server/);
+  await expect(filters).toBeVisible();
+  await expect(asset.getByRole('checkbox', { name: /Server/ })).toBeChecked();
+  await page.keyboard.press('Escape');
+  await expect(filters).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(filters).toHaveCount(0);
+  await expect(trigger).toBeFocused();
+  await page.getByRole('button', { name: 'Open search', exact: true }).click();
+  const search = page.getByRole('dialog', { name: 'Search Control Atlas', exact: true });
+  await search.getByRole('searchbox').fill('access control');
+  await search.getByRole('searchbox').press('Enter');
+  await expect(page).toHaveURL(/#\/library\?q=access\+control/);
+  await expect(search).toHaveCount(0);
+  await expect(filters).toHaveCount(0);
+});
+
+test('ordinary reader content keeps its visible position when related resources arrive', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  let release = () => {};
+  let held = false;
+  const pending = new Promise(resolve => { release = () => resolve(undefined); });
+  await page.route(/\/data\/generated\/resource-context\/nist-800-53\.json(?:\.gz)?(?:\?|$)/, async route => {
+    held = true;
+    await pending;
+    await route.continue();
+  });
+  try {
+    await gotoApp(page, '/#/record/nist-800-53/AC-2');
+    const clause = page.locator('[data-source-field="description"] li').first();
+    await expect(clause).toBeVisible();
+    await waitForAppReady(page);
+    await dismissOnboarding(page);
+    await page.evaluate(() => globalThis.document.fonts.ready);
+    await expect.poll(() => held).toBe(true);
+    const anchors = await page.locator('#root').evaluate(element => ({ supported: globalThis.CSS.supports('overflow-anchor', 'auto'), value: globalThis.getComputedStyle(element).getPropertyValue('overflow-anchor') }));
+    expect(anchors.value).toBe(anchors.supported ? 'auto' : '');
+    await clause.scrollIntoViewIfNeeded();
+    const before = await clause.evaluate(element => element.getBoundingClientRect().top);
+    release();
+    await expect(page.locator('[data-context-resource-id="community-reddit-nistcontrols"]')).toBeAttached();
+    await page.evaluate(() => new Promise(resolve => globalThis.requestAnimationFrame(() => globalThis.requestAnimationFrame(resolve))));
+    expect(await clause.evaluate(element => element.getBoundingClientRect().top)).toBeCloseTo(before, 0);
+  } finally { release(); }
+});
+
+for (const width of [320, 390]) {
+  test(`Resources filter slider and advanced actions share one panel at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await gotoApp(page, '/#/resources');
+    await waitForAppReady(page);
+    await dismissOnboarding(page);
+    const slider = page.getByRole('button', { name: 'Filters', exact: true });
+    await expect(slider).toBeVisible();
+    const bounds = await slider.evaluate(element => {
+      const { width, height } = element.getBoundingClientRect();
+      const style = globalThis.getComputedStyle(element);
+      return { width, height, cssWidth: Number.parseFloat(style.width), minHeight: Number.parseFloat(style.minHeight) };
+    });
+    expect(roundCssPixels(bounds.width), JSON.stringify(bounds)).toBeGreaterThanOrEqual(44);
+    expect(roundCssPixels(bounds.height), JSON.stringify(bounds)).toBeGreaterThanOrEqual(44);
+    expect(bounds.cssWidth).toBeGreaterThanOrEqual(44);
+    expect(bounds.minHeight).toBeGreaterThanOrEqual(44);
+    await slider.click();
+    const filters = page.getByRole('dialog', { name: 'Resource filters', exact: true });
+    await expect(page.getByRole('dialog')).toHaveCount(1);
+    await filters.locator('summary').filter({ hasText: /^Type/ }).click();
+    const tool = filters.getByRole('checkbox', { name: 'Tool', exact: true });
+    await tool.check();
+    await expect(page).toHaveURL(/resourceType=tool/);
+    await expect(filters).toBeVisible();
+    await expect(tool).toBeChecked();
+    // The native control must respond before an asynchronous route settles,
+    // and history remains authoritative over its immediate local feedback.
+    await page.goBack();
+    await expect(page).not.toHaveURL(/resourceType=tool/);
+    await expect(filters).toHaveCount(0);
+    await slider.click();
+    const type = filters.locator('details').filter({ has: page.locator('summary', { hasText: /^Type/ }) });
+    if (!(await type.evaluate(element => element.hasAttribute("open")))) await type.locator(':scope > summary').click();
+    await expect(tool).not.toBeChecked();
+    await tool.check();
+    await expect(tool).toBeChecked();
+    await expect(page).toHaveURL(/resourceType=tool/);
+    await expect(page.getByRole('dialog')).toHaveCount(1);
+    await filters.getByRole('button', { name: 'Show results', exact: true }).click();
+    await expect(filters).toHaveCount(0);
+    await expect(slider).toBeFocused();
+    const advanced = page.locator('details.workspace-advanced-controls');
+    await advanced.locator(':scope > summary').click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await advanced.getByRole('combobox', { name: 'Sort Resource results', exact: true }).selectOption('checked');
+    await expect(page).toHaveURL(/sort=checked/);
+    await advanced.getByRole('button', { name: 'Compare resources', exact: true }).click();
+    const tray = page.getByRole('region', { name: 'Resource comparison selection' });
+    await expect(tray).toContainText('0 selected');
+    await expect(page.locator('.workspace-result-select input').first()).toBeVisible();
+    await tray.getByRole('button', { name: 'Cancel comparison', exact: true }).click();
+    await expect(tray).toHaveCount(0);
+    await expect(page).toHaveURL(/resourceType=tool/);
+    expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth - globalThis.document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+  });
+}

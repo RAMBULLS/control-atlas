@@ -7,46 +7,66 @@ type Bookmark = { id: string; name: string; publication: string };
 const storageKey = "atlas.bookmarks.v1";
 
 // Only explicitly saved public identifiers and labels belong in this list.
-function readBookmarks(): Bookmark[] {
+function readBookmarks(): { items: Bookmark[]; error: boolean } {
   try {
     const entries = JSON.parse(localStorage.getItem(storageKey) || "[]");
-    return Array.isArray(entries)
-      ? entries.filter(
-          (item) =>
-            typeof item?.id === "string" && typeof item.name === "string" && typeof item.publication === "string",
-        )
-      : [];
+    if (!Array.isArray(entries)) return { items: [], error: true };
+    const items = entries.filter(
+      (item) => typeof item?.id === "string" && typeof item.name === "string" && typeof item.publication === "string",
+    );
+    return { items, error: items.length !== entries.length };
   } catch {
-    return [];
+    return { items: [], error: true };
   }
 }
 
 function useBookmarks() {
   const [items, setItems] = useState<Bookmark[]>([]);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [unavailable, setUnavailable] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   function toggle({ id, name, publication }: Bookmark) {
     const current = readBookmarks();
-    const next = current.some((item) => item.id === id)
-      ? current.filter((item) => item.id !== id)
-      : [...current, { id, name, publication }];
+    setLoaded(true);
+    if (current.error) {
+      // A failed read must never overwrite an unknown existing list.
+      setUnavailable(true);
+      setError("Your browser could not read saved records.");
+      return;
+    }
+    setUnavailable(false);
+    // Keep known stored state visible even if the following write fails.
+    setItems(current.items);
+    const next = current.items.some((item) => item.id === id)
+      ? current.items.filter((item) => item.id !== id)
+      : [...current.items, { id, name, publication }];
     try {
       localStorage.setItem(storageKey, JSON.stringify(next));
       setItems(next);
-      setError(false);
+      setError(null);
     } catch {
-      setError(true);
+      setError("Your browser could not save this change.");
     }
   }
+  const refresh = useCallback(() => {
+    const current = readBookmarks();
+    setLoaded(true);
+    setUnavailable(current.error);
+    setError(current.error ? "Your browser could not read saved records." : null);
+    if (!current.error) setItems(current.items);
+  }, []);
   return {
     items,
     toggle,
-    refresh: useCallback(() => setItems(readBookmarks()), []),
-    notice: error ? <p role="alert">Your browser could not save this change.</p> : null,
+    refresh,
+    unavailable,
+    loaded,
+    notice: error ? <p role="alert">{error}</p> : null,
   };
 }
 
 export function SavedRecords({ onNavigate, onClose }: { onNavigate: AppNavigate; onClose: () => void }) {
-  const { items, toggle, refresh, notice } = useBookmarks();
+  const { items, toggle, refresh, notice, unavailable, loaded } = useBookmarks();
   const returnToMenu = useRef(false);
   useEffect(refresh, [refresh]);
   return (
@@ -75,7 +95,8 @@ export function SavedRecords({ onNavigate, onClose }: { onNavigate: AppNavigate;
           <Dialog.Title>Saved records</Dialog.Title>
           <Dialog.Description>Records you save from Library previews stay in this browser.</Dialog.Description>
           {notice}
-          {!items.length && <p>No records saved yet.</p>}
+          {!loaded && <p role="status">Loading saved records…</p>}
+          {loaded && !unavailable && !items.length && <p>No records saved yet.</p>}
           {items.map((item) => (
             <div key={item.id} className="saved-row">
               <Dialog.Close asChild>
@@ -103,7 +124,7 @@ export function RecordPreview(
   },
 ) {
   const { id, name, publication, title, summary, connections, onNavigate } = props;
-  const { items, toggle, refresh, notice } = useBookmarks();
+  const { items, toggle, refresh, notice, unavailable } = useBookmarks();
   const pane = useResearchPane();
   const saved = items.some((item) => item.id === id);
   return (
@@ -136,8 +157,8 @@ export function RecordPreview(
             <AppLink onNavigate={onNavigate} patch={{ node: id }} view="atlas-map">
               Find in Atlas
             </AppLink>
-            <button className="save-record" type="button" aria-pressed={saved} onClick={() => toggle(props)}>
-              {saved ? "Remove from saved" : "Save record"}
+            <button className="save-record" type="button" aria-pressed={unavailable ? undefined : saved} onClick={() => unavailable ? refresh() : toggle(props)}>
+              {unavailable ? "Try reading saved records" : saved ? "Remove from saved" : "Save record"}
             </button>
           </div>
           {notice}

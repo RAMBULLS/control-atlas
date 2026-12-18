@@ -2,8 +2,10 @@ import { expect, test } from "@playwright/test";
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import commonsDataset from "../../data/commons-resource-dataset.json" with { type: "json" };
+import toolRegistry from "../../data/compliance-tool-registry.json" with { type: "json" };
+import { mergeResourceMembership } from "../../src/shared/resource-membership.mjs";
 
-import { attachPageDiagnostics, dismissOnboarding, gotoApp, waitForAppReady } from "./support.mjs";
+import { attachPageDiagnostics, dismissOnboarding, gotoApp, roundCssPixels, waitForAppReady } from "./support.mjs";
 
 function supplyChainMatchCount() {
   const root = existsSync(join(process.cwd(), "dist", "site", "data", "generated"))
@@ -33,10 +35,16 @@ test("WS3 Library uses Template C browse, facets, and fully linked record rows",
   const workspace = page.locator('[data-page-template="workspace"]');
   await expect(workspace).toBeVisible();
   await expect(workspace.getByRole("heading", { name: "Library", level: 1 })).toBeVisible();
-  await expect(workspace.locator('[data-browse-state="library"]')).toBeVisible();
+  await expect(workspace.locator(".library-directory")).toBeVisible();
   await expect(workspace.getByRole("list", { name: "Search results" })).toHaveCount(0);
 
-  const rail = workspace.getByRole("complementary", { name: "Library filters" });
+  await page.getByRole("searchbox", { name: "Search by ID, title or technology" }).fill("3.1.1");
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  const options = workspace.locator("details.workspace-advanced-controls");
+  await expect(options).not.toHaveAttribute("open", "");
+  await expect(page.locator('[data-result-class="published-record"]').first()).toBeInViewport();
+  await options.locator(":scope > summary").click();
+  const rail = workspace.locator(".workspace-disclosed-facets");
   await expect(rail).toBeVisible();
   const facetControls = rail.locator('.workspace-facet-controls[data-facet-set="publication,kind,area,asset_class,domain,vendor_brand,program"]');
   await expect(facetControls).toBeVisible();
@@ -54,13 +62,22 @@ test("WS3 Library uses Template C browse, facets, and fully linked record rows",
     position: element.ownerDocument.defaultView.getComputedStyle(element).position,
     width: Math.round(element.getBoundingClientRect().width),
   }));
-  expect(railStyle).toEqual({ position: "sticky", width: 280 });
-  await expect(workspace.getByRole("button", { name: "Filters" })).toBeHidden();
+  // VIII's full-width entrance/results replace the old permanent 280px rail.
+  expect(railStyle.position).not.toBe("sticky");
+  expect(railStyle.width).toBeGreaterThan(280);
+  await expect(workspace.locator(".workspace-facet-rail")).toHaveCount(0);
+  const filterTrigger = workspace.getByRole("button", { name: "Filters", exact: true });
+  await expect(filterTrigger).toBeVisible();
+  await filterTrigger.click();
+  const filterDialog = page.getByRole("dialog", { name: "Library filters", exact: true });
+  await expect(page.getByRole("dialog")).toHaveCount(1);
+  await expect(filterDialog).toBeVisible();
+  await filterDialog.getByRole("button", { name: "Close filters", exact: true }).click();
+  await expect(filterDialog).toHaveCount(0);
+  await expect(filterTrigger).toBeFocused();
   // Empty editorial areas are intentionally not selectable Library facets.
-  await expect(workspace.locator(".workspace-area-card .bucket-tag")).toHaveCount(7);
+  await expect(workspace.getByRole("navigation", { name: "Library categories" }).getByRole("link")).toHaveCount(9);
 
-  await page.getByRole("searchbox", { name: "Filter results by ID, title, or topic" }).fill("3.1.1");
-  await page.getByRole("button", { name: "Search", exact: true }).click();
   await expect(page.locator('[data-result-bar-order="count,sort,view,compare"]')).toBeVisible();
   const row = page.locator('[data-result-class="published-record"]').first();
   await expect(row).toBeVisible();
@@ -99,6 +116,9 @@ test("WS3 Library communicates visible, loaded, and total search scope", async (
     `${total.toLocaleString("en-US")} matches · showing 50 of the 100 most relevant · narrow with filters to reach the rest`,
   );
 
+  const options = page.locator("details.workspace-advanced-controls");
+  await expect(options).not.toHaveAttribute("open", "");
+  await options.locator(":scope > summary").click();
   await page.getByRole("button", { name: "Map", exact: true }).click();
   const map = page.getByRole("region", { name: "Map of Library results" });
   await expect(map.getByRole("heading", { name: "75 of 100 loaded records mapped" })).toBeVisible();
@@ -109,7 +129,7 @@ test("WS3 Library communicates visible, loaded, and total search scope", async (
 });
 
 test("WS3 Resources shares Template C with real list, map, and comparison modes", async ({ page }) => {
-  const resourceCount = commonsDataset.resources.length;
+  const resourceCount = mergeResourceMembership(commonsDataset.resources, toolRegistry).resources.length;
   expect(resourceCount).toBeGreaterThan(75);
   await page.setViewportSize({ width: 1440, height: 1000 });
   await gotoApp(page, "/#/resources");
@@ -120,37 +140,65 @@ test("WS3 Resources shares Template C with real list, map, and comparison modes"
   const heading = page.getByRole("heading", { name: "Resources", exact: true, level: 1 });
   await expect(heading).toHaveCount(1);
   await expect(heading).toBeVisible();
-  const companions = page.getByRole("navigation", { name: "Resource companions" });
-  await expect(companions).toHaveCount(1);
-  const companionLinks = companions.getByRole("link");
-  await expect(companionLinks).toHaveText([
-    "Browse Templates →",
-    "Explore Atlas →",
-  ]);
-  await expect(companionLinks.nth(0)).toHaveAttribute("href", "#/build");
-  await expect(companionLinks.nth(1)).toHaveAttribute("href", "#/atlas");
-  await expect(workspace.locator('[data-browse-state="resources"]')).toBeVisible();
+  const categories = workspace.getByRole('navigation', { name: 'Resource categories' });
+  await expect(categories.getByRole('link')).toHaveText(['All resources','Tools','Communities','Portals & services','Training','Datasets','References & ecosystems']);
+  await expect(categories.getByRole('link')).toHaveCount(7);
+  await expect(categories.getByRole('link').first()).toHaveAttribute('aria-current', 'page');
+  await expect(categories.locator('a svg')).toHaveCount(7);
+  await expect(categories.locator('[role="img"]')).toHaveCount(0);
+  await expect(workspace.locator('.workspace-advanced-controls')).not.toHaveAttribute('open', '');
+  await expect(workspace.locator('.workspace-result-row--resource').first()).toBeVisible();
+  await workspace.locator('.workspace-advanced-controls > summary').click();
+  // #540 exposes every resource immediately and offers native category filters.
+  await expect(workspace.locator('[data-browse-state="resources"]')).toHaveCount(0);
   const rail = workspace.getByRole("complementary", { name: "Resource filters" });
   await expect(rail).toBeVisible();
   await expect(rail.locator('[data-facet-set="collection,type,owner"]')).toBeVisible();
-  await expect(workspace.getByRole("button", { name: "Filters" })).toBeHidden();
-  await expect(workspace.locator('[data-browse-state="resources"] .eyebrow')).toHaveCount(0);
+  const filterTrigger = workspace.getByRole("button", { name: "Filters", exact: true });
+  await expect(filterTrigger).toBeVisible();
+  await filterTrigger.click();
+  const filterDialog = page.getByRole("dialog", { name: "Resource filters", exact: true });
+  await expect(page.getByRole("dialog")).toHaveCount(1);
+  await expect(filterDialog).toBeVisible();
+  await filterDialog.getByRole("button", { name: "Close filters", exact: true }).click();
+  await expect(filterDialog).toHaveCount(0);
+  await expect(filterTrigger).toBeFocused();
+  await expect(workspace.locator('.resource-sources-link')).toHaveAttribute('href', '#/sources');
   await expect(workspace.getByRole("heading", { name: "Contribute", level: 2 })).toBeVisible();
   await expect(workspace.locator(".page-header").getByRole("link", { name: "Submit resource" })).toHaveCount(0);
-  const browseColumnCount = await workspace
-    .locator('[data-browse-state="resources"] .workspace-browse-grid')
-    .evaluate((element) => globalThis.getComputedStyle(element).gridTemplateColumns.split(" ").length);
-  expect(browseColumnCount).toBeGreaterThanOrEqual(3);
-
-  await workspace.getByRole("button", { name: /Browse all \d+ resources/ }).click();
+  await expect(categories).toBeVisible();
+  const all = categories.getByRole('link', { name: 'All resources', exact: true });
+  await expect(all).toHaveAttribute('aria-current', 'page');
+  const category = categories.getByRole('link').nth(1);
+  await category.click();
+  await expect(category).toHaveAttribute('aria-current', 'page');
+  await expect(page).toHaveURL(/category=/);
+  await all.click();
+  await expect(all).toHaveAttribute('aria-current', 'page');
+  await expect(page).not.toHaveURL(/category=/);
   await expect(page.locator('[data-result-bar-order="count,sort,view,compare"]')).toBeVisible();
   await expect(page.locator(".workspace-result-count")).toHaveText(`${resourceCount.toLocaleString("en-US")} results`);
   await expect(page.locator('[data-result-class="resource"]')).toHaveCount(resourceCount);
   const firstRow = page.locator('[data-result-class="resource"]').first();
   await expect(firstRow).toBeVisible();
+  const tilePositions = await page.locator('.resource-catalog-grid [data-resource-id]').evaluateAll(rows => rows.map(row => ({
+    id: row.getAttribute('data-resource-id'),
+    top: row.getBoundingClientRect().top,
+    identityTop: row.querySelector('.workspace-result-row__content').getBoundingClientRect().top,
+  })));
+  expect(tilePositions).toHaveLength(resourceCount);
+  for (let index = 0; index + 1 < tilePositions.length; index += 2) {
+    const [left, right] = tilePositions.slice(index, index + 2);
+    expect(Math.abs(left.top - right.top), `adjacent resource tiles ${left.id} and ${right.id}`).toBeLessThanOrEqual(1);
+    expect(Math.abs(left.identityTop - right.identityTop), `top-aligned identities ${left.id} and ${right.id}`).toBeLessThanOrEqual(1);
+  }
   await expect(firstRow.locator(".resource-type-icon")).toBeVisible();
   await expect(firstRow.locator(".workspace-kind-tag")).toBeVisible();
-  await expect(firstRow.getByRole("link")).toHaveCount(1);
+  await expect(firstRow.getByRole("link")).toHaveCount(2);
+  await expect(firstRow.locator("a.workspace-result-row__link")).toHaveAttribute("href", /^#\/resources\//);
+  await expect(firstRow.locator("a.resource-open-link")).toHaveAttribute("href", /^https?:\/\//);
+  await expect(firstRow.locator("a.resource-open-link")).toHaveAttribute("target", "_blank");
+  await expect(firstRow.locator("a a")).toHaveCount(0);
   await expect(page.getByRole("link", { name: /Open resource/i })).toHaveCount(0);
 
   await workspace.getByRole("button", { name: "Map", exact: true }).click();
@@ -163,7 +211,7 @@ test("WS3 Resources shares Template C with real list, map, and comparison modes"
   const compare = workspace.getByRole("button", { name: "Compare resources", exact: true });
   await expect(compare).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
   await compare.click();
-  await expect(workspace.getByRole("button", { name: "Cancel comparison", exact: true })).toHaveAttribute("aria-expanded", "true");
+  await expect(workspace.getByRole("region", { name: "Resource comparison selection" }).getByRole("button", { name: "Cancel comparison", exact: true })).toBeVisible();
   const selectors = page.getByRole("checkbox", { name: /^Select .* for comparison$/ });
   await selectors.nth(0).check();
   await selectors.nth(1).check();
@@ -186,9 +234,11 @@ test("Resource comparison counts selections and cancel keeps the eMASS search", 
   const form = page.locator("#app .workspace-search");
   const clear = await form.getByRole("button", { name: "Clear Resources search" }).boundingBox();
   const submit = await form.getByRole("button", { name: "Search", exact: true }).boundingBox();
-  expect(clear.width).toBeGreaterThanOrEqual(44);
+  expect(roundCssPixels(clear.width)).toBeGreaterThanOrEqual(44);
+  expect(await form.getByRole("button", { name: "Clear Resources search" }).evaluate(element => Number.parseFloat(globalThis.getComputedStyle(element).width))).toBeGreaterThanOrEqual(44);
   expect(clear.x + clear.width).toBeLessThanOrEqual(submit.x);
 
+  await page.locator(".workspace-advanced-controls > summary").click();
   await page.getByRole("button", { name: "Compare resources", exact: true }).click();
   const tray = page.getByRole("region", { name: "Resource comparison selection" });
   await expect(tray.getByRole("status")).toHaveText("0 selected");
@@ -219,7 +269,10 @@ test("eMASS results distinguish restricted service access from the developer cli
   await expect(tool.getByText("Review access details", { exact: true })).toHaveCount(0);
   await expect(service.getByRole("link", { name: "Open NISP eMASS", exact: true })).toHaveAccessibleDescription(/training and an approved account/);
 
-  await service.getByText("Review access details", { exact: true }).click();
+  const detail = service.getByRole("link", { name: "View details for NISP eMASS", exact: true });
+  await expect(detail).toHaveAccessibleDescription(/training and an approved account/);
+  await expect(detail).toHaveAttribute("href", /^#\/resources\/service-dcsa-nisp-emass/);
+  await detail.click();
   await expect(page.getByRole("heading", { name: "How to use or access", exact: true })).toBeVisible();
   const accessSummary = page.locator(".resource-detail-hero #resource-access-summary");
   await expect(accessSummary).toContainText("training and an approved account");
@@ -233,6 +286,8 @@ test("eMASS results distinguish restricted service access from the developer cli
   await expect(page).toHaveURL(resultsUrl);
   await expect(service).toBeVisible();
 
+  await page.locator(".workspace-advanced-controls > summary").click();
+  await expect(page.locator(".workspace-advanced-controls")).toHaveAttribute("open", "");
   await page.getByRole("button", { name: "Map", exact: true }).click();
   const map = page.getByRole("region", { name: "Map of Resource results", exact: true });
   const serviceCollection = map.locator(".library-atlas-map__group").filter({ hasText: "Reciprocity and authorization reuse" });
@@ -281,14 +336,15 @@ test("WS3 Resource detail uses a knowledge-base reading sequence", async ({ page
 
 test("WS3 facets move to a modal sheet below the desktop breakpoint", async ({ page }) => {
   await page.setViewportSize({ width: 820, height: 900 });
-  for (const route of ["/#/library", "/#/resources"]) {
+  for (const route of ["/#/library?q=AC-2", "/#/resources"]) {
     await gotoApp(page, route);
     await waitForAppReady(page, { allowPartial: true });
     await expect(page.locator(".workspace-facet-rail")).toBeHidden();
+    if (route.startsWith("/#/resources")) await page.locator(".workspace-advanced-controls > summary").click();
     await page.getByRole("button", { name: "Filters" }).click();
     const dialog = page.getByRole("dialog");
     await expect(dialog).toBeVisible();
-    if (route === "/#/library") {
+    if (route.startsWith("/#/library")) {
       const facetControls = dialog.locator('.workspace-facet-controls[data-facet-set="publication,kind,area,asset_class,domain,vendor_brand,program"]');
       await expect(
         facetControls.locator(":scope > .workspace-typeahead > span, :scope > .workspace-checkbox-facet > summary > .workspace-facet-group__label"),

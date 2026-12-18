@@ -44,8 +44,9 @@ export const TEMPLATES_NAV_ITEM: NavItem = {
 };
 
 export const PRIMARY_NAV_ITEMS: NavItem[] = [
+  { label: "Home", view: "home", path: "/", icon: IconCompass, section: "discovery" },
   {
-    label: "Explore",
+    label: "Atlas",
     view: "atlas-map",
     path: routeIdentityFor("atlas-map").path,
     icon: IconTopologyStar3,
@@ -65,6 +66,8 @@ export const PRIMARY_NAV_ITEMS: NavItem[] = [
     icon: IconGitCompare,
     section: "discovery",
   },
+  { label: "Resources", view: "commons", path: "/resources", icon: IconUsersGroup, section: "discovery" },
+  { label: "Pulse", view: "pulse", path: "/pulse", icon: IconSourceCode, section: "discovery" },
 ];
 
 export const TOOLKIT_NAV_ITEMS: NavItem[] = [
@@ -116,9 +119,9 @@ export const MOBILE_NAV_SECTIONS: NavSection[] = [
   { label: UTILITY_SECTION_LABEL, items: UTILITY_NAV_ITEMS },
 ];
 
-export const ALL_NAV_ITEMS = [
+export const ALL_NAV_ITEMS = [...new Map([
   ...PRIMARY_NAV_ITEMS,
   ...TOOLKIT_NAV_ITEMS,
   GUIDES_NAV_ITEM,
   ...OVERFLOW_NAV_ITEMS,
-];
+].map(item => [item.view, item] as const)).values()];

@@ -9,55 +9,87 @@
  * 5. Transition overlay (handled by navigation-events.ts — not duplicated here)
  */
 
-const scrollPositions = new Map<number, number>();
-const returnFocusIds = new Map<number, string>();
-let lastNavigationKey = 0;
-
-export function getNavigationKey(): number {
-  const key = window.history.state?.caNavKey;
-  return typeof key === "number" ? key : 0;
+import { getNavigationKey, routeRestoration, routeScrollPositions as scrollPositions, routeReturnFocusTargets as returnFocusTargets } from "./homeDisclosure";
+export { beginRouteRestoration, getNavigationKey, nextNavigationKey, saveScrollPosition } from "./homeDisclosure";
+export function isRouteRestorationPending(expectedKey = getNavigationKey()): boolean {
+  return getNavigationKey() === expectedKey &&
+    routeRestoration.key === expectedKey && !routeRestoration.interrupted;
 }
 
-export function nextNavigationKey(): number {
-  lastNavigationKey = Math.max(lastNavigationKey, getNavigationKey()) + 1;
-  return lastNavigationKey;
-}
-
-export function saveScrollPosition(): void {
-  const key = getNavigationKey();
-  scrollPositions.set(key, window.scrollY);
-  const active = document.activeElement;
-  if (active instanceof HTMLElement && active.matches("[data-route-return-focus][id]")) {
-    returnFocusIds.set(key, active.id);
-  } else {
-    returnFocusIds.delete(key);
-  }
+/** Keep Forward positions as the reader scrolls, without replacing an async Back target. */
+export function trackRouteScroll(): () => void {
+  const remember = () => {
+    if (routeRestoration.key === null) scrollPositions.set(getNavigationKey(), window.scrollY);
+  };
+  window.addEventListener("scroll", remember, { passive: true });
+  return () => window.removeEventListener("scroll", remember);
 }
 
 export function restoreSavedRouteFocus(): void {
   const key = getNavigationKey();
-  const id = returnFocusIds.get(key);
-  const element = id ? document.getElementById(id) : null;
+  if (routeRestoration.key !== key || routeRestoration.interrupted) return;
+  const target = returnFocusTargets.get(key);
+  if (!target) return;
+  let element = target.id
+    ? document.getElementById(target.id)
+    : [...document.querySelectorAll<HTMLAnchorElement>("a[href]")]
+      .filter(link => link.getAttribute("href") === target.href)[target.occurrence ?? 0];
   if (!element || element.closest("[inert]")) return;
-  window.scrollTo({ top: scrollPositions.get(key), behavior: "auto" });
+  // A clicked link was visible inside its disclosure. Reopen that same ancestry on Back.
+  for (let ancestor = element.parentElement; ancestor; ancestor = ancestor.parentElement) {
+    if (ancestor instanceof HTMLDetailsElement) ancestor.open = true;
+  }
+  if (!element.getClientRects().length && target.href) {
+    // A cold-shell link can have a visible hydrated counterpart after Back.
+    // Preserve exact IDs and disclosure ancestry first; only replace a still-hidden shell link.
+    element = [...document.querySelectorAll<HTMLAnchorElement>("a[href]")].find(link =>
+      link.getAttribute("href") === target.href && link.getClientRects().length > 0 && !link.closest("[inert]"));
+  }
+  if (!element || !element.getClientRects().length) return;
+  const y = scrollPositions.get(key);
+  if (y !== undefined) window.scrollTo({ top: y, behavior: "instant" });
   element.focus({ preventScroll: true });
-  if (document.activeElement === element) returnFocusIds.delete(key);
+  if (document.activeElement === element) {
+    const headerBottom = [...document.querySelectorAll<HTMLElement>(".site-header")]
+      .map(header => header.getBoundingClientRect()).find(rect => rect.height > 0)?.bottom || 0;
+    const bounds = element.getBoundingClientRect();
+    if (bounds.top < headerBottom + 8) window.scrollBy({ top: bounds.top - headerBottom - 8, behavior: "instant" });
+    else if (bounds.bottom > window.innerHeight - 8) window.scrollBy({ top: bounds.bottom - window.innerHeight + 8, behavior: "instant" });
+    routeRestoration.key = null;
+    routeRestoration.removeListeners();
+  }
+}
+
+/** A Forward destination may have a saved position without an originating link.
+ * Only App's ready-state effect calls this, after the loading layout has grown. */
+export function restoreReadyRoutePosition(): void {
+  const key = getNavigationKey();
+  if (routeRestoration.key !== key || routeRestoration.interrupted || returnFocusTargets.has(key)) return;
+  const y = scrollPositions.get(key);
+  // Keep intent when an asynchronous page has not grown to its saved position.
+  // Trusted input still cancels this before a later content commit can move it.
+  const available = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  if (y !== undefined && y > available + 1) return;
+  if (y !== undefined) window.scrollTo({ top: y, behavior: "instant" });
+  routeRestoration.key = null;
+  routeRestoration.removeListeners();
 }
 
 export function restoreScrollPosition(): boolean {
   const key = getNavigationKey();
   const y = scrollPositions.get(key);
-  if (y != null) {
-    window.requestAnimationFrame(() =>
-      window.scrollTo({ top: y, behavior: "auto" }),
-    );
+  if (y != null && routeRestoration.key === key && !routeRestoration.interrupted) {
+    window.requestAnimationFrame(() => {
+      if (getNavigationKey() === key && routeRestoration.key === key && !routeRestoration.interrupted)
+        window.scrollTo({ top: y, behavior: "instant" });
+    });
     return true;
   }
   return false;
 }
 
 export function scrollToTop(): void {
-  window.scrollTo({ top: 0, behavior: "auto" });
+  window.scrollTo({ top: 0, behavior: "instant" });
 }
 
 export function focusRouteHeading(): void {

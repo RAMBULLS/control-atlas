@@ -106,6 +106,9 @@ export function PublicationOverview(props: {
               <IconExternalLink aria-hidden="true" size={16} />
             </ButtonLink>
           ) : null}
+          <AppLink className="catalog-source-details" onNavigate={onNavigate} patch={{ source: trust.sourceId } as Partial<ViewState>} view="sources">
+            Source details
+          </AppLink>
           <Dialog.Trigger className="publication-info" aria-label="Details for this publication">Details</Dialog.Trigger>
         </div>
       </header>
@@ -120,9 +123,7 @@ export function PublicationOverview(props: {
             <span className="catalog-publisher__label">Published by</span> {publisherLine(trust)}
           </p>
         ) : null}
-          <AppLink className="catalog-source-details" onNavigate={onNavigate} patch={{ source: trust.sourceId } as Partial<ViewState>} view="sources">
-            Source details
-          </AppLink>
+
       <section aria-labelledby="catalog-about-title" className="catalog-about" data-publication-about={catalog.id}>
         <h2 className="visually-hidden" id="catalog-about-title">About {trust.practitionerName}</h2>
 

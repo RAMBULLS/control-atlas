@@ -33,7 +33,7 @@ const SUMMARY_ROUTES = [
 const VIEWPORTS = ["desktop-1440", "phone-390"];
 
 /** The front door and the flagship: whenever a change captured them, they are reviewed. */
-const ALWAYS_REVIEWED = ["home", "atlas-overview"];
+const ALWAYS_REVIEWED = ["home", "atlas-overview", "library", "pulse", "pulse-databases"];
 
 /**
  * The routes to put in front of the reviewer, from the routes this change

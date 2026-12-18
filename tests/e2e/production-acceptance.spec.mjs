@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { csvRows } from '../../scripts/lib/publisher-inventory.mjs';
-import { appUrl, dismissOnboarding, gotoApp, waitForAppReady } from './support.mjs';
+import { revealRecordActions, appUrl, dismissOnboarding, gotoApp, waitForAppReady } from './support.mjs';
 
 async function open(page, route) {
   await gotoApp(page, route);
@@ -35,6 +35,7 @@ test('production acceptance: RMF reaches controls, assessment and a useful workb
   await open(page, '/#/library?q=RMF');
   await monitorRecordErrors(page);
   await page.getByRole('link', { name: 'Open Select, RMF step, SP 800-37 Rev. 2', exact: true }).click();
+  await revealRecordActions(page);
   await page.getByRole('link', { name: /^(See connections|View in Atlas)$/ }).click();
   await page.getByRole('link', { name: 'Full connection list', exact: true }).click();
   await page.getByRole('link', { name: 'MODERATE — Moderate Impact Baseline', exact: true }).click();
@@ -109,9 +110,16 @@ test('production acceptance: current FedRAMP mappings export with source evidenc
   await open(page, '/#/library/publication/fedramp-2026');
   await page.getByRole('button', { name: 'Details for this publication' }).click();
   await page.getByRole('link', { name: 'Compare with SP 800-53 Rev. 5', exact: true }).click();
-  const region = page.getByRole('region', { name: 'FedRAMP Consolidated Rules for 2026 SP 800-53 Rev. 5', exact: true });
-  const status = region.getByRole('status');
-  await expect(status).toHaveText(/^[\d,]+ published mappings/);
+  const region = page.getByRole('region', { name: 'FedRAMP Consolidated Rules for 2026 compared with SP 800-53 Rev. 5', exact: true });
+  await expect(region).toBeVisible();
+  await expect(region.getByRole('table', { name: 'Published crosswalk mappings', exact: true })).toBeVisible();
+  await expect(page.getByLabel('From', { exact: true })).toHaveValue('fedramp-2026');
+  await expect(page.getByLabel('To', { exact: true })).toHaveValue('nist-800-53');
+  await page.getByText('Filters and exports', { exact: true }).click();
+  await page.getByLabel('References', { exact: true }).selectOption('mapped');
+  await expect(page).toHaveURL(/referencePresence=mapped/);
+  const status = region.locator('.compare-mapping-total');
+  await expect(status).toHaveText(/^[\d,]+ references · [\d,]+ source requirements/);
   const count = Number((await status.innerText()).match(/^([\d,]+)/)[1].replaceAll(',', ''));
   expect(count).toBeGreaterThan(0);
   const event = page.waitForEvent('download');
@@ -124,6 +132,9 @@ test('production acceptance: current FedRAMP mappings export with source evidenc
   expect(rows[0]).toContain('Published Source ID');
   expect(rows).toHaveLength(count + 1);
   for (const row of rows) expect(row).toHaveLength(rows[0].length);
+  const publishedSource = rows[0].indexOf('Published Source ID');
+  expect(rows.slice(1).every(row => row[publishedSource].trim().length > 0)).toBe(true);
+  expect(rows.slice(1).some(row => row.includes('No documented reference in this crosswalk'))).toBe(false);
 });
 
 test('production acceptance: ATT&CK connects to a published defensive countermeasure', async ({ page }) => {
@@ -160,7 +171,8 @@ for (const query of ['AC-2', 'SP 800-37', 'POA&M', 'Windows 11', 'manage user ac
     } else {
       await expect(page.getByRole('heading', { name: 'No records found.', exact: true })).toBeVisible();
       await page.getByRole('button', { name: 'Clear Library search', exact: true }).click();
-      await expect(page.getByRole('heading', { name: 'Browse the Library', exact: true })).toBeVisible();
+      await expect(page.getByRole('heading', { name: 'Library', exact: true, level: 1 })).toBeVisible();
+      await expect(page.getByRole('navigation', { name: 'Publications', exact: true })).toBeVisible();
     }
   });
 }

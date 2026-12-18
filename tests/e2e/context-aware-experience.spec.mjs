@@ -1,3 +1,4 @@
+import { revealRecordActions } from "./support.mjs";
 import { test, expect } from "@playwright/test";
 
 async function open(page, path) {
@@ -12,24 +13,27 @@ async function open(page, path) {
 test("Home is a calm, task-focused front door", async ({ page }) => {
   await open(page, "/#/");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-    "Make federal cybersecurity make sense.",
+    "Find security controls and guidance.",
   );
-  await expect(page.locator(".home-lead")).toContainText("Search controls, STIGs, and guidance. Follow their connections back to the source.");
+  await expect(page.locator(".home-map-inspector")).toContainText("Select a topic to explore related publications.");
   await expect(page.getByRole("searchbox", { name: "Search Control Atlas" })).toBeVisible();
   await expect(page.locator(".home-search").getByRole("button", { name: "Search" })).toBeVisible();
-  for (const entrance of ["Open the Atlas", "All records"]) {
-    await expect(page.getByRole("link", { name: entrance, exact: true })).toBeVisible();
+  for (const entrance of ["Atlas", "Library", "Resources", "Pulse"]) {
+    await expect(page.getByRole("navigation", { name: "Primary navigation" }).getByRole("link", { name: entrance, exact: true })).toBeVisible();
   }
-  await expect(page.getByRole("navigation", { name: "Tools" }).getByRole("link")).toHaveCount(3);
-  // Five practitioner questions, ordered the way the work runs. The sixth
-  // card was a record-volume statistic, not a place to start.
-  await expect(page.locator(".home-library__list .home-library__item")).toHaveCount(5);
+  await expect(page.locator(".home-cartography [role=button]")).toHaveCount(9);
+  await expect(page.locator(".home-map-inspector").getByRole("link", { name: "Open the Atlas", exact: true })).toBeVisible();
+  // #540 replaces the former shortcut band with the Atlas and two direct editorial destinations.
+  await expect(page.locator(".home-resource-feature a")).toHaveAttribute("href", "#/resources");
+  await expect(page.locator(".home-section-heading a")).toHaveAttribute("href", "#/pulse");
 });
 
 test("record leads with publisher text and contains no generated guidance", async ({ page }) => {
   await open(page, "/#/record/nist-800-53/AC-2");
   await expect(page.getByRole("heading", { name: "Control Statement", exact: true })).toBeVisible();
-  await expect(page.locator('[data-source-field="description"] p')).not.toBeEmpty();
+  const statement = page.locator('[data-source-field="description"] .source-text-blocks');
+  await expect(statement).not.toBeEmpty();
+  await expect(statement.locator('[data-source-clause="ac-2_smt.a"]')).toContainText("Define and document the types of accounts allowed");
   await expect(page.locator('[data-editorial-boundary="explicit"]')).toHaveCount(0);
   await expect(page.getByText(/What this is|What you need to do|How to satisfy it/i)).toHaveCount(0);
 });
@@ -52,11 +56,14 @@ test("record template stays inside the mobile viewport", async ({ page }) => {
 
 test("record actions preserve durable context across features", async ({ page }) => {
   await open(page, "/#/record/nist-800-53/AC-2");
+  await revealRecordActions(page);
   await page.getByRole("link", { name: "See connections", exact: true }).click();
   await expect(page).toHaveURL(/#\/atlas\/nist-800-53(?::|%3A)AC-2/);
 
   await open(page, "/#/record/nist-800-53/AC-2");
-  await page.locator(".record-actions-menu summary").click();
+  // The retained same-record entry can already have an open native disclosure.
+  // Its captured input snapshot showed that clicking again correctly closed it.
+  await revealRecordActions(page);
   await expect(page.locator(".record-actions-menu")).toHaveAttribute("open", "");
   await page.locator(".record-actions-popover").getByRole("link", { name: "Compare this record", exact: true }).click();
   await expect(page).toHaveURL(/#\/compare(?:\/relationships)?\?.*(source=nist-800-53.*items=AC-2|items=AC-2.*source=nist-800-53)/);

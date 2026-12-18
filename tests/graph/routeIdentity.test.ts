@@ -468,3 +468,82 @@ test("Sources defaults to the complete register and preserves explicit category 
     assert.equal(serializeHashLocation(filtered), route);
   }
 });
+
+test("Pulse filters and event links remain bookmarkable and unknown categories stay recoverable", () => {
+ const path="/pulse?category=Databases&event=posted-example";
+ assert.equal(canonicalizeHashLocation(path).canonicalPath,path);
+ assert.equal(serializeHashLocation(parseHashLocation('/pulse','?category=Databases&event=posted-example')),path);
+ assert.equal(selectedNavFor('pulse'),'pulse');
+});
+
+test("bare Compare derives a supported initial pair without adding history", () => {
+ const state=parseHashLocation('/compare','');
+ assert.equal(state.view,'matrix');
+ if(state.view!=='matrix')throw new Error('Expected Compare');
+ assert.equal(state.source,'nist-800-171');assert.equal(state.target,'nist-800-53');
+ const scoped=parseHashLocation('/compare','?source=disa-cci&target=nist-800-53&intent=frameworks&q=AC-2&referencePresence=unmapped');
+ assert.match(serializeHashLocation(scoped),/q=AC-2/);
+ assert.match(serializeHashLocation(scoped),/referencePresence=unmapped/);
+});
+
+test("Library category and query compose through native links and reload", () => {
+ const path='/library?q=MySQL&collection=configuration';
+ assert.equal(canonicalizeHashLocation(path).canonicalPath,path);
+ assert.equal(serializeHashLocation(parseHashLocation('/library','?q=MySQL&collection=configuration')),path);
+ const unknown=parseHashLocation('/library','?collection=unknown');
+ assert.equal(unknown.view,'search');if(unknown.view==='search')assert.equal(unknown.collection,'');
+});
+
+test("Pulse orientation is editorial and does not invent a focused subject",()=>{
+ const context=orbitalRouteContext(normalizeViewState('pulse',{}));
+ assert.equal(context?.mode,'editorial');
+ assert.equal(context?.label,'Pulse');
+ assert.equal(context?.scope,'');
+});
+
+test("malformed encoded identities recover at the parse boundary without double decoding valid identifiers", () => {
+  for (const path of ['/build/documents/%', '/build/tasks/%E0%A4%A', '/record/nist-800-53/%', '/record/%FF/AC-2', '/library/publication/%', '/resources/%C0%AF', '/atlas/%', '/compare/%']) {
+    const result = canonicalizeHashLocation(path);
+    assert.equal(result.canonicalPath, '/not-found', path);
+    assert.equal(result.requiresReplace, true);
+    assert.match(result.recoveryMessage, /unreadable identifier/);
+    assert.equal(parseHashLocation(path, '').view, 'not-found');
+  }
+  const literalPercent = parseHashLocation('/record/nist-800-53/AC%252F2', '');
+  assert.equal(literalPercent.view, 'library-detail');
+  if (literalPercent.view === 'library-detail') assert.equal(literalPercent.node, 'nist-800-53:AC%2F2');
+});
+
+test("Resources category survives detail links and old unsupported categories recover", () => {
+  const directory = parseHashLocation('/resources', '?category=portals&q=eMASS');
+  assert.equal(directory.view, 'commons');
+  if (directory.view === 'commons') assert.equal(directory.category, 'portals');
+  const detail = normalizeViewState('commons-detail', { id: 'tool-vulnerator', category: 'tool', query: 'STIG' });
+  const url = serializeHashLocation(detail);
+  assert.match(url, /category=tool/);
+  assert.match(url, /q=STIG/);
+  assert.equal(canonicalizeHashLocation('/resources?category=not-real').canonicalPath, '/resources');
+  assert.match(canonicalizeHashLocation('/resources?category=not-real').recoveryMessage, /unsupported/);
+});
+
+test("explicit contextual Resources scope survives native detail and return URLs", () => {
+  const directory=parseHashLocation('/resources','?context=disa-stig&category=tool');
+  assert.equal(directory.view,'commons');
+  if(directory.view==='commons') assert.equal(directory.context,'disa-stig');
+  const detail=normalizeViewState('commons-detail',{id:'tool-disa-stig-viewer',context:'disa-stig',category:'tool'});
+  const destination=serializeHashLocation(detail);
+  assert.match(destination,/context=disa-stig/);
+  const context=orbitalRouteContext(detail);
+  assert.equal((context.back?.patch as Record<string, unknown>)?.context,'disa-stig');
+  assert.equal((context.back?.patch as Record<string, unknown>)?.category,'tool');
+});
+
+
+test("encoded path validation consumes its decoded value and rejects null identifiers", () => {
+  for (const route of ["/build/documents/%", "/record/nist-800-53/%", "/record/nist-800-53/%00"]) {
+    const result = canonicalizeHashLocation(route);
+    assert.equal(result.canonicalPath, "/not-found");
+    assert.match(result.recoveryMessage, /unreadable identifier/);
+  }
+  assert.equal(canonicalizeHashLocation("/record/nist-800-53/AC%2525").canonicalPath, "/record/nist-800-53/AC%2525");
+});

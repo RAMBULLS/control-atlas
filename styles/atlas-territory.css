@@ -227,8 +227,10 @@
 .atl-journeys__list { grid-row: 1; grid-column: 1; display: flex; flex-wrap: wrap; gap: 5px; margin: 0; padding: 0; list-style: none; }
 .atl .atl-journeys__list button { min-height: 44px; padding: 0 11px; border-radius: 999px; font-size: 0.84rem; font-weight: 600; }
 .atl .atl-journeys__policy { grid-row: 1; grid-column: 2; min-height: 44px; padding: 0 4px; border-color: transparent; background: transparent; color: var(--atl-muted); font-size: 0.82rem; font-weight: 400; text-decoration: underline; text-underline-offset: 3px; }
-.atl--mobile .atl-journeys__list { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
-.atl--mobile .atl-journeys__list button { width: 100%; min-height: 44px; justify-content: center; text-align: center; }
+.atl--mobile .atl-journeys__list { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: var(--ca-space-1); max-width: 100%; }
+.atl--mobile .atl-journeys__list li { min-width: 0; }
+.atl--mobile .atl-journeys__list button { width: 100%; min-height: 44px; padding: 6px 8px; justify-content: center; text-align: center; white-space: normal; overflow-wrap: anywhere; font-size: var(--ca-text-xs); line-height: 1.2; }
+@media(max-width:359px) { .atl--mobile .atl-journeys__list {grid-template-columns:repeat(2,minmax(0,1fr))} }
 .atl-journeys__more { margin-top: 8px; }
 .atl--mobile .atl-journeys__policy { min-height: 44px; padding-left: 0; }
 .atl-journey__exp { color: var(--atl-muted); font-size: 0.85rem !important; }
@@ -258,10 +260,12 @@
 .atl-pop--other li { display: grid; gap: 2px; }
 
 /* The connection list occupies the map workspace. Its body scrolls below the controls. */
-.atl-connections { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; padding: var(--ca-space-3) var(--ca-space-4); background: var(--atl-raised); }
+.atl--connections .atl-map { flex: 1; min-height: 0; }
+.atl--connections .atl-connections__body { overflow: auto; }
+.atl-connections { position: absolute; inset: 0; display: flex; flex-direction: column; overflow: hidden; padding: var(--ca-space-2) var(--ca-space-3); background: var(--atl-raised); }
 .atl-connections__head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
 .atl-connections h2 { margin: 0; font-family: var(--ca-font-display, inherit); font-size: 1.35rem; overflow-wrap: anywhere; }
-.atl-connections__filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 8px 0; }
+.atl-connections__filter { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: var(--ca-space-1) 0; }
 .atl-connections__filter select { min-height: 44px; max-width: 100%; border: 1px solid var(--atl-border-strong); border-radius: 8px; background: var(--atl-surface); padding: 0 8px; }
 .atl-connections__body { flex: 1; min-height: 0; overflow: auto; }
 .atl-connections .relationship-graph-table thead th { top: 0; padding-block: var(--ca-space-2); }
@@ -451,6 +455,7 @@
     padding: 12px 14px;
     display: flex;
     flex-direction: column;
+    gap: var(--ca-space-2);
     min-height: auto;
   }
   #app .atl--mobile .atl-search input {
@@ -493,3 +498,6 @@
 #app .atl--mobile .atl-m-sec:has(#atl-where) .atl-list button {
   min-height: 46px;
 }
+
+.atl-connections > .atl-note {margin:0 0 var(--ca-space-2)}
+.atl-connections .relationship-graph-table__count {margin:0 0 var(--ca-space-2)}

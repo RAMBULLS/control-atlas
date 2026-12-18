@@ -1,9 +1,10 @@
+import { publishedReferenceDestination } from "../../shared/published-reference-destinations.mjs";
 import { displayNameFor } from "../../app/display-names.mjs";
 import React, { createContext, Fragment, useCallback, useContext, useId, useState, type ReactNode } from "react";
 import { RECORD_FACT_LABELS } from "../../shared/record-fact-labels.mjs";
 import { translateMicrosoftZtCategory } from "../../shared/microsoft-zt-category-labels.mjs";
 import { parseControlContext } from "../../shared/record-control-context.mjs";
-import { isValidSourceTextPresentation, type PublisherClause } from "../../shared/source-text-presentation.mjs";
+import { buildSourceTextPresentation, readableSourceParagraphs, isValidSourceTextPresentation, type PublisherClause } from "../../shared/source-text-presentation.mjs";
 import { formatSourceDate } from "../lib/sourcePresentation";
 import { AppLink, type AppNavigate } from "./AppLink";
 import { Button } from "./lsm";
@@ -41,6 +42,7 @@ const PublisherCitationContext = createContext<Record<string, PublisherCitationE
 const PublisherControlReferenceContext = createContext<{
   targets: Record<string, string>;
   onNavigate?: AppNavigate;
+  hasRecord?: (id: string) => boolean;
 }>({ targets: {} });
 
 export function PublisherCitationProvider(props: { citations: Record<string, PublisherCitationEntry>; children: ReactNode }) {
@@ -189,7 +191,7 @@ function SourceTextBlocks(props: { value: string; presentation?: any }) {
   const text = String(props.value || "");
   const resolvedPresentation = isValidSourceTextPresentation(text, props.presentation)
     ? props.presentation
-    : { version: 1, blocks: [{ kind: "paragraph", start: 0, end: text.length }] };
+    : buildSourceTextPresentation(text);
   const blocks = resolvedPresentation.blocks;
   const rendered: ReactNode[] = [];
 
@@ -241,7 +243,8 @@ function SourceTextBlocks(props: { value: string; presentation?: any }) {
       continue;
     }
     rendered.push(
-      <p key={`paragraph-${block.start}-${index}`}>{renderPublisherInlineText(text.slice(block.start, block.end))}</p>,
+      ...readableSourceParagraphs(text.slice(block.start, block.end)).map((paragraph: string, part: number) =>
+        <p key={`paragraph-${block.start}-${index}-${part}`}>{renderPublisherInlineText(paragraph)}</p>),
     );
   }
 
@@ -372,6 +375,20 @@ function ControlContextContent(props: { value: string; presentation?: any }) {
   );
 }
 
+function PublishedReference({ reference }: { reference: any }) {
+  const context = useContext(PublisherControlReferenceContext);
+  const label = [reference.creator, reference.title, reference.version ? `Version ${reference.version}` : "", reference.index].filter(Boolean).join(" · ");
+  const destination = publishedReferenceDestination(reference, context.hasRecord);
+  if (!destination) return <li>{reference.location ? <a href={reference.location} rel="noopener noreferrer" target="_blank">{label}</a> : label}</li>;
+  return <li data-publisher-location={reference.location}>
+    <p>{label}</p><p>{destination.purpose}</p>
+    {destination.node && context.onNavigate
+      ? <AppLink view="library-detail" patch={{ node: destination.node }} onNavigate={context.onNavigate}>{reference.index}</AppLink>
+      : destination.fallback ? <a href={destination.fallback} rel="noopener noreferrer" target="_blank">{destination.label}</a> : null}
+    <p>{destination.note}</p>
+  </li>;
+}
+
 export function SourceSectionContent(props: { kind: string; value: any; presentation?: any; repeatedIntroduction?: string }) {
   if (props.kind === "control_parameters") {
     return <ControlContextContent presentation={props.presentation} value={String(props.value || "")} />;
@@ -383,22 +400,8 @@ export function SourceSectionContent(props: { kind: string; value: any; presenta
     return <ul className="source-structured-list">{props.value.map((item: string) => <li key={item}>{renderPublisherInlineText(item)}</li>)}</ul>;
   }
   if (props.kind === "references") {
-    return (
-      <ul className="source-structured-list">
-        {props.value.map((reference: any, index: number) => {
-          const parts = [reference.creator, reference.title, reference.version ? `Version ${reference.version}` : "", reference.index]
-            .filter(Boolean);
-          const label = parts.join(" · ");
-          return (
-            <li key={`${label}-${index}`}>
-              {reference.location ? (
-                <a href={reference.location} rel="noopener noreferrer" target="_blank">{label}</a>
-              ) : label}
-            </li>
-          );
-        })}
-      </ul>
-    );
+    return <ul className="source-structured-list">{props.value.map((reference: any, index: number) =>
+      <PublishedReference key={index} reference={reference} />)}</ul>;
   }
   if (props.kind === "publisher_mappings") {
     return (
@@ -567,6 +570,7 @@ export function RecordPublishedText(props: {
   headingLevel?: 2 | 3;
   limit?: number;
   onNavigate?: AppNavigate;
+  hasRecord?: (id: string) => boolean;
 }) {
   const visible = publishedSectionsWithContent(props.sections, props.metadata);
   const shown = typeof props.limit === "number" ? visible.slice(0, props.limit) : visible;
@@ -577,7 +581,7 @@ export function RecordPublishedText(props: {
   const Heading = (props.headingLevel === 3 ? "h3" : "h2") as "h2" | "h3";
   return (
     <PublisherCitationContext.Provider value={props.metadata.citations || {}}>
-    <PublisherControlReferenceContext.Provider value={{ targets: props.metadata.publisher_control_references || {}, onNavigate: props.onNavigate }}>
+    <PublisherControlReferenceContext.Provider value={{ targets: props.metadata.publisher_control_references || {}, onNavigate: props.onNavigate, hasRecord: props.hasRecord }}>
     <div
       className="record-official-text"
       data-claim-origin={props.claimOrigin}

@@ -1,7 +1,7 @@
 # Control Atlas — Product Requirements Document
 
 **Owner:** Product owner
-**Last reviewed:** 2026-08-11
+**Last reviewed:** 2026-12-18
 **Supersession:** Owner-approved product changes update this document directly; newer approved direction replaces conflicting text.
 
 **Version:** 3.0
@@ -102,21 +102,21 @@ Both groups share the same core problem: **compliance language doesn't connect t
 
 ## Information Architecture
 
-Six sections. Each one answers a practitioner question.
+The six primary destinations follow the founder-approved VIII entrance and the acceptance contract in #540 and #541–558.
 
-| Section | The question it answers |
+| Section | What readers can do |
 |---|---|
-| **Start Here** | Where do I begin? |
-| **Library** | What does this control / STIG / term mean and what connects to it? |
-| **Compare** | What do these frameworks share, and where do they differ? |
-| **Patterns** | How does this part of the process actually work? |
-| **Templates** | What do I need to produce, and what should it look like? |
-| **Sources** | Why should I trust this mapping? |
+| **Home** | Search the Library, select a real Atlas topic, read the latest Pulse entries and reach Resources. |
+| **Atlas** | Explore topic geography and inspect traceable connections. |
+| **Library** | Browse every admitted publication or search controls, requirements and technologies directly. |
+| **Compare** | Compare supported frameworks and publications, then inspect individual requirements and their evidence. |
+| **Resources** | Browse all matching tools, official sites and practitioner communities with direct actions and access conditions. |
+| **Pulse** | Read dated publisher postings and established product changes, with useful exact destinations. |
 
-Navigation order reflects practitioner workflow, not alphabetical or architectural logic.
+Keep all six destinations as native links at every width. Sources, Guides and Working files remain accessible through secondary navigation and compatible links. They do not add gates, planning wizards or extra steps to discovery.
 
 ### Start Here
-A short client-side question flow — system type, data sensitivity, operational environment — that outputs a plain-language starting point: which framework applies, which baseline fits, what templates to generate first, and which pattern pages to read. No data stored. No profile created. Output is a recommendation, not a determination.
+The existing Start Here, Guides and document routes remain compatible for saved links. A questionnaire or artifact-generation workflow is not the default entrance. Readers can go directly to the relevant publication, requirement, resource or comparison.
 
 ### Library
 Searchable public reference objects: NIST controls, FedRAMP baselines, DISA STIGs/SRGs, CCIs, MITRE ATT&CK techniques, D3FEND countermeasures, and the compliance glossary. Every object page leads with official source content or an honest absence state, then shows related objects and source-traceable relationships.
@@ -486,10 +486,13 @@ control_atlas_template:
 
 Home opens directly on search and the territory map. The static first paint and the interactive view share the same copy, links, and layout.
 
-1. Show the Control Atlas mark and name as a single home link. Keep Explore, Library, Compare, Toolkit, and search in the header at every width.
-2. Lead with the search field, real example queries and a direct link into the Atlas. Keep record and source totals near the search.
-3. Offer Compare, Templates, and Resources as shortcuts. Follow them with Library collections and recent changes from the publishers.
-4. Keep the public research boundary in the footer and About. State which publisher and edition a result came from in the workspace.
+1. Show the Control Atlas mark and name as a single home link. Keep Home, Atlas, Library, Compare, Resources, Pulse and search directly reachable at every width.
+2. Make the interactive Atlas map the Home centerpiece, with a prominent working search and real example queries. Place the compact latest Pulse entries and Resources below the map.
+3. Give Atlas, Library, Compare, Resources, Pulse and Sources one shared title, concise action sentence, typography, width and datum rule. Follow that header with the surface's actual search and category controls.
+4. Library shows the complete grouped publication directory below its interactive constellation. Hide the constellation for active search or category filtering. Preserve native targets, keyboard access, reduced motion, Back focus and scroll position.
+5. Resources shows every matching admitted entry without pagination or a reveal gate. Keep practical descriptions, direct actions, status and access conditions legible.
+6. Pulse uses publisher posting dates for postings and established release evidence for releases. It does not call checksum or presentation-only ingestion changes publisher amendments. Exact evidence-backed reverse links use the same producer and never fetch the full briefing on record routes.
+7. Keep the public research boundary in the footer and About. Preserve publisher wording, edition-specific citation purposes and honest source-check dates. Retrieval does not establish verification.
 
 The Atlas keeps search and topics in a sidebar. Dock those controls above the map on portrait tablets and when a second panel would crowd the territory labels. On phones, show map search and territory selection first. See [page contracts](PAGE_CONTRACTS.md) for workspace and publication behavior.
 

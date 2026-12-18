@@ -90,6 +90,9 @@ test("AC-2 desktop list masks the map and gives connected items room and publica
   const table = region.getByRole("table", { name: "Relationship table" });
   await expect(table).toBeVisible();
   await expect(page.locator("svg.terr")).toHaveCount(0);
+  await expect(page.locator(".atl > .atlas-sidebar")).toHaveCount(0);
+  await expect(page.locator(".atl > .atl-map__actions")).toHaveCount(0);
+  await expect(page.locator(".atl")).not.toHaveClass(/atl--rail/);
   await expect(table.locator("tbody tr").nth(2)).toBeInViewport({ ratio: 1 });
   const requirement = table.getByRole("link", { name: /^3\.1\.1 — / }).first();
   await expect(requirement.locator("..")).toContainText(/800-171/);

@@ -995,3 +995,51 @@
 #app .resource-catalog-grid .workspace-result-row__content h3 {
   overflow-wrap: anywhere;
 }
+
+/* Wide screens can show adjacent directory entries without shortening their purpose. */
+@media (min-width: 80rem) {
+  #app .resource-catalog-grid.workspace-result-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--ca-space-4);
+    align-items: stretch;
+  }
+  #app .resource-catalog-grid.workspace-result-list > li {
+    min-width: 0;
+  }
+  #app .resource-catalog-grid .workspace-result-row--resource {
+    height: 100%;
+  }
+}
+
+/* Selection tools must never cover a resource's checkbox or direct action. */
+#app .workspace-template:has(#resources-results) .compare-tray {
+  position: static;
+}
+
+#app .resource-catalog-grid .workspace-result-row--resource {
+  align-items: start;
+}
+#app .resource-catalog-grid .workspace-result-select {
+  align-self: stretch;
+  min-height: 44px;
+}
+
+/* Equal-height tiles keep each identity and full purpose at the top, including
+   the anchor's implicit grid row and its inner content grid. */
+#app .resource-catalog-grid .workspace-result-row--resource .workspace-result-row__link {
+  align-self: start;
+  align-items: start;
+  align-content: start;
+}
+#app .resource-catalog-grid .workspace-result-row__content {
+  align-self: start;
+  align-content: start;
+  grid-auto-rows: max-content;
+}
+#app .resource-catalog-grid .resource-open-link { align-self: start; }
+#app .resource-catalog-grid .workspace-result-row__snippet code {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  font-size: 0.95em;
+}

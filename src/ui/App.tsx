@@ -60,11 +60,16 @@ import {
   consumeSearchOverlayOpenRequest,
   notifyRouteCommitted,
   OPEN_SEARCH_OVERLAY_EVENT,
+  ROUTE_COMMITTED_EVENT,
   ROUTE_TRANSITION_END_EVENT,
 } from "../shared/navigation-events";
 import {
   focusRouteHeading,
+  getNavigationKey,
+  trackRouteScroll,
   restoreSavedRouteFocus,
+  restoreReadyRoutePosition,
+  isRouteRestorationPending,
   nextNavigationKey,
   restoreScrollPosition,
   saveScrollPosition,
@@ -89,6 +94,8 @@ function recoverRouteLoad<T>(pending: Promise<T>): Promise<T> {
 function lazyRoute<T extends ComponentType<any>>(load: () => Promise<{ default: T }>) {
   return lazy(() => recoverRouteLoad(load()));
 }
+
+const PulsePage = lazyRoute(() => Promise.all([import("./pages/PulsePage"), import("../../styles/pulse.css")]).then(([module]) => ({ default: module.PulsePage })));
 
 const HomePage = lazyRoute(() =>
   import("./pages/HomePage").then(module => ({ default: module.HomePage })),
@@ -234,6 +241,7 @@ function routeTransitionScope(state: ViewState): string {
 
 export function App() {
   const [location, setLocation] = useState(readHashLocation);
+  useEffect(trackRouteScroll, []);
   const pushNavigationRef = useRef(false);
   const routerNavigate = useCallback(
     (to: string, options?: { replace?: boolean }) => {
@@ -287,8 +295,8 @@ export function App() {
     return () => window.removeEventListener("control-atlas:request-search-index", request);
   }, []);
 
-  const closeOverlays = useCallback(() => {
-    window.dispatchEvent(new Event(CLOSE_OVERLAYS_EVENT));
+  const closeOverlays = useCallback((preserveWorkspaceFilters = false) => {
+    window.dispatchEvent(new CustomEvent(CLOSE_OVERLAYS_EVENT, { detail: { preserveWorkspaceFilters } }));
     setSearchOverlayOpen(false);
     setHelpOpen(false);
     setGlossaryFocusTermId("");
@@ -317,9 +325,17 @@ export function App() {
   useEffect(() => {
     const syncLocation = (event: Event) => {
       // Back/Forward can interrupt a push before its heading receives focus.
-      if (event.type === "popstate") pushNavigationRef.current = false;
-      closeOverlays();
+      if (event.type === "popstate") {
+        pushNavigationRef.current = false;
+        // The persistent lightweight shell owns restoration and interruption.
+      }
       const nextLocation = readHashLocation();
+      // Static controls can still be visible for the first React frame. Their
+      // pushState commits use the shared event rather than native hashchange.
+      // Our own router has already committed the same state and needs no replay.
+      if (event.type === ROUTE_COMMITTED_EVENT &&
+          serializeHashLocation(latestNavStateRef.current) === `${nextLocation.pathname}${nextLocation.search}`) return;
+      closeOverlays();
       const nextState = parseHashLocation(nextLocation.pathname, nextLocation.search);
       if (routeTransitionScope(latestNavStateRef.current) !== routeTransitionScope(nextState)) {
         beginRouteTransition("Opening the selected workspace", window.location.hash);
@@ -328,9 +344,13 @@ export function App() {
     };
     window.addEventListener("hashchange", syncLocation);
     window.addEventListener("popstate", syncLocation);
+    window.addEventListener(ROUTE_COMMITTED_EVENT, syncLocation);
+    // Also reconcile a static commit made between render and listener setup.
+    syncLocation(new Event(ROUTE_COMMITTED_EVENT));
     return () => {
       window.removeEventListener("hashchange", syncLocation);
       window.removeEventListener("popstate", syncLocation);
+      window.removeEventListener(ROUTE_COMMITTED_EVENT, syncLocation);
     };
   }, [closeOverlays]);
 
@@ -640,7 +660,6 @@ export function App() {
     reset = false,
     replace = false,
   ) {
-    closeOverlays();
     const current = latestNavStateRef.current;
     const nextState = normalizeViewState(nextView, {
       ...(!reset && current.view === nextView
@@ -649,8 +668,12 @@ export function App() {
       ...(patch as Record<string, unknown>),
     } as Partial<ViewState>);
     const nextLocation = serializeHashLocation(nextState);
-    if (nextLocation === serializeHashLocation(current)) return;
     const changesWorkspace = routeTransitionScope(current) !== routeTransitionScope(nextState);
+    const preserveWorkspaceFilters = !changesWorkspace && current.view === nextView &&
+      (nextView === "search" || nextView === "commons") &&
+      Boolean(document.activeElement?.closest(".workspace-filter-sheet"));
+    closeOverlays(preserveWorkspaceFilters);
+    if (nextLocation === serializeHashLocation(current)) return;
     if (changesWorkspace) {
       // The transition is presentation state. A stale or duplicate visual
       // transition must never veto the underlying route change.
@@ -702,6 +725,7 @@ export function App() {
       ? "true"
     : routeBundle?.routeReady &&
         (viewState.view !== "sources" || routeBundle.sourcesReady) &&
+        (viewState.view !== "catalog-detail" || (!routeScopePending && routeBundle.catalogRecordsReady !== false)) &&
         (!requiresFullGraph(viewState) || routeBundle.graphReady || routeBundle.templateDataReady)
       ? "true"
       : routeBundle
@@ -713,14 +737,21 @@ export function App() {
     viewState.view === "search";
   const routeContext = orbitalRouteContext(viewState, routeEntityName);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    // The destination DOM is committed. Release its native controls before
+    // paint, rather than leaving a ready-looking page inert for two frames.
+    completeRouteTransition();
     if (!pushNavigationRef.current) restoreScrollPosition();
+    // An early input, link activation or scroll owns focus from this point.
+    // Never let queued route-heading focus consume its next key press.
+    const cancelHeadingFocus = () => { pushNavigationRef.current = false; };
+    const focusEvents = ["focusin", "pointerdown", "keydown", "wheel", "touchstart"] as const;
+    for (const event of focusEvents) window.addEventListener(event, cancelHeadingFocus, { capture: true, passive: true });
     let completionFrame = 0;
     const frame = window.requestAnimationFrame(() => {
       completionFrame = window.requestAnimationFrame(() => {
-        completeRouteTransition();
-        // The workspace is inert during the transition. Focus only after it
-        // becomes interactive again, or the heading focus is discarded.
+        for (const event of focusEvents) window.removeEventListener(event, cancelHeadingFocus, true);
+        // Orient the new route after paint unless the reader engaged first.
         if (pushNavigationRef.current) {
           pushNavigationRef.current = false;
           focusRouteHeading();
@@ -730,18 +761,44 @@ export function App() {
     return () => {
       window.cancelAnimationFrame(frame);
       window.cancelAnimationFrame(completionFrame);
+      for (const event of focusEvents) window.removeEventListener(event, cancelHeadingFocus, true);
     };
   }, [viewState]);
 
   useEffect(() => {
-    if (viewState.view !== "catalog-detail" || routeScopePending) return;
-    window.addEventListener(ROUTE_TRANSITION_END_EVENT, restoreSavedRouteFocus);
-    const frame = window.requestAnimationFrame(restoreSavedRouteFocus);
+    if (readyState !== "true") return;
+    if ((!canRenderWithoutBundle && routeScopePending) || !isRouteRestorationPending()) return;
+    const restorationKey = getNavigationKey();
+    const restorationRoute = serializeHashLocation(viewState);
+    const ownsRestoration = () => {
+      const current = readHashLocation();
+      return isRouteRestorationPending(restorationKey) &&
+        serializeHashLocation(parseHashLocation(current.pathname, current.search)) === restorationRoute;
+    };
+    // A location update can precede viewState's commit. Never let that old
+    // ready layout, or its still-attached transition listener, consume a new entry.
+    if (!ownsRestoration()) return;
+    const observer = new MutationObserver(() => restoreReadyRoute());
+    const restoreReadyRoute = () => {
+      if (!ownsRestoration()) { observer.disconnect(); return; }
+      if (viewState.view === "catalog-detail") {
+        const reader = document.querySelector<HTMLElement>("#workspace .catalog-detail-page");
+        if (!reader || reader.dataset.recordsLoading === "true") return;
+      }
+      restoreSavedRouteFocus();
+      restoreReadyRoutePosition();
+      if (!ownsRestoration()) observer.disconnect();
+    };
+    const workspace = document.getElementById("workspace");
+    if (workspace) observer.observe(workspace, { childList: true, subtree: true, attributes: true, attributeFilter: ["data-records-loading", "inert"] });
+    window.addEventListener(ROUTE_TRANSITION_END_EVENT, restoreReadyRoute);
+    const frame = window.requestAnimationFrame(restoreReadyRoute);
     return () => {
-      window.removeEventListener(ROUTE_TRANSITION_END_EVENT, restoreSavedRouteFocus);
+      observer.disconnect();
+      window.removeEventListener(ROUTE_TRANSITION_END_EVENT, restoreReadyRoute);
       window.cancelAnimationFrame(frame);
     };
-  }, [routeScopePending, viewState]);
+  }, [readyState, routeScopePending, viewState, bundle]);
 
   return (
     <>
@@ -953,6 +1010,8 @@ function AppContent(props: {
       />
     );
   }
+
+  if (state.view === "pulse") return <PulsePage state={state} onNavigate={onNavigate} />;
 
   if (state.view === "home") {
     return <HomePage onNavigate={onNavigate} onOpenSearch={onOpenSearch} />;

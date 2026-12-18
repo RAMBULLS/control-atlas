@@ -241,3 +241,34 @@ export function isValidSourceTextPresentation(value, presentation) {
     return (block.kind === "paragraph" || block.kind === "code") && validRange(block);
   });
 }
+
+/** Add reading breaks only at complete sentences outside publisher parameters.
+ * Joining the paragraphs must reconstruct the exact source, or we keep it whole. */
+export function readableSourceParagraphs(text) {
+  if (text.length < 450 || typeof Intl.Segmenter !== 'function' || text.includes('\n')) return [text];
+  const segments = [...new Intl.Segmenter('en', { granularity: 'sentence' }).segment(text)];
+  const actions = /^(?:Define|Create|Specify|Authorize|Monitor|Disable|Notify|Require|Establish|Implement|Develop|Document|Identify|Determine|Ensure|Review|Protect|Limit|Maintain|Provide|Restrict|Verify|Remove|Assign|Use|Configure|Control|Separate|Assess|Analyze|Detect|Respond|Recover|Train|Employ|Enforce)\b/;
+  const boundaries = [];
+  let start = 0, brackets = 0, parentheses = 0;
+  for (let index = 0; index < segments.length - 1; index++) {
+    for (const character of segments[index].segment) {
+      if (character === '[') brackets++;
+      if (character === ']') brackets = Math.max(0, brackets - 1);
+      if (character === '(') parentheses++;
+      if (character === ')') parentheses = Math.max(0, parentheses - 1);
+    }
+    const next = segments[index + 1];
+    if (brackets || parentheses || /^\[(?:Assignment|Selection)/.test(next.segment.trimStart())) continue;
+    if (actions.test(next.segment.trimStart()) || next.index - start >= 360) {
+      boundaries.push(next.index);
+      start = next.index;
+    }
+  }
+  const paragraphs = [];
+  start = 0;
+  for (const end of [...boundaries, text.length]) {
+    paragraphs.push(text.slice(start, end).trimEnd());
+    start = end;
+  }
+  return paragraphs.join(' ') === text ? paragraphs : [text];
+}

@@ -1,3 +1,5 @@
+import { PulsePointerLink } from "../components/PulsePointerLink";
+import { ContextualCommonsModule, contextualCommonsMatches } from "../components/ContextualCommonsModule";
 import { IconArrowLeft, IconSearch } from "@tabler/icons-react";
 import { useLayoutEffect, useMemo, useState } from "react";
 import { RETIRED_RECORD_TYPES } from "../../shared/record-acceptance.mjs";
@@ -46,7 +48,24 @@ export function CatalogDetailPage(props: {
 }) {
   const { bundle, state, onNavigate, onOpenNode } = props;
   const [queryDraft, setQueryDraft] = useState(state.query);
-  useLayoutEffect(() => setQueryDraft(state.query), [state.query, state.family, state.edition]);
+  const [submittedQuery, setSubmittedQuery] = useState<string | null>(null);
+  const [recordsLayoutSettled, setRecordsLayoutSettled] = useState(bundle.catalogRecordsReady !== false);
+  useLayoutEffect(() => {
+    if (bundle.catalogRecordsReady === false) {
+      setRecordsLayoutSettled(false);
+      return;
+    }
+    let settledFrame = 0;
+    const frame = requestAnimationFrame(() => {
+      settledFrame = requestAnimationFrame(() => setRecordsLayoutSettled(true));
+    });
+    return () => { cancelAnimationFrame(frame); cancelAnimationFrame(settledFrame); };
+  }, [bundle.catalogRecordsReady]);
+  const awaitingQuery = submittedQuery !== null && submittedQuery !== state.query;
+  useLayoutEffect(() => {
+    setQueryDraft(state.query);
+    setSubmittedQuery(null);
+  }, [state.query, state.family, state.edition]);
   const catalogs =
     bundle.catalogSummaries?.length
       ? bundle.catalogSummaries
@@ -219,7 +238,7 @@ export function CatalogDetailPage(props: {
     : undefined;
 
   return (
-    <section className="catalog-detail-page" data-visual-identity="publisher-research-library">
+    <section className="catalog-detail-page" data-records-loading={!recordsLayoutSettled ? "true" : undefined} data-visual-identity="publisher-research-library">
       {benchmark ? <AppLink
         className="back-link"
         onNavigate={onNavigate}
@@ -260,6 +279,10 @@ export function CatalogDetailPage(props: {
         trust={trust}
       />
 
+      <PulsePointerLink index={bundle.pulsePointers} scope={{ catalog: catalog.id, family: benchmark?.name, edition: release?.version }} label="This posting in Pulse" onNavigate={onNavigate} />
+      <div className={contextualCommonsMatches({ bundle, contextType: isStig ? "stig" : "catalog", contextId: catalog.id }).length
+        ? "catalog-reading-layout grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(220px,280px)]"
+        : "catalog-reading-layout"}>
       <section aria-labelledby="catalog-records-title" className="catalog-records">
         <div className="catalog-records-heading">
           <div>
@@ -283,7 +306,7 @@ export function CatalogDetailPage(props: {
           <form
             aria-label="Catalog record controls"
             className="catalog-record-toolbar"
-            onSubmit={(event) => { event.preventDefault(); const query = queryDraft.trim(); if (query !== state.query) update({ query, browseAll: showTierBrowser ? "" : "true", page: "" }); }}
+            onSubmit={(event) => { event.preventDefault(); const query = queryDraft.trim(); if (query !== state.query) { setSubmittedQuery(query); update({ query, browseAll: showTierBrowser ? "" : "true", page: "" }); } }}
             role="search"
           >
             <div className="catalog-record-filters">
@@ -346,7 +369,7 @@ export function CatalogDetailPage(props: {
           </form>
         </WorkbenchControlSurface>
 
-        <div data-control-results id="catalog-record-results">
+        <div aria-busy={awaitingQuery} inert={awaitingQuery} data-catalog-query={state.query} data-control-results id="catalog-record-results">
           {bundle.catalogRecordsReady === false ? (
             <p className="notice-inline" role="status">
               Loading this publication's records…
@@ -355,23 +378,23 @@ export function CatalogDetailPage(props: {
             <>
               <div className="catalog-index-list">
                 {filteredTierGroups.map((group) => (
-                  <button
+                  <AppLink
                     className="catalog-index-row"
                     data-published-tier={tierLabel}
                     data-route-return-focus=""
                     id={`catalog-group-${encodeURIComponent(group.name)}`}
                     key={group.name}
-                    onClick={() =>
-                      update({
-                        family: group.name,
-                        query: stigBenchmarks ? "" : state.query,
-                        benchmarkQuery: isBenchmarkCatalog ? state.query : "",
-                        edition: "",
-                        browseAll: "true",
-                        page: "",
-                      })
-                    }
-                    type="button"
+                    onNavigate={onNavigate}
+                    view="catalog-detail"
+                    patch={{
+                      ...state,
+                      family: group.name,
+                      query: stigBenchmarks ? "" : state.query,
+                      benchmarkQuery: isBenchmarkCatalog ? state.query : "",
+                      edition: "",
+                      browseAll: "true",
+                      page: "",
+                    }}
                   >
                     <span>
                       {stigBenchmarks ? null : <small>{tierLabelHeading}</small>}
@@ -387,7 +410,7 @@ export function CatalogDetailPage(props: {
                     <span>
                       {group.count.toLocaleString()} {profile.recordLabel}
                     </span>
-                  </button>
+                  </AppLink>
                 ))}
               </div>
               {publishedGroups.length ? null : (
@@ -506,6 +529,9 @@ export function CatalogDetailPage(props: {
           )}
         </div>
       </section>
+      <ContextualCommonsModule bundle={bundle} contextType={isStig ? "stig" : "catalog"}
+        contextId={catalog.id} framework={catalog.name} onNavigate={onNavigate} />
+      </div>
     </section>
   );
 }

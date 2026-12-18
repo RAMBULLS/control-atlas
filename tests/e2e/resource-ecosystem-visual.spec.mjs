@@ -41,9 +41,10 @@ test("resource ecosystem visual evidence", async ({ page }) => {
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 1440, height: 1000 });
   await open(page, "#/resources");
-  await expect(page.getByRole("heading", { name: "Browse by Collection" })).toBeVisible();
-  await expect(page.locator(".workspace-browse-card--collection")).toHaveCount(17);
-  await expect(page.locator(".workspace-result-list")).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Resource categories" })).toBeVisible();
+  await expect(page.locator(".workspace-browse-card--collection")).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Resource categories" }).getByRole("link")).toHaveCount(7);
+  await expect(page.locator(".workspace-result-list")).toBeVisible();
   await shot(page, "01-landing-collections");
 
   for (let index = 0; index < collections.length; index += 1) {
@@ -109,8 +110,9 @@ test("resource ecosystem remains usable at 320 pixels", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 760 });
 
   await open(page, "#/resources");
-  await expect(page.getByRole("heading", { name: "Browse by Collection" })).toBeVisible();
-  await expect(page.locator(".workspace-browse-card--collection")).toHaveCount(17);
+  await expect(page.getByRole("navigation", { name: "Resource categories" })).toBeVisible();
+  await expect(page.locator(".workspace-browse-card--collection")).toHaveCount(0);
+  await expect(page.getByRole("navigation", { name: "Resource categories" }).getByRole("link")).toHaveCount(7);
   await shot(page, "23-mobile-landing-320");
 
   await open(page, "#/resources/portal-cis-workbench?from=commons");

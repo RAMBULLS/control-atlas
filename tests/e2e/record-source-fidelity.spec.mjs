@@ -246,12 +246,14 @@ test("finding cleanup trims repetition without removing tags, source facts, or t
     await openRecord(page, "/#/record/disa-stig/V-205646");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("V-205646");
     await expect(page.locator(".record-official-name")).toHaveText("Windows Server 2019 domain controller PKI certificates must be issued by the DOD PKI or an approved External Certificate Authority (ECA).");
-    const crumbs = (await page.locator("[data-canonical-breadcrumb]").innerText()).split(" › ");
-    expect(crumbs).toHaveLength(4);
+    const crumbs = (await page.locator('[data-canonical-breadcrumb] > :not([aria-hidden="true"]):not(.visually-hidden)').allTextContents()).map(text => text.trim());
+    expect(crumbs).toHaveLength(3);
+    expect((await page.locator("[data-canonical-breadcrumb]").getAttribute("data-canonical-breadcrumb")).split(" › ")).toHaveLength(4);
     expect(crumbs[0]).toBe("Implementation");
     expect(crumbs[1]).toBe("DISA");
     expect(crumbs[2]).toMatch(/Windows Server 2019.*STIG/);
-    expect(crumbs[3]).toBe("V-205646");
+    await expect(page.locator("[data-canonical-breadcrumb] [aria-current=page]")).toHaveText("V-205646");
+    await expect(page.locator("[data-canonical-breadcrumb] [aria-current=page]")).toHaveClass(/visually-hidden/);
     await expect(page.locator(".record-discovery-tag__label")).toHaveText([
       "DISA", "STIG", "Microsoft", "Microsoft Windows", "Server", "Operating system",
     ]);
@@ -298,4 +300,61 @@ test("compact finding identity generalizes to SRGs without changing other record
   await expect(page.locator('[data-source-field="description"]')).not.toBeEmpty();
   await openRecord(page, "/#/record/nist-800-53/AC-2");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("NIST AC-2");
+});
+
+
+test("CA-04.3 CCI-000185 preserves four edition-specific references and distinguishes assessment from control destinations", async ({ page }) => {
+  const catalog = JSON.parse(readFileSync("data/ccis.json", "utf8"));
+  const record = catalog.records.find(record => record.id === "CCI-000185");
+  expect(record.references.map(reference => [reference.title, reference.version, reference.index])).toEqual([
+    ["NIST SP 800-53", "3", "IA-5 (2)"],
+    ["NIST SP 800-53A", "1", "IA-5 (2).1"],
+    ["NIST SP 800-53 Revision 4", "4", "IA-5 (2) (a)"],
+    ["NIST SP 800-53 Revision 5", "5", "IA-5 (2) (b) (1)"],
+  ]);
+  for (const width of [390, 1440]) {
+    await page.setViewportSize({ width, height: 1000 });
+    await openRecord(page, "/#/record/disa-cci/CCI-000185");
+    const references = page.locator('[data-source-field="references"]');
+    await expect(references.getByRole("heading", { name: "Publisher References", exact: true })).toBeVisible();
+    const entries = references.getByRole("listitem");
+    await expect(entries).toHaveCount(4);
+    for (const [index, reference] of record.references.entries()) {
+      const entry = entries.nth(index);
+      await expect(entry).toContainText(reference.title);
+      await expect(entry).toContainText(reference.index);
+      await expect(entry).toContainText(new RegExp("(?:Version|Revision|Rev\\.?)\\s*" + reference.version, "i"));
+      await expect(entry).toContainText(reference.title.includes("53A") ? /assessment (?:procedure|objective)/i : /control requirement/i);
+      const destination = reference.version === "5" ? entry.locator('a[href="#/record/nist-800-53/IA-5.2"]') : entry.getByRole("link");
+      await expect(destination).toHaveCount(1);
+      if (reference.version === "5") {
+        // The cited clause belongs to this retained enhancement; it is not a new equivalence.
+        await expect(destination).toHaveAttribute("href", "#/record/nist-800-53/IA-5.2");
+        await expect(entry).toContainText("IA-5 (2) (b) (1)");
+      } else {
+        // Older source editions are not silently replaced by a current control or procedure.
+        await expect(entry).toContainText(/edition.*not.*(?:Atlas|retained|imported)|not.*(?:retained|imported)/i);
+        await expect(destination).toHaveAccessibleName(new RegExp(reference.title, "i"));
+        const editions = ["https://csrc.nist.gov/pubs/sp/800/53/r3/upd3/final", "https://csrc.nist.gov/pubs/sp/800/53/a/r1/final", "https://csrc.nist.gov/pubs/sp/800/53/r4/upd3/final"];
+        await expect(destination).toHaveAttribute("href", editions[index]);
+        await expect(entry).toContainText(/NIST marks this edition withdrawn/);
+        await expect(destination).not.toHaveAttribute("href", /PubsSPs\.html|#\/record\/nist-800-53a?\//i);
+      }
+    }
+    await expect(references).not.toContainText(/equivalent to|satisfies this CCI|implements this CCI/i);
+    const current = entries.nth(3).getByRole("link");
+    await current.focus();
+    await expect(current).toBeFocused();
+    await current.press("Enter");
+    await expect(page).toHaveURL(/#\/record\/nist-800-53\/IA-5\.2$/);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("IA-5.2");
+    await expect(page.getByRole("heading", { name: "Control Statement", exact: true })).toBeVisible();
+    await page.goBack();
+    await expect(page).toHaveURL(/#\/record\/disa-cci\/CCI-000185$/);
+    await expect(entries).toHaveCount(4);
+    await expect(current).toBeFocused();
+    await expect(current).toBeInViewport();
+    await expect(entries.nth(3)).toContainText("IA-5 (2) (b) (1)");
+    expect(await page.locator("html").evaluate(root => root.scrollWidth - root.clientWidth)).toBeLessThanOrEqual(1);
+  }
 });

@@ -20,11 +20,14 @@ type PulseEvent = {
   timestamp: string;
   subject?: { kind: string; id: string; name: string };
   title: string;
-  counts?: { previous_records?: number; current_records?: number; added?: number; removed?: number; changed?: number; superseded?: number };
+  category?: string;
+  topic?: string;
+  download?: { href: string; label: string };
+  counts?: { previous_records?: number; current_records?: number; added?: number; removed?: number; revised?: number; superseded?: number };
   identity?: { publisher_version?: string; previous_publisher_version?: string };
   destination?: { label: string; view: string; patch: Record<string, unknown>; href: string };
 };
-type PulseArtifact = { events: PulseEvent[] };
+type PulseArtifact = { events: PulseEvent[]; briefing?: PulseEvent[] };
 
 const SHORT_DATE = new Intl.DateTimeFormat("en-US", { day: "numeric", month: "short", timeZone: "UTC", year: "numeric" });
 const MONTH_DAY = new Intl.DateTimeFormat("en-US", { day: "numeric", month: "short", timeZone: "UTC" });
@@ -37,14 +40,17 @@ const d = (points: readonly Pt[]) => `M${points.map((p) => `${Math.round(p[0])} 
 export function sourceChangeLine(event: PulseEvent, displayName = event.subject?.name): HomeSourceChange | null {
   const subject = event.subject;
   const destination = event.destination;
-  if (subject?.kind !== "publication" || !destination?.href?.startsWith("#/")) return null;
+  const readerRelationship = Boolean(event.category || event.topic) && subject?.kind === "relationship_set";
+  if (!subject || (!readerRelationship && !["publication", "product"].includes(subject.kind)) || !destination?.href?.startsWith("#/")) return null;
   const c = event.counts || {};
   const name = displayName?.trim() || subject.name;
   // One event, one useful fact. Version changes do not also narrate ingestion
   // counts. Unknown event types do not fall back to pipeline-authored copy.
   let title: string;
   let fact = "";
-  if (event.type === "publication_updated" && event.identity?.publisher_version) {
+  if (event.type === "publisher_posted" || (event.category || event.topic)) {
+    title = event.title;
+  } else if (event.type === "publication_updated" && event.identity?.publisher_version) {
     title = `${name} updated`;
     const previous = event.identity.previous_publisher_version;
     fact = previous && previous !== event.identity.publisher_version
@@ -55,8 +61,8 @@ export function sourceChangeLine(event: PulseEvent, displayName = event.subject?
     if (isCount(c.removed) && c.removed > 0) fact = `${n(c.removed)} records removed.`;
   } else if (event.type === "records_removed" && isCount(c.removed) && c.removed > 0) {
     title = `${name}: ${n(c.removed)} records removed`;
-  } else if (event.type === "records_changed" && isCount(c.changed) && c.changed > 0) {
-    title = `${name}: ${n(c.changed)} records revised`;
+  } else if (event.type === "records_changed" && isCount(c.revised) && c.revised > 0) {
+    title = `${name}: ${n(c.revised)} ${c.revised === 1 ? "record" : "records"} revised`;
   } else if (event.type === "records_superseded" && isCount(c.superseded) && c.superseded > 0) {
     title = `${name}: ${n(c.superseded)} records superseded`;
   } else if (event.type === "snapshot_changed" && isCount(c.current_records) && isCount(c.previous_records)) {
@@ -78,18 +84,22 @@ export function sourceChangeLine(event: PulseEvent, displayName = event.subject?
     href: destination.href,
     view: destination.view,
     patch: destination.patch,
-    linkLabel: `Open ${name}`,
+    linkLabel: event.category ? destination.label : `Open ${name}`,
+    ...(event.download ? { download: event.download } : {}),
   };
 }
 
-/** Source changes only, newest change per publication, newest first. */
+/** The reader briefing stays in producer order; legacy audit rows retain publication deduplication. */
 export function homePulse(pulse: PulseArtifact, limit = 2, displayNames: Readonly<Record<string, { alias: string }>> = {}): HomePulse {
   const seen = new Set<string>();
   const newestPerPublication: { event: PulseEvent; line: HomeSourceChange }[] = [];
-  for (const event of [...pulse.events].sort((a, b) => b.timestamp.localeCompare(a.timestamp))) {
+  // Reader briefing already has the producer's date and tie-break order.
+  // Do not drop comparison updates or reorder it independently of Pulse.
+  const ordered = pulse.briefing ?? [...pulse.events].sort((a, b) => b.timestamp.localeCompare(a.timestamp));
+  for (const event of ordered) {
     const line = sourceChangeLine(event, displayNames[event.subject?.id || ""]?.alias);
-    if (!line || seen.has(event.subject!.id)) continue;
-    seen.add(event.subject!.id);
+    if (!line || seen.has(pulse.briefing ? event.id : event.subject!.id)) continue;
+    seen.add(pulse.briefing ? event.id : event.subject!.id);
     newestPerPublication.push({ event, line });
   }
   const latest = newestPerPublication[0]?.line.date;

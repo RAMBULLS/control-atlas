@@ -689,9 +689,9 @@ body {
   position: absolute;
   left: 0;
   bottom: -1px;
-  width: min(36%, 360px);
-  height: 1px;
-  background: linear-gradient(90deg, var(--ca-accent), transparent);
+  width: 9px;
+  height: 3px;
+  background: var(--ca-accent);
   content: "";
   opacity: 0.85;
 }
@@ -1417,4 +1417,31 @@ details > summary {
   table {
     min-width: 42rem;
   }
+}
+
+/* Six direct destinations share the same header on every screen. */
+.site-header .primary-nav > a { min-height: 44px; }
+@media (max-width: 880px) {
+  .site-header { grid-template-columns: auto minmax(0,1fr) auto auto; gap: 4px; padding-inline: 12px; }
+  .site-header .sidebar-toggle { grid-column: 1; grid-row: 1; }
+  .site-header .brand { grid-column: 2; grid-row: 1; min-width: 0; }
+  .site-header .global-search { grid-column: 3; grid-row: 1; }
+  .site-header .navigation-menu-toggle { grid-column: 4; grid-row: 1; }
+  .site-header .global-query { display: none; }
+  .site-header .header-search-trigger { display: inline-flex; min-width: 44px; min-height: 44px; }
+  .site-header .primary-nav { display: flex; grid-column: 1 / -1; grid-row: 2; width: 100%; justify-content: space-between; gap: 0; min-width: 0; }
+  .site-header .primary-nav > a { padding-inline: 3px; min-width: 44px; font-size: .75rem; justify-content: center; }
+}
+
+.site-header[data-static-header]:is([data-view="home"],[data-view="search"]) .global-search input { display:none; }
+
+/* One Orbital destination header for static and hydrated surfaces. */
+.mission-page-header h1 { font: 500 clamp(36px, 4.2vw, 58px)/1.05 var(--ca-font-display); letter-spacing: -.025em; text-transform: none; }
+.mission-page-header .page-summary { color: var(--ca-text-muted); max-width: 65ch; }
+
+/* Only loading publications and active route transitions yield position to the
+   route owner. Ordinary reader content retains native anchor preservation. */
+#root:has(.catalog-detail-page[data-records-loading="true"]),
+#root[data-route-transition="pending"] {
+  overflow-anchor: none;
 }

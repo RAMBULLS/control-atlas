@@ -1,7 +1,7 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-import { attachPageDiagnostics, dismissOnboarding, waitForAppReady } from "./support.mjs";
+import { revealRecordActions, attachPageDiagnostics, dismissOnboarding, waitForAppReady } from "./support.mjs";
 
 async function assertNoBlockingViolations(page, contextLabel) {
   const results = await new AxeBuilder({ page })
@@ -25,6 +25,7 @@ async function openRecord(page, route) {
 }
 
 async function openActionsMenu(page) {
+  await waitForAppReady(page, {allowPartial:true});
   await expect(page.locator('[data-template="E"]')).toHaveAttribute("data-record-context-ready", "true");
   const disclosure = page.locator(".record-actions-menu");
   await expect(disclosure).toBeVisible();
@@ -88,7 +89,7 @@ test("AC-2 offers one route to its connections, item comparison and template han
   const record = page.locator('[data-template="E"]');
   const originalUrl = page.url();
   for (const { label, route, submenu } of [
-    { label: "See connections", route: /#\/atlas/, submenu: false },
+    { label: "See connections", route: /#\/atlas/, submenu: true },
     { label: "Compare this record", route: /#\/compare(?:\/relationships)?\?.*(source=nist-800-53.*items=AC-2|items=AC-2.*source=nist-800-53)/, submenu: true },
   ]) {
     if (submenu) await openActionsMenu(page);
@@ -102,6 +103,8 @@ test("AC-2 offers one route to its connections, item comparison and template han
     await page.goBack();
     await expect(page).toHaveURL(originalUrl);
     await expect(record.getByRole("heading", { name: /NIST AC-2/, level: 1 })).toBeVisible();
+    // Back restores the originating action inside its disclosure, not just its heading.
+    await expect(record.getByRole("link", { name: label, exact: true })).toBeFocused();
   }
   const menu = await openActionsMenu(page);
   const template = menu.getByRole("link", { name: "Choose a template" });
@@ -159,6 +162,7 @@ test("a long selection is capped with a way to see the rest in Atlas", async ({ 
   const section = page.locator('[data-record-section="selection"]');
   expect(await section.locator("li a").count()).toBeLessThanOrEqual(25);
   await expect(section.getByText(/^\d+ more in Atlas$/)).toBeVisible();
+  await revealRecordActions(page);
   const atlas = page.getByRole("link", { name: "See connections", exact: true });
   await expect(atlas).toHaveCount(1);
   const baselineUrl = page.url();
@@ -328,7 +332,9 @@ test("a STIG benchmark leads directly to its searchable rules", async ({ page })
   await expect(page.getByRole("combobox", { name: "Benchmark release" })).toHaveValue("V2R11");
   const search = page.getByRole("searchbox", { name: "Search DISA STIG", exact: true });
   await search.fill("V-253254");
+  await expect(search).toHaveValue("V-253254");
   await search.press("Enter");
+  await expect(page).toHaveURL(/q=V-253254/);
   const rows = page.locator(".catalog-record-row");
   await expect(rows).toHaveCount(1);
   await expect(rows).toContainText("Medium severity");

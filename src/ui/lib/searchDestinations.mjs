@@ -18,6 +18,7 @@ const RESOURCE_ALIASES = new Map([
 // within a longer query should continue through ordinary records search.
 /** @type {Array<[RegExp, Array<[string, string?, string?, string?]>]>} */
 const PUBLICATION_QUERIES = [
+  [/^fisma(?: references?)?$/, [["fips-199"], ["nist-800-53b"]]],
   [/^(?:nist )?(?:sp )?800[- ]53(?: rev\.? ?5)?$/, [["nist-800-53"], ["nist-800-53a"]]],
   [/^(?:nist )?(?:sp )?800[- ]53a(?: rev\.? ?5)?$|^assessment procedures?$/, [["nist-800-53a"]]],
   [/^(?:nist )?(?:sp )?800[- ]171$/, [["nist-800-171"], ["nist-800-171-rev2"]]],
@@ -146,4 +147,18 @@ export function searchDestinationFor(query, templates = [], resources = []) {
   }
 
   return null;
+}
+
+/** Match only publisher references already selected by the build's disposition.
+ * @param {string} query
+ * @param {Array<{name: string, href: string}>} references
+ * @returns {Array<{name: string, href: string}>}
+ */
+export function matchingLibraryReferenceDestinations(query, references) {
+  const normalized = normalizeQuery(query);
+  return references.filter(reference => {
+    const name = String(reference.name || '').toLowerCase();
+    if (!normalized || name.includes(normalized)) return true;
+    return /^(?:cisa )?cpgs?$/.test(normalized) && name.includes('cybersecurity performance goals');
+  });
 }

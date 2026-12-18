@@ -52,6 +52,14 @@ export function searchResourceDocuments(documents, query, limit = Infinity) {
       evidence: [],
     }));
   }
+  const exactQuery = normalized.toLocaleLowerCase();
+  const exact = documents.flatMap(document => {
+    const evidence = ["name", "shortName"].filter(field =>
+      String(document[field] || "").trim().toLocaleLowerCase() === exactQuery);
+    return evidence.length ? [{ document, evidence }] : [];
+  });
+  // A complete resource name is an identity lookup, not a prefix token query.
+  if (exact.length) return exact.slice(0, limit);
   const byId = new Map(documents.map((document) => [document.id, document]));
   return indexFor(documents)
     .search(normalized)

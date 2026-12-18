@@ -15,6 +15,7 @@ import { CONTROL_CONTEXT_RELATIONSHIP_TYPE } from "../../shared/record-control-c
 import authoritySpine from "../../../data/curated/authority-spine.json";
 import { AcronymText } from "../components/AccessibleTerm";
 import { AppLink, shouldInterceptAppLink } from "../components/AppLink";
+import { ContextualCommonsModule } from "../components/ContextualCommonsModule";
 import { CanonicalBreadcrumb } from "../components/CanonicalBreadcrumb";
 import { Button, ButtonLink } from "../components/lsm";
 import { publishedSectionsWithContent, RecordNativeFacts, RecordPublishedText, SourceSectionContent } from "../components/RecordPublishedText";
@@ -155,7 +156,8 @@ export function ObjectDetailPage(props: {
       sidebar.dataset.stickyFit = String(panelHeight > 0 && topOffset + panelHeight <= viewportHeight);
     };
 
-    evaluateFit();
+    // The observer delivers its initial measurement. Avoid forcing the same
+    // full-record layout once during commit and again in that delivery.
     const resizeObserver = new ResizeObserver(evaluateFit);
     resizeObserver.observe(sidebar);
     if (header) resizeObserver.observe(header);
@@ -293,10 +295,11 @@ export function ObjectDetailPage(props: {
   // Publication metadata belongs to the rail. Keep the publisher fields intact in the data.
   const overviewFields = presentation.metadata_facts.filter((field: string) => !field.startsWith("benchmark_"));
   const sectionNavItems: Array<{ id: string; label: string }> = [];
-  if (isTechnicalRule && overviewFields.length) sectionNavItems.push({ id: "section-overview", label: "Overview" });
+
   if (source && !missingSourceFields.length) {
     for (const section of publishedSections) sectionNavItems.push({ id: `section-${section.field}`, label: section.heading });
   }
+  if (isTechnicalRule && overviewFields.length) sectionNavItems.push({ id: "section-overview", label: "Overview" });
   for (const contextRecord of fedrampContextRecords) {
     sectionNavItems.push({ id: `section-fedramp-context-${contextRecord.metadata.item_id}`, label: "FedRAMP 2026 parameters and guidance" });
   }
@@ -368,6 +371,7 @@ export function ObjectDetailPage(props: {
         onNavigate={onNavigate}
         publication={catalog ? publicationDestination : undefined}
         recordLabel={recordHeading}
+        currentLabelHidden
       />
       <div className="record-template-grid ca-record-layout">
         <header className={`record-title-block${identityPresentation.stableIdIsGenerated ? " record-title-block--generated" : ""}`}
@@ -380,16 +384,17 @@ export function ObjectDetailPage(props: {
               <Badge tone="warning">{displayNameFor("lifecycle_status", lifecycleStatus)}</Badge>
             </p> : null}
           </div>
-          <TaxonomyContext onNavigate={onNavigate} showProvenance={false} tags={governedTaxonomyTags} />
+
           <RecordTitleActions getUrl={canonicalRecordUrl} key={document.id}
             primary={<>
               {officialSource.url ? <ButtonLink className="normal-case font-medium tracking-normal" href={officialSource.url} rel="noopener noreferrer" target="_blank" variant="primary">
                 {claimOrigin === "atlas_editorial" ? "View Atlas source" : officialSourceActionLabel(officialSource)}
               </ButtonLink> : null}
               {benchmarkRules ? <AppLink onNavigate={onNavigate} patch={benchmarkRules} variant="secondary" view="catalog-detail">Search benchmark rules</AppLink> : null}
-              {actions.atlas.header ? <AppLink className="normal-case font-medium tracking-normal" onNavigate={onNavigate} variant="secondary" {...atlasDestination}>See connections</AppLink> : null}
+              {actions.atlas.header && (benchmarkRules || !officialSource.url) ? <AppLink className="normal-case font-medium tracking-normal" onNavigate={onNavigate} variant="secondary" {...atlasDestination}>See connections</AppLink> : null}
             </>}
-            secondary={actions.compare || actions.templateFramework ? <>
+            secondary={(!benchmarkRules && actions.atlas.header) || actions.compare || actions.templateFramework ? <>
+              {!benchmarkRules && officialSource.url && actions.atlas.header ? <AppLink onNavigate={onNavigate} variant="secondary" {...atlasDestination}>See connections</AppLink> : null}
               {actions.compare ? <AppLink onNavigate={onNavigate} patch={{ crosswalk: "relationships", intent: "item-mapping", items: document.item_id, source: document.catalog_id }} variant="secondary" view="matrix">Compare this record</AppLink> : null}
               {actions.templateFramework ? <AppLink onNavigate={onNavigate} patch={{ framework: actions.templateFramework }} variant="secondary" view="templates">Choose a template</AppLink> : null}
             </> : null}
@@ -410,15 +415,13 @@ export function ObjectDetailPage(props: {
               <p>CCI records deliberately publish a concise requirement, not an implementation procedure. Read the official requirement below, then use its evidence-backed related records to find the applicable STIG, SRG, or control material.</p>
             </section>
           ) : null}
-          {isTechnicalRule && overviewFields.length ? <div id="section-overview">
-            <RecordNativeFacts fields={overviewFields} metadata={sourceMetadata} title="Overview" />
-          </div> : null}
+
           {source && claimOrigin !== "publisher_normalized" ? <p className="support-meta" data-record-source-identity>{sourceIdentityLabel} · {sourcePublicationName}</p> : null}
           {!source ? <section className="notice" data-record-source-error role="alert">
             <h2>Source identity unavailable</h2><p>Can't confirm which publisher this came from, so it isn't shown as official yet.</p>
           </section> : missingSourceFields.length ? <section className="notice" data-record-source-error role="alert">
             <h2>Unable to load published text</h2><p>The published text for this record did not load.</p>
-          </section> : <RecordPublishedText claimOrigin={claimOrigin} metadata={sourceMetadata} onNavigate={onNavigate} sections={presentation.sections} />}
+          </section> : <RecordPublishedText claimOrigin={claimOrigin} metadata={sourceMetadata} onNavigate={onNavigate} sections={presentation.sections} hasRecord={id => Boolean(bundle.runtime.getNode(id))} />}
           {!missingSourceFields.length && !hasPublishedSectionContent ? <section className="record-source-absence" data-record-section="publisher-absence">
             <h2>Publisher description</h2><p>The publisher did not publish a separate description for this {sentenceCaseKind(kind)}.</p>
           </section> : null}
@@ -524,6 +527,9 @@ export function ObjectDetailPage(props: {
           data-displayed-trace={displayedTrace.map((entry) => entry.id).join(">")}
           ref={sidebarRef}
         >
+          {isTechnicalRule && overviewFields.length ? <div id="section-overview"><RecordNativeFacts fields={overviewFields} metadata={sourceMetadata} title="Overview" /></div> : null}
+          <TaxonomyContext onNavigate={onNavigate} showProvenance={false} tags={governedTaxonomyTags} />
+          <ContextualCommonsModule bundle={bundle} contextId={node.id} contextType={isTechnicalRule ? "stig" : "control"} onNavigate={onNavigate} />
           <RecordRailSection icon={<IconBook2 size={20} />} id="in-this-publication" key={`${node.id}:publication`} title="In this publication">
             <p className="record-rail-publication-name">{catalog ? publicationLabel : sourcePublicationName}</p>
             <dl className="record-source-detail-facts">

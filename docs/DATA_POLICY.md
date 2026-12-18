@@ -1,11 +1,29 @@
 # Control Atlas Data and Publisher-Structure Policy
 
+DoD Zero Trust capabilities and the reference architecture use different pillar
+numbering. Preserve the native identifiers. Derive containment by matching the
+capability family to the architecture title, including the reviewed singular
+and plural forms of Applications and Workload. Reject unknown or ambiguous
+parents before publication.
+
 - **Owner:** Forge and Sentinel
 - **Status:** Canonical
 - **Last reviewed:** 2026-08-28
 - **Supersession:** Approved source or schema changes update this document, schemas, migration code, and reconciliation tests together.
 
 ## Boundary
+
+An active `retained_last_good` artifact hold follows its explicit
+`publication_source_id` into the generated publication metadata. Display
+the latest affected attempt day when known. Keep the publisher lifecycle,
+last successful check and acceptance dates independent. Omit operational
+errors. A failed attempt alone cannot establish a new edition. Rebuild
+from the active holds on every run so recovery clears the warning.
+
+For a dated Title 32 eCFR file, report a separate verification only for a
+successful pinned retrieval whose publication, URL, day, byte count and
+SHA-256 agree with the accepted file and receipt. A later file check
+does not advance the publication check.
 
 Control Atlas ingests only lawfully usable public material. It does not accept user, organization, system, asset, scan, finding, or evidence data. Importers run at build time; the browser consumes deterministic static bundles.
 
@@ -175,3 +193,15 @@ sources; they are not content equality. CSV includes every filtered result,
 complete inventory totals, compared fields, source URLs and locators. Pagination
 bounds rendering only. Content projections reuse the bounded compare-data
 transport and are disposable views of governed records, not a new source registry.
+
+## Pulse reader news and processing evidence (#542, #554)
+
+The existing Pulse producer retains accepted source-change events and their revision counters as auditable processing evidence. Reader news is a separate projection in the same artifact. It never treats file checksums, retrieval stamps, formatting metadata or current-snapshot presence flags as publisher amendments. Older revision counters without semantic text proof remain out of reader headlines.
+
+DISA posting dates and ZIP destinations come from the admitted public inventory reconciliation in the existing artifact manifest. An upload date is labelled posted, not released. Atlas destinations resolve the admitted benchmark title and edition where available, with the relevant publication query as fallback. Product dates come from reachable Git shipping evidence. Reader filters and event permalinks are URL-owned. No new crawler, external feed or ingestion pipeline is introduced.
+
+A retrieval-only source cannot gain checked_at in validation envelopes. An explicit valid source check remains distinct from the downloaded edition, acceptance date and file verification. Per-source holds keep accepted data and their own limited scope even when the refresh transaction succeeds.
+
+A product presentation may omit a superseded announcement from reader news with `reader_visibility: "omit"`. This editorial choice supplies no shipping or withdrawal fact. The actual Git-derived event remains in the processing audit; omission never creates an event or changes its date.
+
+Reader news retains every eligible entry from the available accepted inputs. The page expands in forty-entry increments through a native URL-owned history link; category choices are derived before that display boundary. Neither a large posting batch nor the bounded raw audit window may remove an older eligible category from reader discovery.

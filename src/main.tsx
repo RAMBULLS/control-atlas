@@ -2,11 +2,12 @@ import {
   beginRouteTransition,
   completeRouteTransition,
   requestSearchOverlayOpen,
+  notifyRouteCommitted,
   ROUTE_COMMITTED_EVENT,
   ROUTE_TRANSITION_END_EVENT,
   SEARCH_RESULTS_FOCUS_EVENT,
 } from './shared/navigation-events';
-import { connectHomeDisclosure } from './ui/lib/homeDisclosure';
+import { beginRouteRestoration, connectRouteRestoration, connectHomeDisclosure, rememberHomeArea, getNavigationKey, nextNavigationKey, saveScrollPosition } from './ui/lib/homeDisclosure';
 import { waitForStaticRoutePaint } from './shared/route-prefetch.mjs';
 // Orbital Archive No. 01 is the visual authority, not a copied palette. The
 // official release supplies the base recipes, DTCG tokens, and embedded fonts;
@@ -188,24 +189,45 @@ function observeRouteHydration() {
   }, 15_000);
 }
 
+function rememberStaticHome() {
+  const selected = rootElement.querySelector<HTMLElement>('[data-static-home] [data-home-area][aria-pressed="true"]');
+  rememberHomeArea(getNavigationKey(), selected?.dataset.homeArea || '');
+}
+
 function navigateFromStaticHome(target: string) {
   if (!beginRouteTransition("Opening Control Atlas", target)) return;
   if (window.location.hash !== target) {
-    window.location.hash = target.slice(1);
+    rememberStaticHome();
+    saveScrollPosition();
+    window.history.pushState(
+      { controlAtlasInternalNavigation: true, caNavKey: nextNavigationKey() },
+      '', target,
+    );
+    notifyRouteCommitted();
   }
   void bootReactApp();
 }
 
+let cancelSearchResultsFocus = () => {};
 function focusSearchResultsWhenReady() {
+  cancelSearchResultsFocus();
+  const requestedHash = window.location.hash;
+  let canceled = false;
   let observer: MutationObserver | null = null;
   let timeout = 0;
-
+  const interrupts = ["pointerdown", "keydown", "wheel", "touchstart"];
   const cleanup = () => {
+    canceled = true;
     observer?.disconnect();
     window.removeEventListener(ROUTE_TRANSITION_END_EVENT, focusResults);
+    for (const type of interrupts) window.removeEventListener(type, interrupt, true);
     window.clearTimeout(timeout);
   };
+  const interrupt = (event: Event) => { if (event.isTrusted) cleanup(); };
+  cancelSearchResultsFocus = cleanup;
   const focusResults = () => {
+    if (canceled) return false;
+    if (window.location.hash !== requestedHash) { cleanup(); return false; }
     const results = reactRootElement.querySelector<HTMLElement>('#library-results');
     if (!results || results.closest('[inert]')) return false;
     results.focus();
@@ -214,6 +236,7 @@ function focusSearchResultsWhenReady() {
     return true;
   };
   if (focusResults()) return;
+  for (const type of interrupts) window.addEventListener(type, interrupt, { capture: true, passive: true });
 
   observer = new MutationObserver(() => {
     focusResults();
@@ -287,7 +310,14 @@ function syncProgressiveShell() {
   }
 }
 
-function connectStaticHome() {
+async function connectStaticHome() {
+  try {
+    await import('../styles/home-entry.css');
+  } catch {
+    // Preserve usable native search and navigation if only the route stylesheet fails.
+    rootElement.dataset.homeStyleError = 'true';
+  }
+  if (!isHomeHash() || reactBoot) return;
   rootElement.querySelector<HTMLElement>('[data-static-home]')?.removeAttribute('hidden');
   rootElement
     .querySelector<HTMLElement>('[data-skip-workspace]')
@@ -381,6 +411,7 @@ async function bootReactApp() {
 
   window.removeEventListener('keydown', onStaticSearchShortcut);
   const staticHome = rootElement.querySelector<HTMLElement>('[data-static-home]');
+  if (staticHome && isHomeHash()) rememberStaticHome();
   staticHome?.remove();
   // React owns the complete route once it boots. Removing the static Home node
   // atomically prevents its landmark from surviving beside the route landmark.
@@ -487,12 +518,21 @@ async function warmInteractiveRoute() {
   // data or route module after the reader has returned to the static Home.
   if (isHomeHash()) return;
   const hashRoute = window.location.hash.replace(/^#/, '') || '/';
-  const routeUrl = new URL(hashRoute, window.location.origin);
+  const queryIndex = hashRoute.indexOf('?');
+  const routeUrl = {
+    pathname: queryIndex < 0 ? hashRoute : hashRoute.slice(0, queryIndex),
+    search: queryIndex < 0 ? '' : hashRoute.slice(queryIndex),
+  };
   if (preloader) {
     const [routes, runtime] = preloader;
-    void runtime.preloadRuntimeArtifacts(
-      routes.parseHashLocation(routeUrl.pathname, routeUrl.search),
-    ).catch(() => undefined);
+    // Speculative data warmup must never prevent the real renderer from presenting recovery.
+    try {
+      void runtime.preloadRuntimeArtifacts(
+        routes.parseHashLocation(routeUrl.pathname, routeUrl.search),
+      ).catch(() => undefined);
+    } catch {
+      // The route parser and app recovery own malformed identifiers.
+    }
   }
   // The selected record starts after its data requests, while the shell's
   // already-started download continues in parallel.
@@ -529,10 +569,13 @@ async function start() {
     applyLegacyQueryRedirect();
   }
 
+  connectRouteRestoration();
   connectStaticSearch();
   connectStaticHeader();
   syncProgressiveShell();
   window.addEventListener('hashchange', syncProgressiveShell);
+  // This lightweight listener survives the asynchronous cold-to-React handoff.
+  window.addEventListener('popstate', beginRouteRestoration);
   window.addEventListener('popstate', syncProgressiveShell);
   window.addEventListener(ROUTE_COMMITTED_EVENT, syncProgressiveShell);
   window.addEventListener(
@@ -549,9 +592,9 @@ async function start() {
   // class="site-header">); every other route boots immediately after the
   // initial paint, same as before.
   if (isHomeHash()) {
-    connectStaticHome();
     window.addEventListener('hashchange', onLocationChange);
     window.addEventListener('popstate', onLocationChange);
+    await connectStaticHome();
     return;
   }
 
@@ -568,9 +611,9 @@ async function start() {
   // the connection. Data and UI then download together behind that stable shell.
   await warmInteractiveRoute();
   if (isHomeHash() && !reactBoot) {
-    connectStaticHome();
     window.addEventListener('hashchange', onLocationChange);
     window.addEventListener('popstate', onLocationChange);
+    await connectStaticHome();
     return;
   }
   void bootReactApp();

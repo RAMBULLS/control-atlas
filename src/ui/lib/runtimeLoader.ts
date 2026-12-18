@@ -1,3 +1,4 @@
+import { resourceContextFile } from "./contextualResourceRecommendations.mjs";
 import { isComparisonRecord } from "../../shared/content-comparison.mjs";
 import { comparisonPairKey, comparisonScopeAllowed } from "../../shared/compare-scope.mjs";
 import { isBaselineSelection, isComparisonCapableEdge, mappingSourceIdsForEdge } from "../../shared/compare-capability.mjs";
@@ -199,8 +200,10 @@ export type CatalogPublishedGroup = {
 };
 
 export type RuntimeBundle = {
+  pulsePointers?: unknown;
   runtime: ReturnType<typeof createFederalGraphRuntime>;
   recordContextReady?: boolean;
+  sourceFilesStatus?: "ready" | "unavailable";
   templateRegistry: TemplateRegistry;
   atlasSpine?: AtlasSpine;
   catalogSummaries?: Array<Record<string, any>>;
@@ -356,6 +359,7 @@ export type RuntimeArtifactPlan = {
   catalogId: string;
   commons: boolean;
   commonsDirectory?: boolean;
+  officialFiles?: boolean;
   fullGraph: boolean;
   librarySearch: boolean;
   recordNodeId: string;
@@ -400,7 +404,7 @@ export function runtimeArtifactPlan(
   // network nor the hierarchy spine; a focused record adds only its own neighborhood shard.
   if (state.view === "atlas-map") {
     return { atlasSpine: false, catalogBootstrap: true, catalogId: "", catalogFamily: "",
-      commons: Boolean(options.searchOverlayOpen), fullGraph: false, librarySearch: atlasRecordFocused || Boolean(state.atlasResearch) || Boolean(options.librarySearchRequested) || Boolean(options.searchOverlayOpen), recordNodeId: atlasRecordFocused ? state.node : "",
+      commons: atlasRecordFocused || Boolean(state.atlasFramework) || Boolean(options.searchOverlayOpen), commonsDirectory: !options.searchOverlayOpen, fullGraph: false, librarySearch: atlasRecordFocused || Boolean(state.atlasResearch) || Boolean(options.librarySearchRequested) || Boolean(options.searchOverlayOpen), recordNodeId: atlasRecordFocused ? state.node : "",
       registries: false, sources: atlasRecordFocused || Boolean(state.atlasResearch) || Boolean(options.searchOverlayOpen) };
   }
   return {
@@ -415,13 +419,16 @@ export function runtimeArtifactPlan(
     catalogFamily:
       state.view === "catalog-detail" ? state.family : "",
     commons:
+      state.view === "catalog-detail" ||
+      state.view === "library-detail" ||
       state.view === "commons" ||
       state.view === "commons-detail" ||
       state.view === "search" ||
       buildContextRequested ||
       Boolean(options.searchOverlayOpen),
-    commonsDirectory: state.view === "commons" && !options.searchOverlayOpen,
+    commonsDirectory: ["commons", "catalog-detail", "library-detail"].includes(state.view) && !options.searchOverlayOpen,
     fullGraph,
+    officialFiles: state.view === "sources",
     templateDataset,
     librarySearch:
       state.view === "search" ||
@@ -487,6 +494,7 @@ export async function preloadRuntimeArtifacts(state: ViewState) {
       return loadRecordSources(String(record?.center_node.source_id || publication?.source_id || ""), bootstrap, record);
     }));
   }
+  if (plan.officialFiles && !plan.registries) add("./data/official-artifact-registry.json");
   if (plan.registries) {
     add("./data/template-registry.json");
     add("./data/official-artifact-registry.json");
@@ -522,7 +530,8 @@ export async function fetchArtifact(path: string, options: ArtifactFetchOptions 
     // Search payloads are intentionally handled off the main thread. The
     // columnar index avoids eager record expansion, and this keeps parsing its
     // bounded chunks from delaying route paint.
-    const parseOffThread = path.includes("library-search");
+    // Supporting directory JSON must not occupy the record's rendering thread.
+    const parseOffThread = path.includes("library-search") || path.includes("commons-search-index");
     if (!options.preferNativeEncoding) {
       try {
         return await withDeadline(
@@ -1034,6 +1043,8 @@ export async function loadFullGraphPhase(
   catalogSummaries: Array<Record<string, any>> = [],
   mappingSources: Record<string, Array<{ value: string; label: string }>> = {},
   atlasSpine?: AtlasSpine,
+  sourceFilesStatus?: RuntimeBundle["sourceFilesStatus"],
+  pulsePointers?: RuntimeBundle["pulsePointers"],
 ): Promise<RuntimeBundle> {
   const [sources, nodes, edges, evidence, findings] = await Promise.all([
     fetchCollection(artifactPath("sources.json"), "sources"),
@@ -1056,6 +1067,8 @@ export async function loadFullGraphPhase(
     runtime,
     templateRegistry,
     officialArtifactRegistry,
+    sourceFilesStatus,
+    pulsePointers,
     complianceWorkflowRegistry,
     complianceToolRegistry,
     fedrampTransitionIndex,
@@ -1239,6 +1252,7 @@ async function loadRouteScopedPhase(
     fedrampTransitionIndexRaw,
     commonsSearchIndexRaw,
     commonsDatasetRaw,
+    pulsePointersRaw,
   ] = await Promise.all([
     plan.librarySearch
       ? loadLibrarySearchBootstrap()
@@ -1263,8 +1277,9 @@ async function loadRouteScopedPhase(
     plan.registries || (plan.librarySearch && plan.commons)
       ? optionalArtifact<TemplateRegistry>("./data/template-registry.json", { templates: [] })
       : Promise.resolve({ templates: [] }),
-    plan.registries
-      ? optionalArtifact<OfficialArtifactRegistry>("./data/official-artifact-registry.json", { artifacts: [] })
+    plan.officialFiles
+      ? optionalArtifact<OfficialArtifactRegistry | null>("./data/official-artifact-registry.json", null)
+      : plan.registries ? optionalArtifact<OfficialArtifactRegistry>("./data/official-artifact-registry.json", { artifacts: [] })
       : Promise.resolve({ artifacts: [] }),
     plan.registries
       ? optionalArtifact<ComplianceWorkflowRegistry>("./data/compliance-workflows.json", { workflows: [] })
@@ -1280,6 +1295,9 @@ async function loadRouteScopedPhase(
       : Promise.resolve(null),
     plan.commons && !plan.commonsDirectory
       ? optionalArtifact<CommonsResourceDataset | null>("./data/commons-resource-dataset.json", null)
+      : Promise.resolve(null),
+    plan.catalogId || plan.officialFiles
+      ? optionalArtifact<unknown>(artifactPath("pulse-links.json"), null)
       : Promise.resolve(null),
   ]);
 
@@ -1348,7 +1366,7 @@ async function loadRouteScopedPhase(
   });
   const templateRegistry = templateRegistryRaw as TemplateRegistry;
   const officialArtifactRegistry =
-    officialArtifactRegistryRaw as OfficialArtifactRegistry;
+    (officialArtifactRegistryRaw || { artifacts: [] }) as OfficialArtifactRegistry;
   const complianceWorkflowRegistry =
     complianceWorkflowRegistryRaw as ComplianceWorkflowRegistry;
   const complianceToolRegistry =
@@ -1359,8 +1377,10 @@ async function loadRouteScopedPhase(
   return {
     bundle: {
       runtime,
+      pulsePointers: pulsePointersRaw,
       templateRegistry,
       officialArtifactRegistry,
+      sourceFilesStatus: plan.officialFiles ? officialArtifactRegistryRaw && Array.isArray((officialArtifactRegistryRaw as OfficialArtifactRegistry).artifacts) ? "ready" : "unavailable" : undefined,
       complianceWorkflowRegistry,
       complianceToolRegistry,
       fedrampTransitionIndex,
@@ -1482,10 +1502,12 @@ export async function loadRuntimeDatasetStaged(handlers: {
       if (handlers.signal?.aborted) return;
       const [spineArtifact, commonsIndex, commonsDataset, supportingPhase] = await Promise.all([
         plan.atlasSpine ? fetchArtifact(artifactPath("atlas-spine.json")) : Promise.resolve(null),
-        plan.commons
-          ? optionalArtifact<CommonsSearchIndex | null>("./data/generated/commons-search-index.json", null)
+        plan.commons && (handlers.searchOverlayOpen || resourceContextFile(plan.recordNodeId))
+          ? optionalArtifact<CommonsSearchIndex | null>(handlers.searchOverlayOpen
+            ? "./data/generated/commons-search-index.json"
+            : artifactPath(resourceContextFile(plan.recordNodeId)), null)
           : Promise.resolve(null),
-        plan.commons
+        plan.commons && !plan.commonsDirectory
           ? optionalArtifact<CommonsResourceDataset | null>("./data/commons-resource-dataset.json", null)
           : Promise.resolve(null),
         officialPhase.bundle.sourcesReady || (officialPhase.bundle.recordContextReady && !handlers.searchOverlayOpen)
@@ -1537,6 +1559,8 @@ export async function loadRuntimeDatasetStaged(handlers: {
       routePhase.bundle.catalogSummaries || [],
       routePhase.bundle.mappingSources || {},
       routePhase.bundle.atlasSpine,
+      routePhase.bundle.sourceFilesStatus,
+      routePhase.bundle.pulsePointers,
     );
     if (handlers.signal?.aborted) return;
     handlers.onFullReady(fullBundle);
@@ -1579,23 +1603,9 @@ export async function loadComparePhase(
     }
     return load(path);
   };
-  try {
-    // Exact-item target choices have their own small index. Merely typing an
-    // item must not download all crosswalks to discover eligible destinations.
-    if (state.intent === "item-mapping" && state.source && state.items.trim()) {
-      const path = bundle.comparisonItems?.[state.source];
-      if (path) {
-        const index = await checkedLoad(path);
-        if (index.catalog !== state.source || !index.items || typeof index.items !== "object") throw new Error("Invalid item mapping index");
-        base.comparisonItemTargets = index.items;
-      } else base.comparisonItemTargets = {};
-    }
-    if (state.compareRun !== "true" || !state.source || !state.target) return base;
-    if (state.intent === "content") {
-      const ids = [...new Set([state.source, state.target])];
-      if (ids.some((id) => !bundle.comparisonContent?.[id])) return { ...base, comparisonStatus: "unsupported" };
-      const inventories = await mapBounded(ids, async (catalog) => {
-        const entry = bundle.comparisonContent![catalog];
+  const loadInventories = async (ids: string[]) => mapBounded(ids, async (catalog) => {
+        const entry = bundle.comparisonContent?.[catalog];
+        if (!entry) throw new Error("Publication inventory unavailable");
         const header = await checkedLoad(entry.path);
         if (header.schema_version !== 1 || header.catalog !== catalog || header.record_count !== entry.record_count ||
           !Array.isArray(header.chunks) || !header.chunks.length) throw new Error("Invalid content inventory");
@@ -1614,6 +1624,22 @@ export async function loadComparePhase(
         }
         return records;
       }, 1);
+  try {
+    // Exact-item target choices have their own small index. Merely typing an
+    // item must not download all crosswalks to discover eligible destinations.
+    if (state.intent === "item-mapping" && state.source && state.items.trim()) {
+      const path = bundle.comparisonItems?.[state.source];
+      if (path) {
+        const index = await checkedLoad(path);
+        if (index.catalog !== state.source || !index.items || typeof index.items !== "object") throw new Error("Invalid item mapping index");
+        base.comparisonItemTargets = index.items;
+      } else base.comparisonItemTargets = {};
+    }
+    if (state.compareRun !== "true" || !state.source || !state.target) return base;
+    if (state.intent === "content") {
+      const ids = [...new Set([state.source, state.target])];
+      if (ids.some((id) => !bundle.comparisonContent?.[id])) return { ...base, comparisonStatus: "unsupported" };
+      const inventories = await loadInventories(ids);
       const pair = bundle.comparisonPairs?.[comparisonPairKey(state.source, state.target)];
       const mapped = pair ? await loadComparePhase({ ...state, intent: pair.scope }, bundle, signal, load) : null;
       if (mapped && mapped.comparisonStatus !== "ready") throw new Error("Published mappings unavailable");
@@ -1683,6 +1709,10 @@ export async function loadComparePhase(
       for (const [id, node] of selection.nodes) nodes.set(id, node);
       for (const [id, edge] of selection.edges) edges.set(id, edge);
       for (const [id, item] of selection.evidence) evidence.set(id, item);
+    }
+    if (!baselineMode && (!state.intent || state.intent === "frameworks")) {
+      const [inventory] = await loadInventories([state.source]);
+      for (const node of inventory) if (!nodes.has(node.id)) nodes.set(node.id, node);
     }
     const runtime = createFederalGraphRuntime({
       sources: bundle.runtime.getSources(), catalogs: bundle.catalogSummaries || [],

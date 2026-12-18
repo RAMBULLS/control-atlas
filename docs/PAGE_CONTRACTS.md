@@ -9,7 +9,7 @@ Every route uses one of six shared jobs. A route renders one `<main>` and must n
 
 ## Shared shell
 
-The logo returns home. Explore opens the territory Atlas. Library and Compare sit beside it. Toolkit opens Resources, Templates and Guides. More pages holds Sources, About and Saved records. Header search stays available at every width. On Library it retains the current filters. Ctrl+K still opens global search.
+The six primary destinations are Home, Atlas, Library, Compare, Resources and Pulse. Each stays one click away on desktop and phones. Sources, About and Saved records remain in More pages and the footer. Existing Guides and Templates routes and downloads stay accessible through relevant research and resource links. Header search stays available at every width. Ctrl+K opens global search.
 
 Use the shared spacing and width tokens. Give controls at least 44 pixels of target size, keep keyboard focus visible and pair color with a text label or symbol. Avoid page-level horizontal scrolling.
 
@@ -21,15 +21,23 @@ Start Here is consolidated into those destinations. Old `/#/start` bookmarks rep
 
 Home presents the product purpose, one primary search action, and concise entrances to Atlas, Library, and Resources. It does not duplicate legal, source, or provenance boilerplate already owned by About or the footer.
 
-The compact redesign (#525) keeps the three regions from #283 on a shared 12-column grid.
+The reconciled #540 sprint and approved VIII composition supersede the older #283/#525 region arrangement.
 
-1. **Hero** shows the headline, short lead, search, example queries, record and source counts, and a link to Guides. Draw the territory overview from `data/curated/atlas-territory-geography.json`. Offer **Open the Atlas** and an expandable list of Atlas topics. Show the first three topics and the count of remaining topics in the closed summary.
-2. **Tools** offers Compare, Templates and Resources in three equal columns.
-3. **Library** shows five collections with their record counts and up to two recent changes from different publications. Link to all sources. On phones, use one row linking to Sources.
+Home leads with one working search and the existing Atlas geography. Selecting a territory updates its preview in place, keeps the current scroll and offers an explicit link into Atlas. Enter and Space match pointer selection, including before hydration. Reset clears the preview without changing the route. Native topic links remain available when the illustration cannot be used.
 
-Journeys, the map and source changes are computed once at build time (`src/shared/home-surface-build.ts`) and shared by the static first paint and React, which must render the same page. Home loads no graph, Atlas index, search data or Pulse file. Source-change lines are composed from the recorded publication, counts and versions, never from the Pulse summary, and there is no product release feed on Home.
+The same bounded generated Pulse briefing appears on Home and its dedicated page with the same titles, dates and destinations. Resources remains adjacent. Home does not fetch the full graph, Library search index, constellation pool or complete Pulse history.
+
+All main destination headers use MissionPageHeader and SITE_COPY for one Oswald title, one Inter action sentence and the common datum rule. Library, Resources and Pulse share CategoryButtons with meaningful Tabler icons, text, a selected state and 44px targets. Library uses the eight publication groups from VIII, with its full direct directory below an optional constellation. The constellation derives every eligible term from the existing Library index, measures its rendered text, packs nonoverlapping targets and preserves a complete rotation pool. Hover, focus, touch, manual pause and reduced motion stop target replacement. Search typing and category scope hide it immediately. Back restores the actual originating link.
 
 ## B. Workspace
+
+The Resources selection tray asks for two resources, then one more. With two
+or more selected, View comparison focuses the table heading. Keep the selected
+comparison available while filtering. Include each resource's purpose.
+
+Atlas links between SP 800-53 and 800-53B open the Baselines chooser in either
+direction. Readers choose two baseline records before running the comparison.
+Ordinary published framework pairs still open their mapping results directly.
 
 Library and Resources share search, visible desktop facets, a compact responsive filter drawer, result count, sorting, and incrementally rendered results. Empty search presents useful browse choices rather than the full corpus.
 
@@ -129,11 +137,11 @@ Template browse cards lead with the file's purpose, formats and destination. Sec
 
 One resolver, `src/ui/lib/publicationIdentity.ts`, answers who published a publication, which edition Control Atlas uses and how fresh it is. Atlas, the Library, the publication page and Sources all read it; none keeps a naming list of its own. The practitioner name is Atlas's reviewed alias (`atlas-territory-geography.json`) for a mapped publication, otherwise the source register's `display_name`. The exact official title is the register's `name` and is shown beside the practitioner name whenever it says more. The publisher is the register's `owner`, with the long form only where the curated identity registry records one.
 
-A publication page leads with a compact identity, the publisher, version, written status, source freshness, and indexed record count. The official publication link names its destination and announces a new tab. Material edition or coverage warnings stay visible. At desktop and phone widths the search and first result belong in the opening workspace. The initially closed Publication details section holds the synopsis, record kinds and coverage basis, edition history, recorded policy basis, Atlas destinations, and supported links to crosswalks and templates. Optional sections need supporting data.
+A publication page leads with a compact identity, the publisher, version, written status, source freshness, and indexed record count. The official publication link names its destination and announces a new tab. Material edition or coverage warnings stay visible. When a file refresh fails and Atlas retains the accepted edition, the publication and its Sources detail report that outcome and the attempt date if known. At desktop and phone widths the search and first result belong in the opening workspace. The initially closed Publication details section holds the synopsis, record kinds and coverage basis, edition history, recorded policy basis, Atlas destinations, and supported links to crosswalks and templates. Optional sections need supporting data.
 
 DISA benchmark results show the indexed release, date if recorded, and release-specific count. Choosing a benchmark clears the benchmark query from the rule search and preserves that query on the return link. The selected benchmark and release frame its rules. Use the first indexed current release by default and label partial retained releases explicitly. A URL retains a chosen release, rule query, and page. An unavailable release shows a recovery choice. Browser Back returns to the selected row with the original scope, focus, and position.
 
-Dates are separate facts and are never merged: the publisher's version or current-through statement, the date Control Atlas retrieved the material, the date it was last checked against the publisher, the date the accepted snapshot entered Control Atlas, and Control Atlas's source review. A retrieval date recorded in the version slot is shown as "Not stated by the publisher" with the retrieval date explained. Lifecycle is the register's value; "Not recorded" never becomes current, and a newer edition existing never retires an older one unless the source review records it.
+Dates are separate facts and are never merged: the publisher's version or current-through statement, the date Control Atlas retrieved the material, the date it was last checked against the publisher, the date the accepted snapshot entered Control Atlas, and Control Atlas's source review. When a Title 32 publication check is overdue and a later dated-file check is verified, the warning identifies the file edition and both check dates. A retrieval date recorded in the version slot is shown as "Not stated by the publisher" with the retrieval date explained. Lifecycle is the register's value; "Not recorded" never becomes current, and a newer edition existing never retires an older one unless the source review records it.
 
 Sources defaults to the complete canonical publication and policy register. Publications (`layer=publication`) and Policy & directives (`layer=policy`) remain category filters; every matching canonical row is visible without a reveal control. A separately labeled, searchable supporting inventory retains aliases, reference and ingestion material without promoting them to canonical publication identities. Source trust rows wait for source metadata to load; genuine missing fields remain explicitly unrecorded. Resources lists likewise render every matching directory entry, while large record and evidence workspaces retain their existing bounds. The inspector leads with identity, the four status facts (Version / current through, Status, Source freshness, Control Atlas coverage), the official action and the dates, then known limitations and the recorded basis relationships ("Recorded as the basis for" on a policy document, "Recorded policy basis" on a publication, each stating that it does not decide legal precedence or applicability). Source files, published crosswalk evidence and reference material follow; an inventory of more than four items starts collapsed. Stable IDs, checksums and provenance classes live under Technical details. Workflow, branch, job, validator and hold reasons never appear publicly; an update held for review is described only as the previously accepted edition remaining in place.
 

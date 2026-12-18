@@ -298,3 +298,5 @@
 #app .ca-record-layout > * {
   min-width: 0;
 }
+
+.ca-record-layout .record-template-sidebar #section-overview .record-source-facts{grid-template-columns:minmax(0,1fr)}

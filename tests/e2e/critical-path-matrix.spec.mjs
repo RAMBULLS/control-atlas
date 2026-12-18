@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import {
+  revealRecordActions,
   attachPageDiagnostics,
   dismissOnboarding,
   gotoApp,
@@ -19,17 +20,18 @@ test("critical path: Template B landing hero and four entry cards are visible", 
 
   await expect(
     page.getByRole("heading", {
-      name: "Make federal cybersecurity make sense.",
+      name: "Find security controls and guidance.",
     }),
   ).toBeVisible();
 
   await expect(page.getByRole("searchbox", { name: "Search Control Atlas" })).toBeVisible();
   await expect(page.locator(".home-search").getByRole("button", { name: "Search" })).toBeVisible();
-  await expect(page.locator('[data-template="B"]')).toBeVisible();
-  await expect(page.locator(".home-tools .home-tool")).toHaveCount(3);
-  // Five practitioner questions, ordered the way the work runs. The sixth
-  // card was a record-volume statistic, not a place to start.
-  await expect(page.locator(".home-library__list .home-library__item")).toHaveCount(5);
+  await expect(page.locator(".home-cartography")).toBeVisible();
+  await expect(page.locator(".home-cartography [role=button]")).toHaveCount(9);
+  await expect(page.locator(".home-tools, .home-metrics")).toHaveCount(0);
+  // #540 replaces the former shortcut band with the Atlas and two direct editorial destinations.
+  await expect(page.locator(".home-resource-feature a")).toHaveAttribute("href", "#/resources");
+  await expect(page.locator(".home-section-heading a")).toHaveAttribute("href", "#/pulse");
 });
 
 test("critical path: the Atlas connection list walks to a published connected record", async ({
@@ -48,7 +50,8 @@ test("critical path: the Atlas connection list walks to a published connected re
   await expect(page).toHaveURL(/#\/record\//);
   await expect(page).not.toHaveURL(/AC-2$/);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  // …and back into Atlas for that record's own connections.
+  // And back into Atlas for that record's own connections.
+  await revealRecordActions(page);
   await page.getByRole("link", { name: "See connections", exact: true }).click();
   await expect(page).toHaveURL(/#\/atlas\//);
   await expect(page.getByRole("link", { name: "Full connection list" })).toBeVisible({ timeout: 20000 });
@@ -64,6 +67,7 @@ test("critical path: Atlas selected record leaves the map for record detail", as
   await page.locator(".atl-inspector").getByRole("link", { name: "Open the full record" }).click();
   await expect(page).toHaveURL(/#\/record\/nist-800-53\/AC-2/);
   await expect(page.locator(".detail-page")).toBeVisible();
+  await revealRecordActions(page);
   await expect(page.getByRole("link", { name: "See connections", exact: true })).toBeVisible();
 });
 
@@ -79,7 +83,7 @@ test("critical path: browser back returns from a record to the original search",
   await page.goBack();
 
   await expect(page).toHaveURL(/#\/library\?q=AC-2/);
-  await expect(page.getByLabel("Filter results by ID, title, or topic")).toHaveValue(
+  await expect(page.getByLabel("Search by ID, title or technology")).toHaveValue(
     "AC-2",
   );
 });
@@ -94,14 +98,16 @@ test("critical path: Compare keeps evidence subordinate to the two-column crossw
   await waitForAppReady(page);
   await dismissOnboarding(page);
 
-  await page.getByRole("button", { name: "Show published mappings" }).click();
+  await expect(page.getByLabel("From", { exact: true })).toHaveValue("nist-800-53");
+  await expect(page.getByLabel("To", { exact: true })).toHaveValue("csf-2");
+  await page.getByRole("button", { name: "Compare frameworks", exact: true }).click();
   await expect(page.locator("#compare-results")).toBeVisible({
     timeout: 15000,
   });
 
   const table = page.getByRole("table", { name: "Published crosswalk mappings" });
   await expect(table).toBeVisible();
-  await expect(table.locator("thead th")).toHaveText(["From", "Maps to"]);
+  await expect(table.locator("thead th")).toHaveText(["From", "Referenced requirements"]);
   const evidence = table.locator("details.mapping-row-details").first();
   await expect(evidence).not.toHaveAttribute("open", "");
   await evidence.locator("summary").click();
@@ -158,6 +164,7 @@ test("critical path: record reading page uses a list and keeps the graph in Atla
   await openConnectionGroups(page);
   await expect(connections.locator("ul").first()).toBeVisible();
   await expect(page.locator(".record-template .react-flow")).toHaveCount(0);
+  await revealRecordActions(page);
   await expect(page.getByRole("link", { name: "See connections", exact: true })).toBeVisible();
 });
 
@@ -206,9 +213,9 @@ test("critical path: retired Compare workflows recover to the published crosswal
     await expect(
       page.getByRole("heading", { level: 1, name: "Compare" }),
     ).toBeVisible();
-    await expect(
-      page.getByRole("tab", { name: "Frameworks" }),
-    ).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByLabel("From", { exact: true })).toHaveValue("nist-800-171");
+    await expect(page.getByLabel("To", { exact: true })).toHaveValue("nist-800-53");
+    await expect(page.locator("#compare-results tbody tr").first()).toBeVisible();
     await expect(page.locator(".chain-grid")).toHaveCount(0);
     await expect(page.getByLabel("Baseline A")).toHaveCount(0);
   }
@@ -232,7 +239,7 @@ test("critical path: keyboard focus reaches primary nav and search", async ({
   await library.focus();
   await expect(library).toBeFocused();
   const atlas = primaryNav.getByRole("link", {
-    name: "Explore",
+    name: "Atlas",
     exact: true,
   });
   await expect(atlas).toHaveAttribute("href", "#/atlas");

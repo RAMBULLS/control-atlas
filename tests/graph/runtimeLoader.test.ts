@@ -13,6 +13,7 @@ import {
   loadIndexedLibrarySearchColumns,
   parseJsonResponseOffThread,
   runtimeArtifactPlan,
+  loadFullGraphPhase,
 } from "../../src/ui/lib/runtimeLoader";
 import type { RuntimeBundle } from "../../src/ui/lib/runtimeLoader";
 import { ATLAS_NEIGHBORHOOD_SHARD_COUNT, atlasNeighborhoodShardId, atlasNeighborhoodSourceIds, buildAtlasNeighborhoodShards } from "../../src/app/atlas-neighborhood.mjs";
@@ -174,7 +175,7 @@ function recordStageFixture(compact = false, atomic = false, scoped = false) {
     else if (url.includes("sources.json")) body = { schema_version: "1.0", sources: [source] };
     else if (url.includes("library-search-index")) body = { library_search_index: { format: "columns-v1", fields: ["id"], columns: [] } };
     else if (url.includes("library-search.json")) body = { library_search: { documents: [] } };
-    else if (url.includes("commons-search-index")) body = { resources: [] };
+    else if (url.includes("commons-search-index") || url.includes("resource-context/")) body = { documents: [], resources: [] };
     else if (url.includes("commons-resource-dataset")) body = { resources: [] };
     else throw new Error(`Unexpected fixture request: ${url}`);
     return new Response(JSON.stringify(body), { status: 200 });
@@ -538,7 +539,10 @@ test("record first delivery preserves publisher content and edges through render
     assert.equal(final[0].atlasSpine, undefined);
     assert.equal(final[0].recordContextReady, true);
     assert.ok(!fixture.requests.some(url => /atlas-spine/.test(url)), "record authority uses its existing curated data");
-    assert.ok(!fixture.requests.some(url => /commons/.test(url)), "a closed-search record never requests unrelated Resources artifacts");
+    assert.ok(fixture.requests.some(url => /resource-context\/nist-800-53/.test(url)), "contextual help consumes only its matching projection after record paint acknowledgment");
+    assert.ok(!fixture.requests.some(url => /commons-search-index/.test(url)), "a closed search never needs the full directory index");
+    assert.ok(!fixture.requests.some(url => /commons-resource-dataset/.test(url)), "the merged index avoids downloading the raw resource dataset twice");
+    assert.ok(final[0].commonsSearchIndex);
     assert.deepEqual(final[0].runtime.getNode(fixture.id), first[0].runtime.getNode(fixture.id));
     assert.deepEqual(final[0].runtime.getEdgesForNode(fixture.id), first[0].runtime.getEdgesForNode(fixture.id));
     assert.deepEqual(errors, []);
@@ -697,8 +701,8 @@ test("route bootstrap loads only the smallest faithful artifact scope", () => {
   );
   assert.equal(
     recordDetail.commons,
-    false,
-    "record pages do not consume Resources artifacts when search is closed",
+    true,
+    "record pages request the merged Resources index for supported contextual help after text paints",
   );
   assert.equal(
     recordDetail.catalogBootstrap,
@@ -1037,4 +1041,38 @@ test("the JSON worker isolates unreadable cross-thread messages", async () => {
     if (originalWorker) Object.defineProperty(globalThis, "Worker", originalWorker);
     else delete (globalThis as any).Worker;
   }
+});
+
+test("contextual resource loading is bounded to a publication or record rather than the Atlas overview", () => {
+  const home=runtimeArtifactPlan(normalizeViewState("home"));
+  const atlas=runtimeArtifactPlan(normalizeViewState("atlas-map"));
+  assert.equal(home.commons,false);
+  assert.equal(atlas.commons,false);
+  for(const state of [normalizeViewState("catalog-detail",{catalog:"disa-stig"}),normalizeViewState("library-detail",{node:"nist-800-53:AC-2"}),normalizeViewState("atlas-map",{atlasFramework:"nist-800-53"}),normalizeViewState("atlas-map",{node:"nist-800-53:AC-2"})]) {
+    const plan=runtimeArtifactPlan(state);
+    assert.equal(plan.commons,true);
+    assert.equal(plan.commonsDirectory,true);
+    assert.equal(plan.fullGraph,false);
+  }
+});
+
+test("Sources loads the existing linked-file registry without unrelated workflow registries",()=>{
+ const plan=runtimeArtifactPlan(normalizeViewState('sources'));
+ assert.equal(plan.officialFiles,true); assert.equal(plan.registries,false);
+ assert.equal(plan.commons,false); assert.equal(plan.fullGraph,false);
+ assert.equal(runtimeArtifactPlan(normalizeViewState('home')).officialFiles,false);
+});
+
+test("full graph completion retains the loaded linked-file registry disposition",async()=>{
+ const originalFetch=globalThis.fetch;clearRuntimeArtifactCache();
+ globalThis.fetch=(async(input)=>String(input).includes('.json.gz')
+  ? new Response('',{status:404})
+  : new Response(JSON.stringify({schema_version:'1.0',sources:[],nodes:[],edges:[],evidence:[],findings:[]}))) as typeof fetch;
+ try{
+  const pointers={schema_version:'1.0',bySource:{},byFile:{},byBenchmark:{}};
+  const full=await loadFullGraphPhase({librarySearch:{documents:[]}} as any,{templates:[]},{artifacts:[]},{workflows:[]},{tools:[]},{},undefined,undefined,[],{},undefined,'unavailable',pointers);
+  assert.equal(full.graphReady,true);assert.equal(full.sourceFilesStatus,'unavailable');
+  assert.equal(full.pulsePointers,pointers);
+  assert.deepEqual(full.officialArtifactRegistry,{artifacts:[]});
+ }finally{globalThis.fetch=originalFetch;clearRuntimeArtifactCache();}
 });

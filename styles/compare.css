@@ -282,7 +282,7 @@
 
 /* Compact research layout */
 @media (min-width: 761px) {
-  body #app .compare-page {
+  body #app .compare-page:not([data-comparison-mode="frameworks"]) {
     position: relative;
     padding-left: calc(var(--ca-map-rail) + 30px);
   }
@@ -314,9 +314,14 @@
     font: 15px var(--ca-font-body);
     color: var(--ca-research-text);
   }
-  #app .compare-mode-tab:is([aria-selected="true"], [aria-pressed="true"], :hover) {
+  #app .compare-mode-tab:is([aria-selected="true"], [aria-pressed="true"]) {
     color: var(--ca-seafoam);
     background: var(--ca-research-hover);
+  }
+  #app .compare-mode-tab:hover:not([aria-selected="true"]):not([aria-pressed="true"]) {
+    color: var(--ca-bone);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
   #app .compare-mode-outcome {
     display: block;
@@ -363,3 +368,58 @@
     padding-bottom: 8px;
   }
 }
+.compare-pair-selectors {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 12px;
+  align-items: end;
+}
+.compare-pair-selectors > * { min-width: 0; }
+.compare-other-outcomes { margin-block: 8px 12px; }
+.compare-other-outcomes > summary { min-height: 44px; padding-block: 10px; cursor: pointer; }
+.compare-page[data-comparison-mode="frameworks"] .compare-flow-grid {
+  display: block;
+}
+.compare-page[data-comparison-mode="frameworks"] .compare-flow-task {
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.compare-page[data-comparison-mode="frameworks"] .compare-results-head { display: none; }
+.compare-page[data-comparison-mode="frameworks"] .compare-answer {
+  padding-block: 8px;
+  margin-block: 0 8px;
+}
+.compare-page[data-comparison-mode="frameworks"] .compare-taxonomy-accordion { margin-block: 8px; }
+.compare-page[data-comparison-mode="frameworks"] .compare-other-outcomes .compare-mode-tabs {
+  position: static;
+  display: flex;
+  flex-wrap: wrap;
+  width: auto;
+  padding: 0;
+}
+.compare-page[data-comparison-mode="frameworks"] .compare-other-outcomes .compare-mode-tabs:before { content: none; }
+@media (max-width: 600px) {
+  .compare-pair-selectors { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 8px; }
+  .compare-pair-selectors > button { grid-column: 1 / -1; grid-row: 2; justify-self: start; }
+}
+
+.compare-page[data-comparison-mode="frameworks"] .compare-results-toolbar { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; }
+.compare-page[data-comparison-mode="frameworks"] .compare-mapping-total { font:500 .95rem/1.4 var(--ca-font-body); }
+.compare-page[data-comparison-mode="frameworks"] .compare-results-toolbar > * { min-width:0; }
+
+/* Compact setup leaves the answer visible before optional analysis tools. */
+.compare-pair-selectors select,
+.compare-secondary-controls input,
+.compare-secondary-controls select { padding-inline-start: 12px; padding-inline-end: 28px; }
+.compare-secondary-controls { margin-block: 0 10px; border-block: 1px solid var(--ca-research-edge); }
+.compare-secondary-controls > summary { min-height: 44px; padding: 10px 4px; cursor: pointer; color: var(--ca-research-text); font: 500 14px/24px var(--ca-font-body); }
+.compare-secondary-controls[open] { padding-bottom: 12px; }
+.compare-row-source { margin: 8px 0 4px; font: 400 12px/1.45 var(--ca-font-body); color: var(--ca-research-text); }
+
+.target-window[data-compact-labels="true"]{--target-window-row:52px}
+.compare-table-scroll,.compare-results-table{width:100%;max-width:100%;box-sizing:border-box}
+.compare-results-table td{min-width:0;overflow-wrap:anywhere}
+.compare-results-table :is(a,strong,summary,.compare-row-source){max-width:100%;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:720px){.compare-results-table,.compare-results-table tbody,.compare-results-table tr{display:block;width:100%;max-width:100%}.compare-results-table td{width:100%;box-sizing:border-box}}
+@media(max-width:359px){.compare-pair-selectors{grid-template-columns:minmax(0,1fr)}.compare-pair-selectors>button{grid-column:1;grid-row:3}.compare-pair-selectors select{width:100%}}

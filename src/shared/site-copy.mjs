@@ -5,17 +5,17 @@ export const SITE_COPY = Object.freeze({
     boundary:
       "Use Control Atlas for research, not compliance or authorization decisions.",
     footer: "Free and open source. Not a government system.",
-    searchPlaceholder: "Search by topic, title, or identifier.",
+    searchPlaceholder: "Search by ID, title or technology",
   }),
   home: Object.freeze({
-    headline: "Make federal cybersecurity make sense.",
+    headline: "Find security controls and guidance.",
     definition:
       "Understand what applies, what it means, and what to do next.",
     lead: "Search controls, STIGs, and guidance. Follow their connections back to the source.",
     examples: ["AC-2", "Zero Trust", "V-205646"],
     searchPlaceholder: "Topic, title, or ID",
-    headlineLead: "Make federal cybersecurity",
-    headlineSignal: "make sense.",
+    headlineLead: "Find security controls",
+    headlineSignal: "and guidance.",
     // Home (issue 283, owner-approved layout and copy). Journeys come from
     // src/ui/lib/atlasJourneys.ts and source changes from the Pulse artifact,
     // both at build time; nothing here names a journey or a count.
@@ -62,7 +62,7 @@ export const SITE_COPY = Object.freeze({
       all: "All records",
     }),
     pulse: Object.freeze({
-      heading: "Recent source changes",
+      heading: "Pulse",
       all: "All sources",
       compactLabel: "Source changes",
       quiet: "No recent source changes.",
@@ -71,17 +71,18 @@ export const SITE_COPY = Object.freeze({
   routes: Object.freeze({
     atlas: Object.freeze({
       title: "Atlas",
-      purpose: "See how federal cybersecurity fits together: the publications, who issues them, and the work they support.",
+      purpose: "Select a topic to explore related publications.",
     }),
     library: Object.freeze({
       title: "Library",
-      purpose: "Search by identifier, title, or topic.",
+      purpose: "Browse publications or search by title, technology or control ID.",
     }),
     resources: Object.freeze({
       title: "Resources",
       purpose:
-        "Find tools, training, and guidance for federal cybersecurity work.",
+        "Find tools, official sites and practitioner communities.",
     }),
+    pulse: Object.freeze({ title: "Pulse", purpose: "See updates to the security guidance you use." }),
     guides: Object.freeze({
       title: "Guides",
       purpose:
@@ -89,7 +90,7 @@ export const SITE_COPY = Object.freeze({
     }),
     compare: Object.freeze({
       title: "Compare",
-      purpose: "See how frameworks connect using published crosswalks.",
+      purpose: "See how requirements in one framework relate to another.",
     }),
     documents: Object.freeze({
       title: "Templates",
@@ -97,11 +98,11 @@ export const SITE_COPY = Object.freeze({
     }),
     sources: Object.freeze({
       title: "Sources",
-      purpose: "Check publication ownership, version, and update status.",
+      purpose: "Browse the original publications and source files.",
     }),
     about: Object.freeze({
       title: "About",
-      purpose: "Find the federal sources behind your cybersecurity work and a clear path from research to action.",
+      purpose: "Learn about Control Atlas, its sources and limits.",
     }),
     start: Object.freeze({
       title: "Start here",
@@ -115,8 +116,9 @@ export const SITE_COPY = Object.freeze({
  * Eyebrows that merely repeat the route title are omitted.
  */
 export const FIRST_PAINT_ROUTE_COPY = Object.freeze({
+  pulse: Object.freeze({ eyebrow: "", summary: SITE_COPY.routes.pulse.purpose, title: SITE_COPY.routes.pulse.title }),
   resources: Object.freeze({ eyebrow: "", summary: SITE_COPY.routes.resources.purpose, title: SITE_COPY.routes.resources.title }),
-  atlas: Object.freeze({ eyebrow: "THE WHOLE LANDSCAPE", summary: SITE_COPY.routes.atlas.purpose, title: SITE_COPY.routes.atlas.title }),
+  atlas: Object.freeze({ eyebrow: "", summary: SITE_COPY.routes.atlas.purpose, title: SITE_COPY.routes.atlas.title }),
   library: Object.freeze({ eyebrow: "", summary: SITE_COPY.routes.library.purpose, title: SITE_COPY.routes.library.title }),
   record: Object.freeze({ eyebrow: "", summary: "Read the published text and record details.", title: "Record" }),
   compare: Object.freeze({ eyebrow: "", summary: SITE_COPY.routes.compare.purpose, title: SITE_COPY.routes.compare.title }),

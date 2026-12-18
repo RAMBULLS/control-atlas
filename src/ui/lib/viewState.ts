@@ -1,9 +1,11 @@
+import { resourceCategoryId } from "../../shared/resource-categories.mjs";
 import { normalizeResearchState } from "./atlasResearchState";
 import { normalizeJourneyId } from "./atlasJourneyIds";
 import { normalizeContextIds } from "./atlasTerritoryContext";
 
 export type AppView =
   | "home"
+  | "pulse"
   | "atlas-map"
   | "search"
   | "catalog-detail"
@@ -36,6 +38,13 @@ export type SourceLayerMode =
   | "connection"
   | "ingestion"
   | "organization";
+
+const LIBRARY_COLLECTIONS = new Set(["configuration", "controls", "frameworks", "assessment", "risk", "architecture", "threats", "references"]);
+const normalizeResourcePage = (value: unknown) => {
+  const page = Number(value);
+  return Number.isSafeInteger(page) && page > 0 ? String(page) : "1";
+};
+const libraryCollection = (value: string) => LIBRARY_COLLECTIONS.has(value) ? value : "";
 
 const SOURCE_LAYER_MODES = new Set<SourceLayerMode>([
   "all",
@@ -71,6 +80,7 @@ function sourceLayerMode(value: unknown): SourceLayerMode {
 
 export type ViewState =
   | { view: "home" }
+  | { view: "pulse"; category: string; event: string; page?: string }
   | {
       view: "atlas-map";
       atlasResearch?: string;
@@ -145,6 +155,8 @@ export type ViewState =
     }
   | {
       view: "matrix";
+      query: string;
+      referencePresence: string;
       crosswalk: CompareCrosswalk;
       source: string;
       target: string;
@@ -194,6 +206,10 @@ export type ViewState =
     }
   | {
       view: "commons";
+      page?: string;
+      selectedResources?: string;
+      compareResources?: string;
+      context?: string;
       query: string;
       lane: string;
       framework: string;
@@ -211,6 +227,11 @@ export type ViewState =
     }
   | {
       view: "commons-detail";
+      page?: string;
+      selectedResources?: string;
+      compareResources?: string;
+      context?: string;
+      category?: string;
       id: string;
       query: string;
       resourceType: string;
@@ -271,6 +292,8 @@ function atlasMapState(): Extract<ViewState, { view: "atlas-map" }> {
 function compareState(): Extract<ViewState, { view: "matrix" }> {
   return {
     view: "matrix",
+    query: "",
+    referencePresence: "all",
     crosswalk: "intent",
     source: "",
     target: "",
@@ -317,6 +340,9 @@ export function parseViewState(search: string): ViewState {
 
   if (view === "home") {
     return { view: "home" };
+  }
+  if (view === "pulse") {
+    return { view, category: params.get("category") || "", event: params.get("event") || "", page: params.get("page") || "1" };
   }
 
   if (view === "atlas-map") {
@@ -372,6 +398,9 @@ export function parseViewState(search: string): ViewState {
   }
 
   if (view === "matrix") {
+    if (!["source", "target", "items", "intent", "crosswalk", "workbench"].some(key => params.has(key))) {
+      return { ...compareState(), crosswalk: "relationships", source: "nist-800-171", target: "nist-800-53", intent: "frameworks", compareRun: "true", query, referencePresence: ["mapped", "unmapped"].includes(params.get("referencePresence") || "") ? params.get("referencePresence")! : "all" };
+    }
     const state = compareState();
     return {
       ...state,
@@ -381,6 +410,8 @@ export function parseViewState(search: string): ViewState {
       source: params.get("source") || "",
       target: params.get("target") || "",
       items: params.get("items") || "",
+      query,
+      referencePresence: ["mapped", "unmapped"].includes(params.get("referencePresence") || "") ? params.get("referencePresence")! : "all",
       relationshipType: params.get("relationshipType") || "",
       provenance: params.get("provenance") || "",
       confidence: params.get("confidence") || "",
@@ -444,7 +475,11 @@ export function parseViewState(search: string): ViewState {
       audience: "",
       accessType: "",
       resourceType: params.get("resourceType") || "",
-      category: "",
+      page: normalizeResourcePage(params.get("page")),
+      ...(params.get("selectedResources") ? { selectedResources: params.get("selectedResources")! } : {}),
+      ...(params.get("compareResources") === "true" ? { compareResources: "true" } : {}),
+      category: resourceCategoryId(params.get("category") || ""),
+      context: params.get("context") || "",
       collection: params.get("collection") || "",
       owner: params.get("owner") || "",
       costType: "",
@@ -458,6 +493,11 @@ export function parseViewState(search: string): ViewState {
     return {
       view,
       id: params.get("id") || "",
+      page: normalizeResourcePage(params.get("page")),
+      ...(params.get("selectedResources") ? { selectedResources: params.get("selectedResources")! } : {}),
+      ...(params.get("compareResources") === "true" ? { compareResources: "true" } : {}),
+      category: resourceCategoryId(params.get("category") || ""),
+      context: params.get("context") || "",
       query: params.get("q") || params.get("query") || "",
       resourceType: params.get("resourceType") || "",
       collection: params.get("collection") || "",
@@ -499,7 +539,7 @@ export function parseViewState(search: string): ViewState {
       ? params.get("sort") || "relevance"
       : "relevance",
     viewMode: params.get("view") === "map" ? "map" : "list",
-    collection: "",
+    collection: libraryCollection(params.get("collection") || ""),
     groupBy: params.get("group") === "publication" ? "publication" : undefined,
     publicationGroup: params.get("group") === "publication" ? params.get("publicationGroup") || "" : "",
     area: params.get("area") || "",
@@ -513,6 +553,11 @@ export function normalizeViewState(
 ): ViewState {
   if (view === "home") {
     return { view: "home" };
+  }
+
+  if (view === "pulse") {
+    const incoming = state as Extract<ViewState, { view: "pulse" }>;
+    return { view, category: String(incoming.category || "").slice(0, 240), event: String(incoming.event || "").slice(0, 240), page: String(Math.max(1, Math.floor(Number(incoming.page) || 1))) };
   }
 
   if (view === "atlas-map") {
@@ -575,11 +620,13 @@ export function normalizeViewState(
 
   if (view === "matrix") {
     const incoming = state as Extract<ViewState, { view: "matrix" }>;
+    if (!Object.keys(incoming).length) return { ...compareState(), crosswalk: "relationships", source: "nist-800-171", target: "nist-800-53", intent: "frameworks", compareRun: "true" };
     return {
       ...compareState(),
       ...incoming,
       view,
       crosswalk: incoming.crosswalk || (incoming as any).workbench || "intent",
+      referencePresence: ["mapped", "unmapped"].includes(incoming.referencePresence) ? incoming.referencePresence : "all",
     };
   }
 
@@ -635,7 +682,11 @@ export function normalizeViewState(
       audience: "",
       accessType: "",
       resourceType: incoming.resourceType || "",
-      category: "",
+      page: normalizeResourcePage(incoming.page),
+      ...(incoming.selectedResources ? { selectedResources: incoming.selectedResources } : {}),
+      ...(incoming.compareResources === "true" ? { compareResources: "true" } : {}),
+      category: resourceCategoryId(incoming.category || ""),
+      context: incoming.context || "",
       collection: incoming.collection || "",
       owner: incoming.owner || "",
       costType: "",
@@ -650,6 +701,11 @@ export function normalizeViewState(
     return {
       view,
       id: incoming.id || "",
+      page: normalizeResourcePage(incoming.page),
+      ...(incoming.selectedResources ? { selectedResources: incoming.selectedResources } : {}),
+      ...(incoming.compareResources === "true" ? { compareResources: "true" } : {}),
+      category: resourceCategoryId(incoming.category || ""),
+      context: incoming.context || "",
       query: incoming.query || "",
       resourceType: incoming.resourceType || "",
       collection: incoming.collection || "",
@@ -694,7 +750,7 @@ export function normalizeViewState(
     sourceClass: "",
     controlFamily: "",
     severity: "",
-    collection: "",
+    collection: libraryCollection(incoming.collection || ""),
     tags: Array.isArray(incoming.tags) ? [...new Set(incoming.tags.filter(Boolean))].sort() : [],
   };
 }
@@ -710,6 +766,11 @@ export function serializeViewState(state: ViewState): string {
 
   if (state.view === "home") {
     setIfValue(params, "view", "home");
+  } else if (state.view === "pulse") {
+    params.set("view", "pulse");
+    setIfValue(params, "category", state.category);
+    setIfValue(params, "event", state.event);
+    if (state.page && state.page !== "1") setIfValue(params, "page", state.page);
   } else if (state.view === "atlas-map") {
     params.set("view", "atlas-map");
     const research = normalizeResearchState(state);
@@ -744,6 +805,7 @@ export function serializeViewState(state: ViewState): string {
       setIfValue(params, "publicationGroup", state.publicationGroup || "");
     }
     setIfValue(params, "area", state.area);
+    setIfValue(params, "collection", state.collection);
     for (const tag of [...new Set(state.tags)].sort()) params.append("tag", tag);
   } else if (state.view === "catalog-detail") {
     params.set("view", state.view);
@@ -778,6 +840,8 @@ export function serializeViewState(state: ViewState): string {
     setIfValue(params, "relationshipSearch", state.relationshipSearch || "");
   } else if (state.view === "matrix") {
     params.set("view", state.view);
+    setIfValue(params, "q", state.query);
+    if (state.referencePresence !== "all") setIfValue(params, "referencePresence", state.referencePresence);
     setIfValue(params, "crosswalk", state.crosswalk);
     setIfValue(params, "source", state.source);
     setIfValue(params, "target", state.target);
@@ -820,6 +884,11 @@ export function serializeViewState(state: ViewState): string {
     params.set("view", state.view);
     setIfValue(params, "q", state.query);
     setIfValue(params, "resourceType", state.resourceType);
+    if (state.page && state.page !== "1") setIfValue(params, "page", normalizeResourcePage(state.page));
+    setIfValue(params, "selectedResources", state.selectedResources || "");
+    if (state.compareResources === "true") setIfValue(params, "compareResources", "true");
+    setIfValue(params, "category", state.category || "");
+    setIfValue(params, "context", state.context || "");
     setIfValue(params, "collection", state.collection);
     setIfValue(params, "owner", state.owner);
     if (state.sort && state.sort !== "relevance") setIfValue(params, "sort", state.sort);
@@ -830,6 +899,11 @@ export function serializeViewState(state: ViewState): string {
     setIfValue(params, "id", state.id);
     setIfValue(params, "q", state.query);
     setIfValue(params, "resourceType", state.resourceType);
+    if (state.page && state.page !== "1") setIfValue(params, "page", normalizeResourcePage(state.page));
+    setIfValue(params, "selectedResources", state.selectedResources || "");
+    if (state.compareResources === "true") setIfValue(params, "compareResources", "true");
+    setIfValue(params, "category", state.category || "");
+    setIfValue(params, "context", state.context || "");
     setIfValue(params, "collection", state.collection);
     setIfValue(params, "owner", state.owner);
     if (state.sort && state.sort !== "relevance") setIfValue(params, "sort", state.sort);

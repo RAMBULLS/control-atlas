@@ -59,6 +59,7 @@ test("global Search opens a unique exact ID and keeps ambiguous controls as choi
 
 test("Library publication choice survives the Map, a copied URL and Back from a record", async ({ page }) => {
   await open(page, "/#/library?q=AC-2");
+  await revealLibraryControls(page);
   const groups = page.getByRole("navigation", { name: "Group results by publication" });
   await groups.getByRole("button", { name: "Group by publication" }).click();
   await expect(groups.getByRole("button", { name: /All results/ })).toBeVisible();
@@ -70,11 +71,13 @@ test("Library publication choice survives the Map, a copied URL and Back from a 
   await page.goBack();
   await expect(page).toHaveURL(listUrl);
   await expect(record).toBeVisible();
+  await revealLibraryControls(page);
   await page.getByRole("button", { name: "Map", exact: true }).click();
   await expect(page).toHaveURL(/view=map/);
   await expect(page.locator(".workspace-result-count")).toContainText("matches mapped");
   await page.reload();
   await waitForAppReady(page);
+  await revealLibraryControls(page);
   await page.getByRole("button", { name: "List", exact: true }).click();
   await expect(page).toHaveURL(listUrl);
   await expect(groups.getByRole("button", { pressed: true, name: /^SP 800-53 Rev\. 5 [\d,]+$/ })).toHaveCount(1);
@@ -84,6 +87,7 @@ test("Library keeps the chosen publication when another filter makes the scope e
   await open(page, "/#/library?q=AC-2&kind=process-methods&group=publication&publicationGroup=nist-800-53");
   await expect(page.getByRole("heading", { name: "Nothing matches these filters." })).toBeVisible();
   await expect(page.locator("#library-results .workspace-result-row")).toHaveCount(0);
+  await revealLibraryControls(page);
   await expect(page.getByRole("navigation", { name: "Group results by publication" })
     .getByRole("button", { pressed: true, name: /^SP 800-53 Rev\. 5 0$/ })).toBeVisible();
 
@@ -191,6 +195,7 @@ test("Library: a search that is empty only because of filters says what removing
 test("Library distinguishes Area inventory totals from STIG matches while applying and clearing a filter", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await open(page, "/#/library?q=STIG");
+  await revealLibraryControls(page);
   const summary = page.locator(".workspace-result-count");
   await expect(summary).toHaveText(/^[\d,]+ matches/);
   const unfiltered = await summary.innerText();
@@ -238,7 +243,9 @@ test("Library: the Atlas matching-records handoff still shows the same populatio
   const tags = ["asset.server", "product.microsoft-windows", "program.stig"];
   const rows = page.locator("#library-results .workspace-result-row");
   const population = async () => {
+    await revealLibraryControls(page);
     const summary = page.locator(".workspace-result-count");
+    await expect(summary).toBeVisible();
     await expect(summary).toHaveText(/^[\d,]+ (?:matches|results?)\b/, { timeout: 30_000 });
     const match = (await summary.innerText()).match(/^([\d,]+) /);
     const count = Number(match[1].replace(/,/g, ""));
@@ -286,3 +293,12 @@ test("Library: the Atlas matching-records handoff still shows the same populatio
   expect(await population()).toBe(atlasPopulation);
   expect(await representativeRecords()).toEqual(baselineRecords);
 });
+
+async function revealLibraryControls(page) {
+  const controls = page.locator("details.workspace-advanced-controls");
+  await expect(controls).toBeVisible();
+  if (!(await controls.evaluate(element => element.hasAttribute("open")))) {
+    await controls.locator(":scope > summary").click();
+  }
+  await expect(controls).toHaveJSProperty("open", true);
+}

@@ -17,7 +17,7 @@ async function open(page, path) {
 test("every resource section jump preserves its route, query and browser history", async ({ page }) => {
   await open(page, "/#/resources?q=eMASS&showAll=true");
   const listingUrl = page.url();
-  await page.locator("#workspace").getByRole("link", { name: new RegExp(resourceName) }).click();
+  await page.locator('#workspace a.workspace-result-row__link[href^="#/resources/tool-mitre-emass-client?"]').click();
   await expect(page).toHaveURL(resourceRoute);
   await expect(page.getByRole("heading", { name: resourceName, exact: true })).toBeVisible();
   const detailUrl = page.url();
@@ -59,7 +59,7 @@ test("unselected Enter keeps resource-only matches and still searches records fo
   await expect(page.locator(".search-overlay").getByRole("link", { name: resourceName, exact: true })).toBeVisible();
   await search.press("Enter");
   await expect(page).toHaveURL(/#\/resources\?q=eMASS(?:&|$)/);
-  await expect(page.locator("#workspace").getByRole("link", { name: new RegExp(resourceName) })).toBeVisible();
+  await expect(page.locator('#workspace a.workspace-result-row__link[href^="#/resources/tool-mitre-emass-client?"]')).toBeVisible();
   await expect(page.locator(".search-overlay")).toHaveCount(0);
 
   await page.getByRole("button", { name: "Open search", exact: true }).click();
@@ -90,7 +90,7 @@ test("resource-only Enter resets a filtered Resources destination", async ({ pag
   await expect(page.locator(".search-overlay").getByRole("link", { name: resourceName, exact: true })).toBeVisible();
   await search.press("Enter");
   await expect(page).toHaveURL(/#\/resources\?q=eMASS&showAll=true$/);
-  await expect(page.locator("#workspace").getByRole("link", { name: new RegExp(resourceName) })).toBeVisible();
+  await expect(page.locator('#workspace a.workspace-result-row__link[href^="#/resources/tool-mitre-emass-client?"]')).toBeVisible();
   await expect(page.locator(".workspace-clear-filters")).toHaveCount(0);
   await page.goBack();
   await expect(page).toHaveURL(filteredUrl);
@@ -102,7 +102,7 @@ test("an empty Library result offers a query-preserving Resources handoff", asyn
   await expect(empty.getByRole("heading", { name: "No records found.", exact: true })).toBeVisible();
   await empty.getByRole("link", { name: "Search Resources for “eMASS”", exact: true }).click();
   await expect(page).toHaveURL(/#\/resources\?q=eMASS(?:&|$)/);
-  await expect(page.locator("#workspace").getByRole("link", { name: new RegExp(resourceName) })).toBeVisible();
+  await expect(page.locator('#workspace a.workspace-result-row__link[href^="#/resources/tool-mitre-emass-client?"]')).toBeVisible();
 });
 
 test("global search exposes both destinations and preserves explicit resource selection", async ({ page }) => {

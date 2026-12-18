@@ -1,5 +1,7 @@
+import "../../../styles/category-buttons.css";
 import {
-  IconArrowRight,
+  IconApps, IconTool, IconUsersGroup, IconWorld, IconSchool, IconDatabase, IconBooks,
+  IconArrowRight, IconExternalLink,
   IconFlag,
   IconGitCompare,
   IconList,
@@ -8,10 +10,12 @@ import {
   IconX,
 } from "@tabler/icons-react";
 import { SITE_COPY } from "../../shared/site-copy.mjs";
-import { useLayoutEffect, useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
 
 import "../../../styles/library-workspace.css";
 import "../../../styles/resources.css";
+import { eligibleContextualResources, contextualScopeLabel } from "../lib/contextualResourceRecommendations.mjs";
+import { CategoryButtons } from "../components/CategoryButtons";
 import { AppLink } from "../components/AppLink";
 import { CollectionIcon } from "../components/CollectionIcon";
 import { LibraryAtlasMap, type LibraryMapItem } from "../components/LibraryAtlasMap";
@@ -26,6 +30,7 @@ import type { CommonsCollection, CommonsResource } from "../lib/commonsTypes";
 import { resourceAccessLabel, resourceFieldLabel, resourceOriginLabel, resourceTypeLabel } from "../lib/resourceBrands.mjs";
 import { resourceSummaryPresentation } from "../lib/commonsPresentation.mjs";
 import {
+  RESOURCE_CATEGORIES, resourceCategoryFor,
   filterDirectoryResources,
   searchDirectoryResources,
   sortDirectoryResources,
@@ -39,6 +44,8 @@ const RESOURCE_MAP_LIMIT = 75;
 
 const EMPTY_STATE: CommonsState = {
   view: "commons",
+  selectedResources: "",
+  compareResources: "",
   query: "",
   lane: "all",
   framework: "",
@@ -47,6 +54,7 @@ const EMPTY_STATE: CommonsState = {
   accessType: "",
   resourceType: "",
   category: "",
+  context: "",
   collection: "",
   owner: "",
   costType: "",
@@ -54,6 +62,26 @@ const EMPTY_STATE: CommonsState = {
   showAll: "",
   viewMode: "list",
 };
+
+// Only matched inline-code delimiters are presentation syntax; source text stays intact.
+function resourcePurpose(text: string) {
+  const parts: ReactNode[] = [];
+  let offset = 0;
+  for (const match of text.matchAll(/`([^`\n]+)`/g)) {
+    parts.push(text.slice(offset, match.index));
+    parts.push(<code key={match.index}>{match[1]}</code>);
+    offset = match.index! + match[0].length;
+  }
+  parts.push(text.slice(offset));
+  return parts;
+}
+
+function resourceAccessNote(resource: CommonsResource) {
+  const text = resource.resourceType === "restricted_service" ? resource.publicAccessNotes?.trim() || "" : "";
+  const suffix = resource.id === "service-dcsa-nisp-emass" ? "; this is a government workflow, not a paid product."
+    : resource.id === "service-sprs-cyber-reports" ? "; this is not a paid product." : "";
+  return suffix && text.endsWith(suffix) ? text.slice(0, -suffix.length) + "." : text;
+}
 
 function unique(values: string[]) {
   return [...new Set(values.filter(Boolean))].sort((left, right) => left.localeCompare(right));
@@ -67,33 +95,47 @@ export function CommonsPage(props: {
   const { bundle, viewState, onNavigate } = props;
   const state = viewState.view === "commons" ? viewState : EMPTY_STATE;
   const [queryDraft, setQueryDraft] = useState(state.query);
-  const [compareMode, setCompareMode] = useState(false);
-  const [selectedResourceIds, setSelectedResourceIds] = useState<string[]>([]);
+  const effectiveSort = state.sort === "relevance" && !state.query.trim() ? "name" : state.sort;
+  const [selectionDraft, setSelectionDraft] = useState(state.selectedResources || "");
+  const compareMode = state.compareResources === "true";
+  const selectedResourceIds = selectionDraft.split(",").filter(Boolean);
   const directoryAvailable = Boolean(bundle?.commonsSearchIndex || bundle?.commonsDataset);
   const resources = (bundle?.commonsSearchIndex?.documents || bundle?.commonsDataset?.resources || []) as CommonsResource[];
   const collections = (bundle?.commonsSearchIndex?.collections || bundle?.commonsDataset?.collections || []) as CommonsCollection[];
-  const update = (patch: Partial<CommonsState>) => onNavigate("commons", { ...state, ...patch });
+  const update = (patch: Partial<CommonsState>) => {
+    const changesResults = ["query", "collection", "owner", "resourceType", "category", "context", "sort"].some((key) => key in patch);
+    onNavigate("commons", { ...state, ...patch, ...(changesResults ? { page: "1" } : {}) });
+  };
 
   useLayoutEffect(() => setQueryDraft(state.query), [state.query]);
+  useLayoutEffect(() => setSelectionDraft(state.selectedResources || ""), [state.selectedResources]);
 
   const filtered = useMemo(() => {
-    const eligible = filterDirectoryResources(resources, {
+    const scoped = state.context ? eligibleContextualResources(resources, state.context) : resources;
+    const eligible = filterDirectoryResources(scoped, {
       collection: state.collection,
       owner: state.owner,
       resourceType: state.resourceType,
+      browseCategory: state.category,
     });
-    return sortDirectoryResources(searchDirectoryResources(eligible, state.query), state.sort);
-  }, [resources, state.collection, state.owner, state.query, state.resourceType, state.sort]);
+    return sortDirectoryResources(searchDirectoryResources(eligible, state.query), effectiveSort, state.query);
+  }, [resources, state.collection, state.owner, state.query, state.resourceType, state.category, state.context, effectiveSort]);
+
+  // Preserve old page bookmarks as return context; the full directory is directly visible.
+  const page = state.page || "1";
 
   const resourceTypes = useMemo(() => unique(resources.map((resource) => resource.resourceType)), [resources]);
   const owners = useMemo(() => unique(resources.map((resource) => resource.publisher)), [resources]);
   const activeFilters = [
+    state.context && { key: "context", label: contextualScopeLabel(state.context) || "Unrecognized publication" },
+    state.category && { key: "category", label: RESOURCE_CATEGORIES.find(group => group.id === state.category)?.label || state.category },
     state.collection && { key: "collection", label: collections.find((collection) => collection.id === state.collection)?.title || state.collection },
     state.resourceType && { key: "resourceType", label: resourceTypeLabel(state.resourceType) },
     state.owner && { key: "owner", label: state.owner },
   ].filter(Boolean) as Array<{ key: keyof CommonsState; label: string }>;
-  const resultsVisible = Boolean(state.showAll || state.query.trim() || activeFilters.length);
+  const resultsVisible = true;
   const selectedResources = resources.filter((resource) => selectedResourceIds.includes(resource.id));
+  const comparisonHeading = useRef<HTMLHeadingElement>(null);
   const collectionTitles = useMemo(() => new Map(collections.map((collection) => [collection.id, collection.title])), [collections]);
   const mapItems: LibraryMapItem[] = useMemo(() => state.viewMode !== "map" ? [] : filtered.slice(0, RESOURCE_MAP_LIMIT).map((resource) => ({
     id: resource.id,
@@ -107,6 +149,8 @@ export function CommonsPage(props: {
         id: resource.id,
         query: state.query,
         resourceType: state.resourceType,
+        category: state.category, context: state.context || "", page: String(page),
+        selectedResources: state.selectedResources, compareResources: state.compareResources,
         collection: state.collection,
         owner: state.owner,
         sort: state.sort,
@@ -114,21 +158,19 @@ export function CommonsPage(props: {
         viewMode: state.viewMode,
       },
     },
-  })), [collectionTitles, filtered, state.collection, state.owner, state.query, state.resourceType, state.showAll, state.sort, state.viewMode]);
+  })), [collectionTitles, filtered, state.collection, state.owner, state.query, state.resourceType, state.category, state.context, state.showAll, state.sort, state.viewMode, page, state.selectedResources, state.compareResources]);
   const resultCountLabel = state.viewMode === "map" && filtered.length > mapItems.length
     ? `${filtered.length.toLocaleString()} results · mapping ${mapItems.length.toLocaleString()}`
     : `${filtered.length.toLocaleString()} result${filtered.length === 1 ? "" : "s"}`;
 
   const reset = () => {
     setQueryDraft("");
-    setCompareMode(false);
-    setSelectedResourceIds([]);
     update({ ...EMPTY_STATE });
   };
   const switchView = (viewMode: string) => update({ viewMode: viewMode === "map" ? "map" : "list" });
   const renderFacets = (scope: "desktop" | "mobile") => (
     <div className="workspace-facet-controls" data-facet-set="collection,type,owner">
-      {activeFilters.length ? <button className="workspace-clear-filters" onClick={() => update({ collection: "", owner: "", resourceType: "" })} type="button">Clear all filters</button> : null}
+      {activeFilters.length ? <button className="workspace-clear-filters" onClick={() => update({ context: "", category: "", collection: "", owner: "", resourceType: "" })} type="button">Clear all filters</button> : null}
       <CheckboxFacet
         label="Collection"
         onChange={(collection) => update({ collection, showAll: collection ? "true" : state.showAll })}
@@ -183,44 +225,51 @@ export function CommonsPage(props: {
               {filter.label}<IconX aria-hidden="true" size={13} />
             </button>
           ))}
-          <button className="clear-filter-link" onClick={() => update({ collection: "", owner: "", resourceType: "" })} type="button">Clear all</button>
+          <button className="clear-filter-link" onClick={() => update({ context: "", category: "", collection: "", owner: "", resourceType: "" })} type="button">Clear all</button>
         </div>
       ) : null}
-      compareControl={(
+      compareControl={!compareMode ? (
         <button
           aria-controls={compareMode ? "resource-compare-selection" : undefined}
           aria-expanded={compareMode}
           className={`resource-compare-toggle${compareMode ? " is-active" : ""}`}
           onClick={() => {
-            setCompareMode((value) => !value);
-            setSelectedResourceIds([]);
-            if (!compareMode && state.viewMode === "map") switchView("list");
+            update({ compareResources: compareMode ? "" : "true", selectedResources: "", ...(!compareMode && state.viewMode === "map" ? { viewMode: "list" } : {}) });
           }}
           type="button"
         >
           <IconGitCompare aria-hidden="true" size={17} />
-          {compareMode ? "Cancel comparison" : "Compare resources"}
+          Compare resources
         </button>
-      )}
+      ) : null}
       compareTray={compareMode ? (
         <div aria-label="Resource comparison selection" className="compare-tray" id="resource-compare-selection" role="region">
+          <button className="clear-filter-link" type="button" onClick={() => {
+            setSelectionDraft("");
+            update({ compareResources: "", selectedResources: "" });
+          }}>Cancel comparison</button>
           <div className="compare-tray__status">
             <strong role="status">{selectedResources.length} selected</strong>
-            <span className="compare-tray__hint">Select at least two resources to compare their details.</span>
+            {selectedResources.length >= 2 ? (
+              <button className="clear-filter-link" onClick={() => {
+                comparisonHeading.current?.focus();
+                comparisonHeading.current?.scrollIntoView({ block: "center" });
+              }} type="button">View comparison</button>
+            ) : (
+              <span className="compare-tray__hint">{selectedResources.length ? "Select one more resource." : "Select at least two resources to compare their details."}</span>
+            )}
           </div>
         </div>
       ) : null}
+      advancedMode="disclosure"
+      entrance={<CategoryButtons label="Resource categories" selected={state.category || (state.resourceType ? resourceCategoryFor({ resourceType: state.resourceType }) : "")} onNavigate={onNavigate}
+        items={[{ value: "", label: "All resources", view: "commons", patch: { ...state, page: "1", category: "", resourceType: "", showAll: "true" }, icon: <IconApps size={17} aria-hidden="true" /> },
+          ...RESOURCE_CATEGORIES.filter(group => resources.some(resource => resourceCategoryFor(resource) === group.id)).map(group => {
+            const Icon = ({ tool: IconTool, community_forum: IconUsersGroup, portals: IconWorld, training: IconSchool, dataset: IconDatabase, references: IconBooks } as Record<string, typeof IconTool>)[group.id];
+            return { value: group.id, label: group.label, view: "commons" as const, patch: { ...state, page: "1", category: group.id, resourceType: "", showAll: "true" }, icon: <Icon size={17} aria-hidden="true" />, id: "resource-category-" + group.id };
+          })]} />}
       facetLabel="Resource filters"
-      headerAction={(
-        <nav aria-label="Resource companions" className="resource-context-links">
-          <AppLink onNavigate={onNavigate} view="templates">
-            Browse Templates →
-          </AppLink>
-          <AppLink onNavigate={onNavigate} view="atlas-map">
-            Explore Atlas →
-          </AppLink>
-        </nav>
-      )}
+
       onClearQuery={() => {
         setQueryDraft("");
         update({ query: "", showAll: activeFilters.length ? state.showAll : "" });
@@ -243,7 +292,7 @@ export function CommonsPage(props: {
         { label: "Name", value: "name" },
         { label: "Recently checked", value: "checked" },
       ]}
-      sortValue={state.sort}
+      sortValue={effectiveSort}
       title="Resources"
       viewLabel="Resources view"
       viewOptions={[
@@ -253,6 +302,24 @@ export function CommonsPage(props: {
       viewValue={state.viewMode}
     >
       <>
+      <AppLink className="resource-sources-link" onNavigate={onNavigate} view="sources"><IconBooks aria-hidden="true" size={18} />Original sources</AppLink>
+      {compareMode && selectedResources.length >= 2 ? (
+        <section aria-labelledby="resource-comparison-heading" className="resource-comparison">
+          <h2 id="resource-comparison-heading" ref={comparisonHeading} tabIndex={-1}>Selected resources</h2>
+          <div className="resource-comparison__scroll">
+            <table>
+              <thead><tr><th scope="col">Field</th>{selectedResources.map((resource) => <th key={resource.id} scope="col">{resource.name}</th>)}</tr></thead>
+              <tbody>
+                <tr><th scope="row">Purpose</th>{selectedResources.map((resource) => <td key={resource.id}>{resource.cardPurpose || resource.summary}</td>)}</tr>
+                <tr><th scope="row">Type</th>{selectedResources.map((resource) => <td key={resource.id}>{resourceTypeLabel(resource.resourceType)}</td>)}</tr>
+                <tr><th scope="row">Owner</th>{selectedResources.map((resource) => <td key={resource.id}>{resource.publisher}</td>)}</tr>
+                {selectedResources.some((resource) => resourceAccessLabel(resource)) ? <tr><th scope="row">Access</th>{selectedResources.map((resource) => <td key={resource.id}>{resourceAccessLabel(resource)}</td>)}</tr> : null}
+                {selectedResources.some((resource) => resource.maintenanceStatus) ? <tr><th scope="row">Maintenance</th>{selectedResources.map((resource) => <td key={resource.id}>{resourceFieldLabel(resource.maintenanceStatus)}</td>)}</tr> : null}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ) : null}
       {!resultsVisible ? (
         <section aria-labelledby="resource-collections-heading" className="workspace-browse-state" data-browse-state="resources">
           <div className="workspace-browse-heading">
@@ -288,22 +355,6 @@ export function CommonsPage(props: {
         />
       ) : filtered.length ? (
         <>
-          {compareMode && selectedResources.length >= 2 ? (
-            <section aria-labelledby="resource-comparison-heading" className="resource-comparison">
-              <h2 id="resource-comparison-heading">Selected resources</h2>
-              <div className="resource-comparison__scroll">
-                <table>
-                  <thead><tr><th scope="col">Field</th>{selectedResources.map((resource) => <th key={resource.id} scope="col">{resource.name}</th>)}</tr></thead>
-                  <tbody>
-                    <tr><th scope="row">Type</th>{selectedResources.map((resource) => <td key={resource.id}>{resourceTypeLabel(resource.resourceType)}</td>)}</tr>
-                    <tr><th scope="row">Owner</th>{selectedResources.map((resource) => <td key={resource.id}>{resource.publisher}</td>)}</tr>
-                    {selectedResources.some((resource) => resourceAccessLabel(resource)) ? <tr><th scope="row">Access</th>{selectedResources.map((resource) => <td key={resource.id}>{resourceAccessLabel(resource)}</td>)}</tr> : null}
-                    {selectedResources.some((resource) => resource.maintenanceStatus) ? <tr><th scope="row">Maintenance</th>{selectedResources.map((resource) => <td key={resource.id}>{resourceFieldLabel(resource.maintenanceStatus)}</td>)}</tr> : null}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-          ) : null}
           {/* The result cards are h3, so without a heading of their own they
               hung straight off the page h1 and skipped a level for anyone
               navigating by heading. */}
@@ -311,8 +362,10 @@ export function CommonsPage(props: {
           <ul aria-labelledby="resource-results-heading" className="workspace-result-list resource-catalog-grid">
             {filtered.map((resource) => {
               const selected = selectedResourceIds.includes(resource.id);
+              const toolRegistry = (resource as any).toolRegistry;
               const summary = resourceSummaryPresentation(resource);
-              const accessNote = resource.resourceType === "restricted_service" ? resource.publicAccessNotes?.trim() : "";
+              const accessNote = resourceAccessNote(resource);
+              const registryStatus = toolRegistry?.statusLabel && /^[a-z][a-z_ ]+$/.test(toolRegistry.statusLabel) ? resourceFieldLabel(toolRegistry.statusLabel) : toolRegistry?.statusLabel;
               const accessNoteId = accessNote ? `resource-access-${resource.id}` : undefined;
               return (
                 <li key={resource.id}>
@@ -327,21 +380,35 @@ export function CommonsPage(props: {
                         <input
                           aria-label={`Select ${resource.name} for comparison`}
                           checked={selected}
-                          onChange={() => setSelectedResourceIds((ids) => selected ? ids.filter((id) => id !== resource.id) : [...ids, resource.id])}
+                          onChange={event => {
+                            const next = (event.currentTarget.checked
+                              ? [...new Set([...selectedResourceIds, resource.id])]
+                              : selectedResourceIds.filter(id => id !== resource.id)).join(",");
+                            // Native checked state must commit before the URL is parsed by the route effect.
+                            setSelectionDraft(next);
+                            update({ selectedResources: next });
+                          }}
                           type="checkbox"
                         />
                       </label>
                     ) : null}
                     <AppLink
                       aria-describedby={accessNoteId}
-                      aria-label={`Open ${resource.name}`}
+                      aria-label={`View details for ${resource.name}`}
                       className="workspace-result-row__link"
+                      id={`resource-detail-${resource.id}`}
+                      data-route-return-focus
                       onNavigate={onNavigate}
                       patch={{
                         view: "commons-detail",
                         id: resource.id,
                         query: state.query,
                         resourceType: state.resourceType,
+                        category: state.category,
+                        context: state.context || "",
+                        page: String(page),
+                        selectedResources: state.selectedResources,
+                        compareResources: state.compareResources,
                         collection: state.collection,
                         owner: state.owner,
                         sort: state.sort,
@@ -354,12 +421,11 @@ export function CommonsPage(props: {
                       <div className="workspace-result-row__content">
                         <div className="workspace-result-row__meta">
                           <span className="workspace-kind-tag">{resourceTypeLabel(resource.resourceType)}</span>
-                          <span>{resourceOriginLabel(resource.resourceLane)} · {resource.publisher}</span>
+                          <span>{toolRegistry && !resource.resourceLane ? "Publisher" : resourceOriginLabel(resource.resourceLane)} · {resource.publisher}</span>
                         </div>
                         <h3>{resource.name}</h3>
-                        <div className="resource-summary-copy resource-summary-copy--row">
-                          <span className="resource-summary-copy__label">{summary.label}</span>
-                          <p className="workspace-result-row__snippet">{summary.text}</p>
+                        <div className="resource-summary-copy resource-summary-copy--row" data-summary-origin={summary.origin} title={summary.label}>
+                          <p className="workspace-result-row__snippet">{resourcePurpose(summary.text)}</p>
                         </div>
                         {accessNote ? (
                           <div className="resource-result-access">
@@ -367,12 +433,16 @@ export function CommonsPage(props: {
                             <span>Review access details</span>
                           </div>
                         ) : null}
-                        {resourceAccessLabel(resource) || resource.maintenanceStatus ? <div className="workspace-result-row__signals">
+                        {toolRegistry || resourceAccessLabel(resource) || resource.maintenanceStatus ? <div className="workspace-result-row__signals">
+                          {registryStatus ? <span>{registryStatus}</span> : null}
                           {resourceAccessLabel(resource) ? <span>{resourceAccessLabel(resource)}</span> : null}
                           {resource.maintenanceStatus ? <span>{resourceFieldLabel(resource.maintenanceStatus)}</span> : null}
                         </div> : null}
                       </div>
                     </AppLink>
+                    {/^https?:\/\//i.test(resource.canonicalUrl || "") ? <a className="resource-open-link" aria-label={`Open ${resource.name}`} aria-describedby={accessNoteId} href={resource.canonicalUrl} target="_blank" rel="noopener noreferrer">
+                      Open<IconExternalLink aria-hidden="true" size={15} />
+                    </a> : null}
                   </article>
                 </li>
               );

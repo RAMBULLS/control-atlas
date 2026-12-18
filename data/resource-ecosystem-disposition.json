@@ -635,7 +635,7 @@
       "canonicalUrl": "https://www.govinfo.gov/app/details/USCODE-2014-title44/USCODE-2014-title44-chap35-subchapII-sec3551",
       "disposition": "rejected",
       "evidence": "https://www.govinfo.gov/app/details/USCODE-2014-title44/USCODE-2014-title44-chap35-subchapII-sec3551",
-      "actionTaken": "Authoritative publication routed to Library; Resources retains portals, tools, templates, services, and communities."
+      "actionTaken": "Not ingested as a statute reader. Library FISMA searches offer FIPS 199 and SP 800-53B as supporting material only; they do not replace the statute."
     },
     {
       "candidate": "Federal Privacy Impact Assessment (PIA) Template",
@@ -1777,6 +1777,18 @@
       "disposition": "accepted",
       "evidence": "https://zeek.org/",
       "actionTaken": "Accepted as a canonical Resource record with source, access, freshness, and collection metadata."
+    }
+  ],
+  "accessObservations": [
+    {
+      "resourceId": "portal-dod-cio-library",
+      "observedOn": "2026-12-17",
+      "outcome": "access_denied",
+      "urls": [
+        "https://dowcio.war.gov/Library/",
+        "https://dodcio.defense.gov/Library/DoD/"
+      ],
+      "note": "Both publisher Library addresses returned Access Denied (HTTP 403) during the December 17, 2026 review. Open the publisher site to check access from your network."
     }
   ],
   "accessibleResourceBoundary": {

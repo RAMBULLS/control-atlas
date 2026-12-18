@@ -1,4 +1,5 @@
 import "../../../styles/compare.css";
+import { completeCompareInventory, filterReferencePresence } from "../lib/compareInventory";
 import { comparisonPairKey, comparisonScopeAllowed } from "../../shared/compare-scope.mjs";
 import { ContentComparison } from "./ContentComparison";
 import { BaselineComparison } from "./BaselineComparison";
@@ -42,9 +43,8 @@ import { compareTaxonomyTags } from "../lib/compareTaxonomy.mjs";
 import {
   Field,
   MissionPage,
-  PageHeader,
+  MissionPageHeader,
   SelectField,
-  StepIndicator,
   stepEyebrow,
 } from "../lib/pagePrimitives";
 import type { RuntimeBundle } from "../lib/runtimeLoader";
@@ -130,6 +130,8 @@ function SearchablePublicationField(props: {
     <Field label={props.label}>
       <input
         aria-autocomplete="list"
+        aria-label={props.label}
+        aria-describedby={`${inputId}-hint`}
         autoComplete="off"
         id={inputId}
         list={listId}
@@ -162,7 +164,7 @@ function SearchablePublicationField(props: {
           <option key={option.value} value={option.label} />
         ))}
       </datalist>
-      <p className="field-hint">
+      <p className="field-hint" id={`${inputId}-hint`}>
         {props.hint ||
           `Search ${props.options.length.toLocaleString()} publications with published crosswalks.`}
       </p>
@@ -415,7 +417,7 @@ function TargetWindow({
   }, [rowPx, virtualizer]);
   const total = targets.length.toLocaleString();
   return (
-    <div className="target-window">
+    <div className="target-window" data-compact-labels={targets.every(target => !(target.to_title && target.to_title !== target.to_item_id) && !target.to_excerpt && (!target.relationship_type || target.relationship_type === "maps_to")) || undefined}>
       <span aria-hidden="true" className="target-window-sizer" ref={sizerRef} />
       <p className="target-window-caption" id={captionId}>
         All {total} targets. Scroll the list to see each one.
@@ -466,7 +468,7 @@ export function ComparePage(props: ComparePageProps) {
 
 function MappingComparePage(props: ComparePageProps) {
   const { bundle, state, onNavigate, onOpenNode, onRetry } = props;
-  const [resultQuery, setResultQuery] = useState("");
+  const resultQuery = state.query || "";
   const inlineTargetLimit = useInlineTargetLimit();
   const catalogs = bundle.runtime.getCatalogs();
   const mode: CompareModeId =
@@ -638,9 +640,12 @@ function MappingComparePage(props: ComparePageProps) {
     () => aggregateRelationshipRows(relationshipRows?.rows || []),
     [relationshipRows],
   );
+  const inventoryRows = useMemo(() => mode === "frameworks" && bundle.comparisonStatus === "ready"
+    ? completeCompareInventory(aggregatedRelationshipRows, bundle.runtime.getNodes({ catalog_id: state.source }), state.source)
+    : aggregatedRelationshipRows, [mode, bundle.comparisonStatus, bundle.runtime, aggregatedRelationshipRows, state.source]);
   const visibleAggregatedRows = useMemo(
-    () => filterCompareRows(aggregatedRelationshipRows, resultQuery),
-    [aggregatedRelationshipRows, resultQuery],
+    () => filterCompareRows(filterReferencePresence(inventoryRows, state.referencePresence), resultQuery),
+    [inventoryRows, resultQuery, state.referencePresence],
   );
   const taxonomyComparison = useMemo(
     () => compareTaxonomyTags(aggregatedRelationshipRows),
@@ -651,17 +656,6 @@ function MappingComparePage(props: ComparePageProps) {
   const pageWindow = paginateCompareRows(visibleAggregatedRows, state.page);
   const pageRows = pageWindow.rows;
 
-
-  useEffect(() => {
-    setResultQuery("");
-  }, [
-    mode,
-    state.items,
-    state.mappingSource,
-    state.relationshipType,
-    state.source,
-    state.target,
-  ]);
 
   const sourceIsValid = sourceCatalogOptions.some(
     (option) => option.value === state.source,
@@ -752,7 +746,7 @@ function MappingComparePage(props: ComparePageProps) {
       state.relationshipType ||
       mappingResolution.status === "filtered",
   );
-  const exportScope = `Exports all ${visibleMappingCount.toLocaleString()} ${visibleMappingCount === 1 ? "mapping" : "mappings"}${narrowed ? " matching your search and filters" : ""}, not just this page.`;
+  const exportScope = `Exports all ${visibleAggregatedRows.length.toLocaleString()} source requirements and ${visibleMappingCount.toLocaleString()} ${visibleMappingCount === 1 ? "mapping" : "mappings"}${narrowed ? " matching your search and filters" : ""}, not just this page.`;
   const emptyKind = compareEmptyKind({
     pairRows: pairRelationshipRows?.rows.length ?? 0,
     searching: Boolean(resultQuery.trim()),
@@ -786,6 +780,8 @@ function MappingComparePage(props: ComparePageProps) {
     );
   };
 
+  const ResultsControls = mode === "frameworks" ? "details" : "div";
+
   const singleMappingSource = mappingSourceOptions.length === 1
     ? mappingSourceOptions[0]
     : null;
@@ -794,19 +790,49 @@ function MappingComparePage(props: ComparePageProps) {
     <MissionPage
       className="compare-page flow-shell"
       data-visual-identity="staged-crosswalk-flow"
+      data-comparison-mode={mode}
       id="compare-workspace"
       maxWidth="workspace"
     >
-      <PageHeader
-        eyebrow={`PUBLISHED CROSSWALKS / ${sourceCatalogOptions.length.toLocaleString()} CONNECTED PUBLICATIONS`}
+      <MissionPageHeader
         primary
         summary={SITE_COPY.routes.compare.purpose}
         title={SITE_COPY.routes.compare.title}
       />
 
-      <CompareModeTabs mode={mode} onChange={changeMode} showOutcomes={!sourceLabel} />
+      {mode === "frameworks" ? (
+        <>
+          <div className="compare-pair-selectors">
+            <SelectField label="From" emptyLabel="Choose a framework"
+              options={sourceCatalogOptions} value={state.source}
+              onChange={(source) => {
+                const targets = publishedPairEntries.filter(([key]) => key.split("|")[0] === source)
+                  .map(([key]) => key.split("|")[1]);
+                const target = targets.includes(state.target) ? state.target : "";
+                patchCompare({ source, target, compareRun: target ? "true" : "", items: "", query: "", referencePresence: "all",
+                  mappingSource: "", relationshipType: "" });
+              }} />
+            <Button type="button" variant="secondary" disabled={!targetIsValid ||
+              !publishedPairEntries.some(([key]) => key === `${state.target}|${state.source}`)}
+              aria-label="Swap frameworks"
+              onClick={() => patchCompare({ source: state.target, target: state.source,
+                compareRun: "true", mappingSource: "", relationshipType: "", referencePresence: "all" })}>Swap</Button>
+            <SelectField label="To" emptyLabel="Choose a connected framework"
+              options={frameworkTargetOptions} value={state.target}
+              onChange={(target) => patchCompare({ target, compareRun: target ? "true" : "",
+                mappingSource: "", relationshipType: "", referencePresence: "all" })} />
+          </div>
+          <details className="compare-other-outcomes">
+            <summary>Other comparisons</summary>
+            <CompareModeTabs mode={mode} onChange={changeMode} showOutcomes={false} />
+          </details>
+        </>
+      ) : <CompareModeTabs mode={mode} onChange={changeMode} showOutcomes={false} />}
 
-      <StepIndicator currentStep={currentStep} steps={steps} />
+      {mode === "frameworks" && scopeComplete && state.compareRun !== "true" ? (
+        <Button type="button" variant="primary" disabled={!comparisonReady}
+          onClick={() => patchCompare({ compareRun: "true" })}>Compare frameworks</Button>
+      ) : null}
 
       {wrongScope ? (
         <section className="notice" role="status">
@@ -849,7 +875,7 @@ function MappingComparePage(props: ComparePageProps) {
           aria-labelledby="compare-active-step"
           className="compare-flow-task panel"
         >
-          {!showResults && currentStep === 1 ? (
+          {mode !== "frameworks" && !showResults && currentStep === 1 ? (
             <>
               <span className="label">{stepEyebrow(steps, steps[0].id)}</span>
               <h2 id="compare-active-step">
@@ -889,7 +915,7 @@ function MappingComparePage(props: ComparePageProps) {
             </>
           ) : null}
 
-          {!showResults && currentStep === 2 ? (
+          {mode !== "frameworks" && !showResults && currentStep === 2 ? (
             <>
               <span className="label">{stepEyebrow(steps, "target")}</span>
               <h2 id="compare-active-step">{mode === "implementation" ? "Choose a connected publication" : "Choose a framework to compare with"}</h2>
@@ -933,7 +959,7 @@ function MappingComparePage(props: ComparePageProps) {
                     </Button>
                     {state.relationshipType || state.mappingSource ? (
                       <Button
-                        onClick={() => patchCompare({ mappingSource: "", relationshipType: "" })}
+                        onClick={() => patchCompare({ mappingSource: "", relationshipType: "", referencePresence: "all" })}
                         type="button"
                         variant="secondary"
                       >
@@ -961,6 +987,7 @@ function MappingComparePage(props: ComparePageProps) {
 
           {showResults ? (
             <section
+              aria-label={`${sourceLabel} compared with ${targetLabel}`}
               className="compare-results-panel"
               data-control-results
               data-continuous-results
@@ -968,7 +995,6 @@ function MappingComparePage(props: ComparePageProps) {
             >
               <header className="compare-results-head">
                 <div>
-                  <span className="label">{stepEyebrow(steps, "results")}</span>
                   <h2 id="compare-active-step">
                     {sourceLabel} <span aria-hidden="true">↔</span>{" "}
                     {targetLabel}
@@ -982,12 +1008,14 @@ function MappingComparePage(props: ComparePageProps) {
               {requestedPair?.scope === "implementation" ? (
                 <p className="notice">Published component-support mappings, not framework equivalence.</p>
               ) : null}
+              <ResultsControls className={mode === "frameworks" ? "compare-secondary-controls" : undefined}>
+                {mode === "frameworks" ? <summary>Filters and exports</summary> : null}
               <div className="compare-answer">
                 <div className="compare-answer-count">
                   <p aria-live="polite" className="compare-mapping-total" role="status">
                     {resultQuery.trim()
-                      ? `${visibleMappingCount.toLocaleString()} of ${filteredMappingCount.toLocaleString()} published mappings match`
-                      : `${visibleMappingCount.toLocaleString()} published mapping${visibleMappingCount === 1 ? "" : "s"} across ${visibleAggregatedRows.length.toLocaleString()} source record${visibleAggregatedRows.length === 1 ? "" : "s"}`}
+                      ? `${visibleMappingCount.toLocaleString()} of ${filteredMappingCount.toLocaleString()} references match`
+                      : `${visibleMappingCount.toLocaleString()} references · ${visibleAggregatedRows.length.toLocaleString()} source requirements`}
                   </p>
                   {singleMappingSource ? (
                     <p className="compare-crosswalk-source">
@@ -1000,7 +1028,7 @@ function MappingComparePage(props: ComparePageProps) {
                   <span className="field-label">Export crosswalk</span>
                   <div className="actions">
                     <Button
-                      disabled={!visibleMappingCount}
+                      disabled={!visibleAggregatedRows.length}
                       onClick={() => exportRows("csv")}
                       type="button"
                       variant="secondary"
@@ -1008,7 +1036,7 @@ function MappingComparePage(props: ComparePageProps) {
                       CSV
                     </Button>
                     <Button
-                      disabled={!visibleMappingCount}
+                      disabled={!visibleAggregatedRows.length}
                       onClick={() => exportRows("xlsx")}
                       type="button"
                       variant="primary"
@@ -1024,15 +1052,18 @@ function MappingComparePage(props: ComparePageProps) {
                 <Field label="Search results by ID or title">
                   <input
                     onChange={(event) => {
-                      setResultQuery(event.target.value);
-                      if (state.page) patchCompare({ page: "" });
+                      patchCompare({ query: event.target.value, page: "" });
                     }}
                     placeholder="Search source or target IDs and titles"
                     type="search"
                     value={resultQuery}
                   />
                 </Field>
-                {relationshipTypeOptions.length > 0 ? (
+                {mode === "frameworks" ? <SelectField label="References" value={state.referencePresence || "all"}
+                  options={[{ value: "all", label: "All requirements" }, { value: "mapped", label: "With references" },
+                    { value: "unmapped", label: "Without references" }]}
+                  onChange={(referencePresence) => patchCompare({ referencePresence })} /> : null}
+                {relationshipTypeOptions.length > 1 ? (
                   <SelectField
                     emptyLabel="All connection types"
                     label="Connection type"
@@ -1094,6 +1125,7 @@ function MappingComparePage(props: ComparePageProps) {
                   </Accordion.Content>
                 </Accordion.Item>
               </Accordion.Root>
+              </ResultsControls>
 
               {visibleAggregatedRows.length ? (
                 <>
@@ -1105,7 +1137,7 @@ function MappingComparePage(props: ComparePageProps) {
                       <thead>
                         <tr>
                           <th scope="col">From</th>
-                          <th scope="col">{requestedPair?.scope === "implementation" ? "Related component or outcome" : "Maps to"}</th>
+                          <th scope="col">{requestedPair?.scope === "implementation" ? "Related component or outcome" : "Referenced requirements"}</th>
                         </tr>
                       </thead>
                       <tbody>
@@ -1119,13 +1151,20 @@ function MappingComparePage(props: ComparePageProps) {
                                 <span className="compare-record-title">{row.from_title}</span>
                               ) : null}
                             </td>
-                            <td data-label={requestedPair?.scope === "implementation" ? "Related component or outcome" : "Maps to"}>
-                              <RowTargets
+                            <td data-label={requestedPair?.scope === "implementation" ? "Related component or outcome" : "Referenced requirements"}>
+                              {row.targets?.length ? <RowTargets
                                 inlineLimit={inlineTargetLimit}
                                 onOpenNode={onOpenNode}
                                 row={row}
-                              />
-                              <LazyEvidenceDetails recordLabel={row.from_item_id} targets={row.targets} />
+                              /> : <p>No documented reference in this crosswalk.</p>}
+                              {row.targets?.length ? <p className="compare-row-source">Source: {[...new Set<string>(
+                                row.targets.flatMap((target: any) => (target.source_refs || []).map((reference: any) => {
+                                  const source = bundle.runtime.getSource(reference.source_id || reference.sourceId);
+                                  const name = reference.source_name || source?.display_name || source?.name || reference.source_id || reference.sourceId;
+                                  return name ? [name, reference.source_version, source?.lifecycle_status === "draft" ? "Draft" : null].filter(Boolean).join(" · ") : "";
+                                })).filter(Boolean),
+                              )].join("; ")}</p> : null}
+                              {row.targets?.length ? <LazyEvidenceDetails recordLabel={row.from_item_id} targets={row.targets} /> : null}
                             </td>
                           </tr>
                         ))}
@@ -1187,7 +1226,7 @@ function MappingComparePage(props: ComparePageProps) {
                     </Button>
                     {state.relationshipType || state.mappingSource ? (
                       <Button
-                        onClick={() => patchCompare({ mappingSource: "", relationshipType: "" })}
+                        onClick={() => patchCompare({ mappingSource: "", relationshipType: "", referencePresence: "all" })}
                         type="button"
                         variant="secondary"
                       >
@@ -1211,8 +1250,8 @@ function MappingComparePage(props: ComparePageProps) {
                   <Button
                     onClick={() =>
                       emptyKind === "search"
-                        ? setResultQuery("")
-                        : patchCompare({ mappingSource: "", relationshipType: "" })
+                        ? patchCompare({ query: "" })
+                        : patchCompare({ mappingSource: "", relationshipType: "", referencePresence: "all" })
                     }
                     type="button"
                     variant="secondary"
@@ -1223,21 +1262,21 @@ function MappingComparePage(props: ComparePageProps) {
               )}
 
               <p className="compare-decision-boundary" role="note">
-                A published crosswalk shows a cited relationship; it does not by itself establish equivalence or compliance.
+                A crosswalk documents references between publications. A missing reference does not establish a gap or mean a requirement is absent from the other publication.
               </p>
 
             </section>
           ) : null}
         </section>
 
-        <CompareScopeRail
+        {mode !== "frameworks" ? <CompareScopeRail
           connectedCount={targetOptions.length}
           mappingCount={0}
           mappingSourceCount={0}
           mode={mode}
           sourceLabel={sourceLabel}
           targetLabel={targetLabel}
-        />
+        /> : null}
       </section>
     </MissionPage>
   );

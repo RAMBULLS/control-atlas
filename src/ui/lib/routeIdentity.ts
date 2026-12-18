@@ -1,3 +1,5 @@
+import { LIBRARY_COLLECTIONS } from "../../shared/library-entrance.mjs";
+import { resourceCategoryId } from "../../shared/resource-categories.mjs";
 import type { AppView } from "./viewState";
 import {
   isKnownBuildDocument,
@@ -24,6 +26,7 @@ export type RouteIdentity = {
  */
 const ROUTE_IDENTITIES: Record<AppView, RouteIdentity> = {
   home: { path: "/", label: "Home", title: "Home", contextLabel: "Home", analyticsName: "home" },
+  pulse: { path: "/pulse", label: "Pulse", title: "Pulse", contextLabel: "Pulse", analyticsName: "pulse" },
   "start-here": { path: "/start", label: "Start here", title: "Start here", contextLabel: "Start here", analyticsName: "start_here" },
   "atlas-map": { path: "/atlas", label: "Atlas", title: "Atlas", contextLabel: "Atlas", analyticsName: "atlas" },
   search: { path: "/library", label: "Library", title: "Library", contextLabel: "Library", analyticsName: "library" },
@@ -41,7 +44,8 @@ const ROUTE_IDENTITIES: Record<AppView, RouteIdentity> = {
 };
 
 const SELECTED_NAV_BY_VIEW: Record<AppView, AppView | null> = {
-  home: null,
+  home: "home",
+  pulse: "pulse",
   "start-here": "atlas-map",
   "atlas-map": "atlas-map",
   // Search results are a state of Library, not a separate destination, so the
@@ -65,6 +69,7 @@ const SELECTED_NAV_BY_VIEW: Record<AppView, AppView | null> = {
 
 const RECOVERY_VIEW_BY_VIEW: Record<AppView, AppView> = {
   home: "home",
+  pulse: "pulse",
   "start-here": "atlas-map",
   "atlas-map": "atlas-map",
   search: "search",
@@ -83,6 +88,7 @@ const RECOVERY_VIEW_BY_VIEW: Record<AppView, AppView> = {
 
 export const CANONICAL_DESTINATION_VIEWS = Object.freeze([
   "home",
+  "pulse",
   "search",
   "atlas-map",
   "catalog-detail",
@@ -167,11 +173,11 @@ function translateLegacyAtlas(path: string, params: URLSearchParams): string {
   return node ? `/atlas/${routeSegment(node)}` : "/atlas";
 }
 
-const SEARCH_PARAMS = new Set(["q", "filter", "publisher", "kind", "connectedOnly", "sort", "view", "area", "tag", "group", "publicationGroup"]);
+const SEARCH_PARAMS = new Set(["collection", "q", "filter", "publisher", "kind", "connectedOnly", "sort", "view", "area", "tag", "group", "publicationGroup"]);
 const CATALOG_PARAMS = new Set(["q", "family", "edition", "benchmarkQ", "browseAll", "type", "area", "publisher", "lifecycle", "page", "fromGuide"]);
 const DETAIL_PARAMS = new Set<string>();
 const START_PARAMS = new Set(["goal", "context"]);
-const COMPARE_PARAMS = new Set([
+const COMPARE_PARAMS = new Set(["q", "referencePresence",
   "source", "target", "items", "relationshipType", "intent", "mappingSource", "compareRun", "page",
 ]);
 const COMPARE_MODES = new Set(["intent", "relationships"]);
@@ -184,7 +190,7 @@ const LEARN_PARAMS = new Set(["pattern"]);
 const BUILD_PARAMS = new Set(["templateType", "framework", "format", "environment", "baseline", "controlFamily", "category", "q"]);
 const SOURCE_PARAMS = new Set(["layer", "q", "source", "publisher", "provenance", "eligibility", "lifecycle", "access"]);
 const SOURCE_LAYERS = new Set(["all", "publication", "policy", "connection", "ingestion", "organization"]);
-const RESOURCE_PARAMS = new Set(["q", "resourceType", "collection", "owner", "sort", "showAll", "viewMode"]);
+const RESOURCE_PARAMS = new Set(["selectedResources", "compareResources", "page", "context", "category", "q", "resourceType", "collection", "owner", "sort", "showAll", "viewMode"]);
 const RETIRED_PARAMS = new Set(["q"]);
 
 function normalizedPath(input: string): { path: string; params: URLSearchParams } {
@@ -198,7 +204,19 @@ function permittedParams(params: URLSearchParams, permitted: Set<string>): { par
   const tags = new Set<string>();
   let discarded = false;
   for (const [key, value] of params) {
-    if (!permitted.has(key) || value.length > (key === "atlasPins" ? 1800 : 240)) {
+    if (!permitted.has(key) || value.length > (key === "selectedResources" && permitted === RESOURCE_PARAMS ? 18000 : key === "atlasPins" ? 1800 : 240)) {
+      discarded = true;
+      continue;
+    }
+    if (key === "compareResources" && permitted === RESOURCE_PARAMS && value !== "true") {
+      discarded = true;
+      continue;
+    }
+    if (key === "collection" && permitted === SEARCH_PARAMS && !LIBRARY_COLLECTIONS.some((group: { id: string }) => group.id === value)) {
+      discarded = true;
+      continue;
+    }
+    if (key === "category" && permitted === RESOURCE_PARAMS && !resourceCategoryId(value)) {
       discarded = true;
       continue;
     }
@@ -293,8 +311,12 @@ function resolvePublicNameAlias(path: string): string {
   return path;
 }
 
-export function canonicalizeHashLocation(input: string): CanonicalRoute {
+function canonicalizeReadableHashLocation(input: string): CanonicalRoute {
   const { path: initialPath, params: incoming } = normalizedPath(input);
+  // Validate the encoded path without replacing it. Identity parsing below still
+  // decodes each original segment exactly once, including literal percent signs.
+  const decoded = decodeURIComponent(initialPath);
+  if (decoded.includes("\u0000")) throw new URIError("Unreadable path");
   let path = resolvePublicNameAlias(initialPath);
   let params = incoming;
   let discarded = false;
@@ -430,6 +452,7 @@ export function canonicalizeHashLocation(input: string): CanonicalRoute {
   if (path === "/guides") permitted = LEARN_PARAMS;
   if (path === "/build" || /^\/build\/(?:tasks(?:\/[^/]+)?|documents(?:\/[^/]+)?)$/.test(path)) permitted = BUILD_PARAMS;
   if (path === "/sources") permitted = SOURCE_PARAMS;
+  if (path === "/pulse") permitted = new Set(["category", "event", "page"]);
   if (path === "/retired") permitted = RETIRED_PARAMS;
   if (permitted) {
     const result = permittedParams(params, permitted);
@@ -483,4 +506,16 @@ export function canonicalizeHashLocation(input: string): CanonicalRoute {
         ? "Some unsupported link settings were removed. You can continue from this page."
         : "",
   };
+}
+
+
+/** Every route decoder stays inside the public recovery boundary. */
+export function canonicalizeHashLocation(input: string): CanonicalRoute {
+  try {
+    return canonicalizeReadableHashLocation(input);
+  } catch (error) {
+    if (!(error instanceof URIError)) throw error;
+    return { canonicalPath: "/not-found", requiresReplace: true,
+      recoveryMessage: "This link contains an unreadable identifier. Search the Library or return Home." };
+  }
 }

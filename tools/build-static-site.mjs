@@ -188,6 +188,8 @@ if (reuseStagedData) {
 // is published beside the site for audit, even when staged data is reused.
 mkdirSync(join(DIST, "data/generated"), { recursive: true });
 cpSync(join(ROOT, "data/generated/pulse.json"), join(DIST, "data/generated/pulse.json"));
+cpSync(join(ROOT, "data/generated/pulse-links.json"), join(DIST, "data/generated/pulse-links.json"));
+cpSync(join(ROOT, "data/generated/resource-context"), join(DIST, "data/generated/resource-context"), { recursive: true });
 
 // Research data is requested only when a visitor opens the research view.
 // Build against the same accepted corpus even when application assets are reused.

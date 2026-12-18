@@ -184,7 +184,7 @@
     },
     {
       "path": "src/ui/App.tsx",
-      "content_sha256": "3d9ad96df262497443dd4982e1b009e9102c75c692c7c1880b3cbf99f63b2e5f",
+      "content_sha256": "6bf91fd3cef8ae9b8c95ce7fb20b3204383d1f8fcbff10d56e0d80c66d843d96",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_committed_controls_release_inert_before_deferred_heading_focus"
       ]

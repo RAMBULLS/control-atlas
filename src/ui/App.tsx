@@ -65,6 +65,7 @@ import {
 } from "../shared/navigation-events";
 import {
   focusRouteHeading,
+  getNavigationKey,
   trackRouteScroll,
   restoreSavedRouteFocus,
   restoreReadyRoutePosition,

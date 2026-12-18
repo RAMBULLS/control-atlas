@@ -77,7 +77,7 @@ test("PulseBriefingView discloses the retained history boundary even when a cate
 
 test("PulseBriefingView retains older categories and expands history through a native restorable link", () => {
   const rows = Array.from({ length: 45 }, (_, i) => ({ ...mysql, id: 'history-' + i, title: 'Posting ' + i,
-    category: i === 44 ? 'Older category' : 'Databases' }));
+    category: i === 44 ? 'Older category' : 'Databases', topic: i === 44 ? 'Guidance' : 'Databases' }));
   const first = render({}, { schema_version: '1.0', briefing: rows });
   assert.equal(first.querySelectorAll('h3').length, 40);
   assert.ok(first.querySelectorAll('nav[aria-label="Pulse categories"] a').some(link => link.textContent === 'Guidance'));

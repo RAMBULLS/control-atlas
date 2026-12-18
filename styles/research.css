@@ -585,7 +585,7 @@ body #root .orbital-context {
 #root .site-header .brand {
   min-height: 44px;
 }
-#root .global-query,
+#root .global-query:not([hidden]),
 #library-query:not(:empty) {
   display: flex;
   min-width: 0;

@@ -46,6 +46,7 @@ export function rememberHomeArea(navigationKey: number, value: string): void {
 export const routeScrollPositions = new Map<number, number>();
 export const routeReturnFocusTargets = new Map<number, { id?: string; href?: string; occurrence?: number }>();
 let lastNavigationKey = 0;
+let activeEntryKey: number | null = null;
 export function getNavigationKey(): number {
   const key = typeof window === "undefined" ? undefined : window.history.state?.caNavKey;
   return typeof key === "number" ? key : 0;
@@ -53,11 +54,13 @@ export function getNavigationKey(): number {
 
 export function nextNavigationKey(): number {
   lastNavigationKey = Math.max(lastNavigationKey, getNavigationKey()) + 1;
+  activeEntryKey = lastNavigationKey;
   return lastNavigationKey;
 }
 
 export function saveScrollPosition(): void {
   const key = getNavigationKey();
+  activeEntryKey = key;
   routeScrollPositions.set(key, window.scrollY);
   persistEntryScrollPosition();
   const active = document.activeElement;
@@ -79,8 +82,16 @@ export const routeRestoration: { key: number | null; interrupted: boolean; remov
 
 /** User input after Back wins over a late catalog or record response. */
 export function beginRouteRestoration(): void {
+  const nextKey = getNavigationKey();
+  // popstate has already selected its destination history entry, while the
+  // viewport still belongs to the outgoing page. A scroll event can be queued
+  // behind this event, so capture that entry before applying the destination.
+  if (activeEntryKey !== null && activeEntryKey !== nextKey && routeRestoration.key === null) {
+    routeScrollPositions.set(activeEntryKey, window.scrollY);
+  }
+  activeEntryKey = nextKey;
   routeRestoration.removeListeners();
-  routeRestoration.key = getNavigationKey();
+  routeRestoration.key = nextKey;
   routeRestoration.interrupted = false;
   const interrupt = (event: Event) => {
     if (!event.isTrusted) return;
@@ -98,6 +109,7 @@ export function beginRouteRestoration(): void {
 /** The app restores route entries. Native auto restoration must not race it.
  * Keep full-document reload/return positions in this entry's own history state. */
 export function connectRouteRestoration(): void {
+  activeEntryKey = getNavigationKey();
   try {
     window.history.scrollRestoration = "manual";
   } catch {

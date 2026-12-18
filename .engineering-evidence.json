@@ -394,7 +394,7 @@
     },
     {
       "path": ".github/external-methods.json",
-      "content_sha256": "50231786489804ce8b6875c3d2508ae8362528cc53c0ae6f504e10a1c49839ce",
+      "content_sha256": "198438ec33e7249b59b9d10ebea52f77b630023b444257104b993c197afe5d54",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_integration_methods_bind_the_actual_artifact_and_native_route_checks"
       ]
@@ -415,7 +415,7 @@
     },
     {
       "path": "src/ui/lib/homeDisclosure.ts",
-      "content_sha256": "359d855cc43b07117a0dda5aa46dea5ab410a41c85c59744a733e09ef267131f",
+      "content_sha256": "2c017aa2f7a2c5c1568055d2394182aa4cc326ff516de280bc5478406193d2ea",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_routes_preserve_scope_and_human_control_of_arrival"
       ]
@@ -443,7 +443,7 @@
     },
     {
       "path": "styles/research.css",
-      "content_sha256": "e899f1791939746b07760fa5d113b3fdc1ee930a6f67561e4f6e352b1fb8f328",
+      "content_sha256": "d2eaa6307775b3f49169815cd946097c9e9a476395b2acac3c354c880d1f59e9",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_shared_headers_and_browse_entrances_use_the_actual_orbital_system"
       ]

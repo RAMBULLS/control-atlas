@@ -7,12 +7,23 @@ import { parse } from 'yaml';
 import { isAllowedLicenseExpression } from '../tools/check-licenses.mjs';
 import { parseGitHubRemote } from '../tools/detection.mjs';
 
-const packageJson = JSON.parse(readFileSync('package.json', 'utf8'));
+import packageJson from '../package.json' with { type: 'json' };
 const ci = readFileSync('.github/workflows/ci.yml', 'utf8');
 const security = readFileSync('.github/workflows/security.yml', 'utf8');
 const deploy = readFileSync('.github/workflows/deploy.yml', 'utf8');
 const refreshMerge = readFileSync('.github/workflows/automerge-refresh.yml', 'utf8');
 const workflows = { ci, security, deploy, refreshMerge };
+
+test('hosted checks include publication trust and journey handoffs', () => {
+  const browser = packageJson.scripts['test:e2e:smoke'].split(' ');
+  for (const suite of ['comparison-handoffs.spec.ts', 'commons-filter-history.spec.mjs', 'atlas-journeys.spec.mjs']) {
+    assert.ok(browser.includes('tests/e2e/' + suite), suite);
+  }
+  const graph = packageJson.scripts['test:graph'].split(' ');
+  for (const suite of ['atlasTerritoryResearch', 'publicationIdentity', 'pulseDestinations']) {
+    assert.ok(graph.includes('./tests/graph/' + suite + '.test.ts'), suite);
+  }
+});
 
 test('the automation surface contains the four admitted workflows', () => {
   assert.deepEqual(

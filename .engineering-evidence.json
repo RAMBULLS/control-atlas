@@ -1,0 +1,139 @@
+{
+  "version": 1,
+  "regression": [
+    {
+      "path": "package.json",
+      "content_sha256": "ad3593f4384a8740250abf9c5b01e0f84d8904aa7190ef3973d13f43a44d1551",
+      "cases": [
+        "tests/package-scripts.test.mjs::hosted checks include publication trust and journey handoffs"
+      ]
+    },
+    {
+      "path": "src/ui/components/atlas-territory/RecordPanels.tsx",
+      "content_sha256": "bacab2659ac6d5dbb2c37e9b89aab5b09dd65dbbcd3ddf9b42457d43009cea5f",
+      "cases": [
+        "tests/e2e/comparison-handoffs.spec.ts::Record and full list distinguish cited map links from all published relationships"
+      ]
+    },
+    {
+      "path": "src/ui/components/atlas-territory/ConnectionList.tsx",
+      "content_sha256": "5fe9d6d97e17eb02b03e9c6ec056497b6ee34a6de6cde9b280640367cdc016c0",
+      "cases": [
+        "tests/e2e/comparison-handoffs.spec.ts::Record and full list distinguish cited map links from all published relationships"
+      ]
+    },
+    {
+      "path": "src/ui/lib/publicationIdentity.ts",
+      "content_sha256": "2af680a233b2ca6e340ccbc99b7abfd796d775f30483433eb009bde73a241177",
+      "cases": [
+        "tests/graph/publicationIdentity.test.ts::a retained file discloses the attempted date without changing edition or verification",
+        "tests/graph/publicationIdentity.test.ts::a newer file check explains the old publisher date without replacing it"
+      ]
+    },
+    {
+      "path": "src/ui/lib/sourceRegister.ts",
+      "content_sha256": "46073df071de741fb7b423c71e1526791484570c6825625247d37b3faa13d0fa",
+      "cases": [
+        "tests/graph/sourceRegister.test.ts::a source held for review shows a blocked state and never the operational reason"
+      ]
+    },
+    {
+      "path": "scripts/build-framework-data.mjs",
+      "content_sha256": "e46037094964093a11ea3025465f93fa6855a36df128e62c780bf21f839024b8",
+      "cases": [
+        "tests/framework-data.test.mjs::dod-zt graph build emits pillars, capabilities, and overlay crosswalk edges",
+        "tests/framework-data.test.mjs::retained file checks follow their publication and clear on a recovered build",
+        "tests/framework-data.test.mjs::dated regulation checks require the correct publication and accepted file bytes"
+      ]
+    },
+    {
+      "path": "scripts/lib/dod-zt-parents.mjs",
+      "content_sha256": "4bb34a2a48add8005b47dbf56827068718df61fb0bf75625104f49fadd92693d",
+      "cases": [
+        "tests/dod-zt-extract.test.mjs::capabilities and activities resolve to the named RA pillar regardless of document order"
+      ]
+    },
+    {
+      "path": "src/shared/home-surface-build.ts",
+      "content_sha256": "ec4390d974c7f638ef64a3781cb661ae5e85db5d8005bc3484d7f7b2e4cfd1e1",
+      "cases": [
+        "tests/graph/homeSurface.test.ts::a verified revision outranks older additions on desktop and phone"
+      ]
+    },
+    {
+      "path": "src/ui/lib/compareModeState.ts",
+      "content_sha256": "78bfbc33873b06c54437ef20cf33d5a10d8184809966b3dddd9dfe78d529b795",
+      "cases": [
+        "tests/graph/compareModeState.test.ts::Atlas uses the baseline chooser in both directions and runs real framework pairs"
+      ]
+    },
+    {
+      "path": "src/ui/components/atlas-territory/JourneyPanels.tsx",
+      "content_sha256": "a619d15588d4493cb51c83512b9a1f698bfade71b8f1d97b75c1d4d0ee469e4e",
+      "cases": [
+        "tests/e2e/comparison-handoffs.spec.ts::Journey and pinned publication links both clear incompatible framework IDs"
+      ]
+    },
+    {
+      "path": "src/ui/pages/AtlasTerritoryPage.tsx",
+      "content_sha256": "0a7e43d8dfb7a3a4e0b660b74517e7b3bc28e6c050d37065857e6bce0cf9c04c",
+      "cases": [
+        "tests/e2e/comparison-handoffs.spec.ts::Journey and pinned publication links both clear incompatible framework IDs",
+        "tests/e2e/comparison-handoffs.spec.ts::Record and full list distinguish cited map links from all published relationships"
+      ]
+    },
+    {
+      "path": "src/ui/pages/CommonsPage.tsx",
+      "content_sha256": "a59891e04198aa91113ef14c51379510715ab3ee97ce526005f2d4c5c6969183",
+      "cases": [
+        "tests/e2e/comparison-handoffs.spec.ts::A resource comparison remains reachable after filtering to no results"
+      ]
+    }
+  ],
+  "integrations": [
+    {
+      "path": "src/ui/pages/CommonsPage.tsx",
+      "content_sha256": "a59891e04198aa91113ef14c51379510715ab3ee97ce526005f2d4c5c6969183",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "The curated Resources dataset contains Viewer and SCAP summaries and the directory already has their searchable records."
+        },
+        "direct_call": {
+          "status": "unavailable",
+          "summary": "There is no external API for local comparison selection or keyboard focus."
+        },
+        "ui": {
+          "status": "ok",
+          "summary": "On production ae08cda80, selecting Viewer and SCAP displayed both entries with an incorrect request to select two. The browser cases exercise the correction."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Reuse the directory records already loaded for selection and purpose. No new external request or access."
+      }
+    },
+    {
+      "path": "package.json",
+      "content_sha256": "ad3593f4384a8740250abf9c5b01e0f84d8904aa7190ef3973d13f43a44d1551",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "The two package scripts explicitly select test files and the hosted workflow invokes those scripts."
+        },
+        "direct_call": {
+          "status": "unavailable",
+          "summary": "The existing workflow has no input to add named tests to the two standard jobs."
+        },
+        "ui": {
+          "status": "unavailable",
+          "summary": "Manual browser inspection cannot add regression coverage to future commits."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use the existing package script test lists, with no dependency or workflow permission changes."
+      }
+    }
+  ]
+}

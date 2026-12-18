@@ -19,13 +19,13 @@ Only durable direction belongs in `docs/`:
 | Governed discovery vocabulary and applicability coverage | [Taxonomy contract](TAXONOMY.md) |
 | Verification, release, and operations | [Operations](OPERATIONS.md) |
 | CI/CD workflow architecture | [CI/CD](CI_CD.md) |
-| Open work only | [Backlog](BACKLOG.md) |
+| Active epic and deferred product decisions | [Backlog](BACKLOG.md) |
 | Third-party attribution | [Third-party notices](THIRD_PARTY_NOTICES.md) |
 
 ## Lifecycle rules
 
 - Recent owner-approved direction takes precedence and must replace conflicting text rather than creating another document.
-- There is exactly one backlog: `docs/BACKLOG.md`.
+- [Backlog](BACKLOG.md) links to the active GitHub epic and preserves deferred product decisions. Maintain delivery status and evidence on the owning child issue.
 - `docs/Plan.md` may exist only while one initiative is active. Delete it in the shipping change.
 - Do not commit dated audits, research dumps, spikes, completion reports, evidence packets, handoff state, or historical status documents. Use issues, pull requests, Actions artifacts, releases, and Git history.
 - Every canonical document identifies its owner, status, last-reviewed date, and supersession rule.

@@ -1,16 +1,24 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import {
-  activateCompareMode,
-  compareConfigurationReady,
-  compareEmptyKind,
-  COMPARE_MODES,
-  getCompareCurrentStep,
-  getCompareSteps,
-  nextMissingCompareInput,
-  resolveMappingSource,
-} from "../../src/ui/lib/compareModeState";
+import { activateCompareMode, atlasComparison, compareConfigurationReady, compareEmptyKind, COMPARE_MODES, getCompareCurrentStep, getCompareSteps, nextMissingCompareInput, resolveMappingSource } from "../../src/ui/lib/compareModeState";
+
+test("Atlas uses the baseline chooser in both directions and runs real framework pairs", () => {
+  const catalog = "nist-800-53";
+  const baselines = "nist-800-53b";
+  for (const [source, target] of [[catalog, baselines], [baselines, catalog]]) {
+    const { patch } = atlasComparison(source, target);
+    assert.equal(patch.intent, "baselines");
+    assert.equal(patch.source, "");
+    assert.equal(patch.target, "");
+    assert.equal(patch.compareRun, "");
+  }
+  const { patch } = atlasComparison(catalog, "nist-800-53a");
+  assert.equal(patch.intent, "frameworks");
+  assert.equal(patch.source, catalog);
+  assert.equal(patch.target, "nist-800-53a");
+  assert.equal(patch.compareRun, "true");
+});
 import {
   buildCompareUrl,
   normalizeViewState,

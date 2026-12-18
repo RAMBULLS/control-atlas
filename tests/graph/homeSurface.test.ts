@@ -45,6 +45,16 @@ test("Home source changes come only from publications, newest change per publica
   assert.deepEqual(home.recent, { count: 2, date: "2026-01-10", dateLabel: "Jan 10" });
 });
 
+test("a verified revision outranks older additions on desktop and phone", () => {
+  const revision = event({ id: "revision", type: "records_changed", counts: { revised: 126 } });
+  const older = event({ timestamp: "2026-01-08T00:00:00.000Z", date: "2026-01-08" });
+  const home = homePulse({ events: [older, revision] });
+  assert.deepEqual(home.changes.map((line) => line.title), ["Publication A: 126 records revised"]);
+  assert.equal(home.recent?.date, revision.date);
+  assert.equal(sourceChangeLine(event({ type: "records_changed", counts: { revised: 0 } })), null);
+  assert.equal(sourceChangeLine(event({ type: "records_changed", counts: {} })), null);
+});
+
 test("Home composes each line from recorded counts and versions, never from the Pulse summary", () => {
   const added = sourceChangeLine(event({}))!;
   assert.equal(added.title, "Publication A: 2 new records");

@@ -9,12 +9,7 @@ import {
   parseOlirCsv,
   parseOlirExcel,
 } from "../tools/relationship-builders/olir-adapter.mjs";
-import {
-  buildFrameworkData,
-  cciClassificationLabel,
-  lifecycleStatus,
-  validateRecordPresentation,
-} from "../scripts/build-framework-data.mjs";
+import { attachRegulationChecks, attachRetainedRefreshes, buildFrameworkData, cciClassificationLabel, lifecycleStatus, validateRecordPresentation } from "../scripts/build-framework-data.mjs";
 import { readGeneratedCollection } from "../scripts/lib/generated-graph-artifacts.mjs";
 import { evaluateTrunkReachability } from "../scripts/hierarchy-derivation.mjs";
 import { atlasNeighborhoodShardId } from "../src/app/atlas-neighborhood.mjs";
@@ -39,6 +34,61 @@ after(() => {
     assert.deepEqual(readFileSync(sharedManifestPath), sharedManifest, "fixture rebuild must preserve the shared generated manifest");
   } finally {
     rmSync(fixtureRoot, { recursive: true, force: true });
+  }
+});
+
+test("dated regulation checks require the correct publication and accepted file bytes", () => {
+  const { sources } = generated("sources");
+  for (const id of ["isoo-cui-regulation", "dod-cmmc-rule"]) {
+    const entry = sourceRegistry.freshness.sources.find((row) => row.source_id === id);
+    const artifact = sourceRegistry.artifacts.find((file) => file.publication_source_id === id);
+    const receipt = entry.retrieval_evidence;
+    const project = (file, evidence) => {
+      const source = { last_checked: entry.last_checked };
+      attachRegulationChecks({
+        registry: { artifacts: [file], freshness: { sources: [{ ...entry, retrieval_evidence: evidence }] } },
+        byId: new Map([[id, source]]),
+      });
+      assert.equal(source.last_checked, entry.last_checked);
+      return source.metadata?.regulation_file_check;
+    };
+    assert.equal(project(artifact, null), undefined);
+    if (receipt?.scope !== "pinned_edition_retrieval" || !artifact.artifact_url.includes("/full/")) continue;
+    const expected = { edition: artifact.artifact_url.split("/full/")[1].split("/")[0], checked_on: entry.last_retrieval_checked };
+    assert.deepEqual(project(artifact, receipt), expected);
+    assert.deepEqual(sources.find((source) => source.id === id).metadata.regulation_file_check, expected);
+    assert.equal(project({ ...artifact, publication_source_id: "other" }, receipt), undefined);
+    assert.equal(project({ ...artifact, byte_length: artifact.byte_length + 1 }, receipt), undefined);
+    assert.equal(project({ ...artifact, sha256: null }, receipt), undefined);
+    assert.equal(project(artifact, { ...receipt, requests: [{ ...receipt.requests[0], http: 404 }] }), undefined);
+  }
+});
+
+test("retained file checks follow their publication and clear on a recovered build", () => {
+  const artifacts = ["one", "two"].map((id) => ({ id, publication_source_id: "pub" }));
+  const build = (quarantine) => {
+    const byId = new Map([["pub", { last_checked: "2026-12-03", metadata: { identity_kind: "publication" } }], ["other", {}]]);
+    attachRetainedRefreshes({ registry: { artifacts, quarantine }, byId });
+    assert.deepEqual(byId.get("other"), {});
+    return byId.get("pub");
+  };
+  const hold = { disposition: "retained_last_good", reason: "internal error" };
+  const current = build([
+    { ...hold, id: "one", attempted_at: "2026-12-09T22:28:56Z" },
+    { ...hold, id: "two", attempted_at: "2026-12-05T10:00:00Z" },
+    { ...hold, id: "other", disposition: "resolved" },
+  ]);
+  assert.deepEqual(current, {
+    last_checked: "2026-12-03",
+    metadata: { identity_kind: "publication", retained_refresh: { attempted_on: "2026-12-09" } },
+  });
+  assert.deepEqual(build([{ ...hold, id: "pub" }]).metadata.retained_refresh, { attempted_on: null });
+  assert.equal(build([]).metadata.retained_refresh, undefined);
+  const { sources } = generated("sources");
+  for (const file of sourceRegistry.quarantine || []) {
+    const parent = sourceRegistry.artifacts.find((artifact) => artifact.id === file.id)?.publication_source_id;
+    if (!parent || file.disposition !== "retained_last_good") continue;
+    assert.ok(sources.find((source) => source.id === parent)?.metadata?.retained_refresh);
   }
 });
 
@@ -851,6 +901,16 @@ test("dod-zt graph build emits pillars, capabilities, and overlay crosswalk edge
   assert.ok(nodeIds.has("dod-zt:CATALOG"));
   assert.ok(nodeIds.has("dod-zt:TENET-1"));
   assert.ok(nodeIds.has("dod-zt:PILLAR-1"));
+  const capabilityEdges = edges.filter((edge) =>
+    edge.relationship_type === "contains" &&
+    edge.source_node_id.startsWith("dod-zt:PILLAR-") &&
+    edge.target_node_id.startsWith("dod-zt:CAP-"));
+  const expectedPillars = ["1", "2", "4", "5", "3", "7", "6"];
+  assert.equal(new Set(capabilityEdges.map((edge) => edge.target_node_id)).size, 45);
+  for (const edge of capabilityEdges) {
+    const group = Number(edge.target_node_id.split("-").at(-2));
+    assert.equal(edge.source_node_id, `dod-zt:PILLAR-${expectedPillars[group - 1]}`, edge.target_node_id);
+  }
   assert.ok(nodeIds.has("dod-zt:CAP-1-1"));
   assert.ok(nodeIds.has("dod-zt:ACT-1-1-1"));
 

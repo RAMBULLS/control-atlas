@@ -8,7 +8,7 @@ import {
   IconX,
 } from "@tabler/icons-react";
 import { SITE_COPY } from "../../shared/site-copy.mjs";
-import { useLayoutEffect, useMemo, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 
 import "../../../styles/library-workspace.css";
 import "../../../styles/resources.css";
@@ -94,6 +94,7 @@ export function CommonsPage(props: {
   ].filter(Boolean) as Array<{ key: keyof CommonsState; label: string }>;
   const resultsVisible = Boolean(state.showAll || state.query.trim() || activeFilters.length);
   const selectedResources = resources.filter((resource) => selectedResourceIds.includes(resource.id));
+  const comparisonHeading = useRef<HTMLHeadingElement>(null);
   const collectionTitles = useMemo(() => new Map(collections.map((collection) => [collection.id, collection.title])), [collections]);
   const mapItems: LibraryMapItem[] = useMemo(() => state.viewMode !== "map" ? [] : filtered.slice(0, RESOURCE_MAP_LIMIT).map((resource) => ({
     id: resource.id,
@@ -206,7 +207,14 @@ export function CommonsPage(props: {
         <div aria-label="Resource comparison selection" className="compare-tray" id="resource-compare-selection" role="region">
           <div className="compare-tray__status">
             <strong role="status">{selectedResources.length} selected</strong>
-            <span className="compare-tray__hint">Select at least two resources to compare their details.</span>
+            {selectedResources.length >= 2 ? (
+              <button className="clear-filter-link" onClick={() => {
+                comparisonHeading.current?.focus();
+                comparisonHeading.current?.scrollIntoView({ block: "center" });
+              }} type="button">View comparison</button>
+            ) : (
+              <span className="compare-tray__hint">{selectedResources.length ? "Select one more resource." : "Select at least two resources to compare their details."}</span>
+            )}
           </div>
         </div>
       ) : null}
@@ -253,6 +261,23 @@ export function CommonsPage(props: {
       viewValue={state.viewMode}
     >
       <>
+      {compareMode && selectedResources.length >= 2 ? (
+        <section aria-labelledby="resource-comparison-heading" className="resource-comparison">
+          <h2 id="resource-comparison-heading" ref={comparisonHeading} tabIndex={-1}>Selected resources</h2>
+          <div className="resource-comparison__scroll">
+            <table>
+              <thead><tr><th scope="col">Field</th>{selectedResources.map((resource) => <th key={resource.id} scope="col">{resource.name}</th>)}</tr></thead>
+              <tbody>
+                <tr><th scope="row">Purpose</th>{selectedResources.map((resource) => <td key={resource.id}>{resource.cardPurpose || resource.summary}</td>)}</tr>
+                <tr><th scope="row">Type</th>{selectedResources.map((resource) => <td key={resource.id}>{resourceTypeLabel(resource.resourceType)}</td>)}</tr>
+                <tr><th scope="row">Owner</th>{selectedResources.map((resource) => <td key={resource.id}>{resource.publisher}</td>)}</tr>
+                {selectedResources.some((resource) => resourceAccessLabel(resource)) ? <tr><th scope="row">Access</th>{selectedResources.map((resource) => <td key={resource.id}>{resourceAccessLabel(resource)}</td>)}</tr> : null}
+                {selectedResources.some((resource) => resource.maintenanceStatus) ? <tr><th scope="row">Maintenance</th>{selectedResources.map((resource) => <td key={resource.id}>{resourceFieldLabel(resource.maintenanceStatus)}</td>)}</tr> : null}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      ) : null}
       {!resultsVisible ? (
         <section aria-labelledby="resource-collections-heading" className="workspace-browse-state" data-browse-state="resources">
           <div className="workspace-browse-heading">
@@ -288,22 +313,6 @@ export function CommonsPage(props: {
         />
       ) : filtered.length ? (
         <>
-          {compareMode && selectedResources.length >= 2 ? (
-            <section aria-labelledby="resource-comparison-heading" className="resource-comparison">
-              <h2 id="resource-comparison-heading">Selected resources</h2>
-              <div className="resource-comparison__scroll">
-                <table>
-                  <thead><tr><th scope="col">Field</th>{selectedResources.map((resource) => <th key={resource.id} scope="col">{resource.name}</th>)}</tr></thead>
-                  <tbody>
-                    <tr><th scope="row">Type</th>{selectedResources.map((resource) => <td key={resource.id}>{resourceTypeLabel(resource.resourceType)}</td>)}</tr>
-                    <tr><th scope="row">Owner</th>{selectedResources.map((resource) => <td key={resource.id}>{resource.publisher}</td>)}</tr>
-                    {selectedResources.some((resource) => resourceAccessLabel(resource)) ? <tr><th scope="row">Access</th>{selectedResources.map((resource) => <td key={resource.id}>{resourceAccessLabel(resource)}</td>)}</tr> : null}
-                    {selectedResources.some((resource) => resource.maintenanceStatus) ? <tr><th scope="row">Maintenance</th>{selectedResources.map((resource) => <td key={resource.id}>{resourceFieldLabel(resource.maintenanceStatus)}</td>)}</tr> : null}
-                  </tbody>
-                </table>
-              </div>
-            </section>
-          ) : null}
           {/* The result cards are h3, so without a heading of their own they
               hung straight off the page h1 and skipped a level for anyone
               navigating by heading. */}

@@ -1,9 +1,10 @@
 # Control Atlas Backlog
 
 - **Owner:** Product owner
-- **Status:** Canonical open work only
-- **Last reviewed:** 2026-10-20
-- **Supersession:** Add, close, or reprioritize items here; do not create another backlog or preserve completed rows.
+- **Status:** Product constraints and deferred concepts. GitHub issues own current engineering work and acceptance evidence.
+- **Active epic:** [Control Atlas product overhaul #540](https://github.com/RAMBULLS/control-atlas/issues/540). Its 18 child issues cover the journey inventory, source integrity, experience design and live acceptance.
+- **Last reviewed:** 2026-12-15 for epic ownership. The deferred entries below date from 2026-10-20.
+- **Supersession:** Check each entry against the current contract and live product before use. Keep progress on the owning issue.
 
 | ID | Open outcome | Owner | Trigger |
 | --- | --- | --- | --- |

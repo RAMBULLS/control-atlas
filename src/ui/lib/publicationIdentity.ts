@@ -254,26 +254,37 @@ export function publicationTrustFor(input: PublicationTrustInput): PublicationTr
   const review = reviewFor(input.review);
 
   const limitations: Limitation[] = [];
-  if (input.heldForReview) {
-    limitations.push({ code: "held_for_review", text: "A newer edition from the publisher is not indexed here yet. What you see is the edition Control Atlas last added." });
+  const retained = source?.metadata?.retained_refresh;
+  if (input.heldForReview || retained) {
+    const attempt = isoDay(retained?.attempted_on);
+    const when = attempt ? ` on ${formatPublicationDate(attempt)}` : "";
+    limitations.push({
+      code: "held_for_review",
+      text: `Atlas could not verify all source material${when}. You’re seeing the last accepted edition.`,
+    });
   }
   if (freshness.state !== "checked") {
     limitations.push({
       code: "no_check_recorded",
       text: dates.retrieved
-        ? `Retrieved ${formatPublicationDate(dates.retrieved)} and not re-checked against the publisher since.`
+        ? `Atlas retrieved this material on ${formatPublicationDate(dates.retrieved)}. No publisher check is recorded.`
         : "No retrieval or check date is recorded for this material.",
     });
   } else if (input.datasetCheckedThrough) {
     const window = Number.isInteger(source?.stale_after_days) ? source.stale_after_days : DEFAULT_FRESHNESS_WINDOW_DAYS;
     const age = Math.floor((Date.parse(input.datasetCheckedThrough) - Date.parse(dates.checked)) / DAY_MS);
     if (age > window) {
+      const fileCheck = source?.metadata?.regulation_file_check;
+      const edition = isoDay(fileCheck?.edition);
+      const verified = isoDay(fileCheck?.checked_on);
       limitations.push({
         code: "check_older_than_window",
         // The window decides whether this warning appears. It is not the
         // warning: a reader does not need our freshness target narrated to
         // them, only the date and what it means for them.
-        text: `Last checked against the publisher on ${formatPublicationDate(dates.checked)}. The publisher may have changed it since then.`,
+        text: edition && verified > dates.checked
+          ? `Atlas verified the ${formatPublicationDate(edition)} regulation file on ${formatPublicationDate(verified)}. The last publisher check was ${formatPublicationDate(dates.checked)}. A newer edition may exist.`
+          : `Last checked against the publisher on ${formatPublicationDate(dates.checked)}. The publisher may have changed it since then.`,
       });
     }
   }

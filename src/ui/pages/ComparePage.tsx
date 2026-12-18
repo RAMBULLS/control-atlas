@@ -415,7 +415,7 @@ function TargetWindow({
   }, [rowPx, virtualizer]);
   const total = targets.length.toLocaleString();
   return (
-    <div className="target-window">
+    <div className="target-window" data-compact-labels={targets.every(target => !(target.to_title && target.to_title !== target.to_item_id) && !target.to_excerpt && (!target.relationship_type || target.relationship_type === "maps_to")) || undefined}>
       <span aria-hidden="true" className="target-window-sizer" ref={sizerRef} />
       <p className="target-window-caption" id={captionId}>
         All {total} targets. Scroll the list to see each one.

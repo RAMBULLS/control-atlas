@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
 import { csvRows } from '../../scripts/lib/publisher-inventory.mjs';
-import { appUrl, dismissOnboarding, gotoApp, waitForAppReady } from './support.mjs';
+import { revealRecordActions, appUrl, dismissOnboarding, gotoApp, waitForAppReady } from './support.mjs';
 
 async function open(page, route) {
   await gotoApp(page, route);
@@ -35,6 +35,7 @@ test('production acceptance: RMF reaches controls, assessment and a useful workb
   await open(page, '/#/library?q=RMF');
   await monitorRecordErrors(page);
   await page.getByRole('link', { name: 'Open Select, RMF step, SP 800-37 Rev. 2', exact: true }).click();
+  await revealRecordActions(page);
   await page.getByRole('link', { name: /^(See connections|View in Atlas)$/ }).click();
   await page.getByRole('link', { name: 'Full connection list', exact: true }).click();
   await page.getByRole('link', { name: 'MODERATE — Moderate Impact Baseline', exact: true }).click();

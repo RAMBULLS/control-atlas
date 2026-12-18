@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import {
+import { revealRecordActions,
   attachPageDiagnostics,
   dismissOnboarding,
   waitForAppReady,
@@ -49,6 +49,7 @@ test("record detail leaves the shared relationship graph in Atlas", async ({ pag
 
   await expect(page.locator('[data-template="E"]')).toBeVisible();
   await expect(page.locator(".record-template .react-flow")).toHaveCount(0);
+  await revealRecordActions(page);
   await expect(page.getByRole("link", { name: "See connections", exact: true })).toBeVisible();
 });
 
@@ -57,6 +58,7 @@ test("record detail opens the same record in the new Atlas", async ({ page }) =>
   await waitForAppReady(page);
   await dismissOnboarding(page);
 
+  await revealRecordActions(page);
   await page.getByRole("link", { name: "See connections", exact: true }).click();
   await expect(page).toHaveURL(/#\/atlas/);
   await expect(page.getByRole("heading", { name: "Atlas", level: 1 })).toBeVisible();

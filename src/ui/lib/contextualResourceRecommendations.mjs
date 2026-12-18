@@ -1,3 +1,5 @@
+import { resourceTaskContext } from "../../shared/practitioner-resource-context.mjs";
+
 function textMatch(value, query) {
   return String(value || "").toLowerCase().includes(query);
 }
@@ -86,6 +88,12 @@ function qualification(resource, catalog, aliases) {
 
 /** Full eligible set shared by contextual modules and the Resources directory. */
 export function contextualResourceSet(resources, context) {
+  const task=resourceTaskContext(context);
+  if(task) return task.resources.flatMap(reference=>{
+    const resource=resources.find(entry=>entry.id===reference.id);
+    return resource ? [{resource,reason:"Selected for the existing assessment preparation task.",target:task.id,
+      relation:"reviewed task reference",provenance:"Control Atlas assessment journey",structural:false}] : [];
+  });
   const catalog = String(context || '').split(':')[0];
   const scope = scopes[catalog];
   if (!scope) return [];
@@ -105,5 +113,5 @@ export function eligibleContextualResources(resources, context) {
   return contextualResourceSet(resources, context).map(entry => entry.resource);
 }
 export function contextualScopeLabel(context) {
-  return scopes[String(context || '').split(':')[0]]?.query || '';
+  return resourceTaskContext(context)?.label || scopes[String(context || '').split(':')[0]]?.query || '';
 }

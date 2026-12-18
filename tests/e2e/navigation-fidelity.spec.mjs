@@ -266,8 +266,8 @@ test('Forward retains the reader scroll position after returning to a directory'
 
 test('Forward settles a saved targetless publication position after delayed records enlarge the page', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 300 });
-  let release;
-  const records = new Promise(resolve => { release = resolve; });
+  let release = () => {};
+  const records = new Promise(resolve => { release = () => resolve(undefined); });
   await page.route('**/data/generated/catalog-records/nist-800-53.json*', async route => {
     await records;
     await route.continue();
@@ -304,4 +304,70 @@ test('malformed document and record identifiers recover without breaking global 
     await waitForAppReady(page);
     await expect(page.getByRole('heading', { name: 'Library', exact: true, level: 1 })).toBeVisible();
   }
+});
+
+test('expanded Pulse history preserves permalink Back and Forward and respects interrupted scrolling', async ({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await gotoApp(page,'/#/pulse'); await waitForAppReady(page); await dismissOnboarding(page);
+  const earlier=page.getByRole('link',{name:'Show earlier updates',exact:true});
+  await expect(earlier).toBeVisible(); await earlier.click();
+  await expect(page).toHaveURL(/page=2/);
+  await expect.poll(()=>page.locator('.pulse-date li').count()).toBeGreaterThan(40);
+  const entry=page.locator('.pulse-date li').last();
+  const id=await entry.getAttribute('id');
+  const permalink=entry.getByRole('link',{name:/^Link to /});
+  const href=await permalink.getAttribute('href');
+  await permalink.scrollIntoViewIfNeeded();
+  const position=await page.evaluate(()=>globalThis.scrollY);
+  await permalink.click(); await waitForAppReady(page);
+  const detailUrl=page.url();
+  expect(detailUrl).toContain('event=');
+  await expect(page.locator('.pulse-date li')).toHaveCount(1);
+  await page.goBack(); await waitForAppReady(page);
+  await expect(page).toHaveURL(/page=2/);
+  const returned=page.locator(`[id="${id}"]`).getByRole('link',{name:/^Link to /});
+  await expect(returned).toHaveAttribute('href',href);
+  await expect(returned).toBeFocused();
+  await expect.poll(()=>page.evaluate(()=>globalThis.scrollY)).toBeCloseTo(position,-1);
+  await page.goForward(); await waitForAppReady(page);
+  await expect(page).toHaveURL(detailUrl);
+  await page.goBack();
+  await expect.poll(()=>page.locator(".pulse-date li").count()).toBeGreaterThan(40);
+  const beforeWheel=await page.evaluate(()=>globalThis.scrollY);
+  await page.mouse.wheel(0,beforeWheel>600?-450:600);
+  await expect.poll(()=>page.evaluate(()=>globalThis.scrollY)).not.toBe(beforeWheel);
+  await waitForAppReady(page);
+  // A real wheel movement wins over any later route-ready focus or scroll work.
+  const afterWheel=await page.evaluate(()=>new Promise(resolve=>globalThis.requestAnimationFrame(()=>globalThis.requestAnimationFrame(()=>resolve(globalThis.scrollY)))));
+  await page.evaluate(()=>new Promise(resolve=>globalThis.requestAnimationFrame(()=>globalThis.requestAnimationFrame(resolve))));
+  expect(await page.evaluate(()=>globalThis.scrollY)).toBeCloseTo(Number(afterWheel),0);
+  await expect(page).toHaveURL(/page=2/);
+});
+
+test('a native record action opened while supporting context is loading survives its arrival',async({page})=>{
+  let release=()=>{}; let held=false;
+  const released=new Promise(resolve=>{release=()=>resolve(undefined);});
+  await page.route(/\/data\/generated\/commons-search-index\.json(?:\.gz)?(?:\?|$)/,async route=>{
+    held=true; await released; await route.continue();
+  });
+  try{
+    await gotoApp(page,'/#/record/nist-800-53/AC-2');
+    const menu=page.locator('details.record-actions-menu');
+    const summary=menu.locator(':scope > summary');
+    await expect(summary).toBeVisible();
+    await expect(page.locator('#workspace')).not.toHaveAttribute('inert','');
+    await expect.poll(()=>held).toBe(true);
+    await summary.press('Enter');
+    await expect(menu).toHaveAttribute('open','');
+    await expect(summary).toBeFocused();
+    const original=await summary.elementHandle();
+    release(); await waitForAppReady(page);
+    expect(await original.evaluate(element=>element.isConnected)).toBe(true);
+    await expect(menu).toHaveAttribute('open','');
+    await expect(summary).toBeFocused();
+    await expect(menu.getByRole('link',{name:'See connections',exact:true})).toBeVisible();
+    await summary.press('Escape');
+    await expect(menu).not.toHaveAttribute('open','');
+    await expect(summary).toBeFocused();
+  }finally{release();}
 });

@@ -202,6 +202,23 @@ class SprintEntrypoints(unittest.TestCase):
         self.assertEqual(cio["canonicalUrl"], "https://dowcio.war.gov/Library/")
         self.assertEqual(cio["alternateUrls"], ["https://dodcio.defense.gov/Library/DoD/"])
 
+    def test_record_overview_stays_navigable_in_the_visible_single_column_rail(self):
+        styles = source("styles/record-detail.css")
+        self.assertRegex(styles, r"record-template-sidebar #section-overview \.record-source-facts\s*\{grid-template-columns:minmax\(0,1fr\)")
+        detail = source("src/ui/pages/ObjectDetailPage.tsx")
+        self.assertIn('id: "section-overview", label: "Overview"', detail)
+        self.assertIn('<div id="section-overview">', detail)
+        self.assertLess(detail.index('<RecordPublishedText'), detail.index('<div id="section-overview">'))
+
+    def test_reference_dispositions_preserve_the_unadmitted_statute_boundary(self):
+        registry = json.loads(source("data/resource-ecosystem-disposition.json"))
+        fisma = next(row for row in registry["candidates"] if row["candidate"] == "Federal Information Security Modernization Act (FISMA 2014)")
+        self.assertEqual(fisma["disposition"], "rejected")
+        self.assertIn("supporting material only", fisma["actionTaken"])
+        self.assertIn("Not ingested as a statute reader", fisma["actionTaken"])
+        self.assertNotIn("routed to Library", fisma["actionTaken"])
+        self.assertEqual(fisma["canonicalUrl"], fisma["evidence"])
+
     def test_withdrawn_product_announcement_keeps_dates_in_the_derived_audit(self):
         presentation = json.loads(source("data/pulse-presentation.json"))
         rows = presentation.get("features", presentation.get("entries", []))

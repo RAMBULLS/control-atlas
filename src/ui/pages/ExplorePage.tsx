@@ -667,7 +667,7 @@ export function ExplorePage(props: {
       entrance={<LibraryEntrance catalogs={directoryCatalogs.filter((catalog: any) => !state.area || areaPresentationForCatalog(catalog.id)?.id === state.area)} projection={state.area ? null : entranceProjection}
         state={state} references={referenceResources} category={state.collection} hidden={Boolean(queryDraft.trim() || state.filter || state.kind || state.publisher || state.tags.length || connectedOnly)}
         onNavigate={onNavigate} />}
-      advancedMode={(queryDraft.trim() || state.filter || state.kind || state.publisher || state.tags.length || connectedOnly || state.area) ? "visible" : "hidden"}
+      advancedMode={(compareMode || queryDraft.trim() || state.filter || state.kind || state.publisher || state.tags.length || connectedOnly || state.area) ? "visible" : "hidden"}
       facetLabel="Library filters"
       onClearQuery={() => {
         setQueryDraft("");
@@ -689,7 +689,7 @@ export function ExplorePage(props: {
       resultCountLabel={activeViewCountLabel}
       resultsId="library-results"
       searchLabel="Search by ID, title or technology"
-      searchPlaceholder={SITE_COPY.product.searchPlaceholder}
+      searchPlaceholder="ID, title or technology"
       showResultBar={(searchStarted && state.collection !== "references") || compareMode}
       sortLabel="Sort Library results"
       sortOptions={[

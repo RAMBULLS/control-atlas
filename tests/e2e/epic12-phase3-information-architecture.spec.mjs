@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { attachPageDiagnostics, clickAtlasPublication, dismissOnboarding, gotoApp, waitForAppReady, expectVisibleWithDiagnostics } from "./support.mjs";
+import { revealRecordActions, attachPageDiagnostics, clickAtlasPublication, dismissOnboarding, gotoApp, waitForAppReady, expectVisibleWithDiagnostics } from "./support.mjs";
 
 const NAV = [
   { label: "Home", path: "/", placement: "primary" },
@@ -137,6 +137,7 @@ test("Phase 3 record identity is canonical across Library, Atlas, and direct pat
   await waitForAppReady(page, { allowPartial: true });
   await expect(breadcrumb).toHaveAttribute("data-canonical-breadcrumb", canonicalBreadcrumb);
   await expect(page.locator('header.site-header nav a[aria-current="page"]')).toHaveCount(0);
+  await revealRecordActions(page);
   await expect(page.getByRole("link", { name: "See connections", exact: true })).toBeVisible();
 
   await gotoApp(page, "/#/atlas?node=nist-800-53%3AAC-2&relationshipView=map");
@@ -321,6 +322,7 @@ test("Phase 3 record actions and global footer expose the required hierarchy", a
   const actions = page.locator(".record-title-actions");
   await expect(actions.getByRole("link", { name: "View official source", exact: true })).toBeVisible();
   await actions.locator("summary", { hasText: "More actions" }).click();
+  await revealRecordActions(page);
   await expect(actions.getByRole("link", { name: "See connections", exact: true })).toBeVisible();
   await actions.getByRole("button", { name: "Copy link", exact: true }).click();
   const copied = await page.evaluate(() => globalThis.__copiedRecordUrl);

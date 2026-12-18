@@ -43,7 +43,7 @@ test("ContextualCommonsModule never promotes shared summary words or unknown con
   const data = { commonsSearchIndex: { documents: [unrelated] } };
   assert.equal(render("nist-800-53:AC-2", "control", 3, data).querySelectorAll("aside").length, 0);
   assert.equal(render("unknown-publication", "catalog").querySelectorAll("aside").length, 0);
-  assert.equal(render("nist-800-53a", "catalog").querySelectorAll("aside").length, 0);
+  assert.equal(render("nist-iot-cybersecurity", "catalog").querySelectorAll("aside").length, 0);
 });
 test("ContextualCommonsModule uses registry retrieval and access evidence without inventing checks", () => {
   const root = render("disa-stig", "stig", 40);
@@ -67,4 +67,13 @@ test("ContextualCommonsModule and directory eligibility use the exact same uncap
   const parameters = new URLSearchParams(more.getAttribute("href")!.split("?")[1]);
   assert.equal(parameters.get("context"), "disa-stig");
   assert.ok(!parameters.get("q"));
+});
+
+test("assessment procedures show task preparation help rather than an implementation claim",()=>{
+ const root=render("nist-800-53a:AC-2","control");
+ assert.match(root.querySelector("h3")!.textContent,/Assessment preparation/);
+ for(const id of ["tool-mitre-heimdall","tool-mitre-saf-cli","service-disa-acas"]) assert.ok(root.querySelector(`[data-context-resource-id="${id}"]`));
+ assert.ok(root.querySelector('a[href="#/atlas?atlasJourney=assessment"]'));
+ assert.doesNotMatch(root.textContent,/implements AC-2|verifies AC-2|Lists .*coverage/);
+ assert.equal(root.querySelectorAll("a").filter(link=>/More resources/.test(link.textContent)).length,0);
 });

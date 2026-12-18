@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import {
+import { revealRecordActions,
   attachPageDiagnostics,
   dismissOnboarding,
   gotoApp,
@@ -50,6 +50,7 @@ test("critical path: the Atlas connection list walks to a published connected re
   await expect(page).not.toHaveURL(/AC-2$/);
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   // …and back into Atlas for that record's own connections.
+  await revealRecordActions(page);
   await page.getByRole("link", { name: "See connections", exact: true }).click();
   await expect(page).toHaveURL(/#\/atlas\//);
   await expect(page.getByRole("link", { name: "Full connection list" })).toBeVisible({ timeout: 20000 });
@@ -65,6 +66,7 @@ test("critical path: Atlas selected record leaves the map for record detail", as
   await page.locator(".atl-inspector").getByRole("link", { name: "Open the full record" }).click();
   await expect(page).toHaveURL(/#\/record\/nist-800-53\/AC-2/);
   await expect(page.locator(".detail-page")).toBeVisible();
+  await revealRecordActions(page);
   await expect(page.getByRole("link", { name: "See connections", exact: true })).toBeVisible();
 });
 
@@ -159,6 +161,7 @@ test("critical path: record reading page uses a list and keeps the graph in Atla
   await openConnectionGroups(page);
   await expect(connections.locator("ul").first()).toBeVisible();
   await expect(page.locator(".record-template .react-flow")).toHaveCount(0);
+  await revealRecordActions(page);
   await expect(page.getByRole("link", { name: "See connections", exact: true })).toBeVisible();
 });
 
@@ -233,7 +236,7 @@ test("critical path: keyboard focus reaches primary nav and search", async ({
   await library.focus();
   await expect(library).toBeFocused();
   const atlas = primaryNav.getByRole("link", {
-    name: "Explore",
+    name: "Atlas",
     exact: true,
   });
   await expect(atlas).toHaveAttribute("href", "#/atlas");

@@ -40,6 +40,10 @@ export type SourceLayerMode =
   | "organization";
 
 const LIBRARY_COLLECTIONS = new Set(["configuration", "controls", "frameworks", "assessment", "risk", "architecture", "threats", "references"]);
+const normalizeResourcePage = (value: unknown) => {
+  const page = Number(value);
+  return Number.isSafeInteger(page) && page > 0 ? String(page) : "1";
+};
 const libraryCollection = (value: string) => LIBRARY_COLLECTIONS.has(value) ? value : "";
 
 const SOURCE_LAYER_MODES = new Set<SourceLayerMode>([
@@ -202,6 +206,9 @@ export type ViewState =
     }
   | {
       view: "commons";
+      page?: string;
+      selectedResources?: string;
+      compareResources?: string;
       context?: string;
       query: string;
       lane: string;
@@ -220,6 +227,9 @@ export type ViewState =
     }
   | {
       view: "commons-detail";
+      page?: string;
+      selectedResources?: string;
+      compareResources?: string;
       context?: string;
       category?: string;
       id: string;
@@ -465,6 +475,9 @@ export function parseViewState(search: string): ViewState {
       audience: "",
       accessType: "",
       resourceType: params.get("resourceType") || "",
+      page: normalizeResourcePage(params.get("page")),
+      ...(params.get("selectedResources") ? { selectedResources: params.get("selectedResources")! } : {}),
+      ...(params.get("compareResources") === "true" ? { compareResources: "true" } : {}),
       category: resourceCategoryId(params.get("category") || ""),
       context: params.get("context") || "",
       collection: params.get("collection") || "",
@@ -480,6 +493,9 @@ export function parseViewState(search: string): ViewState {
     return {
       view,
       id: params.get("id") || "",
+      page: normalizeResourcePage(params.get("page")),
+      ...(params.get("selectedResources") ? { selectedResources: params.get("selectedResources")! } : {}),
+      ...(params.get("compareResources") === "true" ? { compareResources: "true" } : {}),
       category: resourceCategoryId(params.get("category") || ""),
       context: params.get("context") || "",
       query: params.get("q") || params.get("query") || "",
@@ -666,6 +682,9 @@ export function normalizeViewState(
       audience: "",
       accessType: "",
       resourceType: incoming.resourceType || "",
+      page: normalizeResourcePage(incoming.page),
+      ...(incoming.selectedResources ? { selectedResources: incoming.selectedResources } : {}),
+      ...(incoming.compareResources === "true" ? { compareResources: "true" } : {}),
       category: resourceCategoryId(incoming.category || ""),
       context: incoming.context || "",
       collection: incoming.collection || "",
@@ -682,6 +701,9 @@ export function normalizeViewState(
     return {
       view,
       id: incoming.id || "",
+      page: normalizeResourcePage(incoming.page),
+      ...(incoming.selectedResources ? { selectedResources: incoming.selectedResources } : {}),
+      ...(incoming.compareResources === "true" ? { compareResources: "true" } : {}),
       category: resourceCategoryId(incoming.category || ""),
       context: incoming.context || "",
       query: incoming.query || "",
@@ -862,6 +884,9 @@ export function serializeViewState(state: ViewState): string {
     params.set("view", state.view);
     setIfValue(params, "q", state.query);
     setIfValue(params, "resourceType", state.resourceType);
+    if (state.page && state.page !== "1") setIfValue(params, "page", normalizeResourcePage(state.page));
+    setIfValue(params, "selectedResources", state.selectedResources || "");
+    if (state.compareResources === "true") setIfValue(params, "compareResources", "true");
     setIfValue(params, "category", state.category || "");
     setIfValue(params, "context", state.context || "");
     setIfValue(params, "collection", state.collection);
@@ -874,6 +899,9 @@ export function serializeViewState(state: ViewState): string {
     setIfValue(params, "id", state.id);
     setIfValue(params, "q", state.query);
     setIfValue(params, "resourceType", state.resourceType);
+    if (state.page && state.page !== "1") setIfValue(params, "page", normalizeResourcePage(state.page));
+    setIfValue(params, "selectedResources", state.selectedResources || "");
+    if (state.compareResources === "true") setIfValue(params, "compareResources", "true");
     setIfValue(params, "category", state.category || "");
     setIfValue(params, "context", state.context || "");
     setIfValue(params, "collection", state.collection);

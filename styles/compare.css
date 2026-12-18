@@ -411,3 +411,10 @@
 .compare-secondary-controls > summary { min-height: 44px; padding: 10px 4px; cursor: pointer; color: var(--ca-research-text); font: 500 14px/24px var(--ca-font-body); }
 .compare-secondary-controls[open] { padding-bottom: 12px; }
 .compare-row-source { margin: 8px 0 4px; font: 400 12px/1.45 var(--ca-font-body); color: var(--ca-research-text); }
+
+.target-window[data-compact-labels="true"]{--target-window-row:52px}
+.compare-table-scroll,.compare-results-table{width:100%;max-width:100%;box-sizing:border-box}
+.compare-results-table td{min-width:0;overflow-wrap:anywhere}
+.compare-results-table :is(a,strong,summary,.compare-row-source){max-width:100%;white-space:normal;overflow-wrap:anywhere}
+@media(max-width:720px){.compare-results-table,.compare-results-table tbody,.compare-results-table tr{display:block;width:100%;max-width:100%}.compare-results-table td{width:100%;box-sizing:border-box}}
+@media(max-width:359px){.compare-pair-selectors{grid-template-columns:minmax(0,1fr)}.compare-pair-selectors>button{grid-column:1;grid-row:3}.compare-pair-selectors select{width:100%}}

@@ -580,6 +580,8 @@ export function SourcesPage(props: {
     () => buildPublicationRegister(allSources, sourceCatalogs),
     [allSources, sourceCatalogs],
   );
+  const allSupportingRows = useMemo(() => buildSupportingSourceInventory(allSources, sourceCatalogs, {}, bundle.officialArtifactRegistry?.artifacts || []),
+    [allSources, sourceCatalogs, bundle.officialArtifactRegistry]);
   // The complete register is the default; publication and policy views are filters.
   const selectedPublicationRow = useMemo(() => {
     if (!state.source) return null;
@@ -638,12 +640,12 @@ export function SourcesPage(props: {
         a.localeCompare(b, undefined, { sensitivity: "base" }),
       );
     return {
-      publishers: sortedDistinct(allPublicationRows.map((r) => r.publisher.value)),
+      publishers: sortedDistinct([...allPublicationRows, ...allSupportingRows].map((r) => r.publisher.value)),
       lifecycleStatuses: sortedDistinct(
-        allPublicationRows.map((r) => r.lifecycle.value),
+        [...allPublicationRows, ...allSupportingRows].map((r) => r.lifecycle.value),
       ),
     };
-  }, [allPublicationRows]);
+  }, [allPublicationRows, allSupportingRows]);
 
   /**
    * The one publisher control. It used to sit beside a select that set the
@@ -667,7 +669,7 @@ export function SourcesPage(props: {
     return [...counts.entries()]
       .map(([value, count]) => ({ count, value }))
       .sort((left, right) => right.count - left.count || left.value.localeCompare(right.value));
-  }, [allPublicationRows]);
+  }, [allPublicationRows, allSupportingRows]);
   const publisherBands = useMemo(
     () => publisherCounts.filter((band) => band.count >= PUBLISHER_BAND_MINIMUM).slice(0, PUBLISHER_BAND_LIMIT),
     [publisherCounts],
@@ -687,8 +689,8 @@ export function SourcesPage(props: {
   const supportingRows = useMemo(
     () => buildSupportingSourceInventory(allSources, sourceCatalogs, {
       query: state.query, publisher: state.publisher, lifecycle: state.lifecycle,
-    }),
-    [allSources, sourceCatalogs, state.query, state.publisher, state.lifecycle],
+    }, bundle.officialArtifactRegistry?.artifacts || []),
+    [allSources, sourceCatalogs, state.query, state.publisher, state.lifecycle, bundle.officialArtifactRegistry],
   );
 
 
@@ -1118,10 +1120,11 @@ export function SourcesPage(props: {
           <details
             className="source-inspector-section"
             id="supporting-source-inventory"
-            open={Boolean(state.query)}
+            open={Boolean(state.query || state.publisher || state.lifecycle)}
             ref={supportingInventoryRef}
           >
             <summary>Supporting sources and files ({supportingRows.length.toLocaleString()})</summary>
+            {bundle.sourceFilesStatus === "unavailable" ? <div role="alert"><p>The linked-file registry could not load.</p><Button type="button" onClick={() => window.location.reload()}>Reload Sources</Button></div> : null}
             <Button
               onClick={() => {
                 const trigger = document.getElementById("show-supporting-sources");
@@ -1147,11 +1150,16 @@ export function SourcesPage(props: {
                             {row.displayTitle}<span className="visually-hidden"> (opens in a new tab)</span>
                           </a>
                         ) : row.displayTitle}
+                        {row.registryArtifact ? <>
+                          <p>{[row.registryArtifact.classification === "community_reference" ? "Community reference" : row.registryArtifact.classification === "unverified" ? "Unverified reference" : row.registryArtifact.classification === "schema_aligned" ? "Schema-aligned reference" : "Publisher file", row.version.value, row.format.value].filter(Boolean).join(" · ")}</p>
+                          {row.registryArtifact.publisherUrl && row.registryArtifact.publisherUrl !== row.officialLink ? <a href={row.registryArtifact.publisherUrl} rel="noopener noreferrer" target="_blank">Publisher page ↗</a> : null}
+                          {row.registryArtifact.limitations.map(note => <p key={note}>{note}</p>)}
+                        </> : null}
                       </td>
                       <td><SourceFieldText field={row.publisher} /></td>
                       <td>{row.verifiedAt.value
                         ? `${row.verifiedAt.state === "derived" ? "Retrieved" : "Checked"} ${formatSourceDate(row.verifiedAt.value)}`
-                        : <SourceFieldText field={row.verifiedAt} />}</td>
+                        : row.retrievedAt.value ? `Retrieved ${formatSourceDate(row.retrievedAt.value)}` : <SourceFieldText field={row.verifiedAt} />}</td>
                       <td>{row.lifecycle.value ? displayNameFor("lifecycle_status", row.lifecycle.value) : <SourceFieldText field={row.lifecycle} />}</td>
                     </tr>
                   ))}</tbody>

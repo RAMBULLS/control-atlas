@@ -1,3 +1,4 @@
+import { ASSESSMENT_RESOURCE_CONTEXT } from "../../shared/practitioner-resource-context.mjs";
 import { publicationsCitingPolicy, recordedBasisFor } from "./publicationIdentity";
 
 /**
@@ -222,11 +223,7 @@ export const JOURNEYS: readonly Journey[] = Object.freeze([
     tasks: ["prepare-security-assessment", "run-stig-assessment", "create-update-poam"],
     templates: ["assessment_planning_worksheet", "evidence_expectation_matrix", "poam_starter"],
     collections: [{ id: "implementation-assessment-tools", label: "Implementation and assessment tools" }],
-    resources: [
-      { id: "tool-mitre-heimdall", label: "Heimdall Visualizer" },
-      { id: "tool-mitre-saf-cli", label: "MITRE SAF CLI" },
-      { id: "service-disa-acas", label: "DISA Assured Compliance Assessment Solution (ACAS)" },
-    ],
+    resources: ASSESSMENT_RESOURCE_CONTEXT.resources,
     sources: [],
     extraPolicy: [],
   },

@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { IconApps, IconDatabase, IconDeviceMobile, IconDeviceDesktop, IconCode, IconNetwork, IconFileText, IconCompass } from "@tabler/icons-react";
+import { IconLink, IconApps, IconDatabase, IconDeviceMobile, IconDeviceDesktop, IconCode, IconNetwork, IconFileText, IconCompass } from "@tabler/icons-react";
 import { SITE_COPY } from "../../shared/site-copy.mjs";
 import { restoreSavedRouteFocus } from "../lib/routeOrientation";
 import { CategoryButtons } from "../components/CategoryButtons";
@@ -126,7 +126,7 @@ export function PulseBriefingView({ state, onNavigate, data, failed, onRetry }: 
                   onNavigate={onNavigate}
                   view="pulse"
                   patch={{ event: event.id }}
-                  aria-label={`Link to ${event.title}`}>Permalink</AppLink>
+                  aria-label={`Link to ${event.title}`}><IconLink aria-hidden="true" size={17} /></AppLink>
               </div>
             </li>)}</ul>
           </section>)}</div>}

@@ -52,7 +52,7 @@ test("PulseBriefingView event permalinks retain the exact selected news subject"
   const root = render({ event: mysql.id }, { schema_version: "1.0", briefing: news });
   assert.equal(root.querySelectorAll('h3').length, 1);
   assert.equal(root.querySelector('h3')!.textContent, mysql.title);
-  const permalink = root.querySelectorAll('a').find(node => node.textContent === "Permalink")!;
+  const permalink = root.querySelectorAll('a').find(node => node.getAttribute("aria-label") === "Link to " + mysql.title)!;
   assert.equal(new URLSearchParams(permalink.getAttribute('href')!.split('?')[1]).get('event'), mysql.id);
   const missing = render({ event: "unknown" }, { schema_version: "1.0", briefing: news });
   assert.equal(missing.querySelectorAll('h3').length, 0);

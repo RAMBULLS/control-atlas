@@ -1,7 +1,7 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-import { attachPageDiagnostics, dismissOnboarding, waitForAppReady } from "./support.mjs";
+import { revealRecordActions, attachPageDiagnostics, dismissOnboarding, waitForAppReady } from "./support.mjs";
 
 async function assertNoBlockingViolations(page, contextLabel) {
   const results = await new AxeBuilder({ page })
@@ -25,6 +25,7 @@ async function openRecord(page, route) {
 }
 
 async function openActionsMenu(page) {
+  await waitForAppReady(page, {allowPartial:true});
   await expect(page.locator('[data-template="E"]')).toHaveAttribute("data-record-context-ready", "true");
   const disclosure = page.locator(".record-actions-menu");
   await expect(disclosure).toBeVisible();
@@ -88,7 +89,7 @@ test("AC-2 offers one route to its connections, item comparison and template han
   const record = page.locator('[data-template="E"]');
   const originalUrl = page.url();
   for (const { label, route, submenu } of [
-    { label: "See connections", route: /#\/atlas/, submenu: false },
+    { label: "See connections", route: /#\/atlas/, submenu: true },
     { label: "Compare this record", route: /#\/compare(?:\/relationships)?\?.*(source=nist-800-53.*items=AC-2|items=AC-2.*source=nist-800-53)/, submenu: true },
   ]) {
     if (submenu) await openActionsMenu(page);
@@ -159,6 +160,7 @@ test("a long selection is capped with a way to see the rest in Atlas", async ({ 
   const section = page.locator('[data-record-section="selection"]');
   expect(await section.locator("li a").count()).toBeLessThanOrEqual(25);
   await expect(section.getByText(/^\d+ more in Atlas$/)).toBeVisible();
+  await revealRecordActions(page);
   const atlas = page.getByRole("link", { name: "See connections", exact: true });
   await expect(atlas).toHaveCount(1);
   const baselineUrl = page.url();

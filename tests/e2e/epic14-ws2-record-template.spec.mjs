@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { attachPageDiagnostics, dismissOnboarding, OFFICIAL_SOURCE_ACTION, waitForAppReady } from "./support.mjs";
+import { revealRecordActions, attachPageDiagnostics, dismissOnboarding, OFFICIAL_SOURCE_ACTION, waitForAppReady } from "./support.mjs";
 
 async function openRecord(page, route) {
   attachPageDiagnostics(page);
@@ -220,6 +220,7 @@ test("WS2 keeps governed related-record samples human-readable and bounded at ev
     await expect(link).toContainText("Appgate Headless Client");
     await expect(link).toContainText("Product component · NIST Zero Trust");
     await expect(related).not.toContainText(stableId);
+    await revealRecordActions(page);
     await expect(page.getByRole("link", { name: "See connections", exact: true })).toBeVisible();
     expect(
       await page.evaluate(
@@ -246,6 +247,7 @@ test("WS2 CCI records expose publisher references and a bounded first set of con
   await expect(connected.locator(".relationship-meta").first()).toContainText("Published connection");
   await expect(connected.locator(".relationship-citation").first()).toContainText("Source");
   await expect(connected.locator("details.relationship-source-evidence")).toHaveCount(12);
+  await revealRecordActions(page);
   await expect(page.getByRole("link", { name: "See connections", exact: true })).toBeVisible();
 });
 

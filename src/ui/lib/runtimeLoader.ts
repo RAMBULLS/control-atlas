@@ -201,6 +201,7 @@ export type CatalogPublishedGroup = {
 export type RuntimeBundle = {
   runtime: ReturnType<typeof createFederalGraphRuntime>;
   recordContextReady?: boolean;
+  sourceFilesStatus?: "ready" | "unavailable";
   templateRegistry: TemplateRegistry;
   atlasSpine?: AtlasSpine;
   catalogSummaries?: Array<Record<string, any>>;
@@ -356,6 +357,7 @@ export type RuntimeArtifactPlan = {
   catalogId: string;
   commons: boolean;
   commonsDirectory?: boolean;
+  officialFiles?: boolean;
   fullGraph: boolean;
   librarySearch: boolean;
   recordNodeId: string;
@@ -424,6 +426,7 @@ export function runtimeArtifactPlan(
       Boolean(options.searchOverlayOpen),
     commonsDirectory: ["commons", "catalog-detail", "library-detail"].includes(state.view) && !options.searchOverlayOpen,
     fullGraph,
+    officialFiles: state.view === "sources",
     templateDataset,
     librarySearch:
       state.view === "search" ||
@@ -489,6 +492,7 @@ export async function preloadRuntimeArtifacts(state: ViewState) {
       return loadRecordSources(String(record?.center_node.source_id || publication?.source_id || ""), bootstrap, record);
     }));
   }
+  if (plan.officialFiles && !plan.registries) add("./data/official-artifact-registry.json");
   if (plan.registries) {
     add("./data/template-registry.json");
     add("./data/official-artifact-registry.json");
@@ -1265,8 +1269,9 @@ async function loadRouteScopedPhase(
     plan.registries || (plan.librarySearch && plan.commons)
       ? optionalArtifact<TemplateRegistry>("./data/template-registry.json", { templates: [] })
       : Promise.resolve({ templates: [] }),
-    plan.registries
-      ? optionalArtifact<OfficialArtifactRegistry>("./data/official-artifact-registry.json", { artifacts: [] })
+    plan.officialFiles
+      ? optionalArtifact<OfficialArtifactRegistry | null>("./data/official-artifact-registry.json", null)
+      : plan.registries ? optionalArtifact<OfficialArtifactRegistry>("./data/official-artifact-registry.json", { artifacts: [] })
       : Promise.resolve({ artifacts: [] }),
     plan.registries
       ? optionalArtifact<ComplianceWorkflowRegistry>("./data/compliance-workflows.json", { workflows: [] })
@@ -1350,7 +1355,7 @@ async function loadRouteScopedPhase(
   });
   const templateRegistry = templateRegistryRaw as TemplateRegistry;
   const officialArtifactRegistry =
-    officialArtifactRegistryRaw as OfficialArtifactRegistry;
+    (officialArtifactRegistryRaw || { artifacts: [] }) as OfficialArtifactRegistry;
   const complianceWorkflowRegistry =
     complianceWorkflowRegistryRaw as ComplianceWorkflowRegistry;
   const complianceToolRegistry =
@@ -1363,6 +1368,7 @@ async function loadRouteScopedPhase(
       runtime,
       templateRegistry,
       officialArtifactRegistry,
+      sourceFilesStatus: plan.officialFiles ? officialArtifactRegistryRaw && Array.isArray((officialArtifactRegistryRaw as OfficialArtifactRegistry).artifacts) ? "ready" : "unavailable" : undefined,
       complianceWorkflowRegistry,
       complianceToolRegistry,
       fedrampTransitionIndex,

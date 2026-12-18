@@ -47,8 +47,11 @@ export function orbitalRouteContext(state: ViewState, entityName = ""): RouteCon
           patch: {
             query: state.query,
             resourceType: state.resourceType,
-            category: state.category || "",
-            context: state.context || "",
+            ...(state.category ? { category: state.category } : {}),
+            ...(state.context ? { context: state.context } : {}),
+            ...(state.page && state.page !== "1" ? { page: state.page } : {}),
+            ...(state.selectedResources ? { selectedResources: state.selectedResources } : {}),
+            ...(state.compareResources === "true" ? { compareResources: "true" } : {}),
             collection: state.collection,
             owner: state.owner,
             sort: state.sort,

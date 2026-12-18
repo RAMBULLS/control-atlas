@@ -635,7 +635,7 @@
       "canonicalUrl": "https://www.govinfo.gov/app/details/USCODE-2014-title44/USCODE-2014-title44-chap35-subchapII-sec3551",
       "disposition": "rejected",
       "evidence": "https://www.govinfo.gov/app/details/USCODE-2014-title44/USCODE-2014-title44-chap35-subchapII-sec3551",
-      "actionTaken": "Authoritative publication routed to Library; Resources retains portals, tools, templates, services, and communities."
+      "actionTaken": "Not ingested as a statute reader. Library FISMA searches offer FIPS 199 and SP 800-53B as supporting material only; they do not replace the statute."
     },
     {
       "candidate": "Federal Privacy Impact Assessment (PIA) Template",

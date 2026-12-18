@@ -1,11 +1,49 @@
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { digest } from './compact-reference.mjs';
 import { restoreDisaMapCitations } from './disa-map-citations.mjs';
 import { normalizeProfileToken } from '../../src/shared/entity-profiles.mjs';
 import { resolveRedundantPublisherReference, rejectInvalidPublisherIdentifier } from '../../tools/importers/reference-dispositions.mjs';
 
 const key = (from, to, type) => JSON.stringify([from, to, normalizeProfileToken(type)]);
 const normalizeControl = (id) => String(id).replace(/^([A-Z]{2,3})-0*(\d+)(?:\(0*(\d+)\)|\.0*(\d+))?$/, (_, family, base, a, b) => `${family}-${base}${a || b ? `.${a || b}` : ''}`);
+
+const LEGACY_SUPPORTING_MAPS = [
+  ['800-53-to-800-37.json', 'map-800-53-to-800-37'],
+  ['800-53-to-fisma.json', 'map-800-53-to-fisma'],
+  ['csf-to-cpg.json', 'csf-to-cpg'],
+];
+const legacyMapFiles = new Set(LEGACY_SUPPORTING_MAPS.map(([file]) => file));
+
+/** Retained files are evidence inventory, never additional Compare connections. */
+export function supportingReferenceInventory(root, canonicalMaps = []) {
+  const snapshots = []; const errors = []; const paths = new Set();
+  const canonicalPaths = canonicalMaps.map(([file]) => `maps/${file}`);
+  const add = (path, kind, expectedSourceId) => {
+    if (!existsSync(join(root, path))) return;
+    if (paths.has(path)) { errors.push(`${path}: duplicate supporting file identity`); return; }
+    paths.add(path);
+    if (canonicalPaths.includes(path)) errors.push(`${path}: supporting file cannot be admitted as a canonical Compare collection`);
+    const bytes = readFileSync(join(root, path));
+    const document = JSON.parse(bytes.toString('utf8'));
+    const sourceId = document.source_key || document.id || null;
+    if (expectedSourceId && sourceId !== expectedSourceId) errors.push(`${path}: supporting source identity must be ${expectedSourceId}`);
+    snapshots.push({ path, source_id: sourceId,
+      retained_rows: document.relationships?.length ?? document.records?.length ?? null,
+      byte_length: bytes.length, sha256: digest(bytes), kind, compare_eligible: false, connection_ids: [],
+      disposition: kind === 'legacy_map'
+        ? 'Retained legacy seed map; supporting content only, excluded from current Compare and canonical MAPS. Its original assertions are not validated equivalences and receive no Atlas connection IDs.'
+        : 'Supporting OLIR retrieval snapshot; not an additional canonical connection collection. No Atlas connection IDs are assigned by this snapshot.' });
+  };
+  for (const path of new Set(canonicalPaths)) {
+    if (canonicalPaths.filter((candidate) => candidate === path).length > 1) errors.push(`${path}: duplicate canonical map accounting`);
+  }
+  if (existsSync(join(root, 'maps/olir'))) for (const file of readdirSync(join(root, 'maps/olir')).filter((file) => file.endsWith('.json')).sort()) {
+    add(`maps/olir/${file}`, 'olir_snapshot');
+  }
+  for (const [file, sourceId] of LEGACY_SUPPORTING_MAPS) add(`maps/${file}`, 'legacy_map', sourceId);
+  return { snapshots, errors };
+}
 
 /** Reconcile retained source assertions to native graph endpoints, predicates and citations. */
 export function reconcileReferenceRelationships(root, graph, contracts) {
@@ -68,6 +106,7 @@ export function reconcileReferenceRelationships(root, graph, contracts) {
     return direct;
   };
   for (const [file, sourceCatalog, targetCatalog, defaultSourceId] of contracts.maps) {
+    if (legacyMapFiles.has(file) || file.startsWith('olir/')) continue; // Supporting inventory cannot create graph connections.
     if (!existsSync(join(root, 'maps', file))) continue;
     const document = restoreDisaMapCitations(read(`maps/${file}`), (relative) => readFileSync(join(root, relative)));
     for (const [index, relationship] of (document.relationships || []).entries()) {
@@ -106,12 +145,9 @@ export function reconcileReferenceRelationships(root, graph, contracts) {
       else state.represented_rows += 1;
     }
   }
-  const retainedSnapshots = existsSync(join(root, 'maps/olir')) ? readdirSync(join(root, 'maps/olir')).filter((file) => file.endsWith('.json')).sort().map((file) => {
-    const document = read(`maps/olir/${file}`);
-    return { path: `maps/olir/${file}`, source_id: document.source_key || document.id || null,
-      retained_rows: document.relationships?.length ?? document.records?.length ?? null,
-      disposition: 'Supporting OLIR retrieval snapshot; not an additional canonical connection collection. No Atlas connection IDs are assigned by this snapshot.' };
-  }) : [];
+  const supporting = supportingReferenceInventory(root, contracts.maps);
+  const retainedSnapshots = supporting.snapshots;
+  errors.push(...supporting.errors);
   const iotPath = 'data/curated/nist-structured-catalogs/iot-requirements.json';
   const iotSummary = { source_assertions: 0, represented_assertions: 0, rejected_assertions: 0, unresolved_assertions: 0 };
   if (existsSync(join(root, iotPath))) {

@@ -247,11 +247,13 @@ test("finding cleanup trims repetition without removing tags, source facts, or t
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("V-205646");
     await expect(page.locator(".record-official-name")).toHaveText("Windows Server 2019 domain controller PKI certificates must be issued by the DOD PKI or an approved External Certificate Authority (ECA).");
     const crumbs = (await page.locator("[data-canonical-breadcrumb]").innerText()).split(" › ");
-    expect(crumbs).toHaveLength(4);
+    expect(crumbs).toHaveLength(3);
+    expect((await page.locator("[data-canonical-breadcrumb]").getAttribute("data-canonical-breadcrumb")).split(" › ")).toHaveLength(4);
     expect(crumbs[0]).toBe("Implementation");
     expect(crumbs[1]).toBe("DISA");
     expect(crumbs[2]).toMatch(/Windows Server 2019.*STIG/);
-    expect(crumbs[3]).toBe("V-205646");
+    await expect(page.locator("[data-canonical-breadcrumb] [aria-current=page]")).toHaveText("V-205646");
+    await expect(page.locator("[data-canonical-breadcrumb] [aria-current=page]")).toHaveClass(/visually-hidden/);
     await expect(page.locator(".record-discovery-tag__label")).toHaveText([
       "DISA", "STIG", "Microsoft", "Microsoft Windows", "Server", "Operating system",
     ]);

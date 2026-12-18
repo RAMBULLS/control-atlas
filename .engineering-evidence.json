@@ -3,7 +3,7 @@
   "regression": [
     {
       "path": "package.json",
-      "content_sha256": "f0358e78a8c8b7defefa6a1f065558b3736efa6fc1aef03ec1b1dc802a1a5f83",
+      "content_sha256": "a6a159ccd3cda05578ec3f1b4abc58e2949edf56dad92730155e8540b7738249",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_running_suites_include_actual_rendering_and_source_contracts"
       ]
@@ -32,9 +32,9 @@
     },
     {
       "path": "src/ui/lib/sourceRegister.ts",
-      "content_sha256": "46073df071de741fb7b423c71e1526791484570c6825625247d37b3faa13d0fa",
+      "content_sha256": "d979522971e120583fdb90e8049cf37323dcbca4996f999a2a8699c17cfb58b9",
       "cases": [
-        "tests/graph/sourceRegister.test.ts::a source held for review shows a blocked state and never the operational reason"
+        "tests/graph/sourceRegister.test.ts::supporting files join registry identity and URL without verification or duplicate publication claims"
       ]
     },
     {
@@ -69,9 +69,9 @@
     },
     {
       "path": "src/ui/components/atlas-territory/JourneyPanels.tsx",
-      "content_sha256": "a619d15588d4493cb51c83512b9a1f698bfade71b8f1d97b75c1d4d0ee469e4e",
+      "content_sha256": "deb5a9bc4670556453bbdf0d4e6c3e907b50c33aa9a6fbf4feb5cad60a1700ed",
       "cases": [
-        "tests/e2e/comparison-handoffs.spec.ts::Journey and pinned publication links both clear incompatible framework IDs"
+        "tests/graph/destinationRendering.test.ts::JourneyPanels assessment handoff opens the exact reviewed resource scope"
       ]
     },
     {
@@ -83,9 +83,9 @@
     },
     {
       "path": "src/ui/pages/CommonsPage.tsx",
-      "content_sha256": "7c0907ae426767d001b9d94806ad4f1edf314562696d378848f3cd2b5117bcbf",
+      "content_sha256": "1fc40ec84abf8fa94b0eed6c6745810b9f8117c0234372889335212a436a6262",
       "cases": [
-        "tests/graph/destinationRendering.test.ts::CommonsPage renders historical tool membership with a native scoped detail destination"
+        "tests/graph/resourcesPaginationRendering.test.ts::Resources bounds each list page while every merged resource remains reachable through URL pagination"
       ]
     },
     {
@@ -195,14 +195,14 @@
     },
     {
       "path": "src/ui/components/LibraryEntrance.tsx",
-      "content_sha256": "40486608cea06e4c1e9e5a953ad2954742a38ad44f3c02313e6d09da23bc35ae",
+      "content_sha256": "6609fd232c904e283ce8559132c72d5981f0211c54dab28a0bf887ef24de590d",
       "cases": [
         "tests/graph/destinationRendering.test.ts::LibraryEntrance renders grouped publications and truthful direct destinations without a browser canvas"
       ]
     },
     {
       "path": "src/ui/components/OrbitalContextBar.tsx",
-      "content_sha256": "2c0ca18c0c1c546c4abf90ce5c6e6f11a5f2add8162ec78c34e6f1c17796c8ff",
+      "content_sha256": "247f8f63ae1605263137e3a05f42af497be3deecc5111efca7dc0cfc5b610e2a",
       "cases": [
         "tests/graph/routeIdentity.test.ts::Pulse orientation is editorial and does not invent a focused subject"
       ]
@@ -265,7 +265,7 @@
     },
     {
       "path": "src/ui/lib/routeIdentity.ts",
-      "content_sha256": "2d66596406727f34b6e1217c4d88a2b00805f28370b15d1cce1c1f106263f2ad",
+      "content_sha256": "36d83ed9209b0843c2529216296e4d5612e1e7fb682255d5f1d959f731481ded",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_routes_preserve_scope_and_human_control_of_arrival"
       ]
@@ -279,14 +279,14 @@
     },
     {
       "path": "src/ui/lib/runtimeLoader.ts",
-      "content_sha256": "da28c9128b876bbc1cdc65a870604e408da1734278a647c43579ab216b9ebb7e",
+      "content_sha256": "cc5dea0ee361e00e7cf3c67d27f628cc01cbc599a60dfb353447e05b28a8da46",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_comparison_requires_validated_inventory_and_keeps_unmapped_records"
       ]
     },
     {
       "path": "src/ui/lib/viewState.ts",
-      "content_sha256": "df0a21be9b02c8cef9c32e8895d1683e70b7bdd30202c3a75e95cf848cbe94d7",
+      "content_sha256": "576f84c64a0aa573d1e9ff83b97a4007fd6b6d3fc32b0d7706b2182a576c7439",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_routes_preserve_scope_and_human_control_of_arrival"
       ]
@@ -300,14 +300,14 @@
     },
     {
       "path": "src/ui/pages/ComparePage.tsx",
-      "content_sha256": "f85ff3771c221832d2d8f21ae7e9e300b8a400700bf7acc96081b1edecd31dc6",
+      "content_sha256": "1d26d61ab02c08be7c80f75b2aae6496bdcf4e936c753fe3ffa6b89a6aa762a6",
       "cases": [
         "tests/graph/destinationRendering.test.ts::ComparePage renders supported default-pair controls without reporting false zeros while data loads"
       ]
     },
     {
       "path": "src/ui/pages/ExplorePage.tsx",
-      "content_sha256": "70e2e780ce7a1e9dd3e1672eb06434072ca453bf1b0449b40a77fa1fe5310b0c",
+      "content_sha256": "03a8eebdf8e0d05e2d4d89a2fcc80686078dbb31495fff842994e2642b27e6c5",
       "cases": [
         "tests/graph/destinationRendering.test.ts::ExplorePage renders a direct complete publication directory and one page search"
       ]
@@ -321,16 +321,16 @@
     },
     {
       "path": "src/ui/pages/PulsePage.tsx",
-      "content_sha256": "4bddf44ca06b28e21e72a2ec1febc445d129e9a6c113f49978fb0264e1d7947c",
+      "content_sha256": "df184ad261e1bdc43303104586da159e0d7ef2171cfe26dca0022e900f5a8f36",
       "cases": [
         "tests/graph/pulseRendering.test.ts::PulseBriefingView renders actual publisher posting dates and useful links without processing counts"
       ]
     },
     {
       "path": "src/ui/pages/SourcesPage.tsx",
-      "content_sha256": "6e054de38c452e72d9eae0a68ef24d032851862da15b4e97157715d38263bb6b",
+      "content_sha256": "d47e16d59fe3e52426e6b686c391b3e8beb66b0d70c0791ae5b01095fb2b2f4e",
       "cases": [
-        "tests/graph/destinationRendering.test.ts::SourcesPage renders the actual SP 800-53 publication identity in its register"
+        "tests/graph/destinationRendering.test.ts::SourcesPage search exposes missing recorded files without promoting them to publications"
       ]
     },
     {
@@ -342,7 +342,7 @@
     },
     {
       "path": "styles/compare.css",
-      "content_sha256": "7b87eb21dcaffd573b32c3ef6f084d8f9a66fa72266c7fce72a22a6da896d6ad",
+      "content_sha256": "1121af3b825388e83a42b9a1a09ad55ddda0a3437adce730d94e204ca775a85b",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_styles_keep_shared_targets_and_orbital_type_without_white_reading_panels"
       ]
@@ -356,7 +356,7 @@
     },
     {
       "path": "styles/library-entrance.css",
-      "content_sha256": "93f5cb8950f4c66fbe965d67550aeb6fc58a18d2067520d2081bc863790e905f",
+      "content_sha256": "80d979aeca1e16e19fcbb6e4e018f6c347d163d3d2b82d6428e69f02799a4031",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_styles_keep_shared_targets_and_orbital_type_without_white_reading_panels"
       ]
@@ -391,7 +391,7 @@
     },
     {
       "path": ".github/external-methods.json",
-      "content_sha256": "43ce6735489cd6ee09f4c40e9e369593885a02b5c93c07d4b9f67a18028fb087",
+      "content_sha256": "fa3003fa597db979eb0b0f16d63ae45084605e593489ff85af683c0610453994",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_integration_methods_bind_the_actual_artifact_and_native_route_checks"
       ]
@@ -433,7 +433,7 @@
     },
     {
       "path": "styles/library-workspace.css",
-      "content_sha256": "5d971b13b657ebb50ff7c6dd74c2133c4b192ecf448606bed15aef3dc3c25103",
+      "content_sha256": "86bf76ab3c979c2246d07f8356836566c26d91da63059a4c42b50385b4178099",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_shared_headers_and_browse_entrances_use_the_actual_orbital_system"
       ]
@@ -460,13 +460,6 @@
       ]
     },
     {
-      "path": "data/commons-resource-dataset.json",
-      "content_sha256": "e109d35cdab877698f8dfe73b3c4282fc0082393ae2dedef2b906dfb8fe1a19b",
-      "cases": [
-        "tests/test_sprint_entrypoints.py::test_cio_library_access_warning_does_not_claim_retirement_or_a_new_verification"
-      ]
-    },
-    {
       "path": "src/ui/components/CanonicalBreadcrumb.tsx",
       "content_sha256": "14c8bcb610c3eb7cfb3bc2b1f588ec096ec31d003d766cea82b97cb7ea56e632",
       "cases": [
@@ -475,14 +468,14 @@
     },
     {
       "path": "src/ui/components/ContextualCommonsModule.tsx",
-      "content_sha256": "c4b7f5b6bbe05f243f571c251af01f022d591a9ae26ce66a4d247c908de4d971",
+      "content_sha256": "0b20a5f4b734b46dbd9c1cee13b14e7e94a53833560ff59a5d65a11ed4760c36",
       "cases": [
         "tests/graph/contextualCommonsRendering.test.ts::ContextualCommonsModule and directory eligibility use the exact same uncapped set"
       ]
     },
     {
       "path": "src/ui/lib/contextualResourceRecommendations.mjs",
-      "content_sha256": "fc610241cdd0cd9378a1f12c17fd25d021d8dc95a80bbb00767d4b194f7c5d36",
+      "content_sha256": "a3ea827afd74c8a56e6fc688b4ed60ac5fb83a7b601e899525cf27e6edf63cf7",
       "cases": [
         "tests/contextual-resource-eligibility.test.mjs::contextual eligibility is the complete directory set, not the module rendering cap"
       ]
@@ -496,23 +489,51 @@
     },
     {
       "path": "src/ui/pages/ObjectDetailPage.tsx",
-      "content_sha256": "d629633ea3e41ec00b037b4b3a07b014b65b41c95ba9c9af2383f0d267bbda90",
+      "content_sha256": "62071e23426b05cbcb8406064ec06f4b7ec99742e95b4487f91edc6a400df4d4",
       "cases": [
         "tests/graph/destinationRendering.test.ts::ObjectDetailPage puts technical source text before facts and supplies exact-context resources"
       ]
     },
     {
       "path": "data/resource-ecosystem-disposition.json",
-      "content_sha256": "822b1c65ec1b712164d0d2bdf968658a69b069463b9785526251ebf35658374c",
+      "content_sha256": "8e08a16bc764f688ce547ed26307db7afa12a2cb22637556835cfec2973aa0c3",
       "cases": [
-        "tests/test_sprint_entrypoints.py::test_cio_library_access_warning_does_not_claim_retirement_or_a_new_verification"
+        "tests/test_sprint_entrypoints.py::test_reference_dispositions_preserve_the_unadmitted_statute_boundary"
+      ]
+    },
+    {
+      "path": "scripts/lib/reference-reconciliation.mjs",
+      "content_sha256": "3f20be23033e6160297f47e093503c7ff2c4ffdf7c4ff1062ba5bf3d51359bba",
+      "cases": [
+        "tests/reference-export.test.mjs::legacy map inventory retains exact file identities, rows, bytes and digests without Compare eligibility"
+      ]
+    },
+    {
+      "path": "src/shared/practitioner-resource-context.mjs",
+      "content_sha256": "c2e8c73b9fc4c9a2b727ee8170bfbfb4159f735b869ae227345e7026b370b7af",
+      "cases": [
+        "tests/contextual-resource-eligibility.test.mjs::assessment context uses the existing task references without claiming procedure applicability"
+      ]
+    },
+    {
+      "path": "src/ui/lib/atlasJourneys.ts",
+      "content_sha256": "4b00c2e7736e014b3c79c9be4b5171e132e11b311d01ca281a5389d4f5e49609",
+      "cases": [
+        "tests/graph/atlasJourneys.test.ts::assessment resources share one reviewed task association across Atlas and contextual help"
+      ]
+    },
+    {
+      "path": "styles/record-detail.css",
+      "content_sha256": "246dade2f059a559679f03a5bcfa33eaccd8e380c2040c25aa5c65b1ea73c494",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_record_overview_stays_navigable_in_the_visible_single_column_rail"
       ]
     }
   ],
   "integrations": [
     {
       "path": "src/ui/pages/CommonsPage.tsx",
-      "content_sha256": "7c0907ae426767d001b9d94806ad4f1edf314562696d378848f3cd2b5117bcbf",
+      "content_sha256": "1fc40ec84abf8fa94b0eed6c6745810b9f8117c0234372889335212a436a6262",
       "comparison": {
         "direct_read": {
           "status": "ok",
@@ -534,7 +555,7 @@
     },
     {
       "path": "package.json",
-      "content_sha256": "f0358e78a8c8b7defefa6a1f065558b3736efa6fc1aef03ec1b1dc802a1a5f83",
+      "content_sha256": "a6a159ccd3cda05578ec3f1b4abc58e2949edf56dad92730155e8540b7738249",
       "comparison": {
         "direct_read": {
           "status": "ok",
@@ -578,7 +599,7 @@
     },
     {
       "path": "src/ui/lib/runtimeLoader.ts",
-      "content_sha256": "da28c9128b876bbc1cdc65a870604e408da1734278a647c43579ab216b9ebb7e",
+      "content_sha256": "cc5dea0ee361e00e7cf3c67d27f628cc01cbc599a60dfb353447e05b28a8da46",
       "comparison": {
         "direct_read": {
           "status": "ok",
@@ -622,7 +643,7 @@
     },
     {
       "path": "src/ui/pages/PulsePage.tsx",
-      "content_sha256": "4bddf44ca06b28e21e72a2ec1febc445d129e9a6c113f49978fb0264e1d7947c",
+      "content_sha256": "df184ad261e1bdc43303104586da159e0d7ef2171cfe26dca0022e900f5a8f36",
       "comparison": {
         "direct_read": {
           "status": "ok",
@@ -643,30 +664,8 @@
       }
     },
     {
-      "path": "data/commons-resource-dataset.json",
-      "content_sha256": "e109d35cdab877698f8dfe73b3c4282fc0082393ae2dedef2b906dfb8fe1a19b",
-      "comparison": {
-        "direct_read": {
-          "status": "ok",
-          "summary": "Read the current repository inputs and the existing route/producer contract for data/commons-resource-dataset.json. The chosen mechanism uses the same admitted local data and native route APIs. This is source inspection, not a claim that candidate runtime verification passed."
-        },
-        "direct_call": {
-          "status": "not_run",
-          "summary": "The named component, source and browser cases are wired into the existing GitHub-hosted checks; candidate execution is pending."
-        },
-        "ui": {
-          "status": "not_run",
-          "summary": "The candidate built-in browser walkthrough follows its hosted build. Prior production or prototype screenshots are not proof of this candidate."
-        }
-      },
-      "choice": {
-        "method": "direct_read",
-        "reason": "Reuse the existing pipeline and route mechanism. No new external service, ingestion job, data authority or permission is introduced."
-      }
-    },
-    {
       "path": "src/ui/pages/ObjectDetailPage.tsx",
-      "content_sha256": "d629633ea3e41ec00b037b4b3a07b014b65b41c95ba9c9af2383f0d267bbda90",
+      "content_sha256": "62071e23426b05cbcb8406064ec06f4b7ec99742e95b4487f91edc6a400df4d4",
       "comparison": {
         "direct_read": {
           "status": "ok",
@@ -688,7 +687,7 @@
     },
     {
       "path": "data/resource-ecosystem-disposition.json",
-      "content_sha256": "822b1c65ec1b712164d0d2bdf968658a69b069463b9785526251ebf35658374c",
+      "content_sha256": "8e08a16bc764f688ce547ed26307db7afa12a2cb22637556835cfec2973aa0c3",
       "comparison": {
         "direct_read": {
           "status": "ok",

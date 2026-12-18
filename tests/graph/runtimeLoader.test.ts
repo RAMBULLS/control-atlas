@@ -1053,3 +1053,10 @@ test("contextual resource loading is bounded to a publication or record rather t
     assert.equal(plan.fullGraph,false);
   }
 });
+
+test("Sources loads the existing linked-file registry without unrelated workflow registries",()=>{
+ const plan=runtimeArtifactPlan(normalizeViewState('sources'));
+ assert.equal(plan.officialFiles,true); assert.equal(plan.registries,false);
+ assert.equal(plan.commons,false); assert.equal(plan.fullGraph,false);
+ assert.equal(runtimeArtifactPlan(normalizeViewState('home')).officialFiles,false);
+});

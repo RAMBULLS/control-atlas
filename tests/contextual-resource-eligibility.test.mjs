@@ -1,3 +1,4 @@
+import { ASSESSMENT_RESOURCE_CONTEXT, resourceTaskContext } from "../src/shared/practitioner-resource-context.mjs";
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
@@ -41,4 +42,15 @@ test('registry projections retain their provenance in the exact contextual set',
   assert.ok(!Object.hasOwn(item, 'claimEvidence'));
   const newer = eligibleContextualResources(resources, 'fedramp-2026');
   assert.ok(!newer.some(resource => resource.id === 'template-fedramp-ssp-rev5'));
+});
+
+test('assessment context uses the existing task references without claiming procedure applicability', () => {
+ const ids=ASSESSMENT_RESOURCE_CONTEXT.resources.map(resource=>resource.id);
+ assert.deepEqual(eligibleContextualResources(resources,'task:assessment').map(resource=>resource.id),ids);
+ assert.deepEqual(eligibleContextualResources(resources,'nist-800-53a:AC-2').map(resource=>resource.id),ids);
+ assert.equal(resourceTaskContext('nist-800-53a')?.id,'task:assessment');
+ assert.equal(resourceTaskContext('nist-800-53'),null);
+ assert.equal(contextualScopeLabel('task:assessment'),'Assessment preparation');
+ assert.ok(ids.every(id=>resources.some(resource=>resource.id===id)));
+ assert.ok(contextualResourceSet(resources,'task:assessment').every(row=>row.structural===false && row.relation==='reviewed task reference'));
 });

@@ -7,6 +7,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { parse } from "node-html-parser";
 import { CommonsPage } from "../../src/ui/pages/CommonsPage";
 import { CommonsDetailPage } from "../../src/ui/pages/CommonsDetailPage";
+import { JourneyCard } from "../../src/ui/components/atlas-territory/JourneyPanels";
 import { CatalogDetailPage } from "../../src/ui/pages/CatalogDetailPage";
 import { SourcesPage } from "../../src/ui/pages/SourcesPage";
 import { ComparePage } from "../../src/ui/pages/ComparePage";
@@ -365,13 +366,13 @@ test("ObjectDetailPage puts technical source text before facts and supplies exac
   assert.ok(main.querySelector('[data-source-field="fix_text"]'));
   assert.equal(main.querySelectorAll("#section-overview").length,0);
   assert.equal(root.querySelectorAll("header .record-discovery-tags").length,0);
-  assert.match(root.querySelector("aside.record-template-sidebar")!.textContent,/Rule details/);
+  assert.match(root.querySelector("aside.record-template-sidebar")!.textContent,/Overview/);
   assert.ok(root.querySelector('[data-context-resource-id="tool-disa-stig-viewer"]'));
   assert.equal(root.querySelectorAll(".record-title-actions > a").length,1);
   const menu=root.querySelector("details.record-actions-menu")!;
   assert.equal(menu.hasAttribute("open"),false);
   assert.match(menu.textContent,/See connections|Compare this record/);
-  assert.ok(root.toString().indexOf('data-source-field="check_text"') < root.toString().indexOf('Rule details'));
+  assert.ok(root.toString().indexOf('data-source-field="check_text"') < root.toString().indexOf('Overview'));
   const breadcrumb=render(React.createElement(CanonicalBreadcrumb,{bundle:{runtime,catalogSummaries:[catalog]} as any,nodeId:id,recordLabel:"fixture-rule",currentLabelHidden:true,publication:{view:"catalog-detail",patch:{catalog:"disa-stig"}},onNavigate:navigate}));
   assert.ok(breadcrumb.querySelector('[aria-current="page"]')!.classList.contains("visually-hidden"));
   assert.match(breadcrumb.querySelector('[data-canonical-breadcrumb]')!.getAttribute("data-canonical-breadcrumb")!,/fixture-rule/);
@@ -394,8 +395,39 @@ test("CatalogDetailPage reserves visible resource space only for explicit public
   assert.equal(root.querySelectorAll('aside[aria-label="Related resources"]').length,1);
   assert.ok(root.querySelector('[data-context-resource-id="community-reddit-nistcontrols"]'));
   assert.match(root.querySelector(".catalog-reading-layout")!.classNames,/grid/);
-  const unrelated=render(React.createElement(CatalogDetailPage,{bundle,state:normalizeViewState("catalog-detail",{catalog:"nist-800-53a"}) as any,onNavigate:navigate,onOpenNode:navigate}));
+  const unrelated=render(React.createElement(CatalogDetailPage,{bundle,state:normalizeViewState("catalog-detail",{catalog:"nist-iot-cybersecurity"}) as any,onNavigate:navigate,onOpenNode:navigate}));
   assert.equal(unrelated.querySelectorAll('aside[aria-label="Related resources"]').length,0);
   assert.doesNotMatch(unrelated.querySelector(".catalog-reading-layout")!.classNames,/grid/);
   assert.equal(unrelated.querySelectorAll("h1").length,1);
+});
+
+test("JourneyPanels assessment handoff opens the exact reviewed resource scope",()=>{
+ const journey=JOURNEYS.find(item=>item.id==='assessment')!;
+ const model={publicationById:new Map(),routeByKey:new Map(),alias:(id:string)=>id} as any;
+ const root=render(React.createElement(JourneyCard,{journey,model,policy:()=>null,onNavigate:navigate,onPublication:navigate,onRecord:navigate}));
+ for(const resource of journey.resources) assert.ok(root.querySelectorAll('a').some(link=>link.getAttribute('href')==='#/resources/resource/'+resource.id));
+ const scoped=root.querySelectorAll('a').find(link=>link.textContent==='View assessment resources')!;
+ assert.equal(new URLSearchParams(scoped.getAttribute('href')!.split('?')[1]).get('context'),'task:assessment');
+ assert.equal(root.querySelectorAll('[role="dialog"]').length,0);
+});
+
+test("SourcesPage search exposes missing recorded files without promoting them to publications",()=>{
+ const artifacts=read('../../data/official-artifact-registry.json');
+ const artifact=artifacts.artifacts.find((row:any)=>row.artifact_id==='dcsa-mobility-system-plan-2020');
+ const bundle={...sourceBootstrapFixture(),officialArtifactRegistry:artifacts};
+ const root=render(React.createElement(SourcesPage,{bundle,state:normalizeViewState('sources',{query:artifact.title}) as any,onNavigate:navigate}));
+ const row=root.querySelector('[data-supporting-source-id="registry-artifact:'+artifact.artifact_id+'"]')!;
+ assert.ok(row);
+ assert.ok(row.querySelectorAll('a').some(link=>link.getAttribute('href')===artifact.download_url));
+ assert.match(row.textContent,/Retrieved/);
+ assert.doesNotMatch(row.textContent,/Checked|Verified/);
+ assert.equal(root.querySelectorAll('.source-register-row').length,0);
+ assert.ok(root.querySelector('#supporting-source-inventory')!.hasAttribute('open'));
+});
+
+test("SourcesPage distinguishes unavailable linked-file data from a valid empty inventory",()=>{
+ const root=render(React.createElement(SourcesPage,{bundle:{...sourceBootstrapFixture(),sourceFilesStatus:"unavailable"},state:normalizeViewState('sources',{query:'Mobility System Plan'}) as any,onNavigate:navigate}));
+ assert.match(root.querySelector('[role="alert"]')!.textContent,/linked-file registry could not load/);
+ assert.ok(root.querySelectorAll('button').some(button=>button.textContent==='Reload Sources'));
+ assert.equal(root.querySelectorAll('[data-supporting-source-id^="registry-artifact:"]').length,0);
 });

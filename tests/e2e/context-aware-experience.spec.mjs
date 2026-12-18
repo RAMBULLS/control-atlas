@@ -1,3 +1,4 @@
+import { revealRecordActions } from "./support.mjs";
 import { test, expect } from "@playwright/test";
 
 async function open(page, path) {
@@ -53,6 +54,7 @@ test("record template stays inside the mobile viewport", async ({ page }) => {
 
 test("record actions preserve durable context across features", async ({ page }) => {
   await open(page, "/#/record/nist-800-53/AC-2");
+  await revealRecordActions(page);
   await page.getByRole("link", { name: "See connections", exact: true }).click();
   await expect(page).toHaveURL(/#\/atlas\/nist-800-53(?::|%3A)AC-2/);
 

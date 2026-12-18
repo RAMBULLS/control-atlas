@@ -174,3 +174,13 @@ export async function waitForAppReady(page, options = {}) {
  * re-asserting the promise that a .zip is something you can view.
  */
 export const OFFICIAL_SOURCE_ACTION = /^(?:View|Download) official source(?: \([A-Z0-9]+\))?$/;
+
+/** Secondary record actions are native disclosures; wait for the route to accept input. */
+export async function revealRecordActions(page) {
+  await waitForAppReady(page, {allowPartial:true});
+  const menu=page.locator('.record-title-actions details.record-actions-menu');
+  if(await menu.count() && await menu.getAttribute('open')===null) {
+    await menu.locator(':scope > summary').press('Enter');
+    await expect(menu).toHaveAttribute('open','');
+  }
+}

@@ -63,3 +63,14 @@ test('References and search keep CPG and FISMA destinations truthful and directl
   await expect(matches.locator('a[href*="/publication/nist-800-53b"]')).toBeVisible();
   await expect(page.locator('a[href*="/publication/fisma-reference"], a[href*="/record/cisa-cpg/"]')).toHaveCount(0);
 });
+
+test('phone directory entries remain distinct full-width links with complete accessible names',async({page})=>{
+ await page.setViewportSize({width:390,height:844});await gotoApp(page,'/#/library');await waitForAppReady(page);await dismissOnboarding(page);
+ const srg=page.locator('[data-publication-card="disa-srg"]'), cci=page.locator('[data-publication-card="disa-cci"]');
+ const boxes=await Promise.all([srg.boundingBox(),cci.boundingBox()]);
+ expect(boxes[1].y).toBeGreaterThanOrEqual(boxes[0].y+boxes[0].height);
+ expect(boxes[0].width).toBeGreaterThan(300);
+ const cover=page.locator('[data-publication-card="disa-stig"]');
+ await expect(cover).toHaveAttribute('aria-label',/Security Technical Implementation Guide/);
+ await expect(page.locator('.workspace-search input')).toHaveAttribute('placeholder','ID, title or technology');
+});

@@ -1,3 +1,4 @@
+import { ASSESSMENT_RESOURCE_CONTEXT } from "../../src/shared/practitioner-resource-context.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
@@ -119,4 +120,14 @@ test("the RMF journey leads with RMF but keeps SP 800-53 as a control catalog, n
   const sp53 = rmf.publications.find((p) => p.id === "nist-800-53")!;
   assert.doesNotMatch(sp53.role, /RMF/);
   assert.deepEqual(rmf.steps!.items.map((s) => s.label), ["Prepare", "Categorize", "Select", "Implement", "Assess", "Authorize", "Monitor"]);
+});
+
+test("assessment resources share one reviewed task association across Atlas and contextual help",()=>{
+ const journey=JOURNEYS.find(journey=>journey.id==='assessment')!;
+ assert.deepEqual(journey.resources,ASSESSMENT_RESOURCE_CONTEXT.resources);
+ assert.ok(journey.publications.some(publication=>publication.id==='nist-800-53a' && publication.role==='Assessment procedures'));
+ const assessment=read('data/compliance-workflows.json').workflows.find((workflow:any)=>workflow.workflow_id==='prepare-security-assessment');
+ for(const id of ['mitre-heimdall','mitre-saf-cli']) assert.ok(assessment.tool_ids.includes(id));
+ assert.equal(new Set(journey.resources.map(resource=>resource.id)).size,3);
+ assert.doesNotMatch(ASSESSMENT_RESOURCE_CONTEXT.label,/implements|verifies|complies/i);
 });

@@ -1,3 +1,4 @@
+import { LIBRARY_COLLECTIONS } from "../../shared/library-entrance.mjs";
 import { resourceCategoryId } from "./resourcesDirectory.mjs";
 import type { AppView } from "./viewState";
 import {
@@ -189,7 +190,7 @@ const LEARN_PARAMS = new Set(["pattern"]);
 const BUILD_PARAMS = new Set(["templateType", "framework", "format", "environment", "baseline", "controlFamily", "category", "q"]);
 const SOURCE_PARAMS = new Set(["layer", "q", "source", "publisher", "provenance", "eligibility", "lifecycle", "access"]);
 const SOURCE_LAYERS = new Set(["all", "publication", "policy", "connection", "ingestion", "organization"]);
-const RESOURCE_PARAMS = new Set(["context", "category", "q", "resourceType", "collection", "owner", "sort", "showAll", "viewMode"]);
+const RESOURCE_PARAMS = new Set(["selectedResources", "compareResources", "page", "context", "category", "q", "resourceType", "collection", "owner", "sort", "showAll", "viewMode"]);
 const RETIRED_PARAMS = new Set(["q"]);
 
 function normalizedPath(input: string): { path: string; params: URLSearchParams } {
@@ -203,7 +204,15 @@ function permittedParams(params: URLSearchParams, permitted: Set<string>): { par
   const tags = new Set<string>();
   let discarded = false;
   for (const [key, value] of params) {
-    if (!permitted.has(key) || value.length > (key === "atlasPins" ? 1800 : 240)) {
+    if (!permitted.has(key) || value.length > (key === "selectedResources" && permitted === RESOURCE_PARAMS ? 18000 : key === "atlasPins" ? 1800 : 240)) {
+      discarded = true;
+      continue;
+    }
+    if (key === "compareResources" && permitted === RESOURCE_PARAMS && value !== "true") {
+      discarded = true;
+      continue;
+    }
+    if (key === "collection" && permitted === SEARCH_PARAMS && !LIBRARY_COLLECTIONS.some((group: { id: string }) => group.id === value)) {
       discarded = true;
       continue;
     }

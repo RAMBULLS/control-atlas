@@ -1,3 +1,4 @@
+import { ASSESSMENT_RESOURCE_CONTEXT } from "../../../shared/practitioner-resource-context.mjs";
 import type { ReactNode } from "react";
 import { atlasComparison } from "../../lib/compareModeState";
 import templateRegistry from "../../../../data/template-registry.json";
@@ -162,6 +163,7 @@ export function JourneyCard(props: {
           <ul className="atl-plain">
             {j.collections.map((c) => <li key={c.id}><AppLink onNavigate={onNavigate} patch={{ collection: c.id } as Partial<ViewState>} view="commons">{c.label}</AppLink> <small>Collection</small></li>)}
             {j.resources.map((r) => <li key={r.id}><AppLink onNavigate={onNavigate} patch={{ id: r.id } as Partial<ViewState>} view="commons-detail">{r.label}</AppLink></li>)}
+              {j.id === "assessment" ? <li><AppLink onNavigate={onNavigate} view="commons" patch={{context:ASSESSMENT_RESOURCE_CONTEXT.id}}>View assessment resources</AppLink></li> : null}
           </ul>
         </Section>
       ) : null}

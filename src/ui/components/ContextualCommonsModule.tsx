@@ -3,6 +3,7 @@ import type { RuntimeBundle } from "../lib/runtimeLoader";
 import type { ViewState } from "../lib/viewState";
 import { contextualResourceRecommendations, contextualScopeLabel, eligibleContextualResources } from "../lib/contextualResourceRecommendations.mjs";
 import { resourceAccessLabel, resourceOriginLabel, resourceTypeLabel } from "../lib/resourceBrands.mjs";
+import { resourceTaskContext } from "../../shared/practitioner-resource-context.mjs";
 import { AppLink } from "./AppLink";
 type ContextualCommonsModuleProps = {
   bundle: RuntimeBundle | null;
@@ -26,7 +27,8 @@ export function contextualCommonsMatches({ bundle, contextType, contextId = "", 
   return selected;
 }
 export function ContextualCommonsModule({ bundle, contextType, contextId = "", onNavigate, maxItems = 3 }: ContextualCommonsModuleProps) {
-  const catalog = contextId.split(":")[0];
+  const task = resourceTaskContext(contextId);
+  const catalog = task?.id || contextId.split(":")[0];
   const scopeLabel = contextualScopeLabel(catalog);
   const recommendations = useMemo(() => contextualCommonsMatches({ bundle, contextType, contextId, maxItems }), [bundle, contextType, contextId, maxItems]);
   const hasMore = eligibleContextualResources(bundle?.commonsSearchIndex?.documents || bundle?.commonsDataset?.resources || [], catalog).length > recommendations.length;
@@ -36,7 +38,7 @@ export function ContextualCommonsModule({ bundle, contextType, contextId = "", o
     className="contextual-resources space-y-3"
     aria-label="Related resources"
     data-context-catalog={catalog}>
-    <h3>Related resources</h3>
+    <h3>{task ? onNavigate ? <AppLink onNavigate={onNavigate} view="atlas-map" patch={{ atlasJourney: "assessment" }}>{task.label}</AppLink> : task.label : "Related resources"}</h3>
     <ul className="space-y-4">{recommendations.map(({ resource }) => {
       const registry = resource.toolRegistry;
       const identity = resource.resourceType === "community_forum" && resource.resourceLane === "practitioner"

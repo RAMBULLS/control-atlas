@@ -1,7 +1,7 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-import { attachPageDiagnostics, gotoApp, waitForAppReady } from "./support.mjs";
+import { revealRecordActions, attachPageDiagnostics, gotoApp, waitForAppReady } from "./support.mjs";
 
 const SUPPORTED_ROUTES = [
   "/#/",
@@ -76,6 +76,7 @@ test("Phase 5 renders canonical destinations as native links with working modifi
   for (const link of await officialSourceLinks.all()) {
     await expect(link).toHaveAttribute("href", /^https:\/\//);
   }
+  await revealRecordActions(page);
   await expect(page.getByRole("link", { name: "See connections", exact: true })).toHaveAttribute("href", /^#\/atlas(?:\/|\?)/);
 
   const destinationButtons = page.locator([

@@ -58,3 +58,9 @@ export const HOME_SURFACE: HomeSurface = globalThis.__HOME_SURFACE__ ?? {
   map: { viewBox: "0 0 1 1", coast: "", areas: [], landmarks: [] },
   pulse: { changes: [], recent: null },
 };
+
+
+/** Spoken and interactive names stay natural even when the map engraving is uppercase. */
+export function homeAreaLabel(lines: readonly string[]): string {
+  return lines.join(" ").toLowerCase().replace(/\b[a-z]/g, letter => letter.toUpperCase());
+}

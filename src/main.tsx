@@ -507,12 +507,21 @@ async function warmInteractiveRoute() {
   // data or route module after the reader has returned to the static Home.
   if (isHomeHash()) return;
   const hashRoute = window.location.hash.replace(/^#/, '') || '/';
-  const routeUrl = new URL(hashRoute, window.location.origin);
+  const queryIndex = hashRoute.indexOf('?');
+  const routeUrl = {
+    pathname: queryIndex < 0 ? hashRoute : hashRoute.slice(0, queryIndex),
+    search: queryIndex < 0 ? '' : hashRoute.slice(queryIndex),
+  };
   if (preloader) {
     const [routes, runtime] = preloader;
-    void runtime.preloadRuntimeArtifacts(
-      routes.parseHashLocation(routeUrl.pathname, routeUrl.search),
-    ).catch(() => undefined);
+    // Speculative data warmup must never prevent the real renderer from presenting recovery.
+    try {
+      void runtime.preloadRuntimeArtifacts(
+        routes.parseHashLocation(routeUrl.pathname, routeUrl.search),
+      ).catch(() => undefined);
+    } catch {
+      // The route parser and app recovery own malformed identifiers.
+    }
   }
   // The selected record starts after its data requests, while the shell's
   // already-started download continues in parallel.

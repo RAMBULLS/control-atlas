@@ -1069,8 +1069,10 @@ test("full graph completion retains the loaded linked-file registry disposition"
   ? new Response('',{status:404})
   : new Response(JSON.stringify({schema_version:'1.0',sources:[],nodes:[],edges:[],evidence:[],findings:[]}))) as typeof fetch;
  try{
-  const full=await loadFullGraphPhase({librarySearch:{documents:[]}} as any,{templates:[]},{artifacts:[]},{workflows:[]},{tools:[]},{},undefined,undefined,[],{},undefined,'unavailable');
+  const pointers={schema_version:'1.0',bySource:{},byFile:{},byBenchmark:{}};
+  const full=await loadFullGraphPhase({librarySearch:{documents:[]}} as any,{templates:[]},{artifacts:[]},{workflows:[]},{tools:[]},{},undefined,undefined,[],{},undefined,'unavailable',pointers);
   assert.equal(full.graphReady,true);assert.equal(full.sourceFilesStatus,'unavailable');
+  assert.equal(full.pulsePointers,pointers);
   assert.deepEqual(full.officialArtifactRegistry,{artifacts:[]});
  }finally{globalThis.fetch=originalFetch;clearRuntimeArtifactCache();}
 });

@@ -444,14 +444,17 @@ test("filtering, the taxonomy disclosure and pagination work by keyboard and kee
   await page.keyboard.press("Enter");
   await expect(page.getByRole("region", { name: "Related tags" })).toHaveCount(0);
 
-  const type = page.getByLabel("Connection type");
+  // This pair has one connection type, so no redundant type chooser is rendered.
+  // The inventory filter remains meaningful for its mapped and unmapped requirements.
+  const type = page.getByLabel("References", { exact: true });
   const before = await mappingsIn(page);
   const options = await type.locator("option").allInnerTexts();
   expect(options.length).toBeGreaterThanOrEqual(2);
-  await type.selectOption({ index: 1 });
+  await type.selectOption("mapped");
+  await expect(page).toHaveURL(/referencePresence=mapped/);
   expect(await mappingsIn(page)).toBeLessThanOrEqual(before);
 
-  await type.selectOption({ index: 0 });
+  await type.selectOption("all");
   await expect.poll(() => mappingsIn(page)).toBe(before);
   await page.getByRole("button", { name: "Next page" }).focus();
   await page.keyboard.press("Enter");

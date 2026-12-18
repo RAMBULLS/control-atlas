@@ -21,7 +21,7 @@ import { AREA_PRESENTATIONS } from './src/ui/lib/areaVisualLanguage.ts';
 import { serializeHashUrl } from './src/ui/lib/hashRoutes.ts';
 import { normalizeViewState } from './src/ui/lib/viewState.ts';
 import { buildHomeSurface } from './src/shared/home-surface-build.ts';
-import type { HomeSurface } from './src/shared/home-surface.ts';
+import { homeAreaLabel, type HomeSurface } from './src/shared/home-surface.ts';
 
 const rootDir = fileURLToPath(new URL('.', import.meta.url));
 const orbitalFonts = materializeOrbitalFonts(rootDir);
@@ -88,7 +88,7 @@ function escapeHtml(value: string) {
 function renderHomeMap() {
   const { map } = homeSurface;
   const area = (token: string) => `style="--ca-area-color-on-dark: var(${token}-on-dark);--home-area:var(${token}-on-dark)"`;
-  const areas = map.areas.map(a => `<g role="button" tabindex="0" aria-pressed="false" aria-label="Select ${escapeHtml(a.name.lines.join(' '))}" data-home-area="${escapeHtml(a.id)}" ${area(a.token)}><path class="home-map__area" d="${a.d}"></path><text class="home-map__name" x="${a.name.x}" y="${a.name.y}">${a.name.lines.map((line,index)=>`<tspan x="${a.name.x}" dy="${index ? 34 : 0}">${escapeHtml(line)}</tspan>`).join('')}</text></g>`).join('');
+  const areas = map.areas.map(a => `<g role="button" tabindex="0" aria-pressed="false" aria-label="Select ${escapeHtml(homeAreaLabel(a.name.lines))}" data-home-area="${escapeHtml(a.id)}" ${area(a.token)}><path class="home-map__area" d="${a.d}"></path><text class="home-map__name" x="${a.name.x}" y="${a.name.y}">${a.name.lines.map((line,index)=>`<tspan x="${a.name.x}" dy="${index ? 34 : 0}">${escapeHtml(line)}</tspan>`).join('')}</text></g>`).join('');
   const marks = map.landmarks.map(l => `<g class="home-map__landmark" aria-hidden="true"><circle class="home-map__point" cx="${l.x}" cy="${l.y}" r="6"></circle><text class="home-map__alias" x="${l.x + 16}" y="${l.y + 8}">${escapeHtml(l.alias)}</text></g>`).join('');
   return `<svg role="group" aria-label="Atlas topics" preserveAspectRatio="xMidYMid meet" viewBox="${map.viewBox}"><path class="home-map__coast" d="${map.coast}"></path>${areas}${marks}</svg>`;
 }

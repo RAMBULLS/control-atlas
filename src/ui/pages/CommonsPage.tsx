@@ -207,7 +207,7 @@ export function CommonsPage(props: {
           <button className="clear-filter-link" onClick={() => update({ context: "", category: "", collection: "", owner: "", resourceType: "" })} type="button">Clear all</button>
         </div>
       ) : null}
-      compareControl={(
+      compareControl={!compareMode ? (
         <button
           aria-controls={compareMode ? "resource-compare-selection" : undefined}
           aria-expanded={compareMode}
@@ -218,11 +218,15 @@ export function CommonsPage(props: {
           type="button"
         >
           <IconGitCompare aria-hidden="true" size={17} />
-          {compareMode ? "Cancel comparison" : "Compare resources"}
+          Compare resources
         </button>
-      )}
+      ) : null}
       compareTray={compareMode ? (
         <div aria-label="Resource comparison selection" className="compare-tray" id="resource-compare-selection" role="region">
+          <button className="clear-filter-link" type="button" onClick={() => {
+            setSelectionDraft("");
+            update({ compareResources: "", selectedResources: "" });
+          }}>Cancel comparison</button>
           <div className="compare-tray__status">
             <strong role="status">{selectedResources.length} selected</strong>
             {selectedResources.length >= 2 ? (
@@ -414,8 +418,8 @@ export function CommonsPage(props: {
                         </div> : null}
                       </div>
                     </AppLink>
-                    {/^https?:\/\//i.test(resource.canonicalUrl || "") ? <a className="resource-open-link" aria-describedby={accessNoteId} href={resource.canonicalUrl} target="_blank" rel="noopener noreferrer">
-                      Open {resource.name}<IconExternalLink aria-hidden="true" size={15} />
+                    {/^https?:\/\//i.test(resource.canonicalUrl || "") ? <a className="resource-open-link" aria-label={`Open ${resource.name}`} aria-describedby={accessNoteId} href={resource.canonicalUrl} target="_blank" rel="noopener noreferrer">
+                      Open<IconExternalLink aria-hidden="true" size={15} />
                     </a> : null}
                   </article>
                 </li>

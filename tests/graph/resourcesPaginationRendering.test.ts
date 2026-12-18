@@ -48,7 +48,8 @@ test("Resources exposes full purpose and native sibling external action without 
   const external = row.querySelector("a.resource-open-link")!;
   assert.equal(external.getAttribute("href"), resource.canonicalUrl);
   assert.equal(external.getAttribute("target"), "_blank");
-  assert.match(external.textContent, /Open abuse\.ch/);
+  assert.equal(external.textContent, "Open");
+  assert.equal(external.getAttribute("aria-label"), "Open abuse.ch");
   assert.equal(row.querySelectorAll("a a").length, 0);
   assert.equal(root.querySelector('a.resource-sources-link')!.textContent, "Original sources");
   assert.equal(root.querySelector('[aria-label="Resource pages"]'), null);
@@ -81,5 +82,18 @@ test("Library rejects an unknown collection bookmark with recovery while retaini
   for (const page of ["0", "-1", "NaN", "Infinity"]) {
     const state = normalizeViewState("commons", { page });
     assert.equal(state.view === "commons" && state.page, "1");
+  }
+});
+
+
+test("Resources keeps cancellation beside active selections outside advanced disclosures", () => {
+  const root = renderResources({ compareResources: "true", selectedResources: "tool-disa-stig-viewer" });
+  const tray = root.querySelector('#resource-compare-selection')!;
+  assert.ok(tray);
+  assert.ok(tray.querySelectorAll('button').some(button => button.textContent === 'Cancel comparison'));
+  assert.ok(tray.textContent.includes('1 selected'));
+  assert.equal(root.querySelectorAll('button').filter(button => button.textContent.includes('Compare resources')).length, 0);
+  for (const disclosure of root.querySelectorAll('details')) {
+    assert.equal(disclosure.querySelector('#resource-compare-selection'), null);
   }
 });

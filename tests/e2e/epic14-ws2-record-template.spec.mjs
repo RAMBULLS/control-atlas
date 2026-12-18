@@ -1,7 +1,8 @@
 import { expect, test } from "@playwright/test";
+import { gunzipSync } from "node:zlib";
 import { atlasNeighborhoodShardId } from "../../src/app/atlas-neighborhood.mjs";
 
-import { readServedArtifact, revealRecordActions, attachPageDiagnostics, dismissOnboarding, OFFICIAL_SOURCE_ACTION, waitForAppReady } from "./support.mjs";
+import { revealRecordActions, attachPageDiagnostics, dismissOnboarding, OFFICIAL_SOURCE_ACTION, waitForAppReady } from "./support.mjs";
 
 async function openRecord(page, route) {
   attachPageDiagnostics(page);
@@ -160,7 +161,12 @@ test("STIG overview labels and values line up across the four findings fields", 
     await page.setViewportSize({ width, height: 844 });
     for (const id of ["V-243447", "V-253254"]) {
       await openRecord(page, `/#/record/disa-stig/${id}`);
-      const artifact = await readServedArtifact(page, `atlas-neighborhood/${atlasNeighborhoodShardId("disa-stig:" + id)}.json`);
+      // Neighborhoods ship gzip-only; the raw duplicate is deliberately absent.
+      const url = new URL(`./data/generated/atlas-neighborhood/${atlasNeighborhoodShardId("disa-stig:" + id)}.json.gz`, page.url().split("#")[0]);
+      const response = await page.request.get(url.href);
+      expect(response.ok(), "the exact served neighborhood is available").toBe(true);
+      const bytes = await response.body();
+      const artifact = JSON.parse((bytes[0] === 0x1f && bytes[1] === 0x8b ? gunzipSync(bytes) : bytes).toString("utf8"));
       const metadata = artifact.atlas_neighborhood_shard.records["disa-stig:" + id].center_node.metadata;
       const overview = page.locator("#section-overview .record-source-facts");
       const fields = [["Finding / Vuln ID", "vuln_id"], ["Rule ID", "rule_id"], ["STIG ID", "stig_id"], ["Severity", "severity"]];

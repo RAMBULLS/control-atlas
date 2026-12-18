@@ -326,7 +326,7 @@ test("Home exposes compact release, source, and contribution trust links", async
     await expect(footer).toContainText("Free and open source. Not a government system.");
     await expect(footer).toContainText("Product release");
     await expect(footer).toContainText("Source data built");
-    await expect(footer.getByRole("link", { name: "Source attribution" })).toBeVisible();
+    await expect(footer.getByRole("link", { name: "Sources" })).toBeVisible();
     await expect(footer.getByRole("link", { name: "Submit resource" })).toBeVisible();
     await expect(footer.getByRole("link", { name: "Report a problem" })).toBeVisible();
   }
@@ -345,7 +345,7 @@ test("record footer keeps navigation and attribution in a compact desktop layout
   expect(first.y).toBe(second.y);
   expect(first.height).toBeGreaterThanOrEqual(44);
   expect((await footer.boundingBox()).height).toBeLessThan(500);
-  const attribution = footer.getByRole("link", { name: "Source attribution", exact: true });
+  const attribution = footer.getByRole("link", { name: "Sources", exact: true });
   await attribution.press("Enter");
   await expect(page.getByRole("heading", { name: "Sources", level: 1 })).toBeVisible();
 });

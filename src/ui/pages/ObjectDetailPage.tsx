@@ -156,7 +156,8 @@ export function ObjectDetailPage(props: {
       sidebar.dataset.stickyFit = String(panelHeight > 0 && topOffset + panelHeight <= viewportHeight);
     };
 
-    evaluateFit();
+    // The observer delivers its initial measurement. Avoid forcing the same
+    // full-record layout once during commit and again in that delivery.
     const resizeObserver = new ResizeObserver(evaluateFit);
     resizeObserver.observe(sidebar);
     if (header) resizeObserver.observe(header);

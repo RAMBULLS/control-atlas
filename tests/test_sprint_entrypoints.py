@@ -44,6 +44,10 @@ class SprintEntrypoints(unittest.TestCase):
         self.assertIn("if (!isHomeHash() || reactBoot) return;", bootstrap)
         self.assertIn("staticRoutePersistent", bootstrap)
         self.assertIn("rememberStaticHome();", bootstrap)
+        self.assertIn("const queryIndex = hashRoute.indexOf('?')", bootstrap)
+        self.assertNotIn("new URL(hashRoute, window.location.origin)", bootstrap)
+        self.assertIn("homeAreaLabel(area.name.lines)", source("src/ui/pages/HomePage.tsx"))
+        self.assertIn("homeAreaLabel(a.name.lines)", source("vite.config.ts"))
         static_navigation = bootstrap[bootstrap.index("function navigateFromStaticHome("):bootstrap.index("function focusSearchResultsWhenReady(")]
         self.assertLess(static_navigation.index("saveScrollPosition();"), static_navigation.index("window.history.pushState("))
         self.assertIn("caNavKey: nextNavigationKey()", static_navigation)
@@ -68,10 +72,13 @@ class SprintEntrypoints(unittest.TestCase):
         self.assertIn('if (changesWorkspace) scrollToTop();', app)
         self.assertIn('if (event.type === "popstate")', app)
         self.assertIn("beginRouteRestoration();", app)
+        self.assertIn("[readyState, routeScopePending, viewState, bundle]", app)
         self.assertIn('if (readyState !== "true") return;', app)
         orientation = source("src/ui/lib/routeOrientation.ts")
         self.assertIn('element.focus({ preventScroll: true })', orientation)
         self.assertIn("restorationInterrupted", orientation)
+        self.assertIn("bounds.top < headerBottom + 8", orientation)
+        self.assertIn("bounds.bottom > window.innerHeight - 8", orientation)
         self.assertIn('if (restoringKey === null) scrollPositions.set(getNavigationKey(), window.scrollY)', orientation)
         self.assertIn('window.addEventListener("scroll", remember, { passive: true })', orientation)
         self.assertIn('useEffect(trackRouteScroll, [])', app)
@@ -212,6 +219,7 @@ class SprintEntrypoints(unittest.TestCase):
         self.assertIn('buildPulsePointers(pulse.briefing, registry)', producer)
         self.assertIn('join(directory, "pulse-links.json")', producer)
         self.assertIn('plan.catalogId || plan.officialFiles', loader)
+        self.assertIn('routePhase.bundle.pulsePointers,', loader)
         self.assertIn('optionalArtifact<unknown>(artifactPath("pulse-links.json"), null)', loader)
         sources = source("src/ui/pages/SourcesPage.tsx")
         catalog = source("src/ui/pages/CatalogDetailPage.tsx")
@@ -253,6 +261,36 @@ class SprintEntrypoints(unittest.TestCase):
         self.assertIn("padding: 0 8px", styles)
         self.assertIn("min-height: 44px", styles)
         self.assertIn(".catalog-record-title", styles)
+
+    def test_record_fit_uses_one_initial_observer_measurement_and_retains_resize_recovery(self):
+        page = source("src/ui/pages/ObjectDetailPage.tsx")
+        fit = page[page.index("const evaluateFit ="):page.index("}, [hasActiveRecord, state.node])")]
+        self.assertNotIn("    evaluateFit();", fit)
+        self.assertIn("new ResizeObserver(evaluateFit)", fit)
+        self.assertIn("resizeObserver.observe(sidebar)", fit)
+        self.assertIn("resizeObserver.observe(header)", fit)
+        self.assertIn('window.addEventListener("resize", evaluateFit)', fit)
+        self.assertIn('window.visualViewport?.addEventListener("resize", evaluateFit)', fit)
+        self.assertIn("resizeObserver.disconnect()", fit)
+        self.assertIn('window.removeEventListener("resize", evaluateFit)', fit)
+
+    def test_component_tests_use_the_real_app_jsx_transform(self):
+        scripts = json.loads(source("package.json"))["scripts"]
+        app = json.loads(source("tsconfig.app.json"))
+        self.assertEqual(app["compilerOptions"]["jsx"], "react-jsx")
+        self.assertEqual(scripts["test:graph"].count("--tsconfig tsconfig.app.json"), 2)
+        self.assertIn("register-ssr-css.mjs", scripts["test:graph"])
+
+    def test_resource_desktop_tiles_cover_the_complete_unscaled_composition(self):
+        visual = source("tests/e2e/visual-regression.spec.mjs")
+        self.assertIn("top < bottom; top += tileHeight", visual)
+        self.assertIn("Math.min(tileHeight, bottom - top)", visual)
+        self.assertIn("expect(top).toBe(coveredThrough)", visual)
+        self.assertIn("expect(coveredThrough).toBe(bottom)", visual)
+        self.assertIn("width: right - x", visual)
+        self.assertIn("expect(baselineTiles).toEqual(expectedTiles.sort())", visual)
+        self.assertLess(visual.index("const baselineTiles ="), visual.index("await expect.soft(page).toHaveScreenshot(name"))
+        self.assertNotIn("maxDiffPixelRatio", visual)
 
     def test_running_suites_include_actual_rendering_and_source_contracts(self):
         scripts = json.loads(source("package.json"))["scripts"]

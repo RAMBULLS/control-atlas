@@ -513,6 +513,11 @@ test("legacy record staging commits official content without a whole-tree or Res
     await expect(page.getByRole("link", {
       name: "Reddit /r/NISTControls Practitioner Community", exact: true,
     })).toBeVisible();
+    // Visible cached suggestions can precede the explicit search loader. Wait for
+    // both actual requests, then retain the original independent payload checks.
+    await expect.poll(() => ["commons-search-index", "commons-resource-dataset"].every(
+      file => resourceRequests.some(url => url.includes(file)),
+    )).toBe(true);
     expect(resourceRequests.some(url => url.includes("commons-search-index"))).toBe(true);
     expect(resourceRequests.some(url => url.includes("commons-resource-dataset"))).toBe(true);
   } finally {

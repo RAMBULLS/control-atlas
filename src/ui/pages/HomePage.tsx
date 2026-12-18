@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import "../../../styles/home-entry.css";
 import { IconSearch } from "@tabler/icons-react";
-import { HOME_SURFACE } from "../../shared/home-surface";
+import { HOME_SURFACE, homeAreaLabel } from "../../shared/home-surface";
 import { HOME_CONTENT } from "../../shared/home-content.mjs";
 import { AppLink, type AppNavigate } from "../components/AppLink";
 import { connectHomeDisclosure, rememberHomeArea, selectedHomeArea } from "../lib/homeDisclosure";
@@ -20,7 +20,7 @@ export function HomePage({ onNavigate, onOpenSearch }: {
   const topicsRef = useRef<HTMLDetailsElement>(null);
   useEffect(() => topicsRef.current ? connectHomeDisclosure(topicsRef.current) : undefined, []);
   const area = HOME_SURFACE.map.areas.find(item => item.id === selected);
-  const name = area?.name.lines.join(" ");
+  const name = area ? homeAreaLabel(area.name.lines) : undefined;
   return <section className="home-entry home-curated" data-visual-identity="universal-front-door" aria-labelledby="home-title">
     <div className="home-wrap">
       <div className="home-heading">
@@ -60,7 +60,7 @@ export function HomePage({ onNavigate, onOpenSearch }: {
               role="button"
               tabIndex={0}
               aria-pressed={selected === item.id}
-              aria-label={`Select ${item.name.lines.join(" ")}`}
+              aria-label={`Select ${homeAreaLabel(item.name.lines)}`}
               onClick={() => setSelected(item.id)}
               onKeyDown={event => {
                 if (event.key === "Enter" || event.key === " ") {
@@ -90,7 +90,7 @@ export function HomePage({ onNavigate, onOpenSearch }: {
       </section>
       <div className="home-editorial">
         <section aria-labelledby="home-pulse-heading"><div className="home-section-heading"><h2 id="home-pulse-heading">Pulse</h2><AppLink onNavigate={onNavigate} view="pulse">All updates →</AppLink></div>
-          {HOME_SURFACE.pulse.changes.length ? <ol className="home-briefing">{HOME_SURFACE.pulse.changes.map(change => <li key={change.id}><time dateTime={change.date}>{change.dateLabel}</time><div><strong>{change.title}</strong><AppLink onNavigate={onNavigate} view={change.view as any} patch={change.patch as any}>{change.linkLabel}</AppLink>{change.download ? <a href={change.download.href}>{change.download.label}</a> : null}</div></li>)}</ol> : <p>{HOME_CONTENT.pulse.quiet}</p>}
+          {HOME_SURFACE.pulse.changes.length ? <ol className="home-briefing">{HOME_SURFACE.pulse.changes.map(change => <li key={change.id}><time dateTime={change.date}>{change.dateLabel}</time><div><strong>{change.title}</strong><div className="home-briefing-actions"><AppLink onNavigate={onNavigate} view={change.view as any} patch={change.patch as any}>{change.linkLabel}</AppLink>{change.download ? <a href={change.download.href}>{change.download.label}</a> : null}</div></div></li>)}</ol> : <p>{HOME_CONTENT.pulse.quiet}</p>}
         </section>
         <aside className="home-resource-feature"><h2>Resources</h2><p>Checklist viewers, automated checks and practitioner communities.</p><AppLink onNavigate={onNavigate} view="commons">Find your resources →</AppLink></aside>
       </div>

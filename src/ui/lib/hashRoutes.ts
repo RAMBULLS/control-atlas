@@ -172,7 +172,14 @@ function parseNodeIdFromPath(pathname: string): {
 export function parseHashLocation(pathname: string, search: string): ViewState {
   const canonical = canonicalizeHashLocation(`${pathname}${search}`);
   const [normalizedPath, canonicalSearch = ""] = canonical.canonicalPath.split("?", 2);
-  const { basePath, nodeId, catalogId, resourceId, taskId, documentId, buildSection } = parseNodeIdFromPath(normalizedPath);
+  let parts: ReturnType<typeof parseNodeIdFromPath>;
+  try {
+    parts = parseNodeIdFromPath(normalizedPath);
+  } catch (error) {
+    if (!(error instanceof URIError)) throw error;
+    return normalizeViewState("not-found", {});
+  }
+  const { basePath, nodeId, catalogId, resourceId, taskId, documentId, buildSection } = parts;
   // Root resolves to home; any other unrecognized path is an honest not-found
   // rather than silently rendering home.
   const view =

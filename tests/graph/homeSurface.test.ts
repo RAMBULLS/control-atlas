@@ -1,3 +1,4 @@
+import { homeAreaLabel } from "../../src/shared/home-surface";
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -131,4 +132,11 @@ test("Home source events use governed short names and never guess from a net del
   assert.equal(sourceChangeLine(event({ type: "future_event" })), null);
   assert.equal(sourceChangeLine(event({ counts: { added: 0 } })), null);
   assert.equal(sourceChangeLine(event({ type: "snapshot_changed", counts: { previous_records: 8, current_records: 8 } })), null);
+});
+
+
+test("map engraving keeps natural interactive names without changing the geography", () => {
+  assert.equal(homeAreaLabel(["RISK"]), "Risk");
+  assert.equal(homeAreaLabel(["COMPLIANCE"]), "Compliance");
+  assert.equal(homeAreaLabel(["THREATS &", "DEFENSE"]), "Threats & Defense");
 });

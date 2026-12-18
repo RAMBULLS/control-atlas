@@ -754,7 +754,7 @@ export function App() {
       window.removeEventListener(ROUTE_TRANSITION_END_EVENT, restoreReadyRoute);
       window.cancelAnimationFrame(frame);
     };
-  }, [readyState, routeScopePending, viewState]);
+  }, [readyState, routeScopePending, viewState, bundle]);
 
   return (
     <>

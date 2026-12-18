@@ -29,3 +29,15 @@
   align-items: center;
   min-height: 44px;
 }
+
+.home-entry.home-curated .home-briefing-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--ca-space-4);
+}
+.home-entry.home-curated .home-briefing li .home-briefing-actions > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 0;
+}

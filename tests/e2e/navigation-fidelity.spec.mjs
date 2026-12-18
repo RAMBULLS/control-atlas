@@ -6,6 +6,29 @@ import {
   waitForAppReady,
 } from './support.mjs';
 
+async function settledWheel(page, delta) {
+  await page.evaluate(() => {
+    globalThis.__atlasWheelSettled = new Promise(resolve => {
+      let previous = globalThis.scrollY;
+      let changed = false;
+      let lastChange = globalThis.performance.now();
+      const check = () => {
+        const current = globalThis.scrollY;
+        if (current !== previous) {
+          previous = current;
+          changed = true;
+          lastChange = globalThis.performance.now();
+        }
+        if (changed && globalThis.performance.now() - lastChange >= 120) resolve(current);
+        else globalThis.requestAnimationFrame(check);
+      };
+      globalThis.requestAnimationFrame(check);
+    });
+  });
+  await page.mouse.wheel(0, delta);
+  return Number(await page.evaluate(() => globalThis.__atlasWheelSettled));
+}
+
 test.beforeEach(async ({ page }) => {
   attachPageDiagnostics(page);
 });
@@ -334,11 +357,10 @@ test('expanded Pulse history preserves permalink Back and Forward and respects i
   await page.goBack();
   await expect.poll(()=>page.locator(".pulse-date li").count()).toBeGreaterThan(40);
   const beforeWheel=await page.evaluate(()=>globalThis.scrollY);
-  await page.mouse.wheel(0,beforeWheel>600?-450:600);
-  await expect.poll(()=>page.evaluate(()=>globalThis.scrollY)).not.toBe(beforeWheel);
+  const afterWheel = await settledWheel(page, beforeWheel > 600 ? -450 : 600);
+  expect(afterWheel).not.toBe(beforeWheel);
   await waitForAppReady(page);
-  // A real wheel movement wins over any later route-ready focus or scroll work.
-  const afterWheel=await page.evaluate(()=>new Promise(resolve=>globalThis.requestAnimationFrame(()=>globalThis.requestAnimationFrame(()=>resolve(globalThis.scrollY)))));
+  // Compare only after native wheel animation settles, not during its last frames.
   await page.evaluate(()=>new Promise(resolve=>globalThis.requestAnimationFrame(()=>globalThis.requestAnimationFrame(resolve))));
   expect(await page.evaluate(()=>globalThis.scrollY)).toBeCloseTo(Number(afterWheel),0);
   await expect(page).toHaveURL(/page=2/);
@@ -374,4 +396,42 @@ test('a native record action opened while supporting context is loading survives
     await expect(menu).not.toHaveAttribute('open','');
     await expect(summary).toBeFocused();
   }finally{release();}
+});
+
+
+test('a real wheel interruption wins over a targetless restore still awaiting publication records', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 300 });
+  let release = () => {};
+  const records = new Promise(resolve => { release = () => resolve(undefined); });
+  await page.route('**/data/generated/catalog-records/nist-800-53.json*', async route => {
+    await records;
+    await route.continue();
+  });
+  try {
+    await gotoApp(page, '/#/library');
+    await waitForAppReady(page);
+    await dismissOnboarding(page);
+    const origin = page.locator('.library-directory a[data-publication-card="nist-800-53"]').first();
+    await origin.click();
+    const loading = page.getByText("Loading this publication's records…");
+    await expect(loading).toBeVisible();
+    await page.evaluate(() => globalThis.scrollTo(0, globalThis.document.documentElement.scrollHeight));
+    const saved = await page.evaluate(() => globalThis.scrollY);
+    expect(saved).toBeGreaterThan(100);
+    await page.goBack();
+    await waitForAppReady(page);
+    await expect(origin).toBeFocused();
+    await page.goForward();
+    await expect(loading).toBeVisible();
+    await expect.poll(() => page.evaluate(() => globalThis.scrollY)).toBeCloseTo(saved, -1);
+    const userPosition = await settledWheel(page, -Math.max(100, saved - 60));
+    expect(userPosition).not.toBe(saved);
+    // The response is genuinely held until after the trusted movement has settled.
+    await expect(loading).toBeVisible();
+    release();
+    await waitForAppReady(page);
+    await expect(page.locator('.catalog-record-list > li').first()).toBeAttached();
+    await page.evaluate(() => new Promise(resolve => globalThis.requestAnimationFrame(() => globalThis.requestAnimationFrame(resolve))));
+    expect(await page.evaluate(() => globalThis.scrollY)).toBeCloseTo(userPosition, 0);
+  } finally { release(); }
 });

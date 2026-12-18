@@ -34,8 +34,11 @@ for (const width of [320, 390, 1440]) {
       const bounds = await Promise.all(tabs.map((tab) => tab.boundingBox()));
       expect(bounds).toHaveLength(5);
       expect(bounds.every(Boolean)).toBe(true);
-      expect(bounds[0].x + bounds[0].width).toBeLessThanOrEqual(bounds[1].x + 1);
-      expect(bounds[2].y).toBeGreaterThanOrEqual(bounds[0].y + bounds[0].height - 1);
+      expect(bounds.every((box, index) => bounds.slice(index + 1).every(other =>
+        box.x + box.width <= other.x + 1 || other.x + other.width <= box.x + 1 ||
+        box.y + box.height <= other.y + 1 || other.y + other.height <= box.y + 1)), "all five mode targets remain separate at any wrap").toBe(true);
+      expect(bounds.every(box => box.x >= 0 && box.x + box.width <= width + 1), "every mode stays inside the phone").toBe(true);
+      expect(bounds.every(box => box.height >= 44), "mode target heights").toBe(true);
       for (const tab of tabs) {
         expect(await tab.evaluate((element) => element.scrollWidth - element.clientWidth)).toBeLessThanOrEqual(1);
       }

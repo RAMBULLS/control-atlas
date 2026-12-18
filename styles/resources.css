@@ -1016,3 +1016,11 @@
 #app .workspace-template:has(#resources-results) .compare-tray {
   position: static;
 }
+
+#app .resource-catalog-grid .workspace-result-row--resource {
+  align-items: start;
+}
+#app .resource-catalog-grid .workspace-result-select {
+  align-self: stretch;
+  min-height: 44px;
+}

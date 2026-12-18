@@ -67,6 +67,11 @@ export function restoreSavedRouteFocus(): void {
   if (y !== undefined) window.scrollTo({ top: y, behavior: "auto" });
   element.focus({ preventScroll: true });
   if (document.activeElement === element) {
+    const headerBottom = [...document.querySelectorAll<HTMLElement>(".site-header")]
+      .map(header => header.getBoundingClientRect()).find(rect => rect.height > 0)?.bottom || 0;
+    const bounds = element.getBoundingClientRect();
+    if (bounds.top < headerBottom + 8) window.scrollBy({ top: bounds.top - headerBottom - 8, behavior: "auto" });
+    else if (bounds.bottom > window.innerHeight - 8) window.scrollBy({ top: bounds.bottom - window.innerHeight + 8, behavior: "auto" });
     restoringKey = null;
     removeInterruptionListeners();
   }

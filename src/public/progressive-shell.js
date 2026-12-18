@@ -224,6 +224,15 @@
     var identity = routeIdentity();
     var header = root.querySelector("[data-static-header]");
     if (header) header.setAttribute("data-view", home ? "home" : search ? "search" : identity ? identity.kind : "");
+    if (header) {
+      var route = (window.location.hash.replace(/^#/, "") || "/").split("?", 1)[0].split("/")[1] || "";
+      var current = home ? "#/" : route === "record" || route === "library" ? "#/library"
+        : ["atlas", "compare", "resources", "pulse"].includes(route) ? "#/" + route : "";
+      header.querySelectorAll(".primary-nav a[href]").forEach(function (link) {
+        if (link.getAttribute("href") === current) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
+      });
+    }
     var shell = root.querySelector("[data-static-route]");
 
     if (home) {

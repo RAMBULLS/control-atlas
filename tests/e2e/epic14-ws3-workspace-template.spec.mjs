@@ -248,6 +248,8 @@ test("eMASS results distinguish restricted service access from the developer cli
   await expect(page).toHaveURL(resultsUrl);
   await expect(service).toBeVisible();
 
+  await page.locator(".workspace-advanced-controls > summary").click();
+  await expect(page.locator(".workspace-advanced-controls")).toHaveAttribute("open", "");
   await page.getByRole("button", { name: "Map", exact: true }).click();
   const map = page.getByRole("region", { name: "Map of Resource results", exact: true });
   const serviceCollection = map.locator(".library-atlas-map__group").filter({ hasText: "Reciprocity and authorization reuse" });

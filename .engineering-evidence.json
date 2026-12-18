@@ -545,7 +545,7 @@
     },
     {
       "path": "src/shared/published-reference-destinations.mjs",
-      "content_sha256": "cbe2a4f31f6813ad84485dfc56901d0010b5c53ec208e453dd336f2b8509a9cf",
+      "content_sha256": "de2ba8622fc9847c06c222b1551664a601fef4875777507a8efbe8552bd52738",
       "cases": [
         "tests/source-text-presentation.test.mjs::CCI citations resolve only retained control editions and never substitute current assessment procedures"
       ]
@@ -758,7 +758,7 @@
     },
     {
       "path": "src/shared/published-reference-destinations.mjs",
-      "content_sha256": "cbe2a4f31f6813ad84485dfc56901d0010b5c53ec208e453dd336f2b8509a9cf",
+      "content_sha256": "de2ba8622fc9847c06c222b1551664a601fef4875777507a8efbe8552bd52738",
       "comparison": {
         "direct_read": {
           "status": "ok",

@@ -1,4 +1,7 @@
-/** An edition-aware citation destination is navigation, never an equivalence. */
+/** An edition-aware citation destination is navigation, never an equivalence.
+ * @param {any} reference
+ * @param {(id: string) => boolean} [hasRecord]
+ */
 export function publishedReferenceDestination(reference, hasRecord = () => false) {
   if (!/^NIST SP 800-53(?:A)?(?:\s|$)/i.test(String(reference.title || ""))) return null;
   const assessment = /800-53A/i.test(reference.title);

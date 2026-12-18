@@ -469,3 +469,26 @@ test("RecordPublishedText gives each real CCI-000185 citation its own edition an
   assert.deepEqual(entries.slice(0, 3).map(entry => entry.querySelector('a')!.getAttribute('href')), [
     'https://csrc.nist.gov/pubs/sp/800/53/r3/upd3/final', 'https://csrc.nist.gov/pubs/sp/800/53/a/r1/final', 'https://csrc.nist.gov/pubs/sp/800/53/r4/upd3/final']);
 });
+
+
+test("ObjectDetailPage passes retained-record availability into the real CCI citation renderer", () => {
+  const raw = read('../../data/ccis.json').records.find((row: any) => row.id === 'CCI-000185');
+  const mapping = read('../../maps/cci-to-800-53.json').relationships.find((row: any) => row.source_id === raw.id);
+  assert.equal(mapping.target_id, 'IA-5.2');
+  const id = 'disa-cci:' + raw.id;
+  const source = { id: raw.source.key, title: 'CCI List', owner: 'DISA' };
+  const metadata = { ...raw, catalog_id: 'disa-cci', item_id: raw.id };
+  const node = { id, node_type: 'requirement', source_id: source.id, metadata };
+  const target = { id: 'nist-800-53:' + mapping.target_id, node_type: 'control', metadata: { catalog_id: 'nist-800-53', item_id: mapping.target_id } };
+  const catalog = { id: 'disa-cci', name: 'DISA CCI' };
+  const document = { id, catalog_id: catalog.id, item_id: raw.id, source_id: source.id, object_type: 'requirement', title: raw.id, description: raw.description };
+  const runtime = createFederalGraphRuntime({ nodes: [node, target], sources: [source], catalogs: [catalog], edges: [], evidence: [], findings: [], librarySearch: { documents: [document] } });
+  const root = render(React.createElement(ObjectDetailPage, { bundle: { runtime, catalogSummaries: [catalog] } as any,
+    state: normalizeViewState('library-detail', { node: id }) as any, onNavigate: navigate, onOpenGlossary: navigate, onOpenNode: navigate }));
+  const references = root.querySelector('[data-source-field="references"]')!;
+  assert.ok(references);
+  assert.equal(references.querySelectorAll('li').length, 4);
+  assert.equal(references.querySelectorAll('a[href="#/record/nist-800-53/IA-5.2"]').length, 1);
+  assert.match(references.textContent, /Assessment procedure/);
+  assert.match(references.textContent, /Control requirement/);
+});

@@ -447,3 +447,38 @@ test("Sources loading failures retain an honest empty register and recover throu
   await waitForAppReady(page);
   await expect(page.locator(".source-register-row")).toHaveCount(51);
 });
+
+
+test("accepted CCI and D3FEND source links use the exact admitted downloads", async ({ page }) => {
+  test.setTimeout(90_000);
+  const registry = JSON.parse(readFileSync("data/source-registry.json", "utf8"));
+  const admittedUrl = artifactId => registry.artifacts.find(artifact => artifact.id === artifactId).artifact_url;
+  const cci = admittedUrl("artifact-disa-cci-list");
+  const mappings = admittedUrl("artifact-mitre-d3fend-mappings");
+  const served = await readServedArtifact(page, "sources.json");
+  expect(Array.isArray(served.sources)).toBe(true);
+  for (const [id, url] of [["disa-cci-list", cci], ["disa-cci-nist-references", cci], ["mitre-d3fend-mappings", mappings]]) {
+    const source = served.sources.find(row => row.id === id);
+    expect(source.artifact_url).toBe(url);
+    expect(source.catalog_browse_url).toBe(url);
+  }
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: width === 390 ? 844 : 900 });
+    for (const id of ["disa-cci-list", "disa-cci-nist-references", "mitre-d3fend-mappings"]) {
+      await gotoApp(page, `/#/sources?source=${id}`);
+      await waitForAppReady(page);
+      const inspector = page.locator(".source-inspector");
+      await expect(inspector).toBeVisible();
+      const link = inspector.locator(`a[href="${id.startsWith("disa-") ? cci : mappings}"]`).first();
+      if (!await link.isVisible()) {
+        const detail = inspector.locator("details").filter({ has: link });
+        await detail.locator(":scope > summary").click();
+      }
+      await expect(link).toBeVisible();
+      await expect(link).toHaveAttribute("target", "_blank");
+      if (id.startsWith("disa-")) {
+        await expect(inspector.locator(".source-inspector-official-link")).toHaveAttribute("href", cci);
+      }
+    }
+  }
+});

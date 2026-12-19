@@ -1,8 +1,10 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 
 import { migrateSourceRegistryDocument } from '../scripts/migrate-source-truth-profiles.mjs';
+import { loadSourceRegistry } from '../tools/validators/source-registry.mjs';
 import { artifactHash, reconcileFreshness } from '../scripts/reconcile-source-freshness.mjs';
 
 const sourceIds = [
@@ -151,4 +153,70 @@ test('profile migration preserves synchronized catalog inventory contracts', () 
     migrated.catalog_source_bundles.find(({ catalog_id }) => catalog_id === 'nist-iot-cybersecurity').expected_inventory,
     iotExpected,
   );
+});
+
+
+const directDownloadIds = ['disa-cci-list', 'disa-cci-nist-references', 'mitre-d3fend-mappings'];
+const admittedArtifacts = JSON.parse(readFileSync('data/source-registry.json', 'utf8')).artifacts;
+const currentDownloads = ['artifact-disa-cci-list', 'artifact-disa-cci-list', 'artifact-mitre-d3fend-mappings']
+  .map(id => admittedArtifacts.find(artifact => artifact.id === id).artifact_url);
+
+test('direct-download publications follow exact admitted artifacts without changing historical evidence or separate browse pages', () => {
+  const registry = JSON.parse(readFileSync('data/source-registry.json', 'utf8'));
+  const before = structuredClone(registry);
+  const fedramp = JSON.parse(readFileSync('data/fedramp-2026-catalog.json', 'utf8'));
+  for (const id of directDownloadIds) {
+    const publication = registry.publications.find(row => row.id === id);
+    publication.artifact_url = 'https://example.test/obsolete-file';
+    publication.catalog_browse_url = 'https://example.test/obsolete-file';
+  }
+  const migrated = migrateSourceRegistryDocument(registry, fedramp, new Map());
+  for (const [index, id] of directDownloadIds.entries()) {
+    const publication = migrated.publications.find(row => row.id === id);
+    assert.equal(publication.artifact_url, currentDownloads[index]);
+    assert.equal(publication.catalog_browse_url, currentDownloads[index]);
+    const actual = before.publications.find(row => row.id === id);
+    assert.equal(actual.artifact_url, currentDownloads[index], 'canonical data must materialize the corrected download');
+    assert.equal(actual.catalog_browse_url, currentDownloads[index]);
+  }
+  for (const publication of before.publications.filter(row => !directDownloadIds.includes(row.id))) {
+    assert.equal(migrated.publications.find(row => row.id === publication.id).catalog_browse_url, publication.catalog_browse_url);
+  }
+  assert.deepEqual(migrated.freshness, before.freshness);
+  assert.deepEqual(migrated.quarantine, before.quarantine);
+  assert.deepEqual(migrated.artifacts, before.artifacts);
+  assert.deepEqual(migrated.sources, before.sources);
+  const loaded = loadSourceRegistry(migrated);
+  for (const [index, id] of directDownloadIds.entries()) {
+    assert.equal(loaded.byId.get(id).artifact_url, currentDownloads[index], 'canonical publication wins over legacy source metadata');
+    assert.equal(loaded.byId.get(id).catalog_browse_url, currentDownloads[index]);
+  }
+  assert.deepEqual(migrateSourceRegistryDocument(structuredClone(migrated), fedramp, new Map()), migrated);
+});
+
+test('direct-download reconciliation retains old editions and fails closed on unproven or conflicting artifacts', () => {
+  const fixture = () => ({ publications: [{id: 'mitre-d3fend-mappings', version: '1.5.0', artifact_url: 'https://example.test/retained', catalog_browse_url: 'https://example.test/retained'}],
+    artifacts: [{id: 'artifact-mitre-d3fend-mappings', publication_source_id: 'mitre-d3fend-mappings', version: '1.5.0', artifact_url: 'https://d3fend.mitre.org/ontologies/d3fend/1.5.0/d3fend-full-mappings.json', byte_length: 12, sha256: `sha256:${createHash('sha256').update('test fixture').digest('hex')}`}], sources: [], catalog_source_bundles: [] });
+  for (const version of ['1.5.0', '1.6.0']) {
+    const registry = fixture();
+    registry.publications[0].version = version;
+    registry.artifacts[0].version = version;
+    registry.artifacts[0].artifact_url = `https://d3fend.mitre.org/ontologies/d3fend/${version}/d3fend-full-mappings.json`;
+    const retained = migrateSourceRegistryDocument(registry, {}, new Map());
+    assert.equal(retained.publications[0].artifact_url, retained.artifacts[0].artifact_url);
+    assert.equal(retained.publications[0].catalog_browse_url, retained.artifacts[0].artifact_url);
+  }
+  for (const change of [
+    registry => { registry.artifacts = []; },
+    registry => { registry.artifacts.push(structuredClone(registry.artifacts[0])); },
+    registry => { registry.artifacts[0].sha256 = null; },
+    registry => { registry.artifacts[0].byte_length = 0; },
+    registry => { registry.artifacts[0].version = '1.6.0'; },
+    registry => { registry.artifacts[0].publication_source_id = 'other-publication'; },
+  ]) {
+    const registry = fixture(); change(registry);
+    const result = migrateSourceRegistryDocument(registry, {}, new Map());
+    assert.equal(result.publications[0].artifact_url, 'https://example.test/retained');
+    assert.equal(result.publications[0].catalog_browse_url, 'https://example.test/retained');
+  }
 });

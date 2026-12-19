@@ -387,6 +387,28 @@ export function migrateSourceRegistryDocument(registry, fedramp2026, mitreCatalo
     artifact.profile_id = artifactProfileId(artifact.format);
     artifact.origin = artifactOrigin(artifact);
   }
+  // These publications are the downloaded file itself, rather than a separate
+  // publisher landing page. Follow the admitted artifact, including retained
+  // older editions; never infer a new URL from a release number or a receipt.
+  const directDownloads = new Map([
+    ["disa-cci-list", "artifact-disa-cci-list"],
+    ["disa-cci-nist-references", "artifact-disa-cci-list"],
+    ["mitre-d3fend-mappings", "artifact-mitre-d3fend-mappings"],
+  ]);
+  for (const publication of registry.publications || []) {
+    const artifactId = directDownloads.get(publication.id);
+    if (!artifactId) continue;
+    const matches = (registry.artifacts || []).filter(artifact => artifact.id === artifactId);
+    if (matches.length !== 1) continue;
+    const artifact = matches[0];
+    if (![publication.id, publication.metadata?.canonical_publication_id].includes(artifact.publication_source_id) ||
+        !artifact.version || artifact.version !== publication.version ||
+        !/^https:\/\//.test(artifact.artifact_url || "") ||
+        !/^sha256:[a-f0-9]{64}$/.test(artifact.sha256 || "") ||
+        !Number.isSafeInteger(artifact.byte_length) || artifact.byte_length <= 0) continue;
+    publication.artifact_url = artifact.artifact_url;
+    publication.catalog_browse_url = artifact.artifact_url;
+  }
   for (const source of registry.sources || []) {
     if (source.id === "nist-800-171-oscal-mappings") {
       source.display_name = "SP 800-171 Rev. 3 OSCAL Artifact";

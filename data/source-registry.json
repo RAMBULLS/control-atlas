@@ -1172,8 +1172,8 @@
       "version": "2026-12-14",
       "retrieved_at": "2026-12-19",
       "retrieval_method": "direct_file_import",
-      "artifact_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_CCI_List.zip",
-      "catalog_browse_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_CCI_List.zip",
+      "artifact_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/CCI_List.zip",
+      "catalog_browse_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/CCI_List.zip",
       "federal_referenced_by": [],
       "graph_eligible": true,
       "metadata": {
@@ -1205,8 +1205,8 @@
       "version": "2026-12-14",
       "retrieved_at": "2026-12-19",
       "retrieval_method": "direct_file_import",
-      "artifact_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_CCI_List.zip",
-      "catalog_browse_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_CCI_List.zip",
+      "artifact_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/CCI_List.zip",
+      "catalog_browse_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/CCI_List.zip",
       "federal_referenced_by": [],
       "graph_eligible": true,
       "metadata": {
@@ -2183,7 +2183,7 @@
       "retrieved_at": "2026-12-19",
       "retrieval_method": "api_import",
       "artifact_url": "https://d3fend.mitre.org/ontologies/d3fend/1.6.0/d3fend-full-mappings.json",
-      "catalog_browse_url": "https://d3fend.mitre.org/api/ontology/inference/d3fend-full-mappings.json",
+      "catalog_browse_url": "https://d3fend.mitre.org/ontologies/d3fend/1.6.0/d3fend-full-mappings.json",
       "federal_referenced_by": [],
       "graph_eligible": true,
       "metadata": {

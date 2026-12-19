@@ -1,7 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
+import fs, { readFileSync } from 'node:fs';
+import { syncBuiltinESMExports } from 'node:module';
+import { resolve } from 'node:path';
 import { fetchFrameworkCatalogs, frameworkCatalogOptions } from '../scripts/fetch-framework-catalogs.mjs';
 import { fetchCcis } from '../scripts/fetch-ccis.mjs';
 import { BASE_RESOLUTIONS } from '../scripts/hydrate-artifacts.mjs';
@@ -248,17 +250,39 @@ test('D3FEND mappings derive their exact official versioned path and bound respo
 });
 
 
-test('D3FEND mapping admission preserves raw byte evidence and rejects zero resolved relationships', async () => {
+test('D3FEND mapping admission preserves raw byte evidence and rejects zero resolved relationships', async t => {
   const bindings = [{ off_tech_id: { value: 'T1' }, def_tech: { value: 'http://d3fend.mitre.org/ontologies/d3fend.owl#Alpha' }, def_tech_label: { value: 'Alpha' } }];
   const result = await fetchMitreData({ fetchImpl: mitreFetch(stix(), bindings) });
   assert.equal(result.attackMap.relationships.length, 1);
   assert.equal(result.attackMap.source_artifact, d3fendMappingsUrl('1.6.0'));
   assert.equal(result.attackMap.checksum_basis, 'raw_bytes');
+  const fetchedBytes = JSON.stringify({ results: { bindings } }, null, 2);
+  assert.equal(result.attackMap.checksum, `sha256:${createHash('sha256').update(fetchedBytes).digest('hex')}`);
+  assert.equal(result.attackMap.source_artifact_byte_length, Buffer.byteLength(fetchedBytes));
   assert.equal(result.partialFallback, false);
   const unknown = structuredClone(bindings); unknown[0].def_tech.value = 'http://d3fend.mitre.org/ontologies/d3fend.owl#Unknown';
   await assert.rejects(fetchMitreData({ fetchImpl: mitreFetch(stix(), unknown) }), /Empty publisher D3FEND mapping inventory/);
-  const malformed = await fetchMitreData({ fetchImpl: mitreFetch(stix(), [{}]) });
-  assert.equal(malformed.partialFallback, true);
-  assert.match(malformed.fallbackMode, /malformed publisher bindings/);
-  assert.notEqual(malformed.attackMap.source_artifact, d3fendMappingsUrl('1.6.0'));
+  // A retained snapshot may already use the attempted version's URL. Exercise
+  // both states without mutating accepted data or depending on its current age.
+  const originalRead = fs.readFileSync;
+  let retained;
+  const read = t.mock.method(fs, 'readFileSync', (path, ...args) =>
+    resolve(String(path)) === resolve('maps/attack-to-d3fend.json')
+      ? JSON.stringify(retained) : originalRead(path, ...args));
+  syncBuiltinESMExports();
+  t.after(() => { read.mock.restore(); syncBuiltinESMExports(); });
+  for (const version of ['1.5.0', '1.6.0']) {
+    const retainedBytes = JSON.stringify({ syntheticRetainedVersion: version, bindings });
+    retained = { ...structuredClone(result.attackMap),
+      source_artifact: d3fendMappingsUrl(version), source_version: version,
+      checksum: `sha256:${createHash('sha256').update(retainedBytes).digest('hex')}`,
+      source_artifact_byte_length: Buffer.byteLength(retainedBytes),
+    };
+    const malformed = await fetchMitreData({ fetchImpl: mitreFetch(stix(), [{}]) });
+    assert.equal(malformed.partialFallback, true);
+    assert.match(malformed.fallbackMode, /malformed publisher bindings/);
+    assert.deepEqual(malformed.attackMap, retained, `preserve the complete retained ${version} document`);
+    assert.notEqual(malformed.attackMap.checksum, result.attackMap.checksum,
+      'fallback never adopts the attempted response checksum, even at the same URL');
+  }
 });

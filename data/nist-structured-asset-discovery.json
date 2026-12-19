@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "source_inventory": "data/nist-pages-discovery.json",
-  "source_inventory_sha256": "sha256:70afec927752db079db27f75667850d571fdf9b9dafade0155f5d6d4f54b85ed",
+  "source_inventory_sha256": "sha256:c362c02d6194a3b254fa417f2581b1463881cdaeced494b23d823c4778002485",
   "reconciliation": {
-    "projects_discovered": 257,
-    "project_landing_pages_attempted": 257,
-    "pages_attempted": 344,
-    "pages_fetched": 339,
+    "projects_discovered": 258,
+    "project_landing_pages_attempted": 258,
+    "pages_attempted": 345,
+    "pages_fetched": 340,
     "pages_failed": 4,
     "structured_assets_discovered": 28,
     "spreadsheets_discovered": 8,
@@ -2255,6 +2255,14 @@
       "requested_url": "https://pages.nist.gov/rad_calculator/",
       "url": "https://pages.nist.gov/rad_calculator/",
       "project": "rad_calculator",
+      "depth": 0,
+      "status": "fetched",
+      "structured_assets": 0
+    },
+    {
+      "requested_url": "https://pages.nist.gov/raman-noise-simulator/",
+      "url": "https://pages.nist.gov/raman-noise-simulator/",
+      "project": "raman-noise-simulator",
       "depth": 0,
       "status": "fetched",
       "structured_assets": 0

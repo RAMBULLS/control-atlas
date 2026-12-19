@@ -1,10 +1,10 @@
 {
   "schema_version": "2.0",
   "source_key": "disa-cci-nist-references",
-  "source_artifact": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_CCI_List.zip",
-  "source_version": "2025-01-23",
-  "snapshot_date": "2025-01-23",
-  "checksum": "sha256:077cbb6d2ae5f8fdbaaf416d87a34a8621767cdba490f3283feb0c5c35892700",
+  "source_artifact": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/CCI_List.zip",
+  "source_version": "2026-12-14",
+  "snapshot_date": "2026-12-14",
+  "checksum": "sha256:452d85548039826f43b814bf8d08e48ab312c48ff0bd468af770b8cd76e8cb94",
   "provenance": "Official DISA CCI List NIST SP 800-53 Revision 5 references",
   "relationships": [
     {
@@ -12304,13 +12304,6 @@
       "target_id": "SI-7.12",
       "why": "The official CCI List references NIST SP 800-53 Revision 5 SI-7 (12).",
       "source_locator": "U_CCI_List.xml#CCI-002733",
-      "evidence_source": "disa-cci-nist-references"
-    },
-    {
-      "source_id": "CCI-002734",
-      "target_id": "SI-7.13",
-      "why": "The official CCI List references NIST SP 800-53 Revision 5 SI-7 (13).",
-      "source_locator": "U_CCI_List.xml#CCI-002734",
       "evidence_source": "disa-cci-nist-references"
     },
     {
@@ -26871,6 +26864,90 @@
       "target_id": "IA-13.3",
       "why": "The official CCI List references NIST SP 800-53 Revision 5 IA-13 (03) (f).",
       "source_locator": "U_CCI_List.xml#CCI-005169",
+      "evidence_source": "disa-cci-nist-references"
+    },
+    {
+      "source_id": "CCI-005170",
+      "target_id": "SA-15.13",
+      "why": "The official CCI List references NIST SP 800-53 Revision 5 SA-15 (13).",
+      "source_locator": "U_CCI_List.xml#CCI-005170",
+      "evidence_source": "disa-cci-nist-references"
+    },
+    {
+      "source_id": "CCI-005171",
+      "target_id": "SA-24",
+      "why": "The official CCI List references NIST SP 800-53 Revision 5 SA-24 a 1.",
+      "source_locator": "U_CCI_List.xml#CCI-005171",
+      "evidence_source": "disa-cci-nist-references"
+    },
+    {
+      "source_id": "CCI-005172",
+      "target_id": "SA-24",
+      "why": "The official CCI List references NIST SP 800-53 Revision 5 SA-24 a 2.",
+      "source_locator": "U_CCI_List.xml#CCI-005172",
+      "evidence_source": "disa-cci-nist-references"
+    },
+    {
+      "source_id": "CCI-005173",
+      "target_id": "SA-24",
+      "why": "The official CCI List references NIST SP 800-53 Revision 5 SA-24 a 3.",
+      "source_locator": "U_CCI_List.xml#CCI-005173",
+      "evidence_source": "disa-cci-nist-references"
+    },
+    {
+      "source_id": "CCI-005174",
+      "target_id": "SA-24",
+      "why": "The official CCI List references NIST SP 800-53 Revision 5 SA-24 a 4.",
+      "source_locator": "U_CCI_List.xml#CCI-005174",
+      "evidence_source": "disa-cci-nist-references"
+    },
+    {
+      "source_id": "CCI-005175",
+      "target_id": "SA-24",
+      "why": "The official CCI List references NIST SP 800-53 Revision 5 SA-24 a 5.",
+      "source_locator": "U_CCI_List.xml#CCI-005175",
+      "evidence_source": "disa-cci-nist-references"
+    },
+    {
+      "source_id": "CCI-005176",
+      "target_id": "SA-24",
+      "why": "The official CCI List references NIST SP 800-53 Revision 5 SA-24 b.",
+      "source_locator": "U_CCI_List.xml#CCI-005176",
+      "evidence_source": "disa-cci-nist-references"
+    },
+    {
+      "source_id": "CCI-005177",
+      "target_id": "SI-2.7",
+      "why": "The official CCI List references NIST SP 800-53 Revision 5 SI-2 (7) (a).",
+      "source_locator": "U_CCI_List.xml#CCI-005177",
+      "evidence_source": "disa-cci-nist-references"
+    },
+    {
+      "source_id": "CCI-005178",
+      "target_id": "SI-2.7",
+      "why": "The official CCI List references NIST SP 800-53 Revision 5 SI-2 (7) (b).",
+      "source_locator": "U_CCI_List.xml#CCI-005178",
+      "evidence_source": "disa-cci-nist-references"
+    },
+    {
+      "source_id": "CCI-005179",
+      "target_id": "SI-2.7",
+      "why": "The official CCI List references NIST SP 800-53 Revision 5 SI-2 (7) (c).",
+      "source_locator": "U_CCI_List.xml#CCI-005179",
+      "evidence_source": "disa-cci-nist-references"
+    },
+    {
+      "source_id": "CCI-005180",
+      "target_id": "SI-2.7",
+      "why": "The official CCI List references NIST SP 800-53 Revision 5 SI-2 (7) (c).",
+      "source_locator": "U_CCI_List.xml#CCI-005180",
+      "evidence_source": "disa-cci-nist-references"
+    },
+    {
+      "source_id": "CCI-005182",
+      "target_id": "SA-24",
+      "why": "The official CCI List references NIST SP 800-53 Revision 5 SA-24 a.",
+      "source_locator": "U_CCI_List.xml#CCI-005182",
       "evidence_source": "disa-cci-nist-references"
     }
   ]

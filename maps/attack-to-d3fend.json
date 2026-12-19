@@ -1,12 +1,12 @@
 {
   "schema_version": "2.0",
   "source_key": "mitre-d3fend-mappings",
-  "source_artifact": "https://d3fend.mitre.org/api/ontology/inference/d3fend-full-mappings.json",
-  "source_version": "1.5.0",
-  "snapshot_date": "2026-08-25",
-  "checksum": "sha256:3f103c5703fdfc8c2e658d8b81fb22b1cf7ef281d83ee324f4a3a176076f5d37",
-  "checksum_basis": "canonical_json",
-  "source_artifact_byte_length": 38722880,
+  "source_artifact": "https://d3fend.mitre.org/ontologies/d3fend/1.6.0/d3fend-full-mappings.json",
+  "source_version": "1.6.0",
+  "snapshot_date": "2026-12-19",
+  "checksum": "sha256:098e48e2c6de532ac37be6ecdd532da6bb78e85906927c2bcc78b53c45cfe04f",
+  "checksum_basis": "raw_bytes",
+  "source_artifact_byte_length": 60304720,
   "provenance": "MITRE D3FEND inferred ATT&CK technique to defensive technique mappings",
   "relationships": [
     {

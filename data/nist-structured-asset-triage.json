@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "source_inventory": "data/nist-structured-asset-discovery.json",
-  "source_inventory_sha256": "sha256:96fca439737cad7968cf0c3dc80ce93333f90c1cf6d43ca0e58cbbe0b3293ead",
+  "source_inventory_sha256": "sha256:79cea8450889a8fd4f9737d19a5ced92215732eba650ffee6c7cbe87bc862a25",
   "reconciliation": {
     "assets_discovered": 28,
     "assets_classified": 28,

@@ -73,6 +73,39 @@ export function retrievalScope(url) {
   return 'publisher_artifact_retrieval';
 }
 
+// The versioner endpoint returns the complete history for one title/part.
+// It can establish edition discovery, never replacement XML bytes.
+export function ecfrPinnedUnits(pinnedXml, part) {
+  const xml = Buffer.from(pinnedXml || '').toString('utf8');
+  const units = new Set(); const parts = new Set(); let title = false;
+  for (const [, attributes] of xml.matchAll(/<DIV\d+\b([^>]*)>/gi)) {
+    const type = attributes.match(/\bTYPE=["']([^"']+)["']/i)?.[1];
+    const id = attributes.match(/\bN=["']([^"']+)["']/i)?.[1];
+    if (type === 'TITLE' && id === '32') title = true;
+    if (type === 'PART') parts.add(id);
+    if (type === 'SECTION' && id?.startsWith(part + '.')) units.add(id);
+    if (type === 'APPENDIX' && id) units.add(id.startsWith('Appendix ') ? id : `Appendix ${id} to Part ${part}`);
+  }
+  if (!title || parts.size !== 1 || !parts.has(String(part)) || !units.size) throw new Error('Pinned eCFR XML does not identify the complete requested part');
+  return units;
+}
+
+export function ecfrEditionDiscovery(bytes, part, pinnedDate, pinnedXml) {
+  const payload = JSON.parse(Buffer.from(bytes).toString('utf8'));
+  const rows = payload.content_versions;
+  const validDate = value => typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value) &&
+    new Date(value + 'T00:00:00Z').toISOString().slice(0, 10) === value;
+  if (!['170', '2002'].includes(String(part)) || !validDate(pinnedDate) || !Array.isArray(rows) || !rows.length ||
+      rows.some(row => row.title !== '32' || row.part !== String(part) || !row.identifier || !validDate(row.date) ||
+        (row.issue_date != null && !validDate(row.issue_date)) || (row.amendment_date != null && !validDate(row.amendment_date))) ||
+      payload.next || payload.next_page) throw new Error('Incomplete or wrong-scope eCFR part version history');
+  const units = ecfrPinnedUnits(pinnedXml, part);
+  const latest = rows.flatMap(row => [row.date, row.issue_date, row.amendment_date]).filter(Boolean).sort().at(-1);
+  const current = new Set(rows.filter(row => row.removed !== true && ['section', 'appendix'].includes(row.type)).map(row => row.identifier));
+  if (latest <= pinnedDate && (current.size !== units.size || [...units].some(id => !current.has(id)))) throw new Error('eCFR metadata does not cover the pinned part units');
+  return { title: '32', part: String(part), pinned_date: pinnedDate, latest_revision_date: latest, unit_count: units.size, matches_pinned_edition: latest <= pinnedDate };
+}
+
 const OSCAL = 'https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/';
 const CCI = 'https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/CCI_List.zip';
 const D3FEND = 'https://d3fend.mitre.org/ontologies/d3fend.json';
@@ -178,8 +211,31 @@ export function collectSourceChecks({ registry, report, activeStartedAt, readRec
     if (requests.every(Boolean)) {
       const scope = requests.some((entry) => retrievalScope(entry.url) === 'pinned_edition_retrieval') ? 'pinned_edition_retrieval' : 'publisher_artifact_retrieval';
       // FedRAMP's full three-file contract above must not be reduced to one JSON.
+      if (sourceId === 'nist-800-53a-assessment-procedures') {
+        const procedure = hydrationById.get('artifact-nist-800-53a-procedure-pdf');
+        const identity = procedure?.publisher_identity;
+        if (identity?.report !== 'NIST SP 800-53A Rev. 5' || identity.url !== 'https://csrc.nist.gov/pubs/sp/800/53/a/r5/final') continue;
+        const page = match(requestsFor('hydrate-artifacts', procedure.id), identity.url, identity.sha256);
+        requests.push(page?.byte_length === identity.byte_length ? page : null);
+      }
       if (sourceId !== 'fedramp-2026-rules') add(sourceId, requests, scope);
     }
+  }
+
+  for (const [sourceId, artifactId, part] of [
+    ['isoo-cui-regulation', 'artifact-isoo-cui-regulation', '2002'],
+    ['dod-cmmc-rule', 'artifact-dod-cmmc-rule', '170'],
+  ]) {
+    const artifact = (registry.artifacts || []).find(row => row.id === artifactId);
+    const receipt = hydrationById.get(artifactId);
+    const discovery = receipt?.edition_discovery;
+    const pinned = artifact?.artifact_url?.match(/\/full\/(\d{4}-\d{2}-\d{2})\/title-32\.xml\?part=(170|2002)$/);
+    const url = `https://www.ecfr.gov/api/versioner/v1/versions/title-32.json?part=${part}`;
+    if (pinned?.[2] !== part || discovery?.title !== '32' || discovery?.part !== part || discovery.pinned_date !== pinned[1] ||
+        discovery.matches_pinned_edition !== true || !/^\d{4}-\d{2}-\d{2}$/.test(discovery.latest_revision_date || '') || discovery.latest_revision_date > pinned[1] || discovery.url !== url ||
+        !Number.isSafeInteger(discovery.byte_length) || discovery.byte_length <= 0 || !Number.isSafeInteger(discovery.unit_count) || discovery.unit_count < 1) continue;
+    const metadata = match(requestsFor('hydrate-artifacts', artifactId), url, discovery.sha256);
+    add(sourceId, [hydrationCheck(artifact), metadata?.byte_length === discovery.byte_length ? metadata : null], 'publisher_revision_retrieval');
   }
 
   const nistZeroTrustRequests = requestsFor('fetch-nist-zero-trust');

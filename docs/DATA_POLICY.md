@@ -25,6 +25,27 @@ successful pinned retrieval whose publication, URL, day, byte count and
 SHA-256 agree with the accepted file and receipt. A later file check
 does not advance the publication check.
 
+A live Title 32 part-version response may establish edition discovery only when
+its title, part, complete section/appendix coverage and revision dates agree
+with the pinned XML. Both exact responses require current-transaction byte
+receipts. Failed or later-version discovery preserves the earlier publication
+check; pinned-file retrieval remains a separate fact.
+
+SP 800-53A procedure-publication verification requires its exact official PDF
+and matching NIST edition page. The PDF is reference-only reconciliation
+material; procedures extracted from control OSCAL metadata retain that distinct
+origin. Rechecking a committed Zero Trust extraction requires matching complete
+publisher bytes; an unavailable or changed PDF retains the earlier extraction
+and cannot advance its check date.
+
+The reviewed FedRAMP CR26.v33 transition retains five absent prior rules as
+historical readers under their original IDs, text, edition and immutable source
+provenance. Current publisher inventory remains separate from those retained
+readers. Historical rules are excluded from current browse, search, comparison
+and Pulse inventory. Only the exact reviewed transition can begin this
+partition; unchanged later refreshes preserve it without weakening generic
+inventory or discussion-count guards.
+
 Control Atlas ingests only lawfully usable public material. It does not accept user, organization, system, asset, scan, finding, or evidence data. Importers run at build time; the browser consumes deterministic static bundles.
 
 Use discovery in this order: official documented API, stable official JSON, official page data, official download artifact, and explicitly invoked rendered discovery last. Required-fresh work may not silently fall back to stale data.

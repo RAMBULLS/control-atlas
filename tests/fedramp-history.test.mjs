@@ -1,0 +1,124 @@
+import { createFederalGraphRuntime } from '../src/app/runtime.mjs';
+import { buildComparisonArtifacts } from '../scripts/lib/compare-artifacts.mjs';
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import test from 'node:test';
+import { buildFedramp2026FromBytes, normalizeFedramp2026, retainFedrampHistory, fedrampRecordPartition } from '../scripts/build-fedramp-2026-catalog.mjs';
+import { assertFedrampRecordContinuity, fetchFedramp2026Rules } from '../scripts/fetch-fedramp-2026-rules.mjs';
+import { observeCatalog } from '../scripts/lib/source-baseline.mjs';
+import { buildInventory } from '../scripts/build-catalog-source-inventory.mjs';
+import { diffCatalogRecords } from '../scripts/lib/source-change-evidence.mjs';
+import { isComparisonRecord } from '../src/shared/content-comparison.mjs';
+import { buildNodes, buildLibrarySearch } from '../scripts/build-framework-data.mjs';
+import { loadSourceRegistry } from '../tools/validators/source-registry.mjs';
+import { recordPublisherSource } from '../src/shared/record-acceptance.mjs';
+
+const history = JSON.parse(readFileSync('data/curated/fedramp-transition-mappings.json')).historical_rules;
+const bytes = readFileSync('tests/fixtures/fedramp/cr26-v33.json');
+const subset = JSON.parse(readFileSync('tests/fixtures/fedramp/cr26-prior-removed-rules-subset.json'));
+const ids = history.records.map(record => record.id).sort();
+const digest = value => 'sha256:' + createHash('sha256').update(value).digest('hex');
+const publisherEvidence = { source_url: 'https://raw.githubusercontent.com/FedRAMP/rules/main/fedramp-consolidated-rules.json', source_sha256: digest(bytes), source_byte_length: bytes.length };
+const current = () => buildFedramp2026FromBytes(bytes, {publisher_inventory: publisherEvidence});
+
+test('exact reviewed v33 bytes retain five historical destinations outside the 447 current publisher identities', () => {
+  assert.equal(digest(bytes), history.current.sha256);
+  assert.equal(bytes.length, history.current.byte_length);
+  const document = current();
+  const partition = fedrampRecordPartition(document);
+  assert.equal(partition.current.length, 447);
+  assert.equal(partition.historical.length, 5);
+  assert.equal(document.record_count, 452);
+  assert.equal(document.publisher_inventory.eligible_count, 447);
+  assert.equal(document.publisher_inventory.imported_count, 447);
+  assert.equal(partition.current.filter(record => record.type === 'rule' && record.discussion).length, 111);
+  assert.deepEqual(partition.historical.map(record => record.id).sort(), ids);
+  assert.equal(observeCatalog(Buffer.from(JSON.stringify(document))).record_count, 452);
+  const inventory = buildInventory(document, null);
+  assert.equal(inventory.current_publisher_records, 447);
+  assert.equal(inventory.historical_records, 5);
+  assert.equal(inventory.normalized_records, 452);
+  assert.equal(inventory.discovered_records, 452);
+});
+
+test('historical text exactly matches the scoped prior publisher rules and unchanged refreshes preserve it', () => {
+  assert.deepEqual(history,JSON.parse(readFileSync('data/curated/fedramp-transition-mappings.json')).historical_rules);
+  assert.equal(subset.fixture_scope.kind, 'publisher_rule_subset');
+  assert.deepEqual(subset.fixture_scope.whole_document, history.prior);
+  assert.deepEqual(normalizeFedramp2026(subset).records, history.records);
+  const document = current();
+  const repeated = buildFedramp2026FromBytes(bytes, document);
+  assert.deepEqual(repeated, document);
+  assert.deepEqual(diffCatalogRecords(document.records, repeated.records), { previous_count:447,candidate_count:447,added_count:0,removed_count:0,changed_count:0,stamp_only_count:0,unchanged_count:447,removed_pct:0,added_sample:[],removed_sample:[],changed_sample:[],lifecycle_transitions:[] });
+  for (const record of fedrampRecordPartition(document).historical) {
+    const { status, metadata, ...retained } = record;
+    const original = history.records.find(row => row.id === record.id);
+    assert.equal(status, 'historical');
+    assert.deepEqual(retained, Object.fromEntries(Object.entries(original).filter(([key])=>key!=='metadata')));
+    assert.deepEqual(metadata.historical_source, history.prior);
+  }
+});
+
+test('historical permission cannot admit unknown missing IDs, altered text, dropped history or unreviewed response bytes', () => {
+  const document = current();
+  assert.doesNotThrow(()=>assertFedrampRecordContinuity(document,{records:history.records}));
+  assert.throws(()=>assertFedrampRecordContinuity(document,{records:[...history.records,{id:'UNREVIEWED-REMOVAL'}]}),/UNREVIEWED-REMOVAL/);
+  for (const change of [
+    value=>{value.records.find(record=>record.status==='historical').description+=' altered';},
+    value=>{value.records=value.records.filter(record=>record.id!==ids[0]);value.historical_partition.record_ids=value.historical_partition.record_ids.filter(id=>id!==ids[0]);},
+    value=>{value.historical_partition.prior.sha256='sha256:'+'0'.repeat(64);},
+  ]) { const value=structuredClone(document);change(value);assert.throws(()=>observeCatalog(Buffer.from(JSON.stringify(value))),/historical/); }
+  const raw=normalizeFedramp2026(JSON.parse(bytes),{...publisherEvidence,source_sha256:'sha256:'+'0'.repeat(64)});
+  assert.equal(retainFedrampHistory(raw).historical_partition,undefined);
+  assert.throws(()=>assertFedrampRecordContinuity(raw,{records:history.records}),/retaining the accepted edition/);
+});
+
+test('historical reader sources keep exact prior edition and bytes while active comparison stays current', () => {
+  const document=current();
+  for(const record of document.records){
+    const node={id:'fedramp-2026:'+record.id,node_type:record.type,lifecycle_status:record.status||'active',metadata:{catalog_id:'fedramp-2026',item_id:record.id,title:record.title,...record.metadata}};
+    if(record.status==='historical') assert.equal(isComparisonRecord(node),false);
+    else if(record.type==='rule') assert.equal(isComparisonRecord(node),true);
+    const source={id:'fedramp-2026-rules',version:'33',artifact_url:history.current.url,last_checked:'2026-12-23',check_evidence:{scope:'publisher_revision_retrieval'}};
+    const actual=recordPublisherSource(node,source);
+    if(record.status==='historical'){assert.equal(actual.version,history.prior.version);assert.equal(actual.artifact_url,history.prior.url);assert.equal(actual.checksum,history.prior.sha256);assert.equal(actual.last_checked,null);assert.equal(actual.check_evidence,null);}
+    else assert.equal(actual,source);
+  }
+});
+
+
+test('the existing fetch transaction validates the real v33 schema and preserves historical routes before writes', async () => {
+  const schema=readFileSync('tests/fixtures/fedramp/cr26-v33.schema.json');
+  const legacy=Array.from({length:26},(_,i)=>`<a href="assets/fixture-${i}.pdf">file</a>`).join('');
+  const writes=[];
+  await fetchFedramp2026Rules('2026-12-23',{fetchImpl:async url=>new Response(url.includes('/schemas/')?schema:url.includes('/legacy/')?legacy:bytes),writeFile:(...args)=>writes.push(args)});
+  const output=JSON.parse(writes.find(([path])=>path.endsWith('fedramp-2026-catalog.json'))[1]);
+  assert.equal(output.publisher_inventory.imported_count,447);
+  assert.equal(output.record_count,452);
+  assert.deepEqual(fedrampRecordPartition(output).historical.map(record=>record.id).sort(),ids);
+  assert.equal(writes.length,4);
+  assert.equal(digest(Buffer.from(writes.find(([path])=>path.endsWith('fedramp-2026-rules.json'))[1])),digest(bytes));
+});
+
+
+test('native graph projection keeps all historical readers but removes them from current Library search', () => {
+  const registry=loadSourceRegistry(JSON.parse(readFileSync('data/source-registry.json','utf8')));
+  const result=buildNodes(registry,{catalogs:[['fedramp-2026-catalog.json','fedramp-2026','fedramp-2026-rules','rule']],readCatalog:()=>current()});
+  assert.equal(result.findings.length,0);
+  const actualIds=new Set(current().records.map(record=>record.id));
+  const records=result.nodes.filter(node=>actualIds.has(node.metadata?.item_id));
+  assert.equal(records.length,452);
+  for(const id of ids) { const node=records.find(row=>row.metadata.item_id===id);assert.ok(node);assert.equal(node.lifecycle_status,'historical');assert.deepEqual(node.metadata.historical_source,history.prior); }
+  const search=buildLibrarySearch({nodes:result.nodes,sources:[...registry.byId.values()],edges:[]});
+  for(const id of ids) assert.equal(search.documents.some(row=>row.item_id===id),false);
+  assert.ok(search.documents.filter(row=>actualIds.has(row.item_id)).length>300);
+  assert.equal(result.nodes.filter(node=>actualIds.has(node.metadata?.item_id)&&node.lifecycle_status==='active').length,447);
+  const graph={nodes:result.nodes,sources:[...registry.byId.values()],edges:[],evidence:[],findings:[],catalogs:[],librarySearch:search};
+  const runtime=createFederalGraphRuntime(graph);
+  for(const id of ids){const node=records.find(row=>row.metadata.item_id===id);assert.equal(runtime.getLibraryDocument(node.id).title,node.metadata.title);}
+  assert.equal(runtime.getLibraryDocument('fedramp-2026:UNKNOWN-HISTORICAL-ID'),null);
+  const content=buildComparisonArtifacts(graph,512*1024,true);
+  const compared=[...content.files.values()].flatMap(file=>{const value=JSON.parse(file);return value.records||[];});
+  for(const id of ids)assert.ok(!compared.some(record=>record.item_id===id||record.id==='fedramp-2026:'+id));
+});

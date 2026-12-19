@@ -1,3 +1,6 @@
+import { buildFedramp2026FromBytes } from '../../scripts/build-fedramp-2026-catalog.mjs';
+import { buildNodes, buildLibrarySearch } from '../../scripts/build-framework-data.mjs';
+import { loadSourceRegistry } from '../../tools/validators/source-registry.mjs';
 import { RecordPreview } from "../../src/ui/components/RecordPreview";
 import { PublicationOverview } from "../../src/ui/components/PublicationOverview";
 import { publicationTrustFor } from "../../src/ui/lib/publicationIdentity";
@@ -601,4 +604,30 @@ test("ComparePage separates a specific-item publication name from its explanator
   assert.match(root.querySelector(`[id=${JSON.stringify(hintId)}]`)!.textContent, /publications are connected by.*crosswalks/);
   assert.ok(root.querySelector(`[id=${JSON.stringify(publication.getAttribute("list"))}]`)!.querySelectorAll("option").length > 0);
   assert.equal(root.querySelectorAll('[role="tab"][aria-selected="true"]').length, 1);
+});
+
+
+test("FedRAMP historical deep links render exact old text and source while current browse omits them", () => {
+  const retained=loadSourceRegistry(read('../../data/source-registry.json'));
+  const bytes=readFileSync(new URL('../fixtures/fedramp/cr26-v33.json',import.meta.url));
+  const history=read('../../data/curated/fedramp-transition-mappings.json').historical_rules;
+  const document=buildFedramp2026FromBytes(bytes,{publisher_inventory:{source_sha256:history.current.sha256,source_byte_length:history.current.byte_length}});
+  const projected=buildNodes(retained,{catalogs:[['fedramp-2026-catalog.json','fedramp-2026','fedramp-2026-rules','rule']],readCatalog:()=>document});
+  const source={...retained.byId.get('fedramp-2026-rules'),id:'fedramp-2026-rules',title:'FedRAMP',version:'33',last_checked:'2026-12-23'};
+  const catalog={id:'fedramp-2026',name:'FedRAMP',source_id:source.id};
+  const search=buildLibrarySearch({nodes:projected.nodes,sources:[source],edges:[]});
+  const runtime=createFederalGraphRuntime({nodes:projected.nodes,sources:[source],catalogs:[catalog],edges:[],evidence:[],findings:[],librarySearch:search});
+  const bundle={runtime,catalogSummaries:[catalog]} as any;
+  const historical=projected.nodes.filter((node:any)=>node.lifecycle_status==='historical');
+  assert.equal(historical.length,5);
+  for(const node of historical){
+    const root=render(React.createElement(ObjectDetailPage,{bundle,state:normalizeViewState('library-detail',{node:node.id}) as any,onNavigate:navigate,onOpenGlossary:navigate,onOpenNode:navigate}));
+    assert.match(root.textContent,/Historical/i);
+    assert.ok(root.querySelectorAll('a').some(link=>link.getAttribute('href')===node.metadata.historical_source.url));
+    assert.ok(root.textContent.includes(node.metadata.title));
+    assert.ok(root.textContent.includes(node.metadata.description.slice(0,30)));
+    assert.ok(!root.textContent.includes('December 23, 2026'));
+  }
+  const root=render(React.createElement(CatalogDetailPage,{bundle,state:normalizeViewState('catalog-detail',{catalog:catalog.id,browseAll:'true'}) as any,onNavigate:navigate,onOpenNode:navigate}));
+  for(const node of historical) assert.equal(root.querySelectorAll('a').some(link=>link.getAttribute('href')===`#/record/fedramp-2026/${node.metadata.item_id}`),false);
 });

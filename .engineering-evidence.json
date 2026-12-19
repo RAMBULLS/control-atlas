@@ -3,9 +3,9 @@
   "regression": [
     {
       "path": "package.json",
-      "content_sha256": "304d1e0d143930609bab534b22881df32f5dde0ed0b457b39ba1bd47659164ad",
+      "content_sha256": "0a96409e63fbc68178cd901288ad602632cb067a253415de4c2a9f1995f26e01",
       "cases": [
-        "tests/test_sprint_entrypoints.py::test_canonical_projection_failure_is_wired_into_the_running_ci_contract"
+        "tests/test_sprint_entrypoints.py::test_reviewed_fedramp_history_runs_in_the_existing_pr_and_refresh_safety_path"
       ]
     },
     {
@@ -39,11 +39,10 @@
     },
     {
       "path": "scripts/build-framework-data.mjs",
-      "content_sha256": "e46037094964093a11ea3025465f93fa6855a36df128e62c780bf21f839024b8",
+      "content_sha256": "4be60fa9cdc26522b8a9f9454cd7aafe9e2fc91b84111c6f107c2bca3a21029a",
       "cases": [
-        "tests/framework-data.test.mjs::dod-zt graph build emits pillars, capabilities, and overlay crosswalk edges",
-        "tests/framework-data.test.mjs::retained file checks follow their publication and clear on a recovered build",
-        "tests/framework-data.test.mjs::dated regulation checks require the correct publication and accepted file bytes"
+        "tests/fedramp-history.test.mjs::native graph projection keeps all historical readers but removes them from current Library search",
+        "tests/graph/destinationRendering.test.ts::FedRAMP historical deep links render exact old text and source while current browse omits them"
       ]
     },
     {
@@ -394,7 +393,7 @@
     },
     {
       "path": ".github/external-methods.json",
-      "content_sha256": "f36d35dc00e63cbd7a7cbaa9a7ce5473f0a55b8c9b24472389eb0e46411b3859",
+      "content_sha256": "59526dbe2fd85864a1d767eeff634ae81c78a78c4fdc5eeffc88feabdad7c5a6",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_integration_methods_bind_the_actual_artifact_and_native_route_checks"
       ]
@@ -485,16 +484,16 @@
     },
     {
       "path": "src/ui/pages/CatalogDetailPage.tsx",
-      "content_sha256": "59b65e851394620c88d1540005df80ab2768fb9f66306feca2ec5aed3c3316c4",
+      "content_sha256": "89f1b273f1d1757367a7ab4ec3dc27a04595a80aad51d9953f05edb91dd01a9a",
       "cases": [
-        "tests/graph/destinationRendering.test.ts::CatalogDetailPage reserves visible resource space only for explicit publication coverage"
+        "tests/graph/destinationRendering.test.ts::FedRAMP historical deep links render exact old text and source while current browse omits them"
       ]
     },
     {
       "path": "src/ui/pages/ObjectDetailPage.tsx",
-      "content_sha256": "448f82a5ec4bbce26b3b7527f07b39592260da1985d966abe4196b5208475860",
+      "content_sha256": "e91ed0047f39bc5a7daf23b523fe607afae9f4bc720e7bee4a2d5f2c300b3cc6",
       "cases": [
-        "tests/graph/destinationRendering.test.ts::ObjectDetailPage passes retained-record availability into the real CCI citation renderer"
+        "tests/graph/destinationRendering.test.ts::FedRAMP historical deep links render exact old text and source while current browse omits them"
       ]
     },
     {
@@ -661,10 +660,9 @@
     },
     {
       "path": "scripts/build-fedramp-2026-catalog.mjs",
-      "content_sha256": "48e116610ae85fd5e5986e66ca43f235929a97c904a2d4f423b14a8014bdf98a",
+      "content_sha256": "49336f082a4469217beeea214ee458aa1401b9ada0a8f984ef557a60cfb916af",
       "cases": [
-        "tests/fedramp-transition.test.mjs::CR26.v33 preserves exact class statements, force and nested discussions",
-        "tests/fedramp-transition.test.mjs::class overrides replace whole fields, inherit only omitted fields and retain explicit false or empty values"
+        "tests/fedramp-history.test.mjs::historical permission cannot admit unknown missing IDs, altered text, dropped history or unreviewed response bytes"
       ]
     },
     {
@@ -683,9 +681,9 @@
     },
     {
       "path": "scripts/fetch-fedramp-2026-rules.mjs",
-      "content_sha256": "01d5d2fc599ecb1cf322b53d21899d6e47c1495d98dcc2a6276456e136b8162c",
+      "content_sha256": "de52edf9173a866a2d2c90ce5c84de92a90a3be807d9771916107eab16a197cb",
       "cases": [
-        "tests/fedramp-transition.test.mjs::CR26.v33 stays held until all five removed retained destinations have historical dispositions"
+        "tests/fedramp-history.test.mjs::the existing fetch transaction validates the real v33 schema and preserves historical routes before writes"
       ]
     },
     {
@@ -698,17 +696,19 @@
     },
     {
       "path": "scripts/hydrate-artifacts.mjs",
-      "content_sha256": "0445e51cd5fc9186051f95c88cc8912aeea03b8cc2790ffa90346aa0a598d788",
+      "content_sha256": "74470230fdb4a7e9227c7f2f5d3a2268fe543a79ca0424457846e3bcec60f7a8",
       "cases": [
-        "tests/publisher-inventory-integration.test.mjs::CCI producer and hydration use the current exact DISA File-1853 URL"
+        "tests/source-unit-selection.test.mjs::53A hydration admits the exact procedure publication only after PDF and official edition identity succeed",
+        "tests/source-unit-selection.test.mjs::live fragment verification preserves old extraction on403 or changed bytes and preserves acquisition dates when unchanged",
+        "tests/source-unit-selection.test.mjs::eCFR metadata failure retains verified pinned bytes without claiming currentness"
       ]
     },
     {
       "path": "scripts/lib/source-check-receipts.mjs",
-      "content_sha256": "9fcc88f502a375b08d892e314e116c8f546e0fa26764c9aefd0c53aafa7516c3",
+      "content_sha256": "e0c94c8b20631f0189c957c039611abc04dd8a797ba6bd44f22fcc8b88f19905",
       "cases": [
-        "tests/strict-conditional-fetch.test.mjs::bounded MITRE JSON consumption records complete streaming and arrayBuffer receipts only after parse",
-        "tests/source-refresh-reconciliation.test.mjs::a partially retained MITRE mapping cannot borrow the successful ontology check"
+        "tests/source-refresh-reconciliation.test.mjs::eCFR currentness needs exact metadata and pinned byte receipts; unknown metadata preserves prior dates",
+        "tests/source-refresh-reconciliation.test.mjs::53A currentness requires its admitted PDF and the matching official edition-page receipt"
       ]
     },
     {
@@ -736,13 +736,9 @@
     },
     {
       "path": "tools/run-local-validation.mjs",
-      "content_sha256": "061b1a374d4a302b755d933ae7ad055e5ed5a21033f6f6d4eb8df9d26558ba3e",
+      "content_sha256": "69cc50f71ad5af21fa33306cd4aa7ec256216ac7b67a1737bdbd79e6ddb4e4d2",
       "cases": [
-        "tests/canonical-normalizers.test.mjs::the two exact canonical producers are repeat-stable without changing the checkout",
-        "tests/canonical-normalizers.test.mjs::stale class projection and Resource evidence fail before corpus generation and never write the checkout",
-        "tests/validation-location.test.mjs::incremental local proof monitors only producer-owned outputs and rejects escaping temporary paths",
-        "tests/validation-location.test.mjs::rendered local expansion requires exact existing specs and a bounded grep",
-        "tests/validation-location.test.mjs::affected fingerprints bind intentional absence and reject paths outside the checkout"
+        "tests/canonical-normalizers.test.mjs::the two exact canonical producers are repeat-stable without changing the checkout"
       ]
     },
     {
@@ -755,11 +751,9 @@
     },
     {
       "path": "tools/verify-affected.mjs",
-      "content_sha256": "d93bf416785c3e6898a7a8d5f2bcb989126abf6656e17a069051fb85073e2651",
+      "content_sha256": "ab362b676c49375e93f49aa70b7e0976427f88b86345f611b7f6fc80143c931f",
       "cases": [
-        "tests/verify-affected.test.mjs::native record title changes use their existing model and record browser checks",
-        "tests/verify-affected.test.mjs::canonical producer edits get the exact cheap repeat-stability check without a corpus command",
-        "tests/verify-affected.test.mjs::automation-only changes stay on the automation contract path"
+        "tests/verify-affected.test.mjs::record search generation includes its structural copy contract in bounded local verification"
       ]
     },
     {
@@ -826,6 +820,70 @@
       "cases": [
         "tests/source-freshness-ownership.test.mjs::direct-download publications follow exact admitted artifacts without changing historical evidence or separate browse pages"
       ]
+    },
+    {
+      "path": "data/curated/fedramp-transition-mappings.json",
+      "content_sha256": "08bfb612a502436b499b960d74583f875d4e5d829fd3d1bc356c34fd09d64cab",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_reviewed_fedramp_history_binds_exact_current_bytes_and_explicit_prior_subset"
+      ]
+    },
+    {
+      "path": "scripts/build-catalog-source-inventory.mjs",
+      "content_sha256": "f4fc308032ee646ee7db8c7c454e481c2081cfd02cc3d96478baaae69cc0bb18",
+      "cases": [
+        "tests/fedramp-history.test.mjs::exact reviewed v33 bytes retain five historical destinations outside the 447 current publisher identities"
+      ]
+    },
+    {
+      "path": "scripts/lib/compare-artifacts.mjs",
+      "content_sha256": "b2532ad2bb2047f8369f4c4717b854625e5bc32bc7fdd81b53238d4add30ee25",
+      "cases": [
+        "tests/fedramp-history.test.mjs::native graph projection keeps all historical readers but removes them from current Library search"
+      ]
+    },
+    {
+      "path": "scripts/lib/source-baseline.mjs",
+      "content_sha256": "8e9577c54b2087ce36fbc5ecab934d5965e16c0c84ee9244d06b7ea88c3cca6b",
+      "cases": [
+        "tests/fedramp-history.test.mjs::historical permission cannot admit unknown missing IDs, altered text, dropped history or unreviewed response bytes"
+      ]
+    },
+    {
+      "path": "scripts/lib/source-change-evidence.mjs",
+      "content_sha256": "b4aa8addb4905d12af5d0751b1d5f997c5d5159e489c7e979187c58a4a66f051",
+      "cases": [
+        "tests/fedramp-history.test.mjs::historical text exactly matches the scoped prior publisher rules and unchanged refreshes preserve it"
+      ]
+    },
+    {
+      "path": "scripts/sync-catalog-source-bundles.mjs",
+      "content_sha256": "cbe84f607e143c9a00102a15a3f7b23a4316b43eda6f22572b36ce5d94811353",
+      "cases": [
+        "tests/source-refresh-reconciliation.test.mjs::catalog synchronization keeps the admitted 53A PDF as reference-only reconciliation beside its OSCAL primary"
+      ]
+    },
+    {
+      "path": "src/app/runtime.mjs",
+      "content_sha256": "57b5838140a95b505882f5e17d3706f200bfb90e017a3e03ff7e9106fa81038d",
+      "cases": [
+        "tests/fedramp-history.test.mjs::native graph projection keeps all historical readers but removes them from current Library search",
+        "tests/graph/destinationRendering.test.ts::FedRAMP historical deep links render exact old text and source while current browse omits them"
+      ]
+    },
+    {
+      "path": "src/shared/content-comparison.mjs",
+      "content_sha256": "efb48733e7401045dde343e15301bc3d47bd306ae26787258c7283cba2b26bfb",
+      "cases": [
+        "tests/fedramp-history.test.mjs::historical reader sources keep exact prior edition and bytes while active comparison stays current"
+      ]
+    },
+    {
+      "path": "src/shared/record-acceptance.mjs",
+      "content_sha256": "f5b4f6240eea4e4d0a46c91cf3a1e18278dec7cdac501c4e9ec086c59e092520",
+      "cases": [
+        "tests/fedramp-history.test.mjs::historical reader sources keep exact prior edition and bytes while active comparison stays current"
+      ]
     }
   ],
   "integrations": [
@@ -853,24 +911,24 @@
     },
     {
       "path": "package.json",
-      "content_sha256": "304d1e0d143930609bab534b22881df32f5dde0ed0b457b39ba1bd47659164ad",
+      "content_sha256": "0a96409e63fbc68178cd901288ad602632cb067a253415de4c2a9f1995f26e01",
       "comparison": {
         "direct_read": {
           "status": "ok",
-          "summary": "Reviewed the actual existing producer, route or validator and verified its task-scoped source inputs."
+          "summary": "Read exact existing source contracts and official immutable publisher artifacts; preserved accepted snapshots and scoped unavailable-source holds."
         },
         "direct_call": {
           "status": "ok",
-          "summary": "Focused installed local regression cases executed. Source admission itself remains held until the normal post-merge transaction."
+          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
         },
         "ui": {
           "status": "not_run",
-          "summary": "This change uses local source and validator fixtures; no new external interface or source-refresh admission is claimed."
+          "summary": "Source and receipt fixtures exercise the existing ingestion mechanism; no new UI or source admission is claimed."
         }
       },
       "choice": {
         "method": "direct_read",
-        "reason": "Reuse the existing authoritative data, native navigation and validation mechanism. No new feed, service, permission or pipeline."
+        "reason": "Reuse exact publisher records, the existing historical lifecycle, deterministic projection and transaction-local receipts; no source permissions or generic count guards changed."
       }
     },
     {
@@ -963,24 +1021,24 @@
     },
     {
       "path": "src/ui/pages/ObjectDetailPage.tsx",
-      "content_sha256": "448f82a5ec4bbce26b3b7527f07b39592260da1985d966abe4196b5208475860",
+      "content_sha256": "e91ed0047f39bc5a7daf23b523fe607afae9f4bc720e7bee4a2d5f2c300b3cc6",
       "comparison": {
         "direct_read": {
           "status": "ok",
-          "summary": "Read the current repository inputs and the existing route/producer contract for src/ui/pages/ObjectDetailPage.tsx. The chosen mechanism uses the same admitted local data and native route APIs. This is source inspection, not a claim that candidate runtime verification passed."
+          "summary": "Read exact existing source contracts and official immutable publisher artifacts; preserved accepted snapshots and scoped unavailable-source holds."
         },
         "direct_call": {
-          "status": "not_run",
-          "summary": "The named component, source and browser cases are wired into the existing GitHub-hosted checks; candidate execution is pending."
+          "status": "ok",
+          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
         },
         "ui": {
-          "status": "not_run",
-          "summary": "The candidate built-in browser walkthrough follows its hosted build. Prior production or prototype screenshots are not proof of this candidate."
+          "status": "ok",
+          "summary": "Actual native graph/runtime projection and real ObjectDetailPage/CatalogDetailPage renders passed: five historical titles, exact old text/URLs and current browse exclusion. No full generated site or SPA Back browser run is claimed."
         }
       },
       "choice": {
         "method": "direct_read",
-        "reason": "Reuse the existing pipeline and route mechanism. No new external service, ingestion job, data authority or permission is introduced."
+        "reason": "Reuse exact publisher records, the existing historical lifecycle, deterministic projection and transaction-local receipts; no source permissions or generic count guards changed."
       }
     },
     {
@@ -1051,24 +1109,24 @@
     },
     {
       "path": "scripts/build-fedramp-2026-catalog.mjs",
-      "content_sha256": "48e116610ae85fd5e5986e66ca43f235929a97c904a2d4f423b14a8014bdf98a",
+      "content_sha256": "49336f082a4469217beeea214ee458aa1401b9ada0a8f984ef557a60cfb916af",
       "comparison": {
         "direct_read": {
           "status": "ok",
-          "summary": "Reviewed the actual existing producer, route or validator and verified its task-scoped source inputs."
+          "summary": "Read exact existing source contracts and official immutable publisher artifacts; preserved accepted snapshots and scoped unavailable-source holds."
         },
         "direct_call": {
           "status": "ok",
-          "summary": "Focused installed local regression cases executed. Source admission itself remains held until the normal post-merge transaction."
+          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
         },
         "ui": {
           "status": "not_run",
-          "summary": "This change uses local source and validator fixtures; no new external interface or source-refresh admission is claimed."
+          "summary": "Source and receipt fixtures exercise the existing ingestion mechanism; no new UI or source admission is claimed."
         }
       },
       "choice": {
         "method": "direct_read",
-        "reason": "Reuse the existing authoritative data, native navigation and validation mechanism. No new feed, service, permission or pipeline."
+        "reason": "Reuse exact publisher records, the existing historical lifecycle, deterministic projection and transaction-local receipts; no source permissions or generic count guards changed."
       }
     },
     {
@@ -1117,24 +1175,24 @@
     },
     {
       "path": "scripts/fetch-fedramp-2026-rules.mjs",
-      "content_sha256": "01d5d2fc599ecb1cf322b53d21899d6e47c1495d98dcc2a6276456e136b8162c",
+      "content_sha256": "de52edf9173a866a2d2c90ce5c84de92a90a3be807d9771916107eab16a197cb",
       "comparison": {
         "direct_read": {
           "status": "ok",
-          "summary": "Reviewed the actual existing producer, route or validator and verified its task-scoped source inputs."
+          "summary": "Read exact existing source contracts and official immutable publisher artifacts; preserved accepted snapshots and scoped unavailable-source holds."
         },
         "direct_call": {
           "status": "ok",
-          "summary": "Focused installed local regression cases executed. Source admission itself remains held until the normal post-merge transaction."
+          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
         },
         "ui": {
           "status": "not_run",
-          "summary": "This change uses local source and validator fixtures; no new external interface or source-refresh admission is claimed."
+          "summary": "Source and receipt fixtures exercise the existing ingestion mechanism; no new UI or source admission is claimed."
         }
       },
       "choice": {
         "method": "direct_read",
-        "reason": "Reuse the existing authoritative data, native navigation and validation mechanism. No new feed, service, permission or pipeline."
+        "reason": "Reuse exact publisher records, the existing historical lifecycle, deterministic projection and transaction-local receipts; no source permissions or generic count guards changed."
       }
     },
     {
@@ -1161,46 +1219,46 @@
     },
     {
       "path": "scripts/hydrate-artifacts.mjs",
-      "content_sha256": "0445e51cd5fc9186051f95c88cc8912aeea03b8cc2790ffa90346aa0a598d788",
+      "content_sha256": "74470230fdb4a7e9227c7f2f5d3a2268fe543a79ca0424457846e3bcec60f7a8",
       "comparison": {
         "direct_read": {
           "status": "ok",
-          "summary": "Reviewed the actual existing producer, route or validator and verified its task-scoped source inputs."
+          "summary": "Read exact existing source contracts and official immutable publisher artifacts; preserved accepted snapshots and scoped unavailable-source holds."
         },
         "direct_call": {
           "status": "ok",
-          "summary": "Focused installed local regression cases executed. Source admission itself remains held until the normal post-merge transaction."
+          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
         },
         "ui": {
           "status": "not_run",
-          "summary": "This change uses local source and validator fixtures; no new external interface or source-refresh admission is claimed."
+          "summary": "Source and receipt fixtures exercise the existing ingestion mechanism; no new UI or source admission is claimed."
         }
       },
       "choice": {
         "method": "direct_read",
-        "reason": "Reuse the existing authoritative data, native navigation and validation mechanism. No new feed, service, permission or pipeline."
+        "reason": "Reuse exact publisher records, the existing historical lifecycle, deterministic projection and transaction-local receipts; no source permissions or generic count guards changed."
       }
     },
     {
       "path": "scripts/lib/source-check-receipts.mjs",
-      "content_sha256": "9fcc88f502a375b08d892e314e116c8f546e0fa26764c9aefd0c53aafa7516c3",
+      "content_sha256": "e0c94c8b20631f0189c957c039611abc04dd8a797ba6bd44f22fcc8b88f19905",
       "comparison": {
         "direct_read": {
           "status": "ok",
-          "summary": "Reviewed the actual existing producer, route or validator and verified its task-scoped source inputs."
+          "summary": "Read exact existing source contracts and official immutable publisher artifacts; preserved accepted snapshots and scoped unavailable-source holds."
         },
         "direct_call": {
           "status": "ok",
-          "summary": "Focused installed local regression cases executed. Source admission itself remains held until the normal post-merge transaction."
+          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
         },
         "ui": {
           "status": "not_run",
-          "summary": "This change uses local source and validator fixtures; no new external interface or source-refresh admission is claimed."
+          "summary": "Source and receipt fixtures exercise the existing ingestion mechanism; no new UI or source admission is claimed."
         }
       },
       "choice": {
         "method": "direct_read",
-        "reason": "Reuse the existing authoritative data, native navigation and validation mechanism. No new feed, service, permission or pipeline."
+        "reason": "Reuse exact publisher records, the existing historical lifecycle, deterministic projection and transaction-local receipts; no source permissions or generic count guards changed."
       }
     },
     {
@@ -1337,24 +1395,24 @@
     },
     {
       "path": "tools/run-local-validation.mjs",
-      "content_sha256": "061b1a374d4a302b755d933ae7ad055e5ed5a21033f6f6d4eb8df9d26558ba3e",
+      "content_sha256": "69cc50f71ad5af21fa33306cd4aa7ec256216ac7b67a1737bdbd79e6ddb4e4d2",
       "comparison": {
         "direct_read": {
           "status": "ok",
-          "summary": "Reviewed the actual existing producer, route or validator and verified its task-scoped source inputs."
+          "summary": "Read exact existing source contracts and official immutable publisher artifacts; preserved accepted snapshots and scoped unavailable-source holds."
         },
         "direct_call": {
           "status": "ok",
-          "summary": "Focused installed local regression cases executed. Source admission itself remains held until the normal post-merge transaction."
+          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
         },
         "ui": {
           "status": "not_run",
-          "summary": "This change uses local source and validator fixtures; no new external interface or source-refresh admission is claimed."
+          "summary": "Source and receipt fixtures exercise the existing ingestion mechanism; no new UI or source admission is claimed."
         }
       },
       "choice": {
         "method": "direct_read",
-        "reason": "Reuse the existing authoritative data, native navigation and validation mechanism. No new feed, service, permission or pipeline."
+        "reason": "Reuse exact publisher records, the existing historical lifecycle, deterministic projection and transaction-local receipts; no source permissions or generic count guards changed."
       }
     },
     {
@@ -1381,24 +1439,24 @@
     },
     {
       "path": "tools/verify-affected.mjs",
-      "content_sha256": "d93bf416785c3e6898a7a8d5f2bcb989126abf6656e17a069051fb85073e2651",
+      "content_sha256": "ab362b676c49375e93f49aa70b7e0976427f88b86345f611b7f6fc80143c931f",
       "comparison": {
         "direct_read": {
           "status": "ok",
-          "summary": "Reviewed the actual existing producer, route or validator and verified its task-scoped source inputs."
+          "summary": "Read exact existing source contracts and official immutable publisher artifacts; preserved accepted snapshots and scoped unavailable-source holds."
         },
         "direct_call": {
           "status": "ok",
-          "summary": "Focused installed local regression cases executed. Source admission itself remains held until the normal post-merge transaction."
+          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
         },
         "ui": {
           "status": "not_run",
-          "summary": "This change uses local source and validator fixtures; no new external interface or source-refresh admission is claimed."
+          "summary": "Source and receipt fixtures exercise the existing ingestion mechanism; no new UI or source admission is claimed."
         }
       },
       "choice": {
         "method": "direct_read",
-        "reason": "Reuse the existing authoritative data, native navigation and validation mechanism. No new feed, service, permission or pipeline."
+        "reason": "Reuse exact publisher records, the existing historical lifecycle, deterministic projection and transaction-local receipts; no source permissions or generic count guards changed."
       }
     },
     {
@@ -1597,6 +1655,248 @@
       "choice": {
         "method": "direct_read",
         "reason": "Derive direct-download publication pointers from existing accepted artifact evidence through the canonical normalizer; no new retrieval or interface."
+      }
+    },
+    {
+      "path": "data/curated/fedramp-transition-mappings.json",
+      "content_sha256": "08bfb612a502436b499b960d74583f875d4e5d829fd3d1bc356c34fd09d64cab",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read exact existing source contracts and official immutable publisher artifacts; preserved accepted snapshots and scoped unavailable-source holds."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "Source and receipt fixtures exercise the existing ingestion mechanism; no new UI or source admission is claimed."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Reuse exact publisher records, the existing historical lifecycle, deterministic projection and transaction-local receipts; no source permissions or generic count guards changed."
+      }
+    },
+    {
+      "path": "scripts/build-catalog-source-inventory.mjs",
+      "content_sha256": "f4fc308032ee646ee7db8c7c454e481c2081cfd02cc3d96478baaae69cc0bb18",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read exact existing source contracts and official immutable publisher artifacts; preserved accepted snapshots and scoped unavailable-source holds."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "Source and receipt fixtures exercise the existing ingestion mechanism; no new UI or source admission is claimed."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Reuse exact publisher records, the existing historical lifecycle, deterministic projection and transaction-local receipts; no source permissions or generic count guards changed."
+      }
+    },
+    {
+      "path": "scripts/build-framework-data.mjs",
+      "content_sha256": "4be60fa9cdc26522b8a9f9454cd7aafe9e2fc91b84111c6f107c2bca3a21029a",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read exact existing source contracts and official immutable publisher artifacts; preserved accepted snapshots and scoped unavailable-source holds."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
+        },
+        "ui": {
+          "status": "ok",
+          "summary": "Actual native graph/runtime projection and real ObjectDetailPage/CatalogDetailPage renders passed: five historical titles, exact old text/URLs and current browse exclusion. No full generated site or SPA Back browser run is claimed."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Reuse exact publisher records, the existing historical lifecycle, deterministic projection and transaction-local receipts; no source permissions or generic count guards changed."
+      }
+    },
+    {
+      "path": "scripts/lib/compare-artifacts.mjs",
+      "content_sha256": "b2532ad2bb2047f8369f4c4717b854625e5bc32bc7fdd81b53238d4add30ee25",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read exact existing source contracts and official immutable publisher artifacts; preserved accepted snapshots and scoped unavailable-source holds."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "Source and receipt fixtures exercise the existing ingestion mechanism; no new UI or source admission is claimed."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Reuse exact publisher records, the existing historical lifecycle, deterministic projection and transaction-local receipts; no source permissions or generic count guards changed."
+      }
+    },
+    {
+      "path": "scripts/lib/source-baseline.mjs",
+      "content_sha256": "8e9577c54b2087ce36fbc5ecab934d5965e16c0c84ee9244d06b7ea88c3cca6b",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read exact existing source contracts and official immutable publisher artifacts; preserved accepted snapshots and scoped unavailable-source holds."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "Source and receipt fixtures exercise the existing ingestion mechanism; no new UI or source admission is claimed."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Reuse exact publisher records, the existing historical lifecycle, deterministic projection and transaction-local receipts; no source permissions or generic count guards changed."
+      }
+    },
+    {
+      "path": "scripts/lib/source-change-evidence.mjs",
+      "content_sha256": "b4aa8addb4905d12af5d0751b1d5f997c5d5159e489c7e979187c58a4a66f051",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read exact existing source contracts and official immutable publisher artifacts; preserved accepted snapshots and scoped unavailable-source holds."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "Source and receipt fixtures exercise the existing ingestion mechanism; no new UI or source admission is claimed."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Reuse exact publisher records, the existing historical lifecycle, deterministic projection and transaction-local receipts; no source permissions or generic count guards changed."
+      }
+    },
+    {
+      "path": "scripts/sync-catalog-source-bundles.mjs",
+      "content_sha256": "cbe84f607e143c9a00102a15a3f7b23a4316b43eda6f22572b36ce5d94811353",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read exact existing source contracts and official immutable publisher artifacts; preserved accepted snapshots and scoped unavailable-source holds."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "Source and receipt fixtures exercise the existing ingestion mechanism; no new UI or source admission is claimed."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Reuse exact publisher records, the existing historical lifecycle, deterministic projection and transaction-local receipts; no source permissions or generic count guards changed."
+      }
+    },
+    {
+      "path": "src/app/runtime.mjs",
+      "content_sha256": "57b5838140a95b505882f5e17d3706f200bfb90e017a3e03ff7e9106fa81038d",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read exact existing source contracts and official immutable publisher artifacts; preserved accepted snapshots and scoped unavailable-source holds."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
+        },
+        "ui": {
+          "status": "ok",
+          "summary": "Actual native graph/runtime projection and real ObjectDetailPage/CatalogDetailPage renders passed: five historical titles, exact old text/URLs and current browse exclusion. No full generated site or SPA Back browser run is claimed."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Reuse exact publisher records, the existing historical lifecycle, deterministic projection and transaction-local receipts; no source permissions or generic count guards changed."
+      }
+    },
+    {
+      "path": "src/shared/content-comparison.mjs",
+      "content_sha256": "efb48733e7401045dde343e15301bc3d47bd306ae26787258c7283cba2b26bfb",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read exact existing source contracts and official immutable publisher artifacts; preserved accepted snapshots and scoped unavailable-source holds."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
+        },
+        "ui": {
+          "status": "ok",
+          "summary": "Actual native graph/runtime projection and real ObjectDetailPage/CatalogDetailPage renders passed: five historical titles, exact old text/URLs and current browse exclusion. No full generated site or SPA Back browser run is claimed."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Reuse exact publisher records, the existing historical lifecycle, deterministic projection and transaction-local receipts; no source permissions or generic count guards changed."
+      }
+    },
+    {
+      "path": "src/shared/record-acceptance.mjs",
+      "content_sha256": "f5b4f6240eea4e4d0a46c91cf3a1e18278dec7cdac501c4e9ec086c59e092520",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read exact existing source contracts and official immutable publisher artifacts; preserved accepted snapshots and scoped unavailable-source holds."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
+        },
+        "ui": {
+          "status": "ok",
+          "summary": "Actual native graph/runtime projection and real ObjectDetailPage/CatalogDetailPage renders passed: five historical titles, exact old text/URLs and current browse exclusion. No full generated site or SPA Back browser run is claimed."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Reuse exact publisher records, the existing historical lifecycle, deterministic projection and transaction-local receipts; no source permissions or generic count guards changed."
+      }
+    },
+    {
+      "path": "src/ui/pages/CatalogDetailPage.tsx",
+      "content_sha256": "89f1b273f1d1757367a7ab4ec3dc27a04595a80aad51d9953f05edb91dd01a9a",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read exact existing source contracts and official immutable publisher artifacts; preserved accepted snapshots and scoped unavailable-source holds."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
+        },
+        "ui": {
+          "status": "ok",
+          "summary": "Actual native graph/runtime projection and real ObjectDetailPage/CatalogDetailPage renders passed: five historical titles, exact old text/URLs and current browse exclusion. No full generated site or SPA Back browser run is claimed."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Reuse exact publisher records, the existing historical lifecycle, deterministic projection and transaction-local receipts; no source permissions or generic count guards changed."
       }
     }
   ]

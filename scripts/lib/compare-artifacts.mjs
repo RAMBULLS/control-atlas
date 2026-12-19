@@ -1,3 +1,4 @@
+import { isHistoricalFedrampRecord } from "../../src/shared/record-acceptance.mjs";
 import { isComparisonRecord, projectComparisonRecord } from "../../src/shared/content-comparison.mjs";
 import { createHash } from "node:crypto";
 import { comparisonExcerptFor, comparisonPairKey, comparisonScopeForNodes } from "../../src/shared/compare-scope.mjs";
@@ -43,6 +44,7 @@ export function buildComparisonArtifacts(graph, budget = COMPARE_CHUNK_BYTES, in
     if (!isComparisonCapableEdge(edge)) continue;
     const from = nodes.get(edge.source_node_id);
     const to = nodes.get(edge.target_node_id);
+    if ([from, to].some(node => node && isHistoricalFedrampRecord(node))) continue;
     const a = from?.metadata?.catalog_id;
     const b = to?.metadata?.catalog_id;
     const key = comparisonPairKey(a, b);

@@ -5,7 +5,7 @@ import {
   isComparisonCapableEdge,
   mappingSourceIdsForEdge,
 } from "../shared/compare-capability.mjs";
-import { RETIRED_RECORD_TYPES } from "../shared/record-acceptance.mjs";
+import { RETIRED_RECORD_TYPES, isHistoricalFedrampRecord, recordPublisherSource } from "../shared/record-acceptance.mjs";
 
 function normalize(value) {
   return String(value || "")
@@ -445,7 +445,18 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
         libraryDocuments.map((document) => [document.id, document]),
       );
     }
-    return libraryDocumentById.get(id) || null;
+    const document = libraryDocumentById.get(id);
+    if (document) return document;
+    const node = nodeById.get(id);
+    const source = node && sourceById.get(node.source_id);
+    // Historical FedRAMP readers are deliberately absent from search indexes.
+    // Reconstruct only their reader identity from the validated retained node.
+    if (!node || !isHistoricalFedrampRecord(node) || recordPublisherSource(node, source) === source) return null;
+    return { id: node.id, item_id: node.metadata.item_id, catalog_id: node.metadata.catalog_id,
+      title: node.metadata.title, description: node.metadata.description, object_type: node.node_type,
+      control_family: node.metadata.family || "", source_id: node.source_id,
+      source_name: source?.display_name || source?.name || "", publisher_name: source?.owner || "" };
+
   }
 
   function indexedLibraryValue(index, field) {

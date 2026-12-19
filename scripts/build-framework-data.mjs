@@ -1114,6 +1114,7 @@ function nodeSeverity(record) {
 }
 
 export function lifecycleStatus(record) {
+  if (record.status === "historical") return "historical";
   if (record.status === "superseded") return "superseded";
   if (record.status === "withdrawn") return "withdrawn";
   if (record.status === "deprecated") return "deprecated";
@@ -1182,13 +1183,13 @@ function registerTierNode(
   });
 }
 
-function buildNodes(registry) {
+export function buildNodes(registry, { catalogs = CATALOGS, readCatalog = readJson } = {}) {
   const state = { nodes: [], findings: [] };
   const tierNodes = new Map();
-  for (const [filename, catalogId, defaultSourceId, defaultType] of CATALOGS) {
+  for (const [filename, catalogId, defaultSourceId, defaultType] of catalogs) {
     const path = join(ROOT, "data", filename);
     if (!existsSync(path)) continue;
-    const document = readJson(path);
+    const document = readCatalog(path);
     for (const record of document.records || []) {
       const ingestionSourceId = record.source?.key || defaultSourceId;
       const identity = resolveCatalogPublicationIdentity({
@@ -1261,6 +1262,7 @@ function buildNodes(registry) {
             catalog_id: catalogId,
             ingestion_source_id: ingestionSourceId,
             source_locator: record.source?.locator || `${filename}#${record.id}`,
+            ...(catalogId === "fedramp-2026" && record.status === "historical" ? { historical_source: record.metadata.historical_source } : {}),
             item_id: record.id,
             ...(record.metadata?.publisher_item_id ? { publisher_item_id: record.metadata.publisher_item_id } : {}),
             title: publisherTitle || record.id,
@@ -2973,7 +2975,8 @@ function buildLibraryDocuments(graph) {
   }
   // Retired record types keep their nodes, edges and evidence in the graph; they
   // are only left out of the Library search documents (issue 279).
-  return graph.nodes.filter((node) => !NON_RECORD_NODE_TYPES.has(node.node_type) && !RETIRED_RECORD_TYPES.has(node.node_type)).map((node) => {
+  return graph.nodes.filter((node) => !NON_RECORD_NODE_TYPES.has(node.node_type) && !RETIRED_RECORD_TYPES.has(node.node_type))
+    .filter((node) => !(node.metadata?.catalog_id === "fedramp-2026" && node.lifecycle_status === "historical")).map((node) => {
     const source = sourceById.get(node.source_id);
     const itemId = node.metadata?.item_id || node.id;
     const title = node.metadata?.title || node.label;
@@ -3007,7 +3010,7 @@ function buildLibraryDocuments(graph) {
   });
 }
 
-function buildLibrarySearch(graph) {
+export function buildLibrarySearch(graph) {
   const documents = buildLibraryDocuments(graph);
   const facetValues = (field) =>
     [...new Set(documents.map((document) => document[field]).filter(Boolean))].sort();

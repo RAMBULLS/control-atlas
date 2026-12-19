@@ -18,7 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { unzipSync } from 'fflate';
 import { strictConditionalFetch } from './lib/strict-conditional-fetch.mjs';
 import { writeJsonAtomically } from './lib/write-json-atomically.mjs';
-import { retrievalScope } from './lib/source-check-receipts.mjs';
+import { retrievalScope, ecfrEditionDiscovery, ecfrPinnedUnits } from './lib/source-check-receipts.mjs';
 import readXlsxFile from 'read-excel-file/node';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -118,6 +118,11 @@ export const BASE_RESOLUTIONS = Object.freeze([
   { id: 'artifact-nist-olir-csf2-to-sp800-53', url: 'https://csrc.nist.gov/csrc/media/projects/olir/documents/submissions/Cybersecurity_Framework_v2-0_Concept_Crosswalk_800-53_5_2_0_draft.xlsx', format: 'spreadsheet', parser: 'olir-xlsx', parser_version: '1.0.0', count: 'xlsx' },
   { id: 'artifact-nist-olir-csf2-to-sp800-171', url: 'https://csrc.nist.gov/csrc/media/Projects/olir/documents/submissions/CSFv2.0_Concept_Crosswalk_SP171r3_OLIR.xlsx', format: 'spreadsheet', parser: 'olir-xlsx', parser_version: '1.0.0', count: 'xlsx' },
   // NIST and Microsoft Zero Trust structured sources.
+  { id: 'artifact-nist-800-53a-procedure-pdf', url: 'https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-53Ar5.pdf', format: 'pdf', parser: 'publication-reference-only', parser_version: '1.0.0', publisher_page: 'https://csrc.nist.gov/pubs/sp/800/53/a/r5/final',
+    registration: { publication_source_id: 'nist-800-53a-assessment-procedures', name: 'NIST SP 800-53A Revision 5 procedure publication PDF', display_name: 'SP 800-53A Rev. 5 PDF',
+      source_role: 'reconciliation', authority_class: 'publisher', version: 'Revision 5', lifecycle_status: 'active', retrieval_method: 'direct_file_import', record_count: 0, relationship_count: 0,
+      license_or_use: 'NIST Public Access and Copyright Notice', entity_kind: 'artifact', profile_id: 'artifact.pdf', origin: 'publisher_exact',
+      metadata: { provenance_note: 'This PDF establishes the assessment publication and edition. Procedures in Atlas remain sourced from the separately listed NIST OSCAL assessment metadata.' } } },
   { id: 'artifact-nist-sp-800-207', url: 'https://nvlpubs.nist.gov/nistpubs/specialpublications/NIST.SP.800-207.pdf', format: 'pdf', parser: 'pdfplumber-located-lines', parser_version: '1.0.0' },
   { id: 'artifact-nist-sp-800-207a', url: 'https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-207A.pdf', format: 'pdf', parser: 'pdfplumber-located-lines', parser_version: '1.0.0' },
   { id: 'artifact-nist-sp-1800-35', url: 'https://pages.nist.gov/zero-trust-architecture/', format: 'html', parser: 'explicit-html-markup', parser_version: '1.0.0' },
@@ -219,6 +224,16 @@ export function loadHydrationResolutions(root = ROOT) {
     const manifest = JSON.parse(readFileSync(disaPath));
     for (const entry of resolutions.filter((row) => ['artifact-disa-compilation-zip', 'artifact-disa-stig-library', 'artifact-disa-srg-library', 'artifact-disa-stig-srg-cci-references'].includes(row.id))) entry.url = manifest.compilation_url;
   }
+  const registryPath = join(root, 'data/source-registry.json');
+  if (existsSync(registryPath)) {
+    const artifacts = JSON.parse(readFileSync(registryPath, 'utf8')).artifacts || [];
+    for (const resolution of resolutions.filter(row => row.fragmentManifest)) {
+      const artifact = artifacts.find(row => row.id === resolution.id);
+      const recovery = artifact?.metadata?.source_recovery;
+      if (recovery?.status === 'verified_relocation' && recovery.byte_evidence?.sha256 === artifact.sha256 &&
+          recovery.byte_evidence?.bytes === artifact.byte_length) resolution.url = recovery.accepted_url;
+    }
+  }
   return resolutions;
 }
 
@@ -296,7 +311,7 @@ async function fetchBytes(url, options = {}) {
   throw lastError;
 }
 
-export async function hydrateArtifacts({ root = ROOT, only = null, onlyPrefix = null, resolutions = loadHydrationResolutions(root), fetchImpl = fetchBytes } = {}) {
+export async function hydrateArtifacts({ root = ROOT, only = null, onlyPrefix = null, resolutions = loadHydrationResolutions(root), fetchImpl = fetchBytes, verifyPublisherBytes = process.env.CONTROL_ATLAS_REQUIRE_FRESH_FETCH === '1' } = {}) {
   if (only && onlyPrefix) throw new Error('Choose --only or --only-prefix');
   const REGISTRY = join(root, 'data/source-registry.json');
   const OUT = join(root, 'data/artifact-hydration-manifest.json');
@@ -321,7 +336,10 @@ export async function hydrateArtifacts({ root = ROOT, only = null, onlyPrefix = 
     : null;
 
   for (const r of selectedResolutions) {
-    const art = byId.get(r.id);
+    const existingArtifact = byId.get(r.id);
+    const mayRegister = r.id === "artifact-nist-800-53a-procedure-pdf" && r.registration?.publication_source_id === "nist-800-53a-assessment-procedures" &&
+      registry.publications?.some(publication => publication.id === r.registration.publication_source_id);
+    const art = existingArtifact || (mayRegister ? { ...structuredClone(r.registration), id: r.id } : null);
     if (!art) {
       if (only) throw new Error(`Artifact ${r.id} not in registry`);
       log.push({ id: r.id, status: 'ERROR', reason: 'artifact id not in registry' }); continue;
@@ -345,6 +363,15 @@ export async function hydrateArtifacts({ root = ROOT, only = null, onlyPrefix = 
           || extraction.reconciliation?.pages_extracted !== pageCount) {
           throw new Error(`page or publication reconciliation mismatch: ${r.fragmentManifest}`);
         }
+        let publisherVerified = false;
+        if (verifyPublisherBytes) {
+          const response = await fetchImpl(r.url || extractedSource.url);
+          if (response.status !== 200 || response.buf.length !== byteLength ||
+              'sha256:' + createHash('sha256').update(response.buf).digest('hex') !== checksum) {
+            throw new Error('Publisher PDF differs from its retained extraction; retain prior content pending source reconciliation');
+          }
+          publisherVerified = true;
+        }
         art.artifact_url = r.url || extractedSource.url;
         art.format = r.format;
         art.parser = r.parser;
@@ -357,7 +384,8 @@ export async function hydrateArtifacts({ root = ROOT, only = null, onlyPrefix = 
         log.push({
           id: r.id,
           status: 'OK',
-          http: 'committed-extraction',
+          http: publisherVerified ? 200 : 'committed-extraction',
+          ...(publisherVerified ? { checked_at: new Date().toISOString(), check_scope: 'publisher_artifact_retrieval' } : {}),
           url: art.artifact_url,
           sha256: checksum,
           byte_length: byteLength,
@@ -404,6 +432,26 @@ export async function hydrateArtifacts({ root = ROOT, only = null, onlyPrefix = 
       const { buf, status } = r.local
         ? { buf: readFileSync(join(root, r.local)), status: 'local' }
         : await fetchImpl(r.url, { noBotUa: r.noBotUa, userAgent: r.userAgent });
+      if (r.id === 'artifact-nist-800-53a-procedure-pdf' && !Buffer.from(buf).subarray(0, 5).equals(Buffer.from('%PDF-'))) throw new Error('NIST procedure publication is not a PDF');
+      let publisherIdentity = null;
+      if (r.id === 'artifact-nist-800-53a-procedure-pdf') {
+        const identity = await fetchImpl(r.publisher_page);
+        if (identity.status !== 200 || !/name=["']citation_technical_report_number["'][^>]+content=["']NIST Special Publication \(SP\) 800-53A Rev\. 5["']/.test(identity.buf.toString('utf8')) ||
+            !identity.buf.toString('utf8').includes('https://doi.org/10.6028/NIST.SP.800-53Ar5')) throw new Error('NIST procedure publication edition could not be verified');
+        publisherIdentity = { url: r.publisher_page, report: 'NIST SP 800-53A Rev. 5', sha256: 'sha256:' + createHash('sha256').update(identity.buf).digest('hex'), byte_length: identity.buf.length };
+      }
+      let editionDiscovery = null;
+      const pinnedPart = r.url?.match(/\/full\/(\d{4}-\d{2}-\d{2})\/title-32\.xml\?part=(170|2002)$/);
+      if (['artifact-isoo-cui-regulation', 'artifact-dod-cmmc-rule'].includes(r.id) && pinnedPart) {
+        ecfrPinnedUnits(buf, pinnedPart[2]);
+        const url = `https://www.ecfr.gov/api/versioner/v1/versions/title-32.json?part=${pinnedPart[2]}`;
+        try {
+          const versions = await fetchImpl(url);
+          if (versions.status !== 200) throw new Error('eCFR edition discovery unavailable');
+          editionDiscovery = { ...ecfrEditionDiscovery(versions.buf, pinnedPart[2], pinnedPart[1], buf), url,
+            sha256: 'sha256:' + createHash('sha256').update(versions.buf).digest('hex'), byte_length: versions.buf.length };
+        } catch { /* Pinned byte retrieval remains separate from unknown live currentness. */ }
+      }
       const sha256 = 'sha256:' + createHash('sha256').update(buf).digest('hex');
       const byteLength = buf.length;
       const recordCount = await countRecords(r.count, buf, root);
@@ -437,8 +485,13 @@ export async function hydrateArtifacts({ root = ROOT, only = null, onlyPrefix = 
 
       if (r.count === 'oscal_profile_unit') art.relationship_count = countOscalProfileImports(JSON.parse(buf));
 
+      if (!existingArtifact) {
+        registry.artifacts.push(art); byId.set(art.id, art);
+        const bundle = registry.catalog_source_bundles?.find(bundle => bundle.catalog_id === "nist-800-53a");
+        if (bundle) bundle.reconciliation_source_ids = [...new Set([...(bundle.reconciliation_source_ids || []), art.id])];
+      }
       changed += 1;
-      log.push({ id: r.id, status: 'OK', http: status, url: r.url, sha256, byte_length: byteLength, record_count: recordCount, retrieved_at: retrievedAt,
+      log.push({ id: r.id, status: 'OK', ...(publisherIdentity ? { publisher_identity: publisherIdentity } : {}), ...(editionDiscovery ? { edition_discovery: editionDiscovery } : {}), http: status, url: r.url, sha256, byte_length: byteLength, record_count: recordCount, retrieved_at: retrievedAt,
         ...(!r.local && status === 200
           ? { checked_at: new Date().toISOString(), check_scope: retrievalScope(r.url) } : {}),
         ...(r.normalized ? { evidence_scope: 'local_normalized', local_path: r.local, format: r.format, relationship_count: art.relationship_count, upstream_reference_url: r.upstream_reference_url } : {}) });

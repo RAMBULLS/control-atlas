@@ -6,7 +6,7 @@ import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
 import { strictConditionalFetch } from './lib/strict-conditional-fetch.mjs';
 import { createHash } from 'node:crypto';
-import { normalizeFedramp2026 } from './build-fedramp-2026-catalog.mjs';
+import { normalizeFedramp2026, retainFedrampHistory } from './build-fedramp-2026-catalog.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const RULES_URL = 'https://raw.githubusercontent.com/FedRAMP/rules/main/fedramp-consolidated-rules.json';
@@ -132,7 +132,7 @@ export async function fetchFedramp2026Rules(runDate = new Date().toISOString().s
   const legacyHtml = legacyResponse.payload;
   validateRules(dataset, schema);
   // Reconcile the same final projection before publishing any refreshed artifact.
-  const normalized = normalizeFedramp2026(dataset, {
+  let normalized = normalizeFedramp2026(dataset, {
     source_url: RULES_URL,
     source_sha256: `sha256:${createHash('sha256').update(rulesResponse.bytes).digest('hex')}`,
     source_byte_length: rulesResponse.bytes.length,
@@ -143,7 +143,9 @@ export async function fetchFedramp2026Rules(runDate = new Date().toISOString().s
   if (discussionCount < MIN_REVIEWED_RULE_DISCUSSIONS) {
     throw new Error(`FedRAMP ${dataset.info?.version} has ${discussionCount} rule discussions; retaining the reviewed inventory of at least ${MIN_REVIEWED_RULE_DISCUSSIONS} pending publisher change review`);
   }
-  assertFedrampRecordContinuity(normalized, JSON.parse(readFileSync(join(ROOT, 'data/fedramp-2026-catalog.json'), 'utf8')));
+  const accepted = JSON.parse(readFileSync(join(ROOT, 'data/fedramp-2026-catalog.json'), 'utf8'));
+  normalized = retainFedrampHistory(normalized, accepted);
+  assertFedrampRecordContinuity(normalized, accepted);
   const config = JSON.parse(readFileSync(MAPPINGS_PATH, 'utf8'));
   const rules = walkRules(dataset);
   const resolvedRules = resolveMappings(config, rules);

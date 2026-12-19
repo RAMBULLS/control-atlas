@@ -1,10 +1,10 @@
 import { NON_RECORD_NODE_TYPES, recordPresentationContract } from './record-presentation.mjs';
-import { RETIRED_RECORD_TYPES } from './record-acceptance.mjs';
+import { RETIRED_RECORD_TYPES, isHistoricalFedrampRecord } from './record-acceptance.mjs';
 
 export function isComparisonRecord(node) {
   return Boolean(node.metadata?.catalog_id && node.metadata?.item_id) &&
     !NON_RECORD_NODE_TYPES.has(node.node_type) && !RETIRED_RECORD_TYPES.has(node.node_type) &&
-    node.metadata?.structural_group !== true;
+    node.metadata?.structural_group !== true && !isHistoricalFedrampRecord(node);
 }
 
 export function hasComparisonValue(value) {

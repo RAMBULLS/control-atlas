@@ -7,7 +7,7 @@ import { syncCatalogSourceBundles } from '../scripts/sync-catalog-source-bundles
 import { fetchCatalogWithFallback } from '../scripts/fetch-framework-catalogs.mjs';
 
 import { artifactHash, reconcileFreshness } from '../scripts/reconcile-source-freshness.mjs';
-import { collectSourceChecks, retrievalScope, sourceCheckReceiptPath } from '../scripts/lib/source-check-receipts.mjs';
+import { collectSourceChecks, ecfrEditionDiscovery, retrievalScope, sourceCheckReceiptPath } from '../scripts/lib/source-check-receipts.mjs';
 
 test('normal reconciliation persists the unsupported 53A proxy date once without fabricating another check', () => {
   const id = 'nist-800-53a-assessment-procedures';
@@ -358,4 +358,72 @@ test('downstream DISA reconciliation cannot turn a changed projection or retaine
   }
   assert.equal(registry.publications.at(-1).retrieved_at, '2026-11-11', 'other source behavior is unchanged');
   assert.equal(registry.artifacts.at(-1).retrieved_at, '2026-11-11');
+});
+
+
+test('eCFR edition discovery requires complete exact-part metadata and matching pinned units', () => {
+  const xml = Buffer.from('<DIV1 TYPE="TITLE" N="32"><DIV5 TYPE="PART" N="170"><DIV8 TYPE="SECTION" N="170.1"></DIV8><DIV8 TYPE="SECTION" N="170.2"></DIV8></DIV5></DIV1>');
+  const row = id => ({title:'32',part:'170',identifier:id,type:'section',date:'2024-12-16',issue_date:'2024-12-16',removed:false});
+  const rows = [row('170.1'),row('170.2')];
+  const discover = values => ecfrEditionDiscovery(Buffer.from(JSON.stringify({content_versions:values})), '170','2026-08-01',xml);
+  assert.equal(discover(rows).matches_pinned_edition,true);
+  for(const bad of [rows.slice(1),rows.map(value=>({...value,part:'2002'})),rows.map(value=>({...value,title:'31'}))]) assert.throws(()=>discover(bad),/scope|cover/);
+  assert.throws(()=>ecfrEditionDiscovery(Buffer.from(JSON.stringify({content_versions:rows})),'170','2026-08-01',Buffer.from(xml.toString().replace('N="170"','N="2002"'))),/requested part/);
+  assert.equal(discover(rows.map(value=>({...value,date:'2026-12-01'}))).matches_pinned_edition,false);
+});
+
+test('eCFR currentness needs exact metadata and pinned byte receipts; unknown metadata preserves prior dates', () => {
+  const id='dod-cmmc-rule', artifactId='artifact-dod-cmmc-rule';
+  const url='https://www.ecfr.gov/api/versioner/v1/full/2026-08-01/title-32.xml?part=170';
+  const metadataUrl='https://www.ecfr.gov/api/versioner/v1/versions/title-32.json?part=170';
+  const fixture=checkFixture([id]);const receipt=fixture.artifact(id,artifactId,url);
+  const discovery={title:'32',part:'170',pinned_date:'2026-08-01',latest_revision_date:'2024-12-16',unit_count:2,matches_pinned_edition:true,url:metadataUrl,sha256:checkSha,byte_length:20};
+  fixture.hydration.results[0].edition_discovery=discovery;
+  receipt.requests.push(request(metadataUrl));
+  assert.equal(collectSourceChecks(fixture).get(id).scope,'publisher_revision_retrieval');
+  const valid=structuredClone(discovery);
+  for(const bad of [{matches_pinned_edition:false},{part:'2002'},{latest_revision_date:'2026-12-19'},{byte_length:21},{sha256:'sha256:'+'b'.repeat(64)},{unit_count:0}]){
+    fixture.hydration.results[0].edition_discovery={...valid,...bad};
+    assert.equal(collectSourceChecks(fixture).get(id).scope,'pinned_edition_retrieval');
+  }
+  delete fixture.hydration.results[0].edition_discovery;
+  fixture.registry.freshness.sources.push({source_id:id,sync_model:'curated',last_checked:'2026-06-09',last_imported:'2026-06-09',hash:checkSha});
+  reconcileFreshness(fixture.registry,new Map(),'2026-10-08',collectSourceChecks(fixture));
+  assert.equal(fixture.registry.freshness.sources[0].last_checked,'2026-06-09');
+  assert.equal(fixture.registry.freshness.sources[0].last_retrieval_checked,'2026-10-08');
+  fixture.hydration.results[0].edition_discovery=valid;
+  receipt.requests[1].checked_at='2026-08-01T00:00:00Z';
+  assert.equal(collectSourceChecks(fixture).get(id).scope,'pinned_edition_retrieval');
+});
+
+test('53A currentness requires its admitted PDF and the matching official edition-page receipt', () => {
+  const id='nist-800-53a-assessment-procedures';const fixture=checkFixture([id]);
+  const receipt=fixture.artifact(id,'artifact-nist-800-53a-procedure-pdf','https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-53Ar5.pdf');
+  const identity={report:'NIST SP 800-53A Rev. 5',url:'https://csrc.nist.gov/pubs/sp/800/53/a/r5/final',sha256:checkSha,byte_length:20};
+  assert.equal(collectSourceChecks(fixture).has(id),false);
+  fixture.hydration.results[0].publisher_identity=identity;
+  receipt.requests.push(request(identity.url));
+  assert.equal(collectSourceChecks(fixture).has(id),true);
+  for(const bad of [{report:'NIST SP 800-53 Rev. 5'},{url:'https://csrc.nist.gov/pubs/sp/800/53/r5/final'},{byte_length:19},{sha256:'sha256:'+'b'.repeat(64)}]){
+    fixture.hydration.results[0].publisher_identity={...identity,...bad};assert.equal(collectSourceChecks(fixture).has(id),false);
+  }
+  fixture.hydration.results[0].publisher_identity=identity;fixture.hydration.results[0].carried_forward_from='2026-06-13';
+  assert.equal(collectSourceChecks(fixture).has(id),false);
+});
+
+
+test('catalog synchronization keeps the admitted 53A PDF as reference-only reconciliation beside its OSCAL primary', () => {
+  const artifactId='artifact-nist-800-53a-procedure-pdf';
+  for(const admitted of [false,true]){
+    const registry=JSON.parse(readFileSync('data/source-registry.json','utf8'));
+    registry.artifacts=registry.artifacts.filter(row=>row.id!==artifactId);
+    if(admitted)registry.artifacts.push({id:artifactId,publication_source_id:'nist-800-53a-assessment-procedures',source_role:'reconciliation'});
+    syncCatalogSourceBundles(registry);
+    const bundle=registry.catalog_source_bundles.find(row=>row.catalog_id==='nist-800-53a');
+    assert.deepEqual(bundle.primary_artifact_ids,['artifact-nist-800-53']);
+    assert.deepEqual(bundle.reconciliation_source_ids,admitted?[artifactId]:[]);
+    assert.ok(!bundle.enrichment_artifact_ids.includes(artifactId));
+    syncCatalogSourceBundles(registry);
+    assert.deepEqual(registry.catalog_source_bundles.find(row=>row.catalog_id==='nist-800-53a'),bundle);
+  }
 });

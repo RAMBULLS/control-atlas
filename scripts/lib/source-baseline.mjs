@@ -1,4 +1,5 @@
 import { createHash } from 'node:crypto';
+import { fedrampRecordPartition } from '../build-fedramp-2026-catalog.mjs';
 
 const sha256 = (bytes) => `sha256:${createHash('sha256').update(bytes).digest('hex')}`;
 const hashPattern = /^sha256:[a-f0-9]{64}$/;
@@ -12,12 +13,13 @@ export function observeCatalog(bytes) {
     throw new Error('Catalog identities must be nonempty and unique');
   }
   const inventory = document.publisher_inventory;
-  if (inventory && (inventory.imported_count !== ids.length || inventory.eligible_count !== ids.length ||
+  const currentIds = document.historical_partition ? fedrampRecordPartition(document).current.map(record => record.id) : ids;
+  if (inventory && (inventory.imported_count !== currentIds.length || inventory.eligible_count !== currentIds.length ||
       !Number.isSafeInteger(inventory.raw_count) || inventory.raw_count < inventory.eligible_count ||
       !Array.isArray(inventory.excluded) || inventory.raw_count !== inventory.eligible_count + inventory.excluded.length ||
       inventory.excluded.some((entry) => typeof entry.id !== 'string' || !entry.id || typeof entry.reason !== 'string' || !entry.reason) ||
       !hashPattern.test(inventory.raw_identity_sha256) ||
-      inventory.imported_identity_sha256 !== sha256(JSON.stringify([...ids].sort())))) {
+      inventory.imported_identity_sha256 !== sha256(JSON.stringify([...currentIds].sort())))) {
     throw new Error('Publisher reconciliation does not match catalog identities');
   }
   return {

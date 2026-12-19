@@ -2975,8 +2975,8 @@ function buildLibraryDocuments(graph) {
   }
   // Retired record types keep their nodes, edges and evidence in the graph; they
   // are only left out of the Library search documents (issue 279).
-  return graph.nodes.filter((node) => !NON_RECORD_NODE_TYPES.has(node.node_type) && !RETIRED_RECORD_TYPES.has(node.node_type) &&
-    !(node.metadata?.catalog_id === "fedramp-2026" && node.lifecycle_status === "historical")).map((node) => {
+  return graph.nodes.filter((node) => !NON_RECORD_NODE_TYPES.has(node.node_type) && !RETIRED_RECORD_TYPES.has(node.node_type))
+    .filter((node) => !(node.metadata?.catalog_id === "fedramp-2026" && node.lifecycle_status === "historical")).map((node) => {
     const source = sourceById.get(node.source_id);
     const itemId = node.metadata?.item_id || node.id;
     const title = node.metadata?.title || node.label;

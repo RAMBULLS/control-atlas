@@ -492,8 +492,8 @@ function baseVerificationPlan(paths, changeMap) {
   if (paths.includes('scripts/build-framework-data.mjs')) {
     addStep(steps, {
       id: 'search-document-contracts',
-      command: ['node', '--test', 'tests/framework-data.test.mjs', 'tests/library-search-index.test.mjs'],
-      expectedTests: 20, workers: 2, budgetSeconds: 60,
+      command: ['node', '--test', 'tests/copy-contract.test.mjs', 'tests/framework-data.test.mjs', 'tests/library-search-index.test.mjs'],
+      expectedTests: 40, workers: 2, budgetSeconds: 60,
     });
   }
   if (recordPageChanged) {

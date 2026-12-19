@@ -270,3 +270,11 @@ test('native record title changes use their existing model and record browser ch
   const unknown = ['src/ui/lib/UnmappedIdentity.ts'];
   assert.equal(createVerificationPlan(unknown, classifyChangedPaths(unknown)).blocked, true);
 });
+
+
+test('record search generation includes its structural copy contract in bounded local verification', () => {
+  const paths=['scripts/build-framework-data.mjs'];
+  const plan=createVerificationPlan(paths,classifyChangedPaths(paths));
+  assert.equal(plan.blocked,false);
+  assert.equal(plan.steps.find(step=>step.id==='search-document-contracts').command[2],'tests/copy-contract.test.mjs');
+});

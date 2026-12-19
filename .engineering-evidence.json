@@ -39,7 +39,7 @@
     },
     {
       "path": "scripts/build-framework-data.mjs",
-      "content_sha256": "e144945d2c80ded73fdefcd120e2d7a160d45c21c2e7b2a9c7104c32acc4b0b1",
+      "content_sha256": "4be60fa9cdc26522b8a9f9454cd7aafe9e2fc91b84111c6f107c2bca3a21029a",
       "cases": [
         "tests/fedramp-history.test.mjs::native graph projection keeps all historical readers but removes them from current Library search",
         "tests/graph/destinationRendering.test.ts::FedRAMP historical deep links render exact old text and source while current browse omits them"
@@ -751,11 +751,9 @@
     },
     {
       "path": "tools/verify-affected.mjs",
-      "content_sha256": "d93bf416785c3e6898a7a8d5f2bcb989126abf6656e17a069051fb85073e2651",
+      "content_sha256": "ab362b676c49375e93f49aa70b7e0976427f88b86345f611b7f6fc80143c931f",
       "cases": [
-        "tests/verify-affected.test.mjs::native record title changes use their existing model and record browser checks",
-        "tests/verify-affected.test.mjs::canonical producer edits get the exact cheap repeat-stability check without a corpus command",
-        "tests/verify-affected.test.mjs::automation-only changes stay on the automation contract path"
+        "tests/verify-affected.test.mjs::record search generation includes its structural copy contract in bounded local verification"
       ]
     },
     {
@@ -921,7 +919,7 @@
         },
         "direct_call": {
           "status": "ok",
-          "summary": "Installed local refresh-safety suite passed 263 cases; exact current/historical publisher fixture and canonical producer repeat checks passed without corpus generation or refresh."
+          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
         },
         "ui": {
           "status": "not_run",
@@ -1031,7 +1029,7 @@
         },
         "direct_call": {
           "status": "ok",
-          "summary": "Installed local refresh-safety suite passed 263 cases; exact current/historical publisher fixture and canonical producer repeat checks passed without corpus generation or refresh."
+          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
         },
         "ui": {
           "status": "ok",
@@ -1119,7 +1117,7 @@
         },
         "direct_call": {
           "status": "ok",
-          "summary": "Installed local refresh-safety suite passed 263 cases; exact current/historical publisher fixture and canonical producer repeat checks passed without corpus generation or refresh."
+          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
         },
         "ui": {
           "status": "not_run",
@@ -1185,7 +1183,7 @@
         },
         "direct_call": {
           "status": "ok",
-          "summary": "Installed local refresh-safety suite passed 263 cases; exact current/historical publisher fixture and canonical producer repeat checks passed without corpus generation or refresh."
+          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
         },
         "ui": {
           "status": "not_run",
@@ -1229,7 +1227,7 @@
         },
         "direct_call": {
           "status": "ok",
-          "summary": "Installed local refresh-safety suite passed 263 cases; exact current/historical publisher fixture and canonical producer repeat checks passed without corpus generation or refresh."
+          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
         },
         "ui": {
           "status": "not_run",
@@ -1251,7 +1249,7 @@
         },
         "direct_call": {
           "status": "ok",
-          "summary": "Installed local refresh-safety suite passed 263 cases; exact current/historical publisher fixture and canonical producer repeat checks passed without corpus generation or refresh."
+          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
         },
         "ui": {
           "status": "not_run",
@@ -1405,7 +1403,7 @@
         },
         "direct_call": {
           "status": "ok",
-          "summary": "Installed local refresh-safety suite passed 263 cases; exact current/historical publisher fixture and canonical producer repeat checks passed without corpus generation or refresh."
+          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
         },
         "ui": {
           "status": "not_run",
@@ -1441,24 +1439,24 @@
     },
     {
       "path": "tools/verify-affected.mjs",
-      "content_sha256": "d93bf416785c3e6898a7a8d5f2bcb989126abf6656e17a069051fb85073e2651",
+      "content_sha256": "ab362b676c49375e93f49aa70b7e0976427f88b86345f611b7f6fc80143c931f",
       "comparison": {
         "direct_read": {
           "status": "ok",
-          "summary": "Reviewed the actual existing producer, route or validator and verified its task-scoped source inputs."
+          "summary": "Read exact existing source contracts and official immutable publisher artifacts; preserved accepted snapshots and scoped unavailable-source holds."
         },
         "direct_call": {
           "status": "ok",
-          "summary": "Focused installed local regression cases executed. Source admission itself remains held until the normal post-merge transaction."
+          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
         },
         "ui": {
           "status": "not_run",
-          "summary": "This change uses local source and validator fixtures; no new external interface or source-refresh admission is claimed."
+          "summary": "Source and receipt fixtures exercise the existing ingestion mechanism; no new UI or source admission is claimed."
         }
       },
       "choice": {
         "method": "direct_read",
-        "reason": "Reuse the existing authoritative data, native navigation and validation mechanism. No new feed, service, permission or pipeline."
+        "reason": "Reuse exact publisher records, the existing historical lifecycle, deterministic projection and transaction-local receipts; no source permissions or generic count guards changed."
       }
     },
     {
@@ -1669,7 +1667,7 @@
         },
         "direct_call": {
           "status": "ok",
-          "summary": "Installed local refresh-safety suite passed 263 cases; exact current/historical publisher fixture and canonical producer repeat checks passed without corpus generation or refresh."
+          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
         },
         "ui": {
           "status": "not_run",
@@ -1691,7 +1689,7 @@
         },
         "direct_call": {
           "status": "ok",
-          "summary": "Installed local refresh-safety suite passed 263 cases; exact current/historical publisher fixture and canonical producer repeat checks passed without corpus generation or refresh."
+          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
         },
         "ui": {
           "status": "not_run",
@@ -1705,7 +1703,7 @@
     },
     {
       "path": "scripts/build-framework-data.mjs",
-      "content_sha256": "e144945d2c80ded73fdefcd120e2d7a160d45c21c2e7b2a9c7104c32acc4b0b1",
+      "content_sha256": "4be60fa9cdc26522b8a9f9454cd7aafe9e2fc91b84111c6f107c2bca3a21029a",
       "comparison": {
         "direct_read": {
           "status": "ok",
@@ -1713,7 +1711,7 @@
         },
         "direct_call": {
           "status": "ok",
-          "summary": "Installed local refresh-safety suite passed 263 cases; exact current/historical publisher fixture and canonical producer repeat checks passed without corpus generation or refresh."
+          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
         },
         "ui": {
           "status": "ok",
@@ -1735,7 +1733,7 @@
         },
         "direct_call": {
           "status": "ok",
-          "summary": "Installed local refresh-safety suite passed 263 cases; exact current/historical publisher fixture and canonical producer repeat checks passed without corpus generation or refresh."
+          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
         },
         "ui": {
           "status": "not_run",
@@ -1757,7 +1755,7 @@
         },
         "direct_call": {
           "status": "ok",
-          "summary": "Installed local refresh-safety suite passed 263 cases; exact current/historical publisher fixture and canonical producer repeat checks passed without corpus generation or refresh."
+          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
         },
         "ui": {
           "status": "not_run",
@@ -1779,7 +1777,7 @@
         },
         "direct_call": {
           "status": "ok",
-          "summary": "Installed local refresh-safety suite passed 263 cases; exact current/historical publisher fixture and canonical producer repeat checks passed without corpus generation or refresh."
+          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
         },
         "ui": {
           "status": "not_run",
@@ -1801,7 +1799,7 @@
         },
         "direct_call": {
           "status": "ok",
-          "summary": "Installed local refresh-safety suite passed 263 cases; exact current/historical publisher fixture and canonical producer repeat checks passed without corpus generation or refresh."
+          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
         },
         "ui": {
           "status": "not_run",
@@ -1823,7 +1821,7 @@
         },
         "direct_call": {
           "status": "ok",
-          "summary": "Installed local refresh-safety suite passed 263 cases; exact current/historical publisher fixture and canonical producer repeat checks passed without corpus generation or refresh."
+          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
         },
         "ui": {
           "status": "ok",
@@ -1845,7 +1843,7 @@
         },
         "direct_call": {
           "status": "ok",
-          "summary": "Installed local refresh-safety suite passed 263 cases; exact current/historical publisher fixture and canonical producer repeat checks passed without corpus generation or refresh."
+          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
         },
         "ui": {
           "status": "ok",
@@ -1867,7 +1865,7 @@
         },
         "direct_call": {
           "status": "ok",
-          "summary": "Installed local refresh-safety suite passed 263 cases; exact current/historical publisher fixture and canonical producer repeat checks passed without corpus generation or refresh."
+          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
         },
         "ui": {
           "status": "ok",
@@ -1889,7 +1887,7 @@
         },
         "direct_call": {
           "status": "ok",
-          "summary": "Installed local refresh-safety suite passed 263 cases; exact current/historical publisher fixture and canonical producer repeat checks passed without corpus generation or refresh."
+          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
         },
         "ui": {
           "status": "ok",

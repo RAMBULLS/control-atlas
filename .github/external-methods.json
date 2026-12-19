@@ -308,13 +308,13 @@
     {
       "path": "scripts/fetch-fedramp-2026-rules.mjs",
       "owner": "Rivet",
-      "diffSha256": "1dc759efb2652fb3ece47e3ab3968f84a0d929c077e74b366bb0a198730513dd",
+      "diffSha256": "8a6bbd279bf362352c912e2ad2b9848eb885fbb396baed4a63fc15977f66152a",
       "directRead": {
         "result": "selected",
         "evidence": [
           {
-            "path": "tests/fedramp-transition.test.mjs",
-            "sha256": "3e8976180c64432cc41fbb9f44b345928f15f1721545c6211391abbdefb88cd0"
+            "path": "tests/fedramp-history.test.mjs",
+            "sha256": "0b293cc623fc7f09c7ab4f84aaefeb2c9570b89a799088d0ba317c3b75c1a356"
           }
         ]
       },
@@ -322,8 +322,8 @@
         "result": "rejected",
         "evidence": [
           {
-            "path": "tests/fedramp-transition.test.mjs",
-            "sha256": "3e8976180c64432cc41fbb9f44b345928f15f1721545c6211391abbdefb88cd0"
+            "path": "tests/fedramp-history.test.mjs",
+            "sha256": "0b293cc623fc7f09c7ab4f84aaefeb2c9570b89a799088d0ba317c3b75c1a356"
           }
         ]
       },
@@ -331,8 +331,8 @@
         "result": "rejected",
         "evidence": [
           {
-            "path": "tests/fedramp-transition.test.mjs",
-            "sha256": "3e8976180c64432cc41fbb9f44b345928f15f1721545c6211391abbdefb88cd0"
+            "path": "tests/fedramp-history.test.mjs",
+            "sha256": "0b293cc623fc7f09c7ab4f84aaefeb2c9570b89a799088d0ba317c3b75c1a356"
           }
         ]
       }

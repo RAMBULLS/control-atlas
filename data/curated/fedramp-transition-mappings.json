@@ -150,5 +150,129 @@
       "summary": "Current ongoing certification uses the quarterly Ongoing Certification Report plus current vulnerability reporting rules and schemas. The old deliverables calendar is a migration reference, not the governing cadence.",
       "action": "Build the operating calendar from the applicable current rule dates and authorization conditions, then validate every machine-readable report against its current schema."
     }
-  ]
+  ],
+  "historical_rules": {
+    "prior": {
+      "url": "https://raw.githubusercontent.com/FedRAMP/rules/64fa769510416fa75fd00a4689466094265b8083/fedramp-consolidated-rules.json",
+      "sha256": "sha256:782faecae3eee4aa2aa9d32cdb0de4c929524f2e41dc1f3d143a94a9ca64c4e3",
+      "byte_length": 588800,
+      "version": "2026.11.02.01",
+      "snapshot_date": "2026-11-02"
+    },
+    "current": {
+      "url": "https://raw.githubusercontent.com/FedRAMP/rules/43e916b3ad2c2a82b1bc682df894ec10de25f195/fedramp-consolidated-rules.json",
+      "sha256": "sha256:f3f4efc9a25ce2610e6a5469c43b7ee77afb8029601272f01a688b89f83e8de4",
+      "byte_length": 740136,
+      "version": "33"
+    },
+    "publisher_change": {
+      "url": "https://raw.githubusercontent.com/FedRAMP/rules/43e916b3ad2c2a82b1bc682df894ec10de25f195/CHANGELOG.yml",
+      "sha256": "sha256:b5c39c0bf8679869ecdb881afe63f45c36f806ed019cea1cd665c149bcea30b1",
+      "byte_length": 13045,
+      "notice_url": "https://www.fedramp.gov/notices/0021/"
+    },
+    "disposition": "Historical rule text from the prior edition. These IDs are absent from CR26.v33 after its Class A and data-sharing refactor. No one-to-one replacement is asserted.",
+    "records": [
+      {
+        "id": "CDS-UTC-AAD",
+        "type": "rule",
+        "title": "Agency Access Denial",
+        "description": "Providers MUST notify FedRAMP within 5 business days of denying an agency access request for FedRAMP Certification Data.",
+        "discussion": "",
+        "family": "Certification Data Sharing",
+        "source": {
+          "key": "fedramp-2026-rules",
+          "locator": "FRR.CDS.data.all.UTC.CDS-UTC-AAD",
+          "snapshot_date": "2026-11-02",
+          "version": "2026.11.02.01"
+        },
+        "metadata": {
+          "applicability": "all",
+          "subset_id": "UTC",
+          "force": "MUST",
+          "effective": null
+        }
+      },
+      {
+        "id": "FRC-CLA-IVV",
+        "type": "rule",
+        "title": "Optional Independent Verification and Validation",
+        "description": "Providers seeking a FedRAMP Class A Certification MAY have the FedRAMP Certification Package independently verified and validated by a FedRAMP Recognized assessor before submission to FedRAMP.",
+        "discussion": "",
+        "family": "FedRAMP Certification",
+        "source": {
+          "key": "fedramp-2026-rules",
+          "locator": "FRR.FRC.data.all.CLA.FRC-CLA-IVV",
+          "snapshot_date": "2026-11-02",
+          "version": "2026.11.02.01"
+        },
+        "metadata": {
+          "applicability": "all",
+          "subset_id": "CLA",
+          "force": "MAY",
+          "effective": null
+        }
+      },
+      {
+        "id": "FRC-CLA-MFR",
+        "type": "rule",
+        "title": "Mandatory FedRAMP Rules for Class A",
+        "description": "Providers seeking a Class A FedRAMP Certification MUST address all rules in this FedRAMP Class A Certification subset (FRC-CLA) AND the following additional FedRAMP Class A rules; the appropriate artifacts or information mapping for all rules MUST be supplied in the FedRAMP Certification Package.",
+        "discussion": "FedRAMP Certification: FRC-CSO-PKG (FedRAMP Certification Package)\n\nFedRAMP Certification: FRC-CSO-JSN (FedRAMP JSON Schemas)\n\nFedRAMP Certification: FRC-CSO-POP (Pick One Program Certification Type)\n\nMinimum Assessment Scope: MAS-CSO-IIR (Identify Information Resources)\n\nCertification Data Sharing: CDS-CSO-PUB (Public Information)\n\nCertification Data Sharing: CDS-CSO-UTC (Use Trust Centers)\n\nCertification Data Sharing: CDS-UTC-AAD (Agency Access Denial)\n\nAddressing FedRAMP Communication: AFC-CSO-INB (Maintain a FedRAMP Security Inbox)\n\nAddressing FedRAMP Communication: AFC-CSO-RCV (Receive Email Without Disruption)\n\nAddressing FedRAMP Communication: AFC-CSO-CRA (Complete Required Actions)\n\nIncident Evaluation and Communication: IEC-CSO-EFR (Evaluate FedRAMP Reportability)\n\nIncident Evaluation and Communication: IEC-CSO-FIR (Final Incident Report)\n\nVulnerability Detection and Response: VDR-CSO-DET (Vulnerability Detection)\n\nCollaborative Continuous Monitoring: CCM-OCR-AVL (Report Availability)\n\nCollaborative Continuous Monitoring: CCM-OCR-NRD (Next Report Date)\n\nIndependent Verification and Validation: IVV-CSX-AIA (Annual Independent Assessments for 20x)\n\nSecurity Decision Record: SDR-CSX-KSI (Key Security Indicators)\n\nKey Security Indicators: KSI-CMT-LMC (Logging Changes)\n\nKey Security Indicators: KSI-CNA-RNT (Restricting Network Traffic)\n\nKey Security Indicators: KSI-CED-RAT (Reviewing All Training)\n\nKey Security Indicators: KSI-IAM-AAM (Automating Account Management)\n\nKey Security Indicators: KSI-IAM-APM (Adopting Passwordless Methods)\n\nKey Security Indicators: KSI-INR-RIR (Reviewing Incident Response Procedures)\n\nKey Security Indicators: KSI-SVC-SIN (Securing Information)\n\nSome of these specific FedRAMP rules may not have similar counterparts in external frameworks and providers will need to implement new processes to follow these rules.\n\nIn general, for each of these FedRAMP requirements, providers should include a sufficiently detailed summary that reviewers will not need to dig into the related security framework materials to understand the related decisions - just saying \"see SOC 2 report\" is not particularly helpful.\n\nInformation about how the provider addresses the included Key Security Indicators are required to receive a class A certification even if the provider intends to pursue a Rev 5 Program Certification path in the future.",
+        "family": "FedRAMP Certification",
+        "source": {
+          "key": "fedramp-2026-rules",
+          "locator": "FRR.FRC.data.all.CLA.FRC-CLA-MFR",
+          "snapshot_date": "2026-11-02",
+          "version": "2026.11.02.01"
+        },
+        "metadata": {
+          "applicability": "all",
+          "subset_id": "CLA",
+          "force": "MUST",
+          "effective": null
+        }
+      },
+      {
+        "id": "FRC-CLA-OFR",
+        "type": "rule",
+        "title": "Address Optional FedRAMP Rules for Class A",
+        "description": "Providers seeking a Class A FedRAMP Certification MAY address the following additional optional FedRAMP Class A rules (if applicable):",
+        "discussion": "Collaborative Continuous Monitoring: CCM-QTR-MTG (Quarterly Review Meeting)\n\nCertification Data Sharing: CDS-CSO-PSM (Per-Service Certification Materials)\n\nCryptographic Module Use: CMU-CSO-UVM (Using Validated Cryptographic Modules)\n\nFedRAMP Certification: FRC-APP-FIA (Fresh Independent Assessment)\n\nIndependent Verification and Validation: IVV-CSO-FIA (FedRAMP Independent Assessments)\n\nSecurity Decision Record: SDR-CSX-KMT (Key Security Indicator Metrics)\n\nVulnerability Evaluation and Reporting: VER-TFR-IRI (Internet-Reachable Incidents)\n\nVulnerability Evaluation and Reporting: VER-TFR-MRH (Historical Activity)\n\nVulnerability Evaluation and Reporting: VER-TFR-NRI (Non-Internet-Reachable Incidents)",
+        "family": "FedRAMP Certification",
+        "source": {
+          "key": "fedramp-2026-rules",
+          "locator": "FRR.FRC.data.all.CLA.FRC-CLA-OFR",
+          "snapshot_date": "2026-11-02",
+          "version": "2026.11.02.01"
+        },
+        "metadata": {
+          "applicability": "all",
+          "subset_id": "CLA",
+          "force": "MAY",
+          "effective": null
+        }
+      },
+      {
+        "id": "FRC-CLA-RFR",
+        "type": "rule",
+        "title": "Recommended FedRAMP Rules for Class A",
+        "description": "Providers seeking a Class A FedRAMP Certification SHOULD address the following additional recommended FedRAMP Class A rules (if applicable):",
+        "discussion": "Certification Data Sharing: CDS-CSO-AVR (Availability Reporting)\n\nCertification Package Overview: CPO-CSX-CPM (Certification Package Maintenance for 20x)\n\nIncident Evaluation and Communication: IEC-CSO-IIR (Initial Incident Report)\n\nIncident Evaluation and Communication: IEC-CSO-OIR (Ongoing Incident Reports)\n\nVulnerability Detection and Response: VDR-TFR-MVX (Persistent Machine Verification and Validation for 20x)\n\nVulnerability Detection and Response: VDR-TFR-PCD (Persistently Complete Detection)\n\nVulnerability Detection and Response: VDR-TFR-PDD (Persistent Drift Detection)\n\nVulnerability Detection and Response: VDR-TFR-PSD (Persistent Sample Detection)\n\nVulnerability Detection and Response: VDR-TFR-PVR (Mitigation and Remediation Expectations)\n\nVulnerability Evaluation and Reporting: VER-TFR-EVU (Evaluate Vulnerabilities Quickly)",
+        "family": "FedRAMP Certification",
+        "source": {
+          "key": "fedramp-2026-rules",
+          "locator": "FRR.FRC.data.all.CLA.FRC-CLA-RFR",
+          "snapshot_date": "2026-11-02",
+          "version": "2026.11.02.01"
+        },
+        "metadata": {
+          "applicability": "all",
+          "subset_id": "CLA",
+          "force": "SHOULD",
+          "effective": null
+        }
+      }
+    ]
+  }
 }

@@ -4,6 +4,7 @@ These checks inspect the real integration surfaces. They do not claim browser,
 layout, source availability, or publisher-content verification.
 """
 import json
+import hashlib
 import re
 import unittest
 from html.parser import HTMLParser
@@ -706,3 +707,18 @@ class RestoredHomeCoverIntegration(unittest.TestCase):
         self.assertEqual(catalog["record_count"], len(catalog["records"]))
         self.assertEqual(len({record["id"] for record in catalog["records"]}), catalog["record_count"])
         self.assertTrue(any(record.get("metadata", {}).get("class_variants") for record in catalog["records"]))
+
+
+    def test_reviewed_fedramp_history_binds_exact_current_bytes_and_explicit_prior_subset(self):
+        history = json.loads(source("data/curated/fedramp-transition-mappings.json"))["historical_rules"]
+        current = (ROOT / "tests/fixtures/fedramp/cr26-v33.json").read_bytes()
+        self.assertEqual("sha256:" + hashlib.sha256(current).hexdigest(), history["current"]["sha256"])
+        self.assertEqual(len(current), history["current"]["byte_length"])
+        self.assertEqual(json.loads(current)["info"]["version"], history["current"]["version"])
+        subset = json.loads(source("tests/fixtures/fedramp/cr26-prior-removed-rules-subset.json"))
+        self.assertEqual(subset["fixture_scope"]["kind"], "publisher_rule_subset")
+        self.assertEqual(subset["fixture_scope"]["whole_document"], history["prior"])
+        self.assertEqual(len(history["records"]), 5)
+        self.assertEqual(len({row["id"] for row in history["records"]}), 5)
+        self.assertIn("/43e916b3ad2c2a82b1bc682df894ec10de25f195/", history["publisher_change"]["url"])
+        self.assertIn("/64fa769510416fa75fd00a4689466094265b8083/", history["prior"]["url"])

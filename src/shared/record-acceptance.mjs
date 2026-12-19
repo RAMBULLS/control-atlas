@@ -505,3 +505,19 @@ export function summarizeRecordMatrix(rows) {
 }
 
 export { CATALOG_RECORD_TYPES };
+
+
+/** Retained FedRAMP rules stay readable but are outside the current inventory. */
+export function isHistoricalFedrampRecord(record) {
+  return (record.metadata?.catalog_id === "fedramp-2026" || record.source?.key === "fedramp-2026-rules") &&
+    (record.lifecycle_status === "historical" || record.status === "historical");
+}
+
+export function recordPublisherSource(node, source) {
+  const historical = node.metadata?.historical_source;
+  if (!isHistoricalFedrampRecord(node) || !historical || !/^https:\/\/raw\.githubusercontent\.com\/FedRAMP\/rules\/[a-f0-9]{40}\//.test(historical.url || "") ||
+      !/^sha256:[a-f0-9]{64}$/.test(historical.sha256 || "") || !(historical.byte_length > 0)) return source;
+  return { ...source, version: historical.version, artifact_url: historical.url, catalog_browse_url: historical.url,
+    checksum: historical.sha256, sha256: historical.sha256, byte_length: historical.byte_length, lifecycle_status: "historical",
+    retrieved_at: null, last_checked: null, last_imported: null, check_evidence: null, retrieval_evidence: null, last_retrieval_checked: null, hash: null };
+}

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { existsSync, readFileSync } from "node:fs";
 import { createHash } from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -11,6 +12,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const INPUT = join(ROOT, "data", "fedramp-2026-rules.json");
 const OUTPUT = join(ROOT, "data", "fedramp-2026-catalog.json");
 const SOURCE_KEY = "fedramp-2026-rules";
+const HISTORY = join(ROOT, "data", "curated", "fedramp-transition-mappings.json");
 
 function text(values) {
   return values.flat(Infinity).filter((value) => typeof value === "string" && value.trim()).join("\n\n");
@@ -150,18 +152,70 @@ export function normalizeFedramp2026(data, sourceEvidence = {}) {
   };
 }
 
+function reviewedHistory() {
+  return JSON.parse(readFileSync(HISTORY, "utf8")).historical_rules;
+}
+
+function historicalRecord(record, history) {
+  return { ...structuredClone(record), status: "historical", metadata: {
+    ...(record.metadata || {}), historical_source: history.prior,
+    source_warnings: [history.disposition],
+  } };
+}
+
+// Only the five source-backed removals reviewed in the existing transition
+// contract may accompany the current inventory. They are never current rules.
+export function fedrampRecordPartition(document) {
+  if (!document.historical_partition) return { current: document.records, historical: [] };
+  const history = reviewedHistory();
+  if (document.source_key !== SOURCE_KEY || !history || !Number.isFinite(Number(document.source_version)) || Number(document.source_version) < Number(history.current.version) ||
+      !isDeepStrictEqual(document.historical_partition.prior, history.prior) ||
+      !isDeepStrictEqual(document.historical_partition.publisher_change, history.publisher_change)) {
+    throw new Error("Unreviewed FedRAMP historical partition");
+  }
+  const expected = new Map(history.records.map(record => [record.id, historicalRecord(record, history)]));
+  const historical = document.records.filter(record => record.status === "historical");
+  const current = document.records.filter(record => record.status !== "historical");
+  const required = history.records.filter(record => !current.some(row => row.id === record.id)).map(record => record.id).sort();
+  if (!historical.length || !isDeepStrictEqual(required, document.historical_partition.record_ids) || historical.some(record => !isDeepStrictEqual(record, expected.get(record.id))) ||
+      !isDeepStrictEqual([...historical.map(record => record.id)].sort(), document.historical_partition.record_ids)) {
+    throw new Error("FedRAMP historical identities or content do not match reviewed publisher evidence");
+  }
+  return { current, historical };
+}
+
+export function retainFedrampHistory(document, previousDocument = null) {
+  const history = reviewedHistory();
+  if (!history) return document;
+  const exactTransition = document.source_version === history.current.version &&
+    document.publisher_inventory.source_sha256 === history.current.sha256 &&
+    document.publisher_inventory.source_byte_length === history.current.byte_length;
+  const prior = previousDocument?.historical_partition ? fedrampRecordPartition(previousDocument) : null;
+  if (!exactTransition && !(prior && Number(document.source_version) >= Number(history.current.version))) return document;
+  const currentIds = new Set(document.records.map(record => record.id));
+  const historical = history.records.filter(record => !currentIds.has(record.id)).map(record => historicalRecord(record, history));
+  if (!historical.length) return document;
+  return { ...document,
+    records: [...document.records, ...historical].sort((a, b) => a.id.localeCompare(b.id)),
+    record_count: document.records.length + historical.length,
+    source_inventory: { ...document.source_inventory, rules: document.source_inventory.rules + historical.length,
+      current_total: document.records.length, historical_records: historical.length, total: document.records.length + historical.length },
+    historical_partition: { prior: history.prior, publisher_change: history.publisher_change, record_ids: historical.map(record => record.id).sort() },
+  };
+}
+
 export function buildFedramp2026FromBytes(bytes, previousDocument = null) {
   const inputSha = `sha256:${createHash('sha256').update(bytes).digest('hex')}`;
   const prior = previousDocument?.publisher_inventory;
   const sourceMatches = prior?.source_sha256 === inputSha && prior?.source_byte_length === bytes.length;
-  return normalizeFedramp2026(JSON.parse(bytes.toString('utf8')), {
+  return retainFedrampHistory(normalizeFedramp2026(JSON.parse(bytes.toString('utf8')), {
     source_url: prior?.source_url || null,
     source_sha256: sourceMatches ? prior.source_sha256 : null,
     source_byte_length: sourceMatches ? prior.source_byte_length : null,
     input_sha256: inputSha,
     input_byte_length: bytes.length,
     ...(sourceMatches ? {} : { source_evidence_reason: 'Input bytes do not match retained downloaded-byte evidence; only the local input checksum is verified' }),
-  });
+  }), previousDocument);
 }
 
 if (process.argv[1]?.includes('build-fedramp-2026-catalog.mjs')) {

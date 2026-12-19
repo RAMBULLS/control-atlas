@@ -10,7 +10,7 @@ import {
   relationshipTreatmentFor,
 } from "../../shared/record-presentation.mjs";
 import { isComparisonCapableEdge } from "../../shared/compare-capability.mjs";
-import { recordActionPolicy, recordRetirement, recordShowsChildInventory } from "../../shared/record-acceptance.mjs";
+import { recordActionPolicy, recordRetirement, recordShowsChildInventory, recordPublisherSource } from "../../shared/record-acceptance.mjs";
 import { CONTROL_CONTEXT_RELATIONSHIP_TYPE } from "../../shared/record-control-context.mjs";
 import authoritySpine from "../../../data/curated/authority-spine.json";
 import { AcronymText } from "../components/AccessibleTerm";
@@ -181,7 +181,7 @@ export function ObjectDetailPage(props: {
     );
   }
 
-  const source = bundle.runtime.getSource(document.source_id || node.source_id);
+  const source = recordPublisherSource(node, bundle.runtime.getSource(document.source_id || node.source_id));
   const catalogs = bundle.catalogSummaries?.length ? bundle.catalogSummaries : bundle.runtime.getCatalogs();
   const catalog = catalogs.find((entry: any) => entry.id === document.catalog_id);
   const catalogName = catalogDisplayNameFor(document.catalog_id, catalog?.name || document.catalog_name || "");

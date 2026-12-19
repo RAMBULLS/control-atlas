@@ -67,7 +67,8 @@ export function syncCatalogSourceBundles(registry) {
       ? aliased
       : related.filter((artifact) => artifact.publication_source_id === source.id && artifact.source_role === 'primary_data');
     const mapping = related.filter((artifact) => artifact.source_role === 'mapping');
-    const supplemental = related.filter((artifact) => !primary.includes(artifact) && !mapping.includes(artifact));
+    const reconciliation = related.filter((artifact) => artifact.source_role === 'reconciliation');
+    const supplemental = related.filter((artifact) => !primary.includes(artifact) && !mapping.includes(artifact) && !reconciliation.includes(artifact));
     known.set(catalogId, {
       catalog_id: catalogId,
       publication_source_id: source.id,
@@ -76,7 +77,7 @@ export function syncCatalogSourceBundles(registry) {
       mapping_source_ids: mapping.map((artifact) => artifact.id),
       assessment_source_ids: [],
       automation_source_ids: [],
-      reconciliation_source_ids: [],
+      reconciliation_source_ids: reconciliation.map((artifact) => artifact.id),
     });
   }
   registry.catalog_source_bundles = [...known.values()].sort((a, b) => a.catalog_id.localeCompare(b.catalog_id));

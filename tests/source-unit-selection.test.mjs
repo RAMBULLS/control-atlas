@@ -128,3 +128,71 @@ test('DISA source transaction explicitly owns cache, raw/native evidence and acc
     'data/stig-rules.json', 'data/srg-requirements.json', 'maps/stig-srg-to-cci.json']) assert.ok(unit.paths.includes(path), path);
   assert.ok(!unit.paths.includes('data/curated/dod-rai'));
 });
+
+
+test('53A hydration admits the exact procedure publication only after PDF and official edition identity succeed', async t => {
+  const {root,put,get}=setup(t);
+  const r=hydrationResolutions().find(row=>row.id==='artifact-nist-800-53a-procedure-pdf');
+  const publication='nist-800-53a-assessment-procedures';
+  put('data/source-registry.json',{publications:[{id:publication}],artifacts:[],catalog_source_bundles:[{catalog_id:'nist-800-53a',primary_artifact_ids:['artifact-nist-800-53'],reconciliation_source_ids:[]}]});
+  const before=get('data/source-registry.json');
+  const pdf=Buffer.from('%PDF-1.7 synthetic reference-only bytes');
+  const page=Buffer.from('<meta name="citation_technical_report_number" content="NIST Special Publication (SP) 800-53A Rev. 5"><a href="https://doi.org/10.6028/NIST.SP.800-53Ar5">Publication</a>');
+  for(const bad of ['html-instead-of-pdf','wrong-edition','unavailable']) {
+    await assert.rejects(hydrateArtifacts({root,only:r.id,resolutions:[r],fetchImpl:async url=>{
+      if(bad==='unavailable') throw Error('HTTP403');
+      return {status:200,buf:url===r.url?(bad==='html-instead-of-pdf'?Buffer.from('<html>blocked</html>'):pdf):(bad==='wrong-edition'?Buffer.from('SP800-53A Rev4'):page)};
+    }}));
+    assert.equal(get('data/source-registry.json'),before);
+  }
+  const fetchImpl=async url=>({status:200,buf:url===r.url?pdf:page});
+  await hydrateArtifacts({root,only:r.id,resolutions:[r],fetchImpl});
+  const registry=JSON.parse(get('data/source-registry.json'));
+  const artifact=registry.artifacts[0];
+  assert.equal(artifact.publication_source_id,publication);assert.equal(artifact.sha256,checksum(pdf));assert.equal(artifact.byte_length,pdf.length);
+  assert.equal(artifact.record_count,0);assert.equal(artifact.parser,'publication-reference-only');
+  assert.deepEqual(registry.catalog_source_bundles[0].primary_artifact_ids,['artifact-nist-800-53']);
+  assert.deepEqual(registry.catalog_source_bundles[0].reconciliation_source_ids,[r.id]);
+  const receipt=JSON.parse(get('data/artifact-hydration-manifest.json')).results[0];
+  assert.equal(receipt.publisher_identity.sha256,checksum(page));assert.equal(receipt.publisher_identity.url,r.publisher_page);
+  const retrieved=artifact.retrieved_at;await hydrateArtifacts({root,only:r.id,resolutions:[r],fetchImpl});
+  assert.equal(JSON.parse(get('data/source-registry.json')).artifacts.length,1);
+  assert.equal(JSON.parse(get('data/source-registry.json')).artifacts[0].retrieved_at,retrieved);
+});
+
+test('live fragment verification preserves old extraction on403 or changed bytes and preserves acquisition dates when unchanged', async t=>{
+  const {root,put,get}=setup(t);
+  const id='artifact-dod-zt-capabilities',publication='dod-zt-capabilities',url='https://dowcio.war.gov/Portals/0/Documents/Library/ZT-CapabilitiesActivities.pdf';
+  const bytes=Buffer.from('%PDF synthetic previously captured source');
+  const r={id,url,format:'pdf',parser:'pdfplumber-located-lines',parser_version:'1.0.0',fragmentManifest:'data/capture.json'};
+  put('data/source-registry.json',{artifacts:[{id,publication_source_id:publication,sha256:checksum(bytes),record_count:3,relationship_count:0}],catalog_source_bundles:[]});
+  put(r.fragmentManifest,{document_key:publication,source:{sha256:checksum(bytes),byte_length:bytes.length,retrieved_at:'2026-06-15',pages:1},reconciliation:{pages_discovered:1,pages_extracted:1}});
+  const before=get('data/source-registry.json');
+  for(const fetchImpl of [async()=>{throw Error('HTTP403');},async()=>({status:200,buf:Buffer.from('changed publisher bytes')})]){
+    await assert.rejects(hydrateArtifacts({root,only:id,resolutions:[r],verifyPublisherBytes:true,fetchImpl}));assert.equal(get('data/source-registry.json'),before);
+  }
+  await hydrateArtifacts({root,only:id,resolutions:[r],verifyPublisherBytes:true,fetchImpl:async()=>({status:200,buf:bytes})});
+  const artifact=JSON.parse(get('data/source-registry.json')).artifacts[0];
+  const receipt=JSON.parse(get('data/artifact-hydration-manifest.json')).results[0];
+  assert.equal(artifact.sha256,checksum(bytes));assert.equal(artifact.retrieved_at,'2026-06-15');assert.equal(receipt.http,200);assert.equal(receipt.check_scope,'publisher_artifact_retrieval');
+  await hydrateArtifacts({root,only:id,resolutions:[r],verifyPublisherBytes:false,fetchImpl:()=>assert.fail('offline extraction must not fetch')});
+  assert.equal(JSON.parse(get('data/artifact-hydration-manifest.json')).results[0].http,'committed-extraction');
+});
+
+
+test('eCFR metadata failure retains verified pinned bytes without claiming currentness', async t=>{
+  const {root,put,get}=setup(t);
+  const id='artifact-dod-cmmc-rule',url='https://www.ecfr.gov/api/versioner/v1/full/2026-08-01/title-32.xml?part=170';
+  const r={id,url,format:'xml',parser:'ecfr-xml',parser_version:'1.0.0'};
+  const xml=Buffer.from('<DIV1 TYPE="TITLE" N="32"><DIV5 TYPE="PART" N="170"><DIV8 TYPE="SECTION" N="170.1"></DIV8></DIV5></DIV1>');
+  put('data/source-registry.json',{artifacts:[{id,sha256:checksum(xml),retrieved_at:'2026-08-07'}],catalog_source_bundles:[]});
+  await hydrateArtifacts({root,only:id,resolutions:[r],fetchImpl:async destination=>{if(destination!==url)throw Error('HTTP403');return {status:200,buf:xml};}});
+  assert.equal(JSON.parse(get('data/source-registry.json')).artifacts[0].retrieved_at,'2026-08-07');
+  assert.equal(JSON.parse(get('data/artifact-hydration-manifest.json')).results[0].edition_discovery,undefined);
+  const metadata=Buffer.from(JSON.stringify({content_versions:[{title:'32',part:'170',identifier:'170.1',type:'section',date:'2024-12-16',removed:false}]}));
+  await hydrateArtifacts({root,only:id,resolutions:[r],fetchImpl:async destination=>({status:200,buf:destination===url?xml:metadata})});
+  assert.equal(JSON.parse(get('data/artifact-hydration-manifest.json')).results[0].edition_discovery.matches_pinned_edition,true);
+  const before=get('data/source-registry.json');
+  await assert.rejects(hydrateArtifacts({root,only:id,resolutions:[r],fetchImpl:async()=>({status:200,buf:Buffer.from(xml.toString().replace('N="170"','N="2002"'))})}),/requested part/);
+  assert.equal(get('data/source-registry.json'),before);
+});

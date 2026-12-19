@@ -2,7 +2,7 @@ import { PulsePointerLink } from "../components/PulsePointerLink";
 import { ContextualCommonsModule, contextualCommonsMatches } from "../components/ContextualCommonsModule";
 import { IconArrowLeft, IconSearch } from "@tabler/icons-react";
 import { useLayoutEffect, useMemo, useState } from "react";
-import { RETIRED_RECORD_TYPES } from "../../shared/record-acceptance.mjs";
+import { RETIRED_RECORD_TYPES, isHistoricalFedrampRecord } from "../../shared/record-acceptance.mjs";
 import "../../../styles/publication-trust.css";
 
 import { Button } from "../components/lsm/Button";
@@ -129,7 +129,7 @@ export function CatalogDetailPage(props: {
   const tierLabelHeading = `${tierLabel.charAt(0).toUpperCase()}${tierLabel.slice(1)}`;
   const records = bundle.runtime
     .getNodes({ catalog_id: catalog.id })
-    .filter((record: any) => !NON_LEAF_NODE_TYPES.has(record.node_type) && !RETIRED_RECORD_TYPES.has(record.node_type));
+    .filter((record: any) => !NON_LEAF_NODE_TYPES.has(record.node_type) && !RETIRED_RECORD_TYPES.has(record.node_type) && !isHistoricalFedrampRecord(record));
   const publishedGroups = bundle.catalogPublishedGroups || [];
   const isStig = catalog.id === "disa-stig";
   const isBenchmarkCatalog = isStig || catalog.id === "disa-srg";

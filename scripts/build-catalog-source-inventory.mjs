@@ -6,6 +6,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { generatedAt } from './lib/stable-generated-at.mjs';
+import { fedrampRecordPartition } from './build-fedramp-2026-catalog.mjs';
 import { observeCatalog } from './lib/source-baseline.mjs';
 import { PUBLISHER_UNIT_PROOF_PATH, resolvePublisherUnitProof } from './lib/publisher-native-proof.mjs';
 
@@ -139,7 +140,9 @@ export function buildInventory(document, baseline, options = {}) {
       throw new Error('Invalid publisher inventory evidence');
     }
     return {
-      discovered_records: proof.eligible_count,
+      discovered_records: proof.eligible_count + (document.historical_partition ? fedrampRecordPartition(document).historical.length : 0),
+      ...(document.historical_partition ? { current_publisher_records: proof.eligible_count, historical_records: fedrampRecordPartition(document).historical.length,
+        inventory_scope: "Current publisher inventory plus separately counted source-backed historical FedRAMP rules." } : {}),
       normalized_records: observed.record_count,
       unique_record_ids: observed.record_count,
       raw_records: proof.raw_count,

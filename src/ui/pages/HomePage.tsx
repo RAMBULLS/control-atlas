@@ -1,3 +1,4 @@
+import "../../../styles/home-entry.css";
 import { renderSignalCover } from '../../shared/signal-cover.mjs';
 import { connectSignalCover } from '../../shared/signal-cover-controller';
 import { ATLAS_BRAND_SIGNALS, ATLAS_SCOPE_METRICS } from '../../shared/atlas-presentation';

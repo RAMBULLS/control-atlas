@@ -184,7 +184,7 @@
     },
     {
       "path": "src/ui/App.tsx",
-      "content_sha256": "2700f29d1beb17fae8a58cb0883e8123bd58f72a2e33e354a2d974d0af1ea761",
+      "content_sha256": "6bf91fd3cef8ae9b8c95ce7fb20b3204383d1f8fcbff10d56e0d80c66d843d96",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_cold_and_hydrated_home_share_the_original_cover_and_cleanup"
       ]
@@ -317,9 +317,9 @@
     },
     {
       "path": "src/ui/pages/HomePage.tsx",
-      "content_sha256": "e62825f1ea2576aa920c9f71e50abd685ce31f7f519c580597688997c0dd778c",
+      "content_sha256": "7e8994114e331274f9a319ddbec21dfe651455d57c8ba4f64b59aeec085fcb1c",
       "cases": [
-        "tests/graph/uiStateContracts.test.ts::Home SSR retains the curated search, Atlas and Resources beneath its hidden introduction"
+        "tests/graph/destinationRendering.test.ts::HomePage renders the actual Atlas geography with native discovery links and a search form"
       ]
     },
     {
@@ -394,7 +394,7 @@
     },
     {
       "path": ".github/external-methods.json",
-      "content_sha256": "3d5810800b4f52902f7b362196dba0d1f6afaad97228c665b4df518a0fe1b70e",
+      "content_sha256": "23ba289d803e940e23c391c6ceb7b70fb7e8bbb7c4e27104bbe9af92f0d1921c",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_integration_methods_bind_the_actual_artifact_and_native_route_checks"
       ]
@@ -647,7 +647,7 @@
     },
     {
       "path": "styles/components.css",
-      "content_sha256": "d2207721be162361429cb749916e7e57e788b4887282f8db7d97105b79951ee3",
+      "content_sha256": "86a390610a78271653b9f13221e91c841633c2fce89d5a3ca46628e38f9828b6",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_restored_cover_styles_keep_original_geometry_and_reduced_motion"
       ]

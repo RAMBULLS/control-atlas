@@ -49,7 +49,10 @@ test("HomePage renders the actual Atlas geography with native discovery links an
       topics: JOURNEYS.map(topic => ({ ...topic, href: `#/atlas?atlasJourney=${topic.id}` })),
       topicsHint: "", pulse: { changes: [], recent: null } });
     const root = render(React.createElement(HomePage, { onNavigate: navigate, onOpenSearch: navigate }));
-    assert.equal(root.querySelectorAll("h1").length, 1);
+    // The introduction is hidden in SSR; each independently active reading surface has one heading.
+    assert.equal(root.querySelectorAll(".home-curated h1").length, 1);
+    assert.equal(root.querySelectorAll("[data-signal-cover][hidden] h1").length, 1);
+    assert.equal(root.querySelectorAll("h1").length, 2);
     assert.equal(root.querySelectorAll('svg[aria-label="Atlas topics"] g[role="button"]').length, geometry.territories.length);
     assert.ok(root.querySelector('form[role="search"] input[type="search"][name="query"]'));
     assert.ok(root.querySelector('form[role="search"] button[type="submit"]'));

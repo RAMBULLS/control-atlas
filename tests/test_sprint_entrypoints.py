@@ -636,7 +636,8 @@ class RestoredHomeCoverIntegration(unittest.TestCase):
         self.assertIn('cover: Object.freeze({', copy)
         self.assertIn('Enter the Atlas', copy)
         app = source("src/ui/App.tsx")
-        self.assertIn('Promise.all([import("./pages/HomePage"), import("../../styles/home-entry.css")])', app)
+        self.assertIn('import "../../../styles/home-entry.css";', home)
+        self.assertIn('import("./pages/HomePage").then(module => ({ default: module.HomePage }))', app)
 
     def test_restored_cover_styles_keep_original_geometry_and_reduced_motion(self):
         styles = source("styles/components.css")

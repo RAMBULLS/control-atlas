@@ -98,8 +98,7 @@ function lazyRoute<T extends ComponentType<any>>(load: () => Promise<{ default: 
 const PulsePage = lazyRoute(() => Promise.all([import("./pages/PulsePage"), import("../../styles/pulse.css")]).then(([module]) => ({ default: module.PulsePage })));
 
 const HomePage = lazyRoute(() =>
-  Promise.all([import("./pages/HomePage"), import("../../styles/home-entry.css")])
-    .then(([module]) => ({ default: module.HomePage })),
+  import("./pages/HomePage").then(module => ({ default: module.HomePage })),
 );
 const AboutPage = lazyRoute(() =>
   import("./pages/AboutPage").then((module) => ({

@@ -1,4 +1,3 @@
-import { HomePage } from '../../src/ui/pages/HomePage';
 import { connectSignalCover } from '../../src/shared/signal-cover-controller';
 import { renderSignalCover } from '../../src/shared/signal-cover.mjs';
 import assert from "node:assert/strict";
@@ -526,7 +525,9 @@ test("the Home cover cannot take over a first-entry Library deep link",()=>{
 });
 
 
-test("Home SSR retains the curated search, Atlas and Resources beneath its hidden introduction",()=>{
+test("Home SSR retains the curated search, Atlas and Resources beneath its hidden introduction",async()=>{
+  await import('../helpers/register-ssr-css.mjs');
+  const {HomePage}=await import('../../src/ui/pages/HomePage');
   const root=parse(renderToStaticMarkup(React.createElement(HomePage,{onNavigate:()=>{},onOpenSearch:()=>{}})));
   assert.equal(root.querySelectorAll('[data-signal-cover]').length,1);
   assert.ok(root.querySelector('[data-signal-cover]')!.hasAttribute('hidden'));

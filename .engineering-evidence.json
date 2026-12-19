@@ -3,9 +3,9 @@
   "regression": [
     {
       "path": "package.json",
-      "content_sha256": "304d1e0d143930609bab534b22881df32f5dde0ed0b457b39ba1bd47659164ad",
+      "content_sha256": "0a96409e63fbc68178cd901288ad602632cb067a253415de4c2a9f1995f26e01",
       "cases": [
-        "tests/test_sprint_entrypoints.py::test_canonical_projection_failure_is_wired_into_the_running_ci_contract"
+        "tests/test_sprint_entrypoints.py::test_reviewed_fedramp_history_runs_in_the_existing_pr_and_refresh_safety_path"
       ]
     },
     {
@@ -393,7 +393,7 @@
     },
     {
       "path": ".github/external-methods.json",
-      "content_sha256": "8079e04a33126c449dae04da59dba97248e4d807753279a40ea0a0a601dc6f44",
+      "content_sha256": "59526dbe2fd85864a1d767eeff634ae81c78a78c4fdc5eeffc88feabdad7c5a6",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_integration_methods_bind_the_actual_artifact_and_native_route_checks"
       ]
@@ -913,24 +913,24 @@
     },
     {
       "path": "package.json",
-      "content_sha256": "304d1e0d143930609bab534b22881df32f5dde0ed0b457b39ba1bd47659164ad",
+      "content_sha256": "0a96409e63fbc68178cd901288ad602632cb067a253415de4c2a9f1995f26e01",
       "comparison": {
         "direct_read": {
           "status": "ok",
-          "summary": "Reviewed the actual existing producer, route or validator and verified its task-scoped source inputs."
+          "summary": "Read exact existing source contracts and official immutable publisher artifacts; preserved accepted snapshots and scoped unavailable-source holds."
         },
         "direct_call": {
           "status": "ok",
-          "summary": "Focused installed local regression cases executed. Source admission itself remains held until the normal post-merge transaction."
+          "summary": "Installed local refresh-safety suite passed 263 cases; exact current/historical publisher fixture and canonical producer repeat checks passed without corpus generation or refresh."
         },
         "ui": {
           "status": "not_run",
-          "summary": "This change uses local source and validator fixtures; no new external interface or source-refresh admission is claimed."
+          "summary": "Source and receipt fixtures exercise the existing ingestion mechanism; no new UI or source admission is claimed."
         }
       },
       "choice": {
         "method": "direct_read",
-        "reason": "Reuse the existing authoritative data, native navigation and validation mechanism. No new feed, service, permission or pipeline."
+        "reason": "Reuse exact publisher records, the existing historical lifecycle, deterministic projection and transaction-local receipts; no source permissions or generic count guards changed."
       }
     },
     {

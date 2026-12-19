@@ -722,3 +722,10 @@ class RestoredHomeCoverIntegration(unittest.TestCase):
         self.assertEqual(len({row["id"] for row in history["records"]}), 5)
         self.assertIn("/43e916b3ad2c2a82b1bc682df894ec10de25f195/", history["publisher_change"]["url"])
         self.assertIn("/64fa769510416fa75fd00a4689466094265b8083/", history["prior"]["url"])
+
+
+    def test_reviewed_fedramp_history_runs_in_the_existing_pr_and_refresh_safety_path(self):
+        scripts = json.loads(source("package.json"))["scripts"]
+        self.assertIn("tests/fedramp-history.test.mjs", scripts["test:refresh-safety"])
+        self.assertIn("npm run test:refresh-safety", scripts["test"])
+        self.assertTrue(scripts["test:refresh-safety"].startswith("node --test "))

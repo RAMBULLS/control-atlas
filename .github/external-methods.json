@@ -480,13 +480,13 @@
     {
       "path": "package.json",
       "owner": "Rivet",
-      "diffSha256": "16b5f476a25975dff2fa91f987ffb6667f920013ec12d660fe909aacf21b0587",
+      "diffSha256": "359ea148a1f2a717b4884dd9586e80739bb7b62c84c88b6e8dabc4749bbcc122",
       "directRead": {
         "result": "selected",
         "evidence": [
           {
-            "path": "tests/build-layout-contract.test.mjs",
-            "sha256": "5a301570abcb3e9ce58c38a1981cf3e13bd443918dbeb881a80a9966e32aaa5b"
+            "path": "tests/package-scripts.test.mjs",
+            "sha256": "b2ff76db4becd08a766a61f4ccd5dfd3214fd45ed73b9f4ac2a2ec14aa9d7c76"
           }
         ]
       },
@@ -494,8 +494,8 @@
         "result": "rejected",
         "evidence": [
           {
-            "path": "tests/build-layout-contract.test.mjs",
-            "sha256": "5a301570abcb3e9ce58c38a1981cf3e13bd443918dbeb881a80a9966e32aaa5b"
+            "path": "tests/package-scripts.test.mjs",
+            "sha256": "b2ff76db4becd08a766a61f4ccd5dfd3214fd45ed73b9f4ac2a2ec14aa9d7c76"
           }
         ]
       },
@@ -503,8 +503,8 @@
         "result": "rejected",
         "evidence": [
           {
-            "path": "tests/build-layout-contract.test.mjs",
-            "sha256": "5a301570abcb3e9ce58c38a1981cf3e13bd443918dbeb881a80a9966e32aaa5b"
+            "path": "tests/package-scripts.test.mjs",
+            "sha256": "b2ff76db4becd08a766a61f4ccd5dfd3214fd45ed73b9f4ac2a2ec14aa9d7c76"
           }
         ]
       }

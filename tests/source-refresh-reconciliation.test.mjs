@@ -413,11 +413,17 @@ test('53A currentness requires its admitted PDF and the matching official editio
 
 
 test('catalog synchronization keeps the admitted 53A PDF as reference-only reconciliation beside its OSCAL primary', () => {
-  const registry=JSON.parse(readFileSync('data/source-registry.json','utf8'));
-  registry.artifacts.push({id:'artifact-nist-800-53a-procedure-pdf',publication_source_id:'nist-800-53a-assessment-procedures',source_role:'reconciliation'});
-  syncCatalogSourceBundles(registry);
-  const bundle=registry.catalog_source_bundles.find(row=>row.catalog_id==='nist-800-53a');
-  assert.deepEqual(bundle.primary_artifact_ids,['artifact-nist-800-53']);
-  assert.deepEqual(bundle.reconciliation_source_ids,['artifact-nist-800-53a-procedure-pdf']);
-  assert.ok(!bundle.enrichment_artifact_ids.includes('artifact-nist-800-53a-procedure-pdf'));
+  const artifactId='artifact-nist-800-53a-procedure-pdf';
+  for(const admitted of [false,true]){
+    const registry=JSON.parse(readFileSync('data/source-registry.json','utf8'));
+    registry.artifacts=registry.artifacts.filter(row=>row.id!==artifactId);
+    if(admitted)registry.artifacts.push({id:artifactId,publication_source_id:'nist-800-53a-assessment-procedures',source_role:'reconciliation'});
+    syncCatalogSourceBundles(registry);
+    const bundle=registry.catalog_source_bundles.find(row=>row.catalog_id==='nist-800-53a');
+    assert.deepEqual(bundle.primary_artifact_ids,['artifact-nist-800-53']);
+    assert.deepEqual(bundle.reconciliation_source_ids,admitted?[artifactId]:[]);
+    assert.ok(!bundle.enrichment_artifact_ids.includes(artifactId));
+    syncCatalogSourceBundles(registry);
+    assert.deepEqual(registry.catalog_source_bundles.find(row=>row.catalog_id==='nist-800-53a'),bundle);
+  }
 });

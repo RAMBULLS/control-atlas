@@ -385,3 +385,9 @@ test('Dependabot maintains npm packages and pinned GitHub Actions', () => {
   assert.match(dependabot, /package-ecosystem:\s*"npm"/);
   assert.match(dependabot, /package-ecosystem:\s*"github-actions"/);
 });
+
+
+test('the existing safety command executes exact-byte FedRAMP history regressions on PR and refresh validation', () => {
+  assert.equal(packageJson.scripts['test:refresh-safety'].split(' ').filter(value=>value==='tests/fedramp-history.test.mjs').length,1);
+  assert.ok(packageJson.scripts.test.includes('npm run test:refresh-safety'));
+});

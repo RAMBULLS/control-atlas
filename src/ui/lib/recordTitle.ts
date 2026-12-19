@@ -247,12 +247,21 @@ export function recordIdentityPresentationFor(input: {
   }
 
   if (!stableIdIsGenerated) {
+    // These publications share publisher-native IDs. Other native identities
+    // already name their subject unambiguously (for example, DISA STIG rules).
+    const needsPublicationContext =
+      (input.catalogId === "nist-800-53" && input.objectType === "control") ||
+      (input.catalogId === "nist-800-53a" && input.objectType === "assessment_procedure") ||
+      ((input.catalogId === "nist-800-171" || input.catalogId === "nist-800-171-rev2") &&
+        input.objectType === "requirement");
     return {
       primary: nativePrimary,
       secondary: publishedName,
       context: "",
-      accessibleName: [nativePrimary, displayNameFor("object_type", input.objectType),
-        catalogDisplayNameFor(input.catalogId, input.publicationName || "")].filter(Boolean).join(", "),
+      accessibleName: needsPublicationContext
+        ? [nativePrimary, displayNameFor("object_type", input.objectType),
+          catalogDisplayNameFor(input.catalogId, input.publicationName || "")].filter(Boolean).join(", ")
+        : nativePrimary,
       browserTitle: [nativePrimary, publishedName].filter(Boolean).join(" — "),
       stableId,
       stableIdIsGenerated: false,

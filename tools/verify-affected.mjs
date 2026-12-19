@@ -260,10 +260,11 @@ function baseVerificationPlan(paths, changeMap) {
   // The record acceptance gate (issue #279): registry, labels, dispositions and
   // the generator. Deterministic contract tests need no publisher requests.
   const recordAcceptanceChanged = paths.some((path) => RECORD_ACCEPTANCE_PATHS.has(path));
+  const recordPageChanged = paths.some((path) => RECORD_PAGE_PATHS.has(path));
   const canonicalProjectionMapped = paths.some(path => CANONICAL_PROJECTION_OWNERS.has(path))
     && paths.filter(path => /^(?:data|maps)\//.test(path)).every(path => ['data/fedramp-2026-catalog.json', 'data/commons-resource-dataset.json'].includes(path));
   const mappedData = canonicalProjectionMapped || stigObservationChanged || incrementalDataChanged || sourceRefreshChanged || operatorEcosystemChanged || phase4DataChanged || recordAcceptanceChanged;
-  const mappedRuntime = changeMap.dependenciesChanged || sourceTrustChanged || compareWorkbenchChanged || boundedWorkbenchesChanged || phase4SurfacesChanged || publicShellChanged || mappedData || eolPolicyChanged || e2ePaths.length > 0;
+  const mappedRuntime = changeMap.dependenciesChanged || sourceTrustChanged || compareWorkbenchChanged || boundedWorkbenchesChanged || phase4SurfacesChanged || publicShellChanged || mappedData || recordPageChanged || eolPolicyChanged || e2ePaths.length > 0;
 
   if (changeMap.evidenceOnly) {
     addStep(steps, {
@@ -495,7 +496,7 @@ function baseVerificationPlan(paths, changeMap) {
       expectedTests: 20, workers: 2, budgetSeconds: 60,
     });
   }
-  if (paths.some((path) => RECORD_PAGE_PATHS.has(path))) {
+  if (recordPageChanged) {
     addStep(steps, {
       id: 'record-page-browser',
       command: ['npm', 'run', 'test:e2e:run', '--', 'tests/e2e/record-acceptance-actions.spec.mjs'],

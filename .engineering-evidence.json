@@ -728,9 +728,10 @@
     },
     {
       "path": "src/ui/lib/recordTitle.ts",
-      "content_sha256": "6a59659d73daa6cd468d6035d25d7bafd5fd1d5291ed97863f0890af2ba29ac3",
+      "content_sha256": "91028d410222f54ef31d40d17b27fb92d85baf9bcce210be838d8cba84f01c60",
       "cases": [
-        "tests/graph/recordTitle.test.ts::native AC-2 names distinguish actual control and assessment publication without changing visible identity"
+        "tests/graph/recordTitle.test.ts::native AC-2 names distinguish actual control and assessment publication without changing visible identity",
+        "tests/graph/recordTitle.test.ts::unambiguous native STIG and technique names retain their established accessible identity"
       ]
     },
     {
@@ -754,8 +755,9 @@
     },
     {
       "path": "tools/verify-affected.mjs",
-      "content_sha256": "ec19c927ce025b8815560321e548e9fb1efc863e0ca1bbcc95f0d1358c270bdc",
+      "content_sha256": "d93bf416785c3e6898a7a8d5f2bcb989126abf6656e17a069051fb85073e2651",
       "cases": [
+        "tests/verify-affected.test.mjs::native record title changes use their existing model and record browser checks",
         "tests/verify-affected.test.mjs::canonical producer edits get the exact cheap repeat-stability check without a corpus command",
         "tests/verify-affected.test.mjs::automation-only changes stay on the automation contract path"
       ]
@@ -1283,7 +1285,7 @@
     },
     {
       "path": "src/ui/lib/recordTitle.ts",
-      "content_sha256": "6a59659d73daa6cd468d6035d25d7bafd5fd1d5291ed97863f0890af2ba29ac3",
+      "content_sha256": "91028d410222f54ef31d40d17b27fb92d85baf9bcce210be838d8cba84f01c60",
       "comparison": {
         "direct_read": {
           "status": "ok",
@@ -1295,7 +1297,7 @@
         },
         "ui": {
           "status": "ok",
-          "summary": "Actual source-bound prepared site passed the exact WebKit and Firefox cases; HORN independently checked built-in browser surfaces."
+          "summary": "The source-bound rebuilt candidate passed exact local Chromium STIG publication/CCI/Viewer acceptance and AC-2 control versus assessment names in Library and global search. Visible record titles are unchanged."
         }
       },
       "choice": {
@@ -1371,7 +1373,7 @@
     },
     {
       "path": "tools/verify-affected.mjs",
-      "content_sha256": "ec19c927ce025b8815560321e548e9fb1efc863e0ca1bbcc95f0d1358c270bdc",
+      "content_sha256": "d93bf416785c3e6898a7a8d5f2bcb989126abf6656e17a069051fb85073e2651",
       "comparison": {
         "direct_read": {
           "status": "ok",

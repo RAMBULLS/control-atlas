@@ -508,3 +508,17 @@ test("native AC-2 names distinguish actual control and assessment publication wi
   }
   assert.notEqual(names[0],names[1]);
 });
+
+
+test("unambiguous native STIG and technique names retain their established accessible identity", () => {
+  for (const input of [
+    {publisher: "DISA", catalogId: "disa-stig", family: "Microsoft Windows 11", itemId: "V-253255", title: "Microsoft Windows 11 must use a separate account for privileged functions.", objectType: "stig_rule"},
+    {publisher: "DISA", catalogId: "disa-cci", family: "", itemId: "CCI-002421", title: "Transmission confidentiality and integrity", objectType: "cci"},
+    {publisher: "MITRE", catalogId: "mitre-attack", family: "", itemId: "T1195.002", title: "Compromise Software Supply Chain", objectType: "technique"},
+  ]) {
+    const identity = recordIdentityPresentationFor(input);
+    assert.equal(identity.accessibleName, identity.primary);
+    assert.equal(identity.accessibleName, recordIdentityFor(input));
+  }
+  assert.equal(recordIdentityPresentationFor({publisher: "DISA", catalogId: "disa-stig", family: "Microsoft Windows 11", itemId: "V-253255", title: "", objectType: "stig_rule"}).accessibleName, "DISA Microsoft Windows 11 V-253255");
+});

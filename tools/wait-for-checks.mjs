@@ -1,6 +1,10 @@
 #!/usr/bin/env node
 
 import { execFileSync } from 'node:child_process';
+import { mkdtempSync, readFileSync, readdirSync, unlinkSync, rmdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { tmpdir } from 'node:os';
+import { verifyCandidateMap } from './verify-change-evidence.mjs';
 import { pathToFileURL } from 'node:url';
 
 export const CHECK_WORKFLOW_FILE = 'ci.yml';
@@ -31,6 +35,47 @@ export function resolveCommitSha(commitish = 'HEAD') {
   return git(['rev-parse', commitish]);
 }
 
+export function verifyPrGateReuse({ candidate, map, pr, main, headCommit, mergeCommit }) {
+  const sha = value => /^[a-f0-9]{40}$/.test(value || '');
+  if (![candidate, main, map?.candidateSha, map?.comparisonBase, pr?.merge_commit_sha].every(sha) ||
+      pr?.state !== 'open' || pr?.head?.sha !== candidate || pr?.base?.ref !== 'main' ||
+      pr?.base?.repo?.full_name?.toLowerCase() !== 'rambulls/control-atlas' ||
+      pr?.base?.sha !== main || map.comparisonBase !== main ||
+      map.candidateSha !== pr.merge_commit_sha || mergeCommit?.sha !== map.candidateSha ||
+      headCommit?.sha !== candidate || !sha(headCommit?.tree?.sha) ||
+      mergeCommit?.tree?.sha !== headCommit.tree.sha ||
+      mergeCommit?.parents?.[0]?.sha !== main || mergeCommit?.parents?.[1]?.sha !== candidate ||
+      mergeCommit?.parents?.length !== 2) {
+    throw new Error('PR gate reuse is not equivalent to the current branch and main; require the missing standard gate.');
+  }
+  return { testedCommit: map.candidateSha, candidate, base: main, tree: headCommit.tree.sha };
+}
+
+function readPrGateReuse(run, candidate, runGh) {
+  const api = path => JSON.parse(runGh(['api', `repos/RAMBULLS/control-atlas/${path}`]));
+  const metadata = api(`actions/runs/${run.databaseId}`);
+  if (metadata.event !== 'pull_request' || metadata.head_sha !== candidate || metadata.pull_requests?.length !== 1)
+    throw new Error('Missing unambiguous PR run provenance.');
+  const pr = api(`pulls/${metadata.pull_requests[0].number}`);
+  const main = api('git/ref/heads/main').object?.sha;
+  const directory = mkdtempSync(join(tmpdir(), 'atlas-ci-map-'));
+  try {
+    runGh(['run', 'download', String(run.databaseId), '--name', 'ci-change-map', '--dir', directory]);
+    const map = JSON.parse(readFileSync(join(directory, 'ci-change-map.json'), 'utf8'));
+    const proof = verifyPrGateReuse({ candidate, map, pr, main,
+      headCommit: api(`git/commits/${candidate}`), mergeCommit: api(`git/commits/${map.candidateSha}`) });
+    // Identical trees and the same base imply the same raw change set. Reuse
+    // the existing trusted classifier instead of inventing a second gate map.
+    verifyCandidateMap({ ...map, candidateSha: candidate }, main, candidate);
+    return proof;
+  } finally {
+    for (const name of readdirSync(directory)) {
+      if (['ci-change-map.json', 'ci-ui-review.json'].includes(name)) unlinkSync(join(directory, name));
+    }
+    if (!readdirSync(directory).length) rmdirSync(directory);
+  }
+}
+
 export async function waitForChecks(commitSha, options = {}) {
   if (!/^[0-9a-f]{40}$/i.test(commitSha)) throw new Error('Checks require a full commit SHA.');
   const timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
@@ -50,7 +95,7 @@ export async function waitForChecks(commitSha, options = {}) {
       '--commit',
       commitSha,
       '--json',
-      'databaseId,name,status,conclusion,url,headSha',
+      'databaseId,name,status,conclusion,url,headSha,event',
       '--limit',
       '20',
     ]);
@@ -77,6 +122,13 @@ export async function waitForChecks(commitSha, options = {}) {
       }
       if (details.conclusion !== 'success') {
         throw new Error(`${CHECK_WORKFLOW_NAME} failed (${details.conclusion}). See ${checksRun.url}`);
+      }
+      const fresh = details.jobs?.filter(job => job.name === 'Fresh checkout and push audit') ?? [];
+      if (fresh.length !== 1 || fresh[0].conclusion !== 'success' || fresh[0].status !== 'completed')
+        throw new Error('Missing successful exact-head fresh-checkout audit.');
+      if (checksRun.event === 'pull_request') {
+        const proof = (options.verifyPrReuse ?? readPrGateReuse)(checksRun, commitSha, runGh);
+        log(`[reuse] PR tested tree ${proof.tree} equals ${commitSha}; no duplicate standard run needed.`);
       }
       return { ...checksRun, status: details.status, conclusion: details.conclusion };
     }

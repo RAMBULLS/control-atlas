@@ -565,3 +565,23 @@ for (const width of [320, 390]) {
     expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth - globalThis.document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
   });
 }
+
+
+test('AC-2 search links announce their control or assessment publication across Library and global search', async ({ page }) => {
+  const cases = [
+    ['nist-800-53', /^Open NIST AC-2, Control, (?:NIST )?SP 800-53/],
+    ['nist-800-53a', /^Open NIST AC-2, Assessment procedure, (?:NIST )?SP 800-53A/],
+  ];
+  for (const [catalog, name] of cases) {
+    await gotoApp(page, `/#/library?q=AC-2&filter=${catalog}`);
+    await waitForAppReady(page);
+    await dismissOnboarding(page);
+    const link = page.locator('#library-results').getByRole('link', { name });
+    await expect(link).toHaveCount(1);
+    await expect(link).toHaveAttribute('href', new RegExp(`record/${catalog}/AC-2(?:$|[?])`));
+  }
+  await page.getByRole('button', { name: 'Open search', exact: true }).click();
+  const search = page.getByRole('dialog', { name: 'Search Control Atlas', exact: true });
+  await search.getByRole('searchbox', { name: 'Search Control Atlas' }).fill('AC-2');
+  for (const [, name] of cases) await expect(search.getByRole('link', { name })).toHaveCount(1);
+});

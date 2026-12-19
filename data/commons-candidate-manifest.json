@@ -133,7 +133,7 @@
     },
     {
       "candidateName": "CISA Learning",
-      "url": "https://niccs.cisa.gov/education-training/cisa-learning",
+      "url": "https://niccs.cisa.gov/training/cisa-learning",
       "status": "accepted",
       "lane": "official"
     },
@@ -301,7 +301,7 @@
     },
     {
       "candidateName": "DISA SCAP Compliance Checker",
-      "url": "https://public.cyber.mil/stigs/scap/",
+      "url": "https://www.cyber.mil/stigs/SCAP",
       "status": "accepted",
       "lane": "official"
     },
@@ -325,7 +325,7 @@
     },
     {
       "candidateName": "DoD 8140 Cyber Workforce Qualification Matrices",
-      "url": "https://www.cyber.mil/dod-workforce-innovation-directorate/dod8140/qualification-matrices/",
+      "url": "https://www.cyberworkforce.mil/DoD-8140/Document-Library/",
       "status": "accepted",
       "lane": "official"
     },
@@ -415,7 +415,7 @@
     },
     {
       "candidateName": "F5 DevCentral",
-      "url": "https://community.f5.com/category/Forums",
+      "url": "https://community.f5.com/c/forums/12",
       "status": "accepted",
       "lane": "commercial"
     },
@@ -505,7 +505,7 @@
     },
     {
       "candidateName": "GTFOBins",
-      "url": "https://gtfobins.github.io/",
+      "url": "https://gtfobins.org/",
       "status": "accepted",
       "lane": "open_source"
     },
@@ -1015,7 +1015,7 @@
     },
     {
       "candidateName": "Security Onion",
-      "url": "https://securityonion.net/",
+      "url": "https://securityonionsolutions.com/",
       "status": "accepted",
       "lane": "open_source"
     },
@@ -1830,9 +1830,9 @@
     },
     {
       "candidate": "CISA Learning",
-      "canonicalUrl": "https://niccs.cisa.gov/education-training/cisa-learning",
+      "canonicalUrl": "https://niccs.cisa.gov/training/cisa-learning",
       "disposition": "accepted",
-      "evidence": "https://niccs.cisa.gov/education-training/cisa-learning",
+      "evidence": "https://niccs.cisa.gov/training/cisa-learning",
       "actionTaken": "Accepted as a canonical Resource record with source, access, freshness, and collection metadata."
     },
     {
@@ -2061,9 +2061,9 @@
     },
     {
       "candidate": "DISA SCAP Compliance Checker",
-      "canonicalUrl": "https://public.cyber.mil/stigs/scap/",
+      "canonicalUrl": "https://www.cyber.mil/stigs/SCAP",
       "disposition": "accepted",
-      "evidence": "https://public.cyber.mil/stigs/scap/",
+      "evidence": "https://www.cyber.mil/stigs/SCAP",
       "actionTaken": "Accepted as a canonical Resource record with source, access, freshness, and collection metadata."
     },
     {
@@ -2103,9 +2103,9 @@
     },
     {
       "candidate": "DoD 8140 Cyber Workforce Qualification Matrices",
-      "canonicalUrl": "https://www.cyber.mil/dod-workforce-innovation-directorate/dod8140/qualification-matrices/",
+      "canonicalUrl": "https://www.cyberworkforce.mil/DoD-8140/Document-Library/",
       "disposition": "accepted",
-      "evidence": "https://www.cyber.mil/dod-workforce-innovation-directorate/dod8140/qualification-matrices/",
+      "evidence": "https://www.cyberworkforce.mil/DoD-8140/Document-Library/",
       "actionTaken": "Accepted as a canonical Resource record with source, access, freshness, and collection metadata."
     },
     {
@@ -2243,9 +2243,9 @@
     },
     {
       "candidate": "F5 DevCentral",
-      "canonicalUrl": "https://community.f5.com/category/Forums",
+      "canonicalUrl": "https://community.f5.com/c/forums/12",
       "disposition": "accepted",
-      "evidence": "https://community.f5.com/category/Forums",
+      "evidence": "https://community.f5.com/c/forums/12",
       "actionTaken": "Accepted as a canonical Resource record with source, access, freshness, and collection metadata."
     },
     {
@@ -2390,9 +2390,9 @@
     },
     {
       "candidate": "GTFOBins",
-      "canonicalUrl": "https://gtfobins.github.io/",
+      "canonicalUrl": "https://gtfobins.org/",
       "disposition": "accepted",
-      "evidence": "https://gtfobins.github.io/",
+      "evidence": "https://gtfobins.org/",
       "actionTaken": "Accepted as a canonical Resource record with source, access, freshness, and collection metadata."
     },
     {
@@ -3153,9 +3153,9 @@
     },
     {
       "candidate": "Security Onion",
-      "canonicalUrl": "https://securityonion.net/",
+      "canonicalUrl": "https://securityonionsolutions.com/",
       "disposition": "accepted",
-      "evidence": "https://securityonion.net/",
+      "evidence": "https://securityonionsolutions.com/",
       "actionTaken": "Accepted as a canonical Resource record with source, access, freshness, and collection metadata."
     },
     {

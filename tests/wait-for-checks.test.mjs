@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { CHECK_WORKFLOW_FILE, CHECK_WORKFLOW_NAME, waitForChecks } from '../tools/wait-for-checks.mjs';
+import { readFileSync } from 'node:fs';
+import { CHECK_WORKFLOW_FILE, CHECK_WORKFLOW_NAME, waitForChecks, verifyPrGateReuse } from '../tools/wait-for-checks.mjs';
 
 const commitSha = '89fc3d55c3a850e89fe184d026fd542b1854b017';
 const run = (databaseId, status = 'completed', conclusion = 'success') => ({
   databaseId, headSha: commitSha, name: CHECK_WORKFLOW_NAME, status, conclusion, url: `https://github.example/runs/${databaseId}`,
 });
 const job = (name, conclusion = 'success', status = 'completed') => ({ name, conclusion, status });
-const details = (value, jobs = [job('Required CI'), job('checks')]) => ({ ...value, jobs });
+const details = (value, jobs = [job('Required CI'), job('checks'), job('Fresh checkout and push audit')]) => ({ ...value, jobs });
 
 function harness(runs, inventories) {
   let clock = 0; const calls = [];
@@ -105,4 +106,43 @@ test('waiter times out without any canonical run and rejects abbreviated commit 
   const fixture = harness([], {});
   await assert.rejects(waitForChecks(commitSha, fixture.options), /Timed out/);
   await assert.rejects(waitForChecks('89fc3d5', fixture.options), /full commit SHA/);
+});
+
+
+test('PR reuse requires exact current base, tested merge and identical branch tree', () => {
+  const candidate = 'ce6141f2f8be0e5168c2feda3cd1f3b7b037a4c6';
+  const base = 'c'.repeat(40), merge = '3c9dcbfe2ebebbd9b9176b7cb90a51d87fffd792';
+  const tree = '4f87dba4b89e7f5c6ea5b2da117ca03bf334b7e7';
+  const proof = { candidate, main: base, map: { candidateSha: merge, comparisonBase: base },
+    pr: { state: 'open', head: { sha: candidate }, base: { ref: 'main', sha: base, repo: { full_name: 'RAMBULLS/control-atlas' } }, merge_commit_sha: merge },
+    headCommit: { sha: candidate, tree: { sha: tree } }, mergeCommit: { sha: merge, tree: { sha: tree }, parents: [{ sha: base }, { sha: candidate }] } };
+  assert.equal(verifyPrGateReuse(proof).tree, tree);
+  for (const modify of [
+    p => { p.main = 'd'.repeat(40); },
+    p => { p.map.candidateSha = candidate; },
+    p => { p.pr.head.sha = 'e'.repeat(40); },
+    p => { p.mergeCommit.tree.sha = 'f'.repeat(40); },
+    p => { p.mergeCommit.parents.reverse(); },
+    p => { p.pr.base.repo.full_name = 'other/project'; },
+  ]) { const invalid = structuredClone(proof); modify(invalid); assert.throws(() => verifyPrGateReuse(invalid), /not equivalent/); }
+});
+
+test('successful aggregates without the exact fresh checkout audit cannot be reused', async () => {
+  const value = run(1), fixture = harness([value], { 1: details(value, [job('Required CI'), job('checks')]) });
+  await assert.rejects(waitForChecks(commitSha, fixture.options), /fresh-checkout audit/);
+});
+
+
+test('recorded successful PR and standard runs selected identical gates and tested the same tree', () => {
+  const fixture = JSON.parse(readFileSync('tests/fixtures/ci-pr-standard-equivalence.json', 'utf8'));
+  const { candidateSha: merge, ...prMap } = fixture.pr_map;
+  const { candidateSha: candidate, ...standardMap } = fixture.standard_map;
+  assert.deepEqual(prMap, standardMap);
+  const base = prMap.comparisonBase, tree = fixture.tree_sha;
+  assert.notEqual(merge, candidate, 'workflow head identity alone would not prove the tested checkout');
+  const proof = verifyPrGateReuse({ candidate, main: base, map: fixture.pr_map,
+    pr: { state: 'open', head: { sha: candidate }, base: { ref: 'main', sha: base, repo: { full_name: 'RAMBULLS/control-atlas' } }, merge_commit_sha: merge },
+    headCommit: { sha: candidate, tree: { sha: tree } }, mergeCommit: { sha: merge, tree: { sha: tree }, parents: [{ sha: base }, { sha: candidate }] } });
+  assert.equal(proof.tree, tree);
+  assert.equal(proof.candidate, candidate);
 });

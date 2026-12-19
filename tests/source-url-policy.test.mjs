@@ -5,7 +5,7 @@ import test from 'node:test';
 
 import { assertOfficialSourceUrl } from '../scripts/lib/source-url-policy.mjs';
 import { fetchRangeWithCurl } from '../scripts/fetch-disa-stigs.mjs';
-import { check } from '../scripts/check-commons-health.mjs';
+import { check, summarizeHealth } from '../scripts/check-commons-health.mjs';
 
 test('baseline inventory admits only the documented NIST directory at an immutable revision', () => {
   const directory = 'https://api.github.com/repos/usnistgov/oscal-content/contents/nist.gov/SP800-53/rev5/json';
@@ -16,10 +16,11 @@ test('baseline inventory admits only the documented NIST directory at an immutab
   }
 });
 
+// Preserve the historical case ID. Denial now means availability unknown, never proven unreachable.
 test('Commons health reports denied destinations as unreachable without opening a connection', async () => {
   const result = await check({ id: 'unapproved', canonicalUrl: 'https://www.stigviewer.com/stigs' });
   assert.equal(result.ok, false);
-  assert.equal(result.outcome, 'network_error');
+  assert.equal(result.outcome, 'policy_blocked_unknown');
   assert.match(result.note, /source URL policy/);
 });
 
@@ -98,4 +99,17 @@ test('source policy rejects non-publishers, unsafe transport and ambiguous paths
     'https://api.github.com/repos/apache/unapproved',
     'https://raw.githubusercontent.com/usnistgov/unapproved/main/data.json',
   ]) assert.throws(() => assertOfficialSourceUrl(url), /source URL policy/, url);
+});
+
+
+test('policy-denied unknown availability remains non-success and is separate from transport and HTTP failures', () => {
+  const summary = summarizeHealth([
+    { outcome: 'policy_blocked_unknown', ok: false }, { outcome: 'network_error', ok: false },
+    { outcome: 'http_error', ok: false }, { outcome: 'reachable', ok: true },
+  ], '2026-12-19T00:00:00Z');
+  assert.equal(summary.failedCount, 3);
+  assert.equal(summary.passedCount, 1);
+  assert.equal(summary.policyBlockedUnknownCount, 1);
+  assert.equal(summary.httpFailureCount, 1);
+  assert.equal(summary.transportFailureCount, 1);
 });

@@ -8,6 +8,7 @@
  */
 
 import { displayNameFor } from "../../app/display-names.mjs";
+import { catalogDisplayNameFor } from "./catalogProfiles";
 import { nistFamilyCode } from "../../shared/nist-families.mjs";
 import { controlContextLabel } from "../../shared/record-control-context.mjs";
 import { sourceNativeIdentityCategory } from "../../shared/record-identity.mjs";
@@ -250,7 +251,8 @@ export function recordIdentityPresentationFor(input: {
       primary: nativePrimary,
       secondary: publishedName,
       context: "",
-      accessibleName: nativePrimary,
+      accessibleName: [nativePrimary, displayNameFor("object_type", input.objectType),
+        catalogDisplayNameFor(input.catalogId, input.publicationName || "")].filter(Boolean).join(", "),
       browserTitle: [nativePrimary, publishedName].filter(Boolean).join(" — "),
       stableId,
       stableIdIsGenerated: false,

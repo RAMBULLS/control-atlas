@@ -130,3 +130,22 @@ test("public destinations and unsupported restriction claims still report networ
     assert.equal(result.ok, false);
   }
 });
+
+
+test('confirmed resource moves and authentication notes survive the authoritative directory', () => {
+  const directory = JSON.parse(readFileSync('data/commons-resource-dataset.json', 'utf8'));
+  const byId = new Map(directory.resources.map(resource => [resource.id, resource]));
+  const expected = {
+    'tool-disa-scap-compliance-checker': 'https://www.cyber.mil/stigs/SCAP',
+    'official-dod-8140-matrix': 'https://www.cyberworkforce.mil/DoD-8140/Document-Library/',
+    'reference-gtfobins': 'https://gtfobins.org/',
+    'tool-security-onion': 'https://securityonionsolutions.com/',
+    'training-cisa-learning': 'https://niccs.cisa.gov/training/cisa-learning',
+    'community-f5-devcentral': 'https://community.f5.com/c/forums/12',
+  };
+  for (const [id, url] of Object.entries(expected)) assert.equal(byId.get(id).canonicalUrl, url, id);
+  assert.match(byId.get('portal-cis-workbench').publicAccessNotes, /CIS account and sign-in/);
+  assert.match(byId.get('portal-dod-policy-guidance').publicAccessNotes, /Authorized DoD access and CAC/);
+  assert.equal(byId.get('tool-platform-one-ironbank').summary, 'DoD repository of hardened container images and supporting security evidence.');
+  assert.doesNotMatch(byId.get('tool-platform-one-ironbank').summary, /accredited|authorized for deployment/);
+});

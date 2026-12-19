@@ -264,7 +264,7 @@ function migrateResources() {
     ];
   }
   dataset.evidenceCatalog.sort((left, right) => left.id.localeCompare(right.id));
-  writeJsonAtomically(resourcePath, dataset);
+  writeJsonAtomically(resourcePath, dataset, { recordArrays: ["collections", "resources", "evidenceCatalog"] });
 }
 
 function migrateSourceRegistry() {

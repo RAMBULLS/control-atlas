@@ -154,7 +154,7 @@ if (!/^\d{4}-\d{2}-\d{2}T/.test(sourceDataGeneratedAt || "")) {
 runNodeSync(["--import", "tsx", join(ROOT, "scripts/build-pulse-artifact.mjs"),
   "--output", join(ROOT, "data/generated")], { cwd: ROOT, stdio: "inherit" });
 
-runNodeSync([join(ROOT, "node_modules/vite/bin/vite.js"), "build"], {
+runNodeSync([join(ROOT, "node_modules/vite/bin/vite.js"), "build", ...(process.env.ATLAS_LOCAL_PREFLIGHT ? ["--configLoader", "runner"] : [])], {
   cwd: ROOT,
   env: {
     ...process.env,

@@ -8,7 +8,7 @@ import {
   ROUTE_TRANSITION_END_EVENT,
   SEARCH_RESULTS_FOCUS_EVENT,
 } from './shared/navigation-events';
-import { beginRouteRestoration, connectRouteRestoration, connectHomeDisclosure, rememberHomeArea, getNavigationKey, nextNavigationKey, saveScrollPosition } from './ui/lib/homeDisclosure';
+import { beginRouteRestoration, connectRouteRestoration, connectHomeDisclosure, rememberHomeArea, getNavigationKey, nextNavigationKey, saveScrollPosition, rememberActivatedNavigationOrigin } from './ui/lib/homeDisclosure';
 import { waitForStaticRoutePaint } from './shared/route-prefetch.mjs';
 // Orbital Archive No. 01 is the visual authority, not a copied palette. The
 // official release supplies the base recipes, DTCG tokens, and embedded fonts;
@@ -335,7 +335,10 @@ async function connectStaticHome() {
       if (!isPlainPrimaryNavigation(event)) return;
       event.preventDefault();
       const target = control.dataset.route;
-      if (target) navigateFromStaticHome(target);
+      if (target) {
+        if (control instanceof HTMLAnchorElement) rememberActivatedNavigationOrigin(control);
+        navigateFromStaticHome(target);
+      }
     });
   });
   const topics = rootElement.querySelector<HTMLDetailsElement>('[data-static-home] [data-home-topics]');
@@ -375,7 +378,10 @@ function connectStaticHeader() {
         if (!isPlainPrimaryNavigation(event)) return;
         event.preventDefault();
         const target = control.dataset.route;
-        if (target) navigateFromStaticHome(target);
+        if (target) {
+        if (control instanceof HTMLAnchorElement) rememberActivatedNavigationOrigin(control);
+        navigateFromStaticHome(target);
+      }
       });
     });
   rootElement.querySelector<HTMLFormElement>('[data-global-search]')?.addEventListener('submit', (event) => {

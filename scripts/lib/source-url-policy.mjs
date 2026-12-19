@@ -37,7 +37,7 @@ const PUBLISHER_REPOSITORIES = new Set([
 
 export function assertOfficialSourceUrl(input) {
   const raw = String(input);
-  const reject = () => { throw new Error('source URL policy rejected unapproved destination'); };
+  const reject = () => { const error = new Error('source URL policy rejected unapproved destination'); error.code = 'SOURCE_URL_POLICY_DENIED'; throw error; };
   if ([...raw].some((char) => char === '\\' || char.charCodeAt(0) <= 32 || char.charCodeAt(0) === 127) ||
       /%(?:2e|2f|5c|25)/i.test(raw.split(/[?#]/)[0])) reject();
   let url;

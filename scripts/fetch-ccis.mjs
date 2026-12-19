@@ -9,7 +9,7 @@ import { strictConditionalFetch } from './lib/strict-conditional-fetch.mjs';
 import { writeJsonAtomically } from './lib/write-json-atomically.mjs';
 import { assertCciInventory } from './lib/cci-inventory.mjs';
 
-const CCI_URL = 'https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_CCI_List.zip';
+const CCI_URL = 'https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/CCI_List.zip';
 
 function checksum(value) {
   return `sha256:${createHash('sha256').update(value).digest('hex')}`;

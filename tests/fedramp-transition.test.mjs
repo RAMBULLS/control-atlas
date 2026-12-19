@@ -5,10 +5,11 @@ import test from 'node:test';
 import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
 
+import { assertFedrampRecordContinuity } from '../scripts/fetch-fedramp-2026-rules.mjs';
 import { parseFedrampBaselineWorkbookSheets } from '../tools/importers/catalog-adapters-ext.mjs';
 import { assertPublisherInventory } from '../scripts/lib/publisher-inventory.mjs';
 import { assertPublisherVolume } from './helpers/publisher-volume.mjs';
-import { buildFedramp2026FromBytes, normalizeFedramp2026 } from '../scripts/build-fedramp-2026-catalog.mjs';
+import { buildFedramp2026FromBytes, normalizeFedramp2026, fedrampClassVariants } from '../scripts/build-fedramp-2026-catalog.mjs';
 
 const rules = JSON.parse(readFileSync('data/fedramp-2026-rules.json', 'utf8'));
 const schema = JSON.parse(readFileSync('data/fedramp-2026-rules.schema.json', 'utf8'));
@@ -210,4 +211,54 @@ test('current FedRAMP rules and historical Rev. 5 remain distinct source familie
     'record.key_security_indicator',
     'record.rule',
   ]);
+});
+
+
+test('CR26.v33 preserves exact class statements, force and nested discussions', () => {
+  const fixture = JSON.parse(readFileSync('tests/fixtures/fedramp-v33-class-overrides.json', 'utf8'));
+  const records = normalizeFedramp2026(fixture).records;
+  const entries = rawRuleEntries(fixture);
+  assert.equal(records.length, 2);
+  for (const { id, rule } of entries) {
+    const record = records.find(item => item.id === id);
+    for (const [classId, variant] of Object.entries(rule.varies_by_class)) {
+      for (const field of ['statement', 'following_information', 'notes', 'note']) {
+        for (const passage of [variant[field]].flat().filter(Boolean)) {
+          assert.ok(`${record.description}\n${record.discussion}`.includes(passage), `${id} Class ${classId} ${field}`);
+        }
+      }
+      assert.ok(`${record.description}\n${record.discussion}`.includes(`Class ${classId.toUpperCase()}:`));
+    }
+    assert.doesNotMatch(record.description, /Class [A-D]:\s*(?:\n\n|$)/);
+  }
+  const trust = records.find(item => item.id === 'CDS-CSO-UTC');
+  assert.match(trust.description, /Class A: Providers MAY/);
+  assert.match(trust.description, /Class B: Providers MUST/);
+  assert.equal(trust.metadata.class_variants.a.force, 'MAY');
+  assert.equal(trust.metadata.class_variants.b.force, 'MUST');
+});
+
+test('class overrides replace whole fields, inherit only omitted fields and retain explicit false or empty values', () => {
+  const rule = { statement: 'Common', notes: ['Common note'], force: 'MUST', applicable: true,
+    varies_by_class: { a: { notes: [], applicable: false, force: 'MAY', effective: '' }, b: { notes: ['Class B note'] } } };
+  const variants = fedrampClassVariants(rule, 'all', '2026-12-01');
+  assert.deepEqual(variants.a.notes, []);
+  assert.equal(variants.a.applicable, false);
+  assert.equal(variants.a.effective, '');
+  assert.equal(variants.a.force, 'MAY');
+  assert.deepEqual(variants.b.notes, ['Class B note']);
+  assert.equal(variants.b.statement, 'Common');
+  assert.equal(variants.b.force, 'MUST');
+  assert.equal(variants.b.effective, '2026-12-01');
+});
+
+
+test('CR26.v33 stays held until all five removed retained destinations have historical dispositions', () => {
+  const fixture = JSON.parse(readFileSync('tests/fixtures/fedramp-v33-class-overrides.json', 'utf8'));
+  const candidate = { source_version: fixture.info.version, records: fixture.candidate_ids.map(id => ({ id })) };
+  const incoming = new Set(fixture.candidate_ids);
+  const removed = catalog.records.filter(record => !incoming.has(record.id)).map(record => record.id).sort();
+  assert.deepEqual(removed, ['CDS-UTC-AAD', 'FRC-CLA-IVV', 'FRC-CLA-MFR', 'FRC-CLA-OFR', 'FRC-CLA-RFR']);
+  assert.throws(() => assertFedrampRecordContinuity(candidate, catalog), /retaining the accepted edition until each historical destination/);
+  assert.doesNotThrow(() => assertFedrampRecordContinuity(catalog, catalog));
 });

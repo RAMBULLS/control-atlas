@@ -465,7 +465,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
   enrichCommonsDataset(JSON.parse(readFileSync(DATASET_PATH, 'utf8')), {
     refresh: process.argv.includes('--refresh'), id, validateMedia: process.argv.includes('--validate-media'),
   }).then(({ dataset, repositoryCount, mediaCount }) => {
-    writeJsonAtomically(DATASET_PATH, dataset);
+    writeJsonAtomically(DATASET_PATH, dataset, { recordArrays: ["collections", "resources", "evidenceCatalog"] });
     console.log(`Resource enrichment: ${repositoryCount} repositories refreshed, ${mediaCount} attributable media item(s).`);
   }).catch((error) => { console.error(error.message); process.exitCode = 1; });
 }

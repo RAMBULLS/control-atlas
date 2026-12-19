@@ -335,7 +335,11 @@ not a download; per-source cadence would add scheduling without measured savings
 
 ## Execution location and required gates
 
-Local work consists of source edits, Git inspection and `npm run verify:local`.
+Local work starts with source edits, Git inspection, `npm run verify:local` and
+`npm run verify:affected -- --run`. The affected runner uses installed dependencies,
+scoped lint/semantic checks and single-worker test commands locally by default.
+It includes CI contracts and the authored-color/route-style regressions that
+caught the prior inexpensive failures; it does not replace final hosted gates.
 This read-only check has ten-second subprocess deadlines and creates no generated
 data, browser profiles or build output. `npm run git:push` runs it automatically.
 The complete brand, copy, disclaimer and style audit remains `prepush:audit`, now
@@ -347,10 +351,14 @@ The brand metrics audit uses the real generated corpus. Its job consumes the
 shared generated-data artifact; the existing preparation job runs for every
 standard check, restoring valid cached data or generating it once on GitHub.
 
-Generation, dependency installation, full lint/types/tests, browser/accessibility
-and performance work run on the existing GitHub-hosted workflows. Open the PR for
-affected checks; dispatch `ci.yml` with `task=standard` on the task branch for final
-exact-head acceptance. Read the canonical development resource contract installed
+Full integration, security, accessibility and performance gates remain on the
+existing GitHub-hosted workflows. Run focused local proof first, then open the PR.
+Reuse its successful selected DAG when the existing waiter verifies the current
+main comparison base, exact PR head, tested merge parents and identical merge/head
+trees, recomputes the trusted change map, and confirms Required CI, checks and the
+fresh-checkout audit. A mismatched, partial, stale, failed or unverifiable run
+cannot substitute for missing standard coverage. Security and protected-branch
+requirements remain independent. Dispatch a standard run only for missing gates. Read the canonical development resource contract installed
 in the user's `.agents` directory before producing local output. Repository npm
 lifecycle guards enforce the declared heavy script entrypoints; they do not
 intercept arbitrary direct shell commands or replace user authorization.
@@ -368,22 +376,42 @@ a receipt containing `decision` (the unchanged helper result), the current user
 `authorization` reference, exact permitted npm `tasks`, `outputPath`, the preflight's
 declared `expectedSeconds` and `checkCount`, `issuedAt` and `expiresAt`
 (at most fifteen minutes apart), and an existing `temporaryPath` inside the
-checkout. Local exceptions currently support only the four generation/build
-entrypoints; other expansions require hosted execution. `outputPath` must be the
-complete checkout, so multiple persistent output directories cannot escape the
-inventory. Browser, installation and arbitrary-script exceptions are unsupported.
+checkout. Local exceptions support the four existing generation/build entrypoints
+and targeted `test:e2e:run` with one or two exact spec paths plus `--grep` selecting
+at most ten real cases. Installation and arbitrary-script exceptions stay unsupported.
+`outputPath` identifies the checkout; incremental builds monitor their existing
+`dist`, `data/generated` and temporary output paths. Browser proof monitors its
+results/reports/temp paths, checks the prepared site head and UI input freshness,
+and binds source and entry hashes before and after execution.
 Checkout, task, actual pre-launch capacity, expiry and the recorded
 explicit request are checked before launch. Use `npm run local:heavy -- <task>
 <receipt>`: the wrapper inventories the existing output without following links,
-limits inventory size (including dependencies; unknown or oversized inventories
-fail before launch), routes system temporary files and npm cache inside the
+limits output inventory size (the incremental profile admits the existing
+10,032-entry generated snapshot within a 32,768-entry bound), verifies reused
+installed dependency versions without traversing their junction, routes system temporary files and npm cache inside the
 monitored checkout, enforces the declared runtime, and checks output growth,
 temporary demand and free-space reserve every second and at completion. It stops
 only its owned process tree. These checks are not an operating-system disk quota.
 Direct npm execution cannot use a receipt without the monitor context.
 This is an operational guard, not a
 security boundary: operators must never fabricate authorization or a receipt.
-No local heavy exception is active by default.
+No local heavy exception is active by default. Examples after a canonical helper
+preflight and an explicitly authorized, current receipt:
+
+```sh
+npm run local:heavy -- build:site:incremental <receipt>
+npm run local:heavy -- test:e2e:run <receipt> -- tests/e2e/navigation-fidelity.spec.mjs --grep "Forward settles"
+npm run serve:static
+```
+
+The static preview binds localhost and serves only `dist/site`; it never builds.
+Use `PLAYWRIGHT_BROWSER=firefox` or `webkit` for the same targeted case. The runner
+forces one worker and checks the exact installed Playwright package against the lock.
+On Windows, reuse an existing compatible dependency installation; do not mutate a
+shared junction target to repair another checkout. A version mismatch is an explicit
+local limitation, not a passing result. Python suites use the installed Python 3
+interpreter (`python -I -B ...` on this laptop); a missing `python3` alias is not a
+product failure. No dependency install or full corpus regeneration is implicit.
 
 Each hosted job checks out the workflow commit independently. The required push
 audit also verifies Git HEAD equals `GITHUB_SHA` and records a compact summary.
@@ -548,8 +576,9 @@ Keep the resolver pin and this command aligned when upgrading npm.
 ## Shipping contract
 
 1. Work on a feature branch and keep commits narrow.
-2. Pass local source hygiene. Run affected checks on GitHub; after final inputs
-   freeze, require the complete standard hosted gate DAG on the exact task SHA.
+2. Pass local source hygiene and focused affected proof. After inputs freeze,
+   require the complete selected hosted gate DAG, reusing equivalent PR evidence
+   through the waiter above instead of launching a duplicate standard run.
 3. Push with `npm run git:push` and open a pull request to `main`.
 4. Require exact-head CI and security checks to pass.
 5. Verify fresh-checkout acceptance on GitHub, including the checkout SHA and

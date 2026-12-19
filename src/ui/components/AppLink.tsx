@@ -1,5 +1,7 @@
 import type { AnchorHTMLAttributes, MouseEvent } from "react";
 
+import { rememberActivatedNavigationOrigin } from "../lib/homeDisclosure";
+
 import { serializeHashUrl } from "../lib/hashRoutes";
 import { normalizeViewState, type ViewState } from "../lib/viewState";
 import { buttonClassName, type ButtonVariant } from "./lsm/Button";
@@ -65,6 +67,7 @@ export function AppLink({
         onClick?.(event);
         if (!shouldInterceptAppLink(event)) return;
         event.preventDefault();
+        rememberActivatedNavigationOrigin(event.currentTarget);
         onNavigate(view, patch, reset);
       }}
     />

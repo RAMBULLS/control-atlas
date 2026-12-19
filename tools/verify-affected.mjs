@@ -5,6 +5,7 @@ import process from 'node:process';
 import { pathToFileURL } from 'node:url';
 
 import { classifyNameStatus } from './classify-change-scope.mjs';
+import { isHostedRunner, isHostedRunnerContainer } from './validation-location.mjs';
 import { reviewSelection } from './ui-review-routes.mjs';
 
 const AUTOMATION_TESTS = new Set([
@@ -581,7 +582,7 @@ function runStep(step) {
   if (result.status !== 0) throw new Error(`${step.id} failed with exit ${result.status}`);
 }
 
-function runCli() {
+async function runCli() {
   let base;
   try {
     base = resolveBase();
@@ -615,8 +616,13 @@ function runCli() {
     process.exitCode = 2;
     return;
   }
+  if(process.argv.includes('--local') || (process.argv.includes('--run') && !isHostedRunner() && !isHostedRunnerContainer())) {
+    const {runBoundedLocalProof}=await import('./run-local-validation.mjs');
+    await runBoundedLocalProof(plan);
+    return;
+  }
   if (!process.argv.includes('--run')) return;
   for (const step of plan.steps) runStep(step);
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) runCli();
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) runCli().catch(error=>{console.error(error.message);process.exitCode=1;});

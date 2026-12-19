@@ -807,9 +807,10 @@
     },
     {
       "path": "scripts/migrate-source-truth-profiles.mjs",
-      "content_sha256": "3d73d1d9d3fbf5793035ef1011984c5e948ceb8e86d22f38c5b8468f3ce1b701",
+      "content_sha256": "e9b82853c508a6a5fe9921a788195f5bae0d9855f961c17cdbb65f8c7457ba13",
       "cases": [
-        "tests/test_sprint_entrypoints.py::test_resource_identity_manifests_preserve_verified_destinations_and_native_serialization"
+        "tests/source-freshness-ownership.test.mjs::direct-download publications follow exact admitted artifacts without changing historical evidence or separate browse pages",
+        "tests/source-freshness-ownership.test.mjs::direct-download reconciliation retains old editions and fails closed on unproven or conflicting artifacts"
       ]
     },
     {
@@ -817,6 +818,13 @@
       "content_sha256": "67b23d07885602d85531b2eb7a5f0320b9df611c2b590f8ee2debee3c7e61721",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_retained_fedramp_projection_uses_the_same_publisher_edition_and_bytes"
+      ]
+    },
+    {
+      "path": "data/source-registry.json",
+      "content_sha256": "ddbfb030b22f0b4452f7baa7962f7a3b1942c50e677159efba1089c36c87a629",
+      "cases": [
+        "tests/source-freshness-ownership.test.mjs::direct-download publications follow exact admitted artifacts without changing historical evidence or separate browse pages"
       ]
     }
   ],
@@ -1527,24 +1535,24 @@
     },
     {
       "path": "scripts/migrate-source-truth-profiles.mjs",
-      "content_sha256": "3d73d1d9d3fbf5793035ef1011984c5e948ceb8e86d22f38c5b8468f3ce1b701",
+      "content_sha256": "e9b82853c508a6a5fe9921a788195f5bae0d9855f961c17cdbb65f8c7457ba13",
       "comparison": {
         "direct_read": {
           "status": "ok",
-          "summary": "Reviewed the actual existing producer, route or validator and verified its task-scoped source inputs."
+          "summary": "Reviewed the exact admitted artifact identities and registry loader precedence; only five publication URL fields change, preserving receipts, hashes, dates, older editions and unrelated browse pages."
         },
         "direct_call": {
           "status": "ok",
-          "summary": "Focused installed local regression cases executed. Source admission itself remains held until the normal post-merge transaction."
+          "summary": "Existing native normalizer and repeat-stability sandbox pass with 12 model/canonical cases. No publisher refetch, refresh or corpus generation."
         },
         "ui": {
-          "status": "not_run",
-          "summary": "This change uses local source and validator fixtures; no new external interface or source-refresh admission is claimed."
+          "status": "ok",
+          "summary": "Permanent Chromium source-link regression passes at desktop and phone using unchanged release471 UI plus its exact native candidate Sources projection (201 rows, only five URL changes). This is not a full candidate build; protected CI builds that artifact."
         }
       },
       "choice": {
         "method": "direct_read",
-        "reason": "Reuse the existing authoritative data, native navigation and validation mechanism. No new feed, service, permission or pipeline."
+        "reason": "Derive direct-download publication pointers from existing accepted artifact evidence through the canonical normalizer; no new retrieval or interface."
       }
     },
     {
@@ -1567,6 +1575,28 @@
       "choice": {
         "method": "direct_read",
         "reason": "Reuse the existing authoritative data, native navigation and validation mechanism. No new feed, service, permission or pipeline."
+      }
+    },
+    {
+      "path": "data/source-registry.json",
+      "content_sha256": "ddbfb030b22f0b4452f7baa7962f7a3b1942c50e677159efba1089c36c87a629",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Reviewed the exact admitted artifact identities and registry loader precedence; only five publication URL fields change, preserving receipts, hashes, dates, older editions and unrelated browse pages."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Existing native normalizer and repeat-stability sandbox pass with 12 model/canonical cases. No publisher refetch, refresh or corpus generation."
+        },
+        "ui": {
+          "status": "ok",
+          "summary": "Permanent Chromium source-link regression passes at desktop and phone using unchanged release471 UI plus its exact native candidate Sources projection (201 rows, only five URL changes). This is not a full candidate build; protected CI builds that artifact."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Derive direct-download publication pointers from existing accepted artifact evidence through the canonical normalizer; no new retrieval or interface."
       }
     }
   ]

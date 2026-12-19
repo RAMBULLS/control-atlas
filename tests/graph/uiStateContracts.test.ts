@@ -1,3 +1,6 @@
+import { HomePage } from '../../src/ui/pages/HomePage';
+import { connectSignalCover } from '../../src/shared/signal-cover-controller';
+import { renderSignalCover } from '../../src/shared/signal-cover.mjs';
 import assert from "node:assert/strict";
 import test from "node:test";
 import React from "react";
@@ -490,4 +493,45 @@ test("SourceProvenanceSummary formats publisher metadata concisely", () => {
   assert.match(markup, /<span class="source-provenance-version"> · Rev. 5<\/span>/);
   assert.match(markup, /<span class="source-provenance-checked"> · Checked 2026-08-01<\/span>/);
   assert.match(markup, /href="https:\/\/csrc.nist.gov\/publications\/detail\/sp\/800-53\/rev-5\/final"/);
+});
+
+
+test("restored Orbital cover keeps original hierarchy, escaped data and a hidden no-JS fallback",()=>{
+  const root=parse(renderSignalCover({metrics:{compact:{records:'Records fixture',connections:'Connections fixture',publications:'Sources fixture'}},signals:[{label:'NIST'},{label:'<unsafe>'}],sourceDate:'Source date fixture'}));
+  const cover=root.querySelector('[data-signal-cover]')!;
+  assert.ok(cover.hasAttribute('hidden'));
+  assert.equal(cover.getAttribute('role'),'dialog');
+  assert.equal(cover.getAttribute('aria-modal'),'true');
+  assert.equal(cover.querySelector('h1')!.textContent.replace(/\s+/g,' ').trim(),'Make federal cybersecurity make sense.');
+  assert.equal(cover.querySelector('[data-signal-cover-enter]')!.textContent,'Enter the Atlas');
+  assert.ok(cover.querySelector('.signal-cover__flightplan[aria-hidden="true"]'));
+  assert.match(cover.textContent,/Ctrl\+Alt\+/);
+  assert.match(cover.textContent,/Records fixture/);
+  assert.match(cover.textContent,/Source date fixture/);
+  assert.equal(cover.querySelector('unsafe'),null);
+});
+
+
+test("the Home cover cannot take over a first-entry Library deep link",()=>{
+  const previousDocument=globalThis.document,previousLocation=globalThis.location;
+  let removed=0;
+  try{
+    Object.assign(globalThis,{document:{querySelector:()=>null},location:{hash:'#/library?q=AC-2'}});
+    const cleanup=connectSignalCover({remove:()=>removed++} as unknown as Parameters<typeof connectSignalCover>[0]);
+    assert.equal(removed,1);
+    assert.equal(typeof cleanup,'function');
+    cleanup();
+    assert.equal(removed,1);
+  }finally{Object.assign(globalThis,{document:previousDocument,location:previousLocation});}
+});
+
+
+test("Home SSR retains the curated search, Atlas and Resources beneath its hidden introduction",()=>{
+  const root=parse(renderToStaticMarkup(React.createElement(HomePage,{onNavigate:()=>{},onOpenSearch:()=>{}})));
+  assert.equal(root.querySelectorAll('[data-signal-cover]').length,1);
+  assert.ok(root.querySelector('[data-signal-cover]')!.hasAttribute('hidden'));
+  assert.ok(root.querySelector('.home-curated .home-search input[aria-label="Search Control Atlas"]'));
+  assert.ok(root.querySelector('.home-curated [aria-label="Atlas preview"]'));
+  assert.equal(root.querySelector('.home-resource-feature a')!.getAttribute('href'),'#/resources');
+  assert.equal(root.querySelector('.home-section-heading a')!.getAttribute('href'),'#/pulse');
 });

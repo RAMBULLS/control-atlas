@@ -16,6 +16,20 @@ export const SITE_COPY = Object.freeze({
     searchPlaceholder: "Topic, title, or ID",
     headlineLead: "Find security controls",
     headlineSignal: "and guidance.",
+    cover: Object.freeze({
+      eyebrow: "Control Atlas",
+      headlineLead: "Make federal cybersecurity",
+      headlineSignal: "make sense.",
+      lead:
+        "A free, public research tool that connects the requirements, controls, and guidance published by NIST, DISA, FedRAMP, MITRE, and CISA. Not a government system and not a GRC platform — a place to find what applies to your system and what to do next.",
+      action: "Enter the Atlas",
+      // KPI values are computed at build time from generated data (see
+      // vite.config.ts renderStaticHome) — never hardcode counts here.
+      metaTitle: "At a glance",
+      freshnessLabel: "Source data",
+      railLeft: "Find what applies · understand it · act on it",
+      prompt: "Press Enter or select Enter the Atlas to start",
+    }),
     // Home (issue 283, owner-approved layout and copy). Journeys come from
     // src/ui/lib/atlasJourneys.ts and source changes from the Pulse artifact,
     // both at build time; nothing here names a journey or a count.

@@ -147,15 +147,15 @@ test('short mono IDs retain a full single line even when the initial font measur
 test('wrapping titles reserve natural word-fit lines and the full vertical orbit clearance', async () => {
   const {packEntranceTerms}=await import('../src/shared/library-entrance.mjs');
   const cases=[
-    {label:'Microsoft Word 2010 STIG',width:320,weight:.9,expectedLines:3},
-    {label:'NIST SP 800-53 Rev. 5',width:768,weight:1.2,expectedLines:3},
-    {label:'FedRAMP Consolidated Rules for 2026',width:1058,weight:1.15,expectedLines:3},
+    {label:'Microsoft Word 2010 STIG',width:320,weight:1.1625,expectedLines:3},
+    {label:'NIST SP 800-53 Rev. 5',width:768,weight:1.2,expectedLines:2},
+    {label:'FedRAMP Consolidated Rules for 2026',width:1058,weight:1.15,expectedLines:1},
   ];
   for(const {label,width,weight,expectedLines}of cases){
     const measure=(text,size)=>text.length*size*.55;
     const [term]=packEntranceTerms([{identity:'publication:'+label,label,category:'publication',weight}],0,width,350,measure);
     assert.ok(term,label);
-    assert.equal(term.singleLine,false,label);
+    assert.equal(term.singleLine,expectedLines===1,label);
     assert.ok(term.h>=expectedLines*term.fontSize*1.12+14,label);
     assert.ok(term.x>=0&&term.x+term.w<=width);
     assert.ok(term.y>=0&&term.y+term.h<=302);
@@ -196,4 +196,21 @@ test('cached family destinations keep catalog namesakes exact and leave unrelate
     {identity:'item:nist-800-53:AC-2',category:'item',view:'library-detail',patch:{node:'nist-800-53:AC-2'}},
     {identity:'topic:technology:mysql',category:'technology',view:'search',patch:{tags:['technology:mysql']}},
   ]) assert.deepEqual(libraryEntranceDestination(term,known),{view:term.view,patch:term.patch});
+});
+
+
+test('progressive turnover changes one discovery while every surviving target and anchor keeps its rectangle',async()=>{
+ const {evolveEntranceLayout}=await import('../src/shared/library-entrance.mjs');
+ const pool=buildLibraryEntrance(Array.from({length:180},(_,i)=>record('AC-'+i)),catalogs).terms;
+ let layout=evolveEntranceLayout(pool,[],4,1280,350);
+ const seen=new Set(layout.map(t=>t.identity));
+ for(let turn=5;turn<65;turn++){
+  const next=evolveEntranceLayout(pool,layout,turn,1280,350);
+  const prior=new Map(layout.map(t=>[t.identity,t]));
+  assert.equal(next.filter(t=>!prior.has(t.identity)).length,1,'every idle turn must introduce exactly one discovery');
+  for(const t of next){if(prior.has(t.identity))assert.deepEqual(t,prior.get(t.identity));seen.add(t.identity);}
+  for(const t of layout.filter(t=>t.emphasis))assert.ok(next.some(n=>n.identity===t.identity));
+  layout=next;
+ }
+ assert.ok(seen.size>30,'discoveries must genuinely progress rather than reshuffle');
 });

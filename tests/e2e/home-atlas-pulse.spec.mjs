@@ -406,3 +406,60 @@ for (const width of [320, 390, 1440]) {
     await expect(page.locator('.home-briefing li strong')).toHaveText(headlines);
   });
 }
+
+
+for(const width of [390,1280]) test(`restored first-session cover preserves Enter, shortcut isolation and Back at ${width}px`,async({page})=>{
+  await page.setViewportSize({width,height:844});
+  // Exercise the real visitor path only in these cover tests; ordinary journey tests retain their historical automation behavior.
+  await page.addInitScript(()=>Object.defineProperty(globalThis.navigator,'webdriver',{get:()=>false}));
+  await gotoApp(page,'/');
+  const cover=page.getByRole('dialog',{name:'Control Atlas introduction'});
+  await expect(cover).toBeVisible();
+  await expect(cover.getByRole('button',{name:'Enter the Atlas'})).toBeFocused();
+  await expect(page.locator('#root')).toHaveAttribute('inert','');
+  await page.keyboard.press('Control+k');
+  await expect(cover).toBeVisible();
+  await expect(page.getByRole('dialog')).toHaveCount(1);
+  await page.keyboard.press('Tab');
+  await expect(cover.getByRole('button',{name:'Enter the Atlas'})).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(cover).toHaveCount(0);
+  await expect(page.locator('#workspace')).toBeFocused();
+  await expect(page.locator('#root')).not.toHaveAttribute('inert','');
+  expect(await page.evaluate(()=>globalThis.sessionStorage.getItem('ca-cover-seen'))).toBe('1');
+  await page.getByRole('navigation',{name:'Primary navigation'}).getByRole('link',{name:'Library',exact:true}).click();
+  await expect(page).toHaveURL(/#\/library/);
+  await page.goBack();
+  await expect(page.locator('.home-curated')).toBeVisible();
+  await expect(cover).toHaveCount(0);
+  await page.reload({waitUntil:'domcontentloaded'});
+  await expect(page.locator('.home-curated')).toBeVisible();
+  await expect(cover).toHaveCount(0);
+});
+
+test('hydrated Home cover settles a mid-transition motion change and does not intercept deep links',async({page})=>{
+  await page.addInitScript(()=>Object.defineProperty(globalThis.navigator,'webdriver',{get:()=>false}));
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await page.clock.install();
+  await gotoApp(page,'/#/library');
+  await waitForAppReady(page);
+  await expect(page.locator('[data-signal-cover]')).toHaveCount(0);
+  await page.getByRole('navigation',{name:'Primary navigation'}).getByRole('link',{name:'Home',exact:true}).click();
+  const cover=page.getByRole('dialog',{name:'Control Atlas introduction'}),word=cover.locator('[data-signal-cover-word]');
+  await expect(cover).toBeVisible();
+  await page.keyboard.press('Control+k');
+  await expect(page.getByRole('dialog')).toHaveCount(1);
+  await page.clock.fastForward(2400);
+  await expect(word).toHaveClass(/brand-word--exit/);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect(word).not.toHaveClass(/brand-word--exit|brand-word--enter/);
+  await expect(word).toHaveCSS('opacity','1');
+  const stable=await word.textContent();
+  await page.clock.fastForward(8000);
+  await expect(word).toHaveText(stable);
+  await cover.getByRole('button',{name:'Enter the Atlas'}).click();
+  await expect(cover).toHaveCount(0);
+  await page.keyboard.press('Control+k');
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.getByRole('dialog')).not.toHaveAccessibleName('Control Atlas introduction');
+});

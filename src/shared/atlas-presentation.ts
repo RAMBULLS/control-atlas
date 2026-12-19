@@ -19,6 +19,7 @@ export type AtlasScopeMetrics = {
 };
 
 declare global {
+  var __SIGNAL_COVER_SOURCE_DATE__: string | undefined;
   // Vite replaces these properties with build-time values derived from the
   // generated corpus. The fallback only keeps non-Vite module tests importable.
   var __ATLAS_BRAND_SIGNALS__: AtlasBrandSignal[] | undefined;

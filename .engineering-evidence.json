@@ -128,9 +128,9 @@
     },
     {
       "path": "src/main.tsx",
-      "content_sha256": "5ca35ecb364b4275a759e410807c46bbb8ff0ea0c1dfc38ee6568d96c5b6a942",
+      "content_sha256": "c6a219f7bb6bad3e422229432b480b541e0b475751a67129043a4a918b16ba60",
       "cases": [
-        "tests/test_sprint_entrypoints.py::test_static_entrypoints_keep_native_routes_and_shared_facts"
+        "tests/test_sprint_entrypoints.py::test_cold_and_hydrated_home_share_the_original_cover_and_cleanup"
       ]
     },
     {
@@ -149,10 +149,9 @@
     },
     {
       "path": "src/shared/library-entrance.mjs",
-      "content_sha256": "8725d49e1e66aff7139e3e57f132a59c38cf864ab9518618dce94105ae0ce971",
+      "content_sha256": "8caf5450ce2cdddafe1a0184fae763de04d8475a9d2540867fb2a8d40e9f8ebe",
       "cases": [
-        "tests/library-entrance.test.mjs::real Apple 27 family terms use exact publication scope despite version digits in older IDs",
-        "tests/library-entrance.test.mjs::cached family destinations keep catalog namesakes exact and leave unrelated or unavailable scopes alone"
+        "tests/library-entrance.test.mjs::progressive turnover changes one discovery while every surviving target and anchor keeps its rectangle"
       ]
     },
     {
@@ -164,9 +163,9 @@
     },
     {
       "path": "src/shared/site-copy.mjs",
-      "content_sha256": "29f0f37d454e9ced99ee60e7d4d156d8dff1544c6008773712da47c914fd9e6b",
+      "content_sha256": "8f8118677bf284a29c72b683c41775bdd9558e34548ef102f997d481d84164ec",
       "cases": [
-        "tests/test_sprint_entrypoints.py::test_main_destinations_consume_shared_copy_and_keep_search_on_the_page"
+        "tests/test_sprint_entrypoints.py::test_cold_and_hydrated_home_share_the_original_cover_and_cleanup"
       ]
     },
     {
@@ -185,9 +184,9 @@
     },
     {
       "path": "src/ui/App.tsx",
-      "content_sha256": "6bf91fd3cef8ae9b8c95ce7fb20b3204383d1f8fcbff10d56e0d80c66d843d96",
+      "content_sha256": "2700f29d1beb17fae8a58cb0883e8123bd58f72a2e33e354a2d974d0af1ea761",
       "cases": [
-        "tests/test_sprint_entrypoints.py::test_committed_controls_release_inert_before_deferred_heading_focus"
+        "tests/test_sprint_entrypoints.py::test_cold_and_hydrated_home_share_the_original_cover_and_cleanup"
       ]
     },
     {
@@ -199,11 +198,9 @@
     },
     {
       "path": "src/ui/components/LibraryEntrance.tsx",
-      "content_sha256": "19f738eaad39b8bfe495ecd14c38c150d34503a4e25e798d835773e77efaca8a",
+      "content_sha256": "72cd369bfe4ad8217dd42dd4edd1da74f08cabb9e49ce78f5c453f2197d91257",
       "cases": [
-        "tests/graph/uiStateContracts.test.ts::LibraryEntrance renders a safe static first frame and decorative trace without claiming mappings",
-        "tests/graph/uiStateContracts.test.ts::fresh and cached family terms render the actual exact catalog route without a free-text query",
-        "tests/test_sprint_entrypoints.py::test_library_family_links_consume_exact_destinations_and_the_existing_page_scopes_all_catalogs"
+        "tests/graph/uiStateContracts.test.ts::LibraryEntrance renders a safe static first frame and decorative trace without claiming mappings"
       ]
     },
     {
@@ -320,9 +317,9 @@
     },
     {
       "path": "src/ui/pages/HomePage.tsx",
-      "content_sha256": "aa3baaedf4522246651f7432429afcd7bdfd9c1ce15d584da78e585b342538cd",
+      "content_sha256": "e62825f1ea2576aa920c9f71e50abd685ce31f7f519c580597688997c0dd778c",
       "cases": [
-        "tests/graph/destinationRendering.test.ts::HomePage renders the actual Atlas geography with native discovery links and a search form"
+        "tests/graph/uiStateContracts.test.ts::Home SSR retains the curated search, Atlas and Resources beneath its hidden introduction"
       ]
     },
     {
@@ -362,7 +359,7 @@
     },
     {
       "path": "styles/library-entrance.css",
-      "content_sha256": "db89f0e9359650626a1dd1d3c764abd9e80a3ae2dd77ab62d381b0d89c3fbec3",
+      "content_sha256": "31cc4d944a087074bd7d50fc63750dd5278a83af13e0b49bb2cf638edcf67429",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_constellation_motion_uses_stationary_targets_and_locks_only_engaged_labels"
       ]
@@ -383,9 +380,9 @@
     },
     {
       "path": "vite.config.ts",
-      "content_sha256": "2b711d4934030c91d5af297c5952920abc97fb67a0e9c7187e949d5040450c35",
+      "content_sha256": "18ec617e5e191fc02631dce1ec3f29651eb5a1cd1bfde5887d62b6be208c5a40",
       "cases": [
-        "tests/test_sprint_entrypoints.py::test_static_entrypoints_keep_native_routes_and_shared_facts"
+        "tests/test_sprint_entrypoints.py::test_cold_and_hydrated_home_share_the_original_cover_and_cleanup"
       ]
     },
     {
@@ -397,7 +394,7 @@
     },
     {
       "path": ".github/external-methods.json",
-      "content_sha256": "198438ec33e7249b59b9d10ebea52f77b630023b444257104b993c197afe5d54",
+      "content_sha256": "3d5810800b4f52902f7b362196dba0d1f6afaad97228c665b4df518a0fe1b70e",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_integration_methods_bind_the_actual_artifact_and_native_route_checks"
       ]
@@ -586,11 +583,9 @@
     },
     {
       "path": "tools/record-delivery.mjs",
-      "content_sha256": "f1164f040a41425abbb2420a6ed41c2f6b5a53bb6b5e5c19a66678a58d8205b8",
+      "content_sha256": "2487f09aed108a4913f5fc096e351d6aaa6aee768dd87c0930a0bb94ac907924",
       "cases": [
-        "tests/record-delivery.test.mjs::resolved static graph batches interactive code while preserving Home, warm-up and lazy page boundaries",
-        "tests/record-delivery.test.mjs::consent inlining preserves actual source bytes, attributes, position and an exact CSP hash",
-        "tests/record-delivery.test.mjs::consent stylesheet inlining preserves exact bytes, cascade position, CSP and served source"
+        "tests/test_sprint_entrypoints.py::test_cold_and_hydrated_home_share_the_original_cover_and_cleanup"
       ]
     },
     {
@@ -626,6 +621,35 @@
       "content_sha256": "ab21f99e22202031299ed126a0cf8a6b2bbd819807676f2ebc5d1d0b31e36493",
       "cases": [
         "tests/graph/destinationRendering.test.ts::RecordPreview does not read browser storage before the reader asks to open a preview"
+      ]
+    },
+    {
+      "path": "src/shared/atlas-presentation.ts",
+      "content_sha256": "c7dd87fe4e67fe5f1a45df113b9f3c7ecb8b1a72c1ad43e8be0c3a70ce9362ec",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_cold_and_hydrated_home_share_the_original_cover_and_cleanup"
+      ]
+    },
+    {
+      "path": "src/shared/signal-cover-controller.ts",
+      "content_sha256": "a7bc53deadf1e93f836a978578b4bccb2bc0ac31b6f42bf4483cb924bb54a889",
+      "cases": [
+        "tests/graph/uiStateContracts.test.ts::the Home cover cannot take over a first-entry Library deep link",
+        "tests/test_sprint_entrypoints.py::test_cold_and_hydrated_home_share_the_original_cover_and_cleanup"
+      ]
+    },
+    {
+      "path": "src/shared/signal-cover.mjs",
+      "content_sha256": "ac84523d5a8806714b0d6aa157a789370bb0fe82a9cccac6a365e42d18a3b11a",
+      "cases": [
+        "tests/graph/uiStateContracts.test.ts::restored Orbital cover keeps original hierarchy, escaped data and a hidden no-JS fallback"
+      ]
+    },
+    {
+      "path": "styles/components.css",
+      "content_sha256": "d2207721be162361429cb749916e7e57e788b4887282f8db7d97105b79951ee3",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_restored_cover_styles_keep_original_geometry_and_reduced_motion"
       ]
     }
   ],

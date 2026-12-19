@@ -484,7 +484,7 @@ control_atlas_template:
 
 ### Homepage
 
-Home opens directly on search and the territory map. The static first paint and the interactive view share the same copy, links, and layout.
+On the first Home visit in a session, restore the owner-approved Orbital Depth-0 introduction from before #526: editorial headline, flightplan, rotating Ctrl + Alt signature, real build-time scope values and Enter the Atlas. Enter or its button dismisses it; no timed dismissal. Keep the underlying Home search and territory map unchanged. Deep links bypass the cover. The static first paint and the interactive view share the same cover and Home content; without JavaScript the hidden cover leaves Home usable.
 
 1. Show the Control Atlas mark and name as a single home link. Keep Home, Atlas, Library, Compare, Resources, Pulse and search directly reachable at every width.
 2. Make the interactive Atlas map the Home centerpiece, with a prominent working search and real example queries. Place the compact latest Pulse entries and Resources below the map.
@@ -514,7 +514,7 @@ The Atlas keeps search and topics in a sidebar. Dock those controls above the ma
 
 **Product name:** Control Atlas
 
-Home uses the static headline and lead from `src/shared/site-copy.mjs`. Keep the brand still.
+Home uses the static headline and lead from `src/shared/site-copy.mjs`. The restored introduction rotates its original Ctrl + Alt signature; operational navigation stays still. Reduced motion keeps the introduction static, including a preference change during a word transition.
 
 ### Visual Direction
 

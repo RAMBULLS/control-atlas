@@ -372,7 +372,9 @@ test('landing page states what the product is before asking for action', () => {
   const viteConfig = readFileSync('vite.config.ts', 'utf8');
   // #540 replaces the old Template B card band with the approved VIII map entrance.
   assert.match(homePage, /HOME_CONTENT\.headlineLead/);
-  assert.doesNotMatch(homePage, /ATLAS_SCOPE_METRICS/);
+  // The restored owner-approved cover may use real scope values; the Home entrance stays metric-free.
+  assert.match(homePage, /renderSignalCover/);
+  assert.doesNotMatch(homePage, /home-metrics/);
   assert.match(homeContent, /SITE_COPY\.home/);
   assert.equal(HOME_CONTENT.headline, 'Find security controls and guidance.');
   assert.equal(HOME_CONTENT.headlineLead + ' ' + HOME_CONTENT.headlineSignal, HOME_CONTENT.headline);
@@ -383,7 +385,10 @@ test('landing page states what the product is before asking for action', () => {
   assert.match(viteConfig, /map\.areas\.map/);
   assert.match(viteConfig, /HOME_CONTENT\.headlineLead/);
   assert.match(viteConfig, /data-home-search/);
-  assert.doesNotMatch(viteConfig, /signal-cover/);
+  assert.match(viteConfig, /renderSignalCover/);
+  const cover = readFileSync('src/shared/signal-cover.mjs', 'utf8');
+  assert.match(cover, /data-signal-cover hidden role="dialog" aria-modal="true"/);
+  assert.match(cover, /data-signal-cover-enter/);
   assert.match(viteConfig, /\.replace\('<!-- CONTROL_ATLAS_HOME -->'/);
   assert.deepEqual(HOME_TOOLS.map(({ label }) => label), ['Compare', 'Templates', 'Resources']);
   assert.doesNotMatch(homePage, /home-ecosystem-authorities/);

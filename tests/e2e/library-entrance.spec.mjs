@@ -2,7 +2,7 @@ import { buildLibraryEntrance } from "../../src/shared/library-entrance.mjs";
 import { expect, test } from "@playwright/test";
 import { dismissOnboarding, gotoApp, waitForAppReady } from "./support.mjs";
 
-for (const width of [390, 930, 1440]) test(`Library entrance stays usable at ${width}px`, async ({ page }) => {
+for (const width of [320, 390, 930, 1440]) test(`Library entrance stays usable at ${width}px`, async ({ page }) => {
   await page.setViewportSize({ width, height: 844 });
   await gotoApp(page, "/#/library");
   await waitForAppReady(page);
@@ -11,6 +11,7 @@ for (const width of [390, 930, 1440]) test(`Library entrance stays usable at ${w
   // The named section is a region through its accessible label.
   await expect(constellation).toBeVisible();
   const stars = page.locator(".library-star");
+  if (width <= 390) expect(await stars.count()).toBeGreaterThanOrEqual(4);
   const boxes = await stars.evaluateAll((nodes) => nodes.map((node) => {
     const r = node.getBoundingClientRect(); return { x: r.x, y: r.y, right: r.right, bottom: r.bottom, height: r.height };
   }));
@@ -99,6 +100,8 @@ async function entranceTargets(field) {
     top: link.style.top,
     width: link.style.width,
     height: link.style.height,
+    delay: link.style.getPropertyValue("--term-delay"),
+    period: link.style.getPropertyValue("--term-period"),
   })));
 }
 
@@ -117,7 +120,7 @@ test("Library Pause and Resume control the real idle term cycle independently of
   await leaveEntrance(page);
   await expect(field).toHaveAttribute("data-paused", "true");
   const pausedTargets = await entranceTargets(field);
-  // Exercise the production 18-second timer across two deadlines, without a real-time sleep.
+  // Exercise the production five-second timer across two deadlines, without a real-time sleep.
   await page.clock.fastForward(36_100);
   expect(await entranceTargets(field)).toEqual(pausedTargets);
   await expect(field.locator(".library-star > span").first()).toHaveCSS("animation-play-state", "paused");
@@ -127,7 +130,7 @@ test("Library Pause and Resume control the real idle term cycle independently of
   await leaveEntrance(page);
   await expect(field).toHaveAttribute("data-paused", "false");
   const beforeCycle = await entranceTargets(field);
-  await page.clock.fastForward(18_100);
+  await page.clock.fastForward(19_100);
   await expect.poll(() => entranceTargets(field)).not.toEqual(beforeCycle);
   await expect(field.locator(".library-star > span").first()).toHaveCSS("animation-play-state", "running");
 });
@@ -209,7 +212,7 @@ test("Library blank-space touch leaves motion and idle cycling active without na
     await expect(field).toHaveAttribute("data-paused", "false");
     await expect(field).toHaveAttribute("data-engaged", "false");
     await expect(page).toHaveURL(originalURL);
-    await page.clock.fastForward(18_100);
+    await page.clock.fastForward(19_100);
     await expect.poll(() => entranceTargets(field)).not.toEqual(before);
   } finally { await context.close(); }
 });
@@ -352,4 +355,30 @@ for (const width of [390, 1440]) test(`Apple 27 family destination excludes olde
   await page.goBack(); await waitForAppReady(page);
   await expect(origin).toBeFocused(); await expect(origin).toBeInViewport();
   await expect(search).toHaveValue("Apple iOS/iPadOS 27");
+});
+
+
+test("Library progressively changes a discovery without moving surviving targets and cancels a pending fade on engagement", async ({page}) => {
+  const field=await openMotionEntrance(page);
+  await leaveEntrance(page);
+  let prior=await entranceTargets(field);
+  for(let cycle=0;cycle<3;cycle++){
+    await page.clock.runFor(6_100);
+    const next=await entranceTargets(field);
+    const retained=new Map(prior.map(term=>[term.id,term]));
+    expect(next.filter(term=>!retained.has(term.id)).length).toBe(1);
+    for(const term of next) if(retained.has(term.id)) expect(term).toEqual(retained.get(term.id));
+    prior=next;
+  }
+  await page.clock.runFor(5_100);
+  const leaving=field.locator('.library-star[data-leaving="true"]');
+  await expect(leaving).toHaveCount(1);
+  const id=await leaving.getAttribute('id');
+  const target=field.locator(`[id=${JSON.stringify(id)}]`);
+  await target.focus();
+  await expect(target).toHaveAttribute('data-leaving','false');
+  const engaged=await entranceTargets(field);
+  await page.clock.fastForward(36_100);
+  expect(await entranceTargets(field)).toEqual(engaged);
+  await expect(target).toBeFocused();
 });

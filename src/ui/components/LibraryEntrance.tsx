@@ -1,20 +1,22 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import { IconShieldCheck, IconAdjustments, IconLayersIntersect, IconEye, IconRadar, IconCompass, IconLock, IconBooks, IconApps, IconPlayerPause, IconPlayerPlay } from "@tabler/icons-react";
-import { LIBRARY_COLLECTIONS, packEntranceTerms, libraryEntranceDestination } from "../../shared/library-entrance.mjs";
+import { LIBRARY_COLLECTIONS, evolveEntranceLayout, libraryEntranceDestination } from "../../shared/library-entrance.mjs";
 import { CategoryButtons } from "./CategoryButtons";
 import type { ViewState } from "../lib/viewState";
 import { AppLink, type AppNavigate } from "./AppLink";
 import { getNavigationKey, restoreSavedRouteFocus } from "../lib/routeOrientation";
 import { matchingLibraryReferenceDestinations } from "../lib/searchDestinations.mjs";
 const icons = [IconAdjustments, IconShieldCheck, IconLayersIntersect, IconEye, IconRadar, IconCompass, IconLock, IconBooks];
-const termTones: Record<string, string> = { publication: 'var(--ca-text)', family: 'var(--ca-area-architecture)', technology: 'var(--lsm-relay)', topic: 'var(--ca-area-assessment)', item: 'color-mix(in srgb, var(--lsm-orange) 45%, var(--ca-text))' };
+const termTones: Record<string, string> = { publication: 'var(--ca-text)', family: 'color-mix(in srgb, var(--ca-text-muted) 40%, var(--lsm-relay))', technology: 'var(--lsm-relay)', topic: 'var(--ca-area-assessment)', item: 'color-mix(in srgb, var(--lsm-orange) 45%, var(--ca-text))' };
 const accents = ['var(--lsm-relay)', 'var(--ca-area-compliance)', 'var(--lsm-orange)', 'var(--ca-area-assessment)', 'var(--ca-area-risk)', 'var(--ca-area-architecture)', 'var(--ca-area-threats-defense)', 'var(--ca-text-muted)'];
-function termTone(term: { category: string; weight?: number }) {
+function termTone(term: { category: string; weight?: number; emphasis?: string }) {
+  if (term.emphasis === 'primary') return 'var(--ca-text)';
   if (term.category !== 'publication') return termTones[term.category] || 'var(--ca-text-muted)';
   const weight = Number.isFinite(term.weight) ? term.weight! : .85;
-  const bone = Math.round(35 + Math.max(0, Math.min(1, (weight - 1.1) / .25)) * 65);
+  const bone = Math.round(45 + Math.max(0, Math.min(1, (weight - 1.1) / .25)) * 55);
   return `color-mix(in srgb, var(--ca-text) ${bone}%, var(--lsm-relay))`;
 }
+const rememberedLayouts = new Map<number, {width:number; height:number; turn:number; terms:any[]; measure:any; pending?:{turn:number; terms:any[]}}>();
 const rememberedTurns = new Map<number, { seed: number; turn: number }>();
 function arrivalFor(key: number) {
   let arrival = rememberedTurns.get(key);
@@ -56,6 +58,7 @@ export function LibraryEntrance({ catalogs, projection, category, hidden, state,
   const [rotation, setRotation] = useState(() => ({ key: navigationKey, ...arrivalFor(navigationKey) }));
   const arrival = rotation.key === navigationKey ? rotation : arrivalFor(navigationKey);
   const turn = arrival.seed + arrival.turn;
+  const [leaving, setLeaving] = useState('');
   const [size, setSize] = useState({ width: 0, height: 0 });
   const fieldRef = useRef<HTMLElement>(null);
   useEffect(() => { const media = window.matchMedia('(prefers-reduced-motion: reduce)'), update = () => setReduced(media.matches); update(); media.addEventListener('change', update); return () => media.removeEventListener('change', update); }, []);
@@ -68,29 +71,50 @@ export function LibraryEntrance({ catalogs, projection, category, hidden, state,
     return () => observer.disconnect();
   }, [hidden, category, projection?.terms?.length]);
   useEffect(() => {
+    setLeaving('');
     if (paused || engaged || reduced || hidden || category)
       return;
+    let replacement = 0;
     const timer = window.setInterval(() => {
       const previous = arrivalFor(navigationKey);
-      const next = { seed: previous.seed, turn: previous.turn + 1 };
-      rememberedTurns.set(navigationKey, next);
-      setRotation({ key: navigationKey, ...next });
-    }, 18000);
-    return () => window.clearInterval(timer);
-  }, [paused, engaged, reduced, hidden, category, navigationKey, turn]);
+      const layout = rememberedLayouts.get(navigationKey);
+      if (!layout) return;
+      const nextTurn = previous.seed + previous.turn + 1;
+      const planned = evolveEntranceLayout(projection?.terms || [], layout.terms, nextTurn, layout.width, layout.height, layout.measure);
+      const replacementIds = new Set(planned.map(term => term.identity));
+      const departing = layout.terms.find(term => !replacementIds.has(term.identity));
+      if (!departing) return;
+      layout.pending = {turn:nextTurn,terms:planned};
+      setLeaving(departing.identity);
+      replacement = window.setTimeout(() => {
+        const next = { seed: previous.seed, turn: previous.turn + 1 };
+        rememberedTurns.set(navigationKey, next);
+        setRotation({ key: navigationKey, ...next });
+        setLeaving('');
+      }, 900);
+    }, 5000);
+    return () => { window.clearInterval(timer); window.clearTimeout(replacement); const layout=rememberedLayouts.get(navigationKey); if(layout) delete layout.pending; };
+  }, [paused, engaged, reduced, hidden, category, navigationKey, turn, projection]);
+  const inventory = useMemo(() => new Set((projection?.terms || []).map((term:any) => term.identity)), [projection]);
   const terms = useMemo(() => {
     if (!size.width || typeof document === "undefined") return [];
     const canvas = document.createElement('canvas'), context = canvas.getContext('2d');
     const styles = fieldRef.current ? getComputedStyle(fieldRef.current) : null;
     const family = styles?.getPropertyValue('--ca-font-display') || 'Oswald';
     const mono = styles?.getPropertyValue('--ca-font-mono') || 'monospace';
-    return packEntranceTerms(projection?.terms || [], turn, size.width, size.height, (label: string, fontSize: number, category: string) => {
+    const prior = rememberedLayouts.get(navigationKey);
+    const retained = prior && prior.width === size.width && prior.height === size.height && prior.terms.every(term => inventory.has(term.identity)) ? prior.terms : [];
+    if (retained.length && prior?.turn === turn) return retained;
+    const measure = (label: string, fontSize: number, category: string) => {
       if (!context)
         return label.length * fontSize * .55;
       context.font = `500 ${fontSize}px ${category === "item" ? mono : family}`;
       return context.measureText(label).width;
-    });
-  }, [projection, turn, size.width, size.height]);
+    };
+    const packed = prior?.pending?.turn === turn ? prior.pending.terms : evolveEntranceLayout(projection?.terms || [], retained, turn, size.width, size.height, measure);
+    rememberedLayouts.set(navigationKey, {width:size.width,height:size.height,turn,terms:packed,measure});
+    return packed;
+  }, [projection, turn, size.width, size.height, navigationKey, inventory]);
   // The measured links commit after the directory and route-ready marker.
   // Retry only through the shared cancellation guard, so a late fit cannot steal focus.
   useEffect(() => {
@@ -126,14 +150,17 @@ export function LibraryEntrance({ catalogs, projection, category, hidden, state,
         <g className="library-field-points"><circle cx="125" cy="232" r="2" /><circle cx="320" cy="74" r="2" /><circle cx="560" cy="180" r="2.5" /><circle cx="790" cy="92" r="2" /><circle cx="1010" cy="210" r="2" /></g>
         <path className="library-orbit-warm" d="M75 205Q140 152 235 123" /></svg>
       <p className="visually-hidden">Terms open Library content. The lines are decorative and do not represent mappings.</p>
-      {terms.map((term: any, i: number) => {
+      {terms.map((term: any) => {
         const destination = libraryEntranceDestination(term, catalogs);
+        const phase = [...term.identity].reduce((hash, character) => (Math.imul(hash, 31) + character.charCodeAt(0)) >>> 0, 0);
         return <AppLink
         key={term.identity}
         id={'library-term-' + encodeURIComponent(term.identity)}
         data-route-return-focus
         className="library-star"
         data-term-category={term.category}
+        data-emphasis={term.emphasis || "discovery"}
+        data-leaving={leaving === term.identity}
         data-single-line={term.singleLine}
         data-engaged={hovered === term.identity || focused === term.identity || touched === term.identity}
         onPointerEnter={event => { if (event.pointerType !== 'touch') setHovered(term.identity); }}
@@ -148,7 +175,7 @@ export function LibraryEntrance({ catalogs, projection, category, hidden, state,
         onNavigate={onNavigate}
         view={destination.view}
         patch={destination.patch}
-        style={{ left: term.x, top: term.y, width: term.w, height: term.h, '--term-size': term.fontSize + 'px', '--term-delay': (i * -1.7) + 's', '--term-period': (12 + i % 6 * 1.4) + 's', '--term-tone': termTone(term), '--term-family': term.category === 'item' ? 'var(--ca-font-mono)' : 'var(--ca-font-display)' } as CSSProperties}><span className="library-star-drift"><span className="library-star-name">{term.label}</span></span></AppLink>; })}
+        style={{ left: term.x, top: term.y, width: term.w, height: term.h, '--term-size': term.fontSize + 'px', '--term-delay': (-(phase % 170) / 10) + 's', '--term-period': (8 + phase % 60 / 10) + 's', '--term-sway-x': (size.width < 600 ? 8 : 10 + phase % 5) + 'px', '--term-sway-y': (size.width < 600 ? 7 : 9 + phase % 3) + 'px', '--term-brightness': .84 + phase % 17 / 100, '--term-tone': termTone(term), '--term-family': term.category === 'item' ? 'var(--ca-font-mono)' : 'var(--ca-font-display)' } as CSSProperties}><span className="library-star-drift"><span className="library-star-name">{term.label}</span></span></AppLink>; })}
       <button
         className="library-motion-control"
         type="button"

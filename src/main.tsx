@@ -1,3 +1,4 @@
+import { connectSignalCover } from './shared/signal-cover-controller';
 import {
   beginRouteTransition,
   completeRouteTransition,
@@ -310,7 +311,10 @@ function syncProgressiveShell() {
   }
 }
 
+let disconnectSignalCover=()=>{};
+
 async function connectStaticHome() {
+  if(isHomeHash() && !reactBoot) disconnectSignalCover=connectSignalCover(rootElement.querySelector<HTMLElement>('[data-signal-cover]'));
   try {
     await import('../styles/home-entry.css');
   } catch {
@@ -397,6 +401,7 @@ function connectStaticHeader() {
 // the masthead advertises would otherwise do nothing on the one page whose
 // hero prints it. Boot React, then ask it to open the overlay once mounted.
 function onStaticSearchShortcut(event: KeyboardEvent) {
+  if(document.querySelector('body > [data-signal-cover]')) return;
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
     event.preventDefault();
     void bootReactApp().then((booted) => {
@@ -408,6 +413,7 @@ function onStaticSearchShortcut(event: KeyboardEvent) {
 
 async function bootReactApp() {
   if (reactBoot) return reactBoot;
+  disconnectSignalCover();
 
   window.removeEventListener('keydown', onStaticSearchShortcut);
   const staticHome = rootElement.querySelector<HTMLElement>('[data-static-home]');

@@ -1,5 +1,8 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
 import "../../../styles/home-entry.css";
+import { renderSignalCover } from '../../shared/signal-cover.mjs';
+import { connectSignalCover } from '../../shared/signal-cover-controller';
+import { ATLAS_BRAND_SIGNALS, ATLAS_SCOPE_METRICS } from '../../shared/atlas-presentation';
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { IconSearch } from "@tabler/icons-react";
 import { HOME_SURFACE, homeAreaLabel } from "../../shared/home-surface";
 import { HOME_CONTENT } from "../../shared/home-content.mjs";
@@ -10,6 +13,13 @@ export function HomePage({ onNavigate, onOpenSearch }: {
   onNavigate: AppNavigate;
   onOpenSearch: () => void;
 }) {
+  const coverRef=useRef<HTMLDivElement>(null);
+  useEffect(()=>{
+    const container=coverRef.current;
+    if(!container)return;
+    if(!container.querySelector('[data-signal-cover]'))container.innerHTML=renderSignalCover({metrics:ATLAS_SCOPE_METRICS,signals:ATLAS_BRAND_SIGNALS,sourceDate:globalThis.__SIGNAL_COVER_SOURCE_DATE__});
+    return connectSignalCover(container.querySelector<HTMLElement>('[data-signal-cover]'));
+  },[]);
   const navigationKey = getNavigationKey();
   const [selection, updateSelection] = useState(() => ({ key: navigationKey, value: selectedHomeArea(navigationKey) }));
   const selected = selection.key === navigationKey ? selection.value : selectedHomeArea(navigationKey);
@@ -21,7 +31,7 @@ export function HomePage({ onNavigate, onOpenSearch }: {
   useEffect(() => topicsRef.current ? connectHomeDisclosure(topicsRef.current) : undefined, []);
   const area = HOME_SURFACE.map.areas.find(item => item.id === selected);
   const name = area ? homeAreaLabel(area.name.lines) : undefined;
-  return <section className="home-entry home-curated" data-visual-identity="universal-front-door" aria-labelledby="home-title">
+  return <><div ref={coverRef} dangerouslySetInnerHTML={{__html:renderSignalCover({metrics:ATLAS_SCOPE_METRICS,signals:ATLAS_BRAND_SIGNALS,sourceDate:globalThis.__SIGNAL_COVER_SOURCE_DATE__})}}/><section className="home-entry home-curated" data-visual-identity="universal-front-door" aria-labelledby="home-title">
     <div className="home-wrap">
       <div className="home-heading">
         <h1 id="home-title">{HOME_CONTENT.headlineLead} <span>{HOME_CONTENT.headlineSignal}</span></h1>
@@ -95,5 +105,5 @@ export function HomePage({ onNavigate, onOpenSearch }: {
         <aside className="home-resource-feature"><h2>Resources</h2><p>Checklist viewers, automated checks and practitioner communities.</p><AppLink onNavigate={onNavigate} view="commons">Find your resources →</AppLink></aside>
       </div>
     </div>
-  </section>;
+  </section></>;
 }

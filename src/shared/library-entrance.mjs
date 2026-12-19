@@ -68,8 +68,8 @@ export function buildLibraryEntrance(documents, catalogs, taxonomy = new Map()) 
   return { schema_version: 1, terms: [...candidates.values()].map(({ records, ...e }) => ({ ...e, count: records.size, weight: Math.min(1.35, .85 + Math.log2(records.size + 1) / 28) })) };
 }
 export function entranceCapacity(width, height) {
-  const columns = Math.max(1, Math.floor(width / (width < 600 ? 110 : 220)));
-  const rows = Math.max(1, Math.floor((height - 48) / 80));
+  const columns = Math.max(1, Math.floor(width / (width < 600 ? 110 : 180)));
+  const rows = Math.max(1, Math.floor((height - 48) / (width < 600 ? 80 : 60)));
   return { columns, rows, limit: columns * rows };
 }
 const boundedWeight = term => Math.max(.85, Math.min(1.35, Number.isFinite(term.weight)
@@ -112,7 +112,7 @@ function entranceTextLines(label, available, size, category, measure) {
   for (const word of label.trim().split(/\s+/)) {
     const width = widthOf(word);
     if (width <= available) {
-      if (used && used + space + width > available) { lines++; used = width; }
+      if (used && used + space + width > available + 1e-6) { lines++; used = width; }
       else used += (used ? space : 0) + width;
       continue;
     }
@@ -129,43 +129,92 @@ function entranceTextLines(label, available, size, category, measure) {
   return lines;
 }
 
+/** Compact familiar publication names; identities, accessible names and editions stay exact. */
+export function entranceDisplayLabel(term) {
+  const label = String(term.label).replace(/ Security Technical Implementation Guide$| Security Requirements Guide$/i, '');
+  if (term.category !== 'publication') return label;
+  return label.replace(/^NIST SP /, 'NIST ').replace('Consolidated Rules for ', '').replace(' Enterprise', '').replace('CUI Program', 'CUI').replace(/^DISA STIG$/, 'STIGs');
+}
+
+/** Persistent orientation from actual publication weights, balanced across existing collections. */
+export function entranceAnchors(terms, limit) {
+  const groupOf = term => LIBRARY_COLLECTIONS.find(group => group.ids.includes(term.patch?.catalog))?.id || 'other';
+  const publications = terms.filter(term => term.category === 'publication').sort((a,b) => boundedWeight(b)-boundedWeight(a) || a.identity.localeCompare(b.identity));
+  const primary = publications.find(term => groupOf(term) === 'controls') || publications[0];
+  const seen = new Set(), selected = [];
+  if (primary) { selected.push({...primary, emphasis:'primary'}); seen.add(groupOf(primary)); }
+  for (const term of publications) if (!seen.has(groupOf(term)) && selected.length < limit) {
+    selected.push({...term, emphasis:'anchor'}); seen.add(groupOf(term));
+  }
+  return selected;
+}
+
+/** An idle tick changes at most one discovery. Every surviving rectangle stays exact. */
+export function evolveEntranceLayout(terms, previous, turn, width, height, measure) {
+  if (!previous.length) {
+    const anchors = entranceAnchors(terms, width < 600 ? 1 : Math.max(2, Math.min(3, Math.floor(entranceCapacity(width,height).limit / 8))));
+    return packEntranceTerms(terms, turn, width, height, measure, [], anchors);
+  }
+  const discoveries = previous.filter(term => !term.emphasis).sort((a,b) => (a.arrivedAt || 0) - (b.arrivedAt || 0));
+  const visible = new Set([...previous.map(term => term.identity), ...(previous.recentlyDeparted || [])]);
+  const types = Math.max(1, new Set(terms.map(term => term.category)).size);
+  const candidates = selectEntranceTerms(terms, turn * types + Math.abs(turn) % types, Math.min(terms.length, Math.max(160, previous.length * 12)))
+    .filter(term => !visible.has(term.identity));
+  for (let offset=0; offset<discoveries.length; offset++) {
+    const leaving = discoveries[offset];
+    const retained = previous.filter(term => term.identity !== leaving.identity);
+    const firstWord = entranceDisplayLabel(leaving).split(/\s+/)[0].toLowerCase();
+    const varied = candidates.filter(term => !(term.category === leaving.category && firstWord.length > 1 && entranceDisplayLabel(term).toLowerCase().startsWith(firstWord+' ')));
+    let result = packEntranceTerms(leaving.category === 'item' ? varied.filter(term => term.category !== 'item') : varied, turn, width, height, measure, retained, [], leaving);
+    if (result.length === retained.length && leaving.category === 'item') result = packEntranceTerms(varied, turn, width, height, measure, retained, [], leaving);
+    if (result.length > retained.length) return Object.assign(result.slice(0,previous.length), {recentlyDeparted:[...(previous.recentlyDeparted || []),leaving.identity].slice(-Math.max(12,previous.length*2))});
+  }
+  return previous;
+}
+
 /** Fit real term bounds along an irregular orbital field, with no overlapping targets. */
-export function packEntranceTerms(terms, turn, width, height, measure = (label, size, category) => label.length * size * (category === 'item' ? .62 : .55)) {
+export function packEntranceTerms(terms, turn, width, height, measure = (label, size, category) => label.length * size * (category === 'item' ? .62 : .55), retained = [], anchors = [], vacancy = null) {
   if (width < 80 || height < 80)
     return [];
-  const capacity = entranceCapacity(width, height), candidates = selectEntranceTerms(terms, turn, capacity.limit * 5), placed = [];
+  const capacity = entranceCapacity(width, height), candidates = [...anchors, ...selectEntranceTerms(terms.filter(term => term.category === 'publication'), turn, Math.ceil(capacity.limit / 2)), ...selectEntranceTerms(terms, turn, capacity.limit * (width < 600 ? 30 : 5))], placed = retained.map(term => ({...term}));
   const availableHeight = height - 48, margin = 8;
-  const visibleLabels = new Set();
+  const visibleLabels = new Set(placed.map(term => term.label.toLowerCase().replace(/[^a-z0-9]/g, '')));
   const typeCount = new Set(candidates.map(candidate => candidate.category)).size;
   for (let i = 0;i < candidates.length;i++) {
     const term = candidates[i];
-    const label = String(term.label).replace(/ Security Technical Implementation Guide$| Security Requirements Guide$/i, '');
+    const label = width < 1100 && term.emphasis === 'primary' ? entranceDisplayLabel(term).replace(/ Rev\. \d.*$/, '') : entranceDisplayLabel(term);
     const identityLabel = label.toLowerCase().replace(/[^a-z0-9]/g, '');
-    if (visibleLabels.has(identityLabel)) continue;
+    if (visibleLabels.has(identityLabel) || placed.some(p => p.identity === term.identity)) continue;
+    if (term.category === 'item' && placed.filter(p => p.category === 'item').length >= Math.max(1, Math.floor(width / 600))) continue;
+    if (term.category === 'item' && placed.some(p => p.category === 'item' && p.label.replace(/[.()].*$/, '') === label.replace(/[.()].*$/, ''))) continue;
     if (typeCount > 1 && term.category === 'item' && placed.filter(item => item.category === 'item').length >= Math.max(1, Math.ceil(placed.length / typeCount))) continue;
     const prominence = (boundedWeight(term) - .85) / .5;
-    const size = term.category === 'item'
+    const size = term.emphasis === 'primary' ? (width < 600 ? 22 : width < 1100 ? 32 : 44)
+      : term.emphasis === 'anchor' ? (width < 600 ? 20 : width < 1100 ? 22 : 27) + prominence * (width < 1100 ? 5 : 7)
+      : term.category === 'publication' ? width < 600 ? 16 + prominence * 4 : (width < 1100 ? 18 : 22) + prominence * 5
+      : term.category === 'item'
       ? (width < 600 ? 16 : 17) + prominence * 4
-      : width < 600 ? 16 + prominence * 10 : 20 + prominence * 22;
-    const maxWidth = Math.min(width < 600 ? width * .48 : width * .3, 340), inlinePadding = 24;
+      : width < 600 ? 16 + prominence * 6 : (width < 1100 ? 16 : 18) + prominence * 7;
+    const maxWidth = Math.min(width < 600 ? width * (term.emphasis === 'primary' ? .9 : .44) : width * (term.emphasis === 'primary' ? .48 : .3), term.emphasis === 'primary' ? 420 : 340), inlinePadding = width < 600 ? 24 : 32;
     const measured = measure(label, size, term.category);
     // Mono fonts can arrive after the first canvas measurement. Keep IDs wide
     // enough for their actual glyphs, without per-term synchronous layout reads.
     const natural = term.category === 'item' ? Math.max(measured, label.length * size * .63) : measured;
     const w = Math.min(maxWidth, Math.max(66, Math.ceil(natural + inlinePadding)));
     const lines = entranceTextLines(label, Math.max(1, w - inlinePadding), size, term.category, measure);
-    const h = Math.max(44, Math.ceil(lines * size * 1.12 + 14));
+    const h = Math.max(44, Math.ceil(lines * size * 1.12 + (width < 600 ? 14 : 22)));
     if (lines > 3 || w > width - margin * 2 || h > availableHeight - margin * 2)
       continue;
     const attempts = Math.min(360, Math.max(90, capacity.limit * 6));
     for (let attempt = 0;attempt < attempts;attempt++) {
-      const angle = (i * 2.399963 + attempt * 1.618), radius = Math.sqrt((attempt + .5) / attempts);
-      const x = (width - w) / 2 + Math.cos(angle) * radius * (width - w - margin * 2) / 2;
-      const y = (availableHeight - h) / 2 + Math.sin(angle) * radius * (availableHeight - h - margin * 2) / 2;
+      const angle = (i * 2.399963 + attempt * 1.618), radius = width < 600 ? .65 + .35 * Math.sqrt((attempt + .5) / attempts) : Math.sqrt((attempt + .5) / attempts);
+      const reuse = vacancy && attempt === 0 && w <= vacancy.w && h <= vacancy.h;
+      const x = reuse ? vacancy.x + (vacancy.w-w)/2 : (width - w) / 2 + Math.cos(angle) * radius * (width - w - margin * 2) / 2;
+      const y = width < 600 && term.emphasis === 'primary' && attempt === 0 ? margin : reuse ? vacancy.y + (vacancy.h-h)/2 : (availableHeight - h) / 2 + Math.sin(angle) * radius * (availableHeight - h - margin * 2) / 2;
       const box = { x, y, w, h };
-      if (placed.some(p => x < p.x + p.w + 10 && x + w + 10 > p.x && y < p.y + p.h + 8 && y + h + 8 > p.y))
+      if (placed.some(p => x < p.x + p.w + 4 && x + w + 4 > p.x && y < p.y + p.h + 4 && y + h + 4 > p.y))
         continue;
-      placed.push({ ...term, label, ...box, fontSize: size, singleLine: lines === 1 });
+      placed.push({ ...term, label, ...box, fontSize: size, singleLine: lines === 1, arrivedAt: turn });
       visibleLabels.add(identityLabel);
       break;
     }

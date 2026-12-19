@@ -112,13 +112,17 @@
     {
       "path": "src/main.tsx",
       "owner": "Rivet",
-      "diffSha256": "7f8d469d8fec3d4b54e4d1b64a34abce9e425666f2dba19c23da093ac8b4923e",
+      "diffSha256": "5e64eac49bdc90180714680cccdf18768d7edcb5a40492c6b6786a703940c631",
       "directRead": {
         "result": "selected",
         "evidence": [
           {
+            "path": "tests/graph/uiStateContracts.test.ts",
+            "sha256": "ab525c1199c1a05a5ab5e5e2ac8a2234458f8866d8d0fabc2945ef495b2238fa"
+          },
+          {
             "path": "tests/e2e/home-atlas-pulse.spec.mjs",
-            "sha256": "d495fd7ffbf237beff6c6e8ef95ce499e379736fe0aa21a5876a1b72d9eefeb9"
+            "sha256": "c7f6f73b0304d0ec0e8c79ffea19f68c155421c02cfa68d976a9c0f6f9c35d48"
           }
         ]
       },
@@ -126,8 +130,12 @@
         "result": "rejected",
         "evidence": [
           {
+            "path": "tests/graph/uiStateContracts.test.ts",
+            "sha256": "ab525c1199c1a05a5ab5e5e2ac8a2234458f8866d8d0fabc2945ef495b2238fa"
+          },
+          {
             "path": "tests/e2e/home-atlas-pulse.spec.mjs",
-            "sha256": "d495fd7ffbf237beff6c6e8ef95ce499e379736fe0aa21a5876a1b72d9eefeb9"
+            "sha256": "c7f6f73b0304d0ec0e8c79ffea19f68c155421c02cfa68d976a9c0f6f9c35d48"
           }
         ]
       },
@@ -135,8 +143,12 @@
         "result": "rejected",
         "evidence": [
           {
+            "path": "tests/graph/uiStateContracts.test.ts",
+            "sha256": "ab525c1199c1a05a5ab5e5e2ac8a2234458f8866d8d0fabc2945ef495b2238fa"
+          },
+          {
             "path": "tests/e2e/home-atlas-pulse.spec.mjs",
-            "sha256": "d495fd7ffbf237beff6c6e8ef95ce499e379736fe0aa21a5876a1b72d9eefeb9"
+            "sha256": "c7f6f73b0304d0ec0e8c79ffea19f68c155421c02cfa68d976a9c0f6f9c35d48"
           }
         ]
       }
@@ -220,17 +232,17 @@
     {
       "path": "tools/record-delivery.mjs",
       "owner": "Rivet",
-      "diffSha256": "f4e2b2dd9829abdd8ff2aed07c3f45372716f04711948a5bbb91df98e1dee118",
+      "diffSha256": "ae943b1259552bee98ed2d9d8a1e7806fdeb56155331c4a3797c96f97f9dd738",
       "directRead": {
         "result": "selected",
         "evidence": [
           {
-            "path": "tests/record-delivery.test.mjs",
-            "sha256": "bbfcdb9292c9454e5f38181e82ad3dab7409864b9fc21c27f78c45bd4c80be04"
+            "path": "tests/graph/uiStateContracts.test.ts",
+            "sha256": "ab525c1199c1a05a5ab5e5e2ac8a2234458f8866d8d0fabc2945ef495b2238fa"
           },
           {
-            "path": "tests/e2e/analytics-consent-delivery.spec.mjs",
-            "sha256": "5b9351c7f2eee527c349ed4cd63482d6a27e94f619dd1eced5fa0dc63bcfd76b"
+            "path": "tests/e2e/home-atlas-pulse.spec.mjs",
+            "sha256": "c7f6f73b0304d0ec0e8c79ffea19f68c155421c02cfa68d976a9c0f6f9c35d48"
           }
         ]
       },
@@ -238,12 +250,12 @@
         "result": "rejected",
         "evidence": [
           {
-            "path": "tests/record-delivery.test.mjs",
-            "sha256": "bbfcdb9292c9454e5f38181e82ad3dab7409864b9fc21c27f78c45bd4c80be04"
+            "path": "tests/graph/uiStateContracts.test.ts",
+            "sha256": "ab525c1199c1a05a5ab5e5e2ac8a2234458f8866d8d0fabc2945ef495b2238fa"
           },
           {
-            "path": "tests/e2e/analytics-consent-delivery.spec.mjs",
-            "sha256": "5b9351c7f2eee527c349ed4cd63482d6a27e94f619dd1eced5fa0dc63bcfd76b"
+            "path": "tests/e2e/home-atlas-pulse.spec.mjs",
+            "sha256": "c7f6f73b0304d0ec0e8c79ffea19f68c155421c02cfa68d976a9c0f6f9c35d48"
           }
         ]
       },
@@ -251,12 +263,12 @@
         "result": "rejected",
         "evidence": [
           {
-            "path": "tests/record-delivery.test.mjs",
-            "sha256": "bbfcdb9292c9454e5f38181e82ad3dab7409864b9fc21c27f78c45bd4c80be04"
+            "path": "tests/graph/uiStateContracts.test.ts",
+            "sha256": "ab525c1199c1a05a5ab5e5e2ac8a2234458f8866d8d0fabc2945ef495b2238fa"
           },
           {
-            "path": "tests/e2e/analytics-consent-delivery.spec.mjs",
-            "sha256": "5b9351c7f2eee527c349ed4cd63482d6a27e94f619dd1eced5fa0dc63bcfd76b"
+            "path": "tests/e2e/home-atlas-pulse.spec.mjs",
+            "sha256": "c7f6f73b0304d0ec0e8c79ffea19f68c155421c02cfa68d976a9c0f6f9c35d48"
           }
         ]
       }

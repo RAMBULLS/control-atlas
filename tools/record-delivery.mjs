@@ -118,6 +118,7 @@ export function inlineAnalyticsStyles(html, source) {
 export const HOME_SHELL_MODULES = Object.freeze([
   'src/shared/atlas-presentation.ts',
   'src/shared/brand-rotation.ts',
+  'src/shared/signal-cover-controller.ts',
   'src/shared/navigation-events.ts',
   'src/shared/route-prefetch.mjs',
   'src/ui/lib/homeDisclosure.ts',

@@ -522,8 +522,11 @@ class FullSweepReaderIntegration(unittest.TestCase):
         self.assertNotIn('.library-constellation:focus-within', styles)
         self.assertIn('data-paused={paused || reduced}', component)
         self.assertIn('if (paused || engaged || reduced || hidden || category)', component)
-        self.assertIn('translate(-8px,0)', styles)
-        self.assertIn('translate(0,7px)', styles)
+        self.assertIn('calc(var(--term-sway-x,8px) * -1)', styles)
+        self.assertIn('var(--term-sway-y,7px)', styles)
+        self.assertIn("'--term-sway-x'", component)
+        self.assertIn("'--term-sway-y'", component)
+        self.assertIn('translate(0,var(--term-sway-y,7px))', styles)
         self.assertIn('@media(prefers-reduced-motion:reduce){.library-star-drift,.library-passing-trace {animation:none}}', styles)
 
     def test_compact_rmf_inspector_changes_spacing_without_reducing_action_targets(self):
@@ -603,3 +606,46 @@ class CommittedWorkspaceInteractivity(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RestoredHomeCoverIntegration(unittest.TestCase):
+    def test_cold_and_hydrated_home_share_the_original_cover_and_cleanup(self):
+        main = source("src/main.tsx")
+        home = source("src/ui/pages/HomePage.tsx")
+        renderer = source("src/shared/signal-cover.mjs")
+        controller = source("src/shared/signal-cover-controller.ts")
+        vite = source("vite.config.ts")
+        self.assertIn('connectSignalCover(rootElement.querySelector', main)
+        self.assertIn('disconnectSignalCover();', main)
+        self.assertIn('connectSignalCover(container.querySelector', home)
+        self.assertIn('renderSignalCover', home)
+        self.assertIn('renderSignalCover({metrics:atlasScopeMetrics', vite)
+        self.assertIn('signal-cover__flightplan', renderer)
+        self.assertIn('data-signal-cover-enter', renderer)
+        self.assertIn("window.addEventListener('keydown',key,true)", controller)
+        self.assertIn('event.stopImmediatePropagation()', controller)
+        self.assertIn('root.inert=wasInert', controller)
+        self.assertIn("word?.classList.remove('signal-cover__brand-word--exit','signal-cover__brand-word--enter')", controller)
+        self.assertNotIn('fetch(', controller)
+        self.assertNotIn('localStorage', controller)
+        delivery = source("tools/record-delivery.mjs")
+        presentation = source("src/shared/atlas-presentation.ts")
+        copy = source("src/shared/site-copy.mjs")
+        self.assertIn("'src/shared/signal-cover-controller.ts'", delivery)
+        self.assertIn('__SIGNAL_COVER_SOURCE_DATE__', presentation)
+        self.assertIn('cover: Object.freeze({', copy)
+        self.assertIn('Enter the Atlas', copy)
+        app = source("src/ui/App.tsx")
+        self.assertIn('import "../../../styles/home-entry.css";', home)
+        self.assertIn('import("./pages/HomePage").then(module => ({ default: module.HomePage }))', app)
+
+    def test_restored_cover_styles_keep_original_geometry_and_reduced_motion(self):
+        styles = source("styles/components.css")
+        self.assertIn('.signal-cover {', styles)
+        self.assertIn('z-index: 2000;', styles)
+        self.assertIn('.signal-cover__flightplan', styles)
+        self.assertIn('.signal-cover__brand-signature', styles)
+        self.assertIn('signal-cover-brand-word-in', styles)
+        self.assertIn('.signal-cover--exiting', styles)
+        self.assertIn('@media (prefers-reduced-motion: reduce)', styles)
+        self.assertIn('animation: none !important;', styles)

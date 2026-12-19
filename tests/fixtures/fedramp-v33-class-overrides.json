@@ -1,0 +1,861 @@
+{
+  "publisher_commit": "43e916b3ad2c2a82b1bc682df894ec10de25f195",
+  "source_sha256": "f3f4efc9a25ce2610e6a5469c43b7ee77afb8029601272f01a688b89f83e8de4",
+  "info": {
+    "title": "FedRAMP Consolidated Rules for 2026",
+    "description": "This datafile contains the Consolidated Rules for FedRAMP in structured machine-readable text. It includes definitions, requirements, recommendations, key security indicators, and control guidance. For more information about how to use this data, please check https://www.fedramp.gov/2026/sources.",
+    "version": "33",
+    "last_updated": "2026-12-03",
+    "meta": {
+      "generated": false,
+      "baseline": "CR26",
+      "source": "https://github.com/FedRAMP/rules/blob/main/fedramp-consolidated-rules.json",
+      "profiles": {
+        "20x": [
+          "a",
+          "b",
+          "c"
+        ],
+        "rev5": [
+          "b",
+          "c",
+          "d"
+        ]
+      }
+    }
+  },
+  "FRR": {
+    "CDS": {
+      "info": {
+        "name": "Certification Data Sharing",
+        "short_name": "CDS",
+        "web_name": "certification-data-sharing",
+        "purpose": "The Certification Data Sharing rules allow providers to store and share FedRAMP Certification Data through the platform they choose as long as it follows FedRAMP rules for access, accuracy, and transparency. This helps customers and the public review consistent, current security and compliance information while recognizing that the information usually remains the provider's intellectual property and is not federal information.",
+        "status": "stable",
+        "tag": "boundary",
+        "subsets": {
+          "CSO": {
+            "name": "General Provider Responsibilities",
+            "description": "These rules apply to providers for FedRAMP Certifications of any type.",
+            "applicability": {
+              "types": [
+                "20x",
+                "Rev5"
+              ],
+              "paths": [
+                "Program",
+                "Agency"
+              ],
+              "classes": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "affects": [
+                "Providers"
+              ]
+            }
+          },
+          "TRC": {
+            "name": "FedRAMP-Compatible Trust Centers",
+            "description": "These rules apply to trust centers that are FedRAMP-compatible.",
+            "applicability": {
+              "types": [
+                "20x",
+                "Rev5"
+              ],
+              "paths": [
+                "Program",
+                "Agency"
+              ],
+              "classes": [
+                "B",
+                "C",
+                "D"
+              ],
+              "affects": [
+                "Providers"
+              ]
+            }
+          },
+          "UTC": {
+            "name": "Using a Trust Center",
+            "description": "These rules apply to providers that are using a FedRAMP-compatible trust center instead of USDA Connect; they DO NOT apply to providers using USDA Connect.",
+            "applicability": {
+              "types": [
+                "20x",
+                "Rev5"
+              ],
+              "paths": [
+                "Program",
+                "Agency"
+              ],
+              "classes": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "affects": [
+                "Providers"
+              ]
+            }
+          }
+        },
+        "20x": {
+          "effective": {
+            "is": "required",
+            "current_status": "Consolidated Rules for 2026",
+            "date": {
+              "obtain": "2026-07-04",
+              "maintain": "2027-01-01",
+              "optional_adoption": "2026-07-04",
+              "grace": {
+                "default": "2027-01-01",
+                "until_next_assessment": true
+              }
+            }
+          }
+        },
+        "rev5": {
+          "effective": {
+            "is": "required",
+            "current_status": "Consolidated Rules for 2026",
+            "date": {
+              "obtain": "2027-01-01",
+              "maintain": "2027-08-01",
+              "optional_adoption": "2026-07-04",
+              "grace": {
+                "default": "2028-02-01",
+                "until_next_assessment": false
+              }
+            }
+          },
+          "subsets": {
+            "CSF": {
+              "name": "Rev5-Specific Provider Responsibilities",
+              "description": "These rules apply to providers for FedRAMP Rev5 Certifications.",
+              "applicability": {
+                "types": [
+                  "Rev5"
+                ],
+                "paths": [
+                  "Program",
+                  "Agency"
+                ],
+                "classes": [
+                  "B",
+                  "C",
+                  "D"
+                ],
+                "affects": [
+                  "Providers"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "data": {
+        "all": {
+          "CSO": {
+            "CDS-CSO-UTC": {
+              "name": "Use Trust Centers",
+              "varies_by_class": {
+                "a": {
+                  "statement": "Providers MAY use a FedRAMP-compatible trust center to store and share FedRAMP Certification Data with all necessary parties.",
+                  "force": "MAY",
+                  "note": "If a provider already uses a basic trust center service that isn't FedRAMP-compatible, it may continue to do so but should be aware of the limitations and plan to transition to a more advanced trust center that will support federal assurance requirements in the long run. Some sort of trust center is still necessary, please don't expect to just email security materials back and forth!"
+                },
+                "b": {
+                  "statement": "Providers MUST use a FedRAMP-compatible trust center to store and share FedRAMP Certification Data with all necessary parties.",
+                  "force": "MUST",
+                  "note": "Rules for FedRAMP-Compatible Trust Centers are explained in the Certification Data Sharing Rules under the FedRAMP-Compatible Trust Centers section (id: CDS-TRC)."
+                },
+                "c": {
+                  "statement": "Providers MUST use a FedRAMP-compatible trust center to store and share FedRAMP Certification Data with all necessary parties.",
+                  "force": "MUST",
+                  "note": "Rules for FedRAMP-Compatible Trust Centers are explained in the Certification Data Sharing Rules under the FedRAMP-Compatible Trust Centers section (id: CDS-TRC)."
+                },
+                "d": {
+                  "statement": "Providers MUST use a FedRAMP-compatible trust center to store and share FedRAMP Certification Data with all necessary parties.",
+                  "force": "MUST",
+                  "note": "Rules for FedRAMP-Compatible Trust Centers are explained in the Certification Data Sharing Rules under the FedRAMP-Compatible Trust Centers section (id: CDS-TRC)."
+                }
+              },
+              "affects": [
+                "Providers"
+              ],
+              "schema": {
+                "name": "FedRAMP Certification Package Overview (FRC-CSO-PKG)",
+                "url": "https://fedramp.gov/schemas/fedramp-certification-package-overview-schema-2026-06-24.json"
+              },
+              "terms": [
+                "All Necessary Parties",
+                "Certification Data",
+                "Trust Center"
+              ],
+              "updated": [
+                {
+                  "date": "2026-12-01",
+                  "comment": "Changed the Class A force to MAY.",
+                  "issue": "https://github.com/FedRAMP/rules/issues/59"
+                },
+                {
+                  "date": "2026-06-24",
+                  "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "SDR": {
+      "info": {
+        "name": "Security Decision Record",
+        "short_name": "SDR",
+        "web_name": "security-decision-record",
+        "purpose": "The Security Decision Record replaced a traditional System Security Plan with a persistently maintained, verified, and validated record of the security decisions made by the cloud service provider over the lifecycle of their cloud service offering.",
+        "status": "stable",
+        "tag": "materials",
+        "subsets": {
+          "CSO": {
+            "name": "General Provider Responsibilities",
+            "description": "These rules apply to providers for FedRAMP Certifications of any type.",
+            "applicability": {
+              "types": [
+                "20x",
+                "Rev5"
+              ],
+              "paths": [
+                "Program",
+                "Agency"
+              ],
+              "classes": [
+                "A",
+                "B",
+                "C",
+                "D"
+              ],
+              "affects": [
+                "Providers"
+              ]
+            }
+          }
+        },
+        "20x": {
+          "effective": {
+            "is": "required",
+            "current_status": "Consolidated Rules for 2026",
+            "date": {
+              "obtain": "2026-07-04",
+              "maintain": "2027-01-01",
+              "optional_adoption": "2026-07-04",
+              "grace": {
+                "default": "2027-01-01",
+                "until_next_assessment": true
+              }
+            }
+          },
+          "subsets": {
+            "CSX": {
+              "name": "20x-Specific Provider Responsibilities",
+              "description": "These rules apply to providers for FedRAMP 20x Certifications.",
+              "applicability": {
+                "types": [
+                  "20x"
+                ],
+                "paths": [
+                  "Program"
+                ],
+                "classes": [
+                  "A",
+                  "B",
+                  "C",
+                  "D"
+                ],
+                "affects": [
+                  "Providers"
+                ]
+              }
+            }
+          }
+        },
+        "rev5": {
+          "effective": {
+            "is": "required",
+            "current_status": "Consolidated Rules for 2026",
+            "date": {
+              "obtain": "2027-01-01",
+              "maintain": "2027-08-01",
+              "optional_adoption": "2026-07-04",
+              "grace": {
+                "default": "2027-08-01",
+                "until_next_assessment": true
+              }
+            }
+          },
+          "subsets": {
+            "CSF": {
+              "name": "Rev5-Specific Provider Responsibilities",
+              "description": "These rules apply to providers for FedRAMP Rev5 Certifications.",
+              "applicability": {
+                "types": [
+                  "Rev5"
+                ],
+                "paths": [
+                  "Program",
+                  "Agency"
+                ],
+                "classes": [
+                  "B",
+                  "C",
+                  "D"
+                ],
+                "affects": [
+                  "Providers"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "data": {
+        "all": {
+          "CSO": {
+            "SDR-CSO-FRR": {
+              "name": "FedRAMP Rules",
+              "statement": "Providers MUST supply a Security Decision Record, in both human-readable and JSON formats, that includes at least all of the following information for each applicable FedRAMP rule:",
+              "varies_by_class": {
+                "a": {
+                  "following_information": [
+                    "Explanation of how the rule is implemented, or an explanation of the reason and resulting risk to customers for not implementing the rule; partial implementations must include both.",
+                    "Any time a supporting document is referenced, they must be linked with a fully resolvable URI that takes the reader directly to supporting documentation in external security framework materials or supporting policies (if applicable)."
+                  ],
+                  "notes": [
+                    "Most rules are likely to be unique federal requirements and may not have direct equivalents in external security frameworks, but providers should still attempt to map external frameworks where it might be helpful (such as incident response activities which will be different from federal-specific requirements but still show alignment).",
+                    "In general, providers should include a sufficiently detailed summary that reviewers will not need to dig into the related security framework materials to understand the related decisions - just saying \"see SOC 2 report\" is not particularly helpful.",
+                    "Some rules are really straightforward though, and it's perfectly reasonable to provide a single sentence explaining a simple implementation or decision for a very simple rule."
+                  ]
+                },
+                "b": {
+                  "following_information": [
+                    "Explanation of how the rule is implemented, or an explanation of the reason and resulting risk to customers for not implementing the rule; partial implementations must include both.",
+                    "Verification that the implementation is appropriate for the rule, or that the reason for not implementing is accepted by a senior official.",
+                    "Validation that the implementation is in place and working as intended, or that the reason for not implementing is accepted by a senior official.",
+                    "Independent verification.",
+                    "Independent validation.",
+                    "Any responses or clarifications to the comments in the independent verification or validation.",
+                    "Rule-specific artifacts (if applicable)."
+                  ]
+                },
+                "c": {
+                  "following_information": [
+                    "Explanation of how the rule is implemented, or an explanation of the reason and resulting risk to customers for not implementing the rule; partial implementations must include both.",
+                    "Verification that the implementation is appropriate for the rule, or that the reason for not implementing is accepted by a senior official.",
+                    "Validation that the implementation is in place and working as intended, or that the reason for not implementing is accepted by a senior official.",
+                    "Independent verification.",
+                    "Independent validation.",
+                    "Any responses or clarifications to the comments in the independent verification or validation.",
+                    "Rule-specific artifacts (if applicable)."
+                  ]
+                },
+                "d": {
+                  "following_information": [
+                    "Explanation of how the rule is implemented, or an explanation of the reason and resulting risk to customers for not implementing the rule; partial implementations must include both.",
+                    "Verification that the implementation is appropriate for the rule, or that the reason for not implementing is accepted by a senior official.",
+                    "Validation that the implementation is in place and working as intended, or that the reason for not implementing is accepted by a senior official.",
+                    "Independent verification.",
+                    "Independent validation.",
+                    "Any responses or clarifications to the comments in the independent verification or validation.",
+                    "Rule-specific artifacts (if applicable)."
+                  ]
+                }
+              },
+              "force": "MUST",
+              "affects": [
+                "Providers"
+              ],
+              "schema": {
+                "name": "FedRAMP Security Decision Record Schema",
+                "url": "https://fedramp.gov/schemas/fedramp-security-decision-record-schema-2026-06-24.json"
+              },
+              "terms": [
+                "Security Decision Record (SDR)"
+              ],
+              "updated": [
+                {
+                  "date": "2026-12-01",
+                  "comment": "No material change, clarified that an explanation of the rule being implemented (instead of being followed) is necessary to align with standard wording and added a Class A variant.",
+                  "issue": "https://github.com/FedRAMP/rules/issues/60"
+                },
+                {
+                  "date": "2026-06-24",
+                  "comment": "Official launch of the FedRAMP Consolidated Rules for 2026."
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "CTL": {},
+  "FRD": {
+    "data": {
+      "all": {}
+    }
+  },
+  "KSI": {},
+  "candidate_ids": [
+    "AFC-CSO-ACK",
+    "AFC-CSO-CRA",
+    "AFC-CSO-EMR",
+    "AFC-CSO-IMA",
+    "AFC-CSO-INB",
+    "AFC-CSO-NOC",
+    "AFC-CSO-RCV",
+    "AFC-CSO-TFG",
+    "AFC-FRP-CDS",
+    "AFC-FRP-COR",
+    "AFC-FRP-ERT",
+    "AFC-FRP-PNT",
+    "AFC-FRP-RPM",
+    "AFC-FRP-RQA",
+    "AFC-FRP-UFS",
+    "AFC-FRP-VRE",
+    "AGU-AGC-AIP",
+    "AGU-AGC-GRC",
+    "AGU-AGC-LIA",
+    "AGU-AGC-NAA",
+    "AGU-AGC-NAI",
+    "AGU-AGC-NAR",
+    "AGU-AGC-SIN",
+    "AGU-AGC-TPP",
+    "AGU-AGC-WKG",
+    "AGU-SPN-MRC",
+    "AGU-USE-ABU",
+    "AGU-USE-AFR",
+    "AGU-USE-CLA",
+    "AGU-USE-DSO",
+    "AGU-USE-NFC",
+    "AGU-USE-NPC",
+    "AGU-USE-RCF",
+    "AGU-USE-RIR",
+    "AGU-USE-ROR",
+    "AGU-USE-RSG",
+    "CCM-AGM-CSC",
+    "CCM-AGM-ROR",
+    "CCM-OCR-AFS",
+    "CCM-OCR-AVL",
+    "CCM-OCR-FBM",
+    "CCM-OCR-LSI",
+    "CCM-OCR-NRD",
+    "CCM-OCR-RPS",
+    "CCM-OCR-SOR",
+    "CCM-QTR-ACT",
+    "CCM-QTR-MTG",
+    "CCM-QTR-NID",
+    "CCM-QTR-NRD",
+    "CCM-QTR-REG",
+    "CCM-QTR-RTP",
+    "CCM-QTR-RTR",
+    "CCM-QTR-SAR",
+    "CCM-QTR-SCR",
+    "CCM-QTR-SRR",
+    "CDS-CSF-TCM",
+    "CDS-CSO-AVR",
+    "CDS-CSO-CBF",
+    "CDS-CSO-FID",
+    "CDS-CSO-FRC",
+    "CDS-CSO-HAD",
+    "CDS-CSO-IRP",
+    "CDS-CSO-PSM",
+    "CDS-CSO-PUB",
+    "CDS-CSO-RIS",
+    "CDS-CSO-RPS",
+    "CDS-CSO-SVC",
+    "CDS-CSO-UTC",
+    "CDS-TRC-AAI",
+    "CDS-TRC-ACL",
+    "CDS-TRC-HMR",
+    "CDS-TRC-NAA",
+    "CDS-TRC-NDA",
+    "CDS-TRC-PAC",
+    "CDS-TRC-SSM",
+    "CDS-TRC-USH",
+    "CDS-UTC-AGA",
+    "CMU-CSO-CAT",
+    "CMU-CSO-CMD",
+    "CMU-CSO-UVM",
+    "CPO-CSF-CPM",
+    "CPO-CSO-MTD",
+    "CPO-CSO-OSA",
+    "CPO-CSO-OVR",
+    "CPO-CSX-CPM",
+    "CTL-AC-06-01",
+    "CTL-AC-06-02",
+    "CTL-AC-06-08",
+    "CTL-AC-20",
+    "CTL-AU-06",
+    "CTL-AU-06-05",
+    "CTL-AU-10",
+    "CTL-AU-12",
+    "CTL-CA-02",
+    "CTL-CA-02-03",
+    "CTL-CA-07",
+    "CTL-CA-08",
+    "CTL-CM-01",
+    "CTL-CM-08",
+    "CTL-CM-11",
+    "CTL-CM-12",
+    "CTL-CM-12-01",
+    "CTL-CM-14",
+    "CTL-CP-02-03",
+    "CTL-CP-07-01",
+    "CTL-CP-10-04",
+    "CTL-IA-02",
+    "CTL-IA-02-01",
+    "CTL-IA-02-02",
+    "CTL-IA-02-06",
+    "CTL-IA-02-08",
+    "CTL-IA-04-04",
+    "CTL-IR-01",
+    "CTL-IR-02",
+    "CTL-IR-02-01",
+    "CTL-IR-02-02",
+    "CTL-IR-03",
+    "CTL-IR-03-02",
+    "CTL-IR-04",
+    "CTL-IR-04-01",
+    "CTL-IR-04-02",
+    "CTL-IR-04-04",
+    "CTL-IR-04-06",
+    "CTL-IR-04-11",
+    "CTL-IR-05",
+    "CTL-IR-05-01",
+    "CTL-IR-06",
+    "CTL-IR-06-01",
+    "CTL-IR-06-03",
+    "CTL-IR-07",
+    "CTL-IR-07-01",
+    "CTL-IR-08",
+    "CTL-IR-09",
+    "CTL-IR-09-02",
+    "CTL-IR-09-03",
+    "CTL-IR-09-04",
+    "CTL-MA-05",
+    "CTL-MA-05-01",
+    "CTL-PS-07",
+    "CTL-RA-05",
+    "CTL-RA-05-02",
+    "CTL-RA-05-03",
+    "CTL-RA-05-04",
+    "CTL-RA-05-05",
+    "CTL-RA-05-08",
+    "CTL-RA-05-11",
+    "CTL-RA-07",
+    "CTL-SA-05",
+    "CTL-SA-09-02",
+    "CTL-SC-07",
+    "CTL-SC-13",
+    "CTL-SI-02",
+    "CTL-SI-02-02",
+    "CTL-SI-04",
+    "CTL-SI-04-01",
+    "CTL-SI-04-02",
+    "CTL-SI-04-04",
+    "CTL-SI-04-05",
+    "CTL-SI-05",
+    "CTL-SI-08",
+    "CTL-SR-03",
+    "CTL-SR-08",
+    "FRC-APP-AFC",
+    "FRC-APP-FCP",
+    "FRC-APP-FIA",
+    "FRC-APP-MLF",
+    "FRC-APP-NTP",
+    "FRC-APP-USA",
+    "FRC-APS-ATO",
+    "FRC-CCL-DCC",
+    "FRC-CCL-DNP",
+    "FRC-CCL-UCC",
+    "FRC-CLA-ASF",
+    "FRC-CLA-EAM",
+    "FRC-CLA-KSI",
+    "FRC-CSF-ACP",
+    "FRC-CSF-BSL",
+    "FRC-CSF-FFG",
+    "FRC-CSF-RDY",
+    "FRC-CSO-FCP",
+    "FRC-CSO-JSN",
+    "FRC-CSO-MRA",
+    "FRC-CSO-PKG",
+    "FRC-CSO-POP",
+    "FRC-CSX-MAS",
+    "FRC-CSX-VVK",
+    "FRC-CSX-VVR",
+    "FRD-AAP",
+    "FRD-ACV",
+    "FRD-ADP",
+    "FRD-ADV",
+    "FRD-AGY",
+    "FRD-ANA",
+    "FRD-ANP",
+    "FRD-ART",
+    "FRD-ASR",
+    "FRD-CCC",
+    "FRD-CCL",
+    "FRD-CPF",
+    "FRD-CPH",
+    "FRD-CRD",
+    "FRD-CRP",
+    "FRD-CSO",
+    "FRD-CTY",
+    "FRD-DCE",
+    "FRD-DCF",
+    "FRD-DFT",
+    "FRD-DTM",
+    "FRD-FCD",
+    "FRD-FCR",
+    "FRD-FCT",
+    "FRD-FIN",
+    "FRD-FIR",
+    "FRD-FMV",
+    "FRD-FPR",
+    "FRD-FPV",
+    "FRD-FRA",
+    "FRD-FRI",
+    "FRD-FSI",
+    "FRD-HAN",
+    "FRD-IFA",
+    "FRD-IIR",
+    "FRD-INC",
+    "FRD-INT",
+    "FRD-IRS",
+    "FRD-IRV",
+    "FRD-KEV",
+    "FRD-LEV",
+    "FRD-LKY",
+    "FRD-MAS",
+    "FRD-MAY",
+    "FRD-MBI",
+    "FRD-MCE",
+    "FRD-MGN",
+    "FRD-MNT",
+    "FRD-MRD",
+    "FRD-MST",
+    "FRD-NCE",
+    "FRD-OCR",
+    "FRD-ODV",
+    "FRD-OIR",
+    "FRD-ONC",
+    "FRD-PAC",
+    "FRD-PAI",
+    "FRD-PER",
+    "FRD-PFA",
+    "FRD-PMV",
+    "FRD-PRO",
+    "FRD-PRV",
+    "FRD-QTR",
+    "FRD-RGL",
+    "FRD-RMV",
+    "FRD-RSP",
+    "FRD-RTR",
+    "FRD-SCT",
+    "FRD-SDR",
+    "FRD-SGC",
+    "FRD-SHD",
+    "FRD-SNT",
+    "FRD-TLA",
+    "FRD-TPR",
+    "FRD-TRC",
+    "FRD-TRF",
+    "FRD-VLD",
+    "FRD-VLN",
+    "FRD-VLR",
+    "FRD-VRF",
+    "FRD-VUL",
+    "IEC-CSO-AIR",
+    "IEC-CSO-DPR",
+    "IEC-CSO-EFI",
+    "IEC-CSO-EFR",
+    "IEC-CSO-FIR",
+    "IEC-CSO-IIR",
+    "IEC-CSO-OIR",
+    "IEC-FRP-ORV",
+    "IVV-CSF-ACF",
+    "IVV-CSF-AIA",
+    "IVV-CSF-MCA",
+    "IVV-CSF-PCA",
+    "IVV-CSO-DUS",
+    "IVV-CSO-FIA",
+    "IVV-CSO-ICP",
+    "IVV-CSO-RAA",
+    "IVV-CSO-SEE",
+    "IVV-CSO-SEI",
+    "IVV-CSO-STE",
+    "IVV-CSO-USR",
+    "IVV-CSX-AIA",
+    "IVV-IAS-EPX",
+    "IVV-IAS-OSA",
+    "IVV-IAS-SHA",
+    "IVV-IAS-SUM",
+    "IVV-IAS-VEF",
+    "IVV-IAS-VIM",
+    "IVV-IAS-VIP",
+    "KSI-CED-RAT",
+    "KSI-CMT-LMC",
+    "KSI-CMT-RMV",
+    "KSI-CMT-RVP",
+    "KSI-CMT-VTD",
+    "KSI-CNA-DFP",
+    "KSI-CNA-EIS",
+    "KSI-CNA-IBP",
+    "KSI-CNA-MAT",
+    "KSI-CNA-OFA",
+    "KSI-CNA-RNT",
+    "KSI-CNA-RVP",
+    "KSI-CNA-ULN",
+    "KSI-IAM-AAM",
+    "KSI-IAM-APM",
+    "KSI-IAM-ELP",
+    "KSI-IAM-JIT",
+    "KSI-IAM-SNU",
+    "KSI-IAM-SUS",
+    "KSI-INR-AAR",
+    "KSI-INR-RIR",
+    "KSI-INR-RPI",
+    "KSI-MLA-ALA",
+    "KSI-MLA-EVC",
+    "KSI-MLA-LET",
+    "KSI-MLA-OSM",
+    "KSI-MLA-RVL",
+    "KSI-PIY-GIV",
+    "KSI-PIY-RES",
+    "KSI-PIY-RIS",
+    "KSI-PIY-RSD",
+    "KSI-PIY-RVD",
+    "KSI-RPL-ABO",
+    "KSI-RPL-ARP",
+    "KSI-RPL-RRO",
+    "KSI-RPL-TRC",
+    "KSI-SCR-MIT",
+    "KSI-SCR-MON",
+    "KSI-SVC-ACM",
+    "KSI-SVC-ASM",
+    "KSI-SVC-EIS",
+    "KSI-SVC-PRR",
+    "KSI-SVC-RUD",
+    "KSI-SVC-SIN",
+    "KSI-SVC-VCM",
+    "KSI-SVC-VRI",
+    "MAS-CSO-FLO",
+    "MAS-CSO-IIR",
+    "MAS-CSO-MDI",
+    "MAS-CSO-SUP",
+    "MAS-CSO-TPR",
+    "MKT-CAS-LRQ",
+    "MKT-CAS-RFR",
+    "MKT-CAS-WEB",
+    "MKT-CSO-MLR",
+    "MKT-CSO-PML",
+    "MKT-FRP-SOF",
+    "MKT-IAS-LRQ",
+    "MKT-IAS-OFR",
+    "MKT-IAS-WEB",
+    "MKT-IIP-AGU",
+    "MKT-IIP-DCP",
+    "MKT-IIP-DLA",
+    "REC-FRP-DRD",
+    "REC-FRP-FOC",
+    "REC-FRP-RAO",
+    "REC-IAS-ACC",
+    "REC-IAS-ADA",
+    "REC-IAS-AFI",
+    "REC-IAS-ANR",
+    "REC-IAS-CAP",
+    "REC-IAS-CFI",
+    "REC-IAS-INV",
+    "REC-IAS-PSC",
+    "REC-IAS-PST",
+    "REC-IAS-RAR",
+    "REC-IAS-RAS",
+    "REC-IAS-RQU",
+    "REC-IAS-SEP",
+    "SCG-CSO-AUP",
+    "SCG-CSO-PUB",
+    "SCG-CSO-RSC",
+    "SCG-CSO-SDF",
+    "SCG-ENH-API",
+    "SCG-ENH-CMP",
+    "SCG-ENH-EXP",
+    "SCG-ENH-MRG",
+    "SCG-ENH-VRH",
+    "SCN-ADP-NTF",
+    "SCN-CSO-ARI",
+    "SCN-CSO-EMG",
+    "SCN-CSO-EVA",
+    "SCN-CSO-HIS",
+    "SCN-CSO-HRM",
+    "SCN-CSO-INF",
+    "SCN-CSO-MAR",
+    "SCN-CSO-NOM",
+    "SCN-FRP-CAP",
+    "SCN-RTR-NNR",
+    "SCN-TRF-NAF",
+    "SCN-TRF-NAV",
+    "SCN-TRF-NFP",
+    "SCN-TRF-NIP",
+    "SCN-TRF-TPR",
+    "SCN-TRF-UPD",
+    "SDR-CSF-CTF",
+    "SDR-CSO-FRR",
+    "SDR-CSO-MTD",
+    "SDR-CSX-KMT",
+    "SDR-CSX-KSI",
+    "VDR-CSO-ADT",
+    "VDR-CSO-AKE",
+    "VDR-CSO-DAC",
+    "VDR-CSO-DET",
+    "VDR-CSO-DFR",
+    "VDR-CSO-FAV",
+    "VDR-CSO-MSP",
+    "VDR-CSO-RES",
+    "VDR-CSO-SIR",
+    "VDR-TFR-KEV",
+    "VDR-TFR-MVF",
+    "VDR-TFR-MVX",
+    "VDR-TFR-NMV",
+    "VDR-TFR-PCD",
+    "VDR-TFR-PDD",
+    "VDR-TFR-PSD",
+    "VDR-TFR-PVR",
+    "VDR-TFR-RMN",
+    "VER-AGM-MAP",
+    "VER-AGM-RVR",
+    "VER-EVA-AIA",
+    "VER-EVA-EFA",
+    "VER-EVA-EFP",
+    "VER-EVA-EIR",
+    "VER-EVA-ELX",
+    "VER-EVA-EPA",
+    "VER-EVA-GRV",
+    "VER-FRP-ADV",
+    "VER-FRP-ARP",
+    "VER-RPT-AVI",
+    "VER-RPT-HLO",
+    "VER-RPT-NID",
+    "VER-RPT-PER",
+    "VER-RPT-RPD",
+    "VER-RPT-VDT",
+    "VER-TFR-EVU",
+    "VER-TFR-IRI",
+    "VER-TFR-MAV",
+    "VER-TFR-MHR",
+    "VER-TFR-MRH",
+    "VER-TFR-NRI"
+  ]
+}

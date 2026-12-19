@@ -3,20 +3,7 @@ import test from "node:test";
 
 import { readGeneratedCollection } from "../../scripts/lib/generated-graph-artifacts.mjs";
 
-import {
-  buildRecordConnectionGroups,
-  familyQualifiedRecordId,
-  formatRecordTitle,
-  GENERATED_STABLE_ID_TYPES,
-  humanReadableEvidenceLocator,
-  officialRecordName,
-  recordIdentityPresentationFor,
-  recordIdentityFor,
-  recordDisplayTitle,
-  recordPublisherName,
-  routeDocumentTitle,
-  usesScaffoldStableId,
-} from "../../src/ui/lib/recordTitle";
+import { buildRecordConnectionGroups, familyQualifiedRecordId, formatRecordTitle, GENERATED_STABLE_ID_TYPES, humanReadableEvidenceLocator, officialRecordName, recordIdentityPresentationFor, recordIdentityFor, recordDisplayTitle, recordPublisherName, routeDocumentTitle, usesScaffoldStableId } from "../../src/ui/lib/recordTitle";
 
 test("source detail document titles use the specific source name", () => {
   assert.equal(
@@ -499,4 +486,39 @@ test("publisher-native container identifiers lead without replacing stable route
       title: "GOVERN-1",
     },
   }), "GOVERN-1");
+});
+
+
+test("native AC-2 names distinguish actual control and assessment publication without changing visible identity",()=>{
+  const nodes=readGeneratedCollection(".","nodes").nodes;
+  const names=[];
+  for(const [id,kind,publication] of [
+    ['nist-800-53:AC-2','Control','NIST SP 800-53 Rev. 5'],
+    ['nist-800-53a:AC-2','Assessment procedure','NIST SP 800-53A Rev. 5'],
+  ]){
+    const node=nodes.find(node=>node.id===id);
+    assert.ok(node,id);
+    const identity=recordIdentityPresentationFor({publisher:'NIST',catalogId:node.metadata.catalog_id,
+      family:node.metadata.family||'',itemId:node.metadata.item_id,title:node.metadata.title,
+      objectType:node.node_type,publicationName:publication,metadata:node.metadata});
+    assert.equal(identity.primary,'NIST AC-2');
+    assert.equal(identity.stableId,'AC-2');
+    assert.equal(identity.accessibleName,`NIST AC-2, ${kind}, ${publication}`);
+    names.push(identity.accessibleName);
+  }
+  assert.notEqual(names[0],names[1]);
+});
+
+
+test("unambiguous native STIG and technique names retain their established accessible identity", () => {
+  for (const input of [
+    {publisher: "DISA", catalogId: "disa-stig", family: "Microsoft Windows 11", itemId: "V-253255", title: "Microsoft Windows 11 must use a separate account for privileged functions.", objectType: "stig_rule"},
+    {publisher: "DISA", catalogId: "disa-cci", family: "", itemId: "CCI-002421", title: "Transmission confidentiality and integrity", objectType: "cci"},
+    {publisher: "MITRE", catalogId: "mitre-attack", family: "", itemId: "T1195.002", title: "Compromise Software Supply Chain", objectType: "technique"},
+  ]) {
+    const identity = recordIdentityPresentationFor(input);
+    assert.equal(identity.accessibleName, identity.primary);
+    assert.equal(identity.accessibleName, recordIdentityFor(input));
+  }
+  assert.equal(recordIdentityPresentationFor({publisher: "DISA", catalogId: "disa-stig", family: "Microsoft Windows 11", itemId: "V-253255", title: "", objectType: "stig_rule"}).accessibleName, "DISA Microsoft Windows 11 V-253255");
 });

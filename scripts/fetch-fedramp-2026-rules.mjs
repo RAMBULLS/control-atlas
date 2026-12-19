@@ -113,6 +113,12 @@ function validateRules(dataset, schema) {
   }
 }
 
+export function assertFedrampRecordContinuity(candidate, accepted) {
+  const incoming = new Set(candidate.records.map(record => record.id));
+  const missing = accepted.records.map(record => record.id).filter(id => !incoming.has(id)).sort();
+  if (missing.length) throw new Error(`FedRAMP ${candidate.source_version} removes retained IDs ${missing.join(', ')}; retaining the accepted edition until each historical destination is preserved with publisher evidence`);
+}
+
 export async function fetchFedramp2026Rules(runDate = new Date().toISOString().slice(0, 10), options = {}) {
   const fetchImpl = options.fetchImpl || strictConditionalFetch;
   const writeFile = options.writeFile || writeFileSync;
@@ -137,6 +143,7 @@ export async function fetchFedramp2026Rules(runDate = new Date().toISOString().s
   if (discussionCount < MIN_REVIEWED_RULE_DISCUSSIONS) {
     throw new Error(`FedRAMP ${dataset.info?.version} has ${discussionCount} rule discussions; retaining the reviewed inventory of at least ${MIN_REVIEWED_RULE_DISCUSSIONS} pending publisher change review`);
   }
+  assertFedrampRecordContinuity(normalized, JSON.parse(readFileSync(join(ROOT, 'data/fedramp-2026-catalog.json'), 'utf8')));
   const config = JSON.parse(readFileSync(MAPPINGS_PATH, 'utf8'));
   const rules = walkRules(dataset);
   const resolvedRules = resolveMappings(config, rules);

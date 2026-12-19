@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { posix, win32 } from 'node:path';
 import { isHostedRunner, isHostedRunnerContainer, requireHostedLocation, requireValidationLocation, verifyHostedCheckout, verifyRemoteHostedRunner } from '../tools/validation-location.mjs';
-import { assertCapacity, assertGrowth, assertLocalExpansion } from '../tools/run-local-validation.mjs';
+import { assertCapacity, assertGrowth, assertLocalExpansion, incrementalOutputPaths, boundedLocalCommands, fingerprintProofInputs } from '../tools/run-local-validation.mjs';
 import { verifySourceBranch } from '../tools/local-source-hygiene.mjs';
 
 const sha = 'a'.repeat(40);
@@ -214,4 +214,53 @@ test('explicit local requests require a current checkout-scoped canonical prefli
     { ...receipt, checkCount: undefined },
   ]) assert.throws(() => requireValidationLocation({ ...local, readFile: () => JSON.stringify(changed) }), /receipt/);
   assert.throws(() => requireValidationLocation({ ...local, env: { ...local.env, ATLAS_LOCAL_MONITOR_PID: undefined } }), /receipt/);
+});
+
+
+test('incremental local proof monitors only producer-owned outputs and rejects escaping temporary paths', () => {
+  const root = process.cwd();
+  const paths = incrementalOutputPaths(root, `${root}/artifacts/local-validation`);
+  assert.equal(paths.length, 3);
+  assert.ok(paths.every(path => !path.includes('node_modules')));
+  assert.ok(paths.some(path => path.endsWith('dist')));
+  assert.throws(() => incrementalOutputPaths(root, `${root}/../outside`), /inside checkout/);
+  assert.throws(() => incrementalOutputPaths(root, root), /inside checkout/);
+});
+
+test('affected local plan is supported without authorizing other heavy lifecycle tasks', () => {
+  assert.equal(requireValidationLocation({ env: { npm_lifecycle_event: 'preverify:affected' } }).location, 'local-affected-plan');
+  for (const event of ['pretest', 'prebuild:site:incremental', 'precommit'])
+    assert.throws(() => requireValidationLocation({ env: { npm_lifecycle_event: event } }), /GitHub-hosted/);
+  const script = 'node --test tests/route-style-scope.test.mjs && node --test tests/route-style-scope.test.mjs';
+  const result = boundedLocalCommands({ blocked: false, paths: [], steps: [], changeMap: {} }, { 'test:ci-contracts': script });
+  assert.equal(result.commands.length, 1, 'equivalent commands run once');
+  assert.equal(result.commands[0].workers, 1);
+  assert.ok(result.commands[0].args.includes('--test-concurrency=1'));
+  assert.throws(() => boundedLocalCommands({ blocked: true }, {}), /Unmapped/);
+});
+
+
+test('rendered local expansion requires exact existing specs and a bounded grep', () => {
+  assertLocalExpansion('test:e2e:run', ['tests/e2e/navigation-fidelity.spec.mjs', '--grep', 'Forward settles']);
+  for (const args of [[], ['tests/e2e/navigation-fidelity.spec.mjs'], ['../outside.spec.mjs', '--grep', 'x'], ['tests/e2e/navigation-fidelity.spec.mjs', '--config', 'other'], ['tests/e2e/navigation-fidelity.spec.mjs', '--grep', '']])
+    assert.throws(() => assertLocalExpansion('test:e2e:run', args), /does not support/);
+});
+
+
+test('the existing static loopback server is local without admitting dev compilation or builds', () => {
+  assert.equal(requireValidationLocation({ env: { npm_lifecycle_event: 'preserve:static' } }).location, 'local-loopback-preview');
+  for (const event of ['predev:guarded', 'prebuild:site']) assert.throws(() => requireValidationLocation({ env: { npm_lifecycle_event: event } }), /GitHub-hosted/);
+});
+
+
+test('affected fingerprints bind intentional absence and reject paths outside the checkout', () => {
+  const path = 'tests/fixtures/intentionally-absent-source.js';
+  const absent = fingerprintProofInputs(process.cwd(), [path])[path];
+  assert.equal(absent.disposition, 'missing');
+  assert.match(absent.sha256, /^[a-f0-9]{64}$/);
+  const present = fingerprintProofInputs(process.cwd(), ['package.json'])['package.json'];
+  assert.equal(present.disposition, 'present');
+  assert.notEqual(present.sha256, absent.sha256);
+  assert.deepEqual(fingerprintProofInputs(process.cwd(), [path])[path], absent);
+  assert.throws(() => fingerprintProofInputs(process.cwd(), ['../outside']), /outside checkout/);
 });

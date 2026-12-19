@@ -3,7 +3,9 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { fetchFrameworkCatalogs, frameworkCatalogOptions } from '../scripts/fetch-framework-catalogs.mjs';
-import { fetchMitreData } from '../scripts/fetch-mitre-data.mjs';
+import { fetchCcis } from '../scripts/fetch-ccis.mjs';
+import { BASE_RESOLUTIONS } from '../scripts/hydrate-artifacts.mjs';
+import { fetchMitreData, d3fendMappingsUrl, fetchJson } from '../scripts/fetch-mitre-data.mjs';
 import { fetchFedramp2026Rules } from '../scripts/fetch-fedramp-2026-rules.mjs';
 import { normalizeFedramp2026, buildFedramp2026FromBytes } from '../scripts/build-fedramp-2026-catalog.mjs';
 import { enrichCsfCatalogFromReferenceTool, parseCsfReferenceToolRows } from '../tools/importers/csf-reference-tool-adapter.mjs';
@@ -37,7 +39,7 @@ test('framework integration catches a publisher root control lost by the existin
 function stix(id = 'T1') {
   return { objects: [{ id: 'attack-pattern--test', type: 'attack-pattern', name: 'Technique', external_references: [{ source_name: 'mitre-attack', external_id: id }] }, { id: 'collection--test', type: 'x-mitre-collection', x_mitre_version: '19.2' }] };
 }
-function mitreFetch(bundle) {
+function mitreFetch(bundle, mappings = []) {
   return async (url) => {
     const api = 'https://api.github.com/repos/mitre-attack/attack-stix-data';
     const commit = 'a'.repeat(40);
@@ -48,7 +50,7 @@ function mitreFetch(bundle) {
     if (url === `${api}/commits/v19.2`) return response({ sha: commit, url: `${api}/commits/${commit}` });
     if (url.includes('enterprise-attack') || url.includes('ics-attack')) return response(bundle);
     if (url.includes('version.json')) return response({ ontology_version: '1.6.0' });
-    if (url.includes('mappings')) return response({ results: { bindings: [] } });
+    if (url.includes('mappings')) return response({ results: { bindings: mappings } });
     return response({ '@graph': [{ '@id': 'd3f:Alpha', 'd3f:d3fend-id': 'D3-A', 'd3f:enables': { '@id': 'd3f:Detect' } }, { '@id': 'd3f:Detect' }] });
   };
 }
@@ -151,7 +153,17 @@ test('FedRAMP fetch validates raw-versus-final inventory before any artifact wri
 
 test('FedRAMP fetch rejects a smaller discussion inventory before any artifact write', async () => {
   const payload = JSON.parse(readFileSync('data/fedramp-2026-rules.json', 'utf8'));
-  delete payload.FRR.IEC.data.all.CSO['IEC-CSO-EFI'].note;
+  // Include nested discussions now correctly retained by the class-aware parser.
+  const discussionIds = new Set(normalizeFedramp2026(payload).records.filter(record => record.type === 'rule' && record.discussion).map(record => record.id));
+  let toRemove = discussionIds.size - 107;
+  for (const process of Object.values(payload.FRR)) for (const subsets of Object.values(process.data))
+    for (const entries of Object.values(subsets)) for (const [id, rule] of Object.entries(entries)) {
+      if (!discussionIds.has(id) || toRemove <= 0) continue;
+      for (const unit of [rule, ...Object.values(rule.varies_by_class || {})])
+        for (const field of ['note', 'notes', 'following_information']) delete unit[field];
+      toRemove -= 1;
+    }
+  assert.equal(normalizeFedramp2026(payload).records.filter(record => record.type === 'rule' && record.discussion).length, 107);
   const schema = readFileSync('data/fedramp-2026-rules.schema.json');
   const writes = [];
   await assert.rejects(fetchFedramp2026Rules('2026-01-01', {
@@ -207,4 +219,46 @@ test('FedRAMP fetch output is byte-stable under the standalone builder', async (
   const fetched = catalogWrite[1];
   const rebuilt = buildFedramp2026FromBytes(bytes, JSON.parse(fetched));
   assert.equal(fetched, `${JSON.stringify(rebuilt, null, 2)}\n`);
+});
+
+
+test('CCI producer and hydration use the current exact DISA File-1853 URL', async () => {
+  const manifest = JSON.parse(readFileSync('data/disa-artifact-manifest.json', 'utf8'));
+  const rows = [];
+  const visit = value => { if (Array.isArray(value)) value.forEach(visit); else if (value && typeof value === 'object') { if (value.publisher_id === 'File-1853') rows.push(value); Object.values(value).forEach(visit); } };
+  visit(manifest);
+  assert.ok(rows.length > 0);
+  assert.ok(rows.every(row => row.literal_url === 'https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/CCI_List.zip'));
+  const result = await fetchCcis({ xml: readFileSync('tests/fixtures/cci/sample.xml', 'utf8') });
+  assert.equal(result.catalog.source_artifact, rows[0].literal_url);
+  assert.equal(result.mappings.source_artifact, rows[0].literal_url);
+  assert.equal(BASE_RESOLUTIONS.find(row => row.id === 'artifact-disa-cci-list').url, rows[0].literal_url);
+  assert.equal(result.catalog.publisher_inventory.source_sha256, null, 'injected XML cannot attest downloaded archive bytes');
+});
+
+test('D3FEND mappings derive their exact official versioned path and bound response bytes', async () => {
+  assert.equal(d3fendMappingsUrl('1.6.0'), 'https://d3fend.mitre.org/ontologies/d3fend/1.6.0/d3fend-full-mappings.json');
+  assert.throws(() => d3fendMappingsUrl('../1.6.0'), /Invalid/);
+  const seen = [];
+  const transport = mitreFetch(stix());
+  await fetchMitreData({ fetchImpl: async url => { seen.push(url); return transport(url); } });
+  assert.ok(seen.includes(d3fendMappingsUrl('1.6.0')));
+  assert.ok(!seen.some(url => url.includes('/api/ontology/inference/')));
+  await assert.rejects(fetchJson(d3fendMappingsUrl('1.6.0'), async () => new Response('{}', { headers: { 'content-length': '100663297' } })), /byte bound/);
+});
+
+
+test('D3FEND mapping admission preserves raw byte evidence and rejects zero resolved relationships', async () => {
+  const bindings = [{ off_tech_id: { value: 'T1' }, def_tech: { value: 'http://d3fend.mitre.org/ontologies/d3fend.owl#Alpha' }, def_tech_label: { value: 'Alpha' } }];
+  const result = await fetchMitreData({ fetchImpl: mitreFetch(stix(), bindings) });
+  assert.equal(result.attackMap.relationships.length, 1);
+  assert.equal(result.attackMap.source_artifact, d3fendMappingsUrl('1.6.0'));
+  assert.equal(result.attackMap.checksum_basis, 'raw_bytes');
+  assert.equal(result.partialFallback, false);
+  const unknown = structuredClone(bindings); unknown[0].def_tech.value = 'http://d3fend.mitre.org/ontologies/d3fend.owl#Unknown';
+  await assert.rejects(fetchMitreData({ fetchImpl: mitreFetch(stix(), unknown) }), /Empty publisher D3FEND mapping inventory/);
+  const malformed = await fetchMitreData({ fetchImpl: mitreFetch(stix(), [{}]) });
+  assert.equal(malformed.partialFallback, true);
+  assert.match(malformed.fallbackMode, /malformed publisher bindings/);
+  assert.notEqual(malformed.attackMap.source_artifact, d3fendMappingsUrl('1.6.0'));
 });

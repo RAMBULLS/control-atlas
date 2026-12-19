@@ -5,6 +5,12 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { writeJsonAtomically } from './write-json-atomically.mjs';
 
+const streamedReceiptObservers = new WeakMap();
+
+export function attestConsumedPublisherStream(response, bytes) {
+  streamedReceiptObservers.get(response)?.(bytes);
+}
+
 export function sourceCheckReceiptPath(taskId, sourceId) {
   if (![taskId, sourceId].every((id) => /^[a-z0-9-]+$/i.test(id))) throw new Error('Invalid source check receipt identity');
   return `.local/source-check-receipts/${taskId}--${sourceId}.json`;
@@ -45,6 +51,8 @@ export async function observePublisherResponse(response, { path, url, resolvedUr
     } catch { /* A failed probe cannot attest the reused local archive. */ }
   }
   if (response.status !== 200) return response;
+  streamedReceiptObservers.set(response, bytes => append({ scope: 'publisher_artifact_retrieval',
+    sha256: `sha256:${createHash('sha256').update(bytes).digest('hex')}`, byte_length: bytes.byteLength }));
   const read = response.arrayBuffer.bind(response);
   const consume = async (convert) => {
     const bytes = await read();
@@ -66,7 +74,7 @@ export function retrievalScope(url) {
 }
 
 const OSCAL = 'https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/';
-const CCI = 'https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_CCI_List.zip';
+const CCI = 'https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/CCI_List.zip';
 const D3FEND = 'https://d3fend.mitre.org/ontologies/d3fend.json';
 const D3FEND_MAP = 'https://d3fend.mitre.org/api/ontology/inference/d3fend-full-mappings.json';
 const FRAMEWORK_CHECKS = [
@@ -192,7 +200,7 @@ export function collectSourceChecks({ registry, report, activeStartedAt, readRec
   }
   const mappings = hydrationById.get('artifact-mitre-d3fend-mappings');
   const ontology = hydrationById.get('artifact-mitre-d3fend-ontology');
-  add('mitre-d3fend-mappings', [match(mitreRequests, D3FEND_MAP, mappings?.sha256 || 'missing'), match(mitreRequests, D3FEND, ontology?.sha256 || 'missing')]);
+  add('mitre-d3fend-mappings', [match(mitreRequests, /^https:\/\/d3fend\.mitre\.org\/ontologies\/d3fend\/\d+\.\d+\.\d+\/d3fend-full-mappings\.json$/.test(mappings?.url || '') ? mappings.url : D3FEND_MAP, mappings?.sha256 || 'missing'), match(mitreRequests, D3FEND, ontology?.sha256 || 'missing')]);
 
   const disaTransaction = receipts.get('fetch-disa-library:fetch-disa-library');
   if (disaTransaction && hasDisaNativeAcceptance(disa, disaTransaction.receipt,

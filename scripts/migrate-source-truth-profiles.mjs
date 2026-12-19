@@ -33,7 +33,10 @@ const atlasGeneratedDescriptions = new Set([
   "device cybersecurity capabilities published for iot devices.",
   "supporting capabilities published for iot device manufacturers.",
 ]);
+// The two Dec19 boundary observations are scoped to issue551 comment7861563060, not the whole-profile review.
 const sourceBackedAccessNotes = new Map([
+  ["portal-cis-workbench", { note: "A CIS account and sign-in are required.", observedAt: "2026-12-19" }],
+  ["portal-dod-policy-guidance", { note: "Authorized DoD access and CAC sign-in are required.", observedAt: "2026-12-19" }],
   ["service-censys", "Some searches are public; expanded query, API, and export capabilities require an account or paid plan."],
   ["commercial-cis-benchmarks-free", "Free PDF downloads require a no-cost CIS account; paid membership formats and tools are outside this card."],
   ["community-crowdstrike", "Community access requires authentication and may depend on a CrowdStrike customer relationship."],
@@ -149,15 +152,15 @@ function migrateResources() {
           productRecordId ? "publisher_product_record" : "canonical_url",
           productRecordId || resource.canonicalUrl,
         ));
-    const accessBoundaryNote = sourceBackedAccessNotes.get(resource.id);
+    const accessBoundary = sourceBackedAccessNotes.get(resource.id);
+    const accessBoundaryNote = typeof accessBoundary === "string" ? accessBoundary : accessBoundary?.note;
     const accessEvidenceId = `resource:${resource.id}:access-boundary`;
     if (accessBoundaryNote) {
-      dataset.evidenceCatalog.push(evidenceLocator(
-        resource,
-        accessEvidenceId,
-        productRecordId ? "publisher_product_record" : "publisher_access_boundary",
-        productRecordId || sourceUrl,
-      ));
+      dataset.evidenceCatalog.push({
+        ...evidenceLocator(resource, accessEvidenceId,
+          productRecordId ? "publisher_product_record" : "publisher_access_boundary", productRecordId || sourceUrl),
+        ...(accessBoundary?.observedAt ? { retrievedAt: accessBoundary.observedAt } : {}),
+      });
     }
     const historical = resource.resourceLane === "legacy"
       || ["archived", "deprecated", "retired", "sunset", "superseded"].includes(declaredMaintenanceStatus);
@@ -264,7 +267,7 @@ function migrateResources() {
     ];
   }
   dataset.evidenceCatalog.sort((left, right) => left.id.localeCompare(right.id));
-  writeJsonAtomically(resourcePath, dataset);
+  writeJsonAtomically(resourcePath, dataset, { recordArrays: ["collections", "resources", "evidenceCatalog"] });
 }
 
 function migrateSourceRegistry() {

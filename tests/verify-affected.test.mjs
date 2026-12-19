@@ -236,3 +236,37 @@ test('repository EOL policy uses automation and executable hygiene contracts', (
   assert.equal(plan.blocked, false);
   assert.ok(plan.steps.some((step) => step.id === 'eol-contracts'));
 });
+
+
+test('canonical producer edits get the exact cheap repeat-stability check without a corpus command', () => {
+  const paths = ['scripts/build-fedramp-2026-catalog.mjs', 'scripts/migrate-source-truth-profiles.mjs', 'data/fedramp-2026-catalog.json', 'data/commons-resource-dataset.json'];
+  const plan = createVerificationPlan(paths, classifyChangedPaths(paths));
+  assert.equal(plan.blocked, false);
+  const unknown = [...paths, 'data/unmapped-publisher-input.json'];
+  assert.equal(createVerificationPlan(unknown, classifyChangedPaths(unknown)).blocked, true);
+  const check = plan.steps.find(step => step.id === 'canonical-normalizers');
+  assert.ok(check);
+  assert.deepEqual(check.command, ['node', 'tools/run-local-validation.mjs', '--canonical-normalizers']);
+  assert.equal(check.workers, 1);
+  assert.ok(check.budgetSeconds <= 60);
+  assert.ok(!check.command.some(value => /build:data|generate:data/.test(value)));
+});
+
+
+test('native record title changes use their existing model and record browser checks', () => {
+  for (const paths of [
+    ['src/ui/lib/recordTitle.ts'],
+    ['src/ui/lib/recordTitle.ts', 'tests/graph/recordTitle.test.ts'],
+  ]) {
+    const plan = createVerificationPlan(paths, classifyChangedPaths(paths));
+    assert.equal(plan.blocked, false);
+    const browser = plan.steps.find(step => step.id === 'record-page-browser');
+    assert.deepEqual(browser.command, ['npm', 'run', 'test:e2e:run', '--', 'tests/e2e/record-acceptance-actions.spec.mjs']);
+    if (paths.length > 1) {
+      assert.deepEqual(plan.steps.find(step => step.id === 'changed-graph-tests').command,
+        ['npm', 'run', 'test:affected:graph', '--', 'tests/graph/recordTitle.test.ts']);
+    }
+  }
+  const unknown = ['src/ui/lib/UnmappedIdentity.ts'];
+  assert.equal(createVerificationPlan(unknown, classifyChangedPaths(unknown)).blocked, true);
+});

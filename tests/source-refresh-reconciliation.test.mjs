@@ -157,7 +157,7 @@ test('actual Microsoft, NIST PDF, IoT workbook and mobile retrievals reach their
 test('a partially retained MITRE mapping cannot borrow the successful ontology check', () => {
   const fixture = checkFixture(['mitre-d3fend-mappings', 'mitre-d3fend-ontology']);
   const ontology = 'https://d3fend.mitre.org/ontologies/d3fend.json';
-  const mappings = 'https://d3fend.mitre.org/api/ontology/inference/d3fend-full-mappings.json';
+  const mappings = 'https://d3fend.mitre.org/ontologies/d3fend/1.6.0/d3fend-full-mappings.json';
   fixture.hydration.results = [
     { id: 'artifact-mitre-d3fend-ontology', sha256: checkSha, url: ontology },
     { id: 'artifact-mitre-d3fend-mappings', sha256: checkSha, url: mappings },

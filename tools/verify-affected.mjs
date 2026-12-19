@@ -5,6 +5,7 @@ import process from 'node:process';
 import { pathToFileURL } from 'node:url';
 
 import { classifyNameStatus } from './classify-change-scope.mjs';
+import { isHostedRunner, isHostedRunnerContainer } from './validation-location.mjs';
 import { reviewSelection } from './ui-review-routes.mjs';
 
 const AUTOMATION_TESTS = new Set([
@@ -82,7 +83,13 @@ function addStep(steps, step) {
   if (!steps.some((candidate) => candidate.id === step.id)) steps.push(step);
 }
 
-export function createVerificationPlan(paths, changeMap) {
+const CANONICAL_PROJECTION_OWNERS = new Set([
+  'scripts/build-fedramp-2026-catalog.mjs', 'scripts/migrate-source-truth-profiles.mjs',
+  'scripts/lib/write-json-atomically.mjs', 'data/fedramp-2026-rules.json', 'data/fedramp-2026-catalog.json',
+  'data/commons-resource-dataset.json', 'tests/canonical-normalizers.test.mjs',
+]);
+
+function baseVerificationPlan(paths, changeMap) {
   const steps = [];
   const pipelinePaths = new Set([
     'tools/collect-production-lighthouse.mjs', 'tools/lighthouse-metrics.mjs',
@@ -253,8 +260,11 @@ export function createVerificationPlan(paths, changeMap) {
   // The record acceptance gate (issue #279): registry, labels, dispositions and
   // the generator. Deterministic contract tests need no publisher requests.
   const recordAcceptanceChanged = paths.some((path) => RECORD_ACCEPTANCE_PATHS.has(path));
-  const mappedData = stigObservationChanged || incrementalDataChanged || sourceRefreshChanged || operatorEcosystemChanged || phase4DataChanged || recordAcceptanceChanged;
-  const mappedRuntime = changeMap.dependenciesChanged || sourceTrustChanged || compareWorkbenchChanged || boundedWorkbenchesChanged || phase4SurfacesChanged || publicShellChanged || mappedData || eolPolicyChanged || e2ePaths.length > 0;
+  const recordPageChanged = paths.some((path) => RECORD_PAGE_PATHS.has(path));
+  const canonicalProjectionMapped = paths.some(path => CANONICAL_PROJECTION_OWNERS.has(path))
+    && paths.filter(path => /^(?:data|maps)\//.test(path)).every(path => ['data/fedramp-2026-catalog.json', 'data/commons-resource-dataset.json'].includes(path));
+  const mappedData = canonicalProjectionMapped || stigObservationChanged || incrementalDataChanged || sourceRefreshChanged || operatorEcosystemChanged || phase4DataChanged || recordAcceptanceChanged;
+  const mappedRuntime = changeMap.dependenciesChanged || sourceTrustChanged || compareWorkbenchChanged || boundedWorkbenchesChanged || phase4SurfacesChanged || publicShellChanged || mappedData || recordPageChanged || eolPolicyChanged || e2ePaths.length > 0;
 
   if (changeMap.evidenceOnly) {
     addStep(steps, {
@@ -486,7 +496,7 @@ export function createVerificationPlan(paths, changeMap) {
       expectedTests: 20, workers: 2, budgetSeconds: 60,
     });
   }
-  if (paths.some((path) => RECORD_PAGE_PATHS.has(path))) {
+  if (recordPageChanged) {
     addStep(steps, {
       id: 'record-page-browser',
       command: ['npm', 'run', 'test:e2e:run', '--', 'tests/e2e/record-acceptance-actions.spec.mjs'],
@@ -548,6 +558,16 @@ export function createVerificationPlan(paths, changeMap) {
   };
 }
 
+export function createVerificationPlan(paths, changeMap) {
+  const plan = baseVerificationPlan(paths, changeMap);
+  if (paths.some(path => CANONICAL_PROJECTION_OWNERS.has(path))) {
+    plan.steps.unshift({ id: 'canonical-normalizers', command: ['node', 'tools/run-local-validation.mjs', '--canonical-normalizers'], expectedTests: 2, workers: 1, budgetSeconds: 60 });
+    plan.totalExpectedTests += 2;
+    plan.totalBudgetSeconds += 60;
+  }
+  return plan;
+}
+
 function argumentValue(name) {
   const index = process.argv.indexOf(name);
   return index === -1 ? '' : process.argv[index + 1] ?? '';
@@ -581,7 +601,7 @@ function runStep(step) {
   if (result.status !== 0) throw new Error(`${step.id} failed with exit ${result.status}`);
 }
 
-function runCli() {
+async function runCli() {
   let base;
   try {
     base = resolveBase();
@@ -615,8 +635,13 @@ function runCli() {
     process.exitCode = 2;
     return;
   }
+  if(process.argv.includes('--local') || (process.argv.includes('--run') && !isHostedRunner() && !isHostedRunnerContainer())) {
+    const {runBoundedLocalProof}=await import('./run-local-validation.mjs');
+    await runBoundedLocalProof(plan);
+    return;
+  }
   if (!process.argv.includes('--run')) return;
   for (const step of plan.steps) runStep(step);
 }
 
-if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) runCli();
+if (import.meta.url === pathToFileURL(process.argv[1] ?? '').href) runCli().catch(error=>{console.error(error.message);process.exitCode=1;});

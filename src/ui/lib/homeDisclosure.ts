@@ -58,12 +58,21 @@ export function nextNavigationKey(): number {
   return lastNavigationKey;
 }
 
+let activatedNavigationOrigin: HTMLAnchorElement | null = null;
+
+/** Mouse activation does not necessarily focus links in WebKit. */
+export function rememberActivatedNavigationOrigin(origin: HTMLAnchorElement): void {
+  activatedNavigationOrigin = origin;
+  queueMicrotask(() => { if (activatedNavigationOrigin === origin) activatedNavigationOrigin = null; });
+}
+
 export function saveScrollPosition(): void {
   const key = getNavigationKey();
   activeEntryKey = key;
   routeScrollPositions.set(key, window.scrollY);
   persistEntryScrollPosition();
-  const active = document.activeElement;
+  const active = activatedNavigationOrigin?.isConnected ? activatedNavigationOrigin : document.activeElement;
+  activatedNavigationOrigin = null;
   if (active instanceof HTMLElement && active.matches("[data-route-return-focus][id]")) {
     routeReturnFocusTargets.set(key, { id: active.id });
   } else if (active instanceof HTMLAnchorElement && active.hasAttribute("href")) {

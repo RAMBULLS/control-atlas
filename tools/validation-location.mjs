@@ -55,6 +55,10 @@ export function isHostedRunnerContainer(env = process.env, options = {}) {
 export function requireValidationLocation(options = {}) {
   const env = options.env ?? process.env;
   if (isHostedRunner(env, options)) return { location: 'github-hosted' };
+  // This one entrypoint prints a plan or uses the bounded runner; it cannot admit heavy npm tasks.
+  if (env.npm_lifecycle_event === 'preverify:affected') return { location: 'local-affected-plan' };
+  // This existing server binds localhost and serves dist/site only, without building.
+  if (env.npm_lifecycle_event === 'preserve:static') return { location: 'local-loopback-preview' };
   // A pointer to a scoped, current preflight receipt is not an approval flag.
   // The operator must already hold the explicit user authorization named in it.
   if (env.ATLAS_LOCAL_PREFLIGHT) {

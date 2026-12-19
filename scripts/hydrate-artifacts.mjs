@@ -101,7 +101,7 @@ export const BASE_RESOLUTIONS = Object.freeze([
   // /api/technique/all.json versus /ontologies/d3fend.json -- so the registry
   // and the execution manifest recorded checksums of genuinely different bytes
   // and verify-manifests rejected all three. One artifact, one hydrator.
-  { id: 'artifact-disa-cci-list', url: 'https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_CCI_List.zip', format: 'oscal_xml', parser: 'cci-xml', parser_version: '1.0.0', count: 'cci' },
+  { id: 'artifact-disa-cci-list', url: 'https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/CCI_List.zip', format: 'oscal_xml', parser: 'cci-xml', parser_version: '1.0.0', count: 'cci' },
   // NIST OSCAL catalog family (pinned v1.5.0). These target the graph-cited
   // artifact ids (artifact-<catalogId>) so node/edge provenance resolves to
   // real evidence; the fabricated `-oscal`/`-oscal-mappings` twins are removed.

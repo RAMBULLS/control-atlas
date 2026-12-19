@@ -5,6 +5,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
+import { fetchJson } from '../scripts/fetch-mitre-data.mjs';
 import { createStrictConditionalFetch } from '../scripts/lib/strict-conditional-fetch.mjs';
 import { observePublisherResponse, resetSourceCheckReceipt, sourceCheckReceiptPath } from '../scripts/lib/source-check-receipts.mjs';
 
@@ -411,4 +412,21 @@ test('DISA guest deadline covers a stalled body, not only response headers', asy
   } });
   const rejected = assert.rejects(stalled, /deadline exceeded/);
   await started; t.mock.timers.tick(20_001); await rejected;
+});
+
+
+test('bounded MITRE JSON consumption records complete streaming and arrayBuffer receipts only after parse', async t => {
+  const fixture = receiptFixture(t);
+  const options = { path: fixture.path, url: 'https://d3fend.mitre.org/api/version.json' };
+  for (const streaming of [true, false]) {
+    const bytes = Buffer.from('{"ontology_version":"1.6.0"}');
+    const raw = streaming ? new Response(bytes) : { ok: true, status: 200, headers: new Headers(), arrayBuffer: async () => bytes };
+    const response = await observePublisherResponse(raw, options);
+    assert.equal((await fetchJson(options.url, async () => response)).payload.ontology_version, '1.6.0');
+  }
+  assert.equal(fixture.read().length, 2);
+  assert.equal(fixture.read()[0].sha256, fixture.read()[1].sha256);
+  assert.equal(fixture.read()[0].byte_length, Buffer.byteLength('{"ontology_version":"1.6.0"}'));
+  await assert.rejects(fetchJson(options.url, async () => observePublisherResponse(new Response('invalid JSON'), options)), SyntaxError);
+  assert.equal(fixture.read().length, 2);
 });

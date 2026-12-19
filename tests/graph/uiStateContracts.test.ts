@@ -78,6 +78,7 @@ test("Atlas return restores its saved inspector scrollport without moving the do
     getClientRects() { return [{}]; }
   }
   class Anchor extends Element {
+    isConnected = true;
     hasAttribute(name: string) { return name === "href"; }
     getAttribute() { return "#/compare?intent=baseline"; }
     getBoundingClientRect() { const top = 201 + 1000 - inspector.scrollTop; return { top, bottom: top + 44 }; }
@@ -100,6 +101,17 @@ test("Atlas return restores its saved inspector scrollport without moving the do
     routeRestoration.key = null;
     routeRestoration.interrupted = false;
     saveScrollPosition();
+    assert.equal(routeReturnFocusTargets.get(key)?.inspectorScrollTop, 900);
+    // WebKit pointer clicks need not focus the activated native link.
+    doc.activeElement = null;
+    let navigations = 0, prevented = false;
+    const link = AppLink({ view: "matrix", onNavigate: () => { navigations += 1; saveScrollPosition(); } });
+    link.props.onClick({ currentTarget: anchor, button: 0, defaultPrevented: false,
+      altKey: false, ctrlKey: false, metaKey: false, shiftKey: false,
+      preventDefault: () => { prevented = true; } });
+    assert.equal(navigations, 1);
+    assert.equal(prevented, true);
+    assert.equal(routeReturnFocusTargets.get(key)?.href, "#/compare?intent=baseline");
     assert.equal(routeReturnFocusTargets.get(key)?.inspectorScrollTop, 900);
     inspector.scrollTop = 0;
     doc.activeElement = null;

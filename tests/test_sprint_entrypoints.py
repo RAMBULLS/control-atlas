@@ -649,3 +649,60 @@ class RestoredHomeCoverIntegration(unittest.TestCase):
         self.assertIn('.signal-cover--exiting', styles)
         self.assertIn('@media (prefers-reduced-motion: reduce)', styles)
         self.assertIn('animation: none !important;', styles)
+
+
+    def test_static_navigation_preserves_the_activated_anchor_before_synchronous_save(self):
+        bootstrap = source("src/main.tsx")
+        for start, end in [("async function connectStaticHome(", "function connectStaticHeader("), ("function connectStaticHeader(", "function onStaticSearchShortcut(")]:
+            self.assertIn(start, bootstrap)
+            block = bootstrap[bootstrap.index(start):]
+            if end in block:
+                block = block[:block.index(end)]
+            self.assertIn("isPlainPrimaryNavigation(event)", block)
+            self.assertIn("control instanceof HTMLAnchorElement", block)
+            self.assertLess(block.index("rememberActivatedNavigationOrigin(control)"), block.index("navigateFromStaticHome(target)"))
+        origin = source("src/ui/lib/homeDisclosure.ts")
+        self.assertIn("activatedNavigationOrigin?.isConnected", origin)
+        self.assertIn("activatedNavigationOrigin = null", origin)
+        self.assertNotIn("origin.focus(", origin)
+
+    def test_resource_producer_keeps_verified_canonical_moves_on_rebuild(self):
+        producer = source("scripts/apply-commons-operator-ecosystem.mjs")
+        self.assertIn("https://community.f5.com/c/forums/12", producer)
+        self.assertIn("https://gtfobins.org/", producer)
+        self.assertIn("https://securityonionsolutions.com/", producer)
+        self.assertNotIn("https://gtfobins.github.io/", producer)
+        self.assertNotIn("https://securityonion.net/", producer)
+
+    def test_local_incremental_config_loader_does_not_write_into_shared_dependencies(self):
+        builder = source("tools/build-static-site.mjs")
+        self.assertIn('process.env.ATLAS_LOCAL_PREFLIGHT ? ["--configLoader", "runner"] : []', builder)
+        self.assertIn('join(ROOT, "node_modules/vite/bin/vite.js"), "build"', builder)
+        self.assertIn("verifyPublishedSite(DIST)", builder)
+        self.assertIn("compactPublishedJson(DIST)", builder)
+
+
+    def test_resource_identity_manifests_preserve_verified_destinations_and_native_serialization(self):
+        for path in ["data/commons-resource-dataset.json", "data/commons-candidate-manifest.json", "data/curated/commons-operator-ecosystem-master.json", "data/resource-ecosystem-disposition.json"]:
+            document = json.loads(source(path))
+            serialized = json.dumps(document)
+            self.assertIn("https://gtfobins.org/", serialized)
+            self.assertNotIn("https://gtfobins.github.io/", serialized)
+        for path in ["scripts/apply-commons-operator-ecosystem.mjs", "scripts/enrich-commons-resources.mjs", "scripts/migrate-source-truth-profiles.mjs"]:
+            self.assertIn('recordArrays: ["collections", "resources", "evidenceCatalog"]', source(path))
+
+
+    def test_canonical_projection_failure_is_wired_into_the_running_ci_contract(self):
+        scripts = json.loads(source("package.json"))["scripts"]
+        self.assertIn("tests/canonical-normalizers.test.mjs", scripts["test:ci-contracts"])
+        self.assertIn("tests/validation-location.test.mjs", scripts["test:ci-contracts"])
+        self.assertIn("tests/verify-affected.test.mjs", scripts["test:ci-contracts"])
+
+    def test_retained_fedramp_projection_uses_the_same_publisher_edition_and_bytes(self):
+        catalog = json.loads(source("data/fedramp-2026-catalog.json"))
+        raw = json.loads(source("data/fedramp-2026-rules.json"))
+        self.assertEqual(catalog["source_version"], raw["info"]["version"])
+        self.assertEqual(catalog["snapshot_date"], raw["info"]["last_updated"])
+        self.assertEqual(catalog["record_count"], len(catalog["records"]))
+        self.assertEqual(len({record["id"] for record in catalog["records"]}), catalog["record_count"])
+        self.assertTrue(any(record.get("metadata", {}).get("class_variants") for record in catalog["records"]))

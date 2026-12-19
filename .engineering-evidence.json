@@ -3,9 +3,9 @@
   "regression": [
     {
       "path": "package.json",
-      "content_sha256": "9e000f4aaf07bf1798e4f997ae2a342c86e43f74139ac21332a0d850ae1237a1",
+      "content_sha256": "304d1e0d143930609bab534b22881df32f5dde0ed0b457b39ba1bd47659164ad",
       "cases": [
-        "tests/test_sprint_entrypoints.py::test_running_suites_include_actual_rendering_and_source_contracts"
+        "tests/test_sprint_entrypoints.py::test_canonical_projection_failure_is_wired_into_the_running_ci_contract"
       ]
     },
     {
@@ -128,9 +128,9 @@
     },
     {
       "path": "src/main.tsx",
-      "content_sha256": "c6a219f7bb6bad3e422229432b480b541e0b475751a67129043a4a918b16ba60",
+      "content_sha256": "f7523963391bff1ecc56d21eb5b2355e85587d4f75668eaf76130ed3f08858db",
       "cases": [
-        "tests/test_sprint_entrypoints.py::test_cold_and_hydrated_home_share_the_original_cover_and_cleanup"
+        "tests/test_sprint_entrypoints.py::test_static_navigation_preserves_the_activated_anchor_before_synchronous_save"
       ]
     },
     {
@@ -394,7 +394,7 @@
     },
     {
       "path": ".github/external-methods.json",
-      "content_sha256": "23ba289d803e940e23c391c6ceb7b70fb7e8bbb7c4e27104bbe9af92f0d1921c",
+      "content_sha256": "f36d35dc00e63cbd7a7cbaa9a7ce5473f0a55b8c9b24472389eb0e46411b3859",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_integration_methods_bind_the_actual_artifact_and_native_route_checks"
       ]
@@ -415,7 +415,7 @@
     },
     {
       "path": "src/ui/lib/homeDisclosure.ts",
-      "content_sha256": "27b76588d49d5047ca23c6c488a26dc7ffb21a5147e3e2e2ffa20f6bc1f1c398",
+      "content_sha256": "5c1758fe7c88d55031b03d81d612bb4c4081e446f3ae2fa54520f13f02c42ec0",
       "cases": [
         "tests/graph/uiStateContracts.test.ts::Atlas return restores its saved inspector scrollport without moving the document to reveal clipped links"
       ]
@@ -499,9 +499,9 @@
     },
     {
       "path": "data/resource-ecosystem-disposition.json",
-      "content_sha256": "8e08a16bc764f688ce547ed26307db7afa12a2cb22637556835cfec2973aa0c3",
+      "content_sha256": "355e5df6c3f70d3096ed1622065322e56af1ffbb6e2d87db5046ebaa3a930b06",
       "cases": [
-        "tests/test_sprint_entrypoints.py::test_reference_dispositions_preserve_the_unadmitted_statute_boundary"
+        "tests/test_sprint_entrypoints.py::test_resource_identity_manifests_preserve_verified_destinations_and_native_serialization"
       ]
     },
     {
@@ -576,9 +576,9 @@
     },
     {
       "path": "tools/build-static-site.mjs",
-      "content_sha256": "5c5e66b7d7e001c4e760c99f7476dcc0165e25e9a82dcec05d8f4dccb0b9d0f0",
+      "content_sha256": "4cb550a28084ceb11bc2de0fc2f627388422b65e862afde94df74966eb6d8b12",
       "cases": [
-        "tests/test_sprint_entrypoints.py::test_reused_site_artifacts_deliver_the_current_small_projections"
+        "tests/test_sprint_entrypoints.py::test_local_incremental_config_loader_does_not_write_into_shared_dependencies"
       ]
     },
     {
@@ -651,6 +651,173 @@
       "cases": [
         "tests/test_sprint_entrypoints.py::test_restored_cover_styles_keep_original_geometry_and_reduced_motion"
       ]
+    },
+    {
+      "path": "scripts/apply-commons-operator-ecosystem.mjs",
+      "content_sha256": "efda492582351553e3fcbce2f3fa4af1d1e3bf37c26fcbfb946c4677ff9791a8",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_resource_producer_keeps_verified_canonical_moves_on_rebuild"
+      ]
+    },
+    {
+      "path": "scripts/build-fedramp-2026-catalog.mjs",
+      "content_sha256": "48e116610ae85fd5e5986e66ca43f235929a97c904a2d4f423b14a8014bdf98a",
+      "cases": [
+        "tests/fedramp-transition.test.mjs::CR26.v33 preserves exact class statements, force and nested discussions",
+        "tests/fedramp-transition.test.mjs::class overrides replace whole fields, inherit only omitted fields and retain explicit false or empty values"
+      ]
+    },
+    {
+      "path": "scripts/check-commons-health.mjs",
+      "content_sha256": "23b8319b7dab5311d59422fcea57db058c45d74f95ff650102f9206213de9eea",
+      "cases": [
+        "tests/source-url-policy.test.mjs::policy-denied unknown availability remains non-success and is separate from transport and HTTP failures"
+      ]
+    },
+    {
+      "path": "scripts/fetch-ccis.mjs",
+      "content_sha256": "8f3e2a2a1f8fe0b25b939a362517bd6c499133d4ea92019bbe16a584b574ba43",
+      "cases": [
+        "tests/publisher-inventory-integration.test.mjs::CCI producer and hydration use the current exact DISA File-1853 URL"
+      ]
+    },
+    {
+      "path": "scripts/fetch-fedramp-2026-rules.mjs",
+      "content_sha256": "01d5d2fc599ecb1cf322b53d21899d6e47c1495d98dcc2a6276456e136b8162c",
+      "cases": [
+        "tests/fedramp-transition.test.mjs::CR26.v33 stays held until all five removed retained destinations have historical dispositions"
+      ]
+    },
+    {
+      "path": "scripts/fetch-mitre-data.mjs",
+      "content_sha256": "13ed2f63f0e2dc6c57186d1b4b2cab04c6ed93a260cf696adbdf1b8bcdb894b6",
+      "cases": [
+        "tests/publisher-inventory-integration.test.mjs::D3FEND mapping admission preserves raw byte evidence and rejects zero resolved relationships",
+        "tests/strict-conditional-fetch.test.mjs::bounded MITRE JSON consumption records complete streaming and arrayBuffer receipts only after parse"
+      ]
+    },
+    {
+      "path": "scripts/hydrate-artifacts.mjs",
+      "content_sha256": "0445e51cd5fc9186051f95c88cc8912aeea03b8cc2790ffa90346aa0a598d788",
+      "cases": [
+        "tests/publisher-inventory-integration.test.mjs::CCI producer and hydration use the current exact DISA File-1853 URL"
+      ]
+    },
+    {
+      "path": "scripts/lib/source-check-receipts.mjs",
+      "content_sha256": "9fcc88f502a375b08d892e314e116c8f546e0fa26764c9aefd0c53aafa7516c3",
+      "cases": [
+        "tests/strict-conditional-fetch.test.mjs::bounded MITRE JSON consumption records complete streaming and arrayBuffer receipts only after parse",
+        "tests/source-refresh-reconciliation.test.mjs::a partially retained MITRE mapping cannot borrow the successful ontology check"
+      ]
+    },
+    {
+      "path": "scripts/lib/source-url-policy.mjs",
+      "content_sha256": "3663d3f8f734568c19de020a6641d6b39955f7e1234d69069d4dd31bd755854c",
+      "cases": [
+        "tests/source-url-policy.test.mjs::Commons health reports denied destinations as unreachable without opening a connection"
+      ]
+    },
+    {
+      "path": "src/ui/components/AppLink.tsx",
+      "content_sha256": "3de1d31a772dfcc4f441044dbfe7ac7767bee627c00fceb126d7dc01fd166edf",
+      "cases": [
+        "tests/graph/uiStateContracts.test.ts::fresh and cached family terms render the actual exact catalog route without a free-text query",
+        "tests/graph/uiStateContracts.test.ts::Atlas return restores its saved inspector scrollport without moving the document to reveal clipped links"
+      ]
+    },
+    {
+      "path": "src/ui/lib/recordTitle.ts",
+      "content_sha256": "91028d410222f54ef31d40d17b27fb92d85baf9bcce210be838d8cba84f01c60",
+      "cases": [
+        "tests/graph/recordTitle.test.ts::native AC-2 names distinguish actual control and assessment publication without changing visible identity",
+        "tests/graph/recordTitle.test.ts::unambiguous native STIG and technique names retain their established accessible identity"
+      ]
+    },
+    {
+      "path": "tools/run-local-validation.mjs",
+      "content_sha256": "061b1a374d4a302b755d933ae7ad055e5ed5a21033f6f6d4eb8df9d26558ba3e",
+      "cases": [
+        "tests/canonical-normalizers.test.mjs::the two exact canonical producers are repeat-stable without changing the checkout",
+        "tests/canonical-normalizers.test.mjs::stale class projection and Resource evidence fail before corpus generation and never write the checkout",
+        "tests/validation-location.test.mjs::incremental local proof monitors only producer-owned outputs and rejects escaping temporary paths",
+        "tests/validation-location.test.mjs::rendered local expansion requires exact existing specs and a bounded grep",
+        "tests/validation-location.test.mjs::affected fingerprints bind intentional absence and reject paths outside the checkout"
+      ]
+    },
+    {
+      "path": "tools/validation-location.mjs",
+      "content_sha256": "e7f99b87a46e5bfc574ebc3c0af395d7003e31ffad21b55bbff9a6c8f2dd722b",
+      "cases": [
+        "tests/validation-location.test.mjs::affected local plan is supported without authorizing other heavy lifecycle tasks",
+        "tests/validation-location.test.mjs::the existing static loopback server is local without admitting dev compilation or builds"
+      ]
+    },
+    {
+      "path": "tools/verify-affected.mjs",
+      "content_sha256": "d93bf416785c3e6898a7a8d5f2bcb989126abf6656e17a069051fb85073e2651",
+      "cases": [
+        "tests/verify-affected.test.mjs::native record title changes use their existing model and record browser checks",
+        "tests/verify-affected.test.mjs::canonical producer edits get the exact cheap repeat-stability check without a corpus command",
+        "tests/verify-affected.test.mjs::automation-only changes stay on the automation contract path"
+      ]
+    },
+    {
+      "path": "tools/wait-for-checks.mjs",
+      "content_sha256": "94360f2e1994f0c11ed6e6b8ce5b7dba30069ef177d550e76cfe76e93dc42a2a",
+      "cases": [
+        "tests/wait-for-checks.test.mjs::recorded successful PR and standard runs selected identical gates and tested the same tree",
+        "tests/wait-for-checks.test.mjs::PR reuse requires exact current base, tested merge and identical branch tree"
+      ]
+    },
+    {
+      "path": "data/commons-candidate-manifest.json",
+      "content_sha256": "8b31ccf28eac04bbfb1c96376b3eda8368994881e02ab894efb62e9691e8af15",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_resource_identity_manifests_preserve_verified_destinations_and_native_serialization"
+      ]
+    },
+    {
+      "path": "data/commons-resource-dataset.json",
+      "content_sha256": "2024696a271b9aba5a6927edce702645153a3c39c35c05074c0982525777adb0",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_resource_identity_manifests_preserve_verified_destinations_and_native_serialization"
+      ]
+    },
+    {
+      "path": "data/curated/commons-operator-ecosystem-master.json",
+      "content_sha256": "99b9f30f8d505d9304f72310818956727900a49cb60af899a5e9fa7001b49635",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_resource_identity_manifests_preserve_verified_destinations_and_native_serialization"
+      ]
+    },
+    {
+      "path": "scripts/enrich-commons-resources.mjs",
+      "content_sha256": "0d83d849e65194773e68070a5841c37c3f167b3401307484b87d78630e37efad",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_resource_identity_manifests_preserve_verified_destinations_and_native_serialization"
+      ]
+    },
+    {
+      "path": "scripts/lib/write-json-atomically.mjs",
+      "content_sha256": "bebd25aa88265d169eb932391a93d09cdd385a8ebe3acf9cb7280c6eceb953b2",
+      "cases": [
+        "tests/write-json-atomically.test.mjs::generated Resources serialize one record per line with identical parsed values and unchanged metadata"
+      ]
+    },
+    {
+      "path": "scripts/migrate-source-truth-profiles.mjs",
+      "content_sha256": "3d73d1d9d3fbf5793035ef1011984c5e948ceb8e86d22f38c5b8468f3ce1b701",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_resource_identity_manifests_preserve_verified_destinations_and_native_serialization"
+      ]
+    },
+    {
+      "path": "data/fedramp-2026-catalog.json",
+      "content_sha256": "67b23d07885602d85531b2eb7a5f0320b9df611c2b590f8ee2debee3c7e61721",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_retained_fedramp_projection_uses_the_same_publisher_edition_and_bytes"
+      ]
     }
   ],
   "integrations": [
@@ -678,24 +845,24 @@
     },
     {
       "path": "package.json",
-      "content_sha256": "9e000f4aaf07bf1798e4f997ae2a342c86e43f74139ac21332a0d850ae1237a1",
+      "content_sha256": "304d1e0d143930609bab534b22881df32f5dde0ed0b457b39ba1bd47659164ad",
       "comparison": {
         "direct_read": {
           "status": "ok",
-          "summary": "Read the current repository inputs and the existing route/producer contract for package.json. The chosen mechanism uses the same admitted local data and native route APIs. This is source inspection, not a claim that candidate runtime verification passed."
+          "summary": "Reviewed the actual existing producer, route or validator and verified its task-scoped source inputs."
         },
         "direct_call": {
-          "status": "not_run",
-          "summary": "The named component, source and browser cases are wired into the existing GitHub-hosted checks; candidate execution is pending."
+          "status": "ok",
+          "summary": "Focused installed local regression cases executed. Source admission itself remains held until the normal post-merge transaction."
         },
         "ui": {
           "status": "not_run",
-          "summary": "The candidate built-in browser walkthrough follows its hosted build. Prior production or prototype screenshots are not proof of this candidate."
+          "summary": "This change uses local source and validator fixtures; no new external interface or source-refresh admission is claimed."
         }
       },
       "choice": {
         "method": "direct_read",
-        "reason": "Reuse the existing pipeline and route mechanism. No new external service, ingestion job, data authority or permission is introduced."
+        "reason": "Reuse the existing authoritative data, native navigation and validation mechanism. No new feed, service, permission or pipeline."
       }
     },
     {
@@ -810,24 +977,24 @@
     },
     {
       "path": "data/resource-ecosystem-disposition.json",
-      "content_sha256": "8e08a16bc764f688ce547ed26307db7afa12a2cb22637556835cfec2973aa0c3",
+      "content_sha256": "355e5df6c3f70d3096ed1622065322e56af1ffbb6e2d87db5046ebaa3a930b06",
       "comparison": {
         "direct_read": {
           "status": "ok",
-          "summary": "Read the current repository inputs and the existing route/producer contract for data/resource-ecosystem-disposition.json. The chosen mechanism uses the same admitted local data and native route APIs. This is source inspection, not a claim that candidate runtime verification passed."
+          "summary": "Reviewed the actual existing producer, route or validator and verified its task-scoped source inputs."
         },
         "direct_call": {
-          "status": "not_run",
-          "summary": "The named component, source and browser cases are wired into the existing GitHub-hosted checks; candidate execution is pending."
+          "status": "ok",
+          "summary": "Focused installed local regression cases executed. Source admission itself remains held until the normal post-merge transaction."
         },
         "ui": {
           "status": "not_run",
-          "summary": "The candidate built-in browser walkthrough follows its hosted build. Prior production or prototype screenshots are not proof of this candidate."
+          "summary": "This change uses local source and validator fixtures; no new external interface or source-refresh admission is claimed."
         }
       },
       "choice": {
         "method": "direct_read",
-        "reason": "Reuse the existing pipeline and route mechanism. No new external service, ingestion job, data authority or permission is introduced."
+        "reason": "Reuse the existing authoritative data, native navigation and validation mechanism. No new feed, service, permission or pipeline."
       }
     },
     {
@@ -850,6 +1017,556 @@
       "choice": {
         "method": "direct_read",
         "reason": "Reuse the existing pipeline and route mechanism. No new external service, ingestion job, data authority or permission is introduced."
+      }
+    },
+    {
+      "path": "scripts/apply-commons-operator-ecosystem.mjs",
+      "content_sha256": "efda492582351553e3fcbce2f3fa4af1d1e3bf37c26fcbfb946c4677ff9791a8",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Reviewed the actual existing producer, route or validator and verified its task-scoped source inputs."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused installed local regression cases executed. Source admission itself remains held until the normal post-merge transaction."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "This change uses local source and validator fixtures; no new external interface or source-refresh admission is claimed."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Reuse the existing authoritative data, native navigation and validation mechanism. No new feed, service, permission or pipeline."
+      }
+    },
+    {
+      "path": "scripts/build-fedramp-2026-catalog.mjs",
+      "content_sha256": "48e116610ae85fd5e5986e66ca43f235929a97c904a2d4f423b14a8014bdf98a",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Reviewed the actual existing producer, route or validator and verified its task-scoped source inputs."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused installed local regression cases executed. Source admission itself remains held until the normal post-merge transaction."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "This change uses local source and validator fixtures; no new external interface or source-refresh admission is claimed."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Reuse the existing authoritative data, native navigation and validation mechanism. No new feed, service, permission or pipeline."
+      }
+    },
+    {
+      "path": "scripts/check-commons-health.mjs",
+      "content_sha256": "23b8319b7dab5311d59422fcea57db058c45d74f95ff650102f9206213de9eea",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Reviewed the actual existing producer, route or validator and verified its task-scoped source inputs."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused installed local regression cases executed. Source admission itself remains held until the normal post-merge transaction."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "This change uses local source and validator fixtures; no new external interface or source-refresh admission is claimed."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Reuse the existing authoritative data, native navigation and validation mechanism. No new feed, service, permission or pipeline."
+      }
+    },
+    {
+      "path": "scripts/fetch-ccis.mjs",
+      "content_sha256": "8f3e2a2a1f8fe0b25b939a362517bd6c499133d4ea92019bbe16a584b574ba43",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Reviewed the actual existing producer, route or validator and verified its task-scoped source inputs."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused installed local regression cases executed. Source admission itself remains held until the normal post-merge transaction."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "This change uses local source and validator fixtures; no new external interface or source-refresh admission is claimed."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Reuse the existing authoritative data, native navigation and validation mechanism. No new feed, service, permission or pipeline."
+      }
+    },
+    {
+      "path": "scripts/fetch-fedramp-2026-rules.mjs",
+      "content_sha256": "01d5d2fc599ecb1cf322b53d21899d6e47c1495d98dcc2a6276456e136b8162c",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Reviewed the actual existing producer, route or validator and verified its task-scoped source inputs."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused installed local regression cases executed. Source admission itself remains held until the normal post-merge transaction."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "This change uses local source and validator fixtures; no new external interface or source-refresh admission is claimed."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Reuse the existing authoritative data, native navigation and validation mechanism. No new feed, service, permission or pipeline."
+      }
+    },
+    {
+      "path": "scripts/fetch-mitre-data.mjs",
+      "content_sha256": "13ed2f63f0e2dc6c57186d1b4b2cab04c6ed93a260cf696adbdf1b8bcdb894b6",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Reviewed the actual existing producer, route or validator and verified its task-scoped source inputs."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused installed local regression cases executed. Source admission itself remains held until the normal post-merge transaction."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "This change uses local source and validator fixtures; no new external interface or source-refresh admission is claimed."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Reuse the existing authoritative data, native navigation and validation mechanism. No new feed, service, permission or pipeline."
+      }
+    },
+    {
+      "path": "scripts/hydrate-artifacts.mjs",
+      "content_sha256": "0445e51cd5fc9186051f95c88cc8912aeea03b8cc2790ffa90346aa0a598d788",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Reviewed the actual existing producer, route or validator and verified its task-scoped source inputs."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused installed local regression cases executed. Source admission itself remains held until the normal post-merge transaction."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "This change uses local source and validator fixtures; no new external interface or source-refresh admission is claimed."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Reuse the existing authoritative data, native navigation and validation mechanism. No new feed, service, permission or pipeline."
+      }
+    },
+    {
+      "path": "scripts/lib/source-check-receipts.mjs",
+      "content_sha256": "9fcc88f502a375b08d892e314e116c8f546e0fa26764c9aefd0c53aafa7516c3",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Reviewed the actual existing producer, route or validator and verified its task-scoped source inputs."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused installed local regression cases executed. Source admission itself remains held until the normal post-merge transaction."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "This change uses local source and validator fixtures; no new external interface or source-refresh admission is claimed."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Reuse the existing authoritative data, native navigation and validation mechanism. No new feed, service, permission or pipeline."
+      }
+    },
+    {
+      "path": "scripts/lib/source-url-policy.mjs",
+      "content_sha256": "3663d3f8f734568c19de020a6641d6b39955f7e1234d69069d4dd31bd755854c",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Reviewed the actual existing producer, route or validator and verified its task-scoped source inputs."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused installed local regression cases executed. Source admission itself remains held until the normal post-merge transaction."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "This change uses local source and validator fixtures; no new external interface or source-refresh admission is claimed."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Reuse the existing authoritative data, native navigation and validation mechanism. No new feed, service, permission or pipeline."
+      }
+    },
+    {
+      "path": "src/main.tsx",
+      "content_sha256": "f7523963391bff1ecc56d21eb5b2355e85587d4f75668eaf76130ed3f08858db",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Reviewed the actual existing producer, route or validator and verified its task-scoped source inputs."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused installed local regression cases executed. Source admission itself remains held until the normal post-merge transaction."
+        },
+        "ui": {
+          "status": "ok",
+          "summary": "Actual source-bound prepared site passed the exact WebKit and Firefox cases; HORN independently checked built-in browser surfaces."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Reuse the existing authoritative data, native navigation and validation mechanism. No new feed, service, permission or pipeline."
+      }
+    },
+    {
+      "path": "src/ui/components/AppLink.tsx",
+      "content_sha256": "3de1d31a772dfcc4f441044dbfe7ac7767bee627c00fceb126d7dc01fd166edf",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Reviewed the actual existing producer, route or validator and verified its task-scoped source inputs."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused installed local regression cases executed. Source admission itself remains held until the normal post-merge transaction."
+        },
+        "ui": {
+          "status": "ok",
+          "summary": "Actual source-bound prepared site passed the exact WebKit and Firefox cases; HORN independently checked built-in browser surfaces."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Reuse the existing authoritative data, native navigation and validation mechanism. No new feed, service, permission or pipeline."
+      }
+    },
+    {
+      "path": "src/ui/lib/homeDisclosure.ts",
+      "content_sha256": "5c1758fe7c88d55031b03d81d612bb4c4081e446f3ae2fa54520f13f02c42ec0",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Reviewed the actual existing producer, route or validator and verified its task-scoped source inputs."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused installed local regression cases executed. Source admission itself remains held until the normal post-merge transaction."
+        },
+        "ui": {
+          "status": "ok",
+          "summary": "Actual source-bound prepared site passed the exact WebKit and Firefox cases; HORN independently checked built-in browser surfaces."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Reuse the existing authoritative data, native navigation and validation mechanism. No new feed, service, permission or pipeline."
+      }
+    },
+    {
+      "path": "src/ui/lib/recordTitle.ts",
+      "content_sha256": "91028d410222f54ef31d40d17b27fb92d85baf9bcce210be838d8cba84f01c60",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Reviewed the actual existing producer, route or validator and verified its task-scoped source inputs."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused installed local regression cases executed. Source admission itself remains held until the normal post-merge transaction."
+        },
+        "ui": {
+          "status": "ok",
+          "summary": "The source-bound rebuilt candidate passed exact local Chromium STIG publication/CCI/Viewer acceptance and AC-2 control versus assessment names in Library and global search. Visible record titles are unchanged."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Reuse the existing authoritative data, native navigation and validation mechanism. No new feed, service, permission or pipeline."
+      }
+    },
+    {
+      "path": "tools/build-static-site.mjs",
+      "content_sha256": "4cb550a28084ceb11bc2de0fc2f627388422b65e862afde94df74966eb6d8b12",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Reviewed the actual existing producer, route or validator and verified its task-scoped source inputs."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused installed local regression cases executed. Source admission itself remains held until the normal post-merge transaction."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "This change uses local source and validator fixtures; no new external interface or source-refresh admission is claimed."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Reuse the existing authoritative data, native navigation and validation mechanism. No new feed, service, permission or pipeline."
+      }
+    },
+    {
+      "path": "tools/run-local-validation.mjs",
+      "content_sha256": "061b1a374d4a302b755d933ae7ad055e5ed5a21033f6f6d4eb8df9d26558ba3e",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Reviewed the actual existing producer, route or validator and verified its task-scoped source inputs."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused installed local regression cases executed. Source admission itself remains held until the normal post-merge transaction."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "This change uses local source and validator fixtures; no new external interface or source-refresh admission is claimed."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Reuse the existing authoritative data, native navigation and validation mechanism. No new feed, service, permission or pipeline."
+      }
+    },
+    {
+      "path": "tools/validation-location.mjs",
+      "content_sha256": "e7f99b87a46e5bfc574ebc3c0af395d7003e31ffad21b55bbff9a6c8f2dd722b",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Reviewed the actual existing producer, route or validator and verified its task-scoped source inputs."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused installed local regression cases executed. Source admission itself remains held until the normal post-merge transaction."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "This change uses local source and validator fixtures; no new external interface or source-refresh admission is claimed."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Reuse the existing authoritative data, native navigation and validation mechanism. No new feed, service, permission or pipeline."
+      }
+    },
+    {
+      "path": "tools/verify-affected.mjs",
+      "content_sha256": "d93bf416785c3e6898a7a8d5f2bcb989126abf6656e17a069051fb85073e2651",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Reviewed the actual existing producer, route or validator and verified its task-scoped source inputs."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused installed local regression cases executed. Source admission itself remains held until the normal post-merge transaction."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "This change uses local source and validator fixtures; no new external interface or source-refresh admission is claimed."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Reuse the existing authoritative data, native navigation and validation mechanism. No new feed, service, permission or pipeline."
+      }
+    },
+    {
+      "path": "tools/wait-for-checks.mjs",
+      "content_sha256": "94360f2e1994f0c11ed6e6b8ce5b7dba30069ef177d550e76cfe76e93dc42a2a",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Reviewed the actual existing producer, route or validator and verified its task-scoped source inputs."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused installed local regression cases executed. Source admission itself remains held until the normal post-merge transaction."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "This change uses local source and validator fixtures; no new external interface or source-refresh admission is claimed."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Reuse the existing authoritative data, native navigation and validation mechanism. No new feed, service, permission or pipeline."
+      }
+    },
+    {
+      "path": "data/commons-candidate-manifest.json",
+      "content_sha256": "8b31ccf28eac04bbfb1c96376b3eda8368994881e02ab894efb62e9691e8af15",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Reviewed the actual existing producer, route or validator and verified its task-scoped source inputs."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused installed local regression cases executed. Source admission itself remains held until the normal post-merge transaction."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "This change uses local source and validator fixtures; no new external interface or source-refresh admission is claimed."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Reuse the existing authoritative data, native navigation and validation mechanism. No new feed, service, permission or pipeline."
+      }
+    },
+    {
+      "path": "data/commons-resource-dataset.json",
+      "content_sha256": "2024696a271b9aba5a6927edce702645153a3c39c35c05074c0982525777adb0",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Reviewed the actual existing producer, route or validator and verified its task-scoped source inputs."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused installed local regression cases executed. Source admission itself remains held until the normal post-merge transaction."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "This change uses local source and validator fixtures; no new external interface or source-refresh admission is claimed."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Reuse the existing authoritative data, native navigation and validation mechanism. No new feed, service, permission or pipeline."
+      }
+    },
+    {
+      "path": "data/curated/commons-operator-ecosystem-master.json",
+      "content_sha256": "99b9f30f8d505d9304f72310818956727900a49cb60af899a5e9fa7001b49635",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Reviewed the actual existing producer, route or validator and verified its task-scoped source inputs."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused installed local regression cases executed. Source admission itself remains held until the normal post-merge transaction."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "This change uses local source and validator fixtures; no new external interface or source-refresh admission is claimed."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Reuse the existing authoritative data, native navigation and validation mechanism. No new feed, service, permission or pipeline."
+      }
+    },
+    {
+      "path": "scripts/enrich-commons-resources.mjs",
+      "content_sha256": "0d83d849e65194773e68070a5841c37c3f167b3401307484b87d78630e37efad",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Reviewed the actual existing producer, route or validator and verified its task-scoped source inputs."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused installed local regression cases executed. Source admission itself remains held until the normal post-merge transaction."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "This change uses local source and validator fixtures; no new external interface or source-refresh admission is claimed."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Reuse the existing authoritative data, native navigation and validation mechanism. No new feed, service, permission or pipeline."
+      }
+    },
+    {
+      "path": "scripts/lib/write-json-atomically.mjs",
+      "content_sha256": "bebd25aa88265d169eb932391a93d09cdd385a8ebe3acf9cb7280c6eceb953b2",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Reviewed the actual existing producer, route or validator and verified its task-scoped source inputs."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused installed local regression cases executed. Source admission itself remains held until the normal post-merge transaction."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "This change uses local source and validator fixtures; no new external interface or source-refresh admission is claimed."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Reuse the existing authoritative data, native navigation and validation mechanism. No new feed, service, permission or pipeline."
+      }
+    },
+    {
+      "path": "scripts/migrate-source-truth-profiles.mjs",
+      "content_sha256": "3d73d1d9d3fbf5793035ef1011984c5e948ceb8e86d22f38c5b8468f3ce1b701",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Reviewed the actual existing producer, route or validator and verified its task-scoped source inputs."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused installed local regression cases executed. Source admission itself remains held until the normal post-merge transaction."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "This change uses local source and validator fixtures; no new external interface or source-refresh admission is claimed."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Reuse the existing authoritative data, native navigation and validation mechanism. No new feed, service, permission or pipeline."
+      }
+    },
+    {
+      "path": "data/fedramp-2026-catalog.json",
+      "content_sha256": "67b23d07885602d85531b2eb7a5f0320b9df611c2b590f8ee2debee3c7e61721",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Reviewed the actual existing producer, route or validator and verified its task-scoped source inputs."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused installed local regression cases executed. Source admission itself remains held until the normal post-merge transaction."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "This change uses local source and validator fixtures; no new external interface or source-refresh admission is claimed."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Reuse the existing authoritative data, native navigation and validation mechanism. No new feed, service, permission or pipeline."
       }
     }
   ]

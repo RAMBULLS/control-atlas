@@ -231,11 +231,11 @@
     {
       "number": 26,
       "name": "F5 DevCentral",
-      "canonicalUrl": "https://community.f5.com/category/Forums",
+      "canonicalUrl": "https://community.f5.com/c/forums/12",
       "directive": "add",
       "finalDisposition": "accepted",
       "resourceId": "community-f5-devcentral",
-      "evidence": "https://community.f5.com/category/Forums"
+      "evidence": "https://community.f5.com/c/forums/12"
     },
     {
       "number": 27,
@@ -429,11 +429,11 @@
     {
       "number": 48,
       "name": "GTFOBins",
-      "canonicalUrl": "https://gtfobins.github.io/",
+      "canonicalUrl": "https://gtfobins.org/",
       "directive": "add",
       "finalDisposition": "accepted",
       "resourceId": "reference-gtfobins",
-      "evidence": "https://gtfobins.github.io/"
+      "evidence": "https://gtfobins.org/"
     },
     {
       "number": 49,
@@ -447,11 +447,11 @@
     {
       "number": 50,
       "name": "Security Onion",
-      "canonicalUrl": "https://securityonion.net/",
+      "canonicalUrl": "https://securityonionsolutions.com/",
       "directive": "add",
       "finalDisposition": "accepted",
       "resourceId": "tool-security-onion",
-      "evidence": "https://securityonion.net/"
+      "evidence": "https://securityonionsolutions.com/"
     },
     {
       "number": 51,

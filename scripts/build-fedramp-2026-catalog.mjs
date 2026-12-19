@@ -25,6 +25,27 @@ function source(locator, data) {
   };
 }
 
+// Publisher class overrides replace supplied fields; omitted fields inherit.
+export function fedrampClassVariants(rule, applicability, effective) {
+  return Object.fromEntries(Object.entries(rule.varies_by_class || {}).map(([id, variant]) => [id, {
+    statement: Object.hasOwn(variant, 'statement') ? variant.statement : rule.statement ?? null,
+    notes: Object.hasOwn(variant, 'notes') ? variant.notes : rule.notes ?? null,
+    note: Object.hasOwn(variant, 'note') ? variant.note : rule.note ?? null,
+    following_information: Object.hasOwn(variant, 'following_information') ? variant.following_information : rule.following_information ?? null,
+    following_information_bullets: Object.hasOwn(variant, 'following_information_bullets') ? variant.following_information_bullets : rule.following_information_bullets ?? null,
+    force: Object.hasOwn(variant, 'force') ? variant.force : rule.force ?? null,
+    effective: Object.hasOwn(variant, 'effective') ? variant.effective : rule.effective ?? effective ?? null,
+    applicable: Object.hasOwn(variant, 'applicable') ? variant.applicable : rule.applicable ?? applicability,
+  }]));
+}
+
+function classText(rule, fields) {
+  return Object.entries(rule.varies_by_class || {}).flatMap(([id, variant]) => {
+    const content = text(fields.filter(field => Object.hasOwn(variant, field)).map(field => ['force', 'applicable', 'effective'].includes(field) ? `${field === 'applicable' ? 'Applicable' : field === 'force' ? 'Force' : 'Effective'}: ${typeof variant[field] === 'string' ? variant[field] : JSON.stringify(variant[field])}` : variant[field]));
+    return content ? [`Class ${id.toUpperCase()}: ${content}`] : [];
+  });
+}
+
 export function normalizeFedramp2026(data, sourceEvidence = {}) {
   const records = [];
   const inventory = { control_context: 0, definitions: 0, rules: 0, key_security_indicators: 0 };
@@ -64,8 +85,7 @@ export function normalizeFedramp2026(data, sourceEvidence = {}) {
     for (const [applicability, subsets] of Object.entries(process.data || {})) {
       for (const [subsetId, rules] of Object.entries(subsets || {})) {
         for (const [ruleId, rule] of Object.entries(rules || {})) {
-          const variedStatements = Object.entries(rule.varies_by_class || {})
-            .map(([classId, variant]) => `Class ${classId.toUpperCase()}: ${variant.statement || ""}`);
+          const variedStatements = classText(rule, ['statement', 'force', 'applicable', 'effective']);
           const description = text([rule.statement || [], variedStatements]);
           if (!description) continue;
           records.push({
@@ -73,14 +93,15 @@ export function normalizeFedramp2026(data, sourceEvidence = {}) {
             type: "rule",
             title: rule.name || ruleId,
             description,
-            discussion: text([rule.following_information || [], rule.notes || [], rule.note || []]),
+            discussion: text([rule.following_information || [], rule.notes || [], rule.note || [], classText(rule, ['following_information', 'notes', 'note'])]),
             family: process.info?.name || processId,
             source: source(`FRR.${processId}.data.${applicability}.${subsetId}.${ruleId}`, data),
             metadata: {
-              applicability,
+              applicability: rule.applicable ?? applicability,
+              ...(rule.varies_by_class ? { class_variants: fedrampClassVariants(rule, applicability, process.info?.effective) } : {}),
               subset_id: subsetId,
               force: rule.force || null,
-              effective: process.info?.effective || null,
+              effective: rule.effective ?? process.info?.effective ?? null,
               ...(Array.isArray(rule.following_information_bullets) && rule.following_information_bullets.length
                 ? { following_information_bullets: [...rule.following_information_bullets] }
                 : {}),

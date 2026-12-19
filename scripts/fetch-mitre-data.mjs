@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { attestConsumedPublisherStream } from './lib/source-check-receipts.mjs';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -38,7 +39,6 @@ const ATTACK_API = 'https://api.github.com/repos/mitre-attack/attack-stix-data';
 
 const REMOTE = {
   d3fendOntology: 'https://d3fend.mitre.org/ontologies/d3fend.json',
-  d3fendMappings: 'https://d3fend.mitre.org/api/ontology/inference/d3fend-full-mappings.json',
   d3fendVersion: 'https://d3fend.mitre.org/api/version.json',
 };
 
@@ -129,13 +129,41 @@ function committedArtifactsPresent() {
   return Object.values(COMMITTED).every((path) => existsSync(path));
 }
 
-async function fetchJson(url, fetchImpl = strictConditionalFetch) {
+export function d3fendMappingsUrl(version) {
+  if (!/^\d+\.\d+\.\d+$/.test(version || '')) throw new Error('Invalid D3FEND mapping version');
+  return `https://d3fend.mitre.org/ontologies/d3fend/${version}/d3fend-full-mappings.json`;
+}
+
+export async function fetchJson(url, fetchImpl = strictConditionalFetch) {
   const response = await fetchImpl(url);
   if (!response.ok) {
     throw new Error(`Fetch failed (${response.status}) for ${url}`);
   }
-  const bytes = Buffer.from(await response.arrayBuffer());
-  return { payload: JSON.parse(bytes.toString('utf8')), bytes };
+  const limit = 96 * 1024 * 1024;
+  const advertised = response.headers?.get('content-length');
+  if (advertised !== null && advertised !== undefined && (!/^\d+$/.test(advertised) || Number(advertised) > limit)) throw new Error('MITRE response exceeds byte bound');
+  const chunks = [];
+  let length = 0;
+  if (response.body?.getReader) {
+    const reader = response.body.getReader();
+    try {
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        length += value.byteLength;
+        if (length > limit) throw new Error('MITRE response exceeds byte bound');
+        chunks.push(Buffer.from(value));
+      }
+    } catch (error) { await reader.cancel().catch(() => {}); throw error; }
+  } else {
+    const value = Buffer.from(await response.arrayBuffer());
+    if (value.length > limit) throw new Error('MITRE response exceeds byte bound');
+    chunks.push(value);
+  }
+  const bytes = Buffer.concat(chunks);
+  const payload = JSON.parse(bytes.toString('utf8'));
+  if (response.body?.getReader) attestConsumedPublisherStream(response, bytes);
+  return { payload, bytes };
 }
 
 export async function resolveAttackRelease(fetchImpl = strictConditionalFetch) {
@@ -242,7 +270,9 @@ export async function fetchMitreData(options = {}) {
     let mappingsBytes = null;
     let mappingsFallback = "";
     try {
-      const mappingResponse = await fetchJson(REMOTE.d3fendMappings, fetchImpl);
+      const mappingResponse = await fetchJson(d3fendMappingsUrl(d3fendVersion), fetchImpl);
+      if (!Array.isArray(mappingResponse.payload?.results?.bindings) || !mappingResponse.payload.results.bindings.length ||
+          mappingResponse.payload.results.bindings.some(row => ['off_tech_id', 'def_tech', 'def_tech_label'].some(field => typeof row?.[field]?.value !== 'string' || !row[field].value.trim()))) throw new Error('D3FEND mappings missing or malformed publisher bindings');
       d3fendMappings = mappingResponse.payload;
       mappingsBytes = mappingResponse.bytes;
     } catch (error) {
@@ -330,13 +360,14 @@ export async function fetchMitreData(options = {}) {
       slugToD3fendId,
       attackCatalogLookup,
       {
-        artifactUrl: REMOTE.d3fendMappings,
+        artifactUrl: d3fendMappingsUrl(d3fendVersion),
         version: d3fendVersion,
         snapshotDate,
         checksum: mappingsChecksum,
         byteLength: mappingsBytes?.length || 0,
       },
     );
+    if (d3fendMappings && !attackRelationships.length) throw new Error('Empty publisher D3FEND mapping inventory');
     const nistRelationships = buildD3fendToNistRelationships(
       d3fendOntology,
       slugToD3fendId,
@@ -354,7 +385,7 @@ export async function fetchMitreData(options = {}) {
     // "MITRE stopped mapping these".
     const attackMap = d3fendMappings
       ? buildMappingDocument(attackRelationships, {
-          artifactUrl: REMOTE.d3fendMappings,
+          artifactUrl: d3fendMappingsUrl(d3fendVersion),
           version: d3fendVersion,
           snapshotDate,
           checksum: mappingsChecksum,

@@ -288,10 +288,11 @@ authorization. Record the original failure, correction and result in the same
 incident or PR. Routine implementation choices do not need founder approval.
 
 Keep one repair candidate at a time, within current shared resource limits.
-Use the existing CI dispatch with `task=precommit` for the required final
-integration gate. It runs `npm run precommit` and artifact verification without
-starting the separate exhaustive nightly matrix. Scheduled deep sweeps and all
-normal PR, main, security and deployment gates keep their existing coverage.
+Use the existing required PR gate DAG for final integration when the exact
+base/tree equivalence checks below pass. The existing `task=precommit` dispatch
+remains available for a specifically missing integration gate; do not duplicate
+successful equivalent PR coverage. Scheduled deep sweeps and all normal PR, main,
+security and deployment gates keep their existing coverage.
 After two unsupported hypotheses, investigate a different cause rather than
 repeating broad runs. Changes to product purpose, data meaning, security policy,
 credentials, paid capacity, destructive recovery, or required quality budgets

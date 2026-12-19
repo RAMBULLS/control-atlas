@@ -690,3 +690,19 @@ class RestoredHomeCoverIntegration(unittest.TestCase):
             self.assertNotIn("https://gtfobins.github.io/", serialized)
         for path in ["scripts/apply-commons-operator-ecosystem.mjs", "scripts/enrich-commons-resources.mjs", "scripts/migrate-source-truth-profiles.mjs"]:
             self.assertIn('recordArrays: ["collections", "resources", "evidenceCatalog"]', source(path))
+
+
+    def test_canonical_projection_failure_is_wired_into_the_running_ci_contract(self):
+        scripts = json.loads(source("package.json"))["scripts"]
+        self.assertIn("tests/canonical-normalizers.test.mjs", scripts["test:ci-contracts"])
+        self.assertIn("tests/validation-location.test.mjs", scripts["test:ci-contracts"])
+        self.assertIn("tests/verify-affected.test.mjs", scripts["test:ci-contracts"])
+
+    def test_retained_fedramp_projection_uses_the_same_publisher_edition_and_bytes(self):
+        catalog = json.loads(source("data/fedramp-2026-catalog.json"))
+        raw = json.loads(source("data/fedramp-2026-rules.json"))
+        self.assertEqual(catalog["source_version"], raw["info"]["version"])
+        self.assertEqual(catalog["snapshot_date"], raw["info"]["last_updated"])
+        self.assertEqual(catalog["record_count"], len(catalog["records"]))
+        self.assertEqual(len({record["id"] for record in catalog["records"]}), catalog["record_count"])
+        self.assertTrue(any(record.get("metadata", {}).get("class_variants") for record in catalog["records"]))

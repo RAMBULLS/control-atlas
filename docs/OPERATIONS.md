@@ -339,6 +339,10 @@ not a download; per-source cadence would add scheduling without measured savings
 Local work starts with source edits, Git inspection, `npm run verify:local` and
 `npm run verify:affected -- --run`. The affected runner uses installed dependencies,
 scoped lint/semantic checks and single-worker test commands locally by default.
+Changes to the FedRAMP catalog normalizer, source/profile migration or their
+canonical inputs also select the exact two producers in a temporary retained-input
+sandbox. They run twice; canonical drift or a non-idempotent second run fails
+before any graph/corpus generation. The checkout is read-only for this proof.
 It includes CI contracts and the authored-color/route-style regressions that
 caught the prior inexpensive failures; it does not replace final hosted gates.
 This read-only check has ten-second subprocess deadlines and creates no generated

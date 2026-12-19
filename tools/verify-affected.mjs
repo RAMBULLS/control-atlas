@@ -83,7 +83,13 @@ function addStep(steps, step) {
   if (!steps.some((candidate) => candidate.id === step.id)) steps.push(step);
 }
 
-export function createVerificationPlan(paths, changeMap) {
+const CANONICAL_PROJECTION_OWNERS = new Set([
+  'scripts/build-fedramp-2026-catalog.mjs', 'scripts/migrate-source-truth-profiles.mjs',
+  'scripts/lib/write-json-atomically.mjs', 'data/fedramp-2026-rules.json', 'data/fedramp-2026-catalog.json',
+  'data/commons-resource-dataset.json', 'tests/canonical-normalizers.test.mjs',
+]);
+
+function baseVerificationPlan(paths, changeMap) {
   const steps = [];
   const pipelinePaths = new Set([
     'tools/collect-production-lighthouse.mjs', 'tools/lighthouse-metrics.mjs',
@@ -254,7 +260,9 @@ export function createVerificationPlan(paths, changeMap) {
   // The record acceptance gate (issue #279): registry, labels, dispositions and
   // the generator. Deterministic contract tests need no publisher requests.
   const recordAcceptanceChanged = paths.some((path) => RECORD_ACCEPTANCE_PATHS.has(path));
-  const mappedData = stigObservationChanged || incrementalDataChanged || sourceRefreshChanged || operatorEcosystemChanged || phase4DataChanged || recordAcceptanceChanged;
+  const canonicalProjectionMapped = paths.some(path => CANONICAL_PROJECTION_OWNERS.has(path))
+    && paths.filter(path => /^(?:data|maps)\//.test(path)).every(path => ['data/fedramp-2026-catalog.json', 'data/commons-resource-dataset.json'].includes(path));
+  const mappedData = canonicalProjectionMapped || stigObservationChanged || incrementalDataChanged || sourceRefreshChanged || operatorEcosystemChanged || phase4DataChanged || recordAcceptanceChanged;
   const mappedRuntime = changeMap.dependenciesChanged || sourceTrustChanged || compareWorkbenchChanged || boundedWorkbenchesChanged || phase4SurfacesChanged || publicShellChanged || mappedData || eolPolicyChanged || e2ePaths.length > 0;
 
   if (changeMap.evidenceOnly) {
@@ -547,6 +555,16 @@ export function createVerificationPlan(paths, changeMap) {
     totalExpectedTests: steps.reduce((total, step) => total + step.expectedTests, 0),
     totalBudgetSeconds: steps.reduce((total, step) => total + step.budgetSeconds, 0),
   };
+}
+
+export function createVerificationPlan(paths, changeMap) {
+  const plan = baseVerificationPlan(paths, changeMap);
+  if (paths.some(path => CANONICAL_PROJECTION_OWNERS.has(path))) {
+    plan.steps.unshift({ id: 'canonical-normalizers', command: ['node', 'tools/run-local-validation.mjs', '--canonical-normalizers'], expectedTests: 2, workers: 1, budgetSeconds: 60 });
+    plan.totalExpectedTests += 2;
+    plan.totalBudgetSeconds += 60;
+  }
+  return plan;
 }
 
 function argumentValue(name) {

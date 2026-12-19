@@ -1376,7 +1376,7 @@
       "id": "CCM-QTR-MTG",
       "type": "rule",
       "title": "Quarterly Review Meeting",
-      "description": "Class A: Providers with Class A Certifications MAY host a synchronous Quarterly Review every 3 months, open to all necessary parties, to review aspects of the most recent Ongoing Certification Reports that the provider determines are of the most relevance to agencies.\n\nClass B: Providers with Class B Certifications SHOULD host a synchronous Quarterly Review every 3 months, open to all necessary parties, to review aspects of the most recent Ongoing Certification Reports that the provider determines are of the most relevance to agencies.\n\nClass C: Providers with Class C Certifications MUST host a synchronous Quarterly Review every 3 months, open to all necessary parties, to review aspects of the most recent Ongoing Certification Reports that the provider determines are of the most relevance to agencies.\n\nClass D: Providers with Class D Certifications MUST host a synchronous Quarterly Review every 3 months, open to all necessary parties, to review aspects of the most recent Ongoing Certification Reports that the provider determines are of the most relevance to agencies.",
+      "description": "Class A: Providers with Class A Certifications MAY host a synchronous Quarterly Review every 3 months, open to all necessary parties, to review aspects of the most recent Ongoing Certification Reports that the provider determines are of the most relevance to agencies.\n\nForce: MAY\n\nClass B: Providers with Class B Certifications SHOULD host a synchronous Quarterly Review every 3 months, open to all necessary parties, to review aspects of the most recent Ongoing Certification Reports that the provider determines are of the most relevance to agencies.\n\nForce: SHOULD\n\nClass C: Providers with Class C Certifications MUST host a synchronous Quarterly Review every 3 months, open to all necessary parties, to review aspects of the most recent Ongoing Certification Reports that the provider determines are of the most relevance to agencies.\n\nForce: MUST\n\nClass D: Providers with Class D Certifications MUST host a synchronous Quarterly Review every 3 months, open to all necessary parties, to review aspects of the most recent Ongoing Certification Reports that the provider determines are of the most relevance to agencies.\n\nForce: MUST",
       "discussion": "",
       "family": "Collaborative Continuous Monitoring",
       "source": {
@@ -1387,6 +1387,48 @@
       },
       "metadata": {
         "applicability": "all",
+        "class_variants": {
+          "a": {
+            "statement": "Providers with Class A Certifications MAY host a synchronous Quarterly Review every 3 months, open to all necessary parties, to review aspects of the most recent Ongoing Certification Reports that the provider determines are of the most relevance to agencies.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MAY",
+            "effective": null,
+            "applicable": "all"
+          },
+          "b": {
+            "statement": "Providers with Class B Certifications SHOULD host a synchronous Quarterly Review every 3 months, open to all necessary parties, to review aspects of the most recent Ongoing Certification Reports that the provider determines are of the most relevance to agencies.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "SHOULD",
+            "effective": null,
+            "applicable": "all"
+          },
+          "c": {
+            "statement": "Providers with Class C Certifications MUST host a synchronous Quarterly Review every 3 months, open to all necessary parties, to review aspects of the most recent Ongoing Certification Reports that the provider determines are of the most relevance to agencies.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "all"
+          },
+          "d": {
+            "statement": "Providers with Class D Certifications MUST host a synchronous Quarterly Review every 3 months, open to all necessary parties, to review aspects of the most recent Ongoing Certification Reports that the provider determines are of the most relevance to agencies.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "all"
+          }
+        },
         "subset_id": "QTR",
         "force": null,
         "effective": null
@@ -1576,8 +1618,8 @@
       "id": "CDS-CSO-AVR",
       "type": "rule",
       "title": "Availability Reporting",
-      "description": "Class A: Providers with Class A Certifications SHOULD maintain a web service, available to all necessary parties, that indicates current and historical availability of core services within the cloud service offering over at least the past 30 days, including availability incidents, in both human-readable and machine-readable formats; this service SHOULD be available even if the primary cloud service offering is unavailable.\n\nClass B: Providers with Class B Certifications MUST maintain a web service, available to all necessary parties, that indicates current and historical availability of core services within the cloud service offering over at least the past 30 days, including availability incidents, in both human-readable and machine-readable formats; this service MUST be available even if the primary cloud service offering is unavailable.\n\nClass C: Providers with Class C Certifications MUST maintain a web service, available to all necessary parties, that indicates current and historical availability of core services within the cloud service offering over at least the past 30 days, including availability incidents, in both human-readable and machine-readable formats; this service MUST be available even if the primary cloud service offering is unavailable.\n\nClass D: Providers with Class D Certifications MUST maintain a web service, available to all necessary parties, that indicates current and historical availability of core services within the cloud service offering over at least the past 30 days, including availability incidents, in both human-readable and machine-readable formats; this service MUST be available even if the primary cloud service offering is unavailable.",
-      "discussion": "",
+      "description": "Class A: Providers with Class A Certifications SHOULD maintain a web service, available to all necessary parties, that indicates current and historical availability of core services within the cloud service offering over at least the past 30 days, including availability incidents, in both human-readable and machine-readable formats; this service SHOULD be available even if the primary cloud service offering is unavailable.\n\nForce: SHOULD\n\nClass B: Providers with Class B Certifications MUST maintain a web service, available to all necessary parties, that indicates current and historical availability of core services within the cloud service offering over at least the past 30 days, including availability incidents, in both human-readable and machine-readable formats; this service MUST be available even if the primary cloud service offering is unavailable.\n\nForce: MUST\n\nClass C: Providers with Class C Certifications MUST maintain a web service, available to all necessary parties, that indicates current and historical availability of core services within the cloud service offering over at least the past 30 days, including availability incidents, in both human-readable and machine-readable formats; this service MUST be available even if the primary cloud service offering is unavailable.\n\nForce: MUST\n\nClass D: Providers with Class D Certifications MUST maintain a web service, available to all necessary parties, that indicates current and historical availability of core services within the cloud service offering over at least the past 30 days, including availability incidents, in both human-readable and machine-readable formats; this service MUST be available even if the primary cloud service offering is unavailable.\n\nForce: MUST",
+      "discussion": "Class A: This service may be separate from the trust center.\n\nClass B: This service may be separate from the trust center.\n\nClass C: This service may be separate from the trust center.\n\nClass D: This service may be separate from the trust center.",
       "family": "Certification Data Sharing",
       "source": {
         "key": "fedramp-2026-rules",
@@ -1587,6 +1629,48 @@
       },
       "metadata": {
         "applicability": "all",
+        "class_variants": {
+          "a": {
+            "statement": "Providers with Class A Certifications SHOULD maintain a web service, available to all necessary parties, that indicates current and historical availability of core services within the cloud service offering over at least the past 30 days, including availability incidents, in both human-readable and machine-readable formats; this service SHOULD be available even if the primary cloud service offering is unavailable.",
+            "notes": null,
+            "note": "This service may be separate from the trust center.",
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "SHOULD",
+            "effective": null,
+            "applicable": "all"
+          },
+          "b": {
+            "statement": "Providers with Class B Certifications MUST maintain a web service, available to all necessary parties, that indicates current and historical availability of core services within the cloud service offering over at least the past 30 days, including availability incidents, in both human-readable and machine-readable formats; this service MUST be available even if the primary cloud service offering is unavailable.",
+            "notes": null,
+            "note": "This service may be separate from the trust center.",
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "all"
+          },
+          "c": {
+            "statement": "Providers with Class C Certifications MUST maintain a web service, available to all necessary parties, that indicates current and historical availability of core services within the cloud service offering over at least the past 30 days, including availability incidents, in both human-readable and machine-readable formats; this service MUST be available even if the primary cloud service offering is unavailable.",
+            "notes": null,
+            "note": "This service may be separate from the trust center.",
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "all"
+          },
+          "d": {
+            "statement": "Providers with Class D Certifications MUST maintain a web service, available to all necessary parties, that indicates current and historical availability of core services within the cloud service offering over at least the past 30 days, including availability incidents, in both human-readable and machine-readable formats; this service MUST be available even if the primary cloud service offering is unavailable.",
+            "notes": null,
+            "note": "This service may be separate from the trust center.",
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "all"
+          }
+        },
         "subset_id": "CSO",
         "force": null,
         "effective": null
@@ -1696,7 +1780,7 @@
       "id": "CDS-CSO-PSM",
       "type": "rule",
       "title": "Per-Service Certification Materials",
-      "description": "Class A: Providers with Class A Certifications MAY supply per-service FedRAMP Certification materials.\n\nClass B: Providers with Class B Certifications MAY supply per-service FedRAMP Certification materials.\n\nClass C: Providers with Class C Certifications MAY supply per-service FedRAMP Certification materials.\n\nClass D: Providers with Class D Certifications MUST supply per-service FedRAMP Certification materials.",
+      "description": "Class A: Providers with Class A Certifications MAY supply per-service FedRAMP Certification materials.\n\nForce: MAY\n\nClass B: Providers with Class B Certifications MAY supply per-service FedRAMP Certification materials.\n\nForce: MAY\n\nClass C: Providers with Class C Certifications MAY supply per-service FedRAMP Certification materials.\n\nForce: MAY\n\nClass D: Providers with Class D Certifications MUST supply per-service FedRAMP Certification materials.\n\nForce: MUST",
       "discussion": "Providers determine what they consider to be separate services, based on maximizing the customer experience for agencies who may only adopt some services and not others.\n\nProviders are encouraged to provide a single comprehensive set of materials for all shared aspects of the service offering and only provide separate materials for unique aspects of each service to minimize the burden on providers and agencies.",
       "family": "Certification Data Sharing",
       "source": {
@@ -1707,6 +1791,60 @@
       },
       "metadata": {
         "applicability": "all",
+        "class_variants": {
+          "a": {
+            "statement": "Providers with Class A Certifications MAY supply per-service FedRAMP Certification materials.",
+            "notes": [
+              "Providers determine what they consider to be separate services, based on maximizing the customer experience for agencies who may only adopt some services and not others.",
+              "Providers are encouraged to provide a single comprehensive set of materials for all shared aspects of the service offering and only provide separate materials for unique aspects of each service to minimize the burden on providers and agencies."
+            ],
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MAY",
+            "effective": null,
+            "applicable": "all"
+          },
+          "b": {
+            "statement": "Providers with Class B Certifications MAY supply per-service FedRAMP Certification materials.",
+            "notes": [
+              "Providers determine what they consider to be separate services, based on maximizing the customer experience for agencies who may only adopt some services and not others.",
+              "Providers are encouraged to provide a single comprehensive set of materials for all shared aspects of the service offering and only provide separate materials for unique aspects of each service to minimize the burden on providers and agencies."
+            ],
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MAY",
+            "effective": null,
+            "applicable": "all"
+          },
+          "c": {
+            "statement": "Providers with Class C Certifications MAY supply per-service FedRAMP Certification materials.",
+            "notes": [
+              "Providers determine what they consider to be separate services, based on maximizing the customer experience for agencies who may only adopt some services and not others.",
+              "Providers are encouraged to provide a single comprehensive set of materials for all shared aspects of the service offering and only provide separate materials for unique aspects of each service to minimize the burden on providers and agencies."
+            ],
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MAY",
+            "effective": null,
+            "applicable": "all"
+          },
+          "d": {
+            "statement": "Providers with Class D Certifications MUST supply per-service FedRAMP Certification materials.",
+            "notes": [
+              "Providers determine what they consider to be separate services, based on maximizing the customer experience for agencies who may only adopt some services and not others.",
+              "Providers are encouraged to provide a single comprehensive set of materials for all shared aspects of the service offering and only provide separate materials for unique aspects of each service to minimize the burden on providers and agencies."
+            ],
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "all"
+          }
+        },
         "subset_id": "CSO",
         "force": null,
         "effective": null
@@ -2016,7 +2154,7 @@
       "id": "CMU-CSO-UVM",
       "type": "rule",
       "title": "Using Validated Cryptographic Modules",
-      "description": "Class A: Providers with Class A Certifications MAY use cryptographic modules or update streams of cryptographic modules with active validations under the NIST Cryptographic Module Validation Program when using cryptographic services to protect federal customer data.\n\nClass B: Providers with Class B Certifications MAY use cryptographic modules or update streams of cryptographic modules with active validations under the NIST Cryptographic Module Validation Program when using cryptographic services to protect federal customer data.\n\nClass C: Providers with Class C Certifications SHOULD use cryptographic modules or update streams of cryptographic modules with active validations under the NIST Cryptographic Module Validation Program when using cryptographic services to protect federal customer data.\n\nClass D: Providers with Class D Certifications MUST use cryptographic modules or update streams of cryptographic modules with active validations under the NIST Cryptographic Module Validation Program when using cryptographic services to protect federal customer data.",
+      "description": "Class A: Providers with Class A Certifications MAY use cryptographic modules or update streams of cryptographic modules with active validations under the NIST Cryptographic Module Validation Program when using cryptographic services to protect federal customer data.\n\nForce: MAY\n\nClass B: Providers with Class B Certifications MAY use cryptographic modules or update streams of cryptographic modules with active validations under the NIST Cryptographic Module Validation Program when using cryptographic services to protect federal customer data.\n\nForce: MAY\n\nClass C: Providers with Class C Certifications SHOULD use cryptographic modules or update streams of cryptographic modules with active validations under the NIST Cryptographic Module Validation Program when using cryptographic services to protect federal customer data.\n\nForce: SHOULD\n\nClass D: Providers with Class D Certifications MUST use cryptographic modules or update streams of cryptographic modules with active validations under the NIST Cryptographic Module Validation Program when using cryptographic services to protect federal customer data.\n\nForce: MUST",
       "discussion": "Cryptographic modules include specific algorithms by definition; if an update stream of a cryptographic module adds new algorithms that were not previously validated then those algorithms can not be considered within the scope of update stream usage under these rules as they are new algorithms within the module that have never been validated.",
       "family": "Cryptographic Module Use",
       "source": {
@@ -2027,6 +2165,48 @@
       },
       "metadata": {
         "applicability": "all",
+        "class_variants": {
+          "a": {
+            "statement": "Providers with Class A Certifications MAY use cryptographic modules or update streams of cryptographic modules with active validations under the NIST Cryptographic Module Validation Program when using cryptographic services to protect federal customer data.",
+            "notes": null,
+            "note": "Cryptographic modules include specific algorithms by definition; if an update stream of a cryptographic module adds new algorithms that were not previously validated then those algorithms can not be considered within the scope of update stream usage under these rules as they are new algorithms within the module that have never been validated.",
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MAY",
+            "effective": null,
+            "applicable": "all"
+          },
+          "b": {
+            "statement": "Providers with Class B Certifications MAY use cryptographic modules or update streams of cryptographic modules with active validations under the NIST Cryptographic Module Validation Program when using cryptographic services to protect federal customer data.",
+            "notes": null,
+            "note": "Cryptographic modules include specific algorithms by definition; if an update stream of a cryptographic module adds new algorithms that were not previously validated then those algorithms can not be considered within the scope of update stream usage under these rules as they are new algorithms within the module that have never been validated.",
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MAY",
+            "effective": null,
+            "applicable": "all"
+          },
+          "c": {
+            "statement": "Providers with Class C Certifications SHOULD use cryptographic modules or update streams of cryptographic modules with active validations under the NIST Cryptographic Module Validation Program when using cryptographic services to protect federal customer data.",
+            "notes": null,
+            "note": "Cryptographic modules include specific algorithms by definition; if an update stream of a cryptographic module adds new algorithms that were not previously validated then those algorithms can not be considered within the scope of update stream usage under these rules as they are new algorithms within the module that have never been validated.",
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "SHOULD",
+            "effective": null,
+            "applicable": "all"
+          },
+          "d": {
+            "statement": "Providers with Class D Certifications MUST use cryptographic modules or update streams of cryptographic modules with active validations under the NIST Cryptographic Module Validation Program when using cryptographic services to protect federal customer data.",
+            "notes": null,
+            "note": "Cryptographic modules include specific algorithms by definition; if an update stream of a cryptographic module adds new algorithms that were not previously validated then those algorithms can not be considered within the scope of update stream usage under these rules as they are new algorithms within the module that have never been validated.",
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "all"
+          }
+        },
         "subset_id": "CSO",
         "force": null,
         "effective": null
@@ -2036,7 +2216,7 @@
       "id": "CPO-CSF-CPM",
       "type": "rule",
       "title": "Certification Package Maintenance for Rev5",
-      "description": "Class B: Providers with Rev5 Class B Certifications MUST persistently maintain their FedRAMP Certification Package to ensure it is up to date and complete at least once every year.\n\nClass C: Providers with Rev5 Class C Certifications MUST persistently maintain their FedRAMP Certification Package to ensure it is up to date and complete at least once every year.\n\nClass D: Providers with Rev5 Class D Certifications MUST persistently maintain their FedRAMP Certification Package to ensure it is up to date and complete at least once every six months.",
+      "description": "Class B: Providers with Rev5 Class B Certifications MUST persistently maintain their FedRAMP Certification Package to ensure it is up to date and complete at least once every year.\n\nForce: MUST\n\nClass C: Providers with Rev5 Class C Certifications MUST persistently maintain their FedRAMP Certification Package to ensure it is up to date and complete at least once every year.\n\nForce: MUST\n\nClass D: Providers with Rev5 Class D Certifications MUST persistently maintain their FedRAMP Certification Package to ensure it is up to date and complete at least once every six months.\n\nForce: MUST",
       "discussion": "This maximum timeframe for Rev5 is the absolutely poorest worst case for horrible customer experience and is based on legacy FedRAMP Rev5 allowing providers to leave their packages unmaintained for up to a year. Rev5 providers should maintain their packages far more frequently than this requirement to ensure potential customers have access to up-to-date information, updating it at least after every transformative significant change.\n\nFedRAMP 20x Certifications expect providers to maintain their FedRAMP Certification Packages as changes occur to ensure they are never out of date.",
       "family": "Certification Package Overview",
       "source": {
@@ -2047,6 +2227,47 @@
       },
       "metadata": {
         "applicability": "rev5",
+        "class_variants": {
+          "b": {
+            "statement": "Providers with Rev5 Class B Certifications MUST persistently maintain their FedRAMP Certification Package to ensure it is up to date and complete at least once every year.",
+            "notes": [
+              "This maximum timeframe for Rev5 is the absolutely poorest worst case for horrible customer experience and is based on legacy FedRAMP Rev5 allowing providers to leave their packages unmaintained for up to a year. Rev5 providers should maintain their packages far more frequently than this requirement to ensure potential customers have access to up-to-date information, updating it at least after every transformative significant change.",
+              "FedRAMP 20x Certifications expect providers to maintain their FedRAMP Certification Packages as changes occur to ensure they are never out of date."
+            ],
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "rev5"
+          },
+          "c": {
+            "statement": "Providers with Rev5 Class C Certifications MUST persistently maintain their FedRAMP Certification Package to ensure it is up to date and complete at least once every year.",
+            "notes": [
+              "This maximum timeframe for Rev5 is the absolutely poorest worst case for horrible customer experience and is based on legacy FedRAMP Rev5 allowing providers to leave their packages unmaintained for up to a year. Rev5 providers should maintain their packages far more frequently than this requirement to ensure potential customers have access to up-to-date information, updating it at least after every transformative significant change.",
+              "FedRAMP 20x Certifications expect providers to maintain their FedRAMP Certification Packages as changes occur to ensure they are never out of date."
+            ],
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "rev5"
+          },
+          "d": {
+            "statement": "Providers with Rev5 Class D Certifications MUST persistently maintain their FedRAMP Certification Package to ensure it is up to date and complete at least once every six months.",
+            "notes": [
+              "This maximum timeframe for Rev5 is the absolutely poorest worst case for horrible customer experience and is based on legacy FedRAMP Rev5 allowing providers to leave their packages unmaintained for up to a year. Rev5 providers should maintain their packages far more frequently than this requirement to ensure potential customers have access to up-to-date information, updating it at least after every transformative significant change.",
+              "FedRAMP 20x Certifications expect providers to maintain their FedRAMP Certification Packages as changes occur to ensure they are never out of date."
+            ],
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "rev5"
+          }
+        },
         "subset_id": "CSF",
         "force": null,
         "effective": null
@@ -2076,7 +2297,7 @@
       "id": "CPO-CSO-OSA",
       "type": "rule",
       "title": "Overall Summary of Assessment in Certification Package",
-      "description": "Class A: Providers seeking Class A Certification MAY also include an overall summary of their FedRAMP independent assessment in their Certification Package Overview.\n\nClass B: Providers seeking Class B Certification MUST also include the overall summary of their FedRAMP independent assessment, supplied by the assessor per IVV-IAS-OSA (Overall Summary of Assessment), in their Certification Package Overview.\n\nClass C: Providers seeking Class C Certification MUST also include the overall summary of their FedRAMP independent assessment, supplied by the assessor per IVV-IAS-OSA (Overall Summary of Assessment), in their Certification Package Overview.\n\nClass D: Providers seeking Class D Certification MUST also include the overall summary of their FedRAMP independent assessment, supplied by the assessor per IVV-IAS-OSA (Overall Summary of Assessment), in their Certification Package Overview.",
+      "description": "Class A: Providers seeking Class A Certification MAY also include an overall summary of their FedRAMP independent assessment in their Certification Package Overview.\n\nForce: MAY\n\nClass B: Providers seeking Class B Certification MUST also include the overall summary of their FedRAMP independent assessment, supplied by the assessor per IVV-IAS-OSA (Overall Summary of Assessment), in their Certification Package Overview.\n\nForce: MUST\n\nClass C: Providers seeking Class C Certification MUST also include the overall summary of their FedRAMP independent assessment, supplied by the assessor per IVV-IAS-OSA (Overall Summary of Assessment), in their Certification Package Overview.\n\nForce: MUST\n\nClass D: Providers seeking Class D Certification MUST also include the overall summary of their FedRAMP independent assessment, supplied by the assessor per IVV-IAS-OSA (Overall Summary of Assessment), in their Certification Package Overview.\n\nForce: MUST",
       "discussion": "",
       "family": "Certification Package Overview",
       "source": {
@@ -2087,6 +2308,48 @@
       },
       "metadata": {
         "applicability": "all",
+        "class_variants": {
+          "a": {
+            "statement": "Providers seeking Class A Certification MAY also include an overall summary of their FedRAMP independent assessment in their Certification Package Overview.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MAY",
+            "effective": null,
+            "applicable": "all"
+          },
+          "b": {
+            "statement": "Providers seeking Class B Certification MUST also include the overall summary of their FedRAMP independent assessment, supplied by the assessor per IVV-IAS-OSA (Overall Summary of Assessment), in their Certification Package Overview.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "all"
+          },
+          "c": {
+            "statement": "Providers seeking Class C Certification MUST also include the overall summary of their FedRAMP independent assessment, supplied by the assessor per IVV-IAS-OSA (Overall Summary of Assessment), in their Certification Package Overview.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "all"
+          },
+          "d": {
+            "statement": "Providers seeking Class D Certification MUST also include the overall summary of their FedRAMP independent assessment, supplied by the assessor per IVV-IAS-OSA (Overall Summary of Assessment), in their Certification Package Overview.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "all"
+          }
+        },
         "subset_id": "CSO",
         "force": null,
         "effective": null
@@ -2116,7 +2379,7 @@
       "id": "CPO-CSX-CPM",
       "type": "rule",
       "title": "Certification Package Maintenance for 20x",
-      "description": "Class A: Providers with 20x Class A Certifications SHOULD persistently maintain their FedRAMP Certification Package to ensure it is up to date and complete at least once every 3 months.\n\nClass B: Providers with 20x Class B Certifications MUST persistently maintain their FedRAMP Certification Package to ensure it is up to date and complete at least once every month.\n\nClass C: Providers with 20x Class C Certifications MUST persistently maintain their FedRAMP Certification Package to ensure it is up to date and complete at least once every 2 weeks.\n\nClass D: Providers with 20x Class D Certifications MUST persistently maintain their FedRAMP Certification Package to ensure it is up to date and complete at least once every week.",
+      "description": "Class A: Providers with 20x Class A Certifications SHOULD persistently maintain their FedRAMP Certification Package to ensure it is up to date and complete at least once every 3 months.\n\nForce: SHOULD\n\nClass B: Providers with 20x Class B Certifications MUST persistently maintain their FedRAMP Certification Package to ensure it is up to date and complete at least once every month.\n\nForce: MUST\n\nClass C: Providers with 20x Class C Certifications MUST persistently maintain their FedRAMP Certification Package to ensure it is up to date and complete at least once every 2 weeks.\n\nForce: MUST\n\nClass D: Providers with 20x Class D Certifications MUST persistently maintain their FedRAMP Certification Package to ensure it is up to date and complete at least once every week.\n\nForce: MUST",
       "discussion": "Providers are expected to maintain their FedRAMP Certification Package using automation as changes occur to ensure they are never out of date.\n\nThis rule does not require or expect persistent human review of all materials in this cadence.",
       "family": "Certification Package Overview",
       "source": {
@@ -2127,6 +2390,60 @@
       },
       "metadata": {
         "applicability": "20x",
+        "class_variants": {
+          "a": {
+            "statement": "Providers with 20x Class A Certifications SHOULD persistently maintain their FedRAMP Certification Package to ensure it is up to date and complete at least once every 3 months.",
+            "notes": [
+              "Providers are expected to maintain their FedRAMP Certification Package using automation as changes occur to ensure they are never out of date.",
+              "This rule does not require or expect persistent human review of all materials in this cadence."
+            ],
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "SHOULD",
+            "effective": null,
+            "applicable": "20x"
+          },
+          "b": {
+            "statement": "Providers with 20x Class B Certifications MUST persistently maintain their FedRAMP Certification Package to ensure it is up to date and complete at least once every month.",
+            "notes": [
+              "Providers are expected to maintain their FedRAMP Certification Package using automation as changes occur to ensure they are never out of date.",
+              "This rule does not require or expect persistent human review of all materials in this cadence."
+            ],
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "20x"
+          },
+          "c": {
+            "statement": "Providers with 20x Class C Certifications MUST persistently maintain their FedRAMP Certification Package to ensure it is up to date and complete at least once every 2 weeks.",
+            "notes": [
+              "Providers are expected to maintain their FedRAMP Certification Package using automation as changes occur to ensure they are never out of date.",
+              "This rule does not require or expect persistent human review of all materials in this cadence."
+            ],
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "20x"
+          },
+          "d": {
+            "statement": "Providers with 20x Class D Certifications MUST persistently maintain their FedRAMP Certification Package to ensure it is up to date and complete at least once every week.",
+            "notes": [
+              "Providers are expected to maintain their FedRAMP Certification Package using automation as changes occur to ensure they are never out of date.",
+              "This rule does not require or expect persistent human review of all materials in this cadence."
+            ],
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "20x"
+          }
+        },
         "subset_id": "CSX",
         "force": null,
         "effective": null
@@ -3177,7 +3494,7 @@
       "id": "FRC-APP-FIA",
       "type": "rule",
       "title": "Fresh Independent Assessment",
-      "description": "Class A: Providers seeking Class A Certification MAY supply a fresh initial FedRAMP independent assessment that was completed by a FedRAMP Recognized independent assessment service within the previous 3 months.\n\nClass B: Providers seeking Class B Certification MUST supply a fresh initial FedRAMP independent assessment that was completed by a FedRAMP Recognized independent assessment service within the previous 3 months.\n\nClass C: Providers seeking Class C Certification MUST supply a fresh initial FedRAMP independent assessment that was completed by a FedRAMP Recognized independent assessment service within the previous 3 months.\n\nClass D: Providers seeking Class D Certification MUST supply a fresh initial FedRAMP independent assessment that was completed by a FedRAMP Recognized independent assessment service within the previous 3 months.",
+      "description": "Class A: Providers seeking Class A Certification MAY supply a fresh initial FedRAMP independent assessment that was completed by a FedRAMP Recognized independent assessment service within the previous 3 months.\n\nForce: MAY\n\nClass B: Providers seeking Class B Certification MUST supply a fresh initial FedRAMP independent assessment that was completed by a FedRAMP Recognized independent assessment service within the previous 3 months.\n\nForce: MUST\n\nClass C: Providers seeking Class C Certification MUST supply a fresh initial FedRAMP independent assessment that was completed by a FedRAMP Recognized independent assessment service within the previous 3 months.\n\nForce: MUST\n\nClass D: Providers seeking Class D Certification MUST supply a fresh initial FedRAMP independent assessment that was completed by a FedRAMP Recognized independent assessment service within the previous 3 months.\n\nForce: MUST",
       "discussion": "",
       "family": "FedRAMP Certification",
       "source": {
@@ -3188,6 +3505,48 @@
       },
       "metadata": {
         "applicability": "all",
+        "class_variants": {
+          "a": {
+            "statement": "Providers seeking Class A Certification MAY supply a fresh initial FedRAMP independent assessment that was completed by a FedRAMP Recognized independent assessment service within the previous 3 months.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MAY",
+            "effective": null,
+            "applicable": "all"
+          },
+          "b": {
+            "statement": "Providers seeking Class B Certification MUST supply a fresh initial FedRAMP independent assessment that was completed by a FedRAMP Recognized independent assessment service within the previous 3 months.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "all"
+          },
+          "c": {
+            "statement": "Providers seeking Class C Certification MUST supply a fresh initial FedRAMP independent assessment that was completed by a FedRAMP Recognized independent assessment service within the previous 3 months.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "all"
+          },
+          "d": {
+            "statement": "Providers seeking Class D Certification MUST supply a fresh initial FedRAMP independent assessment that was completed by a FedRAMP Recognized independent assessment service within the previous 3 months.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "all"
+          }
+        },
         "subset_id": "APP",
         "force": null,
         "effective": null
@@ -3477,7 +3836,7 @@
       "id": "FRC-CSF-BSL",
       "type": "rule",
       "title": "FedRAMP Rev5 Baselines",
-      "description": "Class B: Providers seeking FedRAMP Rev5 Class B Certification MUST include at least the following NIST SP 800-53 Rev. 5 controls in their Security Decision Record:\n\nClass C: Providers seeking FedRAMP Rev5 Class C Certification MUST include at least the following NIST SP 800-53 Rev. 5 controls in their Security Decision Record:\n\nClass D: Providers seeking FedRAMP Rev5 Class D Certification MUST include at least the following NIST SP 800-53 Rev. 5 controls in their Security Decision Record:",
+      "description": "Class B: Providers seeking FedRAMP Rev5 Class B Certification MUST include at least the following NIST SP 800-53 Rev. 5 controls in their Security Decision Record:\n\nForce: MUST\n\nClass C: Providers seeking FedRAMP Rev5 Class C Certification MUST include at least the following NIST SP 800-53 Rev. 5 controls in their Security Decision Record:\n\nForce: MUST\n\nClass D: Providers seeking FedRAMP Rev5 Class D Certification MUST include at least the following NIST SP 800-53 Rev. 5 controls in their Security Decision Record:\n\nForce: MUST",
       "discussion": "",
       "family": "FedRAMP Certification",
       "source": {
@@ -3488,6 +3847,38 @@
       },
       "metadata": {
         "applicability": "rev5",
+        "class_variants": {
+          "b": {
+            "statement": "Providers seeking FedRAMP Rev5 Class B Certification MUST include at least the following NIST SP 800-53 Rev. 5 controls in their Security Decision Record:",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "rev5"
+          },
+          "c": {
+            "statement": "Providers seeking FedRAMP Rev5 Class C Certification MUST include at least the following NIST SP 800-53 Rev. 5 controls in their Security Decision Record:",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "rev5"
+          },
+          "d": {
+            "statement": "Providers seeking FedRAMP Rev5 Class D Certification MUST include at least the following NIST SP 800-53 Rev. 5 controls in their Security Decision Record:",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "rev5"
+          }
+        },
         "subset_id": "CSF",
         "force": null,
         "effective": null
@@ -3657,7 +4048,7 @@
       "id": "FRC-CSX-VVK",
       "type": "rule",
       "title": "Automated Verification and Validation of Key Security Indicators",
-      "description": "Class A: Providers seeking 20x Class A Certification MAY implement automated methods to persistently verify and validate the accuracy and completeness of Key Security Indicators.\n\nClass B: Providers seeking 20x Class B Certification SHOULD implement automated methods to persistently verify and validate the accuracy and completeness of Key Security Indicators with at least 1 automated method for each Key Security Indicator.\n\nClass C: Providers seeking 20x Class C Certification MUST implement automated methods to persistently verify and validate the accuracy and completeness of Key Security Indicators with at least 2 automated methods for each Key Security Indicator.\n\nClass D: Providers seeking 20x Class D Certification MUST implement automated methods to persistently verify and validate the accuracy and completeness of Key Security Indicators with at least 4 automated methods for each Key Security Indicator.",
+      "description": "Class A: Providers seeking 20x Class A Certification MAY implement automated methods to persistently verify and validate the accuracy and completeness of Key Security Indicators.\n\nForce: MAY\n\nClass B: Providers seeking 20x Class B Certification SHOULD implement automated methods to persistently verify and validate the accuracy and completeness of Key Security Indicators with at least 1 automated method for each Key Security Indicator.\n\nForce: SHOULD\n\nClass C: Providers seeking 20x Class C Certification MUST implement automated methods to persistently verify and validate the accuracy and completeness of Key Security Indicators with at least 2 automated methods for each Key Security Indicator.\n\nForce: MUST\n\nClass D: Providers seeking 20x Class D Certification MUST implement automated methods to persistently verify and validate the accuracy and completeness of Key Security Indicators with at least 4 automated methods for each Key Security Indicator.\n\nForce: MUST",
       "discussion": "",
       "family": "FedRAMP Certification",
       "source": {
@@ -3668,6 +4059,48 @@
       },
       "metadata": {
         "applicability": "20x",
+        "class_variants": {
+          "a": {
+            "statement": "Providers seeking 20x Class A Certification MAY implement automated methods to persistently verify and validate the accuracy and completeness of Key Security Indicators.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MAY",
+            "effective": null,
+            "applicable": "20x"
+          },
+          "b": {
+            "statement": "Providers seeking 20x Class B Certification SHOULD implement automated methods to persistently verify and validate the accuracy and completeness of Key Security Indicators with at least 1 automated method for each Key Security Indicator.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "SHOULD",
+            "effective": null,
+            "applicable": "20x"
+          },
+          "c": {
+            "statement": "Providers seeking 20x Class C Certification MUST implement automated methods to persistently verify and validate the accuracy and completeness of Key Security Indicators with at least 2 automated methods for each Key Security Indicator.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "20x"
+          },
+          "d": {
+            "statement": "Providers seeking 20x Class D Certification MUST implement automated methods to persistently verify and validate the accuracy and completeness of Key Security Indicators with at least 4 automated methods for each Key Security Indicator.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "20x"
+          }
+        },
         "subset_id": "CSX",
         "force": null,
         "effective": null
@@ -3677,7 +4110,7 @@
       "id": "FRC-CSX-VVR",
       "type": "rule",
       "title": "Automated Verification and Validation of FedRAMP Rules",
-      "description": "Class A: Providers seeking 20x Class A Certification MAY implement automated methods to persistently verify and validate the accuracy and completeness of the Security Decision Record for FedRAMP rules when applicable.\n\nClass B: Providers seeking 20x Class B Certification SHOULD implement automated methods to persistently verify and validate the accuracy and completeness of the Security Decision Record for FedRAMP rules when applicable.\n\nClass C: Providers seeking 20x Class C Certification SHOULD implement automated methods to persistently verify and validate the accuracy and completeness of the Security Decision Record for FedRAMP rules when applicable.\n\nClass D: Providers seeking 20x Class D Certification SHOULD implement automated methods to persistently verify and validate the accuracy and completeness of the Security Decision Record for FedRAMP rules when applicable.",
+      "description": "Class A: Providers seeking 20x Class A Certification MAY implement automated methods to persistently verify and validate the accuracy and completeness of the Security Decision Record for FedRAMP rules when applicable.\n\nForce: MAY\n\nClass B: Providers seeking 20x Class B Certification SHOULD implement automated methods to persistently verify and validate the accuracy and completeness of the Security Decision Record for FedRAMP rules when applicable.\n\nForce: SHOULD\n\nClass C: Providers seeking 20x Class C Certification SHOULD implement automated methods to persistently verify and validate the accuracy and completeness of the Security Decision Record for FedRAMP rules when applicable.\n\nForce: SHOULD\n\nClass D: Providers seeking 20x Class D Certification SHOULD implement automated methods to persistently verify and validate the accuracy and completeness of the Security Decision Record for FedRAMP rules when applicable.\n\nForce: SHOULD",
       "discussion": "Different rules will be easy to automate for different providers, depending on the implementation, so FedRAMP generally leaves this implementation up to providers based on what makes the most sense for their own business and approach.",
       "family": "FedRAMP Certification",
       "source": {
@@ -3688,6 +4121,48 @@
       },
       "metadata": {
         "applicability": "20x",
+        "class_variants": {
+          "a": {
+            "statement": "Providers seeking 20x Class A Certification MAY implement automated methods to persistently verify and validate the accuracy and completeness of the Security Decision Record for FedRAMP rules when applicable.",
+            "notes": null,
+            "note": "Different rules will be easy to automate for different providers, depending on the implementation, so FedRAMP generally leaves this implementation up to providers based on what makes the most sense for their own business and approach.",
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MAY",
+            "effective": null,
+            "applicable": "20x"
+          },
+          "b": {
+            "statement": "Providers seeking 20x Class B Certification SHOULD implement automated methods to persistently verify and validate the accuracy and completeness of the Security Decision Record for FedRAMP rules when applicable.",
+            "notes": null,
+            "note": "Different rules will be easy to automate for different providers, depending on the implementation, so FedRAMP generally leaves this implementation up to providers based on what makes the most sense for their own business and approach.",
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "SHOULD",
+            "effective": null,
+            "applicable": "20x"
+          },
+          "c": {
+            "statement": "Providers seeking 20x Class C Certification SHOULD implement automated methods to persistently verify and validate the accuracy and completeness of the Security Decision Record for FedRAMP rules when applicable.",
+            "notes": null,
+            "note": "Different rules will be easy to automate for different providers, depending on the implementation, so FedRAMP generally leaves this implementation up to providers based on what makes the most sense for their own business and approach.",
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "SHOULD",
+            "effective": null,
+            "applicable": "20x"
+          },
+          "d": {
+            "statement": "Providers seeking 20x Class D Certification SHOULD implement automated methods to persistently verify and validate the accuracy and completeness of the Security Decision Record for FedRAMP rules when applicable.",
+            "notes": null,
+            "note": "Different rules will be easy to automate for different providers, depending on the implementation, so FedRAMP generally leaves this implementation up to providers based on what makes the most sense for their own business and approach.",
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "SHOULD",
+            "effective": null,
+            "applicable": "20x"
+          }
+        },
         "subset_id": "CSX",
         "force": null,
         "effective": null
@@ -4837,7 +5312,7 @@
       "id": "IEC-CSO-FIR",
       "type": "rule",
       "title": "Final Incident Report",
-      "description": "Class A: Providers with Class A Certifications MUST responsibly notify all affected parties by providing a Final Incident Report once the incident has been resolved and recovery is complete, including final updates to all previously reported information.\n\nClass B: Providers with Class B Certifications MUST responsibly notify all affected parties by providing a Final Incident Report once the incident has been resolved and recovery is complete, including final updates to all previously reported information.\n\nClass C: Providers with Class C Certifications MUST responsibly notify all affected parties by providing a Final Incident Report once the incident has been resolved and recovery is complete, including final updates to all previously reported information.\n\nClass D: Providers with Class D Certifications MUST responsibly notify all affected parties by providing a Final Incident Report once the incident has been resolved and recovery is complete, including final updates to all previously reported information.",
+      "description": "Class A: Providers with Class A Certifications MUST responsibly notify all affected parties by providing a Final Incident Report once the incident has been resolved and recovery is complete, including final updates to all previously reported information.\n\nForce: MUST\n\nClass B: Providers with Class B Certifications MUST responsibly notify all affected parties by providing a Final Incident Report once the incident has been resolved and recovery is complete, including final updates to all previously reported information.\n\nForce: MUST\n\nClass C: Providers with Class C Certifications MUST responsibly notify all affected parties by providing a Final Incident Report once the incident has been resolved and recovery is complete, including final updates to all previously reported information.\n\nForce: MUST\n\nClass D: Providers with Class D Certifications MUST responsibly notify all affected parties by providing a Final Incident Report once the incident has been resolved and recovery is complete, including final updates to all previously reported information.\n\nForce: MUST",
       "discussion": "",
       "family": "Incident Evaluation and Communication",
       "source": {
@@ -4848,6 +5323,48 @@
       },
       "metadata": {
         "applicability": "all",
+        "class_variants": {
+          "a": {
+            "statement": "Providers with Class A Certifications MUST responsibly notify all affected parties by providing a Final Incident Report once the incident has been resolved and recovery is complete, including final updates to all previously reported information.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "all"
+          },
+          "b": {
+            "statement": "Providers with Class B Certifications MUST responsibly notify all affected parties by providing a Final Incident Report once the incident has been resolved and recovery is complete, including final updates to all previously reported information.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "all"
+          },
+          "c": {
+            "statement": "Providers with Class C Certifications MUST responsibly notify all affected parties by providing a Final Incident Report once the incident has been resolved and recovery is complete, including final updates to all previously reported information.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "all"
+          },
+          "d": {
+            "statement": "Providers with Class D Certifications MUST responsibly notify all affected parties by providing a Final Incident Report once the incident has been resolved and recovery is complete, including final updates to all previously reported information.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "all"
+          }
+        },
         "subset_id": "CSO",
         "force": null,
         "effective": null
@@ -4857,8 +5374,8 @@
       "id": "IEC-CSO-IIR",
       "type": "rule",
       "title": "Initial Incident Report",
-      "description": "Class A: Providers with Class A Certifications SHOULD responsibly notify all affected parties after identifying FedRAMP Reportable Incidents by providing an Initial Incident Report with as much of the following information that is available at the time of reporting and/or the current relevant status for each item:\n\nClass B: Providers with Class B Certifications MUST responsibly notify all affected parties after identifying FedRAMP Reportable Incidents by providing an Initial Incident Report with as much of the following information that is available at the time of reporting and/or the current relevant status for each item:\n\nClass C: Providers with Class C Certifications MUST responsibly notify all affected parties after identifying FedRAMP Reportable Incidents by providing an Initial Incident Report with as much of the following information that is available at the time of reporting and/or the current relevant status for each item:\n\nClass D: Providers with Class D Certifications MUST responsibly notify all affected parties after identifying FedRAMP Reportable Incidents by providing an Initial Incident Report with as much of the following information that is available at the time of reporting and/or the current relevant status for each item:",
-      "discussion": "",
+      "description": "Class A: Providers with Class A Certifications SHOULD responsibly notify all affected parties after identifying FedRAMP Reportable Incidents by providing an Initial Incident Report with as much of the following information that is available at the time of reporting and/or the current relevant status for each item:\n\nForce: SHOULD\n\nClass B: Providers with Class B Certifications MUST responsibly notify all affected parties after identifying FedRAMP Reportable Incidents by providing an Initial Incident Report with as much of the following information that is available at the time of reporting and/or the current relevant status for each item:\n\nForce: MUST\n\nClass C: Providers with Class C Certifications MUST responsibly notify all affected parties after identifying FedRAMP Reportable Incidents by providing an Initial Incident Report with as much of the following information that is available at the time of reporting and/or the current relevant status for each item:\n\nForce: MUST\n\nClass D: Providers with Class D Certifications MUST responsibly notify all affected parties after identifying FedRAMP Reportable Incidents by providing an Initial Incident Report with as much of the following information that is available at the time of reporting and/or the current relevant status for each item:\n\nForce: MUST",
+      "discussion": "Class A: Contact information for the federal incident response coordinator\n\nProvider's internally assigned tracking identifier\n\nDescription of the incident\n\nTimeline of the incident, including start time, time and source of detection, time of completed FedRAMP Reportable Incident evaluation, and other major incident milestones determined by the provider\n\nHistorically and currently estimated Potential Agency Impact N-rating (PAIN) of the incident, including an explanation of the evaluation following the requirements in IEC-CSO-EFI (Estimate Federal Impact) (if applicable)\n\nFunctional impact to federal agency customers (include impact to confidentiality and/or integrity and the impacted federal customer data types)\n\nEstimated recovery plan, milestones, and timelines\n\nList of likely affected customer agencies\n\nClass B: Contact information for the federal incident response coordinator.\n\nProvider's internally assigned tracking identifier\n\nDescription of the incident\n\nTimeline of the incident, including start time, time and source of detection, time of completed FedRAMP Reportable Incident evaluation, and other major incident milestones determined by the provider\n\nHistorically and currently estimated Potential Agency Impact N-rating (PAIN) of the incident, including an explanation of the evaluation following the requirements in IEC-CSO-EFI (Estimate Federal Impact) (if applicable)\n\nFunctional impact to federal agency customers (include impact to confidentiality and/or integrity and the impacted federal customer data types)\n\nEstimated recovery plan, milestones, and timelines\n\nList of likely affected customer agencies\n\nClass C: Contact information for the federal incident response coordinator.\n\nProvider's internally assigned tracking identifier\n\nDescription of the incident\n\nTimeline of the incident, including start time, time and source of detection, time of completed FedRAMP Reportable Incident evaluation, and other major incident milestones determined by the provider\n\nHistorically and currently estimated Potential Agency Impact N-rating (PAIN) of the incident, including an explanation of the evaluation following the requirements in IEC-CSO-EFI (Estimate Federal Impact) (if applicable)\n\nFunctional impact to federal agency customers (include impact to confidentiality and/or integrity and the impacted federal customer data types)\n\nEstimated recovery plan, milestones, and timelines\n\nList of likely affected customer agencies\n\nClass D: Contact information for the federal incident response coordinator.\n\nProvider's internally assigned tracking identifier\n\nDescription of the incident\n\nTimeline of the incident, including start time, time and source of detection, time of completed FedRAMP Reportable Incident evaluation, and other major incident milestones determined by the provider\n\nHistorically and currently estimated Potential Agency Impact N-rating (PAIN) of the incident, including an explanation of the evaluation following the requirements in IEC-CSO-EFI (Estimate Federal Impact) (if applicable)\n\nFunctional impact to federal agency customers (include impact to confidentiality and/or integrity and the impacted federal customer data types)\n\nEstimated recovery plan, milestones, and timelines\n\nList of likely affected customer agencies",
       "family": "Incident Evaluation and Communication",
       "source": {
         "key": "fedramp-2026-rules",
@@ -4868,6 +5385,84 @@
       },
       "metadata": {
         "applicability": "all",
+        "class_variants": {
+          "a": {
+            "statement": "Providers with Class A Certifications SHOULD responsibly notify all affected parties after identifying FedRAMP Reportable Incidents by providing an Initial Incident Report with as much of the following information that is available at the time of reporting and/or the current relevant status for each item:",
+            "notes": null,
+            "note": null,
+            "following_information": [
+              "Contact information for the federal incident response coordinator",
+              "Provider's internally assigned tracking identifier",
+              "Description of the incident",
+              "Timeline of the incident, including start time, time and source of detection, time of completed FedRAMP Reportable Incident evaluation, and other major incident milestones determined by the provider",
+              "Historically and currently estimated Potential Agency Impact N-rating (PAIN) of the incident, including an explanation of the evaluation following the requirements in IEC-CSO-EFI (Estimate Federal Impact) (if applicable)",
+              "Functional impact to federal agency customers (include impact to confidentiality and/or integrity and the impacted federal customer data types)",
+              "Estimated recovery plan, milestones, and timelines",
+              "List of likely affected customer agencies"
+            ],
+            "following_information_bullets": null,
+            "force": "SHOULD",
+            "effective": null,
+            "applicable": "all"
+          },
+          "b": {
+            "statement": "Providers with Class B Certifications MUST responsibly notify all affected parties after identifying FedRAMP Reportable Incidents by providing an Initial Incident Report with as much of the following information that is available at the time of reporting and/or the current relevant status for each item:",
+            "notes": null,
+            "note": null,
+            "following_information": [
+              "Contact information for the federal incident response coordinator.",
+              "Provider's internally assigned tracking identifier",
+              "Description of the incident",
+              "Timeline of the incident, including start time, time and source of detection, time of completed FedRAMP Reportable Incident evaluation, and other major incident milestones determined by the provider",
+              "Historically and currently estimated Potential Agency Impact N-rating (PAIN) of the incident, including an explanation of the evaluation following the requirements in IEC-CSO-EFI (Estimate Federal Impact) (if applicable)",
+              "Functional impact to federal agency customers (include impact to confidentiality and/or integrity and the impacted federal customer data types)",
+              "Estimated recovery plan, milestones, and timelines",
+              "List of likely affected customer agencies"
+            ],
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "all"
+          },
+          "c": {
+            "statement": "Providers with Class C Certifications MUST responsibly notify all affected parties after identifying FedRAMP Reportable Incidents by providing an Initial Incident Report with as much of the following information that is available at the time of reporting and/or the current relevant status for each item:",
+            "notes": null,
+            "note": null,
+            "following_information": [
+              "Contact information for the federal incident response coordinator.",
+              "Provider's internally assigned tracking identifier",
+              "Description of the incident",
+              "Timeline of the incident, including start time, time and source of detection, time of completed FedRAMP Reportable Incident evaluation, and other major incident milestones determined by the provider",
+              "Historically and currently estimated Potential Agency Impact N-rating (PAIN) of the incident, including an explanation of the evaluation following the requirements in IEC-CSO-EFI (Estimate Federal Impact) (if applicable)",
+              "Functional impact to federal agency customers (include impact to confidentiality and/or integrity and the impacted federal customer data types)",
+              "Estimated recovery plan, milestones, and timelines",
+              "List of likely affected customer agencies"
+            ],
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "all"
+          },
+          "d": {
+            "statement": "Providers with Class D Certifications MUST responsibly notify all affected parties after identifying FedRAMP Reportable Incidents by providing an Initial Incident Report with as much of the following information that is available at the time of reporting and/or the current relevant status for each item:",
+            "notes": null,
+            "note": null,
+            "following_information": [
+              "Contact information for the federal incident response coordinator.",
+              "Provider's internally assigned tracking identifier",
+              "Description of the incident",
+              "Timeline of the incident, including start time, time and source of detection, time of completed FedRAMP Reportable Incident evaluation, and other major incident milestones determined by the provider",
+              "Historically and currently estimated Potential Agency Impact N-rating (PAIN) of the incident, including an explanation of the evaluation following the requirements in IEC-CSO-EFI (Estimate Federal Impact) (if applicable)",
+              "Functional impact to federal agency customers (include impact to confidentiality and/or integrity and the impacted federal customer data types)",
+              "Estimated recovery plan, milestones, and timelines",
+              "List of likely affected customer agencies"
+            ],
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "all"
+          }
+        },
         "subset_id": "CSO",
         "force": null,
         "effective": null
@@ -4877,8 +5472,8 @@
       "id": "IEC-CSO-OIR",
       "type": "rule",
       "title": "Ongoing Incident Reports",
-      "description": "Class A: Providers with Class A Certifications SHOULD responsibly notify all affected parties of ongoing activity as new information becomes available during incident response for FedRAMP Reportable Incidents, including updates (or lack of updates) to all previously reported information and as much of the following additional information that is available and/or the current relevant status for each item:\n\nClass B: Providers with Class B Certifications MUST responsibly notify all affected parties of ongoing activity as new information becomes available during incident response for FedRAMP Reportable Incidents, including updates (or lack of updates) to all previously reported information and as much of the following additional information that is available and/or the current relevant status for each item:\n\nClass C: Providers with Class C Certifications MUST responsibly notify all affected parties of ongoing activity as new information becomes available during incident response for FedRAMP Reportable Incidents, including updates (or lack of updates) to all previously reported information and as much of the following additional information that is available and/or the current relevant status for each item:\n\nClass D: Providers with Class D Certifications MUST responsibly notify all affected parties of ongoing activity as new information becomes available during incident response for FedRAMP Reportable Incidents, including updates (or lack of updates) to all previously reported information and as much of the following additional information that is available and/or the current relevant status for each item:",
-      "discussion": "",
+      "description": "Class A: Providers with Class A Certifications SHOULD responsibly notify all affected parties of ongoing activity as new information becomes available during incident response for FedRAMP Reportable Incidents, including updates (or lack of updates) to all previously reported information and as much of the following additional information that is available and/or the current relevant status for each item:\n\nForce: SHOULD\n\nClass B: Providers with Class B Certifications MUST responsibly notify all affected parties of ongoing activity as new information becomes available during incident response for FedRAMP Reportable Incidents, including updates (or lack of updates) to all previously reported information and as much of the following additional information that is available and/or the current relevant status for each item:\n\nForce: MUST\n\nClass C: Providers with Class C Certifications MUST responsibly notify all affected parties of ongoing activity as new information becomes available during incident response for FedRAMP Reportable Incidents, including updates (or lack of updates) to all previously reported information and as much of the following additional information that is available and/or the current relevant status for each item:\n\nForce: MUST\n\nClass D: Providers with Class D Certifications MUST responsibly notify all affected parties of ongoing activity as new information becomes available during incident response for FedRAMP Reportable Incidents, including updates (or lack of updates) to all previously reported information and as much of the following additional information that is available and/or the current relevant status for each item:\n\nForce: MUST",
+      "discussion": "Class A: Observed incident activity\n\nIndicators of compromise\n\nRelated Common Vulnerabilities and Exposures (CVE) identifier (if applicable)\n\nRoot cause\n\nResponse and recovery activities\n\nClass B: Observed incident activity\n\nIndicators of compromise\n\nRelated Common Vulnerabilities and Exposures (CVE) identifier, if applicable\n\nRoot cause\n\nResponse and recovery activities\n\nClass C: Observed incident activity\n\nIndicators of compromise\n\nRelated Common Vulnerabilities and Exposures (CVE) identifier, if applicable\n\nRoot cause\n\nResponse and recovery activities\n\nClass D: Observed incident activity\n\nIndicators of compromise\n\nRelated Common Vulnerabilities and Exposures (CVE) identifier, if applicable\n\nRoot cause\n\nResponse and recovery activities",
       "family": "Incident Evaluation and Communication",
       "source": {
         "key": "fedramp-2026-rules",
@@ -4888,6 +5483,72 @@
       },
       "metadata": {
         "applicability": "all",
+        "class_variants": {
+          "a": {
+            "statement": "Providers with Class A Certifications SHOULD responsibly notify all affected parties of ongoing activity as new information becomes available during incident response for FedRAMP Reportable Incidents, including updates (or lack of updates) to all previously reported information and as much of the following additional information that is available and/or the current relevant status for each item:",
+            "notes": null,
+            "note": null,
+            "following_information": [
+              "Observed incident activity",
+              "Indicators of compromise",
+              "Related Common Vulnerabilities and Exposures (CVE) identifier (if applicable)",
+              "Root cause",
+              "Response and recovery activities"
+            ],
+            "following_information_bullets": null,
+            "force": "SHOULD",
+            "effective": null,
+            "applicable": "all"
+          },
+          "b": {
+            "statement": "Providers with Class B Certifications MUST responsibly notify all affected parties of ongoing activity as new information becomes available during incident response for FedRAMP Reportable Incidents, including updates (or lack of updates) to all previously reported information and as much of the following additional information that is available and/or the current relevant status for each item:",
+            "notes": null,
+            "note": null,
+            "following_information": [
+              "Observed incident activity",
+              "Indicators of compromise",
+              "Related Common Vulnerabilities and Exposures (CVE) identifier, if applicable",
+              "Root cause",
+              "Response and recovery activities"
+            ],
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "all"
+          },
+          "c": {
+            "statement": "Providers with Class C Certifications MUST responsibly notify all affected parties of ongoing activity as new information becomes available during incident response for FedRAMP Reportable Incidents, including updates (or lack of updates) to all previously reported information and as much of the following additional information that is available and/or the current relevant status for each item:",
+            "notes": null,
+            "note": null,
+            "following_information": [
+              "Observed incident activity",
+              "Indicators of compromise",
+              "Related Common Vulnerabilities and Exposures (CVE) identifier, if applicable",
+              "Root cause",
+              "Response and recovery activities"
+            ],
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "all"
+          },
+          "d": {
+            "statement": "Providers with Class D Certifications MUST responsibly notify all affected parties of ongoing activity as new information becomes available during incident response for FedRAMP Reportable Incidents, including updates (or lack of updates) to all previously reported information and as much of the following additional information that is available and/or the current relevant status for each item:",
+            "notes": null,
+            "note": null,
+            "following_information": [
+              "Observed incident activity",
+              "Indicators of compromise",
+              "Related Common Vulnerabilities and Exposures (CVE) identifier, if applicable",
+              "Root cause",
+              "Response and recovery activities"
+            ],
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "all"
+          }
+        },
         "subset_id": "CSO",
         "force": null,
         "effective": null
@@ -4937,7 +5598,7 @@
       "id": "IVV-CSF-AIA",
       "type": "rule",
       "title": "Annual Independent Assessments for Rev5",
-      "description": "Class B: Providers with Rev5 Class B Certifications MUST include the following Rev5 Controls in a FedRAMP independent assessment at least once per year:\n\nClass C: Providers with Rev5 Class C Certifications MUST include the following Rev5 Controls in a FedRAMP independent assessment at least once per year:\n\nClass D: Providers with Rev5 Class D Certifications MUST include the following Rev5 Controls in a FedRAMP independent assessment at least once per year:",
+      "description": "Class B: Providers with Rev5 Class B Certifications MUST include the following Rev5 Controls in a FedRAMP independent assessment at least once per year:\n\nForce: MUST\n\nClass C: Providers with Rev5 Class C Certifications MUST include the following Rev5 Controls in a FedRAMP independent assessment at least once per year:\n\nForce: MUST\n\nClass D: Providers with Rev5 Class D Certifications MUST include the following Rev5 Controls in a FedRAMP independent assessment at least once per year:\n\nForce: MUST",
       "discussion": "",
       "family": "Independent Verification and Validation",
       "source": {
@@ -4948,6 +5609,38 @@
       },
       "metadata": {
         "applicability": "rev5",
+        "class_variants": {
+          "b": {
+            "statement": "Providers with Rev5 Class B Certifications MUST include the following Rev5 Controls in a FedRAMP independent assessment at least once per year:",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "rev5"
+          },
+          "c": {
+            "statement": "Providers with Rev5 Class C Certifications MUST include the following Rev5 Controls in a FedRAMP independent assessment at least once per year:",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "rev5"
+          },
+          "d": {
+            "statement": "Providers with Rev5 Class D Certifications MUST include the following Rev5 Controls in a FedRAMP independent assessment at least once per year:",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "rev5"
+          }
+        },
         "subset_id": "CSF",
         "force": null,
         "effective": null
@@ -5017,7 +5710,7 @@
       "id": "IVV-CSO-FIA",
       "type": "rule",
       "title": "FedRAMP Independent Assessments",
-      "description": "Class A: Providers with Class A Certifications MAY persistently complete an independent verification and validation assessment of all applicable FedRAMP rules with a FedRAMP Recognized independent assessment service OR FedRAMP at least once per year; this is a FedRAMP independent assessment.\n\nClass B: Providers with Class B Certifications MUST persistently complete an independent verification and validation assessment of all applicable FedRAMP rules with a FedRAMP Recognized independent assessment service OR FedRAMP at least once per year; this is a FedRAMP independent assessment.\n\nClass C: Providers with Class C Certifications MUST persistently complete an independent verification and validation assessment of all applicable FedRAMP rules with a FedRAMP Recognized independent assessment service OR FedRAMP at least once per year; this is a FedRAMP independent assessment.\n\nClass D: Providers with Class D Certifications MUST persistently complete an independent verification and validation assessment of all applicable FedRAMP rules with a FedRAMP Recognized independent assessment service OR FedRAMP at least once per year; this is a FedRAMP independent assessment.",
+      "description": "Class A: Providers with Class A Certifications MAY persistently complete an independent verification and validation assessment of all applicable FedRAMP rules with a FedRAMP Recognized independent assessment service OR FedRAMP at least once per year; this is a FedRAMP independent assessment.\n\nForce: MAY\n\nClass B: Providers with Class B Certifications MUST persistently complete an independent verification and validation assessment of all applicable FedRAMP rules with a FedRAMP Recognized independent assessment service OR FedRAMP at least once per year; this is a FedRAMP independent assessment.\n\nForce: MUST\n\nClass C: Providers with Class C Certifications MUST persistently complete an independent verification and validation assessment of all applicable FedRAMP rules with a FedRAMP Recognized independent assessment service OR FedRAMP at least once per year; this is a FedRAMP independent assessment.\n\nForce: MUST\n\nClass D: Providers with Class D Certifications MUST persistently complete an independent verification and validation assessment of all applicable FedRAMP rules with a FedRAMP Recognized independent assessment service OR FedRAMP at least once per year; this is a FedRAMP independent assessment.\n\nForce: MUST",
       "discussion": "The first such completed assessment is typically called an \"initial assessment\" while following assessments are called \"annual assessments.\"\n\nThe specific requirements for independent verification and validation assessments are documented by the FedRAMP Certification Class and Type.\n\nThe option for assessment by FedRAMP directly is limited to cloud services that are explicitly prioritized by FedRAMP, in consultation with the FedRAMP Board and the federal Chief Information Officers Council; this is _extremely_ rare.\n\nFedRAMP Recognized independent assessment services are listed on the FedRAMP Marketplace.",
       "family": "Independent Verification and Validation",
       "source": {
@@ -5028,6 +5721,68 @@
       },
       "metadata": {
         "applicability": "all",
+        "class_variants": {
+          "a": {
+            "statement": "Providers with Class A Certifications MAY persistently complete an independent verification and validation assessment of all applicable FedRAMP rules with a FedRAMP Recognized independent assessment service OR FedRAMP at least once per year; this is a FedRAMP independent assessment.",
+            "notes": [
+              "The first such completed assessment is typically called an \"initial assessment\" while following assessments are called \"annual assessments.\"",
+              "The specific requirements for independent verification and validation assessments are documented by the FedRAMP Certification Class and Type.",
+              "The option for assessment by FedRAMP directly is limited to cloud services that are explicitly prioritized by FedRAMP, in consultation with the FedRAMP Board and the federal Chief Information Officers Council; this is _extremely_ rare.",
+              "FedRAMP Recognized independent assessment services are listed on the FedRAMP Marketplace."
+            ],
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MAY",
+            "effective": null,
+            "applicable": "all"
+          },
+          "b": {
+            "statement": "Providers with Class B Certifications MUST persistently complete an independent verification and validation assessment of all applicable FedRAMP rules with a FedRAMP Recognized independent assessment service OR FedRAMP at least once per year; this is a FedRAMP independent assessment.",
+            "notes": [
+              "The first such completed assessment is typically called an \"initial assessment\" while following assessments are called \"annual assessments.\"",
+              "The specific requirements for independent verification and validation assessments are documented by the FedRAMP Certification Class and Type.",
+              "The option for assessment by FedRAMP directly is limited to cloud services that are explicitly prioritized by FedRAMP, in consultation with the FedRAMP Board and the federal Chief Information Officers Council; this is _extremely_ rare.",
+              "FedRAMP Recognized independent assessment services are listed on the FedRAMP Marketplace."
+            ],
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "all"
+          },
+          "c": {
+            "statement": "Providers with Class C Certifications MUST persistently complete an independent verification and validation assessment of all applicable FedRAMP rules with a FedRAMP Recognized independent assessment service OR FedRAMP at least once per year; this is a FedRAMP independent assessment.",
+            "notes": [
+              "The first such completed assessment is typically called an \"initial assessment\" while following assessments are called \"annual assessments.\"",
+              "The specific requirements for independent verification and validation assessments are documented by the FedRAMP Certification Class and Type.",
+              "The option for assessment by FedRAMP directly is limited to cloud services that are explicitly prioritized by FedRAMP, in consultation with the FedRAMP Board and the federal Chief Information Officers Council; this is _extremely_ rare.",
+              "FedRAMP Recognized independent assessment services are listed on the FedRAMP Marketplace."
+            ],
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "all"
+          },
+          "d": {
+            "statement": "Providers with Class D Certifications MUST persistently complete an independent verification and validation assessment of all applicable FedRAMP rules with a FedRAMP Recognized independent assessment service OR FedRAMP at least once per year; this is a FedRAMP independent assessment.",
+            "notes": [
+              "The first such completed assessment is typically called an \"initial assessment\" while following assessments are called \"annual assessments.\"",
+              "The specific requirements for independent verification and validation assessments are documented by the FedRAMP Certification Class and Type.",
+              "The option for assessment by FedRAMP directly is limited to cloud services that are explicitly prioritized by FedRAMP, in consultation with the FedRAMP Board and the federal Chief Information Officers Council; this is _extremely_ rare.",
+              "FedRAMP Recognized independent assessment services are listed on the FedRAMP Marketplace."
+            ],
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "all"
+          }
+        },
         "subset_id": "CSO",
         "force": null,
         "effective": null
@@ -5157,7 +5912,7 @@
       "id": "IVV-CSX-AIA",
       "type": "rule",
       "title": "Annual Independent Assessments for 20x",
-      "description": "Class A: Providers with 20x Class A Certifications MUST meet the expectations of their underlying alternative security framework as part of their persistent independent verification and validation assessment.\n\nClass B: Providers with 20x Class B Certifications MUST include all Key Security Indicators in a FedRAMP independent assessment at least once per year.\n\nClass C: Providers with 20x Class C Certifications MUST include all Key Security Indicators in a FedRAMP independent assessment at least once per year.\n\nClass D: Providers with 20x Class D Certifications MUST include all Key Security Indicators in a FedRAMP independent assessment at least once per year.",
+      "description": "Class A: Providers with 20x Class A Certifications MUST meet the expectations of their underlying alternative security framework as part of their persistent independent verification and validation assessment.\n\nForce: MUST\n\nClass B: Providers with 20x Class B Certifications MUST include all Key Security Indicators in a FedRAMP independent assessment at least once per year.\n\nForce: MUST\n\nClass C: Providers with 20x Class C Certifications MUST include all Key Security Indicators in a FedRAMP independent assessment at least once per year.\n\nForce: MUST\n\nClass D: Providers with 20x Class D Certifications MUST include all Key Security Indicators in a FedRAMP independent assessment at least once per year.\n\nForce: MUST",
       "discussion": "",
       "family": "Independent Verification and Validation",
       "source": {
@@ -5168,6 +5923,48 @@
       },
       "metadata": {
         "applicability": "20x",
+        "class_variants": {
+          "a": {
+            "statement": "Providers with 20x Class A Certifications MUST meet the expectations of their underlying alternative security framework as part of their persistent independent verification and validation assessment.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "20x"
+          },
+          "b": {
+            "statement": "Providers with 20x Class B Certifications MUST include all Key Security Indicators in a FedRAMP independent assessment at least once per year.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "20x"
+          },
+          "c": {
+            "statement": "Providers with 20x Class C Certifications MUST include all Key Security Indicators in a FedRAMP independent assessment at least once per year.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "20x"
+          },
+          "d": {
+            "statement": "Providers with 20x Class D Certifications MUST include all Key Security Indicators in a FedRAMP independent assessment at least once per year.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "20x"
+          }
+        },
         "subset_id": "CSX",
         "force": null,
         "effective": null
@@ -8377,8 +9174,8 @@
       "id": "SDR-CSX-KMT",
       "type": "rule",
       "title": "Key Security Indicator Metrics",
-      "description": "Class A: Providers with 20x Class A Certifications MAY also include historical metrics in their Security Decision Record.\n\nClass B: Providers with 20x Class B Certifications SHOULD also include historical metrics in their Security Decision Record, supplying at least the following information for each applicable Key Security Indicator:\n\nClass C: Providers with 20x Class C Certifications MUST also include historical metrics in their Security Decision Record, supplying at least the following information for each applicable Key Security Indicator:\n\nClass D: Providers with 20x Class D Certifications MUST significantly supersede the minimum requirements for lower Classes, with specifics to be set during the 20x Phase 4 Pilot.",
-      "discussion": "For initial FedRAMP Certification, providers will need to have mechanisms in place and agree to meet this requirement in the event the cloud service has not been operating with related metrics available for the required period prior to applying for initial certification.",
+      "description": "Class A: Providers with 20x Class A Certifications MAY also include historical metrics in their Security Decision Record.\n\nForce: MAY\n\nClass B: Providers with 20x Class B Certifications SHOULD also include historical metrics in their Security Decision Record, supplying at least the following information for each applicable Key Security Indicator:\n\nForce: SHOULD\n\nClass C: Providers with 20x Class C Certifications MUST also include historical metrics in their Security Decision Record, supplying at least the following information for each applicable Key Security Indicator:\n\nForce: MUST\n\nClass D: Providers with 20x Class D Certifications MUST significantly supersede the minimum requirements for lower Classes, with specifics to be set during the 20x Phase 4 Pilot.\n\nForce: MUST",
+      "discussion": "For initial FedRAMP Certification, providers will need to have mechanisms in place and agree to meet this requirement in the event the cloud service has not been operating with related metrics available for the required period prior to applying for initial certification.\n\nClass B: Summary of each metric over the past 30 days\n\nSummary of metric up to the past year (where available)\n\nClass C: Summary of each metric over the past 30 days\n\nSummary of metric up to the past year (where available)\n\nAll daily metric data (including status of persistent validation) up to the past year (where available)",
       "family": "Security Decision Record",
       "source": {
         "key": "fedramp-2026-rules",
@@ -8388,6 +9185,55 @@
       },
       "metadata": {
         "applicability": "20x",
+        "class_variants": {
+          "a": {
+            "statement": "Providers with 20x Class A Certifications MAY also include historical metrics in their Security Decision Record.",
+            "notes": null,
+            "note": "For initial FedRAMP Certification, providers will need to have mechanisms in place and agree to meet this requirement in the event the cloud service has not been operating with related metrics available for the required period prior to applying for initial certification.",
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MAY",
+            "effective": null,
+            "applicable": "20x"
+          },
+          "b": {
+            "statement": "Providers with 20x Class B Certifications SHOULD also include historical metrics in their Security Decision Record, supplying at least the following information for each applicable Key Security Indicator:",
+            "notes": null,
+            "note": "For initial FedRAMP Certification, providers will need to have mechanisms in place and agree to meet this requirement in the event the cloud service has not been operating with related metrics available for the required period prior to applying for initial certification.",
+            "following_information": [
+              "Summary of each metric over the past 30 days",
+              "Summary of metric up to the past year (where available)"
+            ],
+            "following_information_bullets": null,
+            "force": "SHOULD",
+            "effective": null,
+            "applicable": "20x"
+          },
+          "c": {
+            "statement": "Providers with 20x Class C Certifications MUST also include historical metrics in their Security Decision Record, supplying at least the following information for each applicable Key Security Indicator:",
+            "notes": null,
+            "note": "For initial FedRAMP Certification, providers will need to have mechanisms in place and agree to meet this requirement in the event the cloud service has not been operating with related metrics available for the required period prior to applying for initial certification.",
+            "following_information": [
+              "Summary of each metric over the past 30 days",
+              "Summary of metric up to the past year (where available)",
+              "All daily metric data (including status of persistent validation) up to the past year (where available)"
+            ],
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "20x"
+          },
+          "d": {
+            "statement": "Providers with 20x Class D Certifications MUST significantly supersede the minimum requirements for lower Classes, with specifics to be set during the 20x Phase 4 Pilot.",
+            "notes": null,
+            "note": "For initial FedRAMP Certification, providers will need to have mechanisms in place and agree to meet this requirement in the event the cloud service has not been operating with related metrics available for the required period prior to applying for initial certification.",
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": null,
+            "applicable": "20x"
+          }
+        },
         "subset_id": "CSX",
         "force": null,
         "effective": null
@@ -8737,7 +9583,7 @@
       "id": "VDR-TFR-MVF",
       "type": "rule",
       "title": "Persistent Machine Verification and Validation for Rev5",
-      "description": "Class B: Providers of FedRAMP Rev5 Class B offerings SHOULD verify and validate the status of machine-based information resources at least once every month.\n\nClass C: Providers of FedRAMP Rev5 Class C offerings MUST verify and validate the status of machine-based information resources at least once every month.\n\nClass D: Providers of FedRAMP Rev5 Class D offerings MUST verify and validate the status of machine-based information resources at least once every month.",
+      "description": "Class B: Providers of FedRAMP Rev5 Class B offerings SHOULD verify and validate the status of machine-based information resources at least once every month.\n\nForce: SHOULD\n\nClass C: Providers of FedRAMP Rev5 Class C offerings MUST verify and validate the status of machine-based information resources at least once every month.\n\nForce: MUST\n\nClass D: Providers of FedRAMP Rev5 Class D offerings MUST verify and validate the status of machine-based information resources at least once every month.\n\nForce: MUST",
       "discussion": "",
       "family": "Vulnerability Detection and Response",
       "source": {
@@ -8748,6 +9594,74 @@
       },
       "metadata": {
         "applicability": "rev5",
+        "class_variants": {
+          "b": {
+            "statement": "Providers of FedRAMP Rev5 Class B offerings SHOULD verify and validate the status of machine-based information resources at least once every month.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "SHOULD",
+            "effective": {
+              "is": "required",
+              "current_status": "Mandated by CISA BOD 26-04",
+              "date": {
+                "obtain": "2026-12-07",
+                "maintain": "2026-12-07",
+                "optional_adoption": "2026-07-04",
+                "grace": {
+                  "default": "2027-03-07",
+                  "until_next_assessment": false
+                }
+              }
+            },
+            "applicable": "rev5"
+          },
+          "c": {
+            "statement": "Providers of FedRAMP Rev5 Class C offerings MUST verify and validate the status of machine-based information resources at least once every month.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": {
+              "is": "required",
+              "current_status": "Mandated by CISA BOD 26-04",
+              "date": {
+                "obtain": "2026-12-07",
+                "maintain": "2026-12-07",
+                "optional_adoption": "2026-07-04",
+                "grace": {
+                  "default": "2027-03-07",
+                  "until_next_assessment": false
+                }
+              }
+            },
+            "applicable": "rev5"
+          },
+          "d": {
+            "statement": "Providers of FedRAMP Rev5 Class D offerings MUST verify and validate the status of machine-based information resources at least once every month.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": {
+              "is": "required",
+              "current_status": "Mandated by CISA BOD 26-04",
+              "date": {
+                "obtain": "2026-12-07",
+                "maintain": "2026-12-07",
+                "optional_adoption": "2026-07-04",
+                "grace": {
+                  "default": "2027-03-07",
+                  "until_next_assessment": false
+                }
+              }
+            },
+            "applicable": "rev5"
+          }
+        },
         "subset_id": "TFR",
         "force": null,
         "effective": {
@@ -8769,7 +9683,7 @@
       "id": "VDR-TFR-MVX",
       "type": "rule",
       "title": "Persistent Machine Verification and Validation for 20x",
-      "description": "Class A: Providers of FedRAMP 20x Class A offerings SHOULD verify and validate the status of machine-based information resources at least once every month.\n\nClass B: Providers of FedRAMP 20x Class B offerings MUST verify and validate the status of machine-based information resources at least once every 7 days.\n\nClass C: Providers of FedRAMP 20x Class C offerings MUST verify and validate the status of machine-based information resources at least once every 3 days.",
+      "description": "Class A: Providers of FedRAMP 20x Class A offerings SHOULD verify and validate the status of machine-based information resources at least once every month.\n\nForce: SHOULD\n\nClass B: Providers of FedRAMP 20x Class B offerings MUST verify and validate the status of machine-based information resources at least once every 7 days.\n\nForce: MUST\n\nClass C: Providers of FedRAMP 20x Class C offerings MUST verify and validate the status of machine-based information resources at least once every 3 days.\n\nForce: MUST",
       "discussion": "",
       "family": "Vulnerability Detection and Response",
       "source": {
@@ -8780,6 +9694,74 @@
       },
       "metadata": {
         "applicability": "20x",
+        "class_variants": {
+          "a": {
+            "statement": "Providers of FedRAMP 20x Class A offerings SHOULD verify and validate the status of machine-based information resources at least once every month.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "SHOULD",
+            "effective": {
+              "is": "required",
+              "current_status": "Mandated by CISA BOD 26-04",
+              "date": {
+                "obtain": "2026-12-07",
+                "maintain": "2026-12-07",
+                "optional_adoption": "2026-07-04",
+                "grace": {
+                  "default": "2027-03-07",
+                  "until_next_assessment": false
+                }
+              }
+            },
+            "applicable": "20x"
+          },
+          "b": {
+            "statement": "Providers of FedRAMP 20x Class B offerings MUST verify and validate the status of machine-based information resources at least once every 7 days.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": {
+              "is": "required",
+              "current_status": "Mandated by CISA BOD 26-04",
+              "date": {
+                "obtain": "2026-12-07",
+                "maintain": "2026-12-07",
+                "optional_adoption": "2026-07-04",
+                "grace": {
+                  "default": "2027-03-07",
+                  "until_next_assessment": false
+                }
+              }
+            },
+            "applicable": "20x"
+          },
+          "c": {
+            "statement": "Providers of FedRAMP 20x Class C offerings MUST verify and validate the status of machine-based information resources at least once every 3 days.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MUST",
+            "effective": {
+              "is": "required",
+              "current_status": "Mandated by CISA BOD 26-04",
+              "date": {
+                "obtain": "2026-12-07",
+                "maintain": "2026-12-07",
+                "optional_adoption": "2026-07-04",
+                "grace": {
+                  "default": "2027-03-07",
+                  "until_next_assessment": false
+                }
+              }
+            },
+            "applicable": "20x"
+          }
+        },
         "subset_id": "TFR",
         "force": null,
         "effective": {
@@ -8833,7 +9815,7 @@
       "id": "VDR-TFR-PCD",
       "type": "rule",
       "title": "Persistently Complete Detection",
-      "description": "Class A: Providers with Class A Certifications SHOULD persistently perform vulnerability detection on all information resources that are NOT likely to drift, at least once every 6 months.\n\nClass B: Providers with Class B Certifications SHOULD persistently perform vulnerability detection on all information resources that are NOT likely to drift, at least once every 6 months.\n\nClass C: Providers with Class C Certifications SHOULD persistently perform vulnerability detection on all information resources that are NOT likely to drift, at least once every month.\n\nClass D: Providers with Class D Certifications SHOULD persistently perform vulnerability detection on all information resources that are NOT likely to drift, at least once every month.",
+      "description": "Class A: Providers with Class A Certifications SHOULD persistently perform vulnerability detection on all information resources that are NOT likely to drift, at least once every 6 months.\n\nForce: SHOULD\n\nClass B: Providers with Class B Certifications SHOULD persistently perform vulnerability detection on all information resources that are NOT likely to drift, at least once every 6 months.\n\nForce: SHOULD\n\nClass C: Providers with Class C Certifications SHOULD persistently perform vulnerability detection on all information resources that are NOT likely to drift, at least once every month.\n\nForce: SHOULD\n\nClass D: Providers with Class D Certifications SHOULD persistently perform vulnerability detection on all information resources that are NOT likely to drift, at least once every month.\n\nForce: SHOULD",
       "discussion": "",
       "family": "Vulnerability Detection and Response",
       "source": {
@@ -8844,6 +9826,96 @@
       },
       "metadata": {
         "applicability": "all",
+        "class_variants": {
+          "a": {
+            "statement": "Providers with Class A Certifications SHOULD persistently perform vulnerability detection on all information resources that are NOT likely to drift, at least once every 6 months.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "SHOULD",
+            "effective": {
+              "is": "required",
+              "current_status": "Mandated by CISA BOD 26-04",
+              "date": {
+                "obtain": "2026-12-07",
+                "maintain": "2026-12-07",
+                "optional_adoption": "2026-07-04",
+                "grace": {
+                  "default": "2027-03-07",
+                  "until_next_assessment": false
+                }
+              }
+            },
+            "applicable": "all"
+          },
+          "b": {
+            "statement": "Providers with Class B Certifications SHOULD persistently perform vulnerability detection on all information resources that are NOT likely to drift, at least once every 6 months.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "SHOULD",
+            "effective": {
+              "is": "required",
+              "current_status": "Mandated by CISA BOD 26-04",
+              "date": {
+                "obtain": "2026-12-07",
+                "maintain": "2026-12-07",
+                "optional_adoption": "2026-07-04",
+                "grace": {
+                  "default": "2027-03-07",
+                  "until_next_assessment": false
+                }
+              }
+            },
+            "applicable": "all"
+          },
+          "c": {
+            "statement": "Providers with Class C Certifications SHOULD persistently perform vulnerability detection on all information resources that are NOT likely to drift, at least once every month.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "SHOULD",
+            "effective": {
+              "is": "required",
+              "current_status": "Mandated by CISA BOD 26-04",
+              "date": {
+                "obtain": "2026-12-07",
+                "maintain": "2026-12-07",
+                "optional_adoption": "2026-07-04",
+                "grace": {
+                  "default": "2027-03-07",
+                  "until_next_assessment": false
+                }
+              }
+            },
+            "applicable": "all"
+          },
+          "d": {
+            "statement": "Providers with Class D Certifications SHOULD persistently perform vulnerability detection on all information resources that are NOT likely to drift, at least once every month.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "SHOULD",
+            "effective": {
+              "is": "required",
+              "current_status": "Mandated by CISA BOD 26-04",
+              "date": {
+                "obtain": "2026-12-07",
+                "maintain": "2026-12-07",
+                "optional_adoption": "2026-07-04",
+                "grace": {
+                  "default": "2027-03-07",
+                  "until_next_assessment": false
+                }
+              }
+            },
+            "applicable": "all"
+          }
+        },
         "subset_id": "TFR",
         "force": null,
         "effective": {
@@ -8865,7 +9937,7 @@
       "id": "VDR-TFR-PDD",
       "type": "rule",
       "title": "Persistent Drift Detection",
-      "description": "Class A: Providers with Class A Certifications SHOULD persistently perform vulnerability detection on all information resources that are likely to drift, at least once every 3 months.\n\nClass B: Providers with Class B Certifications SHOULD persistently perform vulnerability detection on all information resources that are likely to drift, at least once every month.\n\nClass C: Providers with Class C Certifications SHOULD persistently perform vulnerability detection on all information resources that are likely to drift, at least once every 14 days.\n\nClass D: Providers with Class D Certifications SHOULD persistently perform vulnerability detection on all information resources that are likely to drift, at least once every 7 days.",
+      "description": "Class A: Providers with Class A Certifications SHOULD persistently perform vulnerability detection on all information resources that are likely to drift, at least once every 3 months.\n\nForce: SHOULD\n\nClass B: Providers with Class B Certifications SHOULD persistently perform vulnerability detection on all information resources that are likely to drift, at least once every month.\n\nForce: SHOULD\n\nClass C: Providers with Class C Certifications SHOULD persistently perform vulnerability detection on all information resources that are likely to drift, at least once every 14 days.\n\nForce: SHOULD\n\nClass D: Providers with Class D Certifications SHOULD persistently perform vulnerability detection on all information resources that are likely to drift, at least once every 7 days.\n\nForce: SHOULD",
       "discussion": "",
       "family": "Vulnerability Detection and Response",
       "source": {
@@ -8876,6 +9948,96 @@
       },
       "metadata": {
         "applicability": "all",
+        "class_variants": {
+          "a": {
+            "statement": "Providers with Class A Certifications SHOULD persistently perform vulnerability detection on all information resources that are likely to drift, at least once every 3 months.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "SHOULD",
+            "effective": {
+              "is": "required",
+              "current_status": "Mandated by CISA BOD 26-04",
+              "date": {
+                "obtain": "2026-12-07",
+                "maintain": "2026-12-07",
+                "optional_adoption": "2026-07-04",
+                "grace": {
+                  "default": "2027-03-07",
+                  "until_next_assessment": false
+                }
+              }
+            },
+            "applicable": "all"
+          },
+          "b": {
+            "statement": "Providers with Class B Certifications SHOULD persistently perform vulnerability detection on all information resources that are likely to drift, at least once every month.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "SHOULD",
+            "effective": {
+              "is": "required",
+              "current_status": "Mandated by CISA BOD 26-04",
+              "date": {
+                "obtain": "2026-12-07",
+                "maintain": "2026-12-07",
+                "optional_adoption": "2026-07-04",
+                "grace": {
+                  "default": "2027-03-07",
+                  "until_next_assessment": false
+                }
+              }
+            },
+            "applicable": "all"
+          },
+          "c": {
+            "statement": "Providers with Class C Certifications SHOULD persistently perform vulnerability detection on all information resources that are likely to drift, at least once every 14 days.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "SHOULD",
+            "effective": {
+              "is": "required",
+              "current_status": "Mandated by CISA BOD 26-04",
+              "date": {
+                "obtain": "2026-12-07",
+                "maintain": "2026-12-07",
+                "optional_adoption": "2026-07-04",
+                "grace": {
+                  "default": "2027-03-07",
+                  "until_next_assessment": false
+                }
+              }
+            },
+            "applicable": "all"
+          },
+          "d": {
+            "statement": "Providers with Class D Certifications SHOULD persistently perform vulnerability detection on all information resources that are likely to drift, at least once every 7 days.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "SHOULD",
+            "effective": {
+              "is": "required",
+              "current_status": "Mandated by CISA BOD 26-04",
+              "date": {
+                "obtain": "2026-12-07",
+                "maintain": "2026-12-07",
+                "optional_adoption": "2026-07-04",
+                "grace": {
+                  "default": "2027-03-07",
+                  "until_next_assessment": false
+                }
+              }
+            },
+            "applicable": "all"
+          }
+        },
         "subset_id": "TFR",
         "force": null,
         "effective": {
@@ -8897,7 +10059,7 @@
       "id": "VDR-TFR-PSD",
       "type": "rule",
       "title": "Persistent Sample Detection",
-      "description": "Class A: Providers with Class A Certifications SHOULD persistently perform vulnerability detection on representative samples of similar machine-based information resources, at least once every 14 days.\n\nClass B: Providers with Class B Certifications SHOULD persistently perform vulnerability detection on representative samples of similar machine-based information resources, at least once every 7 days.\n\nClass C: Providers with Class C Certifications SHOULD persistently perform vulnerability detection on representative samples of similar machine-based information resources, at least once every 3 days.\n\nClass D: Providers with Class D Certifications SHOULD persistently perform vulnerability detection on representative samples of similar machine-based information resources, at least once per day.",
+      "description": "Class A: Providers with Class A Certifications SHOULD persistently perform vulnerability detection on representative samples of similar machine-based information resources, at least once every 14 days.\n\nForce: SHOULD\n\nClass B: Providers with Class B Certifications SHOULD persistently perform vulnerability detection on representative samples of similar machine-based information resources, at least once every 7 days.\n\nForce: SHOULD\n\nClass C: Providers with Class C Certifications SHOULD persistently perform vulnerability detection on representative samples of similar machine-based information resources, at least once every 3 days.\n\nForce: SHOULD\n\nClass D: Providers with Class D Certifications SHOULD persistently perform vulnerability detection on representative samples of similar machine-based information resources, at least once per day.\n\nForce: SHOULD",
       "discussion": "",
       "family": "Vulnerability Detection and Response",
       "source": {
@@ -8908,6 +10070,96 @@
       },
       "metadata": {
         "applicability": "all",
+        "class_variants": {
+          "a": {
+            "statement": "Providers with Class A Certifications SHOULD persistently perform vulnerability detection on representative samples of similar machine-based information resources, at least once every 14 days.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "SHOULD",
+            "effective": {
+              "is": "required",
+              "current_status": "Mandated by CISA BOD 26-04",
+              "date": {
+                "obtain": "2026-12-07",
+                "maintain": "2026-12-07",
+                "optional_adoption": "2026-07-04",
+                "grace": {
+                  "default": "2027-03-07",
+                  "until_next_assessment": false
+                }
+              }
+            },
+            "applicable": "all"
+          },
+          "b": {
+            "statement": "Providers with Class B Certifications SHOULD persistently perform vulnerability detection on representative samples of similar machine-based information resources, at least once every 7 days.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "SHOULD",
+            "effective": {
+              "is": "required",
+              "current_status": "Mandated by CISA BOD 26-04",
+              "date": {
+                "obtain": "2026-12-07",
+                "maintain": "2026-12-07",
+                "optional_adoption": "2026-07-04",
+                "grace": {
+                  "default": "2027-03-07",
+                  "until_next_assessment": false
+                }
+              }
+            },
+            "applicable": "all"
+          },
+          "c": {
+            "statement": "Providers with Class C Certifications SHOULD persistently perform vulnerability detection on representative samples of similar machine-based information resources, at least once every 3 days.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "SHOULD",
+            "effective": {
+              "is": "required",
+              "current_status": "Mandated by CISA BOD 26-04",
+              "date": {
+                "obtain": "2026-12-07",
+                "maintain": "2026-12-07",
+                "optional_adoption": "2026-07-04",
+                "grace": {
+                  "default": "2027-03-07",
+                  "until_next_assessment": false
+                }
+              }
+            },
+            "applicable": "all"
+          },
+          "d": {
+            "statement": "Providers with Class D Certifications SHOULD persistently perform vulnerability detection on representative samples of similar machine-based information resources, at least once per day.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "SHOULD",
+            "effective": {
+              "is": "required",
+              "current_status": "Mandated by CISA BOD 26-04",
+              "date": {
+                "obtain": "2026-12-07",
+                "maintain": "2026-12-07",
+                "optional_adoption": "2026-07-04",
+                "grace": {
+                  "default": "2027-03-07",
+                  "until_next_assessment": false
+                }
+              }
+            },
+            "applicable": "all"
+          }
+        },
         "subset_id": "TFR",
         "force": null,
         "effective": {
@@ -8929,7 +10181,7 @@
       "id": "VDR-TFR-PVR",
       "type": "rule",
       "title": "Mitigation and Remediation Expectations",
-      "description": "Class A: Providers with Class A Certifications SHOULD partially mitigate vulnerabilities, fully mitigate vulnerabilities, or remediate vulnerabilities to a lower potential agency impact within the timeframes from evaluation shown below, factoring for the current Potential Agency Impact N-rating as defined in VER-EVA-EPA (Estimate Potential Agency Impact), internet reachability, and likely exploitability.\n\nClass B: Providers with Class B Certifications SHOULD partially mitigate vulnerabilities, fully mitigate vulnerabilities, or remediate vulnerabilities to a lower potential agency impact within the timeframes from evaluation shown below, factoring for the current Potential Agency Impact N-rating as defined in VER-EVA-EPA (Estimate Potential Agency Impact), internet reachability, and likely exploitability:\n\nClass C: Providers with Class C Certifications SHOULD partially mitigate vulnerabilities, fully mitigate vulnerabilities, or remediate vulnerabilities to a lower Potential Agency Impact N-rating within the timeframes from evaluation shown below, factoring for the current Potential Agency Impact N-rating as defined in VER-EVA-EPA (Estimate Potential Agency Impact), internet reachability, and likely exploitability:\n\nClass D: Providers with Class D Certifications SHOULD partially mitigate vulnerabilities, fully mitigate vulnerabilities, or remediate vulnerabilities to a lower Potential Agency Impact N-rating within the maximum timeframes from evaluation shown below, factoring for the current Potential Agency Impact N-rating as defined in VER-EVA-EPA (Estimate Potential Agency Impact), internet reachability, and likely exploitability:",
+      "description": "Class A: Providers with Class A Certifications SHOULD partially mitigate vulnerabilities, fully mitigate vulnerabilities, or remediate vulnerabilities to a lower potential agency impact within the timeframes from evaluation shown below, factoring for the current Potential Agency Impact N-rating as defined in VER-EVA-EPA (Estimate Potential Agency Impact), internet reachability, and likely exploitability.\n\nForce: SHOULD\n\nClass B: Providers with Class B Certifications SHOULD partially mitigate vulnerabilities, fully mitigate vulnerabilities, or remediate vulnerabilities to a lower potential agency impact within the timeframes from evaluation shown below, factoring for the current Potential Agency Impact N-rating as defined in VER-EVA-EPA (Estimate Potential Agency Impact), internet reachability, and likely exploitability:\n\nForce: SHOULD\n\nClass C: Providers with Class C Certifications SHOULD partially mitigate vulnerabilities, fully mitigate vulnerabilities, or remediate vulnerabilities to a lower Potential Agency Impact N-rating within the timeframes from evaluation shown below, factoring for the current Potential Agency Impact N-rating as defined in VER-EVA-EPA (Estimate Potential Agency Impact), internet reachability, and likely exploitability:\n\nForce: SHOULD\n\nClass D: Providers with Class D Certifications SHOULD partially mitigate vulnerabilities, fully mitigate vulnerabilities, or remediate vulnerabilities to a lower Potential Agency Impact N-rating within the maximum timeframes from evaluation shown below, factoring for the current Potential Agency Impact N-rating as defined in VER-EVA-EPA (Estimate Potential Agency Impact), internet reachability, and likely exploitability:\n\nForce: SHOULD",
       "discussion": "",
       "family": "Vulnerability Detection and Response",
       "source": {
@@ -8940,6 +10192,96 @@
       },
       "metadata": {
         "applicability": "all",
+        "class_variants": {
+          "a": {
+            "statement": "Providers with Class A Certifications SHOULD partially mitigate vulnerabilities, fully mitigate vulnerabilities, or remediate vulnerabilities to a lower potential agency impact within the timeframes from evaluation shown below, factoring for the current Potential Agency Impact N-rating as defined in VER-EVA-EPA (Estimate Potential Agency Impact), internet reachability, and likely exploitability.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "SHOULD",
+            "effective": {
+              "is": "required",
+              "current_status": "Mandated by CISA BOD 26-04",
+              "date": {
+                "obtain": "2026-12-07",
+                "maintain": "2026-12-07",
+                "optional_adoption": "2026-07-04",
+                "grace": {
+                  "default": "2027-03-07",
+                  "until_next_assessment": false
+                }
+              }
+            },
+            "applicable": "all"
+          },
+          "b": {
+            "statement": "Providers with Class B Certifications SHOULD partially mitigate vulnerabilities, fully mitigate vulnerabilities, or remediate vulnerabilities to a lower potential agency impact within the timeframes from evaluation shown below, factoring for the current Potential Agency Impact N-rating as defined in VER-EVA-EPA (Estimate Potential Agency Impact), internet reachability, and likely exploitability:",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "SHOULD",
+            "effective": {
+              "is": "required",
+              "current_status": "Mandated by CISA BOD 26-04",
+              "date": {
+                "obtain": "2026-12-07",
+                "maintain": "2026-12-07",
+                "optional_adoption": "2026-07-04",
+                "grace": {
+                  "default": "2027-03-07",
+                  "until_next_assessment": false
+                }
+              }
+            },
+            "applicable": "all"
+          },
+          "c": {
+            "statement": "Providers with Class C Certifications SHOULD partially mitigate vulnerabilities, fully mitigate vulnerabilities, or remediate vulnerabilities to a lower Potential Agency Impact N-rating within the timeframes from evaluation shown below, factoring for the current Potential Agency Impact N-rating as defined in VER-EVA-EPA (Estimate Potential Agency Impact), internet reachability, and likely exploitability:",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "SHOULD",
+            "effective": {
+              "is": "required",
+              "current_status": "Mandated by CISA BOD 26-04",
+              "date": {
+                "obtain": "2026-12-07",
+                "maintain": "2026-12-07",
+                "optional_adoption": "2026-07-04",
+                "grace": {
+                  "default": "2027-03-07",
+                  "until_next_assessment": false
+                }
+              }
+            },
+            "applicable": "all"
+          },
+          "d": {
+            "statement": "Providers with Class D Certifications SHOULD partially mitigate vulnerabilities, fully mitigate vulnerabilities, or remediate vulnerabilities to a lower Potential Agency Impact N-rating within the maximum timeframes from evaluation shown below, factoring for the current Potential Agency Impact N-rating as defined in VER-EVA-EPA (Estimate Potential Agency Impact), internet reachability, and likely exploitability:",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "SHOULD",
+            "effective": {
+              "is": "required",
+              "current_status": "Mandated by CISA BOD 26-04",
+              "date": {
+                "obtain": "2026-12-07",
+                "maintain": "2026-12-07",
+                "optional_adoption": "2026-07-04",
+                "grace": {
+                  "default": "2027-03-07",
+                  "until_next_assessment": false
+                }
+              }
+            },
+            "applicable": "all"
+          }
+        },
         "subset_id": "TFR",
         "force": null,
         "effective": {
@@ -9545,7 +10887,7 @@
       "id": "VER-TFR-EVU",
       "type": "rule",
       "title": "Evaluate Vulnerabilities Quickly",
-      "description": "Class A: Providers with Class A Certifications SHOULD evaluate ALL vulnerabilities as required by VER-EVA (Evaluation) within 14 days of detection.\n\nClass B: Providers with Class B Certifications SHOULD evaluate ALL vulnerabilities as required by VER-EVA (Evaluation) within 7 days of detection.\n\nClass C: Providers with Class C Certifications SHOULD evaluate ALL vulnerabilities as required by VER-EVA (Evaluation) within 5 days of detection.\n\nClass D: Providers with Class D Certifications SHOULD evaluate ALL vulnerabilities as required by VER-EVA (Evaluation) within 2 days of detection.",
+      "description": "Class A: Providers with Class A Certifications SHOULD evaluate ALL vulnerabilities as required by VER-EVA (Evaluation) within 14 days of detection.\n\nForce: SHOULD\n\nClass B: Providers with Class B Certifications SHOULD evaluate ALL vulnerabilities as required by VER-EVA (Evaluation) within 7 days of detection.\n\nForce: SHOULD\n\nClass C: Providers with Class C Certifications SHOULD evaluate ALL vulnerabilities as required by VER-EVA (Evaluation) within 5 days of detection.\n\nForce: SHOULD\n\nClass D: Providers with Class D Certifications SHOULD evaluate ALL vulnerabilities as required by VER-EVA (Evaluation) within 2 days of detection.\n\nForce: SHOULD",
       "discussion": "",
       "family": "Vulnerability Evaluation and Reporting",
       "source": {
@@ -9556,6 +10898,96 @@
       },
       "metadata": {
         "applicability": "all",
+        "class_variants": {
+          "a": {
+            "statement": "Providers with Class A Certifications SHOULD evaluate ALL vulnerabilities as required by VER-EVA (Evaluation) within 14 days of detection.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "SHOULD",
+            "effective": {
+              "is": "required",
+              "current_status": "Mandated by CISA BOD 26-04",
+              "date": {
+                "obtain": "2026-12-07",
+                "maintain": "2026-12-07",
+                "optional_adoption": "2026-07-04",
+                "grace": {
+                  "default": "2027-03-07",
+                  "until_next_assessment": false
+                }
+              }
+            },
+            "applicable": "all"
+          },
+          "b": {
+            "statement": "Providers with Class B Certifications SHOULD evaluate ALL vulnerabilities as required by VER-EVA (Evaluation) within 7 days of detection.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "SHOULD",
+            "effective": {
+              "is": "required",
+              "current_status": "Mandated by CISA BOD 26-04",
+              "date": {
+                "obtain": "2026-12-07",
+                "maintain": "2026-12-07",
+                "optional_adoption": "2026-07-04",
+                "grace": {
+                  "default": "2027-03-07",
+                  "until_next_assessment": false
+                }
+              }
+            },
+            "applicable": "all"
+          },
+          "c": {
+            "statement": "Providers with Class C Certifications SHOULD evaluate ALL vulnerabilities as required by VER-EVA (Evaluation) within 5 days of detection.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "SHOULD",
+            "effective": {
+              "is": "required",
+              "current_status": "Mandated by CISA BOD 26-04",
+              "date": {
+                "obtain": "2026-12-07",
+                "maintain": "2026-12-07",
+                "optional_adoption": "2026-07-04",
+                "grace": {
+                  "default": "2027-03-07",
+                  "until_next_assessment": false
+                }
+              }
+            },
+            "applicable": "all"
+          },
+          "d": {
+            "statement": "Providers with Class D Certifications SHOULD evaluate ALL vulnerabilities as required by VER-EVA (Evaluation) within 2 days of detection.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "SHOULD",
+            "effective": {
+              "is": "required",
+              "current_status": "Mandated by CISA BOD 26-04",
+              "date": {
+                "obtain": "2026-12-07",
+                "maintain": "2026-12-07",
+                "optional_adoption": "2026-07-04",
+                "grace": {
+                  "default": "2027-03-07",
+                  "until_next_assessment": false
+                }
+              }
+            },
+            "applicable": "all"
+          }
+        },
         "subset_id": "TFR",
         "force": null,
         "effective": {
@@ -9577,7 +11009,7 @@
       "id": "VER-TFR-IRI",
       "type": "rule",
       "title": "Internet-Reachable Incidents",
-      "description": "Class A: Providers with Class A Certifications MAY treat internet-reachable likely exploitable vulnerabilities where Potential Agency Impact N-rating > 3 as a FedRAMP Reportable Incident until they are partially mitigated vulnerabilities at N3 or below.\n\nClass B: Providers with Class B Certifications MAY treat internet-reachable likely exploitable vulnerabilities where Potential Agency Impact N-rating > 3 as a FedRAMP Reportable Incident until they are partially mitigated vulnerabilities at N3 or below.\n\nClass C: Providers with Class C Certifications SHOULD treat internet-reachable likely exploitable vulnerabilities where Potential Agency Impact N-rating > 3 as a FedRAMP Reportable Incident until they are partially mitigated vulnerabilities at N3 or below.\n\nClass D: Providers with Class D Certifications SHOULD treat internet-reachable likely exploitable vulnerabilities where Potential Agency Impact N-rating > 3 as a FedRAMP Reportable Incident until they are partially mitigated vulnerabilities at N3 or below.",
+      "description": "Class A: Providers with Class A Certifications MAY treat internet-reachable likely exploitable vulnerabilities where Potential Agency Impact N-rating > 3 as a FedRAMP Reportable Incident until they are partially mitigated vulnerabilities at N3 or below.\n\nForce: MAY\n\nClass B: Providers with Class B Certifications MAY treat internet-reachable likely exploitable vulnerabilities where Potential Agency Impact N-rating > 3 as a FedRAMP Reportable Incident until they are partially mitigated vulnerabilities at N3 or below.\n\nForce: MAY\n\nClass C: Providers with Class C Certifications SHOULD treat internet-reachable likely exploitable vulnerabilities where Potential Agency Impact N-rating > 3 as a FedRAMP Reportable Incident until they are partially mitigated vulnerabilities at N3 or below.\n\nForce: SHOULD\n\nClass D: Providers with Class D Certifications SHOULD treat internet-reachable likely exploitable vulnerabilities where Potential Agency Impact N-rating > 3 as a FedRAMP Reportable Incident until they are partially mitigated vulnerabilities at N3 or below.\n\nForce: SHOULD",
       "discussion": "",
       "family": "Vulnerability Evaluation and Reporting",
       "source": {
@@ -9588,6 +11020,96 @@
       },
       "metadata": {
         "applicability": "all",
+        "class_variants": {
+          "a": {
+            "statement": "Providers with Class A Certifications MAY treat internet-reachable likely exploitable vulnerabilities where Potential Agency Impact N-rating > 3 as a FedRAMP Reportable Incident until they are partially mitigated vulnerabilities at N3 or below.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MAY",
+            "effective": {
+              "is": "required",
+              "current_status": "Mandated by CISA BOD 26-04",
+              "date": {
+                "obtain": "2026-12-07",
+                "maintain": "2026-12-07",
+                "optional_adoption": "2026-07-04",
+                "grace": {
+                  "default": "2027-03-07",
+                  "until_next_assessment": false
+                }
+              }
+            },
+            "applicable": "all"
+          },
+          "b": {
+            "statement": "Providers with Class B Certifications MAY treat internet-reachable likely exploitable vulnerabilities where Potential Agency Impact N-rating > 3 as a FedRAMP Reportable Incident until they are partially mitigated vulnerabilities at N3 or below.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MAY",
+            "effective": {
+              "is": "required",
+              "current_status": "Mandated by CISA BOD 26-04",
+              "date": {
+                "obtain": "2026-12-07",
+                "maintain": "2026-12-07",
+                "optional_adoption": "2026-07-04",
+                "grace": {
+                  "default": "2027-03-07",
+                  "until_next_assessment": false
+                }
+              }
+            },
+            "applicable": "all"
+          },
+          "c": {
+            "statement": "Providers with Class C Certifications SHOULD treat internet-reachable likely exploitable vulnerabilities where Potential Agency Impact N-rating > 3 as a FedRAMP Reportable Incident until they are partially mitigated vulnerabilities at N3 or below.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "SHOULD",
+            "effective": {
+              "is": "required",
+              "current_status": "Mandated by CISA BOD 26-04",
+              "date": {
+                "obtain": "2026-12-07",
+                "maintain": "2026-12-07",
+                "optional_adoption": "2026-07-04",
+                "grace": {
+                  "default": "2027-03-07",
+                  "until_next_assessment": false
+                }
+              }
+            },
+            "applicable": "all"
+          },
+          "d": {
+            "statement": "Providers with Class D Certifications SHOULD treat internet-reachable likely exploitable vulnerabilities where Potential Agency Impact N-rating > 3 as a FedRAMP Reportable Incident until they are partially mitigated vulnerabilities at N3 or below.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "SHOULD",
+            "effective": {
+              "is": "required",
+              "current_status": "Mandated by CISA BOD 26-04",
+              "date": {
+                "obtain": "2026-12-07",
+                "maintain": "2026-12-07",
+                "optional_adoption": "2026-07-04",
+                "grace": {
+                  "default": "2027-03-07",
+                  "until_next_assessment": false
+                }
+              }
+            },
+            "applicable": "all"
+          }
+        },
         "subset_id": "TFR",
         "force": null,
         "effective": {
@@ -9673,7 +11195,7 @@
       "id": "VER-TFR-MRH",
       "type": "rule",
       "title": "Historical Activity",
-      "description": "Class A: Providers with Class A Certifications MAY make all recent historical vulnerability detection and response activity available in JSON format for automated retrieval by all necessary parties (e.g. using an API service or similar); this information MAY be updated persistently, at least once every month.\n\nClass B: Providers with Class B Certifications SHOULD make all recent historical vulnerability detection and response activity available in JSON format for automated retrieval by all necessary parties (e.g. using an API service or similar); this information SHOULD be updated persistently, at least once every month.\n\nClass C: Providers with Class C Certifications SHOULD make all recent historical vulnerability detection and response activity available in JSON format for automated retrieval by all necessary parties (e.g. using an API service or similar); this information SHOULD be updated persistently, at least once every 14 days.\n\nClass D: Providers with Class D Certifications SHOULD make all recent historical vulnerability detection and response activity available in JSON format for automated retrieval by all necessary parties (e.g. using an API service or similar); this information SHOULD be updated persistently, at least once every 7 days.",
+      "description": "Class A: Providers with Class A Certifications MAY make all recent historical vulnerability detection and response activity available in JSON format for automated retrieval by all necessary parties (e.g. using an API service or similar); this information MAY be updated persistently, at least once every month.\n\nForce: MAY\n\nClass B: Providers with Class B Certifications SHOULD make all recent historical vulnerability detection and response activity available in JSON format for automated retrieval by all necessary parties (e.g. using an API service or similar); this information SHOULD be updated persistently, at least once every month.\n\nForce: SHOULD\n\nClass C: Providers with Class C Certifications SHOULD make all recent historical vulnerability detection and response activity available in JSON format for automated retrieval by all necessary parties (e.g. using an API service or similar); this information SHOULD be updated persistently, at least once every 14 days.\n\nForce: SHOULD\n\nClass D: Providers with Class D Certifications SHOULD make all recent historical vulnerability detection and response activity available in JSON format for automated retrieval by all necessary parties (e.g. using an API service or similar); this information SHOULD be updated persistently, at least once every 7 days.\n\nForce: SHOULD",
       "discussion": "",
       "family": "Vulnerability Evaluation and Reporting",
       "source": {
@@ -9684,6 +11206,96 @@
       },
       "metadata": {
         "applicability": "all",
+        "class_variants": {
+          "a": {
+            "statement": "Providers with Class A Certifications MAY make all recent historical vulnerability detection and response activity available in JSON format for automated retrieval by all necessary parties (e.g. using an API service or similar); this information MAY be updated persistently, at least once every month.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MAY",
+            "effective": {
+              "is": "required",
+              "current_status": "Mandated by CISA BOD 26-04",
+              "date": {
+                "obtain": "2026-12-07",
+                "maintain": "2026-12-07",
+                "optional_adoption": "2026-07-04",
+                "grace": {
+                  "default": "2027-03-07",
+                  "until_next_assessment": false
+                }
+              }
+            },
+            "applicable": "all"
+          },
+          "b": {
+            "statement": "Providers with Class B Certifications SHOULD make all recent historical vulnerability detection and response activity available in JSON format for automated retrieval by all necessary parties (e.g. using an API service or similar); this information SHOULD be updated persistently, at least once every month.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "SHOULD",
+            "effective": {
+              "is": "required",
+              "current_status": "Mandated by CISA BOD 26-04",
+              "date": {
+                "obtain": "2026-12-07",
+                "maintain": "2026-12-07",
+                "optional_adoption": "2026-07-04",
+                "grace": {
+                  "default": "2027-03-07",
+                  "until_next_assessment": false
+                }
+              }
+            },
+            "applicable": "all"
+          },
+          "c": {
+            "statement": "Providers with Class C Certifications SHOULD make all recent historical vulnerability detection and response activity available in JSON format for automated retrieval by all necessary parties (e.g. using an API service or similar); this information SHOULD be updated persistently, at least once every 14 days.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "SHOULD",
+            "effective": {
+              "is": "required",
+              "current_status": "Mandated by CISA BOD 26-04",
+              "date": {
+                "obtain": "2026-12-07",
+                "maintain": "2026-12-07",
+                "optional_adoption": "2026-07-04",
+                "grace": {
+                  "default": "2027-03-07",
+                  "until_next_assessment": false
+                }
+              }
+            },
+            "applicable": "all"
+          },
+          "d": {
+            "statement": "Providers with Class D Certifications SHOULD make all recent historical vulnerability detection and response activity available in JSON format for automated retrieval by all necessary parties (e.g. using an API service or similar); this information SHOULD be updated persistently, at least once every 7 days.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "SHOULD",
+            "effective": {
+              "is": "required",
+              "current_status": "Mandated by CISA BOD 26-04",
+              "date": {
+                "obtain": "2026-12-07",
+                "maintain": "2026-12-07",
+                "optional_adoption": "2026-07-04",
+                "grace": {
+                  "default": "2027-03-07",
+                  "until_next_assessment": false
+                }
+              }
+            },
+            "applicable": "all"
+          }
+        },
         "subset_id": "TFR",
         "force": null,
         "effective": {
@@ -9705,7 +11317,7 @@
       "id": "VER-TFR-NRI",
       "type": "rule",
       "title": "Non-Internet-Reachable Incidents",
-      "description": "Class A: Providers with Class A Certifications MAY treat likely exploitable vulnerabilities that are NOT internet-reachable where Potential Agency Impact N-rating = 5 as a FedRAMP Reportable Incident until they are partially mitigated vulnerabilities at N4 or below.\n\nClass B: Providers with Class B Certifications MAY treat likely exploitable vulnerabilities that are NOT internet-reachable where Potential Agency Impact N-rating = 5 as a FedRAMP Reportable Incident until they are partially mitigated vulnerabilities at N4 or below.\n\nClass C: Providers with Class C Certifications MAY treat likely exploitable vulnerabilities that are NOT internet-reachable where Potential Agency Impact N-rating = 5 as a FedRAMP Reportable Incident until they are partially mitigated vulnerabilities at N4 or below.\n\nClass D: Providers with Class D Certifications SHOULD treat likely exploitable vulnerabilities that are NOT internet-reachable where Potential Agency Impact N-rating = 5 as a FedRAMP Reportable Incident until they are partially mitigated vulnerabilities at N4 or below.",
+      "description": "Class A: Providers with Class A Certifications MAY treat likely exploitable vulnerabilities that are NOT internet-reachable where Potential Agency Impact N-rating = 5 as a FedRAMP Reportable Incident until they are partially mitigated vulnerabilities at N4 or below.\n\nForce: MAY\n\nClass B: Providers with Class B Certifications MAY treat likely exploitable vulnerabilities that are NOT internet-reachable where Potential Agency Impact N-rating = 5 as a FedRAMP Reportable Incident until they are partially mitigated vulnerabilities at N4 or below.\n\nForce: MAY\n\nClass C: Providers with Class C Certifications MAY treat likely exploitable vulnerabilities that are NOT internet-reachable where Potential Agency Impact N-rating = 5 as a FedRAMP Reportable Incident until they are partially mitigated vulnerabilities at N4 or below.\n\nForce: MAY\n\nClass D: Providers with Class D Certifications SHOULD treat likely exploitable vulnerabilities that are NOT internet-reachable where Potential Agency Impact N-rating = 5 as a FedRAMP Reportable Incident until they are partially mitigated vulnerabilities at N4 or below.\n\nForce: SHOULD",
       "discussion": "",
       "family": "Vulnerability Evaluation and Reporting",
       "source": {
@@ -9716,6 +11328,96 @@
       },
       "metadata": {
         "applicability": "all",
+        "class_variants": {
+          "a": {
+            "statement": "Providers with Class A Certifications MAY treat likely exploitable vulnerabilities that are NOT internet-reachable where Potential Agency Impact N-rating = 5 as a FedRAMP Reportable Incident until they are partially mitigated vulnerabilities at N4 or below.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MAY",
+            "effective": {
+              "is": "required",
+              "current_status": "Mandated by CISA BOD 26-04",
+              "date": {
+                "obtain": "2026-12-07",
+                "maintain": "2026-12-07",
+                "optional_adoption": "2026-07-04",
+                "grace": {
+                  "default": "2027-03-07",
+                  "until_next_assessment": false
+                }
+              }
+            },
+            "applicable": "all"
+          },
+          "b": {
+            "statement": "Providers with Class B Certifications MAY treat likely exploitable vulnerabilities that are NOT internet-reachable where Potential Agency Impact N-rating = 5 as a FedRAMP Reportable Incident until they are partially mitigated vulnerabilities at N4 or below.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MAY",
+            "effective": {
+              "is": "required",
+              "current_status": "Mandated by CISA BOD 26-04",
+              "date": {
+                "obtain": "2026-12-07",
+                "maintain": "2026-12-07",
+                "optional_adoption": "2026-07-04",
+                "grace": {
+                  "default": "2027-03-07",
+                  "until_next_assessment": false
+                }
+              }
+            },
+            "applicable": "all"
+          },
+          "c": {
+            "statement": "Providers with Class C Certifications MAY treat likely exploitable vulnerabilities that are NOT internet-reachable where Potential Agency Impact N-rating = 5 as a FedRAMP Reportable Incident until they are partially mitigated vulnerabilities at N4 or below.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "MAY",
+            "effective": {
+              "is": "required",
+              "current_status": "Mandated by CISA BOD 26-04",
+              "date": {
+                "obtain": "2026-12-07",
+                "maintain": "2026-12-07",
+                "optional_adoption": "2026-07-04",
+                "grace": {
+                  "default": "2027-03-07",
+                  "until_next_assessment": false
+                }
+              }
+            },
+            "applicable": "all"
+          },
+          "d": {
+            "statement": "Providers with Class D Certifications SHOULD treat likely exploitable vulnerabilities that are NOT internet-reachable where Potential Agency Impact N-rating = 5 as a FedRAMP Reportable Incident until they are partially mitigated vulnerabilities at N4 or below.",
+            "notes": null,
+            "note": null,
+            "following_information": null,
+            "following_information_bullets": null,
+            "force": "SHOULD",
+            "effective": {
+              "is": "required",
+              "current_status": "Mandated by CISA BOD 26-04",
+              "date": {
+                "obtain": "2026-12-07",
+                "maintain": "2026-12-07",
+                "optional_adoption": "2026-07-04",
+                "grace": {
+                  "default": "2027-03-07",
+                  "until_next_assessment": false
+                }
+              }
+            },
+            "applicable": "all"
+          }
+        },
         "subset_id": "TFR",
         "force": null,
         "effective": {

@@ -314,7 +314,7 @@
         "evidence": [
           {
             "path": "tests/fedramp-transition.test.mjs",
-            "sha256": "3da984462f3c6c0850ee474d3dbb605554f20c605a2ab2599e5f4b5d4ea6fa2d"
+            "sha256": "3e8976180c64432cc41fbb9f44b345928f15f1721545c6211391abbdefb88cd0"
           }
         ]
       },
@@ -323,7 +323,7 @@
         "evidence": [
           {
             "path": "tests/fedramp-transition.test.mjs",
-            "sha256": "3da984462f3c6c0850ee474d3dbb605554f20c605a2ab2599e5f4b5d4ea6fa2d"
+            "sha256": "3e8976180c64432cc41fbb9f44b345928f15f1721545c6211391abbdefb88cd0"
           }
         ]
       },
@@ -332,7 +332,7 @@
         "evidence": [
           {
             "path": "tests/fedramp-transition.test.mjs",
-            "sha256": "3da984462f3c6c0850ee474d3dbb605554f20c605a2ab2599e5f4b5d4ea6fa2d"
+            "sha256": "3e8976180c64432cc41fbb9f44b345928f15f1721545c6211391abbdefb88cd0"
           }
         ]
       }
@@ -473,6 +473,38 @@
           {
             "path": "tests/resource-ecosystem-contract.test.mjs",
             "sha256": "1a67df1b555eed9fc05a5c40d067904c89c32f753c38a9af9b2c08d689c23bf9"
+          }
+        ]
+      }
+    },
+    {
+      "path": "package.json",
+      "owner": "Rivet",
+      "diffSha256": "16b5f476a25975dff2fa91f987ffb6667f920013ec12d660fe909aacf21b0587",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/build-layout-contract.test.mjs",
+            "sha256": "5a301570abcb3e9ce58c38a1981cf3e13bd443918dbeb881a80a9966e32aaa5b"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "rejected",
+        "evidence": [
+          {
+            "path": "tests/build-layout-contract.test.mjs",
+            "sha256": "5a301570abcb3e9ce58c38a1981cf3e13bd443918dbeb881a80a9966e32aaa5b"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "rejected",
+        "evidence": [
+          {
+            "path": "tests/build-layout-contract.test.mjs",
+            "sha256": "5a301570abcb3e9ce58c38a1981cf3e13bd443918dbeb881a80a9966e32aaa5b"
           }
         ]
       }

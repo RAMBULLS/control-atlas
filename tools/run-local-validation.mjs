@@ -1,7 +1,8 @@
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { spawn, spawnSync, execFileSync } from 'node:child_process';
-import { lstatSync, readdirSync, readFileSync, statfsSync, existsSync, realpathSync } from 'node:fs';
+import { lstatSync, readdirSync, readFileSync, statfsSync, existsSync, realpathSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { resolveCommitSha } from './wait-for-checks.mjs';
@@ -205,7 +206,8 @@ export function boundedLocalCommands(plan, scripts) {
   for(const step of plan.steps){
     if(step.budgetSeconds>120||step.expectedTests>50)throw new Error('Affected step exceeds existing iteration limits.');
     const [command,...args]=step.command;
-    if(command==='node'&&args[0]==='--test')nodeTests(step.id,args.slice(1),step.budgetSeconds);
+    if(command==='node'&&args.join(' ')==='tools/run-local-validation.mjs --canonical-normalizers')commands.unshift({id:step.id,args,budgetSeconds:60,workers:1});
+    else if(command==='node'&&args[0]==='--test')nodeTests(step.id,args.slice(1),step.budgetSeconds);
     else if(command==='npm'&&args[0]==='run'&&args[1]==='test:affected:graph'){
       const tests=args.slice(3);
       for(const file of tests){
@@ -232,6 +234,59 @@ export function localDependencyVersions(checkout, names) {
     if(actual.name!==name||!expected||actual.version!==expected)throw new Error(`Installed ${name} is ${actual.version}; lock requires ${expected||'an admitted dependency'}. Reuse exact dependencies; no installation was attempted.`);
     return {name,version:actual.version};
   });
+}
+
+// Exact cheap canonical owners, not the graph/corpus generation pipeline.
+export const CANONICAL_NORMALIZER_INPUTS = [
+  'scripts/build-fedramp-2026-catalog.mjs', 'scripts/migrate-source-truth-profiles.mjs',
+  'scripts/lib/write-json-atomically.mjs', 'scripts/lib/publisher-inventory.mjs', 'src/shared/entity-profiles.mjs',
+  'data/fedramp-2026-rules.json', 'data/fedramp-2026-catalog.json', 'data/commons-resource-dataset.json',
+  'data/source-registry.json', 'data/profiles/profile-registry.json', 'data/profiles/source-adapter-registry.json',
+  'data/organizations.json', 'data/attack-techniques-enterprise.json', 'data/attack-techniques-ics.json',
+  'data/d3fend-countermeasures.json', 'maps/attack-to-d3fend.json', 'data/nist-iot-cybersecurity.json',
+  'data/requirements-800-171.json', 'data/requirements-800-172.json',
+];
+
+export function verifyCanonicalNormalizers(checkout = root, { sandboxParent = tmpdir(), keepSandbox = false, beforeRun, readStaged = false } = {}) {
+  const sandbox = mkdtempSync(join(sandboxParent, 'atlas-canonical-'));
+  const hash = path => createHash('sha256').update(readFileSync(path)).digest('hex');
+  try {
+    let copiedBytes = 0;
+    for (const path of CANONICAL_NORMALIZER_INPUTS) {
+      const source = join(checkout, path), stat = lstatSync(source);
+      if (!stat.isFile() || stat.isSymbolicLink() || stat.size > 32 * 1024 * 1024) throw new Error('Canonical normalizer input scope or 32 MiB bound exceeded.');
+      const bytes = readStaged ? execFileSync('git', ['show', ':'+path], { cwd: checkout, maxBuffer: 32 * 1024 * 1024 }) : readFileSync(source);
+      if (!stat.isFile() || stat.isSymbolicLink() || (copiedBytes += bytes.length) > 32 * 1024 * 1024)
+        throw new Error('Canonical normalizer input scope or 32 MiB bound exceeded.');
+      mkdirSync(dirname(join(sandbox, path)), { recursive: true });
+      writeFileSync(join(sandbox, path), bytes);
+    }
+    beforeRun?.(sandbox);
+    const inputs = CANONICAL_NORMALIZER_INPUTS.filter(path => path.endsWith('.json'));
+    const snapshot = () => Object.fromEntries(inputs.map(path => [path, hash(join(sandbox, path))]));
+    const before = snapshot();
+    const run = () => {
+      for (const script of ['scripts/build-fedramp-2026-catalog.mjs', 'scripts/migrate-source-truth-profiles.mjs']) {
+        const result = spawnSync(process.execPath, [join(sandbox, script)], { cwd: sandbox, encoding: 'utf8', timeout: 30_000, maxBuffer: 1024 * 1024 });
+        if (result.error || result.status !== 0) throw new Error(`Canonical producer ${script} failed: ${result.error?.message || result.stderr}`);
+      }
+    };
+    run();
+    const first = snapshot();
+    run();
+    const second = snapshot();
+    const unstable = inputs.filter(path => first[path] !== second[path]);
+    const changed = inputs.filter(path => before[path] !== first[path]);
+    if (unstable.length || changed.length) {
+      const error = new Error(`Canonical normalizers ${unstable.length ? 'are not idempotent: '+unstable.join(', ') : 'changed committed projections: '+changed.join(', ')}`);
+      error.changed = changed; error.unstable = unstable; error.sandbox = sandbox;
+      throw error;
+    }
+    return { producers: 2, repeatStable: true, copiedBytes, outputs: second };
+  } finally {
+    const scope = relative(resolve(sandboxParent), sandbox);
+    if (!keepSandbox && scope && !scope.startsWith('..') && !isAbsolute(scope)) rmSync(sandbox, { recursive: true, force: true });
+  }
 }
 
 export function fingerprintProofInputs(checkout, paths) {
@@ -302,7 +357,7 @@ export async function runLocalSemantic(files) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const work=process.argv[2]==='--semantic'?runLocalSemantic(process.argv.slice(3)):runLocalValidation(...process.argv.slice(2));
+  const work=process.argv[2]==='--canonical-normalizers'?Promise.resolve().then(()=>console.log(JSON.stringify(verifyCanonicalNormalizers(root,{readStaged:process.argv.includes('--staged')}),null,2))):process.argv[2]==='--semantic'?runLocalSemantic(process.argv.slice(3)):runLocalValidation(...process.argv.slice(2));
   work.catch(error => {
     console.error(error.message);
     process.exitCode = 2;

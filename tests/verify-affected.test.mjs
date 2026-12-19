@@ -236,3 +236,18 @@ test('repository EOL policy uses automation and executable hygiene contracts', (
   assert.equal(plan.blocked, false);
   assert.ok(plan.steps.some((step) => step.id === 'eol-contracts'));
 });
+
+
+test('canonical producer edits get the exact cheap repeat-stability check without a corpus command', () => {
+  const paths = ['scripts/build-fedramp-2026-catalog.mjs', 'scripts/migrate-source-truth-profiles.mjs', 'data/fedramp-2026-catalog.json', 'data/commons-resource-dataset.json'];
+  const plan = createVerificationPlan(paths, classifyChangedPaths(paths));
+  assert.equal(plan.blocked, false);
+  const unknown = [...paths, 'data/unmapped-publisher-input.json'];
+  assert.equal(createVerificationPlan(unknown, classifyChangedPaths(unknown)).blocked, true);
+  const check = plan.steps.find(step => step.id === 'canonical-normalizers');
+  assert.ok(check);
+  assert.deepEqual(check.command, ['node', 'tools/run-local-validation.mjs', '--canonical-normalizers']);
+  assert.equal(check.workers, 1);
+  assert.ok(check.budgetSeconds <= 60);
+  assert.ok(!check.command.some(value => /build:data|generate:data/.test(value)));
+});

@@ -5,6 +5,7 @@ import test from 'node:test';
 import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
 
+import { recordPresentationContract, missingRequiredRecordFields, undeclaredCapturedRecordFields } from '../src/shared/record-presentation.mjs';
 import { assertFedrampRecordContinuity } from '../scripts/fetch-fedramp-2026-rules.mjs';
 import { parseFedrampBaselineWorkbookSheets } from '../tools/importers/catalog-adapters-ext.mjs';
 import { assertPublisherInventory } from '../scripts/lib/publisher-inventory.mjs';
@@ -63,8 +64,13 @@ test('every published FedRAMP following-information paragraph and note survives 
   let discussions = 0;
   for (const { id, rule } of rawRuleEntries(rules)) {
     const record = byId.get(id);
-    const expected = [rule.following_information || [], rule.notes || [], rule.note || []]
-      .flat(Infinity).filter((value) => typeof value === 'string' && value.trim()).join('\n\n');
+    const passages = unit => [unit.following_information || [], unit.notes || [], unit.note || []]
+      .flat(Infinity).filter(value => typeof value === 'string' && value.trim()).join('\n\n');
+    const classPassages = Object.entries(rule.varies_by_class || {}).flatMap(([classId, variant]) => {
+      const content = passages(variant);
+      return content ? [`Class ${classId.toUpperCase()}: ${content}`] : [];
+    });
+    const expected = [passages(rule), ...classPassages].filter(Boolean).join('\n\n');
     if (record) assert.equal(record.discussion, expected, id);
     else assert.equal(expected, '', `${id} lost published discussion`);
     if (expected) discussions += 1;
@@ -261,4 +267,17 @@ test('CR26.v33 stays held until all five removed retained destinations have hist
   assert.deepEqual(removed, ['CDS-UTC-AAD', 'FRC-CLA-IVV', 'FRC-CLA-MFR', 'FRC-CLA-OFR', 'FRC-CLA-RFR']);
   assert.throws(() => assertFedrampRecordContinuity(candidate, catalog), /retaining the accepted edition until each historical destination/);
   assert.doesNotThrow(() => assertFedrampRecordContinuity(catalog, catalog));
+});
+
+
+test('retained normalized class text is compatible with the actual rule reading contract', () => {
+  const contract = recordPresentationContract('fedramp-2026', 'rule');
+  assert.ok(contract.sections.some(section => section.field === 'description'));
+  assert.ok(contract.sections.some(section => section.field === 'discussion'));
+  for (const record of catalog.records.filter(record => record.type === 'rule')) {
+    const presentation = { description: record.description, discussion: record.discussion,
+      ...(record.metadata.following_information_bullets ? { following_information_bullets: record.metadata.following_information_bullets } : {}) };
+    assert.deepEqual(missingRequiredRecordFields(contract, presentation), [], record.id);
+    assert.deepEqual(undeclaredCapturedRecordFields(contract, presentation), [], record.id);
+  }
 });

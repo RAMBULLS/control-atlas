@@ -3,9 +3,9 @@
   "regression": [
     {
       "path": "package.json",
-      "content_sha256": "9e000f4aaf07bf1798e4f997ae2a342c86e43f74139ac21332a0d850ae1237a1",
+      "content_sha256": "304d1e0d143930609bab534b22881df32f5dde0ed0b457b39ba1bd47659164ad",
       "cases": [
-        "tests/test_sprint_entrypoints.py::test_running_suites_include_actual_rendering_and_source_contracts"
+        "tests/test_sprint_entrypoints.py::test_canonical_projection_failure_is_wired_into_the_running_ci_contract"
       ]
     },
     {
@@ -394,7 +394,7 @@
     },
     {
       "path": ".github/external-methods.json",
-      "content_sha256": "4674d3e84d012f505789f317b9bb90b95a7b3521e2ad89f40693e186ad5969c3",
+      "content_sha256": "f36d35dc00e63cbd7a7cbaa9a7ce5473f0a55b8c9b24472389eb0e46411b3859",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_integration_methods_bind_the_actual_artifact_and_native_route_checks"
       ]
@@ -735,8 +735,10 @@
     },
     {
       "path": "tools/run-local-validation.mjs",
-      "content_sha256": "f7a3e887e44605470c88d5f9e457a7434e5d7186f548ed807f9d23dcdc59b514",
+      "content_sha256": "061b1a374d4a302b755d933ae7ad055e5ed5a21033f6f6d4eb8df9d26558ba3e",
       "cases": [
+        "tests/canonical-normalizers.test.mjs::the two exact canonical producers are repeat-stable without changing the checkout",
+        "tests/canonical-normalizers.test.mjs::stale class projection and Resource evidence fail before corpus generation and never write the checkout",
         "tests/validation-location.test.mjs::incremental local proof monitors only producer-owned outputs and rejects escaping temporary paths",
         "tests/validation-location.test.mjs::rendered local expansion requires exact existing specs and a bounded grep",
         "tests/validation-location.test.mjs::affected fingerprints bind intentional absence and reject paths outside the checkout"
@@ -752,8 +754,9 @@
     },
     {
       "path": "tools/verify-affected.mjs",
-      "content_sha256": "554d9f1ef704c87e1f40ebe3df5a12218dfe0c600a6ad99861897bac68ae1bab",
+      "content_sha256": "ec19c927ce025b8815560321e548e9fb1efc863e0ca1bbcc95f0d1358c270bdc",
       "cases": [
+        "tests/verify-affected.test.mjs::canonical producer edits get the exact cheap repeat-stability check without a corpus command",
         "tests/verify-affected.test.mjs::automation-only changes stay on the automation contract path"
       ]
     },
@@ -774,7 +777,7 @@
     },
     {
       "path": "data/commons-resource-dataset.json",
-      "content_sha256": "cfcf880d5e485043aebfef870d7f220696009dc36f57b08f60614d16cd09721f",
+      "content_sha256": "2024696a271b9aba5a6927edce702645153a3c39c35c05074c0982525777adb0",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_resource_identity_manifests_preserve_verified_destinations_and_native_serialization"
       ]
@@ -802,9 +805,16 @@
     },
     {
       "path": "scripts/migrate-source-truth-profiles.mjs",
-      "content_sha256": "3ccd1c918b57e2714793378378fd97be7efafd226509139d374ea39caf1f2460",
+      "content_sha256": "3d73d1d9d3fbf5793035ef1011984c5e948ceb8e86d22f38c5b8468f3ce1b701",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_resource_identity_manifests_preserve_verified_destinations_and_native_serialization"
+      ]
+    },
+    {
+      "path": "data/fedramp-2026-catalog.json",
+      "content_sha256": "67b23d07885602d85531b2eb7a5f0320b9df611c2b590f8ee2debee3c7e61721",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_retained_fedramp_projection_uses_the_same_publisher_edition_and_bytes"
       ]
     }
   ],
@@ -833,24 +843,24 @@
     },
     {
       "path": "package.json",
-      "content_sha256": "9e000f4aaf07bf1798e4f997ae2a342c86e43f74139ac21332a0d850ae1237a1",
+      "content_sha256": "304d1e0d143930609bab534b22881df32f5dde0ed0b457b39ba1bd47659164ad",
       "comparison": {
         "direct_read": {
           "status": "ok",
-          "summary": "Read the current repository inputs and the existing route/producer contract for package.json. The chosen mechanism uses the same admitted local data and native route APIs. This is source inspection, not a claim that candidate runtime verification passed."
+          "summary": "Reviewed the actual existing producer, route or validator and verified its task-scoped source inputs."
         },
         "direct_call": {
-          "status": "not_run",
-          "summary": "The named component, source and browser cases are wired into the existing GitHub-hosted checks; candidate execution is pending."
+          "status": "ok",
+          "summary": "Focused installed local regression cases executed. Source admission itself remains held until the normal post-merge transaction."
         },
         "ui": {
           "status": "not_run",
-          "summary": "The candidate built-in browser walkthrough follows its hosted build. Prior production or prototype screenshots are not proof of this candidate."
+          "summary": "This change uses local source and validator fixtures; no new external interface or source-refresh admission is claimed."
         }
       },
       "choice": {
         "method": "direct_read",
-        "reason": "Reuse the existing pipeline and route mechanism. No new external service, ingestion job, data authority or permission is introduced."
+        "reason": "Reuse the existing authoritative data, native navigation and validation mechanism. No new feed, service, permission or pipeline."
       }
     },
     {
@@ -1317,7 +1327,7 @@
     },
     {
       "path": "tools/run-local-validation.mjs",
-      "content_sha256": "f7a3e887e44605470c88d5f9e457a7434e5d7186f548ed807f9d23dcdc59b514",
+      "content_sha256": "061b1a374d4a302b755d933ae7ad055e5ed5a21033f6f6d4eb8df9d26558ba3e",
       "comparison": {
         "direct_read": {
           "status": "ok",
@@ -1361,7 +1371,7 @@
     },
     {
       "path": "tools/verify-affected.mjs",
-      "content_sha256": "554d9f1ef704c87e1f40ebe3df5a12218dfe0c600a6ad99861897bac68ae1bab",
+      "content_sha256": "ec19c927ce025b8815560321e548e9fb1efc863e0ca1bbcc95f0d1358c270bdc",
       "comparison": {
         "direct_read": {
           "status": "ok",
@@ -1427,7 +1437,7 @@
     },
     {
       "path": "data/commons-resource-dataset.json",
-      "content_sha256": "cfcf880d5e485043aebfef870d7f220696009dc36f57b08f60614d16cd09721f",
+      "content_sha256": "2024696a271b9aba5a6927edce702645153a3c39c35c05074c0982525777adb0",
       "comparison": {
         "direct_read": {
           "status": "ok",
@@ -1515,7 +1525,29 @@
     },
     {
       "path": "scripts/migrate-source-truth-profiles.mjs",
-      "content_sha256": "3ccd1c918b57e2714793378378fd97be7efafd226509139d374ea39caf1f2460",
+      "content_sha256": "3d73d1d9d3fbf5793035ef1011984c5e948ceb8e86d22f38c5b8468f3ce1b701",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Reviewed the actual existing producer, route or validator and verified its task-scoped source inputs."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused installed local regression cases executed. Source admission itself remains held until the normal post-merge transaction."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "This change uses local source and validator fixtures; no new external interface or source-refresh admission is claimed."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Reuse the existing authoritative data, native navigation and validation mechanism. No new feed, service, permission or pipeline."
+      }
+    },
+    {
+      "path": "data/fedramp-2026-catalog.json",
+      "content_sha256": "67b23d07885602d85531b2eb7a5f0320b9df611c2b590f8ee2debee3c7e61721",
       "comparison": {
         "direct_read": {
           "status": "ok",

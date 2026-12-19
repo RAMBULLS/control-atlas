@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-09T22:29:29.678Z",
+  "generated_at": "2026-12-19T08:54:18.223Z",
   "source": "https://csrc.nist.gov/projects/olir/informative-reference-catalog",
   "api_endpoint": "https://csrc.nist.gov/extensions/nudp/services/json/olir/informative-reference-catalog",
   "total_entries": 108,
@@ -64,7 +64,7 @@
           "status": 200,
           "final_url": "https://zenodo.org/records/23777315",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 99723
+          "byte_length": 99382
         },
         {
           "kind": "artifact download",
@@ -72,7 +72,7 @@
           "status": 200,
           "final_url": "https://github.com/jannisg0/aisvs-csf2-olir",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 224194
+          "byte_length": 224776
         },
         {
           "kind": "artifact download",
@@ -80,7 +80,7 @@
           "status": 200,
           "final_url": "https://github.com/OWASP/AISVS/issues/1205",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 246360
+          "byte_length": 236580
         },
         {
           "kind": "artifact download",
@@ -195,7 +195,7 @@
           "status": 200,
           "final_url": "https://github.com/Pharns",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 197315
+          "byte_length": 197431
         },
         {
           "kind": "artifact download",
@@ -208,7 +208,7 @@
           "status": 200,
           "final_url": "https://github.com/",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 539991
+          "byte_length": 533247
         },
         {
           "kind": "artifact download",
@@ -216,7 +216,7 @@
           "status": 200,
           "final_url": "https://github.com/login?return_to=https%3A%2F%2Fgithub.com%2FPharns",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 45678
+          "byte_length": 46011
         },
         {
           "kind": "artifact download",
@@ -224,7 +224,7 @@
           "status": 200,
           "final_url": "https://github.com/platform",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 323161
+          "byte_length": 336741
         },
         {
           "kind": "artifact download",
@@ -232,7 +232,7 @@
           "status": 200,
           "final_url": "https://github.com/features/copilot",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 863183
+          "byte_length": 872817
         },
         {
           "kind": "artifact download",
@@ -240,7 +240,7 @@
           "status": 200,
           "final_url": "https://github.com/features/actions",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 250895
+          "byte_length": 251966
         },
         {
           "kind": "artifact download",
@@ -248,7 +248,7 @@
           "status": 200,
           "final_url": "https://github.com/features/code-quality",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 269615
+          "byte_length": 270511
         },
         {
           "kind": "artifact download",
@@ -256,7 +256,7 @@
           "status": 200,
           "final_url": "https://github.com/features/codespaces",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 270905
+          "byte_length": 271969
         },
         {
           "kind": "artifact download",
@@ -264,7 +264,7 @@
           "status": 200,
           "final_url": "https://github.com/security/advanced-security/code-security",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 299099
+          "byte_length": 298968
         },
         {
           "kind": "artifact download",
@@ -272,7 +272,7 @@
           "status": 200,
           "final_url": "https://github.com/security/advanced-security/secret-protection",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 298439
+          "byte_length": 298304
         },
         {
           "kind": "artifact download",
@@ -280,7 +280,7 @@
           "status": 200,
           "final_url": "https://github.com/features",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 364943
+          "byte_length": 366284
         },
         {
           "kind": "artifact download",
@@ -288,7 +288,7 @@
           "status": 200,
           "final_url": "https://github.com/features/ai",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 246443
+          "byte_length": 247219
         },
         {
           "kind": "artifact download",
@@ -304,7 +304,7 @@
           "status": 200,
           "final_url": "https://github.com/trending",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 561175
+          "byte_length": 573466
         },
         {
           "kind": "artifact download",
@@ -312,7 +312,7 @@
           "status": 200,
           "final_url": "https://github.com/open-source/sponsors",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 261076
+          "byte_length": 262431
         },
         {
           "kind": "artifact download",
@@ -320,7 +320,7 @@
           "status": 200,
           "final_url": "https://github.com/resources/articles",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 229693
+          "byte_length": 230327
         },
         {
           "kind": "artifact download",
@@ -328,7 +328,7 @@
           "status": 200,
           "final_url": "https://github.com/enterprise",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 1326249
+          "byte_length": 1327542
         },
         {
           "kind": "artifact download",
@@ -336,7 +336,7 @@
           "status": 200,
           "final_url": "https://github.com/team",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 329867
+          "byte_length": 332353
         },
         {
           "kind": "artifact download",
@@ -344,7 +344,7 @@
           "status": 200,
           "final_url": "https://github.com/enterprise/startups",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 379186
+          "byte_length": 380518
         },
         {
           "kind": "artifact download",
@@ -352,7 +352,7 @@
           "status": 200,
           "final_url": "https://github.com/solutions/industry/nonprofits",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 207222
+          "byte_length": 208967
         },
         {
           "kind": "artifact download",
@@ -360,7 +360,7 @@
           "status": 200,
           "final_url": "https://github.com/solutions/industry/healthcare",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 1081423
+          "byte_length": 1083113
         },
         {
           "kind": "artifact download",
@@ -368,7 +368,7 @@
           "status": 200,
           "final_url": "https://github.com/solutions/industry/financial-services",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 234766
+          "byte_length": 236454
         }
       ]
     },
@@ -423,7 +423,7 @@
           "status": 200,
           "final_url": "https://github.com/Pharns",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 197315
+          "byte_length": 197431
         },
         {
           "kind": "artifact download",
@@ -436,7 +436,7 @@
           "status": 200,
           "final_url": "https://github.com/",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 539995
+          "byte_length": 533242
         },
         {
           "kind": "artifact download",
@@ -444,7 +444,7 @@
           "status": 200,
           "final_url": "https://github.com/login?return_to=https%3A%2F%2Fgithub.com%2FPharns",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 45678
+          "byte_length": 46006
         },
         {
           "kind": "artifact download",
@@ -452,7 +452,7 @@
           "status": 200,
           "final_url": "https://github.com/platform",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 323161
+          "byte_length": 336736
         },
         {
           "kind": "artifact download",
@@ -460,7 +460,7 @@
           "status": 200,
           "final_url": "https://github.com/features/copilot",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 863179
+          "byte_length": 872812
         },
         {
           "kind": "artifact download",
@@ -468,7 +468,7 @@
           "status": 200,
           "final_url": "https://github.com/features/actions",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 250895
+          "byte_length": 251971
         },
         {
           "kind": "artifact download",
@@ -476,7 +476,7 @@
           "status": 200,
           "final_url": "https://github.com/features/code-quality",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 269619
+          "byte_length": 270512
         },
         {
           "kind": "artifact download",
@@ -484,7 +484,7 @@
           "status": 200,
           "final_url": "https://github.com/features/codespaces",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 270901
+          "byte_length": 271964
         },
         {
           "kind": "artifact download",
@@ -492,7 +492,7 @@
           "status": 200,
           "final_url": "https://github.com/security/advanced-security/code-security",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 299103
+          "byte_length": 298964
         },
         {
           "kind": "artifact download",
@@ -500,7 +500,7 @@
           "status": 200,
           "final_url": "https://github.com/security/advanced-security/secret-protection",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 298439
+          "byte_length": 298304
         },
         {
           "kind": "artifact download",
@@ -508,7 +508,7 @@
           "status": 200,
           "final_url": "https://github.com/features",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 364943
+          "byte_length": 366284
         },
         {
           "kind": "artifact download",
@@ -516,7 +516,7 @@
           "status": 200,
           "final_url": "https://github.com/features/ai",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 246443
+          "byte_length": 247220
         },
         {
           "kind": "artifact download",
@@ -532,7 +532,7 @@
           "status": 200,
           "final_url": "https://github.com/trending",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 561175
+          "byte_length": 573466
         },
         {
           "kind": "artifact download",
@@ -540,7 +540,7 @@
           "status": 200,
           "final_url": "https://github.com/open-source/sponsors",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 261076
+          "byte_length": 262431
         },
         {
           "kind": "artifact download",
@@ -548,7 +548,7 @@
           "status": 200,
           "final_url": "https://github.com/resources/articles",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 229693
+          "byte_length": 230322
         },
         {
           "kind": "artifact download",
@@ -556,7 +556,7 @@
           "status": 200,
           "final_url": "https://github.com/enterprise",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 1326253
+          "byte_length": 1327537
         },
         {
           "kind": "artifact download",
@@ -564,7 +564,7 @@
           "status": 200,
           "final_url": "https://github.com/team",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 329867
+          "byte_length": 332352
         },
         {
           "kind": "artifact download",
@@ -572,7 +572,7 @@
           "status": 200,
           "final_url": "https://github.com/enterprise/startups",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 379186
+          "byte_length": 380523
         },
         {
           "kind": "artifact download",
@@ -580,7 +580,7 @@
           "status": 200,
           "final_url": "https://github.com/solutions/industry/nonprofits",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 207222
+          "byte_length": 208967
         },
         {
           "kind": "artifact download",
@@ -588,7 +588,7 @@
           "status": 200,
           "final_url": "https://github.com/solutions/industry/healthcare",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 1081423
+          "byte_length": 1083113
         },
         {
           "kind": "artifact download",
@@ -596,7 +596,7 @@
           "status": 200,
           "final_url": "https://github.com/solutions/industry/financial-services",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 234766
+          "byte_length": 236454
         }
       ]
     },
@@ -651,7 +651,7 @@
           "status": 200,
           "final_url": "https://github.com/Pharns",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 197311
+          "byte_length": 197431
         },
         {
           "kind": "artifact download",
@@ -664,7 +664,7 @@
           "status": 200,
           "final_url": "https://github.com/",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 539991
+          "byte_length": 533247
         },
         {
           "kind": "artifact download",
@@ -672,7 +672,7 @@
           "status": 200,
           "final_url": "https://github.com/login?return_to=https%3A%2F%2Fgithub.com%2FPharns",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 45678
+          "byte_length": 46011
         },
         {
           "kind": "artifact download",
@@ -680,7 +680,7 @@
           "status": 200,
           "final_url": "https://github.com/platform",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 323161
+          "byte_length": 336741
         },
         {
           "kind": "artifact download",
@@ -688,7 +688,7 @@
           "status": 200,
           "final_url": "https://github.com/features/copilot",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 863183
+          "byte_length": 872817
         },
         {
           "kind": "artifact download",
@@ -696,7 +696,7 @@
           "status": 200,
           "final_url": "https://github.com/features/actions",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 250895
+          "byte_length": 251971
         },
         {
           "kind": "artifact download",
@@ -704,7 +704,7 @@
           "status": 200,
           "final_url": "https://github.com/features/code-quality",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 269619
+          "byte_length": 270512
         },
         {
           "kind": "artifact download",
@@ -712,7 +712,7 @@
           "status": 200,
           "final_url": "https://github.com/features/codespaces",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 270905
+          "byte_length": 271969
         },
         {
           "kind": "artifact download",
@@ -720,7 +720,7 @@
           "status": 200,
           "final_url": "https://github.com/security/advanced-security/code-security",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 299103
+          "byte_length": 298968
         },
         {
           "kind": "artifact download",
@@ -728,7 +728,7 @@
           "status": 200,
           "final_url": "https://github.com/security/advanced-security/secret-protection",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 298439
+          "byte_length": 298299
         },
         {
           "kind": "artifact download",
@@ -736,7 +736,7 @@
           "status": 200,
           "final_url": "https://github.com/features",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 364943
+          "byte_length": 366280
         },
         {
           "kind": "artifact download",
@@ -744,7 +744,7 @@
           "status": 200,
           "final_url": "https://github.com/features/ai",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 246443
+          "byte_length": 247224
         },
         {
           "kind": "artifact download",
@@ -760,7 +760,7 @@
           "status": 200,
           "final_url": "https://github.com/trending",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 561175
+          "byte_length": 573466
         },
         {
           "kind": "artifact download",
@@ -768,7 +768,7 @@
           "status": 200,
           "final_url": "https://github.com/open-source/sponsors",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 261076
+          "byte_length": 262431
         },
         {
           "kind": "artifact download",
@@ -776,7 +776,7 @@
           "status": 200,
           "final_url": "https://github.com/resources/articles",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 229693
+          "byte_length": 230327
         },
         {
           "kind": "artifact download",
@@ -784,7 +784,7 @@
           "status": 200,
           "final_url": "https://github.com/enterprise",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 1326253
+          "byte_length": 1327542
         },
         {
           "kind": "artifact download",
@@ -792,7 +792,7 @@
           "status": 200,
           "final_url": "https://github.com/team",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 329871
+          "byte_length": 332357
         },
         {
           "kind": "artifact download",
@@ -800,7 +800,7 @@
           "status": 200,
           "final_url": "https://github.com/enterprise/startups",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 379186
+          "byte_length": 380523
         },
         {
           "kind": "artifact download",
@@ -808,7 +808,7 @@
           "status": 200,
           "final_url": "https://github.com/solutions/industry/nonprofits",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 207222
+          "byte_length": 208967
         },
         {
           "kind": "artifact download",
@@ -816,7 +816,7 @@
           "status": 200,
           "final_url": "https://github.com/solutions/industry/healthcare",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 1081423
+          "byte_length": 1083113
         },
         {
           "kind": "artifact download",
@@ -824,7 +824,7 @@
           "status": 200,
           "final_url": "https://github.com/solutions/industry/financial-services",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 234766
+          "byte_length": 236454
         }
       ]
     },
@@ -882,7 +882,7 @@
           "status": 200,
           "final_url": "https://drive.google.com/drive/folders/11qgNa4EavIN5YFh0gfTl9D-4VJISBe-p?usp=sharing",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 346733
+          "byte_length": 348364
         },
         {
           "kind": "artifact download",
@@ -1223,7 +1223,7 @@
           "status": 200,
           "final_url": "https://drive.google.com/drive/folders/1uqUpwlj7NeP-TDSPR2sHaVXHOQlabCCG?usp=sharing",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 339150
+          "byte_length": 335630
         },
         {
           "kind": "artifact download",
@@ -1541,7 +1541,7 @@
           "status": 200,
           "final_url": "https://cyberoon.com/research/ai-soc-v10-to-nist-csf-20-informative-reference-mapping",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 2093036
+          "byte_length": 2092861
         },
         {
           "kind": "artifact download",
@@ -1549,7 +1549,7 @@
           "status": 200,
           "final_url": "https://github.com/cyberoon/ai-soc-nist-csf-mapping",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 248069
+          "byte_length": 248383
         },
         {
           "kind": "artifact download",
@@ -1557,7 +1557,7 @@
           "status": 200,
           "final_url": "https://github.com/cyberoon/ai-soc-nist-csf-mapping/releases/tag/v1.0.0",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 151222
+          "byte_length": 151397
         },
         {
           "kind": "artifact download",
@@ -1565,7 +1565,7 @@
           "status": 200,
           "final_url": "https://github.com/cyberoon/ai-soc-nist-csf-mapping/blob/main/docs/AI_SOC_Controls_Catalog_v1_0.pdf",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 188858
+          "byte_length": 167474
         },
         {
           "kind": "GitHub Contents API",
@@ -1771,7 +1771,7 @@
           "kind": "artifact download",
           "url": "https://docs.google.com/spreadsheets/d/1HnbzkMSaUVcqj4hqaDFxTTfcyc5RyOeP/export?format=xlsx",
           "status": 200,
-          "final_url": "https://doc-0c-98-sheets.googleusercontent.com/export/3ropqptqom1b57lc45egbob1oo/1uup2gpcm8c81uaqj9ppn5gk78/1796855375000/100790643046296837536/*/1HnbzkMSaUVcqj4hqaDFxTTfcyc5RyOeP?format=xlsx",
+          "final_url": "https://doc-0c-98-sheets.googleusercontent.com/export/2plit517she982ovllbgk7mlc8/vgk257v8csu8hct440ltsr5dkk/1797670460000/100790643046296837536/*/1HnbzkMSaUVcqj4hqaDFxTTfcyc5RyOeP?format=xlsx",
           "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
           "byte_length": 21218
         }
@@ -1856,13 +1856,13 @@
           "status": 200,
           "final_url": "https://bxaios.com/nist-alignment/",
           "content_type": "text/html; charset=UTF-8",
-          "byte_length": 214645
+          "byte_length": 214910
         }
       ],
       "retention": {
         "cause": "publisher_unavailable",
         "first_retained_at": "2026-11-25T17:59:45.431Z",
-        "consecutive_refreshes": 4
+        "consecutive_refreshes": 5
       }
     },
     {
@@ -1944,13 +1944,13 @@
           "status": 200,
           "final_url": "https://bxaios.com/nist-alignment/",
           "content_type": "text/html; charset=UTF-8",
-          "byte_length": 214645
+          "byte_length": 214910
         }
       ],
       "retention": {
         "cause": "publisher_unavailable",
         "first_retained_at": "2026-11-25T17:59:45.431Z",
-        "consecutive_refreshes": 4
+        "consecutive_refreshes": 5
       }
     },
     {
@@ -1972,11 +1972,11 @@
       "authority_tier_label": "Community candidate Final",
       "mapping_model": null,
       "ingested": false,
-      "availability": "no_public_mapping_discovered",
+      "availability": "retrieval_failed",
       "map_file": null,
       "artifact_id": null,
       "artifact": null,
-      "quarantine_reason": "no public relationship mapping could be downloaded from the registered NIST submission locations; retrieval evidence: NIST catalog detail endpoint 200; artifact download 200",
+      "quarantine_reason": "no public relationship mapping could be downloaded from the registered NIST submission locations; retrieval evidence: NIST catalog detail endpoint 200; artifact download strict refresh rejected stale cached bytes for https://www.infoblox.com/solutions/compliance/; artifact download 200",
       "retrieval_attempts": [
         {
           "kind": "NIST catalog detail endpoint",
@@ -1993,10 +1993,15 @@
         {
           "kind": "artifact download",
           "url": "https://www.infoblox.com/solutions/compliance/",
+          "error": "strict refresh rejected stale cached bytes for https://www.infoblox.com/solutions/compliance/"
+        },
+        {
+          "kind": "artifact download",
+          "url": "https://www.infoblox.com/solutions/compliance/",
           "status": 200,
           "final_url": "https://www.infoblox.com/solutions/compliance/",
           "content_type": "text/html; charset=UTF-8",
-          "byte_length": 534924
+          "byte_length": 534952
         }
       ]
     },
@@ -2148,7 +2153,7 @@
       "retention": {
         "cause": "publisher_unavailable",
         "first_retained_at": "2026-09-21T15:12:54.460Z",
-        "consecutive_refreshes": 17
+        "consecutive_refreshes": 18
       }
     },
     {
@@ -2205,7 +2210,7 @@
           "status": 200,
           "final_url": "https://zenodo.org/records/18498447",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 93385
+          "byte_length": 93041
         },
         {
           "kind": "artifact download",
@@ -2260,7 +2265,7 @@
           "status": 200,
           "final_url": "https://43828014.hs-sites.com/171r2-to-53r5-mapping-download",
           "content_type": "text/html; charset=UTF-8",
-          "byte_length": 37697
+          "byte_length": 37796
         }
       ]
     },
@@ -2373,7 +2378,7 @@
           "status": 200,
           "final_url": "https://www.cisecurity.org/insights/white-papers/cis-controls-v8-1-mapping-to-nist-csf-2-0",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 115688
+          "byte_length": 158590
         }
       ]
     },
@@ -2602,7 +2607,7 @@
       "artifact": {
         "map_file": "maps/olir/176.json",
         "artifact_url": "https://www.gov.uk/government/publications/cyber-governance-mapping/mapping-cyber-governance-code-to-nist-cyber-security-framework",
-        "checksum": "sha256:fcdadf8f16a5c1d8f1176417b9391e970cd832fbf86e96faddd75d227d599cd9",
+        "checksum": "sha256:d6cc18ed28a6eb82a1450315d2f474880dbf4eabbe4208d36a195a56f3ae9bb7",
         "byte_length": 88370,
         "parser": "olir-html",
         "extraction_scope": "published_html_relationships",
@@ -2678,7 +2683,7 @@
           "status": 200,
           "final_url": "https://43828014.hs-sites.com/171r2-cmmc-mapping",
           "content_type": "text/html; charset=UTF-8",
-          "byte_length": 37801
+          "byte_length": 37900
         }
       ]
     },
@@ -2725,7 +2730,7 @@
           "status": 200,
           "final_url": "https://43828014.hs-sites.com/171r2-cmmc-mapping",
           "content_type": "text/html; charset=UTF-8",
-          "byte_length": 37801
+          "byte_length": 37900
         }
       ]
     },
@@ -2830,7 +2835,7 @@
           "status": 200,
           "final_url": "https://cyberriskinstitute.org/the-profile/",
           "content_type": "text/html; charset=UTF-8",
-          "byte_length": 89437
+          "byte_length": 89525
         }
       ]
     },
@@ -3645,7 +3650,7 @@
           "status": 200,
           "final_url": "https://cyberriskinstitute.org/The-Profile/",
           "content_type": "text/html; charset=UTF-8",
-          "byte_length": 89437
+          "byte_length": 89525
         }
       ]
     },
@@ -3692,7 +3697,7 @@
           "status": 200,
           "final_url": "https://www.cisecurity.org/controls",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 273791
+          "byte_length": 319088
         }
       ]
     },
@@ -4217,7 +4222,7 @@
           "status": 200,
           "final_url": "https://securecontrolsframework.com/free-content/scf-download",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 76791,
+          "byte_length": 76940,
           "availability": "artifact_replaced_by_html"
         }
       ]

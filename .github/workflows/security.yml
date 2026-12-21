@@ -143,11 +143,11 @@ jobs:
             .sort((a, b) => JSON.stringify(a).localeCompare(JSON.stringify(b)));
           console.log(JSON.stringify({ findingCount: summary.reduce((total, item) => total + item.count, 0), summary }));
           NODE
-      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         if: ${{ always() && hashFiles('results.sarif') != '' }}
         with:
           sarif_file: results.sarif
-      - uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4.39.7
         if: ${{ always() && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch') && hashFiles('history-results.sarif') != '' }}
         with:
           sarif_file: history-results.sarif

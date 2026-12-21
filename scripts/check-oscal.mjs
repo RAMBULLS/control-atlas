@@ -5,8 +5,10 @@ import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { verifyBaselineCatalogBytes, verifyBaselineManifest, verifyBaselineProfileBytes } from './lib/nist-baseline-profiles.mjs';
+import { backoffDelayMs, classifyFailure, isTransientStatus, realSleep, retryAfterMs } from './lib/retry-policy.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const UPSTREAM_FETCH_RETRY = Object.freeze({ attempts: 3, baseMs: 1000, maxMs: 8000, retryAfterCapMs: 15000, timeoutMs: 60000 });
 
 export function admittedOscalArtifacts(registry, manifest) {
   const evidence = new Map(manifest.results.filter((entry) => entry.status === 'OK').map((entry) => [entry.id, entry]));
@@ -36,7 +38,32 @@ export function verifyUpstreamBytes(artifact, bytes) {
   return models[0];
 }
 
-export async function checkUpstreamOscal({ root = ROOT, fetchImpl = fetch, validate = (model, path) => {
+export async function fetchUpstreamOscalBytes(artifact, { fetchImpl = fetch, sleep = realSleep, retry = UPSTREAM_FETCH_RETRY } = {}) {
+  const policy = { ...UPSTREAM_FETCH_RETRY, ...retry };
+  for (let attempt = 1; ; attempt += 1) {
+    let response = null;
+    let failure = null;
+    try {
+      response = await fetchImpl(artifact.artifact_url, { signal: AbortSignal.timeout(policy.timeoutMs) });
+    } catch (error) {
+      failure = error;
+    }
+    if (!failure && response?.ok) return Buffer.from(await response.arrayBuffer());
+    const transient = failure
+      ? classifyFailure(failure) === 'transient'
+      : isTransientStatus(response.status);
+    if (!transient || attempt >= policy.attempts) {
+      if (failure) throw failure;
+      throw new Error(`Upstream OSCAL retrieval failed: ${artifact.id} HTTP ${response.status}`);
+    }
+    const waitMs = retryAfterMs(response?.headers?.get?.('retry-after'), policy.retryAfterCapMs)
+      ?? backoffDelayMs(attempt, policy);
+    if (response?.arrayBuffer) await response.arrayBuffer().catch(() => {});
+    await sleep(waitMs);
+  }
+}
+
+export async function checkUpstreamOscal({ root = ROOT, fetchImpl = fetch, sleep = realSleep, retry = UPSTREAM_FETCH_RETRY, validate = (model, path) => {
   const result = spawnSync(process.execPath, [join(ROOT, 'tools/run-oscal-cli.mjs'), model, 'validate', path], { encoding: 'utf8', cwd: root });
   if (result.error || result.status !== 0) throw new Error(`NIST CLI rejected ${model}: ${result.error?.message || result.stderr || result.stdout}`);
 } } = {}) {
@@ -51,9 +78,7 @@ export async function checkUpstreamOscal({ root = ROOT, fetchImpl = fetch, valid
   mkdirSync(output, { recursive: true });
   const results = [];
   for (const artifact of [...artifacts, baselineCatalog, ...profiles]) {
-    const response = await fetchImpl(artifact.artifact_url, { signal: AbortSignal.timeout(60000) });
-    if (!response.ok) throw new Error(`Upstream OSCAL retrieval failed: ${artifact.id} HTTP ${response.status}`);
-    const bytes = Buffer.from(await response.arrayBuffer());
+    const bytes = await fetchUpstreamOscalBytes(artifact, { fetchImpl, sleep, retry });
     const model = verifyUpstreamBytes(artifact, bytes);
     if (artifact.baseline_catalog) {
       if (model !== 'catalog') throw new Error('NIST baseline imported bytes are not an OSCAL catalog');

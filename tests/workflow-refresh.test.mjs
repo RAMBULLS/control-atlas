@@ -174,3 +174,18 @@ test('workflow JavaScript actions no longer use the Node 20 checkout or setup ru
     assert.doesNotMatch(content, /actions\/setup-node@v\d+\b/, filename);
   }
 });
+
+test('OSCAL-invoking CI jobs cache nist-oscal-cli after npm ci using an immutable version and SHA-1 key', async () => {
+  const { OSCAL_CLI_SHA1, OSCAL_CLI_VERSION } = await import('../tools/run-oscal-cli.mjs');
+  const jobs = parse(workflow).jobs;
+  const expectedKey = `nist-oscal-cli-${OSCAL_CLI_VERSION}-${OSCAL_CLI_SHA1}-\${{ runner.os }}`;
+  for (const jobName of ['unit', 'contracts', 'nightly-build', 'refresh', 'oscal']) {
+    const steps = jobs[jobName].steps;
+    const installIndex = steps.findIndex((step) => step.run === 'npm ci');
+    const cacheIndex = steps.findIndex((step) => step.name === 'Restore NIST OSCAL CLI cache');
+    assert.ok(installIndex >= 0 && cacheIndex > installIndex, `${jobName} caches OSCAL CLI after npm ci`);
+    assert.match(steps[cacheIndex].uses, /^actions\/cache@[0-9a-f]{40}$/, jobName);
+    assert.equal(steps[cacheIndex].with.path, 'node_modules/.cache/nist-oscal-cli', jobName);
+    assert.equal(steps[cacheIndex].with.key, expectedKey, jobName);
+  }
+});

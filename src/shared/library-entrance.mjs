@@ -202,7 +202,7 @@ export function packEntranceTerms(terms, turn, width, height, measure = (label, 
     const natural = term.category === 'item' ? Math.max(measured, label.length * size * .63) : measured;
     const w = Math.min(maxWidth, Math.max(66, Math.ceil(natural + inlinePadding)));
     const lines = entranceTextLines(label, Math.max(1, w - inlinePadding), size, term.category, measure);
-    const h = Math.max(44, Math.ceil(lines * size * 1.12 + (width < 600 ? 14 : 22)));
+    const h = Math.max(44, Math.ceil(lines * size * 1.15 + (width < 600 ? 16 : 26)));
     if (lines > 3 || w > width - margin * 2 || h > availableHeight - margin * 2)
       continue;
     const attempts = Math.min(360, Math.max(90, capacity.limit * 6));

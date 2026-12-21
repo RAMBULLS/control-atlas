@@ -5,6 +5,7 @@ import makeFetchHappen from 'make-fetch-happen';
 
 import { backoffDelayMs, classifyFailure, isTransientStatus, realSleep, retryAfterMs } from './retry-policy.mjs';
 import { assertOfficialSourceUrl } from './source-url-policy.mjs';
+import { buildRevalidatedGithubResponse, readGithubEtagEntry, writeGithubEtagEntry } from './github-etag-cache.mjs';
 
 const DEFAULT_CACHE_PATH = join(process.cwd(), '.local', 'http-cache-v1');
 // Small on purpose: three requests, waits of 1s and 2s. A publisher that is
@@ -68,12 +69,20 @@ export function createStrictConditionalFetch(options = {}) {
       visited.add(current.href);
       // Anonymous GitHub API calls share a 60-per-hour limit per runner address,
       // so the refresh's own token is sent, but only to api.github.com. Those
-      // calls skip the HTTP cache: GitHub varies on Authorization, so a cached
-      // entry would store the token in the cache index.
+      // calls skip make-fetch-happen's HTTP cache (which would vary on and store
+      // Authorization) and instead use the token-free public ETag store for GETs.
       const githubApi = Boolean(githubToken) && current.origin === 'https://api.github.com';
       const hopHeaders = Object.fromEntries(headers);
       if (githubApi && !headers.has('authorization')) hopHeaders.authorization = `Bearer ${githubToken}`;
-      const response = await requestWithRetry(current.href, {
+      const useGithubEtag = current.origin === 'https://api.github.com'
+        && method === 'GET'
+        && (githubApi || headers.has('authorization'))
+        && options.githubEtagCache !== false
+        && !headers.has('if-none-match');
+      const acceptHeader = headers.get('accept') || '';
+      const cachedGithub = useGithubEtag ? readGithubEtagEntry(cachePath, current.href, acceptHeader) : null;
+      if (cachedGithub?.etag) hopHeaders['if-none-match'] = cachedGithub.etag;
+      let response = await requestWithRetry(current.href, {
         ...init,
         method,
         headers: hopHeaders,
@@ -88,7 +97,28 @@ export function createStrictConditionalFetch(options = {}) {
         throw new Error(`strict refresh rejected stale cached bytes for ${current.href}`);
       }
       if (response.status === 304) {
-        throw new Error(`strict refresh received 304 without reusable cached bytes for ${current.href}`);
+        if (cachedGithub) {
+          if (response.arrayBuffer) await response.arrayBuffer().catch(() => {});
+          response = buildRevalidatedGithubResponse(cachedGithub, response.headers);
+        } else {
+          throw new Error(`strict refresh received 304 without reusable cached bytes for ${current.href}`);
+        }
+      } else if (useGithubEtag && response.status === 200 && response.headers?.get?.('etag')) {
+        const bodyBytes = Buffer.from(await response.arrayBuffer());
+        writeGithubEtagEntry(cachePath, {
+          url: current.href,
+          accept: acceptHeader,
+          responseHeaders: response.headers,
+          bodyBytes,
+        });
+        const rebuiltHeaders = new Headers(response.headers);
+        rebuiltHeaders.delete('content-encoding');
+        rebuiltHeaders.delete('content-length');
+        response = new Response(bodyBytes, {
+          status: response.status,
+          statusText: response.statusText,
+          headers: rebuiltHeaders,
+        });
       }
       if (![301, 302, 303, 307, 308].includes(response.status)) return observePublisherResponse(response, {
         path: options.receiptPath ?? process.env.CONTROL_ATLAS_SOURCE_CHECK_RECEIPT,

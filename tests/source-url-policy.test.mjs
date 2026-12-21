@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 
-import { assertOfficialSourceUrl } from '../scripts/lib/source-url-policy.mjs';
+import { assertCommonsHealthUrl, assertOfficialSourceUrl } from '../scripts/lib/source-url-policy.mjs';
 import { fetchRangeWithCurl } from '../scripts/fetch-disa-stigs.mjs';
 import { check, summarizeHealth } from '../scripts/check-commons-health.mjs';
 
@@ -112,4 +112,49 @@ test('policy-denied unknown availability remains non-success and is separate fro
   assert.equal(summary.policyBlockedUnknownCount, 1);
   assert.equal(summary.httpFailureCount, 1);
   assert.equal(summary.transportFailureCount, 1);
+});
+
+test('commons health allowlist permits audited public federal/standards hosts without widening ingestion policy', () => {
+  for (const url of [
+    'https://www.cisa.gov/known-exploited-vulnerabilities-catalog',
+    'https://nvd.nist.gov/developers/vulnerabilities',
+    'https://p1.dso.mil/iron-bank',
+    'https://dowcio.war.gov/CMMC/',
+    'https://www.cisecurity.org/',
+  ]) {
+    assert.equal(assertCommonsHealthUrl(url).href, url);
+    assert.throws(() => assertOfficialSourceUrl(url), /source URL policy/, url);
+  }
+  for (const url of [
+    'http://www.cisa.gov/',
+    'https://www.cisa.gov:8443/',
+    'https://user:pass@www.cisa.gov/',
+    'https://www.cisa.gov/%2e%2e/secret',
+    'https://www.stigviewer.com/stigs',
+    'https://attacker.test/',
+  ]) {
+    assert.throws(() => assertCommonsHealthUrl(url), /source URL policy/, url);
+  }
+});
+
+test('Commons health retries HEAD 404/501 with GET before reporting an HTTP failure', async () => {
+  const methods = [];
+  const recovered = await check(
+    { id: 'directory-nist-cavp', canonicalUrl: 'https://csrc.nist.gov/projects/cryptographic-algorithm-validation-program/validation-search' },
+    async (url, method) => {
+      methods.push(method);
+      return method === 'HEAD' ? new Response('', { status: 404 }) : new Response('ok', { status: 200 });
+    },
+  );
+  assert.deepEqual(methods, ['HEAD', 'GET']);
+  assert.equal(recovered.ok, true);
+  assert.equal(recovered.outcome, 'reachable');
+
+  const stillMissing = await check(
+    { id: 'missing-resource', canonicalUrl: 'https://csrc.nist.gov/missing' },
+    async (_url, method) => new Response('', { status: method === 'HEAD' ? 501 : 404 }),
+  );
+  assert.equal(stillMissing.ok, false);
+  assert.equal(stillMissing.outcome, 'http_error');
+  assert.equal(stillMissing.status, 404);
 });

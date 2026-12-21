@@ -4,7 +4,8 @@ import { resolve, join } from 'node:path';
 import test from 'node:test';
 import { CATALOG_REFRESH_PROFILES, catalogPath } from '../scripts/lib/catalog-refresh-profiles.mjs';
 import { observeCatalog } from '../scripts/lib/source-baseline.mjs';
-import { assertRegistryTrustUnchanged, createCandidateGate } from '../scripts/lib/refresh-candidate-gate.mjs';
+import { assertRegistryTrustUnchanged, createCandidateGate, pruneHistoricalQuarantines } from '../scripts/lib/refresh-candidate-gate.mjs';
+import { agingHoldWarnings } from '../scripts/lib/refresh-report.mjs';
 
 function fixture(t) {
   mkdirSync('.local', { recursive: true });
@@ -81,4 +82,56 @@ test('a later failed writer does not erase earlier accepted shared-file progress
   gate.recordResult(failed);
   assert.equal(gate.finalize([accepted, failed]).catalogs['disa-cci'].accepted.record_count, 1);
   assert.equal(gate.verifyPublished(), true);
+});
+
+test('retired historical artifacts with publisher retirement are pruned from quarantine while active holds stay', (t) => {
+  const registry = {
+    artifacts: [
+      { id: 'artifact-ai-mil-responsible-ai', lifecycle_status: 'historical', metadata: { publisher_retirement: { observed_at: '2026-11-18' } } },
+      { id: 'artifact-fedramp-2026-rules', lifecycle_status: 'active', metadata: {} },
+    ],
+    quarantine: [
+      { id: 'artifact-ai-mil-responsible-ai', refresh_source_id: 'artifact-ai-mil-responsible-ai', disposition: 'retained_last_good' },
+      { id: 'artifact-fedramp-2026-rules', refresh_source_id: 'fetch-fedramp-rules', disposition: 'retained_last_good' },
+    ],
+  };
+  const { pruned, remaining } = pruneHistoricalQuarantines(registry, [{ sourceId: 'fetch-fedramp-rules', status: 'quarantined' }]);
+  assert.deepEqual(pruned.map((entry) => entry.id), ['artifact-ai-mil-responsible-ai']);
+  assert.deepEqual(remaining.map((entry) => entry.id), ['artifact-fedramp-2026-rules']);
+
+  const { root, committed } = fixture(t);
+  committed.set('data/source-registry.json', Buffer.from(JSON.stringify(registry)));
+  writeFileSync(join(root, 'data/source-registry.json'), JSON.stringify(registry));
+  const gate = createCandidateGate(root, { readCommitted: (path) => committed.get(path), readNativeInventory: () => null });
+  gate.finalize([{ sourceId: 'fetch-fedramp-rules', status: 'quarantined', paths: ['data/fedramp-2026-rules.json'] }]);
+  const saved = JSON.parse(readFileSync(join(root, 'data/source-registry.json'), 'utf8'));
+  assert.deepEqual(saved.quarantine.map((entry) => entry.id), ['artifact-fedramp-2026-rules']);
+});
+
+test('agingHoldWarnings flags missing or aging auto_synced checks and long-retained OLIR holds', () => {
+  const warnings = agingHoldWarnings({
+    now: new Date('2026-12-21T00:00:00Z'),
+    warnAfterDays: 30,
+    registry: {
+      freshness: {
+        stale_after_days: 45,
+        sources: [
+          { source_id: 'fresh-source', sync_model: 'auto_synced', last_checked: '2026-12-19', last_imported: '2026-12-19' },
+          { source_id: 'unchecked-source', sync_model: 'auto_synced', last_checked: null, last_imported: '2026-12-06' },
+          { source_id: 'aging-source', sync_model: 'auto_synced', last_checked: '2026-11-10', last_imported: '2026-11-10' },
+          { source_id: 'curated-source', sync_model: 'curated', last_checked: null, last_imported: null },
+        ],
+      },
+    },
+    olirManifest: {
+      processed_items: [
+        { id: 194, refresh_status: 'retained_last_good', retention: { cause: 'publisher_unavailable', first_retained_at: '2026-09-21T15:12:54.460Z' } },
+        { id: 222, refresh_status: 'retained_last_good', retention: { cause: 'publisher_unavailable', first_retained_at: '2026-12-01T00:00:00.000Z' } },
+      ],
+    },
+  });
+  assert.equal(warnings.length, 3);
+  assert.match(warnings[0], /unchecked-source/);
+  assert.match(warnings[1], /aging-source.*41 days/);
+  assert.match(warnings[2], /OLIR submission 194.*90 days/);
 });

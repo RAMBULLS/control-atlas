@@ -2,7 +2,7 @@
 import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import '../tools/verify-refresh-admission.mjs';
-import { refreshSourceRows } from './lib/refresh-report.mjs';
+import { agingHoldWarnings, refreshSourceRows } from './lib/refresh-report.mjs';
 
 const outputPath = process.argv[2] || 'refresh-pr-body.md';
 const current = JSON.parse(readFileSync('data/source-registry.json', 'utf8'));
@@ -26,9 +26,11 @@ const acceptedChanges = Object.values(readWorking('data/source-change-log.json')
   .filter((entry) => !knownEntries.has(`${entry.catalog_id}:${entry.current.normalized_sha256}`))
   .map((entry) => `| \`${entry.catalog_id}\` | ${entry.decision} | ${entry.previous.record_count} → ${entry.current.record_count} | ${entry.added_count ?? 'n/a'} | ${entry.removed_count ?? 'n/a'} | ${entry.changed_count ?? 'n/a'} |`);
 
-const limitations = (readWorking('data/olir-catalog-manifest.json')?.processed_items || [])
+const olirManifest = readWorking('data/olir-catalog-manifest.json');
+const limitations = (olirManifest?.processed_items || [])
   .filter((item) => item.refresh_status === 'retained_last_good' && item.retention)
   .map((item) => `- OLIR submission ${item.id}: last accepted mapping retained (${item.retention.cause}, since ${item.retention.first_retained_at}). ${item.refresh_error}`);
+const agingWarnings = agingHoldWarnings({ registry: current, olirManifest });
 
 const stat = execFileSync('git', ['diff', '--stat', '--', 'data', 'maps'], {
   encoding: 'utf8',
@@ -59,6 +61,7 @@ const body = [
     '',
   ] : []),
   ...(limitations.length ? ['### Recorded limitations', '', ...limitations, ''] : []),
+  ...(agingWarnings.length ? ['### Freshness and aging holds', '', ...agingWarnings, ''] : []),
   '### Artifact diff',
   '',
   '```text',

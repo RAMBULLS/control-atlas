@@ -1,13 +1,15 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { strictConditionalFetch } from "./lib/strict-conditional-fetch.mjs";
+import { createStrictConditionalFetch } from "./lib/strict-conditional-fetch.mjs";
+import { assertCommonsHealthUrl } from "./lib/source-url-policy.mjs";
 
 const datasetPath = resolve("data/commons-resource-dataset.json");
 const reportJsonPath = resolve("data/commons-health-report.json");
 const reportMdPath = resolve("artifacts/commons-health-report.md");
 const checkedAt = new Date().toISOString();
 const restrictedAccess = new Set(["cac_required", "dod_network_required", "invitation_required", "access_varies"]);
+const commonsHealthFetch = createStrictConditionalFetch({ urlPolicy: assertCommonsHealthUrl });
 
 function tier(resource) {
   if (/kev|nvd/i.test(resource.id) || resource.resourceType === "dataset") return "hot";
@@ -21,7 +23,7 @@ async function request(url, method) {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 12_000);
   try {
-    return await strictConditionalFetch(url, {
+    return await commonsHealthFetch(url, {
       method,
       signal: controller.signal,
       headers: {
@@ -42,7 +44,7 @@ export async function check(resource, requestResource = request) {
   }
   try {
     let response = await requestResource(resource.canonicalUrl, "HEAD");
-    if ([403, 405, 406, 429].includes(response.status)) response = await requestResource(resource.canonicalUrl, "GET");
+    if ([403, 404, 405, 406, 429, 501].includes(response.status)) response = await requestResource(resource.canonicalUrl, "GET");
     const expectedAuth = [401, 403].includes(response.status) && resource.accountRequired;
     const ok = response.ok || expectedAuth;
     return { ...base, outcome: expectedAuth ? "expected_auth_boundary" : ok ? "reachable" : "http_error", ok, status: response.status, finalUrl: response.url || resource.canonicalUrl, note: ok ? null : `HTTP ${response.status}` };
@@ -69,10 +71,14 @@ async function main() {
     results.push(...await Promise.all(dataset.resources.slice(index, index + 8).map((resource) => check(resource))));
   }
   const failures = results.filter((result) => !result.ok);
+  const actionable = failures.filter((result) => result.outcome !== "policy_blocked_unknown");
+  const policyBlocked = failures.filter((result) => result.outcome === "policy_blocked_unknown");
   const summary = summarizeHealth(results, checkedAt);
   writeFileSync(reportJsonPath, `${JSON.stringify(summary, null, 2)}\n`, "utf8");
 
-  const rows = failures.length ? failures.map((result) => `| \`${result.id}\` | ${result.status || (result.outcome === "policy_blocked_unknown" ? "Policy blocked · unknown" : "Network")} | ${String(result.note).replaceAll("|", "\\|")} |`).join("\n") : "| _None_ | — | All public links responded or met an expected authentication boundary. |";
+  const formatRow = (result) => `| \`${result.id}\` | ${result.status || (result.outcome === "policy_blocked_unknown" ? "Policy blocked · unknown" : "Network")} | ${String(result.note).replaceAll("|", "\\|")} |`;
+  const actionableRows = actionable.length ? actionable.map(formatRow).join("\n") : "| _None_ | — | All audited public links responded or met an expected authentication boundary. |";
+  const policyRows = policyBlocked.length ? policyBlocked.map(formatRow).join("\n") : "| _None_ | — | No resources were blocked by request policy. |";
   const markdown = `# Resources health report
 
 Checked: ${checkedAt}
@@ -80,21 +86,27 @@ Checked: ${checkedAt}
 - Resources: ${results.length}
 - Reachable or expected restricted boundary: ${summary.passedCount}
 - Expected manual-access checks: ${summary.manualExpectedAccessCount}
-- Checks requiring review: ${summary.failedCount}
+- Actionable HTTP or transport failures: ${actionable.length}
 - Availability unknown because request policy denied the destination: ${summary.policyBlockedUnknownCount}
 - HTTP failures: ${summary.httpFailureCount}
 - Transport failures: ${summary.transportFailureCount}
 
 Restricted CAC, DoD-network, invitation, and variable-access services are recorded as manual expected-access checks. The checker never fabricates a successful response for a fast mode.
 
-## Checks requiring review
+## Actionable HTTP and transport failures
 
 | Resource | Status | Observation |
 |---|---:|---|
-${rows}
+${actionableRows}
+
+## Policy-blocked destinations (availability unknown)
+
+| Resource | Status | Observation |
+|---|---:|---|
+${policyRows}
 `;
   writeFileSync(reportMdPath, markdown, "utf8");
-  console.log(`Checked ${results.length} resources: ${summary.passedCount} passed or expected-restricted, ${failures.length} public failures.`);
+  console.log(`Checked ${results.length} resources: ${summary.passedCount} passed or expected-restricted, ${actionable.length} actionable failures, ${summary.policyBlockedUnknownCount} policy-blocked unknown.`);
   if (process.argv.includes("--strict") && failures.length) process.exitCode = 1;
 }
 

@@ -19,3 +19,34 @@ export function refreshSourceRows(current, previous) {
     return `| \`${entry.source_id}\` | ${oldSource.version || '—'} → ${source.version || '—'} | ${contentChanged ? 'yes' : 'no'} | ${entry.last_checked || 'not verified'} |`;
   }).filter(Boolean);
 }
+
+const DAY_MS = 86_400_000;
+
+export function agingHoldWarnings({ registry, olirManifest, now = new Date(), warnAfterDays = 30 } = {}) {
+  const nowMs = now instanceof Date ? now.getTime() : Date.parse(now);
+  const staleThreshold = Number(registry?.freshness?.stale_after_days) || 45;
+  const warnings = [];
+  for (const entry of registry?.freshness?.sources || []) {
+    if (entry.sync_model !== 'auto_synced') continue;
+    if (!entry.last_checked) {
+      warnings.push(`- Auto-synced source \`${entry.source_id}\` has no recorded publisher check date (last imported: ${entry.last_imported || 'unknown'}).`);
+      continue;
+    }
+    const checkedMs = Date.parse(`${entry.last_checked}T00:00:00Z`);
+    if (!Number.isFinite(checkedMs)) continue;
+    const ageDays = Math.floor((nowMs - checkedMs) / DAY_MS);
+    if (ageDays >= warnAfterDays) {
+      warnings.push(`- Auto-synced source \`${entry.source_id}\` was last checked ${ageDays} days ago (${entry.last_checked}; stale threshold: ${staleThreshold} days).`);
+    }
+  }
+  for (const item of olirManifest?.processed_items || []) {
+    if (item.refresh_status !== 'retained_last_good' || !item.retention?.first_retained_at) continue;
+    const sinceMs = Date.parse(item.retention.first_retained_at);
+    if (!Number.isFinite(sinceMs)) continue;
+    const ageDays = Math.floor((nowMs - sinceMs) / DAY_MS);
+    if (ageDays >= warnAfterDays) {
+      warnings.push(`- OLIR submission ${item.id} has been retained from last-good snapshot for ${ageDays} days (since ${item.retention.first_retained_at}; cause: ${item.retention.cause}).`);
+    }
+  }
+  return warnings;
+}

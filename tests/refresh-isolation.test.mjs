@@ -3,7 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, rmdirSync, wr
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test, { after } from 'node:test';
-import { runRefreshPipeline, executeRefreshUnit } from '../scripts/refresh-data.mjs';
+import { runRefreshPipeline, executeRefreshUnit, executeRefreshUnitInProcess } from '../scripts/refresh-data.mjs';
 import { INGESTION_TASKS, validateIngestionPipelineDefinition } from '../scripts/lib/ingestion-pipeline.mjs';
 import { sourceUnitsForTask, localProjectionForTask } from '../scripts/lib/refresh-source-outputs.mjs';
 import { fetchFrameworkCatalogs } from '../scripts/fetch-framework-catalogs.mjs';
@@ -252,4 +252,53 @@ test('FedRAMP membership failure propagates before any public catalog write', as
     fetchImpl: () => assert.fail('no unrelated catalog request'),
     writeJson: () => assert.fail('failed membership cannot publish fallback'),
   }), /workbook unavailable/);
+});
+
+test('in-process unit execution scopes receipt env for hydration and commons enrichment and preserves fallback', async (t) => {
+  const { root, put, get } = setup(t);
+  put('data/commons-resource-dataset.json', JSON.stringify({ collections: [], resources: [{ id: 'tool-demo', name: 'Demo' }], evidenceCatalog: [] }));
+  const priorReceipt = process.env.CONTROL_ATLAS_SOURCE_CHECK_RECEIPT;
+  const seen = [];
+
+  await executeRefreshUnitInProcess(
+    { script: 'hydrate-artifacts.mjs', args: ['--only', 'artifact-demo'], checkReceiptPath: '.local/r1.json', refreshStartedAt: '2026-12-21T00:00:00Z' },
+    root,
+    {
+      hydrateImpl: async ({ root: targetRoot, only }) => {
+        seen.push({ kind: 'hydrate', targetRoot, only, receipt: process.env.CONTROL_ATLAS_SOURCE_CHECK_RECEIPT, fresh: process.env.CONTROL_ATLAS_REQUIRE_FRESH_FETCH });
+      },
+      fallback: () => assert.fail('hydrate unit must run in-process'),
+    },
+  );
+  assert.equal(process.env.CONTROL_ATLAS_SOURCE_CHECK_RECEIPT, priorReceipt);
+
+  await executeRefreshUnitInProcess(
+    { script: 'enrich-commons-resources.mjs', args: ['--refresh', '--id=tool-demo'], checkReceiptPath: '.local/r2.json', refreshStartedAt: '2026-12-21T00:00:00Z' },
+    root,
+    {
+      enrichImpl: async (dataset, opts) => {
+        seen.push({ kind: 'enrich', opts, receipt: process.env.CONTROL_ATLAS_SOURCE_CHECK_RECEIPT });
+        dataset.resources[0].enriched = true;
+        return { dataset };
+      },
+      fallback: () => assert.fail('commons unit must run in-process'),
+    },
+  );
+  assert.equal(process.env.CONTROL_ATLAS_SOURCE_CHECK_RECEIPT, priorReceipt);
+  assert.equal(JSON.parse(get('data/commons-resource-dataset.json')).resources[0].enriched, true);
+
+  let fallbackCalls = 0;
+  await executeRefreshUnitInProcess(
+    { script: 'fetch-mitre-data.mjs', args: [] },
+    root,
+    { fallback: () => { fallbackCalls += 1; } },
+  );
+  assert.equal(fallbackCalls, 1);
+  assert.equal(seen[0].kind, 'hydrate');
+  assert.equal(seen[0].only, 'artifact-demo');
+  assert.equal(seen[0].fresh, '1');
+  assert.ok(seen[0].receipt.endsWith(join('.local', 'r1.json')));
+  assert.equal(seen[1].kind, 'enrich');
+  assert.deepEqual(seen[1].opts, { refresh: true, id: 'tool-demo', validateMedia: false });
+  assert.ok(seen[1].receipt.endsWith(join('.local', 'r2.json')));
 });

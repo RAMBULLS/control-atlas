@@ -75,3 +75,32 @@ export function assertOfficialSourceUrl(input) {
   )) reject();
   return url;
 }
+
+// Audited public federal, DoD, and standards-body hosts used strictly for
+// read-only link-health checks in scripts/check-commons-health.mjs.
+// Kept separate from PUBLISHER_HOSTS so ingestion authority never widens.
+const COMMONS_HEALTH_HOSTS = new Set([
+  'www.cisa.gov', 'niccs.cisa.gov',
+  'ncp.nist.gov', 'nvd.nist.gov',
+  'www.nsa.gov', 'www.dhs.gov', 'marketplace.fedramp.gov',
+  'dowcio.war.gov',
+  'p1.dso.mil', 'www.dcsa.mil', 'software.af.mil', 'www.cloud.mil',
+  'connect.disa.mil', 'www.cyberworkforce.mil', 'aplits.disa.mil', 'www.cdse.edu',
+  'www.niap-ccevs.org', 'www.commoncriteriaportal.org',
+  'www.cisecurity.org', 'www.first.org', 'www.kb.cert.org',
+  'www.open-scap.org', 'cyberab.org', 'www.sans.org', 'isc.sans.edu',
+  'www.projectspectrum.io',
+]);
+
+export function assertCommonsHealthUrl(input) {
+  const raw = String(input);
+  const reject = () => { const error = new Error('source URL policy rejected unapproved destination'); error.code = 'SOURCE_URL_POLICY_DENIED'; throw error; };
+  if ([...raw].some((char) => char === '\\' || char.charCodeAt(0) <= 32 || char.charCodeAt(0) === 127) ||
+      /%(?:2e|2f|5c|25)/i.test(raw.split(/[?#]/)[0])) reject();
+  let url;
+  try { url = new URL(raw); } catch { reject(); }
+  if (url.protocol !== 'https:' || url.username || url.password || url.port) reject();
+  if (/%(?:2e|2f|5c|25)/i.test(url.pathname)) reject();
+  if (COMMONS_HEALTH_HOSTS.has(url.hostname)) return url;
+  return assertOfficialSourceUrl(input);
+}

@@ -38,6 +38,24 @@ export function assertRegistryTrustUnchanged(previous, current) {
   }
 }
 
+export function pruneHistoricalQuarantines(registry, results = []) {
+  const existing = registry?.quarantine || [];
+  if (!existing.length) return { pruned: [], remaining: existing };
+  const activeSourceIds = new Set(results.map((entry) => entry?.sourceId).filter(Boolean));
+  const artifactsById = new Map((registry.artifacts || []).map((artifact) => [artifact.id, artifact]));
+  const pruned = [];
+  const remaining = [];
+  for (const entry of existing) {
+    const artifact = artifactsById.get(entry.id);
+    const retiredHistorical = !activeSourceIds.has(entry.refresh_source_id)
+      && artifact?.lifecycle_status === 'historical'
+      && Boolean(artifact?.metadata?.publisher_retirement?.observed_at);
+    if (retiredHistorical) pruned.push(entry);
+    else remaining.push(entry);
+  }
+  return { pruned, remaining };
+}
+
 export function createCandidateGate(root, options = {}) {
   const committed = options.readCommitted || ((path) => execFileSync('git', ['show', `HEAD:${path}`], { cwd: root, maxBuffer: 128 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] }));
   // The date of the commit that carries the reviewed data. It is the same on a
@@ -230,7 +248,14 @@ export function createCandidateGate(root, options = {}) {
     },
     finalize(results) {
       untouched();
-      assertRegistryTrustUnchanged(originalRegistry, JSON.parse(readFileSync(join(root, 'data/source-registry.json'))));
+      const registryPath = join(root, 'data/source-registry.json');
+      const currentRegistry = JSON.parse(readFileSync(registryPath, 'utf8'));
+      assertRegistryTrustUnchanged(originalRegistry, currentRegistry);
+      const { pruned, remaining } = pruneHistoricalQuarantines(currentRegistry, results);
+      if (pruned.length) {
+        currentRegistry.quarantine = remaining;
+        writeJsonAtomically(registryPath, currentRegistry);
+      }
       const proposed = structuredClone(previous);
       const now = new Date().toISOString();
       const changed = new Map();

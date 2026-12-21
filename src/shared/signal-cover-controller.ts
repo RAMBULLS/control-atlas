@@ -57,7 +57,17 @@ export function connectSignalCover(cover: HTMLElement | null): () => void {
     release();
     if(media.matches)cover?.remove();
     else {cover?.classList.add('signal-cover--exiting');exit=window.setTimeout(()=>cover?.remove(),460);}
-    document.querySelector<HTMLElement>('#workspace')?.focus({preventScroll:true});
+    const focusWorkspace = () => {
+      document.querySelector<HTMLElement>('#workspace')?.focus({preventScroll:true});
+    };
+    focusWorkspace();
+    if (typeof requestAnimationFrame === 'function') {
+      requestAnimationFrame(() => {
+        if (!document.activeElement || document.activeElement === document.body || document.activeElement === document.documentElement) {
+          focusWorkspace();
+        }
+      });
+    }
   }
   function key(event:KeyboardEvent){
     if((event.ctrlKey || event.metaKey) && event.key.toLowerCase()==='k'){event.preventDefault();event.stopImmediatePropagation();return;}

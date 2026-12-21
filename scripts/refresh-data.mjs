@@ -32,8 +32,60 @@ export function executeRefreshUnit(unit, root, spawn = spawnSync) {
   if (result.status !== 0) throw new Error(`${unit.script} exited ${result.status}: ${String(result.stderr || result.signal || 'No diagnostic was recorded').trim().slice(-4000)}`);
 }
 
+async function withRefreshEnv(unit, root, operation) {
+  const keys = ['CONTROL_ATLAS_REQUIRE_FRESH_FETCH', 'CONTROL_ATLAS_SOURCE_CHECK_RECEIPT', 'CONTROL_ATLAS_REFRESH_STARTED_AT'];
+  const prior = Object.fromEntries(keys.map((key) => [key, process.env[key]]));
+  process.env.CONTROL_ATLAS_REQUIRE_FRESH_FETCH = '1';
+  process.env.CONTROL_ATLAS_SOURCE_CHECK_RECEIPT = unit.checkReceiptPath ? join(root, unit.checkReceiptPath) : '';
+  process.env.CONTROL_ATLAS_REFRESH_STARTED_AT = unit.refreshStartedAt || '';
+  try {
+    return await operation();
+  } finally {
+    for (const key of keys) {
+      if (prior[key] === undefined) delete process.env[key];
+      else process.env[key] = prior[key];
+    }
+  }
+}
+
+/**
+ * Executes high-unit-count remote scripts (hydrate-artifacts and
+ * enrich-commons-resources) in-process inside the existing per-unit
+ * runSourceTransaction rollback boundary to avoid 150+ Node cold starts while
+ * preserving exact receipt scoping and failure isolation.
+ */
+export async function executeRefreshUnitInProcess(unit, root, {
+  fallback = executeRefreshUnit,
+  hydrateImpl,
+  enrichImpl,
+} = {}) {
+  const args = unit.args || [];
+  if (unit.script === 'hydrate-artifacts.mjs' && args.length === 2 && args[0] === '--only' && args[1]) {
+    const hydrate = hydrateImpl || (await import('./hydrate-artifacts.mjs')).hydrateArtifacts;
+    return withRefreshEnv(unit, root, () => hydrate({ root, only: args[1] }));
+  }
+  if (unit.script === 'enrich-commons-resources.mjs') {
+    const idArg = args.find((arg) => arg.startsWith('--id='));
+    const id = idArg ? idArg.slice('--id='.length) : '';
+    if (id) {
+      const enrich = enrichImpl || (await import('./enrich-commons-resources.mjs')).enrichCommonsDataset;
+      return withRefreshEnv(unit, root, async () => {
+        const datasetPath = join(root, 'data', 'commons-resource-dataset.json');
+        const current = JSON.parse(readFileSync(datasetPath, 'utf8'));
+        const { dataset } = await enrich(current, {
+          refresh: args.includes('--refresh'),
+          id,
+          validateMedia: args.includes('--validate-media'),
+        });
+        writeJsonAtomically(datasetPath, dataset, { recordArrays: ['collections', 'resources', 'evidenceCatalog'] });
+      });
+    }
+  }
+  return fallback(unit, root);
+}
+
 export async function runRefreshPipeline({
-  root = ROOT, tasks = INGESTION_TASKS, executor = executeRefreshUnit,
+  root = ROOT, tasks = INGESTION_TASKS, executor = executeRefreshUnitInProcess,
   validateCandidate, recordResult, finalize, describeSources = sourceUnitsForTask,
   describeProjection = localProjectionForTask, sleep, backoff = DEFAULT_UNIT_BACKOFF, shouldBuild = () => ({ publish: true }),
 } = {}) {
@@ -107,7 +159,7 @@ export async function runRefreshPipeline({
           sourceResults.push(entry);
           taskSources.push(entry);
           await recordResult?.(entry);
-          save('running');
+          if (entry.status === 'quarantined') save('running');
         }
       } else {
         await executor({ ...task, taskId: task.id, sourceId: task.id, args: task.args || [], refreshStartedAt: startedAt }, root);

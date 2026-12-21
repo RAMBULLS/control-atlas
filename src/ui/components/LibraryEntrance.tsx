@@ -60,7 +60,18 @@ export function LibraryEntrance({ catalogs, projection, category, hidden, state,
   const turn = arrival.seed + arrival.turn;
   const [leaving, setLeaving] = useState('');
   const [size, setSize] = useState({ width: 0, height: 0 });
+  const [fontsLoaded, setFontsLoaded] = useState(() => typeof document === 'undefined' || !document.fonts || document.fonts.status === 'loaded');
   const fieldRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (fontsLoaded || typeof document === 'undefined' || !document.fonts?.ready) return;
+    let active = true;
+    document.fonts.ready.then(() => {
+      if (!active) return;
+      rememberedLayouts.delete(navigationKey);
+      setFontsLoaded(true);
+    });
+    return () => { active = false; };
+  }, [fontsLoaded, navigationKey]);
   useEffect(() => { const media = window.matchMedia('(prefers-reduced-motion: reduce)'), update = () => setReduced(media.matches); update(); media.addEventListener('change', update); return () => media.removeEventListener('change', update); }, []);
   useEffect(() => {
     const element = fieldRef.current;
@@ -109,12 +120,14 @@ export function LibraryEntrance({ catalogs, projection, category, hidden, state,
       if (!context)
         return label.length * fontSize * .55;
       context.font = `500 ${fontSize}px ${category === "item" ? mono : family}`;
-      return context.measureText(label).width;
+      // Account for cross-engine shaping differences between 2D canvas measureText
+      // and DOM text layout (e.g., Firefox HarfBuzz kerning) to prevent surprise wraps.
+      return context.measureText(label).width * 1.06 + 4;
     };
     const packed = prior?.pending?.turn === turn ? prior.pending.terms : evolveEntranceLayout(projection?.terms || [], retained, turn, size.width, size.height, measure);
     rememberedLayouts.set(navigationKey, {width:size.width,height:size.height,turn,terms:packed,measure});
     return packed;
-  }, [projection, turn, size.width, size.height, navigationKey, inventory]);
+  }, [projection, turn, size.width, size.height, navigationKey, inventory, fontsLoaded]);
   // The measured links commit after the directory and route-ready marker.
   // Retry only through the shared cancellation guard, so a late fit cannot steal focus.
   useEffect(() => {

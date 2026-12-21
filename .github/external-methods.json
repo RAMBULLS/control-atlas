@@ -4,13 +4,17 @@
     {
       "path": ".github/workflows/ci.yml",
       "owner": "Tally",
-      "diffSha256": "699e6d3491ba1f12197ad90bbd570eac2cc423f9f9d147c06c33784aa66528b8",
+      "diffSha256": "b823cc395fce38269b3f186e24f82f1d3398ab8e78292b62be7cf3fea0dec716",
       "directRead": {
         "result": "selected",
         "evidence": [
           {
             "path": "tests/release-evidence.test.mjs",
             "sha256": "14f478874f282f5f6b37368dcb563c204923859dfbcff587abca5acf697357a9"
+          },
+          {
+            "path": "tests/workflow-refresh.test.mjs",
+            "sha256": "371f542b8514b9739cf21cf6c9f67569dcef9ebab2265f7dd14743d2dc437e7b"
           }
         ]
       },
@@ -20,6 +24,10 @@
           {
             "path": "tests/release-evidence.test.mjs",
             "sha256": "14f478874f282f5f6b37368dcb563c204923859dfbcff587abca5acf697357a9"
+          },
+          {
+            "path": "tests/workflow-refresh.test.mjs",
+            "sha256": "371f542b8514b9739cf21cf6c9f67569dcef9ebab2265f7dd14743d2dc437e7b"
           }
         ]
       },
@@ -29,6 +37,10 @@
           {
             "path": "tests/release-evidence.test.mjs",
             "sha256": "14f478874f282f5f6b37368dcb563c204923859dfbcff587abca5acf697357a9"
+          },
+          {
+            "path": "tests/workflow-refresh.test.mjs",
+            "sha256": "371f542b8514b9739cf21cf6c9f67569dcef9ebab2265f7dd14743d2dc437e7b"
           }
         ]
       }
@@ -505,6 +517,38 @@
           {
             "path": "tests/package-scripts.test.mjs",
             "sha256": "b2ff76db4becd08a766a61f4ccd5dfd3214fd45ed73b9f4ac2a2ec14aa9d7c76"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tools/run-oscal-cli.mjs",
+      "owner": "Rivet",
+      "diffSha256": "b08446522001b8106a1dc2504a0f048bcc49b47cbe6575739bc33da42ab56ecd",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/oscal-cli.test.mjs",
+            "sha256": "4dd7312f32d3454673b80a1c79ad1c69c6ee94f567022b959cdc83526f90f468"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "rejected",
+        "evidence": [
+          {
+            "path": "tests/oscal-cli.test.mjs",
+            "sha256": "4dd7312f32d3454673b80a1c79ad1c69c6ee94f567022b959cdc83526f90f468"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "rejected",
+        "evidence": [
+          {
+            "path": "tests/oscal-cli.test.mjs",
+            "sha256": "4dd7312f32d3454673b80a1c79ad1c69c6ee94f567022b959cdc83526f90f468"
           }
         ]
       }

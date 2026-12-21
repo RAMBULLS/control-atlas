@@ -434,6 +434,11 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
       - run: npm ci
+      - name: Restore NIST OSCAL CLI cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: node_modules/.cache/nist-oscal-cli
+          key: nist-oscal-cli-1.0.3-b42290e444f79fdcf5a055c6da058b135a8a7997-${{ runner.os }}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: generated-data
@@ -523,6 +528,11 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
       - run: npm ci
+      - name: Restore NIST OSCAL CLI cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: node_modules/.cache/nist-oscal-cli
+          key: nist-oscal-cli-1.0.3-b42290e444f79fdcf5a055c6da058b135a8a7997-${{ runner.os }}
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: site-build
@@ -943,6 +953,11 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
       - run: npm ci
+      - name: Restore NIST OSCAL CLI cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: node_modules/.cache/nist-oscal-cli
+          key: nist-oscal-cli-1.0.3-b42290e444f79fdcf5a055c6da058b135a8a7997-${{ runner.os }}
       - run: npm run generate:data
         if: ${{ github.event_name != 'workflow_dispatch' || inputs.sweep_mode == 'reliability' }}
       - run: npm run build:site:incremental
@@ -1176,6 +1191,11 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
       - run: npm ci
+      - name: Restore NIST OSCAL CLI cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: node_modules/.cache/nist-oscal-cli
+          key: nist-oscal-cli-1.0.3-b42290e444f79fdcf5a055c6da058b135a8a7997-${{ runner.os }}
       - name: Restore strict conditional source cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
@@ -1275,6 +1295,11 @@ jobs:
           distribution: temurin
           java-version: '17'
       - run: npm ci
+      - name: Restore NIST OSCAL CLI cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: node_modules/.cache/nist-oscal-cli
+          key: nist-oscal-cli-1.0.3-b42290e444f79fdcf5a055c6da058b135a8a7997-${{ runner.os }}
       - run: npm run test:oscal:independent
       - run: npm run check:normalized
       - run: npm run check:oscal

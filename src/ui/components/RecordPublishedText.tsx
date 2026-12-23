@@ -377,6 +377,18 @@ function ControlContextContent(props: { value: string; presentation?: any }) {
 
 function PublishedReference({ reference }: { reference: any }) {
   const context = useContext(PublisherControlReferenceContext);
+  if (!reference || typeof reference !== "object") return <li>Reference text is unavailable.</li>;
+  if (reference && ("text" in reference || "links" in reference)) {
+    if (typeof reference.text !== "string") return <li>Reference text is unavailable.</li>;
+    return <li>
+      <p>{renderPublisherInlineText(reference.text)}</p>
+      {Array.isArray(reference.links) && reference.links.length ? <ul>{reference.links.map((link: { title?: string; url?: string } | null, index: number) =>
+        <li key={index}>{typeof link?.url === "string" && /^https?:\/\//.test(link.url)
+          ? <a href={link.url} target="_blank" rel="noopener noreferrer">{link.title || link.url}</a>
+          : link?.title || "Reference link is unavailable."}</li>,
+      )}</ul> : null}
+    </li>;
+  }
   const label = [reference.creator, reference.title, reference.version ? `Version ${reference.version}` : "", reference.index].filter(Boolean).join(" · ");
   const destination = publishedReferenceDestination(reference, context.hasRecord);
   if (!destination) return <li>{reference.location ? <a href={reference.location} rel="noopener noreferrer" target="_blank">{label}</a> : label}</li>;
@@ -389,7 +401,167 @@ function PublishedReference({ reference }: { reference: any }) {
   </li>;
 }
 
+function PublisherWithdrawal({ value }: { value: { status: string; published_notice?: string; published_relationship?: string; publication_url?: string; references: Array<{ relationship: string; href: string; label?: string; locations?: string[]; target_id?: string; target_catalog?: string; cited_id?: string; cited_catalog?: string; citation_url?: string }> } }) {
+  const context = useContext(PublisherControlReferenceContext);
+  return <>
+    <p>NIST lists this requirement as withdrawn.</p>
+    {value.published_notice && !value.references.length ? <SourceTextBlocks value={value.published_notice} /> : null}
+    <ul className="source-structured-list">{value.references.map((reference, index) => {
+      const relationship = reference.target_id ? value.published_relationship || reference.relationship : reference.relationship;
+      const label = reference.cited_id ? 'Cited SP 800-171 Rev. 3 requirement' : ['incorporated_into', 'incorporated-into'].includes(relationship) ? 'Incorporated into'
+        : ['addressed_by', 'addressed-by'].includes(relationship) ? 'Addressed by' : 'External reference';
+      const catalog = reference.target_catalog || reference.cited_catalog;
+      const item = reference.target_id || reference.cited_id;
+      const node = catalog && item ? `${catalog}:${item}` : '';
+      const available = node && (context.hasRecord ? context.hasRecord(node) : !reference.cited_id);
+      const fallback = reference.citation_url || value.publication_url;
+      return <li key={`${reference.relationship}:${reference.href}:${index}`}>
+        {label}{' '}{available && context.onNavigate
+          ? <AppLink view="library-detail" patch={{ node }} onNavigate={context.onNavigate}>{reference.href}</AppLink>
+          : available ? <a href={`#/record/${encodeURIComponent(catalog!)}/${encodeURIComponent(item!)}`}>{reference.href}</a>
+            : reference.locations?.length ? reference.locations.filter((url) => /^https?:\/\//.test(url)).map((url) => <a href={url} key={url} target="_blank" rel="noopener noreferrer">{reference.label || reference.href}</a>)
+              : /^https?:\/\//.test(reference.href) ? <a href={reference.href} target="_blank" rel="noopener noreferrer">{reference.label || reference.href}</a>
+                : <span>{reference.label || reference.href}</span>}
+        {node && !available ? <p>This requirement is not available here.{fallback ? <> <a href={fallback} target="_blank" rel="noopener noreferrer">Open the NIST publication</a></> : null}</p> : null}
+      </li>;
+    })}</ul>
+  </>;
+}
+
+type CuiRegistryContent = {
+  designation?: string; banner_marking?: string | null; banner_marking_context?: string | null;
+  category_marking?: string | null; alternative_banner_markings?: Record<string, string>;
+  detail_url?: string; authorities?: Array<{
+    authority_citation: string; authority_url?: string | null; basic_or_specified?: string;
+    banner_marking?: string | null; sanctions?: string | null;
+  }>;
+};
+
+const FEDRAMP_SCOPE_LABELS: Record<string, string> = {
+  statement: "Statement", force: "Force (where applicable)", applicable: "Publisher applicability",
+  effective: "Effective", guidance: "Guidance", parameters: "Parameters", note: "Note", notes: "Notes",
+  following_information: "Required information", following_information_bullets: "Required information",
+  artifacts: "Artifacts", timeframe_num: "Timeframe quantity", timeframe_type: "Timeframe unit",
+  pain_timeframes: "Incident reporting timeframes", rev5_controls_list: "SP 800-53 controls", controls: "Control references",
+  assess_yearly: "Annual assessment list",
+  affects: "Applies to", terms: "Defined terms", related: "Related references", notification: "Notifications",
+  danger: "Publisher caution", schema: "Schema", reference: "Reference", reference_url: "Reference link",
+  timeframe_num_min: "Minimum timeframe quantity", timeframe_num_max: "Maximum timeframe quantity",
+  examples: "Examples", corrective_actions: "Corrective actions",
+};
+
+function FedrampScopeValue({ field, value }: { field: string; value: unknown }) {
+  if (field === "assess_yearly") return <>{value === true ? "Included" : value === false ? "Not included" : "Not stated"}</>;
+  if (field === "reference_url" && typeof value === "string" && /^https?:\/\//.test(value)) return <a href={value} target="_blank" rel="noopener noreferrer">Open the publisher reference</a>;
+  if (typeof value === "string") return <SourceTextBlocks value={field === "timeframe_type" && value === "bizdays" ? "business days" : value} />;
+  if (typeof value === "number") return <>{value}</>;
+  if (typeof value === "boolean") return <>{value ? "Yes" : "No"}</>;
+  if (Array.isArray(value)) {
+    if (!value.length) return <>None listed</>;
+    return <ul className="source-structured-list">{value.map((entry: unknown, index) => {
+      if (entry && typeof entry === "object" && "parameterId" in entry && "value" in entry) {
+        const parameter = entry as { parameterId: string; value: unknown };
+        return <li key={index}><code>{parameter.parameterId}</code><FedrampScopeValue field="parameter" value={parameter.value} /></li>;
+      }
+      return <li key={index}><FedrampScopeValue field={field} value={entry} /></li>;
+    })}</ul>;
+  }
+  if (value && typeof value === "object") {
+    if (!Object.keys(value).length) return <>None listed</>;
+    if ("name" in value && "url" in value && typeof value.name === "string" && typeof value.url === "string" && /^https?:\/\//.test(value.url)) {
+      return <a href={value.url} target="_blank" rel="noopener noreferrer">{value.name}</a>;
+    }
+    if (field === "notification" && "party" in value && "target" in value && typeof value.target === "string") {
+      const notice = value as { party: string; target: string; name?: string; method?: string };
+      return <p>{notice.party}: {/^https?:\/\//.test(notice.target) ? <a href={notice.target} target="_blank" rel="noopener noreferrer">{notice.name || notice.target}</a> : notice.target}{notice.method ? ` (${notice.method})` : ""}</p>;
+    }
+    const entries = Object.entries(value);
+    if (field === "pain_timeframes") return <ul className="source-structured-list">{entries.map(([category, reports]) => <li key={category}>
+      <p>Publisher category {category}</p>
+      {reports && typeof reports === "object" ? Object.entries(reports).map(([id, report]) => {
+        const detail = report as { description?: string; timeframe_num?: number; timeframe_type?: string };
+        return <p key={id}>{detail.description || id}: {detail.timeframe_num} {detail.timeframe_type === "bizdays" ? "business days" : detail.timeframe_type}</p>;
+      }) : <p>Timeframe details are unavailable.</p>}
+    </li>)}</ul>;
+    return <dl className="record-source-facts">{entries.map(([key, entry]) => <div key={key}>
+      <dt>{key === "all" ? "All" : key}</dt><dd><FedrampScopeValue field={field} value={entry} /></dd>
+    </div>)}</dl>;
+  }
+  return <>Not stated</>;
+}
+
+function FedrampScopeDetails({ value, consumed = "" }: { value: { common: Record<string, unknown>; classes: Record<string, Record<string, unknown>> }; consumed?: string }) {
+  const common = value.common || {};
+  const normalizedConsumed = consumed.replace(/\s+/g, " ");
+  const consumedField = (field: string, entry: unknown) => {
+    if (!["statement", "guidance", "note", "notes", "following_information", "following_information_bullets", "parameters"].includes(field)) return false;
+    const fragments: string[] = [];
+    const collect = (part: unknown) => {
+      if (typeof part === "string" && part.trim()) fragments.push(part.replace(/\s+/g, " "));
+      else if (Array.isArray(part)) part.forEach(collect);
+      else if (part && typeof part === "object") Object.values(part).forEach(collect);
+    };
+    collect(entry);
+    return fragments.length > 0 && fragments.every((fragment) => normalizedConsumed.includes(fragment));
+  };
+  const visibleCommon = Object.fromEntries(Object.entries(common).filter(([field, entry]) => !consumedField(field, entry)));
+  const renderFields = (fields: Record<string, unknown>) => <dl className="record-source-facts">{Object.entries(fields)
+    .filter(([field, entry]) => entry !== null && entry !== undefined && !consumedField(field, entry))
+    .map(([field, entry]) => <div key={field}><dt>{FEDRAMP_SCOPE_LABELS[field] || field}</dt><dd><FedrampScopeValue field={field} value={entry} /></dd></div>)}</dl>;
+  return <>
+    {Object.keys(visibleCommon).length ? <section><h3>{Object.keys(value.classes || {}).length ? "Across listed classes" : "Scope"}</h3>{renderFields(visibleCommon)}</section> : null}
+    {Object.entries(value.classes || {}).map(([id, fields]) => {
+      const specific = Object.fromEntries(Object.entries(fields).filter(([key, entry]) =>
+        ["force", "applicable", "effective", "assess_yearly"].includes(key) || JSON.stringify(entry) !== JSON.stringify(common[key])));
+      return Object.keys(specific).length ? <section key={id}><h3>Class {id.toUpperCase()}</h3>{renderFields(specific)}</section> : null;
+    })}
+    {Object.values(value.classes || {}).some((fields) => Object.hasOwn(fields, "assess_yearly"))
+      ? <p>Annual assessment list membership is separate from the control requirements and force.</p> : null}
+  </>;
+}
+
+function CuiRegistryDetails({ value }: { value: CuiRegistryContent }) {
+  const designation = value.designation === "MIXED" ? "Basic or Specified, depending on the authority"
+    : value.designation === "CUI-BASIC" ? "CUI Basic" : value.designation === "CUI-SPECIFIED" ? "CUI Specified" : "Not established by the retained input";
+  return <>
+    <dl className="record-source-facts">
+      <div><dt>Designation</dt><dd>{designation}</dd></div>
+      <div><dt>{value.banner_marking_context ? `Banner marking for ${value.banner_marking_context}` : "Page banner marking"}</dt><dd>{value.banner_marking || "Not stated"}</dd></div>
+      <div><dt>Category marking</dt><dd>{value.category_marking || "Not stated"}</dd></div>
+      {Object.entries(value.alternative_banner_markings || {}).map(([label, marking]) => <div key={label}><dt>{label}</dt><dd>{marking}</dd></div>)}
+    </dl>
+    {value.designation === "MIXED" ? <p>Markings depend on the authority below.</p> : null}
+    {value.authorities?.length ? <ul className="source-structured-list">{value.authorities.map((authority, index) => {
+      const marking = authority.banner_marking;
+      const isMarking = marking && /^CUI(?:\/\/[^\s]+)?$/.test(marking);
+      return <li key={`${authority.authority_citation}:${index}`}>
+        <p>{authority.authority_url && /^https?:\/\//.test(authority.authority_url) ? <a href={authority.authority_url} target="_blank" rel="noopener noreferrer">{authority.authority_citation}</a> : authority.authority_citation}</p>
+        {authority.basic_or_specified ? <p>{authority.basic_or_specified}</p> : null}
+        {marking ? <p>{isMarking ? "Authority banner marking" : "Publisher table entry"}: {marking}</p> : null}
+        {marking?.startsWith("CU//") ? <p>The table entry differs from the page banner. Check the applicable marking with NARA.</p> : null}
+        {authority.sanctions ? <p>Sanctions: {authority.sanctions}</p> : null}
+      </li>;
+    })}</ul> : <p>Authority details are unavailable in the retained input.</p>}
+    {value.detail_url ? <p><a href={value.detail_url} target="_blank" rel="noopener noreferrer">Open this NARA category</a></p> : null}
+  </>;
+}
+
 export function SourceSectionContent(props: { kind: string; value: any; presentation?: any; repeatedIntroduction?: string }) {
+  if (props.kind === "adversary_effects") {
+    return <>
+      {props.value.items.map((effect: { id: string; label: string; description: string; impacts: Array<{ id: string; text: string }>; expected_results: Array<{ id: string; text: string }> }) => <section key={effect.id}>
+        <h3>{effect.label}</h3><SourceTextBlocks value={effect.description} />
+        {effect.impacts.length ? <><h4>Impact</h4>{effect.impacts.map((impact) => <SourceTextBlocks key={impact.id} value={impact.text} />)}</> : null}
+        {effect.expected_results.length ? <><h4>Expected result</h4>{effect.expected_results.map((result) => <SourceTextBlocks key={result.id} value={result.text} />)}</> : null}
+      </section>)}
+      {props.value.references.map((reference: { title: string; url: string }) => <p key={reference.url}><a href={reference.url} target="_blank" rel="noopener noreferrer">{reference.title}</a></p>)}
+    </>;
+  }
+  if (props.kind === "fedramp_scope") return <FedrampScopeDetails value={props.value} consumed={props.repeatedIntroduction} />;
+  if (props.kind === "cui_registry") return <CuiRegistryDetails value={props.value} />;
+  if (props.kind === "withdrawal") {
+    return <PublisherWithdrawal value={props.value} />;
+  }
   if (props.kind === "control_parameters") {
     return <ControlContextContent presentation={props.presentation} value={String(props.value || "")} />;
   }
@@ -400,6 +572,7 @@ export function SourceSectionContent(props: { kind: string; value: any; presenta
     return <ul className="source-structured-list">{props.value.map((item: string) => <li key={item}>{renderPublisherInlineText(item)}</li>)}</ul>;
   }
   if (props.kind === "references") {
+    if (!Array.isArray(props.value)) return <p>Reference details are unavailable.</p>;
     return <ul className="source-structured-list">{props.value.map((reference: any, index: number) =>
       <PublishedReference key={index} reference={reference} />)}</ul>;
   }
@@ -434,10 +607,13 @@ export function SourceSectionContent(props: { kind: string; value: any; presenta
     );
   }
   if (props.kind === "objectives") {
+    const objectives = props.value.every((objective: { id?: string }) => objective.id?.startsWith("assessment-objective_DS-"))
+      ? [...props.value].sort((left, right) => left.label.localeCompare(right.label, undefined, { numeric: true }))
+      : props.value;
     return (
       <ul className="assessment-objectives">
-        {props.value.map((objective: any, index: number) => (
-          <li key={objective.id || objective.label || index}>
+        {objectives.map((objective: any, index: number) => (
+            <li key={`${objective.id || objective.label || 'objective'}:${index}`}>
             {objective.label ? <strong>{objective.label}</strong> : null}{" "}
             {renderOdpText(objective.prose)}
           </li>
@@ -451,7 +627,8 @@ export function SourceSectionContent(props: { kind: string; value: any; presenta
         {props.value.map((method: any, index: number) => (
           <li key={method.id || method.method || index}>
             <strong>{method.method}</strong>
-            {method.objects?.length ? `: ${method.objects.join("; ")}` : null}
+              {method.selection_instruction ? <p>{method.selection_instruction}</p> : null}
+            {method.objects?.length ? <ul className="source-structured-list">{method.objects.map((object: string, objectIndex: number) => <li key={objectIndex}>{renderOdpText(object)}</li>)}</ul> : null}
           </li>
         ))}
       </ul>
@@ -594,7 +771,9 @@ export function RecordPublishedText(props: {
           <SourceSectionContent
             kind={section.kind}
             presentation={props.metadata.source_text_presentation?.[section.field]}
-            repeatedIntroduction={section.field === "architecture_sections" ? shownIntroduction : undefined}
+            repeatedIntroduction={section.field === "fedramp_scope"
+              ? shown.filter((entry) => ["description", "discussion"].includes(entry.field)).map((entry) => props.metadata[entry.field] || "").join("\n\n")
+              : section.field === "architecture_sections" ? shownIntroduction : undefined}
             value={props.metadata[section.field]}
           />
         </section>

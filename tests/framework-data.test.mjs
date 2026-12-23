@@ -542,16 +542,16 @@ test("issue 12 graph build emits Release 2 program context without a synthetic r
     edges.some(
       (edge) =>
         edge.source_node_id === "cmmc-2:LEVEL-3" &&
-        edge.target_node_id === "nist-800-171-rev2:CATALOG" &&
-        edge.relationship_type === "depends_on",
+        edge.target_node_id === "nist-800-171-rev2:3.1.1" &&
+        edge.relationship_type === "requires",
     ),
   );
   assert.ok(
     edges.some(
       (edge) =>
         edge.source_node_id === "cmmc-2:LEVEL-3" &&
-        edge.target_node_id === "nist-800-172:CATALOG" &&
-        edge.relationship_type === "depends_on",
+        edge.target_node_id === "cmmc-2:AC.L3-3.1.2e" &&
+        edge.relationship_type === "requires",
     ),
   );
   assert.ok(

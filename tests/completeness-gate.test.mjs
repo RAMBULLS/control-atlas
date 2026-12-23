@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import test from 'node:test';
+import acceptedCoverage from '../data/source-coverage-manifest.json' with { type: 'json' };
 import {
   COMPLETENESS_STATES,
   resolveExpectedLocator,
@@ -118,4 +119,14 @@ test('active canonical source layers never retain manual-seed provenance', () =>
       }
     }
   }
+});
+
+
+test('tracked coverage totals reconcile to the current accepted source registry', () => {
+  const coverage = acceptedCoverage;
+  const registry = JSON.parse(readFileSync('data/source-registry.json', 'utf8'));
+  assert.equal(coverage.completeness.total_publications, registry.publications.length);
+  assert.equal(coverage.completeness.total_artifacts, registry.artifacts.length);
+  assert.equal(coverage.completeness.total_catalog_bundles, registry.catalog_source_bundles.length);
+  assert.equal(coverage.completeness.manual_seed_artifacts, registry.artifacts.filter(row => row.parser === 'manual-seed').length);
 });

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { taxonomyTagsForRecord, taxonomyTagsForResource } from "../src/shared/record-taxonomy.mjs";
+import taxonomyTerms from '../data/curated/taxonomy-terms.json' with { type: 'json' };
 
 test("taxonomy tags use explicit benchmark-title terms and retain their basis", () => {
   const tags = taxonomyTagsForRecord({
@@ -106,4 +107,11 @@ test("resource taxonomy uses only reviewed structured scope and compatibility fi
     ],
   );
   assert.deepEqual(taxonomyTagsForResource({ summary: "Windows Kubernetes cloud native" }), []);
+});
+
+
+test("CUI publisher attribution belongs to NARA rather than NIST", () => {
+  assert.equal(taxonomyTerms.terms.find((term) => term.id === 'organization.nara').label, 'NARA');
+  const organizations = taxonomyTagsForRecord({ catalog_id: "cui-policy" }).filter((tag) => tag.kind === "organization");
+  assert.deepEqual(organizations.map((tag) => tag.id), ["organization.nara"]);
 });

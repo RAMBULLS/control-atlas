@@ -27,18 +27,36 @@ function source(locator, data) {
   };
 }
 
-// Publisher class overrides replace supplied fields; omitted fields inherit.
+// Supplied class fields replace the common field, including arrays and objects.
+export const FEDRAMP_CLASS_FIELDS = Object.freeze([
+  'statement', 'notes', 'note', 'following_information', 'following_information_bullets',
+  'force', 'effective', 'applicable', 'guidance', 'parameters', 'artifacts',
+  'timeframe_type', 'timeframe_num', 'pain_timeframes', 'rev5_controls_list', 'controls',
+  'affects', 'terms', 'related', 'notification', 'danger', 'schema', 'reference', 'reference_url',
+  'timeframe_num_min', 'timeframe_num_max', 'examples', 'corrective_actions',
+]);
+
 export function fedrampClassVariants(rule, applicability, effective) {
-  return Object.fromEntries(Object.entries(rule.varies_by_class || {}).map(([id, variant]) => [id, {
-    statement: Object.hasOwn(variant, 'statement') ? variant.statement : rule.statement ?? null,
-    notes: Object.hasOwn(variant, 'notes') ? variant.notes : rule.notes ?? null,
-    note: Object.hasOwn(variant, 'note') ? variant.note : rule.note ?? null,
-    following_information: Object.hasOwn(variant, 'following_information') ? variant.following_information : rule.following_information ?? null,
-    following_information_bullets: Object.hasOwn(variant, 'following_information_bullets') ? variant.following_information_bullets : rule.following_information_bullets ?? null,
-    force: Object.hasOwn(variant, 'force') ? variant.force : rule.force ?? null,
-    effective: Object.hasOwn(variant, 'effective') ? variant.effective : rule.effective ?? effective ?? null,
-    applicable: Object.hasOwn(variant, 'applicable') ? variant.applicable : rule.applicable ?? applicability,
-  }]));
+  const entries = Object.entries(rule.varies_by_class || {});
+  const known = new Set(FEDRAMP_CLASS_FIELDS);
+  return Object.fromEntries(entries.map(([id, variant]) => {
+    for (const field of Object.keys(variant)) if (!known.has(field)) throw new Error(`Unsupported FedRAMP class field ${field}`);
+    const resolved = Object.fromEntries(FEDRAMP_CLASS_FIELDS.flatMap((field) => {
+      const value = Object.hasOwn(variant, field) ? variant[field] : rule[field];
+      return value === undefined ? [] : [[field, structuredClone(value)]];
+    }));
+    if (resolved.applicable === undefined && applicability !== undefined) resolved.applicable = applicability;
+    if (resolved.effective === undefined && effective !== undefined) resolved.effective = effective;
+    if (Object.hasOwn(rule.assess_yearly_by_class || {}, id)) resolved.assess_yearly = rule.assess_yearly_by_class[id];
+    return [id, resolved];
+  }));
+}
+
+function fedrampScope(rule, applicability, effective) {
+  const common = Object.fromEntries(FEDRAMP_CLASS_FIELDS.flatMap((field) => rule[field] === undefined ? [] : [[field, structuredClone(rule[field])]]));
+  if (common.applicable === undefined && applicability !== undefined) common.applicable = applicability;
+  if (common.effective === undefined && effective !== undefined) common.effective = effective;
+  return { common, classes: fedrampClassVariants(rule, applicability, effective) };
 }
 
 function classText(rule, fields) {
@@ -58,7 +76,8 @@ export function normalizeFedramp2026(data, sourceEvidence = {}) {
         control.guidance || [],
         (control.parameters || []).map((parameter) => `${parameter.parameterId}: ${parameter.value}`),
       ]);
-      if (!description) continue;
+      const scope = fedrampScope(control);
+      if (!description && !Object.keys(scope.classes).length) throw new Error(`Missing FedRAMP control context: ${controlId}`);
       records.push({
         id: `CTL-${controlId}`,
         type: "control_context",
@@ -66,6 +85,7 @@ export function normalizeFedramp2026(data, sourceEvidence = {}) {
         description,
         family: `Control parameters and guidance: ${family}`,
         source: source(`CTL.${family}.${controlId}`, data),
+        metadata: { fedramp_scope: scope },
       });
       inventory.control_context += 1;
     }
@@ -87,9 +107,9 @@ export function normalizeFedramp2026(data, sourceEvidence = {}) {
     for (const [applicability, subsets] of Object.entries(process.data || {})) {
       for (const [subsetId, rules] of Object.entries(subsets || {})) {
         for (const [ruleId, rule] of Object.entries(rules || {})) {
-          const variedStatements = classText(rule, ['statement', 'force', 'applicable', 'effective']);
-          const description = text([rule.statement || [], variedStatements]);
-          if (!description) continue;
+          const variedStatements = classText(rule, ['statement']);
+          const description = text([rule.statement || []]);
+          if (!description && !variedStatements.length) continue;
           records.push({
             id: ruleId,
             type: "rule",
@@ -100,7 +120,7 @@ export function normalizeFedramp2026(data, sourceEvidence = {}) {
             source: source(`FRR.${processId}.data.${applicability}.${subsetId}.${ruleId}`, data),
             metadata: {
               applicability: rule.applicable ?? applicability,
-              ...(rule.varies_by_class ? { class_variants: fedrampClassVariants(rule, applicability, process.info?.effective) } : {}),
+              fedramp_scope: fedrampScope(rule, applicability, process.info?.effective),
               subset_id: subsetId,
               force: rule.force || null,
               effective: rule.effective ?? process.info?.effective ?? null,
@@ -117,10 +137,9 @@ export function normalizeFedramp2026(data, sourceEvidence = {}) {
 
   for (const [groupId, group] of Object.entries(data.KSI || {})) {
     for (const [indicatorId, indicator] of Object.entries(group.indicators || {})) {
-      const variedStatements = Object.entries(indicator.varies_by_class || {})
-        .map(([classId, variant]) => `Class ${classId.toUpperCase()}: ${variant.statement || ""}`);
-      const description = text([indicator.statement || [], variedStatements]);
-      if (!description) continue;
+      const variedStatements = classText(indicator, ['statement']);
+      const description = text([indicator.statement || []]);
+      if (!description && !variedStatements.length) continue;
       records.push({
         id: indicatorId,
         type: "key_security_indicator",
@@ -130,6 +149,7 @@ export function normalizeFedramp2026(data, sourceEvidence = {}) {
         source: source(`KSI.${groupId}.indicators.${indicatorId}`, data),
         metadata: {
           controls: indicator.controls || [],
+          fedramp_scope: fedrampScope(indicator),
           status: group.status || null,
         },
       });
@@ -221,6 +241,6 @@ export function buildFedramp2026FromBytes(bytes, previousDocument = null) {
 if (process.argv[1]?.includes('build-fedramp-2026-catalog.mjs')) {
   const prior = existsSync(OUTPUT) ? JSON.parse(readFileSync(OUTPUT, 'utf8')) : null;
   const normalized = buildFedramp2026FromBytes(readFileSync(INPUT), prior);
-  writeJsonAtomically(OUTPUT, normalized);
+  writeJsonAtomically(OUTPUT, normalized, { recordArrays: ["records"] });
   console.log(`Normalized ${normalized.record_count} FedRAMP 2026 records.`);
 }

@@ -42,11 +42,11 @@
         "evidence": [
           {
             "path": "tests/browser-contract.test.mjs",
-            "sha256": "0da94a9238f3c81fd2809c2c90a60a0974ba485c27075fd536005ed1c927bce6"
+            "sha256": "a12d614bc8589c0e63eb3ec267cfc65e3b9026c1111b1c776ca2719fd36f3137"
           },
           {
             "path": "tests/e2e/home-atlas-pulse.spec.mjs",
-            "sha256": "d495fd7ffbf237beff6c6e8ef95ce499e379736fe0aa21a5876a1b72d9eefeb9"
+            "sha256": "c7f6f73b0304d0ec0e8c79ffea19f68c155421c02cfa68d976a9c0f6f9c35d48"
           }
         ]
       },
@@ -55,11 +55,11 @@
         "evidence": [
           {
             "path": "tests/browser-contract.test.mjs",
-            "sha256": "0da94a9238f3c81fd2809c2c90a60a0974ba485c27075fd536005ed1c927bce6"
+            "sha256": "a12d614bc8589c0e63eb3ec267cfc65e3b9026c1111b1c776ca2719fd36f3137"
           },
           {
             "path": "tests/e2e/home-atlas-pulse.spec.mjs",
-            "sha256": "d495fd7ffbf237beff6c6e8ef95ce499e379736fe0aa21a5876a1b72d9eefeb9"
+            "sha256": "c7f6f73b0304d0ec0e8c79ffea19f68c155421c02cfa68d976a9c0f6f9c35d48"
           }
         ]
       },
@@ -68,11 +68,11 @@
         "evidence": [
           {
             "path": "tests/browser-contract.test.mjs",
-            "sha256": "0da94a9238f3c81fd2809c2c90a60a0974ba485c27075fd536005ed1c927bce6"
+            "sha256": "a12d614bc8589c0e63eb3ec267cfc65e3b9026c1111b1c776ca2719fd36f3137"
           },
           {
             "path": "tests/e2e/home-atlas-pulse.spec.mjs",
-            "sha256": "d495fd7ffbf237beff6c6e8ef95ce499e379736fe0aa21a5876a1b72d9eefeb9"
+            "sha256": "c7f6f73b0304d0ec0e8c79ffea19f68c155421c02cfa68d976a9c0f6f9c35d48"
           }
         ]
       }
@@ -206,7 +206,7 @@
         "evidence": [
           {
             "path": "tests/graph/uiStateContracts.test.ts",
-            "sha256": "ab525c1199c1a05a5ab5e5e2ac8a2234458f8866d8d0fabc2945ef495b2238fa"
+            "sha256": "ea42d65f4725edcc8cec3e5c7b67a16739bd25ef9c45c4cfff266677aa52f321"
           },
           {
             "path": "tests/e2e/home-atlas-pulse.spec.mjs",
@@ -219,7 +219,7 @@
         "evidence": [
           {
             "path": "tests/graph/uiStateContracts.test.ts",
-            "sha256": "ab525c1199c1a05a5ab5e5e2ac8a2234458f8866d8d0fabc2945ef495b2238fa"
+            "sha256": "ea42d65f4725edcc8cec3e5c7b67a16739bd25ef9c45c4cfff266677aa52f321"
           },
           {
             "path": "tests/e2e/home-atlas-pulse.spec.mjs",
@@ -232,7 +232,7 @@
         "evidence": [
           {
             "path": "tests/graph/uiStateContracts.test.ts",
-            "sha256": "ab525c1199c1a05a5ab5e5e2ac8a2234458f8866d8d0fabc2945ef495b2238fa"
+            "sha256": "ea42d65f4725edcc8cec3e5c7b67a16739bd25ef9c45c4cfff266677aa52f321"
           },
           {
             "path": "tests/e2e/home-atlas-pulse.spec.mjs",
@@ -250,7 +250,7 @@
         "evidence": [
           {
             "path": "tests/publisher-inventory-integration.test.mjs",
-            "sha256": "2a73d250ee2a47f955172311dde6080b022023d7791dd993306347465421bf68"
+            "sha256": "1f206993c0da87d3cde6cc1b1f38a77b284478d70514b61c644c5bd4545ad412"
           }
         ]
       },
@@ -259,7 +259,7 @@
         "evidence": [
           {
             "path": "tests/publisher-inventory-integration.test.mjs",
-            "sha256": "2a73d250ee2a47f955172311dde6080b022023d7791dd993306347465421bf68"
+            "sha256": "1f206993c0da87d3cde6cc1b1f38a77b284478d70514b61c644c5bd4545ad412"
           }
         ]
       },
@@ -268,7 +268,7 @@
         "evidence": [
           {
             "path": "tests/publisher-inventory-integration.test.mjs",
-            "sha256": "2a73d250ee2a47f955172311dde6080b022023d7791dd993306347465421bf68"
+            "sha256": "1f206993c0da87d3cde6cc1b1f38a77b284478d70514b61c644c5bd4545ad412"
           }
         ]
       }
@@ -282,7 +282,7 @@
         "evidence": [
           {
             "path": "tests/fedramp-history.test.mjs",
-            "sha256": "0b293cc623fc7f09c7ab4f84aaefeb2c9570b89a799088d0ba317c3b75c1a356"
+            "sha256": "8f3242b18e2a93d6b7bc5513c14891e9674e1e010aca15da4be5735b483d0aa2"
           }
         ]
       },
@@ -291,7 +291,7 @@
         "evidence": [
           {
             "path": "tests/fedramp-history.test.mjs",
-            "sha256": "0b293cc623fc7f09c7ab4f84aaefeb2c9570b89a799088d0ba317c3b75c1a356"
+            "sha256": "8f3242b18e2a93d6b7bc5513c14891e9674e1e010aca15da4be5735b483d0aa2"
           }
         ]
       },
@@ -300,7 +300,7 @@
         "evidence": [
           {
             "path": "tests/fedramp-history.test.mjs",
-            "sha256": "0b293cc623fc7f09c7ab4f84aaefeb2c9570b89a799088d0ba317c3b75c1a356"
+            "sha256": "8f3242b18e2a93d6b7bc5513c14891e9674e1e010aca15da4be5735b483d0aa2"
           }
         ]
       }
@@ -314,7 +314,7 @@
         "evidence": [
           {
             "path": "tests/publisher-inventory-integration.test.mjs",
-            "sha256": "2a73d250ee2a47f955172311dde6080b022023d7791dd993306347465421bf68"
+            "sha256": "1f206993c0da87d3cde6cc1b1f38a77b284478d70514b61c644c5bd4545ad412"
           },
           {
             "path": "tests/strict-conditional-fetch.test.mjs",
@@ -327,7 +327,7 @@
         "evidence": [
           {
             "path": "tests/publisher-inventory-integration.test.mjs",
-            "sha256": "2a73d250ee2a47f955172311dde6080b022023d7791dd993306347465421bf68"
+            "sha256": "1f206993c0da87d3cde6cc1b1f38a77b284478d70514b61c644c5bd4545ad412"
           },
           {
             "path": "tests/strict-conditional-fetch.test.mjs",
@@ -340,7 +340,7 @@
         "evidence": [
           {
             "path": "tests/publisher-inventory-integration.test.mjs",
-            "sha256": "2a73d250ee2a47f955172311dde6080b022023d7791dd993306347465421bf68"
+            "sha256": "1f206993c0da87d3cde6cc1b1f38a77b284478d70514b61c644c5bd4545ad412"
           },
           {
             "path": "tests/strict-conditional-fetch.test.mjs",
@@ -390,7 +390,7 @@
         "evidence": [
           {
             "path": "tests/validation-location.test.mjs",
-            "sha256": "4be1adb9055897d2752ec35d2b700b05a9875fbd3ded9ef68db88efc7a44ff1d"
+            "sha256": "a9247e8e84a21de11e226ec322899ffd0b1d346ec39444d67f7199d92a916204"
           }
         ]
       },
@@ -399,7 +399,7 @@
         "evidence": [
           {
             "path": "tests/validation-location.test.mjs",
-            "sha256": "4be1adb9055897d2752ec35d2b700b05a9875fbd3ded9ef68db88efc7a44ff1d"
+            "sha256": "a9247e8e84a21de11e226ec322899ffd0b1d346ec39444d67f7199d92a916204"
           }
         ]
       },
@@ -408,7 +408,7 @@
         "evidence": [
           {
             "path": "tests/validation-location.test.mjs",
-            "sha256": "4be1adb9055897d2752ec35d2b700b05a9875fbd3ded9ef68db88efc7a44ff1d"
+            "sha256": "a9247e8e84a21de11e226ec322899ffd0b1d346ec39444d67f7199d92a916204"
           }
         ]
       }
@@ -454,7 +454,7 @@
         "evidence": [
           {
             "path": "tests/package-scripts.test.mjs",
-            "sha256": "b2ff76db4becd08a766a61f4ccd5dfd3214fd45ed73b9f4ac2a2ec14aa9d7c76"
+            "sha256": "e0b0866529fd8053576b49d22674d7a72d87877066fc326001553dfa2e010685"
           }
         ]
       },
@@ -463,7 +463,7 @@
         "evidence": [
           {
             "path": "tests/package-scripts.test.mjs",
-            "sha256": "b2ff76db4becd08a766a61f4ccd5dfd3214fd45ed73b9f4ac2a2ec14aa9d7c76"
+            "sha256": "e0b0866529fd8053576b49d22674d7a72d87877066fc326001553dfa2e010685"
           }
         ]
       },
@@ -472,7 +472,7 @@
         "evidence": [
           {
             "path": "tests/package-scripts.test.mjs",
-            "sha256": "b2ff76db4becd08a766a61f4ccd5dfd3214fd45ed73b9f4ac2a2ec14aa9d7c76"
+            "sha256": "e0b0866529fd8053576b49d22674d7a72d87877066fc326001553dfa2e010685"
           }
         ]
       }
@@ -574,38 +574,6 @@
       }
     },
     {
-      "path": "data/artifact-hydration-manifest.json",
-      "owner": "Rivet",
-      "diffSha256": "55f6e0b3f79169479589b1aaf22396d6d1d68d385a84d8ede0f81b19c5399e6c",
-      "directRead": {
-        "result": "selected",
-        "evidence": [
-          {
-            "path": "tests/test_sprint_entrypoints.py",
-            "sha256": "cdb39526dc67cb16eab85d6c1b325127314f2ef8a0c627523a370bf2a912c9dd"
-          }
-        ]
-      },
-      "directCall": {
-        "result": "unavailable",
-        "evidence": [
-          {
-            "path": "tests/test_sprint_entrypoints.py",
-            "sha256": "cdb39526dc67cb16eab85d6c1b325127314f2ef8a0c627523a370bf2a912c9dd"
-          }
-        ]
-      },
-      "scriptedUi": {
-        "result": "rejected",
-        "evidence": [
-          {
-            "path": "tests/test_sprint_entrypoints.py",
-            "sha256": "cdb39526dc67cb16eab85d6c1b325127314f2ef8a0c627523a370bf2a912c9dd"
-          }
-        ]
-      }
-    },
-    {
       "path": "data/curated/dod-zt/source-manifest.json",
       "owner": "Rivet",
       "diffSha256": "1a5999a679c91a3efc807eb08163886472ebf30bd3fd254db54a1a11baaf0367",
@@ -633,126 +601,6 @@
           {
             "path": "tests/test_sprint_entrypoints.py",
             "sha256": "cdb39526dc67cb16eab85d6c1b325127314f2ef8a0c627523a370bf2a912c9dd"
-          }
-        ]
-      }
-    },
-    {
-      "path": "data/source-registry.json",
-      "owner": "Rivet",
-      "diffSha256": "95368e393be02259c1d6398d472baaf0d63ea5359d6acd8557cd6c6753983a3f",
-      "directRead": {
-        "result": "selected",
-        "evidence": [
-          {
-            "path": "tests/source-freshness-ownership.test.mjs",
-            "sha256": "27fbc0ec860e235c92218fe93af6db2a98276a2a0a2c96872a4c0b8044f1f10f"
-          },
-          {
-            "path": "tests/refresh-candidate-gate.test.mjs",
-            "sha256": "b38d4f23dc9a8415fc41c12cdad85b8447fbe77e9281fc13cd074349ef84c2cc"
-          }
-        ]
-      },
-      "directCall": {
-        "result": "unavailable",
-        "evidence": [
-          {
-            "path": "tests/source-freshness-ownership.test.mjs",
-            "sha256": "27fbc0ec860e235c92218fe93af6db2a98276a2a0a2c96872a4c0b8044f1f10f"
-          },
-          {
-            "path": "tests/refresh-candidate-gate.test.mjs",
-            "sha256": "b38d4f23dc9a8415fc41c12cdad85b8447fbe77e9281fc13cd074349ef84c2cc"
-          }
-        ]
-      },
-      "scriptedUi": {
-        "result": "rejected",
-        "evidence": [
-          {
-            "path": "tests/source-freshness-ownership.test.mjs",
-            "sha256": "27fbc0ec860e235c92218fe93af6db2a98276a2a0a2c96872a4c0b8044f1f10f"
-          },
-          {
-            "path": "tests/refresh-candidate-gate.test.mjs",
-            "sha256": "b38d4f23dc9a8415fc41c12cdad85b8447fbe77e9281fc13cd074349ef84c2cc"
-          }
-        ]
-      }
-    },
-    {
-      "path": "scripts/build-framework-data.mjs",
-      "owner": "Rivet",
-      "diffSha256": "a7bbf02f38208daee9920c481b0c303fddf9e11c92b7ec287f65ba13bf92ecdc",
-      "directRead": {
-        "result": "selected",
-        "evidence": [
-          {
-            "path": "tests/fedramp-history.test.mjs",
-            "sha256": "3e7f7996ed999bb828db80a0e80286660fbfa8e4c07de1d3226f9645410933a4"
-          },
-          {
-            "path": "tests/template-wave2.test.mjs",
-            "sha256": "cc8ac4b9978c83874f78c12a4871ad54a6c23dbfd0c7fa3be92ca248d1192637"
-          }
-        ]
-      },
-      "directCall": {
-        "result": "unavailable",
-        "evidence": [
-          {
-            "path": "tests/fedramp-history.test.mjs",
-            "sha256": "3e7f7996ed999bb828db80a0e80286660fbfa8e4c07de1d3226f9645410933a4"
-          },
-          {
-            "path": "tests/template-wave2.test.mjs",
-            "sha256": "cc8ac4b9978c83874f78c12a4871ad54a6c23dbfd0c7fa3be92ca248d1192637"
-          }
-        ]
-      },
-      "scriptedUi": {
-        "result": "rejected",
-        "evidence": [
-          {
-            "path": "tests/fedramp-history.test.mjs",
-            "sha256": "3e7f7996ed999bb828db80a0e80286660fbfa8e4c07de1d3226f9645410933a4"
-          },
-          {
-            "path": "tests/template-wave2.test.mjs",
-            "sha256": "cc8ac4b9978c83874f78c12a4871ad54a6c23dbfd0c7fa3be92ca248d1192637"
-          }
-        ]
-      }
-    },
-    {
-      "path": "scripts/hydrate-artifacts.mjs",
-      "owner": "Rivet",
-      "diffSha256": "0c286677ac4f5f12a2c17107d9e36d502579d8f4ea4bd47df3a37a3f53f25850",
-      "directRead": {
-        "result": "selected",
-        "evidence": [
-          {
-            "path": "tests/source-unit-selection.test.mjs",
-            "sha256": "fd0be214b89e075cccced1fb4f806e84eca8dd5a52b4aa723ab267f9c3e23373"
-          }
-        ]
-      },
-      "directCall": {
-        "result": "unavailable",
-        "evidence": [
-          {
-            "path": "tests/source-unit-selection.test.mjs",
-            "sha256": "fd0be214b89e075cccced1fb4f806e84eca8dd5a52b4aa723ab267f9c3e23373"
-          }
-        ]
-      },
-      "scriptedUi": {
-        "result": "rejected",
-        "evidence": [
-          {
-            "path": "tests/source-unit-selection.test.mjs",
-            "sha256": "fd0be214b89e075cccced1fb4f806e84eca8dd5a52b4aa723ab267f9c3e23373"
           }
         ]
       }
@@ -822,38 +670,6 @@
       }
     },
     {
-      "path": "scripts/migrate-source-truth-profiles.mjs",
-      "owner": "Rivet",
-      "diffSha256": "e7809aa32af806e95adf64e36a15f09b7cd31af9bd79174aa30fb66663b8354b",
-      "directRead": {
-        "result": "selected",
-        "evidence": [
-          {
-            "path": "tests/source-freshness-ownership.test.mjs",
-            "sha256": "27fbc0ec860e235c92218fe93af6db2a98276a2a0a2c96872a4c0b8044f1f10f"
-          }
-        ]
-      },
-      "directCall": {
-        "result": "unavailable",
-        "evidence": [
-          {
-            "path": "tests/source-freshness-ownership.test.mjs",
-            "sha256": "27fbc0ec860e235c92218fe93af6db2a98276a2a0a2c96872a4c0b8044f1f10f"
-          }
-        ]
-      },
-      "scriptedUi": {
-        "result": "rejected",
-        "evidence": [
-          {
-            "path": "tests/source-freshness-ownership.test.mjs",
-            "sha256": "27fbc0ec860e235c92218fe93af6db2a98276a2a0a2c96872a4c0b8044f1f10f"
-          }
-        ]
-      }
-    },
-    {
       "path": "scripts/sync-zero-trust-source-registry.mjs",
       "owner": "Rivet",
       "diffSha256": "6e6139b1c3f3c0da5526daa44141afb687b4013b0b51e7eea3037f82c6336a57",
@@ -918,38 +734,6 @@
       }
     },
     {
-      "path": "src/shared/record-presentation.mjs",
-      "owner": "Rivet",
-      "diffSha256": "67825b9eecb3eca62696f5f59e54feedceb3d99d8c401e6fc915b01c2e988036",
-      "directRead": {
-        "result": "selected",
-        "evidence": [
-          {
-            "path": "tests/fedramp-history.test.mjs",
-            "sha256": "3e7f7996ed999bb828db80a0e80286660fbfa8e4c07de1d3226f9645410933a4"
-          }
-        ]
-      },
-      "directCall": {
-        "result": "unavailable",
-        "evidence": [
-          {
-            "path": "tests/fedramp-history.test.mjs",
-            "sha256": "3e7f7996ed999bb828db80a0e80286660fbfa8e4c07de1d3226f9645410933a4"
-          }
-        ]
-      },
-      "scriptedUi": {
-        "result": "rejected",
-        "evidence": [
-          {
-            "path": "tests/fedramp-history.test.mjs",
-            "sha256": "3e7f7996ed999bb828db80a0e80286660fbfa8e4c07de1d3226f9645410933a4"
-          }
-        ]
-      }
-    },
-    {
       "path": "src/ui/lib/officialSource.ts",
       "owner": "Rivet",
       "diffSha256": "71c74aef24cb51a05ed07a8108c6a42f0ae21687cf8d5aab7f231d2670086b67",
@@ -977,70 +761,6 @@
           {
             "path": "tests/graph/officialSource.test.ts",
             "sha256": "3dcf81010a441730483af15c18be3b656d80385fe40d2d6786ca2214fab703a0"
-          }
-        ]
-      }
-    },
-    {
-      "path": "src/ui/lib/sourceRegister.ts",
-      "owner": "Rivet",
-      "diffSha256": "e36c544881eacc041aae35c9aa4b1865acd884849a110b68c34cadb0b1c12fb0",
-      "directRead": {
-        "result": "selected",
-        "evidence": [
-          {
-            "path": "tests/graph/sourceRegister.test.ts",
-            "sha256": "5b23bf2f3dc4da0f12dc4de0195f7611c9b97ded57e6472f72d9ddb8f665e4d3"
-          }
-        ]
-      },
-      "directCall": {
-        "result": "unavailable",
-        "evidence": [
-          {
-            "path": "tests/graph/sourceRegister.test.ts",
-            "sha256": "5b23bf2f3dc4da0f12dc4de0195f7611c9b97ded57e6472f72d9ddb8f665e4d3"
-          }
-        ]
-      },
-      "scriptedUi": {
-        "result": "rejected",
-        "evidence": [
-          {
-            "path": "tests/graph/sourceRegister.test.ts",
-            "sha256": "5b23bf2f3dc4da0f12dc4de0195f7611c9b97ded57e6472f72d9ddb8f665e4d3"
-          }
-        ]
-      }
-    },
-    {
-      "path": "src/ui/pages/SourcesPage.tsx",
-      "owner": "Rivet",
-      "diffSha256": "141048d5ad199175893200f9d884e02eab217b3eff6c2ed414787e7728cb4f86",
-      "directRead": {
-        "result": "selected",
-        "evidence": [
-          {
-            "path": "tests/graph/destinationRendering.test.ts",
-            "sha256": "f8395e0d5f8b5f773ff79e6ae9e4f323ec506830c8564088fa5ee2e94a08672e"
-          }
-        ]
-      },
-      "directCall": {
-        "result": "unavailable",
-        "evidence": [
-          {
-            "path": "tests/graph/destinationRendering.test.ts",
-            "sha256": "f8395e0d5f8b5f773ff79e6ae9e4f323ec506830c8564088fa5ee2e94a08672e"
-          }
-        ]
-      },
-      "scriptedUi": {
-        "result": "rejected",
-        "evidence": [
-          {
-            "path": "tests/graph/destinationRendering.test.ts",
-            "sha256": "f8395e0d5f8b5f773ff79e6ae9e4f323ec506830c8564088fa5ee2e94a08672e"
           }
         ]
       }
@@ -1137,50 +857,6 @@
           {
             "path": "tests/refresh-alerts.test.mjs",
             "sha256": "2f4aec8c995535597414d172ddc7b70610e8be682347d19ae2c99b55ca064196"
-          }
-        ]
-      }
-    },
-    {
-      "path": "tools/run-local-validation.mjs",
-      "owner": "Rivet",
-      "diffSha256": "e174c1eef25a2da6ada338e45272f6529df068772491d0414137de924b9e70ee",
-      "directRead": {
-        "result": "selected",
-        "evidence": [
-          {
-            "path": "tests/canonical-normalizers.test.mjs",
-            "sha256": "061a40a1b7ee04507f9a9aa838694bd57d86699fd6b87deda21ddec03519aede"
-          },
-          {
-            "path": "tests/validation-location.test.mjs",
-            "sha256": "a9247e8e84a21de11e226ec322899ffd0b1d346ec39444d67f7199d92a916204"
-          }
-        ]
-      },
-      "directCall": {
-        "result": "unavailable",
-        "evidence": [
-          {
-            "path": "tests/canonical-normalizers.test.mjs",
-            "sha256": "061a40a1b7ee04507f9a9aa838694bd57d86699fd6b87deda21ddec03519aede"
-          },
-          {
-            "path": "tests/validation-location.test.mjs",
-            "sha256": "a9247e8e84a21de11e226ec322899ffd0b1d346ec39444d67f7199d92a916204"
-          }
-        ]
-      },
-      "scriptedUi": {
-        "result": "rejected",
-        "evidence": [
-          {
-            "path": "tests/canonical-normalizers.test.mjs",
-            "sha256": "061a40a1b7ee04507f9a9aa838694bd57d86699fd6b87deda21ddec03519aede"
-          },
-          {
-            "path": "tests/validation-location.test.mjs",
-            "sha256": "a9247e8e84a21de11e226ec322899ffd0b1d346ec39444d67f7199d92a916204"
           }
         ]
       }
@@ -1314,70 +990,6 @@
       }
     },
     {
-      "path": "src/ui/lib/compareExport.ts",
-      "owner": "Rivet",
-      "diffSha256": "4cc06b8d63341f94c3714cdc5d5efa9f690c7d98c02a0d915ad0d4a1f7792108",
-      "directRead": {
-        "result": "selected",
-        "evidence": [
-          {
-            "path": "tests/graph/compareExport.test.ts",
-            "sha256": "40f398f30f1a6b80f79c892552eeeb2039c6d6b79e4008411ac2bb0fa38b82fc"
-          }
-        ]
-      },
-      "directCall": {
-        "result": "unavailable",
-        "evidence": [
-          {
-            "path": "tests/graph/compareExport.test.ts",
-            "sha256": "40f398f30f1a6b80f79c892552eeeb2039c6d6b79e4008411ac2bb0fa38b82fc"
-          }
-        ]
-      },
-      "scriptedUi": {
-        "result": "rejected",
-        "evidence": [
-          {
-            "path": "tests/graph/compareExport.test.ts",
-            "sha256": "40f398f30f1a6b80f79c892552eeeb2039c6d6b79e4008411ac2bb0fa38b82fc"
-          }
-        ]
-      }
-    },
-    {
-      "path": "src/ui/pages/BaselineComparison.tsx",
-      "owner": "Rivet",
-      "diffSha256": "cf5cd6a46bc3023c767fd069cedcc71db919b460d5762f7e78ede98534028ede",
-      "directRead": {
-        "result": "selected",
-        "evidence": [
-          {
-            "path": "tests/graph/destinationRendering.test.ts",
-            "sha256": "f8395e0d5f8b5f773ff79e6ae9e4f323ec506830c8564088fa5ee2e94a08672e"
-          }
-        ]
-      },
-      "directCall": {
-        "result": "unavailable",
-        "evidence": [
-          {
-            "path": "tests/graph/destinationRendering.test.ts",
-            "sha256": "f8395e0d5f8b5f773ff79e6ae9e4f323ec506830c8564088fa5ee2e94a08672e"
-          }
-        ]
-      },
-      "scriptedUi": {
-        "result": "rejected",
-        "evidence": [
-          {
-            "path": "tests/graph/destinationRendering.test.ts",
-            "sha256": "f8395e0d5f8b5f773ff79e6ae9e4f323ec506830c8564088fa5ee2e94a08672e"
-          }
-        ]
-      }
-    },
-    {
       "path": "src/ui/components/atlas-territory/RecordPanels.tsx",
       "owner": "Rivet",
       "diffSha256": "c4b91201a7dd8eef70117f7bc89e544eef4827281fb4961f4699114ec96ce67e",
@@ -1386,7 +998,7 @@
         "evidence": [
           {
             "path": "tests/graph/destinationRendering.test.ts",
-            "sha256": "f8395e0d5f8b5f773ff79e6ae9e4f323ec506830c8564088fa5ee2e94a08672e"
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
           }
         ]
       },
@@ -1395,7 +1007,7 @@
         "evidence": [
           {
             "path": "tests/graph/destinationRendering.test.ts",
-            "sha256": "f8395e0d5f8b5f773ff79e6ae9e4f323ec506830c8564088fa5ee2e94a08672e"
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
           }
         ]
       },
@@ -1404,7 +1016,1511 @@
         "evidence": [
           {
             "path": "tests/graph/destinationRendering.test.ts",
-            "sha256": "f8395e0d5f8b5f773ff79e6ae9e4f323ec506830c8564088fa5ee2e94a08672e"
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      }
+    },
+    {
+      "path": "data/artifact-hydration-manifest.json",
+      "owner": "Rivet",
+      "diffSha256": "00b1b6ca17f2623275fbe25b1b0abd5a034e57cf6412fec2bf373577fc82a137",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/source-freshness-ownership.test.mjs",
+            "sha256": "4f7207e8679af99093d99febc50b3f96a133867acb3d3a959fb4bd38001d8644"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/source-freshness-ownership.test.mjs",
+            "sha256": "4f7207e8679af99093d99febc50b3f96a133867acb3d3a959fb4bd38001d8644"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/source-freshness-ownership.test.mjs",
+            "sha256": "4f7207e8679af99093d99febc50b3f96a133867acb3d3a959fb4bd38001d8644"
+          }
+        ]
+      }
+    },
+    {
+      "path": "data/cmmc-practices.json",
+      "owner": "Rivet",
+      "diffSha256": "e19f8078b6dbf80281971fb55c85079ffbea250d699e83203ae4cd1641fc272b",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      }
+    },
+    {
+      "path": "data/compliance-workflows.json",
+      "owner": "Rivet",
+      "diffSha256": "4d73855942d68330c2ff3b1349ddc147c2302ea8b72dead6fafa588c19682330",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/artifact-nexus-registry.test.mjs",
+            "sha256": "c2607ecdaec956c1f372cd4c2a5f8ef5406df4993aad22958e0728d99b9e7701"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/artifact-nexus-registry.test.mjs",
+            "sha256": "c2607ecdaec956c1f372cd4c2a5f8ef5406df4993aad22958e0728d99b9e7701"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/artifact-nexus-registry.test.mjs",
+            "sha256": "c2607ecdaec956c1f372cd4c2a5f8ef5406df4993aad22958e0728d99b9e7701"
+          }
+        ]
+      }
+    },
+    {
+      "path": "data/csf-subcategories.json",
+      "owner": "Rivet",
+      "diffSha256": "353c1b8fede905a811187eb122c66099a7203270b44e9b94313df892d0de027c",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/source-freshness-ownership.test.mjs",
+            "sha256": "4f7207e8679af99093d99febc50b3f96a133867acb3d3a959fb4bd38001d8644"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/source-freshness-ownership.test.mjs",
+            "sha256": "4f7207e8679af99093d99febc50b3f96a133867acb3d3a959fb4bd38001d8644"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/source-freshness-ownership.test.mjs",
+            "sha256": "4f7207e8679af99093d99febc50b3f96a133867acb3d3a959fb4bd38001d8644"
+          }
+        ]
+      }
+    },
+    {
+      "path": "data/cui-policy.json",
+      "owner": "Rivet",
+      "diffSha256": "55f5e20a7b2719bfc657ccb4338c0968de1d50642d64f1fa2dd8885cf6924cdf",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      }
+    },
+    {
+      "path": "data/curated/cmmc-selected-requirements.json",
+      "owner": "Rivet",
+      "diffSha256": "080d4ce51d7827a64751e73dd597a23a726e2f4d2084789e93595e2ebb8a4f48",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      }
+    },
+    {
+      "path": "data/curated/fips-200-requirements.json",
+      "owner": "Rivet",
+      "diffSha256": "e17d357ecffa040dbc06e93b1730905c5fa36498a261f88e61c4efc6ee98865d",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      }
+    },
+    {
+      "path": "data/curated/nist-final-publications.json",
+      "owner": "Rivet",
+      "diffSha256": "5c570d04eeb75e048fd70ca8d696ef8b458781cfd12c8a7be188317d61f12039",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      }
+    },
+    {
+      "path": "data/curated/taxonomy-terms.json",
+      "owner": "Rivet",
+      "diffSha256": "8aaf5bad2d2240fcc2dc309c315bc2f0a79dbfb0ff6adf93345b970257cf20dc",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/record-taxonomy.test.mjs",
+            "sha256": "95b593c5ff2187015fbd04171bb08a7386d42af373223df3d056836df92e7f0f"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/record-taxonomy.test.mjs",
+            "sha256": "95b593c5ff2187015fbd04171bb08a7386d42af373223df3d056836df92e7f0f"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/record-taxonomy.test.mjs",
+            "sha256": "95b593c5ff2187015fbd04171bb08a7386d42af373223df3d056836df92e7f0f"
+          }
+        ]
+      }
+    },
+    {
+      "path": "data/fedramp-2026-catalog.json",
+      "owner": "Rivet",
+      "diffSha256": "202ba58f1422064bb5a26c8731ecb8d559a1bc0e3d6b2dba257b61c4605ef77e",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      }
+    },
+    {
+      "path": "data/fips-200.json",
+      "owner": "Rivet",
+      "diffSha256": "83f9f51931765e57bc933276e926fbc1b6d61755693f2b83ea159ebc25e5541f",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      }
+    },
+    {
+      "path": "data/nara-cui-registry-manifest.json",
+      "owner": "Rivet",
+      "diffSha256": "3aba92944f5e352153b7a684d2b349d24db9c78ed7d5252e09b55c3649871f3e",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      }
+    },
+    {
+      "path": "data/official-artifact-registry.json",
+      "owner": "Rivet",
+      "diffSha256": "99b6c07fad508ad3b341f42ad91430748ddf508664af5e7d93a48020ecb6c9c7",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/artifact-nexus-registry.test.mjs",
+            "sha256": "c2607ecdaec956c1f372cd4c2a5f8ef5406df4993aad22958e0728d99b9e7701"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/artifact-nexus-registry.test.mjs",
+            "sha256": "c2607ecdaec956c1f372cd4c2a5f8ef5406df4993aad22958e0728d99b9e7701"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/artifact-nexus-registry.test.mjs",
+            "sha256": "c2607ecdaec956c1f372cd4c2a5f8ef5406df4993aad22958e0728d99b9e7701"
+          }
+        ]
+      }
+    },
+    {
+      "path": "data/requirements-800-171.json",
+      "owner": "Rivet",
+      "diffSha256": "64dd8b70243bc1f765be2e3413cebc6a7d40b1ffaa6da865c8dab2d20fb0ec11",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      }
+    },
+    {
+      "path": "data/requirements-800-172.json",
+      "owner": "Rivet",
+      "diffSha256": "be1c57bb26c62cc506bfb6e6ea84e41d5ea14d19fa268f39d272bc01ee306576",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      }
+    },
+    {
+      "path": "data/source-coverage-manifest.json",
+      "owner": "Rivet",
+      "diffSha256": "1df3e2ff83d4314957e96482a976c153ed053bbc319ca291e8c633ce69622b6c",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/completeness-gate.test.mjs",
+            "sha256": "b1b35b1fe489243eff77b62cba639822147c38226e0b5b3820982b50ee8e89e1"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/completeness-gate.test.mjs",
+            "sha256": "b1b35b1fe489243eff77b62cba639822147c38226e0b5b3820982b50ee8e89e1"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/completeness-gate.test.mjs",
+            "sha256": "b1b35b1fe489243eff77b62cba639822147c38226e0b5b3820982b50ee8e89e1"
+          }
+        ]
+      }
+    },
+    {
+      "path": "data/source-registry.json",
+      "owner": "Rivet",
+      "diffSha256": "c2243edd2085bcf53e68bbf7338ca79c644b03797d852cfc050990fe860d7d36",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/source-freshness-ownership.test.mjs",
+            "sha256": "4f7207e8679af99093d99febc50b3f96a133867acb3d3a959fb4bd38001d8644"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/source-freshness-ownership.test.mjs",
+            "sha256": "4f7207e8679af99093d99febc50b3f96a133867acb3d3a959fb4bd38001d8644"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/source-freshness-ownership.test.mjs",
+            "sha256": "4f7207e8679af99093d99febc50b3f96a133867acb3d3a959fb4bd38001d8644"
+          }
+        ]
+      }
+    },
+    {
+      "path": "data/template-registry.json",
+      "owner": "Rivet",
+      "diffSha256": "d53ac0fedb366b6a659c150280381aa8c3d05b6ea215bfa8c39b244b636e1073",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/artifact-nexus-registry.test.mjs",
+            "sha256": "c2607ecdaec956c1f372cd4c2a5f8ef5406df4993aad22958e0728d99b9e7701"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/artifact-nexus-registry.test.mjs",
+            "sha256": "c2607ecdaec956c1f372cd4c2a5f8ef5406df4993aad22958e0728d99b9e7701"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/artifact-nexus-registry.test.mjs",
+            "sha256": "c2607ecdaec956c1f372cd4c2a5f8ef5406df4993aad22958e0728d99b9e7701"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scripts/build-fedramp-2026-catalog.mjs",
+      "owner": "Rivet",
+      "diffSha256": "01678ae59f1f873e340f35e51159008bebd33e96e2716056b30c0b111994d92d",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scripts/build-framework-data.mjs",
+      "owner": "Rivet",
+      "diffSha256": "972c2746cd85bba892bf82c23b17e7718d405c728afb9e11ddb56104a18ed1a9",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scripts/fetch-framework-catalogs.mjs",
+      "owner": "Rivet",
+      "diffSha256": "d2214954a22ddc7209edd793262b44dd3af66ce6af7311512d30a62cb98da1a1",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/publisher-inventory-integration.test.mjs",
+            "sha256": "1f206993c0da87d3cde6cc1b1f38a77b284478d70514b61c644c5bd4545ad412"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/publisher-inventory-integration.test.mjs",
+            "sha256": "1f206993c0da87d3cde6cc1b1f38a77b284478d70514b61c644c5bd4545ad412"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/publisher-inventory-integration.test.mjs",
+            "sha256": "1f206993c0da87d3cde6cc1b1f38a77b284478d70514b61c644c5bd4545ad412"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scripts/fetch-nara-cui-registry.mjs",
+      "owner": "Rivet",
+      "diffSha256": "e0864288cacabb1bed7954e675b6bd33f25e958276718b654df1841b6a0d507f",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/reference-dispositions.test.mjs",
+            "sha256": "a166291ede5a2eb8451abe6d2e325c7a69904c6fca5d5b98186240c0e787ca32"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/reference-dispositions.test.mjs",
+            "sha256": "a166291ede5a2eb8451abe6d2e325c7a69904c6fca5d5b98186240c0e787ca32"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/reference-dispositions.test.mjs",
+            "sha256": "a166291ede5a2eb8451abe6d2e325c7a69904c6fca5d5b98186240c0e787ca32"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scripts/hydrate-artifacts.mjs",
+      "owner": "Rivet",
+      "diffSha256": "31ea3671e97a46310da23cb483c2fbe53f4c9fb39586d7db6ae32c7977738253",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/source-unit-selection.test.mjs",
+            "sha256": "efeeea85a829d171f067431fd2fbaa70995c8b5f190df7b2f9b4f908e8b419e2"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/source-unit-selection.test.mjs",
+            "sha256": "efeeea85a829d171f067431fd2fbaa70995c8b5f190df7b2f9b4f908e8b419e2"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/source-unit-selection.test.mjs",
+            "sha256": "efeeea85a829d171f067431fd2fbaa70995c8b5f190df7b2f9b4f908e8b419e2"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scripts/lib/catalog-refresh-profiles.mjs",
+      "owner": "Rivet",
+      "diffSha256": "645b1010ff7a4871705637b0c8b1d235d5189ea43e23cc069d22f7a742485755",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/source-freshness-ownership.test.mjs",
+            "sha256": "4f7207e8679af99093d99febc50b3f96a133867acb3d3a959fb4bd38001d8644"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/source-freshness-ownership.test.mjs",
+            "sha256": "4f7207e8679af99093d99febc50b3f96a133867acb3d3a959fb4bd38001d8644"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/source-freshness-ownership.test.mjs",
+            "sha256": "4f7207e8679af99093d99febc50b3f96a133867acb3d3a959fb4bd38001d8644"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scripts/lib/compare-artifacts.mjs",
+      "owner": "Rivet",
+      "diffSha256": "f100d194ebc0fa0de02fb916d759cdcde550a20054bea489f01dadcfc73b26cd",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/compare-artifacts.test.mjs",
+            "sha256": "2a23c8f45e9cb933d859a33951ed085cc817c641847fffffe5e520d362338cb0"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/compare-artifacts.test.mjs",
+            "sha256": "2a23c8f45e9cb933d859a33951ed085cc817c641847fffffe5e520d362338cb0"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/compare-artifacts.test.mjs",
+            "sha256": "2a23c8f45e9cb933d859a33951ed085cc817c641847fffffe5e520d362338cb0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scripts/lib/publisher-inventory.mjs",
+      "owner": "Rivet",
+      "diffSha256": "eb3b8bd4e60e4e7ea177870360f024ca4188ddeb044fc4826a40f3648b0059f8",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/publisher-inventory.test.mjs",
+            "sha256": "2b5602cd58a73152c411b76b88073c7f39b9a6041315b8043d07ebbcc1c84866"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/publisher-inventory.test.mjs",
+            "sha256": "2b5602cd58a73152c411b76b88073c7f39b9a6041315b8043d07ebbcc1c84866"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/publisher-inventory.test.mjs",
+            "sha256": "2b5602cd58a73152c411b76b88073c7f39b9a6041315b8043d07ebbcc1c84866"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scripts/lib/refresh-candidate-gate.mjs",
+      "owner": "Rivet",
+      "diffSha256": "328a63f3db51160676532c600f2f5041af0d1f76c8df89bdf8bea23d7127d615",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/refresh-candidate-gate.test.mjs",
+            "sha256": "09bec0490fbab4b75b0e70dede1795f4201b10bab25a3c1e8602d4246b58a8dc"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/refresh-candidate-gate.test.mjs",
+            "sha256": "09bec0490fbab4b75b0e70dede1795f4201b10bab25a3c1e8602d4246b58a8dc"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/refresh-candidate-gate.test.mjs",
+            "sha256": "09bec0490fbab4b75b0e70dede1795f4201b10bab25a3c1e8602d4246b58a8dc"
+          }
+        ]
+      }
+    },
+    {
+      "path": "scripts/migrate-source-truth-profiles.mjs",
+      "owner": "Rivet",
+      "diffSha256": "29584b7d22002838c5fae1f48652bf2c7a44fd595d38395a963a4b407c578bb1",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/source-freshness-ownership.test.mjs",
+            "sha256": "4f7207e8679af99093d99febc50b3f96a133867acb3d3a959fb4bd38001d8644"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/source-freshness-ownership.test.mjs",
+            "sha256": "4f7207e8679af99093d99febc50b3f96a133867acb3d3a959fb4bd38001d8644"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/source-freshness-ownership.test.mjs",
+            "sha256": "4f7207e8679af99093d99febc50b3f96a133867acb3d3a959fb4bd38001d8644"
+          }
+        ]
+      }
+    },
+    {
+      "path": "src/shared/content-comparison.mjs",
+      "owner": "Rivet",
+      "diffSha256": "d0e259cfcc1e96ea7ec358543e656fba4dca1db555d0f20710589d2a2fabc126",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/graph/compareInventory.test.ts",
+            "sha256": "37afd9727df748cf906e384391ea07cc2f33df275b8d95cf63e24743f444f9cb"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/compareInventory.test.ts",
+            "sha256": "37afd9727df748cf906e384391ea07cc2f33df275b8d95cf63e24743f444f9cb"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/compareInventory.test.ts",
+            "sha256": "37afd9727df748cf906e384391ea07cc2f33df275b8d95cf63e24743f444f9cb"
+          }
+        ]
+      }
+    },
+    {
+      "path": "src/shared/record-presentation.mjs",
+      "owner": "Rivet",
+      "diffSha256": "f4ae4ff2748ae099f5c497bd8ec8116b0fcc949aa8ef0e9cadc22a2602108f70",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      }
+    },
+    {
+      "path": "src/shared/record-taxonomy.mjs",
+      "owner": "Rivet",
+      "diffSha256": "824cc21bbd9ee990970b9ab26df2467418581213e55c87915fa8e147f223ed50",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/record-taxonomy.test.mjs",
+            "sha256": "95b593c5ff2187015fbd04171bb08a7386d42af373223df3d056836df92e7f0f"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/record-taxonomy.test.mjs",
+            "sha256": "95b593c5ff2187015fbd04171bb08a7386d42af373223df3d056836df92e7f0f"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/record-taxonomy.test.mjs",
+            "sha256": "95b593c5ff2187015fbd04171bb08a7386d42af373223df3d056836df92e7f0f"
+          }
+        ]
+      }
+    },
+    {
+      "path": "src/ui/components/RecordPublishedText.tsx",
+      "owner": "Rivet",
+      "diffSha256": "9e1c612cfae105df3ba9504736af57b22f62350ade60d73f6987bd92abbaa89e",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      }
+    },
+    {
+      "path": "src/ui/lib/compareExport.ts",
+      "owner": "Rivet",
+      "diffSha256": "6cc5309cec92e8b567dc9cbf52d9d1a769d0a743fdf2d910ad02f13fe96863d8",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/graph/compareInventory.test.ts",
+            "sha256": "37afd9727df748cf906e384391ea07cc2f33df275b8d95cf63e24743f444f9cb"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/compareInventory.test.ts",
+            "sha256": "37afd9727df748cf906e384391ea07cc2f33df275b8d95cf63e24743f444f9cb"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/compareInventory.test.ts",
+            "sha256": "37afd9727df748cf906e384391ea07cc2f33df275b8d95cf63e24743f444f9cb"
+          }
+        ]
+      }
+    },
+    {
+      "path": "src/ui/lib/compareInventory.ts",
+      "owner": "Rivet",
+      "diffSha256": "ad79f12d24b75704145b11c020bfbd031bb3c4101796f96b362f83589b646745",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/graph/compareInventory.test.ts",
+            "sha256": "37afd9727df748cf906e384391ea07cc2f33df275b8d95cf63e24743f444f9cb"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/compareInventory.test.ts",
+            "sha256": "37afd9727df748cf906e384391ea07cc2f33df275b8d95cf63e24743f444f9cb"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/compareInventory.test.ts",
+            "sha256": "37afd9727df748cf906e384391ea07cc2f33df275b8d95cf63e24743f444f9cb"
+          }
+        ]
+      }
+    },
+    {
+      "path": "src/ui/lib/sourceRegister.ts",
+      "owner": "Rivet",
+      "diffSha256": "cb6672640660a08c1c14e20011c743f8e857ddeaa1ae570989c8c0868d291e18",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      }
+    },
+    {
+      "path": "src/ui/lib/viewState.ts",
+      "owner": "Rivet",
+      "diffSha256": "a9c14d4d2ca487ee8d1724e3ec9437d57880e3d90c62ff98ddacb1a9ec15787b",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/graph/routeIdentity.test.ts",
+            "sha256": "9601928c883292bef7ed11c9b7b2a846a2154d5e5edbcf71a2a439a9a1823c30"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/routeIdentity.test.ts",
+            "sha256": "9601928c883292bef7ed11c9b7b2a846a2154d5e5edbcf71a2a439a9a1823c30"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/routeIdentity.test.ts",
+            "sha256": "9601928c883292bef7ed11c9b7b2a846a2154d5e5edbcf71a2a439a9a1823c30"
+          }
+        ]
+      }
+    },
+    {
+      "path": "src/ui/pages/BaselineComparison.tsx",
+      "owner": "Rivet",
+      "diffSha256": "5ef3279a181d0bd2a04b6f28e32c7fbd4074750b470b49d5049f3b8211286ba2",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      }
+    },
+    {
+      "path": "src/ui/pages/ComparePage.tsx",
+      "owner": "Rivet",
+      "diffSha256": "11e37d75f659903547324432a17f69f605037d3b062337b97d0520fc424786fe",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      }
+    },
+    {
+      "path": "src/ui/pages/ContentComparison.tsx",
+      "owner": "Rivet",
+      "diffSha256": "c832cb858161a5243f0e76a94f1b11768074c6ff5697ff3f40a8458c7f79e141",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      }
+    },
+    {
+      "path": "src/ui/pages/SourcesPage.tsx",
+      "owner": "Rivet",
+      "diffSha256": "fc3d1b76a4af01ecc553e9fcf030fa3c297da6f6bd0e145b0e62ec0e245c4d86",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tools/classify-change-scope.mjs",
+      "owner": "Rivet",
+      "diffSha256": "677312a0c95b84b30139710040d4baeb8b6b3d22a99bbcca7285a32062abdde2",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/change-scope.test.mjs",
+            "sha256": "99562837808744a44cc92851c944ff2f74272d1ba299c7f28ae74b6221aabfbc"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/change-scope.test.mjs",
+            "sha256": "99562837808744a44cc92851c944ff2f74272d1ba299c7f28ae74b6221aabfbc"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/change-scope.test.mjs",
+            "sha256": "99562837808744a44cc92851c944ff2f74272d1ba299c7f28ae74b6221aabfbc"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tools/importers/cui-inventory.mjs",
+      "owner": "Rivet",
+      "diffSha256": "658ebd9c6382d544ec29655b6a997df8355c6398270f32ddb465f4364c70aca4",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/reference-compact.test.mjs",
+            "sha256": "c4eb61bcafdab1b053199d1f6cf538aa86640995f019865c80019963d5addf07"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/reference-compact.test.mjs",
+            "sha256": "c4eb61bcafdab1b053199d1f6cf538aa86640995f019865c80019963d5addf07"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/reference-compact.test.mjs",
+            "sha256": "c4eb61bcafdab1b053199d1f6cf538aa86640995f019865c80019963d5addf07"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tools/importers/framework-adapters.mjs",
+      "owner": "Rivet",
+      "diffSha256": "dce57366750f999a72cbdb6b1adcd63fdef02c11f436676d62e94b1cd20e82da",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "9f6f7aded4bbad36f38dd90708601cb8f7ff91c8c2bf28c7381f9980497923f2"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tools/normalizers/nist-publication-reconciliation.mjs",
+      "owner": "Rivet",
+      "diffSha256": "acd6c55e849fe71b3144265be6e67943177207e6c42e75115b10a1dfb5b3d6a5",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/oscal-normalize.test.mjs",
+            "sha256": "aaea0180477509d2be5f75c082c3155df9e2e5a506b9ac5b731ce2622a8d5d8a"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/oscal-normalize.test.mjs",
+            "sha256": "aaea0180477509d2be5f75c082c3155df9e2e5a506b9ac5b731ce2622a8d5d8a"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/oscal-normalize.test.mjs",
+            "sha256": "aaea0180477509d2be5f75c082c3155df9e2e5a506b9ac5b731ce2622a8d5d8a"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tools/normalizers/oscal-normalize.mjs",
+      "owner": "Rivet",
+      "diffSha256": "df984b8d3cdce3358890f3b33c8515b533dc123c8e5a274e2f3095dd226620d9",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/oscal-normalize.test.mjs",
+            "sha256": "aaea0180477509d2be5f75c082c3155df9e2e5a506b9ac5b731ce2622a8d5d8a"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/oscal-normalize.test.mjs",
+            "sha256": "aaea0180477509d2be5f75c082c3155df9e2e5a506b9ac5b731ce2622a8d5d8a"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/oscal-normalize.test.mjs",
+            "sha256": "aaea0180477509d2be5f75c082c3155df9e2e5a506b9ac5b731ce2622a8d5d8a"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tools/run-local-validation.mjs",
+      "owner": "Rivet",
+      "diffSha256": "977a93cfd07a5714e3d8664c8e47674e93be8186c44be372d51a200691b3f3d0",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/canonical-normalizers.test.mjs",
+            "sha256": "c15ac6f29fb8e21608692fb72a2a55f170b3ce0ce92e71d263f303a229fe7f31"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/canonical-normalizers.test.mjs",
+            "sha256": "c15ac6f29fb8e21608692fb72a2a55f170b3ce0ce92e71d263f303a229fe7f31"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/canonical-normalizers.test.mjs",
+            "sha256": "c15ac6f29fb8e21608692fb72a2a55f170b3ce0ce92e71d263f303a229fe7f31"
+          }
+        ]
+      }
+    },
+    {
+      "path": "tools/verify-affected.mjs",
+      "owner": "Rivet",
+      "diffSha256": "68f821bdfa5f984f521ab364c4c36a46172a0c3f9ab440bb182481a61b8a9f0c",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/verify-affected.test.mjs",
+            "sha256": "488ceca165fa57cd0c9f15e0776f96d6b97155dc1c00fb80954461f451a9ee26"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/verify-affected.test.mjs",
+            "sha256": "488ceca165fa57cd0c9f15e0776f96d6b97155dc1c00fb80954461f451a9ee26"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/verify-affected.test.mjs",
+            "sha256": "488ceca165fa57cd0c9f15e0776f96d6b97155dc1c00fb80954461f451a9ee26"
           }
         ]
       }

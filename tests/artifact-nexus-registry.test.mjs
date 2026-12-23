@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import officialArtifacts from '../data/official-artifact-registry.json' with { type: 'json' };
+import complianceWorkflows from '../data/compliance-workflows.json' with { type: 'json' };
+import templateRegistry from '../data/template-registry.json' with { type: 'json' };
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const RETRIEVED_ON = '2026-07-16';
@@ -71,7 +74,7 @@ test('artifact nexus registries are internally consistent', async (t) => {
         assert.ok(artifact[field].trim(), `${artifact.artifact_id}.${field} must not be blank`);
       }
       assert.ok(COMPATIBILITY_LEVELS.includes(artifact.classification), `${artifact.artifact_id} has an unknown classification`);
-      assert.equal(artifact.retrieved_on, RETRIEVED_ON, `${artifact.artifact_id} retrieval date must be pinned`);
+      assert.equal(artifact.retrieved_on, artifact.artifact_id === 'dcsa-daag-access' ? '2026-12-23' : RETRIEVED_ON, `${artifact.artifact_id} retrieval date must match its own recorded observation`);
       assertHttps(artifact.landing_url, `${artifact.artifact_id}.landing_url`);
       if (artifact.download_url !== null) {
         assertHttps(artifact.download_url, `${artifact.artifact_id}.download_url`);
@@ -236,4 +239,25 @@ test('artifact nexus registries are internally consistent', async (t) => {
       }
     }
   });
+});
+
+
+test('DCSA current workflows use DAAG access while DAAPM and 2020 forms remain historical', () => {
+  const artifacts = officialArtifacts.artifacts;
+  const guide = artifacts.find((row) => row.artifact_id === 'dcsa-daag-access');
+  assert.equal(guide.download_url, null);
+  assert.equal(guide.landing_url, 'https://www.dcsa.mil/Industrial-Security/NISP-Cybersecurity-Office-NCSO/');
+  assert.ok(guide.summary.includes('get the guide in NISP eMASS'));
+  assert.ok(guide.provenance_note.includes('250930%20VOI%20Newsletter.pdf#page=3'));
+  const prior = artifacts.filter((row) => row.artifact_id.startsWith('dcsa-') && row.artifact_id !== guide.artifact_id);
+  assert.equal(prior.length, 8);
+  assert.ok(prior.every((row) => row.status === 'legacy_transition_reference' && row.classification === 'official_legacy'));
+  assert.ok(prior.find((row) => row.artifact_id === 'dcsa-daapm-v2-2').summary.includes('October 1, 2025'));
+  for (const id of ['build-authorization-package', 'prepare-reciprocity-review']) {
+    const workflow = complianceWorkflows.workflows.find((row) => row.workflow_id === id);
+    assert.ok(workflow.artifact_ids.includes(guide.artifact_id));
+    assert.ok(!JSON.stringify(workflow).includes('dcsa-daapm-v2-2'));
+  }
+  const template = templateRegistry.templates.find((row) => row.template_id === 'tpl-reciprocity');
+  assert.ok(template.official_resource_ids.includes(guide.artifact_id));
 });

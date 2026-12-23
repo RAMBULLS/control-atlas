@@ -94,7 +94,7 @@ export function BaselineComparison(props: {
               {[...new Set(row.source_refs.map((ref) => ref.source_id || ref.sourceId || ""))].map((id) => {
                 const source = bundle.runtime.getSource(id);
                 const official = officialSourceFor(source);
-                return official.url ? <p key={id}><a href={official.url} target="_blank" rel="noreferrer">{source?.display_name || source?.name} — {official.isArchive ? "archived copy (PDF)" : "official source"} (opens in a new tab)</a></p> : null;
+                return official.url ? <p key={id}><a href={official.url} target="_blank" rel="noreferrer">{source?.display_name || source?.name}: {official.isArchive ? "archived copy (PDF)" : "official source"} (opens in a new tab)</a></p> : null;
               })}
             </details>
           </li>)}

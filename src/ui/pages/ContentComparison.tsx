@@ -16,7 +16,7 @@ import type { RuntimeBundle } from "../lib/runtimeLoader";
 import type { ViewState } from "../lib/viewState";
 
 const LABELS: Record<string, string> = { shared: "Shared identifier, same content", different: "Shared identifier, different content",
-  only_a: "Only in A", only_b: "Only in B", unavailable: "Content or alignment unavailable", mapped: "Published mapping" };
+  withdrawn: "Withdrawn in this edition", only_a: "Only in A", only_b: "Only in B", unavailable: "Content or alignment unavailable", mapped: "Published mapping" };
 const identifier = (node: any) => node.metadata.publisher_item_id || node.metadata.item_id;
 const fieldHeading = (node: any, field: string) => recordPresentationContract(node.metadata.catalog_id, node.node_type)
   .sections.find((entry: any) => entry.field === field)?.heading || (field === "title" ? "Title" : field.replaceAll("_", " "));
@@ -130,7 +130,7 @@ export function ContentComparison(props: {
       {basis === "content" && explicit && (!selectedA || !selectedB) ? <p role="status">Enter one exact record on each side. For repeated publisher IDs, use the full record ID from its record link.</p> : null}
       <p data-content-totals>Complete inventory totals: {totals.map((entry) => `${entry.count.toLocaleString()} ${entry.label.toLowerCase()}`).join(" · ")}</p>
       <div className="compare-step-fields"><SelectField label="Result group" emptyLabel="All groups" value={group}
-        options={Object.entries(LABELS).filter(([key]) => basis === "mappings" ? ["mapped", "only_a", "only_b"].includes(key) : key !== "mapped").map(([value, label]) => ({ value, label }))}
+        options={Object.entries(LABELS).filter(([key]) => basis === "mappings" ? ["mapped", "only_a", "only_b", "withdrawn"].includes(key) : key !== "mapped").map(([value, label]) => ({ value, label }))}
         onChange={(value) => { setGroup(value); setPage("1"); }} />
         <Field label="Search results by ID or title"><input type="search" value={query} onChange={(event) => { setQuery(event.target.value); setPage("1"); }} /></Field></div>
       <p role="status">{filtered.length.toLocaleString()} results match. CSV includes all matching results, compared fields, sources and inventory totals.</p>

@@ -5,6 +5,7 @@ import { TAXONOMY_TAG_BY_ID } from "./taxonomy-contract.mjs";
 const PUBLISHER_ORGANIZATION_PATTERNS = [
   [/^(?:DISA|Defense Information Systems Agency)/i, "organization.disa"],
   [/^(?:NIST|National Institute of Standards)/i, "organization.nist"],
+  [/^(?:NARA|National Archives)/i, "organization.nara"],
   [/^(?:CISA|Cybersecurity and Infrastructure)/i, "organization.cisa"],
   [/^(?:FedRAMP)/i, "organization.fedramp"],
   [/^(?:MITRE)/i, "organization.mitre"],
@@ -22,7 +23,7 @@ const CATALOG_ORGANIZATION_PREFIXES = [
   ["cisa-", "organization.cisa"],
   ["fedramp-", "organization.fedramp"],
   ["cmmc-", "organization.dod"],
-  ["cui-", "organization.nist"],
+  ["cui-", "organization.nara"],
   ["mitre-", "organization.mitre"],
   ["microsoft-", "vendor.microsoft"],
 ];

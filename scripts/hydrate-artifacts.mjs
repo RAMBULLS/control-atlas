@@ -18,6 +18,7 @@ import { fileURLToPath } from 'node:url';
 import { unzipSync } from 'fflate';
 import { strictConditionalFetch } from './lib/strict-conditional-fetch.mjs';
 import { verifiedDodRelocationUrl } from './lib/source-url-policy.mjs';
+import { admittedOscalArtifactInputs } from './lib/catalog-refresh-profiles.mjs';
 import { writeJsonAtomically } from './lib/write-json-atomically.mjs';
 import { retrievalScope, ecfrEditionDiscovery, ecfrPinnedUnits } from './lib/source-check-receipts.mjs';
 import readXlsxFile from 'read-excel-file/node';
@@ -79,8 +80,7 @@ function countCciItems(buf) {
   return m ? m.length : 0;
 }
 
-// NIST OSCAL content is pinned to release tag v1.5.0 (published 2026-05-13) so
-// re-runs are deterministic against a fixed tree rather than the moving `main`.
+// Compatibility locators; live resolution uses the exact admitted native input.
 const OSCAL = 'https://raw.githubusercontent.com/usnistgov/oscal-content/v1.5.0/nist.gov';
 
 // Each resolution: exact file URL + parser label + counting method.
@@ -103,7 +103,8 @@ export const BASE_RESOLUTIONS = Object.freeze([
   // and the execution manifest recorded checksums of genuinely different bytes
   // and verify-manifests rejected all three. One artifact, one hydrator.
   { id: 'artifact-disa-cci-list', url: 'https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/CCI_List.zip', format: 'oscal_xml', parser: 'cci-xml', parser_version: '1.0.0', count: 'cci' },
-  // NIST OSCAL catalog family (pinned v1.5.0). These target the graph-cited
+  // Legacy locators. The loader binds this family to its admitted native inputs.
+  // These target the graph-cited
   // artifact ids (artifact-<catalogId>) so node/edge provenance resolves to
   // real evidence; the fabricated `-oscal`/`-oscal-mappings` twins are removed.
   { id: 'artifact-nist-800-53', url: `${OSCAL}/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json`, format: 'oscal_json', parser: 'oscal-json', parser_version: '1.5.0', count: 'oscal_catalog' },
@@ -227,7 +228,16 @@ export function loadHydrationResolutions(root = ROOT) {
   }
   const registryPath = join(root, 'data/source-registry.json');
   if (existsSync(registryPath)) {
-    const artifacts = JSON.parse(readFileSync(registryPath, 'utf8')).artifacts || [];
+    const registry = JSON.parse(readFileSync(registryPath, 'utf8'));
+    const artifacts = registry.artifacts || [];
+    const admitted = admittedOscalArtifactInputs(registry, (relative) => JSON.parse(readFileSync(join(root, relative), 'utf8')));
+    for (const resolution of resolutions) {
+      const input = admitted.get(resolution.id);
+      if (input) {
+        resolution.url = input.url;
+        resolution.admitted_input = input;
+      }
+    }
     for (const resolution of resolutions.filter(row => row.fragmentManifest)) {
       const artifact = artifacts.find(row => row.id === resolution.id);
       const recovery = artifact?.metadata?.source_recovery;
@@ -342,6 +352,11 @@ export async function hydrateArtifacts({ root = ROOT, only = null, onlyPrefix = 
       log.push({ id: r.id, status: 'ERROR', reason: 'artifact id not in registry' }); continue;
     }
     try {
+      if (r.format === 'oscal_json' && !r.admitted_input
+        && registry.catalog_source_bundles?.some((bundle) => (bundle.primary_artifact_ids || []).includes(r.id)
+          || bundle.publication_source_id === art.publication_source_id)) {
+        throw new Error('OSCAL artifact has no bound admitted input; retaining prior evidence');
+      }
       if (r.fragmentManifest) {
         const extraction = JSON.parse(readFileSync(join(root, r.fragmentManifest), 'utf8'));
         const extractedSource = extraction?.source || {};
@@ -451,7 +466,30 @@ export async function hydrateArtifacts({ root = ROOT, only = null, onlyPrefix = 
       }
       const sha256 = 'sha256:' + createHash('sha256').update(buf).digest('hex');
       const byteLength = buf.length;
-      const recordCount = await countRecords(r.count, buf, root);
+      let admittedInputCount = null;
+      let admittedInputVersion = null;
+      if (r.admitted_input) {
+        const input = JSON.parse(buf.toString('utf8'));
+        const version = input.catalog?.metadata?.version || input.profile?.metadata?.version;
+        if (r.url !== r.admitted_input.url || sha256 !== r.admitted_input.sha256 || byteLength !== r.admitted_input.byte_length || version !== r.admitted_input.publisher_version) {
+          throw new Error('OSCAL publisher bytes differ from the admitted catalog or profile input; retaining prior evidence');
+        }
+        admittedInputVersion = version;
+      }
+      if (r.id === 'artifact-fedramp-2026-rules') {
+        const catalog = JSON.parse(readFileSync(join(root, 'data/fedramp-2026-catalog.json'), 'utf8'));
+        const accepted = catalog.publisher_inventory;
+        const input = JSON.parse(buf.toString('utf8'));
+        if (accepted?.source_sha256 !== sha256 || accepted?.source_byte_length !== byteLength || catalog.source_version !== input.info?.version) {
+          throw new Error('FedRAMP publisher bytes do not match the admitted catalog input; retaining the accepted artifact and edition');
+        }
+        admittedInputCount = catalog.records?.filter((record) => record.status !== 'historical').length;
+        if (!Number.isInteger(admittedInputCount) || admittedInputCount < 1 || admittedInputCount !== accepted.eligible_count) {
+          throw new Error('FedRAMP admitted catalog has no reconciled current record inventory');
+        }
+        admittedInputVersion = String(input.info.version);
+      }
+      const recordCount = admittedInputCount ?? await countRecords(r.count, buf, root);
       const contentChanged = art.sha256 !== sha256;
       // Preserve retrieved_at when bytes are unchanged (stable re-runs).
       const priorEvidence = priorById.get(r.id);
@@ -463,6 +501,7 @@ export async function hydrateArtifacts({ root = ROOT, only = null, onlyPrefix = 
       art.format = r.format;
       art.parser = r.parser;
       art.parser_version = r.parser_version;
+      if (admittedInputVersion) art.version = admittedInputVersion;
       art.sha256 = sha256;
       art.byte_length = byteLength;
       art.retrieved_at = retrievedAt;

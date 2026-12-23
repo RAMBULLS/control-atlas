@@ -284,14 +284,17 @@ Conflicting identities, completed jobs, and ambiguous matches fail immediately;
 there is no automatic test relaxation or whole-workflow retry loop.
 
 The existing RAM.BULLS Weekly Operating Review owns the weekly exception check
-and practical repairs for Control Atlas. Its Sunday 09:00 America/New_York run
-checks current main CI, the deployed SHA, source/sweep/release incidents, and
+and practical repairs for Control Atlas. The existing Sunday review uses Bastion
+followed by HORN to check current main CI, the deployed SHA, source/sweep/release incidents, and
 actionable dependency/security changes before starting any work. Reuse passing
 evidence and check other active writers first. A clear, reversible correction
 may proceed through a feature branch, focused proof, required hosted gates,
 protected PR merge and exact-SHA live verification under Bryant's maintenance
 authorization. Record the original failure, correction and result in the same
-incident or PR. Routine implementation choices do not need founder approval.
+incident or PR. Reuse the existing receipts to inspect material changes and an
+apparently successful sample, such as an unchanged count after a withdrawal.
+Reconcile suggested meaning or gaps against publisher evidence before acting.
+Routine implementation choices do not need founder approval.
 
 Keep one repair candidate at a time, within current shared resource limits.
 Use the existing required PR gate DAG for final integration when the exact

@@ -399,7 +399,7 @@ export function parseViewState(search: string): ViewState {
 
   if (view === "matrix") {
     if (!["source", "target", "items", "intent", "crosswalk", "workbench"].some(key => params.has(key))) {
-      return { ...compareState(), crosswalk: "relationships", source: "nist-800-171", target: "nist-800-53", intent: "frameworks", compareRun: "true", query, referencePresence: ["mapped", "unmapped"].includes(params.get("referencePresence") || "") ? params.get("referencePresence")! : "all" };
+      return { ...compareState(), crosswalk: "relationships", source: "nist-800-171", target: "nist-800-53", intent: "frameworks", compareRun: "true", query, referencePresence: ["mapped", "unmapped", "withdrawn"].includes(params.get("referencePresence") || "") ? params.get("referencePresence")! : "all" };
     }
     const state = compareState();
     return {
@@ -411,7 +411,7 @@ export function parseViewState(search: string): ViewState {
       target: params.get("target") || "",
       items: params.get("items") || "",
       query,
-      referencePresence: ["mapped", "unmapped"].includes(params.get("referencePresence") || "") ? params.get("referencePresence")! : "all",
+      referencePresence: ["mapped", "unmapped", "withdrawn"].includes(params.get("referencePresence") || "") ? params.get("referencePresence")! : "all",
       relationshipType: params.get("relationshipType") || "",
       provenance: params.get("provenance") || "",
       confidence: params.get("confidence") || "",
@@ -626,7 +626,7 @@ export function normalizeViewState(
       ...incoming,
       view,
       crosswalk: incoming.crosswalk || (incoming as any).workbench || "intent",
-      referencePresence: ["mapped", "unmapped"].includes(incoming.referencePresence) ? incoming.referencePresence : "all",
+      referencePresence: ["mapped", "unmapped", "withdrawn"].includes(incoming.referencePresence) ? incoming.referencePresence : "all",
     };
   }
 

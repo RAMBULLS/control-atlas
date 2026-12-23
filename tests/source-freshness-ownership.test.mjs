@@ -2,10 +2,13 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import retainedHydration from '../data/artifact-hydration-manifest.json' with { type: 'json' };
+import csfCatalog from '../data/csf-subcategories.json' with { type: 'json' };
 
-import { migrateSourceRegistryDocument } from '../scripts/migrate-source-truth-profiles.mjs';
+import { migrateSourceRegistryDocument, reconcileRetainedHydrationEvidence } from '../scripts/migrate-source-truth-profiles.mjs';
 import { loadSourceRegistry } from '../tools/validators/source-registry.mjs';
 import { artifactHash, reconcileFreshness } from '../scripts/reconcile-source-freshness.mjs';
+import { admittedOscalArtifactInputs } from '../scripts/lib/catalog-refresh-profiles.mjs';
 
 const sourceIds = [
   'mitre-attack-enterprise', 'mitre-attack-ics',
@@ -13,6 +16,108 @@ const sourceIds = [
 ];
 const runDate = '2026-09-09';
 const previousImportDate = '2026-09-01';
+
+test('retained hydration evidence uses the accepted receipt without fabricating a new download or erasing prior attempts', () => {
+  const registry = JSON.parse(readFileSync('data/source-registry.json', 'utf8'));
+  const manifest = structuredClone(retainedHydration);
+  const current = manifest.results.find((entry) => entry.id === 'artifact-nist-800-172-rev3');
+  const previous = structuredClone(current.prior_attestation);
+  assert.ok(previous);
+  const original = { generated_at: manifest.generated_at, results: [previous] };
+  const beforeChecks = structuredClone(registry.freshness);
+  const projected = reconcileRetainedHydrationEvidence(structuredClone(original), registry);
+  const entry = projected.results[0];
+  const artifact = registry.artifacts.find((row) => row.id === entry.id);
+  const proof = artifact.metadata.retained_source_reconciliation.accepted_receipt;
+  assert.equal(entry.sha256, artifact.sha256);
+  assert.equal(entry.byte_length, artifact.byte_length);
+  assert.equal(entry.url, artifact.artifact_url);
+  assert.equal(entry.http, 'retained-hash-native-verified');
+  assert.equal(entry.publisher_bytes_retrieved, false);
+  assert.equal(entry.checked_at, proof.request.checked_at);
+  assert.equal(projected.generated_at, original.generated_at);
+  assert.deepEqual(entry.prior_attestation, previous);
+  assert.deepEqual(registry.freshness, beforeChecks);
+  assert.deepEqual(reconcileRetainedHydrationEvidence(structuredClone(projected), registry), projected);
+  const missing = structuredClone(registry);
+  delete missing.artifacts.find((row) => row.id === artifact.id).metadata.retained_source_reconciliation.accepted_receipt;
+  assert.deepEqual(reconcileRetainedHydrationEvidence(structuredClone(original), missing), original);
+  const wrong = structuredClone(registry);
+  wrong.artifacts.find((row) => row.id === artifact.id).metadata.retained_source_reconciliation.accepted_receipt.request.sha256 = `sha256:${'0'.repeat(64)}`;
+  assert.deepEqual(reconcileRetainedHydrationEvidence(structuredClone(original), wrong), original);
+  const failed = { ...original, results: [{ ...previous, status: 'ERROR' }] };
+  assert.deepEqual(reconcileRetainedHydrationEvidence(structuredClone(failed), registry), failed);
+});
+
+test('all admitted OSCAL catalogs and baseline profiles retain their own exact native input tuple', () => {
+  const read = (path) => JSON.parse(readFileSync(path, 'utf8'));
+  const registry = read('data/source-registry.json');
+  const inputs = admittedOscalArtifactInputs(registry, read);
+  const csfInput = csfCatalog.publisher_inventory.context_artifacts.find((input) => input.source_url.endsWith('/NIST_CSF_v2.0_catalog.json'));
+  assert.equal(inputs.get('artifact-nist-csf-2').sha256, csfInput.source_sha256);
+  const parents = ['nist-800-53', 'nist-800-53b-baselines', 'nist-800-172-rev3', 'nist-800-171-oscal-mappings', 'nist-ssdf', 'nist-csf-2'];
+  const expected = registry.artifacts.filter((artifact) => artifact.format === 'oscal_json' && parents.includes(artifact.publication_source_id));
+  assert.deepEqual([...inputs.keys()].sort(), expected.map((artifact) => artifact.id).sort());
+  for (const artifact of expected) {
+    const input = inputs.get(artifact.id);
+    assert.equal(artifact.artifact_url, input.url, artifact.id);
+    assert.equal(artifact.sha256, input.sha256, artifact.id);
+    assert.equal(artifact.byte_length, input.byte_length, artifact.id);
+    assert.equal(artifact.version, input.publisher_version, artifact.id);
+  }
+  assert.equal(registry.artifacts.find((artifact) => artifact.id === 'artifact-nist-csf-2').source_role, 'reconciliation');
+  assert.equal(registry.catalog_source_bundles.find((bundle) => bundle.catalog_id === 'csf-2').primary_artifact_ids.includes('artifact-nist-csf-2'), false);
+  const foreign = admittedOscalArtifactInputs(registry, (path) => {
+    const value = read(path);
+    if (path === 'data/requirements-800-172.json') value.publisher_inventory.source_url = value.publisher_inventory.source_url.replace('raw.githubusercontent.com', 'example.com');
+    return value;
+  });
+  assert.equal(foreign.has('artifact-nist-800-172-rev3'), false);
+  const wrongBaseline = admittedOscalArtifactInputs(registry, (path) => {
+    const value = read(path);
+    if (path === 'data/nist-800-53b-profile-manifest.json') value.catalog.sha256 = `sha256:${'0'.repeat(64)}`;
+    return value;
+  });
+  assert.equal([...wrongBaseline.keys()].some((id) => /-profile$/.test(id)), false);
+});
+
+test('accepted catalog wire receipts repair held artifact drift without advancing checks or regulation section counts', () => {
+  const read = (path) => JSON.parse(readFileSync(path, 'utf8'));
+  const registry = read('data/source-registry.json');
+  const catalog = read('data/fedramp-2026-catalog.json');
+  const requirements = new Map([
+    ['nist-800-172-rev3', read('data/requirements-800-172.json')],
+  ]);
+  const artifact = registry.artifacts.find((entry) => entry.id === 'artifact-fedramp-2026-rules');
+  artifact.sha256 = `sha256:${createHash('sha256').update(readFileSync('tests/fixtures/fedramp/cr26-v33.json')).digest('hex')}`;
+  artifact.byte_length = 740136;
+  artifact.retrieved_at = '2026-12-06';
+  const oldTuple = structuredClone(artifact);
+  const checks = structuredClone(registry.freshness);
+  const regulationCounts = registry.artifacts.filter((entry) => ['artifact-dod-cmmc-rule', 'artifact-isoo-cui-regulation'].includes(entry.id)).map((entry) => [entry.id, entry.record_count]);
+  const result = migrateSourceRegistryDocument(registry, catalog, new Map(), requirements);
+  const accepted = result.artifacts.find((entry) => entry.id === artifact.id);
+  assert.equal(accepted.sha256, catalog.publisher_inventory.source_sha256);
+  assert.equal(accepted.byte_length, catalog.publisher_inventory.source_byte_length);
+  assert.equal(accepted.version, catalog.publisher_inventory.publisher_version);
+  const request = checks.sources.find((entry) => entry.source_id === 'fedramp-2026-rules').check_evidence.requests.find((entry) => entry.sha256 === accepted.sha256);
+  assert.equal(accepted.retrieved_at, request.checked_at.slice(0, 10));
+  assert.equal(accepted.metadata.retained_source_reconciliation.previous_registry_tuple.sha256, oldTuple.sha256);
+  assert.deepEqual(result.freshness, checks);
+  assert.deepEqual(result.artifacts.filter((entry) => regulationCounts.some(([id]) => id === entry.id)).map((entry) => [entry.id, entry.record_count]), regulationCounts);
+  for (const [id, document] of requirements) {
+    assert.equal(result.publications.find((entry) => entry.id === id).version, document.publisher_inventory.publisher_version);
+    const legacy = result.sources.find((entry) => entry.id === id);
+    if (legacy) assert.equal(legacy.version, document.publisher_inventory.publisher_version);
+  }
+  assert.deepEqual(migrateSourceRegistryDocument(structuredClone(result), catalog, new Map(), requirements), result);
+  const missing = structuredClone(registry);
+  const held = missing.artifacts.find((entry) => entry.id === artifact.id);
+  held.sha256 = oldTuple.sha256;
+  held.byte_length = oldTuple.byte_length;
+  missing.freshness.sources.find((entry) => entry.source_id === 'fedramp-2026-rules').check_evidence.requests = [];
+  assert.equal(migrateSourceRegistryDocument(missing, catalog, new Map(), requirements).artifacts.find((entry) => entry.id === artifact.id).sha256, oldTuple.sha256);
+});
 
 test('control-catalog proxy versions cannot overwrite reviewed assessment publication identity', () => {
   const id = 'nist-800-53a-assessment-procedures';

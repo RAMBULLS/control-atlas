@@ -1,9 +1,9 @@
 {
   "schema_version": "4.0",
-  "generated_at": "2026-12-19T08:58:28.098Z",
+  "generated_at": "2026-12-23T22:50:46.415Z",
   "completeness": {
     "total_publications": 103,
-    "total_artifacts": 98,
+    "total_artifacts": 99,
     "total_catalog_bundles": 30,
     "manual_seed_artifacts": 0,
     "catalog_states": {
@@ -221,7 +221,7 @@
       "methods": [
         "direct_file_import"
       ],
-      "last_refresh": "2026-12-06",
+      "last_refresh": "2026-12-03",
       "has_shard": true
     },
     {
@@ -405,7 +405,7 @@
       "methods": [
         "direct_file_import"
       ],
-      "last_refresh": "2026-08-07",
+      "last_refresh": "2026-12-19",
       "has_shard": true
     },
     {
@@ -451,7 +451,7 @@
       "methods": [
         "direct_file_import"
       ],
-      "last_refresh": "2026-08-07",
+      "last_refresh": "2026-12-19",
       "has_shard": true
     },
     {
@@ -516,12 +516,13 @@
       "imported_evidence": "data/generated/catalog-source-inventory.json#catalogs.nist-800-53a.normalized_records",
       "exclusions": [],
       "primary_artifacts": 1,
-      "supplemental_artifacts": 0,
+      "supplemental_artifacts": 1,
       "mapping_artifacts": 0,
       "methods": [
-        "extracted_from_official_publication"
+        "extracted_from_official_publication",
+        "direct_file_import"
       ],
-      "last_refresh": "2026-08-07",
+      "last_refresh": "2026-12-19",
       "has_shard": true
     },
     {
@@ -682,7 +683,7 @@
       "methods": [
         "extracted_from_official_publication"
       ],
-      "last_refresh": "2026-08-07",
+      "last_refresh": "2026-12-19",
       "has_shard": true
     },
     {

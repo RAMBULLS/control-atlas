@@ -188,13 +188,6 @@
       ]
     },
     {
-      "path": "src/ui/components/RecordPublishedText.tsx",
-      "content_sha256": "e552a3feb9bf4b3640a7b43c14a2b86440a95023ed4deaac74bd496dbfa19d5b",
-      "cases": [
-        "tests/graph/destinationRendering.test.ts::RecordPublishedText preserves actual SP 800-171 wording in readable paragraphs with assignments"
-      ]
-    },
-    {
       "path": "src/ui/components/ToolRegistryDetail.tsx",
       "content_sha256": "55c0eeaa7dc2c1fbb2252d0c8228cf68d0a84ac534b952577441aafb823cde50",
       "cases": [
@@ -206,13 +199,6 @@
       "content_sha256": "98d8d8cfed3cf2766a3311a8244896ec0790eb875c0c66280eac7f2ce8b0d9d2",
       "cases": [
         "tests/graph/destinationRendering.test.ts::TopNav provides all six destination links and one current page without opening saved-record UI"
-      ]
-    },
-    {
-      "path": "src/ui/lib/compareInventory.ts",
-      "content_sha256": "116a484e81cd168633e05e082d6cebd33eeead8a05336de9eaf02a429cbb4122",
-      "cases": [
-        "tests/graph/compareInventory.test.ts::retains mapped rows and includes admitted requirements without references"
       ]
     },
     {
@@ -258,24 +244,10 @@
       ]
     },
     {
-      "path": "src/ui/lib/viewState.ts",
-      "content_sha256": "b923d28337bec08db107ff38089356a1cb2c6e20bf3595ff08f9cad96a448e6d",
-      "cases": [
-        "tests/test_sprint_entrypoints.py::test_routes_preserve_scope_and_human_control_of_arrival"
-      ]
-    },
-    {
       "path": "src/ui/pages/CommonsDetailPage.tsx",
       "content_sha256": "d99e1825cfef785351d480d77e3aaa262716ccc8919135a39eff5e8820676b6a",
       "cases": [
         "tests/graph/destinationRendering.test.ts::CommonsDetailPage shows the observed CIO access failure without a retirement claim"
-      ]
-    },
-    {
-      "path": "src/ui/pages/ComparePage.tsx",
-      "content_sha256": "bad7835616f87773fdfdfa188b1ae000265445e3e416d8da33a4e1287cb9798d",
-      "cases": [
-        "tests/graph/destinationRendering.test.ts::ComparePage gives completed framework results a pair-specific accessible region"
       ]
     },
     {
@@ -616,13 +588,6 @@
       ]
     },
     {
-      "path": "scripts/build-fedramp-2026-catalog.mjs",
-      "content_sha256": "49336f082a4469217beeea214ee458aa1401b9ada0a8f984ef557a60cfb916af",
-      "cases": [
-        "tests/fedramp-history.test.mjs::historical permission cannot admit unknown missing IDs, altered text, dropped history or unreviewed response bytes"
-      ]
-    },
-    {
       "path": "scripts/check-commons-health.mjs",
       "content_sha256": "23b8319b7dab5311d59422fcea57db058c45d74f95ff650102f9206213de9eea",
       "cases": [
@@ -676,13 +641,6 @@
       ]
     },
     {
-      "path": "tools/verify-affected.mjs",
-      "content_sha256": "ab362b676c49375e93f49aa70b7e0976427f88b86345f611b7f6fc80143c931f",
-      "cases": [
-        "tests/verify-affected.test.mjs::record search generation includes its structural copy contract in bounded local verification"
-      ]
-    },
-    {
       "path": "tools/wait-for-checks.mjs",
       "content_sha256": "94360f2e1994f0c11ed6e6b8ce5b7dba30069ef177d550e76cfe76e93dc42a2a",
       "cases": [
@@ -726,13 +684,6 @@
       ]
     },
     {
-      "path": "data/fedramp-2026-catalog.json",
-      "content_sha256": "67b23d07885602d85531b2eb7a5f0320b9df611c2b590f8ee2debee3c7e61721",
-      "cases": [
-        "tests/test_sprint_entrypoints.py::test_retained_fedramp_projection_uses_the_same_publisher_edition_and_bytes"
-      ]
-    },
-    {
       "path": "data/curated/fedramp-transition-mappings.json",
       "content_sha256": "08bfb612a502436b499b960d74583f875d4e5d829fd3d1bc356c34fd09d64cab",
       "cases": [
@@ -744,13 +695,6 @@
       "content_sha256": "f4fc308032ee646ee7db8c7c454e481c2081cfd02cc3d96478baaae69cc0bb18",
       "cases": [
         "tests/fedramp-history.test.mjs::exact reviewed v33 bytes retain five historical destinations outside the 447 current publisher identities"
-      ]
-    },
-    {
-      "path": "scripts/lib/compare-artifacts.mjs",
-      "content_sha256": "b2532ad2bb2047f8369f4c4717b854625e5bc32bc7fdd81b53238d4add30ee25",
-      "cases": [
-        "tests/fedramp-history.test.mjs::native graph projection keeps all historical readers but removes them from current Library search"
       ]
     },
     {
@@ -783,13 +727,6 @@
       ]
     },
     {
-      "path": "src/shared/content-comparison.mjs",
-      "content_sha256": "efb48733e7401045dde343e15301bc3d47bd306ae26787258c7283cba2b26bfb",
-      "cases": [
-        "tests/fedramp-history.test.mjs::historical reader sources keep exact prior edition and bytes while active comparison stays current"
-      ]
-    },
-    {
       "path": "src/shared/record-acceptance.mjs",
       "content_sha256": "f5b4f6240eea4e4d0a46c91cf3a1e18278dec7cdac501c4e9ec086c59e092520",
       "cases": [
@@ -811,41 +748,10 @@
       ]
     },
     {
-      "path": "data/artifact-hydration-manifest.json",
-      "content_sha256": "0903cf733c1f6ebb5820ac5671632c99d854ddb7ed231bfc69e30257f53e119f",
-      "cases": [
-        "tests/test_sprint_entrypoints.py::test_reviewed_dod_capture_observations_preserve_native_source_identity_and_unknown_http"
-      ]
-    },
-    {
       "path": "data/curated/dod-zt/source-manifest.json",
       "content_sha256": "839b5205e8a6aef46741a419e2f60fb8cc296b872967bfabb64b02ccea628ff9",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_reviewed_dod_capture_observations_preserve_native_source_identity_and_unknown_http"
-      ]
-    },
-    {
-      "path": "data/source-registry.json",
-      "content_sha256": "ca219744d6b0ab7acc1ed2bddcb1d007d58528ef90272bf9af7c847168cc5032",
-      "cases": [
-        "tests/source-freshness-ownership.test.mjs::reviewed CIO relocation fixes canonical and legacy reader pointers without advancing checks",
-        "tests/refresh-candidate-gate.test.mjs::reviewed 53A identity hydrates through closed candidate validation and finalization without source freshness"
-      ]
-    },
-    {
-      "path": "scripts/build-framework-data.mjs",
-      "content_sha256": "3bae3b8b1f63b908832c94639bf8ad98eb1f7b82a4ed6b22ffd6e1181313f0f7",
-      "cases": [
-        "tests/fedramp-history.test.mjs::native graph projection keeps all historical readers but removes them from current Library search",
-        "tests/template-wave2.test.mjs::admitted v33 monitoring cadence carries applicable classes through the real template projection"
-      ]
-    },
-    {
-      "path": "scripts/hydrate-artifacts.mjs",
-      "content_sha256": "69099b389fb007a4b4b4f2b8a5e4f926015b984f8edba452b1d41988aceb628b",
-      "cases": [
-        "tests/source-unit-selection.test.mjs::artifact hydration delegates retries to the strict client without multiplying requests",
-        "tests/source-unit-selection.test.mjs::all seven reviewed DoD relocations bind exact source, original URL and accepted extraction bytes"
       ]
     },
     {
@@ -863,13 +769,6 @@
       ]
     },
     {
-      "path": "scripts/migrate-source-truth-profiles.mjs",
-      "content_sha256": "86653fa1ecfae71842ea01b43fd44fc746f7427de5cbea0c378507c0c4ef64c2",
-      "cases": [
-        "tests/source-freshness-ownership.test.mjs::reviewed CIO relocation fixes canonical and legacy reader pointers without advancing checks"
-      ]
-    },
-    {
       "path": "scripts/sync-zero-trust-source-registry.mjs",
       "content_sha256": "681d405ad2592aee1d2982adf8ea1160289cbe7db622ed5e13d329490c440ef2",
       "cases": [
@@ -884,31 +783,10 @@
       ]
     },
     {
-      "path": "src/shared/record-presentation.mjs",
-      "content_sha256": "b603b31e9e682a01eb6d3cabf5109c5d82c3b47693d6dea38f46a5ba436f7c15",
-      "cases": [
-        "tests/fedramp-history.test.mjs::native graph projection keeps all historical readers but removes them from current Library search"
-      ]
-    },
-    {
       "path": "src/ui/lib/officialSource.ts",
       "content_sha256": "49ff6e02d895c9f7ca61f6ccbcb6432ef21b3a815fb071b76c2284f77ba9c622",
       "cases": [
         "tests/graph/officialSource.test.ts::historical overlay offers its labelled pinned archive while original bytes stay provenance"
-      ]
-    },
-    {
-      "path": "src/ui/lib/sourceRegister.ts",
-      "content_sha256": "b58ca93cbde593731173f8b7a725ad76129e0c10b10af394cccdc938094dca6c",
-      "cases": [
-        "tests/graph/sourceRegister.test.ts::reference architecture exposes its own historical overlay archival action with exact provenance"
-      ]
-    },
-    {
-      "path": "src/ui/pages/SourcesPage.tsx",
-      "content_sha256": "a511ad9a0028ab99cce670d3158ee5995b67385e487798aad72c70ec97b4ba87",
-      "cases": [
-        "tests/graph/destinationRendering.test.ts::SourcesPage renders a direct archived overlay action under its real parent publication"
       ]
     },
     {
@@ -930,14 +808,6 @@
       "content_sha256": "013aedf81d149bcd95fd7e50ca8f493b047c526c4dbe35bdbaa2fd6e2e352c04",
       "cases": [
         "tests/refresh-alerts.test.mjs::reportRefreshAlerts waits for combined completion before closing FedRAMP recovery"
-      ]
-    },
-    {
-      "path": "tools/run-local-validation.mjs",
-      "content_sha256": "cd11fed2b660f347c8fa855dd9e7650d5ead69983dfe4172f7303849bce151a1",
-      "cases": [
-        "tests/canonical-normalizers.test.mjs::the two exact canonical producers are repeat-stable without changing the checkout",
-        "tests/validation-location.test.mjs::local projection leaves full corpus regeneration explicitly pending while cheap copy contracts still run"
       ]
     },
     {
@@ -970,23 +840,9 @@
     },
     {
       "path": ".github/external-methods.json",
-      "content_sha256": "9a0dcd2dfceb28ee4678f0dfba3b5f69934452fac39d75af7e8a8dad9a4591a9",
+      "content_sha256": "6e7d25ec73f8f8088c21c71428754b52360c43d93c4a56cf86c55f6c25fc2b93",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_integration_methods_bind_the_actual_artifact_and_native_route_checks"
-      ]
-    },
-    {
-      "path": "src/ui/lib/compareExport.ts",
-      "content_sha256": "e96bbc729def698ad62d4124d9c40cf809cb10ace3a675de6d60b0e98dba2379",
-      "cases": [
-        "tests/graph/compareExport.test.ts::actual historical overlay keeps publisher provenance in every official export field"
-      ]
-    },
-    {
-      "path": "src/ui/pages/BaselineComparison.tsx",
-      "content_sha256": "465d180fabe8d5936d0dbd5bd4732a06f7e5bd6f2e932e0222d335ac9e655fd1",
-      "cases": [
-        "tests/graph/destinationRendering.test.ts::baseline evidence and Atlas evidence label the real overlay archive without claiming an official download"
       ]
     },
     {
@@ -994,6 +850,345 @@
       "content_sha256": "6012273cb21aa8168e4f11970ea471e5b5b6c02ea2389622cef0d5a4b2501df8",
       "cases": [
         "tests/graph/destinationRendering.test.ts::baseline evidence and Atlas evidence label the real overlay archive without claiming an official download"
+      ]
+    },
+    {
+      "path": "data/artifact-hydration-manifest.json",
+      "content_sha256": "4495c046dc9b2c7ed59ba87215acba9b4b2504b51b6439cc69c18b6958fe024c",
+      "cases": [
+        "tests/source-freshness-ownership.test.mjs::retained hydration evidence uses the accepted receipt without fabricating a new download or erasing prior attempts"
+      ]
+    },
+    {
+      "path": "data/cmmc-practices.json",
+      "content_sha256": "75fbcd0d344859159c8c6cb17dc4dbf63a25bf2389e472d0d18abbca7135ebd8",
+      "cases": [
+        "tests/graph/destinationRendering.test.ts::CMMC uses all 24 assigned 2021 selections, the 15 FAR clauses and exactly 110 Rev. 2 requirements"
+      ]
+    },
+    {
+      "path": "data/compliance-workflows.json",
+      "content_sha256": "d61b5af6774a24c524858dde87ee91955de77d514a1aeda8846fb003dbc77f6e",
+      "cases": [
+        "tests/artifact-nexus-registry.test.mjs::DCSA current workflows use DAAG access while DAAPM and 2020 forms remain historical"
+      ]
+    },
+    {
+      "path": "data/csf-subcategories.json",
+      "content_sha256": "3012d77fc8ff91ddbd4d5af4f10d82ad46b43fa8b43d1d1332ab98a991584068",
+      "cases": [
+        "tests/source-freshness-ownership.test.mjs::all admitted OSCAL catalogs and baseline profiles retain their own exact native input tuple"
+      ]
+    },
+    {
+      "path": "data/cui-policy.json",
+      "content_sha256": "06a2c2aabc9cd041a6c6afc12b4668bbff8af78caa0165fbc8454fca64de8074",
+      "cases": [
+        "tests/graph/destinationRendering.test.ts::all 126 NARA categories retain every authority and marking through the reader projection"
+      ]
+    },
+    {
+      "path": "data/curated/cmmc-selected-requirements.json",
+      "content_sha256": "605f0b7cbfc453af4d043b00b2991a310858678b20162f5f491baee021cf25e7",
+      "cases": [
+        "tests/graph/destinationRendering.test.ts::CMMC uses all 24 assigned 2021 selections, the 15 FAR clauses and exactly 110 Rev. 2 requirements"
+      ]
+    },
+    {
+      "path": "data/curated/fips-200-requirements.json",
+      "content_sha256": "c943152656aa64dfe797bd963c5d923c58e35bf606a40da5f9acef3584d69177",
+      "cases": [
+        "tests/graph/destinationRendering.test.ts::FIPS 200 retains every complete publisher obligation without asserting a family crosswalk"
+      ]
+    },
+    {
+      "path": "data/curated/nist-final-publications.json",
+      "content_sha256": "992d17da28dcd0b9e6dd9ba87f0789a204daaf4c1ca1d6b80369dbff506747df",
+      "cases": [
+        "tests/graph/destinationRendering.test.ts::all 200 NIST requirements retain final clauses, stated assessment methods and separate adversary context"
+      ]
+    },
+    {
+      "path": "data/curated/taxonomy-terms.json",
+      "content_sha256": "29668af556d56f302a2f1858bf034f4f3e50eca7d51ae73d08150fa8f0f05302",
+      "cases": [
+        "tests/record-taxonomy.test.mjs::CUI publisher attribution belongs to NARA rather than NIST"
+      ]
+    },
+    {
+      "path": "data/fedramp-2026-catalog.json",
+      "content_sha256": "25d6a12d8272911fd606d2f9747440a55aed9cc2cafbbf0ba1ba7efbc46db2ba",
+      "cases": [
+        "tests/graph/destinationRendering.test.ts::v33 native readers retain class force, annual flags, guidance, parameters and historical routes"
+      ]
+    },
+    {
+      "path": "data/fips-200.json",
+      "content_sha256": "94777e77792ab173aaf6cf1460053fbf12c79643b55a7f102be5a91077b41985",
+      "cases": [
+        "tests/graph/destinationRendering.test.ts::FIPS 200 retains every complete publisher obligation without asserting a family crosswalk"
+      ]
+    },
+    {
+      "path": "data/nara-cui-registry-manifest.json",
+      "content_sha256": "0f272c7f2b6826a4216570f87eff4d8f94eed14e8e73a1cc6ad5a4ddd1883180",
+      "cases": [
+        "tests/graph/destinationRendering.test.ts::all 126 NARA categories retain every authority and marking through the reader projection"
+      ]
+    },
+    {
+      "path": "data/official-artifact-registry.json",
+      "content_sha256": "0218a15b84e7658b1b06951d4b25a7ea5740c639a424727661172996862a9c2a",
+      "cases": [
+        "tests/artifact-nexus-registry.test.mjs::DCSA current workflows use DAAG access while DAAPM and 2020 forms remain historical"
+      ]
+    },
+    {
+      "path": "data/requirements-800-171.json",
+      "content_sha256": "56cdb725a1e39c56fa19f54a6f05f022630d79ca6d4ceaaddb57d2b6a694ade4",
+      "cases": [
+        "tests/graph/destinationRendering.test.ts::all 200 NIST requirements retain final clauses, stated assessment methods and separate adversary context"
+      ]
+    },
+    {
+      "path": "data/requirements-800-172.json",
+      "content_sha256": "92e3f277ace6cb047e76755ffb499265fc828b41abaff63c34d483eaa559ef4b",
+      "cases": [
+        "tests/graph/destinationRendering.test.ts::all 200 NIST requirements retain final clauses, stated assessment methods and separate adversary context"
+      ]
+    },
+    {
+      "path": "data/source-coverage-manifest.json",
+      "content_sha256": "e884a994d7bbba82a993ab8740968478fec0595d680986d09581012a63ecd4ba",
+      "cases": [
+        "tests/completeness-gate.test.mjs::tracked coverage totals reconcile to the current accepted source registry"
+      ]
+    },
+    {
+      "path": "data/source-registry.json",
+      "content_sha256": "b1f619e0b4466fee888eb493c0381db014cd1b2bc2487593e7c8561be4b0b319",
+      "cases": [
+        "tests/source-freshness-ownership.test.mjs::all admitted OSCAL catalogs and baseline profiles retain their own exact native input tuple",
+        "tests/source-freshness-ownership.test.mjs::accepted catalog wire receipts repair held artifact drift without advancing checks or regulation section counts"
+      ]
+    },
+    {
+      "path": "data/template-registry.json",
+      "content_sha256": "70730ad4741372c70f5b595f03d6afe6498c4a28002c6451c0b578f9773b6427",
+      "cases": [
+        "tests/artifact-nexus-registry.test.mjs::DCSA current workflows use DAAG access while DAAPM and 2020 forms remain historical"
+      ]
+    },
+    {
+      "path": "scripts/build-fedramp-2026-catalog.mjs",
+      "content_sha256": "ac6a6d2ff70edfb2a36fd13c9ea999d6466244626b142ba902c49cd237de9f96",
+      "cases": [
+        "tests/graph/destinationRendering.test.ts::v33 native readers retain class force, annual flags, guidance, parameters and historical routes"
+      ]
+    },
+    {
+      "path": "scripts/build-framework-data.mjs",
+      "content_sha256": "5addf4aab145873176d787c4c78836a1f201af80879ad13839c2eaa2619c4e8b",
+      "cases": [
+        "tests/graph/destinationRendering.test.ts::all 200 NIST requirements retain final clauses, stated assessment methods and separate adversary context",
+        "tests/graph/destinationRendering.test.ts::CMMC uses all 24 assigned 2021 selections, the 15 FAR clauses and exactly 110 Rev. 2 requirements",
+        "tests/graph/destinationRendering.test.ts::v33 native readers retain class force, annual flags, guidance, parameters and historical routes"
+      ]
+    },
+    {
+      "path": "scripts/fetch-framework-catalogs.mjs",
+      "content_sha256": "a7e5e76697a3e877ea6be477dae1b5ccb053205e4416438b80d58dbe30af29e7",
+      "cases": [
+        "tests/publisher-inventory-integration.test.mjs::framework integration catches a publisher root control lost by the existing projection"
+      ]
+    },
+    {
+      "path": "scripts/fetch-nara-cui-registry.mjs",
+      "content_sha256": "01ca5121473b1697bd94e72a1c66d9b4dfc85e74218d1418ed913e199eeaddc7",
+      "cases": [
+        "tests/reference-dispositions.test.mjs::NARA authority extraction follows table structure, publisher paths and conditional markings"
+      ]
+    },
+    {
+      "path": "scripts/hydrate-artifacts.mjs",
+      "content_sha256": "83de512f1de4e0ec3b3bb2d5687c012727d450df5ce6ae35fc2f0f7f862d7a37",
+      "cases": [
+        "tests/source-unit-selection.test.mjs::OSCAL hydration follows the admitted source identity and refuses older pinned or changed bytes before writes",
+        "tests/source-unit-selection.test.mjs::FedRAMP hydration cannot replace accepted artifact bytes while the catalog retains another edition"
+      ]
+    },
+    {
+      "path": "scripts/lib/catalog-refresh-profiles.mjs",
+      "content_sha256": "91539f638c5981f85682067dc4148eb3ea04925553807eb52b4c276f5b65c93a",
+      "cases": [
+        "tests/source-freshness-ownership.test.mjs::all admitted OSCAL catalogs and baseline profiles retain their own exact native input tuple"
+      ]
+    },
+    {
+      "path": "scripts/lib/compare-artifacts.mjs",
+      "content_sha256": "96bee5a0bfd53d0f5bbdf6f4068c17dcd835646a56e73989485e13886c2efb71",
+      "cases": [
+        "tests/compare-artifacts.test.mjs::withdrawn endpoints never become current mapping evidence while their reader inventory remains available"
+      ]
+    },
+    {
+      "path": "scripts/lib/publisher-inventory.mjs",
+      "content_sha256": "f819c0b4f318cfa4ff4d341b68d9a47be903bb6e5eee1adecec35701b09c066c",
+      "cases": [
+        "tests/publisher-inventory.test.mjs::same-count public projections retain complete FIPS, assigned CMMC and NARA authority meaning"
+      ]
+    },
+    {
+      "path": "scripts/lib/refresh-candidate-gate.mjs",
+      "content_sha256": "481a3a12d3bdc14ced5bfcb21f87777d12b4294f0393994a9f3bacb2db85ba52",
+      "cases": [
+        "tests/refresh-candidate-gate.test.mjs::real source transactions retain damaged same-count meaning, preserve a healthy source and accept a corrected retry"
+      ]
+    },
+    {
+      "path": "scripts/migrate-source-truth-profiles.mjs",
+      "content_sha256": "fc9fecc372e3a42a9b073296db05d5131a3e5e058a98276ddd6ff8cfcb6deeb8",
+      "cases": [
+        "tests/source-freshness-ownership.test.mjs::all admitted OSCAL catalogs and baseline profiles retain their own exact native input tuple",
+        "tests/source-freshness-ownership.test.mjs::retained hydration evidence uses the accepted receipt without fabricating a new download or erasing prior attempts",
+        "tests/source-freshness-ownership.test.mjs::accepted catalog wire receipts repair held artifact drift without advancing checks or regulation section counts"
+      ]
+    },
+    {
+      "path": "src/shared/content-comparison.mjs",
+      "content_sha256": "05128c7a3b3ff8187786035e2bd83b54174d98f97d685b560be5bf20fd35f7d5",
+      "cases": [
+        "tests/graph/compareInventory.test.ts::withdrawn rows stay reachable but cannot count as current mappings or mapping gaps"
+      ]
+    },
+    {
+      "path": "src/shared/record-presentation.mjs",
+      "content_sha256": "56e374203a209d38a36585d315bfa1310060c1198c01029f73a7a2e737eef309",
+      "cases": [
+        "tests/graph/destinationRendering.test.ts::all 200 NIST requirements retain final clauses, stated assessment methods and separate adversary context",
+        "tests/graph/destinationRendering.test.ts::v33 native readers retain class force, annual flags, guidance, parameters and historical routes"
+      ]
+    },
+    {
+      "path": "src/shared/record-taxonomy.mjs",
+      "content_sha256": "1c54669bd2d8c45dc93c537fb0eb7e9c0253f98d50bf8e2080cdb10c9950f314",
+      "cases": [
+        "tests/record-taxonomy.test.mjs::CUI publisher attribution belongs to NARA rather than NIST"
+      ]
+    },
+    {
+      "path": "src/ui/components/RecordPublishedText.tsx",
+      "content_sha256": "dbb090ecfe549f8530c32b44c45a633451b94ab55a3f2cd80c102f087b0a5c16",
+      "cases": [
+        "tests/graph/destinationRendering.test.ts::all 200 NIST requirements retain final clauses, stated assessment methods and separate adversary context",
+        "tests/graph/destinationRendering.test.ts::all 126 NARA categories retain every authority and marking through the reader projection",
+        "tests/graph/destinationRendering.test.ts::v33 native readers retain class force, annual flags, guidance, parameters and historical routes"
+      ]
+    },
+    {
+      "path": "src/ui/lib/compareExport.ts",
+      "content_sha256": "7fa4360f0440f39cfdafcf411a0fdfd96e9df50790f050d2e8b4a02f8068a4d8",
+      "cases": [
+        "tests/graph/compareInventory.test.ts::withdrawn rows stay reachable but cannot count as current mappings or mapping gaps"
+      ]
+    },
+    {
+      "path": "src/ui/lib/compareInventory.ts",
+      "content_sha256": "53d65294e30def9f59693503bfcdcc07530a47f61df410cecc2234533f49fe48",
+      "cases": [
+        "tests/graph/compareInventory.test.ts::withdrawn rows stay reachable but cannot count as current mappings or mapping gaps"
+      ]
+    },
+    {
+      "path": "src/ui/lib/sourceRegister.ts",
+      "content_sha256": "da64abac253cc18b7dc3490358c97429128f49fed7f479d94c472174e4d17d7d",
+      "cases": [
+        "tests/graph/destinationRendering.test.ts::DoD AI opens the current reference toolkit while retaining the original issuer citation"
+      ]
+    },
+    {
+      "path": "src/ui/lib/viewState.ts",
+      "content_sha256": "a2b6d2372b159edbc2862345ea8e6e8404706bc6ee371cc55ccbb83933707a8c",
+      "cases": [
+        "tests/graph/routeIdentity.test.ts::withdrawn comparison scope survives normalization and native route round trips"
+      ]
+    },
+    {
+      "path": "src/ui/pages/BaselineComparison.tsx",
+      "content_sha256": "26666dc882d60eb8433671750ab29be3b278fcc80903d4f1a679b21646219784",
+      "cases": [
+        "tests/graph/destinationRendering.test.ts::baseline evidence and Atlas evidence label the real overlay archive without claiming an official download"
+      ]
+    },
+    {
+      "path": "src/ui/pages/ComparePage.tsx",
+      "content_sha256": "c619ceb60ce42b415553c34f5f5afc1da4accd0c6c3358e3415ff00cd043e16f",
+      "cases": [
+        "tests/graph/destinationRendering.test.ts::ComparePage renders supported default-pair controls without reporting false zeros while data loads"
+      ]
+    },
+    {
+      "path": "src/ui/pages/ContentComparison.tsx",
+      "content_sha256": "68119ba871c17c29a60037dfa9f7ce370b6969d9ef910cd6eb36d0ad815864f0",
+      "cases": [
+        "tests/graph/destinationRendering.test.ts::ContentComparison preserves withdrawn identities and exposes their distinct result scope"
+      ]
+    },
+    {
+      "path": "src/ui/pages/SourcesPage.tsx",
+      "content_sha256": "e20073c82aac3844567ac880ea587088f9f6cabf210e3a47751b72774ad9c11a",
+      "cases": [
+        "tests/graph/destinationRendering.test.ts::DoD AI opens the current reference toolkit while retaining the original issuer citation"
+      ]
+    },
+    {
+      "path": "tools/classify-change-scope.mjs",
+      "content_sha256": "faa9b14fe41d69f6ab9ab4750ad4149c8f6e5c6669c76545e5017d85a6bab3c1",
+      "cases": [
+        "tests/change-scope.test.mjs::refresh reporter-only edits run the existing recovery and quarantine unit coverage"
+      ]
+    },
+    {
+      "path": "tools/importers/cui-inventory.mjs",
+      "content_sha256": "5d588f3684e7dfbe80cb4dd71d2f576dfb0cf68031ff9a53039b86b451e1027b",
+      "cases": [
+        "tests/reference-compact.test.mjs::CUI identity proof comes from native registry links and regulation definitions, not normalized counts"
+      ]
+    },
+    {
+      "path": "tools/importers/framework-adapters.mjs",
+      "content_sha256": "0fa1efc309ccc4b335321cb06cd0d2985c3ec84a21724454127a77815282cee2",
+      "cases": [
+        "tests/graph/destinationRendering.test.ts::CMMC uses all 24 assigned 2021 selections, the 15 FAR clauses and exactly 110 Rev. 2 requirements",
+        "tests/graph/destinationRendering.test.ts::FIPS 200 retains every complete publisher obligation without asserting a family crosswalk"
+      ]
+    },
+    {
+      "path": "tools/normalizers/nist-publication-reconciliation.mjs",
+      "content_sha256": "b43e9d62d40cf56877b9fcc5eb3822f740515f14fe32ed83458b2002270ac781",
+      "cases": [
+        "tests/oscal-normalize.test.mjs::all 200 final NIST requirements reconcile reviewed electronic differences without losing provenance"
+      ]
+    },
+    {
+      "path": "tools/normalizers/oscal-normalize.mjs",
+      "content_sha256": "757e0c032c553769eba3b50c0d7db320b4d5b2bd968a531982cc9fa385a2ddb3",
+      "cases": [
+        "tests/oscal-normalize.test.mjs::all 200 final NIST requirements reconcile reviewed electronic differences without losing provenance"
+      ]
+    },
+    {
+      "path": "tools/run-local-validation.mjs",
+      "content_sha256": "22706e380fb0d307e44b49e5b1d332512ed2c3deb71edac345f771a2100a212f",
+      "cases": [
+        "tests/canonical-normalizers.test.mjs::the two exact canonical producers are repeat-stable without changing the checkout"
+      ]
+    },
+    {
+      "path": "tools/verify-affected.mjs",
+      "content_sha256": "f7b1a0cc00778cf84f868cb5cdea17db9d4442d7a3a1ada5b8232b72c9384daa",
+      "cases": [
+        "tests/verify-affected.test.mjs::publisher meaning and registry changes select native semantics, transaction isolation and actual reader components"
       ]
     }
   ],
@@ -1219,28 +1414,6 @@
       }
     },
     {
-      "path": "scripts/build-fedramp-2026-catalog.mjs",
-      "content_sha256": "49336f082a4469217beeea214ee458aa1401b9ada0a8f984ef557a60cfb916af",
-      "comparison": {
-        "direct_read": {
-          "status": "ok",
-          "summary": "Read exact existing source contracts and official immutable publisher artifacts; preserved accepted snapshots and scoped unavailable-source holds."
-        },
-        "direct_call": {
-          "status": "ok",
-          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
-        },
-        "ui": {
-          "status": "not_run",
-          "summary": "Source and receipt fixtures exercise the existing ingestion mechanism; no new UI or source admission is claimed."
-        }
-      },
-      "choice": {
-        "method": "direct_read",
-        "reason": "Reuse exact publisher records, the existing historical lifecycle, deterministic projection and transaction-local receipts; no source permissions or generic count guards changed."
-      }
-    },
-    {
       "path": "scripts/check-commons-health.mjs",
       "content_sha256": "23b8319b7dab5311d59422fcea57db058c45d74f95ff650102f9206213de9eea",
       "comparison": {
@@ -1461,28 +1634,6 @@
       }
     },
     {
-      "path": "tools/verify-affected.mjs",
-      "content_sha256": "ab362b676c49375e93f49aa70b7e0976427f88b86345f611b7f6fc80143c931f",
-      "comparison": {
-        "direct_read": {
-          "status": "ok",
-          "summary": "Read exact existing source contracts and official immutable publisher artifacts; preserved accepted snapshots and scoped unavailable-source holds."
-        },
-        "direct_call": {
-          "status": "ok",
-          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
-        },
-        "ui": {
-          "status": "not_run",
-          "summary": "Source and receipt fixtures exercise the existing ingestion mechanism; no new UI or source admission is claimed."
-        }
-      },
-      "choice": {
-        "method": "direct_read",
-        "reason": "Reuse exact publisher records, the existing historical lifecycle, deterministic projection and transaction-local receipts; no source permissions or generic count guards changed."
-      }
-    },
-    {
       "path": "tools/wait-for-checks.mjs",
       "content_sha256": "94360f2e1994f0c11ed6e6b8ce5b7dba30069ef177d550e76cfe76e93dc42a2a",
       "comparison": {
@@ -1615,28 +1766,6 @@
       }
     },
     {
-      "path": "data/fedramp-2026-catalog.json",
-      "content_sha256": "67b23d07885602d85531b2eb7a5f0320b9df611c2b590f8ee2debee3c7e61721",
-      "comparison": {
-        "direct_read": {
-          "status": "ok",
-          "summary": "Reviewed the actual existing producer, route or validator and verified its task-scoped source inputs."
-        },
-        "direct_call": {
-          "status": "ok",
-          "summary": "Focused installed local regression cases executed. Source admission itself remains held until the normal post-merge transaction."
-        },
-        "ui": {
-          "status": "not_run",
-          "summary": "This change uses local source and validator fixtures; no new external interface or source-refresh admission is claimed."
-        }
-      },
-      "choice": {
-        "method": "direct_read",
-        "reason": "Reuse the existing authoritative data, native navigation and validation mechanism. No new feed, service, permission or pipeline."
-      }
-    },
-    {
       "path": "data/curated/fedramp-transition-mappings.json",
       "content_sha256": "08bfb612a502436b499b960d74583f875d4e5d829fd3d1bc356c34fd09d64cab",
       "comparison": {
@@ -1661,28 +1790,6 @@
     {
       "path": "scripts/build-catalog-source-inventory.mjs",
       "content_sha256": "f4fc308032ee646ee7db8c7c454e481c2081cfd02cc3d96478baaae69cc0bb18",
-      "comparison": {
-        "direct_read": {
-          "status": "ok",
-          "summary": "Read exact existing source contracts and official immutable publisher artifacts; preserved accepted snapshots and scoped unavailable-source holds."
-        },
-        "direct_call": {
-          "status": "ok",
-          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
-        },
-        "ui": {
-          "status": "not_run",
-          "summary": "Source and receipt fixtures exercise the existing ingestion mechanism; no new UI or source admission is claimed."
-        }
-      },
-      "choice": {
-        "method": "direct_read",
-        "reason": "Reuse exact publisher records, the existing historical lifecycle, deterministic projection and transaction-local receipts; no source permissions or generic count guards changed."
-      }
-    },
-    {
-      "path": "scripts/lib/compare-artifacts.mjs",
-      "content_sha256": "b2532ad2bb2047f8369f4c4717b854625e5bc32bc7fdd81b53238d4add30ee25",
       "comparison": {
         "direct_read": {
           "status": "ok",
@@ -1791,28 +1898,6 @@
       }
     },
     {
-      "path": "src/shared/content-comparison.mjs",
-      "content_sha256": "efb48733e7401045dde343e15301bc3d47bd306ae26787258c7283cba2b26bfb",
-      "comparison": {
-        "direct_read": {
-          "status": "ok",
-          "summary": "Read exact existing source contracts and official immutable publisher artifacts; preserved accepted snapshots and scoped unavailable-source holds."
-        },
-        "direct_call": {
-          "status": "ok",
-          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
-        },
-        "ui": {
-          "status": "ok",
-          "summary": "Actual native graph/runtime projection and real ObjectDetailPage/CatalogDetailPage renders passed: five historical titles, exact old text/URLs and current browse exclusion. No full generated site or SPA Back browser run is claimed."
-        }
-      },
-      "choice": {
-        "method": "direct_read",
-        "reason": "Reuse exact publisher records, the existing historical lifecycle, deterministic projection and transaction-local receipts; no source permissions or generic count guards changed."
-      }
-    },
-    {
       "path": "src/shared/record-acceptance.mjs",
       "content_sha256": "f5b4f6240eea4e4d0a46c91cf3a1e18278dec7cdac501c4e9ec086c59e092520",
       "comparison": {
@@ -1857,96 +1942,8 @@
       }
     },
     {
-      "path": "data/artifact-hydration-manifest.json",
-      "content_sha256": "0903cf733c1f6ebb5820ac5671632c99d854ddb7ed231bfc69e30257f53e119f",
-      "comparison": {
-        "direct_read": {
-          "status": "ok",
-          "summary": "Read the exact current source, retained publisher inputs and explicit recovery evidence. Reuse the existing source transaction and native UI paths; no new acquisition pipeline or permissions."
-        },
-        "direct_call": {
-          "status": "ok",
-          "summary": "Focused local current-state source, receipt, canonical producer, model, lint and semantic checks passed. Exact v33 full native generation and final candidate verification passed; one synthetic Git fixture remains limited by laptop hooks."
-        },
-        "ui": {
-          "status": "not_run",
-          "summary": "HORN verified source disclosure first-click and keyboard behavior in the existing1188 artifact with candidate root CSS. New archival action has real-component SSR proof; exact full candidate browser/WebKit coverage remains pending required or scheduled checks."
-        }
-      },
-      "choice": {
-        "method": "direct_read",
-        "reason": "Use actual admitted source identities and exact evidence through existing producer, resolver and transaction contracts; preserve independent source holds and original evidence dates."
-      }
-    },
-    {
       "path": "data/curated/dod-zt/source-manifest.json",
       "content_sha256": "839b5205e8a6aef46741a419e2f60fb8cc296b872967bfabb64b02ccea628ff9",
-      "comparison": {
-        "direct_read": {
-          "status": "ok",
-          "summary": "Read the exact current source, retained publisher inputs and explicit recovery evidence. Reuse the existing source transaction and native UI paths; no new acquisition pipeline or permissions."
-        },
-        "direct_call": {
-          "status": "ok",
-          "summary": "Focused local current-state source, receipt, canonical producer, model, lint and semantic checks passed. Exact v33 full native generation and final candidate verification passed; one synthetic Git fixture remains limited by laptop hooks."
-        },
-        "ui": {
-          "status": "not_run",
-          "summary": "HORN verified source disclosure first-click and keyboard behavior in the existing1188 artifact with candidate root CSS. New archival action has real-component SSR proof; exact full candidate browser/WebKit coverage remains pending required or scheduled checks."
-        }
-      },
-      "choice": {
-        "method": "direct_read",
-        "reason": "Use actual admitted source identities and exact evidence through existing producer, resolver and transaction contracts; preserve independent source holds and original evidence dates."
-      }
-    },
-    {
-      "path": "data/source-registry.json",
-      "content_sha256": "ca219744d6b0ab7acc1ed2bddcb1d007d58528ef90272bf9af7c847168cc5032",
-      "comparison": {
-        "direct_read": {
-          "status": "ok",
-          "summary": "Read the exact current source, retained publisher inputs and explicit recovery evidence. Reuse the existing source transaction and native UI paths; no new acquisition pipeline or permissions."
-        },
-        "direct_call": {
-          "status": "ok",
-          "summary": "Focused local current-state source, receipt, canonical producer, model, lint and semantic checks passed. Exact v33 full native generation and final candidate verification passed; one synthetic Git fixture remains limited by laptop hooks."
-        },
-        "ui": {
-          "status": "not_run",
-          "summary": "HORN verified source disclosure first-click and keyboard behavior in the existing1188 artifact with candidate root CSS. New archival action has real-component SSR proof; exact full candidate browser/WebKit coverage remains pending required or scheduled checks."
-        }
-      },
-      "choice": {
-        "method": "direct_read",
-        "reason": "Use actual admitted source identities and exact evidence through existing producer, resolver and transaction contracts; preserve independent source holds and original evidence dates."
-      }
-    },
-    {
-      "path": "scripts/build-framework-data.mjs",
-      "content_sha256": "3bae3b8b1f63b908832c94639bf8ad98eb1f7b82a4ed6b22ffd6e1181313f0f7",
-      "comparison": {
-        "direct_read": {
-          "status": "ok",
-          "summary": "Read the exact current source, retained publisher inputs and explicit recovery evidence. Reuse the existing source transaction and native UI paths; no new acquisition pipeline or permissions."
-        },
-        "direct_call": {
-          "status": "ok",
-          "summary": "Focused local current-state source, receipt, canonical producer, model, lint and semantic checks passed. Exact v33 full native generation and final candidate verification passed; one synthetic Git fixture remains limited by laptop hooks."
-        },
-        "ui": {
-          "status": "not_run",
-          "summary": "HORN verified source disclosure first-click and keyboard behavior in the existing1188 artifact with candidate root CSS. New archival action has real-component SSR proof; exact full candidate browser/WebKit coverage remains pending required or scheduled checks."
-        }
-      },
-      "choice": {
-        "method": "direct_read",
-        "reason": "Use actual admitted source identities and exact evidence through existing producer, resolver and transaction contracts; preserve independent source holds and original evidence dates."
-      }
-    },
-    {
-      "path": "scripts/hydrate-artifacts.mjs",
-      "content_sha256": "69099b389fb007a4b4b4f2b8a5e4f926015b984f8edba452b1d41988aceb628b",
       "comparison": {
         "direct_read": {
           "status": "ok",
@@ -1991,28 +1988,6 @@
     {
       "path": "scripts/lib/source-url-policy.mjs",
       "content_sha256": "c7616fa606575c41fc17289651ef29b7ecb16b384cf75a7d72fc22915c0c1fd5",
-      "comparison": {
-        "direct_read": {
-          "status": "ok",
-          "summary": "Read the exact current source, retained publisher inputs and explicit recovery evidence. Reuse the existing source transaction and native UI paths; no new acquisition pipeline or permissions."
-        },
-        "direct_call": {
-          "status": "ok",
-          "summary": "Focused local current-state source, receipt, canonical producer, model, lint and semantic checks passed. Exact v33 full native generation and final candidate verification passed; one synthetic Git fixture remains limited by laptop hooks."
-        },
-        "ui": {
-          "status": "not_run",
-          "summary": "HORN verified source disclosure first-click and keyboard behavior in the existing1188 artifact with candidate root CSS. New archival action has real-component SSR proof; exact full candidate browser/WebKit coverage remains pending required or scheduled checks."
-        }
-      },
-      "choice": {
-        "method": "direct_read",
-        "reason": "Use actual admitted source identities and exact evidence through existing producer, resolver and transaction contracts; preserve independent source holds and original evidence dates."
-      }
-    },
-    {
-      "path": "scripts/migrate-source-truth-profiles.mjs",
-      "content_sha256": "86653fa1ecfae71842ea01b43fd44fc746f7427de5cbea0c378507c0c4ef64c2",
       "comparison": {
         "direct_read": {
           "status": "ok",
@@ -2099,72 +2074,6 @@
       }
     },
     {
-      "path": "tools/run-local-validation.mjs",
-      "content_sha256": "cd11fed2b660f347c8fa855dd9e7650d5ead69983dfe4172f7303849bce151a1",
-      "comparison": {
-        "direct_read": {
-          "status": "ok",
-          "summary": "Read the exact current source, retained publisher inputs and explicit recovery evidence. Reuse the existing source transaction and native UI paths; no new acquisition pipeline or permissions."
-        },
-        "direct_call": {
-          "status": "ok",
-          "summary": "Focused local current-state source, receipt, canonical producer, model, lint and semantic checks passed. Exact v33 full native generation and final candidate verification passed; one synthetic Git fixture remains limited by laptop hooks."
-        },
-        "ui": {
-          "status": "not_run",
-          "summary": "HORN verified source disclosure first-click and keyboard behavior in the existing1188 artifact with candidate root CSS. New archival action has real-component SSR proof; exact full candidate browser/WebKit coverage remains pending required or scheduled checks."
-        }
-      },
-      "choice": {
-        "method": "direct_read",
-        "reason": "Use actual admitted source identities and exact evidence through existing producer, resolver and transaction contracts; preserve independent source holds and original evidence dates."
-      }
-    },
-    {
-      "path": "src/ui/lib/compareExport.ts",
-      "content_sha256": "e96bbc729def698ad62d4124d9c40cf809cb10ace3a675de6d60b0e98dba2379",
-      "comparison": {
-        "direct_read": {
-          "status": "ok",
-          "summary": "Read all shared resolver consumers; preserve publisher provenance in official export fields and label archival access separately in readers."
-        },
-        "direct_call": {
-          "status": "ok",
-          "summary": "Local actual-registry overlay export5 tests and exact-parser component rendering39 tests passed; scoped lint and semantic diagnostics passed."
-        },
-        "ui": {
-          "status": "not_run",
-          "summary": "Actual components rendered locally with the admitted source projection; exact full candidate browser remains subject to required or scheduled coverage."
-        }
-      },
-      "choice": {
-        "method": "direct_read",
-        "reason": "Correct the existing export helper and two existing labels; no new export design, source artifact, ingestion or authority."
-      }
-    },
-    {
-      "path": "src/ui/pages/BaselineComparison.tsx",
-      "content_sha256": "465d180fabe8d5936d0dbd5bd4732a06f7e5bd6f2e932e0222d335ac9e655fd1",
-      "comparison": {
-        "direct_read": {
-          "status": "ok",
-          "summary": "Read all shared resolver consumers; preserve publisher provenance in official export fields and label archival access separately in readers."
-        },
-        "direct_call": {
-          "status": "ok",
-          "summary": "Local actual-registry overlay export5 tests and exact-parser component rendering39 tests passed; scoped lint and semantic diagnostics passed."
-        },
-        "ui": {
-          "status": "not_run",
-          "summary": "Actual components rendered locally with the admitted source projection; exact full candidate browser remains subject to required or scheduled coverage."
-        }
-      },
-      "choice": {
-        "method": "direct_read",
-        "reason": "Correct the existing export helper and two existing labels; no new export design, source artifact, ingestion or authority."
-      }
-    },
-    {
       "path": "src/ui/components/atlas-territory/RecordPanels.tsx",
       "content_sha256": "6012273cb21aa8168e4f11970ea471e5b5b6c02ea2389622cef0d5a4b2501df8",
       "comparison": {
@@ -2184,6 +2093,1040 @@
       "choice": {
         "method": "direct_read",
         "reason": "Correct the existing export helper and two existing labels; no new export design, source artifact, ingestion or authority."
+      }
+    },
+    {
+      "path": "data/artifact-hydration-manifest.json",
+      "content_sha256": "4495c046dc9b2c7ed59ba87215acba9b4b2504b51b6439cc69c18b6958fe024c",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "data/cmmc-practices.json",
+      "content_sha256": "75fbcd0d344859159c8c6cb17dc4dbf63a25bf2389e472d0d18abbca7135ebd8",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "data/compliance-workflows.json",
+      "content_sha256": "d61b5af6774a24c524858dde87ee91955de77d514a1aeda8846fb003dbc77f6e",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "data/csf-subcategories.json",
+      "content_sha256": "3012d77fc8ff91ddbd4d5af4f10d82ad46b43fa8b43d1d1332ab98a991584068",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "data/cui-policy.json",
+      "content_sha256": "06a2c2aabc9cd041a6c6afc12b4668bbff8af78caa0165fbc8454fca64de8074",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "data/curated/cmmc-selected-requirements.json",
+      "content_sha256": "605f0b7cbfc453af4d043b00b2991a310858678b20162f5f491baee021cf25e7",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "data/curated/fips-200-requirements.json",
+      "content_sha256": "c943152656aa64dfe797bd963c5d923c58e35bf606a40da5f9acef3584d69177",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "data/curated/nist-final-publications.json",
+      "content_sha256": "992d17da28dcd0b9e6dd9ba87f0789a204daaf4c1ca1d6b80369dbff506747df",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "data/curated/taxonomy-terms.json",
+      "content_sha256": "29668af556d56f302a2f1858bf034f4f3e50eca7d51ae73d08150fa8f0f05302",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "data/fedramp-2026-catalog.json",
+      "content_sha256": "25d6a12d8272911fd606d2f9747440a55aed9cc2cafbbf0ba1ba7efbc46db2ba",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "data/fips-200.json",
+      "content_sha256": "94777e77792ab173aaf6cf1460053fbf12c79643b55a7f102be5a91077b41985",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "data/nara-cui-registry-manifest.json",
+      "content_sha256": "0f272c7f2b6826a4216570f87eff4d8f94eed14e8e73a1cc6ad5a4ddd1883180",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "data/official-artifact-registry.json",
+      "content_sha256": "0218a15b84e7658b1b06951d4b25a7ea5740c639a424727661172996862a9c2a",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "data/requirements-800-171.json",
+      "content_sha256": "56cdb725a1e39c56fa19f54a6f05f022630d79ca6d4ceaaddb57d2b6a694ade4",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "data/requirements-800-172.json",
+      "content_sha256": "92e3f277ace6cb047e76755ffb499265fc828b41abaff63c34d483eaa559ef4b",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "data/source-coverage-manifest.json",
+      "content_sha256": "e884a994d7bbba82a993ab8740968478fec0595d680986d09581012a63ecd4ba",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "data/source-registry.json",
+      "content_sha256": "b1f619e0b4466fee888eb493c0381db014cd1b2bc2487593e7c8561be4b0b319",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "data/template-registry.json",
+      "content_sha256": "70730ad4741372c70f5b595f03d6afe6498c4a28002c6451c0b578f9773b6427",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "scripts/build-fedramp-2026-catalog.mjs",
+      "content_sha256": "ac6a6d2ff70edfb2a36fd13c9ea999d6466244626b142ba902c49cd237de9f96",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "scripts/build-framework-data.mjs",
+      "content_sha256": "5addf4aab145873176d787c4c78836a1f201af80879ad13839c2eaa2619c4e8b",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "scripts/fetch-framework-catalogs.mjs",
+      "content_sha256": "a7e5e76697a3e877ea6be477dae1b5ccb053205e4416438b80d58dbe30af29e7",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "scripts/fetch-nara-cui-registry.mjs",
+      "content_sha256": "01ca5121473b1697bd94e72a1c66d9b4dfc85e74218d1418ed913e199eeaddc7",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "scripts/hydrate-artifacts.mjs",
+      "content_sha256": "83de512f1de4e0ec3b3bb2d5687c012727d450df5ce6ae35fc2f0f7f862d7a37",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "scripts/lib/catalog-refresh-profiles.mjs",
+      "content_sha256": "91539f638c5981f85682067dc4148eb3ea04925553807eb52b4c276f5b65c93a",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "scripts/lib/compare-artifacts.mjs",
+      "content_sha256": "96bee5a0bfd53d0f5bbdf6f4068c17dcd835646a56e73989485e13886c2efb71",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "scripts/lib/publisher-inventory.mjs",
+      "content_sha256": "f819c0b4f318cfa4ff4d341b68d9a47be903bb6e5eee1adecec35701b09c066c",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "scripts/lib/refresh-candidate-gate.mjs",
+      "content_sha256": "481a3a12d3bdc14ced5bfcb21f87777d12b4294f0393994a9f3bacb2db85ba52",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "scripts/migrate-source-truth-profiles.mjs",
+      "content_sha256": "fc9fecc372e3a42a9b073296db05d5131a3e5e058a98276ddd6ff8cfcb6deeb8",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "src/shared/content-comparison.mjs",
+      "content_sha256": "05128c7a3b3ff8187786035e2bd83b54174d98f97d685b560be5bf20fd35f7d5",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "src/shared/record-presentation.mjs",
+      "content_sha256": "56e374203a209d38a36585d315bfa1310060c1198c01029f73a7a2e737eef309",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "src/shared/record-taxonomy.mjs",
+      "content_sha256": "1c54669bd2d8c45dc93c537fb0eb7e9c0253f98d50bf8e2080cdb10c9950f314",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "src/ui/components/RecordPublishedText.tsx",
+      "content_sha256": "dbb090ecfe549f8530c32b44c45a633451b94ab55a3f2cd80c102f087b0a5c16",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "src/ui/lib/compareExport.ts",
+      "content_sha256": "7fa4360f0440f39cfdafcf411a0fdfd96e9df50790f050d2e8b4a02f8068a4d8",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "src/ui/lib/compareInventory.ts",
+      "content_sha256": "53d65294e30def9f59693503bfcdcc07530a47f61df410cecc2234533f49fe48",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "src/ui/lib/sourceRegister.ts",
+      "content_sha256": "da64abac253cc18b7dc3490358c97429128f49fed7f479d94c472174e4d17d7d",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "src/ui/lib/viewState.ts",
+      "content_sha256": "a2b6d2372b159edbc2862345ea8e6e8404706bc6ee371cc55ccbb83933707a8c",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "src/ui/pages/BaselineComparison.tsx",
+      "content_sha256": "26666dc882d60eb8433671750ab29be3b278fcc80903d4f1a679b21646219784",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "src/ui/pages/ComparePage.tsx",
+      "content_sha256": "c619ceb60ce42b415553c34f5f5afc1da4accd0c6c3358e3415ff00cd043e16f",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "src/ui/pages/ContentComparison.tsx",
+      "content_sha256": "68119ba871c17c29a60037dfa9f7ce370b6969d9ef910cd6eb36d0ad815864f0",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "src/ui/pages/SourcesPage.tsx",
+      "content_sha256": "e20073c82aac3844567ac880ea587088f9f6cabf210e3a47751b72774ad9c11a",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "tools/classify-change-scope.mjs",
+      "content_sha256": "faa9b14fe41d69f6ab9ab4750ad4149c8f6e5c6669c76545e5017d85a6bab3c1",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "tools/importers/cui-inventory.mjs",
+      "content_sha256": "5d588f3684e7dfbe80cb4dd71d2f576dfb0cf68031ff9a53039b86b451e1027b",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "tools/importers/framework-adapters.mjs",
+      "content_sha256": "0fa1efc309ccc4b335321cb06cd0d2985c3ec84a21724454127a77815282cee2",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "tools/normalizers/nist-publication-reconciliation.mjs",
+      "content_sha256": "b43e9d62d40cf56877b9fcc5eb3822f740515f14fe32ed83458b2002270ac781",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "tools/normalizers/oscal-normalize.mjs",
+      "content_sha256": "757e0c032c553769eba3b50c0d7db320b4d5b2bd968a531982cc9fa385a2ddb3",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "tools/run-local-validation.mjs",
+      "content_sha256": "22706e380fb0d307e44b49e5b1d332512ed2c3deb71edac345f771a2100a212f",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
+      }
+    },
+    {
+      "path": "tools/verify-affected.mjs",
+      "content_sha256": "f7b1a0cc00778cf84f868cb5cdea17db9d4442d7a3a1ada5b8232b72c9384daa",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the owning source, normalized model and retained publisher evidence. Reuse native source transactions, receipt scopes and reader/Compare contracts."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local model, source isolation, byte/URL identity, canonical idempotence and real-component SSR cases passed for this recovery checkpoint. Full corpus generation and candidate browser proof remain pending."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "No exact full candidate browser build has been produced. Unchanged public or historical render proof does not substitute for final candidate acceptance."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use existing first-party inputs and source/projection/reader paths. No new pipeline, schedule, provider, permission or publisher-currentness assertion."
       }
     }
   ]

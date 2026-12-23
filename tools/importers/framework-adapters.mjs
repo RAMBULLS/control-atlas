@@ -161,25 +161,20 @@ export function buildFips199Catalog(snapshotDate) {
 }
 
 export function buildFips200Catalog(snapshotDate) {
-  return publicCatalog(FIPS_200_SOURCE, snapshotDate, [
-    { id: 'AC', type: 'fips-200-requirement', framework: 'fips-200', title: 'Access Control', family: 'Minimum Security Requirements', description: 'Limit information system access to authorized users, processes acting on behalf of authorized users, and devices.', locator: 'fips-200#access-control', metadata: { relationships: [{ target_catalog: 'nist-800-53', target_id: 'FAMILY-AC', relationship_type: 'references' }] } },
-    { id: 'AT', type: 'fips-200-requirement', framework: 'fips-200', title: 'Awareness and Training', family: 'Minimum Security Requirements', description: 'Ensure that managers and users understand and practice security responsibilities before authorizing access.', locator: 'fips-200#awareness-and-training', metadata: { relationships: [{ target_catalog: 'nist-800-53', target_id: 'FAMILY-AT', relationship_type: 'references' }] } },
-    { id: 'AU', type: 'fips-200-requirement', framework: 'fips-200', title: 'Audit and Accountability', family: 'Minimum Security Requirements', description: 'Create, protect, and retain information system audit records and provide accountability for actions affecting the system.', locator: 'fips-200#audit-and-accountability', metadata: { relationships: [{ target_catalog: 'nist-800-53', target_id: 'FAMILY-AU', relationship_type: 'references' }] } },
-    { id: 'CA', type: 'fips-200-requirement', framework: 'fips-200', title: 'Security Assessment and Authorization', family: 'Minimum Security Requirements', description: 'Assess security controls, determine residual risk, and authorize information systems before operation.', locator: 'fips-200#security-assessment-and-authorization', metadata: { relationships: [{ target_catalog: 'nist-800-53', target_id: 'FAMILY-CA', relationship_type: 'references' }] } },
-    { id: 'CM', type: 'fips-200-requirement', framework: 'fips-200', title: 'Configuration Management', family: 'Minimum Security Requirements', description: 'Establish and maintain baseline configurations and controlled changes to information systems.', locator: 'fips-200#configuration-management', metadata: { relationships: [{ target_catalog: 'nist-800-53', target_id: 'FAMILY-CM', relationship_type: 'references' }] } },
-    { id: 'CP', type: 'fips-200-requirement', framework: 'fips-200', title: 'Contingency Planning', family: 'Minimum Security Requirements', description: 'Establish, maintain, and test emergency response, backup, and recovery capabilities for information systems.', locator: 'fips-200#contingency-planning', metadata: { relationships: [{ target_catalog: 'nist-800-53', target_id: 'FAMILY-CP', relationship_type: 'references' }] } },
-    { id: 'IA', type: 'fips-200-requirement', framework: 'fips-200', title: 'Identification and Authentication', family: 'Minimum Security Requirements', description: 'Identify system users, processes, and devices and authenticate identities before allowing access.', locator: 'fips-200#identification-and-authentication', metadata: { relationships: [{ target_catalog: 'nist-800-53', target_id: 'FAMILY-IA', relationship_type: 'references' }] } },
-    { id: 'IR', type: 'fips-200-requirement', framework: 'fips-200', title: 'Incident Response', family: 'Minimum Security Requirements', description: 'Establish operational capabilities to respond to and recover from security incidents.', locator: 'fips-200#incident-response', metadata: { relationships: [{ target_catalog: 'nist-800-53', target_id: 'FAMILY-IR', relationship_type: 'references' }] } },
-    { id: 'MA', type: 'fips-200-requirement', framework: 'fips-200', title: 'Maintenance', family: 'Minimum Security Requirements', description: 'Perform timely and controlled maintenance on information systems and system components.', locator: 'fips-200#maintenance', metadata: { relationships: [{ target_catalog: 'nist-800-53', target_id: 'FAMILY-MA', relationship_type: 'references' }] } },
-    { id: 'MP', type: 'fips-200-requirement', framework: 'fips-200', title: 'Media Protection', family: 'Minimum Security Requirements', description: 'Protect information system media during transport, storage, access, and disposal.', locator: 'fips-200#media-protection', metadata: { relationships: [{ target_catalog: 'nist-800-53', target_id: 'FAMILY-MP', relationship_type: 'references' }] } },
-    { id: 'PE', type: 'fips-200-requirement', framework: 'fips-200', title: 'Physical and Environmental Protection', family: 'Minimum Security Requirements', description: 'Limit physical access to information systems and protect facilities and infrastructure from environmental hazards.', locator: 'fips-200#physical-and-environmental-protection', metadata: { relationships: [{ target_catalog: 'nist-800-53', target_id: 'FAMILY-PE', relationship_type: 'references' }] } },
-    { id: 'PL', type: 'fips-200-requirement', framework: 'fips-200', title: 'Planning', family: 'Minimum Security Requirements', description: 'Develop, document, and maintain security plans describing system boundaries, controls, and operating conditions.', locator: 'fips-200#planning', metadata: { relationships: [{ target_catalog: 'nist-800-53', target_id: 'FAMILY-PL', relationship_type: 'references' }] } },
-    { id: 'PS', type: 'fips-200-requirement', framework: 'fips-200', title: 'Personnel Security', family: 'Minimum Security Requirements', description: 'Ensure that individuals occupying positions of responsibility are trustworthy and meet established security criteria.', locator: 'fips-200#personnel-security', metadata: { relationships: [{ target_catalog: 'nist-800-53', target_id: 'FAMILY-PS', relationship_type: 'references' }] } },
-    { id: 'RA', type: 'fips-200-requirement', framework: 'fips-200', title: 'Risk Assessment', family: 'Minimum Security Requirements', description: 'Assess risk to organizational operations, assets, individuals, and other organizations resulting from system operation.', locator: 'fips-200#risk-assessment', metadata: { relationships: [{ target_catalog: 'nist-800-53', target_id: 'FAMILY-RA', relationship_type: 'references' }] } },
-    { id: 'SA', type: 'fips-200-requirement', framework: 'fips-200', title: 'System and Services Acquisition', family: 'Minimum Security Requirements', description: 'Integrate security into acquisition, development, and external service usage throughout the system lifecycle.', locator: 'fips-200#system-and-services-acquisition', metadata: { relationships: [{ target_catalog: 'nist-800-53', target_id: 'FAMILY-SA', relationship_type: 'references' }] } },
-    { id: 'SC', type: 'fips-200-requirement', framework: 'fips-200', title: 'System and Communications Protection', family: 'Minimum Security Requirements', description: 'Monitor, control, and protect organizational communications and system boundaries.', locator: 'fips-200#system-and-communications-protection', metadata: { relationships: [{ target_catalog: 'nist-800-53', target_id: 'FAMILY-SC', relationship_type: 'references' }] } },
-    { id: 'SI', type: 'fips-200-requirement', framework: 'fips-200', title: 'System and Information Integrity', family: 'Minimum Security Requirements', description: 'Identify, report, and correct information and information system flaws in a timely manner and protect against malicious code.', locator: 'fips-200#system-and-information-integrity', metadata: { relationships: [{ target_catalog: 'nist-800-53', target_id: 'FAMILY-SI', relationship_type: 'references' }] } },
-  ]);
+  const selected = JSON.parse(readFileSync(new URL('../../data/curated/fips-200-requirements.json', import.meta.url), 'utf8'));
+  if (selected.requirements.length !== 17 || new Set(selected.requirements.map((row) => row.id)).size !== 17) {
+    throw new Error('FIPS 200 must retain all 17 minimum security requirement areas');
+  }
+  return publicCatalog(FIPS_200_SOURCE, snapshotDate, selected.requirements.map((row) => ({
+    id: row.id, type: 'fips-200-requirement', framework: 'fips-200',
+    title: row.heading.replace(/ \([A-Z]{2}\)$/, ''), family: 'Minimum Security Requirements',
+    description: row.requirement, locator: `FIPS 200, section 3, ${row.heading}, PDF page ${row.pdf_page}`,
+    metadata: { source_pages: [row.pdf_page], relationships: [{
+      target_catalog: 'nist-800-53', target_id: `FAMILY-${row.id}`, relationship_type: 'references',
+      publication_status: 'editorial', provenance_class: 'control_atlas_derived', confidence: 'derived',
+      rationale: 'Control Atlas navigation to the similarly named SP 800-53 family. This is not a publisher crosswalk or a requirement-to-control equivalence.',
+    }] },
+  })));
 }
 
 export function buildNist80053BBaselineCatalog(snapshotDate, profiles) {
@@ -319,10 +314,26 @@ export function buildRmfCatalog(snapshotDate) {
 }
 
 export function buildCmmcPublicCatalog(snapshotDate) {
+  const selected = JSON.parse(readFileSync(new URL('../../data/curated/cmmc-selected-requirements.json', import.meta.url), 'utf8'));
+  if (selected.level_3.requirements.length !== 24 || selected.level_1.requirements.length !== 15) {
+    throw new Error('CMMC selection must retain 24 Level 3 requirements and 15 FAR clauses');
+  }
+  const practices = [1, 3].flatMap((level) => selected[`level_${level}`].requirements.map((requirement) => ({
+    id: requirement.id, type: 'requirement', framework: 'cmmc', title: requirement.id,
+    family: `CMMC Level ${level}`, description: requirement.description, locator: requirement.locator,
+    metadata: {
+      program_level: `LEVEL-${level}`,
+      publisher_context: level === 3
+        ? '32 CFR 170.14(c)(4), Table 1: selected NIST SP 800-172, February 2021, with DoD-assigned parameters. These are additional to Level 2.'
+        : 'FAR 52.204-21(b)(1).',
+      ...(level === 3 ? { selected_requirement: requirement.selected_requirement, dod_parameters: requirement.dod_parameters } : {}),
+    },
+  })));
   return publicCatalog(CMMC_SOURCE, snapshotDate, [
     { id: 'LEVEL-1', type: 'cmmc-level', framework: 'cmmc', title: 'CMMC Level 1', family: 'CMMC 2.0 Levels', description: 'Safeguarding Federal Contract Information using the 15 requirements in FAR 52.204-21.', locator: '32-CFR-170.14(c)(2)', metadata: { dependencies: ['FAR 52.204-21'] } },
     { id: 'LEVEL-2', type: 'cmmc-level', framework: 'cmmc', title: 'CMMC Level 2', family: 'CMMC 2.0 Levels', description: 'Protecting Controlled Unclassified Information using the 110 requirements in NIST SP 800-171 Revision 2.', locator: '32-CFR-170.14(c)(3)', metadata: { dependencies: ['NIST SP 800-171 Rev. 2'], requires_800_171_rev: 'rev2' } },
-    { id: 'LEVEL-3', type: 'cmmc-level', framework: 'cmmc', title: 'CMMC Level 3', family: 'CMMC 2.0 Levels', description: 'Protecting Controlled Unclassified Information using selected NIST SP 800-172 requirements and DoD-defined parameters.', locator: '32-CFR-170.14(c)(4)', metadata: { dependencies: ['NIST SP 800-171 Rev. 2', 'NIST SP 800-172'], requires_800_172: true } },
+    { id: 'LEVEL-3', type: 'cmmc-level', framework: 'cmmc', title: 'CMMC Level 3', family: 'CMMC 2.0 Levels', description: 'Level 3 adds the 24 requirements selected in 32 CFR 170.14(c)(4), Table 1, from NIST SP 800-172, February 2021, with DoD-assigned parameters. The 110 Level 2 requirements still apply. This selection does not refer to SP 800-172 Revision 3.', locator: '32-CFR-170.14(c)(4)', metadata: { dependencies: ['NIST SP 800-171 Rev. 2', 'NIST SP 800-172, February 2021, Table 1 selections only'], requires_800_171_rev: 'rev2' } },
+    ...practices,
   ]);
 }
 
@@ -383,7 +394,7 @@ export function buildCuiPolicyCatalog(snapshotDate, registryManifestPath) {
     // authority table to classify from (real gap on NARA's page, not ours).
     const parentDesignation =
       entry.designation === 'CUI-SPECIFIED' ? 'CUI-SPECIFIED'
-      : entry.designation === 'CUI-BASIC' || entry.designation === 'MIXED' ? 'CUI-BASIC'
+      : entry.designation === 'CUI-BASIC' ? 'CUI-BASIC'
       : 'CUI-PROGRAM';
     return {
       id: cuiCategoryId(entry.slug),
@@ -392,14 +403,21 @@ export function buildCuiPolicyCatalog(snapshotDate, registryManifestPath) {
       title: entry.title,
       family: entry.grouping,
       description: entry.description || entry.title,
-      source: source(NARA_CUI_SOURCE, snapshotDate, entry.detail_status === 'UNKNOWN' ? entry.detail_url : `registry/category-detail/${entry.slug}`),
+      source: source(NARA_CUI_SOURCE, entry.retrieved_at || snapshotDate, entry.detail_url),
       metadata: {
         parent_designation: parentDesignation,
         designation: entry.designation,
         banner_marking: entry.banner_marking,
+        ...(entry.banner_marking_context ? { banner_marking_context: entry.banner_marking_context } : {}),
         category_marking: entry.category_marking,
         alternative_banner_markings: entry.alternative_banner_markings,
-        authorities: entry.authorities,
+        authorities: entry.authorities.map((authority) => {
+          const raw = authority.authority_url;
+          if (!raw || !raw.startsWith('/') || raw.startsWith('//')) return authority;
+          const base = new URL(entry.detail_url);
+          if (base.protocol !== 'https:' || base.hostname !== 'www.archives.gov') return authority;
+          return { ...authority, authority_url: new URL(raw, base).href, publisher_authority_url: raw };
+        }),
         detail_url: entry.detail_url,
         last_modified: entry.last_modified,
         sha256: entry.sha256,

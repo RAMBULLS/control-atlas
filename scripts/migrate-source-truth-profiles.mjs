@@ -2,8 +2,10 @@
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isDeepStrictEqual } from 'node:util';
 import { writeJsonAtomically } from "./lib/write-json-atomically.mjs";
 import { verifiedDodRelocationUrl } from "./lib/source-url-policy.mjs";
+import { admittedOscalArtifactInputs } from './lib/catalog-refresh-profiles.mjs';
 import {
   artifactProfileId,
   publicationProfileId,
@@ -275,10 +277,64 @@ function migrateSourceRegistry() {
   const registry = JSON.parse(readFileSync(sourcePath, "utf8"));
   const fedramp2026 = JSON.parse(readFileSync(fedramp2026Path, "utf8"));
   const mitreCatalogs = new Map([...mitreCatalogPaths].map(([id, path]) => [id, JSON.parse(readFileSync(path, "utf8"))]));
-  writeJsonAtomically(sourcePath, migrateSourceRegistryDocument(registry, fedramp2026, mitreCatalogs));
+  const requirementCatalogs = new Map([
+    ['nist-800-172-rev3', JSON.parse(readFileSync(join(ROOT, 'data/requirements-800-172.json'), 'utf8'))],
+  ]);
+  const oscalInputs = admittedOscalArtifactInputs(registry, (path) => JSON.parse(readFileSync(join(ROOT, path), 'utf8')));
+  const migrated = migrateSourceRegistryDocument(registry, fedramp2026, mitreCatalogs, requirementCatalogs, oscalInputs);
+  writeJsonAtomically(sourcePath, migrated);
+  const hydrationPath = join(ROOT, 'data/artifact-hydration-manifest.json');
+  writeJsonAtomically(hydrationPath, reconcileRetainedHydrationEvidence(JSON.parse(readFileSync(hydrationPath, 'utf8')), migrated));
 }
 
-export function migrateSourceRegistryDocument(registry, fedramp2026, mitreCatalogs) {
+export function migrateSourceRegistryDocument(registry, fedramp2026, mitreCatalogs, requirementCatalogs = new Map(), oscalInputs = new Map()) {
+  const acceptedInputs = [...new Map([['fedramp-2026-rules', fedramp2026], ...requirementCatalogs])].flatMap(([sourceId, catalog]) => {
+    const inventory = catalog.publisher_inventory;
+    const artifact = registry.artifacts?.find((entry) => entry.publication_source_id === sourceId && entry.source_role === 'primary_data');
+    return inventory && artifact ? [[artifact.id, { url: inventory.source_url, sha256: inventory.source_sha256,
+      byte_length: inventory.source_byte_length, publisher_version: inventory.publisher_version,
+      publication_source_id: sourceId, receipt_source_ids: [sourceId], record_count: catalog.records.filter((record) => record.status !== 'historical').length }]] : [];
+  });
+  for (const [artifactId, input] of new Map([...acceptedInputs, ...oscalInputs])) {
+    const sourceId = input.publication_source_id;
+    if (!input.sha256 || !input.byte_length || !input.publisher_version) continue;
+    const check = registry.freshness?.sources?.find((entry) => input.receipt_source_ids.includes(entry.source_id)
+      && entry.check_evidence?.requests?.some((request) => request.sha256 === input.sha256 && request.byte_length === input.byte_length));
+    const receipt = check?.check_evidence?.scope === (input.receipt_scope || 'publisher_artifact_retrieval')
+      ? check.check_evidence.requests?.find((request) => request.sha256 === input.sha256
+        && request.http === 200
+        && request.byte_length === input.byte_length
+        && [request.url, request.resolved_url].includes(input.url)
+        && /^\d{4}-\d{2}-\d{2}T/.test(request.checked_at || '')) : null;
+    if (!receipt) continue;
+    const artifact = registry.artifacts?.find((entry) => entry.id === artifactId && entry.publication_source_id === sourceId);
+    if (!artifact) continue;
+    const mismatch = artifact.sha256 !== input.sha256 || artifact.byte_length !== input.byte_length
+      || artifact.version !== input.publisher_version || artifact.artifact_url !== input.url;
+    if (mismatch) {
+      artifact.metadata = { ...(artifact.metadata || {}), retained_source_reconciliation: {
+        previous_registry_tuple: { sha256: artifact.sha256, byte_length: artifact.byte_length, version: artifact.version, retrieved_at: artifact.retrieved_at,
+          ...(artifact.metadata?.retained_source_reconciliation?.previous_registry_tuple || {}), artifact_url: artifact.metadata?.retained_source_reconciliation?.previous_registry_tuple?.artifact_url || artifact.artifact_url },
+        basis: 'Accepted catalog input and matching retained publisher-artifact receipt; no new retrieval or currentness check.',
+      } };
+      artifact.sha256 = input.sha256;
+      artifact.byte_length = input.byte_length;
+      artifact.version = input.publisher_version;
+      artifact.artifact_url = input.url;
+      artifact.retrieved_at = receipt.checked_at.slice(0, 10);
+    }
+    if (artifact.metadata?.retained_source_reconciliation) {
+      artifact.metadata.retained_source_reconciliation.accepted_receipt = {
+        source_id: check.source_id, scope: check.check_evidence.scope, request: structuredClone(receipt),
+      };
+    }
+    if (Number.isSafeInteger(input.record_count)) artifact.record_count = input.record_count;
+    if (input.context_only) artifact.source_role = 'reconciliation';
+    const publication = registry.publications?.find((entry) => entry.id === sourceId);
+    if (publication && ['fedramp-2026-rules', 'nist-800-172-rev3'].includes(sourceId)) publication.version = input.publisher_version;
+    const legacy = registry.sources?.find((entry) => entry.id === sourceId);
+    if (legacy && ['fedramp-2026-rules', 'nist-800-172-rev3'].includes(sourceId)) legacy.version = input.publisher_version;
+  }
   const syncMitreIdentity = (entry, catalog, kind) => {
     entry.version = catalog.source_version;
     entry.retrieved_at = catalog.snapshot_date;
@@ -505,6 +561,31 @@ export function migrateSourceRegistryDocument(registry, fedramp2026, mitreCatalo
   // Reconciliation owns freshness hashes and check/import dates. Publisher
   // checksums and snapshot dates above describe identity, not refresh execution.
   return registry;
+}
+
+export function reconcileRetainedHydrationEvidence(manifest, registry) {
+  for (const entry of manifest.results || []) {
+    const artifact = registry.artifacts?.find((row) => row.id === entry.id);
+    const proof = artifact?.metadata?.retained_source_reconciliation?.accepted_receipt;
+    if (!artifact || entry.status !== 'OK' || !proof) continue;
+    if (entry.sha256 === artifact.sha256 && entry.byte_length === artifact.byte_length && entry.url === artifact.artifact_url) continue;
+    const check = registry.freshness?.sources?.find((row) => row.source_id === proof.source_id);
+    const request = proof.request;
+    if (!['publisher_artifact_retrieval', 'publisher_revision_retrieval'].includes(proof.scope)
+      || check?.check_evidence?.scope !== proof.scope
+      || !check.check_evidence.requests?.some((row) => isDeepStrictEqual(row, request))
+      || request.http !== 200 || request.sha256 !== artifact.sha256 || request.byte_length !== artifact.byte_length
+      || ![request.url, request.resolved_url].includes(artifact.artifact_url)) continue;
+    const previous = entry.prior_attestation || structuredClone(entry);
+    Object.assign(entry, {
+      http: 'retained-hash-native-verified', url: artifact.artifact_url, sha256: artifact.sha256,
+      byte_length: artifact.byte_length, record_count: artifact.record_count, retrieved_at: artifact.retrieved_at,
+      checked_at: request.checked_at, check_scope: proof.scope, publisher_bytes_retrieved: false,
+      attestation: 'Retained publisher response used by the accepted native input; no new retrieval or check.',
+      prior_attestation: previous,
+    });
+  }
+  return manifest;
 }
 
 function removeCopiedDescriptions() {

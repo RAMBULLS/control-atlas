@@ -1,3 +1,5 @@
+import { runSourceTransaction } from '../scripts/lib/source-transaction.mjs';
+import { semanticContentSha } from '../scripts/lib/publisher-inventory.mjs';
 import { hydrateArtifacts, hydrationResolutions } from '../scripts/hydrate-artifacts.mjs';
 import { validateSourceRegistry } from '../tools/validators/source-registry.mjs';
 import assert from 'node:assert/strict';
@@ -9,6 +11,7 @@ import { observeCatalog } from '../scripts/lib/source-baseline.mjs';
 import { assertRegistryTrustUnchanged, createCandidateGate, pruneHistoricalQuarantines } from '../scripts/lib/refresh-candidate-gate.mjs';
 import { agingHoldWarnings } from '../scripts/lib/refresh-report.mjs';
 
+// Count-policy fixtures isolate native record semantics; real source cases below use the default validator.
 function fixture(t) {
   mkdirSync('.local', { recursive: true });
   const root = mkdtempSync(resolve('.local', 'candidate-gate-'));
@@ -30,7 +33,7 @@ function fixture(t) {
   ]);
   for (const [path, value] of committed) writeFileSync(join(root, path), value);
   return { root, committed, gate: createCandidateGate(root, {
-    readCommitted: (path) => committed.get(path), readNativeInventory: () => null,
+    readCommitted: (path) => committed.get(path), readNativeInventory: () => null, validateRecords: () => {},
   }) };
 }
 
@@ -104,7 +107,7 @@ test('retired historical artifacts with publisher retirement are pruned from qua
   const { root, committed } = fixture(t);
   committed.set('data/source-registry.json', Buffer.from(JSON.stringify(registry)));
   writeFileSync(join(root, 'data/source-registry.json'), JSON.stringify(registry));
-  const gate = createCandidateGate(root, { readCommitted: (path) => committed.get(path), readNativeInventory: () => null });
+  const gate = createCandidateGate(root, { readCommitted: (path) => committed.get(path), readNativeInventory: () => null, validateRecords: () => {} });
   gate.finalize([{ sourceId: 'fetch-fedramp-rules', status: 'quarantined', paths: ['data/fedramp-2026-rules.json'] }]);
   const saved = JSON.parse(readFileSync(join(root, 'data/source-registry.json'), 'utf8'));
   assert.deepEqual(saved.quarantine.map((entry) => entry.id), ['artifact-fedramp-2026-rules']);
@@ -150,7 +153,7 @@ test('reviewed 53A identity hydrates through closed candidate validation and fin
     const bytes = Buffer.from(JSON.stringify(seeded));
     committed.set('data/source-registry.json', bytes);
     writeFileSync(join(root, 'data/source-registry.json'), bytes);
-    const gate = createCandidateGate(root, { readCommitted: path => committed.get(path), readNativeInventory: () => null });
+    const gate = createCandidateGate(root, { readCommitted: path => committed.get(path), readNativeInventory: () => null, validateRecords: () => {} });
     const resolution = hydrationResolutions().find(row => row.id === id);
     // Synthetic responses exercise the existing gate; the canonical seed keeps its real captured-byte evidence.
     const pdf = Buffer.from('%PDF-1.7 synthetic procedure-publication test bytes');
@@ -170,4 +173,51 @@ test('reviewed 53A identity hydrates through closed candidate validation and fin
     writeFileSync(join(root, 'data/source-registry.json'), JSON.stringify(candidate));
     assert.doesNotThrow(() => gate.finalize([unit]));
     assert.doesNotThrow(() => gate.verifyPublished());
+});
+
+
+test('real source transactions retain damaged same-count meaning, preserve a healthy source and accept a corrected retry', async (t) => {
+  const { root, committed } = fixture(t);
+  const registryBytes = readFileSync('data/source-registry.json');
+  committed.set('data/source-registry.json', registryBytes);
+  writeFileSync(join(root, 'data/source-registry.json'), registryBytes);
+  const baseline = JSON.parse(committed.get('data/source-baselines.json'));
+  const sourcePaths = ['data/requirements-800-171.json', 'data/fedramp-2026-catalog.json'];
+  for (const [index, path] of sourcePaths.entries()) {
+    const bytes = readFileSync(path), id = index === 0 ? 'nist-800-171' : 'fedramp-2026';
+    committed.set(path, bytes); writeFileSync(join(root, path), bytes);
+    const observed = observeCatalog(bytes);
+    baseline.catalogs[id] = { anchor: observed, accepted: observed, accepted_at: '2026-09-09', history: [] };
+  }
+  writeFileSync(join(root, 'data/fedramp-2026-rules.json'), readFileSync('data/fedramp-2026-rules.json'));
+  committed.set('data/source-baselines.json', Buffer.from(JSON.stringify(baseline)));
+  writeFileSync(join(root, 'data/source-baselines.json'), committed.get('data/source-baselines.json'));
+  const gate = createCandidateGate(root, { readCommitted: path => committed.get(path), readNativeInventory: () => null, commitTimestamp: () => '2026-09-09T00:00:00Z' });
+  const transact = async (sourceId, path, value) => {
+    const unit = { sourceId, taskId: sourceId, paths: [path] };
+    const result = await runSourceTransaction({ root, sourceId, paths: unit.paths,
+      operation: () => writeFileSync(join(root, path), value), validate: () => gate.validateCandidate(unit) });
+    const reported = { ...unit, ...result }; gate.recordResult(reported); return reported;
+  };
+  const healthy = await transact('fetch-nist-800-171-rev3', sourcePaths[0], committed.get(sourcePaths[0]));
+  assert.equal(healthy.status, 'accepted');
+  const accepted = committed.get(sourcePaths[1]);
+  const broken = JSON.parse(accepted);
+  const varied = broken.records.find(record => record.metadata?.fedramp_scope?.classes?.b);
+  assert.ok(varied);
+  varied.metadata.fedramp_scope.classes.b.force = 'NOT-A-PUBLISHER-FORCE';
+  // Even a recomputed output checksum cannot substitute for raw publisher meaning.
+  broken.publisher_inventory.semantic_content_sha256 = semanticContentSha(broken.records);
+  const failed = await transact('fetch-fedramp-rules', sourcePaths[1], JSON.stringify(broken));
+  assert.equal(failed.status, 'quarantined');
+  assert.match(failed.error, /Lost publisher class field|Unproven publisher scope|Lost inherited publisher/);
+  assert.deepEqual(readFileSync(join(root, sourcePaths[1])), accepted);
+  assert.deepEqual(readFileSync(join(root, sourcePaths[0])), committed.get(sourcePaths[0]));
+  assert.ok(JSON.parse(readFileSync(join(root, 'data/source-registry.json'))).quarantine.some(row => row.refresh_source_id === 'fetch-fedramp-rules'));
+  const recovered = await transact('fetch-fedramp-rules', sourcePaths[1], accepted);
+  assert.equal(recovered.status, 'accepted');
+  assert.ok(!JSON.parse(readFileSync(join(root, 'data/source-registry.json'))).quarantine.some(row => row.refresh_source_id === 'fetch-fedramp-rules'));
+  gate.finalize([healthy, recovered]);
+  assert.equal(gate.verifyPublished(), true);
+  assert.equal(JSON.parse(readFileSync(join(root, 'data/source-baselines.json'))).catalogs['fedramp-2026'].accepted_at, '2026-09-09');
 });

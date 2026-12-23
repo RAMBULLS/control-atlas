@@ -116,7 +116,7 @@ function useCompactSourceInspector() {
 /** More source files than this start collapsed, so a file inventory never pushes the trust story off a phone screen. */
 const OPEN_INVENTORY_LIMIT = 4;
 
-function PublicationInspectorContent(props: {
+export function PublicationInspectorContent(props: {
   publication: PublicationRegisterRow;
   heading: ReactNode;
   close?: ReactNode;
@@ -126,6 +126,9 @@ function PublicationInspectorContent(props: {
   const { publication, heading, close, onNavigate, policyNameFor } = props;
   const { trust } = publication;
   const isPolicy = publication.kind === "policy";
+  const toolkit = publication.id === "dod-rai-toolkit"
+    ? publication.sourceMaterials.reference.find((item) => item.id === "artifact-dod-rai-toolkit" && !item.isHistorical && item.url)
+    : null;
   const allSupplemental = [
     ...publication.sourceMaterials.enrichment,
     ...publication.sourceMaterials.supplemental,
@@ -208,14 +211,14 @@ function PublicationInspectorContent(props: {
         {trust.lifecycle.note ? <p className="source-coverage-basis">{trust.lifecycle.note}</p> : null}
 
         <div className="source-inspector-actions">
-          {trust.official.url ? (
+          {toolkit?.url || trust.official.url ? (
             <ButtonLink
               className="source-inspector-official-link"
-              href={trust.official.url}
+              href={toolkit?.url || trust.official.url!}
               rel="noopener noreferrer"
               target="_blank"
             >
-              <span>{isPolicy ? officialSourceActionLabel(trust.official, OFFICIAL_TEXT_VERBS) : officialSourceActionLabel(trust.official, OFFICIAL_PUBLICATION_VERBS)}</span>
+              <span>{toolkit ? "Open AI Assurance Toolkit" : isPolicy ? officialSourceActionLabel(trust.official, OFFICIAL_TEXT_VERBS) : officialSourceActionLabel(trust.official, OFFICIAL_PUBLICATION_VERBS)}</span>
               <span className="visually-hidden"> for {trust.officialTitle} (opens in a new tab)</span>
               <IconExternalLink aria-hidden="true" size={14} />
             </ButtonLink>
@@ -1167,7 +1170,7 @@ export function SourcesPage(props: {
                         <PulsePointerLink index={bundle?.pulsePointers} scope={{ fileUrl: row.artifactLink || row.officialLink }} label="Posting in Pulse" onNavigate={onNavigate} />
                         {row.registryArtifact ? <>
                           {row.registryArtifact.aliasTitles.slice(1).map(title => <p key={title}>{title}</p>)}
-                          <p>{[row.registryArtifact.classification === "community_reference" ? "Community reference" : row.registryArtifact.classification === "unverified" ? "Unverified reference" : row.registryArtifact.classification === "schema_aligned" ? "Schema-aligned reference" : "Publisher file", row.version.value, row.format.value].filter(Boolean).join(" · ")}</p>
+                          <p>{[row.registryArtifact.classification === "community_reference" ? "Community reference" : row.registryArtifact.classification === "unverified" ? "Unverified reference" : row.registryArtifact.classification === "schema_aligned" ? "Schema-aligned reference" : row.format.value === "html" ? "Publisher resource" : "Publisher file", row.version.value, row.format.value].filter(Boolean).join(" · ")}</p>
                           {row.registryArtifact.publisherUrl && row.registryArtifact.publisherUrl !== row.officialLink ? <a href={row.registryArtifact.publisherUrl} rel="noopener noreferrer" target="_blank">Publisher page ↗</a> : null}
                           {row.registryArtifact.limitations.map(note => <p key={note}>{note}</p>)}
                         </> : null}

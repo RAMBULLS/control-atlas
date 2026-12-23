@@ -20,9 +20,9 @@ test('stale class projection and Resource evidence fail before corpus generation
   const before = [catalogPath, resourcePath].map(path => readFileSync(path));
   assert.throws(() => verifyCanonicalNormalizers(process.cwd(), { beforeRun: sandbox => {
     const catalog = JSON.parse(readFileSync(join(sandbox, catalogPath), 'utf8'));
-    const record = catalog.records.find(item => item.metadata?.class_variants);
+    const record = catalog.records.find(item => item.metadata?.fedramp_scope?.classes);
     assert.ok(record, 'the real retained edition has class-specific content');
-    delete record.metadata.class_variants;
+    delete record.metadata.fedramp_scope;
     writeFileSync(join(sandbox, catalogPath), JSON.stringify(catalog));
     const resources = JSON.parse(readFileSync(join(sandbox, resourcePath), 'utf8'));
     delete resources.resources.find(item => item.id === 'portal-cis-workbench').publicAccessNotes;

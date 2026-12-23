@@ -134,6 +134,13 @@ const REMOTE_CATALOGS = [
         source_sha256: `sha256:${createHash('sha256').update(bytes).digest('hex')}`,
         source_byte_length: bytes.length,
         publisher_version: '2.0',
+        context_artifacts: [{
+          source_url: context.catalogEvidence.url,
+          source_sha256: context.catalogEvidence.sha256,
+          source_byte_length: context.catalogEvidence.byte_length,
+          publisher_version: context.catalogEvidence.publisher_version,
+          scope: 'OSCAL structure reconciled to the CSF Reference Tool export',
+        }],
       };
       return enriched.records;
     },

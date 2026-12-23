@@ -244,10 +244,12 @@ export function localDependencyVersions(checkout, names) {
 
 // Exact cheap canonical owners, not the graph/corpus generation pipeline.
 export const CANONICAL_NORMALIZER_INPUTS = [
+  'tools/normalizers/nist-publication-reconciliation.mjs', 'data/curated/nist-final-publications.json',
+  'scripts/lib/catalog-refresh-profiles.mjs', 'data/controls-800-53.json', 'data/ssdf.json', 'data/csf-subcategories.json', 'data/nist-800-53b-profile-manifest.json', 'data/800-53b-baselines.json',
   'scripts/build-fedramp-2026-catalog.mjs', 'scripts/migrate-source-truth-profiles.mjs',
   'scripts/lib/write-json-atomically.mjs', 'scripts/lib/publisher-inventory.mjs', 'scripts/lib/source-url-policy.mjs', 'src/shared/entity-profiles.mjs',
   'data/fedramp-2026-rules.json', 'data/fedramp-2026-catalog.json', 'data/curated/fedramp-transition-mappings.json', 'data/commons-resource-dataset.json',
-  'data/source-registry.json', 'data/profiles/profile-registry.json', 'data/profiles/source-adapter-registry.json',
+  'data/source-registry.json', 'data/artifact-hydration-manifest.json', 'data/profiles/profile-registry.json', 'data/profiles/source-adapter-registry.json',
   'data/organizations.json', 'data/attack-techniques-enterprise.json', 'data/attack-techniques-ics.json',
   'data/d3fend-countermeasures.json', 'maps/attack-to-d3fend.json', 'data/nist-iot-cybersecurity.json',
   'data/requirements-800-171.json', 'data/requirements-800-172.json',

@@ -119,7 +119,7 @@
       "input_options": ["framework", "baseline"],
       "required_input_options": ["framework", "baseline"],
       "source_refs": ["fedramp-2026-rules", "nist-800-37-rev2"],
-      "official_resource_ids": ["fedramp-schema-certification-package-overview-2026-06-24", "nist-oscal-models-v1-2-2", "dcsa-daapm-v2-2"],
+      "official_resource_ids": ["fedramp-schema-certification-package-overview-2026-06-24", "nist-oscal-models-v1-2-2", "dcsa-daag-access"],
       "compatibility": {
         "classification": "Concept-aligned",
         "claim": "Follows NIST RMF authorization-package reuse concepts. It is not an interchange schema.",

@@ -679,3 +679,17 @@ test("reference architecture exposes its own historical overlay archival action 
     .find(entry => entry.id === item.id)!;
   assert.equal(unavailableItem.archivalUrl, undefined, "missing provenance cannot invent an archival action");
 });
+
+
+test("DCSA source register distinguishes current access information from retained historical examples", () => {
+  const artifacts = JSON.parse(readFileSync("data/official-artifact-registry.json", "utf8")).artifacts;
+  const rows = buildSupportingSourceInventory([], [], {}, artifacts);
+  const current = rows.find((row) => row.registryArtifact?.ids.includes("dcsa-daag-access"))!;
+  assert.ok(current);
+  assert.equal(current.officialLink, "https://www.dcsa.mil/Industrial-Security/NISP-Cybersecurity-Office-NCSO/");
+  assert.equal(current.artifactLink, "");
+  assert.equal(current.verifiedAt.value, null);
+  const previous = rows.filter((row) => row.registryArtifact?.ids.some((id) => id.startsWith("dcsa-") && id !== "dcsa-daag-access"));
+  assert.equal(previous.length, 8);
+  assert.ok(previous.every((row) => row.lifecycle.value === "historical"));
+});

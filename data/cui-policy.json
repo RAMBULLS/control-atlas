@@ -51,7 +51,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/ammonium-nitrate"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/ammonium-nitrate"
       },
       "metadata": {
         "parent_designation": "CUI-SPECIFIED",
@@ -84,10 +84,10 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/chemical-terrorism-vulnerability-information"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/chemical-terrorism-vulnerability-information"
       },
       "metadata": {
-        "parent_designation": "CUI-BASIC",
+        "parent_designation": "CUI-PROGRAM",
         "designation": "MIXED",
         "banner_marking": "Banner Marking for Specified Authorities: CUI//SP-CVI",
         "category_marking": "CVI",
@@ -126,7 +126,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/critical-energy-infrastructure-information"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/critical-energy-infrastructure-information"
       },
       "metadata": {
         "parent_designation": "CUI-SPECIFIED",
@@ -166,7 +166,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/emergency-mgmt"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/emergency-mgmt"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -201,7 +201,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/critical-infrastructure"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/critical-infrastructure"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -236,7 +236,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/info-systems-vulnerability-info"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/info-systems-vulnerability-info"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -278,7 +278,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/physical-security"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/physical-security"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -320,7 +320,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/protected-critical-infrastructure-information"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/protected-critical-infrastructure-information"
       },
       "metadata": {
         "parent_designation": "CUI-SPECIFIED",
@@ -353,7 +353,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/safety-act-info"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/safety-act-info"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -395,7 +395,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/toxic-substances"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/toxic-substances"
       },
       "metadata": {
         "parent_designation": "CUI-SPECIFIED",
@@ -463,7 +463,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/water-assessments"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/water-assessments"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -498,7 +498,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/controlled-technical-info"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/controlled-technical-info"
       },
       "metadata": {
         "parent_designation": "CUI-SPECIFIED",
@@ -531,7 +531,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/dod-critical-infrastructure-security-information"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/dod-critical-infrastructure-security-information"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -566,10 +566,10 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/naval-nuclear-propulsion-info"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/naval-nuclear-propulsion-info"
       },
       "metadata": {
-        "parent_designation": "CUI-BASIC",
+        "parent_designation": "CUI-PROGRAM",
         "designation": "MIXED",
         "banner_marking": "Banner Marking for Specified Authorities: CUI//SP-NNPI",
         "category_marking": "NNPI",
@@ -604,27 +604,41 @@
       "framework": "cui-policy",
       "title": "Privileged Safety Information",
       "family": "Defense",
-      "description": "Privileged Safety Information (PSI); basic banner marking: CUI; organizational index grouping: Defense.",
+      "description": "PSI is information reflective of a deliberative process in the safety investigation or given to a safety investigator pursuant to a promise of confidentiality, which the safety privilege protects from being released outside safety channels or from being used for any purpose except mishap prevention.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "https://www.archives.gov/cui/registry/category-marking-list"
+        "snapshot_date": "2026-12-23T20:47:46.438100+00:00",
+        "locator": "https://www.archives.gov/cui/registry/category-detail/cui/registry/category-detail/privileged-safety-info"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
         "designation": "CUI-BASIC",
         "banner_marking": "CUI",
+        "banner_marking_context": "Basic Authorities",
         "category_marking": "PSI",
-        "alternative_banner_markings": {},
-        "authorities": [],
-        "detail_url": "https://www.archives.gov/cui/registry/category-marking-list",
-        "last_modified": null,
-        "sha256": "b322e6097781d53bb61449d3b809a2781154f43ad98704a4b6997eb2db617628",
-        "byte_length": 86822,
-        "source_warnings": [
-          "fetch failed (404): https://www.archives.gov/cui/registry/category-detail/privileged-safety-info",
-          "Official NARA category marking table; unavailable detail prose and safeguarding authorities are not reconstructed."
-        ]
+        "alternative_banner_markings": {
+          "Alternative Banner Marking for Basic Authorities": "CUI//PSI"
+        },
+        "authorities": [
+          {
+            "authority_citation": "Public Law 115-232",
+            "authority_url": null,
+            "basic_or_specified": "Basic",
+            "banner_marking": "CUI",
+            "sanctions": null
+          },
+          {
+            "authority_citation": "10 USC 185 - Joint Safety Council",
+            "authority_url": "https://www.govinfo.gov/content/pkg/USCODE-2023-title10/html/USCODE-2023-title10-subtitleA-partI-chap7.htm",
+            "basic_or_specified": "Basic",
+            "banner_marking": "CUI",
+            "sanctions": null
+          }
+        ],
+        "detail_url": "https://www.archives.gov/cui/registry/category-detail/cui/registry/category-detail/privileged-safety-info",
+        "last_modified": "2025-05-13T13:40:45-04:00",
+        "sha256": "b9a7adf3e24c62bb4882be2172de814d25fe5a3427a6fe71d5184abffe7f74e9",
+        "byte_length": 35564
       }
     },
     {
@@ -637,10 +651,10 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/ucni-dod"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/ucni-dod"
       },
       "metadata": {
-        "parent_designation": "CUI-BASIC",
+        "parent_designation": "CUI-PROGRAM",
         "designation": "MIXED",
         "banner_marking": "Banner Marking for Specified Authorities: CUI//SP-DCNI",
         "category_marking": "DCNI",
@@ -679,10 +693,10 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/export-control"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/export-control"
       },
       "metadata": {
-        "parent_designation": "CUI-BASIC",
+        "parent_designation": "CUI-PROGRAM",
         "designation": "MIXED",
         "banner_marking": "Banner Marking for Specified Authorities: CUI//SP-EXPT",
         "category_marking": "EXPT",
@@ -812,7 +826,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/export-controlled-research"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/export-controlled-research"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -847,10 +861,10 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/bank-secrecy"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/bank-secrecy"
       },
       "metadata": {
-        "parent_designation": "CUI-BASIC",
+        "parent_designation": "CUI-PROGRAM",
         "designation": "MIXED",
         "banner_marking": "Banner Marking for Specified Authorities: CUI//SP-FSEC",
         "category_marking": "FSEC",
@@ -910,7 +924,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/budget"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/budget"
       },
       "metadata": {
         "parent_designation": "CUI-SPECIFIED",
@@ -943,7 +957,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/comptroller-general"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/comptroller-general"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -978,7 +992,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/consumer-complaint-information"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/consumer-complaint-information"
       },
       "metadata": {
         "parent_designation": "CUI-SPECIFIED",
@@ -1011,7 +1025,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/electronic-funds-transfer"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/electronic-funds-transfer"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -1046,7 +1060,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/fhfa-nonpublic-info"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/fhfa-nonpublic-info"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -1081,7 +1095,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/financial-supervision-information"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/financial-supervision-information"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -1151,10 +1165,10 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/financial"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/financial"
       },
       "metadata": {
-        "parent_designation": "CUI-BASIC",
+        "parent_designation": "CUI-PROGRAM",
         "designation": "MIXED",
         "banner_marking": "Banner Marking for Specified Authorities: CUI//SP-FNC",
         "category_marking": "FNC",
@@ -1221,7 +1235,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/international-financial-institutions"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/international-financial-institutions"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -1256,7 +1270,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/mergers"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/mergers"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -1298,7 +1312,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/net-worth"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/net-worth"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -1333,7 +1347,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/retirement"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/retirement"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -1389,7 +1403,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/asylee"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/asylee"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -1431,7 +1445,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/battered-spouse-or-child"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/battered-spouse-or-child"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -1471,7 +1485,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/permanent-resident-status"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/permanent-resident-status"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -1506,7 +1520,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/status-adjustment"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/status-adjustment"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -1548,7 +1562,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/temporary-protected-status"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/temporary-protected-status"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -1590,7 +1604,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/victims-of-human-trafficking"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/victims-of-human-trafficking"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -1623,7 +1637,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/visas"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/visas"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -1658,7 +1672,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/agriculture"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/agriculture"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -1693,7 +1707,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/foreign-intelligence-surveillance-act"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/foreign-intelligence-surveillance-act"
       },
       "metadata": {
         "parent_designation": "CUI-SPECIFIED",
@@ -1740,7 +1754,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/foreign-intelligence-surveillance-act-business-records"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/foreign-intelligence-surveillance-act-business-records"
       },
       "metadata": {
         "parent_designation": "CUI-SPECIFIED",
@@ -1773,10 +1787,10 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/intelligence"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/intelligence"
       },
       "metadata": {
-        "parent_designation": "CUI-BASIC",
+        "parent_designation": "CUI-PROGRAM",
         "designation": "MIXED",
         "banner_marking": "Banner Marking for Specified Authorities: CUI//SP-INTEL",
         "category_marking": "INTEL",
@@ -1864,7 +1878,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/geodetic-product-info"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/geodetic-product-info"
       },
       "metadata": {
         "parent_designation": "CUI-SPECIFIED",
@@ -1897,7 +1911,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/intelligence-financial-records"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/intelligence-financial-records"
       },
       "metadata": {
         "parent_designation": "CUI-SPECIFIED",
@@ -1930,10 +1944,10 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/internal-data"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/internal-data"
       },
       "metadata": {
-        "parent_designation": "CUI-BASIC",
+        "parent_designation": "CUI-PROGRAM",
         "designation": "MIXED",
         "banner_marking": "Banner Marking for Specified Authorities: CUI//SP-ID",
         "category_marking": "ID",
@@ -1986,7 +2000,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/opsec"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/opsec"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -2021,7 +2035,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/international-agreements"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/international-agreements"
       },
       "metadata": {
         "parent_designation": "CUI-SPECIFIED",
@@ -2054,7 +2068,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/accident-investigation"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/accident-investigation"
       },
       "metadata": {
         "parent_designation": "CUI-SPECIFIED",
@@ -2094,7 +2108,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/campaign-funds"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/campaign-funds"
       },
       "metadata": {
         "parent_designation": "CUI-SPECIFIED",
@@ -2134,7 +2148,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/committed-person"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/committed-person"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -2169,7 +2183,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/communications"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/communications"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -2211,7 +2225,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/controlled-substances"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/controlled-substances"
       },
       "metadata": {
         "parent_designation": "CUI-SPECIFIED",
@@ -2244,7 +2258,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/criminal-history-records-info"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/criminal-history-records-info"
       },
       "metadata": {
         "parent_designation": "CUI-SPECIFIED",
@@ -2277,7 +2291,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/dna"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/dna"
       },
       "metadata": {
         "parent_designation": "CUI-SPECIFIED",
@@ -2310,7 +2324,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/general-law-enforcement"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/general-law-enforcement"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -2352,10 +2366,10 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/informant"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/informant"
       },
       "metadata": {
-        "parent_designation": "CUI-BASIC",
+        "parent_designation": "CUI-PROGRAM",
         "designation": "MIXED",
         "banner_marking": "Banner Marking for Specified Authorities: CUI//SP-INF",
         "category_marking": "INF",
@@ -2415,10 +2429,10 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/investigation"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/investigation"
       },
       "metadata": {
-        "parent_designation": "CUI-BASIC",
+        "parent_designation": "CUI-PROGRAM",
         "designation": "MIXED",
         "banner_marking": "Banner Marking for Specified Authorities: CUI//SP-INV",
         "category_marking": "INV",
@@ -2506,7 +2520,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/juvenile"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/juvenile"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -2555,7 +2569,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/law-enforcement-financial-records"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/law-enforcement-financial-records"
       },
       "metadata": {
         "parent_designation": "CUI-SPECIFIED",
@@ -2588,7 +2602,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/national-security-letter"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/national-security-letter"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -2623,7 +2637,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/pen-register-trap-and-trace"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/pen-register-trap-and-trace"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -2658,7 +2672,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/reward"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/reward"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -2693,7 +2707,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/sex-crime-victim"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/sex-crime-victim"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -2728,7 +2742,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/terrorist-screening"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/terrorist-screening"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -2763,10 +2777,10 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/whistleblower-identity"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/whistleblower-identity"
       },
       "metadata": {
-        "parent_designation": "CUI-BASIC",
+        "parent_designation": "CUI-PROGRAM",
         "designation": "MIXED",
         "banner_marking": "Banner Marking for Specified Authorities: CUI//SP-WHSTL",
         "category_marking": "WHSTL",
@@ -2819,10 +2833,10 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/admin-proceedings"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/admin-proceedings"
       },
       "metadata": {
-        "parent_designation": "CUI-BASIC",
+        "parent_designation": "CUI-PROGRAM",
         "designation": "MIXED",
         "banner_marking": "Banner Marking for Specified Authorities: CUI//SP-ADPO",
         "category_marking": "ADPO",
@@ -2945,7 +2959,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/child-pornography"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/child-pornography"
       },
       "metadata": {
         "parent_designation": "CUI-SPECIFIED",
@@ -2978,7 +2992,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/child-victim-witness"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/child-victim-witness"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -3013,7 +3027,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/collective-bargaining"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/collective-bargaining"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -3048,10 +3062,10 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/federal-grand-jury"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/federal-grand-jury"
       },
       "metadata": {
-        "parent_designation": "CUI-BASIC",
+        "parent_designation": "CUI-PROGRAM",
         "designation": "MIXED",
         "banner_marking": "Banner Marking for Specified Authorities: CUI//SP-JURY",
         "category_marking": "JURY",
@@ -3097,7 +3111,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/legal-privilege"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/legal-privilege"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -3209,7 +3223,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/legislative-materials"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/legislative-materials"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -3244,7 +3258,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/presentence-report"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/presentence-report"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -3279,7 +3293,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/prior-arrest"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/prior-arrest"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -3314,10 +3328,10 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/protective-order"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/protective-order"
       },
       "metadata": {
-        "parent_designation": "CUI-BASIC",
+        "parent_designation": "CUI-PROGRAM",
         "designation": "MIXED",
         "banner_marking": "Banner Marking for Specified Authorities: CUI//SP-LPROT",
         "category_marking": "LPROT",
@@ -3412,7 +3426,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/victim"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/victim"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -3454,10 +3468,10 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/witness-protection"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/witness-protection"
       },
       "metadata": {
-        "parent_designation": "CUI-BASIC",
+        "parent_designation": "CUI-PROGRAM",
         "designation": "MIXED",
         "banner_marking": "Banner Marking for Specified Authorities: CUI//SP-WIT",
         "category_marking": "WIT",
@@ -3496,7 +3510,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/archaeological-resources"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/archaeological-resources"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -3538,7 +3552,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/historic-properties"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/historic-properties"
       },
       "metadata": {
         "parent_designation": "CUI-SPECIFIED",
@@ -3585,7 +3599,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/national-park-system-resources"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/national-park-system-resources"
       },
       "metadata": {
         "parent_designation": "CUI-SPECIFIED",
@@ -3618,7 +3632,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/nato-restricted"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/nato-restricted"
       },
       "metadata": {
         "parent_designation": "CUI-SPECIFIED",
@@ -3651,7 +3665,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/nato-unclassified"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/nato-unclassified"
       },
       "metadata": {
         "parent_designation": "CUI-SPECIFIED",
@@ -3691,10 +3705,10 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/nuclear"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/nuclear"
       },
       "metadata": {
-        "parent_designation": "CUI-BASIC",
+        "parent_designation": "CUI-PROGRAM",
         "designation": "MIXED",
         "banner_marking": "Banner Marking for Specified Authorities: CUI//SP-NUC",
         "category_marking": "NUC",
@@ -3740,7 +3754,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/nuclear-recommendation-material"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/nuclear-recommendation-material"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -3789,7 +3803,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/nuclear-security-related-info"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/nuclear-security-related-info.html"
       },
       "metadata": {
         "parent_designation": "CUI-SPECIFIED",
@@ -3806,7 +3820,7 @@
             "sanctions": null
           }
         ],
-        "detail_url": "https://www.archives.gov/cui/registry/category-detail/nuclear-security-related-info",
+        "detail_url": "https://www.archives.gov/cui/registry/category-detail/nuclear-security-related-info.html",
         "last_modified": "2025-07-29T13:54:01-04:00",
         "sha256": "08d417e00fc8cbb57d31fd8027bac4746dc77d4634c68880967f9719b346dca6",
         "byte_length": 35685
@@ -3822,7 +3836,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/safeguards-info"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/safeguards-info"
       },
       "metadata": {
         "parent_designation": "CUI-SPECIFIED",
@@ -3855,10 +3869,10 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/ucni-doe"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/ucni-doe"
       },
       "metadata": {
-        "parent_designation": "CUI-BASIC",
+        "parent_designation": "CUI-PROGRAM",
         "designation": "MIXED",
         "banner_marking": "Banner Marking for Specified Authorities: CUI//SP-UCNI",
         "category_marking": "UCNI",
@@ -3904,7 +3918,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/patent-application"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/patent-application"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -3953,7 +3967,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/inventions"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/inventions"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -4016,7 +4030,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/secrecy-orders"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/secrecy-orders"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -4051,7 +4065,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/contract-use"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/contract-use"
       },
       "metadata": {
         "parent_designation": "CUI-SPECIFIED",
@@ -4091,7 +4105,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/death-records"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/death-records"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -4126,10 +4140,10 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/privacy"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/privacy"
       },
       "metadata": {
-        "parent_designation": "CUI-BASIC",
+        "parent_designation": "CUI-PROGRAM",
         "designation": "MIXED",
         "banner_marking": "Banner Marking for Specified Authorities: CUI//SP-PRVCY",
         "category_marking": "PRVCY",
@@ -4259,10 +4273,10 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/genetic-info"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/genetic-info"
       },
       "metadata": {
-        "parent_designation": "CUI-BASIC",
+        "parent_designation": "CUI-PROGRAM",
         "designation": "MIXED",
         "banner_marking": "Banner Marking for Specified Authorities: CUI//SP-GENETIC",
         "category_marking": "GENETIC",
@@ -4307,13 +4321,14 @@
       "description": "As per 42 USC 1320d(4), \"health information\" means any information, whether oral or recorded in any form or medium, that (A) is created or received by a health care provider, health plan, public health authority, employer, life insurer, school or university, or health care clearinghouse; and (B) relates to the past, present, or future physical or mental health or condition of an individual, the provision of health care to an individual, or the past, present, or future payment for the provision of health care to an individual.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/health-info"
+        "snapshot_date": "2026-12-23T20:47:46.934482+00:00",
+        "locator": "https://www.archives.gov/cui/registry/category-detail/health-info"
       },
       "metadata": {
-        "parent_designation": "CUI-BASIC",
+        "parent_designation": "CUI-PROGRAM",
         "designation": "MIXED",
-        "banner_marking": "Banner Marking for Specified Authorities: CUI//SP-HLTH",
+        "banner_marking": "CUI//SP-HLTH",
+        "banner_marking_context": "Specified Authorities",
         "category_marking": "HLTH",
         "alternative_banner_markings": {
           "Alternative Banner Marking for Basic Authorities": "CUI//HLTH"
@@ -4518,7 +4533,7 @@
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/health-info",
         "last_modified": "2025-07-29T14:48:27-04:00",
-        "sha256": "d7edacaafcf14c98f5e56f1233f08c1ff1046af2076fc7ba7bb3763ef0c6dbb3",
+        "sha256": "6bc36c4b7f865171c5b587c8e6c5782393bb3af6bdb5cc22ded11bd5db806480",
         "byte_length": 40330
       }
     },
@@ -4532,10 +4547,10 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/inspector-general-protected"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/inspector-general-protected"
       },
       "metadata": {
-        "parent_designation": "CUI-BASIC",
+        "parent_designation": "CUI-PROGRAM",
         "designation": "MIXED",
         "banner_marking": "Banner Marking for Specified Authorities: CUI//SP-PRIIG",
         "category_marking": "PRIIG",
@@ -4609,7 +4624,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/military-personnel-records"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/military-personnel-records"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -4672,10 +4687,10 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/personnel-records"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/personnel-records"
       },
       "metadata": {
-        "parent_designation": "CUI-BASIC",
+        "parent_designation": "CUI-PROGRAM",
         "designation": "MIXED",
         "banner_marking": "Banner Marking for Specified Authorities: CUI//SP-PERS",
         "category_marking": "PERS",
@@ -4714,10 +4729,10 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/student-records"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/student-records"
       },
       "metadata": {
-        "parent_designation": "CUI-BASIC",
+        "parent_designation": "CUI-PROGRAM",
         "designation": "MIXED",
         "banner_marking": "Banner Marking for Specified Authorities: CUI//SP-STUD",
         "category_marking": "STUD",
@@ -4784,10 +4799,10 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/procurement-acquisition"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/procurement-acquisition"
       },
       "metadata": {
-        "parent_designation": "CUI-BASIC",
+        "parent_designation": "CUI-PROGRAM",
         "designation": "MIXED",
         "banner_marking": "CUI//SP-PROCURE",
         "category_marking": "PROCURE",
@@ -4831,7 +4846,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/small-business-research-and-technology"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/small-business-research-and-technology"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -4866,10 +4881,10 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/source-selection"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/source-selection"
       },
       "metadata": {
-        "parent_designation": "CUI-BASIC",
+        "parent_designation": "CUI-PROGRAM",
         "designation": "MIXED",
         "banner_marking": "Banner Marking for Specified Authorities: CUI//SP-SSEL",
         "category_marking": "SSEL",
@@ -5013,7 +5028,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/entity-registration-info"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/entity-registration-info"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -5048,10 +5063,10 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/proprietary-business-info"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/proprietary-business-info"
       },
       "metadata": {
-        "parent_designation": "CUI-BASIC",
+        "parent_designation": "CUI-PROGRAM",
         "designation": "MIXED",
         "banner_marking": "Banner Marking for Specified Authorities: CUI//SP-PROPIN",
         "category_marking": "PROPIN",
@@ -5656,21 +5671,29 @@
       "description": "Relating to agreements between or among ocean common carriers and marine terminal operators as referenced in 46 USC 40301 and 40306.",
       "source": {
         "key": "nara-cui-registry",
-        "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/occ-mto-agreements"
+        "snapshot_date": "2026-12-23T20:47:27.246536+00:00",
+        "locator": "https://www.archives.gov/cui/registry/category-detail/occ-mto-agreements"
       },
       "metadata": {
-        "parent_designation": "CUI-PROGRAM",
-        "designation": "UNKNOWN",
+        "parent_designation": "CUI-BASIC",
+        "designation": "CUI-BASIC",
         "banner_marking": "CUI",
         "category_marking": "OCCMTO",
         "alternative_banner_markings": {
           "Alternative Banner Marking for Basic Authorities": "CUI//OCCMTO"
         },
-        "authorities": [],
+        "authorities": [
+          {
+            "authority_citation": "46 USC 40306",
+            "authority_url": null,
+            "basic_or_specified": "Basic",
+            "banner_marking": "CUI",
+            "sanctions": null
+          }
+        ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/occ-mto-agreements",
         "last_modified": "2025-05-12T07:48:41-04:00",
-        "sha256": "4848c3b20bcfd3a3b3f1948805de8e5cb1159f98cd1b0f53faa93765eee2a252",
+        "sha256": "4f1aab8cab2131b71a28e2e46fb039d62205e371900160423fa6dac2ff449054",
         "byte_length": 35223
       }
     },
@@ -5684,7 +5707,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/ocean-common-carrier-service-contracts"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/ocean-common-carrier-service-contracts"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -5733,7 +5756,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/proprietary-manufacturer"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/proprietary-manufacturer"
       },
       "metadata": {
         "parent_designation": "CUI-SPECIFIED",
@@ -5766,7 +5789,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/proprietary-postal"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/proprietary-postal"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -5815,7 +5838,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/homeland-security-agreement-info"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/homeland-security-agreement-info"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -5826,10 +5849,11 @@
         "authorities": [
           {
             "authority_citation": "Provisional Approval 2018-09-07",
-            "authority_url": "/files/cui/documents/provisional-approval-dhs-categories-20180917.pdf",
+            "authority_url": "https://www.archives.gov/files/cui/documents/provisional-approval-dhs-categories-20180917.pdf",
             "basic_or_specified": "Basic",
             "banner_marking": "CUI",
-            "sanctions": null
+            "sanctions": null,
+            "publisher_authority_url": "/files/cui/documents/provisional-approval-dhs-categories-20180917.pdf"
           }
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/homeland-security-agreement-info",
@@ -5848,7 +5872,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/homeland-security-enforcement-info"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/homeland-security-enforcement-info"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -5859,10 +5883,11 @@
         "authorities": [
           {
             "authority_citation": "Provisional Approval 2018-09-07",
-            "authority_url": "/files/cui/documents/provisional-approval-dhs-categories-20180917.pdf",
+            "authority_url": "https://www.archives.gov/files/cui/documents/provisional-approval-dhs-categories-20180917.pdf",
             "basic_or_specified": "Basic",
             "banner_marking": "CUI",
-            "sanctions": null
+            "sanctions": null,
+            "publisher_authority_url": "/files/cui/documents/provisional-approval-dhs-categories-20180917.pdf"
           }
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/homeland-security-enforcement-info",
@@ -5881,7 +5906,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/information-systems-vulnerability-info-homeland"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/information-systems-vulnerability-info-homeland"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -5892,10 +5917,11 @@
         "authorities": [
           {
             "authority_citation": "Provisional Approval 2018-09-07",
-            "authority_url": "/files/cui/documents/provisional-approval-dhs-categories-20180917.pdf",
+            "authority_url": "https://www.archives.gov/files/cui/documents/provisional-approval-dhs-categories-20180917.pdf",
             "basic_or_specified": "Basic",
             "banner_marking": "CUI",
-            "sanctions": null
+            "sanctions": null,
+            "publisher_authority_url": "/files/cui/documents/provisional-approval-dhs-categories-20180917.pdf"
           }
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/information-systems-vulnerability-info-homeland",
@@ -5914,7 +5940,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/international-agreement-info-homeland"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/international-agreement-info-homeland"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -5925,10 +5951,11 @@
         "authorities": [
           {
             "authority_citation": "Provisional Approval 2018-09-07",
-            "authority_url": "/files/cui/documents/provisional-approval-dhs-categories-20180917.pdf",
+            "authority_url": "https://www.archives.gov/files/cui/documents/provisional-approval-dhs-categories-20180917.pdf",
             "basic_or_specified": "Basic",
             "banner_marking": "CUI",
-            "sanctions": null
+            "sanctions": null,
+            "publisher_authority_url": "/files/cui/documents/provisional-approval-dhs-categories-20180917.pdf"
           }
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/international-agreement-info-homeland",
@@ -5947,7 +5974,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/operations-security-info"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/operations-security-info"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -5958,10 +5985,11 @@
         "authorities": [
           {
             "authority_citation": "Provisional Approval 2018-09-07",
-            "authority_url": "/files/cui/documents/provisional-approval-dhs-categories-20180917.pdf",
+            "authority_url": "https://www.archives.gov/files/cui/documents/provisional-approval-dhs-categories-20180917.pdf",
             "basic_or_specified": "Basic",
             "banner_marking": "CUI",
-            "sanctions": null
+            "sanctions": null,
+            "publisher_authority_url": "/files/cui/documents/provisional-approval-dhs-categories-20180917.pdf"
           }
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/operations-security-info",
@@ -5980,7 +6008,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/personnel-security-info"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/personnel-security-info"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -5991,10 +6019,11 @@
         "authorities": [
           {
             "authority_citation": "Provisional Approval 2018-09-07",
-            "authority_url": "/files/cui/documents/provisional-approval-dhs-categories-20180917.pdf",
+            "authority_url": "https://www.archives.gov/files/cui/documents/provisional-approval-dhs-categories-20180917.pdf",
             "basic_or_specified": "Basic",
             "banner_marking": "CUI",
-            "sanctions": null
+            "sanctions": null,
+            "publisher_authority_url": "/files/cui/documents/provisional-approval-dhs-categories-20180917.pdf"
           }
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/personnel-security-info",
@@ -6013,7 +6042,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/physical-security-homeland"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/physical-security-homeland"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -6024,10 +6053,11 @@
         "authorities": [
           {
             "authority_citation": "Provisional Approval 2018-09-07",
-            "authority_url": "/files/cui/documents/provisional-approval-dhs-categories-20180917.pdf",
+            "authority_url": "https://www.archives.gov/files/cui/documents/provisional-approval-dhs-categories-20180917.pdf",
             "basic_or_specified": "Basic",
             "banner_marking": "CUI",
-            "sanctions": null
+            "sanctions": null,
+            "publisher_authority_url": "/files/cui/documents/provisional-approval-dhs-categories-20180917.pdf"
           }
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/physical-security-homeland",
@@ -6046,7 +6076,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/privacy-info"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/privacy-info"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -6057,10 +6087,11 @@
         "authorities": [
           {
             "authority_citation": "Provisional Approval 2018-09-07",
-            "authority_url": "/files/cui/documents/provisional-approval-dhs-categories-20180917.pdf",
+            "authority_url": "https://www.archives.gov/files/cui/documents/provisional-approval-dhs-categories-20180917.pdf",
             "basic_or_specified": "Basic",
             "banner_marking": "CUI",
-            "sanctions": null
+            "sanctions": null,
+            "publisher_authority_url": "/files/cui/documents/provisional-approval-dhs-categories-20180917.pdf"
           }
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/privacy-info",
@@ -6079,7 +6110,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/sensitive-personally-identifiable-info"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/sensitive-personally-identifiable-info"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -6090,10 +6121,11 @@
         "authorities": [
           {
             "authority_citation": "Provisional Approval 2018-09-07",
-            "authority_url": "/files/cui/documents/provisional-approval-dhs-categories-20180917.pdf",
+            "authority_url": "https://www.archives.gov/files/cui/documents/provisional-approval-dhs-categories-20180917.pdf",
             "basic_or_specified": "Basic",
             "banner_marking": "CUI",
-            "sanctions": null
+            "sanctions": null,
+            "publisher_authority_url": "/files/cui/documents/provisional-approval-dhs-categories-20180917.pdf"
           }
         ],
         "detail_url": "https://www.archives.gov/cui/registry/category-detail/sensitive-personally-identifiable-info",
@@ -6112,7 +6144,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/investment-survey"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/investment-survey"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -6154,7 +6186,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/pesticide-producer-survey"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/pesticide-producer-survey"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -6189,10 +6221,10 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/statistical"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/statistical"
       },
       "metadata": {
-        "parent_designation": "CUI-BASIC",
+        "parent_designation": "CUI-PROGRAM",
         "designation": "MIXED",
         "banner_marking": "Banner Marking for Specified Authorities: CUI//SP-STAT",
         "category_marking": "STAT",
@@ -6259,7 +6291,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/census"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/census"
       },
       "metadata": {
         "parent_designation": "CUI-SPECIFIED",
@@ -6299,7 +6331,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/federal-taxpayer-info"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/federal-taxpayer-info"
       },
       "metadata": {
         "parent_designation": "CUI-SPECIFIED",
@@ -6360,7 +6392,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/tax-convention"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/tax-convention"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -6395,7 +6427,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/taxpayer-advocate-info"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/taxpayer-advocate-info"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -6430,7 +6462,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/written-determinations"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/written-determinations"
       },
       "metadata": {
         "parent_designation": "CUI-SPECIFIED",
@@ -6463,7 +6495,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/railroad-safety-analysis-records"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/railroad-safety-analysis-records"
       },
       "metadata": {
         "parent_designation": "CUI-BASIC",
@@ -6498,7 +6530,7 @@
       "source": {
         "key": "nara-cui-registry",
         "snapshot_date": "2026-12-19T08:54:13.673Z",
-        "locator": "registry/category-detail/sensitive-security-info"
+        "locator": "https://www.archives.gov/cui/registry/category-detail/sensitive-security-info"
       },
       "metadata": {
         "parent_designation": "CUI-SPECIFIED",

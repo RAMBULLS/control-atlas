@@ -14,7 +14,7 @@ function compactNode(node) {
   const metadata = node.metadata || {};
   const excerpt = comparisonExcerptFor(node);
   return {
-    id: node.id, node_type: node.node_type, label: node.label, source_id: node.source_id,
+    id: node.id, node_type: node.node_type, label: node.label, source_id: node.source_id, lifecycle_status: node.lifecycle_status,
     metadata: { catalog_id: metadata.catalog_id, item_id: metadata.item_id,
       title: metadata.title, taxonomy_tags: metadata.taxonomy_tags || [],
       ...(excerpt ? { comparison_excerpt: excerpt } : {}) },
@@ -44,7 +44,7 @@ export function buildComparisonArtifacts(graph, budget = COMPARE_CHUNK_BYTES, in
     if (!isComparisonCapableEdge(edge)) continue;
     const from = nodes.get(edge.source_node_id);
     const to = nodes.get(edge.target_node_id);
-    if ([from, to].some(node => node && isHistoricalFedrampRecord(node))) continue;
+    if ([from, to].some(node => node && (isHistoricalFedrampRecord(node) || node.lifecycle_status === "withdrawn" || node.metadata?.publisher_withdrawal?.status === "withdrawn"))) continue;
     const a = from?.metadata?.catalog_id;
     const b = to?.metadata?.catalog_id;
     const key = comparisonPairKey(a, b);

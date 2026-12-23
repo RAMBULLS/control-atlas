@@ -12,6 +12,9 @@ import {
 } from './source-baseline.mjs';
 import { buildChangeEntry, buildRelationshipChangeEntry, diffCatalogRecords, mergeChangeLog } from './source-change-evidence.mjs';
 import { writeJsonAtomically } from './write-json-atomically.mjs';
+import { CATALOGS, buildNodes, validateRecordPresentation } from '../build-framework-data.mjs';
+import { loadSourceRegistry } from '../../tools/validators/source-registry.mjs';
+import { semanticContentSha, assertPublisherInventory, assertCuratedCatalogSemantics } from './publisher-inventory.mjs';
 
 export const BASELINE_PATH = 'data/source-baselines.json';
 export const POLICY_PATH = 'data/source-refresh-policy.json';
@@ -82,6 +85,30 @@ export function createCandidateGate(root, options = {}) {
   if (!isDeepStrictEqual(Object.keys(previous.catalogs).sort(), [...ids].sort()) ||
       !isDeepStrictEqual(Object.keys(policy.catalogs).sort(), [...ids].sort())) throw new Error('Incomplete catalog baseline ownership');
   const measure = (id) => observeCatalog(readFileSync(join(root, catalogPath(id))));
+  const validateRecords = options.validateRecords || ((id) => {
+    const document = JSON.parse(readFileSync(join(root, catalogPath(id)), 'utf8'));
+    const current = (document.records || []).filter((record) => record.status !== 'historical');
+    const recorded = document.publisher_inventory?.semantic_content_sha256;
+    if (['nist-800-171', 'nist-800-172', 'fedramp-2026'].includes(id) && !recorded) {
+      throw new Error(`Missing source semantic validation: ${id}`);
+    }
+    if (recorded && semanticContentSha(current) !== recorded) throw new Error(`Source meaning changed after validation: ${id}`);
+    const publicEvidence = {
+      'cmmc-2': 'data/curated/cmmc-selected-requirements.json',
+      'fips-200': 'data/curated/fips-200-requirements.json',
+      'cui-policy': 'data/nara-cui-registry-manifest.json',
+    }[id];
+    if (publicEvidence) assertCuratedCatalogSemantics(id, current, JSON.parse(readFileSync(join(root, publicEvidence), 'utf8')));
+    if (id === 'fedramp-2026') {
+      const raw = JSON.parse(readFileSync(join(root, 'data/fedramp-2026-rules.json'), 'utf8'));
+      assertPublisherInventory('fedramp-2026', raw, current);
+    }
+    const registry = loadSourceRegistry(JSON.parse(readFileSync(join(root, 'data/source-registry.json'), 'utf8')));
+    const catalogs = CATALOGS.filter(([, catalog]) => catalog === id);
+    const projected = buildNodes(registry, { catalogs, readCatalog: () => document });
+    if (projected.findings.some((finding) => finding.severity === 'error')) throw new Error(`Source record identity validation failed: ${id}`);
+    validateRecordPresentation(projected.nodes);
+  });
 
   // Reviewed commits can change data without going through refresh. Judge the
   // candidate against what production serves, and record that this happened.
@@ -198,6 +225,7 @@ export function createCandidateGate(root, options = {}) {
           continue;
         }
         const { evidence } = check(id, candidate);
+        validateRecords(id);
         const proposed = current.catalogs[id];
         const expected = advanceBaseline(previous.catalogs[id], candidate, policy.catalogs[id], proposed.accepted_at, evidence).baseline;
         if (!isDeepStrictEqual(proposed, expected)) throw new Error(`Unverified baseline advancement: ${id}`);
@@ -242,7 +270,10 @@ export function createCandidateGate(root, options = {}) {
       untouched();
       for (const id of ids) {
         const file = catalogPath(id);
-        if (unit.paths.some((path) => file === path || file.startsWith(`${path}/`))) check(id, measure(id));
+        if (unit.paths.some((path) => file === path || file.startsWith(`${path}/`))) {
+          check(id, measure(id));
+          validateRecords(id);
+        }
       }
       assertRegistryTrustUnchanged(originalRegistry, JSON.parse(readFileSync(join(root, 'data/source-registry.json'))));
     },
@@ -270,6 +301,7 @@ export function createCandidateGate(root, options = {}) {
           throw new Error(`Quarantined source output changed after rollback: ${id}`);
         }
         const { evidence } = check(id, candidate);
+        validateRecords(id);
         proposed.catalogs[id] = advanceBaseline(previous.catalogs[id], candidate, policy.catalogs[id], now, evidence).baseline;
         changed.set(id, candidate);
       }

@@ -1,4 +1,4 @@
-import { NON_RECORD_NODE_TYPES, recordPresentationContract } from './record-presentation.mjs';
+import { NON_RECORD_NODE_TYPES, recordPresentationContract, missingRequiredRecordFields } from './record-presentation.mjs';
 import { RETIRED_RECORD_TYPES, isHistoricalFedrampRecord } from './record-acceptance.mjs';
 
 export function isComparisonRecord(node) {
@@ -26,6 +26,7 @@ export function projectComparisonRecord(node) {
   const fields = [...comparisonFields(node), 'catalog_id', 'item_id', 'publisher_item_id', 'family',
     'source_locator', 'field_absence_reasons', 'publisher_status', 'citations', 'source_text_presentation'];
   return { id: node.id, node_type: node.node_type, label: node.label, source_id: node.source_id,
+    lifecycle_status: node.lifecycle_status,
     publication_source_id: node.publication_source_id, artifact_ids: node.artifact_ids,
     source_refs: node.source_refs,
     metadata: Object.fromEntries([...new Set(fields)].filter((field) => metadata[field] != null)
@@ -42,8 +43,7 @@ export function compareRecordContent(a, b) {
   const missing = [a, b].some((node) => {
     const contract = recordPresentationContract(node.metadata.catalog_id, node.node_type);
     const primary = contract.sections.filter((entry) => entry.disposition === 'rendered_primary');
-    return !primary.length || primary.some((entry) => !hasComparisonValue(node.metadata[entry.field])) ||
-      contract.required_fields.some((field) => !hasComparisonValue(node.metadata[field]));
+    return !primary.length || missingRequiredRecordFields(contract, node.metadata).length > 0;
   });
   return { group: missing ? 'unavailable' : changed.length ? 'different' : 'shared', changed };
 }
@@ -75,14 +75,14 @@ export function buildMappingInventoryRows(a, b, mappings) {
   const mappedA = new Set(), mappedB = new Set();
   const rows = mappings.flatMap((mapping) => {
     const aa = left.get(mapping.from_id), bb = right.get(mapping.to_id);
-    if (!aa || !bb) return [];
+    if (!aa || !bb || [aa, bb].some((node) => node.lifecycle_status === 'withdrawn' || node.metadata?.publisher_withdrawal?.status === 'withdrawn')) return [];
     mappedA.add(aa.id); mappedB.add(bb.id);
     return [{ id: mapping.edge_id, a: aa, b: bb, group: 'mapped', changed: [],
       alignment: mapping.relationship_type, source_refs: mapping.source_refs, mapping }];
   });
   return [...rows,
-    ...a.filter((node) => !mappedA.has(node.id)).map((node) => ({ id: `a:${node.id}`, a: node, b: null, group: 'only_a', changed: [], alignment: 'No published mapping to a public record in the other inventory' })),
-    ...b.filter((node) => !mappedB.has(node.id)).map((node) => ({ id: `b:${node.id}`, a: null, b: node, group: 'only_b', changed: [], alignment: 'No published mapping to a public record in the other inventory' }))];
+    ...a.filter((node) => !mappedA.has(node.id)).map((node) => ({ id: `a:${node.id}`, a: node, b: null, group: node.lifecycle_status === 'withdrawn' ? 'withdrawn' : 'only_a', changed: [], alignment: node.lifecycle_status === 'withdrawn' ? 'Withdrawn in this edition; no current mapping credit' : 'No published mapping to a public record in the other inventory' })),
+    ...b.filter((node) => !mappedB.has(node.id)).map((node) => ({ id: `b:${node.id}`, a: null, b: node, group: node.lifecycle_status === 'withdrawn' ? 'withdrawn' : 'only_b', changed: [], alignment: node.lifecycle_status === 'withdrawn' ? 'Withdrawn in this edition; no current mapping credit' : 'No published mapping to a public record in the other inventory' }))];
 }
 
 export function filterContentRows(rows, group, query) {

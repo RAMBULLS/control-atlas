@@ -226,7 +226,7 @@ export function classifyChangedPaths(rawPaths) {
     !testsChanged;
   const browserRequired = runtimeChanged || browserTestsChanged;
   const buildRequired = runtimeChanged || browserRequired;
-  const unitRequired = codeChanged || dataChanged || dependenciesChanged ||
+  const unitRequired = codeChanged || dataChanged || dependenciesChanged || paths.includes('tools/report-refresh-alerts.mjs') ||
     (testsChanged && !browserTestsChanged);
   const categories = [
     codeChanged && 'code',

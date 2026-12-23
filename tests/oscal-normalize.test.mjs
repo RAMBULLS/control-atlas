@@ -1,18 +1,72 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import { assertPublisherInventory } from '../scripts/lib/publisher-inventory.mjs';
+import { buildPublisherClausePresentation } from '../src/shared/source-text-presentation.mjs';
+import { reviewedNistPublication } from '../tools/normalizers/nist-publication-reconciliation.mjs';
 
-import {
-  classifyOscalDocument,
-  parse800171Catalog,
-  parse800171CsvCatalog,
-  parse800172Catalog,
-  parse80053Catalog,
-  parseCsfCatalog,
-  validateOscalDocumentBoundary,
-} from '../tools/normalizers/oscal-normalize.mjs';
+import { classifyOscalDocument, parse800171Catalog, parse800171CsvCatalog, parse800172Catalog, parse80053Catalog, parseCsfCatalog, validateOscalDocumentBoundary } from '../tools/normalizers/oscal-normalize.mjs';
 
 const sample80053Assessment = JSON.parse(readFileSync('tests/fixtures/oscal/sample-800-53-assessment.json', 'utf8'));
+
+test('all 200 final NIST requirements reconcile reviewed electronic differences without losing provenance', () => {
+  const evidence = JSON.parse(readFileSync('data/curated/nist-final-publications.json', 'utf8'));
+  for (const [family, parse] of [['171', parse800171Catalog], ['172', parse800172Catalog]]) {
+    const publication = evidence.publications[family];
+    const controls = Object.entries(publication.active).map(([id, row]) => ({
+      id, class: family === '171' ? 'requirement' : 'security_requirement', title: row.title,
+      parts: [{ name: 'statement', prose: row.reviewed_oscal_description || row.description }],
+    }));
+    for (const control of controls) {
+      const assessment = publication.assessment?.rows[control.id];
+      if (assessment?.method) control.parts.push({
+        id: `${control.id}-method`, name: 'assessment-method', props: [{ name: 'method', value: assessment.method }],
+        parts: [{ name: 'assessment-objects', prose: assessment.reviewed_objects.join('\n\n') }],
+      });
+      for (const objective of assessment?.reviewed_objectives || []) control.parts.push({
+        id: objective.id, name: 'assessment-objective', prose: objective.prose,
+        props: [{ name: 'label', value: objective.label }], links: objective.statement_refs.map((href) => ({ href })),
+      });
+    }
+    const input = validOscalCatalog({ catalog: { groups: [{ id: 'requirements', class: 'family', controls }] } });
+    input.catalog.uuid = publication.oscal_uuid;
+    input.catalog.metadata.version = publication.oscal_version;
+    assert.equal(reviewedNistPublication(input.catalog, family).sha256, publication.sha256);
+    const records = parse(input, `nist-800-${family}`).records;
+    assert.equal(records.length, family === '171' ? 97 : 103);
+    for (const record of records) {
+      const row = publication.active[record.id];
+      assert.equal(record.description, row.description);
+      if (row.reviewed_oscal_description) {
+        assert.equal(record.metadata.publisher_reconciliation.electronic_description, row.reviewed_oscal_description);
+        assert.equal(record.metadata.publisher_reconciliation.sha256, publication.sha256);
+        assert.ok(buildPublisherClausePresentation(record.description, record.metadata.control_statement_parts));
+      }
+    }
+    assertPublisherInventory(`oscal-800-${family}`, input, records);
+    const nativeCorrected = structuredClone(input);
+    nativeCorrected.catalog.uuid = '589968ad-4ec2-4b62-9ddc-78dd2ab91289';
+    nativeCorrected.catalog.metadata.version = 'next-reviewed-input';
+    nativeCorrected.catalog.metadata.title = family === '171'
+      ? 'Protecting Controlled Unclassified Information in Nonfederal Systems and Organizations'
+      : 'Enhanced Security Requirements for Protecting Controlled Unclassified Information';
+    for (const control of nativeCorrected.catalog.groups[0].controls) control.parts[0].prose = publication.active[control.id].description;
+    const correctedRecords = parse(nativeCorrected, `nist-800-${family}`).records;
+    assertPublisherInventory(`oscal-800-${family}`, nativeCorrected, correctedRecords);
+    assert.ok(correctedRecords.every((record) => !record.metadata?.publisher_reconciliation));
+    const conflictingRevision = structuredClone(nativeCorrected);
+    const knownDifference = controls.findIndex((control) => publication.active[control.id].reviewed_oscal_description);
+    conflictingRevision.catalog.groups[0].controls[knownDifference].parts[0].prose = controls[knownDifference].parts[0].prose;
+    assert.throws(() => parse(conflictingRevision, `nist-800-${family}`), /Unreviewed NIST electronic\/final publication difference/);
+    const damaged = structuredClone(records);
+    damaged[0].description = damaged[0].description.slice(0, -25);
+    assert.throws(() => assertPublisherInventory(`oscal-800-${family}`, input, damaged), /Lost final NIST publication clause/);
+    const changed = structuredClone(input);
+    const reviewed = controls.findIndex((control) => publication.active[control.id].reviewed_oscal_description);
+    changed.catalog.groups[0].controls[reviewed].parts[0].prose += ' Unreviewed change.';
+    assert.throws(() => parse(changed, `nist-800-${family}`), /Unreviewed NIST electronic\/final publication difference/);
+  }
+});
 
 function validOscalCatalog(document) {
   return {
@@ -240,7 +294,7 @@ test('800-172 catalog normalization preserves enhanced requirement identifiers',
           id: 'SP_800_172_3_0_0_03.01.01E',
           class: 'security_requirement',
           title: 'Dual Authorization',
-          parts: [{ prose: 'Protect critical CUI functions.' }],
+          parts: [{ name: 'statement', prose: 'Protect critical CUI functions.' }],
         }],
       }],
     },
@@ -341,9 +395,7 @@ test('OSCAL normalization never promotes a title or identifier into missing publ
       }],
     },
   });
-  const requirement171 = parse800171Catalog(catalog171, 'nist-oscal').records[0];
-  assert.equal(requirement171.title, '3.1.1');
-  assert.equal(requirement171.description, '');
+  assert.throws(() => parse800171Catalog(catalog171, 'nist-oscal'), /Active 800-171 requirement 3.1.1 is missing publisher prose/);
 
   const catalog172 = validOscalCatalog({
     catalog: {
@@ -355,7 +407,39 @@ test('OSCAL normalization never promotes a title or identifier into missing publ
       }],
     },
   });
-  const requirement172 = parse800172Catalog(catalog172, 'nist-oscal').records[0];
-  assert.equal(requirement172.title, '3.1.1e');
-  assert.equal(requirement172.description, '');
+  assert.throws(() => parse800172Catalog(catalog172, 'nist-oscal'), /Active 800-172 requirement 3.1.1E is missing publisher prose/);
+});
+
+
+test('all 45 published Rev. 3 withdrawals retain status, typed destinations and external references', () => {
+  const fixture = JSON.parse(readFileSync('tests/fixtures/oscal/nist-rev3-withdrawals.json', 'utf8'));
+  for (const [edition, parse, expected] of [['171', parse800171Catalog, 33], ['172', parse800172Catalog, 12]]) {
+    const input = fixture[edition];
+    const records = parse({ catalog: input.catalog }, `nist-800-${edition}`).records;
+    assert.equal(records.length, expected);
+    for (const [index, record] of records.entries()) {
+      const original = input.catalog.groups[0].controls[index];
+      assert.equal(record.status, 'withdrawn');
+      assert.equal(record.metadata.publisher_withdrawal.status, 'withdrawn');
+      assert.deepEqual(record.metadata.publisher_withdrawal.references.map(({ relationship, href }) => ({ rel: relationship, href })), original.links || []);
+      for (const reference of record.metadata.publisher_withdrawal.references) {
+        if (reference.target_id) {
+          assert.ok(input.all_ids.some((id) => id.endsWith(reference.href.replace(/^#/, ''))), `${edition}: ${reference.href} must resolve in the same edition`);
+        } else assert.equal(reference.relationship, 'external_reference');
+      }
+    }
+  }
+  const r171 = parse800171Catalog({ catalog: fixture['171'].catalog }, 'nist-800-171').records;
+  assert.deepEqual(r171.find((r) => r.id === '3.1.13').metadata.publisher_withdrawal.references,
+    [{ relationship: 'addressed_by', href: '03.13.08', target_id: '3.13.8', target_catalog: 'nist-800-171' }]);
+  const r172 = parse800172Catalog({ catalog: fixture['172'].catalog }, 'nist-800-172').records;
+  assert.deepEqual(r172.find((r) => r.id === '3.1.3E').metadata.publisher_withdrawal.references.filter((r) => r.target_id).map((r) => r.target_id), ['3.1.9E', '3.1.10E']);
+  const damaged = structuredClone(r172);
+  const citation = damaged.find((record) => record.id === '3.1.3E').metadata.publisher_withdrawal.references.find((reference) => reference.cited_id);
+  assert.equal(citation.cited_id, '3.1.3');
+  citation.cited_catalog = 'nist-800-172';
+  assert.throws(() => assertPublisherInventory('oscal-800-172', { catalog: fixture['172'].catalog }, damaged), /Unreviewed NIST withdrawal destinations/);
+  const wrongWording = structuredClone(r172);
+  wrongWording[0].metadata.publisher_withdrawal.published_relationship = 'incorporated_into';
+  assert.throws(() => assertPublisherInventory('oscal-800-172', { catalog: fixture['172'].catalog }, wrongWording), /Lost final NIST withdrawal wording/);
 });

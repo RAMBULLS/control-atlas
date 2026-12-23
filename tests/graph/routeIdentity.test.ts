@@ -10,6 +10,16 @@ import {
 } from "../../src/ui/lib/routeIdentity";
 import { parseHashLocation, serializeHashLocation } from "../../src/ui/lib/hashRoutes";
 import { normalizeViewState } from "../../src/ui/lib/viewState";
+
+test("withdrawn comparison scope survives normalization and native route round trips", () => {
+  const state = normalizeViewState("matrix", { source: "nist-800-171", target: "nist-800-53", referencePresence: "withdrawn" });
+  const hash = serializeHashLocation(state);
+  assert.match(hash, /referencePresence=withdrawn/);
+  const [path, query] = hash.replace(/^#/, "").split("?");
+  const recovered = parseHashLocation(path, `?${query}`);
+  assert.equal(recovered.view, "matrix");
+  if (recovered.view === "matrix") assert.equal(recovered.referencePresence, "withdrawn");
+});
 import { orbitalRouteContext } from "../../src/ui/components/OrbitalContextBar";
 import { START_HERE_ACCEPTANCE_MATRIX } from "../../src/app/start-here-compatibility.mjs";
 
@@ -70,6 +80,7 @@ test("Resource detail context preserves the active Resources workspace on return
     showAll: "true",
     viewMode: "map",
   });
+  assert.ok(state.view === "commons-detail");
   assert.equal(
     serializeHashLocation(state),
     "/resources/tool-cisa-scubagear?q=ScubaGear&resourceType=tool&collection=cloud-devsecops-software-factories&owner=Cybersecurity+and+Infrastructure+Security+Agency&sort=name&showAll=true&viewMode=map",
@@ -310,7 +321,7 @@ test("direct task destinations and overflow pages own consistent active navigati
   assert.equal(selectedNavFor("sources"), "sources");
   assert.equal(selectedNavFor("about"), "about");
 
-  const destinations = new Map(CANONICAL_DESTINATIONS.map((entry) => [entry.view, entry]));
+  const destinations = new Map<string, (typeof CANONICAL_DESTINATIONS)[number]>(CANONICAL_DESTINATIONS.map((entry) => [entry.view, entry]));
   assert.equal(destinations.has("start-here"), false);
   assert.equal(destinations.get("search")?.label, "Library");
   assert.equal(destinations.get("matrix")?.label, "Compare");

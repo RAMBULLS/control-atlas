@@ -8,20 +8,27 @@
       "framework": "fips-200",
       "title": "Access Control",
       "family": "Minimum Security Requirements",
-      "description": "Limit information system access to authorized users, processes acting on behalf of authorized users, and devices.",
+      "description": "Organizations must limit information system access to authorized users, processes acting on behalf of authorized users, or devices (including other information systems) and to the types of transactions and functions that authorized users are permitted to exercise.",
       "metadata": {
+        "source_pages": [
+          8
+        ],
         "relationships": [
           {
             "target_catalog": "nist-800-53",
             "target_id": "FAMILY-AC",
-            "relationship_type": "references"
+            "relationship_type": "references",
+            "publication_status": "editorial",
+            "provenance_class": "control_atlas_derived",
+            "confidence": "derived",
+            "rationale": "Control Atlas navigation to the similarly named SP 800-53 family. This is not a publisher crosswalk or a requirement-to-control equivalence."
           }
         ]
       },
       "source": {
         "key": "nist-fips-200",
         "snapshot_date": "2026-12-19T08:54:10.585Z",
-        "locator": "fips-200#access-control"
+        "locator": "FIPS 200, section 3, Access Control (AC), PDF page 8"
       }
     },
     {
@@ -30,20 +37,27 @@
       "framework": "fips-200",
       "title": "Awareness and Training",
       "family": "Minimum Security Requirements",
-      "description": "Ensure that managers and users understand and practice security responsibilities before authorizing access.",
+      "description": "Organizations must: (i) ensure that managers and users of organizational information systems are made aware of the security risks associated with their activities and of the applicable laws, Executive Orders, directives, policies, standards, instructions, regulations, or procedures related to the security of organizational information systems; and (ii) ensure that organizational personnel are adequately trained to carry out their assigned information security-related duties and responsibilities.",
       "metadata": {
+        "source_pages": [
+          8
+        ],
         "relationships": [
           {
             "target_catalog": "nist-800-53",
             "target_id": "FAMILY-AT",
-            "relationship_type": "references"
+            "relationship_type": "references",
+            "publication_status": "editorial",
+            "provenance_class": "control_atlas_derived",
+            "confidence": "derived",
+            "rationale": "Control Atlas navigation to the similarly named SP 800-53 family. This is not a publisher crosswalk or a requirement-to-control equivalence."
           }
         ]
       },
       "source": {
         "key": "nist-fips-200",
         "snapshot_date": "2026-12-19T08:54:10.585Z",
-        "locator": "fips-200#awareness-and-training"
+        "locator": "FIPS 200, section 3, Awareness and Training (AT), PDF page 8"
       }
     },
     {
@@ -52,42 +66,56 @@
       "framework": "fips-200",
       "title": "Audit and Accountability",
       "family": "Minimum Security Requirements",
-      "description": "Create, protect, and retain information system audit records and provide accountability for actions affecting the system.",
+      "description": "Organizations must: (i) create, protect, and retain information system audit records to the extent needed to enable the monitoring, analysis, investigation, and reporting of unlawful, unauthorized, or inappropriate information system activity; and (ii) ensure that the actions of individual information system users can be uniquely traced to those users so they can be held accountable for their actions.",
       "metadata": {
+        "source_pages": [
+          8
+        ],
         "relationships": [
           {
             "target_catalog": "nist-800-53",
             "target_id": "FAMILY-AU",
-            "relationship_type": "references"
+            "relationship_type": "references",
+            "publication_status": "editorial",
+            "provenance_class": "control_atlas_derived",
+            "confidence": "derived",
+            "rationale": "Control Atlas navigation to the similarly named SP 800-53 family. This is not a publisher crosswalk or a requirement-to-control equivalence."
           }
         ]
       },
       "source": {
         "key": "nist-fips-200",
         "snapshot_date": "2026-12-19T08:54:10.585Z",
-        "locator": "fips-200#audit-and-accountability"
+        "locator": "FIPS 200, section 3, Audit and Accountability (AU), PDF page 8"
       }
     },
     {
       "id": "CA",
       "type": "fips-200-requirement",
       "framework": "fips-200",
-      "title": "Security Assessment and Authorization",
+      "title": "Certification, Accreditation, and Security Assessments",
       "family": "Minimum Security Requirements",
-      "description": "Assess security controls, determine residual risk, and authorize information systems before operation.",
+      "description": "Organizations must: (i) periodically assess the security controls in organizational information systems to determine if the controls are effective in their application; (ii) develop and implement plans of action designed to correct deficiencies and reduce or eliminate vulnerabilities in organizational information systems; (iii) authorize the operation of organizational information systems and any associated information system connections; and (iv) monitor information system security controls on an ongoing basis to ensure the continued effectiveness of the controls.",
       "metadata": {
+        "source_pages": [
+          8
+        ],
         "relationships": [
           {
             "target_catalog": "nist-800-53",
             "target_id": "FAMILY-CA",
-            "relationship_type": "references"
+            "relationship_type": "references",
+            "publication_status": "editorial",
+            "provenance_class": "control_atlas_derived",
+            "confidence": "derived",
+            "rationale": "Control Atlas navigation to the similarly named SP 800-53 family. This is not a publisher crosswalk or a requirement-to-control equivalence."
           }
         ]
       },
       "source": {
         "key": "nist-fips-200",
         "snapshot_date": "2026-12-19T08:54:10.585Z",
-        "locator": "fips-200#security-assessment-and-authorization"
+        "locator": "FIPS 200, section 3, Certification, Accreditation, and Security Assessments (CA), PDF page 8"
       }
     },
     {
@@ -96,20 +124,27 @@
       "framework": "fips-200",
       "title": "Configuration Management",
       "family": "Minimum Security Requirements",
-      "description": "Establish and maintain baseline configurations and controlled changes to information systems.",
+      "description": "Organizations must: (i) establish and maintain baseline configurations and inventories of organizational information systems (including hardware, software, firmware, and documentation) throughout the respective system development life cycles; and (ii) establish and enforce security configuration settings for information technology products employed in organizational information systems.",
       "metadata": {
+        "source_pages": [
+          9
+        ],
         "relationships": [
           {
             "target_catalog": "nist-800-53",
             "target_id": "FAMILY-CM",
-            "relationship_type": "references"
+            "relationship_type": "references",
+            "publication_status": "editorial",
+            "provenance_class": "control_atlas_derived",
+            "confidence": "derived",
+            "rationale": "Control Atlas navigation to the similarly named SP 800-53 family. This is not a publisher crosswalk or a requirement-to-control equivalence."
           }
         ]
       },
       "source": {
         "key": "nist-fips-200",
         "snapshot_date": "2026-12-19T08:54:10.585Z",
-        "locator": "fips-200#configuration-management"
+        "locator": "FIPS 200, section 3, Configuration Management (CM), PDF page 9"
       }
     },
     {
@@ -118,20 +153,27 @@
       "framework": "fips-200",
       "title": "Contingency Planning",
       "family": "Minimum Security Requirements",
-      "description": "Establish, maintain, and test emergency response, backup, and recovery capabilities for information systems.",
+      "description": "Organizations must establish, maintain, and effectively implement plans for emergency response, backup operations, and post-disaster recovery for organizational information systems to ensure the availability of critical information resources and continuity of operations in emergency situations.",
       "metadata": {
+        "source_pages": [
+          9
+        ],
         "relationships": [
           {
             "target_catalog": "nist-800-53",
             "target_id": "FAMILY-CP",
-            "relationship_type": "references"
+            "relationship_type": "references",
+            "publication_status": "editorial",
+            "provenance_class": "control_atlas_derived",
+            "confidence": "derived",
+            "rationale": "Control Atlas navigation to the similarly named SP 800-53 family. This is not a publisher crosswalk or a requirement-to-control equivalence."
           }
         ]
       },
       "source": {
         "key": "nist-fips-200",
         "snapshot_date": "2026-12-19T08:54:10.585Z",
-        "locator": "fips-200#contingency-planning"
+        "locator": "FIPS 200, section 3, Contingency Planning (CP), PDF page 9"
       }
     },
     {
@@ -140,20 +182,27 @@
       "framework": "fips-200",
       "title": "Identification and Authentication",
       "family": "Minimum Security Requirements",
-      "description": "Identify system users, processes, and devices and authenticate identities before allowing access.",
+      "description": "Organizations must identify information system users, processes acting on behalf of users, or devices and authenticate (or verify) the identities of those users, processes, or devices, as a prerequisite to allowing access to organizational information systems.",
       "metadata": {
+        "source_pages": [
+          9
+        ],
         "relationships": [
           {
             "target_catalog": "nist-800-53",
             "target_id": "FAMILY-IA",
-            "relationship_type": "references"
+            "relationship_type": "references",
+            "publication_status": "editorial",
+            "provenance_class": "control_atlas_derived",
+            "confidence": "derived",
+            "rationale": "Control Atlas navigation to the similarly named SP 800-53 family. This is not a publisher crosswalk or a requirement-to-control equivalence."
           }
         ]
       },
       "source": {
         "key": "nist-fips-200",
         "snapshot_date": "2026-12-19T08:54:10.585Z",
-        "locator": "fips-200#identification-and-authentication"
+        "locator": "FIPS 200, section 3, Identification and Authentication (IA), PDF page 9"
       }
     },
     {
@@ -162,20 +211,27 @@
       "framework": "fips-200",
       "title": "Incident Response",
       "family": "Minimum Security Requirements",
-      "description": "Establish operational capabilities to respond to and recover from security incidents.",
+      "description": "Organizations must: (i) establish an operational incident handling capability for organizational information systems that includes adequate preparation, detection, analysis, containment, recovery, and user response activities; and (ii) track, document, and report incidents to appropriate organizational officials and/or authorities.",
       "metadata": {
+        "source_pages": [
+          9
+        ],
         "relationships": [
           {
             "target_catalog": "nist-800-53",
             "target_id": "FAMILY-IR",
-            "relationship_type": "references"
+            "relationship_type": "references",
+            "publication_status": "editorial",
+            "provenance_class": "control_atlas_derived",
+            "confidence": "derived",
+            "rationale": "Control Atlas navigation to the similarly named SP 800-53 family. This is not a publisher crosswalk or a requirement-to-control equivalence."
           }
         ]
       },
       "source": {
         "key": "nist-fips-200",
         "snapshot_date": "2026-12-19T08:54:10.585Z",
-        "locator": "fips-200#incident-response"
+        "locator": "FIPS 200, section 3, Incident Response (IR), PDF page 9"
       }
     },
     {
@@ -184,20 +240,27 @@
       "framework": "fips-200",
       "title": "Maintenance",
       "family": "Minimum Security Requirements",
-      "description": "Perform timely and controlled maintenance on information systems and system components.",
+      "description": "Organizations must: (i) perform periodic and timely maintenance on organizational information systems; and (ii) provide effective controls on the tools, techniques, mechanisms, and personnel used to conduct information system maintenance.",
       "metadata": {
+        "source_pages": [
+          9
+        ],
         "relationships": [
           {
             "target_catalog": "nist-800-53",
             "target_id": "FAMILY-MA",
-            "relationship_type": "references"
+            "relationship_type": "references",
+            "publication_status": "editorial",
+            "provenance_class": "control_atlas_derived",
+            "confidence": "derived",
+            "rationale": "Control Atlas navigation to the similarly named SP 800-53 family. This is not a publisher crosswalk or a requirement-to-control equivalence."
           }
         ]
       },
       "source": {
         "key": "nist-fips-200",
         "snapshot_date": "2026-12-19T08:54:10.585Z",
-        "locator": "fips-200#maintenance"
+        "locator": "FIPS 200, section 3, Maintenance (MA), PDF page 9"
       }
     },
     {
@@ -206,20 +269,27 @@
       "framework": "fips-200",
       "title": "Media Protection",
       "family": "Minimum Security Requirements",
-      "description": "Protect information system media during transport, storage, access, and disposal.",
+      "description": "Organizations must: (i) protect information system media, both paper and digital; (ii) limit access to information on information system media to authorized users; and (iii) sanitize or destroy information system media before disposal or release for reuse.",
       "metadata": {
+        "source_pages": [
+          9
+        ],
         "relationships": [
           {
             "target_catalog": "nist-800-53",
             "target_id": "FAMILY-MP",
-            "relationship_type": "references"
+            "relationship_type": "references",
+            "publication_status": "editorial",
+            "provenance_class": "control_atlas_derived",
+            "confidence": "derived",
+            "rationale": "Control Atlas navigation to the similarly named SP 800-53 family. This is not a publisher crosswalk or a requirement-to-control equivalence."
           }
         ]
       },
       "source": {
         "key": "nist-fips-200",
         "snapshot_date": "2026-12-19T08:54:10.585Z",
-        "locator": "fips-200#media-protection"
+        "locator": "FIPS 200, section 3, Media Protection (MP), PDF page 9"
       }
     },
     {
@@ -228,20 +298,27 @@
       "framework": "fips-200",
       "title": "Physical and Environmental Protection",
       "family": "Minimum Security Requirements",
-      "description": "Limit physical access to information systems and protect facilities and infrastructure from environmental hazards.",
+      "description": "Organizations must: (i) limit physical access to information systems, equipment, and the respective operating environments to authorized individuals; (ii) protect the physical plant and support infrastructure for information systems; (iii) provide supporting utilities for information systems; (iv) protect information systems against environmental hazards; and (v) provide appropriate environmental controls in facilities containing information systems.",
       "metadata": {
+        "source_pages": [
+          9
+        ],
         "relationships": [
           {
             "target_catalog": "nist-800-53",
             "target_id": "FAMILY-PE",
-            "relationship_type": "references"
+            "relationship_type": "references",
+            "publication_status": "editorial",
+            "provenance_class": "control_atlas_derived",
+            "confidence": "derived",
+            "rationale": "Control Atlas navigation to the similarly named SP 800-53 family. This is not a publisher crosswalk or a requirement-to-control equivalence."
           }
         ]
       },
       "source": {
         "key": "nist-fips-200",
         "snapshot_date": "2026-12-19T08:54:10.585Z",
-        "locator": "fips-200#physical-and-environmental-protection"
+        "locator": "FIPS 200, section 3, Physical and Environmental Protection (PE), PDF page 9"
       }
     },
     {
@@ -250,20 +327,27 @@
       "framework": "fips-200",
       "title": "Planning",
       "family": "Minimum Security Requirements",
-      "description": "Develop, document, and maintain security plans describing system boundaries, controls, and operating conditions.",
+      "description": "Organizations must develop, document, periodically update, and implement security plans for organizational information systems that describe the security controls in place or planned for the information systems and the rules of behavior for individuals accessing the information systems.",
       "metadata": {
+        "source_pages": [
+          9
+        ],
         "relationships": [
           {
             "target_catalog": "nist-800-53",
             "target_id": "FAMILY-PL",
-            "relationship_type": "references"
+            "relationship_type": "references",
+            "publication_status": "editorial",
+            "provenance_class": "control_atlas_derived",
+            "confidence": "derived",
+            "rationale": "Control Atlas navigation to the similarly named SP 800-53 family. This is not a publisher crosswalk or a requirement-to-control equivalence."
           }
         ]
       },
       "source": {
         "key": "nist-fips-200",
         "snapshot_date": "2026-12-19T08:54:10.585Z",
-        "locator": "fips-200#planning"
+        "locator": "FIPS 200, section 3, Planning (PL), PDF page 9"
       }
     },
     {
@@ -272,20 +356,27 @@
       "framework": "fips-200",
       "title": "Personnel Security",
       "family": "Minimum Security Requirements",
-      "description": "Ensure that individuals occupying positions of responsibility are trustworthy and meet established security criteria.",
+      "description": "Organizations must: (i) ensure that individuals occupying positions of responsibility within organizations (including third-party service providers) are trustworthy and meet established security criteria for those positions; (ii) ensure that organizational information and information systems are protected during and after personnel actions such as terminations and transfers; and (iii) employ formal sanctions for personnel failing to comply with organizational security policies and procedures.",
       "metadata": {
+        "source_pages": [
+          9
+        ],
         "relationships": [
           {
             "target_catalog": "nist-800-53",
             "target_id": "FAMILY-PS",
-            "relationship_type": "references"
+            "relationship_type": "references",
+            "publication_status": "editorial",
+            "provenance_class": "control_atlas_derived",
+            "confidence": "derived",
+            "rationale": "Control Atlas navigation to the similarly named SP 800-53 family. This is not a publisher crosswalk or a requirement-to-control equivalence."
           }
         ]
       },
       "source": {
         "key": "nist-fips-200",
         "snapshot_date": "2026-12-19T08:54:10.585Z",
-        "locator": "fips-200#personnel-security"
+        "locator": "FIPS 200, section 3, Personnel Security (PS), PDF page 9"
       }
     },
     {
@@ -294,20 +385,27 @@
       "framework": "fips-200",
       "title": "Risk Assessment",
       "family": "Minimum Security Requirements",
-      "description": "Assess risk to organizational operations, assets, individuals, and other organizations resulting from system operation.",
+      "description": "Organizations must periodically assess the risk to organizational operations (including mission, functions, image, or reputation), organizational assets, and individuals, resulting from the operation of organizational information systems and the associated processing, storage, or transmission of organizational information.",
       "metadata": {
+        "source_pages": [
+          9
+        ],
         "relationships": [
           {
             "target_catalog": "nist-800-53",
             "target_id": "FAMILY-RA",
-            "relationship_type": "references"
+            "relationship_type": "references",
+            "publication_status": "editorial",
+            "provenance_class": "control_atlas_derived",
+            "confidence": "derived",
+            "rationale": "Control Atlas navigation to the similarly named SP 800-53 family. This is not a publisher crosswalk or a requirement-to-control equivalence."
           }
         ]
       },
       "source": {
         "key": "nist-fips-200",
         "snapshot_date": "2026-12-19T08:54:10.585Z",
-        "locator": "fips-200#risk-assessment"
+        "locator": "FIPS 200, section 3, Risk Assessment (RA), PDF page 9"
       }
     },
     {
@@ -316,20 +414,27 @@
       "framework": "fips-200",
       "title": "System and Services Acquisition",
       "family": "Minimum Security Requirements",
-      "description": "Integrate security into acquisition, development, and external service usage throughout the system lifecycle.",
+      "description": "Organizations must: (i) allocate sufficient resources to adequately protect organizational information systems; (ii) employ system development life cycle processes that incorporate information security considerations; (iii) employ software usage and installation restrictions; and (iv) ensure that third-party providers employ adequate security measures to protect information, applications, and/or services outsourced from the organization.",
       "metadata": {
+        "source_pages": [
+          9
+        ],
         "relationships": [
           {
             "target_catalog": "nist-800-53",
             "target_id": "FAMILY-SA",
-            "relationship_type": "references"
+            "relationship_type": "references",
+            "publication_status": "editorial",
+            "provenance_class": "control_atlas_derived",
+            "confidence": "derived",
+            "rationale": "Control Atlas navigation to the similarly named SP 800-53 family. This is not a publisher crosswalk or a requirement-to-control equivalence."
           }
         ]
       },
       "source": {
         "key": "nist-fips-200",
         "snapshot_date": "2026-12-19T08:54:10.585Z",
-        "locator": "fips-200#system-and-services-acquisition"
+        "locator": "FIPS 200, section 3, System and Services Acquisition (SA), PDF page 9"
       }
     },
     {
@@ -338,20 +443,27 @@
       "framework": "fips-200",
       "title": "System and Communications Protection",
       "family": "Minimum Security Requirements",
-      "description": "Monitor, control, and protect organizational communications and system boundaries.",
+      "description": "Organizations must: (i) monitor, control, and protect organizational communications (i.e., information transmitted or received by organizational information systems) at the external boundaries and key internal boundaries of the information systems; and (ii) employ architectural designs, software development techniques, and systems engineering principles that promote effective information security within organizational information systems.",
       "metadata": {
+        "source_pages": [
+          10
+        ],
         "relationships": [
           {
             "target_catalog": "nist-800-53",
             "target_id": "FAMILY-SC",
-            "relationship_type": "references"
+            "relationship_type": "references",
+            "publication_status": "editorial",
+            "provenance_class": "control_atlas_derived",
+            "confidence": "derived",
+            "rationale": "Control Atlas navigation to the similarly named SP 800-53 family. This is not a publisher crosswalk or a requirement-to-control equivalence."
           }
         ]
       },
       "source": {
         "key": "nist-fips-200",
         "snapshot_date": "2026-12-19T08:54:10.585Z",
-        "locator": "fips-200#system-and-communications-protection"
+        "locator": "FIPS 200, section 3, System and Communications Protection (SC), PDF page 10"
       }
     },
     {
@@ -360,20 +472,27 @@
       "framework": "fips-200",
       "title": "System and Information Integrity",
       "family": "Minimum Security Requirements",
-      "description": "Identify, report, and correct information and information system flaws in a timely manner and protect against malicious code.",
+      "description": "Organizations must: (i) identify, report, and correct information and information system flaws in a timely manner; (ii) provide protection from malicious code at appropriate locations within organizational information systems; and (iii) monitor information system security alerts and advisories and take appropriate actions in response.",
       "metadata": {
+        "source_pages": [
+          10
+        ],
         "relationships": [
           {
             "target_catalog": "nist-800-53",
             "target_id": "FAMILY-SI",
-            "relationship_type": "references"
+            "relationship_type": "references",
+            "publication_status": "editorial",
+            "provenance_class": "control_atlas_derived",
+            "confidence": "derived",
+            "rationale": "Control Atlas navigation to the similarly named SP 800-53 family. This is not a publisher crosswalk or a requirement-to-control equivalence."
           }
         ]
       },
       "source": {
         "key": "nist-fips-200",
         "snapshot_date": "2026-12-19T08:54:10.585Z",
-        "locator": "fips-200#system-and-information-integrity"
+        "locator": "FIPS 200, section 3, System and Information Integrity (SI), PDF page 10"
       }
     }
   ]

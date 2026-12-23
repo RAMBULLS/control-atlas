@@ -233,18 +233,18 @@ test('CR26.v33 preserves exact class statements, force and nested discussions', 
     for (const [classId, variant] of Object.entries(rule.varies_by_class)) {
       for (const field of ['statement', 'following_information', 'notes', 'note']) {
         for (const passage of [variant[field]].flat().filter(Boolean)) {
-          assert.ok(`${record.description}\n${record.discussion}`.includes(passage), `${id} Class ${classId} ${field}`);
+          assert.deepEqual(record.metadata.fedramp_scope.classes[classId][field], variant[field], `${id} Class ${classId} ${field}`);
         }
       }
-      assert.ok(`${record.description}\n${record.discussion}`.includes(`Class ${classId.toUpperCase()}:`));
+      assert.ok(record.metadata.fedramp_scope.classes[classId]);
     }
     assert.doesNotMatch(record.description, /Class [A-D]:\s*(?:\n\n|$)/);
   }
   const trust = records.find(item => item.id === 'CDS-CSO-UTC');
-  assert.match(trust.description, /Class A: Providers MAY/);
-  assert.match(trust.description, /Class B: Providers MUST/);
-  assert.equal(trust.metadata.class_variants.a.force, 'MAY');
-  assert.equal(trust.metadata.class_variants.b.force, 'MUST');
+  assert.match(trust.metadata.fedramp_scope.classes.a.statement, /Providers MAY/);
+  assert.match(trust.metadata.fedramp_scope.classes.b.statement, /Providers MUST/);
+  assert.equal(trust.metadata.fedramp_scope.classes.a.force, 'MAY');
+  assert.equal(trust.metadata.fedramp_scope.classes.b.force, 'MUST');
 });
 
 test('class overrides replace whole fields, inherit only omitted fields and retain explicit false or empty values', () => {
@@ -263,9 +263,9 @@ test('class overrides replace whole fields, inherit only omitted fields and reta
 
 
 test('CR26.v33 stays held until all five removed retained destinations have historical dispositions', () => {
-  const fixture = JSON.parse(readFileSync('tests/fixtures/fedramp-v33-class-overrides.json', 'utf8'));
-  const candidate = { source_version: fixture.info.version, records: fixture.candidate_ids.map(id => ({ id })) };
-  const incoming = new Set(fixture.candidate_ids);
+  const fixture = JSON.parse(readFileSync('tests/fixtures/fedramp/cr26-v33.json', 'utf8'));
+  const candidate = normalizeFedramp2026(fixture);
+  const incoming = new Set(candidate.records.map((record) => record.id));
   const removed = catalog.records.filter(record => !incoming.has(record.id)).map(record => record.id).sort();
   assert.deepEqual(removed, ['CDS-UTC-AAD', 'FRC-CLA-IVV', 'FRC-CLA-MFR', 'FRC-CLA-OFR', 'FRC-CLA-RFR']);
   assert.throws(() => assertFedrampRecordContinuity(candidate, catalog), /retaining the accepted edition until each historical destination/);
@@ -278,9 +278,45 @@ test('retained normalized class text is compatible with the actual rule reading 
   assert.ok(contract.sections.some(section => section.field === 'description'));
   assert.ok(contract.sections.some(section => section.field === 'discussion'));
   for (const record of catalog.records.filter(record => record.type === 'rule')) {
-    const presentation = { description: record.description, discussion: record.discussion,
+    const presentation = { description: record.description, discussion: record.discussion, fedramp_scope: record.metadata.fedramp_scope,
       ...(record.metadata.following_information_bullets ? { following_information_bullets: record.metadata.following_information_bullets } : {}) };
     assert.deepEqual(missingRequiredRecordFields(contract, presentation), [], record.id);
     assert.deepEqual(undeclaredCapturedRecordFields(contract, presentation), [], record.id);
   }
+});
+
+
+test('v33 preserves all 409 control contexts and matches the independent class control and annual-assessment lists', () => {
+  const input = JSON.parse(readFileSync('tests/fixtures/fedramp/cr26-v33.json', 'utf8'));
+  const normalized = normalizeFedramp2026(input);
+  const controls = normalized.records.filter((record) => record.type === 'control_context');
+  const native = Object.values(input.CTL).flatMap((family) => Object.keys(family));
+  assert.equal(native.length, 409);
+  assert.deepEqual(controls.map((record) => record.id).sort(), native.map((id) => `CTL-${id}`).sort());
+  const raw = new Map(rawRuleEntries(input).map(({ id, rule }) => [id, rule]));
+  const canonicalId = (id) => id.replace(/\s*\((\d+)\)/g, '-$1');
+  const idsIn = (rule, cls) => Object.values(rule.varies_by_class[cls].rev5_controls_list).flat().map(canonicalId).sort();
+  for (const cls of ['b', 'c', 'd']) {
+    const must = controls.filter((record) => record.metadata.fedramp_scope.classes[cls].force === 'MUST').map((record) => record.id.slice(4)).sort();
+    const yearly = controls.filter((record) => record.metadata.fedramp_scope.classes[cls].assess_yearly === true).map((record) => record.id.slice(4)).sort();
+    assert.deepEqual(must, idsIn(raw.get('FRC-CSF-BSL'), cls), `Class ${cls} required controls`);
+    assert.deepEqual(yearly, idsIn(raw.get('IVV-CSF-AIA'), cls), `Class ${cls} annual-list controls`);
+  }
+  for (const [family, rows] of Object.entries(input.CTL)) for (const [id, unit] of Object.entries(rows)) {
+    const record = controls.find((entry) => entry.id === `CTL-${id}`);
+    assert.equal(record.source.locator, `CTL.${family}.${id}`);
+    for (const [cls, variant] of Object.entries(unit.varies_by_class || {})) {
+      const projected = record.metadata.fedramp_scope.classes[cls];
+      for (const [field, value] of Object.entries(variant)) assert.deepEqual(projected[field], value, `${id} ${cls} ${field}`);
+      if (unit.assess_yearly_by_class) assert.equal(projected.assess_yearly, unit.assess_yearly_by_class[cls]);
+    }
+  }
+  const ac = controls.find((record) => record.id === 'CTL-AC-02-01').metadata.fedramp_scope.classes;
+  assert.equal(ac.b.force, 'MAY'); assert.equal(ac.b.assess_yearly, false);
+  assert.equal(ac.c.force, 'MUST'); assert.equal(ac.c.assess_yearly, true);
+  assert.equal(normalized.records.length, 779);
+  const ksi = normalized.records.find((record) => record.id === 'KSI-CED-RAT');
+  assert.equal(ksi.metadata.fedramp_scope.classes.a.force, 'MAY');
+  assert.equal(ksi.metadata.fedramp_scope.classes.d.force, 'MUST');
+  assert.ok(!ksi.description.includes('Class A: '));
 });

@@ -440,136 +440,176 @@
       "title": "DCSA Assessment and Authorization Process Manual",
       "artifact_family": "nisp_authorization_guidance",
       "publisher": "Defense Counterintelligence and Security Agency",
-      "classification": "official_guidance",
-      "status": "published_guidance",
+      "classification": "official_legacy",
+      "status": "legacy_transition_reference",
       "version": "2.2, 2020-08-31",
       "retrieved_on": "2026-07-16",
       "landing_url": "https://www.dcsa.mil/mc/ctp/tools/",
       "download_url": "https://www.dcsa.mil/Portals/91/Documents/CTP/tools/DCSA%20Assessment%20and%20Authorization%20Process%20Manual%20Version%202.2.pdf",
-      "formats": ["pdf"],
-      "summary": "DCSA process guidance for cleared contractors participating in the National Industrial Security Program.",
-      "provenance_note": "Official DCSA publication; its embedded appendices include hardware, software, access, change, and package artifacts.",
+      "formats": [
+        "pdf"
+      ],
+      "summary": "Historical DAAPM v2.2 guidance. DAAG superseded all DAAPM editions effective October 1, 2025. Obtain current DCSA guidance through NISP eMASS or the NISP Cybersecurity Office.",
+      "provenance_note": "Official DCSA publication; its embedded appendices include hardware, software, access, change, and package artifacts. DCSA transition notice: https://www.dcsa.mil/Portals/128/Documents/CTP/tools/250930%20VOI%20Newsletter.pdf#page=3",
       "license_or_use_note": "Public federal guidance; preserve agency attribution and any notices in the source.",
-      "limitations": ["Applicability is limited to the scope described by DCSA.", "Confirm later DCSA direction with the assigned ISSP."]
+      "limitations": [
+        "Superseded by DAAG effective October 1, 2025. Retained for historical context.",
+        "Use the current DAAG and confirm requirements with the assigned ISSP."
+      ]
     },
     {
       "artifact_id": "dcsa-hardware-list-2020",
       "title": "DCSA Hardware List",
       "artifact_family": "hardware_inventory",
       "publisher": "Defense Counterintelligence and Security Agency",
-      "classification": "official_guidance",
-      "status": "published_template",
+      "classification": "official_legacy",
+      "status": "legacy_transition_reference",
       "version": "February 2020",
       "retrieved_on": "2026-07-16",
       "landing_url": "https://www.dcsa.mil/mc/ctp/tools/",
       "download_url": "https://www.dcsa.mil/Portals/91/Documents/CTP/tools/Hardware_List_%28February2020%29.pdf",
-      "formats": ["pdf"],
-      "summary": "Official DCSA one-page hardware inventory template associated with the DAAPM.",
+      "formats": [
+        "pdf"
+      ],
+      "summary": "2020 example. Official DCSA one-page hardware inventory template associated with the DAAPM.",
       "provenance_note": "Listed by DCSA under DAAPM Forms/Templates.",
       "license_or_use_note": "Public federal form; preserve agency attribution and notices.",
-      "limitations": ["PDF form is not an eMASS import workbook."]
+      "limitations": [
+        "Dated example retained with its original source. Current DCSA acceptance has not been established.",
+        "Confirm the required current form through DAAG, NISP eMASS or the assigned ISSP."
+      ]
     },
     {
       "artifact_id": "dcsa-software-list-2020",
       "title": "DCSA Software List",
       "artifact_family": "software_inventory",
       "publisher": "Defense Counterintelligence and Security Agency",
-      "classification": "official_guidance",
-      "status": "published_template",
+      "classification": "official_legacy",
+      "status": "legacy_transition_reference",
       "version": "February 2020",
       "retrieved_on": "2026-07-16",
       "landing_url": "https://www.dcsa.mil/mc/ctp/tools/",
       "download_url": "https://www.dcsa.mil/Portals/91/Documents/CTP/tools/Software_List_%28February2020%29.pdf",
-      "formats": ["pdf"],
-      "summary": "Official DCSA one-page software inventory template associated with the DAAPM.",
+      "formats": [
+        "pdf"
+      ],
+      "summary": "2020 example. Official DCSA one-page software inventory template associated with the DAAPM.",
       "provenance_note": "Listed by DCSA under DAAPM Forms/Templates.",
       "license_or_use_note": "Public federal form; preserve agency attribution and notices.",
-      "limitations": ["PDF form is not an eMASS import workbook."]
+      "limitations": [
+        "Dated example retained with its original source. Current DCSA acceptance has not been established.",
+        "Confirm the required current form through DAAG, NISP eMASS or the assigned ISSP."
+      ]
     },
     {
       "artifact_id": "dcsa-access-authorization-2020",
       "title": "DCSA IS Access Authorization and Briefing Form",
       "artifact_family": "account_access",
       "publisher": "Defense Counterintelligence and Security Agency",
-      "classification": "official_guidance",
-      "status": "published_template",
+      "classification": "official_legacy",
+      "status": "legacy_transition_reference",
       "version": "February 2020",
       "retrieved_on": "2026-07-16",
       "landing_url": "https://www.dcsa.mil/mc/ctp/tools/",
       "download_url": "https://www.dcsa.mil/Portals/91/Documents/CTP/tools/IS_Access_Authorization_and_Briefing_Form_%28February2020%29.pdf",
-      "formats": ["pdf"],
-      "summary": "DCSA form for documenting information-system access authorization and required briefing acknowledgements.",
+      "formats": [
+        "pdf"
+      ],
+      "summary": "2020 example. DCSA form for documenting information-system access authorization and required briefing acknowledgements.",
       "provenance_note": "Listed by DCSA under DAAPM Forms/Templates.",
       "license_or_use_note": "Public federal form; preserve agency attribution and notices.",
-      "limitations": ["May need local or contractual fields."]
+      "limitations": [
+        "Dated example retained with its original source. Current DCSA acceptance has not been established.",
+        "Confirm the required current form through DAAG, NISP eMASS or the assigned ISSP."
+      ]
     },
     {
       "artifact_id": "dcsa-privileged-access-authorization-2020",
       "title": "DCSA IS Privileged Access Authorization and Briefing Form",
       "artifact_family": "privileged_access",
       "publisher": "Defense Counterintelligence and Security Agency",
-      "classification": "official_guidance",
-      "status": "published_template",
+      "classification": "official_legacy",
+      "status": "legacy_transition_reference",
       "version": "February 2020",
       "retrieved_on": "2026-07-16",
       "landing_url": "https://www.dcsa.mil/mc/ctp/tools/",
       "download_url": "https://www.dcsa.mil/Portals/91/Documents/CTP/tools/IS_Privileged_Access_Authorization_and_Briefing_Form_%28February2020%29.pdf",
-      "formats": ["pdf"],
-      "summary": "DCSA form for documenting privileged access authorization, responsibilities, and briefing acknowledgement.",
+      "formats": [
+        "pdf"
+      ],
+      "summary": "2020 example. DCSA form for documenting privileged access authorization, responsibilities, and briefing acknowledgement.",
       "provenance_note": "Listed by DCSA under DAAPM Forms/Templates.",
       "license_or_use_note": "Public federal form; preserve agency attribution and notices.",
-      "limitations": ["May need local or contractual fields."]
+      "limitations": [
+        "Dated example retained with its original source. Current DCSA acceptance has not been established.",
+        "Confirm the required current form through DAAG, NISP eMASS or the assigned ISSP."
+      ]
     },
     {
       "artifact_id": "dcsa-upgrade-downgrade-record-2020",
       "title": "DCSA Upgrade/Downgrade Procedure Record",
       "artifact_family": "configuration_change",
       "publisher": "Defense Counterintelligence and Security Agency",
-      "classification": "official_guidance",
-      "status": "published_template",
+      "classification": "official_legacy",
+      "status": "legacy_transition_reference",
       "version": "February 2020",
       "retrieved_on": "2026-07-16",
       "landing_url": "https://www.dcsa.mil/mc/ctp/tools/",
       "download_url": "https://www.dcsa.mil/Portals/91/Documents/CTP/tools/Upgrade-Downgrade_Procedure_Record_%28February2020%29.pdf",
-      "formats": ["pdf"],
-      "summary": "DCSA template for recording classified-system upgrade and downgrade actions.",
+      "formats": [
+        "pdf"
+      ],
+      "summary": "2020 example. DCSA template for recording classified-system upgrade and downgrade actions.",
       "provenance_note": "Listed by DCSA under DAAPM Forms/Templates.",
       "license_or_use_note": "Public federal form; preserve agency attribution and notices.",
-      "limitations": ["DCSA directs industry to modify the template for additional or contractual requirements."]
+      "limitations": [
+        "Dated example retained with its original source. Current DCSA acceptance has not been established.",
+        "Confirm the required current form through DAAG, NISP eMASS or the assigned ISSP."
+      ]
     },
     {
       "artifact_id": "dcsa-maintenance-change-log-2020",
       "title": "DCSA Maintenance, Operating System, and Security Software Change Log",
       "artifact_family": "configuration_change",
       "publisher": "Defense Counterintelligence and Security Agency",
-      "classification": "official_guidance",
-      "status": "published_template",
+      "classification": "official_legacy",
+      "status": "legacy_transition_reference",
       "version": "February 2020",
       "retrieved_on": "2026-07-16",
       "landing_url": "https://www.dcsa.mil/mc/ctp/tools/",
       "download_url": "https://www.dcsa.mil/Portals/91/Documents/CTP/tools/Maintenance_Operating_System_Security_Software_Change_log%28February2020%29.pdf",
-      "formats": ["pdf"],
-      "summary": "DCSA log for recording maintenance and operating-system or security-software changes.",
+      "formats": [
+        "pdf"
+      ],
+      "summary": "2020 example. DCSA log for recording maintenance and operating-system or security-software changes.",
       "provenance_note": "Listed by DCSA under DAAPM Forms/Templates.",
       "license_or_use_note": "Public federal form; preserve agency attribution and notices.",
-      "limitations": ["A local change-control process may require additional approvals and evidence."]
+      "limitations": [
+        "Dated example retained with its original source. Current DCSA acceptance has not been established.",
+        "Confirm the required current form through DAAG, NISP eMASS or the assigned ISSP."
+      ]
     },
     {
       "artifact_id": "dcsa-mobility-system-plan-2020",
       "title": "DCSA Mobility System Plan Template",
       "artifact_family": "mobility_plan",
       "publisher": "Defense Counterintelligence and Security Agency",
-      "classification": "official_guidance",
-      "status": "published_template",
+      "classification": "official_legacy",
+      "status": "legacy_transition_reference",
       "version": "February 2020",
       "retrieved_on": "2026-07-16",
       "landing_url": "https://www.dcsa.mil/mc/ctp/tools/",
       "download_url": "https://www.dcsa.mil/Portals/91/Documents/CTP/tools/Mobility_System_Plan_Template_%28February2020%29.pdf",
-      "formats": ["pdf"],
-      "summary": "DCSA template for planning security controls and operating procedures for mobile systems.",
+      "formats": [
+        "pdf"
+      ],
+      "summary": "2020 example. DCSA template for planning security controls and operating procedures for mobile systems.",
       "provenance_note": "Listed by DCSA under DAAPM Forms/Templates.",
       "license_or_use_note": "Public federal form; preserve agency attribution and notices.",
-      "limitations": ["Applicability depends on the system and contract."]
+      "limitations": [
+        "Dated example retained with its original source. Current DCSA acceptance has not been established.",
+        "Confirm the required current form through DAAG, NISP eMASS or the assigned ISSP."
+      ]
     },
     {
       "artifact_id": "disa-stig-viewer-guide-v1r7",
@@ -689,6 +729,27 @@
       "provenance_note": "MITRE describes the client as generated from an OpenAPI representation of the official eMASS API specification.",
       "license_or_use_note": "Apache-2.0 with MITRE redistribution and notice terms; retain LICENSE and NOTICE requirements when reusing code or schema content.",
       "limitations": ["Not a DISA-published blank import template.", "Version 3.22 may trail a target eMASS instance.", "Schema alignment is not proof of successful import or API submission."]
+    },
+    {
+      "artifact_id": "dcsa-daag-access",
+      "title": "DCSA Assessment and Authorization Guide access",
+      "artifact_family": "nisp_authorization_guidance",
+      "publisher": "Defense Counterintelligence and Security Agency",
+      "classification": "official_guidance",
+      "status": "current_source_of_truth",
+      "version": "Effective October 1, 2025",
+      "retrieved_on": "2026-12-23",
+      "landing_url": "https://www.dcsa.mil/Industrial-Security/NISP-Cybersecurity-Office-NCSO/",
+      "download_url": null,
+      "formats": [
+        "html"
+      ],
+      "summary": "For DCSA-cleared contractors: get the guide in NISP eMASS, or request a copy from the NISP Cybersecurity Office. DAAG superseded DAAPM on October 1, 2025.",
+      "provenance_note": "DCSA announced that DAAG superseded all DAAPM editions effective October 1, 2025: https://www.dcsa.mil/Portals/128/Documents/CTP/tools/250930%20VOI%20Newsletter.pdf#page=3. Access route reuses the registered official NCSO destination.",
+      "license_or_use_note": "Official access information; retain DCSA attribution.",
+      "limitations": [
+        "Access may require an authorized NISP eMASS account or a request to NCSO."
+      ]
     }
   ]
 }

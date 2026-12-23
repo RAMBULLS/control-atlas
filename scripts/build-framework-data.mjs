@@ -1245,7 +1245,7 @@ export function buildNodes(registry, { catalogs = CATALOGS, readCatalog = readJs
         {
           id,
           node_type: SUPPORTED_RECORD_TYPE_SET.has(record.type) && (
-            /^(?:zt_|iot_|mobile_)/.test(record.type) || catalogId === "fedramp-2026"
+            /^(?:zt_|iot_|mobile_)/.test(record.type) || catalogId === "fedramp-2026" || (catalogId === "cmmc-2" && record.type === "requirement")
           )
             ? record.type
             : nodeType(defaultType, record.id),
@@ -1263,12 +1263,13 @@ export function buildNodes(registry, { catalogs = CATALOGS, readCatalog = readJs
             ingestion_source_id: ingestionSourceId,
             source_locator: record.source?.locator || `${filename}#${record.id}`,
             ...(catalogId === "fedramp-2026" && record.status === "historical" ? { historical_source: record.metadata.historical_source } : {}),
-            ...(catalogId === "fedramp-2026" && record.id === "VDR-TFR-NMV" && record.metadata?.class_variants && !record.metadata.force ? {
+            ...(catalogId === "fedramp-2026" && record.metadata?.fedramp_scope ? { fedramp_scope: record.metadata.fedramp_scope } : {}),
+            ...(catalogId === "fedramp-2026" && record.id === "VDR-TFR-NMV" && record.metadata?.fedramp_scope?.classes && !record.metadata.force ? {
               program_class_scope: {
-                applicable: Object.entries(record.metadata.class_variants)
+                applicable: Object.entries(record.metadata.fedramp_scope.classes)
                   .filter(([, variant]) => variant.applicable !== false)
                   .map(([id]) => id.toUpperCase()),
-                excluded: Object.entries(record.metadata.class_variants)
+                excluded: Object.entries(record.metadata.fedramp_scope.classes)
                   .filter(([, variant]) => variant.applicable === false)
                   .map(([id]) => id.toUpperCase()),
               },
@@ -1348,6 +1349,8 @@ export function buildNodes(registry, { catalogs = CATALOGS, readCatalog = readJs
               ["benchmark_status_date", record.source?.snapshot_date, "The publisher source did not provide a benchmark status date."],
             ].filter(([, value]) => !value).map(([field, , reason]) => [field, reason])),
             superseded_by: record.metadata?.superseded_by || null,
+            ...(record.metadata?.publisher_withdrawal ? { publisher_withdrawal: record.metadata.publisher_withdrawal } : {}),
+            ...(record.metadata?.publisher_reconciliation ? { publisher_reconciliation: record.metadata.publisher_reconciliation } : {}),
             discussion: record.metadata?.discussion
               || (catalogId === "fedramp-2026" ? record.discussion : null)
               || null,
@@ -1388,6 +1391,20 @@ export function buildNodes(registry, { catalogs = CATALOGS, readCatalog = readJs
             cve_examples: record.metadata?.cve_examples || null,
             countermeasures: record.metadata?.countermeasures || null,
             publisher_context: record.metadata?.publisher_context || null,
+            ...(catalogId === "cui-policy" && record.type === "cui-category" ? { cui_registry: {
+              designation: record.metadata.designation,
+              banner_marking: record.metadata.banner_marking,
+              banner_marking_context: record.metadata.banner_marking_context || null,
+              category_marking: record.metadata.category_marking,
+              alternative_banner_markings: record.metadata.alternative_banner_markings,
+              authorities: record.metadata.authorities,
+              detail_url: record.metadata.detail_url,
+            } } : {}),
+            ...(catalogId === "cmmc-2" && record.metadata?.program_level ? {
+              program_level: record.metadata.program_level,
+              selected_requirement: record.metadata.selected_requirement || null,
+              dod_parameters: record.metadata.dod_parameters || [],
+            } : {}),
             publisher_field: record.metadata?.publisher_field || null,
             publisher_status: record.metadata?.publisher_status || null,
             publisher_mappings: record.metadata?.publisher_mappings || null,
@@ -1416,12 +1433,14 @@ export function buildNodes(registry, { catalogs = CATALOGS, readCatalog = readJs
             // assessment_procedure counterpart's rich metadata is invisible
             // from the control's own record page. The control itself is
             // always the shard's center_node, which keeps full metadata.
-            assessment_objectives: record.metadata?.assessment?.objectives || null,
-            assessment_method_details: record.metadata?.assessment?.methods || null,
+            assessment_objectives: record.metadata?.assessment?.objectives || record.metadata?.assessment_objectives || null,
+            assessment_method_details: record.metadata?.assessment?.methods || record.metadata?.assessment_method_details || null,
+            ...(record.metadata?.assessment_references ? { assessment_references: record.metadata.assessment_references } : {}),
+            ...(record.metadata?.adversary_effects ? { adversary_effects: record.metadata.adversary_effects } : {}),
           },
         },
         sourceId,
-        catalogId === "nist-800-53" && record.description === description
+        ["nist-800-53", "nist-800-171", "nist-800-172"].includes(catalogId) && record.description === description
           ? record.metadata?.control_statement_parts
           : undefined,
       );
@@ -1597,7 +1616,7 @@ function addPublishedEdge(state, registry, nodeIds, payload) {
   });
 }
 
-function addDocumentRelationshipEdges(state, registry, nodeIds) {
+export function addDocumentRelationshipEdges(state, registry, nodeIds) {
   for (const [filename, catalogId, defaultSourceId] of CATALOGS) {
     const path = join(ROOT, "data", filename);
     if (!existsSync(path)) continue;
@@ -1631,6 +1650,10 @@ function addDocumentRelationshipEdges(state, registry, nodeIds) {
           relationshipType: relationship.relationship_type || "references",
           rawRelationshipType: relationship.raw_relationship_type,
           publisherAssertions: relationship.publisher_assertions,
+          publicationStatus: relationship.publication_status,
+          provenanceClass: relationship.provenance_class,
+          confidence: relationship.confidence,
+          ...(relationship.publication_status === "editorial" ? { evidenceQuality: "editorial" } : {}),
           locator: relationship.source_locator || `${record.source?.locator || `${filename}#${record.id}`}->${relationship.target_catalog}:${relationship.target_id}`,
           evidenceLocators: relationship.source_locators,
           retrievedAt: record.source?.snapshot_date,
@@ -2075,7 +2098,7 @@ function addAssessmentHierarchyEdges(state, registry, nodeIds, nodes) {
   }
 }
 
-function addCmmcProgramEdges(state, registry, nodeIds, nodes) {
+export function addCmmcProgramEdges(state, registry, nodeIds, nodes) {
   const path = join(ROOT, "data", "cmmc-practices.json");
   if (!existsSync(path)) return;
   const document = readJson(path);
@@ -2107,30 +2130,7 @@ function addCmmcProgramEdges(state, registry, nodeIds, nodes) {
         });
       }
     }
-    if (record.metadata?.requires_800_172) {
-      for (const targetNodeId of [
-        "nist-800-171-rev2:CATALOG",
-        "nist-800-172:CATALOG",
-      ]) {
-        const subjectId = relationshipId(
-          "cmmc-level3",
-          sourceNodeId,
-          targetNodeId,
-          "depends_on",
-        );
-        addPublishedEdge(state, registry, nodeIds, {
-          subjectId,
-          sourceId: record.source?.key || "dod-cmmc-rule",
-          sourceNodeId,
-          targetNodeId,
-          relationshipType: "depends_on",
-          confidence: "derived",
-          locator: record.source?.locator || "32-CFR-170.14(c)(4)",
-          retrievedAt: record.source?.snapshot_date,
-          rationale: `${record.title} depends on SP 800-171 Rev. 2 and SP 800-172 requirement context.`,
-        });
-      }
-    }
+
   }
 
   // Every CMMC level is a real child of the CMMC 2.0 program, regardless of
@@ -2139,6 +2139,18 @@ function addCmmcProgramEdges(state, registry, nodeIds, nodes) {
   // this app does not ingest, so it was the one level with no edge at all
   // (isolated) before this. Parenting all three under the catalog fixes
   // that honestly instead of fabricating a link to an uningested source.
+  for (const record of document.records || []) {
+    if (!record.metadata?.program_level) continue;
+    const sourceNodeId = nodeId("cmmc-2", record.metadata.program_level);
+    const targetNodeId = nodeId("cmmc-2", record.id);
+    addPublishedEdge(state, registry, nodeIds, {
+      subjectId: relationshipId("cmmc-selected-requirement", sourceNodeId, targetNodeId, "requires"),
+      sourceId: record.source?.key || "dod-cmmc-rule",
+      sourceNodeId, targetNodeId, relationshipType: "requires", confidence: "direct",
+      locator: record.source?.locator, retrievedAt: record.source?.snapshot_date,
+      rationale: record.metadata.publisher_context,
+    });
+  }
   const catalogNodeId = "cmmc-2:CATALOG";
   for (const record of document.records || []) {
     const targetNodeId = nodeId("cmmc-2", record.id);

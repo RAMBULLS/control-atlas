@@ -72,6 +72,15 @@ const commonFields = Object.freeze({
   source_pages: { disposition: "source_metadata", origin: "source_metadata" },
   media: { disposition: "source_metadata", origin: "source_metadata" },
   related_build_codes: { disposition: "relationship_evidence", origin: "publisher" },
+  program_level: { disposition: "relationship_evidence", origin: "publisher" },
+  cui_registry: { disposition: "rendered_primary", origin: "publisher" },
+  fedramp_scope: { disposition: "rendered_primary", origin: "publisher" },
+  adversary_effects: { disposition: "rendered_secondary", origin: "publisher" },
+  selected_requirement: { disposition: "source_metadata", origin: "publisher" },
+  dod_parameters: { disposition: "rendered_secondary", origin: "publisher" },
+  publisher_withdrawal: { disposition: "rendered_primary", origin: "publisher" },
+  publisher_reconciliation: { disposition: "source_metadata", origin: "publisher" },
+  assessment_references: { disposition: "rendered_secondary", origin: "publisher" },
   superseded_by: { disposition: "relationship_evidence", origin: "publisher" },
   publisher_status: { disposition: "source_metadata", origin: "publisher" },
   publisher_mappings: { disposition: "relationship_evidence", origin: "publisher" },
@@ -506,7 +515,7 @@ Object.freeze(BASE_CONTRACTS);
 export const CATALOG_RECORD_TYPES = Object.freeze({
   "atlas-authority-spine": ["policy_directive", "regulation", "statute"],
   "atlas-organizing-spine": ["limb", "trunk"],
-  "cmmc-2": ["catalog", "program"],
+  "cmmc-2": ["catalog", "program", "requirement"],
   "csf-2": ["catalog", "category", "function", "requirement"],
   "nist-csf-1.1": ["catalog", "category", "function", "requirement"],
   "nist-critical-software": ["catalog", "group", "requirement"],
@@ -573,8 +582,15 @@ export const SUPPORTED_RECORD_CONTRACT_KEYS = Object.freeze(
 const supportedKeys = new Set(SUPPORTED_RECORD_CONTRACT_KEYS);
 
 const CATALOG_OVERRIDES = Object.freeze({
+  "fedramp-2026:control_context": [...BASE_CONTRACTS.control_context.sections, section("fedramp_scope", "Class requirements", "fedramp_scope")],
+  "fedramp-2026:rule": [...BASE_CONTRACTS.rule.sections, section("fedramp_scope", "Applicability and class requirements", "fedramp_scope", "rendered_secondary")],
+  "fedramp-2026:key_security_indicator": [...BASE_CONTRACTS.key_security_indicator.sections, section("fedramp_scope", "Class requirements", "fedramp_scope", "rendered_secondary")],
+  "cui-policy:policy": [section("description", "Category scope"), section("cui_registry", "Markings and authorities", "cui_registry")],
+  "cmmc-2:requirement": [section("description", "Requirement"), section("dod_parameters", "DoD-assigned parameters", "list", "rendered_secondary"), section("publisher_context", "Publication basis", "text", "rendered_secondary")],
+  "nist-800-171:requirement": [section("publisher_withdrawal", "Withdrawal", "withdrawal", "rendered_secondary"), ...BASE_CONTRACTS.requirement.sections, section("assessment_objectives", "Assessment objectives", "objectives", "rendered_secondary"), section("assessment_method_details", "Assessment methods", "methods", "rendered_secondary"), section("assessment_references", "Assessment publication", "references", "rendered_secondary")],
+  "nist-800-172:requirement": [section("publisher_withdrawal", "Withdrawal", "withdrawal", "rendered_secondary"), ...BASE_CONTRACTS.requirement.sections, section("adversary_effects", "Effects on adversaries", "adversary_effects", "rendered_secondary"), section("assessment_objectives", "Assessment objectives", "objectives", "rendered_secondary"), section("assessment_method_details", "Assessment methods", "methods", "rendered_secondary"), section("assessment_references", "Assessment publication", "references", "rendered_secondary")],
   "nist-csf-1.1:requirement": [section("description", "Outcome"), section("informative_references", "Informative References", "list", "rendered_secondary")],
-  "nist-critical-software:requirement": [section("description", "Security Measure"), section("category", "Objective Number", "text", "rendered_secondary"), section("informative_references", "Federal Government Informative References", "list", "rendered_secondary")],
+  "nist-critical-software:requirement": [section("description", "Security Measure"), section("category", "Objective Number", "text", "rendered_secondary"), section("informative_references", "Federal Government Informative References", "references", "rendered_secondary")],
   "csf-2:requirement": [
     section("description", "Outcome"),
     section("implementation_examples", "Implementation Examples", "list", "rendered_secondary"),
@@ -597,8 +613,7 @@ const CATALOG_OVERRIDES = Object.freeze({
 });
 
 const REQUIRED_FIELD_OVERRIDES = Object.freeze({
-  "nist-800-171:requirement": [],
-  "nist-800-172:requirement": [],
+
 });
 
 export function recordPresentationContract(catalogId, nodeType) {
@@ -638,6 +653,13 @@ export function recordPresentationContract(catalogId, nodeType) {
 
 export function missingRequiredRecordFields(contractValue, metadata = {}) {
   return contractValue.required_fields.filter((field) => {
+    if (field === "description" && metadata.publisher_withdrawal?.status === "withdrawn") return false;
+    if (field === "description" && contractValue.catalog_id === "fedramp-2026" && contractValue.record_type === "control_context" && Object.keys(metadata.fedramp_scope?.classes || {}).length) return false;
+    if (field === "description" && contractValue.catalog_id === "fedramp-2026" && ["rule", "key_security_indicator"].includes(contractValue.record_type)
+      && Object.values(metadata.fedramp_scope?.classes || {}).some((variant) => {
+        const statements = Array.isArray(variant.statement) ? variant.statement : [variant.statement];
+        return statements.some((entry) => typeof entry === "string" && entry.trim());
+      })) return false;
     const value = metadata[field];
     return Array.isArray(value) ? value.length === 0 : !String(value || "").trim();
   });

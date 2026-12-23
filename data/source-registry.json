@@ -2492,7 +2492,7 @@
       "lifecycle_status": "active",
       "eligibility_status": "eligible",
       "access_status": "public",
-      "version": "2026-05",
+      "version": "1.0.1",
       "retrieved_at": "2026-06-13",
       "retrieval_method": "direct_file_import",
       "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-172/rev3/json/NIST_SP800-172_rev3_catalog.json",
@@ -4431,18 +4431,42 @@
       "version": "2026.11.02.01",
       "lifecycle_status": "active",
       "retrieval_method": "direct_file_import",
-      "retrieved_at": "2026-12-06",
+      "retrieved_at": "2026-12-03",
       "artifact_url": "https://raw.githubusercontent.com/FedRAMP/rules/main/fedramp-consolidated-rules.json",
-      "byte_length": 740136,
-      "sha256": "sha256:f3f4efc9a25ce2610e6a5469c43b7ee77afb8029601272f01a688b89f83e8de4",
+      "byte_length": 588800,
+      "sha256": "sha256:782faecae3eee4aa2aa9d32cdb0de4c929524f2e41dc1f3d143a94a9ca64c4e3",
       "parser": "fedramp-consolidated-rules-json",
       "parser_version": "1.0.0",
-      "record_count": 449,
+      "record_count": 451,
       "relationship_count": 0,
       "license_or_use": "Official FedRAMP public source data; FedRAMP names and marks remain GSA property",
       "entity_kind": "artifact",
       "profile_id": "artifact.json",
-      "origin": "publisher_normalized"
+      "origin": "publisher_normalized",
+      "metadata": {
+        "retained_source_reconciliation": {
+          "previous_registry_tuple": {
+            "sha256": "sha256:f3f4efc9a25ce2610e6a5469c43b7ee77afb8029601272f01a688b89f83e8de4",
+            "byte_length": 740136,
+            "version": "2026.11.02.01",
+            "retrieved_at": "2026-12-06"
+          },
+          "basis": "Accepted catalog input and matching retained publisher-artifact receipt; no new retrieval or currentness check.",
+          "accepted_receipt": {
+            "source_id": "fedramp-2026-rules",
+            "scope": "publisher_artifact_retrieval",
+            "request": {
+              "url": "https://raw.githubusercontent.com/FedRAMP/rules/main/fedramp-consolidated-rules.json",
+              "resolved_url": "https://raw.githubusercontent.com/FedRAMP/rules/main/fedramp-consolidated-rules.json",
+              "checked_at": "2026-12-03T09:05:09.316Z",
+              "http": 200,
+              "validation": "revalidated",
+              "sha256": "sha256:782faecae3eee4aa2aa9d32cdb0de4c929524f2e41dc1f3d143a94a9ca64c4e3",
+              "byte_length": 588800
+            }
+          }
+        }
+      }
     },
     {
       "id": "artifact-fedramp-rev5",
@@ -4662,10 +4686,10 @@
       "version": "1.1.0",
       "lifecycle_status": "active",
       "retrieval_method": "direct_file_import",
-      "retrieved_at": "2026-08-07",
-      "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/v1.5.0/nist.gov/SP800-171/rev3/json/NIST_SP800-171_rev3_catalog.json",
-      "byte_length": 905711,
-      "sha256": "sha256:21b6f3b118b6e5b305aaed3a0e4b70fa5d1d9aa388a0b92e7d6ddfed69e93ac3",
+      "retrieved_at": "2026-12-19",
+      "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-171/rev3/json/NIST_SP800-171_rev3_catalog.json",
+      "byte_length": 905717,
+      "sha256": "sha256:fd68bad4c1fee98dd1b2511884b585fb1f14265d4c5693d0492a25dd66e73dde",
       "parser": "oscal-json",
       "parser_version": "1.5.0",
       "record_count": 130,
@@ -4673,7 +4697,32 @@
       "license_or_use": "NIST Computer Security Resource Center Terms of Use",
       "entity_kind": "artifact",
       "profile_id": "artifact.oscal_json",
-      "origin": "publisher_exact"
+      "origin": "publisher_exact",
+      "metadata": {
+        "retained_source_reconciliation": {
+          "previous_registry_tuple": {
+            "sha256": "sha256:21b6f3b118b6e5b305aaed3a0e4b70fa5d1d9aa388a0b92e7d6ddfed69e93ac3",
+            "byte_length": 905711,
+            "version": "1.1.0",
+            "retrieved_at": "2026-08-07",
+            "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/v1.5.0/nist.gov/SP800-171/rev3/json/NIST_SP800-171_rev3_catalog.json"
+          },
+          "basis": "Accepted catalog input and matching retained publisher-artifact receipt; no new retrieval or currentness check.",
+          "accepted_receipt": {
+            "source_id": "nist-oscal",
+            "scope": "publisher_artifact_retrieval",
+            "request": {
+              "url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-171/rev3/json/NIST_SP800-171_rev3_catalog.json",
+              "resolved_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-171/rev3/json/NIST_SP800-171_rev3_catalog.json",
+              "checked_at": "2026-12-19T08:54:05.941Z",
+              "http": 200,
+              "validation": "revalidated",
+              "sha256": "sha256:fd68bad4c1fee98dd1b2511884b585fb1f14265d4c5693d0492a25dd66e73dde",
+              "byte_length": 905717
+            }
+          }
+        }
+      }
     },
     {
       "id": "artifact-nist-800-171-rev2",
@@ -4707,13 +4756,13 @@
       "source_role": "primary_data",
       "authority_class": "publisher",
       "format": "oscal_json",
-      "version": "2026-05",
+      "version": "1.0.1",
       "lifecycle_status": "active",
       "retrieval_method": "direct_file_import",
-      "retrieved_at": "2026-08-07",
-      "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/v1.5.0/nist.gov/SP800-172/rev3/json/NIST_SP800-172_rev3_catalog.json",
-      "byte_length": 980722,
-      "sha256": "sha256:21c6df17c7ff1c8330f16334fdddd488ffc10f71051078dd73c18595a33da5ab",
+      "retrieved_at": "2026-12-19",
+      "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-172/rev3/json/NIST_SP800-172_rev3_catalog.json",
+      "byte_length": 993703,
+      "sha256": "sha256:694a5a3ea7bf1f78af112f5634af33fca9c22f6044c2bc824565876e5126e893",
       "parser": "oscal-json",
       "parser_version": "1.5.0",
       "record_count": 115,
@@ -4721,7 +4770,32 @@
       "license_or_use": "NIST Computer Security Resource Center Terms of Use",
       "entity_kind": "artifact",
       "profile_id": "artifact.oscal_json",
-      "origin": "publisher_exact"
+      "origin": "publisher_exact",
+      "metadata": {
+        "retained_source_reconciliation": {
+          "previous_registry_tuple": {
+            "sha256": "sha256:21c6df17c7ff1c8330f16334fdddd488ffc10f71051078dd73c18595a33da5ab",
+            "byte_length": 980722,
+            "version": "2026-05",
+            "retrieved_at": "2026-08-07",
+            "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/v1.5.0/nist.gov/SP800-172/rev3/json/NIST_SP800-172_rev3_catalog.json"
+          },
+          "basis": "Accepted catalog input and matching retained publisher-artifact receipt; no new retrieval or currentness check.",
+          "accepted_receipt": {
+            "source_id": "nist-800-172-rev3",
+            "scope": "publisher_artifact_retrieval",
+            "request": {
+              "url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-172/rev3/json/NIST_SP800-172_rev3_catalog.json",
+              "resolved_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-172/rev3/json/NIST_SP800-172_rev3_catalog.json",
+              "checked_at": "2026-12-19T08:54:07.492Z",
+              "http": 200,
+              "validation": "revalidated",
+              "sha256": "sha256:694a5a3ea7bf1f78af112f5634af33fca9c22f6044c2bc824565876e5126e893",
+              "byte_length": 993703
+            }
+          }
+        }
+      }
     },
     {
       "id": "artifact-nist-800-37-rev2",
@@ -4755,13 +4829,13 @@
       "source_role": "primary_data",
       "authority_class": "publisher",
       "format": "oscal_json",
-      "version": "Revision 5, Release 5.2.0",
+      "version": "5.2.0",
       "lifecycle_status": "active",
       "retrieval_method": "extracted_from_official_publication",
-      "retrieved_at": "2026-08-07",
-      "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/v1.5.0/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json",
-      "byte_length": 10442037,
-      "sha256": "sha256:01f37cf90ea99d92242c936cbfbdebcc338eef1f71454e2acac36cc56e9bc062",
+      "retrieved_at": "2026-12-19",
+      "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json",
+      "byte_length": 10448237,
+      "sha256": "sha256:64ca6b4161de51ab6af098a7d101d326f14c95e1abf721396cd8a049e8115eeb",
       "parser": "oscal-json",
       "parser_version": "1.5.0",
       "record_count": 1196,
@@ -4769,7 +4843,32 @@
       "license_or_use": "NIST Computer Security Resource Center Terms of Use",
       "entity_kind": "artifact",
       "profile_id": "artifact.oscal_json",
-      "origin": "publisher_exact"
+      "origin": "publisher_exact",
+      "metadata": {
+        "retained_source_reconciliation": {
+          "previous_registry_tuple": {
+            "sha256": "sha256:01f37cf90ea99d92242c936cbfbdebcc338eef1f71454e2acac36cc56e9bc062",
+            "byte_length": 10442037,
+            "version": "Revision 5, Release 5.2.0",
+            "retrieved_at": "2026-08-07",
+            "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/v1.5.0/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json"
+          },
+          "basis": "Accepted catalog input and matching retained publisher-artifact receipt; no new retrieval or currentness check.",
+          "accepted_receipt": {
+            "source_id": "nist-oscal",
+            "scope": "publisher_artifact_retrieval",
+            "request": {
+              "url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json",
+              "resolved_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json",
+              "checked_at": "2026-12-19T08:54:01.470Z",
+              "http": 200,
+              "validation": "revalidated",
+              "sha256": "sha256:64ca6b4161de51ab6af098a7d101d326f14c95e1abf721396cd8a049e8115eeb",
+              "byte_length": 10448237
+            }
+          }
+        }
+      }
     },
     {
       "id": "artifact-nist-800-53-rev4-rev5-crosswalk",
@@ -4831,13 +4930,13 @@
       "version": "5.2.0",
       "lifecycle_status": "active",
       "retrieval_method": "direct_file_import",
-      "retrieved_at": "2026-10-18",
-      "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/v1.5.0/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_HIGH-baseline_profile.json",
+      "retrieved_at": "2026-12-19",
+      "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/f0de6d8d8c059d374f15e0ae07508d82e370fc1d/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_HIGH-baseline_profile.json",
       "byte_length": 12492,
-      "sha256": "sha256:60576970caef91b2cba56d46e5948b72e3b879434fc2a4840bc4179e5e75cfd7",
+      "sha256": "sha256:d2ef340986b9f1ee820ad866a0f964d9a9d1088b24080c74b795ddb0148b9f83",
       "parser": "oscal-profile",
       "parser_version": "1.5.0",
-      "record_count": 1,
+      "record_count": 370,
       "relationship_count": 370,
       "license_or_use": "NIST Computer Security Resource Center Terms of Use",
       "entity_kind": "artifact",
@@ -4845,7 +4944,30 @@
       "origin": "publisher_exact",
       "metadata": {
         "byte_evidence_kind": "downloaded_publisher_bytes",
-        "native_baseline_id": "HIGH"
+        "native_baseline_id": "HIGH",
+        "retained_source_reconciliation": {
+          "previous_registry_tuple": {
+            "sha256": "sha256:60576970caef91b2cba56d46e5948b72e3b879434fc2a4840bc4179e5e75cfd7",
+            "byte_length": 12492,
+            "version": "5.2.0",
+            "retrieved_at": "2026-10-18",
+            "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/v1.5.0/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_HIGH-baseline_profile.json"
+          },
+          "basis": "Accepted catalog input and matching retained publisher-artifact receipt; no new retrieval or currentness check.",
+          "accepted_receipt": {
+            "source_id": "nist-800-53b-baselines",
+            "scope": "publisher_revision_retrieval",
+            "request": {
+              "url": "https://raw.githubusercontent.com/usnistgov/oscal-content/f0de6d8d8c059d374f15e0ae07508d82e370fc1d/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_HIGH-baseline_profile.json",
+              "resolved_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/f0de6d8d8c059d374f15e0ae07508d82e370fc1d/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_HIGH-baseline_profile.json",
+              "checked_at": "2026-12-19T08:54:02.408Z",
+              "http": 200,
+              "validation": "revalidated",
+              "sha256": "sha256:d2ef340986b9f1ee820ad866a0f964d9a9d1088b24080c74b795ddb0148b9f83",
+              "byte_length": 12492
+            }
+          }
+        }
       }
     },
     {
@@ -4859,13 +4981,13 @@
       "version": "5.2.0",
       "lifecycle_status": "active",
       "retrieval_method": "direct_file_import",
-      "retrieved_at": "2026-10-18",
-      "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/v1.5.0/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_LOW-baseline_profile.json",
+      "retrieved_at": "2026-12-19",
+      "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/f0de6d8d8c059d374f15e0ae07508d82e370fc1d/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_LOW-baseline_profile.json",
       "byte_length": 7234,
-      "sha256": "sha256:8fd206017c8d718b44bdef612c2ff321a9fd84d97a515c8ec33c4619accbef6e",
+      "sha256": "sha256:cfd4f5d9a192eb42dc04b745d82f95a85926a2a85a45418034a380a42bda9424",
       "parser": "oscal-profile",
       "parser_version": "1.5.0",
-      "record_count": 1,
+      "record_count": 149,
       "relationship_count": 149,
       "license_or_use": "NIST Computer Security Resource Center Terms of Use",
       "entity_kind": "artifact",
@@ -4873,7 +4995,30 @@
       "origin": "publisher_exact",
       "metadata": {
         "byte_evidence_kind": "downloaded_publisher_bytes",
-        "native_baseline_id": "LOW"
+        "native_baseline_id": "LOW",
+        "retained_source_reconciliation": {
+          "previous_registry_tuple": {
+            "sha256": "sha256:8fd206017c8d718b44bdef612c2ff321a9fd84d97a515c8ec33c4619accbef6e",
+            "byte_length": 7234,
+            "version": "5.2.0",
+            "retrieved_at": "2026-10-18",
+            "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/v1.5.0/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_LOW-baseline_profile.json"
+          },
+          "basis": "Accepted catalog input and matching retained publisher-artifact receipt; no new retrieval or currentness check.",
+          "accepted_receipt": {
+            "source_id": "nist-800-53b-baselines",
+            "scope": "publisher_revision_retrieval",
+            "request": {
+              "url": "https://raw.githubusercontent.com/usnistgov/oscal-content/f0de6d8d8c059d374f15e0ae07508d82e370fc1d/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_LOW-baseline_profile.json",
+              "resolved_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/f0de6d8d8c059d374f15e0ae07508d82e370fc1d/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_LOW-baseline_profile.json",
+              "checked_at": "2026-12-19T08:54:02.214Z",
+              "http": 200,
+              "validation": "revalidated",
+              "sha256": "sha256:cfd4f5d9a192eb42dc04b745d82f95a85926a2a85a45418034a380a42bda9424",
+              "byte_length": 7234
+            }
+          }
+        }
       }
     },
     {
@@ -4887,13 +5032,13 @@
       "version": "5.2.0",
       "lifecycle_status": "active",
       "retrieval_method": "direct_file_import",
-      "retrieved_at": "2026-10-18",
-      "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/v1.5.0/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_MODERATE-baseline_profile.json",
+      "retrieved_at": "2026-12-19",
+      "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/f0de6d8d8c059d374f15e0ae07508d82e370fc1d/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_MODERATE-baseline_profile.json",
       "byte_length": 10498,
-      "sha256": "sha256:9030dbf1f13169947eb97eb101b4bd2f00d3c151b100455a923ac75803f00ea1",
+      "sha256": "sha256:e3a0f11237cfaac24dfcf1586e07683f17423757fd84208deb33196b12e8f590",
       "parser": "oscal-profile",
       "parser_version": "1.5.0",
-      "record_count": 1,
+      "record_count": 287,
       "relationship_count": 287,
       "license_or_use": "NIST Computer Security Resource Center Terms of Use",
       "entity_kind": "artifact",
@@ -4901,7 +5046,30 @@
       "origin": "publisher_exact",
       "metadata": {
         "byte_evidence_kind": "downloaded_publisher_bytes",
-        "native_baseline_id": "MODERATE"
+        "native_baseline_id": "MODERATE",
+        "retained_source_reconciliation": {
+          "previous_registry_tuple": {
+            "sha256": "sha256:9030dbf1f13169947eb97eb101b4bd2f00d3c151b100455a923ac75803f00ea1",
+            "byte_length": 10498,
+            "version": "5.2.0",
+            "retrieved_at": "2026-10-18",
+            "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/v1.5.0/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_MODERATE-baseline_profile.json"
+          },
+          "basis": "Accepted catalog input and matching retained publisher-artifact receipt; no new retrieval or currentness check.",
+          "accepted_receipt": {
+            "source_id": "nist-800-53b-baselines",
+            "scope": "publisher_revision_retrieval",
+            "request": {
+              "url": "https://raw.githubusercontent.com/usnistgov/oscal-content/f0de6d8d8c059d374f15e0ae07508d82e370fc1d/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_MODERATE-baseline_profile.json",
+              "resolved_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/f0de6d8d8c059d374f15e0ae07508d82e370fc1d/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_MODERATE-baseline_profile.json",
+              "checked_at": "2026-12-19T08:54:02.317Z",
+              "http": 200,
+              "validation": "revalidated",
+              "sha256": "sha256:e3a0f11237cfaac24dfcf1586e07683f17423757fd84208deb33196b12e8f590",
+              "byte_length": 10498
+            }
+          }
+        }
       }
     },
     {
@@ -4915,13 +5083,13 @@
       "version": "5.2.0",
       "lifecycle_status": "active",
       "retrieval_method": "direct_file_import",
-      "retrieved_at": "2026-10-18",
-      "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/v1.5.0/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_PRIVACY-baseline_profile.json",
+      "retrieved_at": "2026-12-19",
+      "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/f0de6d8d8c059d374f15e0ae07508d82e370fc1d/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_PRIVACY-baseline_profile.json",
       "byte_length": 6064,
-      "sha256": "sha256:7e650c4397ad633eadeaf510baa523372849b1fa3e18207b6c6b70ed456224f9",
+      "sha256": "sha256:c0e3d54d9f474bc6c33338a8e524bc52ad070f94f9274db7ec48242242fecacc",
       "parser": "oscal-profile",
       "parser_version": "1.5.0",
-      "record_count": 1,
+      "record_count": 96,
       "relationship_count": 96,
       "license_or_use": "NIST Computer Security Resource Center Terms of Use",
       "entity_kind": "artifact",
@@ -4929,7 +5097,30 @@
       "origin": "publisher_exact",
       "metadata": {
         "byte_evidence_kind": "downloaded_publisher_bytes",
-        "native_baseline_id": "PRIVACY"
+        "native_baseline_id": "PRIVACY",
+        "retained_source_reconciliation": {
+          "previous_registry_tuple": {
+            "sha256": "sha256:7e650c4397ad633eadeaf510baa523372849b1fa3e18207b6c6b70ed456224f9",
+            "byte_length": 6064,
+            "version": "5.2.0",
+            "retrieved_at": "2026-10-18",
+            "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/v1.5.0/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_PRIVACY-baseline_profile.json"
+          },
+          "basis": "Accepted catalog input and matching retained publisher-artifact receipt; no new retrieval or currentness check.",
+          "accepted_receipt": {
+            "source_id": "nist-800-53b-baselines",
+            "scope": "publisher_revision_retrieval",
+            "request": {
+              "url": "https://raw.githubusercontent.com/usnistgov/oscal-content/f0de6d8d8c059d374f15e0ae07508d82e370fc1d/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_PRIVACY-baseline_profile.json",
+              "resolved_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/f0de6d8d8c059d374f15e0ae07508d82e370fc1d/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_PRIVACY-baseline_profile.json",
+              "checked_at": "2026-12-19T08:54:02.497Z",
+              "http": 200,
+              "validation": "revalidated",
+              "sha256": "sha256:c0e3d54d9f474bc6c33338a8e524bc52ad070f94f9274db7ec48242242fecacc",
+              "byte_length": 6064
+            }
+          }
+        }
       }
     },
     {
@@ -5009,24 +5200,49 @@
       "publication_source_id": "nist-csf-2",
       "name": "NIST Cybersecurity Framework 2.0 Artifact",
       "display_name": "Cybersecurity Framework 2.0 Artifact",
-      "source_role": "primary_data",
+      "source_role": "reconciliation",
       "authority_class": "publisher",
       "format": "oscal_json",
-      "version": "2.0",
+      "version": "1.2.1",
       "lifecycle_status": "active",
       "retrieval_method": "extracted_from_official_publication",
-      "retrieved_at": "2026-08-07",
-      "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/v1.5.0/nist.gov/CSF/v2.0/json/NIST_CSF_v2.0_catalog.json",
-      "byte_length": 349827,
-      "sha256": "sha256:4836943f21d393f2821df85ada4e6f3c0617243b4ddf44263fe68205400210b4",
+      "retrieved_at": "2026-12-19",
+      "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/CSF/v2.0/json/NIST_CSF_v2.0_catalog.json",
+      "byte_length": 341930,
+      "sha256": "sha256:0ac12904a4bcd877ec91be8e7ddc27278c88b0088c7db77d60ee24918e2563e2",
       "parser": "oscal-json",
       "parser_version": "1.5.0",
-      "record_count": 219,
+      "record_count": 106,
       "relationship_count": 134,
       "license_or_use": "NIST Terms of Use",
       "entity_kind": "artifact",
       "profile_id": "artifact.oscal_json",
-      "origin": "publisher_exact"
+      "origin": "publisher_exact",
+      "metadata": {
+        "retained_source_reconciliation": {
+          "previous_registry_tuple": {
+            "sha256": "sha256:4836943f21d393f2821df85ada4e6f3c0617243b4ddf44263fe68205400210b4",
+            "byte_length": 349827,
+            "version": "2.0",
+            "retrieved_at": "2026-08-07",
+            "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/v1.5.0/nist.gov/CSF/v2.0/json/NIST_CSF_v2.0_catalog.json"
+          },
+          "basis": "Accepted catalog input and matching retained publisher-artifact receipt; no new retrieval or currentness check.",
+          "accepted_receipt": {
+            "source_id": "nist-oscal",
+            "scope": "publisher_artifact_retrieval",
+            "request": {
+              "url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/CSF/v2.0/json/NIST_CSF_v2.0_catalog.json",
+              "resolved_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/CSF/v2.0/json/NIST_CSF_v2.0_catalog.json",
+              "checked_at": "2026-12-19T08:54:03.952Z",
+              "http": 200,
+              "validation": "revalidated",
+              "sha256": "sha256:0ac12904a4bcd877ec91be8e7ddc27278c88b0088c7db77d60ee24918e2563e2",
+              "byte_length": 341930
+            }
+          }
+        }
+      }
     },
     {
       "id": "artifact-nist-csf-53-supplemental",
@@ -6386,21 +6602,46 @@
       "source_role": "primary_data",
       "authority_class": "publisher",
       "format": "oscal_json",
-      "version": "1.1",
+      "version": "1.0.0",
       "lifecycle_status": "active",
       "retrieval_method": "extracted_from_official_publication",
-      "retrieved_at": "2026-08-07",
-      "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/v1.5.0/nist.gov/SP800-218/ver1/json/NIST_SP800-218_ver1_catalog.json",
-      "byte_length": 253878,
-      "sha256": "sha256:b01634a5fdb382e7a12660c379a4d0bc3a2b8e29abccf2861834880005137117",
+      "retrieved_at": "2026-12-19",
+      "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-218/ver1/json/NIST_SP800-218_ver1_catalog.json",
+      "byte_length": 253884,
+      "sha256": "sha256:fb864f27ccfe2c501737455180db91d8c05285a2ebb3fe1bdf1e193b06081634",
       "parser": "oscal-json",
       "parser_version": "1.5.0",
-      "record_count": 61,
+      "record_count": 42,
       "relationship_count": 46,
       "license_or_use": "NIST Computer Security Resource Center Terms of Use",
       "entity_kind": "artifact",
       "profile_id": "artifact.oscal_json",
-      "origin": "publisher_exact"
+      "origin": "publisher_exact",
+      "metadata": {
+        "retained_source_reconciliation": {
+          "previous_registry_tuple": {
+            "sha256": "sha256:b01634a5fdb382e7a12660c379a4d0bc3a2b8e29abccf2861834880005137117",
+            "byte_length": 253878,
+            "version": "1.1",
+            "retrieved_at": "2026-08-07",
+            "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/v1.5.0/nist.gov/SP800-218/ver1/json/NIST_SP800-218_ver1_catalog.json"
+          },
+          "basis": "Accepted catalog input and matching retained publisher-artifact receipt; no new retrieval or currentness check.",
+          "accepted_receipt": {
+            "source_id": "nist-ssdf",
+            "scope": "publisher_artifact_retrieval",
+            "request": {
+              "url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-218/ver1/json/NIST_SP800-218_ver1_catalog.json",
+              "resolved_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-218/ver1/json/NIST_SP800-218_ver1_catalog.json",
+              "checked_at": "2026-12-19T08:54:09.029Z",
+              "http": 200,
+              "validation": "revalidated",
+              "sha256": "sha256:fb864f27ccfe2c501737455180db91d8c05285a2ebb3fe1bdf1e193b06081634",
+              "byte_length": 253884
+            }
+          }
+        }
+      }
     },
     {
       "publication_source_id": "nist-800-53a-assessment-procedures",
@@ -7437,7 +7678,7 @@
       "owner": "NIST",
       "provenance_class": "federal_published",
       "mandate_basis": [],
-      "version": "2026-05",
+      "version": "1.0.1",
       "retrieved_at": "2026-06-13",
       "retrieval_method": "download",
       "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-172/rev3/json/NIST_SP800-172_rev3_catalog.json",

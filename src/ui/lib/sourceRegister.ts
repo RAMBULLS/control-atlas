@@ -461,14 +461,14 @@ function resolveSourceMaterialItems(
           typeof source.relationship_count === "number"
             ? source.relationship_count
             : null,
-        url: retrievedArtifactFor(source).url,
+        url: isHistorical && source.metadata?.publisher_retirement ? null : retrievedArtifactFor(source).url,
         role,
         provenance: source.provenance_class || "",
         isCommunity,
         isHistorical,
-        ...(retrievedArtifactFor(source).originalUnavailable ? {
+        ...(retrievedArtifactFor(source).originalUnavailable || isHistorical && source.metadata?.publisher_retirement ? {
           originalUnavailable: true,
-          archivalUrl: officialSourceFor(source).url,
+          ...(officialSourceFor(source).isArchive ? { archivalUrl: officialSourceFor(source).url } : {}),
         } : {}),
       };
     })
@@ -501,7 +501,7 @@ function resolveConnectionEvidenceItems(
         url: retrievedArtifactFor(source).url,
         ...(retrievedArtifactFor(source).originalUnavailable ? {
           originalUnavailable: true,
-          archivalUrl: officialSourceFor(source).url,
+          ...(officialSourceFor(source).isArchive ? { archivalUrl: officialSourceFor(source).url } : {}),
         } : {}),
       };
     })

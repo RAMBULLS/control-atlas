@@ -4,6 +4,14 @@ import test from 'node:test';
 import { classifyChangedPaths } from '../tools/classify-change-scope.mjs';
 import { createVerificationPlan } from '../tools/verify-affected.mjs';
 
+test('source registry and coverage owners select the cheap actual identity completeness regression', () => {
+  for (const path of ['data/source-registry.json', 'data/source-coverage-manifest.json', 'scripts/verify-manifests.mjs']) {
+    const plan = createVerificationPlan([path], classifyChangedPaths([path]));
+    assert.deepEqual(plan.steps.find((step) => step.id === 'source-coverage-completeness').command,
+      ['node', '--test', 'tests/completeness-gate.test.mjs']);
+  }
+});
+
 test('refresh safety maps affected contracts without a build and rejects unknown modules', () => {
   const paths = ['scripts/lib/source-baseline.mjs'];
   const plan = createVerificationPlan(paths, classifyChangedPaths(paths));
@@ -154,11 +162,21 @@ test('dependency changes select bounded supply-chain and product proof', () => {
 });
 
 test('unmapped runtime and data changes fail before an expensive fallback', () => {
-  for (const paths of [['src/ui/pages/UnknownPage.tsx'], ['data/source-registry.json']]) {
+  for (const paths of [['src/ui/pages/UnknownPage.tsx'], ['data/unmapped-public-source.json']]) {
     const plan = createVerificationPlan(paths, classifyChangedPaths(paths));
     assert.equal(plan.blocked, true, paths[0]);
     assert.ok(plan.reasons.length > 0, paths[0]);
   }
+});
+
+test('publisher meaning and registry changes select native semantics, transaction isolation and actual reader components', () => {
+  const paths = ['data/source-registry.json', 'data/curated/nist-final-publications.json'];
+  const plan = createVerificationPlan(paths, classifyChangedPaths(paths));
+  assert.equal(plan.blocked, false);
+  for (const id of ['publisher-semantic-contracts', 'source-admission-contracts', 'curated-source-contracts', 'native-source-readers', 'source-coverage-completeness']) {
+    assert.ok(plan.steps.some((step) => step.id === id), id);
+  }
+  assert.ok(plan.steps.find((step) => step.id === 'native-source-readers').command.includes('tests/graph/destinationRendering.test.ts'));
 });
 
 test('public shell metadata and static assets use the focused browser contract', () => {

@@ -140,7 +140,9 @@ test('FedRAMP builder independently gates final projection including manufacture
   assert.equal(normalizeFedramp2026(rules()).publisher_inventory.eligible_count, 1);
   const payload = rules();
   payload.KSI.G = { indicators: { K1: { varies_by_class: { a: { statement: '' } } } } };
-  assert.throws(() => normalizeFedramp2026(payload), /unexpected/);
+  const result = normalizeFedramp2026(payload);
+  assert.equal(result.records.length, 1);
+  assert.equal(result.records.some((record) => record.id === 'K1'), false, 'empty class labels never manufacture a public record');
 });
 test('FedRAMP fetch validates raw-versus-final inventory before any artifact write', async () => {
   const writes = [];

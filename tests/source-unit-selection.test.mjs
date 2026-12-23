@@ -1,3 +1,4 @@
+import { buildFedramp2026FromBytes } from '../scripts/build-fedramp-2026-catalog.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -286,4 +287,72 @@ test('native Zero Trust registry sync preserves all seven reviewed locators on r
     assert.equal(first.publications.find(row => row.id === artifact.publication_source_id).artifact_url, next.artifact_url);
   }
   assert.deepEqual(first.freshness, before.freshness);
+});
+
+
+test('FedRAMP hydration cannot replace accepted artifact bytes while the catalog retains another edition', async (t) => {
+  const { root, put, get } = setup(t);
+  const registry = JSON.parse(readFileSync('data/source-registry.json', 'utf8'));
+  const resolution = hydrationResolutions().find((row) => row.id === 'artifact-fedramp-2026-rules');
+  const priorArtifact = registry.artifacts.find((row) => row.id === resolution.id);
+  const oldBytes = readFileSync('data/fedramp-2026-rules.json');
+  const incoming = readFileSync('tests/fixtures/fedramp/cr26-v33.json');
+  put('data/source-registry.json', registry);
+  put('data/fedramp-2026-catalog.json', JSON.parse(readFileSync('data/fedramp-2026-catalog.json', 'utf8')));
+  const before = get('data/source-registry.json');
+  await assert.rejects(hydrateArtifacts({ root, only: resolution.id, resolutions: [resolution], fetchImpl: async () => ({ buf: incoming, status: 200 }) }), /do not match the admitted catalog input/);
+  assert.equal(get('data/source-registry.json'), before);
+  assert.equal(JSON.parse(before).artifacts.find((row) => row.id === resolution.id).sha256, priorArtifact.sha256);
+  await hydrateArtifacts({ root, only: resolution.id, resolutions: [resolution], fetchImpl: async () => ({ buf: oldBytes, status: 200 }) });
+  const accepted = JSON.parse(get('data/source-registry.json')).artifacts.find((row) => row.id === resolution.id);
+  const catalog = JSON.parse(get('data/fedramp-2026-catalog.json'));
+  assert.equal(accepted.sha256, catalog.publisher_inventory.source_sha256);
+  assert.equal(accepted.byte_length, oldBytes.length);
+  assert.equal(accepted.record_count, catalog.publisher_inventory.eligible_count);
+  const receipt = JSON.parse(get('data/artifact-hydration-manifest.json')).results.find((row) => row.id === resolution.id);
+  assert.equal(receipt.sha256, accepted.sha256);
+  assert.equal(receipt.byte_length, oldBytes.length);
+  assert.equal(receipt.record_count, catalog.publisher_inventory.eligible_count);
+  const nextCatalog = buildFedramp2026FromBytes(incoming, { publisher_inventory: { source_sha256: checksum(incoming), source_byte_length: incoming.length } });
+  put('data/fedramp-2026-catalog.json', nextCatalog);
+  await hydrateArtifacts({ root, only: resolution.id, resolutions: [resolution], fetchImpl: async () => ({ buf: incoming, status: 200 }) });
+  const next = JSON.parse(get('data/source-registry.json')).artifacts.find((row) => row.id === resolution.id);
+  assert.equal(next.sha256, checksum(incoming));
+  assert.equal(next.byte_length, incoming.length);
+  assert.equal(next.version, String(nextCatalog.source_version));
+  assert.equal(next.record_count, 779);
+  assert.equal(nextCatalog.records.length, 784, 'five prior records remain outside the current artifact count');
+});
+
+test('OSCAL hydration follows the admitted source identity and refuses older pinned or changed bytes before writes', async (t) => {
+  const { root, put, get } = setup(t);
+  const id = 'artifact-nist-800-172-rev3';
+  const url = 'https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-172/rev3/json/NIST_SP800-172_rev3_catalog.json';
+  const previous = Buffer.from(JSON.stringify({ catalog: { metadata: { version: '1.0.0' }, groups: [{ controls: [{ id: '03.01.01E' }] }] } }));
+  const incoming = Buffer.from(JSON.stringify({ catalog: { metadata: { version: '1.0.1' }, groups: [{ controls: [{ id: '03.01.01E', title: 'Current requirement' }] }] } }));
+  put('data/source-registry.json', {
+    publications: [{ id: 'nist-800-172-rev3' }], sources: [],
+    artifacts: [{ id, publication_source_id: 'nist-800-172-rev3', source_role: 'primary_data', format: 'oscal_json',
+      artifact_url: url.replace('/main/', '/v1.5.0/'), sha256: checksum(previous), byte_length: previous.length, version: '1.0.0', record_count: 1, retrieved_at: '2026-08-07' }],
+    catalog_source_bundles: [{ catalog_id: 'nist-800-172', publication_source_id: 'nist-800-172-rev3', primary_artifact_ids: [id] }],
+  });
+  put('data/requirements-800-172.json', { records: [{ id: '3.1.1E' }],
+    publisher_inventory: { source_url: url, source_sha256: checksum(incoming), source_byte_length: incoming.length, publisher_version: '1.0.1' } });
+  const resolution = loadHydrationResolutions(root).find((entry) => entry.id === id);
+  assert.equal(resolution.url, url);
+  const before = get('data/source-registry.json');
+  await assert.rejects(hydrateArtifacts({ root, only: id, fetchImpl: async (requested) => {
+    assert.equal(requested, url); return { buf: previous, status: 200 };
+  } }), /OSCAL publisher bytes differ/);
+  assert.equal(get('data/source-registry.json'), before);
+  await hydrateArtifacts({ root, only: id, fetchImpl: async () => ({ buf: incoming, status: 200 }) });
+  const accepted = JSON.parse(get('data/source-registry.json')).artifacts[0];
+  assert.equal(accepted.artifact_url, url);
+  assert.equal(accepted.sha256, checksum(incoming));
+  assert.equal(accepted.byte_length, incoming.length);
+  assert.equal(accepted.version, '1.0.1');
+  const acceptedBytes = get('data/source-registry.json');
+  const damaged = Buffer.from(incoming); damaged[damaged.length - 2] ^= 1;
+  await assert.rejects(hydrateArtifacts({ root, only: id, fetchImpl: async () => ({ buf: damaged, status: 200 }) }));
+  assert.equal(get('data/source-registry.json'), acceptedBytes);
 });

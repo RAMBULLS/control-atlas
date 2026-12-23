@@ -1061,7 +1061,7 @@ function MappingComparePage(props: ComparePageProps) {
                 </Field>
                 {mode === "frameworks" ? <SelectField label="References" value={state.referencePresence || "all"}
                   options={[{ value: "all", label: "All requirements" }, { value: "mapped", label: "With references" },
-                    { value: "unmapped", label: "Without references" }]}
+                    { value: "unmapped", label: "Without references" }, { value: "withdrawn", label: "Withdrawn requirements" }]}
                   onChange={(referencePresence) => patchCompare({ referencePresence })} /> : null}
                 {relationshipTypeOptions.length > 1 ? (
                   <SelectField
@@ -1156,7 +1156,7 @@ function MappingComparePage(props: ComparePageProps) {
                                 inlineLimit={inlineTargetLimit}
                                 onOpenNode={onOpenNode}
                                 row={row}
-                              /> : <p>No documented reference in this crosswalk.</p>}
+                              /> : <p>{row.lifecycle_status === "withdrawn" ? "Withdrawn in this edition. Follow the requirement for its published destinations." : "No documented reference in this crosswalk."}</p>}
                               {row.targets?.length ? <p className="compare-row-source">Source: {[...new Set<string>(
                                 row.targets.flatMap((target: any) => (target.source_refs || []).map((reference: any) => {
                                   const source = bundle.runtime.getSource(reference.source_id || reference.sourceId);

@@ -13,6 +13,55 @@ export const CATALOG_REFRESH_PROFILES = Object.freeze({
   'nist-mobile-threats': 'nist-mobile-threats', 'nist-ssdf': 'ssdf', 'nist-zt': 'nist-zt',
 });
 
+/** Resolve OSCAL evidence from the native input that actually produced a catalog. */
+export function admittedOscalArtifactInputs(registry, readJson) {
+  const result = new Map();
+  const official = (url) => {
+    try {
+      const parsed = new URL(url);
+      return parsed.protocol === 'https:' && parsed.hostname === 'raw.githubusercontent.com'
+        && !parsed.username && !parsed.password && !parsed.port
+        && /^\/usnistgov\/oscal-content\/[^/]+\/nist\.gov\/.+\.json$/.test(parsed.pathname);
+    } catch { return false; }
+  };
+  for (const bundle of registry.catalog_source_bundles || []) {
+    const basename = CATALOG_REFRESH_PROFILES[bundle.catalog_id];
+    if (!basename) continue;
+    const artifacts = (registry.artifacts || []).filter((artifact) => artifact.format === 'oscal_json'
+      && ((bundle.primary_artifact_ids || []).includes(artifact.id) || artifact.publication_source_id === bundle.publication_source_id));
+    if (!artifacts.length) continue;
+    let catalog;
+    try { catalog = readJson(`data/${basename}.json`); } catch { continue; }
+    let inputs = [catalog.publisher_inventory, ...(catalog.publisher_inventory?.context_artifacts || [])]
+      .filter(Boolean).map((input) => ({ url: input.source_url, sha256: input.source_sha256,
+        byte_length: input.source_byte_length, publisher_version: input.publisher_version,
+        context_only: input !== catalog.publisher_inventory }));
+    if (bundle.catalog_id === 'nist-800-53b') {
+      try {
+        const manifest = readJson('data/nist-800-53b-profile-manifest.json');
+        const controls = readJson('data/controls-800-53.json').publisher_inventory;
+        if (manifest.catalog.sha256 !== controls.source_sha256 || manifest.catalog.byte_length !== controls.source_byte_length
+          || manifest.profiles.some((profile) => profile.import_urls?.length !== 1 || profile.import_urls[0] !== manifest.catalog.url)) {
+          throw new Error('Baseline profiles do not bind the admitted control catalog');
+        }
+        inputs = manifest.profiles.map((profile) => ({ url: profile.url, sha256: profile.sha256, byte_length: profile.byte_length,
+          publisher_version: profile.publisher_version, receipt_scope: 'publisher_revision_retrieval' }));
+      } catch { inputs = []; }
+    }
+    for (const artifact of artifacts) {
+      const filename = String(artifact.artifact_url || '').split('/').at(-1);
+      const matches = inputs.filter((input) => official(input.url)
+        && input.url.split('/').at(-1) === filename
+        && /^sha256:[a-f0-9]{64}$/.test(input.sha256 || '')
+        && Number.isSafeInteger(input.byte_length) && input.byte_length > 0 && input.publisher_version);
+      if (matches.length > 1 || result.has(artifact.id)) throw new Error(`Ambiguous admitted OSCAL input: ${artifact.id}`);
+      if (matches.length === 1) result.set(artifact.id, { ...matches[0], publication_source_id: artifact.publication_source_id,
+        receipt_source_ids: [...new Set([bundle.publication_source_id, artifact.publication_source_id, catalog.source_key])] });
+    }
+  }
+  return result;
+}
+
 // Published relationship sets a refresh can rewrite, with the direction they are
 // published in (source catalog -> target catalog). Their accepted changes are
 // recorded in the change log beside catalog changes.

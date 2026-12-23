@@ -9,13 +9,6 @@
       ]
     },
     {
-      "path": "src/ui/components/atlas-territory/RecordPanels.tsx",
-      "content_sha256": "bacab2659ac6d5dbb2c37e9b89aab5b09dd65dbbcd3ddf9b42457d43009cea5f",
-      "cases": [
-        "tests/e2e/comparison-handoffs.spec.ts::Record and full list distinguish cited map links from all published relationships"
-      ]
-    },
-    {
       "path": "src/ui/components/atlas-territory/ConnectionList.tsx",
       "content_sha256": "3da2a75290be22287b8ac60024ec91af1f32af5820a705e93ac7ac67d634e406",
       "cases": [
@@ -213,13 +206,6 @@
       "content_sha256": "98d8d8cfed3cf2766a3311a8244896ec0790eb875c0c66280eac7f2ce8b0d9d2",
       "cases": [
         "tests/graph/destinationRendering.test.ts::TopNav provides all six destination links and one current page without opening saved-record UI"
-      ]
-    },
-    {
-      "path": "src/ui/lib/compareExport.ts",
-      "content_sha256": "530f866bd6b11f667c0d4dfd0a9b308c9efc0f7d0b022674a6b48abadb247f90",
-      "cases": [
-        "tests/test_sprint_entrypoints.py::test_comparison_requires_validated_inventory_and_keeps_unmapped_records"
       ]
     },
     {
@@ -984,9 +970,30 @@
     },
     {
       "path": ".github/external-methods.json",
-      "content_sha256": "20532be29a5b5e3294fffdd22bec84eed273ce9fb9ec16b708ecf581ac1e0535",
+      "content_sha256": "9a0dcd2dfceb28ee4678f0dfba3b5f69934452fac39d75af7e8a8dad9a4591a9",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_integration_methods_bind_the_actual_artifact_and_native_route_checks"
+      ]
+    },
+    {
+      "path": "src/ui/lib/compareExport.ts",
+      "content_sha256": "e96bbc729def698ad62d4124d9c40cf809cb10ace3a675de6d60b0e98dba2379",
+      "cases": [
+        "tests/graph/compareExport.test.ts::actual historical overlay keeps publisher provenance in every official export field"
+      ]
+    },
+    {
+      "path": "src/ui/pages/BaselineComparison.tsx",
+      "content_sha256": "465d180fabe8d5936d0dbd5bd4732a06f7e5bd6f2e932e0222d335ac9e655fd1",
+      "cases": [
+        "tests/graph/destinationRendering.test.ts::baseline evidence and Atlas evidence label the real overlay archive without claiming an official download"
+      ]
+    },
+    {
+      "path": "src/ui/components/atlas-territory/RecordPanels.tsx",
+      "content_sha256": "6012273cb21aa8168e4f11970ea471e5b5b6c02ea2389622cef0d5a4b2501df8",
+      "cases": [
+        "tests/graph/destinationRendering.test.ts::baseline evidence and Atlas evidence label the real overlay archive without claiming an official download"
       ]
     }
   ],
@@ -2111,6 +2118,72 @@
       "choice": {
         "method": "direct_read",
         "reason": "Use actual admitted source identities and exact evidence through existing producer, resolver and transaction contracts; preserve independent source holds and original evidence dates."
+      }
+    },
+    {
+      "path": "src/ui/lib/compareExport.ts",
+      "content_sha256": "e96bbc729def698ad62d4124d9c40cf809cb10ace3a675de6d60b0e98dba2379",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read all shared resolver consumers; preserve publisher provenance in official export fields and label archival access separately in readers."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Local actual-registry overlay export5 tests and exact-parser component rendering39 tests passed; scoped lint and semantic diagnostics passed."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "Actual components rendered locally with the admitted source projection; exact full candidate browser remains subject to required or scheduled coverage."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Correct the existing export helper and two existing labels; no new export design, source artifact, ingestion or authority."
+      }
+    },
+    {
+      "path": "src/ui/pages/BaselineComparison.tsx",
+      "content_sha256": "465d180fabe8d5936d0dbd5bd4732a06f7e5bd6f2e932e0222d335ac9e655fd1",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read all shared resolver consumers; preserve publisher provenance in official export fields and label archival access separately in readers."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Local actual-registry overlay export5 tests and exact-parser component rendering39 tests passed; scoped lint and semantic diagnostics passed."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "Actual components rendered locally with the admitted source projection; exact full candidate browser remains subject to required or scheduled coverage."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Correct the existing export helper and two existing labels; no new export design, source artifact, ingestion or authority."
+      }
+    },
+    {
+      "path": "src/ui/components/atlas-territory/RecordPanels.tsx",
+      "content_sha256": "6012273cb21aa8168e4f11970ea471e5b5b6c02ea2389622cef0d5a4b2501df8",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read all shared resolver consumers; preserve publisher provenance in official export fields and label archival access separately in readers."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Local actual-registry overlay export5 tests and exact-parser component rendering39 tests passed; scoped lint and semantic diagnostics passed."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "Actual components rendered locally with the admitted source projection; exact full candidate browser remains subject to required or scheduled coverage."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Correct the existing export helper and two existing labels; no new export design, source artifact, ingestion or authority."
       }
     }
   ]

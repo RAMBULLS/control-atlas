@@ -1,3 +1,5 @@
+import { BaselineComparison } from "../../src/ui/pages/BaselineComparison";
+import { EvidenceCard } from "../../src/ui/components/atlas-territory/RecordPanels";
 import { buildFedramp2026FromBytes } from '../../scripts/build-fedramp-2026-catalog.mjs';
 import { buildNodes, buildLibrarySearch } from '../../scripts/build-framework-data.mjs';
 import { loadSourceRegistry } from '../../tools/validators/source-registry.mjs';
@@ -648,4 +650,30 @@ test("SourcesPage renders a direct archived overlay action under its real parent
   assert.match(root.textContent, /Original publisher file unavailable/);
   assert.equal(root.querySelectorAll("a").filter(link => link.getAttribute("href") === original.artifact_url).length, 0);
   assert.equal(action.getAttribute("target"), "_blank");
+});
+
+
+test("baseline evidence and Atlas evidence label the real overlay archive without claiming an official download", () => {
+  const source = read("../../data/source-registry.json").publications.find((row: any) => row.id === "dod-zt-overlays-2024");
+  const archive = source.metadata.source_recovery.archival_corroboration.url;
+  const node = { id: "nist-800-53:AC-2", metadata: { item_id: "AC-2", title: "Account Management" } };
+  const refs = [{ source_id: source.id }];
+  const bundle = { comparisonStatus: "ready", comparisonBaselines: {
+    a: { publication: "Fixture A", name: "A" }, b: { publication: "Fixture B", name: "B" },
+  }, runtime: { getSource: () => source, buildBaselineComparison: () => ({ baseline_a: {}, baseline_b: {},
+    only_a: [], only_b: [], shared: [{ control_node: node, source_refs: refs }] }) } } as any;
+  const baseline = render(React.createElement(BaselineComparison, { bundle,
+    state: normalizeViewState("matrix", { intent: "baselines", source: "a", target: "b", compareRun: "true" }) as any,
+    onNavigate: navigate, onOpenNode: navigate }));
+  const baselineLink = baseline.querySelectorAll("a").find(link => link.getAttribute("href") === archive)!;
+  assert.ok(baselineLink);
+  assert.match(baselineLink.textContent, /archived copy \(PDF\)/);
+  assert.doesNotMatch(baselineLink.textContent, /official source/);
+  const evidence = render(React.createElement(EvidenceCard, { records: new Map(), getSource: () => source,
+    onNavigate: navigate, edge: { source_node_id: "fixture:a", target_node_id: "fixture:b", relationship_type: "references",
+      source_refs: refs } as any }));
+  const evidenceLink = evidence.querySelectorAll("a").find(link => link.getAttribute("href") === archive)!;
+  assert.ok(evidenceLink);
+  assert.match(evidenceLink.textContent, /Open archived copy \(PDF\)/);
+  assert.doesNotMatch(evidenceLink.textContent, /official source/);
 });

@@ -1022,7 +1022,7 @@
         "evidence": [
           {
             "path": "tests/graph/destinationRendering.test.ts",
-            "sha256": "1292d8d37b7c53fdc1197a10982972c3bbbc39360f214fd5d162419ed7065f7b"
+            "sha256": "f8395e0d5f8b5f773ff79e6ae9e4f323ec506830c8564088fa5ee2e94a08672e"
           }
         ]
       },
@@ -1031,7 +1031,7 @@
         "evidence": [
           {
             "path": "tests/graph/destinationRendering.test.ts",
-            "sha256": "1292d8d37b7c53fdc1197a10982972c3bbbc39360f214fd5d162419ed7065f7b"
+            "sha256": "f8395e0d5f8b5f773ff79e6ae9e4f323ec506830c8564088fa5ee2e94a08672e"
           }
         ]
       },
@@ -1040,7 +1040,7 @@
         "evidence": [
           {
             "path": "tests/graph/destinationRendering.test.ts",
-            "sha256": "1292d8d37b7c53fdc1197a10982972c3bbbc39360f214fd5d162419ed7065f7b"
+            "sha256": "f8395e0d5f8b5f773ff79e6ae9e4f323ec506830c8564088fa5ee2e94a08672e"
           }
         ]
       }
@@ -1309,6 +1309,102 @@
           {
             "path": "tests/package-scripts.test.mjs",
             "sha256": "e0b0866529fd8053576b49d22674d7a72d87877066fc326001553dfa2e010685"
+          }
+        ]
+      }
+    },
+    {
+      "path": "src/ui/lib/compareExport.ts",
+      "owner": "Rivet",
+      "diffSha256": "4cc06b8d63341f94c3714cdc5d5efa9f690c7d98c02a0d915ad0d4a1f7792108",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/graph/compareExport.test.ts",
+            "sha256": "40f398f30f1a6b80f79c892552eeeb2039c6d6b79e4008411ac2bb0fa38b82fc"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/compareExport.test.ts",
+            "sha256": "40f398f30f1a6b80f79c892552eeeb2039c6d6b79e4008411ac2bb0fa38b82fc"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "rejected",
+        "evidence": [
+          {
+            "path": "tests/graph/compareExport.test.ts",
+            "sha256": "40f398f30f1a6b80f79c892552eeeb2039c6d6b79e4008411ac2bb0fa38b82fc"
+          }
+        ]
+      }
+    },
+    {
+      "path": "src/ui/pages/BaselineComparison.tsx",
+      "owner": "Rivet",
+      "diffSha256": "cf5cd6a46bc3023c767fd069cedcc71db919b460d5762f7e78ede98534028ede",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "f8395e0d5f8b5f773ff79e6ae9e4f323ec506830c8564088fa5ee2e94a08672e"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "f8395e0d5f8b5f773ff79e6ae9e4f323ec506830c8564088fa5ee2e94a08672e"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "rejected",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "f8395e0d5f8b5f773ff79e6ae9e4f323ec506830c8564088fa5ee2e94a08672e"
+          }
+        ]
+      }
+    },
+    {
+      "path": "src/ui/components/atlas-territory/RecordPanels.tsx",
+      "owner": "Rivet",
+      "diffSha256": "c4b91201a7dd8eef70117f7bc89e544eef4827281fb4961f4699114ec96ce67e",
+      "directRead": {
+        "result": "selected",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "f8395e0d5f8b5f773ff79e6ae9e4f323ec506830c8564088fa5ee2e94a08672e"
+          }
+        ]
+      },
+      "directCall": {
+        "result": "unavailable",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "f8395e0d5f8b5f773ff79e6ae9e4f323ec506830c8564088fa5ee2e94a08672e"
+          }
+        ]
+      },
+      "scriptedUi": {
+        "result": "rejected",
+        "evidence": [
+          {
+            "path": "tests/graph/destinationRendering.test.ts",
+            "sha256": "f8395e0d5f8b5f773ff79e6ae9e4f323ec506830c8564088fa5ee2e94a08672e"
           }
         ]
       }

@@ -111,7 +111,10 @@ function unique(values: string[]) {
 }
 
 function officialUrl(source?: Source | null) {
-  return officialSourceFor(source).url;
+  const resolved = officialSourceFor(source);
+  // Archive access is labelled separately in readers; this column preserves
+  // the original publisher provenance even when that download is unavailable.
+  return resolved.isArchive ? resolved.artifactUrl : resolved.url;
 }
 
 function sourceName(sourceId: string, source?: Source | null, ref?: SourceRef) {

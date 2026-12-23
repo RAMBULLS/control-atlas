@@ -135,7 +135,7 @@ export function EvidenceCard(props: {
               {typeof ref.locator === "string" && ref.locator !== edge.source_locator ? <><dt>Exact location</dt><dd className="atl-wrap">{ref.locator}</dd></> : null}
             </dl>
             {source?.id ? <AppLink onNavigate={props.onNavigate} patch={{ source: source.id }} view="sources">View source details</AppLink> : null}
-            {/^https?:\/\//.test(official.url) ? <a href={official.url} rel="noopener noreferrer" target="_blank">{official.isDownload ? "Download official source" : "View official source"}</a> : null}
+            {/^https?:\/\//.test(official.url) ? <a href={official.url} rel="noopener noreferrer" target="_blank">{official.isArchive ? "Open archived copy (PDF)" : official.isDownload ? "Download official source" : "View official source"}</a> : null}
           </section>
         );
       })}

@@ -76,18 +76,38 @@ export function retrievalScope(url) {
 // The versioner endpoint returns the complete history for one title/part.
 // It can establish edition discovery, never replacement XML bytes.
 export function ecfrPinnedUnits(pinnedXml, part) {
-  const xml = Buffer.from(pinnedXml || '').toString('utf8');
-  const units = new Set(); const parts = new Set(); let title = false;
-  for (const [, attributes] of xml.matchAll(/<DIV\d+\b([^>]*)>/gi)) {
-    const type = attributes.match(/\bTYPE=["']([^"']+)["']/i)?.[1];
-    const id = attributes.match(/\bN=["']([^"']+)["']/i)?.[1];
-    if (type === 'TITLE' && id === '32') title = true;
-    if (type === 'PART') parts.add(id);
-    if (type === 'SECTION' && id?.startsWith(part + '.')) units.add(id);
-    if (type === 'APPENDIX' && id) units.add(id.startsWith('Appendix ') ? id : `Appendix ${id} to Part ${part}`);
-  }
-  if (!title || parts.size !== 1 || !parts.has(String(part)) || !units.size) throw new Error('Pinned eCFR XML does not identify the complete requested part');
-  return units;
+    const xml = Buffer.from(pinnedXml || '').toString('utf8');
+    const units = new Set();
+    const parts = new Set();
+    const titles = new Set();
+    const root = xml.trim().replace(/^<\?xml\b[^?]*\?>\s*/i, '').match(/^<DIV5\b([^>]*)>/i);
+    let rootedPart = false;
+    if (root) {
+        const encoded = root[1].match(/\bhierarchy_metadata=["']([^"']+)["']/i)?.[1];
+        try {
+            const metadata = JSON.parse((encoded || '').replace(/&amp;/g, '&').replace(/&quot;/g, '"'));
+            rootedPart = new RegExp(`^/on/(?:_SUBSTITUTE_DATE_|\\d{4}-\\d{2}-\\d{2})/title-32/part-${part}$`).test(metadata.path) && metadata.citation === `32 CFR Part ${part}` && /<\/DIV5>\s*$/.test(xml);
+        }
+        catch { /* Missing or malformed scope remains unverified. */ }
+    }
+    for (const [, attributes] of xml.matchAll(/<DIV\d+\b([^>]*)>/gi)) {
+        const type = attributes.match(/\bTYPE=["']([^"']+)["']/i)?.[1];
+        const id = attributes.match(/\bN=["']([^"']+)["']/i)?.[1];
+        if (type === 'TITLE')
+            titles.add(id);
+        if (type === 'PART')
+            parts.add(id);
+        if (type === 'SECTION') {
+            if (!id?.startsWith(part + '.'))
+                throw new Error('Pinned eCFR XML contains a wrong-part section');
+            units.add(id);
+        }
+        if (type === 'APPENDIX' && id)
+            units.add(id.startsWith('Appendix ') ? id : `Appendix ${id} to Part ${part}`);
+    }
+    if (!['170', '2002'].includes(String(part)) || (titles.size ? titles.size !== 1 || !titles.has('32') : !rootedPart) || parts.size !== 1 || !parts.has(String(part)) || !units.size)
+        throw new Error('Pinned eCFR XML does not identify the complete requested part');
+    return units;
 }
 
 export function ecfrEditionDiscovery(bytes, part, pinnedDate, pinnedXml) {

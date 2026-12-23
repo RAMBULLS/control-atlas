@@ -631,3 +631,21 @@ test("FedRAMP historical deep links render exact old text and source while curre
   const root=render(React.createElement(CatalogDetailPage,{bundle,state:normalizeViewState('catalog-detail',{catalog:catalog.id,browseAll:'true'}) as any,onNavigate:navigate,onOpenNode:navigate}));
   for(const node of historical) assert.equal(root.querySelectorAll('a').some(link=>link.getAttribute('href')===`#/record/fedramp-2026/${node.metadata.item_id}`),false);
 });
+
+
+test("SourcesPage renders a direct archived overlay action under its real parent publication", () => {
+  const registry = read("../../data/source-registry.json");
+  const sources = loadSourceRegistry(registry).sources;
+  const bundle = sourceBootstrapFixture();
+  bundle.runtime = createFederalGraphRuntime({ catalogs: bundle.runtime.getCatalogs(), sources,
+    nodes: [], edges: [], evidence: [], findings: [] });
+  const root = render(React.createElement(SourcesPage, { bundle,
+    state: normalizeViewState("sources", { source: "dod-zt-overlays-2024" }) as any, onNavigate: navigate }));
+  const original = registry.artifacts.find((row: any) => row.id === "artifact-dod-zt-overlays-2024");
+  const archive = original.metadata.source_recovery.archival_corroboration.url;
+  const action = root.querySelectorAll("a").find(link => link.getAttribute("href") === archive && /Open archived copy \(PDF\)/.test(link.textContent));
+  assert.ok(action, "the historical crosswalk needs its own explicit archival action");
+  assert.match(root.textContent, /Original publisher file unavailable/);
+  assert.equal(root.querySelectorAll("a").filter(link => link.getAttribute("href") === original.artifact_url).length, 0);
+  assert.equal(action.getAttribute("target"), "_blank");
+});

@@ -26,6 +26,23 @@
 
 export type OfficialSourceInput =
   | {
+      id?: string;
+      lifecycle_status?: string;
+      metadata?: {
+        source_recovery?: {
+          status?: string;
+          archival_corroboration?: {
+            acquisition_kind?: string;
+            publisher_currentness?: string;
+            sha256?: string;
+            retained_capture_sha256?: string;
+            byte_length?: number;
+            pages?: number;
+            exact_page_text_matches?: number;
+            url?: string;
+          };
+        };
+      };
       artifact_url?: string | null;
       catalog_browse_url?: string | null;
       format?: string | null;
@@ -47,6 +64,8 @@ export type OfficialSourceResolution = {
   disposition: SourceDisposition;
   /** True when activating `url` starts a file download rather than a view. */
   isDownload: boolean;
+  isArchive?: boolean;
+  originalUnavailable?: boolean;
 };
 
 const PAGE_EXTENSIONS = new Set(["html", "htm", "xhtml", "asp", "aspx", "php"]);
@@ -110,6 +129,23 @@ function resolve(url: string, artifactUrl: string): OfficialSourceResolution {
   };
 }
 
+/** The retained overlay has a separately checksummed, pinned public archive. */
+function overlayArchive(source: OfficialSourceInput): string {
+  if (!["dod-zt-overlays-2024", "artifact-dod-zt-overlays-2024"].includes(source?.id || "") ||
+      source?.lifecycle_status !== "historical") return "";
+  const recovery = source.metadata?.source_recovery;
+  const archive = recovery?.archival_corroboration;
+  if (recovery?.status !== "archive_content_verified" ||
+      archive?.acquisition_kind !== "public_archival_mirror" ||
+      archive?.publisher_currentness !== "UNKNOWN" ||
+      !/^sha256:[a-f0-9]{64}$/.test(archive?.sha256 || "") ||
+      !/^sha256:[a-f0-9]{64}$/.test(archive?.retained_capture_sha256 || "") ||
+      !Number.isSafeInteger(archive?.byte_length) || archive.byte_length <= 0 ||
+      archive.pages !== 383 || archive.exact_page_text_matches !== archive.pages) return "";
+  const url = trimmed(archive.url);
+  return /^https:\/\/github\.com\/redhat-et\/zero-trust-catalog\/blob\/[a-f0-9]{40}\/doc\/ZeroTrustOverlays-2024Feb\.pdf$/.test(url) ? url : "";
+}
+
 export type OfficialSourceOptions = {
   /** Publication a child source belongs to, used as a last-resort page. */
   parent?: OfficialSourceInput;
@@ -152,6 +188,8 @@ export function officialSourceFor(
   source: OfficialSourceInput,
   options: OfficialSourceOptions = {},
 ): OfficialSourceResolution {
+  const archive = overlayArchive(source);
+  if (archive) return { ...resolve(archive, trimmed(source?.artifact_url)), isArchive: true };
   const { parent, allowArtifactFallback = true } = options;
   const browse = trimmed(source?.catalog_browse_url);
   const artifact = trimmed(source?.artifact_url);
@@ -193,6 +231,7 @@ export function retrievedArtifactFor(
   source: OfficialSourceInput,
 ): OfficialSourceResolution {
   const artifact = trimmed(source?.artifact_url);
+  if (overlayArchive(source)) return { ...resolve("", artifact), originalUnavailable: true };
   return resolve(artifact, artifact);
 }
 
@@ -229,6 +268,7 @@ export function officialSourceActionLabel(
   verbs: SourceActionVerbs = OFFICIAL_SOURCE_VERBS,
 ): string {
   if (!resolution.url) return "";
+  if (resolution.isArchive) return "Open archived copy (PDF)";
   const verb = resolution.isDownload ? verbs.download : verbs.view;
   return resolution.formatLabel ? `${verb} (${resolution.formatLabel})` : verb;
 }

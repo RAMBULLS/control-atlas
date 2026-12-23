@@ -29,8 +29,12 @@ source's previously accepted files and records quarantine; unrelated sources
 continue. Final validation checks the combined candidate before publication.
 The run report at `.local/source-refresh-results.json` records accepted and
 quarantined sources. `tools/report-refresh-alerts.mjs` creates, updates or reopens
-one generated GitHub issue per quarantined source, and closes it after an explicit
-accepted recovery. Missing or untouched source results never imply recovery.
+one generated GitHub issue per quarantined source. The eight known DoD CIO
+Zero Trust access-denial/unavailable cases share one publisher follow-up, reusing
+the oldest affected incident; every file keeps its own result, dates and quarantine.
+Other failure types stay individually actionable. Recovery closes only after all
+required sources are explicitly accepted and the combined report completes.
+Missing or untouched source results never imply recovery.
 Alert delivery errors fail the job.
 Nightly sweeps and weekly refreshes have separate incident labels, so an
 unrelated successful schedule cannot close a failed refresh's alert. Disabling
@@ -239,8 +243,10 @@ forever. Retention with no recorded cause still keeps it open.
 Three alert states exist on purpose and must not be merged into one health state:
 
 - **Source alert** (`control-atlas-refresh:<source>` issues, for example OLIR or DISA):
-  closes when that one source is accepted, or safely retained under its partial
-  policy with the limitation recorded.
+  closes only after the combined refresh report completes successfully, when that
+  source is accepted or safely retained under its partial policy with the
+  limitation recorded. Failed or running reports retain its incident even if
+  an individual source transaction was accepted.
 - **Aggregate refresh alert** (`sweep-red-refresh`): closes only when the whole
   refresh job, including repository verification, succeeds. A source can recover
   while this alert stays open.
@@ -345,6 +351,10 @@ sandbox. They run twice; canonical drift or a non-idempotent second run fails
 before any graph/corpus generation. The checkout is read-only for this proof.
 It includes CI contracts and the authored-color/route-style regressions that
 caught the prior inexpensive failures; it does not replace final hosted gates.
+The full-corpus `framework-data.test.mjs` before-hook remains selected in CI;
+local affected proof reports it as pending instead of regenerating under its
+bounded child heap. The cheap copy contract and source-specific model checks
+still run locally.
 This read-only check has ten-second subprocess deadlines and creates no generated
 data, browser profiles or build output. `npm run git:push` runs it automatically.
 The complete brand, copy, disclaimer and style audit remains `prepush:audit`, now

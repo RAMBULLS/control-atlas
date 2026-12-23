@@ -1,3 +1,5 @@
+import { hydrateArtifacts, hydrationResolutions } from '../scripts/hydrate-artifacts.mjs';
+import { validateSourceRegistry } from '../tools/validators/source-registry.mjs';
 import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
 import { resolve, join } from 'node:path';
@@ -134,4 +136,38 @@ test('agingHoldWarnings flags missing or aging auto_synced checks and long-retai
   assert.match(warnings[0], /unchecked-source/);
   assert.match(warnings[1], /aging-source.*41 days/);
   assert.match(warnings[2], /OLIR submission 194.*90 days/);
+});
+
+
+test('reviewed 53A identity hydrates through closed candidate validation and finalization without source freshness', async (t) => {
+    const { root, committed } = fixture(t);
+    const seeded = JSON.parse(readFileSync('data/source-registry.json', 'utf8'));
+    const id = 'artifact-nist-800-53a-procedure-pdf';
+    const artifact = seeded.artifacts.find(row => row.id === id);
+    assert.ok(artifact);
+    assert.equal(artifact.source_role, 'reconciliation');
+    assert.equal(artifact.record_count, 0);
+    const bytes = Buffer.from(JSON.stringify(seeded));
+    committed.set('data/source-registry.json', bytes);
+    writeFileSync(join(root, 'data/source-registry.json'), bytes);
+    const gate = createCandidateGate(root, { readCommitted: path => committed.get(path), readNativeInventory: () => null });
+    const resolution = hydrationResolutions().find(row => row.id === id);
+    // Synthetic responses exercise the existing gate; the canonical seed keeps its real captured-byte evidence.
+    const pdf = Buffer.from('%PDF-1.7 synthetic procedure-publication test bytes');
+    const page = Buffer.from('<meta name="citation_technical_report_number" content="NIST Special Publication (SP) 800-53A Rev. 5"><a href="https://doi.org/10.6028/NIST.SP.800-53Ar5">Publication</a>');
+    await hydrateArtifacts({ root, only: id, resolutions: [resolution], fetchImpl: async (url) => ({ status: 200, buf: url === resolution.url ? pdf : page }) });
+    const candidate = JSON.parse(readFileSync(join(root, 'data/source-registry.json'), 'utf8'));
+    assert.deepEqual(validateSourceRegistry(candidate), []);
+    assert.deepEqual(candidate.publications, seeded.publications);
+    assert.deepEqual(candidate.freshness, seeded.freshness);
+    const unit = { sourceId: id, status: 'accepted', paths: ['data/source-registry.json', 'data/artifact-hydration-manifest.json'] };
+    assert.doesNotThrow(() => gate.validateCandidate(unit));
+    const unreviewed = structuredClone(candidate);
+    unreviewed.artifacts.push({ ...unreviewed.artifacts.find(row => row.id === id), id: 'unreviewed-artifact' });
+    writeFileSync(join(root, 'data/source-registry.json'), JSON.stringify(unreviewed));
+    assert.throws(() => gate.validateCandidate(unit), /changed admitted artifacts identities/);
+    assert.throws(() => gate.finalize([unit]), /changed admitted artifacts identities/);
+    writeFileSync(join(root, 'data/source-registry.json'), JSON.stringify(candidate));
+    assert.doesNotThrow(() => gate.finalize([unit]));
+    assert.doesNotThrow(() => gate.verifyPublished());
 });

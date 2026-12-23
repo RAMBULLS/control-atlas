@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writeJsonAtomically } from './lib/write-json-atomically.mjs';
+import { verifiedDodRelocationUrl } from './lib/source-url-policy.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const REGISTRY_PATH = join(ROOT, 'data', 'source-registry.json');
@@ -76,6 +77,17 @@ const dodDocument = (key) => {
   if (!document) throw new Error(`Missing DoD Zero Trust source manifest entry: ${key}`);
   return document;
 };
+function dodDocumentUrl(entry) {
+  const recovered = verifiedDodRelocationUrl({
+    id: `artifact-${entry.key}`,
+    publication_source_id: entry.key,
+    artifact_url: entry.document.source_url,
+    sha256: entry.document.checksum,
+    byte_length: entry.document.byte_length,
+    metadata: { source_recovery: entry.document.source_recovery },
+  });
+  return recovered || entry.url || entry.document.source_url;
+}
 const DOD_LICENSE = 'Official DoD CIO public release';
 const dodSources = [
   {
@@ -104,7 +116,7 @@ const dodSources = [
     version: '1.0 (February 2024)', role: 'mapping', records: 1,
     relationships: dodOverlayMap.relationships.length, lifecycle: 'historical',
     metadata: {
-      retirement_reason: 'The previously published artifact URL now returns HTTP 404 and is no longer listed by DoD CIO.',
+      retirement_reason: 'Historical February 2024 edition retained. Original publisher downloads are unavailable; publisher withdrawal or replacement is unconfirmed.',
       successor_not_identified: true,
     },
   },
@@ -154,7 +166,7 @@ const publications = [
     versionUnknownReason: entry.versionUnknownReason,
     retrievedAt: entry.document.retrieved_at,
     method: 'extracted_from_official_publication',
-    url: entry.url || entry.document.source_recovery?.accepted_url || entry.document.source_url,
+    url: dodDocumentUrl(entry),
     frameworks: ['dod-zt'],
     parser: 'pdfplumber-located-lines',
     license: DOD_LICENSE,
@@ -199,7 +211,7 @@ const artifacts = [
     versionUnknownReason: entry.versionUnknownReason,
     retrievedAt: entry.document.retrieved_at,
     method: 'extracted_from_official_publication',
-    url: entry.url || entry.document.source_recovery?.accepted_url || entry.document.source_url,
+    url: dodDocumentUrl(entry),
     bytes: entry.document.byte_length,
     sha256: entry.document.checksum,
     parser: 'pdfplumber-located-lines',

@@ -185,7 +185,13 @@ export function boundedLocalCommands(plan, scripts) {
   const nodeTests=(id,args,budget)=>{
     const files=args.filter(arg=>!arg.startsWith('--')).map(file=>file.replace(/^\.\//,''));
     if(files.some(file=>!/^tests\/[\w./-]+\.(?:test|spec)\.[cm]?[jt]sx?$/.test(file)||file.includes('..')))throw new Error('Unscoped local test path.');
-    for(const file of files)add(id+':'+file,['--test','--test-concurrency=1',file],budget);
+    for (const file of files) {
+      if (file === 'tests/framework-data.test.mjs') {
+        // Its before-hook regenerates the entire corpus; retain the existing
+        // hosted selection rather than OOM a bounded local child.
+        pending.push({ id: id + ':' + file, command: ['node', '--test', file] });
+      } else add(id + ':' + file, ['--test', '--test-concurrency=1', file], budget);
+    }
   };
   const expand=(id,script,budget)=>{
     for(const clause of String(script||'').split(/\s*&&\s*/)){
@@ -239,7 +245,7 @@ export function localDependencyVersions(checkout, names) {
 // Exact cheap canonical owners, not the graph/corpus generation pipeline.
 export const CANONICAL_NORMALIZER_INPUTS = [
   'scripts/build-fedramp-2026-catalog.mjs', 'scripts/migrate-source-truth-profiles.mjs',
-  'scripts/lib/write-json-atomically.mjs', 'scripts/lib/publisher-inventory.mjs', 'src/shared/entity-profiles.mjs',
+  'scripts/lib/write-json-atomically.mjs', 'scripts/lib/publisher-inventory.mjs', 'scripts/lib/source-url-policy.mjs', 'src/shared/entity-profiles.mjs',
   'data/fedramp-2026-rules.json', 'data/fedramp-2026-catalog.json', 'data/curated/fedramp-transition-mappings.json', 'data/commons-resource-dataset.json',
   'data/source-registry.json', 'data/profiles/profile-registry.json', 'data/profiles/source-adapter-registry.json',
   'data/organizations.json', 'data/attack-techniques-enterprise.json', 'data/attack-techniques-ics.json',

@@ -104,3 +104,29 @@ export function assertCommonsHealthUrl(input) {
   if (COMMONS_HEALTH_HOSTS.has(url.hostname)) return url;
   return assertOfficialSourceUrl(input);
 }
+
+
+/** Reuse only the already-reviewed, byte-identical CIO library relocation. */
+export function verifiedDodRelocationUrl(artifact) {
+  const recovery = artifact?.metadata?.source_recovery;
+  if (recovery?.status !== 'verified_relocation' ||
+      !artifact.publication_source_id?.startsWith('dod-zt-') ||
+      artifact.id !== `artifact-${artifact.publication_source_id}` ||
+      recovery.source_id !== artifact.publication_source_id ||
+      recovery.inventory_url !== 'https://dowcio.war.gov/Library/' ||
+      !/^sha256:[a-f0-9]{64}$/.test(artifact.sha256 || '') ||
+      !Number.isSafeInteger(artifact.byte_length) || artifact.byte_length < 1 ||
+      recovery.byte_evidence?.sha256 !== artifact.sha256 ||
+      recovery.byte_evidence?.bytes !== artifact.byte_length) return null;
+  try {
+    const prior = assertOfficialSourceUrl(recovery.prior_url);
+    const accepted = assertOfficialSourceUrl(recovery.accepted_url);
+    if (prior.hostname !== 'dodcio.defense.gov' ||
+        accepted.hostname !== 'dowcio.war.gov' ||
+        !prior.pathname.startsWith('/Portals/0/Documents/Library/') ||
+        prior.pathname !== accepted.pathname || prior.search || prior.hash ||
+        accepted.search || accepted.hash ||
+        ![prior.href, accepted.href].includes(artifact.artifact_url)) return null;
+    return accepted.href;
+  } catch { return null; }
+}

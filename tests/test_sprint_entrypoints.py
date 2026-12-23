@@ -729,3 +729,54 @@ class RestoredHomeCoverIntegration(unittest.TestCase):
         self.assertIn("tests/fedramp-history.test.mjs", scripts["test:refresh-safety"])
         self.assertIn("npm run test:refresh-safety", scripts["test"])
         self.assertTrue(scripts["test:refresh-safety"].startswith("node --test "))
+
+
+    def test_reviewed_dod_capture_observations_preserve_native_source_identity_and_unknown_http(self):
+        registry = json.loads(source("data/source-registry.json"))
+        manifest = json.loads(source("data/curated/dod-zt/source-manifest.json"))
+        hydration = json.loads(source("data/artifact-hydration-manifest.json"))
+        recovered = [row for row in registry["artifacts"] if
+                     row.get("metadata", {}).get("source_recovery", {}).get("status") == "verified_relocation"]
+        self.assertEqual(len(recovered), 7)
+        for artifact in recovered:
+            recovery = artifact["metadata"]["source_recovery"]
+            document = next(row for row in manifest["documents"] if row["source_key"] == artifact["publication_source_id"])
+            self.assertEqual(document["source_recovery"], recovery)
+            self.assertEqual(document["checksum"], artifact["sha256"])
+            self.assertEqual(document["byte_length"], artifact["byte_length"])
+            self.assertEqual(document["source_url"], recovery["prior_url"])
+            self.assertEqual(artifact["artifact_url"], recovery["accepted_url"])
+            for observation in recovery["official_access_observations"]:
+                self.assertIsNone(observation["status"])
+                self.assertEqual(observation["outcome"], "retrieved")
+                self.assertIn("not HTTP status", observation["http_status_reason"])
+                self.assertEqual(observation["sha256"], artifact["sha256"])
+                self.assertEqual(observation["byte_length"], artifact["byte_length"])
+                self.assertRegex(observation["captured_at"], r"^2026-12-23T[0-9:.]+Z$")
+            attestation = next(row for row in hydration["results"] if row["id"] == artifact["id"])
+            self.assertEqual(attestation["url"], recovery["accepted_url"])
+            self.assertEqual(attestation["sha256"], artifact["sha256"])
+
+
+    def test_implicit_scroll_is_native_while_reduced_motion_controls_remain(self):
+        for path in ("styles/base.css", "styles/surfaces.css"):
+            css = source(path)
+            for block in re.findall(r"html\s*\{([^}]+)\}", css):
+                self.assertNotRegex(block, r"scroll-behavior\s*:\s*smooth")
+        self.assertIn("prefers-reduced-motion", source("styles/base.css"))
+
+    def test_zero_trust_locator_sync_uses_the_bound_recovery_for_publication_and_artifact(self):
+        sync = source("scripts/sync-zero-trust-source-registry.mjs")
+        self.assertIn("verifiedDodRelocationUrl", sync)
+        self.assertEqual(sync.count("url: dodDocumentUrl(entry)"), 2)
+        self.assertIn("publication_source_id: entry.key", sync)
+        self.assertIn("sha256: entry.document.checksum", sync)
+        self.assertIn("byte_length: entry.document.byte_length", sync)
+        self.assertIn("return recovered || entry.url || entry.document.source_url", sync)
+
+
+    def test_reviewed_actions_groups_preserve_existing_weekly_version_and_security_scopes(self):
+        configuration = source(".github/dependabot.yml")
+        self.assertIn('package-ecosystem: "github-actions"', configuration)
+        self.assertRegex(configuration, r"github-actions:\s*patterns:\s*- \"\*\"")
+        self.assertRegex(configuration, r"codeql-security:\s*applies-to: security-updates\s*patterns:\s*- \"github/codeql-action/\*\"")

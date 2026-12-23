@@ -107,3 +107,94 @@ test('DISA accepted and accepted_partial cannot close incidents without independ
     assert.ok(plans.some((plan) => plan.payload.state === 'open'));
   }
 });
+
+
+test('failed combined refresh retains accepted-source incidents while reporting actual quarantines', () => {
+    const recovered = { sourceId: 'fedramp-2026-rules', status: 'accepted' };
+    const held = { sourceId: 'dod-zt', status: 'quarantined', error: 'HTTP403' };
+    const issues = [{ ...issue, body: '<!-- control-atlas-refresh:fedramp-2026-rules -->\nPrior hold' }];
+    const plans = planAlertChanges([recovered, held], issues, run, { canRecover: false });
+    assert.ok(!plans.some(plan => plan.payload.state === 'closed'));
+    assert.equal(plans.find(plan => plan.sourceId === 'dod-zt').type, 'create');
+    assert.equal(planAlertChanges([recovered], issues, run, { canRecover: true })[0].payload.state, 'closed');
+});
+
+
+test('reportRefreshAlerts waits for combined completion before closing FedRAMP recovery', t => {
+    const directory = mkdtempSync(join(process.cwd(), '.refresh-alert-test-'));
+    t.after(() => rmSync(directory, { recursive: true, force: true }));
+    const reportPath = join(directory, 'results.json');
+    const recovered = { sourceId: 'fetch-fedramp-rules', status: 'accepted', attempts: 1 };
+    const held = { sourceId: 'artifact-dod-zt-capabilities', status: 'quarantined', attempts: 1, error: 'HTTP403' };
+    const old = { ...issue, body: '<!-- control-atlas-refresh:fetch-fedramp-rules -->\nPrevious hold' };
+    for (const status of ['failed', 'running', 'complete', 'complete_with_quarantine']) {
+        writeFileSync(reportPath, JSON.stringify({ schema_version: '1.0', status, results: [recovered, held] }));
+        const calls = [];
+        const plans = reportRefreshAlerts({ reportPath, repository: 'RAMBULLS/control-atlas', runUrl: run, execFileImpl: (command, args, options) => { calls.push({ args, input: options.input }); return calls.length === 1 ? JSON.stringify([[old]]) : '{}'; } });
+        assert.equal(plans.some(plan => plan.sourceId === recovered.sourceId && plan.payload.state === 'closed'), ['complete', 'complete_with_quarantine'].includes(status));
+        assert.equal(plans.find(plan => plan.sourceId === 'dod-zt-publisher-access').type, 'create');
+        assert.ok(plans.find(plan => plan.sourceId === 'dod-zt-publisher-access').payload.body.includes(held.sourceId));
+        assert.equal(calls.filter(call => call.input && JSON.parse(call.input).state === 'closed').length, ['complete', 'complete_with_quarantine'].includes(status) ? 1 : 0);
+    }
+});
+
+
+const dodIds = ['artifact-dod-zt-reference-architecture-v2', 'artifact-dod-zt-strategy',
+  'artifact-dod-zt-capabilities', 'artifact-dod-zt-execution-roadmap',
+  'artifact-dod-zt-overlays-2024', 'artifact-dod-zt-operational-technology',
+  'artifact-dod-zt-newsletter-2024-11', 'artifact-dod-zt-strategy-placemats'];
+const dodFailures = () => dodIds.map(sourceId => ({ sourceId, status: 'quarantined', attempts: 1,
+  completed_at: '2026-12-23T07:20:00Z', error: `Hydration ${sourceId} failed: HTTP 403` }));
+
+test('known DoD access holds use one existing publisher incident without changing source results or closing siblings', () => {
+  const results = dodFailures();
+  results[4].error = `Hydration ${results[4].sourceId} failed: HTTP 404`;
+  const before = structuredClone(results);
+  const prior = dodIds.map((id, index) => ({ number: 10 + index, state: 'open', title: 'Source hold',
+    body: `<!-- control-atlas-refresh:${id} -->\nReported failure: Hydration ${id} failed: HTTP 403` }));
+  const plans = planAlertChanges(results, [...prior, issue], run, { canRecover: false });
+  assert.equal(plans.length, 1);
+  const change = plans[0];
+  assert.equal(change.number, 10);
+  assert.equal(change.payload.state, 'open');
+  assert.ok(change.payload.body.startsWith('<!-- control-atlas-refresh:dod-zt-publisher-access -->'));
+  for (const id of dodIds) assert.ok(change.payload.body.includes(id));
+  assert.match(change.payload.body, /Current official Library/);
+  assert.match(change.payload.body, /Retained historical overlay and its archived copy/);
+  assert.deepEqual(results, before);
+  const existing = { number: change.number, state: 'open', ...change.payload };
+  assert.deepEqual(planAlertChanges(results, [existing], run.replace('123', '456')), [], 'a new weekly run URL is not another incident');
+});
+
+test('DoD grouping never hides changed bytes or treats missing source evidence as publisher recovery', () => {
+  const results = dodFailures();
+  results[0].error = 'Publisher PDF differs from its retained extraction';
+  const plans = planAlertChanges(results, [], run);
+  assert.equal(plans.length, 2);
+  assert.ok(plans.some(plan => plan.sourceId === results[0].sourceId));
+  assert.ok(plans.some(plan => plan.sourceId === 'dod-zt-publisher-access'));
+  const existing = { number: 10, state: 'open', title: 'Publisher follow-up',
+    body: '<!-- control-atlas-refresh:dod-zt-publisher-access -->\nStill held' };
+  const recovered = dodIds.map(sourceId => ({ sourceId, status: 'accepted' }));
+  assert.deepEqual(planAlertChanges(recovered.slice(1), [existing], run), []);
+  assert.deepEqual(planAlertChanges(recovered, [existing], run, { canRecover: false }), []);
+  const [closed] = planAlertChanges(recovered, [existing, issue], run);
+  assert.equal(closed.number, existing.number);
+  assert.equal(closed.payload.state, 'closed');
+});
+
+
+test('publisher grouping adopts only a prior access incident for the same currently held source', () => {
+  const results = dodFailures();
+  const unrelatedFault = { number: 1, state: 'open', title: 'Validation failure',
+    body: `<!-- control-atlas-refresh:${dodIds[0]} -->\nReported failure: Publisher schema changed` };
+  const priorAccess = { number: 2, state: 'open', title: 'Access hold',
+    body: `<!-- control-atlas-refresh:${dodIds[1]} -->\nReported failure: Hydration ${dodIds[1]} failed: HTTP 403` };
+  const [plan] = planAlertChanges(results, [unrelatedFault, priorAccess], run);
+  assert.equal(plan.number, 2);
+  const [created] = planAlertChanges(results, [unrelatedFault], run);
+  assert.equal(created.type, 'create');
+  const subset = [results[0]];
+  const [differentSource] = planAlertChanges(subset, [priorAccess], run);
+  assert.equal(differentSource.type, 'create');
+});

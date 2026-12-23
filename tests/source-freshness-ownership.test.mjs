@@ -220,3 +220,36 @@ test('direct-download reconciliation retains old editions and fails closed on un
     assert.equal(result.publications[0].catalog_browse_url, 'https://example.test/retained');
   }
 });
+
+
+test('reviewed CIO relocation fixes canonical and legacy reader pointers without advancing checks', () => {
+  const registry = JSON.parse(readFileSync('data/source-registry.json', 'utf8'));
+  const recovered = registry.artifacts.filter(row => row.metadata?.source_recovery?.status === 'verified_relocation');
+  const before = structuredClone(registry);
+  for (const artifact of recovered) {
+    artifact.artifact_url = artifact.metadata.source_recovery.prior_url;
+    const publication = registry.publications.find(row => row.id === artifact.publication_source_id);
+    publication.artifact_url = artifact.artifact_url;
+    publication.catalog_browse_url = artifact.artifact_url;
+  }
+  const fedramp = JSON.parse(readFileSync('data/fedramp-2026-catalog.json', 'utf8'));
+  const migrated = migrateSourceRegistryDocument(registry, fedramp, new Map());
+  for (const artifact of recovered) {
+    const accepted = artifact.metadata.source_recovery.accepted_url;
+    assert.equal(migrated.artifacts.find(row => row.id === artifact.id).artifact_url, accepted);
+    const publication = migrated.publications.find(row => row.id === artifact.publication_source_id);
+    assert.equal(publication.artifact_url, accepted);
+    assert.equal(publication.catalog_browse_url, accepted);
+    for (const kind of ['artifacts', 'publications', 'sources']) {
+      const old = before[kind].find(row => row.id === (kind === 'artifacts' ? artifact.id : artifact.publication_source_id));
+      const current = migrated[kind].find(row => row.id === old?.id);
+      if (!old) continue;
+      assert.equal(current.retrieved_at, old.retrieved_at);
+      assert.equal(current.checked_at, old.checked_at);
+      assert.equal(current.sha256, old.sha256);
+      assert.equal(current.checksum, old.checksum);
+    }
+  }
+  assert.deepEqual(migrated.freshness, before.freshness);
+  assert.deepEqual(migrateSourceRegistryDocument(structuredClone(migrated), fedramp, new Map()), migrated);
+});

@@ -1263,6 +1263,16 @@ export function buildNodes(registry, { catalogs = CATALOGS, readCatalog = readJs
             ingestion_source_id: ingestionSourceId,
             source_locator: record.source?.locator || `${filename}#${record.id}`,
             ...(catalogId === "fedramp-2026" && record.status === "historical" ? { historical_source: record.metadata.historical_source } : {}),
+            ...(catalogId === "fedramp-2026" && record.id === "VDR-TFR-NMV" && record.metadata?.class_variants && !record.metadata.force ? {
+              program_class_scope: {
+                applicable: Object.entries(record.metadata.class_variants)
+                  .filter(([, variant]) => variant.applicable !== false)
+                  .map(([id]) => id.toUpperCase()),
+                excluded: Object.entries(record.metadata.class_variants)
+                  .filter(([, variant]) => variant.applicable === false)
+                  .map(([id]) => id.toUpperCase()),
+              },
+            } : {}),
             item_id: record.id,
             ...(record.metadata?.publisher_item_id ? { publisher_item_id: record.metadata.publisher_item_id } : {}),
             title: publisherTitle || record.id,

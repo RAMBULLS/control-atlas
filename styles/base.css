@@ -7,7 +7,6 @@
 html {
   font-size: 16px;
   -webkit-font-smoothing: antialiased;
-  scroll-behavior: smooth;
   background: var(--ca-bg);
 }
 

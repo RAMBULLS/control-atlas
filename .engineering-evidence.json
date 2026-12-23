@@ -31,21 +31,6 @@
       ]
     },
     {
-      "path": "src/ui/lib/sourceRegister.ts",
-      "content_sha256": "541f07e38b7be865c0233ae975bd62ecfd3f43e4a2b1a4711f3f2e05f8896b85",
-      "cases": [
-        "tests/graph/sourceRegister.test.ts::supporting files join registry identity and URL without verification or duplicate publication claims"
-      ]
-    },
-    {
-      "path": "scripts/build-framework-data.mjs",
-      "content_sha256": "4be60fa9cdc26522b8a9f9454cd7aafe9e2fc91b84111c6f107c2bca3a21029a",
-      "cases": [
-        "tests/fedramp-history.test.mjs::native graph projection keeps all historical readers but removes them from current Library search",
-        "tests/graph/destinationRendering.test.ts::FedRAMP historical deep links render exact old text and source while current browse omits them"
-      ]
-    },
-    {
       "path": "scripts/lib/dod-zt-parents.mjs",
       "content_sha256": "4bb34a2a48add8005b47dbf56827068718df61fb0bf75625104f49fadd92693d",
       "cases": [
@@ -329,13 +314,6 @@
       ]
     },
     {
-      "path": "src/ui/pages/SourcesPage.tsx",
-      "content_sha256": "2bfbcaddfdf93ebf200ffa4ef785c2e4e677d30657a422cea9bc6ff05a428d79",
-      "cases": [
-        "tests/graph/destinationRendering.test.ts::SourcesPage search exposes missing recorded files without promoting them to publications"
-      ]
-    },
-    {
       "path": "styles/category-buttons.css",
       "content_sha256": "adab55a4dcf7a37ea1be42921373ef6a5cface912954bcb911d2ad9b83f3fa44",
       "cases": [
@@ -389,13 +367,6 @@
       "content_sha256": "dc69c14b674868790b38a72ded2b8054fa73c7d08804a4565e987cd87b78dd91",
       "cases": [
         "tests/graph/destinationRendering.test.ts::WorkspaceTemplate puts direct browsing before optional controls without reserving a sidebar"
-      ]
-    },
-    {
-      "path": ".github/external-methods.json",
-      "content_sha256": "59526dbe2fd85864a1d767eeff634ae81c78a78c4fdc5eeffc88feabdad7c5a6",
-      "cases": [
-        "tests/test_sprint_entrypoints.py::test_integration_methods_bind_the_actual_artifact_and_native_route_checks"
       ]
     },
     {
@@ -695,30 +666,6 @@
       ]
     },
     {
-      "path": "scripts/hydrate-artifacts.mjs",
-      "content_sha256": "74470230fdb4a7e9227c7f2f5d3a2268fe543a79ca0424457846e3bcec60f7a8",
-      "cases": [
-        "tests/source-unit-selection.test.mjs::53A hydration admits the exact procedure publication only after PDF and official edition identity succeed",
-        "tests/source-unit-selection.test.mjs::live fragment verification preserves old extraction on403 or changed bytes and preserves acquisition dates when unchanged",
-        "tests/source-unit-selection.test.mjs::eCFR metadata failure retains verified pinned bytes without claiming currentness"
-      ]
-    },
-    {
-      "path": "scripts/lib/source-check-receipts.mjs",
-      "content_sha256": "e0c94c8b20631f0189c957c039611abc04dd8a797ba6bd44f22fcc8b88f19905",
-      "cases": [
-        "tests/source-refresh-reconciliation.test.mjs::eCFR currentness needs exact metadata and pinned byte receipts; unknown metadata preserves prior dates",
-        "tests/source-refresh-reconciliation.test.mjs::53A currentness requires its admitted PDF and the matching official edition-page receipt"
-      ]
-    },
-    {
-      "path": "scripts/lib/source-url-policy.mjs",
-      "content_sha256": "3663d3f8f734568c19de020a6641d6b39955f7e1234d69069d4dd31bd755854c",
-      "cases": [
-        "tests/source-url-policy.test.mjs::Commons health reports denied destinations as unreachable without opening a connection"
-      ]
-    },
-    {
       "path": "src/ui/components/AppLink.tsx",
       "content_sha256": "3de1d31a772dfcc4f441044dbfe7ac7767bee627c00fceb126d7dc01fd166edf",
       "cases": [
@@ -732,13 +679,6 @@
       "cases": [
         "tests/graph/recordTitle.test.ts::native AC-2 names distinguish actual control and assessment publication without changing visible identity",
         "tests/graph/recordTitle.test.ts::unambiguous native STIG and technique names retain their established accessible identity"
-      ]
-    },
-    {
-      "path": "tools/run-local-validation.mjs",
-      "content_sha256": "69cc50f71ad5af21fa33306cd4aa7ec256216ac7b67a1737bdbd79e6ddb4e4d2",
-      "cases": [
-        "tests/canonical-normalizers.test.mjs::the two exact canonical producers are repeat-stable without changing the checkout"
       ]
     },
     {
@@ -800,25 +740,10 @@
       ]
     },
     {
-      "path": "scripts/migrate-source-truth-profiles.mjs",
-      "content_sha256": "e9b82853c508a6a5fe9921a788195f5bae0d9855f961c17cdbb65f8c7457ba13",
-      "cases": [
-        "tests/source-freshness-ownership.test.mjs::direct-download publications follow exact admitted artifacts without changing historical evidence or separate browse pages",
-        "tests/source-freshness-ownership.test.mjs::direct-download reconciliation retains old editions and fails closed on unproven or conflicting artifacts"
-      ]
-    },
-    {
       "path": "data/fedramp-2026-catalog.json",
       "content_sha256": "67b23d07885602d85531b2eb7a5f0320b9df611c2b590f8ee2debee3c7e61721",
       "cases": [
         "tests/test_sprint_entrypoints.py::test_retained_fedramp_projection_uses_the_same_publisher_edition_and_bytes"
-      ]
-    },
-    {
-      "path": "data/source-registry.json",
-      "content_sha256": "ddbfb030b22f0b4452f7baa7962f7a3b1942c50e677159efba1089c36c87a629",
-      "cases": [
-        "tests/source-freshness-ownership.test.mjs::direct-download publications follow exact admitted artifacts without changing historical evidence or separate browse pages"
       ]
     },
     {
@@ -883,6 +808,185 @@
       "content_sha256": "f5b4f6240eea4e4d0a46c91cf3a1e18278dec7cdac501c4e9ec086c59e092520",
       "cases": [
         "tests/fedramp-history.test.mjs::historical reader sources keep exact prior edition and bytes while active comparison stays current"
+      ]
+    },
+    {
+      "path": ".github/dependabot.yml",
+      "content_sha256": "ce5f97fd4ed1c215ff3a2e439dcbe0cfcb3aa83cdc062a9982aaa0570945f652",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_reviewed_actions_groups_preserve_existing_weekly_version_and_security_scopes"
+      ]
+    },
+    {
+      "path": "requirements-data.txt",
+      "content_sha256": "24b463fa124706f77c52342451c2232d90593f08b76ef9b9bdd86fe611b13b8d",
+      "cases": [
+        "tests/package-scripts.test.mjs::Python source extraction stays pinned and includes the repaired pypdf release"
+      ]
+    },
+    {
+      "path": "data/artifact-hydration-manifest.json",
+      "content_sha256": "0903cf733c1f6ebb5820ac5671632c99d854ddb7ed231bfc69e30257f53e119f",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_reviewed_dod_capture_observations_preserve_native_source_identity_and_unknown_http"
+      ]
+    },
+    {
+      "path": "data/curated/dod-zt/source-manifest.json",
+      "content_sha256": "839b5205e8a6aef46741a419e2f60fb8cc296b872967bfabb64b02ccea628ff9",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_reviewed_dod_capture_observations_preserve_native_source_identity_and_unknown_http"
+      ]
+    },
+    {
+      "path": "data/source-registry.json",
+      "content_sha256": "ca219744d6b0ab7acc1ed2bddcb1d007d58528ef90272bf9af7c847168cc5032",
+      "cases": [
+        "tests/source-freshness-ownership.test.mjs::reviewed CIO relocation fixes canonical and legacy reader pointers without advancing checks",
+        "tests/refresh-candidate-gate.test.mjs::reviewed 53A identity hydrates through closed candidate validation and finalization without source freshness"
+      ]
+    },
+    {
+      "path": "scripts/build-framework-data.mjs",
+      "content_sha256": "3bae3b8b1f63b908832c94639bf8ad98eb1f7b82a4ed6b22ffd6e1181313f0f7",
+      "cases": [
+        "tests/fedramp-history.test.mjs::native graph projection keeps all historical readers but removes them from current Library search",
+        "tests/template-wave2.test.mjs::admitted v33 monitoring cadence carries applicable classes through the real template projection"
+      ]
+    },
+    {
+      "path": "scripts/hydrate-artifacts.mjs",
+      "content_sha256": "69099b389fb007a4b4b4f2b8a5e4f926015b984f8edba452b1d41988aceb628b",
+      "cases": [
+        "tests/source-unit-selection.test.mjs::artifact hydration delegates retries to the strict client without multiplying requests",
+        "tests/source-unit-selection.test.mjs::all seven reviewed DoD relocations bind exact source, original URL and accepted extraction bytes"
+      ]
+    },
+    {
+      "path": "scripts/lib/source-check-receipts.mjs",
+      "content_sha256": "1e6be97de398f3ec7f5a9e5e110855bf27e6c3a9efff092883fca10b4be84083",
+      "cases": [
+        "tests/source-refresh-reconciliation.test.mjs::accepted eCFR part-rooted publisher bytes retain exact scope and complete units"
+      ]
+    },
+    {
+      "path": "scripts/lib/source-url-policy.mjs",
+      "content_sha256": "c7616fa606575c41fc17289651ef29b7ecb16b384cf75a7d72fc22915c0c1fd5",
+      "cases": [
+        "tests/source-url-policy.test.mjs::reviewed DoD relocation requires exact source identity, accepted bytes and original official path"
+      ]
+    },
+    {
+      "path": "scripts/migrate-source-truth-profiles.mjs",
+      "content_sha256": "86653fa1ecfae71842ea01b43fd44fc746f7427de5cbea0c378507c0c4ef64c2",
+      "cases": [
+        "tests/source-freshness-ownership.test.mjs::reviewed CIO relocation fixes canonical and legacy reader pointers without advancing checks"
+      ]
+    },
+    {
+      "path": "scripts/sync-zero-trust-source-registry.mjs",
+      "content_sha256": "681d405ad2592aee1d2982adf8ea1160289cbe7db622ed5e13d329490c440ef2",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_zero_trust_locator_sync_uses_the_bound_recovery_for_publication_and_artifact"
+      ]
+    },
+    {
+      "path": "src/app/template-engine.mjs",
+      "content_sha256": "fe00d02a4d55eff51d1874221596f5d75ca4b49f69465aafb62957266600d056",
+      "cases": [
+        "tests/template-wave2.test.mjs::admitted v33 monitoring cadence carries applicable classes through the real template projection"
+      ]
+    },
+    {
+      "path": "src/shared/record-presentation.mjs",
+      "content_sha256": "b603b31e9e682a01eb6d3cabf5109c5d82c3b47693d6dea38f46a5ba436f7c15",
+      "cases": [
+        "tests/fedramp-history.test.mjs::native graph projection keeps all historical readers but removes them from current Library search"
+      ]
+    },
+    {
+      "path": "src/ui/lib/officialSource.ts",
+      "content_sha256": "49ff6e02d895c9f7ca61f6ccbcb6432ef21b3a815fb071b76c2284f77ba9c622",
+      "cases": [
+        "tests/graph/officialSource.test.ts::historical overlay offers its labelled pinned archive while original bytes stay provenance"
+      ]
+    },
+    {
+      "path": "src/ui/lib/sourceRegister.ts",
+      "content_sha256": "b58ca93cbde593731173f8b7a725ad76129e0c10b10af394cccdc938094dca6c",
+      "cases": [
+        "tests/graph/sourceRegister.test.ts::reference architecture exposes its own historical overlay archival action with exact provenance"
+      ]
+    },
+    {
+      "path": "src/ui/pages/SourcesPage.tsx",
+      "content_sha256": "a511ad9a0028ab99cce670d3158ee5995b67385e487798aad72c70ec97b4ba87",
+      "cases": [
+        "tests/graph/destinationRendering.test.ts::SourcesPage renders a direct archived overlay action under its real parent publication"
+      ]
+    },
+    {
+      "path": "styles/base.css",
+      "content_sha256": "c9b85cc9ef60abdf6c7b62ee2ac2ffd08e0643747049ae82f07c2e09e5969767",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_implicit_scroll_is_native_while_reduced_motion_controls_remain"
+      ]
+    },
+    {
+      "path": "styles/surfaces.css",
+      "content_sha256": "4fc169a563cc2f37fb553c0a8b86a17183b090e17a6dc6d908aa241292fdcbb7",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_implicit_scroll_is_native_while_reduced_motion_controls_remain"
+      ]
+    },
+    {
+      "path": "tools/report-refresh-alerts.mjs",
+      "content_sha256": "013aedf81d149bcd95fd7e50ca8f493b047c526c4dbe35bdbaa2fd6e2e352c04",
+      "cases": [
+        "tests/refresh-alerts.test.mjs::reportRefreshAlerts waits for combined completion before closing FedRAMP recovery"
+      ]
+    },
+    {
+      "path": "tools/run-local-validation.mjs",
+      "content_sha256": "cd11fed2b660f347c8fa855dd9e7650d5ead69983dfe4172f7303849bce151a1",
+      "cases": [
+        "tests/canonical-normalizers.test.mjs::the two exact canonical producers are repeat-stable without changing the checkout",
+        "tests/validation-location.test.mjs::local projection leaves full corpus regeneration explicitly pending while cheap copy contracts still run"
+      ]
+    },
+    {
+      "path": ".github/workflows/ci.yml",
+      "content_sha256": "cf94c1a3ff0825b6ab5eeca00643a6b7538f592b7d708d596ede4044baf774a7",
+      "cases": [
+        "tests/package-scripts.test.mjs::reviewed Actions update keeps immutable node, PR and CodeQL pins consistent across existing jobs"
+      ]
+    },
+    {
+      "path": ".github/workflows/security.yml",
+      "content_sha256": "82db985e5ae68bb80420dbefc877c85dfea4c6aaec2f3cb70d86f6d75a755c46",
+      "cases": [
+        "tests/package-scripts.test.mjs::reviewed Actions update keeps immutable node, PR and CodeQL pins consistent across existing jobs"
+      ]
+    },
+    {
+      "path": ".github/workflows/deploy.yml",
+      "content_sha256": "b37a8333c4a6fd6cb237a6d6e6a5e116670f557b41c87c5418bfe21d9b78dfac",
+      "cases": [
+        "tests/package-scripts.test.mjs::reviewed Actions update keeps immutable node, PR and CodeQL pins consistent across existing jobs"
+      ]
+    },
+    {
+      "path": ".github/workflows/automerge-refresh.yml",
+      "content_sha256": "e743712ea89488043ecc0bbd056726c87e2ecd2051552384d9d6b8eaa8031190",
+      "cases": [
+        "tests/package-scripts.test.mjs::reviewed Actions update keeps immutable node, PR and CodeQL pins consistent across existing jobs"
+      ]
+    },
+    {
+      "path": ".github/external-methods.json",
+      "content_sha256": "20532be29a5b5e3294fffdd22bec84eed273ce9fb9ec16b708ecf581ac1e0535",
+      "cases": [
+        "tests/test_sprint_entrypoints.py::test_integration_methods_bind_the_actual_artifact_and_native_route_checks"
       ]
     }
   ],
@@ -1218,72 +1322,6 @@
       }
     },
     {
-      "path": "scripts/hydrate-artifacts.mjs",
-      "content_sha256": "74470230fdb4a7e9227c7f2f5d3a2268fe543a79ca0424457846e3bcec60f7a8",
-      "comparison": {
-        "direct_read": {
-          "status": "ok",
-          "summary": "Read exact existing source contracts and official immutable publisher artifacts; preserved accepted snapshots and scoped unavailable-source holds."
-        },
-        "direct_call": {
-          "status": "ok",
-          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
-        },
-        "ui": {
-          "status": "not_run",
-          "summary": "Source and receipt fixtures exercise the existing ingestion mechanism; no new UI or source admission is claimed."
-        }
-      },
-      "choice": {
-        "method": "direct_read",
-        "reason": "Reuse exact publisher records, the existing historical lifecycle, deterministic projection and transaction-local receipts; no source permissions or generic count guards changed."
-      }
-    },
-    {
-      "path": "scripts/lib/source-check-receipts.mjs",
-      "content_sha256": "e0c94c8b20631f0189c957c039611abc04dd8a797ba6bd44f22fcc8b88f19905",
-      "comparison": {
-        "direct_read": {
-          "status": "ok",
-          "summary": "Read exact existing source contracts and official immutable publisher artifacts; preserved accepted snapshots and scoped unavailable-source holds."
-        },
-        "direct_call": {
-          "status": "ok",
-          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
-        },
-        "ui": {
-          "status": "not_run",
-          "summary": "Source and receipt fixtures exercise the existing ingestion mechanism; no new UI or source admission is claimed."
-        }
-      },
-      "choice": {
-        "method": "direct_read",
-        "reason": "Reuse exact publisher records, the existing historical lifecycle, deterministic projection and transaction-local receipts; no source permissions or generic count guards changed."
-      }
-    },
-    {
-      "path": "scripts/lib/source-url-policy.mjs",
-      "content_sha256": "3663d3f8f734568c19de020a6641d6b39955f7e1234d69069d4dd31bd755854c",
-      "comparison": {
-        "direct_read": {
-          "status": "ok",
-          "summary": "Reviewed the actual existing producer, route or validator and verified its task-scoped source inputs."
-        },
-        "direct_call": {
-          "status": "ok",
-          "summary": "Focused installed local regression cases executed. Source admission itself remains held until the normal post-merge transaction."
-        },
-        "ui": {
-          "status": "not_run",
-          "summary": "This change uses local source and validator fixtures; no new external interface or source-refresh admission is claimed."
-        }
-      },
-      "choice": {
-        "method": "direct_read",
-        "reason": "Reuse the existing authoritative data, native navigation and validation mechanism. No new feed, service, permission or pipeline."
-      }
-    },
-    {
       "path": "src/main.tsx",
       "content_sha256": "f7523963391bff1ecc56d21eb5b2355e85587d4f75668eaf76130ed3f08858db",
       "comparison": {
@@ -1391,28 +1429,6 @@
       "choice": {
         "method": "direct_read",
         "reason": "Reuse the existing authoritative data, native navigation and validation mechanism. No new feed, service, permission or pipeline."
-      }
-    },
-    {
-      "path": "tools/run-local-validation.mjs",
-      "content_sha256": "69cc50f71ad5af21fa33306cd4aa7ec256216ac7b67a1737bdbd79e6ddb4e4d2",
-      "comparison": {
-        "direct_read": {
-          "status": "ok",
-          "summary": "Read exact existing source contracts and official immutable publisher artifacts; preserved accepted snapshots and scoped unavailable-source holds."
-        },
-        "direct_call": {
-          "status": "ok",
-          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
-        },
-        "ui": {
-          "status": "not_run",
-          "summary": "Source and receipt fixtures exercise the existing ingestion mechanism; no new UI or source admission is claimed."
-        }
-      },
-      "choice": {
-        "method": "direct_read",
-        "reason": "Reuse exact publisher records, the existing historical lifecycle, deterministic projection and transaction-local receipts; no source permissions or generic count guards changed."
       }
     },
     {
@@ -1592,28 +1608,6 @@
       }
     },
     {
-      "path": "scripts/migrate-source-truth-profiles.mjs",
-      "content_sha256": "e9b82853c508a6a5fe9921a788195f5bae0d9855f961c17cdbb65f8c7457ba13",
-      "comparison": {
-        "direct_read": {
-          "status": "ok",
-          "summary": "Reviewed the exact admitted artifact identities and registry loader precedence; only five publication URL fields change, preserving receipts, hashes, dates, older editions and unrelated browse pages."
-        },
-        "direct_call": {
-          "status": "ok",
-          "summary": "Existing native normalizer and repeat-stability sandbox pass with 12 model/canonical cases. No publisher refetch, refresh or corpus generation."
-        },
-        "ui": {
-          "status": "ok",
-          "summary": "Permanent Chromium source-link regression passes at desktop and phone using unchanged release471 UI plus its exact native candidate Sources projection (201 rows, only five URL changes). This is not a full candidate build; protected CI builds that artifact."
-        }
-      },
-      "choice": {
-        "method": "direct_read",
-        "reason": "Derive direct-download publication pointers from existing accepted artifact evidence through the canonical normalizer; no new retrieval or interface."
-      }
-    },
-    {
       "path": "data/fedramp-2026-catalog.json",
       "content_sha256": "67b23d07885602d85531b2eb7a5f0320b9df611c2b590f8ee2debee3c7e61721",
       "comparison": {
@@ -1633,28 +1627,6 @@
       "choice": {
         "method": "direct_read",
         "reason": "Reuse the existing authoritative data, native navigation and validation mechanism. No new feed, service, permission or pipeline."
-      }
-    },
-    {
-      "path": "data/source-registry.json",
-      "content_sha256": "ddbfb030b22f0b4452f7baa7962f7a3b1942c50e677159efba1089c36c87a629",
-      "comparison": {
-        "direct_read": {
-          "status": "ok",
-          "summary": "Reviewed the exact admitted artifact identities and registry loader precedence; only five publication URL fields change, preserving receipts, hashes, dates, older editions and unrelated browse pages."
-        },
-        "direct_call": {
-          "status": "ok",
-          "summary": "Existing native normalizer and repeat-stability sandbox pass with 12 model/canonical cases. No publisher refetch, refresh or corpus generation."
-        },
-        "ui": {
-          "status": "ok",
-          "summary": "Permanent Chromium source-link regression passes at desktop and phone using unchanged release471 UI plus its exact native candidate Sources projection (201 rows, only five URL changes). This is not a full candidate build; protected CI builds that artifact."
-        }
-      },
-      "choice": {
-        "method": "direct_read",
-        "reason": "Derive direct-download publication pointers from existing accepted artifact evidence through the canonical normalizer; no new retrieval or interface."
       }
     },
     {
@@ -1694,28 +1666,6 @@
         "ui": {
           "status": "not_run",
           "summary": "Source and receipt fixtures exercise the existing ingestion mechanism; no new UI or source admission is claimed."
-        }
-      },
-      "choice": {
-        "method": "direct_read",
-        "reason": "Reuse exact publisher records, the existing historical lifecycle, deterministic projection and transaction-local receipts; no source permissions or generic count guards changed."
-      }
-    },
-    {
-      "path": "scripts/build-framework-data.mjs",
-      "content_sha256": "4be60fa9cdc26522b8a9f9454cd7aafe9e2fc91b84111c6f107c2bca3a21029a",
-      "comparison": {
-        "direct_read": {
-          "status": "ok",
-          "summary": "Read exact existing source contracts and official immutable publisher artifacts; preserved accepted snapshots and scoped unavailable-source holds."
-        },
-        "direct_call": {
-          "status": "ok",
-          "summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
-        },
-        "ui": {
-          "status": "ok",
-          "summary": "Actual native graph/runtime projection and real ObjectDetailPage/CatalogDetailPage renders passed: five historical titles, exact old text/URLs and current browse exclusion. No full generated site or SPA Back browser run is claimed."
         }
       },
       "choice": {
@@ -1897,6 +1847,270 @@
       "choice": {
         "method": "direct_read",
         "reason": "Reuse exact publisher records, the existing historical lifecycle, deterministic projection and transaction-local receipts; no source permissions or generic count guards changed."
+      }
+    },
+    {
+      "path": "data/artifact-hydration-manifest.json",
+      "content_sha256": "0903cf733c1f6ebb5820ac5671632c99d854ddb7ed231bfc69e30257f53e119f",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the exact current source, retained publisher inputs and explicit recovery evidence. Reuse the existing source transaction and native UI paths; no new acquisition pipeline or permissions."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local current-state source, receipt, canonical producer, model, lint and semantic checks passed. Exact v33 full native generation and final candidate verification passed; one synthetic Git fixture remains limited by laptop hooks."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "HORN verified source disclosure first-click and keyboard behavior in the existing1188 artifact with candidate root CSS. New archival action has real-component SSR proof; exact full candidate browser/WebKit coverage remains pending required or scheduled checks."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use actual admitted source identities and exact evidence through existing producer, resolver and transaction contracts; preserve independent source holds and original evidence dates."
+      }
+    },
+    {
+      "path": "data/curated/dod-zt/source-manifest.json",
+      "content_sha256": "839b5205e8a6aef46741a419e2f60fb8cc296b872967bfabb64b02ccea628ff9",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the exact current source, retained publisher inputs and explicit recovery evidence. Reuse the existing source transaction and native UI paths; no new acquisition pipeline or permissions."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local current-state source, receipt, canonical producer, model, lint and semantic checks passed. Exact v33 full native generation and final candidate verification passed; one synthetic Git fixture remains limited by laptop hooks."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "HORN verified source disclosure first-click and keyboard behavior in the existing1188 artifact with candidate root CSS. New archival action has real-component SSR proof; exact full candidate browser/WebKit coverage remains pending required or scheduled checks."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use actual admitted source identities and exact evidence through existing producer, resolver and transaction contracts; preserve independent source holds and original evidence dates."
+      }
+    },
+    {
+      "path": "data/source-registry.json",
+      "content_sha256": "ca219744d6b0ab7acc1ed2bddcb1d007d58528ef90272bf9af7c847168cc5032",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the exact current source, retained publisher inputs and explicit recovery evidence. Reuse the existing source transaction and native UI paths; no new acquisition pipeline or permissions."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local current-state source, receipt, canonical producer, model, lint and semantic checks passed. Exact v33 full native generation and final candidate verification passed; one synthetic Git fixture remains limited by laptop hooks."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "HORN verified source disclosure first-click and keyboard behavior in the existing1188 artifact with candidate root CSS. New archival action has real-component SSR proof; exact full candidate browser/WebKit coverage remains pending required or scheduled checks."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use actual admitted source identities and exact evidence through existing producer, resolver and transaction contracts; preserve independent source holds and original evidence dates."
+      }
+    },
+    {
+      "path": "scripts/build-framework-data.mjs",
+      "content_sha256": "3bae3b8b1f63b908832c94639bf8ad98eb1f7b82a4ed6b22ffd6e1181313f0f7",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the exact current source, retained publisher inputs and explicit recovery evidence. Reuse the existing source transaction and native UI paths; no new acquisition pipeline or permissions."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local current-state source, receipt, canonical producer, model, lint and semantic checks passed. Exact v33 full native generation and final candidate verification passed; one synthetic Git fixture remains limited by laptop hooks."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "HORN verified source disclosure first-click and keyboard behavior in the existing1188 artifact with candidate root CSS. New archival action has real-component SSR proof; exact full candidate browser/WebKit coverage remains pending required or scheduled checks."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use actual admitted source identities and exact evidence through existing producer, resolver and transaction contracts; preserve independent source holds and original evidence dates."
+      }
+    },
+    {
+      "path": "scripts/hydrate-artifacts.mjs",
+      "content_sha256": "69099b389fb007a4b4b4f2b8a5e4f926015b984f8edba452b1d41988aceb628b",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the exact current source, retained publisher inputs and explicit recovery evidence. Reuse the existing source transaction and native UI paths; no new acquisition pipeline or permissions."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local current-state source, receipt, canonical producer, model, lint and semantic checks passed. Exact v33 full native generation and final candidate verification passed; one synthetic Git fixture remains limited by laptop hooks."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "HORN verified source disclosure first-click and keyboard behavior in the existing1188 artifact with candidate root CSS. New archival action has real-component SSR proof; exact full candidate browser/WebKit coverage remains pending required or scheduled checks."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use actual admitted source identities and exact evidence through existing producer, resolver and transaction contracts; preserve independent source holds and original evidence dates."
+      }
+    },
+    {
+      "path": "scripts/lib/source-check-receipts.mjs",
+      "content_sha256": "1e6be97de398f3ec7f5a9e5e110855bf27e6c3a9efff092883fca10b4be84083",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the exact current source, retained publisher inputs and explicit recovery evidence. Reuse the existing source transaction and native UI paths; no new acquisition pipeline or permissions."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local current-state source, receipt, canonical producer, model, lint and semantic checks passed. Exact v33 full native generation and final candidate verification passed; one synthetic Git fixture remains limited by laptop hooks."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "HORN verified source disclosure first-click and keyboard behavior in the existing1188 artifact with candidate root CSS. New archival action has real-component SSR proof; exact full candidate browser/WebKit coverage remains pending required or scheduled checks."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use actual admitted source identities and exact evidence through existing producer, resolver and transaction contracts; preserve independent source holds and original evidence dates."
+      }
+    },
+    {
+      "path": "scripts/lib/source-url-policy.mjs",
+      "content_sha256": "c7616fa606575c41fc17289651ef29b7ecb16b384cf75a7d72fc22915c0c1fd5",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the exact current source, retained publisher inputs and explicit recovery evidence. Reuse the existing source transaction and native UI paths; no new acquisition pipeline or permissions."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local current-state source, receipt, canonical producer, model, lint and semantic checks passed. Exact v33 full native generation and final candidate verification passed; one synthetic Git fixture remains limited by laptop hooks."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "HORN verified source disclosure first-click and keyboard behavior in the existing1188 artifact with candidate root CSS. New archival action has real-component SSR proof; exact full candidate browser/WebKit coverage remains pending required or scheduled checks."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use actual admitted source identities and exact evidence through existing producer, resolver and transaction contracts; preserve independent source holds and original evidence dates."
+      }
+    },
+    {
+      "path": "scripts/migrate-source-truth-profiles.mjs",
+      "content_sha256": "86653fa1ecfae71842ea01b43fd44fc746f7427de5cbea0c378507c0c4ef64c2",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the exact current source, retained publisher inputs and explicit recovery evidence. Reuse the existing source transaction and native UI paths; no new acquisition pipeline or permissions."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local current-state source, receipt, canonical producer, model, lint and semantic checks passed. Exact v33 full native generation and final candidate verification passed; one synthetic Git fixture remains limited by laptop hooks."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "HORN verified source disclosure first-click and keyboard behavior in the existing1188 artifact with candidate root CSS. New archival action has real-component SSR proof; exact full candidate browser/WebKit coverage remains pending required or scheduled checks."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use actual admitted source identities and exact evidence through existing producer, resolver and transaction contracts; preserve independent source holds and original evidence dates."
+      }
+    },
+    {
+      "path": "scripts/sync-zero-trust-source-registry.mjs",
+      "content_sha256": "681d405ad2592aee1d2982adf8ea1160289cbe7db622ed5e13d329490c440ef2",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the exact current source, retained publisher inputs and explicit recovery evidence. Reuse the existing source transaction and native UI paths; no new acquisition pipeline or permissions."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local current-state source, receipt, canonical producer, model, lint and semantic checks passed. Exact v33 full native generation and final candidate verification passed; one synthetic Git fixture remains limited by laptop hooks."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "HORN verified source disclosure first-click and keyboard behavior in the existing1188 artifact with candidate root CSS. New archival action has real-component SSR proof; exact full candidate browser/WebKit coverage remains pending required or scheduled checks."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use actual admitted source identities and exact evidence through existing producer, resolver and transaction contracts; preserve independent source holds and original evidence dates."
+      }
+    },
+    {
+      "path": "styles/surfaces.css",
+      "content_sha256": "4fc169a563cc2f37fb553c0a8b86a17183b090e17a6dc6d908aa241292fdcbb7",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the exact current source, retained publisher inputs and explicit recovery evidence. Reuse the existing source transaction and native UI paths; no new acquisition pipeline or permissions."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local current-state source, receipt, canonical producer, model, lint and semantic checks passed. Exact v33 full native generation and final candidate verification passed; one synthetic Git fixture remains limited by laptop hooks."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "HORN verified source disclosure first-click and keyboard behavior in the existing1188 artifact with candidate root CSS. New archival action has real-component SSR proof; exact full candidate browser/WebKit coverage remains pending required or scheduled checks."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use actual admitted source identities and exact evidence through existing producer, resolver and transaction contracts; preserve independent source holds and original evidence dates."
+      }
+    },
+    {
+      "path": "tools/report-refresh-alerts.mjs",
+      "content_sha256": "013aedf81d149bcd95fd7e50ca8f493b047c526c4dbe35bdbaa2fd6e2e352c04",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the exact current source, retained publisher inputs and explicit recovery evidence. Reuse the existing source transaction and native UI paths; no new acquisition pipeline or permissions."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local current-state source, receipt, canonical producer, model, lint and semantic checks passed. Exact v33 full native generation and final candidate verification passed; one synthetic Git fixture remains limited by laptop hooks."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "HORN verified source disclosure first-click and keyboard behavior in the existing1188 artifact with candidate root CSS. New archival action has real-component SSR proof; exact full candidate browser/WebKit coverage remains pending required or scheduled checks."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use actual admitted source identities and exact evidence through existing producer, resolver and transaction contracts; preserve independent source holds and original evidence dates."
+      }
+    },
+    {
+      "path": "tools/run-local-validation.mjs",
+      "content_sha256": "cd11fed2b660f347c8fa855dd9e7650d5ead69983dfe4172f7303849bce151a1",
+      "comparison": {
+        "direct_read": {
+          "status": "ok",
+          "summary": "Read the exact current source, retained publisher inputs and explicit recovery evidence. Reuse the existing source transaction and native UI paths; no new acquisition pipeline or permissions."
+        },
+        "direct_call": {
+          "status": "ok",
+          "summary": "Focused local current-state source, receipt, canonical producer, model, lint and semantic checks passed. Exact v33 full native generation and final candidate verification passed; one synthetic Git fixture remains limited by laptop hooks."
+        },
+        "ui": {
+          "status": "not_run",
+          "summary": "HORN verified source disclosure first-click and keyboard behavior in the existing1188 artifact with candidate root CSS. New archival action has real-component SSR proof; exact full candidate browser/WebKit coverage remains pending required or scheduled checks."
+        }
+      },
+      "choice": {
+        "method": "direct_read",
+        "reason": "Use actual admitted source identities and exact evidence through existing producer, resolver and transaction contracts; preserve independent source holds and original evidence dates."
       }
     }
   ]

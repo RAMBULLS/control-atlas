@@ -1,14 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { readFileSync } from "node:fs";
 
-import {
-  officialSourceActionLabel,
-  officialSourceFor,
-  OFFICIAL_PUBLICATION_VERBS,
-  retrievedArtifactFor,
-  urlDisposition,
-  urlExtension,
-} from "../../src/ui/lib/officialSource";
+import { officialSourceActionLabel, officialSourceFor, OFFICIAL_PUBLICATION_VERBS, retrievedArtifactFor, urlDisposition, urlExtension } from "../../src/ui/lib/officialSource";
 
 // The register entry behind the review's worst case: an SP 800-53A record whose
 // artifact is the SP 800-53 OSCAL catalog, so the artifact filename names the
@@ -175,4 +169,30 @@ test("when nothing is readable, the citation is the file that was retrieved", ()
       "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/6cda5ad/enterprise-attack/enterprise-attack-19.2.json",
   };
   assert.equal(officialSourceFor(pinned).url, pinned.artifact_url);
+});
+
+
+test("historical overlay offers its labelled pinned archive while original bytes stay provenance", () => {
+  const registry = JSON.parse(readFileSync("data/source-registry.json", "utf8"));
+  const source = registry.publications.find((row: any) => row.id === "dod-zt-overlays-2024");
+  const archive = source.metadata.source_recovery.archival_corroboration;
+  const resolution = officialSourceFor(source);
+  assert.equal(resolution.url, archive.url);
+  assert.equal(resolution.isArchive, true);
+  assert.equal(officialSourceActionLabel(resolution), "Open archived copy (PDF)");
+  assert.equal(resolution.artifactUrl, source.artifact_url);
+  const original = retrievedArtifactFor(source);
+  assert.equal(original.url, "", "the unavailable original must not be offered as a working download");
+  assert.equal(original.originalUnavailable, true);
+  assert.equal(original.artifactUrl, source.artifact_url);
+  for (const mutate of [
+    (row: any) => { row.lifecycle_status = "active"; },
+    (row: any) => { row.metadata.source_recovery.archival_corroboration.url = "https://foreign.example/archive.pdf"; },
+    (row: any) => { row.metadata.source_recovery.archival_corroboration.exact_page_text_matches -= 1; },
+    (row: any) => { row.metadata.source_recovery.archival_corroboration.publisher_currentness = "current"; },
+  ]) {
+    const invalid = structuredClone(source);
+    mutate(invalid);
+    assert.equal(officialSourceFor(invalid).isArchive, undefined);
+  }
 });

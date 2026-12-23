@@ -10,13 +10,15 @@ import { assertFedrampRecordContinuity } from '../scripts/fetch-fedramp-2026-rul
 import { parseFedrampBaselineWorkbookSheets } from '../tools/importers/catalog-adapters-ext.mjs';
 import { assertPublisherInventory } from '../scripts/lib/publisher-inventory.mjs';
 import { assertPublisherVolume } from './helpers/publisher-volume.mjs';
-import { buildFedramp2026FromBytes, normalizeFedramp2026, fedrampClassVariants } from '../scripts/build-fedramp-2026-catalog.mjs';
+import { buildFedramp2026FromBytes, normalizeFedramp2026, fedrampClassVariants, fedrampRecordPartition } from '../scripts/build-fedramp-2026-catalog.mjs';
 
 const rules = JSON.parse(readFileSync('data/fedramp-2026-rules.json', 'utf8'));
 const schema = JSON.parse(readFileSync('data/fedramp-2026-rules.schema.json', 'utf8'));
 const transitions = JSON.parse(readFileSync('data/fedramp-transition-index.json', 'utf8'));
 const artifacts = JSON.parse(readFileSync('data/official-artifact-registry.json', 'utf8'));
 const catalog = JSON.parse(readFileSync('data/fedramp-2026-catalog.json', 'utf8'));
+const { current: currentRecords, historical: historicalRecords } = fedrampRecordPartition(catalog);
+const retainedInventory = inventory => historicalRecords.length ? { ...inventory, rules: inventory.rules + historicalRecords.length, current_total: currentRecords.length, historical_records: historicalRecords.length, total: currentRecords.length + historicalRecords.length } : inventory;
 const sourceRegistry = JSON.parse(readFileSync('data/source-registry.json', 'utf8'));
 const adapterRegistry = JSON.parse(readFileSync('data/profiles/source-adapter-registry.json', 'utf8'));
 
@@ -53,9 +55,10 @@ test('every FedRAMP following-information bullet survives normalization literall
   const labels = (id) => byId.get(id).metadata.following_information_bullets.map((bullet) => bullet.match(/^\*\*(N\d)\*\*/)?.[1]);
   assert.deepEqual(labels('VER-EVA-EPA'), ['N0', 'N1', 'N2', 'N3', 'N4', 'N5']);
   assert.deepEqual(labels('IEC-CSO-EFI'), ['N1', 'N2', 'N3', 'N4', 'N5']);
-  assert.deepEqual(normalized.source_inventory, catalog.source_inventory);
-  assert.equal(normalized.record_count, catalog.record_count);
-  assert.deepEqual(normalized.records.map((record) => record.id), catalog.records.map((record) => record.id));
+  assert.deepEqual(retainedInventory(normalized.source_inventory), catalog.source_inventory);
+  assert.equal(normalized.record_count, currentRecords.length);
+  assert.equal(catalog.record_count, currentRecords.length + historicalRecords.length);
+  assert.deepEqual(normalized.records.map((record) => record.id), currentRecords.map((record) => record.id));
   assert.deepEqual(buildFedramp2026FromBytes(readFileSync('data/fedramp-2026-rules.json'), catalog).publisher_inventory, catalog.publisher_inventory);
 });
 
@@ -75,7 +78,7 @@ test('every published FedRAMP following-information paragraph and note survives 
     else assert.equal(expected, '', `${id} lost published discussion`);
     if (expected) discussions += 1;
   }
-  assert.equal(catalog.records.filter((record) => record.discussion).length, discussions);
+  assert.equal(currentRecords.filter((record) => record.discussion).length, discussions);
   assert.ok(discussions >= 108, 'retain the reviewed publisher discussion inventory');
 });
 
@@ -180,7 +183,7 @@ test('FedRAMP baseline workbook parser preserves program-specific membership', (
 test('current FedRAMP rules and historical Rev. 5 remain distinct source families', () => {
   assert.equal(catalog.source_version, rules.info.version);
   assertPublisherVolume('fedramp-2026', 'data/fedramp-2026-catalog.json', catalog.record_count);
-  const inventory = assertPublisherInventory('fedramp-2026', rules, catalog.records);
+  const inventory = assertPublisherInventory('fedramp-2026', rules, currentRecords);
   const excluded = new Set(inventory.excluded.map((entry) => entry.id));
   const rawCounts = { control_context: 0, definitions: Object.keys(rules.FRD.data.all).length, rules: 0, key_security_indicators: 0 };
   for (const [family, controls] of Object.entries(rules.CTL)) for (const id of Object.keys(controls)) {
@@ -192,10 +195,10 @@ test('current FedRAMP rules and historical Rev. 5 remain distinct source familie
   for (const [group, value] of Object.entries(rules.KSI)) for (const id of Object.keys(value.indicators)) {
     if (!excluded.has(`KSI.${group}.indicators.${id}`)) rawCounts.key_security_indicators += 1;
   }
-  assert.deepEqual(catalog.source_inventory, {
+  assert.deepEqual(catalog.source_inventory, retainedInventory({
     ...rawCounts,
     total: inventory.eligible_count,
-  });
+  }));
   assert.deepEqual(
     [...new Set(catalog.records.map((record) => record.type))].sort(),
     ['control_context', 'definition', 'key_security_indicator', 'rule'],

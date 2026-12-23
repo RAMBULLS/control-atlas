@@ -1,13 +1,15 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, rmdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test, { after } from 'node:test';
-import { hydrateArtifacts, hydrationResolutions, countXlsxRows } from '../scripts/hydrate-artifacts.mjs';
+import { hydrateArtifacts, hydrationResolutions, loadHydrationResolutions, fetchBytes, countXlsxRows } from '../scripts/hydrate-artifacts.mjs';
 import { enrichCommonsDataset, repositoryResourceIds, repositoryIdentity } from '../scripts/enrich-commons-resources.mjs';
 import { sourceUnitsForTask, loadSourceUnitInventory } from '../scripts/lib/refresh-source-outputs.mjs';
 import { verifyNormalizedArtifactEvidence } from '../scripts/lib/normalized-artifact-evidence.mjs';
+import { createStrictConditionalFetch } from '../scripts/lib/strict-conditional-fetch.mjs';
 import { artifactOrigin } from '../scripts/migrate-source-truth-profiles.mjs';
 
 const fixtures = join(dirname(fileURLToPath(import.meta.url)), '..', '.local', 'source-unit-tests');
@@ -195,4 +197,93 @@ test('eCFR metadata failure retains verified pinned bytes without claiming curre
   const before=get('data/source-registry.json');
   await assert.rejects(hydrateArtifacts({root,only:id,resolutions:[r],fetchImpl:async()=>({status:200,buf:Buffer.from(xml.toString().replace('N="170"','N="2002"'))})}),/requested part/);
   assert.equal(get('data/source-registry.json'),before);
+});
+
+
+test('artifact hydration delegates retries to the strict client without multiplying requests', async (t) => {
+  const { root } = setup(t);
+  for (const status of [400, 403, 404]) {
+    let attempts = 0;
+    const client = createStrictConditionalFetch({
+      cachePath: join(root, `cache-${status}`),
+      fetchImpl: async () => { attempts += 1; return new Response('', { status }); },
+      sleep: () => assert.fail('permanent response must not sleep'),
+    });
+    await assert.rejects(fetchBytes('https://www.nist.gov/example', { fetchImpl: client }), new RegExp(`HTTP ${status}`));
+    assert.equal(attempts, 1);
+  }
+  let attempts = 0;
+  const delays = [];
+  const client = createStrictConditionalFetch({
+    cachePath: join(root, 'transient-cache'),
+    fetchImpl: async () => new Response(++attempts < 3 ? '' : 'retained bytes', { status: attempts < 3 ? 503 : 200 }),
+    sleep: async delay => delays.push(delay),
+  });
+  const response = await fetchBytes('https://www.nist.gov/example', { fetchImpl: client });
+  assert.equal(attempts, 3);
+  assert.equal(delays.length, 2);
+  assert.equal(response.buf.toString(), 'retained bytes');
+});
+
+test('all seven reviewed DoD relocations bind exact source, original URL and accepted extraction bytes', (t) => {
+  const f = setup(t);
+  const registry = JSON.parse(readFileSync('data/source-registry.json', 'utf8'));
+  const artifacts = registry.artifacts.filter(row => row.metadata?.source_recovery?.status === 'verified_relocation');
+  assert.equal(artifacts.length, 7);
+  f.put('data/source-registry.json', { artifacts });
+  for (const resolution of hydrationResolutions().filter(row => row.fragmentManifest)) {
+    f.put(resolution.fragmentManifest, JSON.parse(readFileSync(resolution.fragmentManifest, 'utf8')));
+  }
+  const selected = () => loadHydrationResolutions(f.root);
+  for (const artifact of artifacts) {
+    assert.equal(selected().find(row => row.id === artifact.id).url, artifact.metadata.source_recovery.accepted_url);
+  }
+  const artifact = artifacts[0];
+  const original = structuredClone(artifact);
+  const baseline = hydrationResolutions().find(row => row.id === artifact.id).url;
+  for (const mutate of [
+    row => { row.metadata.source_recovery.source_id = 'other-source'; },
+    row => { row.metadata.source_recovery.prior_url = 'https://dodcio.defense.gov/other.pdf'; },
+    row => { row.metadata.source_recovery.accepted_url = 'https://foreign.example/Portals/0/Documents/Library/example.pdf'; },
+    row => { row.metadata.source_recovery.accepted_url += '?unbound=1'; },
+    row => { row.metadata.source_recovery.byte_evidence.sha256 = 'sha256:' + '0'.repeat(64); },
+    row => { row.byte_length += 1; },
+  ]) {
+    Object.assign(artifact, structuredClone(original));
+    mutate(artifact);
+    f.put('data/source-registry.json', { artifacts });
+    assert.equal(selected().find(row => row.id === artifact.id).url, baseline);
+  }
+  assert.equal(selected().find(row => row.id === 'artifact-dod-zt-overlays-2024').url,
+    hydrationResolutions().find(row => row.id === 'artifact-dod-zt-overlays-2024').url);
+});
+
+
+test('native Zero Trust registry sync preserves all seven reviewed locators on repeat', (t) => {
+  const f = setup(t);
+  const files = ['scripts/sync-zero-trust-source-registry.mjs', 'scripts/lib/source-url-policy.mjs',
+    'scripts/lib/write-json-atomically.mjs', 'data/source-registry.json',
+    'data/curated/nist-zt/nist-source-manifest.json', 'data/curated/nist-zt/structured-source-manifest.json',
+    'data/curated/nist-structured-catalogs/source-manifest.json', 'data/curated/dod-zt/source-manifest.json',
+    'maps/800-53-to-dod-zt-overlays.json'];
+  for (const file of files) {
+    mkdirSync(dirname(join(f.root, file)), { recursive: true });
+    writeFileSync(join(f.root, file), readFileSync(file));
+  }
+  const before = JSON.parse(f.get('data/source-registry.json'));
+  const script = join(f.root, 'scripts/sync-zero-trust-source-registry.mjs');
+  execFileSync(process.execPath, [script], { cwd: f.root, timeout: 15000 });
+  const first = JSON.parse(f.get('data/source-registry.json'));
+  execFileSync(process.execPath, [script], { cwd: f.root, timeout: 15000 });
+  assert.deepEqual(JSON.parse(f.get('data/source-registry.json')), first);
+  for (const artifact of before.artifacts.filter(row => row.metadata?.source_recovery?.status === 'verified_relocation')) {
+    const next = first.artifacts.find(row => row.id === artifact.id);
+    assert.equal(next.artifact_url, artifact.metadata.source_recovery.accepted_url);
+    assert.equal(next.sha256, artifact.sha256);
+    assert.equal(next.byte_length, artifact.byte_length);
+    assert.equal(next.retrieved_at, artifact.retrieved_at);
+    assert.deepEqual(next.metadata.source_recovery, artifact.metadata.source_recovery);
+    assert.equal(first.publications.find(row => row.id === artifact.publication_source_id).artifact_url, next.artifact_url);
+  }
+  assert.deepEqual(first.freshness, before.freshness);
 });

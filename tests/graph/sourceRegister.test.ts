@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { loadSourceRegistry } from "../../tools/validators/source-registry.mjs";
 
 import { buildPublicationRegister, buildSupportingSourceInventory, buildSourceLayers, publicationReviewsForSource, sourceLayerCompleteness, sourceLayerEntityLabel, sourceLayerOptions } from "../../src/ui/lib/sourceRegister";
 import { sourceIdentityPresentationFor } from "../../src/ui/lib/sourceIdentity";
@@ -101,7 +102,7 @@ test("source layers preserve truthful nullable fields and exact layer counts", (
   // the classifier's default. Every row in the publication layer must trace
   // back to a source whose registry metadata.identity_kind is literally
   // "publication" (source_role never applies to publications[] rows).
-  const sourcesById = new Map(sources.sources.map((source: any) => [source.id, source]));
+  const sourcesById = new Map<string, { id: string; metadata?: { identity_kind?: string } }>(sources.sources.map((source: any) => [source.id, source]));
   for (const row of layers.publication) {
     const source = sourcesById.get(row.id);
     assert.equal(
@@ -165,7 +166,7 @@ test("artifact publishers resolve from their parent publications without fabrica
     "Taken from DISA CCI, the publication this belongs to.",
   );
 
-  const sourcesById = new Map(sources.sources.map((source) => [source.id, source]));
+  const sourcesById = new Map<string, { id: string; name?: string; display_name?: string; metadata?: { identity_kind?: string } }>(sources.sources.map((source) => [source.id, source]));
   for (const row of derived.filter((candidate) => candidate.publisher.state === "derived")) {
     const parent = sourcesById.get(row.publicationSourceId);
     assert.ok(parent, `${row.id} parent publication is unresolved`);
@@ -649,4 +650,32 @@ test("deduplicated source files retain searchable alias identities and titles",(
    assert.equal(match[0].officialLink,artifact.download_url || artifact.landing_url);
   }
  }
+});
+
+
+test("reference architecture exposes its own historical overlay archival action with exact provenance", () => {
+  const registry = JSON.parse(readFileSync("data/source-registry.json", "utf8"));
+  const loaded = loadSourceRegistry(registry);
+  const rows = buildPublicationRegister(loaded.sources, catalogs);
+  const parent = rows.find(row => row.id === "dod-zt-reference-architecture-v2")!;
+  assert.ok(parent);
+  const item = [...parent.sourceMaterials.primary, ...parent.sourceMaterials.enrichment,
+    ...parent.sourceMaterials.supplemental, ...parent.sourceMaterials.reference, ...parent.connectionEvidence]
+    .find(item => item.id === "dod-zt-overlays-2024" || item.id === "artifact-dod-zt-overlays-2024")!;
+  assert.ok(item, "the actual parent projection must retain the historical file");
+  const artifact = registry.artifacts.find((row: any) => row.id === "artifact-dod-zt-overlays-2024");
+  assert.equal(item.url, "");
+  assert.equal(item.originalUnavailable, true);
+  assert.equal(item.archivalUrl, artifact.metadata.source_recovery.archival_corroboration.url);
+  assert.notEqual(item.archivalUrl, parent.officialLink);
+  const missing = structuredClone(registry);
+  for (const entry of [...missing.publications, ...missing.artifacts, ...missing.sources]) {
+    if (entry.id === "dod-zt-overlays-2024" || entry.id === "artifact-dod-zt-overlays-2024") delete entry.metadata?.source_recovery;
+  }
+  const unavailableParent = buildPublicationRegister(loadSourceRegistry(missing).sources, catalogs)
+    .find(row => row.id === parent.id)!;
+  const unavailableItem = [...unavailableParent.sourceMaterials.primary, ...unavailableParent.sourceMaterials.enrichment,
+    ...unavailableParent.sourceMaterials.supplemental, ...unavailableParent.sourceMaterials.reference, ...unavailableParent.connectionEvidence]
+    .find(entry => entry.id === item.id)!;
+  assert.equal(unavailableItem.archivalUrl, undefined, "missing provenance cannot invent an archival action");
 });

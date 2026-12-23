@@ -279,7 +279,7 @@ function PublicationInspectorContent(props: {
                       <span className="support-badge">Community source</span>
                     ) : null}
                     {item.isHistorical ? (
-                      <span className="support-badge">Historical, superseded</span>
+                      <span className="support-badge">Historical</span>
                     ) : null}
                   </div>
                   <div className="source-material-meta">
@@ -294,6 +294,12 @@ function PublicationInspectorContent(props: {
                       <span>{item.recordCount.toLocaleString()} records</span>
                     ) : null}
                   </div>
+                  {item.originalUnavailable ? <p>Original publisher file unavailable.</p> : null}
+                  {item.archivalUrl ? <a className="source-material-link" href={item.archivalUrl} rel="noopener noreferrer" target="_blank">
+                    <span>Open archived copy (PDF)</span>
+                    <span className="visually-hidden"> {item.displayTitle} (opens in a new tab)</span>
+                    <IconExternalLink aria-hidden="true" size={14} />
+                  </a> : null}
                   {item.url ? (
                     <a
                       className="source-material-link"
@@ -358,6 +364,12 @@ function PublicationInspectorContent(props: {
                       </span>
                     ) : null}
                   </div>
+                  {item.originalUnavailable ? <p>Original publisher file unavailable.</p> : null}
+                  {item.archivalUrl ? <a className="source-material-link" href={item.archivalUrl} rel="noopener noreferrer" target="_blank">
+                    <span>Open archived copy (PDF)</span>
+                    <span className="visually-hidden"> {item.displayTitle} (opens in a new tab)</span>
+                    <IconExternalLink aria-hidden="true" size={14} />
+                  </a> : null}
                   {item.url ? (
                     <a
                       className="source-material-link"

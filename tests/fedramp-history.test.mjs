@@ -1,3 +1,4 @@
+import { recordPresentationContract } from '../src/shared/record-presentation.mjs';
 import { createFederalGraphRuntime } from '../src/app/runtime.mjs';
 import { buildComparisonArtifacts } from '../scripts/lib/compare-artifacts.mjs';
 import assert from 'node:assert/strict';
@@ -10,7 +11,7 @@ import { observeCatalog } from '../scripts/lib/source-baseline.mjs';
 import { buildInventory } from '../scripts/build-catalog-source-inventory.mjs';
 import { diffCatalogRecords } from '../scripts/lib/source-change-evidence.mjs';
 import { isComparisonRecord } from '../src/shared/content-comparison.mjs';
-import { buildNodes, buildLibrarySearch } from '../scripts/build-framework-data.mjs';
+import { buildNodes, buildLibrarySearch, validateRecordPresentation } from '../scripts/build-framework-data.mjs';
 import { loadSourceRegistry } from '../tools/validators/source-registry.mjs';
 import { recordPublisherSource } from '../src/shared/record-acceptance.mjs';
 
@@ -103,22 +104,36 @@ test('the existing fetch transaction validates the real v33 schema and preserves
 
 
 test('native graph projection keeps all historical readers but removes them from current Library search', () => {
-  const registry=loadSourceRegistry(JSON.parse(readFileSync('data/source-registry.json','utf8')));
-  const result=buildNodes(registry,{catalogs:[['fedramp-2026-catalog.json','fedramp-2026','fedramp-2026-rules','rule']],readCatalog:()=>current()});
-  assert.equal(result.findings.length,0);
-  const actualIds=new Set(current().records.map(record=>record.id));
-  const records=result.nodes.filter(node=>actualIds.has(node.metadata?.item_id));
-  assert.equal(records.length,452);
-  for(const id of ids) { const node=records.find(row=>row.metadata.item_id===id);assert.ok(node);assert.equal(node.lifecycle_status,'historical');assert.deepEqual(node.metadata.historical_source,history.prior); }
-  const search=buildLibrarySearch({nodes:result.nodes,sources:[...registry.byId.values()],edges:[]});
-  for(const id of ids) assert.equal(search.documents.some(row=>row.item_id===id),false);
-  assert.ok(search.documents.filter(row=>actualIds.has(row.item_id)).length>300);
-  assert.equal(result.nodes.filter(node=>actualIds.has(node.metadata?.item_id)&&node.lifecycle_status==='active').length,447);
-  const graph={nodes:result.nodes,sources:[...registry.byId.values()],edges:[],evidence:[],findings:[],catalogs:[],librarySearch:search};
-  const runtime=createFederalGraphRuntime(graph);
-  for(const id of ids){const node=records.find(row=>row.metadata.item_id===id);assert.equal(runtime.getLibraryDocument(node.id).title,node.metadata.title);}
-  assert.equal(runtime.getLibraryDocument('fedramp-2026:UNKNOWN-HISTORICAL-ID'),null);
-  const content=buildComparisonArtifacts(graph,512*1024,true);
-  const compared=[...content.files.values()].flatMap(file=>{const value=JSON.parse(file);return value.records||[];});
-  for(const id of ids)assert.ok(!compared.some(record=>record.item_id===id||record.id==='fedramp-2026:'+id));
+    const presentation = recordPresentationContract('fedramp-2026', 'rule');
+    assert.equal(presentation.field_dispositions.historical_source.disposition, 'source_metadata');
+    assert.equal(presentation.field_dispositions.program_class_scope.disposition, 'source_metadata');
+    const registry = loadSourceRegistry(JSON.parse(readFileSync('data/source-registry.json', 'utf8')));
+    const result = buildNodes(registry, { catalogs: [['fedramp-2026-catalog.json', 'fedramp-2026', 'fedramp-2026-rules', 'rule']], readCatalog: () => current() });
+    assert.equal(result.findings.length, 0);
+    assert.doesNotThrow(() => validateRecordPresentation(result.nodes));
+    const actualIds = new Set(current().records.map(record => record.id));
+    const records = result.nodes.filter(node => actualIds.has(node.metadata?.item_id));
+    assert.equal(records.length, 452);
+    for (const id of ids) {
+        const node = records.find(row => row.metadata.item_id === id);
+        assert.ok(node);
+        assert.equal(node.lifecycle_status, 'historical');
+        assert.deepEqual(node.metadata.historical_source, history.prior);
+    }
+    const search = buildLibrarySearch({ nodes: result.nodes, sources: [...registry.byId.values()], edges: [] });
+    for (const id of ids)
+        assert.equal(search.documents.some(row => row.item_id === id), false);
+    assert.ok(search.documents.filter(row => actualIds.has(row.item_id)).length > 300);
+    assert.equal(result.nodes.filter(node => actualIds.has(node.metadata?.item_id) && node.lifecycle_status === 'active').length, 447);
+    const graph = { nodes: result.nodes, sources: [...registry.byId.values()], edges: [], evidence: [], findings: [], catalogs: [], librarySearch: search };
+    const runtime = createFederalGraphRuntime(graph);
+    for (const id of ids) {
+        const node = records.find(row => row.metadata.item_id === id);
+        assert.equal(runtime.getLibraryDocument(node.id).title, node.metadata.title);
+    }
+    assert.equal(runtime.getLibraryDocument('fedramp-2026:UNKNOWN-HISTORICAL-ID'), null);
+    const content = buildComparisonArtifacts(graph, 512 * 1024, true);
+    const compared = [...content.files.values()].flatMap(file => { const value = JSON.parse(file); return value.records || []; });
+    for (const id of ids)
+        assert.ok(!compared.some(record => record.item_id === id || record.id === 'fedramp-2026:' + id));
 });

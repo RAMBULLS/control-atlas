@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { readFileSync } from 'node:fs';
@@ -7,7 +8,7 @@ import { syncCatalogSourceBundles } from '../scripts/sync-catalog-source-bundles
 import { fetchCatalogWithFallback } from '../scripts/fetch-framework-catalogs.mjs';
 
 import { artifactHash, reconcileFreshness } from '../scripts/reconcile-source-freshness.mjs';
-import { collectSourceChecks, ecfrEditionDiscovery, retrievalScope, sourceCheckReceiptPath } from '../scripts/lib/source-check-receipts.mjs';
+import { collectSourceChecks, ecfrEditionDiscovery, ecfrPinnedUnits, retrievalScope, sourceCheckReceiptPath } from '../scripts/lib/source-check-receipts.mjs';
 
 test('normal reconciliation persists the unsupported 53A proxy date once without fabricating another check', () => {
   const id = 'nist-800-53a-assessment-procedures';
@@ -426,4 +427,22 @@ test('catalog synchronization keeps the admitted 53A PDF as reference-only recon
     syncCatalogSourceBundles(registry);
     assert.deepEqual(registry.catalog_source_bundles.find(row=>row.catalog_id==='nist-800-53a'),bundle);
   }
+});
+
+
+test('accepted eCFR part-rooted publisher bytes retain exact scope and complete units', () => {
+    for (const [part, bytes, sha, count] of [
+        ['2002', 89692, '3c595476a48f2b16cec4aacc6d5e78588dafa7ddf4d4c56a5c6bbb2641a1e930', 26],
+        ['170', 178061, '3dc8b9bebbe56753206429657cbac24ff32bfd64c75356ba276af38a1032b628', 25],
+    ]) {
+        const xml = readFileSync(`tests/fixtures/ecfr/title-32-part-${part}-2026-08-01.xml`);
+        const metadata = readFileSync(`tests/fixtures/ecfr/title-32-part-${part}-versions.json`);
+        assert.equal(xml.length, bytes);
+        assert.equal(createHash('sha256').update(xml).digest('hex'), sha);
+        assert.equal(ecfrPinnedUnits(xml, part).size, count);
+        assert.equal(ecfrEditionDiscovery(metadata, part, '2026-08-01', xml).matches_pinned_edition, true);
+        assert.throws(() => ecfrPinnedUnits(xml, part === '170' ? '2002' : '170'), /requested part|wrong-part/);
+        for (const wrong of [xml.toString().replaceAll('title-32', 'title-31'), xml.toString().replaceAll('32 CFR Part', '31 CFR Part'), xml.toString().replace(/<\/DIV5>\s*$/, ''), xml.toString().replace(`N="${part}.1"`, 'N="999.1"')])
+            assert.throws(() => ecfrPinnedUnits(Buffer.from(wrong), part), /requested part|wrong-part/);
+    }
 });

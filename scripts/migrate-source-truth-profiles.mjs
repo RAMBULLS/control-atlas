@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { writeJsonAtomically } from "./lib/write-json-atomically.mjs";
+import { verifiedDodRelocationUrl } from "./lib/source-url-policy.mjs";
 import {
   artifactProfileId,
   publicationProfileId,
@@ -379,6 +380,8 @@ export function migrateSourceRegistryDocument(registry, fedramp2026, mitreCatalo
         provenance_note: "Supporting toolkit material. The official ai.mil CDAO article is the source of record.",
       };
     }
+    const recoveredUrl = verifiedDodRelocationUrl(artifact);
+    if (recoveredUrl) artifact.artifact_url = recoveredUrl;
     artifact.entity_kind = "artifact";
     if (artifact.lifecycle_status === "final") {
       artifact.metadata = { ...(artifact.metadata || {}), release_status: "final" };
@@ -394,6 +397,8 @@ export function migrateSourceRegistryDocument(registry, fedramp2026, mitreCatalo
     ["disa-cci-list", "artifact-disa-cci-list"],
     ["disa-cci-nist-references", "artifact-disa-cci-list"],
     ["mitre-d3fend-mappings", "artifact-mitre-d3fend-mappings"],
+    ...(registry.artifacts || []).filter(artifact => verifiedDodRelocationUrl(artifact))
+      .map(artifact => [artifact.publication_source_id, artifact.id]),
   ]);
   for (const publication of registry.publications || []) {
     const artifactId = directDownloads.get(publication.id);
@@ -402,14 +407,30 @@ export function migrateSourceRegistryDocument(registry, fedramp2026, mitreCatalo
     if (matches.length !== 1) continue;
     const artifact = matches[0];
     if (![publication.id, publication.metadata?.canonical_publication_id].includes(artifact.publication_source_id) ||
-        !artifact.version || artifact.version !== publication.version ||
+        (!verifiedDodRelocationUrl(artifact) && !artifact.version) || artifact.version !== publication.version ||
         !/^https:\/\//.test(artifact.artifact_url || "") ||
         !/^sha256:[a-f0-9]{64}$/.test(artifact.sha256 || "") ||
         !Number.isSafeInteger(artifact.byte_length) || artifact.byte_length <= 0) continue;
     publication.artifact_url = artifact.artifact_url;
     publication.catalog_browse_url = artifact.artifact_url;
   }
+  const overlayArtifact = (registry.artifacts || []).find(artifact =>
+    artifact.id === "artifact-dod-zt-overlays-2024" &&
+    artifact.publication_source_id === "dod-zt-overlays-2024" &&
+    artifact.metadata?.source_recovery?.status === "archive_content_verified");
+  if (overlayArtifact) {
+    for (const entry of [...(registry.publications || []), ...(registry.sources || [])]) {
+      if (entry.id !== "dod-zt-overlays-2024" || entry.lifecycle_status !== "historical") continue;
+      entry.metadata = { ...(entry.metadata || {}),
+        source_recovery: structuredClone(overlayArtifact.metadata.source_recovery),
+        retirement_reason: "Historical February 2024 edition retained. Original publisher downloads are unavailable; publisher withdrawal or replacement is unconfirmed.",
+      };
+    }
+  }
   for (const source of registry.sources || []) {
+    const recoveredArtifact = (registry.artifacts || []).find(artifact =>
+      artifact.publication_source_id === source.id && verifiedDodRelocationUrl(artifact));
+    if (recoveredArtifact) source.artifact_url = recoveredArtifact.artifact_url;
     if (source.id === "nist-800-171-oscal-mappings") {
       source.display_name = "SP 800-171 Rev. 3 OSCAL Artifact";
     }

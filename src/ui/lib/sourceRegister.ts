@@ -87,6 +87,8 @@ export type SourceMaterialItem = {
   provenance: string;
   isCommunity: boolean;
   isHistorical: boolean;
+  originalUnavailable?: boolean;
+  archivalUrl?: string;
 };
 
 export type ConnectionEvidenceItem = {
@@ -98,6 +100,8 @@ export type ConnectionEvidenceItem = {
   relationshipCount: number | null;
   recordCount: number | null;
   url: string;
+  originalUnavailable?: boolean;
+  archivalUrl?: string;
 };
 
 export type SourceRegisterRow = {
@@ -462,6 +466,10 @@ function resolveSourceMaterialItems(
         provenance: source.provenance_class || "",
         isCommunity,
         isHistorical,
+        ...(retrievedArtifactFor(source).originalUnavailable ? {
+          originalUnavailable: true,
+          archivalUrl: officialSourceFor(source).url,
+        } : {}),
       };
     })
     .filter((item): item is SourceMaterialItem => item !== null)
@@ -491,6 +499,10 @@ function resolveConnectionEvidenceItems(
         recordCount:
           typeof source.record_count === "number" ? source.record_count : null,
         url: retrievedArtifactFor(source).url,
+        ...(retrievedArtifactFor(source).originalUnavailable ? {
+          originalUnavailable: true,
+          archivalUrl: officialSourceFor(source).url,
+        } : {}),
       };
     })
     .filter((item): item is ConnectionEvidenceItem => item !== null)

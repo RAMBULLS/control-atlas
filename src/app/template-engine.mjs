@@ -1086,7 +1086,7 @@ export const CONMON_BASIS_LABELS = Object.freeze({
   planning_default: "Planning default",
 });
 
-function generateProfessionalConMonCalendar(options) {
+function generateProfessionalConMonCalendar(options, dataset) {
   const ph = placeholder(options);
   const V = TEMPLATE_VOCAB.conmon_calendar;
   const fedrampSelected = /^fedramp/i.test(String(options.framework || ""));
@@ -1107,7 +1107,10 @@ function generateProfessionalConMonCalendar(options) {
   const rows = [];
   if (fedrampSelected) {
     for (const rule of FEDRAMP_CONMON_RULES) {
-      rows.push([rule.activity, DASH, CONMON_BASIS_LABELS.program_specific, rule.cadence, `FedRAMP ${rule.ruleId}`, DASH, ph("[Your cadence, at least as often as the rule]"), rule.deliverable, ph("[How the deliverable is produced]"), ...tail()]);
+      const node = dataset?.nodes?.find(entry => entry.id === `fedramp-2026:${rule.ruleId}` && entry.lifecycle_status !== "historical");
+      const classes = node?.metadata?.program_class_scope?.applicable;
+      const scope = classes?.length ? ` (Classes ${classes.join(", ")})` : "";
+      rows.push([rule.activity, DASH, CONMON_BASIS_LABELS.program_specific, rule.cadence, `FedRAMP ${rule.ruleId}${scope}`, DASH, ph("[Your cadence, at least as often as the rule]"), rule.deliverable, ph("[How the deliverable is produced]"), ...tail()]);
     }
   }
   for (const [activity, refs, deliverable, method, frequency] of generic) {
@@ -1513,7 +1516,7 @@ export function buildTemplateDataset(dataset) {
       source_id: node.source_id,
       metadata: { catalog_id: catalogId, item_id: node.metadata?.item_id, ...metadata },
     });
-    if (TEMPLATE_FULL_NODE_TYPES.has(node.node_type) || firstOfCatalog) {
+    if (TEMPLATE_FULL_NODE_TYPES.has(node.node_type) || firstOfCatalog || (catalogId === "fedramp-2026" && node.metadata?.item_id === "VDR-TFR-NMV")) {
       nodes.push(node);
     } else if (TEMPLATE_ID_ONLY_NODE_TYPES.has(node.node_type)) {
       nodes.push(idOnly({ rule_id: node.metadata?.rule_id }));
@@ -1800,7 +1803,7 @@ export function buildTemplateDocument(options, dataset) {
       doc = generateProfessionalAssessmentPlan(normalized, controls, crossRef);
       break;
     case "conmon_calendar":
-      doc = generateProfessionalConMonCalendar(normalized);
+      doc = generateProfessionalConMonCalendar(normalized, dataset);
       break;
     case "hardware_baseline":
       doc = generateHardwareBaseline(normalized);

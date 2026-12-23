@@ -264,3 +264,13 @@ test('affected fingerprints bind intentional absence and reject paths outside th
   assert.deepEqual(fingerprintProofInputs(process.cwd(), [path])[path], absent);
   assert.throws(() => fingerprintProofInputs(process.cwd(), ['../outside']), /outside checkout/);
 });
+
+
+test('local projection leaves full corpus regeneration explicitly pending while cheap copy contracts still run', () => {
+  const result = boundedLocalCommands({ blocked: false, paths: [], changeMap: {}, steps: [
+    { id: 'search-document-contracts', command: ['node', '--test', 'tests/copy-contract.test.mjs', 'tests/framework-data.test.mjs'], budgetSeconds: 60, expectedTests: 2 },
+  ] }, { 'test:ci-contracts': 'node --test tests/package-scripts.test.mjs' });
+  assert.ok(result.commands.some(step => step.args.includes('tests/copy-contract.test.mjs')));
+  assert.ok(!result.commands.some(step => step.args.includes('tests/framework-data.test.mjs')));
+  assert.deepEqual(result.pending, [{ id: 'search-document-contracts:tests/framework-data.test.mjs', command: ['node', '--test', 'tests/framework-data.test.mjs'] }]);
+});

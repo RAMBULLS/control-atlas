@@ -344,6 +344,18 @@ const BASE_CONTRACTS = {
     ],
     ["description"],
     ["discussion", "following_information_bullets"],
+    {
+        fields: {
+          historical_source: {
+            disposition: "source_metadata",
+            origin: "source_metadata",
+          },
+          program_class_scope: {
+            disposition: "source_metadata",
+            origin: "publisher",
+          },
+        },
+      },
   ),
   srg_requirement: null,
   statute: authorityPublication("Authority Summary"),

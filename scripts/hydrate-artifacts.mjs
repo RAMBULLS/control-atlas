@@ -17,6 +17,7 @@ import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { unzipSync } from 'fflate';
 import { strictConditionalFetch } from './lib/strict-conditional-fetch.mjs';
+import { verifiedDodRelocationUrl } from './lib/source-url-policy.mjs';
 import { writeJsonAtomically } from './lib/write-json-atomically.mjs';
 import { retrievalScope, ecfrEditionDiscovery, ecfrPinnedUnits } from './lib/source-check-receipts.mjs';
 import readXlsxFile from 'read-excel-file/node';
@@ -230,8 +231,16 @@ export function loadHydrationResolutions(root = ROOT) {
     for (const resolution of resolutions.filter(row => row.fragmentManifest)) {
       const artifact = artifacts.find(row => row.id === resolution.id);
       const recovery = artifact?.metadata?.source_recovery;
-      if (recovery?.status === 'verified_relocation' && recovery.byte_evidence?.sha256 === artifact.sha256 &&
-          recovery.byte_evidence?.bytes === artifact.byte_length) resolution.url = recovery.accepted_url;
+      if (recovery?.status !== 'verified_relocation') continue;
+      const accepted = verifiedDodRelocationUrl(artifact);
+      if (!accepted || recovery.prior_url !== resolution.url) continue;
+      try {
+        const extraction = JSON.parse(readFileSync(join(root, resolution.fragmentManifest), 'utf8'));
+        if (extraction.document_key === recovery.source_id &&
+            extraction.source?.url === recovery.prior_url &&
+            extraction.source.sha256 === artifact.sha256 &&
+            extraction.source.byte_length === artifact.byte_length) resolution.url = accepted;
+      } catch { /* Unbound extraction evidence cannot change a publisher URL. */ }
     }
   }
   return resolutions;
@@ -281,34 +290,22 @@ async function countRecords(method, buf, root = ROOT) {
   return null;
 }
 
-function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
 // A handful of sources (eCFR in particular) return transient 5xx under load.
 // Retrying here means one flaky response doesn't wipe out a previously
 // attested artifact's evidence just because this particular run hit it.
-async function fetchBytes(url, options = {}) {
+export async function fetchBytes(url, options = {}) {
   const headers = options.noBotUa
     ? {}
     : { 'User-Agent': options.userAgent || 'ControlAtlas-ingestion/1.0 (+https://github.com/rambulls/control-atlas)' };
-  let lastError;
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    if (attempt > 0) await sleep(1500 * attempt);
-    try {
-      const res = await strictConditionalFetch(url, { redirect: 'follow', headers });
-      if (!res.ok) {
-        lastError = new Error(`HTTP ${res.status}`);
-        if (res.status >= 500) continue; // retry server errors
-        throw lastError; // 4xx: no point retrying
-      }
-      const buf = Buffer.from(await res.arrayBuffer());
-      return { buf, status: res.status };
-    } catch (error) {
-      lastError = error;
-    }
+  // The strict client owns the sole bounded retry policy. Never retry its
+  // completed HTTP answer or multiply its three-attempt transport bound.
+  const response = await (options.fetchImpl || strictConditionalFetch)(url, { redirect: 'follow', headers });
+  if (!response.ok) {
+    const error = new Error(`HTTP ${response.status}`);
+    error.status = response.status;
+    throw error;
   }
-  throw lastError;
+  return { buf: Buffer.from(await response.arrayBuffer()), status: response.status };
 }
 
 export async function hydrateArtifacts({ root = ROOT, only = null, onlyPrefix = null, resolutions = loadHydrationResolutions(root), fetchImpl = fetchBytes, verifyPublisherBytes = process.env.CONTROL_ATLAS_REQUIRE_FRESH_FETCH === '1' } = {}) {

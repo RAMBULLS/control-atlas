@@ -125,7 +125,7 @@ test("inline consent preserves privacy signals and unsupported-host guards", asy
         else Object.defineProperty(globalThis.navigator, "doNotTrack", { value: "1", configurable: true });
       }, signal);
       await page.goto(url, { waitUntil: "load" });
-      if (url.startsWith(origin)) {
+      if (new URL(url).origin === origin) {
         await page.getByRole("button", { name: "Analytics settings", exact: true }).click();
         await expect(page.locator("#rb-panel-allow")).toBeDisabled();
         await expect(page.locator("#rb-analytics-desc")).toContainText("strictly disabled");

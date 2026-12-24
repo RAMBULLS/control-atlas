@@ -600,7 +600,7 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
       sourceCatalog &&
       targetCatalog &&
       sourceCatalog !== targetCatalog &&
-      isComparisonCapableEdge(edge)
+      isComparisonCapableEdge(edge, nodeById.get(edge.source_node_id), nodeById.get(edge.target_node_id))
     ) {
       crossCatalogConnectedNodeIds.add(edge.source_node_id);
       crossCatalogConnectedNodeIds.add(edge.target_node_id);
@@ -678,7 +678,7 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
   const catalogConnectionKey = (fromCatalog, toCatalog) =>
     `${fromCatalog}\u0000${toCatalog}`;
   for (const edge of dataset.edges) {
-    if (!isComparisonCapableEdge(edge)) continue;
+    if (!isComparisonCapableEdge(edge, nodeById.get(edge.source_node_id), nodeById.get(edge.target_node_id))) continue;
     if (!mappingSourceIdsForEdge(edge).length) continue;
     const fromCatalog = nodeById.get(edge.source_node_id)?.metadata?.catalog_id;
     const toCatalog = nodeById.get(edge.target_node_id)?.metadata?.catalog_id;
@@ -772,7 +772,7 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
     const requestedNodeIds = new Set(request.node_ids || []);
     const matchedEdges = dataset.edges
       .map((edge) => {
-        if (request.comparisons_only && (!isComparisonCapableEdge(edge) || !mappingSourceIdsForEdge(edge).length)) return null;
+        if (request.comparisons_only && (!isComparisonCapableEdge(edge, nodeById.get(edge.source_node_id), nodeById.get(edge.target_node_id)) || !mappingSourceIdsForEdge(edge).length)) return null;
         const orientation = relationshipOrientation(
           edge,
           request.source_catalog,
@@ -1065,6 +1065,8 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
         )
         .map((edge) => ({
           control_node: nodeById.get(edge.target_node_id),
+          baseline_tailoring: nodeById.get(edge.target_node_id)?.metadata?.baseline_tailoring?.[baselineId]
+            ? [{ ...nodeById.get(edge.target_node_id).metadata.baseline_tailoring[baselineId], baseline_id: baselineId }] : [],
           relationship_edge: edge,
           source_refs: resolveSourceRefs(edge),
         }))
@@ -1329,6 +1331,7 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
         needle && (
           aliases.includes(normalizedItemId) ||
           aliases.includes(normalizedId) ||
+          (indexedLibraryValue(index, "search_aliases") || []).some(value => aliases.includes(normalize(value))) ||
           (isStigNeedle && aliases.some((a) => officialPreview.startsWith(a + " -") || officialPreview.startsWith(a + ":")))
         )
       ) {
@@ -1348,6 +1351,7 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
         normalize(indexedLibraryValue(index, "source_name")),
         normalize(indexedLibraryValue(index, "publisher_name")),
         normalize(indexedLibraryValue(index, "official_text_preview")),
+        ...(indexedLibraryValue(index, "search_aliases") || []).map(normalize),
       ].join(" ");
       if (!searchTerms.every((term) => searchableText.includes(term))) continue;
       matches.push({
@@ -1375,6 +1379,7 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
         normalize(indexedLibraryValue(index, "source_name")),
         normalize(indexedLibraryValue(index, "publisher_name")),
         normalize(indexedLibraryValue(index, "official_text_preview")),
+        ...(indexedLibraryValue(index, "search_aliases") || []).map(normalize),
       ].join(" ");
       if (!literalMatchers.every((matches) => matches(searchableText))) continue;
       matches.push({
@@ -1405,6 +1410,7 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
       return (
         aliases.includes(itemId) ||
         aliases.includes(id) ||
+        (document.search_aliases || []).some(value => aliases.includes(normalize(value))) ||
         (isStigNeedle && aliases.some((a) => officialPreview.startsWith(a + " -") || officialPreview.startsWith(a + ":")))
       );
     });
@@ -1433,6 +1439,7 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
           normalize(document.source_name),
           normalize(document.publisher_name),
           normalize(document.official_text_preview),
+          ...(document.search_aliases || []).map(normalize),
         ].join(" ");
         if (!matchers.every((matches) => matches(searchableText))) continue;
         found.push({
@@ -2163,6 +2170,7 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
         shared: controlsA.filter((entry) => idsB.has(entry.control_node.id)).map((entry) => ({
           ...entry,
           source_refs: [...entry.source_refs, ...controlsB.find((other) => other.control_node.id === entry.control_node.id).source_refs],
+          baseline_tailoring: [...entry.baseline_tailoring, ...controlsB.find((other) => other.control_node.id === entry.control_node.id).baseline_tailoring],
         })),
         only_a: controlsA.filter((entry) => !idsB.has(entry.control_node.id)),
         only_b: controlsB.filter((entry) => !idsA.has(entry.control_node.id)),

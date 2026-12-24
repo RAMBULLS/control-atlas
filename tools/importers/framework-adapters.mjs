@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { relationDetails } from './zero-trust-workbook-adapter.mjs';
+import { mobileBibliographicReferences, mobilePublishedExample } from './nist-structured-catalog-adapter.mjs';
 
 const AI_RMF_SOURCE = 'nist-ai-rmf-playbook';
 const SSDF_SOURCE = 'nist-ssdf-oscal';
@@ -40,6 +41,7 @@ function stableId(prefix, value) {
 export { stableId as referenceUnitId };
 
 export function parseAiRmfPlaybook(playbook, snapshotDate) {
+  const nativeIds = new Set((playbook || []).map((entry) => cleanText(entry.title)));
   const records = (playbook || [])
     .filter((entry) => entry.title && entry.description)
     .map((entry) => ({
@@ -48,13 +50,29 @@ export function parseAiRmfPlaybook(playbook, snapshotDate) {
       framework: 'ai-rmf',
       title: cleanText(entry.description),
       family: cleanText(entry.category || entry.type || 'AI RMF'),
-      description: cleanText([
-        entry.description,
-        entry.section_about,
-        entry.section_actions,
-      ]),
+      description: cleanText(entry.description),
+      metadata: {
+        background: String(entry.section_about || '').trim(),
+        suggested_actions: String(entry.section_actions || '').trim(),
+        documentation_prompts: String(entry.section_doc || '').replace(/^#{1,6}\s+/gm, '').trim(),
+        published_references: String(entry.section_ref || '').replace(/^#{1,6}\s+/gm, '').trim(),
+        ai_actors: entry['AI Actors'] || [],
+        topics: entry.Topic || [],
+      },
       source: source(AI_RMF_SOURCE, snapshotDate, `playbook.json#${cleanText(entry.title)}`),
     }));
+  for (const record of records) {
+    const references = {};
+    for (const value of Object.values(record.metadata).filter((entry) => typeof entry === 'string')) {
+      for (const [, label] of value.matchAll(/\[([^\]]+)\]\(\s*\)/g)) {
+        if (nativeIds.has(label)) references[label.toLowerCase()] = `nist-ai-rmf:${label}`;
+        if (record.id === 'GOVERN 2.2' && label === '3.5' && value.includes('[MAP 3.4]()') && nativeIds.has('MAP 3.5')) {
+          references['3.5'] = 'nist-ai-rmf:MAP 3.5';
+        }
+      }
+    }
+    if (Object.keys(references).length) record.metadata.publisher_control_references = references;
+  }
   return { schema_version: '1.0', source_key: AI_RMF_SOURCE, records };
 }
 
@@ -65,11 +83,29 @@ function collectProse(parts = []) {
   ]).filter(Boolean);
 }
 
-function walkSsdf(nodes, family, snapshotDate, records) {
+function ssdfReference(resource, link) {
+  const original = resource.rlinks?.[0]?.href || null;
+  const reviewed = {
+    'http://www.safecode.org/publication/SAFECode_Agile_Dev_Security0712.pdf': 'https://safecode.org/publication/SAFECode_Agile_Dev_Security0712.pdf',
+    'http://www.safecode.org/publication/SAFECode_Software_Integrity_Controls0610.pdf': 'https://safecode.org/publication/SAFECode_Software_Integrity_Controls0610.pdf',
+    'https://www.owasp.org/index.php/OWASP_SAMM_Project': 'https://owaspsamm.org/v1-5/',
+    'https://github.com/cncf/tag-security/tree/main/supply-chain-security/supply-chain-security-paper': 'https://raw.githubusercontent.com/cncf/tag-security/main/community/working-groups/supply-chain-security/supply-chain-security-paper/CNCF_SSCP_v1.pdf',
+  };
+  const unavailable = original === 'https://www.bsimm.com/content/dam/bsimm/reports/bsimm12-foundations.pdf';
+  const url = unavailable ? null : reviewed[original] || original;
+  return {
+    text: `${resource.citation?.text || resource.title} Cited locations: ${link.text || resource.title}.${unavailable ? ' Access to this cited edition is unconfirmed.' : ''}`,
+    links: /^https?:\/\//.test(url || '') ? [{ title: resource.title, url }] : [],
+    resource_id: resource.uuid, publisher_url: original, cited_elements: link.text || null,
+    citation: resource.citation?.text || resource.title,
+  };
+}
+
+function walkSsdf(nodes, family, snapshotDate, records, resources, practice = null) {
   for (const node of nodes || []) {
     const nextFamily = node.controls?.length && !family ? cleanText(node.title) : family;
     if (node.controls?.length) {
-      walkSsdf(node.controls, nextFamily, snapshotDate, records);
+      walkSsdf(node.controls, nextFamily, snapshotDate, records, resources, node.class === 'practice' ? node : practice);
       continue;
     }
     if (!node.id) continue;
@@ -80,7 +116,19 @@ function walkSsdf(nodes, family, snapshotDate, records) {
       framework: 'ssdf',
       title: cleanText(node.title) || id,
       family: nextFamily || 'SSDF',
-      description: cleanText(collectProse(node.parts || [])) || cleanText(node.title),
+      description: cleanText(collectProse((node.parts || []).filter((part) => part.name === 'statement'))) || cleanText(node.title),
+      metadata: {
+        implementation_examples: (node.parts || []).filter((part) => part.name === 'example').map((part) => [part.title, part.prose].filter(Boolean).join(' ')),
+        informative_references: (node.links || []).filter((link) => link.rel === 'external_reference').map((link) => {
+          const resource = resources.get(link.href.replace(/^#/, ''));
+          if (!resource) throw new Error(`Unresolved SSDF citation: ${node.id}`);
+          return ssdfReference(resource, link);
+        }),
+        ...(practice ? { document_sections: [{ id: practice.id, title: 'Practice context', structured_content: [
+          { type: 'paragraph', text: `${practice.id}: ${practice.title}` },
+          ...collectProse((practice.parts || []).filter((part) => part.name === 'statement')).map((text) => ({ type: 'paragraph', text })),
+        ] }] } : {}),
+      },
       source: source(SSDF_SOURCE, snapshotDate, `NIST_SP800-218_ver1_catalog.json#${node.id}`),
     });
   }
@@ -88,7 +136,8 @@ function walkSsdf(nodes, family, snapshotDate, records) {
 
 export function parseSsdfCatalog(catalogJson, snapshotDate) {
   const records = [];
-  walkSsdf(catalogJson.catalog?.groups, null, snapshotDate, records);
+  const resources = new Map((catalogJson.catalog?.['back-matter']?.resources || []).map((resource) => [resource.uuid, resource]));
+  walkSsdf(catalogJson.catalog?.groups, null, snapshotDate, records, resources);
   return { schema_version: '1.0', source_key: SSDF_SOURCE, records };
 }
 
@@ -104,17 +153,66 @@ function publicCatalog(sourceKey, snapshotDate, definitions) {
   };
 }
 
+export function buildCisaCpgCatalog() {
+  const reviewed = JSON.parse(readFileSync(new URL('../../data/curated/cisa-cpg-goals.json', import.meta.url), 'utf8'));
+  if (!reviewed.goals.length || new Set(reviewed.goals.map((goal) => goal.id)).size !== reviewed.goals.length) throw new Error('Invalid CISA goal identities');
+  const catalog = publicCatalog('cisa-cpg', reviewed.source.retrieved_at, reviewed.goals.map((goal) => {
+    if (goal.sections.length !== 7 || goal.sections.some((section) => !section.heading || !section.items.length)) throw new Error(`Incomplete CISA goal: ${goal.id}`);
+    return {
+      id: goal.id, type: 'requirement', framework: 'cisa-cpg', title: goal.title, family: goal.family,
+      description: goal.sections[0].items.join('\n\n'), locator: `${reviewed.source.url}#${goal.anchor}`,
+      metadata: { publisher_context: 'CISA’s CPGs are voluntary and not comprehensive.', document_sections: [
+        ...goal.sections.slice(1).map((section, index) => ({ id: `field-${index + 1}`, title: section.heading,
+          structured_content: [{ type: 'unordered_list', items: section.items }] })),
+        { id: 'cpg-scope', title: 'About these goals', structured_content: [
+          ...reviewed.scope.map((text) => ({ type: 'paragraph', text })),
+          { type: 'paragraph', text: `[CISA goal ${goal.id}](${reviewed.source.url}#${goal.anchor})` },
+        ] },
+      ] },
+    };
+  }));
+  catalog.publisher_inventory = { source_url: reviewed.source.url, source_sha256: reviewed.source.sha256,
+    source_byte_length: reviewed.source.byte_length, publisher_version: reviewed.source.version,
+    raw_count: reviewed.goals.length, eligible_count: reviewed.goals.length, imported_count: catalog.records.length,
+    raw_identity_sha256: `sha256:${createHash('sha256').update(JSON.stringify(reviewed.goals.map((goal) => goal.id).sort())).digest('hex')}`,
+    imported_identity_sha256: `sha256:${createHash('sha256').update(JSON.stringify(catalog.records.map((goal) => goal.id).sort())).digest('hex')}`,
+    excluded: [], evidence_scope: 'reviewed_official_html_goals' };
+  return catalog;
+}
+
 export function buildFedrampPublicCatalog(snapshotDate, baselineMembership = null) {
-  return publicCatalog(FEDRAMP_SOURCE, snapshotDate, [
+  const reviewed = JSON.parse(readFileSync(new URL('../../data/curated/fedramp-legacy-tailoring.json', import.meta.url), 'utf8'));
+  const details = baselineMembership?.details || reviewed.details;
+  const membership = baselineMembership?.membership || baselineMembership || Object.fromEntries(['LOW', 'MODERATE', 'HIGH', 'LI-SAAS'].map((id) => [id, details[id].map((row) => row.control_id)]));
+  const catalog = publicCatalog(FEDRAMP_SOURCE, snapshotDate, [
     { id: 'LI-SAAS', type: 'fedramp-baseline', framework: 'fedramp', title: 'LI-SaaS Baseline', family: 'Rev. 5 Baselines', description: 'FedRAMP Tailored baseline for low-impact software-as-a-service offerings.', status: 'historical', locator: 'rev5/documents-templates/#LI-SaaS', metadata: { controls: baselineMembership?.['LI-SAAS'] || [] } },
     { id: 'LOW', type: 'fedramp-baseline', framework: 'fedramp', title: 'Low Baseline', family: 'Rev. 5 Baselines', description: 'FedRAMP Rev. 5 Low security control baseline.', status: 'historical', locator: 'rev5/documents-templates/#Low', metadata: { controls: baselineMembership?.['LOW'] || [] } },
     { id: 'MODERATE', type: 'fedramp-baseline', framework: 'fedramp', title: 'Moderate Baseline', family: 'Rev. 5 Baselines', description: 'FedRAMP Rev. 5 Moderate security control baseline.', status: 'historical', locator: 'rev5/documents-templates/#Moderate', metadata: { controls: baselineMembership?.['MODERATE'] || [] } },
     { id: 'HIGH', type: 'fedramp-baseline', framework: 'fedramp', title: 'High Baseline', family: 'Rev. 5 Baselines', description: 'FedRAMP Rev. 5 High security control baseline.', status: 'historical', locator: 'rev5/documents-templates/#High', metadata: { controls: baselineMembership?.['HIGH'] || [] } },
   ]);
+  for (const record of catalog.records) {
+    record.metadata.controls = membership[record.id] || [];
+    const selected = new Set(record.metadata.controls);
+    const rows = details[record.id].filter((row) => selected.has(row.control_id));
+    const sections = [];
+    if (record.id === 'LI-SAAS') {
+      sections.push({ id: 'tailoring-key', title: 'Publisher tailoring key', structured_content: [{ type: 'unordered_list', items: details.key.map((row) => `${row.symbol}: ${row.meaning}`) }] });
+      sections.push({ id: 'tailoring-actions', title: 'LI-SaaS tailoring actions', structured_content: [{ type: 'unordered_list', items: rows.map((row) => `${row.control_id}: ${row.action}${row.comments ? `\n${row.comments}` : ''}`) }] });
+    } else for (const [field, title] of [['parameters', 'FedRAMP-defined assignments and selections'], ['additional_requirements', 'Additional requirements and guidance'], ['parameter_marker', 'Publisher parameter markers'], ['monitoring_periodicity', 'Continuous monitoring periodicity']]) {
+      sections.push({ id: field, title, structured_content: [{ type: 'unordered_list', items: rows.filter((row) => row[field]).map((row) => `${row.control_id}: ${row[field]}`) }] });
+    }
+    record.metadata.document_sections = [
+      { id: 'legacy-notice', title: 'Legacy workbook', structured_content: [{ type: 'paragraph', text: reviewed.legacy_notice }] },
+      ...sections,
+      { id: 'workbook', title: 'Publisher workbook', structured_content: [{ type: 'paragraph', text: `[Open the legacy FedRAMP workbook (XLSX)](${reviewed.source.url})` }] },
+    ];
+  }
+  catalog.publisher_evidence = reviewed.source;
+  return catalog;
 }
 
 export function buildFips199Catalog(snapshotDate) {
-  return publicCatalog(FIPS_199_SOURCE, snapshotDate, [
+  const catalog = publicCatalog(FIPS_199_SOURCE, snapshotDate, [
     {
       id: 'FIPS-199-LOW',
       type: 'fips-199-impact-category',
@@ -158,6 +256,26 @@ export function buildFips199Catalog(snapshotDate) {
       },
     },
   ]);
+  const reviewed = JSON.parse(readFileSync(new URL('../../data/curated/fips-199-impact.json', import.meta.url), 'utf8'));
+  for (const record of catalog.records) {
+    const level = record.id.replace('FIPS-199-', '');
+    const paragraph = (text) => ({ type: 'paragraph', text });
+    record.metadata.document_sections = [
+      ...Object.entries(reviewed.cells).map(([objective, cell]) => ({ id: objective.toLowerCase(), title: objective,
+        structured_content: [paragraph(cell.definition), paragraph(cell[level])] })),
+      { id: 'information-type', title: 'Information type categorization', structured_content: [paragraph(reviewed.information_type.format), paragraph(reviewed.information_type.footnote_4)] },
+      { id: 'system', title: 'System categorization', structured_content: [reviewed.system.aggregation, reviewed.system.format, reviewed.system.minimum, reviewed.system.footnote_5].map(paragraph) },
+      { id: 'example-4', title: 'NIST example 4', structured_content: [paragraph(reviewed.system.example_4)] },
+      { id: 'example-5', title: 'NIST example 5: management adjustment', structured_content: [paragraph(reviewed.system.example_5)] },
+      { id: 'source', title: 'Publication', structured_content: [paragraph(`[FIPS 199, Table 1, printed page ${reviewed.table_1_printed_page}](${reviewed.publication_url}#page=${reviewed.table_1_pdf_page})`)] },
+    ];
+    record.metadata.relationships = record.metadata.relationships.map((relationship) => ({ ...relationship,
+      publication_status: 'editorial', provenance_class: 'control_atlas_derived', confidence: 'derived',
+      rationale: 'Control Atlas navigation to the baseline for review and tailoring; no baseline is selected automatically.',
+    }));
+  }
+  catalog.publisher_evidence = { url: reviewed.publication_url, sha256: `sha256:${reviewed.sha256}`, byte_length: reviewed.bytes };
+  return catalog;
 }
 
 export function buildFips200Catalog(snapshotDate) {
@@ -204,7 +322,8 @@ export function buildNist80053BBaselineCatalog(snapshotDate, profiles) {
 }
 
 export function buildRmfCatalog(snapshotDate) {
-  return publicCatalog(NIST_800_37_SOURCE, snapshotDate, [
+  const reviewed = JSON.parse(readFileSync(new URL('../../data/curated/rmf-tasks.json', import.meta.url), 'utf8'));
+  const catalog = publicCatalog(NIST_800_37_SOURCE, snapshotDate, [
     {
       id: 'RMF-PREPARE',
       type: '800-37-step',
@@ -311,6 +430,51 @@ export function buildRmfCatalog(snapshotDate) {
       },
     },
   ]);
+  const stepIds = { P: 'PREPARE', C: 'CATEGORIZE', S: 'SELECT', I: 'IMPLEMENT', A: 'ASSESS', R: 'AUTHORIZE', M: 'MONITOR' };
+  for (const step of catalog.records) {
+    step.metadata.relationships = step.metadata.relationships.map((relationship) => ({ ...relationship,
+      publication_status: 'editorial', provenance_class: 'control_atlas_derived', confidence: 'derived',
+      rationale: 'Control Atlas navigation to related guidance.',
+    }));
+  }
+  if (reviewed.tasks.length !== 47 || new Set(reviewed.tasks.map((task) => task.id)).size !== 47) {
+    throw new Error('SP 800-37 Rev. 2 must retain all 47 chapter 3 tasks');
+  }
+  for (const task of reviewed.tasks) {
+    const parent = catalog.records.find((record) => record.id === `RMF-${stepIds[task.id[0]]}`);
+    if (!parent || !task.task || !task.inputs || !task.outputs || !task.primary || !task.outcomes.length) {
+      throw new Error(`Incomplete SP 800-37 task: ${task.id}`);
+    }
+    const taskLocator = `${reviewed.publication.url}#page=${task.page}`;
+    const sections = [
+      ...(task.optional ? [{ id: 'optional', title: 'Optional task', structured_content: [{ type: 'paragraph', text: 'NIST identifies this task as optional.' }] }] : []),
+      { id: 'outcomes', title: 'Outcomes', structured_content: [{ type: 'unordered_list', items: task.outcomes }] },
+      ...[['inputs', 'Expected inputs'], ['outputs', 'Expected outputs'], ['primary', 'Primary responsibility']]
+        .map(([field, title]) => ({ id: field, title, structured_content: [{ type: 'paragraph', text: task[field] }] })),
+      { id: 'source', title: 'Publication', structured_content: [{ type: 'paragraph', text: `[SP 800-37 Rev. 2, printed page ${task.printed_page}](${taskLocator})` }] },
+    ];
+    catalog.records.push({
+      id: task.id, type: 'rmf_task', framework: '800-37', title: task.heading,
+      family: parent.title, description: task.task,
+      metadata: { rmf_step_id: parent.id, document_sections: sections, source_pages: [task.page, task.end] },
+      source: source(NIST_800_37_SOURCE, snapshotDate, taskLocator),
+    });
+    parent.metadata.document_sections ||= [{ id: 'tasks', title: 'Tasks', structured_content: [{ type: 'ordered_list', items: [] }] }];
+    parent.metadata.document_sections[0].structured_content[0].items.push(`[${task.id}: ${task.heading}](#${task.id})`);
+    parent.metadata.relationships.push({ target_catalog: 'nist-800-37', target_id: task.id,
+      relationship_type: 'describes', source_locator: taskLocator,
+      rationale: `SP 800-37 Rev. 2 places task ${task.id} in the ${parent.title} step.` });
+  }
+  catalog.publisher_evidence = reviewed.publication;
+  // The single publication owns every task. Keep dates and page locators on
+  // each record and inherit its identity from the catalog's canonical owner.
+  for (const record of catalog.records) {
+    if (record.source.key !== catalog.source_key) throw new Error('Conflicting RMF publication identity');
+    const recordSource = { ...record.source };
+    delete recordSource.key;
+    record.source = recordSource;
+  }
+  return catalog;
 }
 
 export function buildCmmcPublicCatalog(snapshotDate) {
@@ -435,19 +599,37 @@ export function buildCuiPolicyCatalog(snapshotDate, registryManifestPath) {
 }
 
 export function buildDodRaiPublicCatalog(snapshotDate) {
-  return publicCatalog(DOD_RAI_SOURCE, snapshotDate, [
-    { id: 'PRINCIPLE-MODULAR', type: 'rai-toolkit-principle', framework: 'dod-rai', title: 'Modular and Tailorable', family: 'Toolkit Focus Principles', description: 'Apply the toolkit in a modular and tailorable way.', locator: 'executive-summary#modular-and-tailorable' },
-    { id: 'PRINCIPLE-RASCI', type: 'rai-toolkit-principle', framework: 'dod-rai', title: 'Aligned to RASCI Matrix', family: 'Toolkit Focus Principles', description: 'Align responsible AI activities with accountable roles.', locator: 'executive-summary#rasci-matrix' },
-    { id: 'PRINCIPLE-HOLISTIC', type: 'rai-toolkit-principle', framework: 'dod-rai', title: 'Holistic', family: 'Toolkit Focus Principles', description: 'Assess responsible AI holistically across the lifecycle.', locator: 'executive-summary#holistic' },
-    { id: 'PRINCIPLE-ETHICS', type: 'rai-toolkit-principle', framework: 'dod-rai', title: 'DoW AI Ethical Principles', family: 'Toolkit Focus Principles', description: 'Operationalize Department of War AI Ethical Principles.', locator: 'executive-summary#ethical-principles' },
-    { id: 'PRINCIPLE-TOOLS', type: 'rai-toolkit-principle', framework: 'dod-rai', title: 'Tools List', family: 'Toolkit Focus Principles', description: 'Use a maintained list of supporting responsible AI tools.', locator: 'executive-summary#tools-list' },
-    { id: 'SHIELD-SET', type: 'rai-shield-activity', framework: 'dod-rai', title: 'Set Foundations', family: 'SHIELD Activities', description: 'Set foundations for responsible AI.', locator: 'executive-summary#shield-set' },
-    { id: 'SHIELD-HONE', type: 'rai-shield-activity', framework: 'dod-rai', title: 'Hone Operationalizations', family: 'SHIELD Activities', description: 'Hone responsible AI operationalizations.', locator: 'executive-summary#shield-hone' },
-    { id: 'SHIELD-IMPROVE', type: 'rai-shield-activity', framework: 'dod-rai', title: 'Improve and Innovate', family: 'SHIELD Activities', description: 'Improve and innovate responsible AI practices.', locator: 'executive-summary#shield-improve' },
-    { id: 'SHIELD-EVALUATE', type: 'rai-shield-activity', framework: 'dod-rai', title: 'Evaluate Status', family: 'SHIELD Activities', description: 'Evaluate responsible AI status.', locator: 'executive-summary#shield-evaluate' },
-    { id: 'SHIELD-LOG', type: 'rai-shield-activity', framework: 'dod-rai', title: 'Log for Traceability', family: 'SHIELD Activities', description: 'Log responsible AI decisions and evidence for traceability.', locator: 'executive-summary#shield-log' },
-    { id: 'SHIELD-DETECT', type: 'rai-shield-activity', framework: 'dod-rai', title: 'Detect via Continuous Monitoring', family: 'SHIELD Activities', description: 'Detect responsible AI concerns through continuous monitoring.', locator: 'executive-summary#shield-detect' },
+  const reviewed = JSON.parse(readFileSync(new URL('../../data/curated/dod-rai-guidance.json', import.meta.url), 'utf8'));
+  const citation = { id: 'source', title: 'Toolkit', structured_content: [{ type: 'paragraph', text: `[Open AI Assurance Toolkit](${reviewed.source.url})` }] };
+  const sequence = { id: 'shield', title: 'SHIELD sequence', structured_content: [{ type: 'ordered_list', items: reviewed.shield.map((step) => `[${step.title}](#${step.id})`) }] };
+  const references = Object.fromEntries(reviewed.shield.map((step) => [step.id.toLowerCase(), `dod-rai:${step.id}`]));
+  const catalog = publicCatalog(DOD_RAI_SOURCE, snapshotDate, [
+    ...reviewed.principles.map((principle) => ({
+      id: principle.id, type: 'rai-toolkit-principle', framework: 'dod-rai', title: principle.title,
+      family: 'Toolkit Focus Principles', description: principle.description,
+      locator: `executive-summary:principle:${principle.title}`,
+      metadata: { document_sections: [
+        ...(principle.id === 'PRINCIPLE-TOOLS' ? [{ id: 'activity-examples', title: 'Examples from public AIA activities', structured_content: [
+          { type: 'unordered_list', items: reviewed.activity_examples.map((entry) => `${entry.activity}: ${entry.tool}`) },
+          { type: 'paragraph', text: `[Browse the public activities and tools list](${reviewed.activity_evidence.url})` },
+        ] }] : []), citation,
+      ] },
+    })),
+    ...reviewed.shield.map((step) => ({
+      id: step.id, type: 'rai-shield-activity', framework: 'dod-rai', title: step.title,
+      family: 'SHIELD Activities', description: reviewed.concern_context,
+      locator: `executive-summary:SHIELD:${step.title}`,
+      metadata: { publisher_control_references: references, document_sections: [
+        { id: 'atlas-example', title: 'Control Atlas example', structured_content: [
+          { type: 'paragraph', text: step.atlas_example.text },
+        ] }, sequence,
+        { id: 'tools', title: 'Activities and tools', structured_content: [{ type: 'paragraph', text: `[Browse the public activities and tools list](${reviewed.activity_evidence.url})` }] }, citation,
+      ] },
+    })),
   ]);
+  for (const record of catalog.records) record.source.artifact_id = reviewed.source.artifact_id;
+  catalog.publisher_evidence = { ...reviewed.source, activity_examples: reviewed.activity_evidence };
+  return catalog;
 }
 
 function capabilityRecordId(rawId) {
@@ -988,7 +1170,6 @@ export function buildNistMobileThreatCatalog(snapshotDate, curatedRoot) {
     // description for entries without ThreatOrigin; suppress it at the
     // presentation boundary so it cannot be mistaken for a publisher excerpt.
     description: entry.type === 'mobile_threat' ? '' : entry.description,
-    locator: entry.locator || 'https://pages.nist.gov/mobile-threat-catalogue/',
     source: source(NIST_MOBILE_THREAT_SOURCE, snapshotDate, entry.locator || 'https://pages.nist.gov/mobile-threat-catalogue/'),
     metadata: {
       parent_id: entry.parent_id,
@@ -1000,4 +1181,26 @@ export function buildNistMobileThreatCatalog(snapshotDate, curatedRoot) {
     },
   }));
   return { schema_version: '1.0', source_key: NIST_MOBILE_THREAT_SOURCE, records };
+}
+
+/** Project retained native evidence without rewriting the captured catalog. */
+export function projectNativeCatalogRecord(record, catalogId) {
+  if (catalogId === 'dod-zt' && record.type === 'zt_activity') {
+    const suffix = [record.metadata?.outcomes, record.metadata?.end_state].filter(Boolean).join('\n\n');
+    const description = suffix && record.description?.endsWith(`\n\n${suffix}`)
+      ? record.description.slice(0, -(suffix.length + 2)) : record.description;
+    return { ...record, description };
+  }
+  if (catalogId === 'nist-mobile-threats') {
+    const metadata = { ...record.metadata };
+    const fragment = metadata.source_fragments?.find(entry => entry.field === 'ExploitExample');
+    if (fragment) {
+      if (fragment.checksum !== `sha256:${createHash('sha256').update(fragment.text).digest('hex')}`) throw new Error(`Invalid Mobile source fragment: ${record.id}`);
+      const raw = JSON.parse(fragment.text);
+      metadata.exploit_examples = (Array.isArray(raw) ? raw : [raw]).map(mobilePublishedExample).filter(Boolean);
+    }
+    metadata.bibliography = mobileBibliographicReferences(metadata);
+    return { ...record, metadata };
+  }
+  return record;
 }

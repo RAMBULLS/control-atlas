@@ -6,6 +6,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { writeJsonAtomically } from "./lib/write-json-atomically.mjs";
 import { verifiedDodRelocationUrl } from "./lib/source-url-policy.mjs";
 import { admittedOscalArtifactInputs } from './lib/catalog-refresh-profiles.mjs';
+import csfTransition from '../data/curated/reference-catalogs/csf-transition.json' with { type: 'json' };
 import {
   artifactProfileId,
   publicationProfileId,
@@ -288,6 +289,12 @@ function migrateSourceRegistry() {
 }
 
 export function migrateSourceRegistryDocument(registry, fedramp2026, mitreCatalogs, requirementCatalogs = new Map(), oscalInputs = new Map()) {
+  const transitionArtifact = registry.artifacts?.find((row) => row.id === csfTransition.source.artifact_id);
+  if (transitionArtifact?.artifact_url === csfTransition.source.url && transitionArtifact.sha256 === csfTransition.source.sha256 && transitionArtifact.byte_length === csfTransition.source.byte_length) {
+    transitionArtifact.record_count = csfTransition.rows.length;
+    transitionArtifact.relationship_count = csfTransition.rows.filter((row) => row.previous_id).length;
+    for (const row of [...(registry.publications || []), ...(registry.sources || [])]) if (row.id === csfTransition.source.id) row.relationship_count = transitionArtifact.relationship_count;
+  }
   const acceptedInputs = [...new Map([['fedramp-2026-rules', fedramp2026], ...requirementCatalogs])].flatMap(([sourceId, catalog]) => {
     const inventory = catalog.publisher_inventory;
     const artifact = registry.artifacts?.find((entry) => entry.publication_source_id === sourceId && entry.source_role === 'primary_data');
@@ -470,6 +477,35 @@ export function migrateSourceRegistryDocument(registry, fedramp2026, mitreCatalo
     publication.artifact_url = artifact.artifact_url;
     publication.catalog_browse_url = artifact.artifact_url;
   }
+  // Final OLIR workbooks can retain "draft" in the publisher filename. Bind
+  // these two publication identities to the admitted artifact, not its spelling.
+  for (const id of ["nist-olir-csf2-to-sp800-171", "nist-olir-csf2-to-sp800-53"]) {
+    const matches = (registry.artifacts || []).filter(artifact =>
+      artifact.id === `artifact-${id}` && artifact.publication_source_id === id &&
+      artifact.lifecycle_status === "active" && artifact.metadata?.release_status === "final" &&
+      artifact.version && /^sha256:[a-f0-9]{64}$/.test(artifact.sha256 || "") &&
+      Number.isSafeInteger(artifact.byte_length) && artifact.byte_length > 0 &&
+      /^https:\/\/csrc\.nist\.gov\//i.test(artifact.artifact_url || ""));
+    if (matches.length !== 1) continue;
+    const artifact = matches[0];
+    for (const entry of [...(registry.sources || []), ...(registry.publications || [])]) {
+      if (entry.id !== id) continue;
+      if (!entry.metadata?.retained_pre_final_identity &&
+          (entry.lifecycle_status !== "active" || entry.artifact_url !== artifact.artifact_url)) {
+        entry.metadata = { ...(entry.metadata || {}), retained_pre_final_identity: {
+          artifact_url: entry.artifact_url, version: entry.version,
+          lifecycle_status: entry.lifecycle_status, retrieved_at: entry.retrieved_at,
+          ...(entry.checksum ? { checksum: entry.checksum } : {}),
+        } };
+      }
+      entry.artifact_url = artifact.artifact_url;
+      if ("catalog_browse_url" in entry) entry.catalog_browse_url = artifact.artifact_url;
+      if ("checksum" in entry) entry.checksum = artifact.sha256;
+      entry.version = artifact.version;
+      entry.retrieved_at = artifact.retrieved_at;
+      entry.lifecycle_status = "active";
+    }
+  }
   const overlayArtifact = (registry.artifacts || []).find(artifact =>
     artifact.id === "artifact-dod-zt-overlays-2024" &&
     artifact.publication_source_id === "dod-zt-overlays-2024" &&
@@ -507,6 +543,21 @@ export function migrateSourceRegistryDocument(registry, fedramp2026, mitreCatalo
     source.entity_kind = "artifact";
     source.profile_id = artifactProfileId(source.artifact_type || "other");
     source.origin = source.provenance_class === "control_atlas_derived" ? "atlas_editorial" : "publisher_normalized";
+  }
+  const toolkit = (registry.artifacts || []).filter((artifact) =>
+    artifact.id === "artifact-dod-rai-toolkit" && artifact.publication_source_id === "dod-rai-toolkit" &&
+    artifact.source_role === "reference_only" && artifact.lifecycle_status === "active" &&
+    artifact.artifact_url === "https://rai.acqbot.com/executive-summary" &&
+    /^sha256:[a-f0-9]{64}$/.test(artifact.sha256 || "") &&
+    Number.isSafeInteger(artifact.byte_length) && artifact.byte_length > 0);
+  for (const entry of [...(registry.publications || []), ...(registry.sources || [])]) {
+    if (entry.id !== "dod-rai-toolkit") continue;
+    entry.metadata = { ...(entry.metadata || {}) };
+    delete entry.metadata.readable_reference;
+    if (toolkit.length === 1) entry.metadata.readable_reference = {
+      artifact_id: toolkit[0].id, url: toolkit[0].artifact_url, source_role: toolkit[0].source_role,
+      sha256: toolkit[0].sha256, byte_length: toolkit[0].byte_length,
+    };
   }
   for (const bundle of registry.catalog_source_bundles || []) {
     bundle.entity_kind = "assertion";
@@ -604,6 +655,10 @@ function removeCopiedDescriptions() {
 function upgradeProfileRegistry() {
   const registry = JSON.parse(readFileSync(profilePath, "utf8"));
   registry.schema_version = "2.0";
+  if (!registry.profiles.some((profile) => profile.profile_id === 'record.rmf_task')) {
+    const index = registry.profiles.findIndex((profile) => profile.profile_id === 'record.rmf_step');
+    registry.profiles.splice(index + 1, 0, { profile_id: 'record.rmf_task', entity_kind: 'content_record', native_type: 'rmf_task', status: 'active', parent_profile_id: 'record.base' });
+  }
   const predicates = [...new Set((registry.profiles || [])
     .filter((profile) => profile.entity_kind === "assertion" && profile.native_type !== "assertion")
     .map((profile) => profile.native_type))]
@@ -767,9 +822,9 @@ function upgradeAdapterRegistry() {
     {
       adapter_id: "atlas-reviewed-publication-projection",
       adapter_version: "2.0.0",
-      catalog_ids: ["cmmc-2", "cui-policy", "dod-rai", "fips-199", "fips-200", "nist-800-37"],
+      catalog_ids: ["cisa-cpg", "cmmc-2", "cui-policy", "dod-rai", "fips-199", "fips-200", "nist-800-37"],
       accepted_source_types: ["html", "pdf", "publication"],
-      produced_profile_ids: ["record.baseline", "record.category", "record.impact_category", "record.policy", "record.requirement", "record.rmf_step"],
+      produced_profile_ids: ["record.baseline", "record.category", "record.impact_category", "record.policy", "record.requirement", "record.rmf_step", "record.rmf_task"],
       field_transformations: ["project reviewed source fragments into concise Atlas records labeled publisher-derived"],
       relationship_rules: ["only explicit publisher relationships are published mappings; Atlas organization remains navigation"],
       fixture_set: "tests/data-trust-contracts.test.mjs",

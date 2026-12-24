@@ -42,6 +42,7 @@ const frameworkOutputs = {
 };
 
 const publicCatalogIds = [
+  'cisa-cpg',
   'cmmc-practices', 'fips-199', 'fips-200',
   '800-53b-baselines', 'tasks-800-37', 'dod-rai',
 ];

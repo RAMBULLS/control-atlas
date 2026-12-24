@@ -1315,6 +1315,19 @@
         "sha256": "sha256:eab499c2ae0a2857f39e99c08d5ed32da61a428f22a3d7b43b09663c758eeffd",
         "byte_length": 47468
       }
+    },
+    {
+      "id": "artifact-cisa-cpg",
+      "status": "OK",
+      "http": null,
+      "url": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0",
+      "sha256": "sha256:866da5288f68673d6c281c55bb223207bdb646c6388efe22aa616e44f75fade3",
+      "byte_length": 98914,
+      "record_count": 34,
+      "retrieved_at": "2026-12-23T20:32:37+00:00",
+      "publisher_bytes_retrieved": false,
+      "acquisition_kind": "reviewed_public_capture",
+      "attestation": "Exact retained official CISA page capture parsed and reviewed. HTTP status was not recorded for these bytes; no new publisher check or release date is inferred."
     }
   ]
 }

@@ -183,6 +183,29 @@ test('live fragment verification preserves old extraction on403 or changed bytes
 });
 
 
+test('complete admitted CFR parts count their own sections and appendices rather than derived Atlas records', async (t) => {
+  const accepted = JSON.parse(readFileSync('data/source-registry.json', 'utf8'));
+  for (const [id, part, expected] of [['artifact-dod-cmmc-rule', '170', 25], ['artifact-isoo-cui-regulation', '2002', 26]]) {
+    const { root, put, get } = setup(t);
+    const current = accepted.artifacts.find((artifact) => artifact.id === id);
+    const bytes = readFileSync(`tests/fixtures/ecfr/title-32-part-${part}-2026-08-01.xml`);
+    assert.equal(checksum(bytes), current.sha256);
+    assert.equal(bytes.length, current.byte_length);
+    put('data/source-registry.json', { artifacts: [current], catalog_source_bundles: [] });
+    await hydrateArtifacts({ root, only: id, resolutions: [{ id, url: current.artifact_url, format: 'xml', parser: 'ecfr-xml', parser_version: '1.0.0' }],
+      fetchImpl: async (url) => {
+        if (url !== current.artifact_url) throw new Error('Metadata unavailable');
+        return { status: 200, buf: bytes };
+      } });
+    const actual = JSON.parse(get('data/source-registry.json')).artifacts[0];
+    assert.equal(actual.record_count, expected);
+    assert.equal(actual.retrieved_at, current.retrieved_at);
+    assert.equal(actual.sha256, current.sha256);
+    assert.equal(actual.byte_length, current.byte_length);
+    assert.ok(actual.metadata.record_count_basis.includes('Sections and appendices'));
+  }
+});
+
 test('eCFR metadata failure retains verified pinned bytes without claiming currentness', async t=>{
   const {root,put,get}=setup(t);
   const id='artifact-dod-cmmc-rule',url='https://www.ecfr.gov/api/versioner/v1/full/2026-08-01/title-32.xml?part=170';
@@ -287,6 +310,20 @@ test('native Zero Trust registry sync preserves all seven reviewed locators on r
     assert.equal(first.publications.find(row => row.id === artifact.publication_source_id).artifact_url, next.artifact_url);
   }
   assert.deepEqual(first.freshness, before.freshness);
+  const overlay = first.artifacts.find((artifact) => artifact.id === 'artifact-dod-zt-overlays-2024');
+  assert.equal(overlay.lifecycle_status, 'historical');
+  assert.equal(overlay.metadata.source_recovery.status, 'archive_content_verified');
+  assert.notEqual(overlay.artifact_url, overlay.metadata.source_recovery.archival_corroboration.url);
+  const beforeChangedInput = f.get('data/source-registry.json');
+  const manifest = JSON.parse(f.get('data/curated/dod-zt/source-manifest.json'));
+  const changed = manifest.documents.find((entry) => entry.source_key === 'dod-zt-capabilities');
+  const sameLocator = changed.source_url;
+  changed.checksum = checksum(Buffer.from('Different publisher bytes at the same location'));
+  changed.byte_length += 1;
+  f.put('data/curated/dod-zt/source-manifest.json', manifest);
+  assert.equal(changed.source_url, sameLocator);
+  assert.throws(() => execFileSync(process.execPath, [script], { cwd: f.root, timeout: 15000, stdio: 'pipe' }), /Reviewed DoD source relocation no longer matches/);
+  assert.equal(f.get('data/source-registry.json'), beforeChangedInput);
 });
 
 

@@ -1,4 +1,4 @@
-import registry from "../../data/generated/taxonomy-registry.json" with { type: "json" };
+import registry from './taxonomy-registry.mjs';
 
 const RECORD_SOURCE_BASIS = {
   domain: ["family", "metadata.related_categories[]"],
@@ -38,7 +38,7 @@ function sourceBasisForDimension(dimension) {
  * Control Atlas taxonomy contract v2.
  *
  * Term definitions are governed in data/curated/taxonomy-terms.json and
- * resolved through data/generated/taxonomy-registry.json. Behavioral rules
+ * assembled by taxonomy-registry.mjs; the generated JSON is transport. Behavioral rules
  * (source_basis, filter semantics, applicability resolution) remain here.
  */
 export const TAXONOMY_CONTRACT = {

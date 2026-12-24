@@ -1,14 +1,47 @@
+import { projectNativeCatalogRecord } from '../tools/importers/framework-adapters.mjs';
+import mobileSource from '../data/curated/nist-structured-catalogs/mobile-threats.json' with { type: 'json' };
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { createHash } from 'node:crypto';
 import { assertPublisherVolume } from './helpers/publisher-volume.mjs';
 
-import { parseNistMobileThreatCatalogue } from '../tools/importers/nist-structured-catalog-adapter.mjs';
+import { parseNistMobileThreatCatalogue, mobileBibliographicReferences, mobilePublishedExample } from '../tools/importers/nist-structured-catalog-adapter.mjs';
+import bibliography from '../data/curated/nist-structured-catalogs/mobile-bibliography.json' with { type: 'json' };
 
 const manifest = JSON.parse(readFileSync('data/curated/nist-structured-catalogs/source-manifest.json', 'utf8'));
 const iot = JSON.parse(readFileSync('data/curated/nist-structured-catalogs/iot-requirements.json', 'utf8'));
-const mobile = JSON.parse(readFileSync('data/curated/nist-structured-catalogs/mobile-threats.json', 'utf8'));
+const mobile = mobileSource;
+
+test('Mobile Threat bibliography resolves every published marker and retains ambiguous numbers', () => {
+  const definitions = new Map();
+  for (const entry of bibliography.entries) definitions.set(entry.number, (definitions.get(entry.number) || 0) + 1);
+  assert.equal(bibliography.entries.length, 257);
+  assert.equal(definitions.size, 255);
+  assert.deepEqual([...definitions].filter(([, count]) => count > 1).map(([number]) => number), ['250', '251']);
+  const used = new Set();
+  let markers = 0;
+  for (const record of mobile.records) {
+    const numbers = [...JSON.stringify([record.threat_origin, record.exploit_examples, record.countermeasures]).matchAll(/\[\^?(\d+)\]/g)].map((match) => match[1]);
+    markers += numbers.length;
+    for (const number of numbers) used.add(number);
+    const references = mobileBibliographicReferences(record);
+    assert.equal(references.length, [...new Set(numbers)].reduce((sum, number) => sum + definitions.get(number), 0));
+    assert.ok(references.every((reference) => reference.links[0].url === bibliography.source.url));
+  }
+  assert.equal(markers, 388);
+  assert.equal(used.size, 230);
+  const app = mobile.records.find((record) => record.id === 'APP-7');
+  const raw = JSON.parse(app.source_fragments.find((fragment) => fragment.field === 'ExploitExample').text);
+  assert.deepEqual(app.exploit_examples, raw.map(mobilePublishedExample));
+  assert.ok(app.exploit_examples[0].includes('[^75]'));
+  assert.ok(!app.exploit_examples.some((example) => example.includes('[object Object]')));
+  for (const number of ['250', '251']) {
+    const references = mobileBibliographicReferences({ threat_origin: `[${number}]` });
+    assert.equal(references.length, 2);
+    assert.ok(references.every((reference) => reference.text.includes('more than one citation')));
+  }
+});
 
 test('NIST IoT workbooks reconcile every publisher row without synthetic records', () => {
   const reconciliation = manifest.reconciliation.iot;
@@ -134,4 +167,23 @@ test('every discovered NIST structured asset has an explicit ingestion dispositi
   assert.ok(triage.assets.every((asset) => statuses.includes(asset.status)));
   for (const status of statuses) assert.equal(triage.reconciliation[status] || 0, triage.assets.filter((asset) => asset.status === status).length);
   assert.ok(triage.assets.every((asset) => asset.reason && Object.hasOwn(asset, 'target')));
+});
+
+
+test('native Mobile projection preserves source fragments and resolves cached object examples without rewriting captured data', () => {
+  const records = JSON.parse(readFileSync('data/nist-mobile-threats.json', 'utf8')).records;
+  const original = structuredClone(records);
+  for (const record of records) {
+    const projected = projectNativeCatalogRecord(record, 'nist-mobile-threats');
+    assert.deepEqual(projected.metadata.source_fragments, record.metadata.source_fragments);
+    assert.deepEqual(projected.metadata.bibliography, mobileBibliographicReferences(projected.metadata));
+    assert.equal(projected.source.locator, record.source.locator);
+    assert.ok(!projected.metadata.exploit_examples.some(value => value.includes('[object Object]')));
+  }
+  assert.deepEqual(records, original);
+  const cached = structuredClone(records.find(record => record.id === 'APP-7'));
+  cached.metadata.exploit_examples = ['[object Object]'];
+  assert.deepEqual(projectNativeCatalogRecord(cached, 'nist-mobile-threats'), projectNativeCatalogRecord(records.find(record => record.id === 'APP-7'), 'nist-mobile-threats'));
+  cached.metadata.source_fragments.find(fragment => fragment.field === 'ExploitExample').text += ' ';
+  assert.throws(() => projectNativeCatalogRecord(cached, 'nist-mobile-threats'), /Invalid Mobile source fragment/);
 });

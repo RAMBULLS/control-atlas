@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { resolveCommitSha } from './wait-for-checks.mjs';
-import { requireValidationLocation } from './validation-location.mjs';
+import { requireValidationLocation, isHostedRunner, isHostedRunnerContainer } from './validation-location.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -38,6 +38,35 @@ export function incrementalOutputPaths(checkout, temporary) {
     }
   }
   return paths;
+}
+
+/** Existing generate:data canonical owners; source inputs remain immutable. */
+export const GENERATION_CANONICAL_OUTPUTS = [
+  'data/fedramp-2026-catalog.json', 'data/commons-resource-dataset.json',
+  'data/source-registry.json', 'data/artifact-hydration-manifest.json',
+  'data/nist-iot-cybersecurity.json', 'data/requirements-800-171.json',
+  'data/requirements-800-172.json', 'data/organizations.json',
+  'data/profiles/profile-registry.json', 'data/profiles/source-adapter-registry.json',
+  'data/profiles/source-truth-migration-manifest.json', 'data/source-coverage-manifest.json',
+];
+
+export function generationOutputPaths(checkout, temporary) {
+  return [...incrementalOutputPaths(checkout, temporary).filter(path => path !== join(checkout, 'dist')),
+    ...GENERATION_CANONICAL_OUTPUTS.map(path => join(checkout, path))];
+}
+
+export function sourceInputIdentity(checkout, outputs) {
+  const files = execFileSync('git', ['-c', 'core.fsmonitor=false', 'ls-files', '-z', '--cached', '--others', '--exclude-standard'],
+    { cwd: checkout, encoding: 'utf8', maxBuffer: 8 * 1024 * 1024 }).split('\0').filter(Boolean);
+  const hash = createHash('sha256');
+  for (const name of [...new Set(files)].sort()) {
+    const full = resolve(checkout, name);
+    if (outputs.some(output => full === output || (!relative(output, full).startsWith('..') && !isAbsolute(relative(output, full))))) continue;
+    const stat = existsSync(full) ? lstatSync(full) : null;
+    if (stat?.isSymbolicLink()) throw new Error('Source input contains an unapproved link.');
+    hash.update(name).update('\0').update(stat ? readFileSync(full) : 'missing').update('\0');
+  }
+  return hash.digest('hex');
 }
 
 export function preparedSiteProof(checkout) {
@@ -107,6 +136,9 @@ for (const path of [output, temporary]) {
 const scope = relative(root, output);
 if (scope !== '') throw new Error('Local exception must monitor the complete checkout.');
 const incremental = task === 'build:site:incremental';
+const generation = task === 'generate:data';
+const scoped = incremental || generation;
+const dependenciesUsed = ['vite', 'typescript', 'tsx', 'react', 'react-dom', ...(generation ? ['node-html-parser', 'ajv', 'ajv-formats'] : [])];
 const browser = task === 'test:e2e:run';
 const browserProof = browser ? preparedSiteProof(root) : null;
 if (browser) {
@@ -117,14 +149,14 @@ if (browser) {
   if (!count || Number(count[1]) < 1 || Number(count[1]) > 10 || receipt.checkCount < Number(count[1])) throw new Error('Rendered local proof must select 1–10 real cases within its declared count.');
   console.log(JSON.stringify({ preparedSite: browserProof, cases: Number(count[1]) }));
 }
-const monitored = incremental ? incrementalOutputPaths(root, temporary) : browser ? [join(root, 'test-results'), join(root, 'playwright-report'), temporary] : [output];
-if (incremental) {
+const monitored = generation ? generationOutputPaths(root, temporary) : incremental ? incrementalOutputPaths(root, temporary) : browser ? [join(root, 'test-results'), join(root, 'playwright-report'), temporary] : [output];
+if (scoped) {
   // Reuse the real installed dependency tree; never traverse or write its junction.
   const dependencies = realpathSync(join(root, 'node_modules'));
   if (!lstatSync(dependencies).isDirectory()) throw new Error('Missing dependency installation.');
-  localDependencyVersions(root, ['vite', 'typescript', 'tsx', 'react', 'react-dom']);
+  localDependencyVersions(root, dependenciesUsed);
 }
-const measure = () => monitored.reduce((bytes, path) => bytes + (existsSync(path) ? measureOutput(path, incremental ? 32_768 : 10_000) : 0), 0);
+const measure = () => monitored.reduce((bytes, path) => bytes + (existsSync(path) ? measureOutput(path, scoped ? 32_768 : 10_000) : 0), 0);
 for (const path of monitored) {
   for (let parent = path; parent; parent = dirname(parent)) {
     try { if (lstatSync(parent).isSymbolicLink()) throw new Error('Output path contains a link.'); }
@@ -133,6 +165,8 @@ for (const path of monitored) {
   }
 }
 const baseline = measure();
+const inputsBefore = generation ? sourceInputIdentity(root, monitored) : null;
+const dependencyBefore = scoped ? realpathSync(join(root, 'node_modules')) : null;
 const decision = receipt.decision;
 const initialVolume = statfsSync(output);
 const initialFree = initialVolume.bavail * initialVolume.bsize;
@@ -167,6 +201,9 @@ try {
     child.once('exit', resolveExit);
   });
   inspect();
+  if (generation && sourceInputIdentity(root, monitored) !== inputsBefore) throw new Error('Generation changed an input outside its canonical output owners.');
+  if (scoped && realpathSync(join(root, 'node_modules')) !== dependencyBefore) throw new Error('Dependency installation changed during validation.');
+  if (scoped) localDependencyVersions(root, dependenciesUsed);
   if (browser && JSON.stringify(preparedSiteProof(root)) !== JSON.stringify(browserProof)) throw new Error('Prepared browser inputs changed during proof.');
   if (failure) throw new Error(failure);
   process.exitCode = status ?? 1;
@@ -218,7 +255,28 @@ export function boundedLocalCommands(plan, scripts) {
       const tests=args.slice(3);
       for(const file of tests){
         if(!/^tests\/[\w./-]+\.test\.[cm]?[jt]sx?$/.test(file)||file.includes('..'))throw new Error('Unscoped component test.');
-        add(step.id+':'+file,['node_modules/tsx/dist/cli.mjs','--tsconfig','tsconfig.app.json','--import','./tests/helpers/register-ssr-css.mjs','--test','--test-concurrency=1',file],step.budgetSeconds);
+        const ts = createRequire(join(root, 'package.json'))('typescript');
+        const source = ts.createSourceFile(file, readFileSync(join(root, file), 'utf8'), ts.ScriptTarget.Latest, true);
+        const names = [];
+        let calls = 0;
+        const visit = node => {
+          if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'test') {
+            calls += 1;
+            if (ts.isStringLiteralLike(node.arguments[0])) names.push(node.arguments[0].text);
+          }
+          ts.forEachChild(node, visit);
+        };
+        visit(source);
+        const base = ['node_modules/tsx/dist/cli.mjs','--tsconfig','tsconfig.app.json','--import','./tests/helpers/register-ssr-css.mjs','--test','--test-concurrency=1'];
+        if (calls <= 50) add(step.id+':'+file, [...base, file], step.budgetSeconds);
+        else {
+          if (names.length !== calls || new Set(names).size !== calls) throw new Error('Component test batching requires unique static test names.');
+          const escape = name => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          for (let offset = 0; offset < names.length; offset += 50) {
+            const pattern = '^(?:' + names.slice(offset, offset + 50).map(escape).join('|') + ')$';
+            add(step.id+':'+file+':'+offset, [...base, '--test-name-pattern', pattern, file], step.budgetSeconds);
+          }
+        }
       }
     }else if(command==='npm'&&args[0]==='run'&&args[1]==='test:ci-contracts'){/* Already split above. */}
     else if(command==='npm'&&args[0]==='run'&&args[1].startsWith('lint:')){/* Replaced by exact changed-file lint above. */}
@@ -234,7 +292,7 @@ export function localDependencyVersions(checkout, names) {
   const require=createRequire(join(checkout,'package.json'));
   return [...new Set(names)].map(name=>{
     let path;
-    try{path=require.resolve(name+'/package.json');}catch{path=require.resolve(name);while(dirname(path)!==path){path=dirname(path);if(existsSync(join(path,'package.json')))break;}path=join(path,'package.json');}
+    try{path=resolve(checkout) === root ? fileURLToPath(import.meta.resolve(name+'/package.json')) : require.resolve(name+'/package.json');}catch{path=require.resolve(name);while(dirname(path)!==path){path=dirname(path);if(existsSync(join(path,'package.json')))break;}path=join(path,'package.json');}
     const actual=JSON.parse(readFileSync(path,'utf8'));
     const expected=lock.packages['node_modules/'+name]?.version;
     if(actual.name!==name||!expected||actual.version!==expected)throw new Error(`Installed ${name} is ${actual.version}; lock requires ${expected||'an admitted dependency'}. Reuse exact dependencies; no installation was attempted.`);
@@ -253,6 +311,7 @@ export const CANONICAL_NORMALIZER_INPUTS = [
   'data/organizations.json', 'data/attack-techniques-enterprise.json', 'data/attack-techniques-ics.json',
   'data/d3fend-countermeasures.json', 'maps/attack-to-d3fend.json', 'data/nist-iot-cybersecurity.json',
   'data/requirements-800-171.json', 'data/requirements-800-172.json',
+  'data/curated/reference-catalogs/csf-transition.json',
 ];
 
 export function verifyCanonicalNormalizers(checkout = root, { sandboxParent = tmpdir(), keepSandbox = false, beforeRun, readStaged = false } = {}) {
@@ -307,6 +366,21 @@ export function fingerprintProofInputs(checkout, paths) {
   }));
 }
 
+/** Forward only explicit file imports already loaded by the local parent. */
+export function boundedDependencyImports(nodeOptions = '', hosted = false) {
+  if (hosted) return [];
+  const args = [], bindings = [];
+  const remainder = nodeOptions.replace(/(?:^|\s)--import(?:=|\s+)(file:\/\/\/[^\s]+)/g, (_, url) => {
+    const path = fileURLToPath(url);
+    if (lstatSync(path).isSymbolicLink()) throw new Error('Dependency import contains an unapproved link.');
+    args.push('--import', url);
+    bindings.push({ url, sha256: createHash('sha256').update(readFileSync(path)).digest('hex') });
+    return ' ';
+  }).replace(/(?:^|\s)--max-old-space-size=\d+/g, ' ').trim();
+  if (remainder) throw new Error('Unsupported inherited Node option for bounded local proof.');
+  return { args, bindings };
+}
+
 export async function runBoundedLocalProof(plan, options={}) {
   const checkout=options.root||root;
   const scripts=JSON.parse(readFileSync(join(checkout,'package.json'),'utf8')).scripts;
@@ -314,6 +388,7 @@ export async function runBoundedLocalProof(plan, options={}) {
   const paths=[...new Set([...plan.paths,'package.json','package-lock.json','tsconfig.json','tsconfig.app.json',...projection.commands.flatMap(step=>step.args.filter(arg=>arg.startsWith('tests/')))])];
   const hashInputs=()=>fingerprintProofInputs(checkout, paths);
   const inputs=hashInputs();
+  const imports = boundedDependencyImports(process.env.NODE_OPTIONS || '', isHostedRunner() || isHostedRunnerContainer());
   const dependencyNames=['eslint','typescript','tsx'];
   const require = createRequire(join(checkout, 'package.json'));
   const ts = require('typescript');
@@ -340,12 +415,13 @@ export async function runBoundedLocalProof(plan, options={}) {
     try { dependencies.push(...testDependencies(tests)); }
     catch (error) { results.push({ id: step.id, status: 'environment-mismatch', reason: error.message }); console.error(error.message); continue; }
     console.log('[local] '+step.id);
-    const result=(options.execute||spawnSync)(process.execPath,step.args,{cwd:checkout,stdio:'inherit',shell:false,timeout:step.budgetSeconds*1000,env:{...process.env,NODE_OPTIONS:'--max-old-space-size=512'}});
+    const result=(options.execute||spawnSync)(process.execPath,[...(imports.args || []), ...step.args],{cwd:checkout,stdio:'inherit',shell:false,timeout:step.budgetSeconds*1000,env:{...process.env,NODE_OPTIONS:'--max-old-space-size=512'}});
     if(result.error||result.status!==0)throw new Error(`${step.id} failed${result.error?': '+result.error.message:' with exit '+result.status}`);
     results.push({id:step.id,status:'passed'});
   }
+  if (JSON.stringify(boundedDependencyImports(process.env.NODE_OPTIONS || '', isHostedRunner() || isHostedRunnerContainer())) !== JSON.stringify(imports)) throw new Error('Verified dependency import changed during proof.');
   if(JSON.stringify(hashInputs())!==JSON.stringify(inputs))throw new Error('Proof inputs changed during execution; rerun the affected checks.');
-  const proof={head:execFileSync('git',['rev-parse','HEAD'],{cwd:checkout,encoding:'utf8'}).trim(),inputs,dependencies,results,pendingHosted:projection.pending.map(step=>step.id)};
+  const proof={head:execFileSync('git',['rev-parse','HEAD'],{cwd:checkout,encoding:'utf8'}).trim(),inputs,dependencies,dependencyImports: imports.bindings || [],results,pendingHosted:projection.pending.map(step=>step.id)};
   console.log(JSON.stringify(proof,null,2));
   if (results.some(result => result.status !== 'passed')) process.exitCode = 2;
   console.log('Local proof does not replace required CI, security, fresh checkout, visual acceptance or release review.');

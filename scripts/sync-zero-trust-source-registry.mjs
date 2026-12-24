@@ -78,14 +78,19 @@ const dodDocument = (key) => {
   return document;
 };
 function dodDocumentUrl(entry) {
+  const accepted = registry.artifacts.find((artifact) => artifact.id === `artifact-${entry.key}`);
+  const recovery = entry.document.source_recovery ?? accepted?.metadata?.source_recovery;
   const recovered = verifiedDodRelocationUrl({
     id: `artifact-${entry.key}`,
     publication_source_id: entry.key,
     artifact_url: entry.document.source_url,
     sha256: entry.document.checksum,
     byte_length: entry.document.byte_length,
-    metadata: { source_recovery: entry.document.source_recovery },
+    metadata: { source_recovery: recovery },
   });
+  if (recovery?.status === 'verified_relocation' && !recovered) {
+    throw new Error(`Reviewed DoD source relocation no longer matches the input identity or bytes: ${entry.key}`);
+  }
   return recovered || entry.url || entry.document.source_url;
 }
 const DOD_LICENSE = 'Official DoD CIO public release';

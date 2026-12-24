@@ -24,6 +24,15 @@ const refs = resource => [
 ].flatMap(([kind, url]) => { const normalized = normalizeMembershipUrl(url); return normalized ? [{ kind, url, normalized }] : []; });
 const statusLabel = status => status === 'historical_reference' ? 'Historical reference'
   : status === 'access_restricted' ? 'Restricted access' : status ? status.replaceAll('_', ' ') : 'Status not recorded';
+function registryFacts(tool, retrievedOn) {
+  return {
+    toolId: tool.tool_id, registryPath: 'data/compliance-tool-registry.json', retrievedOn,
+    status: tool.status || null, statusLabel: statusLabel(tool.status), classification: tool.classification || null,
+    versionOrRelease: tool.version_or_release || null, provenanceNote: tool.provenance_note || null,
+    supportedInputs: list(tool.supported_inputs), supportedOutputs: list(tool.supported_outputs),
+    accessRequirements: list(tool.access_requirements), limitations: list(tool.limitations),
+  };
+}
 /**
  * Display/search projection, NOT a fabricated Commons claim-evidence envelope.
  * Original resources and their claims remain untouched. Consumers render
@@ -31,6 +40,7 @@ const statusLabel = status => status === 'historical_reference' ? 'Historical re
  */
 export function mergeResourceMembership(resources, registry) {
   const tools = Array.isArray(registry) ? registry : registry?.tools || [];
+  const matchedTools = new Map();
   const additions = [], audit = [], ids = new Set(resources.map(resource => resource.id));
   const originals = resources.map(resource => ({ resource, urls: refs(resource) }));
   const seen = new Map();
@@ -73,8 +83,9 @@ export function mergeResourceMembership(resources, registry) {
     }
     if (highest.length === 1) {
       const { resource, matching } = highest[0];
-      const conflicts = /python/i.test(resource.summary || '') && /Ruby|TypeScript/.test(tool.purpose || '')
-        ? ['Commons describes Python while the tool registry describes Ruby and TypeScript. Neither claim is overwritten.'] : [];
+      // A list of language bindings is not an assertion that other bindings do not exist.
+      const conflicts = [];
+      matchedTools.set(resource.id, registryFacts(tool, retrieval));
       audit.push({
         ...base, disposition: 'matched', resourceId: resource.id, alias: resource.name !== tool.name,
         names: { commons: resource.name, registry: tool.name }, matchingUrls: matching,
@@ -88,16 +99,13 @@ export function mergeResourceMembership(resources, registry) {
       audit.push({ ...base, disposition: 'unavailable', reason: !canonicalUrl ? 'no_valid_destination' : 'resource_id_collision', resourceId: id });
       continue;
     }
-    const toolRegistry = {
-      toolId: tool.tool_id, registryPath: base.registryPath, retrievedOn: retrieval,
-      status: tool.status || null, statusLabel: statusLabel(tool.status), classification: tool.classification || null,
-      versionOrRelease: tool.version_or_release || null, provenanceNote: tool.provenance_note || null,
-      supportedInputs: list(tool.supported_inputs), supportedOutputs: list(tool.supported_outputs),
-      accessRequirements: list(tool.access_requirements), limitations: list(tool.limitations),
-    };
+    const toolRegistry = registryFacts(tool, retrieval);
     const projection = {
       membershipKind: 'tool_registry_projection', id, slug: id, name: tool.name, shortName: tool.name,
       summary: tool.purpose || '', canonicalUrl, publisher: tool.maintainer || '', maintainer: tool.maintainer || '', resourceType: 'tool',
+      publisherType: /Defense Information Systems Agency|NUWC Division Newport/.test(tool.maintainer || '') ? 'government_or_organization' : 'open_source_project',
+      resourceLane: tool.status === 'historical_reference' ? 'legacy' : tool.classification === 'community_reference' ? 'open_source' : /Defense Information Systems Agency/.test(tool.maintainer || '') ? 'official' : 'practitioner',
+      lastCheckedAt: null,
       frameworks: [], programs: [], lifecycleStages: [], audiences: [], artifactTypes: list(tool.artifact_families),
       technologyScopes: [], featuredCollections: [], companionResources: [], searchAliases: [], searchKeywords: [],
       sourceRefs: [tool.project_url, tool.repository_url].filter(url => normalizeMembershipUrl(url)), toolRegistry,
@@ -111,7 +119,7 @@ export function mergeResourceMembership(resources, registry) {
     originals.push({ resource: projection, urls: refs(projection) });
     audit.push({ ...base, disposition: 'added', resourceId: id, status: tool.status || null, destination: canonicalUrl });
   }
-  return { resources: [...resources, ...additions], additions, audit };
+  return { resources: [...resources.map(resource => matchedTools.has(resource.id) ? { ...resource, toolRegistry: matchedTools.get(resource.id) } : resource), ...additions], additions, audit };
 }
 
 /** A reviewed access observation is not a new source verification or lifecycle verdict. */

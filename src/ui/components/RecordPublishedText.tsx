@@ -88,7 +88,7 @@ function PublisherCitation(props: { citationKey: string }) {
 
 const ODP_PATTERN = /\[(?:Assignment|Selection)[^\]]*\]/g;
 
-const PUBLISHER_INLINE_PATTERN = /(`[^`\n]+`|\*\*[^*\n]+\*\*|\[[^\]\n]+\]\((?:https?:\/\/[^)\s]+|#[a-zA-Z0-9][a-zA-Z0-9.-]*)\)|\(Citation:\s*[^)]+\)|\[(?:Assignment|Selection)[^\]]*\])/g;
+const PUBLISHER_INLINE_PATTERN = /(`[^`\n]+`|\*\*[^*\n]+\*\*|\[[^\]\n]+\]\((?:[^()\n]|\([^()\n]*\))*\)|\(Citation:\s*[^)]+\)|\[(?:Assignment|Selection)[^\]]*\])/g;
 
 function PublisherControlReference({ anchor, label }: { anchor: string; label: string }) {
   const { targets, onNavigate } = useContext(PublisherControlReferenceContext);
@@ -130,13 +130,19 @@ function renderPublisherInlineText(text: string): ReactNode {
     if (part.startsWith("**") && part.endsWith("**")) {
       return <strong key={`strong-${index}`}>{part.slice(2, -2)}</strong>;
     }
-    const link = part.match(/^\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)$/);
+    const link = part.match(/^\[([^\]\n]+)\]\(([^\n]*)\)$/);
     if (link) {
-      return <a href={link[2]} key={`link-${index}`} rel="noopener noreferrer" target="_blank">{link[1]}</a>;
-    }
-    const localReference = part.match(/^\[([^\]\n]+)\]\(#([a-zA-Z0-9][a-zA-Z0-9.-]*)\)$/);
-    if (localReference) {
-      return <PublisherControlReference anchor={localReference[2]} key={`control-ref-${index}`} label={localReference[1]} />;
+      const destination = link[2].trim();
+      if (/^https?:\/\/[^\s]+$/.test(destination)) {
+        try {
+          const url = new URL(destination);
+          if (!url.username && !url.password) return <a href={destination} key={`link-${index}`} rel="noopener noreferrer" target="_blank">{link[1]}</a>;
+        } catch { /* Keep the citation label if the source link is malformed. */ }
+      }
+      if (/^#[a-zA-Z0-9][a-zA-Z0-9.-]*$/.test(destination) || !destination) {
+        return <PublisherControlReference anchor={destination ? destination.slice(1) : link[1]} key={`control-ref-${index}`} label={link[1]} />;
+      }
+      return <Fragment key={`unavailable-link-${index}`}>{link[1]}</Fragment>;
     }
     const citation = part.match(/^\(Citation:\s*([^)]+)\)$/);
     if (citation) {
@@ -187,7 +193,7 @@ function PublisherClauseList(props: { text: string; clauses: PublisherClause[] }
   );
 }
 
-function SourceTextBlocks(props: { value: string; presentation?: any }) {
+export function SourceTextBlocks(props: { value: string; presentation?: any }) {
   const text = String(props.value || "");
   const resolvedPresentation = isValidSourceTextPresentation(text, props.presentation)
     ? props.presentation
@@ -521,6 +527,7 @@ function FedrampScopeDetails({ value, consumed = "" }: { value: { common: Record
 }
 
 function CuiRegistryDetails({ value }: { value: CuiRegistryContent }) {
+  const { onNavigate } = useContext(PublisherControlReferenceContext);
   const designation = value.designation === "MIXED" ? "Basic or Specified, depending on the authority"
     : value.designation === "CUI-BASIC" ? "CUI Basic" : value.designation === "CUI-SPECIFIED" ? "CUI Specified" : "Not established by the retained input";
   return <>
@@ -543,10 +550,36 @@ function CuiRegistryDetails({ value }: { value: CuiRegistryContent }) {
       </li>;
     })}</ul> : <p>Authority details are unavailable in the retained input.</p>}
     {value.detail_url ? <p><a href={value.detail_url} target="_blank" rel="noopener noreferrer">Open this NARA category</a></p> : null}
+    <p>{onNavigate ? <AppLink view="sources" patch={{ source: "isoo-cui-regulation" }} onNavigate={onNavigate}>CUI program rule: 32 CFR Part 2002</AppLink> : <a href="#/sources?source=isoo-cui-regulation">CUI program rule: 32 CFR Part 2002</a>}</p>
   </>;
 }
 
 export function SourceSectionContent(props: { kind: string; value: any; presentation?: any; repeatedIntroduction?: string }) {
+  if (props.kind === 'csf_transition') return <>
+    <ul>{props.value.rows.map((row: { id?: string; label?: string; comment?: string; locator?: string }, index: number) => <li key={`${row.locator}:${index}`}>
+      {row.id ? <PublisherControlReference anchor={row.id} label={row.label || row.id} /> : null}
+      {row.comment ? <SourceTextBlocks value={row.comment} /> : null}
+      {row.locator ? <p>{row.locator}</p> : null}
+    </li>)}</ul>
+    <p><a href={props.value.source.url} target="_blank" rel="noopener noreferrer">NIST CSF 1.1 to 2.0 crosswalk (XLSX)</a></p>
+  </>;
+  if (props.kind === 'olir_references') {
+    return props.value.map((group: { source: { id: number; title: string; developer: string; version: string; cited_edition: string; artifact_url: string; catalog_url: string; retained: boolean }; relationships: Array<{ focal_id: string; reference_id: string; relationship: string; property?: string; direction?: string; strength?: string; explanation?: string; locator: string; negative: boolean }> }) => <section key={group.source.id}>
+      <h3>{group.source.title}</h3>
+      <p>{group.source.developer} · submitted to NIST OLIR · version {group.source.version}. Cites {group.source.cited_edition}.</p>
+      {group.source.retained ? <p>This is the retained submission; its latest retrieval was unavailable.</p> : null}
+      <ul className="source-structured-list">{group.relationships.map((row, index) => <li key={`${row.locator}:${index}`}>
+        {row.direction === 'reference_to_focal'
+          ? <p><code>{row.reference_id}</code> {row.relationship} <code>{row.focal_id}</code>{row.property ? ` (${row.property})` : ''}.</p>
+          : <p><code>{row.focal_id}</code> · {row.relationship} · <code>{row.reference_id}</code>{row.property ? ` (${row.property})` : ''}</p>}
+        {row.strength ? <p>Publisher strength: {row.strength}</p> : null}
+        {row.explanation ? <SourceTextBlocks value={row.explanation} /> : null}
+        <p>{row.locator}</p>
+      </li>)}</ul>
+      <p>{/^https:\/\//.test(group.source.artifact_url) ? <a href={group.source.artifact_url} target="_blank" rel="noopener noreferrer">Open the submitted reference</a> : null}{' '}
+        {/^https:\/\//.test(group.source.catalog_url) ? <a href={group.source.catalog_url} target="_blank" rel="noopener noreferrer">NIST informative reference catalog</a> : null}</p>
+    </section>);
+  }
   if (props.kind === "adversary_effects") {
     return <>
       {props.value.items.map((effect: { id: string; label: string; description: string; impacts: Array<{ id: string; text: string }>; expected_results: Array<{ id: string; text: string }> }) => <section key={effect.id}>

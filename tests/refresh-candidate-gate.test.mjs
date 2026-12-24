@@ -10,6 +10,39 @@ import { CATALOG_REFRESH_PROFILES, catalogPath } from '../scripts/lib/catalog-re
 import { observeCatalog } from '../scripts/lib/source-baseline.mjs';
 import { assertRegistryTrustUnchanged, createCandidateGate, pruneHistoricalQuarantines } from '../scripts/lib/refresh-candidate-gate.mjs';
 import { agingHoldWarnings } from '../scripts/lib/refresh-report.mjs';
+import { spawnSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
+
+test('fresh refresh startup and native admission import no generated artifact', (t) => {
+  mkdirSync('.local', { recursive: true });
+  const root = mkdtempSync(resolve('.local', 'cold-refresh-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const loader = join(root, 'no-generated.mjs');
+  writeFileSync(loader, `export async function resolve(specifier, context, next) {
+    const result = await next(specifier, context);
+    if (result.url.includes('/data/generated/')) throw new Error('Generated artifact unavailable in fresh checkout');
+    return result;
+  }`);
+  const preload = join(root, 'offline.mjs');
+  writeFileSync(preload, `import { register } from 'node:module';
+    register(${JSON.stringify(pathToFileURL(loader).href)}, import.meta.url);
+    globalThis.fetch = () => { throw new Error('Cold startup must be offline'); };`);
+  const code = `
+    import assert from 'node:assert/strict';
+    const refresh = await import(${JSON.stringify(pathToFileURL(resolve('scripts/refresh-data.mjs')).href)});
+    const gate = await import(${JSON.stringify(pathToFileURL(resolve('scripts/lib/refresh-candidate-gate.mjs')).href)});
+    const projection = await import(${JSON.stringify(pathToFileURL(resolve('scripts/build-framework-data.mjs')).href)});
+    assert.equal(typeof refresh.runRefreshPipeline, 'function');
+    assert.equal(typeof gate.createCandidateGate, 'function');
+    assert.equal(typeof projection.buildNodes, 'function');
+    assert.equal(typeof projection.validateRecordPresentation, 'function');
+    console.log('Fresh source transaction and native validation ready');`;
+  const result = spawnSync(process.execPath, ['--import', pathToFileURL(preload).href, '--input-type=module', '--eval', code], {
+    encoding: 'utf8', timeout: 30_000, maxBuffer: 1024 * 1024,
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Fresh source transaction and native validation ready/);
+});
 
 // Count-policy fixtures isolate native record semantics; real source cases below use the default validator.
 function fixture(t) {

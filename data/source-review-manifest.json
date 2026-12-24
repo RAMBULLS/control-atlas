@@ -970,6 +970,35 @@
       ],
       "rationale": "Samples cover publication truth, vendor participation context, product-component text, and mapping-workbook provenance without conflating participation, contribution labels, or endorsement.",
       "follow_up": null
+    },
+    {
+      "catalog_id": "cisa-cpg",
+      "reviewed_at": "2026-12-24",
+      "semantic_content_review": "reviewed_no_known_mismatch",
+      "locator_only_review": "none",
+      "upstream_currentness_review": "blocked",
+      "representative_samples": [
+        {
+          "record_id": "1.A",
+          "review_note": "All seven attributed goal fields, original list items, verified page anchor and voluntary scope agree with the captured official CISA page."
+        },
+        {
+          "record_id": "3.F",
+          "review_note": "All seven attributed goal fields, original list items, verified page anchor and voluntary scope agree with the captured official CISA page."
+        },
+        {
+          "record_id": "6.A",
+          "review_note": "All seven attributed goal fields, original list items, verified page anchor and voluntary scope agree with the captured official CISA page."
+        }
+      ],
+      "official_sources": [
+        {
+          "url": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0",
+          "supports": "Exact captured CISA CPG 2.0 goal text and its voluntary scope."
+        }
+      ],
+      "rationale": "All 34 goals and 296 original list items were compared through the native reader projection. This is semantic review of the recorded capture, not a new release or publisher-currentness check.",
+      "follow_up": "Publisher-currentness check is not recorded for the captured bytes."
     }
   ]
 }

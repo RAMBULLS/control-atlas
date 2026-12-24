@@ -244,7 +244,7 @@ test('Atlas landing renders the territory sheet from its own small index, not th
   const sheet = page.locator('.terr');
   await expect(sheet).toBeVisible();
   await expect(sheet.locator('.district')).toHaveCount(9);
-  await expect(sheet.locator('.lm')).toHaveCount(30);
+  await expect(sheet.locator('.lm')).toHaveCount(31);
   // Orientation is SVG and DOM only: no canvas renderer and no flow graph is loaded
   // before the visitor asks for one.
   await expect(page.locator('canvas')).toHaveCount(0);
@@ -336,8 +336,8 @@ test('expanded Pulse history preserves permalink Back and Forward and respects i
   const earlier=page.getByRole('link',{name:'Show earlier updates',exact:true});
   await expect(earlier).toBeVisible(); await earlier.click();
   await expect(page).toHaveURL(/page=2/);
-  await expect.poll(()=>page.locator('.pulse-date li').count()).toBeGreaterThan(40);
-  const entry=page.locator('.pulse-date li').last();
+  await expect.poll(()=>page.locator('.pulse-date > ul > li').count()).toBeGreaterThan(40);
+  const entry=page.locator('.pulse-date > ul > li').last();
   const id=await entry.getAttribute('id');
   const permalink=entry.getByRole('link',{name:/^Link to /});
   const href=await permalink.getAttribute('href');
@@ -346,7 +346,7 @@ test('expanded Pulse history preserves permalink Back and Forward and respects i
   await permalink.click(); await waitForAppReady(page);
   const detailUrl=page.url();
   expect(detailUrl).toContain('event=');
-  await expect(page.locator('.pulse-date li')).toHaveCount(1);
+  await expect(page.locator('.pulse-date > ul > li')).toHaveCount(1);
   await page.goBack(); await waitForAppReady(page);
   await expect(page).toHaveURL(/page=2/);
   const returned=page.locator(`[id="${id}"]`).getByRole('link',{name:/^Link to /});
@@ -356,7 +356,7 @@ test('expanded Pulse history preserves permalink Back and Forward and respects i
   await page.goForward(); await waitForAppReady(page);
   await expect(page).toHaveURL(detailUrl);
   await page.goBack();
-  await expect.poll(()=>page.locator(".pulse-date li").count()).toBeGreaterThan(40);
+  await expect.poll(()=>page.locator(".pulse-date > ul > li").count()).toBeGreaterThan(40);
   const beforeWheel=await page.evaluate(()=>globalThis.scrollY);
   const afterWheel = await settledWheel(page, beforeWheel > 600 ? -450 : 600);
   expect(afterWheel).not.toBe(beforeWheel);
@@ -365,6 +365,34 @@ test('expanded Pulse history preserves permalink Back and Forward and respects i
   await page.evaluate(()=>new Promise(resolve=>globalThis.requestAnimationFrame(()=>globalThis.requestAnimationFrame(resolve))));
   expect(await page.evaluate(()=>globalThis.scrollY)).toBeCloseTo(Number(afterWheel),0);
   await expect(page).toHaveURL(/page=2/);
+});
+
+test('Pulse bundle choices preserve the exact edition and filtered feed return without losing the activated link', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await gotoApp(page, '/#/pulse?category=Networks');
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  const notice = page.locator('.pulse-date > ul > li').filter({ has: page.getByRole('heading', { name: /DISA posted Citrix NetScaler STIG package/ }) });
+  const action = notice.getByRole('link', { name: 'Open included STIGs', exact: true });
+  await action.scrollIntoViewIfNeeded();
+  const position = await page.evaluate(() => globalThis.scrollY);
+  const feedUrl = page.url();
+  await action.click();
+  const choices = page.getByRole('region', { name: 'Included guides' }).getByRole('link');
+  await expect(choices).toHaveCount(2);
+  const original = choices.filter({ hasText: 'Citrix NetScaler ALG' });
+  const href = await original.getAttribute('href');
+  expect(new URLSearchParams(href.split('?')[1]).get('edition')).toBe('V1R1');
+  await original.click();
+  await waitForAppReady(page);
+  await expect(page).toHaveURL(/family=Citrix\+NetScaler\+ALG/);
+  await expect(page).toHaveURL(/edition=V1R1/);
+  await page.goBack();
+  await expect(original).toBeFocused();
+  await page.goBack();
+  await expect(page).toHaveURL(feedUrl);
+  await expect(action).toBeFocused();
+  await expect.poll(() => page.evaluate(() => globalThis.scrollY)).toBeCloseTo(position, 0);
 });
 
 test('a native record action opened while supporting context is loading survives its arrival',async({page})=>{

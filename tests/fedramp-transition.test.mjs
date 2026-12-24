@@ -7,8 +7,11 @@ import addFormats from 'ajv-formats';
 
 import { recordPresentationContract, missingRequiredRecordFields, undeclaredCapturedRecordFields } from '../src/shared/record-presentation.mjs';
 import { assertFedrampRecordContinuity } from '../scripts/fetch-fedramp-2026-rules.mjs';
-import { parseFedrampBaselineWorkbookSheets } from '../tools/importers/catalog-adapters-ext.mjs';
-import { assertPublisherInventory } from '../scripts/lib/publisher-inventory.mjs';
+import { parseFedrampBaselineWorkbookSheets, parseFedrampBaselineWorkbookDetails } from '../tools/importers/catalog-adapters-ext.mjs';
+import { buildFedrampPublicCatalog } from '../tools/importers/framework-adapters.mjs';
+import legacyTailoring from '../data/curated/fedramp-legacy-tailoring.json' with { type: 'json' };
+import legacyCatalog from '../data/fedramp-baselines.json' with { type: 'json' };
+import { assertPublisherInventory, assertCuratedCatalogSemantics } from '../scripts/lib/publisher-inventory.mjs';
 import { assertPublisherVolume } from './helpers/publisher-volume.mjs';
 import { buildFedramp2026FromBytes, normalizeFedramp2026, fedrampClassVariants, fedrampRecordPartition } from '../scripts/build-fedramp-2026-catalog.mjs';
 
@@ -178,6 +181,36 @@ test('FedRAMP baseline workbook parser preserves program-specific membership', (
     HIGH: ['SC-7.3'],
     'LI-SAAS': ['IA-2.1'],
   });
+});
+
+test('legacy FedRAMP tailoring preserves assignments, separate requirements and conditional LI-SaaS scope', () => {
+  const fixture = JSON.parse(readFileSync('tests/fixtures/fedramp-legacy-tailoring-subset.json', 'utf8'));
+  const parsed = parseFedrampBaselineWorkbookDetails(fixture.sheets);
+  const highCa7 = parsed.HIGH.find((row) => row.control_id === 'CA-7');
+  assert.equal(highCa7.parameters, null);
+  assert.ok(highCa7.parameter_marker);
+  assert.ok(highCa7.additional_requirements);
+  const ac7 = parsed['LI-SAAS'].find((row) => row.control_id === 'AC-7');
+  assert.match(ac7.comments, /non-privileged/i);
+  assert.match(ac7.comments, /privileged/i);
+  assert.match(parsed.key.find((row) => row.symbol === 'FED').meaning, /Federal Government, not the CSP/);
+  assert.match(parsed.key.find((row) => row.symbol === 'NSO').meaning, /does not impact/);
+  assert.match(parsed.key.find((row) => row.symbol === 'Document and Assess (Conditional)').meaning, /If the condition exists/);
+  for (const [level, counts] of [['HIGH', [169, 92, 170, 73]], ['MODERATE', [136, 81, 136, 73]], ['LOW', [79, 49, 79, 55]]]) {
+    assert.deepEqual(['parameters', 'additional_requirements', 'parameter_marker', 'monitoring_periodicity'].map((field) => legacyTailoring.details[level].filter((row) => row[field]).length), counts);
+  }
+  assert.equal(legacyTailoring.details['LI-SAAS'].filter((row) => row.comments).length, 41);
+  const membership = Object.fromEntries(legacyCatalog.records.map((record) => [record.id, record.metadata.controls]));
+  const projected = buildFedrampPublicCatalog(legacyCatalog.records[0].source.snapshot_date, membership);
+  assert.deepEqual(JSON.parse(JSON.stringify(projected)), legacyCatalog);
+  assert.doesNotThrow(() => assertCuratedCatalogSemantics('fedramp-rev5', projected.records, legacyTailoring));
+  const damaged = structuredClone(projected.records);
+  damaged.find((record) => record.id === 'HIGH').metadata.document_sections.find((section) => section.id === 'additional_requirements').structured_content[0].items.pop();
+  assert.throws(() => assertCuratedCatalogSemantics('fedramp-rev5', damaged, legacyTailoring), /Lost legacy FedRAMP/);
+  for (const record of projected.records) {
+    assert.equal(record.status, 'historical');
+    assert.ok(record.metadata.document_sections[0].structured_content[0].text.includes('LEGACY NOTICE'));
+  }
 });
 
 test('current FedRAMP rules and historical Rev. 5 remain distinct source families', () => {

@@ -19,11 +19,15 @@
     {
       "task_id": "discover-nist-pages",
       "script": "discover-nist-pages.mjs",
-      "source_ids": ["nist-pages-root"],
+      "source_ids": [
+        "nist-pages-root"
+      ],
       "catalog_ids": [],
       "cadence": "weekly",
       "conditional_policy": "strict",
-      "required_artifacts": ["all registered source artifacts"],
+      "required_artifacts": [
+        "all registered source artifacts"
+      ],
       "optional_artifacts": [],
       "partial_policy": "all_or_nothing",
       "check_tier": "conditional_get",
@@ -31,16 +35,22 @@
       "version_fields": [],
       "lifecycle_fields": [],
       "expected_change": "Changes when NIST adds or renames project pages.",
-      "downstream": ["nist-pages discovery"]
+      "downstream": [
+        "nist-pages discovery"
+      ]
     },
     {
       "task_id": "discover-nist-structured-assets",
       "script": "discover-nist-structured-assets.mjs",
-      "source_ids": ["nist-pages-project-pages"],
+      "source_ids": [
+        "nist-pages-project-pages"
+      ],
       "catalog_ids": [],
       "cadence": "weekly",
       "conditional_policy": "strict",
-      "required_artifacts": ["all registered source artifacts"],
+      "required_artifacts": [
+        "all registered source artifacts"
+      ],
       "optional_artifacts": [],
       "partial_policy": "all_or_nothing",
       "check_tier": "conditional_get",
@@ -48,16 +58,28 @@
       "version_fields": [],
       "lifecycle_fields": [],
       "expected_change": "Follows NIST project page changes.",
-      "downstream": ["structured asset triage"]
+      "downstream": [
+        "structured asset triage"
+      ]
     },
     {
       "task_id": "observe-disa-sources",
       "script": "fetch-stig-source-observations.mjs",
-      "source_ids": ["cyber-mil-stig-compilations", "cyber-mil-stig-downloads", "cyber-mil-stig-gpo", "nuwcdivnpt-stig-manager"],
-      "catalog_ids": ["disa-stig", "disa-srg"],
+      "source_ids": [
+        "cyber-mil-stig-compilations",
+        "cyber-mil-stig-downloads",
+        "cyber-mil-stig-gpo",
+        "nuwcdivnpt-stig-manager"
+      ],
+      "catalog_ids": [
+        "disa-stig",
+        "disa-srg"
+      ],
       "cadence": "weekly",
       "conditional_policy": "strict",
-      "required_artifacts": ["all registered source artifacts"],
+      "required_artifacts": [
+        "all registered source artifacts"
+      ],
       "optional_artifacts": [],
       "partial_policy": "all_or_nothing",
       "check_tier": "conditional_get",
@@ -65,12 +87,19 @@
       "version_fields": [],
       "lifecycle_fields": [],
       "expected_change": "Changes when DISA posts new or revised STIG packages.",
-      "downstream": ["disa-stig", "disa-srg"]
+      "downstream": [
+        "disa-stig",
+        "disa-srg"
+      ]
     },
     {
       "task_id": "fetch-framework-catalogs",
       "script": "fetch-framework-catalogs.mjs",
-      "source_ids": ["nist-oscal-catalogs", "nist-csf-reference-tool-export", "reviewed-publication-projections"],
+      "source_ids": [
+        "nist-oscal-catalogs",
+        "nist-csf-reference-tool-export",
+        "reviewed-publication-projections"
+      ],
       "catalog_ids": [
         "nist-800-53",
         "csf-2",
@@ -91,45 +120,82 @@
         "nist-zt",
         "microsoft-zt-maturity",
         "nist-iot-cybersecurity",
-        "nist-mobile-threats"
+        "nist-mobile-threats",
+        "cisa-cpg"
       ],
       "cadence": "weekly",
       "conditional_policy": "strict",
-      "required_artifacts": ["all registered source artifacts"],
+      "required_artifacts": [
+        "all registered source artifacts"
+      ],
       "optional_artifacts": [],
       "partial_policy": "all_or_nothing",
       "check_tier": "conditional_get",
       "identity_key": "records[].id",
-      "version_fields": ["source_version", "publisher_inventory.publisher_version"],
-      "lifecycle_fields": ["status"],
+      "version_fields": [
+        "source_version",
+        "publisher_inventory.publisher_version"
+      ],
+      "lifecycle_fields": [
+        "status"
+      ],
       "expected_change": "OSCAL catalogs change on NIST revisions; each catalog is its own transaction.",
-      "downstream": ["framework data", "graph", "search index"]
+      "downstream": [
+        "framework data",
+        "graph",
+        "search index"
+      ]
     },
     {
       "task_id": "fetch-fedramp-rules",
       "script": "fetch-fedramp-2026-rules.mjs",
-      "source_ids": ["fedramp-consolidated-rules", "fedramp-consolidated-rules-schema", "fedramp-legacy-index"],
-      "catalog_ids": ["fedramp-2026", "fedramp-rev5"],
+      "source_ids": [
+        "fedramp-consolidated-rules",
+        "fedramp-consolidated-rules-schema",
+        "fedramp-legacy-index"
+      ],
+      "catalog_ids": [
+        "fedramp-2026",
+        "fedramp-rev5"
+      ],
       "cadence": "weekly",
       "conditional_policy": "strict",
-      "required_artifacts": ["all registered source artifacts"],
+      "required_artifacts": [
+        "all registered source artifacts"
+      ],
       "optional_artifacts": [],
       "partial_policy": "all_or_nothing",
       "check_tier": "conditional_get",
       "identity_key": "records[].id",
-      "version_fields": ["source_version", "publisher_inventory.publisher_version"],
-      "lifecycle_fields": ["status"],
+      "version_fields": [
+        "source_version",
+        "publisher_inventory.publisher_version"
+      ],
+      "lifecycle_fields": [
+        "status"
+      ],
       "expected_change": "FedRAMP publishes dated consolidated-rules releases.",
-      "downstream": ["fedramp-2026", "fedramp transition index"]
+      "downstream": [
+        "fedramp-2026",
+        "fedramp transition index"
+      ]
     },
     {
       "task_id": "fetch-nara-cui",
       "script": "fetch-nara-cui-registry.mjs",
-      "source_ids": ["nara-cui-category-list", "nara-cui-category-details", "nara-cui-change-log"],
-      "catalog_ids": ["cui-policy"],
+      "source_ids": [
+        "nara-cui-category-list",
+        "nara-cui-category-details",
+        "nara-cui-change-log"
+      ],
+      "catalog_ids": [
+        "cui-policy"
+      ],
       "cadence": "weekly",
       "conditional_policy": "strict",
-      "required_artifacts": ["all registered source artifacts"],
+      "required_artifacts": [
+        "all registered source artifacts"
+      ],
       "optional_artifacts": [],
       "partial_policy": "all_or_nothing",
       "check_tier": "per_item_conditional_get",
@@ -137,34 +203,62 @@
       "version_fields": [],
       "lifecycle_fields": [],
       "expected_change": "Changes when NARA revises the CUI registry.",
-      "downstream": ["cui-policy"]
+      "downstream": [
+        "cui-policy"
+      ]
     },
     {
       "task_id": "fetch-olir-catalog",
       "script": "fetch-olir-catalog.mjs",
-      "source_ids": ["nist-olir-catalog", "nist-olir-submission-artifacts"],
-      "catalog_ids": ["nist-800-53", "nist-800-171", "csf-2"],
+      "source_ids": [
+        "nist-olir-catalog",
+        "nist-olir-submission-artifacts"
+      ],
+      "catalog_ids": [
+        "nist-800-53",
+        "nist-800-171",
+        "csf-2"
+      ],
       "cadence": "weekly",
       "conditional_policy": "strict",
-      "required_artifacts": ["NIST OLIR catalog index"],
-      "optional_artifacts": ["per-submission relationship mapping file"],
+      "required_artifacts": [
+        "NIST OLIR catalog index"
+      ],
+      "optional_artifacts": [
+        "per-submission relationship mapping file"
+      ],
       "partial_policy": "retain_optional_last_good",
       "partial_rule": "A previously accepted submission whose mapping can no longer be downloaded keeps its checksum-verified last accepted mapping. If NIST answered and publishes none, that is a recorded limitation. A failure that looks temporary and repeats for 3 consecutive refreshes is quarantined.",
       "check_tier": "per_item_conditional_get",
       "identity_key": "informativeReferenceFrameworkVersionId",
       "version_fields": [],
-      "lifecycle_fields": ["status"],
+      "lifecycle_fields": [
+        "status"
+      ],
       "expected_change": "Changes as submissions are posted, finalized or withdrawn.",
-      "downstream": ["olir maps", "relationship graph"]
+      "downstream": [
+        "olir maps",
+        "relationship graph"
+      ]
     },
     {
       "task_id": "fetch-olir-mappings",
       "script": "fetch-olir-mappings.mjs",
-      "source_ids": ["nist-800-171-oscal-mappings", "nist-olir-csf2-to-sp800-53", "nist-olir-csf2-to-sp800-171"],
-      "catalog_ids": ["nist-800-53", "nist-800-171", "csf-2"],
+      "source_ids": [
+        "nist-800-171-oscal-mappings",
+        "nist-olir-csf2-to-sp800-53",
+        "nist-olir-csf2-to-sp800-171"
+      ],
+      "catalog_ids": [
+        "nist-800-53",
+        "nist-800-171",
+        "csf-2"
+      ],
       "cadence": "weekly",
       "conditional_policy": "strict",
-      "required_artifacts": ["all registered source artifacts"],
+      "required_artifacts": [
+        "all registered source artifacts"
+      ],
       "optional_artifacts": [],
       "partial_policy": "all_or_nothing",
       "check_tier": "conditional_get",
@@ -172,60 +266,129 @@
       "version_fields": [],
       "lifecycle_fields": [],
       "expected_change": "Follows NIST OLIR mapping revisions.",
-      "downstream": ["maps/800-53-to-csf", "maps/800-53-to-800-171", "maps/800-171-to-csf"]
+      "downstream": [
+        "maps/800-53-to-csf",
+        "maps/800-53-to-800-171",
+        "maps/800-171-to-csf"
+      ]
     },
     {
       "task_id": "fetch-ccis",
       "script": "fetch-ccis.mjs",
-      "source_ids": ["disa-cci-list", "disa-cci-nist-references"],
-      "catalog_ids": ["disa-cci", "nist-800-53"],
+      "source_ids": [
+        "disa-cci-list",
+        "disa-cci-nist-references"
+      ],
+      "catalog_ids": [
+        "disa-cci",
+        "nist-800-53"
+      ],
       "cadence": "weekly",
       "conditional_policy": "strict",
-      "required_artifacts": ["all registered source artifacts"],
+      "required_artifacts": [
+        "all registered source artifacts"
+      ],
       "optional_artifacts": [],
       "partial_policy": "all_or_nothing",
       "check_tier": "conditional_get",
       "identity_key": "records[].id",
-      "version_fields": ["source_version", "publisher_inventory.publisher_version"],
-      "lifecycle_fields": ["status"],
+      "version_fields": [
+        "source_version",
+        "publisher_inventory.publisher_version"
+      ],
+      "lifecycle_fields": [
+        "status"
+      ],
       "expected_change": "Changes when DISA revises the CCI list.",
-      "downstream": ["disa-cci", "maps/cci-to-800-53"]
+      "downstream": [
+        "disa-cci",
+        "maps/cci-to-800-53"
+      ]
     },
     {
       "task_id": "fetch-disa-library",
       "script": "fetch-disa-stigs.mjs",
-      "source_ids": ["disa-stig-srg-compilation"],
-      "catalog_ids": ["disa-stig", "disa-srg"],
+      "source_ids": [
+        "disa-stig-srg-compilation"
+      ],
+      "catalog_ids": [
+        "disa-stig",
+        "disa-srg"
+      ],
       "cadence": "weekly",
       "conditional_policy": "range_download_exception",
       "exception_reason": "The publisher archive is verified and streamed with byte ranges plus a curl fallback; substituting an HTTP object cache would break range and total-length validation.",
-      "required_artifacts": ["DISA STIG/SRG compilation archive", "every standalone STIG package the publisher lists"],
+      "required_artifacts": [
+        "DISA STIG/SRG compilation archive",
+        "every standalone STIG package the publisher lists"
+      ],
       "optional_artifacts": [],
       "partial_policy": "all_or_nothing",
       "check_tier": "publisher_directory_inventory",
       "identity_key": "records[].id",
-      "version_fields": ["source_version"],
+      "version_fields": [
+        "source_version"
+      ],
       "lifecycle_fields": [],
       "expected_change": "DISA publishes quarterly compilations and listed out-of-cycle packages. Weekly directory checks acquire content when the directory changes or a new UTC quarter begins; --require-fresh forces byte retrieval. Inventory-only checks preserve original byte-retrieval dates. Unlisted in-place changes can remain undetected until the next quarter or forced check. Sparse accepted history is insufficient to learn a cadence.",
-      "content_cadence": {"basis":"publisher_policy","compilation":"quarterly","months":[1,4,7,10],"directory_check":"weekly","force_acquisition":"changed directory, new UTC quarter or --require-fresh","official_policy_url":"https://www.cyber.mil/stigs/compilations/","historical_inference":"UNKNOWN: insufficient accepted events"},
-      "downstream": ["disa-stig", "disa-srg", "maps/stig-srg-to-cci", "STIG viewer records"]
+      "content_cadence": {
+        "basis": "publisher_policy",
+        "compilation": "quarterly",
+        "months": [
+          1,
+          4,
+          7,
+          10
+        ],
+        "directory_check": "weekly",
+        "force_acquisition": "changed directory, new UTC quarter or --require-fresh",
+        "official_policy_url": "https://www.cyber.mil/stigs/compilations/",
+        "historical_inference": "UNKNOWN: insufficient accepted events"
+      },
+      "downstream": [
+        "disa-stig",
+        "disa-srg",
+        "maps/stig-srg-to-cci",
+        "STIG viewer records"
+      ]
     },
     {
       "task_id": "fetch-mitre",
       "script": "fetch-mitre-data.mjs",
-      "source_ids": ["mitre-attack-enterprise", "mitre-attack-ics", "mitre-d3fend-ontology", "mitre-d3fend-mappings"],
-      "catalog_ids": ["mitre-attack", "mitre-attack-ics", "mitre-d3fend"],
+      "source_ids": [
+        "mitre-attack-enterprise",
+        "mitre-attack-ics",
+        "mitre-d3fend-ontology",
+        "mitre-d3fend-mappings"
+      ],
+      "catalog_ids": [
+        "mitre-attack",
+        "mitre-attack-ics",
+        "mitre-d3fend"
+      ],
       "cadence": "weekly",
       "conditional_policy": "strict",
-      "required_artifacts": ["all registered source artifacts"],
+      "required_artifacts": [
+        "all registered source artifacts"
+      ],
       "optional_artifacts": [],
       "partial_policy": "all_or_nothing",
       "check_tier": "conditional_get",
       "identity_key": "records[].id",
-      "version_fields": ["source_version", "publisher_inventory.publisher_version"],
-      "lifecycle_fields": ["status"],
+      "version_fields": [
+        "source_version",
+        "publisher_inventory.publisher_version"
+      ],
+      "lifecycle_fields": [
+        "status"
+      ],
       "expected_change": "Changes with ATT&CK and D3FEND releases.",
-      "downstream": ["mitre-attack", "mitre-attack-ics", "mitre-d3fend", "attack-to-d3fend maps"]
+      "downstream": [
+        "mitre-attack",
+        "mitre-attack-ics",
+        "mitre-d3fend",
+        "attack-to-d3fend maps"
+      ]
     },
     {
       "task_id": "fetch-zero-trust-workbooks",
@@ -237,10 +400,17 @@
         "nist-sp-1800-35-sp80053-mappings",
         "microsoft-zero-trust-maturity-questionnaire-v1-1"
       ],
-      "catalog_ids": ["nist-zt", "microsoft-zt-maturity", "nist-800-53", "csf-2"],
+      "catalog_ids": [
+        "nist-zt",
+        "microsoft-zt-maturity",
+        "nist-800-53",
+        "csf-2"
+      ],
       "cadence": "weekly",
       "conditional_policy": "strict",
-      "required_artifacts": ["all registered source artifacts"],
+      "required_artifacts": [
+        "all registered source artifacts"
+      ],
       "optional_artifacts": [],
       "partial_policy": "all_or_nothing",
       "check_tier": "conditional_get",
@@ -248,7 +418,10 @@
       "version_fields": [],
       "lifecycle_fields": [],
       "expected_change": "Changes with NIST SP 1800-35 revisions.",
-      "downstream": ["nist-zt", "microsoft-zt-maturity"]
+      "downstream": [
+        "nist-zt",
+        "microsoft-zt-maturity"
+      ]
     },
     {
       "task_id": "fetch-nist-zero-trust",
@@ -260,10 +433,14 @@
         "nist-sp-1800-35-build-pages",
         "nist-zero-trust-github-branch"
       ],
-      "catalog_ids": ["nist-zt"],
+      "catalog_ids": [
+        "nist-zt"
+      ],
       "cadence": "weekly",
       "conditional_policy": "strict",
-      "required_artifacts": ["all registered source artifacts"],
+      "required_artifacts": [
+        "all registered source artifacts"
+      ],
       "optional_artifacts": [],
       "partial_policy": "all_or_nothing",
       "check_tier": "conditional_get",
@@ -271,7 +448,9 @@
       "version_fields": [],
       "lifecycle_fields": [],
       "expected_change": "Changes with NIST zero trust publication revisions.",
-      "downstream": ["nist-zt"]
+      "downstream": [
+        "nist-zt"
+      ]
     },
     {
       "task_id": "fetch-nist-structured-catalogs",
@@ -282,10 +461,17 @@
         "nist-mobile-threat-catalogue",
         "nist-mobile-threat-catalogue-cve-list"
       ],
-      "catalog_ids": ["nist-iot-cybersecurity", "nist-mobile-threats", "nist-800-53", "csf-2"],
+      "catalog_ids": [
+        "nist-iot-cybersecurity",
+        "nist-mobile-threats",
+        "nist-800-53",
+        "csf-2"
+      ],
       "cadence": "weekly",
       "conditional_policy": "strict",
-      "required_artifacts": ["all registered source artifacts"],
+      "required_artifacts": [
+        "all registered source artifacts"
+      ],
       "optional_artifacts": [],
       "partial_policy": "all_or_nothing",
       "check_tier": "conditional_get",
@@ -293,16 +479,23 @@
       "version_fields": [],
       "lifecycle_fields": [],
       "expected_change": "IoT and mobile drafts change with NIST drafts.",
-      "downstream": ["nist-iot-cybersecurity", "nist-mobile-threats"]
+      "downstream": [
+        "nist-iot-cybersecurity",
+        "nist-mobile-threats"
+      ]
     },
     {
       "task_id": "hydrate-artifacts",
       "script": "hydrate-artifacts.mjs",
-      "source_ids": ["official-artifact-registry-downloads"],
+      "source_ids": [
+        "official-artifact-registry-downloads"
+      ],
       "catalog_ids": [],
       "cadence": "weekly",
       "conditional_policy": "strict",
-      "required_artifacts": ["all registered source artifacts"],
+      "required_artifacts": [
+        "all registered source artifacts"
+      ],
       "optional_artifacts": [],
       "partial_policy": "all_or_nothing",
       "check_tier": "per_item_conditional_get",
@@ -310,16 +503,24 @@
       "version_fields": [],
       "lifecycle_fields": [],
       "expected_change": "Artifact checksums and versions change when a publisher reissues a file.",
-      "downstream": ["source registry", "artifact hydration manifest"]
+      "downstream": [
+        "source registry",
+        "artifact hydration manifest"
+      ]
     },
     {
       "task_id": "enrich-commons-resources",
       "script": "enrich-commons-resources.mjs",
-      "source_ids": ["commons-resource-canonical-pages", "github-resource-evidence"],
+      "source_ids": [
+        "commons-resource-canonical-pages",
+        "github-resource-evidence"
+      ],
       "catalog_ids": [],
       "cadence": "weekly",
       "conditional_policy": "strict",
-      "required_artifacts": ["all registered source artifacts"],
+      "required_artifacts": [
+        "all registered source artifacts"
+      ],
       "optional_artifacts": [],
       "partial_policy": "all_or_nothing",
       "check_tier": "per_item_conditional_get",
@@ -327,24 +528,40 @@
       "version_fields": [],
       "lifecycle_fields": [],
       "expected_change": "Resource pages and repositories change independently.",
-      "downstream": ["commons resource dataset", "search index"]
+      "downstream": [
+        "commons resource dataset",
+        "search index"
+      ]
     }
   ],
   "other_remote_adapters": [
     {
       "script": "fetch-800-53-rev4-rev5-crosswalk.mjs",
-      "source_ids": ["nist-800-53-rev4-rev5-crosswalk", "nist-appendix-j-rev4-rev5-crosswalk"],
+      "source_ids": [
+        "nist-800-53-rev4-rev5-crosswalk",
+        "nist-appendix-j-rev4-rev5-crosswalk"
+      ],
       "cadence": "on_demand",
       "conditional_policy": "strict"
     },
     {
       "script": "check-commons-health.mjs",
-      "source_ids": ["commons-resource-live-health"],
+      "source_ids": [
+        "commons-resource-live-health"
+      ],
       "cadence": "on_demand",
       "conditional_policy": "live_probe_exception",
       "exception_reason": "HEAD and fallback GET requests measure current endpoint health and must not be satisfied from an HTTP object cache."
     },
-    {"script":"fetch-reference-catalogs.mjs","source_ids":["nist-csf-1.1","nist-critical-software"],"cadence":"on_demand","conditional_policy":"strict"}
+    {
+      "script": "fetch-reference-catalogs.mjs",
+      "source_ids": [
+        "nist-csf-1.1",
+        "nist-critical-software"
+      ],
+      "cadence": "on_demand",
+      "conditional_policy": "strict"
+    }
   ],
   "behavior": {
     "check_tiers": {

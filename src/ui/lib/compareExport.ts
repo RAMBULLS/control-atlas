@@ -116,7 +116,7 @@ function officialUrl(source?: Source | null) {
   const resolved = officialSourceFor(source);
   // Archive access is labelled separately in readers; this column preserves
   // the original publisher provenance even when that download is unavailable.
-  return resolved.isArchive ? resolved.artifactUrl : resolved.url;
+  return resolved.isArchive || resolved.isSupportingReference ? resolved.artifactUrl : resolved.url;
 }
 
 function sourceName(sourceId: string, source?: Source | null, ref?: SourceRef) {
@@ -301,6 +301,7 @@ export type BaselineResultRow = {
   group: "shared" | "only_a" | "only_b";
   control_node: { id: string; source_id?: string; metadata?: { item_id?: string; title?: string } };
   source_refs: SourceRef[];
+  baseline_tailoring?: Array<{ baseline_id: string; baseline: string; locator: string; source_url: string; parameters?: string | null; additional_requirements?: string | null; parameter_marker?: string | null; monitoring_periodicity?: string | null; action?: string | null; comments?: string | null; action_meanings?: Array<{ symbol: string; meaning: string }> }>;
 };
 
 export function filterBaselineRows(rows: BaselineResultRow[], group: string, query: string) {
@@ -317,7 +318,7 @@ export function buildBaselineExportData(input: {
 }): CompareExportData {
   return {
     about: [], sources: [], mappingCount: input.rows.length,
-    crosswalk: [["Group", "Baseline A", "Baseline B", "Control ID", "Control title", "Control source URL", "Selection sources", "Selection source URLs", "Evidence / Locator"],
+    crosswalk: [["Group", "Baseline A", "Baseline B", "Control ID", "Control title", "Control source URL", "Selection sources", "Selection source URLs", "Evidence / Locator", "Legacy FedRAMP assignments and tailoring"],
       ...input.rows.map((row) => {
         const references = row.source_refs.map((ref) => {
           const id = ref.source_id || ref.sourceId || "";
@@ -330,7 +331,8 @@ export function buildBaselineExportData(input: {
           row.control_node.metadata?.title || "", officialUrl(input.resolveSource(row.control_node.source_id || "")),
           unique(references.map((ref) => ref.name)).join(" | "),
           unique(references.map((ref) => ref.url)).join(" | "),
-          unique(references.map((ref) => ref.locator)).join(" | ")];
+          unique(references.map((ref) => ref.locator)).join(" | "),
+          row.baseline_tailoring?.length ? JSON.stringify(row.baseline_tailoring) : ""];
       })],
   };
 }

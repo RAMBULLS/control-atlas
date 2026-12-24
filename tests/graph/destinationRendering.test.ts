@@ -1,3 +1,8 @@
+import { structurePathIsAllowed } from '../../src/shared/catalog-structure.mjs';
+import { programComparisonContext } from '../../src/shared/compare-scope.mjs';
+import type { CommonsResource } from '../../src/ui/lib/commonsTypes';
+import { SourceSummaryCard } from '../../src/ui/lib/pagePrimitives';
+import { readGeneratedCollection } from '../../scripts/lib/generated-graph-artifacts.mjs';
 import { buildCmmcPublicCatalog, buildFips200Catalog } from '../../tools/importers/framework-adapters.mjs';
 import cmmcSelection from '../../data/curated/cmmc-selected-requirements.json' with { type: 'json' };
 import cmmcCatalog from '../../data/cmmc-practices.json' with { type: 'json' };
@@ -9,12 +14,34 @@ import naraManifest from '../../data/nara-cui-registry-manifest.json' with { typ
 import fips200Selection from '../../data/curated/fips-200-requirements.json' with { type: 'json' };
 import fips200Catalog from '../../data/fips-200.json' with { type: 'json' };
 import retainedFedrampCatalog from '../../data/fedramp-2026-catalog.json' with { type: 'json' };
+import rmfCatalog from '../../data/tasks-800-37.json' with { type: 'json' };
+import rmfPublication from '../../data/curated/rmf-tasks.json' with { type: 'json' };
+import { buildOlirNativeContext } from '../../tools/relationship-builders/olir-native-context.mjs';
+import { CATALOGS } from '../../scripts/build-framework-data.mjs';
+import { validateGraphArtifacts } from '../../tools/validators/federal-graph.mjs';
+import aiRmfCatalog from '../../data/ai-rmf.json' with { type: 'json' };
+import ssdfCatalog from '../../data/ssdf.json' with { type: 'json' };
+import dodZtCatalog from '../../data/dod-zt.json' with { type: 'json' };
+import dodZtActivities from '../../data/curated/dod-zt/activities.json' with { type: 'json' };
+import cisaGoalsCatalog from '../../data/cisa-cpg.json' with { type: 'json' };
+import cisaGoals from '../../data/curated/cisa-cpg-goals.json' with { type: 'json' };
+import fips199Catalog from '../../data/fips-199.json' with { type: 'json' };
+import fips199Publication from '../../data/curated/fips-199-impact.json' with { type: 'json' };
+import dodRaiCatalog from '../../data/dod-rai.json' with { type: 'json' };
+import dodRaiGuidance from '../../data/curated/dod-rai-guidance.json' with { type: 'json' };
+import mobileThreatCatalog from '../../data/nist-mobile-threats.json' with { type: 'json' };
+import criticalSoftwareCatalog from '../../data/critical-software.json' with { type: 'json' };
+import fedrampLegacy from '../../data/fedramp-baselines.json' with { type: 'json' };
+import csfTransition from '../../data/curated/reference-catalogs/csf-transition.json' with { type: 'json' };
+import { projectCsfTransition } from '../../tools/relationship-builders/csf-transition.mjs';
 import { parse800171Catalog, parse800172Catalog } from '../../tools/normalizers/oscal-normalize.mjs';
 import { recordPresentationContract, missingRequiredRecordFields } from '../../src/shared/record-presentation.mjs';
 import { BaselineComparison } from "../../src/ui/pages/BaselineComparison";
 import { EvidenceCard } from "../../src/ui/components/atlas-territory/RecordPanels";
 import { buildFedramp2026FromBytes } from '../../scripts/build-fedramp-2026-catalog.mjs';
-import { addDocumentRelationshipEdges, addCmmcProgramEdges, buildNodes, buildLibrarySearch, validateRecordPresentation } from '../../scripts/build-framework-data.mjs';
+import { addDocumentRelationshipEdges, addCuiPolicyEdges, addCmmcProgramEdges, addFedrampMembershipEdges, addBaselineMembershipEdges, buildNodes, buildLibrarySearch, validateRecordPresentation, validatePublisherNativeContainment } from '../../scripts/build-framework-data.mjs';
+import { buildComparisonArtifacts } from '../../scripts/lib/compare-artifacts.mjs';
+import { buildBaselineExportData } from '../../src/ui/lib/compareExport';
 import { loadSourceRegistry } from '../../tools/validators/source-registry.mjs';
 import { RecordPreview } from "../../src/ui/components/RecordPreview";
 import { PublicationOverview } from "../../src/ui/components/PublicationOverview";
@@ -143,7 +170,7 @@ test("ToolRegistryDetail keeps historical and restricted tool provenance separat
     assert.equal(root.querySelectorAll("a").filter(link => /Back to Resources/i.test(link.textContent)).length, 0);
     const back = render(React.createElement(OrbitalContextBar, {state: normalizeViewState("commons-detail", {id:resource.id, query:"STIG", context:"disa-stig"}), onNavigate:navigate})).querySelector("a.orbital-context-return")!;
     assert.equal(new URLSearchParams(back.getAttribute("href")!.split("?")[1]).get("q"), "STIG");
-    assert.ok(!Object.hasOwn(resource, "lastCheckedAt"));
+    assert.equal(resource.lastCheckedAt, null, "Registration is separate from a publisher check.");
   }
 });
 
@@ -157,7 +184,7 @@ test("RecordPublishedText preserves actual SP 800-171 wording in readable paragr
   assert.ok(paragraphs.length > 1);
   assert.equal(paragraphs.map(item => item.textContent).join(" ").replace(/\s+/g, " "), record.description.replace(/\s+/g, " "));
   assert.equal(root.querySelector('[data-claim-origin="publisher"]')!.getAttribute("data-source-text"), "published");
-  assert.match(root.textContent, /\[Assignment: time period\]/);
+  assert.match(root.textContent, /\[Assignment: organization-defined time period\]/);
   assert.equal(root.querySelectorAll("h2").length, 1);
 });
 
@@ -245,7 +272,7 @@ test("CommonsDetailPage resolves registry-only tools and preserves the Resources
 });
 
 test("CommonsDetailPage renders an existing Commons source without replacing it with registry claims", () => {
-  const resource = dataset.resources.find((item: any) => item.id === "tool-disa-stig-viewer");
+  const resource: CommonsResource | undefined = dataset.resources.find((item: any) => item.id === "tool-disa-stig-viewer");
   assert.ok(resource);
   const membership = mergeResourceMembership(dataset.resources, registry);
   const root = render(React.createElement(CommonsDetailPage, { bundle: { commonsDataset: dataset,
@@ -253,7 +280,10 @@ test("CommonsDetailPage renders an existing Commons source without replacing it 
     viewState: normalizeViewState("commons-detail", { id: resource.id }) as any, onNavigate: navigate }));
   assert.equal(root.querySelector("h1")!.textContent, resource.name);
   assert.equal(root.querySelector("a.resource-primary-link")!.getAttribute("href"), resource.canonicalUrl);
-  assert.doesNotMatch(root.textContent, /Tool information retrieved/);
+  assert.match(root.textContent, /Tool information retrieved/);
+  const facts = membership.resources.find((item: any) => item.id === resource.id).toolRegistry;
+  for (const value of [...facts.supportedInputs, ...facts.supportedOutputs, ...facts.limitations]) assert.ok(root.textContent.includes(value));
+  assert.ok(root.querySelector('#tool-compatibility'));
 });
 
 test("CommonsDetailPage not-found state does not borrow a different tool or external destination", () => {
@@ -761,6 +791,209 @@ test("all 45 withdrawal notices survive native projection and render their exact
 });
 
 
+test('AI RMF, SSDF and Zero Trust retain separate guidance sections without repeating normative text', () => {
+  const documents: Record<string, any> = { 'ai-rmf.json': aiRmfCatalog, 'ssdf.json': ssdfCatalog, 'dod-zt.json': dodZtCatalog };
+  const catalogs = CATALOGS.filter(([file]: string[]) => documents[file]);
+  const native = buildNodes(loadSourceRegistry(read('../../data/source-registry.json')), { catalogs, readCatalog: (path: string) => documents[path.split(/[\\/]/).at(-1)!] });
+  assert.deepEqual(native.findings, []);
+  assert.doesNotThrow(() => validateRecordPresentation(native.nodes));
+  const renderNode = (node: any) => {
+    const contract = recordPresentationContract(node.metadata.catalog_id, node.node_type);
+    return parse(renderToStaticMarkup(React.createElement(RecordPublishedText, { sections: contract.sections, metadata: node.metadata, onNavigate: () => {} })));
+  };
+  for (const record of aiRmfCatalog.records) {
+    const node = native.nodes.find((entry: any) => entry.id === `nist-ai-rmf:${record.id}`)!;
+    const root = renderNode(node);
+    for (const field of ['background', 'suggested_actions', 'documentation_prompts', 'published_references']) assert.ok(root.querySelector(`[data-source-field="${field}"]`), `${record.id}: ${field}`);
+    assert.equal(root.querySelectorAll('[data-source-field="description"]').length, 1);
+    assert.ok(!root.textContent.includes('###'));
+  }
+  const governance = renderNode(native.nodes.find((node: any) => node.id === 'nist-ai-rmf:GOVERN 2.2'));
+  assert.ok(governance.querySelector('a[href="#/record/nist-ai-rmf/MAP%203.4"]'));
+  assert.ok(governance.querySelector('a[href="#/record/nist-ai-rmf/MAP%203.5"]'));
+  assert.ok(!governance.textContent.includes('[MAP 3.4]()'));
+  const map = renderNode(native.nodes.find((node: any) => node.id === 'nist-ai-rmf:MAP 3.4'));
+  assert.ok(map.querySelectorAll('a').some((anchor) => anchor.getAttribute('href') === 'https://www.arlis.umd.edu/sites/default/files/2022-03/No_AI_In_Teams_FinalReport%20(1).pdf'));
+  for (const record of ssdfCatalog.records) {
+    const node = native.nodes.find((entry: any) => entry.id === `nist-ssdf:${record.id}`)!;
+    const root = renderNode(node);
+    assert.equal(root.querySelectorAll('[data-source-field="implementation_examples"] li').length, record.metadata.implementation_examples.length);
+    for (const reference of record.metadata.informative_references) assert.ok(root.textContent.includes(reference.citation));
+    assert.ok(root.textContent.includes('Practice context'));
+    assert.equal(root.querySelector('[data-source-field="description"]')!.textContent.includes(record.metadata.implementation_examples[0]), false);
+  }
+  for (const activity of dodZtActivities.records) {
+    const node = native.nodes.find((entry: any) => entry.id === `dod-zt:ACT-${activity.id.replace(/\./g, '-')}`)!;
+    const root = renderNode(node);
+    const body = root.querySelector('[data-source-field="description"]')!;
+    assert.ok(body.textContent.includes(activity.description));
+    assert.equal(body.textContent.includes(activity.outcomes), false);
+    assert.equal(root.querySelectorAll('[data-source-field="outcomes"]').length, 1);
+    assert.equal(root.querySelectorAll('[data-source-field="end_state"]').length, activity.end_state ? 1 : 0);
+  }
+});
+
+test('CISA goals and FIPS 199 provide complete native guidance with explicit voluntary and categorization scope', () => {
+  const documents: Record<string, any> = { 'cisa-cpg.json': cisaGoalsCatalog, 'fips-199.json': fips199Catalog };
+  const native = buildNodes(loadSourceRegistry(read('../../data/source-registry.json')), { catalogs: CATALOGS.filter(([file]: string[]) => documents[file]), readCatalog: (path: string) => documents[path.split(/[\\/]/).at(-1)!] });
+  assert.deepEqual(native.findings, []);
+  assert.doesNotThrow(() => validateRecordPresentation(native.nodes));
+  for (const goal of cisaGoals.goals) {
+    const node = native.nodes.find((entry: any) => entry.id === `cisa-cpg:${goal.id}`)!;
+    const contract = recordPresentationContract('cisa-cpg', 'requirement');
+    const root = parse(renderToStaticMarkup(React.createElement(RecordPublishedText, { sections: contract.sections, metadata: node.metadata })));
+    assert.ok(root.textContent.includes('voluntary and not comprehensive'));
+    for (const section of goal.sections) for (const item of section.items) assert.ok(root.textContent.includes(item), `${goal.id}: ${section.heading}`);
+    assert.ok(root.querySelectorAll('a').some((anchor) => anchor.getAttribute('href') === `${cisaGoals.source.url}#${goal.anchor}`));
+  }
+  for (const level of ['LOW', 'MODERATE', 'HIGH']) {
+    const node = native.nodes.find((entry: any) => entry.id === `fips-199:FIPS-199-${level}`)!;
+    const contract = recordPresentationContract('fips-199', 'impact_category');
+    const root = parse(renderToStaticMarkup(React.createElement(RecordPublishedText, { sections: contract.sections, metadata: node.metadata })));
+    for (const cell of Object.values(fips199Publication.cells)) assert.ok(root.textContent.includes(cell[level as 'LOW' | 'MODERATE' | 'HIGH']));
+    assert.ok(root.textContent.includes(fips199Publication.system.aggregation));
+    assert.ok(root.textContent.includes(fips199Publication.system.minimum));
+    assert.ok(root.textContent.includes(fips199Publication.system.example_4));
+  }
+});
+
+test('DoD AI practical examples, Mobile bibliography and NIST clarifications survive the native reader', () => {
+  const documents: Record<string, any> = { 'dod-rai.json': dodRaiCatalog, 'nist-mobile-threats.json': mobileThreatCatalog, 'critical-software.json': criticalSoftwareCatalog };
+  const native = buildNodes(loadSourceRegistry(read('../../data/source-registry.json')), { catalogs: CATALOGS.filter(([file]: string[]) => documents[file]), readCatalog: (path: string) => documents[path.split(/[\\/]/).at(-1)!] });
+  assert.deepEqual(native.findings, []);
+  assert.doesNotThrow(() => validateRecordPresentation(native.nodes));
+  const renderNode = (id: string) => {
+    const node = native.nodes.find((entry: any) => entry.id === id)!;
+    const contract = recordPresentationContract(node.metadata.catalog_id, node.node_type);
+    return parse(renderToStaticMarkup(React.createElement(RecordPublishedText, { sections: contract.sections, metadata: node.metadata, onNavigate: navigate, hasRecord: (target: string) => native.nodes.some((entry: any) => entry.id === target) })));
+  };
+  for (const step of dodRaiGuidance.shield) {
+    const root = renderNode(`dod-rai:${step.id}`);
+    assert.ok(root.textContent.includes('Control Atlas example'));
+    assert.ok(root.textContent.includes(step.atlas_example.text));
+    assert.equal(root.querySelectorAll('a').filter((anchor) => /^#\/record\/dod-rai\/SHIELD-/.test(anchor.getAttribute('href') || '')).length, 6);
+  }
+  const mobile = renderNode('nist-mobile-threats:APP-7');
+  assert.ok(!mobile.textContent.includes('[object Object]'));
+  assert.ok(mobile.textContent.includes('[75]'));
+  assert.ok(mobile.querySelectorAll('a').some((anchor) => anchor.getAttribute('href') === 'https://github.com/usnistgov/mobile-threat-catalogue/blob/nist-pages/_includes/references.md'));
+  for (const [id, faq] of [['SM-1.1', '7'], ['SM-2.1', '6']]) {
+    const root = renderNode(`nist-critical-software:${id}`);
+    assert.ok(root.textContent.includes('NIST clarifications'));
+    assert.ok(root.querySelectorAll('a').some((anchor) => anchor.getAttribute('href')?.endsWith(`#Ref_FAQ${faq}`)));
+  }
+});
+
+test('CSF mixed-scope transition links and legacy FedRAMP tailoring remain usable in their native readers', () => {
+  const registry = loadSourceRegistry(read('../../data/source-registry.json'));
+  const native = buildNodes(registry, { catalogs: CATALOGS.filter(([, id]: string[]) => ['csf-2', 'nist-csf-1.1', 'fedramp-rev5'].includes(id)), readCatalog: (path: string) => JSON.parse(readFileSync(path, 'utf8')) });
+  const projection = projectCsfTransition(native.nodes, csfTransition, registry);
+  const node = native.nodes.find((entry: any) => entry.id === 'csf-2:CATEGORY-GV.PO')!;
+  const context = projection.contexts.get(node.id)!;
+  node.metadata.csf_transition = context;
+  node.metadata.publisher_control_references = Object.fromEntries(context.rows.filter((row: any) => row.id).map((row: any) => [row.id.toLowerCase(), row.id]));
+  const root = parse(renderToStaticMarkup(React.createElement(RecordPublishedText, { sections: recordPresentationContract('csf-2', node.node_type).sections, metadata: node.metadata, onNavigate: navigate })));
+  assert.ok(root.querySelectorAll('a').some(anchor => anchor.getAttribute('href') === '#/record/nist-csf-1.1/ID.GV-1'));
+  for (const record of fedrampLegacy.records) {
+    const projected = native.nodes.find((entry: any) => entry.id === `fedramp-rev5:${record.id}`)!;
+    const rendered = parse(renderToStaticMarkup(React.createElement(RecordPublishedText, { sections: recordPresentationContract('fedramp-rev5', 'baseline').sections, metadata: projected.metadata })));
+    assert.ok(rendered.textContent.includes('LEGACY NOTICE'));
+    for (const section of record.metadata.document_sections) for (const block of section.structured_content) {
+      for (const item of 'items' in block ? block.items : []) assert.ok(rendered.structuredText.replace(/\s+/g, ' ').includes(item.replace(/\s+/g, ' ')), `${record.id}: ${section.id}`);
+    }
+  }
+});
+
+test('all eight baseline choices retain per-control legacy tailoring through chunks, runtime, reader and CSV', () => {
+  const registry = loadSourceRegistry(read('../../data/source-registry.json'));
+  const native = buildNodes(registry, { catalogs: CATALOGS.filter(([, id]: string[]) => ['nist-800-53', 'nist-800-53b', 'fedramp-rev5'].includes(id)), readCatalog: (path: string) => JSON.parse(readFileSync(path, 'utf8')) });
+  validateRecordPresentation(native.nodes);
+  const ids = new Set(native.nodes.map((node: any) => node.id));
+  const edges = { edges: [], evidence: [], findings: [] };
+  addBaselineMembershipEdges(edges, registry, ids);
+  addFedrampMembershipEdges(edges, registry, ids);
+  const graph = { ...edges, nodes: native.nodes, sources: registry.sources };
+  const artifacts = buildComparisonArtifacts(graph);
+  assert.equal(Object.keys(artifacts.baselineManifest).length, 8);
+  const runtime = createFederalGraphRuntime(graph);
+  const comparison = runtime.buildBaselineComparison({ baseline_a: 'fedramp-rev5:LI-SAAS', baseline_b: 'nist-800-53b:LOW' });
+  const row = [...comparison.shared, ...comparison.only_a].find((entry: any) => entry.control_node.metadata.item_id === 'AC-7')!;
+  assert.ok(row);
+  const tailoring = row.baseline_tailoring.find((entry: any) => entry.baseline === 'LI-SAAS');
+  assert.match(tailoring.comments, /non-privileged/i);
+  assert.match(tailoring.comments, /privileged/i);
+  const compactNodes = [...artifacts.files.values()].flatMap((text: string) => JSON.parse(text).nodes || []);
+  assert.ok(compactNodes.some((node: any) => node.id === row.control_node.id && node.metadata.baseline_tailoring?.['fedramp-rev5:LI-SAAS']?.comments === tailoring.comments));
+  const bundle = { comparisonStatus: 'ready', comparisonBaselines: artifacts.baselineManifest, runtime: {
+    getSource: runtime.getSource, buildBaselineComparison: () => ({ ...comparison, shared: [row], only_a: [], only_b: [] }),
+  } } as any;
+  const root = parse(renderToStaticMarkup(React.createElement(BaselineComparison, { bundle,
+    state: normalizeViewState('matrix', { intent: 'baselines', source: 'fedramp-rev5:LI-SAAS', target: 'nist-800-53b:LOW', compareRun: 'true' }) as any,
+    onNavigate: navigate, onOpenNode: navigate })));
+  const visible = root.querySelector('[data-baseline-result="shared"]')!;
+  assert.ok(visible.structuredText.replace(/\s+/g, ' ').includes(tailoring.comments.replace(/\s+/g, ' ')));
+  const csv = buildBaselineExportData({ rows: [{ ...row, group: 'shared' }], labelA: 'Legacy LI-SaaS', labelB: 'NIST Low', resolveSource: runtime.getSource });
+  assert.ok(csv.crosswalk[1].some((cell: string) => cell.includes(tailoring.comments)));
+});
+
+test('OLIR source context renders each submission with its cited edition and preserves negative statements', () => {
+  const manifest = read('../../data/olir-catalog-manifest.json');
+  const catalogs = new Set(manifest.processed_items.filter((item: any) => item.ingested).map((item: any) => item.resolved_catalog_id));
+  catalogs.add('nist-800-171-rev2');
+  const registry = loadSourceRegistry(read('../../data/source-registry.json'));
+  const native = buildNodes(registry, { catalogs: CATALOGS.filter(([, id]: string[]) => catalogs.has(id)), readCatalog: (path: string) => JSON.parse(readFileSync(path, 'utf8')) });
+  const context = buildOlirNativeContext(native.nodes, manifest, (path: string) => JSON.parse(readFileSync(path, 'utf8')));
+  const seen = new Set<number>();
+  for (const node of native.nodes) {
+    const groups = context.byNode.get(node.id) || [];
+    for (const group of groups) {
+      if (seen.has(group.source.id)) continue;
+      seen.add(group.source.id);
+      const contract = recordPresentationContract(node.metadata.catalog_id, node.node_type);
+      const root = parse(renderToStaticMarkup(React.createElement(RecordPublishedText, { sections: contract.sections, metadata: { ...node.metadata, olir_references: [group] } })));
+      assert.ok(root.textContent.includes(group.source.developer));
+      assert.ok(root.textContent.includes(group.source.cited_edition));
+      assert.ok(root.querySelectorAll('a').some((anchor) => anchor.getAttribute('href') === group.source.artifact_url));
+      for (const row of group.relationships) {
+        assert.ok(root.textContent.includes(row.focal_id));
+        assert.ok(root.textContent.includes(row.reference_id));
+        assert.ok(root.textContent.includes(row.relationship));
+      }
+      assert.equal(root.querySelectorAll('a[href^="#/record/"]').length, 0, 'external statements do not invent internal counterparts');
+    }
+  }
+  assert.equal(seen.size, manifest.ingested_count);
+  const negative = [...context.byNode.values()].flat().find((group: any) => group.relationships.some((row: any) => row.negative));
+  assert.ok(negative);
+  assert.ok(negative.relationships.some((row: any) => /not related|n\/?a/i.test(row.relationship) || /n\/?a/i.test(row.reference_id)));
+});
+
+test('all 47 RMF tasks retain outcomes, inputs, outputs and responsibility under their existing steps', () => {
+  const registry = loadSourceRegistry(read('../../data/source-registry.json'));
+  const projected = buildNodes(registry, { catalogs: [['tasks-800-37.json', 'nist-800-37', 'nist-800-37-rev2', 'rmf_step']], readCatalog: () => rmfCatalog });
+  assert.deepEqual(projected.findings, []);
+  assert.doesNotThrow(() => validateRecordPresentation(projected.nodes));
+  const tasks = projected.nodes.filter((node: any) => node.node_type === 'rmf_task');
+  assert.equal(tasks.length, 47);
+  assert.equal(rmfPublication.tasks.reduce((count, task) => count + task.outcomes.length, 0), 59);
+  for (const task of rmfPublication.tasks) {
+    const node = tasks.find((entry: any) => entry.metadata.item_id === task.id)!;
+    assert.ok(node, task.id);
+    const contract = recordPresentationContract('nist-800-37', 'rmf_task');
+    const root = parse(renderToStaticMarkup(React.createElement(RecordPublishedText, { sections: contract.sections, metadata: node.metadata })));
+    for (const value of [task.task, task.inputs, task.outputs, task.primary, ...task.outcomes]) assert.ok(root.textContent.includes(value), task.id);
+    assert.equal(root.textContent.includes('NIST identifies this task as optional.'), task.optional);
+    assert.ok(root.querySelector(`a[href="${rmfPublication.publication.url}#page=${task.page}"]`));
+  }
+  const assess = projected.nodes.find((node: any) => node.id === 'nist-800-37:RMF-ASSESS')!;
+  const contract = recordPresentationContract('nist-800-37', 'rmf_step');
+  const root = parse(renderToStaticMarkup(React.createElement(RecordPublishedText, { sections: contract.sections, metadata: assess.metadata, onNavigate: () => {} })));
+  const links = root.querySelectorAll('a').map((anchor) => anchor.getAttribute('href'));
+  for (let index = 1; index <= 6; index++) assert.ok(links.includes(`#/record/nist-800-37/A-${index}`));
+  assert.ok(tasks.find((node: any) => node.metadata.item_id === 'A-2')!.metadata.document_sections.find((section: any) => section.id === 'outputs').structured_content[0].text.includes('assessment plans'));
+  assert.ok(tasks.find((node: any) => node.metadata.item_id === 'A-6')!.metadata.document_sections.find((section: any) => section.id === 'outputs').structured_content[0].text.includes('plan of action and milestones'));
+});
+
 test("all 200 NIST requirements retain final clauses, stated assessment methods and separate adversary context", () => {
   const publications: any = nistPublications.publications;
   const registry = loadSourceRegistry(read("../../data/source-registry.json"));
@@ -800,6 +1033,8 @@ test("all 200 NIST requirements retain final clauses, stated assessment methods 
 
 test("CMMC uses all 24 assigned 2021 selections, the 15 FAR clauses and exactly 110 Rev. 2 requirements", () => {
   const selected = cmmcSelection;
+  assert.equal(structurePathIsAllowed("cmmc-2", ["catalog", "program", "requirement"]), true);
+  assert.equal(structurePathIsAllowed("cmmc-2", ["catalog", "requirement"]), false);
   const xml = parse(readFileSync("tests/fixtures/ecfr/title-32-part-170-2026-08-01.xml", "utf8"));
   const table = xml.querySelector('div8[n="170.14"] table')!;
   const rows = table.querySelectorAll("tbody tr");
@@ -827,6 +1062,16 @@ test("CMMC uses all 24 assigned 2021 selections, the 15 FAR clauses and exactly 
   const state = { edges: [], evidence: [], findings: [] } as any;
   addCmmcProgramEdges(state, registry, new Set(projected.nodes.map((node: any) => node.id)), projected.nodes);
   assert.deepEqual(state.findings, []);
+  const cmmcNodes = projected.nodes.filter((node: any) => node.metadata.catalog_id === "cmmc-2");
+  const containmentFailures = validatePublisherNativeContainment(cmmcNodes, state.edges).filter((message: string) => message.startsWith("cmmc-2:"));
+  assert.deepEqual(containmentFailures, []);
+  for (const [level, count] of [[1, 15], [3, 24]]) {
+    const owned = state.edges.filter((edge: any) => edge.source_node_id === `cmmc-2:LEVEL-${level}` && edge.relationship_type === "contains");
+    assert.equal(owned.length, count);
+    for (const edge of owned) assert.equal(state.edges.filter((other: any) => other.relationship_type === "contains" && other.target_node_id === edge.target_node_id).length, 1);
+  }
+  const wrongParent = { ...state.edges.find((edge: any) => edge.source_node_id === "cmmc-2:LEVEL-3" && edge.relationship_type === "contains"), source_node_id: "cmmc-2:CATALOG" };
+  assert.ok(validatePublisherNativeContainment(cmmcNodes, [...state.edges, wrongParent]).some((message: string) => /expected one containment parent/.test(message)));
   for (const [level, count] of [[1, 15], [2, 110], [3, 134]]) {
     assert.equal(state.edges.filter((edge: any) => edge.source_node_id === `cmmc-2:LEVEL-${level}` && edge.relationship_type === "requires").length, count);
   }
@@ -872,6 +1117,7 @@ test("all 126 NARA categories retain every authority and marking through the rea
     }
     assert.ok(root.textContent.includes(detail.category_marking || "Not stated"), node.metadata.item_id);
     assert.equal(root.querySelector('a[href="' + detail.detail_url + '"]')?.textContent, "Open this NARA category");
+    assert.equal(root.querySelector('a[href="#/sources?source=isoo-cui-regulation"]')?.textContent, "CUI program rule: 32 CFR Part 2002");
     if (detail.designation === "MIXED") {
       assert.equal(original.metadata.parent_designation, "CUI-PROGRAM");
       assert.ok(root.textContent.includes("depending on the authority"));
@@ -995,4 +1241,110 @@ test("v33 native readers retain class force, annual flags, guidance, parameters 
   const control = document.records.find((record: any) => record.type === "control_context" && record.metadata.fedramp_scope.common.guidance?.length)!;
   const firstGuidance = control.metadata.fedramp_scope.common.guidance[0];
   assert.equal(render(control.id).textContent.split(firstGuidance).length - 1, 1);
+});
+
+
+test("a matched tool index cannot impersonate a registry-only detail while Commons is unavailable", () => {
+  const membership = mergeResourceMembership(dataset.resources, registry);
+  const root = render(React.createElement(CommonsDetailPage, { bundle: { commonsSearchIndex: { documents: membership.resources } } as any,
+    viewState: normalizeViewState("commons-detail", { id: "tool-disa-stig-viewer" }) as any, onNavigate: navigate }));
+  assert.match(root.textContent, /Resource not found/);
+  assert.doesNotMatch(root.textContent, /Recorded tool compatibility/);
+});
+
+
+test("RMF and FIPS convenience jumps use the real final graph provenance vocabulary", () => {
+  const registry = loadSourceRegistry(read("../../data/source-registry.json"));
+  const catalogs: any = [
+    ["tasks-800-37.json", "nist-800-37", "nist-800-37", "rmf_step"],
+    ["fips-199.json", "fips-199", "nist-fips-199", "impact_category"],
+    ["fips-200.json", "fips-200", "nist-fips-200", "requirement"],
+    ["800-53b-baselines.json", "nist-800-53b", "nist-800-53b", "baseline"],
+    ["controls-800-53.json", "nist-800-53", "nist-800-53", "control"],
+  ];
+  const projected = buildNodes(registry, { catalogs });
+  const state = { edges: [], evidence: [], findings: [] } as any;
+  addDocumentRelationshipEdges(state, registry, new Set(projected.nodes.map((node: any) => node.id)));
+  const jumps = state.edges.filter((edge: any) => /^(?:fips-199|nist-800-37):/.test(edge.source_node_id) && edge.publication_status === "editorial");
+  assert.ok(jumps.length >= 17);
+  assert.ok(jumps.every((edge: any) => edge.provenance_class === "control_atlas_derived" && edge.confidence === "derived"));
+  const invalidProvenance = (edges: any[]) => validateGraphArtifacts({ nodes: projected.nodes, edges, evidence: state.evidence }).filter((message: string) => message.includes("invalid provenance_class"));
+  assert.deepEqual(invalidProvenance(jumps), []);
+  assert.equal(invalidProvenance([{ ...jumps[0], provenance_class: "editorial" }]).length, 1);
+});
+
+
+test("CUI program pointers stay in the graph without becoming framework artifacts or active gaps", () => {
+  const registry = loadSourceRegistry(read("../../data/source-registry.json"));
+  const catalogs: any = [["cui-policy.json", "cui-policy", "isoo-cui-regulation", "policy"],
+    ["requirements-800-171.json", "nist-800-171", "nist-800-171", "requirement"],
+    ["requirements-800-171-rev2.json", "nist-800-171-rev2", "nist-800-171-rev2", "requirement"],
+    ["requirements-800-172.json", "nist-800-172", "nist-800-172-rev3", "requirement"]];
+  const projected = buildNodes(registry, { catalogs });
+  const state = { edges: [], evidence: [], findings: [] } as any;
+  addCuiPolicyEdges(state, registry, new Set(projected.nodes.map((node: any) => node.id)));
+  const pointers = state.edges.filter((edge: any) => edge.id.includes("issue12-"));
+  assert.equal(pointers.length, 3);
+  assert.ok(pointers.every((edge: any) => edge.relationship_class === "applicability"));
+  const artifacts = buildComparisonArtifacts({ nodes: projected.nodes, edges: pointers, evidence: state.evidence, sources: [...registry.byId.values()] });
+  assert.deepEqual(Object.keys(artifacts.manifest), []);
+  for (const other of ["nist-800-171", "nist-800-171-rev2", "nist-800-172", "cmmc-2"]) {
+    for (const [source, target] of [["cui-policy", other], [other, "cui-policy"]]) {
+      if (other === "cmmc-2") continue;
+      for (const intent of ["frameworks", "content"]) {
+        const bundle = { ...sourceBootstrapFixture(), comparisonStatus: "unsupported" };
+        const state = normalizeViewState("matrix", { source, target, compareRun: "true", intent }) as any;
+        const root = render(React.createElement(ComparePage, { bundle, state, onNavigate: navigate, onOpenNode: navigate }));
+        assert.match(root.textContent, /CUI program context/);
+        assert.equal(root.querySelectorAll(".compare-mapping-total").length, 0);
+        assert.ok(root.querySelectorAll("a").some(link => link.getAttribute("href")?.startsWith(`#/library/publication/${source}`)));
+      }
+    }
+  }
+});
+
+
+test("legacy CMMC comparison directions preserve Level 2 and all 110 Rev. 2 requirements without crosswalk totals", () => {
+  for (const [source, target] of [["cmmc-2", "nist-800-171-rev2"], ["nist-800-171-rev2", "cmmc-2"], ["cmmc-2", "nist-800-171"]]) {
+    const bundle = { ...sourceBootstrapFixture(), comparisonStatus: "ready" };
+    const state = normalizeViewState("matrix", { source, target, compareRun: "true" }) as any;
+    const root = render(React.createElement(ComparePage, { bundle, state, onNavigate: navigate, onOpenNode: navigate }));
+    assert.equal(programComparisonContext(source, target)?.kind, "cmmc");
+    assert.match(root.textContent, /24 selected requirements from the February 2021 edition of SP 800-172/);
+    assert.match(root.textContent, /110 requirements in SP 800-171 Rev. 2/);
+    assert.ok(root.querySelector('a[href="#/record/cmmc-2/LEVEL-2"]'));
+    assert.ok(root.querySelector('a[href="#/record/cmmc-2/LEVEL-3"]'));
+    assert.ok(root.querySelectorAll('a').some(link => link.getAttribute('href')?.startsWith('#/library/publication/nist-800-171-rev2?') && link.getAttribute('href')?.includes('browseAll=true')));
+    assert.equal(root.querySelectorAll('.compare-mapping-total').length, 0);
+  }
+});
+
+
+test("SourceSummaryCard states actual retrieval once and keeps unknown publisher currentness explicit", () => {
+  const source = readGeneratedCollection('.', 'sources').sources.find((entry: any) => entry.id === 'cisa-cpg');
+  assert.ok(source);
+  const root = render(React.createElement(SourceSummaryCard, { source }));
+  assert.match(root.textContent, /No publisher currentness check is recorded/);
+  assert.doesNotMatch(root.textContent, /Version not recorded/);
+  const date = source.retrieved_at?.slice(0, 10);
+  if (date) assert.equal(root.textContent.split(date).length - 1, 1);
+});
+
+
+test("RMF catalog ownership preserves every source identity, locator and citation and rejects conflicting ownership", () => {
+  const registry = loadSourceRegistry(read("../../data/source-registry.json"));
+  const catalogs: any = [["tasks-800-37.json", "nist-800-37", "nist-800-37-rev2", "rmf_step"]];
+  const expanded = structuredClone(rmfCatalog);
+  for (const record of expanded.records) record.source = { ...record.source, key: expanded.source_key } as any;
+  const project = (document: any) => buildNodes(registry, { catalogs, readCatalog: () => document });
+  const inherited = project(rmfCatalog);
+  assert.deepEqual(inherited, project(expanded));
+  assert.equal(inherited.nodes.filter((node: any) => node.node_type === "rmf_task").length, 47);
+  assert.ok(rmfCatalog.records.every((record: any) => record.source.locator && record.source.snapshot_date && !record.source.key));
+  const wrong = structuredClone(rmfCatalog);
+  wrong.source_key = "wrong-publication";
+  assert.throws(() => project(wrong), /Conflicting RMF catalog publication identity/);
+  const foreign = structuredClone(expanded);
+  (foreign.records[0].source as any).key = "wrong-publication";
+  assert.throws(() => project(foreign), /Conflicting RMF record publication identity/);
 });

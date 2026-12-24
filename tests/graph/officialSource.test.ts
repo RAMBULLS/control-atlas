@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { SOURCE_LINKS } from "../../src/ui/graph/sourceLinks";
+import { loadSourceRegistry } from "../../tools/validators/source-registry.mjs";
 import { readFileSync } from "node:fs";
 
 import { officialSourceActionLabel, officialSourceFor, OFFICIAL_PUBLICATION_VERBS, retrievedArtifactFor, urlDisposition, urlExtension } from "../../src/ui/lib/officialSource";
@@ -29,6 +31,28 @@ test("one publication resolves to one citable destination", () => {
     officialSourceFor(assessmentProcedures).artifactUrl,
     assessmentProcedures.artifact_url,
   );
+});
+
+test("DoD AI supporting reference is readable without changing the issuer citation", () => {
+  const registry = JSON.parse(readFileSync("data/source-registry.json", "utf8"));
+  const artifact = registry.artifacts.find((row: any) => row.id === "artifact-dod-rai-toolkit");
+  for (const source of [...registry.publications, ...registry.sources].filter((row: any) => row.id === "dod-rai-toolkit")) {
+    const resolution = officialSourceFor(source);
+    assert.equal(resolution.url, artifact.artifact_url);
+    assert.equal(resolution.isSupportingReference, true);
+    assert.equal(resolution.artifactUrl, source.artifact_url);
+    assert.equal(officialSourceActionLabel(resolution), "Open AI Assurance Toolkit");
+    for (const mutate of [
+      (row: any) => { delete row.metadata.readable_reference; },
+      (row: any) => { row.metadata.readable_reference.source_role = "primary_data"; },
+      (row: any) => { row.metadata.readable_reference.url = "https://foreign.example/toolkit"; },
+      (row: any) => { row.metadata.readable_reference.sha256 = "unknown"; },
+    ]) {
+      const invalid = structuredClone(source);
+      mutate(invalid);
+      assert.equal(officialSourceFor(invalid).isSupportingReference, undefined);
+    }
+  }
 });
 
 test("a download is never labelled as something to view", () => {
@@ -195,4 +219,17 @@ test("historical overlay offers its labelled pinned archive while original bytes
     mutate(invalid);
     assert.equal(officialSourceFor(invalid).isArchive, undefined);
   }
+});
+
+
+test("legacy source links use the admitted CIO relocations and labelled AIA supporting destination", () => {
+  const registry = loadSourceRegistry(JSON.parse(readFileSync("data/source-registry.json", "utf8")));
+  for (const [alias, id] of [["dod-zero-trust-strategy", "dod-zt-strategy"], ["dod-zero-trust-ra-v2", "dod-zt-reference-architecture-v2"]]) {
+    const source = registry.byId.get(id);
+    assert.ok(source, id);
+    assert.equal(SOURCE_LINKS.find(row => row.sourceId === alias)?.canonicalUrl, source.artifact_url);
+  }
+  const toolkit = registry.byId.get("dod-rai-toolkit");
+  assert.equal(SOURCE_LINKS.find(row => row.sourceId === "dod-rai-toolkit")?.canonicalUrl, toolkit.metadata.readable_reference.url);
+  assert.equal(officialSourceFor(toolkit).isSupportingReference, true);
 });

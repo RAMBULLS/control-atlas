@@ -93,6 +93,11 @@ const COVERAGE_PROJECTION_OWNERS = new Set([
   'scripts/verify-manifests.mjs', 'scripts/reconcile-artifact-counts.mjs', 'tests/completeness-gate.test.mjs',
 ]);
 const PUBLISHER_SEMANTIC_PATHS = new Set([
+  "data/curated/rmf-tasks.json", "data/curated/cisa-cpg-goals.json", "data/curated/fips-199-impact.json",
+  "data/curated/dod-rai-guidance.json", "data/curated/critical-software-clarifications.json",
+  "data/curated/nist-structured-catalogs/mobile-bibliography.json", "data/curated/fedramp-legacy-tailoring.json",
+  "data/curated/reference-catalogs/csf-transition.json", "tools/relationship-builders/csf-transition.mjs",
+  "tools/relationship-builders/olir-native-context.mjs",
   'data/source-registry.json', 'data/source-coverage-manifest.json',
   'data/cmmc-practices.json', 'data/cui-policy.json', 'data/fips-200.json', 'data/nara-cui-registry-manifest.json',
   'data/requirements-800-171.json', 'data/requirements-800-172.json', 'data/csf-subcategories.json',
@@ -466,7 +471,7 @@ function baseVerificationPlan(paths, changeMap) {
   if (sourceSemanticChanged) {
     addStep(steps, { id: 'publisher-semantic-contracts', command: ['node', '--test', 'tests/oscal-normalize.test.mjs', 'tests/publisher-inventory.test.mjs', 'tests/publisher-inventory-integration.test.mjs'], expectedTests: 43, workers: 1, budgetSeconds: 30 });
     addStep(steps, { id: 'source-admission-contracts', command: ['node', '--test', 'tests/source-unit-selection.test.mjs', 'tests/source-freshness-ownership.test.mjs', 'tests/refresh-candidate-gate.test.mjs'], expectedTests: 38, workers: 1, budgetSeconds: 30 });
-    addStep(steps, { id: 'curated-source-contracts', command: ['node', '--test', 'tests/artifact-nexus-registry.test.mjs', 'tests/reference-dispositions.test.mjs', 'tests/record-taxonomy.test.mjs', 'tests/completeness-gate.test.mjs'], expectedTests: 38, workers: 1, budgetSeconds: 15 });
+    addStep(steps, { id: 'curated-source-contracts', command: ['node', '--test', 'tests/artifact-nexus-registry.test.mjs', 'tests/reference-dispositions.test.mjs', 'tests/record-taxonomy.test.mjs', 'tests/completeness-gate.test.mjs', 'tests/reference-catalogs.test.mjs', 'tests/csf-transition.test.mjs', 'tests/olir-discovery.test.mjs'], expectedTests: 38, workers: 1, budgetSeconds: 15 });
     addStep(steps, { id: 'native-source-readers', command: ['npm', 'run', 'test:affected:graph', '--', 'tests/graph/destinationRendering.test.ts'], expectedTests: 40, workers: 1, budgetSeconds: 30 });
   }
   if (publicUiChanged) {

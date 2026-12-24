@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import readXlsxFile from 'read-excel-file/node';
 import { parse } from 'node-html-parser';
+import criticalClarifications from '../../data/curated/critical-software-clarifications.json' with { type: 'json' };
 
 export const REFERENCE_CATALOG_SOURCES = Object.freeze([
   { id: 'nist-csf-1.1', inventoryKey: 'csf11', file: 'csf-1.1.json', raw: 'csf-1.1.xlsx',
@@ -74,7 +75,12 @@ export function parseCriticalSoftware(bytes, source = REFERENCE_CATALOG_SOURCES[
     if (!cells.length) continue;
     const value = text(cells[0].structuredText);
     const heading = value.match(/^Objective\s+(\d+)\s*:\s*([\s\S]+)$/);
-    if (heading) { objective = { id: heading[1], text: value }; continue; }
+    const clarificationLinks = cells[0].querySelectorAll('a').map((anchor) => {
+      const href = anchor.getAttribute('href');
+      const clarification = criticalClarifications.items.find((item) => item.url === href);
+      return clarification ? { text: clarification.answer, links: [{ title: clarification.question, url: clarification.url }] } : null;
+    }).filter(Boolean);
+    if (heading) { objective = { id: heading[1], text: value, clarifications: clarificationLinks }; continue; }
     const measure = value.match(/^SM\s+(\d+\.\d+)\s*:\s*([\s\S]+)$/);
     if (!measure) throw new Error(`Unrecognized security-measure row ${index + 1}`);
     if (!objective || !measure[1].startsWith(`${objective.id}.`)) throw new Error(`Missing objective for SM ${measure[1]}`);
@@ -84,6 +90,7 @@ export function parseCriticalSoftware(bytes, source = REFERENCE_CATALOG_SOURCES[
       title: measure[2], description: measure[2], family: objective.text, locator,
       metadata: {
         publisher_item_id: `SM ${measure[1]}`, category: objective.id,
+        publisher_clarifications: [...clarificationLinks, ...objective.clarifications],
         informative_references: cells[1]?.querySelectorAll('li').map((li) => ({
           text: text(li.structuredText), links: li.querySelectorAll('a').map((a) => ({ title: text(a.text), url: new URL(a.getAttribute('href'), source.url).href })),
         })) || [],

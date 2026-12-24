@@ -9,6 +9,7 @@ import { migrateSourceRegistryDocument, reconcileRetainedHydrationEvidence } fro
 import { loadSourceRegistry } from '../tools/validators/source-registry.mjs';
 import { artifactHash, reconcileFreshness } from '../scripts/reconcile-source-freshness.mjs';
 import { admittedOscalArtifactInputs } from '../scripts/lib/catalog-refresh-profiles.mjs';
+import { admittedOscalArtifacts } from '../scripts/check-oscal.mjs';
 
 const sourceIds = [
   'mitre-attack-enterprise', 'mitre-attack-ics',
@@ -39,12 +40,15 @@ test('retained hydration evidence uses the accepted receipt without fabricating 
   assert.deepEqual(entry.prior_attestation, previous);
   assert.deepEqual(registry.freshness, beforeChecks);
   assert.deepEqual(reconcileRetainedHydrationEvidence(structuredClone(projected), registry), projected);
+  assert.doesNotThrow(() => admittedOscalArtifacts({ ...registry, artifacts: [artifact] }, projected));
   const missing = structuredClone(registry);
   delete missing.artifacts.find((row) => row.id === artifact.id).metadata.retained_source_reconciliation.accepted_receipt;
   assert.deepEqual(reconcileRetainedHydrationEvidence(structuredClone(original), missing), original);
+  assert.throws(() => admittedOscalArtifacts({ ...missing, artifacts: missing.artifacts.filter((row) => row.id === artifact.id) }, projected), /evidence mismatch/);
   const wrong = structuredClone(registry);
   wrong.artifacts.find((row) => row.id === artifact.id).metadata.retained_source_reconciliation.accepted_receipt.request.sha256 = `sha256:${'0'.repeat(64)}`;
   assert.deepEqual(reconcileRetainedHydrationEvidence(structuredClone(original), wrong), original);
+  assert.throws(() => admittedOscalArtifacts({ ...wrong, artifacts: wrong.artifacts.filter((row) => row.id === artifact.id) }, projected), /evidence mismatch/);
   const failed = { ...original, results: [{ ...previous, status: 'ERROR' }] };
   assert.deepEqual(reconcileRetainedHydrationEvidence(structuredClone(failed), registry), failed);
 });
@@ -357,4 +361,32 @@ test('reviewed CIO relocation fixes canonical and legacy reader pointers without
   }
   assert.deepEqual(migrated.freshness, before.freshness);
   assert.deepEqual(migrateSourceRegistryDocument(structuredClone(migrated), fedramp, new Map()), migrated);
+});
+
+test('Final OLIR publication and source pointers follow their own admitted workbook without promoting genuine drafts', () => {
+  const registry = JSON.parse(readFileSync("data/source-registry.json", "utf8"));
+  const ids = ['nist-olir-csf2-to-sp800-171', 'nist-olir-csf2-to-sp800-53'];
+  const original = structuredClone(registry);
+  const result = migrateSourceRegistryDocument(registry, {}, new Map());
+  for (const id of ids) {
+    const artifact = result.artifacts.find(row => row.id === `artifact-${id}`);
+    for (const kind of ['sources', 'publications']) {
+      const row = result[kind].find(item => item.id === id);
+      assert.equal(row.lifecycle_status, 'active');
+      assert.equal(row.artifact_url, artifact.artifact_url);
+      assert.equal(row.version, artifact.version);
+      assert.equal(row.retrieved_at, artifact.retrieved_at);
+      assert.deepEqual(result.freshness, original.freshness);
+      if (kind === 'sources') assert.equal(row.checksum, artifact.sha256);
+      else assert.equal(row.catalog_browse_url, artifact.artifact_url);
+    }
+  }
+  for (const artifact of result.artifacts.filter(row => row.id.includes('iot-') && row.id.includes('-draft'))) {
+    assert.equal(artifact.lifecycle_status, 'draft');
+  }
+  assert.deepEqual(migrateSourceRegistryDocument(structuredClone(result), {}, new Map()), result);
+  const missing = structuredClone(original);
+  missing.artifacts = missing.artifacts.filter(row => row.id !== `artifact-${ids[0]}`);
+  assert.deepEqual(migrateSourceRegistryDocument(missing, {}, new Map()).publications.find(row => row.id === ids[0]),
+    original.publications.find(row => row.id === ids[0]));
 });

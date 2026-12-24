@@ -74,7 +74,7 @@ test('artifact nexus registries are internally consistent', async (t) => {
         assert.ok(artifact[field].trim(), `${artifact.artifact_id}.${field} must not be blank`);
       }
       assert.ok(COMPATIBILITY_LEVELS.includes(artifact.classification), `${artifact.artifact_id} has an unknown classification`);
-      assert.equal(artifact.retrieved_on, artifact.artifact_id === 'dcsa-daag-access' ? '2026-12-23' : RETRIEVED_ON, `${artifact.artifact_id} retrieval date must match its own recorded observation`);
+      assert.equal(artifact.retrieved_on, artifact.artifact_id.endsWith('-v1r8') ? '2026-12-24' : artifact.artifact_id === 'dcsa-daag-access' ? '2026-12-23' : RETRIEVED_ON, `${artifact.artifact_id} retrieval date must match its own recorded observation`);
       assertHttps(artifact.landing_url, `${artifact.artifact_id}.landing_url`);
       if (artifact.download_url !== null) {
         assertHttps(artifact.download_url, `${artifact.artifact_id}.download_url`);
@@ -260,4 +260,27 @@ test('DCSA current workflows use DAAG access while DAAPM and 2020 forms remain h
   }
   const template = templateRegistry.templates.find((row) => row.template_id === 'tpl-reciprocity');
   assert.ok(template.official_resource_ids.includes(guide.artifact_id));
+});
+
+
+test('current Viewer handoffs use V1R8 while older guides and unavailable DCSA forms remain historical', () => {
+  const artifacts = officialArtifacts.artifacts;
+  const workflow = complianceWorkflows.workflows.find(item => item.workflow_id === 'run-stig-assessment');
+  assert.ok(workflow);
+  for (const id of workflow.artifact_ids.filter(id => id.startsWith('disa-stig-viewer-'))) {
+    assert.ok(id.endsWith('-v1r8'));
+    const artifact = artifacts.find(item => item.artifact_id === id);
+    assert.match(artifact.download_url, /U_STIG_Viewer_3-x_User_Guide_V1R8.pdf$/);
+    assert.match(artifact.provenance_note, /August 13, 2026/);
+    assert.match(artifact.provenance_note, /August 18, 2026/);
+  }
+  for (const artifact of artifacts.filter(item => item.artifact_id.startsWith('disa-stig-viewer-') && item.artifact_id.endsWith('-v1r7'))) {
+    assert.equal(artifact.status, 'historical');
+    assert.equal(artifact.classification, 'official_legacy');
+    assert.match(artifact.download_url, /V1R7/);
+  }
+  const maintenance = artifacts.find(item => item.artifact_id === 'dcsa-maintenance-change-log-2020');
+  assert.equal(maintenance.download_url, null);
+  assert.match(maintenance.provenance_note, /February 2020/);
+  assert.match(maintenance.landing_url, /NISP-Cybersecurity-Office-NCSO/);
 });

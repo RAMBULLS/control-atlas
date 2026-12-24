@@ -27,11 +27,12 @@ import { homeAreaLabel, type HomeSurface } from './src/shared/home-surface.ts';
 
 const rootDir = fileURLToPath(new URL('.', import.meta.url));
 const orbitalFonts = materializeOrbitalFonts(rootDir);
-// The prior curation disposition routes this official publication to Library.
-// It is a direct publisher destination, not the unadmitted one-record stub.
+// Keep the direct publisher fallback only when no admitted native CPG reader exists.
 const cisaReference = JSON.parse(readFileSync(resolve(rootDir, 'data/resource-ecosystem-disposition.json'), 'utf8')).candidates
   .find((entry: any) => entry.candidate === 'CISA Cross-Sector Cybersecurity Performance Goals (CPGs)');
-const libraryReferenceDestinations = cisaReference ? [{ name: cisaReference.candidate, href: cisaReference.canonicalUrl }] : [];
+const nativeCisa = JSON.parse(readFileSync(resolve(rootDir, 'data/source-registry.json'), 'utf8')).catalog_source_bundles
+  .some((bundle: { catalog_id: string }) => bundle.catalog_id === 'cisa-cpg');
+const libraryReferenceDestinations = cisaReference && !nativeCisa ? [{ name: cisaReference.candidate, href: cisaReference.canonicalUrl }] : [];
 
 
 function readGeneratedJson(relativePath: string) {

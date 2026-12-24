@@ -576,13 +576,13 @@
       "status": "legacy_transition_reference",
       "version": "February 2020",
       "retrieved_on": "2026-07-16",
-      "landing_url": "https://www.dcsa.mil/mc/ctp/tools/",
-      "download_url": "https://www.dcsa.mil/Portals/91/Documents/CTP/tools/Maintenance_Operating_System_Security_Software_Change_log%28February2020%29.pdf",
+      "landing_url": "https://www.dcsa.mil/Industrial-Security/NISP-Cybersecurity-Office-NCSO/",
+      "download_url": null,
       "formats": [
         "pdf"
       ],
       "summary": "2020 example. DCSA log for recording maintenance and operating-system or security-software changes.",
-      "provenance_note": "Listed by DCSA under DAAPM Forms/Templates.",
+      "provenance_note": "Historical February 2020 citation: https://www.dcsa.mil/Portals/91/Documents/CTP/tools/Maintenance_Operating_System_Security_Software_Change_log%28February2020%29.pdf. The former download is unavailable; use NISP eMASS Help or the NISP Cybersecurity Office for current template access.",
       "license_or_use_note": "Public federal form; preserve agency attribution and notices.",
       "limitations": [
         "Dated example retained with its original source. Current DCSA acceptance has not been established.",
@@ -616,8 +616,8 @@
       "title": "DISA STIG Viewer 3.x User Guide",
       "artifact_family": "stig_assessment",
       "publisher": "Defense Information Systems Agency",
-      "classification": "official_guidance",
-      "status": "published_guidance",
+      "classification": "official_legacy",
+      "status": "historical",
       "version": "V1R7",
       "retrieved_on": "2026-07-16",
       "landing_url": "https://public.cyber.mil/stigs/srg-stig-tools/",
@@ -633,34 +633,44 @@
       "title": "DISA STIG Viewer CSV Round-Trip Contract",
       "artifact_family": "stig_assessment_results",
       "publisher": "Defense Information Systems Agency",
-      "classification": "official_guidance",
-      "status": "documented_interchange",
+      "classification": "official_legacy",
+      "status": "historical",
       "version": "STIG Viewer Guide V1R7",
       "retrieved_on": "2026-07-16",
-      "landing_url": "https://public.cyber.mil/stigs/srg-stig-tools/",
+      "landing_url": "https://www.cyber.mil/stigs/srg-stig-tools/",
       "download_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/pdf/U_STIG_Viewer_3-x_User_Guide_V1R7.pdf",
-      "formats": ["csv"],
-      "summary": "Officially documented STIG Viewer CSV import and export workflow, including required headers and validation behavior.",
-      "provenance_note": "Derived only from the official DISA user guide, not from a community CSV variant.",
+      "formats": [
+        "csv"
+      ],
+      "summary": "Export CSV with All Rules, keep all 12 original headers and match Benchmark ID and Rule ID when importing.",
+      "provenance_note": "STIG Viewer 3.x Guide V1R7, sections 5.6.3.1–2 and Table 5-1, printed pages 69–70.",
       "license_or_use_note": "Use the exact documented headers and allowed values.",
-      "limitations": ["A CSV valid by shape still requires import and round-trip testing in the target STIG Viewer release."]
+      "limitations": [
+        "Blank Status imports as Not Reviewed. Conflicting asset values are flagged during import.",
+        "Validate the reviewed export in the receiving STIG Viewer release."
+      ]
     },
     {
       "artifact_id": "disa-stig-viewer-cklb-emass-guidance-v1r7",
       "title": "DISA CKLB to eMASS Interchange Guidance",
       "artifact_family": "stig_assessment_results",
       "publisher": "Defense Information Systems Agency",
-      "classification": "official_guidance",
-      "status": "documented_interchange",
+      "classification": "official_legacy",
+      "status": "historical",
       "version": "STIG Viewer Guide V1R7",
       "retrieved_on": "2026-07-16",
-      "landing_url": "https://public.cyber.mil/stigs/srg-stig-tools/",
+      "landing_url": "https://www.cyber.mil/stigs/srg-stig-tools/",
       "download_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/pdf/U_STIG_Viewer_3-x_User_Guide_V1R7.pdf",
-      "formats": ["cklb"],
-      "summary": "Official DISA guidance states that STIG Viewer CKLB output can be imported into eMASS.",
-      "provenance_note": "The claim is scoped to CKLB produced by supported STIG Viewer behavior.",
+      "formats": [
+        "cklb"
+      ],
+      "summary": "Use supported STIG Viewer CKLB output for an eMASS handoff. eMASS access is managed separately.",
+      "provenance_note": "STIG Viewer 3.x Guide V1R7, section 5.7, printed pages 71–72.",
       "license_or_use_note": "Preserve checklist provenance and use official tool validation.",
-      "limitations": ["Control Atlas must not claim CKLB compatibility until it passes schema and STIG Viewer round-trip tests."]
+      "limitations": [
+        "CKLB format support does not grant access to eMASS.",
+        "Open and validate the checklist in the receiving tool before handoff."
+      ]
     },
     {
       "artifact_id": "dodi-8551-01-ppsm-2023",
@@ -749,6 +759,74 @@
       "license_or_use_note": "Official access information; retain DCSA attribution.",
       "limitations": [
         "Access may require an authorized NISP eMASS account or a request to NCSO."
+      ]
+    },
+    {
+      "artifact_id": "disa-stig-viewer-guide-v1r8",
+      "title": "DISA STIG Viewer 3.x User Guide",
+      "artifact_family": "stig_assessment",
+      "publisher": "Defense Information Systems Agency",
+      "classification": "official_guidance",
+      "status": "published_guidance",
+      "version": "V1R8",
+      "retrieved_on": "2026-12-24",
+      "landing_url": "https://public.cyber.mil/stigs/srg-stig-tools/",
+      "download_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/pdf/U_STIG_Viewer_3-x_User_Guide_V1R8.pdf",
+      "formats": [
+        "pdf"
+      ],
+      "summary": "Official instructions for checklist creation, import, export, review, and validation in STIG Viewer.",
+      "provenance_note": "Published by DISA on the DoD Cyber Exchange download service. Content reviewed in the published guide. Cover date August 13, 2026; inventory posting August 18, 2026. These are separate from Viewer 3.8.1 package dates.",
+      "license_or_use_note": "Official federal guidance; preserve source attribution.",
+      "limitations": [
+        "Tool behavior can change with later STIG Viewer releases.",
+        "Content review does not establish a new artifact byte receipt or scheduled publisher check."
+      ]
+    },
+    {
+      "artifact_id": "disa-stig-viewer-csv-contract-v1r8",
+      "title": "DISA STIG Viewer CSV Round-Trip Contract",
+      "artifact_family": "stig_assessment_results",
+      "publisher": "Defense Information Systems Agency",
+      "classification": "official_guidance",
+      "status": "documented_interchange",
+      "version": "STIG Viewer Guide V1R8",
+      "retrieved_on": "2026-12-24",
+      "landing_url": "https://www.cyber.mil/stigs/srg-stig-tools/",
+      "download_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/pdf/U_STIG_Viewer_3-x_User_Guide_V1R8.pdf",
+      "formats": [
+        "csv"
+      ],
+      "summary": "Export CSV with All Rules, keep all 12 original headers and match Benchmark ID and Rule ID when importing.",
+      "provenance_note": "STIG Viewer 3.x Guide V1R8, sections 5.6.3.1–2 and Table 5-1, printed pages 68–70. Content reviewed in the published guide. Cover date August 13, 2026; inventory posting August 18, 2026. These are separate from Viewer 3.8.1 package dates.",
+      "license_or_use_note": "Use the exact documented headers and allowed values.",
+      "limitations": [
+        "Blank Status imports as Not Reviewed. Conflicting asset values are flagged during import.",
+        "Validate the reviewed export in the receiving STIG Viewer release.",
+        "Content review does not establish a new artifact byte receipt or scheduled publisher check."
+      ]
+    },
+    {
+      "artifact_id": "disa-stig-viewer-cklb-emass-guidance-v1r8",
+      "title": "DISA CKLB to eMASS Interchange Guidance",
+      "artifact_family": "stig_assessment_results",
+      "publisher": "Defense Information Systems Agency",
+      "classification": "official_guidance",
+      "status": "documented_interchange",
+      "version": "STIG Viewer Guide V1R8",
+      "retrieved_on": "2026-12-24",
+      "landing_url": "https://www.cyber.mil/stigs/srg-stig-tools/",
+      "download_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/pdf/U_STIG_Viewer_3-x_User_Guide_V1R8.pdf",
+      "formats": [
+        "cklb"
+      ],
+      "summary": "Use supported STIG Viewer CKLB output for an eMASS handoff. eMASS access is managed separately.",
+      "provenance_note": "STIG Viewer 3.x Guide V1R8, section 5.7, printed pages 71–72. Content reviewed in the published guide. Cover date August 13, 2026; inventory posting August 18, 2026. These are separate from Viewer 3.8.1 package dates.",
+      "license_or_use_note": "Preserve checklist provenance and use official tool validation.",
+      "limitations": [
+        "CKLB format support does not grant access to eMASS.",
+        "Open and validate the checklist in the receiving tool before handoff.",
+        "Content review does not establish a new artifact byte receipt or scheduled publisher check."
       ]
     }
   ]

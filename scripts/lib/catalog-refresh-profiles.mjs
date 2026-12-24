@@ -1,5 +1,6 @@
 // Catalog output ownership is explicit; unknown files cannot acquire a baseline.
 export const CATALOG_REFRESH_PROFILES = Object.freeze({
+  'cisa-cpg': 'cisa-cpg',
   'cmmc-2': 'cmmc-practices', 'csf-2': 'csf-subcategories', 'cui-policy': 'cui-policy',
   'disa-cci': 'ccis', 'disa-srg': 'srg-requirements', 'disa-stig': 'stig-rules',
   'dod-rai': 'dod-rai', 'dod-zt': 'dod-zt', 'fedramp-rev5': 'fedramp-baselines',
@@ -77,6 +78,7 @@ export const RELATIONSHIP_SET_ENDPOINTS = Object.freeze({
 export const REFRESHED_RELATIONSHIP_SETS = Object.freeze(Object.keys(RELATIONSHIP_SET_ENDPOINTS));
 
 export const INDEPENDENT_REFRESH_CATALOGS = new Set([
+  'cisa-cpg',
   'disa-cci',
   'csf-2', 'fedramp-2026', 'mitre-attack', 'mitre-attack-ics', 'mitre-d3fend',
   'nist-800-171', 'nist-800-171-rev2', 'nist-800-172', 'nist-800-53', 'nist-ai-rmf', 'nist-ssdf',

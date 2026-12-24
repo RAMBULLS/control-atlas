@@ -2927,6 +2927,32 @@
           "accepted_at": "2026-12-16T18:09:54.316Z"
         }
       ]
+    },
+    "cisa-cpg": {
+      "anchor": {
+        "record_count": 34,
+        "normalized_byte_length": 153039,
+        "normalized_sha256": "sha256:2f1f3687eed71067c64a000be07f9afb6da1703c8f2ba17a1c92b4bc6237ab81",
+        "identity_sha256": "sha256:044f4f17da3b82a21794622c0c630dadc424ea7f337e0a7a3b6773f064c2486d",
+        "publisher_version": "2.0",
+        "publisher_sha256": "sha256:866da5288f68673d6c281c55bb223207bdb646c6388efe22aa616e44f75fade3",
+        "publisher_byte_length": 98914,
+        "publisher_evidence_reason": null,
+        "independent_inventory": true
+      },
+      "accepted": {
+        "record_count": 34,
+        "normalized_byte_length": 153039,
+        "normalized_sha256": "sha256:2f1f3687eed71067c64a000be07f9afb6da1703c8f2ba17a1c92b4bc6237ab81",
+        "identity_sha256": "sha256:044f4f17da3b82a21794622c0c630dadc424ea7f337e0a7a3b6773f064c2486d",
+        "publisher_version": "2.0",
+        "publisher_sha256": "sha256:866da5288f68673d6c281c55bb223207bdb646c6388efe22aa616e44f75fade3",
+        "publisher_byte_length": 98914,
+        "publisher_evidence_reason": null,
+        "independent_inventory": true
+      },
+      "accepted_at": "2026-12-24T00:28:53.638Z",
+      "history": []
     }
   }
 }

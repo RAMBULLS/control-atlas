@@ -4,7 +4,6 @@ import React, { useId, type CSSProperties, type ElementType, type ReactNode } fr
 import { displayNameFor } from "../../app/display-names.mjs";
 import {
   sourceCurrentAsOf,
-  sourceFreshness,
   sourceFreshnessWarning,
 } from "../../shared/source-freshness.mjs";
 import { AcronymText } from "../components/AccessibleTerm";
@@ -153,10 +152,8 @@ export function sourceWarnings(source: any) {
       "Access restrictions may limit what can be verified from this source.",
     );
   }
-  if (sourceFreshness(source).is_stale) {
-    const freshnessWarning = sourceFreshnessWarning(source);
-    if (freshnessWarning) warnings.push(freshnessWarning);
-  }
+  const freshnessWarning = sourceFreshnessWarning(source);
+  if (freshnessWarning) warnings.push(freshnessWarning);
   return warnings;
 }
 

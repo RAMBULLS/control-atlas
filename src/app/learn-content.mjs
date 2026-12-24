@@ -113,7 +113,7 @@ const practitionerGuideArticles = [
     limitations: "Control Atlas provides a POA&M working-register starter document. It does not track your live remediation status or close findings for you.",
     nextAction: { label: "Open the POA&M Working Register", view: "templates", patch: { buildSection: "documents", templateType: "poam_starter" } },
     citations: [
-      { sourceId: "fedramp-rev5", role: "official-subject-source", label: "FedRAMP Assessment and Authorization Artifacts", url: "https://www.fedramp.gov/documents-templates/", supports: "Documents the POA&M pattern this guide describes." },
+      { sourceId: "fedramp-rev5", role: "official-subject-source", label: "Legacy FedRAMP Rev. 5 Assessment and Authorization Artifacts", url: "https://www.fedramp.gov/legacy/", supports: "Documents the POA&M pattern this guide describes." },
     ],
     templates: [],
   },
@@ -178,7 +178,7 @@ const practitionerGuideArticles = [
       { label: "Evaluate inheritance and shared responsibility", view: "templates", patch: { buildSection: "tasks", task: "evaluate-inheritance" } },
     ],
     citations: [
-      { sourceId: "fedramp-rev5", role: "official-subject-source", label: "FedRAMP Rev. 5 Security Controls Baselines", url: "https://www.fedramp.gov/documents-templates/", supports: "The federal cloud-authorization baseline this guide references." },
+      { sourceId: "fedramp-rev5", role: "official-subject-source", label: "Legacy FedRAMP Rev. 5 Security Controls Baselines", url: "https://www.fedramp.gov/legacy/", supports: "The federal cloud-authorization baseline this guide references." },
     ],
     templates: [],
   },

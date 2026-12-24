@@ -89,13 +89,19 @@ export function createCandidateGate(root, options = {}) {
     const document = JSON.parse(readFileSync(join(root, catalogPath(id)), 'utf8'));
     const current = (document.records || []).filter((record) => record.status !== 'historical');
     const recorded = document.publisher_inventory?.semantic_content_sha256;
-    if (['nist-800-171', 'nist-800-172', 'fedramp-2026'].includes(id) && !recorded) {
+    if (['nist-800-171', 'nist-800-172', 'nist-ai-rmf', 'nist-ssdf', 'fedramp-2026'].includes(id) && !recorded) {
       throw new Error(`Missing source semantic validation: ${id}`);
     }
     if (recorded && semanticContentSha(current) !== recorded) throw new Error(`Source meaning changed after validation: ${id}`);
     const publicEvidence = {
       'cmmc-2': 'data/curated/cmmc-selected-requirements.json',
+      'cisa-cpg': 'data/curated/cisa-cpg-goals.json',
       'fips-200': 'data/curated/fips-200-requirements.json',
+      'fips-199': 'data/curated/fips-199-impact.json',
+      'dod-rai': 'data/curated/dod-rai-guidance.json',
+      'fedramp-rev5': 'data/curated/fedramp-legacy-tailoring.json',
+      'nist-800-37': 'data/curated/rmf-tasks.json',
+      'dod-zt': 'data/curated/dod-zt/activities.json',
       'cui-policy': 'data/nara-cui-registry-manifest.json',
     }[id];
     if (publicEvidence) assertCuratedCatalogSemantics(id, current, JSON.parse(readFileSync(join(root, publicEvidence), 'utf8')));

@@ -453,9 +453,10 @@ export async function hydrateArtifacts({ root = ROOT, only = null, onlyPrefix = 
         publisherIdentity = { url: r.publisher_page, report: 'NIST SP 800-53A Rev. 5', sha256: 'sha256:' + createHash('sha256').update(identity.buf).digest('hex'), byte_length: identity.buf.length };
       }
       let editionDiscovery = null;
+      let pinnedUnitCount = null;
       const pinnedPart = r.url?.match(/\/full\/(\d{4}-\d{2}-\d{2})\/title-32\.xml\?part=(170|2002)$/);
       if (['artifact-isoo-cui-regulation', 'artifact-dod-cmmc-rule'].includes(r.id) && pinnedPart) {
-        ecfrPinnedUnits(buf, pinnedPart[2]);
+        pinnedUnitCount = ecfrPinnedUnits(buf, pinnedPart[2]).size;
         const url = `https://www.ecfr.gov/api/versioner/v1/versions/title-32.json?part=${pinnedPart[2]}`;
         try {
           const versions = await fetchImpl(url);
@@ -489,7 +490,7 @@ export async function hydrateArtifacts({ root = ROOT, only = null, onlyPrefix = 
         }
         admittedInputVersion = String(input.info.version);
       }
-      const recordCount = admittedInputCount ?? await countRecords(r.count, buf, root);
+      const recordCount = admittedInputCount ?? pinnedUnitCount ?? await countRecords(r.count, buf, root);
       const contentChanged = art.sha256 !== sha256;
       // Preserve retrieved_at when bytes are unchanged (stable re-runs).
       const priorEvidence = priorById.get(r.id);
@@ -516,6 +517,10 @@ export async function hydrateArtifacts({ root = ROOT, only = null, onlyPrefix = 
         art.record_count = 0;
       } else if (recordCount !== null) {
         art.record_count = recordCount;
+      }
+      if (pinnedUnitCount !== null) {
+        art.metadata ||= {};
+        art.metadata.record_count_basis = 'Sections and appendices in the complete verified pinned CFR part; separate from Atlas program and category records.';
       }
       if (typeof art.relationship_count !== 'number') art.relationship_count = 0;
 

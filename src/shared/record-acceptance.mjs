@@ -95,7 +95,7 @@ export const RECORD_TYPE_DISPOSITIONS = Object.freeze({
   family: keep("Publisher browse hub; needs a fixture per catalog.", { tier: 2, shape: CONTENT_SHAPES.HIERARCHY }),
   function: keep("CSF publisher hierarchy.", { tier: 2, shape: CONTENT_SHAPES.HIERARCHY }),
   group: keep("Publisher-native grouping; SSDF, AI RMF and DoD RAI accepted separately.", { tier: 2, shape: CONTENT_SHAPES.HIERARCHY }),
-  impact_category: rework("FIPS 199 levels matter for baseline selection, not for child containment.", { tier: 1, shape: CONTENT_SHAPES.SELECTION }),
+  impact_category: rework("FIPS 199 levels carry categorization definitions and guidance; baseline review links are navigation, not automatic selection.", { tier: 1, shape: CONTENT_SHAPES.CONTENT }),
   iot_capability_domain: keep("Native hierarchical browse object.", { tier: 2, shape: CONTENT_SHAPES.HIERARCHY }),
   iot_capability: keep("Native hierarchical browse object.", { tier: 2, shape: CONTENT_SHAPES.HIERARCHY }),
   iot_subcapability: keep("Native hierarchical browse object.", { tier: 2, shape: CONTENT_SHAPES.HIERARCHY }),
@@ -110,7 +110,8 @@ export const RECORD_TYPE_DISPOSITIONS = Object.freeze({
   program: rework("CMMC levels need dependency and assessment context, not a generic container.", { tier: 1, shape: CONTENT_SHAPES.SELECTION }),
   regulation: sourceOnly("Governing source, not an ordinary Library record.", { tier: 1, shape: CONTENT_SHAPES.REFERENCE }),
   requirement: keep("Core source record; accepted per catalog pair. Some catalogs publish one-sentence requirements (FIPS 200) and others publish paragraphs (CSF 2.0) - both are complete on their own.", { tier: 1, shape: CONTENT_SHAPES.CONTENT }),
-  rmf_step: keep("Practitioner navigation object and Atlas journey anchor; each step's one-sentence description is complete, not a fragment of something longer.", { shape: CONTENT_SHAPES.CONTENT }),
+  rmf_step: keep("Practitioner journey anchor with direct access to its chapter 3 tasks.", { shape: CONTENT_SHAPES.CONTENT }),
+  rmf_task: keep("A complete chapter 3 task with its stated outcomes, inputs, outputs and responsibility.", { shape: CONTENT_SHAPES.CONTENT }),
   rule: keep("FedRAMP 2026 rules are first-class requirements.", { shape: CONTENT_SHAPES.CONTENT }),
   srg_requirement: keep("Core DISA record: Discussion, Check, Fix, native IDs.", { shape: CONTENT_SHAPES.CONTENT }),
   statute: sourceOnly("Governing source, not an ordinary Library record.", { tier: 1, shape: CONTENT_SHAPES.REFERENCE }),
@@ -379,6 +380,8 @@ export function createRecordMatrixAccumulator() {
       populatedFacts,
       chars,
       lifecycle: String(node.lifecycle_status || "active"),
+      lifecycle_status: node.lifecycle_status,
+      metadata: { publisher_withdrawal: node.metadata?.publisher_withdrawal },
       itemId: node.metadata?.item_id || "",
       edges: 0,
       comparable: 0,
@@ -391,9 +394,9 @@ export function createRecordMatrixAccumulator() {
   const addEdge = (edge) => {
     if (edge.publication_status !== "published") return;
     const structural = edge.relationship_class === "structural";
-    const comparable = isComparisonCapableEdge(edge);
     const source = pairs.get(pairOfNode.get(edge.source_node_id))?.nodes.get(edge.source_node_id);
     const target = pairs.get(pairOfNode.get(edge.target_node_id))?.nodes.get(edge.target_node_id);
+    const comparable = isComparisonCapableEdge(edge, source, target);
     if (structural) {
       if (source) source.children += 1;
       return;

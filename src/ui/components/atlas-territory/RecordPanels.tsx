@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { displayNameFor } from "../../../app/display-names.mjs";
 import type { AtlasGraphSourceEdge } from "../../lib/atlasGraphModel";
 import type { ResearchAnswer, ResearchRecord } from "../../lib/atlasResearchIndex";
-import { officialSourceFor } from "../../lib/officialSource";
+import { officialSourceActionLabel, officialSourceFor } from "../../lib/officialSource";
 import type { TerritoryResearch } from "../../lib/useTerritoryResearch";
 import { AppLink, type AppNavigate } from "../AppLink";
 
@@ -135,7 +135,7 @@ export function EvidenceCard(props: {
               {typeof ref.locator === "string" && ref.locator !== edge.source_locator ? <><dt>Exact location</dt><dd className="atl-wrap">{ref.locator}</dd></> : null}
             </dl>
             {source?.id ? <AppLink onNavigate={props.onNavigate} patch={{ source: source.id }} view="sources">View source details</AppLink> : null}
-            {/^https?:\/\//.test(official.url) ? <a href={official.url} rel="noopener noreferrer" target="_blank">{official.isArchive ? "Open archived copy (PDF)" : official.isDownload ? "Download official source" : "View official source"}</a> : null}
+            {/^https?:\/\//.test(official.url) ? <a href={official.url} rel="noopener noreferrer" target="_blank">{officialSourceActionLabel(official)}</a> : null}
           </section>
         );
       })}

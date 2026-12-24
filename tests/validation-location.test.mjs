@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { posix, win32 } from 'node:path';
+import { posix, win32, join } from 'node:path';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { pathToFileURL } from 'node:url';
+import { execFileSync } from 'node:child_process';
 import { isHostedRunner, isHostedRunnerContainer, requireHostedLocation, requireValidationLocation, verifyHostedCheckout, verifyRemoteHostedRunner } from '../tools/validation-location.mjs';
-import { assertCapacity, assertGrowth, assertLocalExpansion, incrementalOutputPaths, boundedLocalCommands, fingerprintProofInputs } from '../tools/run-local-validation.mjs';
+import { assertCapacity, assertGrowth, assertLocalExpansion, incrementalOutputPaths, generationOutputPaths, sourceInputIdentity, localDependencyVersions, boundedDependencyImports, boundedLocalCommands, fingerprintProofInputs } from '../tools/run-local-validation.mjs';
 import { verifySourceBranch } from '../tools/local-source-hygiene.mjs';
 
 const sha = 'a'.repeat(40);
@@ -190,7 +194,7 @@ test('source hygiene admits main only with exact hosted checkout and current job
 test('explicit local requests require a current checkout-scoped canonical preflight receipt', () => {
   const now = Date.parse('2026-10-06T12:00:00Z');
   const receipt = {
-    authorization: 'current explicit user request', tasks: ['build:data'],
+    userRequestReference: 'current explicit user request', tasks: ['build:data'],
     outputPath: '/checkout',
     expectedSeconds: 30, checkCount: 1,
     issuedAt: '2026-10-06T11:59:00Z', expiresAt: '2026-10-06T12:04:00Z',
@@ -203,7 +207,9 @@ test('explicit local requests require a current checkout-scoped canonical prefli
     readFile: () => JSON.stringify(receipt) };
   assert.equal(requireValidationLocation(local).location, 'explicit-local-request');
   for (const changed of [
-    { ...receipt, authorization: '' }, { ...receipt, tasks: ['test'] },
+    { ...receipt, userRequestReference: '' }, { ...receipt, userRequestReference: undefined },
+    { ...receipt, userRequestReference: null }, { ...receipt, userRequestReference: 42 },
+    { ...receipt, userRequestReference: '   ' }, { ...receipt, tasks: ['test'] },
     { ...receipt, expiresAt: '2026-10-06T11:59:59Z' },
     { ...receipt, decision: { ...receipt.decision, Allowed: false } },
     { ...receipt, decision: { ...receipt.decision, ExplicitLocalRequestRecorded: false } },
@@ -273,4 +279,85 @@ test('local projection leaves full corpus regeneration explicitly pending while 
   assert.ok(result.commands.some(step => step.args.includes('tests/copy-contract.test.mjs')));
   assert.ok(!result.commands.some(step => step.args.includes('tests/framework-data.test.mjs')));
   assert.deepEqual(result.pending, [{ id: 'search-document-contracts:tests/framework-data.test.mjs', command: ['node', '--test', 'tests/framework-data.test.mjs'] }]);
+});
+
+
+test('generate:data keeps canonical outputs bounded and rejects unexpected input changes and linked outputs', () => {
+  const checkout = mkdtempSync(join(tmpdir(), 'atlas-generation-scope-'));
+  try {
+    execFileSync('git', ['init', '--quiet', checkout]);
+    mkdirSync(join(checkout, 'data'), { recursive: true });
+    const temporary = join(checkout, 'temporary');
+    mkdirSync(temporary);
+    writeFileSync(join(checkout, 'input.json'), '{"source":"retained"}');
+    const outputs = generationOutputPaths(checkout, temporary);
+    assert.ok(outputs.includes(join(checkout, 'data/source-registry.json')));
+    assert.ok(outputs.includes(join(checkout, 'data/generated')));
+    assert.ok(!outputs.includes(join(checkout, 'data')));
+    const before = sourceInputIdentity(checkout, outputs);
+    writeFileSync(join(checkout, 'data/source-registry.json'), '{"normalized":true}');
+    assert.equal(sourceInputIdentity(checkout, outputs), before);
+    writeFileSync(join(checkout, 'unexpected.json'), '{}');
+    assert.notEqual(sourceInputIdentity(checkout, outputs), before);
+    rmSync(join(checkout, 'unexpected.json'));
+    mkdirSync(join(checkout, 'foreign'));
+    symlinkSync(join(checkout, 'foreign'), join(checkout, 'data/generated'), process.platform === 'win32' ? 'junction' : 'dir');
+    assert.throws(() => generationOutputPaths(checkout, temporary), /link/);
+  } finally {
+    rmSync(checkout, { recursive: true, force: true });
+  }
+});
+
+test('reused dependencies require the locked package identity and version', () => {
+  const checkout = mkdtempSync(join(tmpdir(), 'atlas-dependency-proof-'));
+  try {
+    mkdirSync(join(checkout, 'node_modules/example'), { recursive: true });
+    writeFileSync(join(checkout, 'package.json'), '{}');
+    writeFileSync(join(checkout, 'package-lock.json'), JSON.stringify({ packages: { 'node_modules/example': { version: '1.0.0' } } }));
+    writeFileSync(join(checkout, 'node_modules/example/package.json'), JSON.stringify({ name: 'example', version: '1.0.0' }));
+    assert.deepEqual(localDependencyVersions(checkout, ['example']), [{ name: 'example', version: '1.0.0' }]);
+    writeFileSync(join(checkout, 'node_modules/example/package.json'), JSON.stringify({ name: 'example', version: '2.0.0' }));
+    assert.throws(() => localDependencyVersions(checkout, ['example']), /lock requires 1.0.0/);
+  } finally {
+    rmSync(checkout, { recursive: true, force: true });
+  }
+});
+
+
+test('bounded local children retain only byte-bound file imports and the fixed heap cap', () => {
+  const checkout = mkdtempSync(join(tmpdir(), 'atlas-import-proof-'));
+  try {
+    const path = join(checkout, 'dependency.mjs');
+    writeFileSync(path, 'export {};');
+    const url = pathToFileURL(path).href;
+    const proof = boundedDependencyImports(`--max-old-space-size=2048 --import ${url}`);
+    assert.deepEqual(proof.args, ['--import', url]);
+    assert.match(proof.bindings[0].sha256, /^[a-f0-9]{64}$/);
+    writeFileSync(path, 'export const changed = true;');
+    assert.notEqual(boundedDependencyImports(`--import ${url}`).bindings[0].sha256, proof.bindings[0].sha256);
+    for (const flags of ['--require other.js', '--inspect', '--import https://example.test/module.mjs']) assert.throws(() => boundedDependencyImports(flags), /Unsupported/);
+    assert.deepEqual(boundedDependencyImports(`--import ${url}`, true), []);
+  } finally {
+    rmSync(checkout, { recursive: true, force: true });
+  }
+});
+
+
+test('large real component suites batch every named case once within the existing fifty-case bound', () => {
+  const file = 'tests/graph/destinationRendering.test.ts';
+  const plan = { blocked: false, paths: [], changeMap: {}, steps: [{ id: 'native-readers', command: ['npm', 'run', 'test:affected:graph', '--', file], expectedTests: 40, budgetSeconds: 30 }] };
+  const result = boundedLocalCommands(plan, {});
+  const batches = result.commands.filter(step => step.id.startsWith('native-readers:'));
+  assert.ok(batches.length >= 2);
+  const source = readFileSync(file, 'utf8');
+  const names = [...source.matchAll(/\btest\((["'])(.*?)\1/g)].map(match => match[2]);
+  const selected = batches.map(step => {
+    const pattern = step.args[step.args.indexOf('--test-name-pattern') + 1];
+    assert.ok(step.args.includes('--test-concurrency=1'));
+    const matches = names.filter(name => new RegExp(pattern).test(name));
+    assert.ok(matches.length > 0 && matches.length <= 50);
+    return matches;
+  }).flat();
+  assert.deepEqual(selected.sort(), names.sort());
+  assert.equal(new Set(selected).size, names.length);
 });

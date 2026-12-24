@@ -296,3 +296,16 @@ test('record search generation includes its structural copy contract in bounded 
   assert.equal(plan.blocked,false);
   assert.equal(plan.steps.find(step=>step.id==='search-document-contracts').command[2],'tests/copy-contract.test.mjs');
 });
+
+
+test('reviewed reference projections select their actual native and source regression clauses', () => {
+  for (const path of ['data/curated/reference-catalogs/csf-transition.json', 'tools/relationship-builders/olir-native-context.mjs', 'data/curated/cisa-cpg-goals.json']) {
+    const paths = [path];
+    const plan = createVerificationPlan(paths, classifyChangedPaths(paths));
+    assert.equal(plan.blocked, false, path);
+    const source = plan.steps.find(step => step.id === 'curated-source-contracts');
+    assert.ok(source.command.includes('tests/csf-transition.test.mjs'));
+    assert.ok(source.command.includes('tests/olir-discovery.test.mjs'));
+    assert.ok(plan.steps.some(step => step.id === 'native-source-readers'));
+  }
+});

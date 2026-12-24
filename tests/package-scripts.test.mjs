@@ -426,3 +426,9 @@ test('Python source extraction stays pinned and includes the repaired pypdf rele
   assert.match(readFileSync('scripts/setup-data-python.mjs', 'utf8'), /requirements-data\.txt/);
   assert.match(readFileSync('scripts/extract-pdf-fragments.py', 'utf8'), /pdfplumber\.open/);
 });
+
+
+test('reviewed CSF transition regression runs once in the existing data gate', () => {
+  const script = packageJson.scripts['test:data'];
+  assert.equal(script.split(/\s+/).filter(value => value.replace(/^\.\//, '') === 'tests/csf-transition.test.mjs').length, 1);
+});

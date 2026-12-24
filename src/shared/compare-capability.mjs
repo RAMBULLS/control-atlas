@@ -26,8 +26,15 @@ export const COMPARISON_RELATIONSHIP_TYPES = new Set([
 // resident) must resolve the identical answer for the identical edge, or a
 // publication can look connected in one loading phase and unconnected in
 // the other. This is the single source of truth for that predicate.
-export function isComparisonCapableEdge(edge) {
+export function isCurrentComparisonEndpoint(node) {
+  return Boolean(node) && !['withdrawn', 'historical', 'retired'].includes(node.lifecycle_status || node.status || '') &&
+    node.metadata?.publisher_withdrawal?.status !== 'withdrawn';
+}
+
+export function isComparisonCapableEdge(edge, from, to) {
   if (!edge || edge.publication_status !== "published") return false;
+  if (arguments.length > 1 && (!isCurrentComparisonEndpoint(from) || !isCurrentComparisonEndpoint(to))) return false;
+  if (arguments.length > 1 && [from, to].some(node => node?.node_type === "catalog")) return false;
   if (!COMPARISON_RELATIONSHIP_TYPES.has(edge.relationship_type)) return false;
   const relationshipClass =
     edge.relationship_class || defaultRelationshipClass(edge.relationship_type);

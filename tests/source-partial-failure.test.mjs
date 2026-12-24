@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { createHash } from 'node:crypto';
 import { validateStructuredAssetCandidate, retainUnavailableDiscovery } from '../scripts/discover-nist-structured-assets.mjs';
 import { validateNaraCandidate } from '../scripts/fetch-nara-cui-registry.mjs';
 import { validateOlirCandidate, retainOlirSubmissions } from '../scripts/fetch-olir-catalog.mjs';
@@ -48,6 +49,30 @@ test('NARA preserves disclosed publisher gaps but rejects loss of previously acc
   assert.throws(() => validateNaraCandidate({ ...candidate, results: [missing, { ...good, status: 'FAILED' }] }, previous), /refresh incomplete/);
   assert.throws(() => validateNaraCandidate({ ...candidate, total_entries: 1, results: [missing] }, previous), /previously accepted details lost/);
   assert.doesNotThrow(() => validateNaraCandidate({ ...candidate, results: [good, { ...missing, status: 'OK' }] }, previous));
+});
+
+test('NARA rejects same-count semantic loss and changed interpretations of identical publisher bytes', () => {
+  const bytes = Buffer.from('Public category fixture');
+  const record = { slug: 'public-category', status: 'OK', sha256: `sha256:${createHash('sha256').update(bytes).digest('hex')}`, byte_length: bytes.length,
+    description: 'Publisher definition', authorities: [{ authority_citation: 'Public authority', basic_or_specified: 'Basic' }], banner_marking: 'CUI' };
+  const previous = { results: [record] };
+  const valid = { total_entries: 1, results: [record], change_log: { byte_length: 4 } };
+  assert.doesNotThrow(() => validateNaraCandidate(valid, previous));
+  for (const mutate of [
+    (row) => { row.authorities = []; },
+    (row) => { row.description = ''; },
+    (row) => { row.authorities[0].basic_or_specified = 'Specified'; },
+    (row) => { row.banner_marking = 'UNKNOWN'; },
+  ]) {
+    const damaged = structuredClone(valid);
+    mutate(damaged.results[0]);
+    assert.equal(damaged.results.length, previous.results.length);
+    assert.throws(() => validateNaraCandidate(damaged, previous), /source meaning lost|unchanged publisher bytes/);
+  }
+  const changed = structuredClone(valid);
+  changed.results[0].sha256 = `sha256:${createHash('sha256').update('Changed category fixture').digest('hex')}`;
+  changed.results[0].authorities = [];
+  assert.throws(() => validateNaraCandidate(changed, previous), /source meaning lost/);
 });
 
 const detail = { kind: 'NIST catalog detail endpoint', status: 200 };

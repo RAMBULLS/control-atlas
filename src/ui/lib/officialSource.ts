@@ -29,6 +29,13 @@ export type OfficialSourceInput =
       id?: string;
       lifecycle_status?: string;
       metadata?: {
+        readable_reference?: {
+          artifact_id?: string;
+          url?: string;
+          source_role?: string;
+          sha256?: string;
+          byte_length?: number;
+        };
         source_recovery?: {
           status?: string;
           archival_corroboration?: {
@@ -65,6 +72,7 @@ export type OfficialSourceResolution = {
   /** True when activating `url` starts a file download rather than a view. */
   isDownload: boolean;
   isArchive?: boolean;
+  isSupportingReference?: boolean;
   originalUnavailable?: boolean;
 };
 
@@ -147,6 +155,8 @@ function overlayArchive(source: OfficialSourceInput): string {
 }
 
 export type OfficialSourceOptions = {
+  /** Citation fields retain the original issuer; working reader actions may use a labelled reference. */
+  allowSupportingReference?: boolean;
   /** Publication a child source belongs to, used as a last-resort page. */
   parent?: OfficialSourceInput;
   /**
@@ -190,6 +200,13 @@ export function officialSourceFor(
 ): OfficialSourceResolution {
   const archive = overlayArchive(source);
   if (archive) return { ...resolve(archive, trimmed(source?.artifact_url)), isArchive: true };
+  const reference = source?.metadata?.readable_reference;
+  if (options.allowSupportingReference !== false && source?.id === "dod-rai-toolkit" && reference?.artifact_id === "artifact-dod-rai-toolkit" &&
+      reference.source_role === "reference_only" && reference.url === "https://rai.acqbot.com/executive-summary" &&
+      /^sha256:[a-f0-9]{64}$/.test(reference.sha256 || "") &&
+      typeof reference.byte_length === "number" && Number.isSafeInteger(reference.byte_length) && reference.byte_length > 0) {
+    return { ...resolve(reference.url, trimmed(source.artifact_url)), isSupportingReference: true };
+  }
   const { parent, allowArtifactFallback = true } = options;
   const browse = trimmed(source?.catalog_browse_url);
   const artifact = trimmed(source?.artifact_url);
@@ -269,6 +286,7 @@ export function officialSourceActionLabel(
 ): string {
   if (!resolution.url) return "";
   if (resolution.isArchive) return "Open archived copy (PDF)";
+  if (resolution.isSupportingReference) return "Open AI Assurance Toolkit";
   const verb = resolution.isDownload ? verbs.download : verbs.view;
   return resolution.formatLabel ? `${verb} (${resolution.formatLabel})` : verb;
 }

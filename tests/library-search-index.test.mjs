@@ -197,4 +197,5 @@ test("CPG and FISMA searches expose supported references without admitting the t
   assert.deepEqual(matchingLibraryReferenceDestinations('CPGs', [cisa]), [cisa]);
   assert.deepEqual(matchingLibraryReferenceDestinations('unrelated', [cisa]), []);
   assert.deepEqual(searchPublicationDestinations('CISA CPG', [{ id: 'cisa-cpg', name: 'Unverified summary' }]), []);
+  assert.deepEqual(searchPublicationDestinations('CISA CPG', [{ id: 'cisa-cpg', name: 'CISA CPG 2.0', source_id: 'cisa-cpg', record_count: 34 }]).map(row => row.id), ['cisa-cpg']);
 });

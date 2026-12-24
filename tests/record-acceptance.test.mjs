@@ -5,23 +5,7 @@ import test from "node:test";
 import { readGeneratedCollection } from "../scripts/lib/generated-graph-artifacts.mjs";
 import { loadRecordAcceptanceMatrix } from "../tools/record-acceptance-matrix.mjs";
 import { RECORD_FACT_LABELS } from "../src/shared/record-fact-labels.mjs";
-import {
-  CONTENT_SHAPES,
-  createRecordMatrixAccumulator,
-  dispositionFor,
-  isRetiredRecordPair,
-  RECORD_DISPOSITIONS,
-  RECORD_TYPE_DISPOSITIONS,
-  recordActionPolicy,
-  recordRetirement,
-  RETIRED_RECORD_TYPES,
-  recordShowsChildInventory,
-  registeredRecordPairs,
-  REVIEW_STATUS,
-  shapeDispositionIssue,
-  TEMPLATE_HANDOFF_FRAMEWORKS,
-  unlabeledPublishedFacts,
-} from "../src/shared/record-acceptance.mjs";
+import {  CONTENT_SHAPES,  createRecordMatrixAccumulator,  dispositionFor,  isRetiredRecordPair,  RECORD_DISPOSITIONS,  RECORD_TYPE_DISPOSITIONS,  recordActionPolicy,  recordRetirement,  RETIRED_RECORD_TYPES,  recordShowsChildInventory,  registeredRecordPairs,  REVIEW_STATUS,  shapeDispositionIssue,  TEMPLATE_HANDOFF_FRAMEWORKS,  unlabeledPublishedFacts, } from "../src/shared/record-acceptance.mjs";
 import {
   CATALOG_RECORD_TYPES,
   NON_RECORD_NODE_TYPES,
@@ -302,4 +286,13 @@ test("every retired node in the corpus has a destination that exists, and is out
   assert.deepEqual(leaked.slice(0, 5), [], "retired record types must not appear in Library search");
   const nodeTypes = new Set(nodes.map((node) => node.node_type));
   for (const type of RETIRED_RECORD_TYPES) assert.ok(nodeTypes.has(type), `${type} nodes must stay in the graph`);
+});
+
+
+test("FIPS 199 guidance is standalone content without a manufactured baseline selection", () => {
+  assert.equal(dispositionFor("fips-199", "impact_category").shape, CONTENT_SHAPES.CONTENT);
+  const { rows } = loadRecordAcceptanceMatrix();
+  const row = rows.find(entry => entry.pair === "fips-199:impact_category");
+  assert.ok(row);
+  assert.deepEqual(row.issues, []);
 });

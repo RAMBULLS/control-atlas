@@ -138,7 +138,7 @@
       "summary": "Select the correct STIG, collect automated and manual results, preserve target identity, and produce a validated checklist handoff.",
       "audiences": ["novice", "system_administrator", "security_engineer", "assessor"],
       "outcomes": ["Applicable STIG selected", "Target identity preserved", "Manual and automated checks reconciled", "Checklist validated"],
-      "artifact_ids": ["disa-stig-viewer-guide-v1r7", "disa-stig-viewer-csv-contract-v1r7", "disa-stig-viewer-cklb-emass-guidance-v1r7"],
+      "artifact_ids": ["disa-stig-viewer-guide-v1r8", "disa-stig-viewer-csv-contract-v1r8", "disa-stig-viewer-cklb-emass-guidance-v1r8"],
       "tool_ids": ["disa-stig-viewer", "disa-evaluate-stig", "stig-manager-client-modules", "mitre-saf-cli", "openscap", "microsoft-powerstig", "complianceascode-content"],
       "companion_template_ids": [],
       "steps": [
@@ -146,7 +146,7 @@
           "order": 1,
           "title": "Choose the benchmark and target",
           "action": "Confirm product, version, benchmark release, target hostname, addresses, role, and applicability before evaluating rules.",
-          "artifact_ids": ["disa-stig-viewer-guide-v1r7"],
+          "artifact_ids": ["disa-stig-viewer-guide-v1r8"],
           "tool_ids": ["disa-stig-viewer"],
           "completion_signal": "The checklist identifies one unambiguous target and benchmark release."
         },
@@ -154,15 +154,15 @@
           "order": 2,
           "title": "Collect and reconcile results",
           "action": "Import supported automated results, complete manual checks, document finding details and comments, and review not-applicable decisions.",
-          "artifact_ids": ["disa-stig-viewer-csv-contract-v1r7"],
+          "artifact_ids": ["disa-stig-viewer-csv-contract-v1r8"],
           "tool_ids": ["disa-evaluate-stig", "mitre-saf-cli", "openscap", "microsoft-powerstig", "complianceascode-content"],
           "completion_signal": "Every applicable rule has a reviewed status and adequate finding detail."
         },
         {
           "order": 3,
           "title": "Validate the handoff",
-          "action": "Open the output in the named STIG Viewer release, resolve validation warnings, and preserve the original plus reviewed export.",
-          "artifact_ids": ["disa-stig-viewer-csv-contract-v1r7", "disa-stig-viewer-cklb-emass-guidance-v1r7"],
+          "action": "Export CSV with All Rules and keep all 12 original headers. Confirm Benchmark ID and Rule ID match. Blank Status imports as Not Reviewed; resolve conflicting asset values, validate the checklist in the receiving tool and preserve the reviewed export.",
+          "artifact_ids": ["disa-stig-viewer-csv-contract-v1r8", "disa-stig-viewer-cklb-emass-guidance-v1r8"],
           "tool_ids": ["disa-stig-viewer", "stig-manager-client-modules"],
           "completion_signal": "The output imports cleanly and round-trips without losing target or rule data."
         }

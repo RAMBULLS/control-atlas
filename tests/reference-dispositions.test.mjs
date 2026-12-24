@@ -4,6 +4,84 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { resolveRedundantPublisherReference, rejectInvalidPublisherIdentifier } from '../tools/importers/reference-dispositions.mjs';
 import { parseCategoryList, parseCategoryDetail, parseRegistryMarkingIdentity } from '../scripts/fetch-nara-cui-registry.mjs';
+import { buildCisaCpgCatalog, buildDodRaiPublicCatalog, buildFips199Catalog } from '../tools/importers/framework-adapters.mjs';
+import { assertCuratedCatalogSemantics } from '../scripts/lib/publisher-inventory.mjs';
+import cisaGoals from '../data/curated/cisa-cpg-goals.json' with { type: 'json' };
+import cisaCatalog from '../data/cisa-cpg.json' with { type: 'json' };
+import fips199 from '../data/curated/fips-199-impact.json' with { type: 'json' };
+import raiGuidance from '../data/curated/dod-rai-guidance.json' with { type: 'json' };
+import raiCatalog from '../data/dod-rai.json' with { type: 'json' };
+import { CATALOGS, buildNodes, buildLibrarySearch } from '../scripts/build-framework-data.mjs';
+import { loadSourceRegistry } from '../tools/validators/source-registry.mjs';
+import { createFederalGraphRuntime } from '../src/app/runtime.mjs';
+
+test('CUI publisher markings resolve to the exact native category in document and indexed search', () => {
+  const registry = loadSourceRegistry(JSON.parse(readFileSync('data/source-registry.json', 'utf8')));
+  const native = buildNodes(registry, { catalogs: CATALOGS.filter(([, id]) => id === 'cui-policy'), readCatalog: (path) => JSON.parse(readFileSync(path, 'utf8')) });
+  const library = buildLibrarySearch({ ...native, sources: registry.sources, edges: [] });
+  for (const marking of ['CUI//OCCMTO', 'CUI//PSI']) {
+    const expected = native.nodes.find((node) => Object.values(node.metadata?.cui_registry?.alternative_banner_markings || {}).includes(marking));
+    assert.ok(expected, marking);
+    const fields = Object.keys(library.documents[0]);
+    for (const search of [library, { indexed_transport: { format: 'columns-v1', fields, columns: fields.map((field) => library.documents.map((document) => document[field])) } }]) {
+      const runtime = createFederalGraphRuntime({ nodes: [], edges: [], sources: registry.sources, evidence: [], librarySearch: search });
+      assert.deepEqual(runtime.searchLibrary(marking).map((document) => document.id), [expected.id]);
+    }
+  }
+});
+
+test('FIPS 199 preserves all nine definitions, system aggregation and actual examples', () => {
+  const records = buildFips199Catalog('2026-08-01').records;
+  assert.doesNotThrow(() => assertCuratedCatalogSemantics('fips-199', records, fips199));
+  for (const field of ['confidentiality', 'system', 'example-4', 'source']) {
+    const damaged = structuredClone(records);
+    damaged[0].metadata.document_sections.find((section) => section.id === field).structured_content[0].text = 'Changed';
+    assert.equal(damaged.length, records.length);
+    assert.throws(() => assertCuratedCatalogSemantics('fips-199', damaged, fips199), /Lost FIPS 199/);
+  }
+});
+
+test('DoD AI retains six SHIELD activities and illustrative public tool context', () => {
+  const current = buildDodRaiPublicCatalog(raiCatalog.records[0].source.snapshot_date);
+  assert.deepEqual(JSON.parse(JSON.stringify(current)), raiCatalog);
+  assert.doesNotThrow(() => assertCuratedCatalogSemantics('dod-rai', current.records, raiGuidance));
+  const damaged = structuredClone(current.records);
+  damaged.find((record) => record.id === 'PRINCIPLE-TOOLS').metadata.document_sections[0].structured_content[0].items.pop();
+  assert.throws(() => assertCuratedCatalogSemantics('dod-rai', damaged, raiGuidance), /Lost illustrative AIA/);
+  for (const step of raiGuidance.shield) {
+    const missing = structuredClone(current.records);
+    const record = missing.find((entry) => entry.id === step.id);
+    record.metadata.document_sections = record.metadata.document_sections.filter((section) => section.id !== 'atlas-example');
+    assert.throws(() => assertCuratedCatalogSemantics('dod-rai', missing, raiGuidance), /Lost SHIELD practical context/);
+  }
+});
+
+test('all 34 voluntary CISA goals preserve seven fields and every original list item', async () => {
+  const { parse } = await import('node-html-parser');
+  const root = parse(readFileSync('tests/fixtures/cisa-cpg-goals.html', 'utf8'));
+  const headings = root.querySelectorAll('dt');
+  const details = root.querySelectorAll('dd');
+  assert.equal(headings.length, 34);
+  assert.equal(details.length, 34);
+  assert.equal(details.reduce((total, detail) => total + detail.querySelectorAll('li').length, 0), 296);
+  const compact = (value) => value.replace(/\s+/g, ' ').trim();
+  for (const [index, goal] of cisaGoals.goals.entries()) {
+    assert.equal(compact(headings[index].text), `${goal.title} (${goal.id})`);
+    const labels = details[index].querySelectorAll('strong').map((node) => compact(node.text).replace(/:$/, ''));
+    assert.deepEqual(labels, goal.sections.map((section) => section.heading));
+    assert.deepEqual(details[index].querySelectorAll('ul').map((list) => list.querySelectorAll('li').map((node) => compact(node.text))), goal.sections.map((section) => section.items));
+    assert.ok(root.querySelector(`[id="${goal.anchor}"]`));
+  }
+  const current = buildCisaCpgCatalog();
+  assert.deepEqual(JSON.parse(JSON.stringify(current)), cisaCatalog);
+  assert.doesNotThrow(() => assertCuratedCatalogSemantics('cisa-cpg', current.records, cisaGoals));
+  const mfa = current.records.find((record) => record.id === '3.F');
+  assert.deepEqual(mfa.metadata.document_sections.filter((section) => ['Cost', 'Impact', 'Ease of Implementation'].includes(section.title)).map((section) => section.structured_content[0].items), [['Moderate'], ['High'], ['Moderate']]);
+  const damaged = structuredClone(current.records);
+  damaged.find((record) => record.id === '3.F').metadata.document_sections.find((section) => section.title === 'Cost').structured_content[0].items[0] = 'Low';
+  assert.equal(damaged.length, current.records.length);
+  assert.throws(() => assertCuratedCatalogSemantics('cisa-cpg', damaged, cisaGoals), /Lost CISA Cost/);
+});
 
 const row = (id, number, extra = {}) => ({ id, locator: `official.xlsx#sheet=One&row=${number}`, mapping_kind: 'csf_2', collaborator: 'Publisher', architecture_component: 'PEP', product: 'Product', target_id: 'PR.PS-01', relationship_parse_status: 'explicit', source_fragments: [{ source_key: 'publisher-workbook' }], ...extra });
 test('redundant notes point to all earlier native assertions without choosing a direction', () => {

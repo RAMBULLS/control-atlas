@@ -9,6 +9,7 @@
 // both with a real HTML parser (node-html-parser) — no hand-authored
 // category list, no regex-over-flattened-text guessing.
 import { createHash } from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -164,6 +165,15 @@ export function validateNaraCandidate(manifest, previous = { results: [] }) {
     .filter((entry) => !manifest.results.some((next) => next?.slug === entry.slug && next.status === 'OK'));
   if (failures.some((entry) => !entry || !knownMissing.has(entry.slug)) || lost.length || manifest.results.length !== manifest.total_entries || !manifest.change_log || manifest.change_log.status === 'FAILED') {
     throw new Error(`NARA CUI refresh incomplete: ${failures.length} detail failure(s); ${lost.length} previously accepted details lost; change log ${manifest.change_log?.status === 'FAILED' ? 'failed' : 'retrieved'}; ${failures.map((entry) => entry?.error || entry?.slug || 'missing detail').join('; ')}`);
+  }
+  for (const prior of previous.results.filter((entry) => entry.status === 'OK')) {
+    const candidate = manifest.results.find((entry) => entry.slug === prior.slug);
+    if ((prior.authorities?.length || 0) > (candidate.authorities?.length || 0)
+      || (prior.description && !candidate.description)) throw new Error(`NARA CUI source meaning lost: ${prior.slug}`);
+    if (!prior.sha256 || prior.sha256 !== candidate.sha256 || prior.byte_length !== candidate.byte_length) continue;
+    for (const field of ['title', 'description', 'designation', 'banner_marking', 'category_marking', 'alternative_banner_markings', 'authorities']) {
+      if (!isDeepStrictEqual(prior[field] ?? null, candidate[field] ?? null)) throw new Error(`NARA CUI unchanged publisher bytes changed ${field}: ${prior.slug}`);
+    }
   }
 }
 

@@ -100,6 +100,29 @@
     },
     {
       "schema_version": "1.0",
+      "id": "organization.apache-software-foundation",
+      "entity_kind": "organization",
+      "profile_id": "organization.base",
+      "title": "Apache Software Foundation",
+      "lifecycle": {
+        "status": "unknown",
+        "evidence_refs": []
+      },
+      "source_refs": [
+        "resource:tool-mitre-caldera:publisher-destination"
+      ],
+      "origin": "publisher_normalized",
+      "payload": {},
+      "operational": {
+        "retrieved_at": null,
+        "checked_at": null,
+        "parser_id": "source-truth-organization-index",
+        "parser_version": "1.0.0",
+        "review_status": "reviewed"
+      }
+    },
+    {
+      "schema_version": "1.0",
       "id": "organization.aqua-security",
       "entity_kind": "organization",
       "profile_id": "organization.base",
@@ -271,6 +294,7 @@
         "evidence_refs": []
       },
       "source_refs": [
+        "cisa-cpg",
         "resource:dataset-cisa-known-exploited-vulnerabilities-json:publisher-destination",
         "resource:official-cisa-kev-catalog:publisher-destination",
         "resource:official-cisa-services-catalog:publisher-destination"
@@ -1392,29 +1416,6 @@
     },
     {
       "schema_version": "1.0",
-      "id": "organization.ibm-open-source",
-      "entity_kind": "organization",
-      "profile_id": "organization.base",
-      "title": "IBM Open Source",
-      "lifecycle": {
-        "status": "unknown",
-        "evidence_refs": []
-      },
-      "source_refs": [
-        "resource:tool-compliance-trestle:publisher-destination"
-      ],
-      "origin": "publisher_normalized",
-      "payload": {},
-      "operational": {
-        "retrieved_at": null,
-        "checked_at": null,
-        "parser_id": "source-truth-organization-index",
-        "parser_version": "1.0.0",
-        "review_status": "reviewed"
-      }
-    },
-    {
-      "schema_version": "1.0",
       "id": "organization.isoo",
       "entity_kind": "organization",
       "profile_id": "organization.base",
@@ -1695,7 +1696,6 @@
         "mitre-d3fend-ontology",
         "resource:ecosystem-attack-workbench:publisher-destination",
         "resource:tool-mitre-attack-navigator:publisher-destination",
-        "resource:tool-mitre-caldera:publisher-destination",
         "resource:tool-mitre-emass-client:publisher-destination",
         "resource:tool-mitre-heimdall:publisher-destination",
         "resource:tool-mitre-saf-cli:publisher-destination",
@@ -2397,6 +2397,29 @@
       },
       "source_refs": [
         "resource:tool-awesome-oscal:publisher-destination"
+      ],
+      "origin": "publisher_normalized",
+      "payload": {},
+      "operational": {
+        "retrieved_at": null,
+        "checked_at": null,
+        "parser_id": "source-truth-organization-index",
+        "parser_version": "1.0.0",
+        "review_status": "reviewed"
+      }
+    },
+    {
+      "schema_version": "1.0",
+      "id": "organization.oscal-compass",
+      "entity_kind": "organization",
+      "profile_id": "organization.base",
+      "title": "OSCAL Compass",
+      "lifecycle": {
+        "status": "unknown",
+        "evidence_refs": []
+      },
+      "source_refs": [
+        "resource:tool-compliance-trestle:publisher-destination"
       ],
       "origin": "publisher_normalized",
       "payload": {},

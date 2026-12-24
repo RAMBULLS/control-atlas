@@ -10,6 +10,9 @@ import { createRegisteredOlirFetch, olirAvailability, parseOlirStructuredArtifac
 import { classifyFailure, isTransientStatus } from './lib/retry-policy.mjs';
 import { strictConditionalFetch } from './lib/strict-conditional-fetch.mjs';
 import { writeJsonAtomically } from './lib/write-json-atomically.mjs';
+import { CATALOGS, buildNodes } from './build-framework-data.mjs';
+import { loadSourceRegistry } from '../tools/validators/source-registry.mjs';
+import { buildOlirNativeContext } from '../tools/relationship-builders/olir-native-context.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const CATALOG_URL =
@@ -309,6 +312,14 @@ export async function fetchOlirCatalog() {
 
   // The complete candidate is validated before replacing any last-good map.
   // The outer source transaction owns rollback if a filesystem write fails.
+  const focalCatalogs = new Set(processed_items.filter((item) => item.ingested).map((item) => item.resolved_catalog_id));
+  if (focalCatalogs.has('nist-800-171')) focalCatalogs.add('nist-800-171-rev2');
+  const registry = loadSourceRegistry(JSON.parse(readFileSync(join(ROOT, 'data/source-registry.json'), 'utf8')));
+  const projected = buildNodes(registry, { catalogs: CATALOGS.filter(([, id]) => focalCatalogs.has(id)) });
+  const maps = new Map([...retrievalById.values()].filter((retrieval) => retrieval.mapping)
+    .map((retrieval) => [retrieval.mapping.map_file, retrieval.retainedBytes ? JSON.parse(retrieval.retainedBytes) : retrieval.document]));
+  const scoped = buildOlirNativeContext(projected.nodes, manifest, (path) => maps.get(path));
+  if (scoped.unresolved.length) throw new Error(`OLIR focal edition or location is unresolved: ${JSON.stringify(scoped.unresolved.slice(0,5))}`);
   rmSync(join(ROOT, 'maps', 'olir'), { recursive: true, force: true });
   mkdirSync(join(ROOT, 'maps', 'olir'), { recursive: true });
   for (const retrieval of retrievalById.values()) {

@@ -1,16 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import {
-  compactLibrarySearchTransport,
-  expandLibrarySearchTransport,
-  LIBRARY_DOCUMENT_FIELDS,
-} from "../../src/ui/lib/librarySearchTransport";
+import { compactLibrarySearchTransport, expandLibrarySearchTransport, LIBRARY_DOCUMENT_FIELDS, } from "../../src/ui/lib/librarySearchTransport";
 
 test("library search transport preserves every result-answer field", async () => {
   const document = {
     id: "nist-800-53:AC-2",
     item_id: "AC-2",
+    search_aliases: ['NIST AC-2'],
     title: "Account Management",
     description_available: true,
     official_text_preview: "Manage system accounts, including establishing, activating, modifying, reviewing, disabling, and removing accounts.",
@@ -67,4 +64,10 @@ test("library search transport preserves every result-answer field", async () =>
   const expanded = await expandLibrarySearchTransport(compacted) as typeof artifact;
   assert.deepEqual(expanded.library_search.documents, [document]);
   assert.deepEqual(expanded.library_search.facets.publishers, ["NIST"]);
+  const oldColumns = structuredClone(compacted);
+  oldColumns.library_search.transport_columns.pop();
+  const legacy = await expandLibrarySearchTransport(oldColumns) as typeof artifact;
+  const { search_aliases: omitted, ...oldDocument } = document;
+  assert.deepEqual(legacy.library_search.documents, [oldDocument]);
+  assert.deepEqual(omitted, ['NIST AC-2']);
 });

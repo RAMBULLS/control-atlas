@@ -187,6 +187,7 @@ const DISPLAY_NAMES = {
     policy: 'Policy',
     program: 'Program',
     rmf_step: 'RMF step',
+    rmf_task: 'RMF task',
     zt_activity: 'Zero Trust activity',
     zt_capability: 'Zero Trust capability',
     zt_document: 'Zero Trust document',

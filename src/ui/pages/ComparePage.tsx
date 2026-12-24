@@ -1,6 +1,6 @@
 import "../../../styles/compare.css";
 import { completeCompareInventory, filterReferencePresence } from "../lib/compareInventory";
-import { comparisonPairKey, comparisonScopeAllowed } from "../../shared/compare-scope.mjs";
+import { comparisonPairKey, comparisonScopeAllowed, programComparisonContext } from "../../shared/compare-scope.mjs";
 import { ContentComparison } from "./ContentComparison";
 import { BaselineComparison } from "./BaselineComparison";
 import * as Accordion from "@radix-ui/react-accordion";
@@ -11,6 +11,7 @@ import { displayNameFor } from "../../app/display-names.mjs";
 import { aggregateRelationshipRows } from "../../app/runtime.mjs";
 import { SITE_COPY } from "../../shared/site-copy.mjs";
 import { Button } from "../components/lsm";
+import { AppLink } from "../components/AppLink";
 import { CompareModeTabs } from "../components/CompareModeTabs";
 import { AtlasTag } from "../components/AtlasTag";
 import { RecordLink } from "../components/RecordLink";
@@ -460,7 +461,7 @@ type ComparePageProps = {
 };
 
 export function ComparePage(props: ComparePageProps) {
-  if (props.state.intent === "content") return <ContentComparison key={`${props.state.source}|${props.state.target}`} {...props} />;
+  if (props.state.intent === "content" && !programComparisonContext(props.state.source, props.state.target)) return <ContentComparison key={`${props.state.source}|${props.state.target}`} {...props} />;
   return props.state.intent === "baselines"
     ? <BaselineComparison key={`${props.state.source}|${props.state.target}`} {...props} />
     : <MappingComparePage {...props} />;
@@ -474,10 +475,11 @@ function MappingComparePage(props: ComparePageProps) {
   const mode: CompareModeId =
     state.intent === "item-mapping" ? "item-mapping" : state.intent === "implementation" ? "implementation" : "frameworks";
 
+  const programContext = useMemo(() => programComparisonContext(state.source, state.target), [state.source, state.target]);
   const publishedPairEntries = useMemo(
     () =>
       Object.entries(bundle.mappingSources || {}).filter(
-        ([key, sources]) => key.includes("|") && sources.length > 0 &&
+        ([key, sources]) => key.includes("|") && sources.length > 0 && !programComparisonContext(key.split("|")[0], key.split("|")[1]) &&
           (!bundle.comparisonPairs || comparisonScopeAllowed(
             bundle.comparisonPairs[comparisonPairKey(...key.split("|"))]?.scope, mode,
           )),
@@ -640,9 +642,9 @@ function MappingComparePage(props: ComparePageProps) {
     () => aggregateRelationshipRows(relationshipRows?.rows || []),
     [relationshipRows],
   );
-  const inventoryRows = useMemo(() => mode === "frameworks" && bundle.comparisonStatus === "ready"
+  const inventoryRows = useMemo(() => !programContext && mode === "frameworks" && bundle.comparisonStatus === "ready"
     ? completeCompareInventory(aggregatedRelationshipRows, bundle.runtime.getNodes({ catalog_id: state.source }), state.source)
-    : aggregatedRelationshipRows, [mode, bundle.comparisonStatus, bundle.runtime, aggregatedRelationshipRows, state.source]);
+    : aggregatedRelationshipRows, [programContext, mode, bundle.comparisonStatus, bundle.runtime, aggregatedRelationshipRows, state.source]);
   const visibleAggregatedRows = useMemo(
     () => filterCompareRows(filterReferencePresence(inventoryRows, state.referencePresence), resultQuery),
     [inventoryRows, resultQuery, state.referencePresence],
@@ -672,9 +674,9 @@ function MappingComparePage(props: ComparePageProps) {
     mappingResolution.status !== "invalid";
   // Catalog admission and data readiness are separate. An invalid deep link
   // gets an explanation from the small metadata, not a full-graph timeout.
-  const showResults = state.compareRun === "true" && comparisonReady &&
+  const showResults = !programContext && state.compareRun === "true" && comparisonReady &&
     (bundle.comparisonStatus === "ready" || bundle.graphReady);
-  const comparisonLoading = state.compareRun === "true" && comparisonReady && !bundle.graphReady &&
+  const comparisonLoading = !programContext && state.compareRun === "true" && comparisonReady && !bundle.graphReady &&
     !["ready", "error", "unsupported", "scope-mismatch"].includes(bundle.comparisonStatus || "");
   const requestedPair = bundle.comparisonPairs?.[comparisonPairKey(state.source, state.target)];
   const wrongScope = Boolean(requestedPair && !comparisonScopeAllowed(requestedPair.scope, mode));
@@ -834,7 +836,15 @@ function MappingComparePage(props: ComparePageProps) {
           onClick={() => patchCompare({ compareRun: "true" })}>Compare frameworks</Button>
       ) : null}
 
-      {wrongScope ? (
+      {programContext ? (
+        <section className="notice" role="status">
+          <h2>{programContext.title}</h2><p>{programContext.description}</p>
+          <div className="card-actions">{programContext.catalogs.map((catalog: string) => <AppLink key={catalog} view="catalog-detail" patch={{ catalog, browseAll: "true" }} onNavigate={onNavigate}>Open {catalogName(catalogs, catalog)}</AppLink>)}
+            {programContext.kind === "cmmc" ? <AppLink view="library-detail" patch={{ node: "cmmc-2:LEVEL-2" }} onNavigate={onNavigate}>Read Level 2 and its 110 requirements</AppLink> : null}
+            {programContext.kind === "cmmc" ? <AppLink view="library-detail" patch={{ node: "cmmc-2:LEVEL-3" }} onNavigate={onNavigate}>Read Level 3 and its selected requirements</AppLink> : null}
+          </div>
+        </section>
+      ) : wrongScope ? (
         <section className="notice" role="status">
           <h2>{requestedPair?.scope === "implementation"
             ? "These are implementation mappings, not a framework crosswalk."

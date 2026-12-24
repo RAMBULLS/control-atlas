@@ -58,7 +58,23 @@ export type CommonsReleaseEvidence = {
   prerelease: boolean;
 };
 
+export type ToolRegistryFacts = {
+  toolId: string;
+  registryPath: string;
+  retrievedOn: string | null;
+  status: string | null;
+  statusLabel: string;
+  classification: string | null;
+  versionOrRelease: string | null;
+  provenanceNote: string | null;
+  supportedInputs: string[];
+  supportedOutputs: string[];
+  accessRequirements: string[];
+  limitations: string[];
+};
+
 export type CommonsResource = {
+  toolRegistry?: ToolRegistryFacts;
   id: string;
   name: string;
   shortName: string;

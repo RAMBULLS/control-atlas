@@ -53,3 +53,20 @@ export function orientedRelationshipType(type, reversed) {
   // An unknown directed predicate must not acquire an invented inverse.
   return INVERSE[type] || `inverse_of_${type}`;
 }
+
+
+/** Preserve old comparison bookmarks as truthful program context, not coverage gaps. */
+export function programComparisonContext(source, target) {
+  const pair = new Set([source, target]);
+  if (pair.has('cui-policy') && ['nist-800-171', 'nist-800-171-rev2', 'nist-800-172'].some(id => pair.has(id))) {
+    return { kind: 'cui', title: 'CUI program context',
+      description: 'These publications describe protection of CUI. The program-level reference does not map individual requirements or establish coverage gaps.',
+      catalogs: [source, target] };
+  }
+  if (pair.has('cmmc-2') && ['nist-800-171', 'nist-800-171-rev2', 'nist-800-172'].some(id => pair.has(id))) {
+    return { kind: 'cmmc', title: 'CMMC requirements by level',
+      description: 'Level 2 uses the 110 requirements in SP 800-171 Rev. 2. Level 3 adds 24 selected requirements from the February 2021 edition of SP 800-172. SP 800-171 Rev. 3 does not replace the cited Rev. 2 requirements in this CMMC rule.',
+      catalogs: ['cmmc-2', 'nist-800-171-rev2'] };
+  }
+  return null;
+}

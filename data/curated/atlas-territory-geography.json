@@ -1138,6 +1138,7 @@
   }
  ],
  "assignments": {
+    "cisa-cpg": "territory.compliance.slot.14",
   "nist-800-53": "territory.compliance.slot.01",
   "csf-2": "territory.compliance.slot.02",
   "cmmc-2": "territory.compliance.slot.03",
@@ -1170,6 +1171,7 @@
   "nist-critical-software": "territory.implementation.slot.04"
  },
  "presentation": {
+    "cisa-cpg": { "alias": "CISA CPGs", "major": false },
   "nist-800-53": {
    "alias": "SP 800-53 Rev. 5",
    "major": true

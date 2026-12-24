@@ -248,6 +248,7 @@ const BASE_CONTRACTS = {
         assessment_method_details: { disposition: "rendered_secondary", origin: "publisher" },
         nist_800_53b_baselines: { disposition: "relationship_evidence", origin: "publisher" },
         baselines: { disposition: "relationship_evidence", origin: "publisher" },
+        baseline_tailoring: { disposition: "relationship_evidence", origin: "publisher" },
       },
     },
   ),
@@ -261,6 +262,7 @@ const BASE_CONTRACTS = {
     ["discussion"],
     {
       fields: {
+        baseline_tailoring: { disposition: "relationship_evidence", origin: "publisher" },
         related_controls: { disposition: "relationship_evidence", origin: "publisher" },
         assessment_objectives: { disposition: "rendered_secondary", origin: "publisher" },
         assessment_method_details: { disposition: "rendered_secondary", origin: "publisher" },
@@ -279,13 +281,7 @@ const BASE_CONTRACTS = {
   family: container([section("description", "Family Summary")], [], ["description"]),
   function: container([section("description", "Function Summary")], [], ["description"]),
   group: container([section("description", "Group Summary")], [], ["description"]),
-  impact_category: container([section("description", "Impact Category")], ["description"], [], {
-    selections: [{
-      relationship_type: "selects",
-      heading: "Selected baseline",
-      note: "The baseline this impact level selects, as the publisher published it.",
-    }],
-  }),
+  impact_category: atomic([section("description", "Impact category"), section('document_sections', 'Categorization', 'structured')], ["description"], ['document_sections']),
   iot_capability: container([section("description", "Capability")], [], ["description"]),
   iot_capability_domain: container([section("description", "Capability Domain")], [], ["description"]),
   iot_capability_element: atomic(
@@ -318,10 +314,11 @@ const BASE_CONTRACTS = {
       section("exploit_examples", "Exploit Examples", "list"),
       section("cve_examples", "CVE Examples", "list"),
       section("countermeasures", "Possible Countermeasures", "countermeasures"),
+      section("bibliography", "NIST bibliography", "references", "rendered_secondary"),
       section("publisher_field_availability", "Publisher Field Availability", "text", "rendered_secondary"),
     ],
     ["title"],
-    ["threat_origin", "exploit_examples", "cve_examples", "countermeasures", "publisher_field_availability"],
+    ["threat_origin", "exploit_examples", "cve_examples", "countermeasures", "bibliography", "publisher_field_availability"],
   ),
   mobile_threat_category: container([section("description", "Threat Category")], ["description"]),
   policy: atomic([section("description", "Policy Statement")], ["description"]),
@@ -344,7 +341,10 @@ const BASE_CONTRACTS = {
     ["discussion", "implementation_examples"],
     { fields: { informative_references: { disposition: "rendered_secondary", origin: "publisher" } } },
   ),
-  rmf_step: atomic([section("description", "RMF Step")], ["description"]),
+  rmf_step: atomic([section("description", "RMF step"), section("document_sections", "Step details", "structured")], ["description"], ["document_sections"]),
+  rmf_task: atomic([section("description", "Task"), section("document_sections", "Task details", "structured")], ["description", "document_sections"], [], {
+    fields: { rmf_step_id: { disposition: "relationship_evidence", origin: "publisher" } },
+  }),
   rule: atomic(
     [
       section("description", "Rule Statement"),
@@ -516,6 +516,7 @@ export const CATALOG_RECORD_TYPES = Object.freeze({
   "atlas-authority-spine": ["policy_directive", "regulation", "statute"],
   "atlas-organizing-spine": ["limb", "trunk"],
   "cmmc-2": ["catalog", "program", "requirement"],
+  'cisa-cpg': ['catalog', 'requirement'],
   "csf-2": ["catalog", "category", "function", "requirement"],
   "nist-csf-1.1": ["catalog", "category", "function", "requirement"],
   "nist-critical-software": ["catalog", "group", "requirement"],
@@ -536,7 +537,7 @@ export const CATALOG_RECORD_TYPES = Object.freeze({
   "nist-800-171": ["catalog", "family", "requirement"],
   "nist-800-171-rev2": ["catalog", "family", "requirement"],
   "nist-800-172": ["catalog", "family", "requirement"],
-  "nist-800-37": ["catalog", "rmf_step"],
+  "nist-800-37": ["catalog", "rmf_step", "rmf_task"],
   "nist-800-53": ["catalog", "control", "control_enhancement", "family"],
   "nist-800-53a": ["assessment_procedure", "catalog", "family"],
   "nist-800-53b": ["baseline", "catalog"],
@@ -582,15 +583,17 @@ export const SUPPORTED_RECORD_CONTRACT_KEYS = Object.freeze(
 const supportedKeys = new Set(SUPPORTED_RECORD_CONTRACT_KEYS);
 
 const CATALOG_OVERRIDES = Object.freeze({
+  'fedramp-rev5:baseline': [section('description', 'Baseline'), section('document_sections', 'Legacy requirements and tailoring', 'structured', 'rendered_secondary')],
   "fedramp-2026:control_context": [...BASE_CONTRACTS.control_context.sections, section("fedramp_scope", "Class requirements", "fedramp_scope")],
   "fedramp-2026:rule": [...BASE_CONTRACTS.rule.sections, section("fedramp_scope", "Applicability and class requirements", "fedramp_scope", "rendered_secondary")],
   "fedramp-2026:key_security_indicator": [...BASE_CONTRACTS.key_security_indicator.sections, section("fedramp_scope", "Class requirements", "fedramp_scope", "rendered_secondary")],
   "cui-policy:policy": [section("description", "Category scope"), section("cui_registry", "Markings and authorities", "cui_registry")],
   "cmmc-2:requirement": [section("description", "Requirement"), section("dod_parameters", "DoD-assigned parameters", "list", "rendered_secondary"), section("publisher_context", "Publication basis", "text", "rendered_secondary")],
+  'cisa-cpg:requirement': [section('publisher_context', 'Scope', 'text', 'rendered_secondary'), section('description', 'Outcome'), section('document_sections', 'Guidance', 'structured', 'rendered_secondary')],
   "nist-800-171:requirement": [section("publisher_withdrawal", "Withdrawal", "withdrawal", "rendered_secondary"), ...BASE_CONTRACTS.requirement.sections, section("assessment_objectives", "Assessment objectives", "objectives", "rendered_secondary"), section("assessment_method_details", "Assessment methods", "methods", "rendered_secondary"), section("assessment_references", "Assessment publication", "references", "rendered_secondary")],
   "nist-800-172:requirement": [section("publisher_withdrawal", "Withdrawal", "withdrawal", "rendered_secondary"), ...BASE_CONTRACTS.requirement.sections, section("adversary_effects", "Effects on adversaries", "adversary_effects", "rendered_secondary"), section("assessment_objectives", "Assessment objectives", "objectives", "rendered_secondary"), section("assessment_method_details", "Assessment methods", "methods", "rendered_secondary"), section("assessment_references", "Assessment publication", "references", "rendered_secondary")],
   "nist-csf-1.1:requirement": [section("description", "Outcome"), section("informative_references", "Informative References", "list", "rendered_secondary")],
-  "nist-critical-software:requirement": [section("description", "Security Measure"), section("category", "Objective Number", "text", "rendered_secondary"), section("informative_references", "Federal Government Informative References", "references", "rendered_secondary")],
+  "nist-critical-software:requirement": [section("description", "Security Measure"), section("category", "Objective Number", "text", "rendered_secondary"), section("publisher_clarifications", "NIST clarifications", "references", "rendered_secondary"), section("informative_references", "Federal Government Informative References", "references", "rendered_secondary")],
   "csf-2:requirement": [
     section("description", "Outcome"),
     section("implementation_examples", "Implementation Examples", "list", "rendered_secondary"),
@@ -600,16 +603,16 @@ const CATALOG_OVERRIDES = Object.freeze({
     section("description", "Requirement"),
     section("references", "Publisher References", "references", "rendered_secondary"),
   ],
-  "dod-rai:requirement": [section("description", "Guidance")],
+  "dod-rai:requirement": [section("description", "Guidance"), section('document_sections', 'Toolkit context', 'structured', 'rendered_secondary')],
   "dod-zt:zt_activity": [
     section("description", "Activity"),
-    section("outcomes", "Published Outcomes"),
-    section("end_state", "Published End State"),
+    section("outcomes", "Outcomes"),
+    section("end_state", "End state"),
     section("predecessors", "Predecessor Activities", "list", "rendered_secondary"),
     section("successors", "Successor Activities", "list", "rendered_secondary"),
   ],
-  "nist-ai-rmf:requirement": [section("description", "Action")],
-  "nist-ssdf:requirement": [section("description", "Practice")],
+  "nist-ai-rmf:requirement": [section("description", "Outcome"), section('background', 'Background', 'text', 'rendered_secondary'), section('suggested_actions', 'Suggested actions', 'text', 'rendered_secondary'), section('documentation_prompts', 'Documentation prompts', 'text', 'rendered_secondary'), section('published_references', 'References', 'text', 'rendered_secondary'), section('ai_actors', 'AI actors', 'list', 'rendered_secondary'), section('topics', 'Topics', 'list', 'rendered_secondary')],
+  "nist-ssdf:requirement": [section("description", "Task"), section('implementation_examples', 'Implementation examples', 'list', 'rendered_secondary'), section('document_sections', 'Practice', 'structured', 'rendered_secondary'), section('informative_references', 'References', 'references', 'rendered_secondary')],
 });
 
 const REQUIRED_FIELD_OVERRIDES = Object.freeze({
@@ -621,7 +624,7 @@ export function recordPresentationContract(catalogId, nodeType) {
   const key = `${resolvedCatalogId || ""}:${nodeType}`;
   if (!supportedKeys.has(key)) throw new Error(`Missing record presentation contract for ${key}`);
   const base = BASE_CONTRACTS[nodeType];
-  const sections = Object.freeze(CATALOG_OVERRIDES[key] || base.sections);
+  const sections = Object.freeze([...(CATALOG_OVERRIDES[key] || base.sections), section('csf_transition', 'CSF transition', 'csf_transition', 'rendered_secondary'), section('olir_references', 'Informative references', 'olir_references', 'rendered_secondary')]);
   const requiredFields = Object.freeze(REQUIRED_FIELD_OVERRIDES[key] || base.required_fields);
   const optionalFields = Object.freeze(
     REQUIRED_FIELD_OVERRIDES[key]

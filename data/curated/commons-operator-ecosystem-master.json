@@ -60,7 +60,7 @@
     {
       "number": 7,
       "name": "ATT&CK Workbench",
-      "canonicalUrl": "https://github.com/mitre-attack",
+      "canonicalUrl": "https://github.com/mitre-attack/attack-workbench-frontend",
       "directive": "add",
       "finalDisposition": "accepted",
       "resourceId": "ecosystem-attack-workbench",
@@ -68,8 +68,8 @@
     },
     {
       "number": 8,
-      "name": "MITRE CALDERA",
-      "canonicalUrl": "https://github.com/mitre/caldera",
+      "name": "Apache Caldera (Incubating)",
+      "canonicalUrl": "https://incubator.apache.org/projects/caldera",
       "directive": "add",
       "finalDisposition": "accepted",
       "resourceId": "tool-mitre-caldera",

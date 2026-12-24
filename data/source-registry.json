@@ -539,7 +539,7 @@
       "lifecycle_status": "active",
       "eligibility_status": "eligible",
       "access_status": "public",
-      "version": "April 21, 2015, incorporating Change 1",
+      "version": "November 21, 2014, incorporating Change 1, September 19, 2017",
       "retrieved_at": "2026-08-09",
       "retrieval_method": "manual_review",
       "artifact_url": "https://www.esd.whs.mil/portals/54/documents/dd/issuances/dodd/514402p.pdf",
@@ -801,8 +801,8 @@
       "version": "Current through July 14, 2026",
       "retrieved_at": "2026-08-09",
       "retrieval_method": "manual_review",
-      "artifact_url": "https://uscode.house.gov/view.xhtml?edition=prelim&num=0&req=granuleid%3AUSC-prelim-title40-section11331",
-      "catalog_browse_url": "https://uscode.house.gov/view.xhtml?edition=prelim&num=0&req=granuleid%3AUSC-prelim-title40-section11331",
+      "artifact_url": "https://uscode.house.gov/us/usc/t40/s11331/",
+      "catalog_browse_url": "https://uscode.house.gov/us/usc/t40/s11331/",
       "graph_eligible": true,
       "metadata": {
         "identity_kind": "publication",
@@ -830,8 +830,8 @@
       "version": "Current as of August 9, 2026",
       "retrieved_at": "2026-08-09",
       "retrieval_method": "manual_review",
-      "artifact_url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title41-section1303",
-      "catalog_browse_url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title41-section1303",
+      "artifact_url": "https://uscode.house.gov/us/usc/t41/s1303/",
+      "catalog_browse_url": "https://uscode.house.gov/us/usc/t41/s1303/",
       "graph_eligible": true,
       "metadata": {
         "identity_kind": "publication",
@@ -859,8 +859,8 @@
       "version": "Current through July 7, 2026",
       "retrieved_at": "2026-08-09",
       "retrieval_method": "manual_review",
-      "artifact_url": "https://uscode.house.gov/view.xhtml?req=%28title%3A44+section%3A3504+edition%3Aprelim%29",
-      "catalog_browse_url": "https://uscode.house.gov/view.xhtml?req=%28title%3A44+section%3A3504+edition%3Aprelim%29",
+      "artifact_url": "https://uscode.house.gov/us/usc/t44/s3504/",
+      "catalog_browse_url": "https://uscode.house.gov/us/usc/t44/s3504/",
       "graph_eligible": true,
       "metadata": {
         "identity_kind": "publication",
@@ -888,8 +888,8 @@
       "version": "Current through July 17, 2026",
       "retrieved_at": "2026-08-09",
       "retrieval_method": "manual_review",
-      "artifact_url": "https://uscode.house.gov/view.xhtml?req=%28title%3A44+section%3A3554+edition%3Aprelim%29",
-      "catalog_browse_url": "https://uscode.house.gov/view.xhtml?req=%28title%3A44+section%3A3554+edition%3Aprelim%29",
+      "artifact_url": "https://uscode.house.gov/us/usc/t44/s3554/",
+      "catalog_browse_url": "https://uscode.house.gov/us/usc/t44/s3554/",
       "graph_eligible": true,
       "metadata": {
         "identity_kind": "publication",
@@ -917,8 +917,8 @@
       "version": "Current as of August 9, 2026",
       "retrieved_at": "2026-08-09",
       "retrieval_method": "manual_review",
-      "artifact_url": "https://www.fedramp.gov/2026/authority/law/gsa/",
-      "catalog_browse_url": "https://www.fedramp.gov/2026/authority/law/",
+      "artifact_url": "https://uscode.house.gov/us/usc/t44/s3608/",
+      "catalog_browse_url": "https://uscode.house.gov/us/usc/t44/s3608/",
       "graph_eligible": true,
       "metadata": {
         "identity_kind": "publication",
@@ -946,8 +946,8 @@
       "version": "Current as of August 9, 2026",
       "retrieved_at": "2026-08-09",
       "retrieval_method": "manual_review",
-      "artifact_url": "https://www.fedramp.gov/2026/authority/law/omb/",
-      "catalog_browse_url": "https://www.fedramp.gov/2026/authority/law/",
+      "artifact_url": "https://uscode.house.gov/us/usc/t44/s3614/",
+      "catalog_browse_url": "https://uscode.house.gov/us/usc/t44/s3614/",
       "graph_eligible": true,
       "metadata": {
         "identity_kind": "publication",
@@ -1530,7 +1530,14 @@
         "parser": "dod-rai-toolkit-html",
         "version_unknown_reason": "The current publisher landing page and operational toolkit do not expose a release version.",
         "provenance_note": "The CDAO Responsible AI Toolkit article is the official source. Other toolkit links are supporting material.",
-        "identity_kind": "publication"
+        "identity_kind": "publication",
+        "readable_reference": {
+          "artifact_id": "artifact-dod-rai-toolkit",
+          "url": "https://rai.acqbot.com/executive-summary",
+          "source_role": "reference_only",
+          "sha256": "sha256:720a7b775d90380a28f0b73f428bae7acb7cf3774be44a4f4b6447abe1fa7f91",
+          "byte_length": 41933
+        }
       },
       "entity_kind": "publication",
       "profile_id": "publication.publication",
@@ -2882,7 +2889,8 @@
       },
       "entity_kind": "publication",
       "profile_id": "publication.mapping",
-      "origin": "publisher_normalized"
+      "origin": "publisher_normalized",
+      "relationship_count": 185
     },
     {
       "id": "nist-fips-199",
@@ -3123,14 +3131,14 @@
         "FIPS 200"
       ],
       "license_or_use": "NIST CSRC OLIR Program License-free Public Domain",
-      "lifecycle_status": "draft",
+      "lifecycle_status": "active",
       "eligibility_status": "eligible",
       "access_status": "public",
-      "version": "2024-02-20",
-      "retrieved_at": "2024-02-20",
+      "version": "2.0-final",
+      "retrieved_at": "2026-08-07",
       "retrieval_method": "direct_file_import",
-      "artifact_url": "https://csrc.nist.gov/csrc/media/projects/olir/documents/submissions/Cybersecurity_Framework_v2-0_Concept_Crosswalk_800-171_3_draft.xlsx",
-      "catalog_browse_url": "https://csrc.nist.gov/csrc/media/projects/olir/documents/submissions/Cybersecurity_Framework_v2-0_Concept_Crosswalk_800-171_3_draft.xlsx",
+      "artifact_url": "https://csrc.nist.gov/csrc/media/Projects/olir/documents/submissions/CSFv2.0_Concept_Crosswalk_SP171r3_OLIR.xlsx",
+      "catalog_browse_url": "https://csrc.nist.gov/csrc/media/Projects/olir/documents/submissions/CSFv2.0_Concept_Crosswalk_SP171r3_OLIR.xlsx",
       "federal_referenced_by": [],
       "graph_eligible": true,
       "metadata": {
@@ -3140,7 +3148,13 @@
         ],
         "parser": "olir-xlsx",
         "identity_kind": "mapping",
-        "canonical_publication_id": "nist-csf-2"
+        "canonical_publication_id": "nist-csf-2",
+        "retained_pre_final_identity": {
+          "artifact_url": "https://csrc.nist.gov/csrc/media/projects/olir/documents/submissions/Cybersecurity_Framework_v2-0_Concept_Crosswalk_800-171_3_draft.xlsx",
+          "version": "2024-02-20",
+          "lifecycle_status": "draft",
+          "retrieved_at": "2024-02-20"
+        }
       },
       "entity_kind": "publication",
       "profile_id": "publication.mapping",
@@ -3159,7 +3173,7 @@
         "FIPS 200"
       ],
       "license_or_use": "NIST CSRC OLIR Program License-free Public Domain",
-      "lifecycle_status": "draft",
+      "lifecycle_status": "active",
       "eligibility_status": "eligible",
       "access_status": "public",
       "version": "2.0-final",
@@ -3176,7 +3190,13 @@
         ],
         "parser": "olir-xlsx",
         "identity_kind": "mapping",
-        "canonical_publication_id": "nist-csf-2"
+        "canonical_publication_id": "nist-csf-2",
+        "retained_pre_final_identity": {
+          "artifact_url": "https://csrc.nist.gov/csrc/media/projects/olir/documents/submissions/Cybersecurity_Framework_v2-0_Concept_Crosswalk_800-53_5_2_0_draft.xlsx",
+          "version": "2.0-final",
+          "lifecycle_status": "draft",
+          "retrieved_at": "2024-02-20"
+        }
       },
       "entity_kind": "publication",
       "profile_id": "publication.mapping",
@@ -3659,6 +3679,38 @@
       "entity_kind": "publication",
       "profile_id": "publication.reference",
       "origin": "publisher_normalized"
+    },
+    {
+      "id": "cisa-cpg",
+      "name": "Cybersecurity Performance Goals 2.0 (CPG 2.0)",
+      "display_name": "CISA CPG 2.0",
+      "display_group": "CISA",
+      "owner": "CISA",
+      "provenance_class": "federal_published",
+      "mandate_basis": [],
+      "version": "2.0",
+      "retrieved_at": "2026-12-23T20:32:37+00:00",
+      "retrieval_method": "extracted_from_official_publication",
+      "artifact_url": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0",
+      "access_status": "public",
+      "license_or_use": "Attributed CISA goal text; original publisher attribution retained.",
+      "lifecycle_status": "active",
+      "eligibility_status": "eligible",
+      "federal_referenced_by": [],
+      "graph_eligible": true,
+      "metadata": {
+        "frameworks": [
+          "cisa-cpg"
+        ],
+        "parser": "reviewed-cisa-cpg-goals",
+        "scope": "Voluntary, noncomprehensive cybersecurity guidance.",
+        "identity_kind": "publication"
+      },
+      "authority_class": "publisher",
+      "catalog_browse_url": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0",
+      "entity_kind": "publication",
+      "profile_id": "publication.publication",
+      "origin": "publisher_normalized"
     }
   ],
   "artifacts": [
@@ -3932,12 +3984,15 @@
       "sha256": "sha256:3dc8b9bebbe56753206429657cbac24ff32bfd64c75356ba276af38a1032b628",
       "parser": "ecfr-xml",
       "parser_version": "1.0.0",
-      "record_count": 4,
+      "record_count": 25,
       "relationship_count": 115,
       "license_or_use": "32 CFR Part 170 CMMC Program Rule Public Domain",
       "entity_kind": "artifact",
       "profile_id": "artifact.xml",
-      "origin": "publisher_normalized"
+      "origin": "publisher_normalized",
+      "metadata": {
+        "record_count_basis": "Sections and appendices in the complete verified pinned CFR part; separate from Atlas program and category records."
+      }
     },
     {
       "id": "artifact-dod-rai-toolkit",
@@ -4509,12 +4564,15 @@
       "sha256": "sha256:3c595476a48f2b16cec4aacc6d5e78588dafa7ddf4d4c56a5c6bbb2641a1e930",
       "parser": "ecfr-xml",
       "parser_version": "1.0.0",
-      "record_count": 2,
+      "record_count": 26,
       "relationship_count": 1,
       "license_or_use": "eCFR Public Domain",
       "entity_kind": "artifact",
       "profile_id": "artifact.xml",
-      "origin": "publisher_exact"
+      "origin": "publisher_exact",
+      "metadata": {
+        "record_count_basis": "Sections and appendices in the complete verified pinned CFR part; separate from Atlas program and category records."
+      }
     },
     {
       "id": "artifact-microsoft-zero-trust-maturity-questionnaire-v1-1",
@@ -5309,8 +5367,8 @@
       "sha256": "sha256:3c0f2edc9206a828f6795241af2cf6e2bf390522ca97ff01dfc5156f5d9e52a4",
       "parser": "olir-xlsx",
       "parser_version": "1.0.0",
-      "record_count": 0,
-      "relationship_count": 0,
+      "record_count": 205,
+      "relationship_count": 185,
       "license_or_use": "NIST Computer Security Resource Center Terms of Use",
       "entity_kind": "artifact",
       "profile_id": "artifact.spreadsheet",
@@ -6669,9 +6727,59 @@
       "sha256": "sha256:75665570048b969ad465a4f4f1db425ce505c374951c2c64e462949c6b21be47",
       "byte_length": 7469808,
       "retrieved_at": "2026-12-19"
+    },
+    {
+      "id": "artifact-cisa-cpg",
+      "publication_source_id": "cisa-cpg",
+      "name": "Cybersecurity Performance Goals 2.0 (CPG 2.0)",
+      "display_name": "CISA CPG 2.0 page",
+      "source_role": "primary_data",
+      "authority_class": "publisher",
+      "format": "html",
+      "version": "2.0",
+      "lifecycle_status": "active",
+      "retrieval_method": "extracted_from_official_publication",
+      "retrieved_at": "2026-12-23T20:32:37+00:00",
+      "artifact_url": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0",
+      "byte_length": 98914,
+      "sha256": "sha256:866da5288f68673d6c281c55bb223207bdb646c6388efe22aa616e44f75fade3",
+      "parser": "reviewed-cisa-cpg-goals",
+      "parser_version": "1.0.0",
+      "record_count": 34,
+      "relationship_count": 0,
+      "license_or_use": "Attributed CISA goal text; original publisher attribution retained.",
+      "entity_kind": "artifact",
+      "profile_id": "artifact.html",
+      "origin": "publisher_exact",
+      "metadata": {
+        "count_basis": "Complete dt/dd goal pairs in the captured official CISA page",
+        "capture_scope": "Official page retrieval only; no publisher release or currentness check inferred."
+      }
     }
   ],
   "catalog_source_bundles": [
+    {
+      "catalog_id": "cisa-cpg",
+      "publication_source_id": "cisa-cpg",
+      "primary_artifact_ids": [
+        "artifact-cisa-cpg"
+      ],
+      "enrichment_artifact_ids": [],
+      "mapping_source_ids": [],
+      "assessment_source_ids": [],
+      "automation_source_ids": [],
+      "reconciliation_source_ids": [],
+      "expected_inventory": {
+        "basis": "All goal IDs and seven content fields in the reviewed official CISA CPG 2.0 page.",
+        "evidence_class": "publisher_inventory",
+        "evidence_locator": "data/curated/cisa-cpg-goals.json#publisher_inventory.record_count",
+        "imported_evidence_locator": "data/generated/catalog-source-inventory.json#catalogs.cisa-cpg.normalized_records",
+        "exclusions": []
+      },
+      "entity_kind": "assertion",
+      "profile_id": "assertion.source_bundle",
+      "origin": "atlas_editorial"
+    },
     {
       "catalog_id": "cmmc-2",
       "publication_source_id": "dod-cmmc-rule",
@@ -6686,7 +6794,7 @@
       "expected_inventory": {
         "basis": "All native CMMC levels defined in32CFR170.14. This catalog models program levels, not the full assessment-objective or security-requirement catalogs.",
         "evidence_class": "publisher_inventory",
-        "evidence_locator": "data/curated/reference-catalogs/publisher-inventories.json#catalogs.cmmc-2.record_count",
+        "evidence_locator": "data/curated/cmmc-selected-requirements.json#publisher_inventory.record_count",
         "imported_evidence_locator": "data/generated/catalog-source-inventory.json#catalogs.cmmc-2.normalized_records",
         "exclusions": []
       },
@@ -7145,7 +7253,7 @@
       "expected_inventory": {
         "basis": "All seven named RMF steps in chapter3 of SP800-37Rev2.",
         "evidence_class": "publisher_inventory",
-        "evidence_locator": "data/curated/reference-catalogs/publisher-inventories.json#catalogs.nist-800-37.record_count",
+        "evidence_locator": "data/curated/rmf-tasks.json#publisher_inventory.record_count",
         "imported_evidence_locator": "data/generated/catalog-source-inventory.json#catalogs.nist-800-37.normalized_records",
         "exclusions": []
       },
@@ -8503,7 +8611,14 @@
         ],
         "parser": "dod-rai-toolkit-html",
         "version_unknown_reason": "The current publisher landing page and operational toolkit do not expose a release version.",
-        "provenance_note": "These records restate the official CDAO Responsible AI Toolkit article in a comparable form. They are not the publisher's own wording."
+        "provenance_note": "These records restate the official CDAO Responsible AI Toolkit article in a comparable form. They are not the publisher's own wording.",
+        "readable_reference": {
+          "artifact_id": "artifact-dod-rai-toolkit",
+          "url": "https://rai.acqbot.com/executive-summary",
+          "source_role": "reference_only",
+          "sha256": "sha256:720a7b775d90380a28f0b73f428bae7acb7cf3774be44a4f4b6447abe1fa7f91",
+          "byte_length": 41933
+        }
       },
       "entity_kind": "artifact",
       "profile_id": "artifact.publication",
@@ -8737,7 +8852,8 @@
       },
       "entity_kind": "artifact",
       "profile_id": "artifact.spreadsheet",
-      "origin": "publisher_normalized"
+      "origin": "publisher_normalized",
+      "relationship_count": 185
     },
     {
       "id": "nist-800-171-oscal-mappings",
@@ -9047,7 +9163,7 @@
       "checksum": "sha256:5521fa73ace64d8a3014a7b1e971f0f20d32df5ff5e174632723bda09e7e908f",
       "access_status": "public",
       "license_or_use": "NIST CSRC OLIR Program License-free Public Domain",
-      "lifecycle_status": "draft",
+      "lifecycle_status": "active",
       "eligibility_status": "eligible",
       "federal_referenced_by": [],
       "graph_eligible": true,
@@ -9056,7 +9172,14 @@
           "csf-2",
           "nist-800-53"
         ],
-        "parser": "olir-xlsx"
+        "parser": "olir-xlsx",
+        "retained_pre_final_identity": {
+          "artifact_url": "https://csrc.nist.gov/csrc/media/projects/olir/documents/submissions/Cybersecurity_Framework_v2-0_Concept_Crosswalk_800-53_5_2_0_draft.xlsx",
+          "version": "2.0-final",
+          "lifecycle_status": "draft",
+          "retrieved_at": "2024-02-20",
+          "checksum": "sha256:5521fa73ace64d8a3014a7b1e971f0f20d32df5ff5e174632723bda09e7e908f"
+        }
       },
       "entity_kind": "artifact",
       "profile_id": "artifact.spreadsheet",
@@ -9073,15 +9196,15 @@
         "FISMA",
         "FIPS 200"
       ],
-      "version": "2024-02-20",
-      "retrieved_at": "2024-02-20",
+      "version": "2.0-final",
+      "retrieved_at": "2026-08-07",
       "retrieval_method": "download",
-      "artifact_url": "https://csrc.nist.gov/csrc/media/projects/olir/documents/submissions/Cybersecurity_Framework_v2-0_Concept_Crosswalk_800-171_3_draft.xlsx",
+      "artifact_url": "https://csrc.nist.gov/csrc/media/Projects/olir/documents/submissions/CSFv2.0_Concept_Crosswalk_SP171r3_OLIR.xlsx",
       "artifact_type": "spreadsheet",
-      "checksum": "sha256:07349f327dceffd659cd24ccbefd1b9aec6ac98dface7f46525dc9b47a69f512",
+      "checksum": "sha256:08e50ecfe201417d1b7e257d5b68ee8a69686c8a31d1521c722892732809f0a0",
       "access_status": "public",
       "license_or_use": "NIST CSRC OLIR Program License-free Public Domain",
-      "lifecycle_status": "draft",
+      "lifecycle_status": "active",
       "eligibility_status": "eligible",
       "federal_referenced_by": [],
       "graph_eligible": true,
@@ -9090,7 +9213,14 @@
           "csf-2",
           "nist-800-171"
         ],
-        "parser": "olir-xlsx"
+        "parser": "olir-xlsx",
+        "retained_pre_final_identity": {
+          "artifact_url": "https://csrc.nist.gov/csrc/media/projects/olir/documents/submissions/Cybersecurity_Framework_v2-0_Concept_Crosswalk_800-171_3_draft.xlsx",
+          "version": "2024-02-20",
+          "lifecycle_status": "draft",
+          "retrieved_at": "2024-02-20",
+          "checksum": "sha256:07349f327dceffd659cd24ccbefd1b9aec6ac98dface7f46525dc9b47a69f512"
+        }
       },
       "entity_kind": "artifact",
       "profile_id": "artifact.spreadsheet",
@@ -9380,6 +9510,37 @@
       },
       "entity_kind": "artifact",
       "profile_id": "artifact.publication",
+      "origin": "publisher_normalized"
+    },
+    {
+      "id": "cisa-cpg",
+      "name": "Cybersecurity Performance Goals 2.0 (CPG 2.0)",
+      "display_name": "CISA CPG 2.0",
+      "display_group": "CISA",
+      "owner": "CISA",
+      "provenance_class": "federal_published",
+      "mandate_basis": [],
+      "version": "2.0",
+      "retrieved_at": "2026-12-23T20:32:37+00:00",
+      "retrieval_method": "extracted_from_official_publication",
+      "artifact_url": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0",
+      "access_status": "public",
+      "license_or_use": "Attributed CISA goal text; original publisher attribution retained.",
+      "lifecycle_status": "active",
+      "eligibility_status": "eligible",
+      "federal_referenced_by": [],
+      "graph_eligible": true,
+      "metadata": {
+        "frameworks": [
+          "cisa-cpg"
+        ],
+        "parser": "reviewed-cisa-cpg-goals",
+        "scope": "Voluntary, noncomprehensive cybersecurity guidance."
+      },
+      "checksum": "sha256:866da5288f68673d6c281c55bb223207bdb646c6388efe22aa616e44f75fade3",
+      "artifact_type": "html",
+      "entity_kind": "artifact",
+      "profile_id": "artifact.html",
       "origin": "publisher_normalized"
     }
   ],
@@ -11811,6 +11972,13 @@
             }
           ]
         }
+      },
+      {
+        "source_id": "cisa-cpg",
+        "sync_model": "curated",
+        "last_checked": null,
+        "last_imported": null,
+        "hash": "sha256:866da5288f68673d6c281c55bb223207bdb646c6388efe22aa616e44f75fade3"
       }
     ]
   },

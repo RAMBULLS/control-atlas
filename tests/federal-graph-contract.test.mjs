@@ -350,7 +350,7 @@ test('all 30 publication-native structure profiles reconcile with valid containm
   const nodes = generated('nodes').nodes;
   const edges = generated('edges').edges;
 
-  assert.equal(CATALOG_STRUCTURE_IDS.length, 30);
+  assert.equal(CATALOG_STRUCTURE_IDS.length, 31);
   assert.deepEqual(validatePublisherNativeContainment(nodes, edges), []);
   assert.deepEqual(
     catalogStructureProfile('disa-stig').paths,

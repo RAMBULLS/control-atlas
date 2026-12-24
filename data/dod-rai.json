@@ -8,11 +8,26 @@
       "framework": "dod-rai",
       "title": "Modular and Tailorable",
       "family": "Toolkit Focus Principles",
-      "description": "Apply the toolkit in a modular and tailorable way.",
+      "description": "Tailor toolkit content to the project’s use case, context and priorities.",
+      "metadata": {
+        "document_sections": [
+          {
+            "id": "source",
+            "title": "Toolkit",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[Open AI Assurance Toolkit](https://rai.acqbot.com/executive-summary)"
+              }
+            ]
+          }
+        ]
+      },
       "source": {
         "key": "dod-rai-toolkit",
         "snapshot_date": "2026-12-19T08:54:10.585Z",
-        "locator": "executive-summary#modular-and-tailorable"
+        "locator": "executive-summary:principle:Modular and Tailorable",
+        "artifact_id": "artifact-dod-rai-toolkit"
       }
     },
     {
@@ -21,11 +36,26 @@
       "framework": "dod-rai",
       "title": "Aligned to RASCI Matrix",
       "family": "Toolkit Focus Principles",
-      "description": "Align responsible AI activities with accountable roles.",
+      "description": "Identify who is responsible, accountable, supporting, consulted and informed for an activity.",
+      "metadata": {
+        "document_sections": [
+          {
+            "id": "source",
+            "title": "Toolkit",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[Open AI Assurance Toolkit](https://rai.acqbot.com/executive-summary)"
+              }
+            ]
+          }
+        ]
+      },
       "source": {
         "key": "dod-rai-toolkit",
         "snapshot_date": "2026-12-19T08:54:10.585Z",
-        "locator": "executive-summary#rasci-matrix"
+        "locator": "executive-summary:principle:Aligned to RASCI Matrix",
+        "artifact_id": "artifact-dod-rai-toolkit"
       }
     },
     {
@@ -34,11 +64,26 @@
       "framework": "dod-rai",
       "title": "Holistic",
       "family": "Toolkit Focus Principles",
-      "description": "Assess responsible AI holistically across the lifecycle.",
+      "description": "Consider development, governance and operational use across the AI system lifecycle.",
+      "metadata": {
+        "document_sections": [
+          {
+            "id": "source",
+            "title": "Toolkit",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[Open AI Assurance Toolkit](https://rai.acqbot.com/executive-summary)"
+              }
+            ]
+          }
+        ]
+      },
       "source": {
         "key": "dod-rai-toolkit",
         "snapshot_date": "2026-12-19T08:54:10.585Z",
-        "locator": "executive-summary#holistic"
+        "locator": "executive-summary:principle:Holistic",
+        "artifact_id": "artifact-dod-rai-toolkit"
       }
     },
     {
@@ -47,11 +92,26 @@
       "framework": "dod-rai",
       "title": "DoW AI Ethical Principles",
       "family": "Toolkit Focus Principles",
-      "description": "Operationalize Department of War AI Ethical Principles.",
+      "description": "Trace assurance work to the DoW AI Ethical Principles.",
+      "metadata": {
+        "document_sections": [
+          {
+            "id": "source",
+            "title": "Toolkit",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[Open AI Assurance Toolkit](https://rai.acqbot.com/executive-summary)"
+              }
+            ]
+          }
+        ]
+      },
       "source": {
         "key": "dod-rai-toolkit",
         "snapshot_date": "2026-12-19T08:54:10.585Z",
-        "locator": "executive-summary#ethical-principles"
+        "locator": "executive-summary:principle:DoW AI Ethical Principles",
+        "artifact_id": "artifact-dod-rai-toolkit"
       }
     },
     {
@@ -60,11 +120,48 @@
       "framework": "dod-rai",
       "title": "Tools List",
       "family": "Toolkit Focus Principles",
-      "description": "Use a maintained list of supporting responsible AI tools.",
+      "description": "Use the public tools list as a starting point. Inclusion is not DoW or CDAO endorsement; normal software deployment approval still applies.",
+      "metadata": {
+        "document_sections": [
+          {
+            "id": "activity-examples",
+            "title": "Examples from public AIA activities",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Determine the Use Case for the AI: CONOPS Examples/Templates",
+                  "Identify Risks & Opportunities / Navigate Tradeoffs: DIU Worksheets",
+                  "Instrument AI to promote Assurance: Aether Datasheet Template",
+                  "Assess Requirements, Statements of Concern, Mitigations, and Metrics: AI Incidents Database",
+                  "Operational Testing: Baseline Data Sets",
+                  "Record Lessons Learned: AI Incidents Database",
+                  "Perform Continuous Monitoring of the System and its Use, Context, & Ecosystem: Drift Tools"
+                ]
+              },
+              {
+                "type": "paragraph",
+                "text": "[Browse the public activities and tools list](https://rai.acqbot.com/tools-list)"
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Toolkit",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[Open AI Assurance Toolkit](https://rai.acqbot.com/executive-summary)"
+              }
+            ]
+          }
+        ]
+      },
       "source": {
         "key": "dod-rai-toolkit",
         "snapshot_date": "2026-12-19T08:54:10.585Z",
-        "locator": "executive-summary#tools-list"
+        "locator": "executive-summary:principle:Tools List",
+        "artifact_id": "artifact-dod-rai-toolkit"
       }
     },
     {
@@ -73,11 +170,71 @@
       "framework": "dod-rai",
       "title": "Set Foundations",
       "family": "SHIELD Activities",
-      "description": "Set foundations for responsible AI.",
+      "description": "SHIELD uses statements of concern to identify risks and develop mitigation plans. The list can be revisited as an AI project changes throughout its lifecycle.",
+      "metadata": {
+        "publisher_control_references": {
+          "shield-set": "dod-rai:SHIELD-SET",
+          "shield-hone": "dod-rai:SHIELD-HONE",
+          "shield-improve": "dod-rai:SHIELD-IMPROVE",
+          "shield-evaluate": "dod-rai:SHIELD-EVALUATE",
+          "shield-log": "dod-rai:SHIELD-LOG",
+          "shield-detect": "dod-rai:SHIELD-DETECT"
+        },
+        "document_sections": [
+          {
+            "id": "atlas-example",
+            "title": "Control Atlas example",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Describe who uses the system and what decision it supports. The public activity “Determine the Use Case for the AI” includes CONOPS Examples/Templates."
+              }
+            ]
+          },
+          {
+            "id": "shield",
+            "title": "SHIELD sequence",
+            "structured_content": [
+              {
+                "type": "ordered_list",
+                "items": [
+                  "[Set Foundations](#SHIELD-SET)",
+                  "[Hone Operationalizations](#SHIELD-HONE)",
+                  "[Improve & Innovate](#SHIELD-IMPROVE)",
+                  "[Evaluate Status](#SHIELD-EVALUATE)",
+                  "[Log for Traceability](#SHIELD-LOG)",
+                  "[Detect via continuous Monitoring](#SHIELD-DETECT)"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "tools",
+            "title": "Activities and tools",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[Browse the public activities and tools list](https://rai.acqbot.com/tools-list)"
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Toolkit",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[Open AI Assurance Toolkit](https://rai.acqbot.com/executive-summary)"
+              }
+            ]
+          }
+        ]
+      },
       "source": {
         "key": "dod-rai-toolkit",
         "snapshot_date": "2026-12-19T08:54:10.585Z",
-        "locator": "executive-summary#shield-set"
+        "locator": "executive-summary:SHIELD:Set Foundations",
+        "artifact_id": "artifact-dod-rai-toolkit"
       }
     },
     {
@@ -86,24 +243,144 @@
       "framework": "dod-rai",
       "title": "Hone Operationalizations",
       "family": "SHIELD Activities",
-      "description": "Hone responsible AI operationalizations.",
+      "description": "SHIELD uses statements of concern to identify risks and develop mitigation plans. The list can be revisited as an AI project changes throughout its lifecycle.",
+      "metadata": {
+        "publisher_control_references": {
+          "shield-set": "dod-rai:SHIELD-SET",
+          "shield-hone": "dod-rai:SHIELD-HONE",
+          "shield-improve": "dod-rai:SHIELD-IMPROVE",
+          "shield-evaluate": "dod-rai:SHIELD-EVALUATE",
+          "shield-log": "dod-rai:SHIELD-LOG",
+          "shield-detect": "dod-rai:SHIELD-DETECT"
+        },
+        "document_sections": [
+          {
+            "id": "atlas-example",
+            "title": "Control Atlas example",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Turn one concern into a question the team can check. The public activity “Identify Risks & Opportunities / Navigate Tradeoffs” includes DIU Worksheets."
+              }
+            ]
+          },
+          {
+            "id": "shield",
+            "title": "SHIELD sequence",
+            "structured_content": [
+              {
+                "type": "ordered_list",
+                "items": [
+                  "[Set Foundations](#SHIELD-SET)",
+                  "[Hone Operationalizations](#SHIELD-HONE)",
+                  "[Improve & Innovate](#SHIELD-IMPROVE)",
+                  "[Evaluate Status](#SHIELD-EVALUATE)",
+                  "[Log for Traceability](#SHIELD-LOG)",
+                  "[Detect via continuous Monitoring](#SHIELD-DETECT)"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "tools",
+            "title": "Activities and tools",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[Browse the public activities and tools list](https://rai.acqbot.com/tools-list)"
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Toolkit",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[Open AI Assurance Toolkit](https://rai.acqbot.com/executive-summary)"
+              }
+            ]
+          }
+        ]
+      },
       "source": {
         "key": "dod-rai-toolkit",
         "snapshot_date": "2026-12-19T08:54:10.585Z",
-        "locator": "executive-summary#shield-hone"
+        "locator": "executive-summary:SHIELD:Hone Operationalizations",
+        "artifact_id": "artifact-dod-rai-toolkit"
       }
     },
     {
       "id": "SHIELD-IMPROVE",
       "type": "rai-shield-activity",
       "framework": "dod-rai",
-      "title": "Improve and Innovate",
+      "title": "Improve & Innovate",
       "family": "SHIELD Activities",
-      "description": "Improve and innovate responsible AI practices.",
+      "description": "SHIELD uses statements of concern to identify risks and develop mitigation plans. The list can be revisited as an AI project changes throughout its lifecycle.",
+      "metadata": {
+        "publisher_control_references": {
+          "shield-set": "dod-rai:SHIELD-SET",
+          "shield-hone": "dod-rai:SHIELD-HONE",
+          "shield-improve": "dod-rai:SHIELD-IMPROVE",
+          "shield-evaluate": "dod-rai:SHIELD-EVALUATE",
+          "shield-log": "dod-rai:SHIELD-LOG",
+          "shield-detect": "dod-rai:SHIELD-DETECT"
+        },
+        "document_sections": [
+          {
+            "id": "atlas-example",
+            "title": "Control Atlas example",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Document a change to the data and why the team made it. The public activity “Instrument AI to promote Assurance” includes Aether Datasheet Template."
+              }
+            ]
+          },
+          {
+            "id": "shield",
+            "title": "SHIELD sequence",
+            "structured_content": [
+              {
+                "type": "ordered_list",
+                "items": [
+                  "[Set Foundations](#SHIELD-SET)",
+                  "[Hone Operationalizations](#SHIELD-HONE)",
+                  "[Improve & Innovate](#SHIELD-IMPROVE)",
+                  "[Evaluate Status](#SHIELD-EVALUATE)",
+                  "[Log for Traceability](#SHIELD-LOG)",
+                  "[Detect via continuous Monitoring](#SHIELD-DETECT)"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "tools",
+            "title": "Activities and tools",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[Browse the public activities and tools list](https://rai.acqbot.com/tools-list)"
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Toolkit",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[Open AI Assurance Toolkit](https://rai.acqbot.com/executive-summary)"
+              }
+            ]
+          }
+        ]
+      },
       "source": {
         "key": "dod-rai-toolkit",
         "snapshot_date": "2026-12-19T08:54:10.585Z",
-        "locator": "executive-summary#shield-improve"
+        "locator": "executive-summary:SHIELD:Improve & Innovate",
+        "artifact_id": "artifact-dod-rai-toolkit"
       }
     },
     {
@@ -112,11 +389,71 @@
       "framework": "dod-rai",
       "title": "Evaluate Status",
       "family": "SHIELD Activities",
-      "description": "Evaluate responsible AI status.",
+      "description": "SHIELD uses statements of concern to identify risks and develop mitigation plans. The list can be revisited as an AI project changes throughout its lifecycle.",
+      "metadata": {
+        "publisher_control_references": {
+          "shield-set": "dod-rai:SHIELD-SET",
+          "shield-hone": "dod-rai:SHIELD-HONE",
+          "shield-improve": "dod-rai:SHIELD-IMPROVE",
+          "shield-evaluate": "dod-rai:SHIELD-EVALUATE",
+          "shield-log": "dod-rai:SHIELD-LOG",
+          "shield-detect": "dod-rai:SHIELD-DETECT"
+        },
+        "document_sections": [
+          {
+            "id": "atlas-example",
+            "title": "Control Atlas example",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Compare observed behavior against a baseline. The public activity “Operational Testing” includes Baseline Data Sets."
+              }
+            ]
+          },
+          {
+            "id": "shield",
+            "title": "SHIELD sequence",
+            "structured_content": [
+              {
+                "type": "ordered_list",
+                "items": [
+                  "[Set Foundations](#SHIELD-SET)",
+                  "[Hone Operationalizations](#SHIELD-HONE)",
+                  "[Improve & Innovate](#SHIELD-IMPROVE)",
+                  "[Evaluate Status](#SHIELD-EVALUATE)",
+                  "[Log for Traceability](#SHIELD-LOG)",
+                  "[Detect via continuous Monitoring](#SHIELD-DETECT)"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "tools",
+            "title": "Activities and tools",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[Browse the public activities and tools list](https://rai.acqbot.com/tools-list)"
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Toolkit",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[Open AI Assurance Toolkit](https://rai.acqbot.com/executive-summary)"
+              }
+            ]
+          }
+        ]
+      },
       "source": {
         "key": "dod-rai-toolkit",
         "snapshot_date": "2026-12-19T08:54:10.585Z",
-        "locator": "executive-summary#shield-evaluate"
+        "locator": "executive-summary:SHIELD:Evaluate Status",
+        "artifact_id": "artifact-dod-rai-toolkit"
       }
     },
     {
@@ -125,25 +462,160 @@
       "framework": "dod-rai",
       "title": "Log for Traceability",
       "family": "SHIELD Activities",
-      "description": "Log responsible AI decisions and evidence for traceability.",
+      "description": "SHIELD uses statements of concern to identify risks and develop mitigation plans. The list can be revisited as an AI project changes throughout its lifecycle.",
+      "metadata": {
+        "publisher_control_references": {
+          "shield-set": "dod-rai:SHIELD-SET",
+          "shield-hone": "dod-rai:SHIELD-HONE",
+          "shield-improve": "dod-rai:SHIELD-IMPROVE",
+          "shield-evaluate": "dod-rai:SHIELD-EVALUATE",
+          "shield-log": "dod-rai:SHIELD-LOG",
+          "shield-detect": "dod-rai:SHIELD-DETECT"
+        },
+        "document_sections": [
+          {
+            "id": "atlas-example",
+            "title": "Control Atlas example",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Record a lesson, the response and what the team will check next. The public activity “Record Lessons Learned” includes AI Incidents Database."
+              }
+            ]
+          },
+          {
+            "id": "shield",
+            "title": "SHIELD sequence",
+            "structured_content": [
+              {
+                "type": "ordered_list",
+                "items": [
+                  "[Set Foundations](#SHIELD-SET)",
+                  "[Hone Operationalizations](#SHIELD-HONE)",
+                  "[Improve & Innovate](#SHIELD-IMPROVE)",
+                  "[Evaluate Status](#SHIELD-EVALUATE)",
+                  "[Log for Traceability](#SHIELD-LOG)",
+                  "[Detect via continuous Monitoring](#SHIELD-DETECT)"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "tools",
+            "title": "Activities and tools",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[Browse the public activities and tools list](https://rai.acqbot.com/tools-list)"
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Toolkit",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[Open AI Assurance Toolkit](https://rai.acqbot.com/executive-summary)"
+              }
+            ]
+          }
+        ]
+      },
       "source": {
         "key": "dod-rai-toolkit",
         "snapshot_date": "2026-12-19T08:54:10.585Z",
-        "locator": "executive-summary#shield-log"
+        "locator": "executive-summary:SHIELD:Log for Traceability",
+        "artifact_id": "artifact-dod-rai-toolkit"
       }
     },
     {
       "id": "SHIELD-DETECT",
       "type": "rai-shield-activity",
       "framework": "dod-rai",
-      "title": "Detect via Continuous Monitoring",
+      "title": "Detect via continuous Monitoring",
       "family": "SHIELD Activities",
-      "description": "Detect responsible AI concerns through continuous monitoring.",
+      "description": "SHIELD uses statements of concern to identify risks and develop mitigation plans. The list can be revisited as an AI project changes throughout its lifecycle.",
+      "metadata": {
+        "publisher_control_references": {
+          "shield-set": "dod-rai:SHIELD-SET",
+          "shield-hone": "dod-rai:SHIELD-HONE",
+          "shield-improve": "dod-rai:SHIELD-IMPROVE",
+          "shield-evaluate": "dod-rai:SHIELD-EVALUATE",
+          "shield-log": "dod-rai:SHIELD-LOG",
+          "shield-detect": "dod-rai:SHIELD-DETECT"
+        },
+        "document_sections": [
+          {
+            "id": "atlas-example",
+            "title": "Control Atlas example",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Monitor for shifts in real use, context or the surrounding ecosystem. The public continuous-monitoring activity includes Drift Tools."
+              }
+            ]
+          },
+          {
+            "id": "shield",
+            "title": "SHIELD sequence",
+            "structured_content": [
+              {
+                "type": "ordered_list",
+                "items": [
+                  "[Set Foundations](#SHIELD-SET)",
+                  "[Hone Operationalizations](#SHIELD-HONE)",
+                  "[Improve & Innovate](#SHIELD-IMPROVE)",
+                  "[Evaluate Status](#SHIELD-EVALUATE)",
+                  "[Log for Traceability](#SHIELD-LOG)",
+                  "[Detect via continuous Monitoring](#SHIELD-DETECT)"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "tools",
+            "title": "Activities and tools",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[Browse the public activities and tools list](https://rai.acqbot.com/tools-list)"
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Toolkit",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[Open AI Assurance Toolkit](https://rai.acqbot.com/executive-summary)"
+              }
+            ]
+          }
+        ]
+      },
       "source": {
         "key": "dod-rai-toolkit",
         "snapshot_date": "2026-12-19T08:54:10.585Z",
-        "locator": "executive-summary#shield-detect"
+        "locator": "executive-summary:SHIELD:Detect via continuous Monitoring",
+        "artifact_id": "artifact-dod-rai-toolkit"
       }
     }
-  ]
+  ],
+  "publisher_evidence": {
+    "artifact_id": "artifact-dod-rai-toolkit",
+    "url": "https://rai.acqbot.com/executive-summary",
+    "sha256": "sha256:720a7b775d90380a28f0b73f428bae7acb7cf3774be44a4f4b6447abe1fa7f91",
+    "byte_length": 41933,
+    "retrieved_at": "2026-08-07",
+    "source_role": "reference_only",
+    "activity_examples": {
+      "url": "https://rai.acqbot.com/tools-list",
+      "method": "signed-out public browser observation",
+      "start_utc": "2026-12-24T00:37:44Z",
+      "end_utc": "2026-12-24T00:38:45Z",
+      "scope": "Illustrative activity examples; no project created and no mandatory step-to-tool assignment."
+    }
+  }
 }

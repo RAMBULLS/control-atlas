@@ -1,0 +1,837 @@
+{
+  "schema_version": "1.0",
+  "publication": {
+    "title": "NIST SP 800-37 Rev. 2",
+    "version": "2018-12",
+    "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf",
+    "sha256": "sha256:4f75e1136bb905a654f1bcd9eefefb4108f47597276ee5eec0688f6d96f6a01d",
+    "byte_length": 2270327,
+    "scope": "Chapter 3 tasks, expected inputs, expected outputs, primary responsibility and outcomes"
+  },
+  "tasks": [
+    {
+      "id": "P-1",
+      "page": 48,
+      "end": 48,
+      "heading": "RISK MANAGEMENT ROLES",
+      "task": "Identify and assign individuals to specific roles associated with security and privacy risk management.",
+      "inputs": "Organizational security and privacy policies and procedures; organizational charts.",
+      "outputs": "Documented Risk Management Framework role assignments.",
+      "primary": "Head of Agency; Chief Information Officer; Senior Agency Official for Privacy.",
+      "outcome_page": 47,
+      "outcomes": [
+        "Individuals are identified and assigned key roles for executing the Risk Management Framework."
+      ],
+      "optional": false,
+      "printed_page": 29
+    },
+    {
+      "id": "P-2",
+      "page": 48,
+      "end": 48,
+      "heading": "RISK MANAGEMENT STRATEGY",
+      "task": "Establish a risk management strategy for the organization that includes a determination of risk tolerance.",
+      "inputs": "Organizational mission statement; organizational policies; organizational risk assumptions, constraints, priorities and trade-offs.",
+      "outputs": "Risk management strategy and statement of risk tolerance inclusive of information security and privacy risk.",
+      "primary": "Head of Agency.",
+      "outcome_page": 47,
+      "outcomes": [
+        "A risk management strategy for the organization that includes a determination and expression of organizational risk tolerance is established."
+      ],
+      "optional": false,
+      "printed_page": 29
+    },
+    {
+      "id": "P-3",
+      "page": 49,
+      "end": 49,
+      "heading": "RISK ASSESSMENT—ORGANIZATION",
+      "task": "Assess organization-wide security and privacy risk and update the risk assessment results on an ongoing basis.",
+      "inputs": "Risk management strategy; mission or business objectives; current threat information; system-level security and privacy risk assessment results; supply chain risk assessment results; previous organization-level security and privacy risk assessment results; information sharing agreements or memoranda of understanding; security and privacy information from continuous monitoring.",
+      "outputs": "Organization-level risk assessment results.",
+      "primary": "Senior Accountable Official for Risk Management or Risk Executive (Function); Senior Agency Information Security Officer; Senior Agency Official for Privacy.",
+      "outcome_page": 47,
+      "outcomes": [
+        "An organization-wide risk assessment is completed or an existing risk assessment is updated."
+      ],
+      "optional": false,
+      "printed_page": 30
+    },
+    {
+      "id": "P-4",
+      "page": 50,
+      "end": 50,
+      "heading": "ORGANIZATIONALLY-TAILORED CONTROL BASELINES AND CYBERSECURITY FRAMEWORK PROFILES (Optional)",
+      "task": "Establish, document, and publish organizationally-tailored control baselines and/or Cybersecurity Framework Profiles.",
+      "inputs": "Documented security and privacy requirements directing the use of organizationally-tailored control baselines; mission or business objectives; enterprise architecture; security architecture; privacy architecture; organization- and system-level risk assessment results; list of common control providers and common controls available for inheritance; NIST Special Publication 800-53B control baselines.",
+      "outputs": "List of approved or directed organizationally-tailored control baselines; [NIST CSF] Profiles.",
+      "primary": "Mission or Business Owner; Senior Accountable Official for Risk Management or Risk Executive (Function).",
+      "outcome_page": 47,
+      "outcomes": [
+        "Organizationally-tailored control baselines and/or Cybersecurity Framework Profiles are established and made available."
+      ],
+      "optional": true,
+      "printed_page": 31
+    },
+    {
+      "id": "P-5",
+      "page": 51,
+      "end": 51,
+      "heading": "COMMON CONTROL IDENTIFICATION",
+      "task": "Identify, document, and publish organization-wide common controls that are available for inheritance by organizational systems.",
+      "inputs": "Documented security and privacy requirements; existing common control providers and associated security and privacy plans; information security and privacy program plans; organization- and system-level security and privacy risk assessment results.",
+      "outputs": "List of common control providers and common controls available for inheritance; security and privacy plans (or equivalent documents) providing a description of the common control implementation (including inputs, expected behavior, and expected outputs).",
+      "primary": "Senior Agency Information Security Officer; Senior Agency Official for Privacy.",
+      "outcome_page": 47,
+      "outcomes": [
+        "Common controls that are available for inheritance by organizational systems are identified, documented, and published."
+      ],
+      "optional": false,
+      "printed_page": 32
+    },
+    {
+      "id": "P-6",
+      "page": 52,
+      "end": 52,
+      "heading": "IMPACT-LEVEL PRIORITIZATION (Optional)",
+      "task": "Prioritize organizational systems with the same impact level.",
+      "inputs": "Security categorization information for organizational systems; system descriptions; organization- and system-level risk assessment results; mission or business objectives; Cybersecurity Framework Profiles.",
+      "outputs": "Organizational systems prioritized into low-, moderate-, and high-impact sub-categories.",
+      "primary": "Senior Accountable Official for Risk Management or Risk Executive (Function).",
+      "outcome_page": 47,
+      "outcomes": [
+        "A prioritization of organizational systems with the same impact level is conducted."
+      ],
+      "optional": true,
+      "printed_page": 33
+    },
+    {
+      "id": "P-7",
+      "page": 53,
+      "end": 53,
+      "heading": "CONTINUOUS MONITORING STRATEGY—ORGANIZATION",
+      "task": "Develop and implement an organization-wide strategy for continuously monitoring control effectiveness.",
+      "inputs": "Risk management strategy; organization- and system-level risk assessment results; organizational security and privacy policies.",
+      "outputs": "An implemented organizational continuous monitoring strategy.",
+      "primary": "Senior Accountable Official for Risk Management or Risk Executive (Function).",
+      "outcome_page": 47,
+      "outcomes": [
+        "An organization-wide strategy for monitoring control effectiveness is developed and implemented."
+      ],
+      "optional": false,
+      "printed_page": 34
+    },
+    {
+      "id": "P-8",
+      "page": 55,
+      "end": 55,
+      "heading": "MISSION OR BUSINESS FOCUS",
+      "task": "Identify the missions, business functions, and mission/business processes that the system is intended to support.",
+      "inputs": "Organizational mission statement; organizational policies; mission/business process information; system stakeholder information; Cybersecurity Framework Profiles; requests for proposal or other acquisition documents; concept of operations.",
+      "outputs": "Missions, business functions, and mission/business processes that the system will support.",
+      "primary": "Mission or Business Owner.",
+      "outcome_page": 55,
+      "outcomes": [
+        "Missions, business functions, and mission/business processes that the system is intended to support are identified."
+      ],
+      "optional": false,
+      "printed_page": 36
+    },
+    {
+      "id": "P-9",
+      "page": 56,
+      "end": 56,
+      "heading": "SYSTEM STAKEHOLDERS",
+      "task": "Identify stakeholders who have an interest in the design, development, implementation, assessment, operation, maintenance, or disposal of the system.",
+      "inputs": "Organizational mission statement; mission or business objectives; missions, business functions, and mission/business processes that the system will support; other mission/business process information; organizational security and privacy policies and procedures; organizational charts; information about individuals or groups (internal and external) that have an interest in and decision-making responsibility for the system.",
+      "outputs": "List of system stakeholders.",
+      "primary": "Mission or Business Owner; System Owner.",
+      "outcome_page": 55,
+      "outcomes": [
+        "The stakeholders having an interest in the system are identified."
+      ],
+      "optional": false,
+      "printed_page": 37
+    },
+    {
+      "id": "P-10",
+      "page": 57,
+      "end": 57,
+      "heading": "ASSET IDENTIFICATION",
+      "task": "Identify assets that require protection.",
+      "inputs": "Missions, business functions, and mission/business processes the information system will support; business impact analyses; internal stakeholders; system stakeholder information; system information; information about other systems that interact with the system.",
+      "outputs": "Set of assets to be protected.",
+      "primary": "System Owner.",
+      "outcome_page": 55,
+      "outcomes": [
+        "Stakeholder assets are identified and prioritized."
+      ],
+      "optional": false,
+      "printed_page": 38
+    },
+    {
+      "id": "P-11",
+      "page": 57,
+      "end": 57,
+      "heading": "AUTHORIZATION BOUNDARY",
+      "task": "Determine the authorization boundary of the system.",
+      "inputs": "System design documentation; network diagrams; system stakeholder information; asset information; network and/or enterprise architecture diagrams; organizational structure (charts, information).",
+      "outputs": "Documented authorization boundary.",
+      "primary": "Authorizing Official.",
+      "outcome_page": 55,
+      "outcomes": [
+        "The authorization boundary (i.e., system) is determined."
+      ],
+      "optional": false,
+      "printed_page": 38
+    },
+    {
+      "id": "P-12",
+      "page": 58,
+      "end": 58,
+      "heading": "INFORMATION TYPES",
+      "task": "Identify the types of information to be processed, stored, and transmitted by the system.",
+      "inputs": "System design documentation; assets to be protected; mission/business process information; system design documentation.",
+      "outputs": "A list of information types for the system.",
+      "primary": "System Owner; Information Owner or Steward.",
+      "outcome_page": 55,
+      "outcomes": [
+        "The types of information processed, stored, and transmitted by the system are identified."
+      ],
+      "optional": false,
+      "printed_page": 39
+    },
+    {
+      "id": "P-13",
+      "page": 59,
+      "end": 59,
+      "heading": "INFORMATION LIFE CYCLE",
+      "task": "Identify and understand all stages of the information life cycle for each information type processed, stored, or transmitted by the system.",
+      "inputs": "Missions, business functions, and mission/business processes the system will support; system stakeholder information; authorization boundary information; information about other systems that interact with the system (e.g., information exchange/connection agreements); system design documentation; system element information; list of system information types.",
+      "outputs": "Documentation of the stages through which information passes in the system, such as a data map or model illustrating how information is structured or is processed by the system throughout its life cycle. Such documentation includes, for example, data flow diagrams, entity relationship diagrams, database schemas, and data dictionaries.",
+      "primary": "Senior Agency Official for Privacy; System Owner; Information Owner or Steward.",
+      "outcome_page": 55,
+      "outcomes": [
+        "All stages of the information life cycle are identified and understood for each information type processed, stored, or transmitted by the system."
+      ],
+      "optional": false,
+      "printed_page": 40
+    },
+    {
+      "id": "P-14",
+      "page": 60,
+      "end": 60,
+      "heading": "RISK ASSESSMENT—SYSTEM",
+      "task": "Conduct a system-level risk assessment and update the risk assessment results on an ongoing basis.",
+      "inputs": "Assets to be protected; missions, business functions, and mission/business processes the system will support; business impact analyses or criticality analyses; system stakeholder information; information about other systems that interact with the system; provider information; threat information; data map; system design documentation; Cybersecurity Framework Profiles; risk management strategy; organization-level risk assessment results.",
+      "outputs": "Security and privacy risk assessment reports.",
+      "primary": "System Owner; System Security Officer; System Privacy Officer.",
+      "outcome_page": 55,
+      "outcomes": [
+        "A system-level risk assessment is completed or an existing risk assessment is updated."
+      ],
+      "optional": false,
+      "printed_page": 41
+    },
+    {
+      "id": "P-15",
+      "page": 61,
+      "end": 61,
+      "heading": "REQUIREMENTS DEFINITION",
+      "task": "Define the security and privacy requirements for the system and the environment of operation.",
+      "inputs": "System design documentation; organization- and system-level risk assessment results; known set of stakeholder assets to be protected; missions, business functions, and mission/business processes the system will support; business impact analyses or criticality analyses; system stakeholder information; data map of the information life cycle for PII; Cybersecurity Framework Profiles; information about other systems that interact with the system; supply chain information; threat information; laws, executive orders, directives, regulations, or policies that apply to the system; risk management strategy.",
+      "outputs": "Documented security and privacy requirements.",
+      "primary": "Mission or Business Owner; System Owner; Information Owner or Steward; System Privacy Officer.",
+      "outcome_page": 55,
+      "outcomes": [
+        "Security and privacy requirements are defined and prioritized."
+      ],
+      "optional": false,
+      "printed_page": 42
+    },
+    {
+      "id": "P-16",
+      "page": 62,
+      "end": 63,
+      "heading": "ENTERPRISE ARCHITECTURE",
+      "task": "Determine the placement of the system within the enterprise architecture.",
+      "inputs": "Security and privacy requirements; organization- and system-level risk assessment results; enterprise architecture information; security architecture information; privacy architecture information; asset information.",
+      "outputs": "Updated enterprise architecture; updated security architecture; updated privacy architecture; plans to use cloud-based systems and shared systems, services, or applications.",
+      "primary": "Mission or Business Owner; Enterprise Architect; Security Architect; Privacy Architect.",
+      "outcome_page": 55,
+      "outcomes": [
+        "The placement of the system within the enterprise architecture is determined."
+      ],
+      "optional": false,
+      "printed_page": 43
+    },
+    {
+      "id": "P-17",
+      "page": 63,
+      "end": 63,
+      "heading": "REQUIREMENTS ALLOCATION",
+      "task": "Allocate security and privacy requirements to the system and to the environment of operation.",
+      "inputs": "Organization- and system-level risk assessment results; documented security and privacy requirements; organization- and system-level risk assessment results; list of common control providers and common controls available for inheritance; system description; system element information; system component inventory; relevant laws, executive orders, directives, regulations, and policies.",
+      "outputs": "List of security and privacy requirements allocated to the system, system elements, and the environment of operation.",
+      "primary": "Security Architect; Privacy Architect; System Security Officer; System Privacy Officer.",
+      "outcome_page": 55,
+      "outcomes": [
+        "Security and privacy requirements are allocated to the system and to the environment in which the system operates."
+      ],
+      "optional": false,
+      "printed_page": 44
+    },
+    {
+      "id": "P-18",
+      "page": 64,
+      "end": 64,
+      "heading": "SYSTEM REGISTRATION",
+      "task": "Register the system with organizational program or management offices.",
+      "inputs": "Organizational policy on system registration; system information.",
+      "outputs": "Registered system in accordance with organizational policy.",
+      "primary": "System Owner.",
+      "outcome_page": 55,
+      "outcomes": [
+        "The system is registered for purposes of management, accountability, coordination, and oversight."
+      ],
+      "optional": false,
+      "printed_page": 45
+    },
+    {
+      "id": "C-1",
+      "page": 65,
+      "end": 66,
+      "heading": "SYSTEM DESCRIPTION",
+      "task": "Document the characteristics of the system.",
+      "inputs": "System design and requirements documentation; authorization boundary information; list of security and privacy requirements allocated to the system, system elements, and the environment of operation; physical or other processes controlled by system elements; system element information; system component inventory; system element supply chain information, including inventory and supplier information; security categorization; data map of the information life cycle for information types processed, stored, and transmitted by the system; information on system use, users, and roles.",
+      "outputs": "Documented system description.",
+      "primary": "System Owner.",
+      "outcome_page": 65,
+      "outcomes": [
+        "The characteristics of the system are described and documented."
+      ],
+      "optional": false,
+      "printed_page": 46
+    },
+    {
+      "id": "C-2",
+      "page": 66,
+      "end": 67,
+      "heading": "SECURITY CATEGORIZATION",
+      "task": "Categorize the system and document the security categorization results.",
+      "inputs": "Risk management strategy; organizational risk tolerance; authorization boundary (i.e., system) information; organization- and system-level risk assessment results; information types processed, stored, or transmitted by the system; list of security and privacy requirements allocated to the system, system elements, and environment of operation; organizational authority or purpose for operating the system; business impact analyses or criticality analyses; information about missions, business functions, and mission/business processes supported by the system.",
+      "outputs": "Impact levels determined for each information type and for each security objective (confidentiality, integrity, availability); security categorization based on high-water mark of information type impact levels.",
+      "primary": "System Owner; Information Owner or Steward.",
+      "outcome_page": 65,
+      "outcomes": [
+        "A security categorization of the system, including the information processed by the system represented by the organization-identified information types, is completed.",
+        "Security categorization results are documented in the security, privacy, and SCRM plans.",
+        "Security categorization results are consistent with the enterprise architecture and commitment to protecting organizational missions, business functions, and mission/business processes.",
+        "Security categorization results reflect the organization’s risk management strategy."
+      ],
+      "optional": false,
+      "printed_page": 47
+    },
+    {
+      "id": "C-3",
+      "page": 67,
+      "end": 67,
+      "heading": "SECURITY CATEGORIZATION REVIEW AND APPROVAL",
+      "task": "Review and approve the security categorization results and decision.",
+      "inputs": "Impact levels determined for each information type and for each security objective (confidentiality, integrity, availability); security categorization based on high-water mark of information type impact levels; list of high value assets for the organization.",
+      "outputs": "Approval of security categorization for the system.",
+      "primary": "Authorizing Official or Authorizing Official Designated Representative; Senior Agency Official for Privacy.",
+      "outcome_page": 65,
+      "outcomes": [
+        "The security categorization results are reviewed and the categorization decision is approved by senior leaders in the organization."
+      ],
+      "optional": false,
+      "printed_page": 48
+    },
+    {
+      "id": "S-1",
+      "page": 69,
+      "end": 70,
+      "heading": "CONTROL SELECTION",
+      "task": "Select the controls for the system and the environment of operation.",
+      "inputs": "Security categorization; organization- and system-level risk assessment results; system element information; system component inventory; list of security and privacy requirements allocated to the system, system elements, and environment of operation; list of contractual requirements allocated to external providers of the system or system element; business impact analysis or criticality analysis; risk management strategy; organizational security and privacy policy; federal or organization-approved or mandated baselines or overlays; Cybersecurity Framework Profiles.",
+      "outputs": "Controls selected for the system and the environment of operation.",
+      "primary": "System Owner; Common Control Provider.",
+      "outcome_page": 69,
+      "outcomes": [
+        "Control baselines necessary to protect the system commensurate with risk are selected."
+      ],
+      "optional": false,
+      "printed_page": 50
+    },
+    {
+      "id": "S-2",
+      "page": 70,
+      "end": 71,
+      "heading": "CONTROL TAILORING",
+      "task": "Tailor the controls selected for the system and the environment of operation.",
+      "inputs": "Initial control baselines; organization- and system-level risk assessment results; system element information; system component inventory; list of security and privacy requirements allocated to the system, system elements, and environment of operation; business impact analysis or criticality analysis; risk management strategy; organizational security and privacy policies; federal or organization-approved or mandated overlays.",
+      "outputs": "List of tailored controls for the system and environment of operation (i.e., tailored control baselines).",
+      "primary": "System Owner; Common Control Provider.",
+      "outcome_page": 69,
+      "outcomes": [
+        "Controls are tailored producing tailored control baselines."
+      ],
+      "optional": false,
+      "printed_page": 51
+    },
+    {
+      "id": "S-3",
+      "page": 72,
+      "end": 72,
+      "heading": "CONTROL ALLOCATION",
+      "task": "Allocate security and privacy controls to the system and to the environment of operation.",
+      "inputs": "Security categorization; organization- and system-level risk assessment results; organizational policy on system registration; enterprise architecture; security and privacy architectures; security and privacy requirements; list of security and privacy requirements allocated to the system, system elements, and the environment of operation; list of common control providers and common controls available for inheritance; system description; system element information; system component inventory; relevant laws, executive orders, directives, regulations, and policies.",
+      "outputs": "List of security and privacy controls allocated to the system, system elements, and the environment of operation.",
+      "primary": "Security Architect; Privacy Architect; System Security Officer; System Privacy Officer.",
+      "outcome_page": 69,
+      "outcomes": [
+        "Controls are designated as system-specific, hybrid, or common controls.",
+        "Controls are allocated to the specific system elements (i.e., machine, physical, or human elements)."
+      ],
+      "optional": false,
+      "printed_page": 53
+    },
+    {
+      "id": "S-4",
+      "page": 73,
+      "end": 73,
+      "heading": "DOCUMENTATION OF PLANNED CONTROL IMPLEMENTATIONS",
+      "task": "Document the controls for the system and environment of operation in security and privacy plans.",
+      "inputs": "Security categorization; organization- and system-level risk assessment results (security, privacy, and/or supply chain); system element information; system component inventory; business impact or criticality analysis; list of security and privacy requirements allocated to the system, system elements, and environment of operation; risk management strategy; list of selected controls for the system and environment of operation; organizational security, privacy, and SCRM policies.",
+      "outputs": "Security and privacy plans for the system.",
+      "primary": "System Owner; Common Control Provider.",
+      "outcome_page": 69,
+      "outcomes": [
+        "Controls and associated tailoring actions are documented in security and privacy plans or equivalent documents."
+      ],
+      "optional": false,
+      "printed_page": 54
+    },
+    {
+      "id": "S-5",
+      "page": 74,
+      "end": 74,
+      "heading": "CONTINUOUS MONITORING STRATEGY—SYSTEM",
+      "task": "Develop and implement a system-level strategy for monitoring control effectiveness that is consistent with and supplements the organizational continuous monitoring strategy.",
+      "inputs": "Organizational risk management strategy; organizational continuous monitoring strategy; organization- and system-level risk assessment results; security and privacy plans; organizational security and privacy policies.",
+      "outputs": "Continuous monitoring strategy for the system including time-based trigger for ongoing authorization.",
+      "primary": "System Owner; Common Control Provider.",
+      "outcome_page": 69,
+      "outcomes": [
+        "A continuous monitoring strategy for the system that reflects the organizational risk management strategy is developed."
+      ],
+      "optional": false,
+      "printed_page": 55
+    },
+    {
+      "id": "S-6",
+      "page": 75,
+      "end": 75,
+      "heading": "PLAN REVIEW AND APPROVAL",
+      "task": "Review and approve the security and privacy plans for the system and the environment of operation.",
+      "inputs": "Security and privacy plans; organization- and system-level risk assessment results.",
+      "outputs": "Security and privacy plans approved by the authorizing official.",
+      "primary": "Authorizing Official or Authorizing Official Designated Representative.",
+      "outcome_page": 69,
+      "outcomes": [
+        "Security and privacy plans reflecting the selection of controls necessary to protect the system and the environment of operation commensurate with risk are reviewed and approved by the authorizing official."
+      ],
+      "optional": false,
+      "printed_page": 56
+    },
+    {
+      "id": "I-1",
+      "page": 77,
+      "end": 77,
+      "heading": "CONTROL IMPLEMENTATION",
+      "task": "Implement the controls in the security and privacy plans.",
+      "inputs": "Approved security and privacy plans; system design documents; organizational security and privacy policies and procedures; business impact or criticality analyses; enterprise architecture information; security architecture information; privacy architecture information; list of security and privacy requirements allocated to the system, system elements; and environment of operation; system element information; system component inventory; organization- and system-level risk assessment results.",
+      "outputs": "Implemented controls.",
+      "primary": "System Owner; Common Control Provider.",
+      "outcome_page": 77,
+      "outcomes": [
+        "Controls specified in the security and privacy plans are implemented.",
+        "Systems security and privacy engineering methodologies are used to implement the controls in the system security and privacy plans."
+      ],
+      "optional": false,
+      "printed_page": 58
+    },
+    {
+      "id": "I-2",
+      "page": 79,
+      "end": 79,
+      "heading": "UPDATE CONTROL IMPLEMENTATION INFORMATION",
+      "task": "Document changes to planned control implementations based on the “as-implemented” state of controls.",
+      "inputs": "Security and privacy plans; information from control implementation efforts.",
+      "outputs": "Security and privacy plans updated with implementation detail sufficient for use by assessors; system configuration baseline.",
+      "primary": "System Owner; Common Control Provider.",
+      "outcome_page": 77,
+      "outcomes": [
+        "Changes to the planned implementation of controls are documented.",
+        "The security and privacy plans are updated based on information obtained during the implementation of the controls."
+      ],
+      "optional": false,
+      "printed_page": 60
+    },
+    {
+      "id": "A-1",
+      "page": 81,
+      "end": 81,
+      "heading": "ASSESSOR SELECTION",
+      "task": "Select the appropriate assessor or assessment team for the type of control assessment to be conducted.",
+      "inputs": "Security, privacy, and SCRM plans; program management control information; common control documentation; organizational security and privacy program plans; SCRM strategy; system design documentation; enterprise, security, and privacy architecture information; security, privacy, and SCRM policies and procedures applicable to the system.",
+      "outputs": "Selection of assessor or assessment team responsible for conducting the control assessment.",
+      "primary": "Authorizing Official or Authorizing Official Designated Representative.",
+      "outcome_page": 80,
+      "outcomes": [
+        "An assessor or assessment team is selected to conduct the control assessments.",
+        "The appropriate level of independence is achieved for the assessor or assessment team selected."
+      ],
+      "optional": false,
+      "printed_page": 62
+    },
+    {
+      "id": "A-2",
+      "page": 82,
+      "end": 82,
+      "heading": "ASSESSMENT PLAN",
+      "task": "Develop, review, and approve plans to assess implemented controls.",
+      "inputs": "Security, privacy, and SCRM plans; program management control information; common control documentation; organizational security and privacy program plans; SCRM strategy; system design documentation; supply chain information; enterprise, security, and privacy architecture information; security, privacy, and SCRM policies and procedures applicable to the system.",
+      "outputs": "Security and privacy assessment plans approved by the authorizing official.",
+      "primary": "Authorizing Official or Authorizing Official Designated Representative; Control Assessor.",
+      "outcome_page": 80,
+      "outcomes": [
+        "Documentation needed to conduct the assessments is provided to the assessor or assessment team.",
+        "Security and privacy assessment plans are developed and documented.",
+        "Security and privacy assessment plans are reviewed and approved to establish the expectations for the control assessments and the level of effort required."
+      ],
+      "optional": false,
+      "printed_page": 63
+    },
+    {
+      "id": "A-3",
+      "page": 83,
+      "end": 83,
+      "heading": "CONTROL ASSESSMENTS",
+      "task": "Assess the controls in accordance with the assessment procedures described in assessment plans.",
+      "inputs": "Security and privacy assessment plans; security and privacy plans; external assessment or audit results (if applicable).",
+      "outputs": "Completed control assessments and associated assessment evidence.",
+      "primary": "Control Assessor.",
+      "outcome_page": 80,
+      "outcomes": [
+        "Control assessments are conducted in accordance with the security and privacy assessment plans.",
+        "Opportunities to reuse assessment results from previous assessments to make the risk management process timely and cost-effective are considered.",
+        "Use of automation to conduct control assessments is maximized to increase speed, effectiveness, and efficiency of assessments."
+      ],
+      "optional": false,
+      "printed_page": 64
+    },
+    {
+      "id": "A-4",
+      "page": 84,
+      "end": 84,
+      "heading": "ASSESSMENT REPORTS",
+      "task": "Prepare the assessment reports documenting the findings and recommendations from the control assessments.",
+      "inputs": "Completed control assessments and associated assessment evidence.",
+      "outputs": "Completed security and privacy assessment reports detailing the assessor findings and recommendations.",
+      "primary": "Control Assessor.",
+      "outcome_page": 80,
+      "outcomes": [
+        "Security and privacy assessment reports that provide findings and recommendations are completed."
+      ],
+      "optional": false,
+      "printed_page": 65
+    },
+    {
+      "id": "A-5",
+      "page": 85,
+      "end": 85,
+      "heading": "REMEDIATION ACTIONS",
+      "task": "Conduct initial remediation actions on the controls and reassess remediated controls.",
+      "inputs": "Completed security and privacy assessment reports with findings and recommendations; security and privacy plans; security and privacy assessment plans; organization- and system-level risk assessment results.",
+      "outputs": "Completed initial remediation actions based on the security and privacy assessment reports; changes to implementations reassessed by the assessment team; updated security and privacy assessment reports; updated security and privacy plans including changes to the control implementations.",
+      "primary": "System Owner; Common Control Provider; Control Assessor.",
+      "outcome_page": 80,
+      "outcomes": [
+        "Remediation actions to address deficiencies in the controls implemented in the system and environment of operation are taken.",
+        "Security and privacy plans are updated to reflect control implementation changes made based on the assessments and subsequent remediation actions."
+      ],
+      "optional": false,
+      "printed_page": 66
+    },
+    {
+      "id": "A-6",
+      "page": 86,
+      "end": 87,
+      "heading": "PLAN OF ACTION AND MILESTONES",
+      "task": "Prepare the plan of action and milestones based on the findings and recommendations of the assessment reports.",
+      "inputs": "Updated security and privacy assessment reports; updated security and privacy plans; organization- and system-level risk assessment results; organizational risk management strategy and risk tolerance.",
+      "outputs": "A plan of action and milestones detailing the findings from the security and privacy assessment reports that are to be remediated.",
+      "primary": "System Owner; Common Control Provider.",
+      "outcome_page": 80,
+      "outcomes": [
+        "A plan of action and milestones detailing remediation plans for unacceptable risks identified in security and privacy assessment reports is developed."
+      ],
+      "optional": false,
+      "printed_page": 67
+    },
+    {
+      "id": "R-1",
+      "page": 88,
+      "end": 88,
+      "heading": "AUTHORIZATION PACKAGE",
+      "task": "Assemble the authorization package and submit the package to the authorizing official for an authorization decision.",
+      "inputs": "Security and privacy plans; security and privacy assessment reports; plan of action and milestones; supporting assessment evidence or other documentation, as required.",
+      "outputs": "Authorization package (with an executive summary), which may be generated from a security or privacy management tool94 for submission to the authorizing official.",
+      "primary": "System Owner; Common Control Provider; Senior Agency Official for Privacy.",
+      "outcome_page": 88,
+      "outcomes": [
+        "An authorization package is developed for submission to the authorizing official."
+      ],
+      "optional": false,
+      "printed_page": 69
+    },
+    {
+      "id": "R-2",
+      "page": 90,
+      "end": 90,
+      "heading": "RISK ANALYSIS AND DETERMINATION",
+      "task": "Analyze and determine the risk from the operation or use of the system or the provision of common controls.",
+      "inputs": "Authorization package; supporting assessment evidence or other documentation as required; information provided by the senior accountable official for risk management or risk executive (function); organizational risk management strategy and risk tolerance; organization- and system-level risk assessment results.",
+      "outputs": "Risk determination.",
+      "primary": "Authorizing Official or Authorizing Official Designated Representative.",
+      "outcome_page": 88,
+      "outcomes": [
+        "A risk determination by the authorizing official that reflects the risk management strategy including risk tolerance, is rendered."
+      ],
+      "optional": false,
+      "printed_page": 71
+    },
+    {
+      "id": "R-3",
+      "page": 91,
+      "end": 91,
+      "heading": "RISK RESPONSE",
+      "task": "Identify and implement a preferred course of action in response to the risk determined.",
+      "inputs": "Authorization package; risk determination; organization- and system-level risk assessment results.",
+      "outputs": "Risk responses for determined risks.",
+      "primary": "Authorizing Official or Authorizing Official Designated Representative.",
+      "outcome_page": 88,
+      "outcomes": [
+        "Risk responses for determined risks are provided."
+      ],
+      "optional": false,
+      "printed_page": 72
+    },
+    {
+      "id": "R-4",
+      "page": 92,
+      "end": 92,
+      "heading": "AUTHORIZATION DECISION",
+      "task": "Determine if the risk from the operation or use of the information system or the provision or use of common controls is acceptable.",
+      "inputs": "Risk responses for determined risks.",
+      "outputs": "Authorization to operate, authorization to use, common control authorization; denial of authorization to operate, denial of authorization to use, denial of common control authorization.",
+      "primary": "Authorizing Official.",
+      "outcome_page": 88,
+      "outcomes": [
+        "The authorization for the system or the common controls is approved or denied."
+      ],
+      "optional": false,
+      "printed_page": 73
+    },
+    {
+      "id": "R-5",
+      "page": 94,
+      "end": 94,
+      "heading": "AUTHORIZATION REPORTING",
+      "task": "Report the authorization decision and any deficiencies in controls that represent significant security or privacy risk.",
+      "inputs": "Authorization decision.",
+      "outputs": "A report indicating the authorization decision for a system or set of common controls; annotation of authorization status in the organizational system registry.",
+      "primary": "Authorizing Official or Authorizing Official Designated Representative.",
+      "outcome_page": 88,
+      "outcomes": [
+        "Authorization decisions, significant vulnerabilities, and risks are reported to organizational officials."
+      ],
+      "optional": false,
+      "printed_page": 75
+    },
+    {
+      "id": "M-1",
+      "page": 95,
+      "end": 96,
+      "heading": "SYSTEM AND ENVIRONMENT CHANGES",
+      "task": "Monitor the information system and its environment of operation for changes that impact the security and privacy posture of the system.",
+      "inputs": "Organizational continuous monitoring strategy; organizational configuration management policy and procedures; organizational policy and procedures for handling unauthorized system changes; security and privacy plans; configuration change requests/approvals; system design documentation; security and privacy assessment reports; plans of action and milestones; information from automated and manual monitoring tools.",
+      "outputs": "Updated security and privacy plans; updated plans of action and milestones; updated security and privacy assessment reports.",
+      "primary": "System Owner or Common Control Provider; Senior Agency Information Security Officer; Senior Agency Official for Privacy.",
+      "outcome_page": 95,
+      "outcomes": [
+        "The information system and environment of operation are monitored in accordance with the continuous monitoring strategy."
+      ],
+      "optional": false,
+      "printed_page": 76
+    },
+    {
+      "id": "M-2",
+      "page": 97,
+      "end": 97,
+      "heading": "ONGOING ASSESSMENTS",
+      "task": "Assess the controls implemented within and inherited by the system in accordance with the continuous monitoring strategy.",
+      "inputs": "Organizational continuous monitoring strategy and system level continuous monitoring strategy (if applicable); security and privacy plans; security and privacy assessment plans; security and privacy assessment reports; plans of action and milestones; information from automated and manual monitoring tools; organization- and system-level risk assessment results; external assessment or audit results (if applicable).",
+      "outputs": "Updated security and privacy assessment reports.",
+      "primary": "Control Assessor.",
+      "outcome_page": 95,
+      "outcomes": [
+        "Ongoing assessments of control effectiveness are conducted in accordance with the continuous monitoring strategy."
+      ],
+      "optional": false,
+      "printed_page": 78
+    },
+    {
+      "id": "M-3",
+      "page": 97,
+      "end": 98,
+      "heading": "ONGOING RISK RESPONSE",
+      "task": "Respond to risk based on the results of ongoing monitoring activities, risk assessments, and outstanding items in plans of action and milestones.",
+      "inputs": "Security and privacy assessment reports; organization- and system-level risk assessment results; security and privacy plans; plans of action and milestones.",
+      "outputs": "Mitigation actions or risk acceptance decisions; updated security and privacy assessment reports.",
+      "primary": "Authorizing Official; System Owner; Common Control Provider.",
+      "outcome_page": 95,
+      "outcomes": [
+        "The output of continuous monitoring activities is analyzed and responded to appropriately."
+      ],
+      "optional": false,
+      "printed_page": 78
+    },
+    {
+      "id": "M-4",
+      "page": 98,
+      "end": 98,
+      "heading": "AUTHORIZATION PACKAGE UPDATES",
+      "task": "Update plans, assessment reports, and plans of action and milestones based on the results of the continuous monitoring process.",
+      "inputs": "Security and privacy assessment reports; organization- and system-level risk assessment results; security and privacy plans; plans of action and milestones.",
+      "outputs": "Updated security and privacy assessment reports;108 updated plans of action and milestones; updated risk assessment results; updated security and privacy plans.",
+      "primary": "System Owner; Common Control Provider.",
+      "outcome_page": 95,
+      "outcomes": [
+        "Risk management documents are updated based on continuous monitoring activities."
+      ],
+      "optional": false,
+      "printed_page": 79
+    },
+    {
+      "id": "M-5",
+      "page": 99,
+      "end": 99,
+      "heading": "SECURITY AND PRIVACY REPORTING",
+      "task": "Report the security and privacy posture of the system to the authorizing official and other organizational officials on an ongoing basis in accordance with the organizational continuous monitoring strategy.",
+      "inputs": "Security and privacy assessment reports; plans of action and milestones; organization- and system-level risk assessment results; organization- and system-level continuous monitoring strategy; security and privacy plans; Cybersecurity Framework Profile.",
+      "outputs": "Security and privacy posture reports.",
+      "primary": "System Owner; Common Control Provider; Senior Agency Information Security Officer; Senior Agency Official for Privacy.",
+      "outcome_page": 95,
+      "outcomes": [
+        "A process is in place to report the security and privacy posture to the authorizing official and other senior leaders and executives."
+      ],
+      "optional": false,
+      "printed_page": 80
+    },
+    {
+      "id": "M-6",
+      "page": 100,
+      "end": 101,
+      "heading": "ONGOING AUTHORIZATION",
+      "task": "Review the security and privacy posture of the system on an ongoing basis to determine whether the risk remains acceptable.",
+      "inputs": "Risk tolerance; security and privacy posture reports; plans of action and milestones; organization- and system-level risk assessment results; security and privacy plans.",
+      "outputs": "A determination of risk; ongoing authorization to operate, ongoing authorization to use, ongoing common control authorization; denial of ongoing authorization to operate, denial of ongoing authorization to use, denial of ongoing common control authorization.",
+      "primary": "Authorizing Official.",
+      "outcome_page": 95,
+      "outcomes": [
+        "Authorizing officials conduct ongoing authorizations using the results of continuous monitoring activities and communicate changes in risk determination and acceptance decisions."
+      ],
+      "optional": false,
+      "printed_page": 81
+    },
+    {
+      "id": "M-7",
+      "page": 101,
+      "end": 101,
+      "heading": "SYSTEM DISPOSAL",
+      "task": "Implement a system disposal strategy and execute required actions when a system is removed from operation.",
+      "inputs": "Security and privacy plans; organization- and system-level risk assessment results; system component inventory.",
+      "outputs": "Disposal strategy; updated system component inventory; updated security and privacy plans.",
+      "primary": "System Owner.",
+      "outcome_page": 95,
+      "outcomes": [
+        "A system disposal strategy is developed and implemented, as needed."
+      ],
+      "optional": false,
+      "printed_page": 82
+    }
+  ],
+  "publisher_inventory": {
+    "scope": "Seven RMF steps and all chapter 3 tasks in the cited final publication.",
+    "record_count": 54,
+    "record_ids": [
+      "A-1",
+      "A-2",
+      "A-3",
+      "A-4",
+      "A-5",
+      "A-6",
+      "C-1",
+      "C-2",
+      "C-3",
+      "I-1",
+      "I-2",
+      "M-1",
+      "M-2",
+      "M-3",
+      "M-4",
+      "M-5",
+      "M-6",
+      "M-7",
+      "P-1",
+      "P-10",
+      "P-11",
+      "P-12",
+      "P-13",
+      "P-14",
+      "P-15",
+      "P-16",
+      "P-17",
+      "P-18",
+      "P-2",
+      "P-3",
+      "P-4",
+      "P-5",
+      "P-6",
+      "P-7",
+      "P-8",
+      "P-9",
+      "R-1",
+      "R-2",
+      "R-3",
+      "R-4",
+      "R-5",
+      "RMF-ASSESS",
+      "RMF-AUTHORIZE",
+      "RMF-CATEGORIZE",
+      "RMF-IMPLEMENT",
+      "RMF-MONITOR",
+      "RMF-PREPARE",
+      "RMF-SELECT",
+      "S-1",
+      "S-2",
+      "S-3",
+      "S-4",
+      "S-5",
+      "S-6"
+    ]
+  }
+}

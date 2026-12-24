@@ -10,7 +10,7 @@ Supersession: This document governs source-truth profile and adapter additions u
 
 Control Atlas connects publisher records, artifacts, resources, and relationships. It does not fill empty pages with guessed facts. Unknown optional values stay absent.
 
-The current governed inventory covers 138 Organization envelopes, 202 Resources, 100 Publications, 142 source Artifacts, 30,969 Content Records, and 77,230 Assertions. Fourteen declared adapters cover all 27 catalog bundles.
+The generated source inventory and source-truth migration manifest report the current object and adapter counts. The 28 policy entries govern 31 catalog bundles; SP 800-53A shares its parent catalog while retaining a separate PDF, and two bundles load on demand. Count these scopes separately rather than inferring publication coverage from a policy-entry total.
 
 ## Canonical objects
 

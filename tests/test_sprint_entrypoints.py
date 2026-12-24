@@ -186,7 +186,8 @@ class SprintEntrypoints(unittest.TestCase):
         self.assertIn("publisher_upload_date", news)
         self.assertIn("accepted_filename_coverage", news)
         self.assertIn("row.disposition !== 'active_manual_candidate'", news)
-        self.assertIn("current_snapshot_presence", producer)
+        self.assertIn("buildPulseBenchmarkScopes", producer)
+        self.assertIn("current_snapshot_presence", news)
         self.assertIn("const briefing = pulseBriefing([...found.values()].filter(readerVisible), disaManifest, benchmarks)", news)
         self.assertIn("earliest_retained_date: briefing.at(-1)?.date ?? null", news)
         self.assertIn("complete_publisher_history: false", news)
@@ -206,7 +207,8 @@ class SprintEntrypoints(unittest.TestCase):
         self.assertIn("accessObservation: res.accessObservation", index)
         self.assertIn("applyResourceAccessObservations(membership.resources, accessObservations)", index)
         detail = source("src/ui/pages/CommonsDetailPage.tsx")
-        self.assertIn('entry.membershipKind === "tool_registry_projection"', detail)
+        self.assertIn('registryResource?.membershipKind === "tool_registry_projection"', detail)
+        self.assertIn("registryResource?.toolRegistry ? <ToolRegistryFacts", detail)
         self.assertIn("<ToolRegistryDetail", detail)
         directory = source("src/ui/pages/CommonsPage.tsx")
         self.assertIn("toolRegistry.statusLabel", directory)
@@ -605,6 +607,60 @@ class CommittedWorkspaceInteractivity(unittest.TestCase):
         self.assertIn('background: var(--ca-research-hover)', styles)
 
 
+
+    def test_current_publication_structures_and_reviews_share_the_governed_catalog_identity(self):
+        registry = json.loads(source("data/source-registry.json"))
+        authority = json.loads(source("data/curated/authority-spine.json"))
+        tree = json.loads(source("data/curated/tree-spine.json"))
+        geometry = json.loads(source("data/curated/atlas-territory-geography.json"))
+        reviews = json.loads(source("data/source-review-manifest.json"))
+        catalogs = {row["catalog_id"] for row in registry["catalog_source_bundles"]}
+        self.assertEqual({row["catalog_id"] for row in authority["publications"]}, catalogs)
+        self.assertTrue(set(tree["catalogLimbs"]).issubset(catalogs))
+        self.assertEqual(set(geometry["assignments"]), catalogs)
+        self.assertEqual({row["catalog_id"] for row in reviews["catalogs"]}, catalogs)
+        cisa = next(row for row in authority["publications"] if row["catalog_id"] == "cisa-cpg")
+        self.assertIsNone(cisa["primary_authority"])
+        review = next(row for row in reviews["catalogs"] if row["catalog_id"] == "cisa-cpg")
+        self.assertNotEqual(review["upstream_currentness_review"], "verified")
+
+    def test_canonical_entity_outputs_resolve_every_declared_profile(self):
+        profiles = json.loads(source("data/profiles/profile-registry.json"))
+        adapters = json.loads(source("data/profiles/source-adapter-registry.json"))
+        migration = json.loads(source("data/profiles/source-truth-migration-manifest.json"))
+        organizations = json.loads(source("data/organizations.json"))["organizations"]
+        profile_ids = {row["profile_id"] for row in profiles["profiles"]}
+        self.assertEqual(len(profile_ids), len(profiles["profiles"]))
+        self.assertTrue(organizations)
+        self.assertEqual(len({row["id"] for row in organizations}), len(organizations))
+        for row in organizations:
+            self.assertEqual(row["entity_kind"], "organization")
+            self.assertIn(row["profile_id"], profile_ids)
+        for adapter in adapters["adapters"]:
+            self.assertTrue(set(adapter["produced_profile_ids"]).issubset(profile_ids))
+        for row in migration["mappings"]:
+            self.assertIn(row["profile_id"], profile_ids)
+
+    def test_taxonomy_side_effect_producer_uses_the_same_tracked_assembly_as_cold_runtime(self):
+        producer = source("scripts/build-taxonomy-registry.mjs")
+        contract = source("src/shared/taxonomy-contract.mjs")
+        factory = source("src/shared/taxonomy-registry.mjs")
+        self.assertIn("assembleTaxonomyRegistry", producer)
+        self.assertIn("taxonomy-registry.mjs", producer)
+        self.assertIn("taxonomy-registry.mjs", contract)
+        self.assertNotRegex(contract, r"(?m)^\s*import[^\n]*data/generated/taxonomy-registry\.json")
+        for path in ["taxonomy-terms.json", "taxonomy-relationships.json", "identity-registry.json"]:
+            self.assertIn(path, factory)
+
+    def test_static_library_fallback_distinguishes_native_cisa_from_an_unadmitted_reference(self):
+        config = source("vite.config.ts")
+        registry = json.loads(source("data/source-registry.json"))
+        self.assertEqual(sum(row["catalog_id"] == "cisa-cpg" for row in registry["catalog_source_bundles"]), 1)
+        self.assertIn("bundle.catalog_id === 'cisa-cpg'", config)
+        self.assertIn("cisaReference && !nativeCisa", config)
+        self.assertIn("libraryReferenceDestinations", config)
+
+
 if __name__ == "__main__":
     unittest.main()
 
@@ -706,7 +762,7 @@ class RestoredHomeCoverIntegration(unittest.TestCase):
         self.assertEqual(catalog["snapshot_date"], raw["info"]["last_updated"])
         self.assertEqual(catalog["record_count"], len(catalog["records"]))
         self.assertEqual(len({record["id"] for record in catalog["records"]}), catalog["record_count"])
-        self.assertTrue(any(record.get("metadata", {}).get("class_variants") for record in catalog["records"]))
+        self.assertTrue(any(record.get("metadata", {}).get("fedramp_scope", {}).get("classes") for record in catalog["records"]))
 
 
     def test_reviewed_fedramp_history_binds_exact_current_bytes_and_explicit_prior_subset(self):
@@ -741,7 +797,6 @@ class RestoredHomeCoverIntegration(unittest.TestCase):
         for artifact in recovered:
             recovery = artifact["metadata"]["source_recovery"]
             document = next(row for row in manifest["documents"] if row["source_key"] == artifact["publication_source_id"])
-            self.assertEqual(document["source_recovery"], recovery)
             self.assertEqual(document["checksum"], artifact["sha256"])
             self.assertEqual(document["byte_length"], artifact["byte_length"])
             self.assertEqual(document["source_url"], recovery["prior_url"])

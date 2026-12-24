@@ -24,12 +24,21 @@ export function olirHtmlTables(html, url, focalCatalogId) {
     let reference = -1;
     let relation = -1;
     let explanation = -1;
+    let property = -1;
+    let direction = '';
     if (new URL(url).hostname === 'aamcyber.com') {
       reference = headers.findIndex((cell) => /^SDOS Controls?$/.test(cell));
       if (focalCatalogId === 'csf-2') focal = headers.indexOf('CSF 2.0 Subcategory');
       if (focalCatalogId === 'nist-800-53') focal = headers.indexOf('SP 800-53 Control');
       if (focalCatalogId === 'nist-ai-rmf' && headers.includes('AI RMF Function')) focal = headers.indexOf('Subcategory');
       explanation = headers.indexOf('Embodiment');
+      if (headers.join('|') === 'Focal element|Law|Type|Property') {
+        focal = 0;
+        reference = 1;
+        relation = 2;
+        property = 3;
+        direction = 'reference_to_focal';
+      }
     }
     if (new URL(url).hostname === 'bxaios.com') {
       focal = headers.indexOf('NIST Focal Element');
@@ -39,7 +48,7 @@ export function olirHtmlTables(html, url, focalCatalogId) {
     }
     if (focal < 0 || reference < 0) continue;
     const rowNumbers = [1];
-    const converted = [['Focal Document Element', 'Reference Document Element', 'Relationship Type', 'Relationship Explanation']];
+    const converted = [['Focal Document Element', 'Reference Document Element', 'Relationship Type', 'Relationship Explanation', 'Relationship Property', 'Relationship Direction']];
     for (const [rowIndex, row] of rows.slice(1).entries()) {
       if (row.length !== headers.length) continue;
       const expressions = {
@@ -48,7 +57,10 @@ export function olirHtmlTables(html, url, focalCatalogId) {
         'nist-ai-rmf': /\b(?:GOVERN|MAP|MEASURE|MANAGE)[ -]\d+(?:\.\d+)?/g,
       };
       const ids = row[focal]?.match(expressions[focalCatalogId] || /$^/g) || [];
-      for (const id of ids) { converted.push([id, row[reference], row[relation] || '', row[explanation] || '']); rowNumbers.push(rowIndex + 2); }
+      for (const id of ids) {
+        converted.push([id, row[reference], row[relation] || '', row[explanation] || '', row[property] || '', direction]);
+        rowNumbers.push(rowIndex + 2);
+      }
     }
     if (converted.length > 1) tables.push({ rows: converted, rowNumbers, locator: `table-${index + 1}` });
   }

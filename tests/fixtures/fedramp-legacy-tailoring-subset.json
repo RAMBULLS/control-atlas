@@ -1,0 +1,336 @@
+{
+  "fixture_scope": "Exact selected rows from the 709615-byte registered legacy publisher workbook; not a whole-workbook digest.",
+  "source_sha256": "sha256:aff2fa5eebd556ebed2a6d9eb562554967870780e9b3f85234ae1aabffe8156b",
+  "sheets": [
+    {
+      "sheet": "High Baseline",
+      "data": [
+        [
+          null,
+          "NIST 800-53 Security Controls Catalog Revision 5",
+          null,
+          null,
+          "FedRAMP® High Baseline",
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "SORT ID",
+          "Family",
+          "ID",
+          "Control Name",
+          "NIST Control Description\n (From NIST SP 800-53r5 12/10/2020)",
+          "NIST Discussion\n (From NIST SP 800-53r5 12/10/2020)",
+          "H FedRAMP-Defined Assignment / Selection Parameters \n (Numbering matches SSP)",
+          "H Additional FedRAMP Requirements and Guidance",
+          "FedRAMP\nParameter",
+          "Continous Monitoring Periodicity"
+        ],
+        [
+          "AC-01",
+          "ACCESS CONTROL",
+          "AC-1",
+          "Policy and Procedures",
+          "a. Develop, document, and disseminate to [Assignment: organization-defined personnel or roles]:\n 1. [Selection (one or more): Organization-level; Mission/business process-level; System-level] access control policy that:\n (a) Addresses purpose, scope, roles, responsibilities, management commitment, coordination among organizational entities, and compliance; and\n (b) Is consistent with applicable laws, executive orders, directives, regulations, policies, standards, and guidelines; and\n 2. Procedures to facilitate the implementation of the access control policy and the associated access controls;\n b. Designate an [Assignment: organization-defined official] to manage the development, documentation, and dissemination of the access control policy and procedures; and\n c. Review and update the current access control:\n 1. Policy [Assignment: organization-defined frequency] and following [Assignment: organization-defined events]; and\n 2. Procedures [Assignment: organization-defined frequency] and following [Assignment: organization-defined events].",
+          "Access control policy and procedures address the controls in the AC family that are implemented within systems and organizations. The risk management strategy is an important factor in establishing such policies and procedures. Policies and procedures contribute to security and privacy assurance. Therefore, it is important that security and privacy programs collaborate on the development of access control policy and procedures. Security and privacy program policies and procedures at the organization level are preferable, in general, and may obviate the need for mission- or system-specific policies and procedures. The policy can be included as part of the general security and privacy policy or be represented by multiple policies reflecting the complex nature of organizations. Procedures can be established for security and privacy programs, for mission or business processes, and for systems, if needed. Procedures describe how the policies or controls are implemented and can be directed at the individual or role that is the object of the procedure. Procedures can be documented in system security and privacy plans or in one or more separate documents. Events that may precipitate an update to access control policy and procedures include assessment or audit findings, security incidents or breaches, or changes in laws, executive orders, directives, regulations, policies, standards, and guidelines. Simply restating controls does not constitute an organizational policy or procedure.",
+          "AC-1 (c) (1) [at least annually]\nAC-1 (c) (2) [at least annually] [significant changes]",
+          null,
+          "X",
+          "AC-1 (c) (1) [at least annually]\nAC-1 (c) (2) [at least annually] [significant changes]"
+        ],
+        [
+          "AC-07",
+          "ACCESS CONTROL",
+          "AC-7",
+          "Unsuccessful Logon Attempts",
+          "a. Enforce a limit of [Assignment: organization-defined number] consecutive invalid logon attempts by a user during a [Assignment: organization-defined time period]; and\n b. Automatically [Selection (one or more): lock the account or node for an [Assignment: organization-defined time period]; lock the account or node until released by an administrator; delay next logon prompt per [Assignment: organization-defined delay algorithm]; notify system administrator; take other [Assignment: organization-defined action]] when the maximum number of unsuccessful attempts is exceeded.",
+          "The need to limit unsuccessful logon attempts and take subsequent action when the maximum number of attempts is exceeded applies regardless of whether the logon occurs via a local or network connection. Due to the potential for denial of service, automatic lockouts initiated by systems are usually temporary and automatically release after a predetermined, organization-defined time period. If a delay algorithm is selected, organizations may employ different algorithms for different components of the system based on the capabilities of those components. Responses to unsuccessful logon attempts may be implemented at the operating system and the application levels. Organization-defined actions that may be taken when the number of allowed consecutive invalid logon attempts is exceeded include prompting the user to answer a secret question in addition to the username and password, invoking a lockdown mode with limited user capabilities (instead of full lockout), allowing users to only logon from specified Internet Protocol (IP) addresses, requiring a CAPTCHA to prevent automated attacks, or applying user profiles such as location, time of day, IP address, device, or Media Access Control (MAC) address. If automatic system lockout or execution of a delay algorithm is not implemented in support of the availability objective, organizations consider a combination of other actions to help prevent brute force attacks. In addition to the above, organizations can prompt users to respond to a secret question before the number of allowed unsuccessful logon attempts is exceeded. Automatically unlocking an account after a specified period of time is generally not permitted. However, exceptions may be required based on operational mission or need.",
+          null,
+          "AC-7 Requirement: In alignment with NIST SP 800-63B",
+          null,
+          null
+        ],
+        [
+          "CA-07",
+          "SECURITY ASSESSMENT AND AUTHORIZATION",
+          "CA-7",
+          "Continuous Monitoring",
+          "Develop a system-level continuous monitoring strategy and implement continuous monitoring in accordance with the organization-level continuous monitoring strategy that includes:\n a. Establishing the following system-level metrics to be monitored: [Assignment: organization-defined system-level metrics];\n b. Establishing [Assignment: organization-defined frequencies] for monitoring and [Assignment: organization-defined frequencies] for assessment of control effectiveness;\n c. Ongoing control assessments in accordance with the continuous monitoring strategy;\n d. Ongoing monitoring of system and organization-defined metrics in accordance with the continuous monitoring strategy;\n e. Correlation and analysis of information generated by control assessments and monitoring;\n f. Response actions to address results of the analysis of control assessment and monitoring information; and\n g. Reporting the security and privacy status of the system to [Assignment: organization-defined personnel or roles] [Assignment: organization-defined frequency].",
+          "Continuous monitoring at the system level facilitates ongoing awareness of the system security and privacy posture to support organizational risk management decisions. The terms continuous and ongoing imply that organizations assess and monitor their controls and risks at a frequency sufficient to support risk-based decisions. Different types of controls may require different monitoring frequencies. The results of continuous monitoring generate risk response actions by organizations. When monitoring the effectiveness of multiple controls that have been grouped into capabilities, a root-cause analysis may be needed to determine the specific control that has failed. Continuous monitoring programs allow organizations to maintain the authorizations of systems and common controls in highly dynamic environments of operation with changing mission and business needs, threats, vulnerabilities, and technologies. Having access to security and privacy information on a continuing basis through reports and dashboards gives organizational officials the ability to make effective and timely risk management decisions, including ongoing authorization decisions.\n Automation supports more frequent updates to hardware, software, and firmware inventories, authorization packages, and other system information. Effectiveness is further enhanced when continuous monitoring outputs are formatted to provide information that is specific, measurable, actionable, relevant, and timely. Continuous monitoring activities are scaled in accordance with the security categories of systems. Monitoring requirements, including the need for specific monitoring, may be referenced in other controls and control enhancements, such as AC-2g, AC-2 (7), AC-2 (12) (a), AC-2 (7) (b), AC-2 (7) (c), AC-17 (1), AT-4a, AU-13, AU-13 (1), AU-13 (2), CM-3f, CM-6d, CM-11c, IR-5, MA-2b, MA-3a, MA-4a, PE-3d, PE-6, PE-14b, PE-16, PE-20, PM-6, PM-23, PM-31, PS-7e, SA-9c, SR-4, SC-5 (3) (b), SC-7a, SC-7 (24) (b), SC-18b, SC-43b, and SI-4.",
+          null,
+          "CA-7 Requirement: Operating System, Database, Web Application, Container, and Service Configuration Scans: at least monthly. All scans performed by Independent Assessor: at least annually.\nCA-7 Requirement: CSOs with more than one agency ATO must implement a collaborative Continuous Monitoring (ConMon) approach described in the FedRAMP Continuous Monitoring Playbook. This requirement applies to CSOs authorized via the Agency path as each agency customer is responsible for performing ConMon oversight. \nCA-7 Guidance: FedRAMP does not provide a template for the Continuous Monitoring Plan. CSPs should reference the continuous monitoring guidance provided in the FedRAMP Continuous Monitoring Playbook when developing the Continuous Monitoring Plan.",
+          "X",
+          null
+        ]
+      ]
+    },
+    {
+      "sheet": "Moderate Baseline",
+      "data": [
+        [
+          null,
+          "NIST 800-53 Security Controls Catalog Revision 5",
+          null,
+          null,
+          "FedRAMP® Moderate Baseline",
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "SORT ID",
+          "Family",
+          "ID",
+          "Control Name",
+          "NIST Control Description\n (From NIST SP 800-53r5 12/10/2020)",
+          "NIST Discussion\n (From NIST SP 800-53r5 12/10/2020)",
+          "M FedRAMP-Defined Assignment / Selection Parameters \n (Numbering matches SSP)",
+          "M Additional FedRAMP Requirements and Guidance",
+          "FedRAMP\nParameter",
+          "Continous Monitoring Periodicity"
+        ],
+        [
+          "AC-01",
+          "ACCESS CONTROL",
+          "AC-1",
+          "Policy and Procedures",
+          "a. Develop, document, and disseminate to [Assignment: organization-defined personnel or roles]:\n 1. [Selection (one or more): Organization-level; Mission/business process-level; System-level] access control policy that:\n (a) Addresses purpose, scope, roles, responsibilities, management commitment, coordination among organizational entities, and compliance; and\n (b) Is consistent with applicable laws, executive orders, directives, regulations, policies, standards, and guidelines; and\n 2. Procedures to facilitate the implementation of the access control policy and the associated access controls;\n b. Designate an [Assignment: organization-defined official] to manage the development, documentation, and dissemination of the access control policy and procedures; and\n c. Review and update the current access control:\n 1. Policy [Assignment: organization-defined frequency] and following [Assignment: organization-defined events]; and\n 2. Procedures [Assignment: organization-defined frequency] and following [Assignment: organization-defined events].",
+          "Access control policy and procedures address the controls in the AC family that are implemented within systems and organizations. The risk management strategy is an important factor in establishing such policies and procedures. Policies and procedures contribute to security and privacy assurance. Therefore, it is important that security and privacy programs collaborate on the development of access control policy and procedures. Security and privacy program policies and procedures at the organization level are preferable, in general, and may obviate the need for mission- or system-specific policies and procedures. The policy can be included as part of the general security and privacy policy or be represented by multiple policies reflecting the complex nature of organizations. Procedures can be established for security and privacy programs, for mission or business processes, and for systems, if needed. Procedures describe how the policies or controls are implemented and can be directed at the individual or role that is the object of the procedure. Procedures can be documented in system security and privacy plans or in one or more separate documents. Events that may precipitate an update to access control policy and procedures include assessment or audit findings, security incidents or breaches, or changes in laws, executive orders, directives, regulations, policies, standards, and guidelines. Simply restating controls does not constitute an organizational policy or procedure.",
+          "AC-1 (c) (1) [at least every 3 years] \nAC-1 (c) (2) [at least annually] [significant changes]",
+          null,
+          "X",
+          "AC-1 (c) (1) [at least every 3 years] \nAC-1 (c) (2) [at least annually] [significant changes]"
+        ],
+        [
+          "AC-07",
+          "ACCESS CONTROL",
+          "AC-7",
+          "Unsuccessful Logon Attempts",
+          "a. Enforce a limit of [Assignment: organization-defined number] consecutive invalid logon attempts by a user during a [Assignment: organization-defined time period]; and\n b. Automatically [Selection (one or more): lock the account or node for an [Assignment: organization-defined time period]; lock the account or node until released by an administrator; delay next logon prompt per [Assignment: organization-defined delay algorithm]; notify system administrator; take other [Assignment: organization-defined action]] when the maximum number of unsuccessful attempts is exceeded.",
+          "The need to limit unsuccessful logon attempts and take subsequent action when the maximum number of attempts is exceeded applies regardless of whether the logon occurs via a local or network connection. Due to the potential for denial of service, automatic lockouts initiated by systems are usually temporary and automatically release after a predetermined, organization-defined time period. If a delay algorithm is selected, organizations may employ different algorithms for different components of the system based on the capabilities of those components. Responses to unsuccessful logon attempts may be implemented at the operating system and the application levels. Organization-defined actions that may be taken when the number of allowed consecutive invalid logon attempts is exceeded include prompting the user to answer a secret question in addition to the username and password, invoking a lockdown mode with limited user capabilities (instead of full lockout), allowing users to only logon from specified Internet Protocol (IP) addresses, requiring a CAPTCHA to prevent automated attacks, or applying user profiles such as location, time of day, IP address, device, or Media Access Control (MAC) address. If automatic system lockout or execution of a delay algorithm is not implemented in support of the availability objective, organizations consider a combination of other actions to help prevent brute force attacks. In addition to the above, organizations can prompt users to respond to a secret question before the number of allowed unsuccessful logon attempts is exceeded. Automatically unlocking an account after a specified period of time is generally not permitted. However, exceptions may be required based on operational mission or need.",
+          null,
+          "AC-7 Requirement: In alignment with NIST SP 800-63B",
+          null,
+          null
+        ],
+        [
+          "CA-07",
+          "SECURITY ASSESSMENT AND AUTHORIZATION",
+          "CA-7",
+          "Continuous Monitoring",
+          "Develop a system-level continuous monitoring strategy and implement continuous monitoring in accordance with the organization-level continuous monitoring strategy that includes:\n a. Establishing the following system-level metrics to be monitored: [Assignment: organization-defined system-level metrics];\n b. Establishing [Assignment: organization-defined frequencies] for monitoring and [Assignment: organization-defined frequencies] for assessment of control effectiveness;\n c. Ongoing control assessments in accordance with the continuous monitoring strategy;\n d. Ongoing monitoring of system and organization-defined metrics in accordance with the continuous monitoring strategy;\n e. Correlation and analysis of information generated by control assessments and monitoring;\n f. Response actions to address results of the analysis of control assessment and monitoring information; and\n g. Reporting the security and privacy status of the system to [Assignment: organization-defined personnel or roles] [Assignment: organization-defined frequency].",
+          "Continuous monitoring at the system level facilitates ongoing awareness of the system security and privacy posture to support organizational risk management decisions. The terms continuous and ongoing imply that organizations assess and monitor their controls and risks at a frequency sufficient to support risk-based decisions. Different types of controls may require different monitoring frequencies. The results of continuous monitoring generate risk response actions by organizations. When monitoring the effectiveness of multiple controls that have been grouped into capabilities, a root-cause analysis may be needed to determine the specific control that has failed. Continuous monitoring programs allow organizations to maintain the authorizations of systems and common controls in highly dynamic environments of operation with changing mission and business needs, threats, vulnerabilities, and technologies. Having access to security and privacy information on a continuing basis through reports and dashboards gives organizational officials the ability to make effective and timely risk management decisions, including ongoing authorization decisions.\n Automation supports more frequent updates to hardware, software, and firmware inventories, authorization packages, and other system information. Effectiveness is further enhanced when continuous monitoring outputs are formatted to provide information that is specific, measurable, actionable, relevant, and timely. Continuous monitoring activities are scaled in accordance with the security categories of systems. Monitoring requirements, including the need for specific monitoring, may be referenced in other controls and control enhancements, such as AC-2g, AC-2 (7), AC-2 (12) (a), AC-2 (7) (b), AC-2 (7) (c), AC-17 (1), AT-4a, AU-13, AU-13 (1), AU-13 (2), CM-3f, CM-6d, CM-11c, IR-5, MA-2b, MA-3a, MA-4a, PE-3d, PE-6, PE-14b, PE-16, PE-20, PM-6, PM-23, PM-31, PS-7e, SA-9c, SR-4, SC-5 (3) (b), SC-7a, SC-7 (24) (b), SC-18b, SC-43b, and SI-4.",
+          null,
+          "CA-7 Requirement: Operating System, Database, Web Application, Container, and Service Configuration Scans: at least monthly. All scans performed by Independent Assessor: at least annually.\nCA-7 Requirement: CSOs with more than one agency ATO must implement a collaborative Continuous Monitoring (ConMon) approach described in the FedRAMP Continuous Monitoring Playbook. This requirement applies to CSOs authorized via the Agency path as each agency customer is responsible for performing ConMon oversight. \nCA-7 Guidance: FedRAMP does not provide a template for the Continuous Monitoring Plan. CSPs should reference the continuous monitoring guidance provided in the FedRAMP Continuous Monitoring Playbook when developing the Continuous Monitoring Plan.",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "sheet": "Low Baseline",
+      "data": [
+        [
+          null,
+          "NIST 800-53 Security Controls Catalog Revision 5",
+          null,
+          null,
+          "FedRAMP® Low Baseline",
+          null,
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "SORT ID",
+          "Family",
+          "ID",
+          "Control Name",
+          "NIST Control Description\n (From NIST SP 800-53r5 12/10/2020)",
+          "NIST Discussion\n (From NIST SP 800-53r5 12/10/2020)",
+          "L FedRAMP-Defined Assignment / Selection Parameters \n (Numbering matches SSP)",
+          "L Additional FedRAMP Requirements and Guidance",
+          "FedRAMP\nParameter",
+          "Continous Monitoring Periodicity"
+        ],
+        [
+          "AC-01",
+          "ACCESS CONTROL",
+          "AC-1",
+          "Policy and Procedures",
+          "a. Develop, document, and disseminate to [Assignment: organization-defined personnel or roles]:\n 1. [Selection (one or more): Organization-level; Mission/business process-level; System-level] access control policy that:\n (a) Addresses purpose, scope, roles, responsibilities, management commitment, coordination among organizational entities, and compliance; and\n (b) Is consistent with applicable laws, executive orders, directives, regulations, policies, standards, and guidelines; and\n 2. Procedures to facilitate the implementation of the access control policy and the associated access controls;\n b. Designate an [Assignment: organization-defined official] to manage the development, documentation, and dissemination of the access control policy and procedures; and\n c. Review and update the current access control:\n 1. Policy [Assignment: organization-defined frequency] and following [Assignment: organization-defined events]; and\n 2. Procedures [Assignment: organization-defined frequency] and following [Assignment: organization-defined events].",
+          "Access control policy and procedures address the controls in the AC family that are implemented within systems and organizations. The risk management strategy is an important factor in establishing such policies and procedures. Policies and procedures contribute to security and privacy assurance. Therefore, it is important that security and privacy programs collaborate on the development of access control policy and procedures. Security and privacy program policies and procedures at the organization level are preferable, in general, and may obviate the need for mission- or system-specific policies and procedures. The policy can be included as part of the general security and privacy policy or be represented by multiple policies reflecting the complex nature of organizations. Procedures can be established for security and privacy programs, for mission or business processes, and for systems, if needed. Procedures describe how the policies or controls are implemented and can be directed at the individual or role that is the object of the procedure. Procedures can be documented in system security and privacy plans or in one or more separate documents. Events that may precipitate an update to access control policy and procedures include assessment or audit findings, security incidents or breaches, or changes in laws, executive orders, directives, regulations, policies, standards, and guidelines. Simply restating controls does not constitute an organizational policy or procedure.",
+          "AC-1 (c) (1) [at least every 3 years] \nAC-1 (c) (2) [at least annually] [significant changes]",
+          null,
+          "X",
+          "AC-1 (c) (1) [at least every 3 years] \nAC-1 (c) (2) [at least annually] [significant changes]"
+        ],
+        [
+          "AC-07",
+          "ACCESS CONTROL",
+          "AC-7",
+          "Unsuccessful Logon Attempts",
+          "a. Enforce a limit of [Assignment: organization-defined number] consecutive invalid logon attempts by a user during a [Assignment: organization-defined time period]; and\n b. Automatically [Selection (one or more): lock the account or node for an [Assignment: organization-defined time period]; lock the account or node until released by an administrator; delay next logon prompt per [Assignment: organization-defined delay algorithm]; notify system administrator; take other [Assignment: organization-defined action]] when the maximum number of unsuccessful attempts is exceeded.",
+          "The need to limit unsuccessful logon attempts and take subsequent action when the maximum number of attempts is exceeded applies regardless of whether the logon occurs via a local or network connection. Due to the potential for denial of service, automatic lockouts initiated by systems are usually temporary and automatically release after a predetermined, organization-defined time period. If a delay algorithm is selected, organizations may employ different algorithms for different components of the system based on the capabilities of those components. Responses to unsuccessful logon attempts may be implemented at the operating system and the application levels. Organization-defined actions that may be taken when the number of allowed consecutive invalid logon attempts is exceeded include prompting the user to answer a secret question in addition to the username and password, invoking a lockdown mode with limited user capabilities (instead of full lockout), allowing users to only logon from specified Internet Protocol (IP) addresses, requiring a CAPTCHA to prevent automated attacks, or applying user profiles such as location, time of day, IP address, device, or Media Access Control (MAC) address. If automatic system lockout or execution of a delay algorithm is not implemented in support of the availability objective, organizations consider a combination of other actions to help prevent brute force attacks. In addition to the above, organizations can prompt users to respond to a secret question before the number of allowed unsuccessful logon attempts is exceeded. Automatically unlocking an account after a specified period of time is generally not permitted. However, exceptions may be required based on operational mission or need.",
+          null,
+          "AC-7 Requirement: In alignment with NIST SP 800-63B",
+          null,
+          null
+        ],
+        [
+          "CA-07",
+          "SECURITY ASSESSMENT AND AUTHORIZATION",
+          "CA-7",
+          "Continuous Monitoring",
+          "Develop a system-level continuous monitoring strategy and implement continuous monitoring in accordance with the organization-level continuous monitoring strategy that includes:\n a. Establishing the following system-level metrics to be monitored: [Assignment: organization-defined system-level metrics];\n b. Establishing [Assignment: organization-defined frequencies] for monitoring and [Assignment: organization-defined frequencies] for assessment of control effectiveness;\n c. Ongoing control assessments in accordance with the continuous monitoring strategy;\n d. Ongoing monitoring of system and organization-defined metrics in accordance with the continuous monitoring strategy;\n e. Correlation and analysis of information generated by control assessments and monitoring;\n f. Response actions to address results of the analysis of control assessment and monitoring information; and\n g. Reporting the security and privacy status of the system to [Assignment: organization-defined personnel or roles] [Assignment: organization-defined frequency].",
+          "Continuous monitoring at the system level facilitates ongoing awareness of the system security and privacy posture to support organizational risk management decisions. The terms continuous and ongoing imply that organizations assess and monitor their controls and risks at a frequency sufficient to support risk-based decisions. Different types of controls may require different monitoring frequencies. The results of continuous monitoring generate risk response actions by organizations. When monitoring the effectiveness of multiple controls that have been grouped into capabilities, a root-cause analysis may be needed to determine the specific control that has failed. Continuous monitoring programs allow organizations to maintain the authorizations of systems and common controls in highly dynamic environments of operation with changing mission and business needs, threats, vulnerabilities, and technologies. Having access to security and privacy information on a continuing basis through reports and dashboards gives organizational officials the ability to make effective and timely risk management decisions, including ongoing authorization decisions.\n Automation supports more frequent updates to hardware, software, and firmware inventories, authorization packages, and other system information. Effectiveness is further enhanced when continuous monitoring outputs are formatted to provide information that is specific, measurable, actionable, relevant, and timely. Continuous monitoring activities are scaled in accordance with the security categories of systems. Monitoring requirements, including the need for specific monitoring, may be referenced in other controls and control enhancements, such as AC-2g, AC-2 (7), AC-2 (12) (a), AC-2 (7) (b), AC-2 (7) (c), AC-17 (1), AT-4a, AU-13, AU-13 (1), AU-13 (2), CM-3f, CM-6d, CM-11c, IR-5, MA-2b, MA-3a, MA-4a, PE-3d, PE-6, PE-14b, PE-16, PE-20, PM-6, PM-23, PM-31, PS-7e, SA-9c, SR-4, SC-5 (3) (b), SC-7a, SC-7 (24) (b), SC-18b, SC-43b, and SI-4.",
+          null,
+          "CA-7 Requirement: Operating System, Database, Web Application, Container, and Service Configuration Scans: at least monthly. All scans performed by Independent Assessor: at least annually.\nCA-7 Requirement: CSOs with more than one agency ATO must implement a collaborative Continuous Monitoring (ConMon) approach described in the FedRAMP Continuous Monitoring Playbook. This requirement applies to CSOs authorized via the Agency path as each agency customer is responsible for performing ConMon oversight. \nCA-7 Guidance: FedRAMP does not provide a template for the Continuous Monitoring Plan. CSPs should reference the continuous monitoring guidance provided in the FedRAMP Continuous Monitoring Playbook when developing the Continuous Monitoring Plan.",
+          null,
+          null
+        ]
+      ]
+    },
+    {
+      "sheet": "Key to LI-SaaS Baseline",
+      "data": [
+        [
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          "FedRAMP® Tailored LI-SaaS Baseline Worksheets"
+        ],
+        [
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          "There are five (5) categories of FedRAMP Tailored Low Impact-Software as a Service (LI-SaaS) Baseline controls, based on the FedRAMP Low Impact Baseline, that are required to be addressed by the Cloud Service Provider (CSP). The following table provides a list of the tailoring symbols with a short description of the tailoring criteria.",
+          null
+        ],
+        [
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          "Tailoring Symbol",
+          "Tailoring Criteria"
+        ],
+        [
+          null,
+          "FED",
+          "The control is typically the responsibility of the Federal Government, not the CSP."
+        ],
+        [
+          null,
+          "NSO",
+          "FedRAMP has determined the control does not impact the security of the Cloud SaaS."
+        ],
+        [
+          null,
+          "Document and Assess",
+          "The control must be documented in Appendix B, and independently assessed. This does not mean that a vendor will necessarily have each control fully implemented or implemented as stated. A vendor must address how they meet (or don't meet) the intent of the control so that it can be independently assessed and detail any risks associated with the implementation."
+        ],
+        [
+          null,
+          "Document and Assess (Conditional)",
+          "If the condition exists, the control must be documented in Appendix B and independently assessed as above. If the condition does not exist, the CSP must attest to this in Appendix E."
+        ],
+        [
+          null,
+          "Attest",
+          "The control must exist; however, the CSP may attest to its existence in Appendix E. (No documentation or independent assessment is required.)"
+        ],
+        [
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          "The LI-SaaS Baseline worksheet provides provides details of the FedRAMP tailoring criteria for all FedRAMP Low Impact Baseline controls.",
+          null
+        ],
+        [
+          null,
+          null,
+          null
+        ],
+        [
+          null,
+          "Click here to view the LI-SaaS Baseline worksheet",
+          null
+        ]
+      ]
+    },
+    {
+      "sheet": "LI-SaaS Baseline",
+      "data": [
+        [
+          "FedRAMP® Tailored LI-SAAS Baseline - Details",
+          null,
+          null,
+          null,
+          null
+        ],
+        [
+          "No",
+          "Control ID",
+          "Control Name",
+          "Tailoring Action",
+          "Additional Tailoring Comments"
+        ],
+        [
+          1,
+          "AC-1",
+          "Policy and Procedures",
+          "Attest",
+          null
+        ],
+        [
+          4,
+          "AC-7",
+          "Unsuccessful Logon Attempts",
+          "NSO, Document and Assess",
+          "NSO for non-privileged users. Document and Assess for privileged users related to multi-factor identification and authentication."
+        ],
+        [
+          33,
+          "CA-7",
+          "Continuous Monitoring",
+          "Document and Assess",
+          null
+        ]
+      ]
+    }
+  ]
+}

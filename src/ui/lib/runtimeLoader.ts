@@ -1692,7 +1692,7 @@ export async function loadComparePhase(
         const b = nodes.get(edge.target_node_id)?.metadata?.catalog_id;
         if (baselineMode
           ? edge.source_node_id !== key || !isBaselineSelection(edge, nodes.get(edge.source_node_id), nodes.get(edge.target_node_id))
-          : comparisonPairKey(a, b) !== key || !isComparisonCapableEdge(edge)) throw new Error("Unrelated comparison relationship");
+          : comparisonPairKey(a, b) !== key || !isComparisonCapableEdge(edge, nodes.get(edge.source_node_id), nodes.get(edge.target_node_id))) throw new Error("Unrelated comparison relationship");
         for (const id of edge.evidence_ids || [`evidence:${edge.id.slice(5)}`]) {
           if (!evidence.has(id)) throw new Error("Comparison source evidence missing");
           if (baselineMode && (!evidence.get(id).locator || !refs.includes(evidence.get(id).source_id))) {

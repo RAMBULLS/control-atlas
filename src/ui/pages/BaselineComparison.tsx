@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { Button } from "../components/lsm";
 import { ListPagination } from "../components/ListPagination";
 import { RecordLink } from "../components/RecordLink";
+import { SourceTextBlocks } from "../components/RecordPublishedText";
 import { SourceRefList } from "../lib/compareHelpers";
 import { activateCompareMode } from "../lib/compareModeState";
 import { CompareModeTabs } from "../components/CompareModeTabs";
@@ -89,12 +90,22 @@ export function BaselineComparison(props: {
           {window.rows.map((row) => <li key={row.control_node.id} className="panel" data-baseline-result={row.group}>
             <span className="label">{groupLabel(row.group)}</span>
             <p><RecordLink nodeId={row.control_node.id} onOpenNode={onOpenNode}><strong>{row.control_node.metadata?.item_id}</strong> — {row.control_node.metadata?.title}</RecordLink></p>
+            {row.baseline_tailoring?.map(tailoring => <section key={tailoring.baseline_id} aria-label={`Legacy FedRAMP ${tailoring.baseline} tailoring`}>
+              <h3>FedRAMP {tailoring.baseline} · historical</h3>
+              {([
+                ['Assignments and selections', tailoring.parameters], ['Additional requirements and guidance', tailoring.additional_requirements],
+                ['Publisher parameter marker', tailoring.parameter_marker], ['Continuous monitoring periodicity', tailoring.monitoring_periodicity],
+                ['Tailoring action', tailoring.action], ['Tailoring comments', tailoring.comments],
+              ] as const).filter(([, value]) => value).map(([label, value]) => <div key={label}><h4>{label}</h4><SourceTextBlocks value={value!} /></div>)}
+              {tailoring.action_meanings?.filter(entry => tailoring.action?.includes(entry.symbol)).map(entry => <p key={entry.symbol}>{entry.symbol}: {entry.meaning}</p>)}
+              <p><a href={tailoring.source_url} target="_blank" rel="noreferrer">Legacy publisher workbook (XLSX)</a> · {tailoring.locator}</p>
+            </section>)}
             <details><summary>Selection evidence</summary>
               <SourceRefList refs={row.source_refs as Array<Record<string, string>>} />
               {[...new Set(row.source_refs.map((ref) => ref.source_id || ref.sourceId || ""))].map((id) => {
                 const source = bundle.runtime.getSource(id);
                 const official = officialSourceFor(source);
-                return official.url ? <p key={id}><a href={official.url} target="_blank" rel="noreferrer">{source?.display_name || source?.name}: {official.isArchive ? "archived copy (PDF)" : "official source"} (opens in a new tab)</a></p> : null;
+                return official.url ? <p key={id}><a href={official.url} target="_blank" rel="noreferrer">{source?.display_name || source?.name}: {official.isArchive ? "archived copy (PDF)" : official.isSupportingReference ? "AI Assurance Toolkit" : "official source"} (opens in a new tab)</a></p> : null;
               })}
             </details>
           </li>)}

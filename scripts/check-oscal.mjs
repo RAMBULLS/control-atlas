@@ -4,6 +4,7 @@ import { readFileSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
+import { isDeepStrictEqual } from 'node:util';
 import { verifyBaselineCatalogBytes, verifyBaselineManifest, verifyBaselineProfileBytes } from './lib/nist-baseline-profiles.mjs';
 import { backoffDelayMs, classifyFailure, isTransientStatus, realSleep, retryAfterMs } from './lib/retry-policy.mjs';
 
@@ -16,7 +17,16 @@ export function admittedOscalArtifacts(registry, manifest) {
   if (!artifacts.length) throw new Error('No admitted upstream OSCAL artifacts');
   for (const artifact of artifacts) {
     const entry = evidence.get(artifact.id);
-    if (artifact.origin !== 'publisher_exact' || !entry || !Number.isInteger(entry.http) || entry.http < 200 || entry.http >= 300
+    const proof = artifact.metadata?.retained_source_reconciliation?.accepted_receipt;
+    const request = proof?.request;
+    const check = registry.freshness?.sources?.find((row) => row.source_id === proof?.source_id)?.check_evidence;
+    const retained = entry?.http === 'retained-hash-native-verified' && entry.publisher_bytes_retrieved === false
+      && ['publisher_artifact_retrieval', 'publisher_revision_retrieval'].includes(proof?.scope)
+      && check?.scope === proof.scope && check.requests?.some((row) => isDeepStrictEqual(row, request))
+      && request.http === 200 && request.sha256 === artifact.sha256 && request.byte_length === artifact.byte_length
+      && [request.url, request.resolved_url].includes(artifact.artifact_url) && entry.checked_at === request.checked_at;
+    const downloaded = Number.isInteger(entry?.http) && entry.http >= 200 && entry.http < 300;
+    if (artifact.origin !== 'publisher_exact' || !entry || (!downloaded && !retained)
       || !artifact.artifact_url.startsWith('https://raw.githubusercontent.com/usnistgov/oscal-content/')
       || entry.url !== artifact.artifact_url || entry.sha256 !== artifact.sha256
       || entry.byte_length !== artifact.byte_length || !/^sha256:[a-f0-9]{64}$/.test(artifact.sha256)

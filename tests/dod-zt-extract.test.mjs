@@ -1,3 +1,4 @@
+import { projectNativeCatalogRecord } from '../tools/importers/framework-adapters.mjs';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -142,4 +143,21 @@ test('committed dod-zt overlay map uses capability graph ids', () => {
   assert.deepEqual(map.rejected_references.map((entry) => entry.source_id).sort(), [
     'EC-1', 'IA-4(14)', 'NSM-8', 'SA-18(8)', 'SAC-16(3)', 'SC-4(10)', 'SC-4(26)',
   ]);
+});
+
+
+test('native Zero Trust projection separates all activity statements from retained outcomes without rewriting the capture', () => {
+  const catalog = JSON.parse(readFileSync('data/dod-zt.json', 'utf8'));
+  const activities = JSON.parse(readFileSync('data/curated/dod-zt/activities.json', 'utf8')).records;
+  const before = structuredClone(catalog);
+  for (const activity of activities) {
+    const retained = catalog.records.find(record => record.id === `ACT-${activity.id.replace(/\./g, '-')}`);
+    const projected = projectNativeCatalogRecord(retained, 'dod-zt');
+    assert.equal(projected.description, activity.description);
+    assert.equal(projected.metadata.outcomes, activity.outcomes || null);
+    assert.equal(projected.metadata.end_state, activity.end_state || null);
+    assert.deepEqual(projectNativeCatalogRecord(projected, 'dod-zt'), projected);
+    assert.deepEqual(projected.metadata.source_fragments, retained.metadata.source_fragments);
+  }
+  assert.deepEqual(catalog, before);
 });

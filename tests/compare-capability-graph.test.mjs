@@ -73,11 +73,12 @@ test("T3.13: SP 800-171 Rev. 3 is selectable in the frameworks mode and complete
     "nist-800-171 must be selectable as Publication A: T0.6 documented it as a dead-end, and that must not still be true",
   );
   const targetIds = targets.map((target) => target.id).sort();
-  // These three targets are the current real, evidenced crosswalks. If this
+  // These two targets are the current real, evidenced crosswalks. CUI remains program context. If this
   // list ever shrinks to zero the SP 800-171 dead-end has returned; if it
   // changes shape (grows/shrinks membership) that is real data movement to
   // re-verify, not a reason to loosen this assertion to "length > 0" only.
-  assert.deepEqual(targetIds, ["csf-2", "cui-policy", "nist-800-53"]);
+  assert.deepEqual(targetIds, ["csf-2", "nist-800-53"]);
+  assert.ok(!runtime.getConnectedCatalogs("cui-policy").some(target => target.id === "nist-800-171"));
 
   for (const targetId of targetIds) {
     const rows = runtime.buildRelationshipRows({

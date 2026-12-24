@@ -38,7 +38,7 @@ test('registry projections retain their provenance in the exact contextual set',
   assert.ok(item);
   assert.equal(item.membershipKind, 'tool_registry_projection');
   assert.equal(item.toolRegistry.status, 'access_restricted');
-  assert.ok(!Object.hasOwn(item, 'lastCheckedAt'));
+  assert.equal(item.lastCheckedAt, null, 'Tool registration is not a publisher check.');
   assert.ok(!Object.hasOwn(item, 'claimEvidence'));
   const newer = eligibleContextualResources(resources, 'fedramp-2026');
   assert.ok(!newer.some(resource => resource.id === 'template-fedramp-ssp-rev5'));
@@ -75,4 +75,28 @@ test('small context delivery retains the exact complete eligibility and practica
   assert.equal(resourceContextFile('nist-800-53a:AC-2'), 'resource-context/task-assessment.json');
   assert.ok(contextualResourceProjection(resources, 'disa-stig').some(row => row.id === 'tool-disa-stig-viewer'));
   assert.ok(contextualResourceProjection(resources, 'disa-stig').some(row => row.id === 'tool-disa-scap-compliance-checker'));
+});
+
+
+test('CUI reader and directory share explicitly scoped NARA assistance without unrelated tools', () => {
+  const result = contextualResourceSet(resources, 'cui-policy:homeland-security-agreement-info');
+  assert.ok(result.some(item => item.resource.id === 'official-cui-registry'));
+  assert.ok(result.every(item => item.structural === false));
+  const unrelated = resources.find(item => item.id === 'tool-disa-stig-viewer');
+  assert.deepEqual(contextualResourceSet([unrelated], 'cui-policy'), []);
+  assert.ok(!contextualResourceSet(resources, 'cmmc-2:LEVEL-3').some(item => item.resource.id === 'service-sprs-cyber-reports'));
+});
+
+
+test('legacy Rev. 5 templates remain discoverable in their own scope without leading generic control help', () => {
+  const legacy = ['template-fedramp-ssp-rev5', 'template-fedramp-poam-rev5'];
+  const scoped = contextualResourceSet(resources, 'fedramp-rev5').map(item => item.resource.id);
+  for (const id of legacy) {
+    assert.ok(scoped.includes(id));
+    assert.ok(!contextualResourceSet(resources, 'nist-800-53').some(item => item.resource.id === id));
+    const resource = resources.find(item => item.id === id);
+    assert.equal(resource.resourceLane, 'legacy');
+    assert.match(resource.name, /Legacy.*Rev. 5/);
+    assert.match(resource.name, /Word|Excel/);
+  }
 });

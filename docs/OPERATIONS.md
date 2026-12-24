@@ -294,6 +294,9 @@ authorization. Record the original failure, correction and result in the same
 incident or PR. Reuse the existing receipts to inspect material changes and an
 apparently successful sample, such as an unchanged count after a withdrawal.
 Reconcile suggested meaning or gaps against publisher evidence before acting.
+One optional read-only worker pass may inspect public material changes and one
+rotating successful sample. Verify its findings against the publisher before
+acting; continue the review without the worker when it is unavailable.
 Routine implementation choices do not need founder approval.
 
 Keep one repair candidate at a time, within current shared resource limits.
@@ -391,7 +394,7 @@ groups and labels through the GitHub jobs API when recording acceptance.
 An explicitly requested local heavy task additionally requires the canonical
 resource helper's successful Heavy preflight. `ATLAS_LOCAL_PREFLIGHT` can point to
 a receipt containing `decision` (the unchanged helper result), the current user
-`authorization` reference, exact permitted npm `tasks`, `outputPath`, the preflight's
+`userRequestReference` (a nonsecret reference to the actual user order), exact permitted npm `tasks`, `outputPath`, the preflight's
 declared `expectedSeconds` and `checkCount`, `issuedAt` and `expiresAt`
 (at most fifteen minutes apart), and an existing `temporaryPath` inside the
 checkout. Local exceptions support the four existing generation/build entrypoints
@@ -616,3 +619,16 @@ An obsolete public hostname for an earlier release still exists in the wild and 
 ## Runtime boundary
 
 The deployed site is static and public-data-only. It has no backend, authentication, telemetry, user uploads, organizational data, compliance scoring, operational integrations, or stored generated templates.
+
+
+For a locally authorized full data projection, use the existing monitored
+`npm run local:heavy -- generate:data <receipt>` entry point. Its receipt lists
+`generate:data`, its normal `build:data` child, and `migrate:source-truth`.
+The monitor measures `data/generated`, the receipt's temporary directory, and
+only the canonical files owned by those producers. It rejects linked outputs,
+checks the reused dependency versions before and after, and binds all other
+tracked and nonignored source inputs before and after generation. Source
+changes outside those owners fail the proof. Existing disk, runtime and byte
+limits still apply. Then use the separately authorized existing
+`build:site:incremental` path; this does not authorize `build:site` or arbitrary
+commands. Keep one heavy workload at a time.

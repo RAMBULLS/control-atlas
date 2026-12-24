@@ -72,7 +72,7 @@
     },
     {
       "candidate": "ATT&CK Workbench",
-      "canonicalUrl": "https://github.com/mitre-attack",
+      "canonicalUrl": "https://github.com/mitre-attack/attack-workbench-frontend",
       "disposition": "accepted",
       "evidence": "https://github.com/mitre-attack",
       "actionTaken": "Accepted as a canonical Resource record with source, access, freshness, and collection metadata."
@@ -400,8 +400,8 @@
       "actionTaken": "Authoritative publication routed to Library; Resources retains portals, tools, templates, services, and communities."
     },
     {
-      "candidate": "DIACAP to RMF Transition Archive",
-      "canonicalUrl": "https://public.cyber.mil/stigs/faqs/",
+      "candidate": "DISA STIG FAQs: DIACAP and RMF access",
+      "canonicalUrl": "https://www.cyber.mil/stigs/faqs/",
       "disposition": "accepted",
       "evidence": "https://public.cyber.mil/stigs/faqs/",
       "actionTaken": "Accepted as a canonical Resource record with source, access, freshness, and collection metadata."
@@ -666,8 +666,8 @@
       "actionTaken": "Accepted as a canonical Resource record with source, access, freshness, and collection metadata."
     },
     {
-      "candidate": "FedRAMP Plan of Action and Milestones (POA&M) Template",
-      "canonicalUrl": "https://www.fedramp.gov/docs/rev5/#legacy-assurance-templates",
+      "candidate": "Legacy FedRAMP Rev. 5 POA&M Template (Excel)",
+      "canonicalUrl": "https://www.fedramp.gov/legacy/assets/LEGACY%20FedRAMP-POAM-Template.xlsx",
       "disposition": "accepted",
       "evidence": "https://www.fedramp.gov/docs/rev5/#legacy-assurance-templates",
       "actionTaken": "Accepted as a canonical Resource record with source, access, freshness, and collection metadata."
@@ -694,8 +694,8 @@
       "actionTaken": "Already canonically represented as an ingested Catalog/Source publication with its own records; kept as one identity instead of duplicating it as an ordinary external Resource (docs/DATA_POLICY.md ownership rule)."
     },
     {
-      "candidate": "FedRAMP System Security Plan (SSP) Template (Rev. 5)",
-      "canonicalUrl": "https://www.fedramp.gov/docs/rev5/#legacy-system-security-plan-templates",
+      "candidate": "Legacy FedRAMP Rev. 5 SSP Template (Word)",
+      "canonicalUrl": "https://www.fedramp.gov/legacy/assets/LEGACY_FedRAMP-High-Moderate-Low-LI-SaaS-Baseline-System-Security-Plan-%28SSP%29.docx",
       "disposition": "accepted",
       "evidence": "https://www.fedramp.gov/docs/rev5/#legacy-system-security-plan-templates",
       "actionTaken": "Accepted as a canonical Resource record with source, access, freshness, and collection metadata."
@@ -785,8 +785,8 @@
       "actionTaken": "Accepted as a canonical Resource record with source, access, freshness, and collection metadata."
     },
     {
-      "candidate": "IBM Compliance Trestle OSCAL Engine",
-      "canonicalUrl": "https://github.com/IBM/compliance-trestle",
+      "candidate": "Compliance Trestle",
+      "canonicalUrl": "https://github.com/oscal-compass/compliance-trestle",
       "disposition": "accepted",
       "evidence": "https://github.com/IBM/compliance-trestle",
       "actionTaken": "Accepted as a canonical Resource record with source, access, freshness, and collection metadata."
@@ -953,8 +953,8 @@
       "actionTaken": "Accepted as a canonical Resource record with source, access, freshness, and collection metadata."
     },
     {
-      "candidate": "MITRE CALDERA",
-      "canonicalUrl": "https://github.com/mitre/caldera",
+      "candidate": "Apache Caldera (Incubating)",
+      "canonicalUrl": "https://incubator.apache.org/projects/caldera",
       "disposition": "accepted",
       "evidence": "https://github.com/mitre/caldera",
       "actionTaken": "Accepted as a canonical Resource record with source, access, freshness, and collection metadata."

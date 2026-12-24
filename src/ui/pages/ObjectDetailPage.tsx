@@ -330,7 +330,7 @@ export function ObjectDetailPage(props: {
     : { view: "catalog-detail" as const, patch: publicationScope };
   const actions = recordActionPolicy({
     catalogId: document.catalog_id, pageRole: presentation.page_role, hasItemId: Boolean(itemId),
-    comparableEdgeCount: edges.filter(isComparisonCapableEdge).length,
+    comparableEdgeCount: edges.filter((edge: any) => isComparisonCapableEdge(edge, bundle.runtime.getNode(edge.source_node_id), bundle.runtime.getNode(edge.target_node_id))).length,
     structuralChildCount: structuralChildren.length,
     connectionCount: connectionGroups.reduce((total, group) => total + group.items.length, 0)
       + selectionSections.reduce((total: number, entry: { items: unknown[] }) => total + entry.items.length, 0),

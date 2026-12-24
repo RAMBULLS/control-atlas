@@ -88,17 +88,36 @@ test("Compare explains each mode before selection and shows scope when a source 
 });
 
 test("CMMC Level 2 lists Rev. 2 requirements in natural order with publisher text", async ({ page }) => {
-  await gotoApp(page, "/#/compare/relationships?source=cmmc-2&target=nist-800-171-rev2&intent=frameworks&compareRun=true");
-  await waitForAppReady(page, { allowPartial: true });
-  await dismissOnboarding(page);
-  const row = page.getByRole("row").filter({ hasText: "Level 2" }).first();
-  const targets = row.locator(".target-mapping-item");
-  await expect(targets.nth(2)).toBeVisible();
-  await expect.poll(() => targets.evaluateAll((elements) =>
-    elements.slice(0, 3).map((element) => element.querySelector("strong")?.textContent),
-  )).toEqual(["3.1.1", "3.1.2", "3.1.3"]);
-  await expect(targets.first()).toContainText("Requires");
-  await expect(targets.first()).toContainText("Limit system access to authorized users");
+  // These old Compare bookmarks now identify program applicability. Keep the
+  // actual Level 2 selection and every published target directly reachable.
+  for (const [source, target] of [["cmmc-2", "nist-800-171-rev2"], ["nist-800-171-rev2", "cmmc-2"]]) {
+    await gotoApp(page, `/#/compare/relationships?source=${source}&target=${target}&intent=frameworks&compareRun=true`);
+    await waitForAppReady(page, { allowPartial: true });
+    await dismissOnboarding(page);
+    await expect(page.getByRole("heading", { name: "CMMC requirements by level", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Read Level 2 and its 110 requirements", exact: true })).toHaveAttribute("href", "#/record/cmmc-2/LEVEL-2");
+    await expect(page.locator(".compare-mapping-total")).toHaveCount(0);
+    const requirements = page.locator('a[href^="#/library/publication/nist-800-171-rev2?"]').first();
+    await expect(requirements).toHaveAttribute("href", /browseAll=true/);
+    await requirements.click();
+    const rows = page.locator(".catalog-record-row");
+    await expect(rows.first()).toContainText("Limit system access to authorized users");
+    await expect.poll(() => rows.locator(".catalog-record-title strong").evaluateAll(elements => elements.slice(0, 3).map(element => element.textContent))).toEqual(["3.1.1", "3.1.2", "3.1.3"]);
+    const all = [];
+    for (;;) {
+      all.push(...await rows.locator(".catalog-record-title").evaluateAll(elements => elements.map(element => element.getAttribute("href"))));
+      const next = page.getByRole("navigation", { name: "Catalog result pages" }).getByRole("link", { name: "Next", exact: true });
+      if (!await next.count()) break;
+      const nextHref = await next.getAttribute("href");
+      const priorFirst = await rows.first().locator(".catalog-record-title").getAttribute("href");
+      await next.click();
+      await expect.poll(() => page.url().endsWith(nextHref)).toBe(true);
+      await expect(rows.first().locator(".catalog-record-title")).not.toHaveAttribute("href", priorFirst);
+      await expect(rows.first()).toBeVisible();
+    }
+    expect(all).toHaveLength(110);
+    expect(new Set(all).size).toBe(110);
+  }
 });
 
 test("published mapping headings meet the site header as readers scroll in either direction", async ({ page }) => {

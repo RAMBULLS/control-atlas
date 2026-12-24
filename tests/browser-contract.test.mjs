@@ -658,3 +658,14 @@ test('small Sources and Resources lists show every match while source metadata h
   assert.match(loader, /recordContextReady: plan\.recordNodeId \? completeSources : undefined/);
   assert.match(loader, /completeSources = recordSources\.complete/);
 });
+
+
+test('static Library reference fallback follows the admitted native CISA catalog boundary', () => {
+  const config = readFileSync('vite.config.ts', 'utf8');
+  const registry = JSON.parse(readFileSync('data/source-registry.json', 'utf8'));
+  assert.equal(registry.catalog_source_bundles.filter(bundle => bundle.catalog_id === 'cisa-cpg').length, 1);
+  assert.match(config, /const nativeCisa = JSON\.parse\(readFileSync\(resolve\(rootDir, 'data\/source-registry\.json'/);
+  assert.match(config, /bundle\.catalog_id === 'cisa-cpg'/);
+  assert.match(config, /cisaReference && !nativeCisa \? \[/);
+  assert.match(config, /libraryReferenceDestinations/);
+});

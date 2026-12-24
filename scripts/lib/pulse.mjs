@@ -333,6 +333,33 @@ function productEvents(presentation, history) {
 
 /** Reader news uses publisher posting evidence, not processing counters.
  * The accepted change events stay intact for audit and revision regressions. */
+export function buildPulseBenchmarkScopes(documents, manifest, standaloneCitations = { connections: {} }) {
+  const packages = new Map((manifest?.reconciliation?.standalone_packages || []).map((row) => [row.source_url, row]));
+  const references = new Map();
+  for (const entries of Object.values(standaloneCitations.connections || {})) for (const [, reference] of entries) {
+    const accepted = packages.get(reference.source_url);
+    if (!accepted || accepted.checksum !== reference.checksum) continue;
+    const key = `${reference.benchmark_id}|${reference.source_version}|${reference.source_locator?.split('#')[0]}`;
+    if (!references.has(key)) references.set(key, new Set());
+    references.get(key).add(reference.source_url);
+  }
+  const posted = new Map((manifest?.public_inventory?.reconciliation?.dispositions || []).map((row) => [row.filename, row.literal_url]));
+  const result = new Map();
+  for (const [kind, document] of Object.entries(documents)) for (const record of document.records || []) {
+    if (!record.metadata?.benchmark_title || record.metadata.current_snapshot_presence === false) continue;
+    const key = `${kind}|${record.metadata.benchmark_id}|${record.source?.version}`;
+    if (!result.has(key)) result.set(key, { kind, id: record.metadata.benchmark_id, title: record.metadata.benchmark_title,
+      locator: record.source?.locator || '', version: record.source?.version, record_count: 0, package_urls: new Set() });
+    const scope = result.get(key);
+    scope.record_count++;
+    const locator = record.source?.locator?.split('#')[0] || '';
+    const archive = locator.split('/')[0];
+    if (archive.endsWith('.zip') && posted.has(archive)) scope.package_urls.add(posted.get(archive));
+    for (const url of references.get(`${record.metadata.benchmark_id}|${record.source?.version}|${locator}`) || []) scope.package_urls.add(url);
+  }
+  return [...result.values()].map((scope) => ({ ...scope, package_urls: [...scope.package_urls].sort() }));
+}
+
 export function pulseBriefing(events, disaManifest = null, benchmarks = [], limit = Infinity) {
   const found = new Map();
   const rows = disaManifest?.public_inventory?.reconciliation?.dispositions || [];
@@ -349,7 +376,11 @@ export function pulseBriefing(events, disaManifest = null, benchmarks = [], limi
         !url.pathname.endsWith(`/${row.filename}`) || !row.filename.endsWith('.zip')) continue;
     const name = row.family.replaceAll('_', ' ').replace(/^Oracle (?=MySQL)/, '').replace(/^Apple (?=(?:macOS|visionOS|iOS|iPadOS))/, '').replace(/(\d+)-x\b/g, '$1.x');
     const canonical = value => String(value || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-    const match = benchmarks.find(item => item.kind === row.kind && item.version === row.version && canonical(item.locator).includes(canonical(row.family)));
+    const targets = benchmarks.filter(item => item.kind === row.kind && (item.package_urls
+      ? item.package_urls.includes(row.literal_url)
+      : item.version === row.version && canonical(item.locator).includes(canonical(row.family))));
+    const match = targets.length === 1 ? targets[0] : null;
+    if (!targets.length) continue;
     const categoryNames = row.publisher_download_types?.split(';') || [];
     const category = categoryNames.includes('Database') ? 'Databases' : categoryNames.includes('Mobility') ? 'Mobility'
       : categoryNames.includes('MacOS') ? 'macOS' : categoryNames.includes('Windows') ? 'Windows'
@@ -358,10 +389,14 @@ export function pulseBriefing(events, disaManifest = null, benchmarks = [], limi
     const id = `posted-${sha12(`${row.literal_url}|${day}`)}`;
     found.set(id, {
       id, type: 'publisher_posted', date: day, timestamp: `${day}T00:00:00.000Z`, date_kind: 'posted',
-      title: `DISA posted ${name} ${row.kind.toUpperCase()}${row.version ? ` ${row.version}` : ''}`,
+      title: `DISA posted ${name} ${row.kind.toUpperCase()}${match ? ` ${match.version}${row.version && row.version !== match.version ? ` (${row.version} package)` : ''}` : ` package${row.version ? ` ${row.version}` : ''}`}`,
       summary: '', category, topic: pulseTopicFor(categoryNames, { category }),
       subject: { kind: 'publication', id: catalog, name, publisher: 'DISA' },
-      destination: { label: 'Read in Atlas', view: 'catalog-detail', patch: match ? { catalog, family: match.title, edition: match.version, browseAll: 'true' } : { catalog, query: name } },
+      destination: targets.length > 1
+        ? { label: `Open included ${row.kind.toUpperCase()}s`, view: 'pulse', patch: { event: id } }
+        : { label: 'Read in Atlas', view: 'catalog-detail', patch: { catalog, family: match.title, edition: match.version, browseAll: 'true' } },
+      benchmark_targets: targets.map(target => ({ label: `${target.title} ${target.version}`, view: 'catalog-detail',
+        patch: { catalog, family: target.title, edition: target.version, browseAll: 'true' } })),
       download: { href: row.literal_url, label: `${name} ZIP` },
       evidence: { basis: 'publisher_upload_date', pointer: `data/disa-artifact-manifest.json#public_inventory.reconciliation.dispositions.${row.publisher_id}`, filename: row.filename },
     });

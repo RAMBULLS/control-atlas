@@ -1,0 +1,1038 @@
+{
+  "source": {
+    "url": "https://github.com/usnistgov/mobile-threat-catalogue/blob/nist-pages/_includes/references.md",
+    "sha256": "sha256:3860e7ada0743376107bf4e970e401cddfd1770972f55eda2beebb1368d04ffe",
+    "byte_length": 60437,
+    "git_blob": "181cfaa10883bdac3bb3f9b342eda06423092bc6"
+  },
+  "entries": [
+    {
+      "number": "1",
+      "citation": "N.O. Tippenhauer et al., \"On the requirements for successful GPS spoofing attacks\", in Proceedings of the 18th ACM conference on Computer and communications security, 2011, pp. 75-86; [accessed 8/23/2016]"
+    },
+    {
+      "number": "2",
+      "citation": "T.E. Humpreys et al. \"Assessing the spoofing threat: Development of a portable GPS civilian spoofer.\" in Proceedings of the 21st International Technical Meeting of the Satellite Division of The Institute of Navigation, 2008, pp. 2314-2325; [accessed 8/23/2016]"
+    },
+    {
+      "number": "3",
+      "citation": "S. Andrivet, The Security of MDM systems, presented at Hack In Paris, 20 June 2013; [accessed 8/23/2016]"
+    },
+    {
+      "number": "4",
+      "citation": "S. Breen, Mobile Device Mismanagement, presented at Blackhat, Aug. 2014; [accessed 8/23/2016]"
+    },
+    {
+      "number": "5",
+      "citation": "N.S. Evans, A. Benameur, and Y. Shen, \"All Your Root Checks Are Belong to Us: The Sad State of Root Detection\", in Proceedings of the 13th ACM International Symposium on Mobility Management and Wireless Access, 2015, pp. 81-88; [accessed 8/23/2016]"
+    },
+    {
+      "number": "6",
+      "citation": "D. Kravets, \"Worker fired for disabling GPS app that track her 24 hours a day [Updated]\", Ars Technica, 11 May 2015; [accessed 8/23/2016]"
+    },
+    {
+      "number": "7",
+      "citation": "D. Denslow, \"Personal Data Security and the \"BYOD\" Problem: Who is Truly at Risk?\", blog, 19 Nov. 2014; [accessed 8/24/2016]"
+    },
+    {
+      "number": "8",
+      "citation": "S. Raghuram, \"Man in the Cloud: Threat, Impact, Resolution and the Bigger Picture\", blog, 2015; [accessed 8/23/2016]"
+    },
+    {
+      "number": "9",
+      "citation": "Mobile Top 10 2016, Mar. 2016; [accessed 8/23/2016]"
+    },
+    {
+      "number": "11",
+      "citation": "L. Francis et al., \"Practical NFC peer-to-peer relay attack using mobile phones\", in Proceedings of the 6th International Conference on Radio Frequency Identification: Security and Privacy Issues, 2010, pp. 35-49; [accessed 8/24/2016]"
+    },
+    {
+      "number": "12",
+      "citation": "O. Cox, \"Demystifying Point of Sale Malware and Attacks\", blog, 25 Nov. 2015; [accessed 8/24/2016]"
+    },
+    {
+      "number": "13",
+      "citation": "Home Depot Hit By Same Malware as Target, 14 Sept. 2014; [accessed 8/24/2016]"
+    },
+    {
+      "number": "14",
+      "citation": "M. Geuss, \"The weak link in Apple Pay's strong chain is bank verification. Who's to blame?\", Ars Technica, 3 Mar. 2015; [accessed 8/24/2016]"
+    },
+    {
+      "number": "15",
+      "citation": "M. Georgiev et al., \"The most dangerous code in the world: validating SSL certificates in non-browser software\", in Proceedings of the 2012 ACM conference on Computer and communications security, 2012, pp. 38-49; [accessed 8/24/2016]"
+    },
+    {
+      "number": "16",
+      "citation": "M. Souppaya and K. Scarfone, Guidelines for Securing Wireless Local Area Networks (WLANs), SP 800-163, National Institute of Standards and Technology, 2016; [accessed 8/24/2016]"
+    },
+    {
+      "number": "17",
+      "citation": "K. Zetter, \"Darkhotel: A Sophisticated New Hacking Attack Targets High-Profile Hotel Guests\", Wired, 10 Nov. 2014; [accessed 8/24/2016]"
+    },
+    {
+      "number": "18",
+      "citation": "CAPEC-613: WiFi SSID Tracking (Version 2.8), MITRE, 7 Dec. 2015; [accessed 8/24/2016]"
+    },
+    {
+      "number": "19",
+      "citation": "A. Stubblefield, J. Ioannidis and A.D. Rubin, Using the Fluhrer, Mantin, and Shamir Attack to Break WEP, tech. report TD-4ZCPZZ, AT&T Labs, 2001; [accessed 7/26/2022]"
+    },
+    {
+      "number": "20",
+      "citation": "D. Richardson, \"Using spoofed Wi-Fi to attack mobile devices\", blog, 21 Apr. 2016; [accessed 8/24/2016]"
+    },
+    {
+      "number": "21",
+      "citation": "G. Fleishman, \"FCC fines Marriott $600,000 for jamming hotel Wi-Fi\", blog, 3 Oct. 2014; [accessed 8/24/2016]"
+    },
+    {
+      "number": "22",
+      "citation": "B. Weis, IEEE 802 Privacy Threat Analysis, Cisco Systems, 2016; [accessed 8/24/2016]"
+    },
+    {
+      "number": "23",
+      "citation": "B. Fung, \"How stores use your phone's WiFi to track your shopping habits\", The Washington Post, 19 Oct. 2013; [accessed 8/24/2016]"
+    },
+    {
+      "number": "24",
+      "citation": "S. Clifford and Q. Hardy, \"Attention, Shoppers: Store Is Tracking Your Cell\", The New York Times, 14 July 2013; [accessed 8/24/2016]"
+    },
+    {
+      "number": "25",
+      "citation": "S. Mlot, \"FTC Goes After Firm for Tracking Shoppers' Cell Phones\", PCMag, 24 Apr. 2015; [accessed 8/24/2016]"
+    },
+    {
+      "number": "26",
+      "citation": "How Retailers Use Smartphones To Track Shoppers In The Store, All Things Considered, National Public Radio, 16 June 2014, transcript; [accessed 8/24/2016]"
+    },
+    {
+      "number": "27",
+      "citation": "GPS, Wi-Fi, and Cell Phone Jammers Frequently Asked Questions (FAQs), Federal Communications Commission; [accessed 7/27/22]"
+    },
+    {
+      "number": "28",
+      "citation": "J. Padgette, K. Scarfone and L. Chen, Guide to Bluetooth Security, SP 800-121 rev. 1, National Institute of Standards and Technology, 2012; [accessed 8/24/2016]"
+    },
+    {
+      "number": "29",
+      "citation": "C. Mulliner and M. Herfurt, \"Blueprinting\", 2013; [accessed 8/24/2016]"
+    },
+    {
+      "number": "30",
+      "citation": "L. Carettoni, C. Merloni and S. Zanero, \"Studying Bluetooth Malware Propagation: The BlueBag Project\", Proceedings of the 2007 IEEE Symposium on Security and Privacy, pp. 17-25, 2007; [accessed 8/24/2016]"
+    },
+    {
+      "number": "31",
+      "citation": "Z. Wang et al., \"Implementation and Analysis of a Practical NFC Relay Attack Example\", in Proceedings of the 2012 Second International Conference on Instrumentation, Measurement, Computer, Communication, and Control, 2012, pp 143-146, [accessed 8/1/2022]."
+    },
+    {
+      "number": "32",
+      "citation": "M. Maass et al., Demo: NFCGate - An NFC Relay Application for Android [Extended Abstract], presented at 8th ACM Conference on Security and Privacy in Wireless and Mobile Networks, 26 June 2015; [accessed 8/24/2016]"
+    },
+    {
+      "number": "33",
+      "citation": "G. Vaughan, NFC Threat Landscape, OWASP Toronto chapter meeting, 31 Mar. 2013; [accessed 8/24/2016]"
+    },
+    {
+      "number": "34",
+      "citation": "P. Paganini, Near field communication (NFC) technology, vulnerabilities and principal attack schema, blog, 13 June 2013; [accessed 7/27/2022]"
+    },
+    {
+      "number": "35",
+      "citation": "Android 6.0 Changes, [accessed on 8/24/2016]"
+    },
+    {
+      "number": "36",
+      "citation": "M. Beasley, More details on how iOS 8’s MAC address randomization feature works (and when it doesn’t), blog, 26 Sep. 2014; [accessed 7/27/22]"
+    },
+    {
+      "number": "37",
+      "citation": "Specification of the Bluetooth System version 1.0 B, Bluetooth Special Interest Group, 1999; [accessed 8/24/2016]"
+    },
+    {
+      "number": "38",
+      "citation": "Security, Bluetooth Smart (Low Energy), 2016; [accessed 8/24/2016]"
+    },
+    {
+      "number": "39",
+      "citation": "S. Cobb, \"QR Codes and NFC Chips: Preview-and-authorize should be default\", blog, 23 Apr. 2012; [accessed 8/24/2016]"
+    },
+    {
+      "number": "40",
+      "citation": "S. Lawson, \"Ten Ways Your Smartphone Knows Where you Are\", PCWorld, 6 Apr. 2012; [accessed 8/25/2016]"
+    },
+    {
+      "number": "41",
+      "citation": "J.S. Warner and R.G. Johnston, GPS Spoofing Countermeasures, tech. report LAUR-03-6163, Los Alamos National Laboratory, 2003; [accessed 8/25/2016]"
+    },
+    {
+      "number": "42",
+      "citation": "Malware Targeting Point of Sale Systems, US-CERT alert TA14-002A, US-CERT, 5 Feb. 2014; [accessed 8/25/2016]"
+    },
+    {
+      "number": "43",
+      "citation": "C. Xiao, \"YiSpecter: First iOS Malware That Attacks Non-jailbroken Apple iOS Devices by Abusing Private APIs,\" blog, 25 Oct. 2015"
+    },
+    {
+      "number": "44",
+      "citation": "T. Claburn, \"iOS SideStepper Vulnerability Undermines MDM Services: Check Point,\" InformationWeek ,31 Mar. 2016"
+    },
+    {
+      "number": "45",
+      "citation": "L. Tung, \"Apple iPhone, iPad iOS 9 security flaw lets malicious apps sneak onto enterprise devices,\" ZDNet, 1 Apr. 2016"
+    },
+    {
+      "number": "46",
+      "citation": "B. Lau et al. , MACTANS: Injecting Malware Into iOS Devices Via Malicious Chargers, presented at BlackHat, 3-4 Aug. 2013. [accessed 7/27/22]."
+    },
+    {
+      "number": "47",
+      "citation": "M. Mendoza, \"Xiaomi Locks Mi Devices' Bootloaders On Fears Of Malware And Security Risks: Up To 21 Days To Unlock,\" Tech Times, 20 Jan. 2016; [accessed 8/26/2016]"
+    },
+    {
+      "number": "48",
+      "citation": "D. Pauli, \"Samsung S6 calls open to man-in-the-middle base station snooping,\" The Register, 12 Nov. 2015"
+    },
+    {
+      "number": "49",
+      "citation": "D. Goodin, \"Software flaw puts mobile phones and networks at risk of complete takeover,\" Ars Technica, 19 July 2016"
+    },
+    {
+      "number": "50",
+      "citation": "R. Weinmann, Baseband Attacks: Remote Exploitation of Memory Corruptions in Cellular Protocol Stacks, presented at 6th USENIX Workshop on Offensive Technologies, 6-7 Aug. 2012; [accessed 8/23/16]."
+    },
+    {
+      "number": "51",
+      "citation": "G. Williams, \"4 Surprising Ways Your Identity Can Be Stolen,\" U.S. News & World Report, 9 June 2015"
+    },
+    {
+      "number": "52",
+      "citation": "AT&T SIM-Card Switch Scam, New York Department of State; [accessed 8/23/16]."
+    },
+    {
+      "number": "53",
+      "citation": "R. Chirgwin, \"This is what a root debug backdoor in a Linux kernel looks like,\" The Register, 9 May. 2016; [accessed 8/26/2016]"
+    },
+    {
+      "number": "54",
+      "citation": "iOS Security: iOS 9.3 or later, white paper, Apple, 2016. [accessed 8/24/16]."
+    },
+    {
+      "number": "55",
+      "citation": "R. Welton, \"Remote Code Execution as System User on Samsung Phones\", blog, 16 June 2015; [accessed 8/25/2016]"
+    },
+    {
+      "number": "56",
+      "citation": "J. V. Dyke, \"Insecurity Cameras and Mobile Apps: Surveillance or Exposure?\", blog, 6 Jan. 2016; [accessed 8/25/2016]"
+    },
+    {
+      "number": "57",
+      "citation": "J. Oberheide and Z. Lanier, \"Team Joch vs. Android\", presented at ShmooCon 2011, 28-30 Jan. 2011, slide 54; [accessed 8/25/2016]"
+    },
+    {
+      "number": "61",
+      "citation": "L. Neely, Mobile Threat Protection: A Holistic Approach to Securing Mobile Data and Devices, SANS Institute, 2016; [accessed 8/25/2016]"
+    },
+    {
+      "number": "62",
+      "citation": "S. Fahl et al., \"Why Eve and Mallory Love Android: An Analysis of Android SSL (In)Security\", in Proceedings of the 2012 ACM conference on Computer and Communications Security, 2012, pp. 50-61; [accessed 8/25/2016]"
+    },
+    {
+      "number": "63",
+      "citation": "D. Sounthiraraj et al., \"SMV-HUNTER: Large Scale, Automated Detection of SSL/TLS Man-in-the-Middle Vulnerabilities in Android Apps\", in Proceedings of the 2014 Network and Distributed System Security Symposium, 2014; [accessed 8/25/2016]"
+    },
+    {
+      "number": "64",
+      "citation": "A. Mettler et al., \"SSL Vulnerabilities: Who Listens When Android Applications Talk?\", 20 Aug. 2014; [accessed 8/25/2016]"
+    },
+    {
+      "number": "65",
+      "citation": "J. Montelibano and W. Dormann, How We Discovered Thousands of Vulnerable Android Apps in 1 Day, presented at RSA Conference USA 2015, 19 Apr. 2015; [accessed 8/25/2016]"
+    },
+    {
+      "number": "66",
+      "citation": "Fandango, Credit Karma Settle FTC Charges that They Deceived Consumers By Failing to Securely Transmit Sensitive Personal Information, Federal Trade Commission, 28 Mar. 2014; [accessed 8/25/2016]"
+    },
+    {
+      "number": "67",
+      "citation": "J. Case, \"Exclusive: Vulnerability In Skype For Android Is Exposing Your Name, Phone Number, Chat Logs, And A Lot More\", blog, 14 Apr. 2011; [accessed 8/25/2016]"
+    },
+    {
+      "number": "68",
+      "citation": "J. V. Dyke, \"World Writable Code Is Bad, MMMMKAY\", blog, 10 Aug. 2015; [accessed 8/25/2016]"
+    },
+    {
+      "number": "69",
+      "citation": "\"[Vulnerability Identifier]: LOOK-11-001, blog, 1 Feb. 2011; [accessed 8/25/2016]\""
+    },
+    {
+      "number": "70",
+      "citation": "A. Donenfeld, Stumping the Mobile Chipset, presented at DEFCON 24, 7 Aug. 2016; CON 24/DEF CON 24 presentations/DEFCON-24-Adam-Donenfeld-Stumping-The-Mobile-Chipset.pdf [accessed 8/25/2016]"
+    },
+    {
+      "number": "71",
+      "citation": "A. Brandt, \"Android Towelroot Exploit Used to Deliver Dogspectus Ransomware\", blog, 25 Apr. 2016; [accessed 8/25/2016]"
+    },
+    {
+      "number": "72",
+      "citation": "JailbreakMe; [accessed 8/25/2016]"
+    },
+    {
+      "number": "73",
+      "citation": "R. Welton, \"A Pattern for Remote Code Execution using Arbitrary File Writes and MultiDex Applications\", blog, 15 June 2015; [accessed 8/25/2016]"
+    },
+    {
+      "number": "74",
+      "citation": "M. Grace et al., \"Unsafe Exposure Analysis of Mobile In-App Advertisements\", in Proceedings of the Fifth ACM Conference on Security and Privacy in Wireless and Mobile Networks,2012, pp. 101-112; [accessed 8/25/2016]"
+    },
+    {
+      "number": "75",
+      "citation": "J. Rearon et al., \"50 Ways to Leak Your Data: An Exploration of Apps’ Circumvention of the Android Permissions System\", Federal Trade Commission, [accessed 8/1/2022]"
+    },
+    {
+      "number": "76",
+      "citation": "X. Jiang, \"Smishing Vulnerability in Multiple Android Platforms (including Gingerbread, Ice Cream Sandwich, and Jelly Bean)\", 28 Nov. 2012; [accessed 8/25/2016]"
+    },
+    {
+      "number": "77",
+      "citation": "T. Cannon, \"Android SMS Spoofer\", GitHub repository, 14 Dec. 2012; [accessed 8/25/2016]"
+    },
+    {
+      "number": "78",
+      "citation": "K. Okuyama, \"Content provider permission bypass allows malicious application to access data\", Mozilla Foundation Security Advisory 2016-41, Mozilla Foundation, 26 Apr. 2016; [accessed 8/25/2016]"
+    },
+    {
+      "number": "79",
+      "citation": "\"WebView addJavaScriptInterface Remote Code Execution\", 24 Sept. 2013; [accessed 8/25/2016]"
+    },
+    {
+      "number": "80",
+      "citation": "F. Long, \"DRD13. Do not provide addJavascriptInterface method access in a WebView which could contain untrusted content. (API level JELLY_BEAN or below)\", 8 Apr. 2015; [accessed 8/25/2016]"
+    },
+    {
+      "number": "81",
+      "citation": "T. Sutcliffe, \"Remote code execution on Android devices\", blog, 31 July 2014; [accessed 8/25/2016]"
+    },
+    {
+      "number": "82",
+      "citation": "D. Andzakovic, FortiClient Multiple Vulnerabilities, vulnerability disclosure, 29 Jan. 2015; [accessed 8/25/2016]"
+    },
+    {
+      "number": "83",
+      "citation": "The Google Android Security Team's Classifications for Potentially Harmful Applications, Apr. 2016; [accessed 8/25/2016]"
+    },
+    {
+      "number": "84",
+      "citation": "W. Zhou et al., \"Slembunk: An Evolving Android Trojan Family Targeting Users of Worldwide Banking Apps\", blog, 17 Dec. 2015; [accessed 8/25/2016]"
+    },
+    {
+      "number": "85",
+      "citation": "Y. Zhou and X. Jiang, \"Dissecting Android Malware: Characterization and Evolution\", in Proceedings of the 2012 IEEE Symposium on Security and Privacy, 2012, pp 95-109; [accessed 8/25/2016]"
+    },
+    {
+      "number": "86",
+      "citation": "C. Zheng and Z. Xu, \"New Android Malware Family Evades Antivirus Detection by Using Popular Ad Libraries\", blog, 7 July 2015; [accessed 8/25/2016]"
+    },
+    {
+      "number": "87",
+      "citation": "Unauthorized App Discovered, in Incident Response for Android and iOS, [accessed 8/25/2016]"
+    },
+    {
+      "number": "88",
+      "citation": "M. Kelly, \"Cloned banking app stealing usernames sneaks into Google Play\", blog, 24 June 2014; [accessed 8/25/2016]"
+    },
+    {
+      "number": "89",
+      "citation": "D. Richardson, \"Change to sideloading apps in iOS 9 is a security win\", blog, 10 Sept. 2015; [accessed 8/25/2016]"
+    },
+    {
+      "number": "90",
+      "citation": "Mobile Security: Threats and Countermeasures, white paper, MobileIron; [accessed 8/25/2016]"
+    },
+    {
+      "number": "91",
+      "citation": "D. Richardson, \"Jailbreaking not a requirement for infecting iPhones with Hacking Team spyware\", blog, 10 July 2015; [accessed 8/25/2016]"
+    },
+    {
+      "number": "92",
+      "citation": "L. Sun, et al., \"Pawn Storm Update: iOS Espionage App Found\", blog, 4 Feb. 2015; [accessed 8/25/2016]"
+    },
+    {
+      "number": "93",
+      "citation": "C. Xiao, \"WireLurker: A New Era in OS X and iOS Malware\", blog, 5 Nov. 2014; [accessed 8/25/2016]"
+    },
+    {
+      "number": "94",
+      "citation": "C. Page, \"MKero: Android malware secretly subscribes victims to premium SMS services\", The Inquirer, 9 Sept. 2015; [accessed 8/25/2016]"
+    },
+    {
+      "number": "95",
+      "citation": "T. Espiner, \"Chinese Android botnet 'netting millions', says Symantec\", ZDNet, 10 Feb. 2012; [accessed 8/25/2016]"
+    },
+    {
+      "number": "96",
+      "citation": "C. Zheng, et al., \"New Android Trojan XBot Phishes Credit Cards and Bank Accounts, Encrypts Devices for Ransom\", blog, 18 Feb. 2016; [accessed 8/25/2016]"
+    },
+    {
+      "number": "97",
+      "citation": "R. K. Konoth, V. van der Veen, and Herbert Bos, \"How Anywhere Computing Just Killed Your Phone-Based Two-Factor Authentication\", Proceedings of the 20th Conference on Financial Cryptography and Data Security, 2016; [accessed 8/25/2016]"
+    },
+    {
+      "number": "98",
+      "citation": "Android Security 2015 Year In Review, Google, 2016; [accessed 8/25/2016]"
+    },
+    {
+      "number": "99",
+      "citation": "D. Goodin, \"Malware designed to take over cameras and record audio enters Google Play\", Ars Technica, 7 Mar. 2014; [accessed 8/25/2016]"
+    },
+    {
+      "number": "100",
+      "citation": "J. Oberheide, Android Hax, presented at Summercon, 10 June 2010; [accessed 8/25/2016]"
+    },
+    {
+      "number": "101",
+      "citation": "P. Ducklin, \"How to clean up the Duh iPhone worm\", Naked Security, Sophos, 24 Nov. 2009; [accessed 8/25/2016]"
+    },
+    {
+      "number": "102",
+      "citation": "C. Dehghanpoor, \"Brain Test re-emerges: 13 apps found in Google Play\", blog, 6 Jan. 2016; [accessed 8/25/2016]"
+    },
+    {
+      "number": "103",
+      "citation": "V. Chebyshev and R. Unuchek, \"Mobile Malware Evolution: 2013\", blog, 24 Feb. 2014; [accessed 8/25/2016]"
+    },
+    {
+      "number": "104",
+      "citation": "A. Coletta et al., \"DroydSeuss: A Mobile Banking Trojan Tracker - A Short Paper\", in Proceedings of Financial Cryptography and Data Security 2016, 2016; [accessed 8/25/2016]"
+    },
+    {
+      "number": "105",
+      "citation": "A.P. Felt and D. Wagner, Phishing on Mobile Devices, presented at Web 2.0 Security & Privacy 2011, 26 May 2011; [accessed 7/27/2022]"
+    },
+    {
+      "number": "106",
+      "citation": "R. Hassell, Exploiting Androids for Fun and Profit, presented at Hack In The Box Security Conference 2011, 12-13 Oct. 2011; - Riley Hassell - Exploiting Androids for Fun and Profit.pdf [accessed 8/25/2016]"
+    },
+    {
+      "number": "107",
+      "citation": "W. Zhou et al., \"The Latest Android Overlay Malware Spreading via SMS Phishing in Europe\", blog, 28 June 2016; [accessed 8/25/2016]"
+    },
+    {
+      "number": "108",
+      "citation": "J. Clover, \"Password-Stealing Instagram App 'InstaAgent' Reappears in App Store Under New Name\", MacRumors, 22 Mar. 2016; [accessed 8/25/2016]"
+    },
+    {
+      "number": "109",
+      "citation": "T. Fox-Brewster, \"Hackers Sneak Malware Into Apple App Store 'To Steal iCloud Passwords'\", Forbes, 18 Sept. 2015; [accessed 8/25/2016]"
+    },
+    {
+      "number": "110",
+      "citation": "Internet Security Threat Report vol. 21, Symantec, 2016; [accessed 8/1/2022]"
+    },
+    {
+      "number": "111",
+      "citation": "T. Wang et al., \"Jekyll on iOS: When Benign Apps Become Evil\", in Proceedings of the 22nd USENIX Security Symposium, 2013; [accessed 8/25/2016]"
+    },
+    {
+      "number": "112",
+      "citation": "D. Storm, \"Mobile RAT attack makes Android the ultimate spy tool\", Computerworld, 1 Mar. 2012; [accessed 8/25/2016]"
+    },
+    {
+      "number": "113",
+      "citation": "L. Fair, \"Device Squad: The story behind the FTC's first case against a mobile device maker\", blog, 22 Feb. 2013; [accessed 8/25/2016]"
+    },
+    {
+      "number": "114",
+      "citation": "Check Point Security Team, \"Certifi-gate: Hundreds of Millions of Android Devices Could Be Pwned\", blog, 6 Aug. 2015; [accessed 8/25/2016]"
+    },
+    {
+      "number": "115",
+      "citation": "\"Samsung Keyboard Security Risk Disclosed\", 16 June 2015; [accessed 8/25/2016]"
+    },
+    {
+      "number": "116",
+      "citation": "CBS App & Mobility Website, Wandera Threat Advisory No. 192, Wandera, 23 Mar. 2016; [accessed 8/24/2016]"
+    },
+    {
+      "number": "117",
+      "citation": "The Fork, Wandera Threat Advisory No. 154, Wandera, 14 Jan. 2016; [accessed 8/24/2016]"
+    },
+    {
+      "number": "118",
+      "citation": "Star Q8, Wandera Threat Advisory No. 152, Wandera, 10 Jan. 2016; [accessed 8/24/2016]"
+    },
+    {
+      "number": "119",
+      "citation": "Corriere Della Sera App, Wandera Threat Advisory No. 74, Wandera, 29 Aug. 2015; (accessed 24 Aug 2016)"
+    },
+    {
+      "number": "120",
+      "citation": "Z.Maldonado, Jailbreak Vulnerability & Mobile Security Updates, Polytechnic University of Puerto Rico, 2018; [accessed 7/27/22]"
+    },
+    {
+      "number": "121",
+      "citation": "Card Crypt, Wandera Threat Advisory No. 142, Wandera, 9 Dec. 2015; [accessed 8/24/2016]"
+    },
+    {
+      "number": "122",
+      "citation": "E. Schuman, \"Starbucks Caught Storing Mobile Passwords in Clear Text\", Computerworld, 15 Jan. 2014; [accessed 8/25/2016]"
+    },
+    {
+      "number": "124",
+      "citation": "A. Aviv et al., \"Smudge Attacks on Smartphone Touch Screens\", in Proceedings of the 4th USENIX Conference on Offensive technologies, 2010; [accessed 8/24/2016]."
+    },
+    {
+      "number": "125",
+      "citation": "P. Ducklin, \"Black Box\" Brouhaha Breaks Out Over Brute Forcing of iPhone Pin Lock\", Naked Security, Sophos, 17 Mar. 2015; [accessed 8/25/2016]"
+    },
+    {
+      "number": "126",
+      "citation": "T. Simonite, \"Black Hat: Google Glass Can Steal Your Passcodes\", MIT Technology Review, 7 Aug. 2014; [accessed 8/25/2016]"
+    },
+    {
+      "number": "127",
+      "citation": "L. Tung, \"iOS 9 LockScreen Bypass Exposes Photos and Contacts\", ZDNet, 24 Sept. 2015; [accessed 8/25/2016]"
+    },
+    {
+      "number": "128",
+      "citation": "S. Hill, \"Your Smartphone Isn't As Safe As You'd Think, Techradar, 29 Nov. 2013; [accessed 8/25/2016]"
+    },
+    {
+      "number": "129",
+      "citation": "D. Goodin, \"How hackers can access iPhone contacts and photos without a password\", Ars Technica, 25 Sept. 2015; [accessed 8/25/2016]"
+    },
+    {
+      "number": "130",
+      "citation": "D. Goodin, \"Serious OS X and iOS Flaws Let Hackers Steal Keychain, 1Password Contents\", Ars Technica, 17 June 2015; [accessed 8/25/2016]"
+    },
+    {
+      "number": "131",
+      "citation": "J. Lemonnier, \"Which is the most secure Android Smart Lock?\", 4 June 2016; [accessed 8/25/2016]"
+    },
+    {
+      "number": "132",
+      "citation": "J. Trader, \"Liveness Detection to Fight Biometric Spoofing\", blog, 22 July 2014; [accessed 8/25/2016]"
+    },
+    {
+      "number": "133",
+      "citation": "M. Rogers \"Why I hacked TouchID (again) and still think it's awesome\", blog, 23 Sept. 2016; [accessed 8/25/2016]"
+    },
+    {
+      "number": "134",
+      "citation": "D. Richardson, \"Using Spoofed Wi-Fi to Attack Mobile Devices\", blog, 21 Apr. 2016; [accessed 8/25/2016]"
+    },
+    {
+      "number": "135",
+      "citation": "SRLabs, \"iPhone 5S Touch ID susceptible to fingerprint spoofs\", YouTube video, 25 Sept. 2013; [accessed 8/25/2016]"
+    },
+    {
+      "number": "136",
+      "citation": "\"Man-in-the-Middle Attack\", 31 Aug. 2015; [accessed 8/25/2016]"
+    },
+    {
+      "number": "137",
+      "citation": "Mobile Top 10 2016, Mar. 2016; Mobile_Top_10_2016-Top_10 - M1 [accessed 8/25/2016]"
+    },
+    {
+      "number": "138",
+      "citation": "R. Graves, Phishing Defenses for Webmail Providers, white paper, SANS Institute, 2013; [accessed 8/258/2016]"
+    },
+    {
+      "number": "139",
+      "citation": "C. Boyd, \"'Your Account PayPal Has Been Limited' Phishing Scam\", blog, 8 May 2015; [accessed 8/25/2016]"
+    },
+    {
+      "number": "140",
+      "citation": "A. Wulf, \"Stealing Passwords is Easy in Native Mobile Apps Despite OAuth\", blog, 12 Jan. 2011; [accessed 8/25/2016]"
+    },
+    {
+      "number": "141",
+      "citation": "W. Denniss and J. Bradley, \"OAuth 2.0 for Native Apps\", IETF Internet Draft, work in progress, July 2016; [accessed 8/1/2022]"
+    },
+    {
+      "number": "142",
+      "citation": "J.F. Miller, \"Supply Chain Attack Framework and Attack Patterns\", tech. report, MITRE, Dec. 2013"
+    },
+    {
+      "number": "143",
+      "citation": "Z. Wang and A. Stavrou, \"Exploiting Smart-Phone USB Connectivity for Fun and Profit\", in Proceedings of 26th Annual Computer Security Applications Conference, 2010, pp. 357-365; [accessed 8/1/2022]"
+    },
+    {
+      "number": "144",
+      "citation": "A. Stavrou, Z. Wang, Exploiting Smart-Phone USB Connectivity For Fun And Profit, presented at Blackhat, 4 Aug. 2011; [accessed 8/25/2016]"
+    },
+    {
+      "number": "145",
+      "citation": "M. Brignall, \"Sim-Swap Fraud Claims Another Mobile Banking Victim\", The Guardian, 16 Apr. 2016; [accessed 8/25/2016]"
+    },
+    {
+      "number": "146",
+      "citation": "BYOD & Mobile Security, Information Security Community on LinkedIn, Apr. 2016; [accessed 8/25/2016]"
+    },
+    {
+      "number": "147",
+      "citation": "V. Blue, \"Researchers Show How to Hack an iPhone in 60 Seconds\", ZDNet, 31 July 2013; [accessed 8/25/2016]"
+    },
+    {
+      "number": "149",
+      "citation": "A. O'Donnell, \"How to Protect Yourself From Malicious QR Codes\", blog, [accessed 8/25/16]"
+    },
+    {
+      "number": "150",
+      "citation": "G. Gruman, \"Keep out hijackers: Secure your app store dev account,\" InfoWorld, 5 Dec. 2014"
+    },
+    {
+      "number": "151",
+      "citation": "D. Fisher, \"Researchers Find Methods for Bypassing Google's Bouncer Android Security,\" blog, 4 June 2012"
+    },
+    {
+      "number": "152",
+      "citation": "C. Welch, \"Major security hole allows Apple passwords to be reset with only email address, date of birth (update),\" The Verge, 22 Mar. 2013"
+    },
+    {
+      "number": "153",
+      "citation": "D. Harkness et al., \"Google Play Store seems blocked now from China. How can I update my Quora app?\", forum thread, 6 Dec. 2014, [accessed 8/25/16]"
+    },
+    {
+      "number": "154",
+      "citation": "J. Cheng, \"'Find and Call' app becomes first trojan to appear on iOS App Store,\" Ars Technica, 5 July 2012"
+    },
+    {
+      "number": "155",
+      "citation": "J. Miller and C. Oberheide, Dissecting the Android Bouncer, Summercon, June 2012. [accessed 8/25/16]"
+    },
+    {
+      "number": "156",
+      "citation": "N.J. Percoco and S. Schulte, Adventures in BouncerLand, presented at BlackHat, 25 July 2012. [accessed 7/27/22]"
+    },
+    {
+      "number": "158",
+      "citation": "Setup an FDroid App Repo, wiki entry, 3 May 2016, [accessed 8/25/16]"
+    },
+    {
+      "number": "159",
+      "citation": "Protect your developer account, Google, 2016, [accessed 8/25/16]"
+    },
+    {
+      "number": "160",
+      "citation": "Security and your Apple ID, Apple, 2016, [accessed 8/25/16]"
+    },
+    {
+      "number": "161",
+      "citation": "Maintaining Your Signing Identities and Certificates, Apple, 5 July 2016, [accessed 8/25/16]"
+    },
+    {
+      "number": "162",
+      "citation": "Secure Your Private Key, in User Guide, [accessed 8/25/16]"
+    },
+    {
+      "number": "164",
+      "citation": "D. Goodin, \"New Attack Steals Secret Crypto Keys from Android and iOS Phones\", Ars Technica, 3 Mar. 2016; [accessed 8/25/2016]"
+    },
+    {
+      "number": "165",
+      "citation": "3G Security; Security Threats and Requirements (Release 4), 3GPP TS 21.133 V4.0.0, 3rd Generation Partnership Project, 2003; [Accessed 8/23/2016]"
+    },
+    {
+      "number": "166",
+      "citation": "J. Cichonski, J.M. Franklin, and M. Bartock, NIST Special Publication 800-187: Guide to LTE Security, National Institute of Standards and Technology, 2017; [Accessed 3/29/2022]"
+    },
+    {
+      "number": "167",
+      "citation": "R.P. Jover, LTE Security and Protocol Exploits, presented at ShmooCon, 3 Jan. 2016; [accessed 8/23/2016]"
+    },
+    {
+      "number": "168",
+      "citation": "J. Vijayan, \"Researchers Exploit Cellular Tech Flaws to Intercept Phone Calls\", ComputerWorld, 1 Aug. 2013; [accessed 8/23/2016]"
+    },
+    {
+      "number": "169",
+      "citation": "J. Kakar et al. \"Analysis and Mitigation of Interference to the LTE Physical Control Format Indicator Channel\", in Proceedings of 2014 IEEE Military Communications Conference, 2014, pp. 228-234 [accessed 8/1/2022]"
+    },
+    {
+      "number": "170",
+      "citation": "C.-Y. Li et al. \"Insecurity of Voice Solution VoLTE in LTE Mobile Networks\", In Proceedings of the 22nd ACM SIGSAC Conference on Computer and Communications Security, 2015, pp. 316-327; [accessed 8/23/2016]"
+    },
+    {
+      "number": "171",
+      "citation": "Safe Use of Mobile Devices and the Internet, CESG, 2016; [accessed 8/23/2016]"
+    },
+    {
+      "number": "172",
+      "citation": "P. Langlois, SCTPscan - Finding Entry Points to SS7 Networks & Telecommunication Backbones, presented at Blackhat EU, 29 Mar. 2007; [accessed 8/23/2016]"
+    },
+    {
+      "number": "173",
+      "citation": "K. Nohl, GSM Sniffing, 27th Chaos Communication Congress, Dec. 2010; [accessed 8/23/2016]"
+    },
+    {
+      "number": "174",
+      "citation": "P. Langlois, Toward the HLR: Attacking the SS7 & SIGTRAN Applications, presented at H2HC, Dec. 2009; [accessed 8/23/2016]"
+    },
+    {
+      "number": "175",
+      "citation": "K. Nohl, Attacking Phone Privacy, presented at Blackhat, 29 July 2010; [accessed 8/23/2016]"
+    },
+    {
+      "number": "176",
+      "citation": "U. Meyer and S. Wetzel, \"A Man-in-the-Middle Attack on UMTS\", Proceedings of the 3rd ACM workshop on Wireless security, 2004, pp. 90-97; [accessed 8/23/2016]"
+    },
+    {
+      "number": "177",
+      "citation": "H. Schmidt and B. Butterly, Attacking BaseStations - an Odyssey through a Telco's Network, presented at DEFCON 24, 7 Aug. 2016; CON 24/DEF CON 24 presentations/DEFCON-24-Hendrik-Schmidt-Brian-Butter-Attacking-BaseStations.pdf [accessed 8/23/2016]"
+    },
+    {
+      "number": "178",
+      "citation": "C. Feest, Protecting Mobile Networks from SS7 Attacks, white paper, Telesoft Technologies Inc., 2015; [accessed 8/23/2016]"
+    },
+    {
+      "number": "179",
+      "citation": "H. Hu and N. Wei, \"A Study of GPS Jamming and Anti-Jamming\", in Proceedings of Power Electronics and Intelligent Transportation System (PEITS), 2009 2nd International Conference on, 2009, pp. 388-391; [accessed 8/1/2022]"
+    },
+    {
+      "number": "180",
+      "citation": "D. DePerry and T. Ritter, I Can Hear You Now: Traffic Interception and Remote Mobile Phone Cloning with a Compromised CDMA Femtocell, presented at DEFCON 21, 2 Aug. 2013; [accessed 8/29/2016]"
+    },
+    {
+      "number": "181",
+      "citation": "G.-H. Tu et al., \"How Voice Call Technology Poses Security Threats in 4G LTE Networks\", in Proceedings of 2015 IEEE Conference on Communications and Network Security (CNS), 2015; [accessed 8/1/2022]"
+    },
+    {
+      "number": "182",
+      "citation": "Z. Lackey, Attacking SMS, presented at Blackhat, 30 July 2009; [accessed 8/29/2016]"
+    },
+    {
+      "number": "183",
+      "citation": "D. Goodin, \"Beware of the Text Massage That Crashes iPhones\", Ars Technica, 27 May 2015; [accessed 8/29/2016]"
+    },
+    {
+      "number": "184",
+      "citation": "P. Traynor et al., \"Mitigating Attacks on Open Functionality in SMS-Capable Cellular Networks\", in IEEE/ACM Transaction on Networking 17.1, 2009; [accessed 8/29/2016]"
+    },
+    {
+      "number": "185",
+      "citation": "N.J. Croft and M.S. Olivier, \"A Silent SMS Denial of Servie (DoS) Attack\", in Information and Computer Security Architectures (ICSA) Research Group South Africa, 2007; [accessed 8/29/2016]"
+    },
+    {
+      "number": "186",
+      "citation": "Z. Avraham, J. Drake, and N. Bassen, \"Zimperium zLabs is Raising the Volume: New Vulnerability Processing MP3/MP4 Media\", blog, 1 Oct. 2015; [accessed 8/29/2016]"
+    },
+    {
+      "number": "187",
+      "citation": "M. Smith, \"'Dirty USSD' Code Could Automatically Wipe Your Samsung TouchWize Device (Updated)\", Engadget, 25 Oct. 2012; [accessed 8/29/2016]"
+    },
+    {
+      "number": "188",
+      "citation": "\"Remote USSD Code Execution on Android Devices\", 29 Oct. 2012, [accessed 8/29/2016]"
+    },
+    {
+      "number": "189",
+      "citation": "K. Nohn, Mobile Self-Defense, presented at 31st Chaos Communication Congress, 27 Dec. 2014; [accessed 8/29/2016]"
+    },
+    {
+      "number": "190",
+      "citation": "\"New VMSA-2014-0014 - AirWatch by VMWare Product Update Addresses Information Disclosure Vulnerabilities\", 10 Dec. 2014; [accessed 8/29/2016]"
+    },
+    {
+      "number": "191",
+      "citation": "G. Lorenz et al., \"Securing SS7 Telecommunications Networks\", in Workshop on Information Assurance and Security vol. 2, 2001; [accessed 8/1/2022]"
+    },
+    {
+      "number": "192",
+      "citation": "C. Xiao, \"BackStab: Mobile Backup Data Under Attack from Malware\", paloalto, 7 Dec. 2015; [accessed 8/29/2016]"
+    },
+    {
+      "number": "193",
+      "citation": "BackStab: Mobile Backup Data Under Attack From Malware, 7 Dec. 2015; [accessed 8/29/2016]"
+    },
+    {
+      "number": "194",
+      "citation": "Elcomsoft Phone Breaker; [accessed 8/29/2016]"
+    },
+    {
+      "number": "195",
+      "citation": "Q4 Mobile Security and Risk Review, white paper, MobileIron; [accessed 8/25/2016]"
+    },
+    {
+      "number": "196",
+      "citation": "Security Guidance for Critical Areas of Mobile Computing, white paper, Cloud Security Alliance; [accessed 8/29/2016]"
+    },
+    {
+      "number": "197",
+      "citation": "M. Honan, \"How Apple Aan Amazon Security Flaws Led To My Epic Hacking\", Wired, 6 Aug. 2012; [accessed 8/24/2016]"
+    },
+    {
+      "number": "198",
+      "citation": "B. Thompson, \"UAE Blackberry update was spyware\", 21 Jul. 2009, [accessed 8/29/2016]"
+    },
+    {
+      "number": "199",
+      "citation": "\"The State of the Mobile Ecosystem\", 5 Aug. 2015, [accessed 7/27/2022]"
+    },
+    {
+      "number": "200",
+      "citation": "J. Oberheide, \"How I Almost Won Pwn2Own via XSS\", 07 Mar. 2011; [accessed 8/25/2016]"
+    },
+    {
+      "number": "201",
+      "citation": "R. Konoth, V. van der Veen et al., \"How Anywhere Computing Just Killed Your Phone-Based Two-Factor Authentication\", in Proceedings of the 20th Conference on Financial Cryptography and Data Security, 2016; [accessed 8/1/2022]"
+    },
+    {
+      "number": "202",
+      "citation": "J. Forristal, Android: One Root to Own Them All, presented at Blackhat, 2013; [accessed 7/27/2022]"
+    },
+    {
+      "number": "203",
+      "citation": "J. Timmer, \"UAE cellular carrier rolls out spyware as a 3G 'update'\", Ars Technica, 23 Jul 2009; [accessed 8/23/2016]"
+    },
+    {
+      "number": "204",
+      "citation": "Government Mobile and Wireless Security Baseline, CIO Council, 23 May 2013; [accessed 8/1/2022]"
+    },
+    {
+      "number": "205",
+      "citation": "Y. Amit, \"Malicious Profiles - The Sleeping Giant of iOS Security\", Skycure Blog, 12 Mar. 2013; [accessed 8/23/2016]"
+    },
+    {
+      "number": "206",
+      "citation": "\"Android Security Bulletin June 2016\", 8 Dec. 2016; [accessed 8/29/2016]"
+    },
+    {
+      "number": "207",
+      "citation": "R. Chirgwin, \"This is what a root debug backdoor in a Linux kernel looks like,\" The Register, 9 May 2016"
+    },
+    {
+      "number": "208",
+      "citation": "S. Gallagher, \"Chinese ARM vendor left developer backdoor in kernel for Android, other devices,\" Ars Technica, 11 May 2016"
+    },
+    {
+      "number": "209",
+      "citation": "laginimaineb, \"Extracting Qualcomm's KeyMaster Keys - Breaking Android Full Disk Encryption,\" blog, 30 Jun. 2016"
+    },
+    {
+      "number": "210",
+      "citation": "ARM Security Technology Building a Secure System using TrustZone Technology; [accessed 8/23/16]"
+    },
+    {
+      "number": "211",
+      "citation": "K. Nohl, Rooting SIM cards, presented at BlackHat, 2013. [accessed 7/27/22]"
+    },
+    {
+      "number": "212",
+      "citation": "H. Ko and R. Caytiles, \"A Review of Smartcard Security Issues,\" Journal of Security Engineering, 8, no. 3 (2011): 6. [accessed 08/13/25]"
+    },
+    {
+      "number": "213",
+      "citation": "zLabs, \"Zimperium Applauds Google's Rapid Response to Unpatched Kernel Exploit,\" Zimperium, 25 Mar. 2016"
+    },
+    {
+      "number": "214",
+      "citation": "W. Xu and Y. Fu, Own your Android! Yet Another Universal Root, presented at BlackHat, 2015. [accessed 8/23/16]"
+    },
+    {
+      "number": "215",
+      "citation": "TALOS Vulnerability Report; [accessed 8/23/16]"
+    },
+    {
+      "number": "216",
+      "citation": "windknown, \"iOS 8.4.1 Kernel Vulnerabilities in AppleHDQGasGaugeControl,\" Pangu, 08 Sept. 2015"
+    },
+    {
+      "number": "217",
+      "citation": "B. Lau et. al. , Injecting Malware into iOS Devices via Maliscious Chargers, presented at BlackHat, 2013. [accessed 8/23/16]"
+    },
+    {
+      "number": "218",
+      "citation": "Threat Advisory Semi Jailbreak; [accessed 8/23/16]"
+    },
+    {
+      "number": "219",
+      "citation": "A. Chaykin, \"Spoofing and intercepting SIM commands through STK framework,\" blog, 26 Aug. 2015"
+    },
+    {
+      "number": "220",
+      "citation": "\"Security Enhancements in Android 4.3\"; [accessed 8/29/2016]"
+    },
+    {
+      "number": "221",
+      "citation": "\"Security Enhancements in Android 6.0\"; [accessed 8/29/2016]"
+    },
+    {
+      "number": "222",
+      "citation": "Trusty TEE; [accessed 8/29/2016]"
+    },
+    {
+      "number": "223",
+      "citation": "B. Krebs, \"Beware of Juice-Jacking\", 11 Aug. 2011; [accessed 8/24/2016]"
+    },
+    {
+      "number": "224",
+      "citation": "P. Paganini, \"Hacking Samsung Galaxy via Modem interface exposed via USB\", 13 Apr. 2016; [accessed 8/24/2016]"
+    },
+    {
+      "number": "225",
+      "citation": "\"Phone Theft in America: What really happens when your phone gets grabbed\", blog, 7 May 2014; [accessed 8/25/2016]"
+    },
+    {
+      "number": "226",
+      "citation": "C. Deitrick, Smartphone thefts drop as kill switch usage grows, Consumer Reports, 11 June 2015; [accessed 8/30/2016]"
+    },
+    {
+      "number": "227",
+      "citation": "Security Tips, [accessed on 8/24/2016]"
+    },
+    {
+      "number": "228",
+      "citation": "GenericKeychain, [accessed 8/25/16]"
+    },
+    {
+      "number": "229",
+      "citation": "D. Genkin et al., ECDSA Key Extraction from Mobile Devices Via Nonintrusive Physical Side Channels, tech. report 2016/230, Cryptology ePrint Archive, 2016; [accessed 8/31/2016]"
+    },
+    {
+      "number": "230",
+      "citation": "FAQ on Lost/Stolen Devices, in Your Wireless Life, July 2016; [accessed 8/31/2016]"
+    },
+    {
+      "number": "231",
+      "citation": "\"Eight Ways to Keep Your Smartphone Safe\", in BullGuard Security Centre; [accessed 8/31/2016]"
+    },
+    {
+      "number": "232",
+      "citation": "G. Sims, \"New Malware Tries to Infect Android Devices Via USB Cable\", 27 Jan. 2014; [accessed 8/31/2016]"
+    },
+    {
+      "number": "233",
+      "citation": "P. Warren, \"Who's Got Your Old Phone's Data?\", The Guardian, 23 Sept. 2008; [accessed 8/31/2016]"
+    },
+    {
+      "number": "234",
+      "citation": "The Current State of Android Security, infographic, Duo Labs, Jan 2016; State of Android Security 72.png [accessed 8/31/2016]"
+    },
+    {
+      "number": "235",
+      "citation": "L. Jordaan and B. von Solms, \"A Biometrics-Based Solution to Combat SIM Swap Fraud\", in Open Research Problems in Network Security, pp. 70-87, 2011; [accessed 8/1/2022]"
+    },
+    {
+      "number": "236",
+      "citation": "Juniper Networks Third Annual Mobile Threats Report, white paper, Juniper Networks; [accessed 8/31/16]"
+    },
+    {
+      "number": "237",
+      "citation": "M. Rogers, \"Dendroid malware can take over your camera, record audio, and sneak into Google Play\", blog, 6 Mar. 2014; [accessed 8/31/16]"
+    },
+    {
+      "number": "238",
+      "citation": "X. Zhang and W. Du, \"Attacks on Android Clipboard\", Detection of Intrusions and Malware and Vulnerability Assessment: 11th International Conference, 2014; [accessed 8/31/16]"
+    },
+    {
+      "number": "239",
+      "citation": "C. Xiao, \"Update: XcodeGhost Attacker Can Phish Passwords and Open URLs Through Infected Apps\", blog, 18 Sep. 2015; [accessed 8/31/16]"
+    },
+    {
+      "number": "240",
+      "citation": "S. Poeplau et al., \"Execute This! Analyzing Unsafe and Malicious Dynamic Code Loading in Android Applications\", in Proceedings of the 2014 Network and Distributed System Security Symposium, 2014; [accessed 8/31/16]"
+    },
+    {
+      "number": "241",
+      "citation": "J. Xie et al., \"Hot or Not? The Benefits and Risks of iOS Remote Hot Patching\", blog, 27 Jan. 2016; [accessed 8/31/16]"
+    },
+    {
+      "number": "242",
+      "citation": "M. Thompson, \"Method Swizzling\", blog, 17 Feb. 2014; [accessed 8/31/16]"
+    },
+    {
+      "number": "243",
+      "citation": "S. Skorobogatov, \"The bumpy road towards iPhone 5c NAND mirroring,\" University of Cambridge Computer Laboratory, Cambridge, MA, 2016; [accessed 8/1/2022]"
+    },
+    {
+      "number": "250",
+      "citation": "Secure Element Deployment & Host Card Emulation v1.0, white paper, SIMalliance, 2014; [accessed 10/24/2016]"
+    },
+    {
+      "number": "251",
+      "citation": "Host Card Emulation (HCE) 101, white paper MNFCC-14002, Smart Card Alliance Mobile & NFC Council, 2014; [accessed 10/24/2016]"
+    },
+    {
+      "number": "252",
+      "citation": "HCE Payment - How it works and best practices for banks, white paper, Mozido, 2016; [accessed 8/1/2022]"
+    },
+    {
+      "number": "244",
+      "citation": "\"Keychain Services Programming Guide\", Apple, 2016; [accessed 10/14/2016]"
+    },
+    {
+      "number": "245",
+      "citation": "\"Android Keystore System\", [accessed 10/14/2016]"
+    },
+    {
+      "number": "246",
+      "citation": "E. Barker, Recommendation for Key Management: Part 1: General, NIST SP 800-574 pt. 1 rev. 4, National Institute of Standards and Technology, 2016; [accessed 10/17/2016]"
+    },
+    {
+      "number": "247",
+      "citation": "D. Pauli, \"Every LTE call, text, can be intercepted, blacked out, hacker finds\", The Register, 23 Oct 2016; [accessed 10/26/2016] [^S-Konstantaras-1]: S. Konstantaras and C. Dillon, _Exploiting Vulnerabilities of Wi-Fi SD cards_, project report, Universiteit van Amsterdam, 1 June 2014; [accessed 10/24/2016] [^Bunnie-1]: bunnie:studios, \"On Hacking MicroSD Cards\", blog, Dec. 2013; [accessed 10/24/2016] [^M-Zhang-1]: M. Zhang, \"Android ransomware variant uses clickjacking to become device administrator\", Symantec Official Blog, 27 Jan. 2016, [accessed 11/29/2016] [^Y-Amit1]: Y. Amit, \"\\\"Accessibility Clickjacking\\\" - The Next Evolution in Android Malware that Impacts More Than 500 Million Devices\", Skycure Mobile Security Blog, 3 Mar. 2016, [accessed 11/29/2016] [^Symantec-1]: \"Android.Lockdown.E\", Symantec, 6 Aug. 2016, [accessed 11/29/2016]"
+    },
+    {
+      "number": "251",
+      "citation": "M. Vanhoef et al., \"Why MAC Address Randomization is not Enough: An Analysis of Wi-Fi Netowrk Discovery Mechanisms.\", in Proceedings of the 11th ACM on Asia Conference on Computer and Communications Security, 2016, pp. 413-424; [accessed 8/1/2022]"
+    },
+    {
+      "number": "248",
+      "citation": "M. Humphries, \"Touchscreen keylogger created using accelerometer movement during typing\", PCMag, 9 Dec. 2011; [accessed 11/07/2016]"
+    },
+    {
+      "number": "249",
+      "citation": "E. Miluzzo et al., \"Tapprints: your finger taps have fingerprints\", in _Proceedings of the 10th International Conference on Mobile Systems, Applications, and Services_, 2012, pp. 323-336"
+    },
+    {
+      "number": "250",
+      "citation": "C. Liang and H. Chen, \"TouchLogger: Inferring Keystrokes on Touch Screen from Smartphone Motion\", presented at _6th USENIX Workshop on Hot Topics in Security_, 9 Aug. 2011; [accessed 11/07/2016] [^J-Padgette-1]: J. Padgette et. al, Guide to Bluetooth Security, Draft SP 800-121 rev. 2, National Institute of Standards and Technology, 2016; [accessed 12/07/2016] [^O-Whitehouse-1]: O. Whitehouse, _War Nibbling: Bluetooth Insecurity_, white paper, 2003; [accessed 12/07/2016] [^O-Afonin-1]: O. Afononin, _TouchLogger: Inferring Keystrokes on Touch Screen from Smartphone Motion_, Elcomsoft Blog, 23 Sept 2016; [accessed 12/9/2016] [^D-Goodin-1]: D. Goodin, \"Using Rowhammer bitflips to root Android phones is now a thing\", _Ars Technica_, 23 Oct. 2016; [accessed 12/15/2016] [^Apple-1]: \"About the security content of iOS 10.3\", Apple, [accessed 4/10/2017] [^AndroidDevBlog-1]: \"An investigation of Chrysaor Malware on Android\", blog, 3 Apr. 2017; [accessed 4/5/2017] [^TrendMicro-1]: \"androidos_kagecoin.hbt\" in _Threat Encyclopedia_, TrendMicro, 2014; [accessed 01/05/2017] [^V-Zhang-1]: V. Zhang, \"Mobile Malware Mines Dogecoins and Litecoins for Bitcoin Payout\", TrendLabs Security Intelligence Blog, 25 Mar. 2104; [accessed 01/05/2017] [^T-Katsuki-1]: T. Katsuki, \"Android.Tascudap\", Symantec; [accessed 01/05/2017] [^AirWatch-1]: \"VMSA-2017-0001\", AirWatch Security Advisories, 30 Jan. 2017; [accessed 04/21/2017] [^Ha-1]: A. Ha, \"SilverPush Says It's Using Audio Beacons For An Unusual Approach to Cross-Device Ad Targeting\", TechCrunch, 24 July 2014; [accessed 05/05/2017] [^Arp-1]: D. Arp, et al., \"Privacy Threats through Ultrasonic Side Channels on Mobile Devices\", [white paper], 2017; [accessed 05/05/2017] [^Artenstein-1]: N. Artenstein, \"Broadpwn: Remotely Compromising Android and IOS Via a Bug in the Broadcom Wi-Fi Chipset\", [white paper], 2017; [accessed 08/08/2017] [^Rambus-1]: \"Evolving differential power analysis targets SIM cards,\" Rambus, 23 Sept. 2015; [accessed 07/18/2017] [^D-Goodin-2]: D. Goodin, \"Currency-mining Android malware is so aggressive it can physically harm phones\", _Ars Technica_, 19 Dec. 2017; [accessed 02/02/2018] [^A-Chen-L-Goode-1]: A. Chen and L. Goode \"The science behind exploding phone batteries\", _The Verge_, 13 Oct. 2016; [accessed 02/02/2018] [^J-Horn-1]: J. Horn, \"Reading privileged memory with a side-channel\", Project Zero blog, Google, Jan. 3, 2018; [accessed 1/10/2018] [^P-Kocher-et-al-1]: P. Kocher et al., _Spectre Attacks: Exploiting Speculative Execution_, white paper, 2017; [accessed 02/02/2018] [^M-Lipp-et-al-1]: M. Lipp et al., _Meltdown_, white paper, 2017; [accessed 02/02/2018] [^P-Frigo-1]: P. Frigo et al., _Grand Pwning Unit: Accelerating Microarchitectural Attacks with the GPU_, white paper, 2018"
+    },
+    {
+      "number": "300",
+      "citation": "McAfee, _How Does Jailbreaking Or Rooting Affect My Mobile Device Security?_, blog, 13 Jun. 2012; [accessed 12/02/2019]"
+    },
+    {
+      "number": "301",
+      "citation": "Trend Micro, _Understanding Code Signing Abuse in Malware Campaigns_, blog, 5 Apr. 2018; [accessed 12/02/2019]"
+    },
+    {
+      "number": "302",
+      "citation": "MITRE, _Install Insecure or Malicious Configuration_, blog; [accessed 12/02/2019]"
+    },
+    {
+      "number": "303",
+      "citation": "SearchSecurity, _backdoor (computing)_, blog, Aug. 2017; [accessed 12/02/2019]"
+    },
+    {
+      "number": "304",
+      "citation": "B. Brenner, _Fur flies over Android bootloader flaws: here’s what you need to know_, Naked Security, blog, 6 Sep. 2017; [accessed 12/02/2019]"
+    },
+    {
+      "number": "305",
+      "citation": "C. Puodzius, _UEFI malware: How to exploit a false sense of security_, WeLiveSecurity, blog, 19 Oct. 2017; [accessed 12/02/2019]"
+    },
+    {
+      "number": "306",
+      "citation": "B. Donohue, _Weak Encryption Enables SIM Card Root Attack_, threat post, blog, 1 Aug. 2013; [accessed 12/03/2019]"
+    },
+    {
+      "number": "307",
+      "citation": "Security Research Labs, _New SIM attacks de-mystified, protection tools now available_, blog; [accessed 12/03/2019]"
+    },
+    {
+      "number": "308",
+      "citation": "Wikipedia, _Side-channel attack_; [accessed 12/09/2019]"
+    },
+    {
+      "number": "309",
+      "citation": "Secure Element Deployment & Host Card Emulation v1.0, white paper, SIMalliance, 2014; [accessed 10/24/2016]"
+    },
+    {
+      "number": "310",
+      "citation": "Host Card Emulation (HCE) 101, white paper MNFCC-14002, Smart Card Alliance Mobile & NFC Council, 2014; [accessed 10/24/2016]"
+    }
+  ]
+}

@@ -13,7 +13,7 @@ const profile = (catalogId, label, paths, options = {}) => Object.freeze({
 export const CATALOG_STRUCTURE_PROFILES = Object.freeze({
   "nist-csf-1.1": profile("nist-csf-1.1", "NIST CSF 1.1", [["catalog", "function", "category", "requirement"]]),
   "nist-critical-software": profile("nist-critical-software", "NIST Critical Software Security Measures", [["catalog", "group", "requirement"]]),
-  "cmmc-2": profile("cmmc-2", "CMMC 2.0", [["catalog", "program"]]),
+  "cmmc-2": profile("cmmc-2", "CMMC 2.0", [["catalog", "program"], ["catalog", "program", "requirement"]]),
   "csf-2": profile("csf-2", "NIST CSF 2.0", [["catalog", "function", "category", "requirement"]]),
   "cui-policy": profile("cui-policy", "CUI Program", [
     ["catalog", "policy"],
@@ -23,6 +23,7 @@ export const CATALOG_STRUCTURE_PROFILES = Object.freeze({
   "disa-srg": profile("disa-srg", "DISA SRG", [["catalog", "benchmark", "srg_requirement"]]),
   "disa-stig": profile("disa-stig", "DISA STIG", [["catalog", "benchmark", "stig_rule"]]),
   "dod-rai": profile("dod-rai", "DoD AI Assurance", [["catalog", "group", "requirement"]]),
+  'cisa-cpg': profile('cisa-cpg', 'CISA CPG 2.0', [['catalog', 'requirement']]),
   "dod-zt": profile("dod-zt", "DoD Zero Trust", [
     ["catalog", "zt_pillar", "zt_capability", "zt_activity"],
     ["catalog", "zt_tenet"],
@@ -70,7 +71,7 @@ export const CATALOG_STRUCTURE_PROFILES = Object.freeze({
   "nist-800-171": profile("nist-800-171", "NIST SP 800-171 Rev. 3", [["catalog", "family", "requirement"]]),
   "nist-800-171-rev2": profile("nist-800-171-rev2", "NIST SP 800-171 Rev. 2", [["catalog", "family", "requirement"]]),
   "nist-800-172": profile("nist-800-172", "NIST SP 800-172", [["catalog", "family", "requirement"]]),
-  "nist-800-37": profile("nist-800-37", "NIST SP 800-37", [["catalog", "rmf_step"]]),
+  "nist-800-37": profile("nist-800-37", "NIST SP 800-37", [["catalog", "rmf_step"], ["catalog", "rmf_task"]]),
   "nist-800-53": profile("nist-800-53", "NIST SP 800-53 Rev. 5", [
     ["catalog", "family", "control"],
     ["catalog", "family", "control", "control_enhancement"],

@@ -118,7 +118,7 @@ export function PublicationOverview(props: {
             {source.name}{source.version ? ` (${source.version})` : ""}{openInNewTab(source.name)}
           </ButtonLink>)}
           <AppLink className="catalog-source-details" onNavigate={onNavigate} patch={{ source: trust.sourceId } as Partial<ViewState>} view="sources">
-            Source details
+            {composite ? "SP 800-207 source details" : "Source details"}
           </AppLink>
           <Dialog.Trigger className="publication-info" aria-label="Details for this publication">Details</Dialog.Trigger>
         </div>
@@ -136,7 +136,7 @@ export function PublicationOverview(props: {
         ) : null}
 
       <section aria-labelledby="catalog-about-title" className="catalog-about" data-publication-about={catalog.id}>
-        <h2 className="visually-hidden" id="catalog-about-title">About {trust.practitionerName}</h2>
+        <h2 className="visually-hidden" id="catalog-about-title">About {heading}</h2>
 
         {props.scopeName && trust.showsOfficialTitle ? <p className="catalog-official-title">{trust.officialTitle}</p> : null}
         {props.scopeName ? publicationFacts : null}

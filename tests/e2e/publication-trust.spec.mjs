@@ -82,7 +82,7 @@ for (const catalogId of REPRESENTATIVE) {
     // Status is written out; colour is never the only signal.
     await expect(facts.locator("[data-lifecycle]")).toHaveText(/^(Active|Historical|Draft|Superseded|Not recorded)$/);
 
-    const sourceDetails = hero.locator(".catalog-source-actions").getByRole("link", { name: "Source details", exact: true });
+    const sourceDetails = hero.locator(".catalog-source-actions").getByRole("link", { name: composite ? "SP 800-207 source details" : "Source details", exact: true });
     await expect(sourceDetails).toBeVisible();
     await expect(sourceDetails).toHaveJSProperty("tagName", "A");
     await expect(sourceDetails).toHaveAttribute("href", new RegExp(`^#/sources\\?source=${sourceId}(?:&|$)`));
@@ -90,6 +90,8 @@ for (const catalogId of REPRESENTATIVE) {
     await expect(background).toHaveCount(0);
     await expect(page.locator(".catalog-records").getByRole("searchbox")).toBeVisible();
     if (composite) {
+      await expect(page.getByRole('searchbox', { name: 'Search NIST zero trust architecture and implementations sections', exact: true })).toBeVisible();
+      await expect(page.getByRole('region', { name: 'Filter NIST zero trust architecture and implementations Principles, components, and builds', exact: true })).toBeVisible();
       await expect(hero).toContainText("SP 800-207 architecture, SP 800-207A cloud-native access control, and SP 1800-35 implementation examples.");
       for (const id of ["nist-sp-800-207", "nist-sp-800-207a", "nist-sp-1800-35"]) {
         const constituent = sourceById.get(id);
@@ -102,6 +104,7 @@ for (const catalogId of REPRESENTATIVE) {
     const recordsBox = await page.locator(".catalog-records").boundingBox();
     expect(heroBox.y).toBeLessThan(recordsBox.y);
     await hero.getByRole("button", { name: "Details for this publication" }).click();
+    if (composite) await expect(background.getByRole('region', { name: 'About NIST zero trust architecture and implementations', exact: true })).toBeVisible();
     await expect(background.locator(".catalog-publisher")).toContainText(/^Published by .+/);
     await expect(background).toContainText("What Control Atlas indexes");
     await expect(background).toContainText("Edition and freshness");

@@ -670,6 +670,13 @@ test("PublicationOverview keeps the exact source destination visible before open
   assert.equal(composite.querySelector('header')!.getAttribute('data-publication-composite'), 'true');
   assert.equal(composite.querySelectorAll('.catalog-source-link').length, 3);
   assert.ok(composite.querySelector('.catalog-synopsis'));
+  const collectionDetails = composite.querySelector('.catalog-source-details')!;
+  assert.equal(collectionDetails.textContent.trim(), 'SP 800-207 source details');
+  assert.equal(new URLSearchParams(collectionDetails.getAttribute('href')!.split('?')[1]).get('source'), 'nist-sp-800-207');
+  const collectionPage = render(React.createElement(CatalogDetailPage, { bundle,
+    state: normalizeViewState('catalog-detail', { catalog: 'nist-zt' }) as any, onNavigate: navigate, onOpenNode: navigate }));
+  assert.ok(collectionPage.querySelector('[aria-label="Filter NIST zero trust architecture and implementations Principles, components, and builds"]'));
+  assert.ok(collectionPage.querySelector('input[aria-label^="Search NIST zero trust architecture and implementations"]'));
 });
 
 test("CheckboxFacet preserves a selected native checkbox and its accessible text", () => {

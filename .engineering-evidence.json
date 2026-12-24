@@ -568,7 +568,7 @@
 },
 {
 "path": ".github/external-methods.json",
-"content_sha256": "9f88620b4cb40b989a923aa606105f3e299fdc96a2142189fc52e6404ce89863",
+"content_sha256": "d2e339e5a2d45d3a1eed2e39b1837a3c5f2fe7e4575df18cdac43dcd1873a6cd",
 "cases": [
 "tests/test_sprint_entrypoints.py::test_integration_methods_bind_the_actual_artifact_and_native_route_checks"
 ]
@@ -1663,13 +1663,6 @@
 ]
 },
 {
-"path": "src/ui/pages/CatalogDetailPage.tsx",
-"content_sha256": "d9b2438550bba59384b26740ae5932302270c156d9fd8400f4015763107a2903",
-"cases": [
-"tests/graph/destinationRendering.test.ts::native publication rows render evidenced concise requirements and bounded assessment previews"
-]
-},
-{
 "path": "src/ui/pages/CommonsDetailPage.tsx",
 "content_sha256": "bf5837324b8b2fdf1f5c398c173728620e052bf322689c1713a7561bea8a89e0",
 "cases": [
@@ -1686,17 +1679,25 @@
 ]
 },
 {
+"path": "styles/publication-trust.css",
+"content_sha256": "96018b58221abfeaee223f6c867b09de6493908acce05c745a4ff7e689d90440",
+"cases": [
+"tests/test_sprint_entrypoints.py::test_composite_publication_layout_stays_scoped_to_its_header"
+]
+},
+{
 "path": "src/ui/components/PublicationOverview.tsx",
-"content_sha256": "ac31a91fc0e780190ad53a39cf89f77faee24f429e805c7f66a06b2166afe50a",
+"content_sha256": "f2034a14a4a880864321e42336005d1fd08dccf32e0c0bb0798c7389a5095751",
 "cases": [
 "tests/graph/destinationRendering.test.ts::PublicationOverview keeps the exact source destination visible before opening publication details"
 ]
 },
 {
-"path": "styles/publication-trust.css",
-"content_sha256": "96018b58221abfeaee223f6c867b09de6493908acce05c745a4ff7e689d90440",
+"path": "src/ui/pages/CatalogDetailPage.tsx",
+"content_sha256": "43810191486feea09f6ed6a3d91d257acf2c239dc34eb89941b5209acc367482",
 "cases": [
-"tests/test_sprint_entrypoints.py::test_composite_publication_layout_stays_scoped_to_its_header"
+"tests/graph/destinationRendering.test.ts::native publication rows render evidenced concise requirements and bounded assessment previews",
+"tests/graph/destinationRendering.test.ts::PublicationOverview keeps the exact source destination visible before opening publication details"
 ]
 }
 ],
@@ -5442,28 +5443,6 @@
 }
 },
 {
-"path": "src/ui/pages/CatalogDetailPage.tsx",
-"content_sha256": "d9b2438550bba59384b26740ae5932302270c156d9fd8400f4015763107a2903",
-"comparison": {
-"direct_read": {
-"status": "ok",
-"summary": "Read the owning source, publisher evidence and existing projection/reader contracts."
-},
-"direct_call": {
-"status": "ok",
-"summary": "Scoped source/model/component tests and monitored exact-input generation passed; full source truth and canonical repeat-stability passed. Exact static/browser candidate remains pending."
-},
-"ui": {
-"status": "not_run",
-"summary": "Exact candidate browser proof pending."
-}
-},
-"choice": {
-"method": "direct_read",
-"reason": "Reuse existing source transactions and projections; preserve receipt scope and held inputs."
-}
-},
-{
 "path": "src/ui/pages/CommonsDetailPage.tsx",
 "content_sha256": "bf5837324b8b2fdf1f5c398c173728620e052bf322689c1713a7561bea8a89e0",
 "comparison": {
@@ -5508,8 +5487,8 @@
 }
 },
 {
-"path": "src/ui/components/PublicationOverview.tsx",
-"content_sha256": "ac31a91fc0e780190ad53a39cf89f77faee24f429e805c7f66a06b2166afe50a",
+"path": "styles/publication-trust.css",
+"content_sha256": "96018b58221abfeaee223f6c867b09de6493908acce05c745a4ff7e689d90440",
 "comparison": {
 "direct_read": {
 "status": "ok",
@@ -5530,8 +5509,30 @@
 }
 },
 {
-"path": "styles/publication-trust.css",
-"content_sha256": "96018b58221abfeaee223f6c867b09de6493908acce05c745a4ff7e689d90440",
+"path": "src/ui/components/PublicationOverview.tsx",
+"content_sha256": "f2034a14a4a880864321e42336005d1fd08dccf32e0c0bb0798c7389a5095751",
+"comparison": {
+"direct_read": {
+"status": "ok",
+"summary": "Read the owning source, publisher evidence and existing projection/reader contracts."
+},
+"direct_call": {
+"status": "ok",
+"summary": "Scoped source/model/component tests and monitored exact-input generation passed; full source truth and canonical repeat-stability passed. Exact static/browser candidate remains pending."
+},
+"ui": {
+"status": "not_run",
+"summary": "Exact candidate browser proof pending."
+}
+},
+"choice": {
+"method": "direct_read",
+"reason": "Reuse existing source transactions and projections; preserve receipt scope and held inputs."
+}
+},
+{
+"path": "src/ui/pages/CatalogDetailPage.tsx",
+"content_sha256": "43810191486feea09f6ed6a3d91d257acf2c239dc34eb89941b5209acc367482",
 "comparison": {
 "direct_read": {
 "status": "ok",

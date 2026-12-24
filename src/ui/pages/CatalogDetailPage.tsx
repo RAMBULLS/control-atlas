@@ -108,7 +108,7 @@ export function CatalogDetailPage(props: {
     counts: identityIndexEntry?.catalog_counts,
     datasetCheckedThrough: datasetCheckedThroughFor(bundle.runtime.dataset?.sources || []),
   });
-  const publicationTitle = trust.practitionerName;
+  const publicationTitle = catalog.id === "nist-zt" ? "NIST zero trust architecture and implementations" : trust.practitionerName;
   const publisherName = trust.publisher;
   // CMMC is tagged as both a framework and a program, so the hero showed two
   // chips both reading "CMMC". The dimension glyph does not rescue a duplicate

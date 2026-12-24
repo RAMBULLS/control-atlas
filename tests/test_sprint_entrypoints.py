@@ -843,6 +843,15 @@ class RestoredHomeCoverIntegration(unittest.TestCase):
                 self.assertNotRegex(block, r"scroll-behavior\s*:\s*smooth")
         self.assertIn("prefers-reduced-motion", source("styles/base.css"))
 
+    def test_composite_publication_layout_stays_scoped_to_its_header(self):
+        css = source("styles/publication-trust.css")
+        selectors = [selector.strip() for selector in re.findall(r"([^{}]+)\{", css)
+                     if "[data-publication-composite]" in selector]
+        self.assertTrue(selectors, "The composite publication has an owned layout")
+        for selector in selectors:
+            self.assertTrue(all(".catalog-detail-hero[data-publication-composite]" in part
+                                for part in selector.split(",")), selector)
+
     def test_zero_trust_locator_sync_uses_the_bound_recovery_for_publication_and_artifact(self):
         sync = source("scripts/sync-zero-trust-source-registry.mjs")
         self.assertIn("verifiedDodRelocationUrl", sync)

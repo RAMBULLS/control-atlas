@@ -76,11 +76,16 @@ test('all generated Compare pairs reconcile to the admitted governed graph, incl
   }
   const { comparison_pairs: pairs, comparison_baselines: baselines } = read('catalog-bootstrap.json').catalog_bootstrap;
   const byId = new Map();
+  let retainedWithdrawalReference = false;
   for (const node of collection('nodes')) {
     assert.ok(!byId.has(node.id), `Duplicate node ${node.id}`);
     byId.set(node.id, { id: node.id, node_type: node.node_type, catalog: node.metadata?.catalog_id,
       status: node.lifecycle_status, withdrawn: node.lifecycle_status === 'withdrawn' || node.metadata?.publisher_withdrawal?.status === 'withdrawn' });
+    if (node.id === 'csf-2:DE.AE-06') retainedWithdrawalReference = node.metadata.olir_references.some(reference => reference.source.id === 186
+      && reference.relationships.some(row => row.reference_id === 'RA-04' && row.locator === 'Relationships#row-691'));
   }
+  assert.equal(byId.get('nist-800-53:RA-4')?.withdrawn, true);
+  assert.equal(retainedWithdrawalReference, true, 'the submitted RA-4 citation remains reader context while excluded from current coverage');
   const expected = new Map(), selections = new Map();
   for (const e of collection('edges')) {
     const from = byId.get(e.source_node_id), to = byId.get(e.target_node_id);

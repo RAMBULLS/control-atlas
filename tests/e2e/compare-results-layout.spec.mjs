@@ -205,7 +205,7 @@ async function openTools(page) {
 
 const mappingsIn = async (page) => {
   const text = (await page.locator(".compare-mapping-total").textContent()).trim();
-  const match = text.match(/^([\d,]+)(?: of [\d,]+)? references/);
+  const match = text.match(/(?:^| · )([\d,]+)(?: of [\d,]+)? references/);
   expect(match, "the complete reference total is present even when optional tools are closed").not.toBeNull();
   return Number(match[1].replace(/,/g, ""));
 };

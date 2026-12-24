@@ -62,6 +62,8 @@ import { LibraryEntrance } from "../../src/ui/components/LibraryEntrance";
 import { OrbitalContextBar } from "../../src/ui/components/OrbitalContextBar";
 import { CanonicalBreadcrumb } from "../../src/ui/components/CanonicalBreadcrumb";
 import { ObjectDetailPage } from "../../src/ui/pages/ObjectDetailPage";
+import { PUBLICATION_NON_LEAF_NODE_TYPES } from "../../src/ui/lib/publicationActions";
+import { RETIRED_RECORD_TYPES } from "../../src/shared/record-acceptance.mjs";
 import { ToolRegistryDetail } from "../../src/ui/components/ToolRegistryDetail";
 import { RecordPublishedText } from "../../src/ui/components/RecordPublishedText";
 import { TopNav } from "../../src/ui/components/TopNav";
@@ -658,6 +660,16 @@ test("PublicationOverview keeps the exact source destination visible before open
   assert.equal(root.querySelectorAll(".catalog-source-details").length, 1);
   assert.equal(root.querySelectorAll("[role=dialog]").length, 0);
   assert.ok(root.querySelector('button[aria-label="Details for this publication"]'));
+  assert.equal(root.querySelector('header')!.hasAttribute('data-publication-composite'), false);
+  const compositeCatalog = bundle.catalogSummaries.find((item: any) => item.id === 'nist-zt')!;
+  const compositeRecords = readGeneratedCollection('.', 'nodes', { project: (node: any) => node.metadata?.catalog_id === 'nist-zt'
+    && !PUBLICATION_NON_LEAF_NODE_TYPES.has(node.node_type) && !RETIRED_RECORD_TYPES.has(node.node_type) ? { source_id: node.source_id } : null }).nodes.filter(Boolean);
+  const compositeTrust = publicationTrustFor({ source: bundle.runtime.getSource(compositeCatalog.source_id), catalogId: compositeCatalog.id });
+  const composite = render(React.createElement(PublicationOverview, { bundle, catalog: compositeCatalog, trust: compositeTrust,
+    records: compositeRecords, recordLabel: 'principles, components, and builds', tierCount: 0, tierLabelPlural: 'sections', catalogAtlasTagIds: [], onNavigate: navigate }));
+  assert.equal(composite.querySelector('header')!.getAttribute('data-publication-composite'), 'true');
+  assert.equal(composite.querySelectorAll('.catalog-source-link').length, 3);
+  assert.ok(composite.querySelector('.catalog-synopsis'));
 });
 
 test("CheckboxFacet preserves a selected native checkbox and its accessible text", () => {

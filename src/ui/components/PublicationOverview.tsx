@@ -90,7 +90,7 @@ export function PublicationOverview(props: {
 
   return (
     <Dialog.Root open={pane.open} onOpenChange={pane.setOpen}>
-      <header className="catalog-detail-hero catalog-detail-hero--compact" data-publication-identity={catalog.id} data-route-primary-header="true">
+      <header className="catalog-detail-hero catalog-detail-hero--compact" data-publication-composite={composite || undefined} data-publication-identity={catalog.id} data-route-primary-header="true">
         <h1 data-route-primary-copy="true" title={props.scopeName}>
           {props.scopeName?.replace(/Security Technical Implementation Guide$/i, "STIG") || heading}
         </h1>

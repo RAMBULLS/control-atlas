@@ -72,7 +72,7 @@ for (const catalogId of REPRESENTATIVE) {
 
     // Version, status, freshness and what Control Atlas holds are in view, not behind a disclosure.
     const facts = hero.locator(".catalog-trust-facts");
-    await expect(facts).toBeAttached();
+    await expect(facts).toBeVisible();
     for (const label of composite ? ["Status", "In Control Atlas"] : ["Version", "Status", "Source freshness", "In Control Atlas"]) {
       await expect(facts.locator("dt", { hasText: new RegExp(`^${label}$`) })).toBeVisible();
     }
@@ -129,6 +129,32 @@ for (const catalogId of REPRESENTATIVE) {
     await expect(inspector.getByRole("link", { name: "Open the publication page" })).toHaveAttribute("href", new RegExp(`publication/${catalogId}`));
   });
 }
+
+test("multi-source publication headers retain readable identity, status and wrapped source actions", async ({ page }) => {
+  await open(page, "/#/library/publication/nist-zt");
+  const hero = page.locator('[data-publication-identity="nist-zt"]');
+  await expect(hero).toHaveAttribute('data-publication-composite', 'true');
+  for (const width of [390, 1024, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const content of [hero.locator('h1'), hero.locator('.catalog-synopsis'), hero.locator('.catalog-trust-facts')]) {
+      await expect(content).toBeVisible();
+      expect((await content.boundingBox()).width, `${width}px readable text width`).toBeGreaterThan(Math.min(600, width - 100));
+    }
+    for (const term of await hero.locator('.catalog-trust-facts dt').all()) {
+      await expect(term).toBeVisible();
+      expect((await term.boundingBox()).width).toBeGreaterThan(40);
+    }
+    await expect(hero.locator('.catalog-source-link')).toHaveCount(3);
+    for (const action of await hero.locator('.catalog-source-actions a, .catalog-source-actions button').all()) {
+      await expect(action).toBeVisible();
+      const box = await action.boundingBox();
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+      expect(box.height).toBeGreaterThanOrEqual(44);
+    }
+    if (width >= 1024) expect((await hero.boundingBox()).height).toBeLessThan(600);
+  }
+});
 
 test("Atlas, the Library and the publication page show one identity for DISA STIG", async ({ page }) => {
   await open(page, "/#/atlas?atlasFramework=disa-stig");

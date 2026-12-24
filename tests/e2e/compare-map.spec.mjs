@@ -76,6 +76,9 @@ test("Compare opens as the Orbital three-stage Frameworks flow", async ({ page }
 test("Frameworks reveals connected targets and a two-column published result", async ({
   page,
 }) => {
+  const bootstrap = JSON.parse(await readFile("data/generated/catalog-bootstrap.json", "utf8")).catalog_bootstrap;
+  const expectedReferences = bootstrap.comparison_pairs["csf-2|nist-800-53"].edge_count;
+  expect(expectedReferences).toBeGreaterThan(0);
   await openCompare(page);
 
   const source = page.getByLabel("From", { exact: true });
@@ -97,7 +100,7 @@ test("Frameworks reveals connected targets and a two-column published result", a
     "SP 800-53 Rev. 5 ↔ NIST CSF 2.0",
   );
   await expect(page.locator(".compare-mapping-total")).toContainText(
-    "746 references",
+    `${expectedReferences.toLocaleString()} references`,
   );
 
   const table = page.getByRole("table", { name: "Published crosswalk mappings" });
@@ -147,16 +150,16 @@ test("Frameworks reveals connected targets and a two-column published result", a
   const firstSourceId = await table.locator("tbody tr").filter({ has: page.locator(".target-mapping-item") }).locator("td:first-child strong").evaluateAll(nodes => nodes.map(node => node.textContent).sort((a, b) => b.length - a.length)[0]);
   const resultSearch = page.getByLabel("Search results by ID or title");
   await resultSearch.fill(firstSourceId.trim());
-  await expect(page.locator(".compare-mapping-total")).toContainText("of 746 references match");
+  await expect(page.locator(".compare-mapping-total")).toContainText(`of ${expectedReferences.toLocaleString()} references`);
   const searchedSourceRows = await table.locator("tbody tr").count();
   expect(searchedSourceRows).toBeGreaterThan(0);
   expect(searchedSourceRows).toBeLessThanOrEqual(allSourceRows);
   // Both the full and narrowed inventories can fill a 25-row page. Verify the
   // total actually narrows and every displayed row matches on either side.
   const matchingReferences = Number((await page.locator(".compare-mapping-total").innerText())
-    .match(/^([\d,]+) of 746 references match/)[1].replaceAll(",", ""));
+    .match(/(?:^| · )([\d,]+) of [\d,]+ references/)[1].replaceAll(",", ""));
   expect(matchingReferences).toBeGreaterThan(0);
-  expect(matchingReferences).toBeLessThan(746);
+  expect(matchingReferences).toBeLessThan(expectedReferences);
   for (const row of await table.locator("tbody tr").all()) {
     const searchableText = await row.locator("td:first-child, .target-mapping-item").allTextContents();
     expect(searchableText.some(text => text.toLocaleLowerCase().includes(firstSourceId.trim().toLocaleLowerCase()))).toBe(true);

@@ -45,7 +45,7 @@ const PUBLICATION_QUERIES = [
 
 /**
  * @param {string} query
- * @param {ReadonlyArray<{id: string, name?: string, source_id?: string, record_count?: number}>} catalogs
+ * @param {ReadonlyArray<{id: string, name?: string, source_id?: string, record_count?: number, leaf_record_count?: number}>} catalogs
  * @param {(id: string) => {id?: string, title?: string} | null | undefined} [getRecord]
  * @returns {{id: string, name: string, family: string, query: string, recordId?: string}[]}
  */
@@ -57,7 +57,7 @@ export function searchPublicationDestinations(query, catalogs, getRecord) {
   for (const [id, family = "", term = "", itemId] of choice[1]) {
     const catalog = catalogs.find((item) => item.id === id);
     if (!catalog) continue;
-    if (id === 'cisa-cpg' && (catalog.source_id !== 'cisa-cpg' || !(catalog.record_count > 0))) continue;
+    if (id === 'cisa-cpg' && (catalog.source_id !== 'cisa-cpg' || !((catalog.leaf_record_count ?? catalog.record_count) > 0))) continue;
     const qualifiedId = itemId ? `${id}:${itemId}` : "";
     const record = qualifiedId && getRecord?.(qualifiedId);
     if (record && record.id === qualifiedId && record.title) {

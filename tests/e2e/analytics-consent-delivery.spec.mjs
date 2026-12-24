@@ -40,13 +40,13 @@ async function serve(context, page, baseURL, tamper = false) {
   const controller = tamper ? scripts[0][0].replace(deliveredSource, deliveredSource + "\n// unadmitted byte") : scripts[0][0];
   // Only the already-built consent element, CSP and stylesheet are isolated;
   // the actual emitted controller is never regenerated or re-hashed here.
-  const fixture = `<!doctype html><html><head>${csp[0]}${styles[0][0]}${controller}</head><body><h1>Consent delivery</h1></body></html>`;
+  const fixture = `<!doctype html><html><head><meta charset="utf-8">${csp[0]}${styles[0][0]}${controller}</head><body><h1>Consent delivery</h1></body></html>`;
   const requests = [];
   await context.route("**/*", async route => {
     const url = new URL(route.request().url());
     requests.push(url.href);
     if (url.pathname === "/consent-fixture" && ["atlas.rambulls.dev", "preview.example.test"].includes(url.hostname))
-      return route.fulfill({ status: 200, contentType: "text/html", body: fixture });
+      return route.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: fixture });
     if (url.pathname === "/analytics-consent.js") return route.fulfill({ contentType: "application/javascript", body: source });
     if (url.pathname === "/analytics-consent.css") return route.fulfill({ contentType: "text/css", body: css });
     if (url.href === beacon) return route.fulfill({ contentType: "application/javascript", body: "globalThis.__fixtureBeaconLoads = (globalThis.__fixtureBeaconLoads || 0) + 1;" });
@@ -64,7 +64,7 @@ for (const width of [390, 1440]) {
     const settings = page.getByRole("button", { name: "Analytics settings", exact: true });
     await expect(banner).toBeVisible();
     await expect(settings).toBeVisible();
-    expect(await page.locator("script[data-inline-consent]").textContent()).toBe(source);
+    expect(await page.locator("script[data-inline-consent]").textContent()).toBe(compactInlineScript(source));
     await expect(page.locator("script[data-inline-consent]")).toHaveAttribute("data-hostname", "atlas.rambulls.dev");
     expect(requests.some(url => /analytics-consent\.js|cloudflareinsights/.test(url))).toBe(false);
     await settings.click();

@@ -205,7 +205,7 @@ export function ObjectDetailPage(props: {
   const officialSource = officialSourceFor(source);
   const claimOrigin = node.metadata?.origin || "publisher_normalized";
   const sourceIdentityLabel = claimOrigin === "atlas_editorial" ? "Control Atlas context"
-    : claimOrigin === "publisher_derived" ? "Publisher-derived projection" : "Publisher source";
+    : "Source";
   const lifecycleStatus = String(node.lifecycle_status || "active");
   const edges = bundle.runtime.getEdgesForNode(node.id, { publication_status: "published" });
   const isFedrampContextEdge = (edge: any) => {
@@ -272,6 +272,8 @@ export function ObjectDetailPage(props: {
     .filter((edge: any) => edge.target_node_id === node.id && edge.relationship_type === "describes")
     .map((edge: any) => bundle.runtime.getNode(edge.source_node_id))
     .filter((origin: any) => origin?.metadata?.catalog_id === "nist-800-37" && origin.node_type === "rmf_step") : [];
+  const cmmcLevel = document.catalog_id === "cmmc-2" ? String(node.metadata?.item_id || "") : "";
+  const additionalLevelThree = cmmcLevel === "LEVEL-3";
   const selectionSections = presentation.selections.map((entry: { relationship_type: string; heading: string; note: string }) => {
     const seen = new Set<string>();
     const items = edges
@@ -282,12 +284,19 @@ export function ObjectDetailPage(props: {
         && !seen.has(target.id) && seen.add(target.id))
       .sort((left: any, right: any) => String(left.metadata?.item_id || left.id)
         .localeCompare(String(right.metadata?.item_id || right.id), undefined, { numeric: true }));
-    return { ...entry, items };
+    return { ...entry, items,
+      ...(cmmcLevel && entry.relationship_type === "requires" ? {
+        heading: "Level 2 requirements",
+        note: additionalLevelThree ? "Level 3 also uses these 110 SP 800-171 Rev. 2 requirements." : "The 110 requirements in SP 800-171 Rev. 2.",
+      } : {}),
+    };
   }).filter((entry: { items: unknown[] }) => entry.items.length > 0);
   const showChildInventory = recordShowsChildInventory({
     pageRole: presentation.page_role, structuralChildCount: structuralChildren.length,
   });
-  const childHeading = presentation.page_role === PAGE_ROLES.PUBLICATION_DOCUMENT ? "Contents" : "Contained records";
+  const childHeading = additionalLevelThree ? "Additional Level 3 requirements"
+    : cmmcLevel === "LEVEL-1" ? "FAR safeguards"
+    : "Contents";
   const structuralTrace = displayedTrace.filter((entry) => entry.origin === "structural");
   const governedConnectionGroups = relatedConnectionGroups.map((group) => {
     const counterpart = group.items[0] ? bundle.runtime.getNode(group.items[0].nodeId) : null;
@@ -328,8 +337,9 @@ export function ObjectDetailPage(props: {
   for (const contextRecord of fedrampContextRecords) {
     sectionNavItems.push({ id: `section-fedramp-context-${contextRecord.metadata.item_id}`, label: "FedRAMP 2026 parameters and guidance" });
   }
+  if (showChildInventory && additionalLevelThree) sectionNavItems.push({ id: "section-children", label: childHeading });
   for (const entry of selectionSections) sectionNavItems.push({ id: `section-selection-${entry.relationship_type}`, label: entry.heading });
-  if (showChildInventory) sectionNavItems.push({ id: "section-children", label: childHeading });
+  if (showChildInventory && !additionalLevelThree) sectionNavItems.push({ id: "section-children", label: childHeading });
   if (visibleConnectionGroups.length) sectionNavItems.push({ id: "section-related-records", label: "Related records" });
 
   const benchmarkTitle = String(node.metadata?.benchmark_title || "");
@@ -373,12 +383,23 @@ export function ObjectDetailPage(props: {
   const selectionItemLabel = (target: any) => {
     const title = recordDisplayTitle(target);
     const itemId = String(target?.metadata?.item_id || "");
-    if (title !== itemId) return title;
+    if (title !== itemId) return itemId && !title.includes(itemId) ? `${itemId}: ${title}` : title;
     const description = String(target?.metadata?.description || "").trim();
     if (!description) return title;
     const snippet = description.length > 100 ? `${description.slice(0, 97).trimEnd()}…` : description;
-    return `${title} — ${snippet}`;
+    return `${title}: ${snippet}`;
   };
+  const childInventory = showChildInventory ? <section className="record-child-inventory" data-record-section="child-inventory" id="section-children">
+    <div className="section-header"><div><h2>{childHeading}</h2>
+      {additionalLevelThree ? <p>Selected from SP 800-172 (February 2021).</p>
+        : cmmcLevel === "LEVEL-1" ? <p>The 15 safeguards in FAR 52.204-21(b)(1).</p>
+        : null}
+    </div><Badge tone="info">{structuralChildren.length}</Badge></div>
+    <ul>{structuralChildren.slice(0, 25).map((child: any) => <li key={child.id}>
+      <AppLink onNavigate={onNavigate} patch={{ node: child.id }} view="library-detail">{cmmcLevel ? selectionItemLabel(child) : recordDisplayTitle(child)}</AppLink>
+    </li>)}</ul>
+    {structuralChildren.length > 25 ? <p className="record-connections-overflow">{structuralChildren.length - 25} more in Atlas</p> : null}
+  </section> : null;
 
   return (
     <section
@@ -470,8 +491,9 @@ export function ObjectDetailPage(props: {
           ))}
           {presentation.metadata_facts.length && !isTechnicalRule ? <RecordNativeFacts fields={presentation.metadata_facts} metadata={sourceMetadata} title="Published facts" /> : null}
           {structuralTrace.length > 1 ? <section className="record-hierarchy" data-record-section="publisher-hierarchy">
-            <h2>Publisher hierarchy</h2><ol>{structuralTrace.map((entry) => <li key={entry.id}>{entry.label}</li>)}</ol>
+            <h2>Where this fits</h2><ol>{structuralTrace.map((entry) => <li key={entry.id}>{entry.label}</li>)}</ol>
           </section> : null}
+          {additionalLevelThree ? childInventory : null}
           {selectionSections.map((entry: { relationship_type: string; heading: string; note: string; items: any[] }) => <section className="record-child-inventory record-selection" data-record-section="selection" data-selection-type={entry.relationship_type} id={`section-selection-${entry.relationship_type}`} key={entry.relationship_type}>
             <div className="section-header"><div><h2>{entry.heading}</h2><p>{entry.note}</p></div>
               <Badge tone="info">{entry.items.length}</Badge>
@@ -480,15 +502,7 @@ export function ObjectDetailPage(props: {
               <AppLink onNavigate={onNavigate} patch={{ node: target.id }} view="library-detail">{selectionItemLabel(target)}</AppLink>
             </li>)}</ul>
           </section>)}
-          {showChildInventory ? <section className="record-child-inventory" data-record-section="child-inventory" id="section-children">
-            <div className="section-header"><div><h2>{childHeading}</h2><p>Objects published directly beneath this record.</p></div>
-              <Badge tone="info">{structuralChildren.length}</Badge>
-            </div>
-            <ul>{structuralChildren.slice(0, 25).map((child: any) => <li key={child.id}>
-              <AppLink onNavigate={onNavigate} patch={{ node: child.id }} view="library-detail">{recordDisplayTitle(child)}</AppLink>
-            </li>)}</ul>
-            {structuralChildren.length > 25 ? <p className="record-connections-overflow">{structuralChildren.length - 25} more in Atlas</p> : null}
-          </section> : null}
+          {!additionalLevelThree ? childInventory : null}
           {bundle.recordContextReady === false || (bundle.recordContextReady === undefined && bundle.sourcesReady === false) ? (
             <section className="record-connections" data-record-section="related-records" id="section-related-records">
               <h2>Connections</h2>

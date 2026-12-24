@@ -104,7 +104,11 @@ test("every public semantic role uses the governed universal record shell", asyn
       await expect(page.locator('[data-record-section="official-text"]')).toBeVisible();
     }
     if (route.endsWith("/DOC-OVERLAYS")) {
-      await expect(page.getByRole("link", { name: "Open archived copy (PDF)", exact: true })).toHaveAttribute("href", /^https:\/\/raw\.githubusercontent\.com\//);
+      const registry = JSON.parse(readFileSync("data/source-registry.json", "utf8"));
+      const overlay = registry.publications.find(source => source.id === "dod-zt-overlays-2024");
+      const archive = overlay.metadata.source_recovery.archival_corroboration;
+      expect(archive.acquisition_kind).toBe("public_archival_mirror");
+      await expect(page.getByRole("link", { name: "Open archived copy (PDF)", exact: true })).toHaveAttribute("href", archive.url);
       await expect(page.getByRole("link", { name: OFFICIAL_SOURCE_ACTION })).toHaveCount(0);
     } else await expect(page.getByRole("link", { name: OFFICIAL_SOURCE_ACTION })).toHaveCount(1);
   }

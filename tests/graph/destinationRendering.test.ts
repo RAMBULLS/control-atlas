@@ -1482,9 +1482,23 @@ test("real record pages keep RMF, FedRAMP, CMMC applicability and categorization
   for (const level of [2, 3]) {
     const root = page(`cmmc-2:LEVEL-${level}`);
     assert.equal(root.querySelectorAll('[data-selection-type="requires"] li a').length, 110);
+    assert.equal(root.querySelector('[data-selection-type="requires"] h2')!.textContent, 'Level 2 requirements');
     assert.ok(!root.textContent.includes('more in Atlas'), "Reader boundary assertion at line 1440");
-    if (level === 3) assert.equal(root.querySelectorAll('[data-record-section="child-inventory"] li a').length, 24);
+    for (const internal of ['Publisher-derived projection', 'Publisher hierarchy', 'Objects published directly beneath']) assert.ok(!root.textContent.includes(internal));
+    if (level === 3) {
+      assert.equal(root.querySelectorAll('[data-record-section="child-inventory"] li a').length, 24);
+      assert.equal(root.querySelector('[data-record-section="child-inventory"] h2')!.textContent, 'Additional Level 3 requirements');
+      const headings = root.querySelectorAll('article h2').map(heading => heading.textContent);
+      assert.ok(headings.indexOf('Additional Level 3 requirements') < headings.indexOf('Level 2 requirements'));
+      const jumps = root.querySelectorAll('nav[aria-label="Record sections"] button').map(link => link.textContent);
+      assert.ok(jumps.includes('Additional Level 3 requirements') && jumps.includes('Level 2 requirements'));
+      assert.ok(jumps.indexOf('Additional Level 3 requirements') < jumps.indexOf('Level 2 requirements'));
+      assert.match(root.querySelector('[data-record-section="child-inventory"] li a')!.textContent, /AC\.L3-/);
+    }
   }
+  const firstLevel = page('cmmc-2:LEVEL-1');
+  assert.equal(firstLevel.querySelector('[data-record-section="child-inventory"] h2')!.textContent, 'FAR safeguards');
+  assert.equal(firstLevel.querySelectorAll('[data-record-section="child-inventory"] li a').length, 15);
   const high = page('nist-800-53b:HIGH');
   assert.ok(high.querySelectorAll('[data-selection-type="selects"] li a').length > 25, "Reader boundary assertion at line 1444");
 });
@@ -1646,7 +1660,7 @@ test("shared search summaries describe connections and never imply completeness 
 
 
 test("typed CISA CPG searches retain the whole native publication in References", () => {
-  const catalogs = [{ id: 'cisa-cpg', name: 'CISA Cross-Sector Cybersecurity Performance Goals', source_id: 'cisa-cpg', record_count: 34 }];
+  const catalogs = [{ id: 'cisa-cpg', name: 'CISA Cross-Sector Cybersecurity Performance Goals', source_id: 'cisa-cpg', leaf_record_count: 34 }];
   for (const query of ['CISA CPG', 'CPG']) {
     const root = render(React.createElement(LibraryEntrance, { catalogs, projection: null, category: 'references', hidden: true,
       state: normalizeViewState('search', { query, collection: 'references' }) as any, references: [], onNavigate: navigate }));
@@ -1672,6 +1686,9 @@ test("native publication rows render evidenced concise requirements and bounded 
     const previews = rows.map(row => row.querySelector('p')?.textContent || '').filter(Boolean);
     assert.ok(previews.length > 0, id);
     assert.ok(previews.every(text => text.length <= 240), `${id} previews stay compact`);
-    if (id === 'nist-800-171-rev2') assert.match(rows[0].textContent, /Limit system access to authorized users/);
+    if (id === 'nist-800-171-rev2') {
+      assert.match(rows[0].textContent, /Limit system access to authorized users/);
+      assert.deepEqual(rows.slice(0, 3).map(row => row.querySelector('.catalog-record-title strong')!.textContent), ['3.1.1', '3.1.2', '3.1.3']);
+    }
   }
 });

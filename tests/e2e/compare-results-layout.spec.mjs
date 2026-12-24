@@ -409,7 +409,7 @@ test("export says what it covers and delivers every matching mapping, not the pa
 
   await openTools(page);
   await page.getByLabel("Search results by ID or title").fill("AC-1");
-  await expect(page.locator(".compare-mapping-total")).toContainText(/[\d,]+ source requirements? matches? · [\d,]+ of [\d,]+ references/);
+  await expect(page.locator(".compare-mapping-total")).toContainText(/(?:1 source requirement matches|[\d,]+ source requirements match) · [\d,]+ of [\d,]+ references/);
   const narrowed = await mappingsIn(page);
   expect(narrowed).toBeLessThan(total);
   await expect(page.locator(".compare-export-actions small")).toHaveText(

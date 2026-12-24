@@ -198,4 +198,8 @@ test("CPG and FISMA searches expose supported references without admitting the t
   assert.deepEqual(matchingLibraryReferenceDestinations('unrelated', [cisa]), []);
   assert.deepEqual(searchPublicationDestinations('CISA CPG', [{ id: 'cisa-cpg', name: 'Unverified summary' }]), []);
   assert.deepEqual(searchPublicationDestinations('CISA CPG', [{ id: 'cisa-cpg', name: 'CISA CPG 2.0', source_id: 'cisa-cpg', record_count: 34 }]).map(row => row.id), ['cisa-cpg']);
+  const nativeCisa = JSON.parse(readFileSync('data/generated/catalog-bootstrap.json', 'utf8')).catalog_bootstrap.catalogs.find(catalog => catalog.id === 'cisa-cpg');
+  assert.ok(nativeCisa.leaf_record_count > 0);
+  assert.deepEqual(searchPublicationDestinations('CISA CPG', [nativeCisa]).map(row => row.id), ['cisa-cpg']);
+  assert.deepEqual(searchPublicationDestinations('CISA CPG', [{ ...nativeCisa, leaf_record_count: 0 }]), []);
 });

@@ -177,8 +177,8 @@ export function CommonsDetailPage({ bundle, viewState, onNavigate }: Props) {
             </div>
             {restrictedAccess && (accessLabel || resource.publicAccessNotes) ? (
               <div id="resource-access-summary">
-                {accessLabel ? <dl className="resource-detail-brief"><div><dt>Access</dt><dd>{accessLabel}</dd></div></dl> : null}
-                {resource.publicAccessNotes ? <p>{resource.publicAccessNotes}</p> : null}
+                <dl className="resource-detail-brief"><div><dt>Access</dt><dd>{accessLabel || resource.publicAccessNotes}</dd></div></dl>
+                {accessLabel && resource.publicAccessNotes ? <p>{resource.publicAccessNotes}</p> : null}
               </div>
             ) : null}
             <div className="resource-detail-actions">

@@ -55,15 +55,30 @@ test("selection objects never render an empty Contained records section", async 
   const inventory = page.locator('[data-record-section="child-inventory"]');
   const children = inventory.locator('li a');
   await expect(children).toHaveCount(15);
+  await expect(inventory.getByRole('heading', { name: 'FAR safeguards', exact: true })).toBeVisible();
   expect(new Set(await children.evaluateAll(elements => elements.map(element => element.getAttribute("href")))).size).toBe(15);
   await expect(children.last()).toBeVisible();
+  await openRecord(page, "/#/record/cmmc-2/LEVEL-3");
+  const additional = page.locator('[data-record-section="child-inventory"]');
+  const inherited = page.locator('[data-selection-type="requires"]');
+  await expect(additional.getByRole('heading', { name: 'Additional Level 3 requirements', exact: true })).toBeVisible();
+  await expect(additional.locator('li a')).toHaveCount(24);
+  await expect(additional.locator('li a').first()).toContainText('AC.L3-');
+  await expect(inherited.locator('li a')).toHaveCount(110);
+  const headings = await page.locator('article h2').allTextContents();
+  expect(headings.indexOf('Additional Level 3 requirements')).toBeLessThan(headings.indexOf('Level 2 requirements'));
+  const jumps = page.getByRole('navigation', { name: 'Record sections', exact: true });
+  await jumps.getByRole('button', { name: 'Level 2 requirements', exact: true }).click();
+  await expect(inherited.getByRole('heading', { name: 'Level 2 requirements', exact: true })).toBeInViewport();
+  await jumps.getByRole('button', { name: 'Additional Level 3 requirements', exact: true }).click();
+  await expect(additional.getByRole('heading', { name: 'Additional Level 3 requirements', exact: true })).toBeInViewport();
 });
 
 test("a structural hub still lists what the publisher published beneath it", async ({ page }) => {
   await openRecord(page, "/#/record/csf-2/CATEGORY-PR.AA");
   const inventory = page.locator('[data-record-section="child-inventory"]');
   await expect(inventory).toBeVisible();
-  await expect(inventory.getByRole("heading", { name: "Contained records", level: 2 })).toBeVisible();
+  await expect(inventory.getByRole("heading", { name: "Contents", level: 2 })).toBeVisible();
   expect(await inventory.locator("li a").count()).toBeGreaterThan(0);
 });
 
@@ -141,7 +156,7 @@ test("baselines, impact levels and program levels lead with what the publisher s
   const cases = [
     ["/#/record/nist-800-53b/HIGH", "Selected controls"],
     ["/#/record/fedramp-rev5/HIGH", "Selected controls"],
-    ["/#/record/cmmc-2/LEVEL-2", "Requirements"],
+    ["/#/record/cmmc-2/LEVEL-2", "Level 2 requirements"],
   ];
   await openRecord(page, "/#/record/fips-199/FIPS-199-HIGH");
   await expect(page.locator('[data-record-section="selection"]')).toHaveCount(0);

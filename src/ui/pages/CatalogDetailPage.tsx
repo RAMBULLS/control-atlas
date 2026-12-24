@@ -189,6 +189,10 @@ export function CatalogDetailPage(props: {
     matchingRecords.sort((left: any, right: any) =>
       (RMF_STEP_ORDER.get(left.id) ?? Infinity) - (RMF_STEP_ORDER.get(right.id) ?? Infinity),
     );
+  } else if (catalog.id === "nist-800-171-rev2") {
+    matchingRecords.sort((left: any, right: any) =>
+      String(left.metadata?.item_id || left.id).localeCompare(String(right.metadata?.item_id || right.id), undefined, { numeric: true }),
+    );
   }
   const tierGroups = publishedGroups.length
     ? publishedGroups.map((group) => ({

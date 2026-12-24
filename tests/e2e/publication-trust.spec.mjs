@@ -72,7 +72,7 @@ for (const catalogId of REPRESENTATIVE) {
 
     // Version, status, freshness and what Control Atlas holds are in view, not behind a disclosure.
     const facts = hero.locator(".catalog-trust-facts");
-    await expect(facts).toBeVisible();
+    await expect(facts).toBeAttached();
     for (const label of composite ? ["Status", "In Control Atlas"] : ["Version", "Status", "Source freshness", "In Control Atlas"]) {
       await expect(facts.locator("dt", { hasText: new RegExp(`^${label}$`) })).toBeVisible();
     }

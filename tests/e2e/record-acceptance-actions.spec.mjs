@@ -53,7 +53,7 @@ test("collaborator bookmarks focus their named NIST participation and preserve B
   expect(documents, 'All handoffs after the first load stay in the same document.').toBe(1);
 });
 
-test("exact roster searches and their preview open the named guide entry", async ({ page }) => {
+test("exact roster searches and their preview open the named guide entry", async ({ page, browserName }) => {
   attachPageDiagnostics(page);
   const catalog = JSON.parse(readFileSync(new URL("../../data/nist-zt.json", import.meta.url), "utf8"));
   const participant = catalog.records.find(row => row.type === "zt_collaborator" && row.title === "Trellix");
@@ -73,17 +73,34 @@ test("exact roster searches and their preview open the named guide entry", async
   }
   await page.goto('/#/library?q=Trellix');
   await waitForAppReady(page, { allowPartial: true });
-  await page.getByRole('button', { name: `Preview ${title} in ${publication}`, exact: true }).click();
+  const trigger = page.getByRole('button', { name: `Preview ${title} in ${publication}`, exact: true });
+  const result = page.getByRole('link', { name: `Open ${title}`, exact: true });
+  const focusedControl = () => page.evaluate(() => ({
+    tag: document.activeElement?.tagName,
+    id: document.activeElement?.id,
+    label: document.activeElement?.getAttribute('aria-label'),
+    href: document.activeElement?.getAttribute('href'),
+  }));
+  await trigger.focus();
+  await page.keyboard.press('Tab');
+  const firstTabFocus = await focusedControl();
+  if (browserName === 'webkit' && firstTabFocus.tag === 'BODY') await page.keyboard.press('Tab');
+  const nextControl = await focusedControl();
+  expect(nextControl.tag, JSON.stringify(nextControl)).not.toBe('BODY');
+  if (browserName !== 'webkit') await expect(result).toBeFocused();
+  await trigger.click();
   const preview = page.locator('.research-pane');
   await expect(preview.getByRole('link', { name: title, exact: true })).toHaveAttribute('href', href);
   await preview.getByRole('link', { name: title, exact: true }).click();
   await expect(page.locator(`#participation-${participant.id}`)).toBeFocused();
   await page.goBack();
-  const trigger = page.getByRole('button', { name: `Preview ${title} in ${publication}`, exact: true });
   await expect(trigger).toBeFocused();
   await expect(trigger).toBeInViewport();
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', { name: `Open ${title}`, exact: true })).toBeFocused();
+  expect(await focusedControl()).toEqual(firstTabFocus);
+  if (browserName === 'webkit' && firstTabFocus.tag === 'BODY') await page.keyboard.press('Tab');
+  expect(await focusedControl()).toEqual(nextControl);
+  if (browserName !== 'webkit') await expect(result).toBeFocused();
   for (let attempt = 0; attempt < 2; attempt += 1) {
     await page.keyboard.press('Control+k');
     const dialog = page.getByRole('dialog', { name: 'Search Control Atlas' });

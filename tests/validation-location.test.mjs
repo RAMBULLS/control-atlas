@@ -262,6 +262,9 @@ test('affected local plan is supported without authorizing other heavy lifecycle
 
 test('rendered local expansion requires exact existing specs and a bounded grep', () => {
   assertLocalExpansion('test:e2e:run', ['tests/e2e/navigation-fidelity.spec.mjs', '--grep', 'Forward settles']);
+  assertLocalExpansion('test:e2e:run', ['tests/e2e/comparison-handoffs.spec.ts', '--grep', 'comparison']);
+  assert.throws(() => assertLocalExpansion('test:e2e:run', ['tests/e2e/../comparison-handoffs.spec.ts', '--grep', 'comparison']), /does not support/);
+  assert.throws(() => assertLocalExpansion('test:e2e:run', ['tests/e2e/unrelated.spec.ts', '--grep', 'comparison']), /does not support/);
   for (const args of [[], ['tests/e2e/navigation-fidelity.spec.mjs'], ['../outside.spec.mjs', '--grep', 'x'], ['tests/e2e/navigation-fidelity.spec.mjs', '--config', 'other'], ['tests/e2e/navigation-fidelity.spec.mjs', '--grep', '']])
     assert.throws(() => assertLocalExpansion('test:e2e:run', args), /does not support/);
 });

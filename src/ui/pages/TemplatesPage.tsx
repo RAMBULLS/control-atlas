@@ -960,7 +960,7 @@ export function TemplatesPage(props: {
                   onNavigate={onNavigate}
                   onBeforeNavigate={() => {
                     window.setTimeout(
-                      () => workflowDetailRef.current?.focus(),
+                      () => workflowDetailRef.current?.focus({ preventScroll: true }),
                       0,
                     );
                   }}

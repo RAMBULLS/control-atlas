@@ -5,6 +5,7 @@ import {
   attachPageDiagnostics,
   dismissOnboarding,
   gotoApp,
+  readServedArtifact,
   waitForAppReady,
 } from "./support.mjs";
 
@@ -76,7 +77,7 @@ test("Compare opens as the Orbital three-stage Frameworks flow", async ({ page }
 test("Frameworks reveals connected targets and a two-column published result", async ({
   page,
 }) => {
-  const bootstrap = JSON.parse(await readFile("data/generated/catalog-bootstrap.json", "utf8")).catalog_bootstrap;
+  const bootstrap = (await readServedArtifact(page, "catalog-bootstrap.json")).catalog_bootstrap;
   const expectedReferences = bootstrap.comparison_pairs["csf-2|nist-800-53"].edge_count;
   expect(expectedReferences).toBeGreaterThan(0);
   await openCompare(page);

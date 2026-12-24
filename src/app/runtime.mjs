@@ -1312,6 +1312,15 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
     return left.score - right.score || right.rankBoost - left.rankBoost || leftId.localeCompare(rightId);
   }
 
+  function identifierAliasMatches(values, aliases) {
+    return (values || []).some(value => aliases.includes(normalize(value)));
+  }
+
+  function namedGuideMatch(id, query, sections) {
+    return id === "nist-zt:SP1800-35" && Array.isArray(sections)
+      && sections.some(section => normalize(section.name) === query);
+  }
+
   function indexedLibraryMatches(query, filters = {}) {
     const needle = normalize(query);
     const aliases = resolveControlAliases(needle);
@@ -1336,7 +1345,7 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
         needle && (
           aliases.includes(normalizedItemId) ||
           aliases.includes(normalizedId) ||
-          (indexedLibraryValue(index, "search_aliases") || []).some(value => aliases.includes(normalize(value))) ||
+          identifierAliasMatches(dataset.librarySearch?.identifier_aliases?.[indexedLibraryValue(index, "id")], aliases) ||
           (isStigNeedle && aliases.some((a) => officialPreview.startsWith(a + " -") || officialPreview.startsWith(a + ":")))
         )
       ) {
@@ -1362,7 +1371,8 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
       matches.push({
         index,
         rankBoost: indexedLibraryRankBoost(index, searchNeedle),
-        score: aliases.some((a) => normalizedItemId.startsWith(a))
+        score: namedGuideMatch(indexedLibraryValue(index, "id"), needle,
+          dataset.librarySearch?.record_sections?.[indexedLibraryValue(index, "id")]) ? 1 : aliases.some((a) => normalizedItemId.startsWith(a))
           ? 1
           : librarySourceNamesQuery(indexedLibraryValue(index, "source_name"), typedPhrase)
             ? 1.5
@@ -1390,7 +1400,8 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
       matches.push({
         index,
         rankBoost: indexedLibraryRankBoost(index, literalNeedle),
-        score: librarySourceNamesQuery(indexedLibraryValue(index, "source_name"), typedPhrase)
+        score: namedGuideMatch(indexedLibraryValue(index, "id"), needle,
+          dataset.librarySearch?.record_sections?.[indexedLibraryValue(index, "id")]) ? 1 : librarySourceNamesQuery(indexedLibraryValue(index, "source_name"), typedPhrase)
           ? 1.5
           : title.includes(literalNeedle)
             ? 2
@@ -1415,7 +1426,7 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
       return (
         aliases.includes(itemId) ||
         aliases.includes(id) ||
-        (document.search_aliases || []).some(value => aliases.includes(normalize(value))) ||
+        identifierAliasMatches(document.identifier_aliases, aliases) ||
         (isStigNeedle && aliases.some((a) => officialPreview.startsWith(a + " -") || officialPreview.startsWith(a + ":")))
       );
     });
@@ -1450,7 +1461,7 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
         found.push({
           document,
           rankBoost: librarySearchRankBoost(document, needle),
-          score: aliases.some((a) => itemId.startsWith(a))
+          score: namedGuideMatch(document.id, normalize(query), document.record_sections) ? 1 : aliases.some((a) => itemId.startsWith(a))
             ? 1
             : librarySourceNamesQuery(document.source_name, typedPhrase)
               ? 1.5

@@ -109,7 +109,8 @@ export function preparedSiteProof(checkout) {
 export function assertLocalExpansion(task, args = []) {
   if (task === 'test:e2e:run' && args.length >= 3 && args.length <= 4 &&
       args.at(-2) === '--grep' && args.at(-1).length > 0 && args.at(-1).length <= 512 &&
-      args.slice(0, -2).every(path => /^tests\/e2e\/[\w-]+\.spec\.mjs$/.test(path))) return;
+      args.slice(0, -2).every(path => /^tests\/e2e\/[\w-]+\.spec\.mjs$/.test(path)
+        || path === 'tests/e2e/comparison-handoffs.spec.ts')) return;
   if (!['build:data', 'build:site', 'build:site:incremental', 'generate:data'].includes(task)) {
     throw new Error('Local exception does not support this task expansion. Use GitHub-hosted validation.');
   }

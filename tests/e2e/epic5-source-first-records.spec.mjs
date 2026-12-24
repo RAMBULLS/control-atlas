@@ -49,22 +49,28 @@ for (const [label, width, height] of viewports) {
 }
 
 test('NIST SP 1800-35 collaborator and mapping-contributor pages fold into vendor search', async ({ page }) => {
-  // Both are helper entities: the official collaborator roster entry carries the
-  // same boilerplate for every vendor and the mapping-workbook label only parents
-  // product components. The graph keeps both; the public destination is the
-  // vendor's product components.
-  for (const route of [
-    '/#/record/nist-zt/COLLABORATOR-APPGATE-835EC7F121',
-    '/#/record/nist-zt/MAPPING-CONTRIBUTOR-APPGATE-835EC7F121',
-  ]) {
-    attachPageDiagnostics(page);
-    await page.goto(route);
-    await waitForAppReady(page, { allowPartial: true });
-    await dismissOnboarding(page);
-    await expect(page, route).toHaveURL(/#\/library\?q=Appgate/);
-    await expect(page.locator('[data-record-source-error]')).toHaveCount(0);
-    await expect(page.getByRole('link', { name: /Appgate Headless Client/ }).first(), route).toBeVisible();
-    await expect(page.locator('main'), route).not.toContainText('Technology collaborator');
-    await expect(page.locator('main'), route).not.toContainText('Mapping workbook contributor');
-  }
+  // The collaborator reaches products through its named NIST participation;
+  // the workbook contributor goes directly to its scoped product list.
+  attachPageDiagnostics(page);
+  await page.goto('/#/record/nist-zt/COLLABORATOR-APPGATE-835EC7F121');
+  await waitForAppReady(page, { allowPartial: true });
+  await dismissOnboarding(page);
+  await expect(page).toHaveURL(/#\/record\/nist-zt\/SP1800-35\?section=COLLABORATOR-APPGATE-835EC7F121/);
+  const participant = page.locator('#participation-COLLABORATOR-APPGATE-835EC7F121');
+  await expect(participant).toBeFocused();
+  await expect(participant).toBeInViewport();
+  const product = participant.getByRole('link', { name: /Appgate Headless Client/ }).first();
+  await expect(product).toBeVisible();
+  await product.click();
+  await expect(page).toHaveURL(/#\/record\/nist-zt\/PRODUCT-COMPONENT-APPGATE-APPGATE-HEADLESS-CLIENT/);
+  await page.goBack();
+  await expect(product).toBeFocused();
+
+  await page.goto('/#/record/nist-zt/MAPPING-CONTRIBUTOR-APPGATE-835EC7F121');
+  await waitForAppReady(page, { allowPartial: true });
+  await expect(page).toHaveURL(/#\/library\/publication\/nist-zt\?/);
+  const parameters = new URLSearchParams(new URL(page.url()).hash.split('?')[1]);
+  expect(parameters.get('family')).toBe('Appgate');
+  await expect(page.getByRole('link', { name: /Appgate Headless Client/ }).first()).toBeVisible();
+  await expect(page.locator('[data-record-source-error]')).toHaveCount(0);
 });

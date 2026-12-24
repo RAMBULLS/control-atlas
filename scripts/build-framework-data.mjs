@@ -3099,18 +3099,29 @@ function buildLibraryDocuments(graph) {
     const stigId = node.metadata?.stig_id;
     const desc = node.metadata?.description || "";
     const previewSource = stigId && desc ? `${stigId} - ${desc}` : (stigId || desc);
+    const identifierAliases = [...new Set([
+      node.metadata?.publisher_item_id,
+      ...[node.metadata?.cui_registry?.banner_marking,
+        ...Object.values(node.metadata?.cui_registry?.alternative_banner_markings || {})]
+        .flat().filter(value => typeof value === "string").flatMap(value => {
+          const codes = value.match(/\bCUI\/\/[A-Z0-9]+(?:[-/][A-Z0-9]+)*/gi) || [];
+          return codes.length === 1 ? codes : [];
+        }),
+    ].filter(value => typeof value === "string" && value && value !== itemId))];
     return {
       id: node.id,
       item_id: itemId,
       ...(node.id === "nist-zt:SP1800-35" && node.metadata?.participation?.participants?.length
         ? { record_sections: node.metadata.participation.participants.map(({ id, name }) => ({ id, name })) } : {}),
       search_aliases: [...new Set([
+        ...identifierAliases,
         node.metadata?.publisher_item_id,
         ...(node.metadata?.participation?.participants || []).map(entry => entry.name),
         node.metadata?.cui_registry?.category_marking,
         node.metadata?.cui_registry?.banner_marking,
         ...Object.values(node.metadata?.cui_registry?.alternative_banner_markings || {}),
       ].flat().filter((value) => typeof value === 'string' && value && value !== itemId))],
+      ...(identifierAliases.length ? { identifier_aliases: identifierAliases } : {}),
       title,
       lifecycle_status: node.lifecycle_status || 'active',
       lifecycle_summary: node.lifecycle_status === 'withdrawn'
@@ -3142,6 +3153,8 @@ export function buildLibrarySearch(graph) {
   const documents = buildLibraryDocuments(graph);
   const recordSections = Object.fromEntries(documents.filter(document => document.record_sections?.length)
     .map(document => [document.id, document.record_sections]));
+  const identifierAliases = Object.fromEntries(documents.filter(document => document.identifier_aliases?.length)
+    .map(document => [document.id, document.identifier_aliases]));
   const facetValues = (field) =>
     [...new Set(documents.map((document) => document[field]).filter(Boolean))].sort();
   const countBy = (key) => Object.fromEntries(
@@ -3161,6 +3174,7 @@ export function buildLibrarySearch(graph) {
   return {
     document_count: documents.length,
     ...(Object.keys(recordSections).length ? { record_sections: recordSections } : {}),
+    ...(Object.keys(identifierAliases).length ? { identifier_aliases: identifierAliases } : {}),
     facets: {
       objectTypes: facetValues("object_type"),
       publishers: facetValues("publisher_name"),

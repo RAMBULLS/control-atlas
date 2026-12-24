@@ -2,7 +2,7 @@ import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 
-import { revealRecordActions, attachPageDiagnostics, dismissOnboarding, waitForAppReady } from "./support.mjs";
+import { revealRecordActions, attachPageDiagnostics, dismissOnboarding, readServedArtifact, waitForAppReady } from "./support.mjs";
 
 async function assertNoBlockingViolations(page, contextLabel) {
   const results = await new AxeBuilder({ page })
@@ -58,7 +58,7 @@ test("exact roster searches and their preview open the named guide entry", async
   const catalog = JSON.parse(readFileSync(new URL("../../data/nist-zt.json", import.meta.url), "utf8"));
   const participant = catalog.records.find(row => row.type === "zt_collaborator" && row.title === "Trellix");
   const title = catalog.records.find(row => row.id === "SP1800-35").title;
-  const publication = JSON.parse(readFileSync(new URL("../../data/generated/catalog-bootstrap.json", import.meta.url), "utf8"))
+  const publication = (await readServedArtifact(page, "catalog-bootstrap.json"))
     .catalog_bootstrap.catalogs.find(row => row.id === "nist-zt").name;
   const href = `#/record/nist-zt/SP1800-35?section=${participant.id}`;
   for (const route of ['/#/library?q=Trellix', '/#/library/publication/nist-zt?q=Trellix&browseAll=true']) {
@@ -76,10 +76,10 @@ test("exact roster searches and their preview open the named guide entry", async
   const trigger = page.getByRole('button', { name: `Preview ${title} in ${publication}`, exact: true });
   const result = page.getByRole('link', { name: `Open ${title}`, exact: true });
   const focusedControl = () => page.evaluate(() => ({
-    tag: document.activeElement?.tagName,
-    id: document.activeElement?.id,
-    label: document.activeElement?.getAttribute('aria-label'),
-    href: document.activeElement?.getAttribute('href'),
+    tag: globalThis.document.activeElement?.tagName,
+    id: globalThis.document.activeElement?.id,
+    label: globalThis.document.activeElement?.getAttribute('aria-label'),
+    href: globalThis.document.activeElement?.getAttribute('href'),
   }));
   await trigger.focus();
   await page.keyboard.press('Tab');
@@ -388,7 +388,8 @@ test("retired helper entities are out of Library search, and public product page
   await expect(page.getByRole("link", { name: /Appgate Headless Client/ }).first()).toBeVisible();
   const hrefs = await page.locator("main a[href*='/record/']").evaluateAll((links) => links.map((link) => link.getAttribute("href") || ""));
   expect(hrefs.length).toBeGreaterThan(0);
-  expect(hrefs.filter((href) => /COLLABORATOR-|MAPPING-CONTRIBUTOR-|MAPPING-DOCUMENT-/.test(href))).toEqual([]);
+  expect(hrefs.filter((href) => /\/record\/nist-zt\/(?:COLLABORATOR-|MAPPING-CONTRIBUTOR-|MAPPING-DOCUMENT-)/.test(href.split('?')[0]))).toEqual([]);
+  expect(hrefs).toContain('#/record/nist-zt/SP1800-35?section=COLLABORATOR-APPGATE-835EC7F121');
 
   const product = "/#/record/nist-zt/PRODUCT-COMPONENT-APPGATE-APPGATE-HEADLESS-CLIENT-RESOURCE-PROTECTION-CL-E65DEBF0E8";
   await page.goto(product);

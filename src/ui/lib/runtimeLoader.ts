@@ -148,6 +148,7 @@ export type FedrampTransitionIndex = {
 export type LibrarySearchArtifact = {
   document_count?: number;
   record_sections?: Record<string, Array<{ id: string; name: string }>>;
+  identifier_aliases?: Record<string, string[]>;
   facets?: {
     objectTypes: string[];
     publishers: string[];

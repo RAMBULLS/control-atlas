@@ -84,7 +84,10 @@ function RecordTitleActions({ primary, secondary, getUrl }: {
   }, [status]);
 
   const copyLink = (
-    <Button onClick={async () => {
+    <Button onClick={async (event) => {
+      // WebKit pointer activation need not focus a button. Own this action's
+      // focus so Escape reaches its disclosure without moving the viewport.
+      event.currentTarget.focus({ preventScroll: true });
       try {
         const copied = await copyText(getUrl());
         setStatus(copied ? "copied" : "error");

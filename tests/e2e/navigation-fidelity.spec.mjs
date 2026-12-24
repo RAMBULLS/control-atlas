@@ -682,6 +682,15 @@ test('baseline filtered results preserve search, group, page, focus and position
     await expect(group).toHaveValue('shared');
     await expect(link).toBeFocused();
     await expect.poll(() => page.evaluate(() => globalThis.scrollY)).toBeCloseTo(position, 0);
+    if (!nextPage) {
+      await search.fill('');
+      await expect(search).toHaveValue('');
+      await expect.poll(() => page.evaluate(() => new URLSearchParams(globalThis.location.hash.split('?')[1]).get('q'))).toBeNull();
+      await search.pressSequentially(query);
+      await expect(search).toHaveValue(query);
+      await expect.poll(() => page.evaluate(() => new URLSearchParams(globalThis.location.hash.split('?')[1]).get('q'))).toBe(query);
+      expect(await page.evaluate(() => globalThis.history.length)).toBe(historyLength + 1);
+    }
   }
 });
 
@@ -708,7 +717,7 @@ test('template source disclosures distinguish a supported model release and use 
   await waitForAppReady(page);
   await dismissOnboarding(page);
   const published = page.locator('.template-sources-panel');
-  await published.locator('summary').click();
+  await published.locator(':scope > summary').click();
   const oscal = published.locator('article.nexus-card').filter({ has: page.getByRole('link', { name: /Open supported OSCAL release/ }) });
   await expect(oscal).toContainText('Supported edition');
   await expect(oscal).not.toContainText('Official current');

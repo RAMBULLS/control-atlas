@@ -603,7 +603,7 @@
 },
 {
 "path": ".github/external-methods.json",
-"content_sha256": "ae7400e97253b8699b99d67d77d05a7ec3df245ff172e0f31f76a9a439bcd22c",
+"content_sha256": "20130afcb67bae682c1b1f5abe2749d96729c19ac2cea6afe97484dd6f62505f",
 "cases": [
 "tests/test_sprint_entrypoints.py::test_integration_methods_bind_the_actual_artifact_and_native_route_checks"
 ]
@@ -1481,14 +1481,6 @@
 ]
 },
 {
-"path": "src/ui/pages/ObjectDetailPage.tsx",
-"content_sha256": "3beef86c18b6b13ff6973b1b8c09f89f3d32a8a4a1f258e6145c57c45fa73b99",
-"cases": [
-"tests/graph/destinationRendering.test.ts::ObjectDetailPage passes retained-record availability into the real CCI citation renderer",
-"tests/graph/destinationRendering.test.ts::real record pages keep RMF, FedRAMP, CMMC applicability and categorization context in their actual scopes"
-]
-},
-{
 "path": "tools/importers/framework-adapters.mjs",
 "content_sha256": "7b80ba91851e4ad6c9702928dbea63c566d60cc7c0d066c50cf53c56ab7b4f27",
 "cases": [
@@ -1608,14 +1600,6 @@
 ]
 },
 {
-"path": "src/ui/pages/BaselineComparison.tsx",
-"content_sha256": "a47cc4bfcc85485548c51a9bce9177a2c580fe918c2aaf1353a34a2336092f99",
-"cases": [
-"tests/graph/destinationRendering.test.ts::baseline evidence and Atlas evidence label the real overlay archive without claiming an official download",
-"tests/graph/destinationRendering.test.ts::all eight baseline choices retain per-control legacy tailoring through chunks, runtime, reader and CSV"
-]
-},
-{
 "path": "src/ui/pages/ComparePage.tsx",
 "content_sha256": "5e5aa4dbd374b6457f01c0b6745b8b8619caf1fcf302cb1f1605689e418212d3",
 "cases": [
@@ -1660,6 +1644,22 @@
 "cases": [
 "tests/verify-affected.test.mjs::reviewed reference projections select their actual native and source regression clauses",
 "tests/verify-affected.test.mjs::changed Node test groups preserve every selected file within the existing fifty-file bound"
+]
+},
+{
+"path": "src/ui/pages/BaselineComparison.tsx",
+"content_sha256": "6c10705c0d4af41cb4851718872f7f6fd88f2681ebbcc045cb30e7b61f69d333",
+"cases": [
+"tests/graph/destinationRendering.test.ts::baseline evidence and Atlas evidence label the real overlay archive without claiming an official download",
+"tests/graph/destinationRendering.test.ts::all eight baseline choices retain per-control legacy tailoring through chunks, runtime, reader and CSV"
+]
+},
+{
+"path": "src/ui/pages/ObjectDetailPage.tsx",
+"content_sha256": "150cf873336a7b322512e131640bc6d73ce4402490e394205046050805ab2a10",
+"cases": [
+"tests/graph/destinationRendering.test.ts::ObjectDetailPage passes retained-record availability into the real CCI citation renderer",
+"tests/graph/destinationRendering.test.ts::real record pages keep RMF, FedRAMP, CMMC applicability and categorization context in their actual scopes"
 ]
 }
 ],
@@ -4833,28 +4833,6 @@
 }
 },
 {
-"path": "src/ui/pages/ObjectDetailPage.tsx",
-"content_sha256": "3beef86c18b6b13ff6973b1b8c09f89f3d32a8a4a1f258e6145c57c45fa73b99",
-"comparison": {
-"direct_read": {
-"status": "ok",
-"summary": "Read the owning source, publisher evidence and existing projection/reader contracts."
-},
-"direct_call": {
-"status": "ok",
-"summary": "Scoped source/model/component tests passed. Earlier monitored generation is retained; refreshed exact candidate remains pending."
-},
-"ui": {
-"status": "not_run",
-"summary": "Exact candidate browser proof pending."
-}
-},
-"choice": {
-"method": "direct_read",
-"reason": "Reuse existing source transactions and projections; preserve receipt scope and held inputs."
-}
-},
-{
 "path": "tools/importers/framework-adapters.mjs",
 "content_sha256": "7b80ba91851e4ad6c9702928dbea63c566d60cc7c0d066c50cf53c56ab7b4f27",
 "comparison": {
@@ -5185,28 +5163,6 @@
 }
 },
 {
-"path": "src/ui/pages/BaselineComparison.tsx",
-"content_sha256": "a47cc4bfcc85485548c51a9bce9177a2c580fe918c2aaf1353a34a2336092f99",
-"comparison": {
-"direct_read": {
-"status": "ok",
-"summary": "Read the owning source, publisher evidence and existing projection/reader contracts."
-},
-"direct_call": {
-"status": "ok",
-"summary": "Scoped source/model/component tests passed. Earlier monitored generation is retained; refreshed exact candidate remains pending."
-},
-"ui": {
-"status": "not_run",
-"summary": "Exact candidate browser proof pending."
-}
-},
-"choice": {
-"method": "direct_read",
-"reason": "Reuse existing source transactions and projections; preserve receipt scope and held inputs."
-}
-},
-{
 "path": "src/ui/pages/ComparePage.tsx",
 "content_sha256": "5e5aa4dbd374b6457f01c0b6745b8b8619caf1fcf302cb1f1605689e418212d3",
 "comparison": {
@@ -5319,6 +5275,50 @@
 {
 "path": "tools/verify-affected.mjs",
 "content_sha256": "c1e9a004e674ebd57ed0da46a0f5311eed28ef107dc3d5405f48cd5b074ecf7d",
+"comparison": {
+"direct_read": {
+"status": "ok",
+"summary": "Read the owning source, publisher evidence and existing projection/reader contracts."
+},
+"direct_call": {
+"status": "ok",
+"summary": "Scoped source/model/component tests passed. Earlier monitored generation is retained; refreshed exact candidate remains pending."
+},
+"ui": {
+"status": "not_run",
+"summary": "Exact candidate browser proof pending."
+}
+},
+"choice": {
+"method": "direct_read",
+"reason": "Reuse existing source transactions and projections; preserve receipt scope and held inputs."
+}
+},
+{
+"path": "src/ui/pages/BaselineComparison.tsx",
+"content_sha256": "6c10705c0d4af41cb4851718872f7f6fd88f2681ebbcc045cb30e7b61f69d333",
+"comparison": {
+"direct_read": {
+"status": "ok",
+"summary": "Read the owning source, publisher evidence and existing projection/reader contracts."
+},
+"direct_call": {
+"status": "ok",
+"summary": "Scoped source/model/component tests passed. Earlier monitored generation is retained; refreshed exact candidate remains pending."
+},
+"ui": {
+"status": "not_run",
+"summary": "Exact candidate browser proof pending."
+}
+},
+"choice": {
+"method": "direct_read",
+"reason": "Reuse existing source transactions and projections; preserve receipt scope and held inputs."
+}
+},
+{
+"path": "src/ui/pages/ObjectDetailPage.tsx",
+"content_sha256": "150cf873336a7b322512e131640bc6d73ce4402490e394205046050805ab2a10",
 "comparison": {
 "direct_read": {
 "status": "ok",

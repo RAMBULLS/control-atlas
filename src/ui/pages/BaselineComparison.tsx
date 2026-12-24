@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useLayoutEffect, useMemo, useState } from "react";
 import { Button } from "../components/lsm";
 import { ListPagination } from "../components/ListPagination";
 import { RecordLink } from "../components/RecordLink";
@@ -26,10 +26,12 @@ export function BaselineComparison(props: {
 }) {
   const { bundle, state, onNavigate, onOpenNode, onRetry } = props;
   const query = state.query || "";
+  const [queryDraft, setQueryDraft] = useState(query);
+  useLayoutEffect(() => setQueryDraft(query), [query]);
   const group = state.baselineGroup || "";
   const page = state.page || "1";
   const patchResults = (patch: Partial<Extract<ViewState, { view: "matrix" }>>) =>
-    onNavigate("matrix", { ...state, ...patch }, false, true);
+    onNavigate("matrix", patch, false, true);
   const options = Object.entries(bundle.comparisonBaselines || {}).map(([value, entry]) => ({ value, label: labelFor(entry) }))
     .sort((a, b) => a.label.localeCompare(b.label));
   const labelA = options.find((option) => option.value === state.source)?.label || "";
@@ -83,7 +85,11 @@ export function BaselineComparison(props: {
           <SelectField label="Result group" emptyLabel="All groups" value={group}
             options={[{ value: "only_a", label: "Only in A" }, { value: "shared", label: "Shared" }, { value: "only_b", label: "Only in B" }]}
             onChange={(value) => patchResults({ baselineGroup: value, page: "" })} />
-          <Field label="Search results by ID or title"><input type="search" value={query} onChange={(event) => patchResults({ query: event.target.value, page: "" })} /></Field>
+          <Field label="Search results by ID or title"><input type="search" value={queryDraft} onChange={(event) => {
+            const value = event.target.value;
+            setQueryDraft(value);
+            patchResults({ query: value, page: "" });
+          }} /></Field>
         </div>
         <p role="status">{filtered.length.toLocaleString()} controls match. CSV includes every matching result and its sources.</p>
         <Button type="button" disabled={!filtered.length} onClick={exportCsv}>Download CSV</Button>

@@ -86,7 +86,7 @@
     "evidence": [
      {
       "path": "tests/e2e/navigation-fidelity.spec.mjs",
-      "sha256": "47be0404d56a54f8c7613817f5d49f76692bd8291fd3f1f7587e4493e7c11c63"
+      "sha256": "de22cea4fb4dacae9c87961809a6a2a04e913813c8a2bfdee1eb333b3c2d43d0"
      },
      {
       "path": "tests/e2e/home-atlas-pulse.spec.mjs",
@@ -99,7 +99,7 @@
     "evidence": [
      {
       "path": "tests/e2e/navigation-fidelity.spec.mjs",
-      "sha256": "47be0404d56a54f8c7613817f5d49f76692bd8291fd3f1f7587e4493e7c11c63"
+      "sha256": "de22cea4fb4dacae9c87961809a6a2a04e913813c8a2bfdee1eb333b3c2d43d0"
      },
      {
       "path": "tests/e2e/home-atlas-pulse.spec.mjs",
@@ -112,7 +112,7 @@
     "evidence": [
      {
       "path": "tests/e2e/navigation-fidelity.spec.mjs",
-      "sha256": "47be0404d56a54f8c7613817f5d49f76692bd8291fd3f1f7587e4493e7c11c63"
+      "sha256": "de22cea4fb4dacae9c87961809a6a2a04e913813c8a2bfdee1eb333b3c2d43d0"
      },
      {
       "path": "tests/e2e/home-atlas-pulse.spec.mjs",
@@ -4682,38 +4682,6 @@
    }
   },
   {
-   "path": "src/ui/pages/ObjectDetailPage.tsx",
-   "owner": "Rivet",
-   "diffSha256": "c6aefda4a9c5366e5972d4484013e4d2f0a06b8d479fea6a44f758f5b432031a",
-   "directRead": {
-    "result": "selected",
-    "evidence": [
-     {
-      "path": "tests/graph/destinationRendering.test.ts",
-      "sha256": "ae2aed9fa83b8f0ad58e83b65842c17a2896033cfc2bf4080ba45b58c3e63a81"
-     }
-    ]
-   },
-   "directCall": {
-    "result": "unavailable",
-    "evidence": [
-     {
-      "path": "tests/graph/destinationRendering.test.ts",
-      "sha256": "ae2aed9fa83b8f0ad58e83b65842c17a2896033cfc2bf4080ba45b58c3e63a81"
-     }
-    ]
-   },
-   "scriptedUi": {
-    "result": "unavailable",
-    "evidence": [
-     {
-      "path": "tests/graph/destinationRendering.test.ts",
-      "sha256": "ae2aed9fa83b8f0ad58e83b65842c17a2896033cfc2bf4080ba45b58c3e63a81"
-     }
-    ]
-   }
-  },
-  {
    "path": "tools/importers/framework-adapters.mjs",
    "owner": "Rivet",
    "diffSha256": "4d1474ed415152a4c14091572b22064402ff0ea6bb6fc0b0eb6e02c47abcbe05",
@@ -5218,38 +5186,6 @@
    }
   },
   {
-   "path": "src/ui/pages/BaselineComparison.tsx",
-   "owner": "Rivet",
-   "diffSha256": "35e45bc82059f8f534df173d3e8509f2853c67940cb1448a38d15e9b7c12b44e",
-   "directRead": {
-    "result": "selected",
-    "evidence": [
-     {
-      "path": "tests/graph/destinationRendering.test.ts",
-      "sha256": "ae2aed9fa83b8f0ad58e83b65842c17a2896033cfc2bf4080ba45b58c3e63a81"
-     }
-    ]
-   },
-   "directCall": {
-    "result": "unavailable",
-    "evidence": [
-     {
-      "path": "tests/graph/destinationRendering.test.ts",
-      "sha256": "ae2aed9fa83b8f0ad58e83b65842c17a2896033cfc2bf4080ba45b58c3e63a81"
-     }
-    ]
-   },
-   "scriptedUi": {
-    "result": "unavailable",
-    "evidence": [
-     {
-      "path": "tests/graph/destinationRendering.test.ts",
-      "sha256": "ae2aed9fa83b8f0ad58e83b65842c17a2896033cfc2bf4080ba45b58c3e63a81"
-     }
-    ]
-   }
-  },
-  {
    "path": "src/ui/pages/ComparePage.tsx",
    "owner": "Rivet",
    "diffSha256": "b4c48d105e6ea9e66842219431970c34a6ab2fcfa8e5b4b4f369f3709dafdf22",
@@ -5437,6 +5373,70 @@
      {
       "path": "tests/verify-affected.test.mjs",
       "sha256": "b738a6d3b7178147ee803e0c1a1df26dbdebaab348f5ffc3c7277eb888799fcb"
+     }
+    ]
+   }
+  },
+  {
+   "path": "src/ui/pages/BaselineComparison.tsx",
+   "owner": "Rivet",
+   "diffSha256": "fd89de94274390e3e3a2006f0c5064232395d253faf7e3d9c1d2a172c3b2e0a3",
+   "directRead": {
+    "result": "selected",
+    "evidence": [
+     {
+      "path": "tests/graph/destinationRendering.test.ts",
+      "sha256": "ae2aed9fa83b8f0ad58e83b65842c17a2896033cfc2bf4080ba45b58c3e63a81"
+     }
+    ]
+   },
+   "directCall": {
+    "result": "unavailable",
+    "evidence": [
+     {
+      "path": "tests/graph/destinationRendering.test.ts",
+      "sha256": "ae2aed9fa83b8f0ad58e83b65842c17a2896033cfc2bf4080ba45b58c3e63a81"
+     }
+    ]
+   },
+   "scriptedUi": {
+    "result": "unavailable",
+    "evidence": [
+     {
+      "path": "tests/graph/destinationRendering.test.ts",
+      "sha256": "ae2aed9fa83b8f0ad58e83b65842c17a2896033cfc2bf4080ba45b58c3e63a81"
+     }
+    ]
+   }
+  },
+  {
+   "path": "src/ui/pages/ObjectDetailPage.tsx",
+   "owner": "Rivet",
+   "diffSha256": "4a9eeb9f1fd7a0dd6e09835c5a1d9516ae6f4ee896d699d82b404177c3d9589a",
+   "directRead": {
+    "result": "selected",
+    "evidence": [
+     {
+      "path": "tests/graph/destinationRendering.test.ts",
+      "sha256": "ae2aed9fa83b8f0ad58e83b65842c17a2896033cfc2bf4080ba45b58c3e63a81"
+     }
+    ]
+   },
+   "directCall": {
+    "result": "unavailable",
+    "evidence": [
+     {
+      "path": "tests/graph/destinationRendering.test.ts",
+      "sha256": "ae2aed9fa83b8f0ad58e83b65842c17a2896033cfc2bf4080ba45b58c3e63a81"
+     }
+    ]
+   },
+   "scriptedUi": {
+    "result": "unavailable",
+    "evidence": [
+     {
+      "path": "tests/graph/destinationRendering.test.ts",
+      "sha256": "ae2aed9fa83b8f0ad58e83b65842c17a2896033cfc2bf4080ba45b58c3e63a81"
      }
     ]
    }

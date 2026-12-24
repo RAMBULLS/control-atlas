@@ -1,3 +1,9 @@
+import cuiRegulationContext from '../../data/curated/cui-regulation-context.json' with { type: 'json' };
+import retained171Rev2 from '../../data/requirements-800-171-rev2.json' with { type: 'json' };
+import { createHash } from 'node:crypto';
+import { TemplatesPage } from '../../src/ui/pages/TemplatesPage';
+import { searchPreviewText } from '../../src/ui/lib/searchPresentation';
+import { attachNistControlReferences, attachWithdrawalDestinations } from '../../src/shared/nist-control-references.mjs';
 import { structurePathIsAllowed } from '../../src/shared/catalog-structure.mjs';
 import { programComparisonContext } from '../../src/shared/compare-scope.mjs';
 import type { CommonsResource } from '../../src/ui/lib/commonsTypes';
@@ -779,7 +785,7 @@ test("all 45 withdrawal notices survive native projection and render their exact
       assert.equal(node.lifecycle_status, "withdrawn");
       const contract = recordPresentationContract(catalog, "requirement");
       assert.deepEqual(missingRequiredRecordFields(contract, node.metadata), []);
-      const markup = renderToStaticMarkup(React.createElement(RecordPublishedText, { sections: contract.sections, metadata: node.metadata }));
+      const markup = renderToStaticMarkup(React.createElement(RecordPublishedText, { sections: contract.sections, metadata: node.metadata, hasRecord: (id: string) => [...nist171.records.map((record: any) => `nist-800-171:${record.id}`), ...nist172.records.map((record: any) => `nist-800-172:${record.id}`)].includes(id) }));
       assert.ok(markup.includes("NIST lists this requirement as withdrawn."));
       for (const reference of node.metadata.publisher_withdrawal.references) {
         if (reference.target_id) assert.ok(markup.includes(`#/record/${catalog}/${reference.target_id}`));
@@ -953,7 +959,17 @@ test('OLIR source context renders each submission with its cited edition and pre
       const root = parse(renderToStaticMarkup(React.createElement(RecordPublishedText, { sections: contract.sections, metadata: { ...node.metadata, olir_references: [group] } })));
       assert.ok(root.textContent.includes(group.source.developer));
       assert.ok(root.textContent.includes(group.source.cited_edition));
-      assert.ok(root.querySelectorAll('a').some((anchor) => anchor.getAttribute('href') === group.source.artifact_url));
+      const accessUrl = group.source.id === 194
+        ? 'https://raw.githubusercontent.com/p-sscrm/p-sscrm.github.io/main/static/data/P-SSCRM_to_SSDF_CROSSWALK_20260219.xlsx'
+        : group.source.artifact_url;
+      assert.ok(root.querySelectorAll('a').some((anchor) => anchor.getAttribute('href') === accessUrl));
+      if (group.source.id === 194) {
+        assert.match(root.textContent, /publisher repository/);
+        assert.equal(group.source.artifact_url, manifest.processed_items.find((item: any) => item.id === 194).artifact.artifact_url);
+        const damaged = { ...group, source: { ...group.source, sha256: 'sha256:' + '0'.repeat(64) } };
+        const rejected = parse(renderToStaticMarkup(React.createElement(RecordPublishedText, { sections: contract.sections, metadata: { ...node.metadata, olir_references: [damaged] } })));
+        assert.ok(!rejected.querySelectorAll('a').some((anchor) => anchor.getAttribute('href') === accessUrl));
+      }
       for (const row of group.relationships) {
         assert.ok(root.textContent.includes(row.focal_id));
         assert.ok(root.textContent.includes(row.reference_id));
@@ -1347,4 +1363,185 @@ test("RMF catalog ownership preserves every source identity, locator and citatio
   const foreign = structuredClone(expanded);
   (foreign.records[0].source as any).key = "wrong-publication";
   assert.throws(() => project(foreign), /Conflicting RMF record publication identity/);
+});
+
+
+test("cold lazy NIST readers use only full-native verified withdrawal destinations including cross-publication citations", () => {
+  const registry = loadSourceRegistry(read("../../data/source-registry.json"));
+  const documents: Record<string, any> = { 'requirements-800-171.json': nist171, 'requirements-800-172.json': nist172 };
+  const native = buildNodes(registry, { catalogs: CATALOGS.filter(([file]: string[]) => documents[file]), readCatalog: (path: string) => documents[path.split(/[\\/]/).at(-1)!] });
+  attachWithdrawalDestinations(native.nodes);
+  const ids = new Set(native.nodes.map((node: any) => node.id));
+  let notices = 0, destinations = 0;
+  for (const node of native.nodes.filter((item: any) => item.lifecycle_status === 'withdrawn')) {
+    const contract = recordPresentationContract(node.metadata.catalog_id, node.node_type);
+    const markup = render(React.createElement(RecordPublishedText, { sections: contract.sections, metadata: node.metadata,
+      onNavigate: navigate, hasRecord: () => false }));
+    notices++;
+    for (const reference of node.metadata.publisher_withdrawal.references) {
+      const catalog = reference.target_catalog || reference.cited_catalog, item = reference.target_id || reference.cited_id;
+      if (catalog && item && ids.has(`${catalog}:${item}`)) {
+        assert.ok(markup.querySelectorAll('a').some(link => link.getAttribute('href') === `#/record/${catalog}/${item}`));
+        destinations++;
+      }
+    }
+    assert.ok(!markup.textContent.includes('SP_800_171_3_0_0'));
+    assert.ok(!markup.textContent.includes('This requirement is not available here'));
+  }
+  assert.equal(notices, 45);
+  assert.equal(destinations, 85);
+  const missing = structuredClone(native.nodes.find((node: any) => node.id === 'nist-800-171:3.1.13'));
+  missing.metadata.publisher_control_references = {};
+  const contract = recordPresentationContract('nist-800-171', 'requirement');
+  const root = render(React.createElement(RecordPublishedText, { sections: contract.sections, metadata: missing.metadata, onNavigate: navigate, hasRecord: () => false }));
+  assert.ok(root.textContent.includes('This requirement is not available here'));
+});
+
+
+test("real record pages keep RMF, FedRAMP, CMMC applicability and categorization context in their actual scopes", () => {
+  const registry = loadSourceRegistry(read('../../data/source-registry.json'));
+  const documents: Record<string, any> = {
+    'tasks-800-37.json': rmfCatalog, 'cmmc-practices.json': cmmcCatalog,
+    'requirements-800-171-rev2.json': retained171Rev2,
+    'controls-800-53.json': { ...read('../../data/controls-800-53.json'), records: read('../../data/controls-800-53.json').records.slice(0, 140) },
+    '800-53b-baselines.json': read('../../data/800-53b-baselines.json'),
+    'fedramp-2026-catalog.json': { ...retainedFedrampCatalog, records: retainedFedrampCatalog.records.filter((record: any) => record.type === 'control_context') }, 'fips-199.json': fips199Catalog,
+    'critical-software.json': criticalSoftwareCatalog,
+  };
+  const native = buildNodes(registry, { catalogs: CATALOGS.filter(([file]: string[]) => documents[file]), readCatalog: (path: string) => documents[path.split(/[\\/]/).at(-1)!] });
+  const ids = new Set(native.nodes.map((node: any) => node.id));
+  const edges: any[] = [];
+  for (const shard of read('../../data/generated/edges.json').sharded_collection.shards) {
+    const chunk = JSON.parse(readFileSync(`data/generated/${shard.path}`, 'utf8'));
+    edges.push(...chunk.edges.filter((edge: any) => ids.has(edge.source_node_id) && ids.has(edge.target_node_id)));
+  }
+  const catalogs = read('../../data/generated/catalog-bootstrap.json').catalog_bootstrap.catalogs;
+  const search = buildLibrarySearch({ nodes: native.nodes, edges, sources: registry.sources });
+  const runtime = createFederalGraphRuntime({ nodes: native.nodes, sources: registry.sources, catalogs, edges, evidence: [], findings: [], librarySearch: search });
+  const page = (id: string) => render(React.createElement(ObjectDetailPage, { bundle: { runtime, catalogSummaries: catalogs } as any,
+    state: normalizeViewState('library-detail', { node: id }) as any, onNavigate: navigate, onOpenGlossary: navigate, onOpenNode: navigate }));
+  for (const id of ['A-2', 'P-4']) {
+    const root = page(`nist-800-37:${id}`);
+    assert.equal(root.querySelectorAll('[data-record-section="fedramp-context"]').length, 0);
+    assert.ok(root.querySelector('[data-record-section="rmf-step"] a'), "Reader boundary assertion at line 1422");
+  }
+  const rev2 = page('nist-800-171-rev2:3.1.13');
+  const levels = rev2.querySelector('[data-record-section="program-applicability"]')!;
+  assert.ok(levels, "Rev2 requirement exposes its actual CMMC levels");
+  for (const level of [2, 3]) assert.ok(levels.querySelector(`a[href="#/record/cmmc-2/LEVEL-${level}"]`), "Reader boundary assertion at line 1427");
+  assert.ok(rev2.querySelector('[data-source-field="discussion"]'), 'Separate publisher discussion is visible');
+  assert.ok(!rev2.querySelector('[data-source-field="description"]')!.textContent.includes('Cryptographic standards include'), "Reader boundary assertion at line 1429");
+  const assessment = page('nist-800-53a:AC-2');
+  assert.equal(assessment.querySelectorAll('[data-source-field="procedure_text"]').length, 0);
+  assert.ok(assessment.querySelectorAll('[data-source-field="assessment_objectives"] li').length > 0, "Reader boundary assertion at line 1432");
+  const moderate = page('fips-199:FIPS-199-MODERATE');
+  assert.ok(moderate.querySelector('a[href="#/library/publication/nist-800-53b"]'), "Reader boundary assertion at line 1434");
+  const critical = page('nist-critical-software:SM-1.1');
+  assert.equal(critical.querySelectorAll('.record-official-name').length, 0);
+  for (const level of [2, 3]) {
+    const root = page(`cmmc-2:LEVEL-${level}`);
+    assert.equal(root.querySelectorAll('[data-selection-type="requires"] li a').length, 110);
+    assert.ok(!root.textContent.includes('more in Atlas'), "Reader boundary assertion at line 1440");
+    if (level === 3) assert.equal(root.querySelectorAll('[data-record-section="child-inventory"] li a').length, 24);
+  }
+  const high = page('nist-800-53b:HIGH');
+  assert.ok(high.querySelectorAll('[data-selection-type="selects"] li a').length > 25, "Reader boundary assertion at line 1444");
+});
+
+test("withdrawn search previews disclose status and never substitute an identifier for the publisher notice", () => {
+  const registry = loadSourceRegistry(read('../../data/source-registry.json'));
+  const native = buildNodes(registry, { catalogs: [['requirements-800-171.json', 'nist-800-171', 'nist-oscal', 'requirement']], readCatalog: () => nist171 });
+  const search = buildLibrarySearch({ nodes: native.nodes, edges: [], sources: registry.sources });
+  const row = search.documents.find((document: any) => document.id === 'nist-800-171:3.1.13');
+  assert.equal(row.lifecycle_status, 'withdrawn');
+  assert.match(searchPreviewText(row), /Withdrawn/);
+  assert.match(searchPreviewText(row), /03\.13\.08/);
+});
+
+test("CSF workbooks retain three distinct source labels and restricted service access never renders an empty section", () => {
+  const publications = buildPublicationRegister(read("../../data/generated/sources.json").sources, read('../../data/generated/catalog-bootstrap.json').catalog_bootstrap.catalogs);
+  const csf = publications.find((publication: any) => publication.id === 'nist-csf-2')!;
+  const materials = csf.connectionEvidence;
+  const selected = materials.filter(material => ['artifact-nist-csf11-csf20-crosswalk', 'artifact-nist-olir-csf2-to-sp800-171', 'artifact-nist-olir-csf2-to-sp800-53'].includes(material.id));
+  assert.equal(selected.length, 3);
+  assert.equal(new Set(selected.map(material => material.displayTitle)).size, 3);
+  const root = render(React.createElement(CommonsDetailPage, { bundle: { commonsDataset: dataset } as any,
+    viewState: normalizeViewState('commons-detail', { id: 'service-dcsa-nisp-emass' }) as any, onNavigate: navigate }));
+  const access = root.querySelector('#access');
+  assert.ok(!access || access.textContent.replace('How to use or access', '').trim(), "Reader boundary assertion at line 1468");
+});
+
+
+test("all 182 SP 800-53 withdrawn readers retain 200 exact native destinations, including moved controls, family and clause context", () => {
+  const registry = loadSourceRegistry(read('../../data/source-registry.json'));
+  const document = read('../../data/controls-800-53.json');
+  const project = (value: any) => buildNodes(registry, { catalogs: CATALOGS.filter(([file]: string[]) => file === 'controls-800-53.json'), readCatalog: () => value });
+  const native = project(document);
+  attachWithdrawalDestinations(native.nodes);
+  let count = 0, links = 0;
+  for (const node of native.nodes.filter((item: any) => item.lifecycle_status === 'withdrawn')) {
+    const contract = recordPresentationContract('nist-800-53', node.node_type);
+    const root = render(React.createElement(RecordPublishedText, { sections: contract.sections, metadata: node.metadata, onNavigate: navigate, hasRecord: () => false }));
+    assert.ok(!root.querySelector('[data-source-field="description"]'), `No repeated title for ${node.id}`);
+    for (const reference of node.metadata.publisher_withdrawal.references) {
+      assert.ok(root.querySelector(`a[href="#/record/nist-800-53/${reference.target_id}"]`), `Verified destination for ${node.id}: ${reference.href}`);
+      links++;
+    }
+    count++;
+  }
+  assert.equal(count, 182);
+  assert.equal(links, 200);
+  const unknown = structuredClone(document);
+  unknown.publisher_inventory.source_sha256 = 'sha256:' + '0'.repeat(64);
+  assert.throws(() => project(unknown), /Unreviewed NIST withdrawal input/);
+  // Native future editions carry their own validated relationships and never need the retained-input supplement.
+  unknown.records = unknown.records.map((record: any) => {
+    const projected = native.nodes.find((node: any) => node.id === `nist-800-53:${record.id}`);
+    return projected?.metadata.publisher_withdrawal ? { ...record, metadata: { ...record.metadata, publisher_withdrawal: projected.metadata.publisher_withdrawal } } : record;
+  });
+  assert.equal(project(unknown).nodes.filter((node: any) => node.lifecycle_status === 'withdrawn').length, 182);
+});
+
+
+test("CUI definitions and handling use only seven exact retained Part 2002 paragraphs with working section links", () => {
+  const context = cuiRegulationContext;
+  const xml = readFileSync('tests/fixtures/ecfr/title-32-part-2002-2026-08-01.xml');
+  assert.equal(`sha256:${createHash('sha256').update(xml).digest('hex')}`, context.source.sha256);
+  assert.equal(xml.length, context.source.byte_length);
+  const text = xml.toString().replace(/<[^>]*>/g, '').replace(/\s+/g, ' ');
+  assert.equal(context.sections.flatMap((section: any) => section.paragraphs).length, 7);
+  for (const section of context.sections) for (const paragraph of section.paragraphs) {
+    assert.ok(text.includes(paragraph.text), `Exact paragraph ${section.id} ${paragraph.label}`);
+  }
+  const registry = loadSourceRegistry(read('../../data/source-registry.json'));
+  const native = buildNodes(registry, { catalogs: CATALOGS.filter(([file]: string[]) => file === 'cui-policy.json') });
+  for (const item of ['CUI-PROGRAM', 'CUI-BASIC', 'CUI-SPECIFIED']) {
+    const node = native.nodes.find((row: any) => row.id === `cui-policy:${item}`)!;
+    const root = render(React.createElement(RecordPublishedText, { sections: recordPresentationContract('cui-policy', node.node_type).sections, metadata: node.metadata, onNavigate: navigate }));
+    for (const section of context.sections) assert.ok(root.querySelector(`a[href="${section.url}"]`), `Official section link for ${item}`);
+    assert.ok(root.textContent.includes('CUI safeguarding standards'), `Actual handling standards for ${item}`);
+  }
+});
+
+test("template reference disclosures distinguish HTML release and documentation pages from downloads and label retrieval", () => {
+  const root = render(React.createElement(TemplatesPage, { bundle: { ...sourceBootstrapFixture(), templateRegistry: read('../../data/template-registry.json'), officialArtifactRegistry: read('../../data/official-artifact-registry.json') } as any, state: normalizeViewState('templates', { templateType: 'implementation_statement_worksheet' }) as any, onNavigate: navigate }));
+  const release = root.querySelector('a[href="https://github.com/usnistgov/OSCAL/releases/tag/v1.2.2"]');
+  assert.ok(release, 'Supported OSCAL release page remains reachable');
+  assert.ok(root.querySelectorAll('a').some(link => link.textContent.includes('Open supported OSCAL release')), 'Release is not called a document download');
+  assert.ok(root.querySelectorAll('a').some(link => link.textContent.includes('Open client documentation')), 'Client documentation is named before activation');
+  assert.ok(root.textContent.includes('Retrieved'), 'Retrieval is distinguished from publisher verification');
+});
+
+
+test("combined NIST zero trust publication names every admitted document and preserves exact constituent sources", () => {
+  const bundle = sourceBootstrapFixture();
+  const catalog = bundle.catalogSummaries.find((item: any) => item.id === 'nist-zt');
+  const source = bundle.runtime.getSource(catalog.source_id);
+  const native = buildNodes(loadSourceRegistry(read('../../data/source-registry.json')), { catalogs: CATALOGS.filter(([file]: string[]) => file === 'nist-zt.json') });
+  const records = native.nodes.filter((node: any) => !['catalog', 'family'].includes(node.node_type));
+  const root = render(React.createElement(PublicationOverview, { bundle, catalog, trust: publicationTrustFor({ source, catalogId: catalog.id }), records, recordLabel: 'records', tierCount: 0, tierLabelPlural: 'groups', catalogAtlasTagIds: [], onNavigate: navigate }));
+  for (const name of ['SP 800-207', 'SP 800-207A', 'SP 1800-35']) assert.ok(root.textContent.includes(name), `Combined scope includes ${name}`);
+  const sources = [...new Set(records.map((record: any) => record.source_id))].map(id => bundle.runtime.getSource(id));
+  assert.ok(sources.length >= 3, 'Three admitted publications remain distinct');
+  for (const item of sources) assert.ok(root.querySelectorAll('a').some(link => link.getAttribute('href') === item.artifact_url), `Exact source ${item.id}`);
 });

@@ -427,11 +427,20 @@ function resolveSourceMaterialItems(
   parent: any,
   role: "primary" | "enrichment" | "reference" | "supplemental",
 ): SourceMaterialItem[] {
+  const repeatedTitles = new Map<string, number>();
+  for (const id of ids) {
+    const source = sourcesById.get(id);
+    if (!source) continue;
+    const title = sourceTitle(source, parent);
+    repeatedTitles.set(title, (repeatedTitles.get(title) || 0) + 1);
+  }
   return ids
     .map((id) => {
       const source = sourcesById.get(id);
       if (!source) return null;
-      const displayTitle = sourceTitle(source, parent);
+      const shortTitle = sourceTitle(source, parent);
+      const displayTitle = (repeatedTitles.get(shortTitle) || 0) > 1 && isRecordedString(source.name)
+        ? source.name.trim() : shortTitle;
       const isCommunity =
         source.metadata?.identity_kind === "reference" ||
         /community|open source|unofficial/i.test(source.owner || "");
@@ -485,7 +494,7 @@ function resolveConnectionEvidenceItems(
     .map((id) => {
       const source = sourcesById.get(id);
       if (!source) return null;
-      const displayTitle = sourceTitle(source, parent);
+      const displayTitle = isRecordedString(source.name) ? source.name.trim() : sourceTitle(source, parent);
       return {
         id: source.id,
         displayTitle,

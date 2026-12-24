@@ -312,7 +312,7 @@ export function ExplorePage(props: {
         document,
         identifier: itemId,
         identity: identity.primary,
-        lowCoverage: isLowCatalogCoverage(catalogCoverageForId(catalogCoverage, document.catalog_id)),
+        lowCoverage: document.lifecycle_status !== 'withdrawn' && isLowCatalogCoverage(catalogCoverageForId(catalogCoverage, document.catalog_id)),
         publication,
         publisher,
         relationshipCount,
@@ -839,7 +839,7 @@ export function ExplorePage(props: {
                       view="library-detail"
                     >
                       <div className="workspace-result-row__meta">
-                        <span className="workspace-kind-tag">{recordType}</span>
+                        <span className="workspace-kind-tag">{row.document.lifecycle_status === "withdrawn" ? "Withdrawn · " : ""}{recordType}</span>
                         <span>{row.publication}</span>
                       </div>
                       <h3><MarkedSearchText query={state.query} text={row.identity} /></h3>

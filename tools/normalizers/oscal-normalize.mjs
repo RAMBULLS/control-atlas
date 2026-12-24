@@ -373,7 +373,7 @@ function isWithdrawn(node) {
 
 function supersededByIds(node) {
   return (node.links || [])
-    .filter((link) => link.rel === 'incorporated-into')
+    .filter((link) => ['incorporated-into', 'moved-to'].includes(link.rel))
     .map((link) => normalize80053Id(String(link.href || '').replace(/^#/, '')))
     .filter(Boolean);
 }
@@ -394,6 +394,17 @@ function buildControlRecord(node, family, sourceKey, resolveInserts) {
     ...(discussion ? { discussion } : {}),
     ...(relatedControls.length ? { related_controls: relatedControls } : {}),
     ...(supersededBy.length ? { superseded_by: supersededBy } : {}),
+    ...(withdrawn ? { publisher_withdrawal: {
+      status: 'withdrawn', subject: 'control', publication_url: 'https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final',
+      references: (node.links || []).filter(link => ['incorporated-into', 'moved-to'].includes(link.rel)).map(link => {
+        const href = String(link.href || '').replace(/^#/, '');
+        const normalized = normalize80053Id(href);
+        const clause = /^([a-z]+-\d+)_smt\.([a-z])$/i.exec(href);
+        return { relationship: link.rel, href: normalized, source_href: link.href,
+          target_catalog: 'nist-800-53', target_id: href === 'sr' ? 'FAMILY-SR' : clause ? normalize80053Id(clause[1]) : normalized,
+          ...(clause ? { clause_id: href, label: `${normalize80053Id(clause[1])}, clause ${clause[2]}` } : {}) };
+      }),
+    } } : {}),
   };
   return {
     id: normalize80053Id(node.id),
@@ -645,7 +656,8 @@ export function parse800171CsvCatalog(csvText, sourceKey) {
   const records = rows
     .filter((row) => row[identifierColumn])
     .map((row) => {
-      const desc = cleanText([row[requirementColumn], row[discussionColumn]].filter(Boolean).join(' '));
+      const desc = cleanText(row[requirementColumn]);
+      const discussion = cleanText(row[discussionColumn]);
       const id = normalize800171Id(row[identifierColumn]);
       return {
         id,
@@ -654,6 +666,7 @@ export function parse800171CsvCatalog(csvText, sourceKey) {
         title: id,
         family: cleanText(row[familyColumn]) || 'Requirements',
         description: desc,
+        ...(discussion ? { metadata: { discussion } } : {}),
       };
     });
 

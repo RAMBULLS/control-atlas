@@ -205,6 +205,19 @@ export function ObjectDetailPage(props: {
     : claimOrigin === "publisher_derived" ? "Publisher-derived projection" : "Publisher source";
   const lifecycleStatus = String(node.lifecycle_status || "active");
   const edges = bundle.runtime.getEdgesForNode(node.id, { publication_status: "published" });
+  const isFedrampContextEdge = (edge: any) => {
+    const origin = bundle.runtime.getNode(edge.source_node_id);
+    const target = bundle.runtime.getNode(edge.target_node_id);
+    return edge.relationship_type === CONTROL_CONTEXT_RELATIONSHIP_TYPE
+      && origin?.metadata?.catalog_id === "fedramp-2026" && origin.node_type === "control_context"
+      && target?.metadata?.catalog_id === "nist-800-53";
+  };
+  const programLevels = edges.filter((edge: any) => edge.target_node_id === node.id
+    && edge.relationship_type === "requires" && edge.relationship_class === "applicability")
+    .map((edge: any) => bundle.runtime.getNode(edge.source_node_id))
+    .filter((origin: any) => origin?.metadata?.catalog_id === "cmmc-2" && ["program", "program_level"].includes(origin.node_type))
+    .sort((left: any, right: any) => left.id.localeCompare(right.id));
+
   const presentation = recordPresentationContract(document.catalog_id, node.node_type || document.object_type);
   // What a baseline selects or a program level requires is the record's own
   // content, so it gets its own section and is not repeated as a related link.
@@ -214,7 +227,7 @@ export function ObjectDetailPage(props: {
   const selectionTypes = new Set(presentation.selections.map((entry: { relationship_type: string }) => entry.relationship_type));
   const relatedEdges = edges.filter((edge: any) =>
     !(edge.source_node_id === node.id && selectionTypes.has(edge.relationship_type))
-    && edge.relationship_type !== CONTROL_CONTEXT_RELATIONSHIP_TYPE);
+    && !isFedrampContextEdge(edge));
   const connectionGroups = buildRecordConnectionGroups(node.id, document.catalog_id, relatedEdges, bundle.runtime.getNode, (catalogId) => {
     const relatedCatalog = catalogs.find((entry: any) => entry.id === catalogId);
     return catalogDisplayNameFor(catalogId, relatedCatalog?.name || "");
@@ -248,16 +261,22 @@ export function ObjectDetailPage(props: {
   // a raw id-based corpus scan would not, since a record page only has its
   // immediate neighborhood loaded, not the full graph.
   const fedrampContextRecords = edges
-    .filter((edge: any) => edge.target_node_id === node.id && edge.relationship_type === CONTROL_CONTEXT_RELATIONSHIP_TYPE)
+    .filter((edge: any) => edge.target_node_id === node.id && isFedrampContextEdge(edge))
     .map((edge: any) => bundle.runtime.getNode(edge.source_node_id))
     .filter(Boolean)
     .sort((left: any, right: any) => String(left.metadata?.item_id || "").localeCompare(String(right.metadata?.item_id || ""), undefined, { numeric: true }));
+  const rmfParentSteps = document.catalog_id === "nist-800-37" ? edges
+    .filter((edge: any) => edge.target_node_id === node.id && edge.relationship_type === "describes")
+    .map((edge: any) => bundle.runtime.getNode(edge.source_node_id))
+    .filter((origin: any) => origin?.metadata?.catalog_id === "nist-800-37" && origin.node_type === "rmf_step") : [];
   const selectionSections = presentation.selections.map((entry: { relationship_type: string; heading: string; note: string }) => {
     const seen = new Set<string>();
     const items = edges
       .filter((edge: any) => edge.source_node_id === node.id && edge.relationship_type === entry.relationship_type)
       .map((edge: any) => bundle.runtime.getNode(edge.target_node_id))
-      .filter((target: any) => target && !seen.has(target.id) && seen.add(target.id))
+      .filter((target: any) => target
+        && !(document.catalog_id === "cmmc-2" && structuralChildren.some((child: any) => child.id === target.id))
+        && !seen.has(target.id) && seen.add(target.id))
       .sort((left: any, right: any) => String(left.metadata?.item_id || left.id)
         .localeCompare(String(right.metadata?.item_id || right.id), undefined, { numeric: true }));
     return { ...entry, items };
@@ -300,6 +319,9 @@ export function ObjectDetailPage(props: {
     for (const section of publishedSections) sectionNavItems.push({ id: `section-${section.field}`, label: section.heading });
   }
   if (isTechnicalRule && overviewFields.length) sectionNavItems.push({ id: "section-overview", label: "Overview" });
+  if (rmfParentSteps.length) sectionNavItems.push({ id: "section-rmf-step", label: "RMF step" });
+  if (programLevels.length) sectionNavItems.push({ id: "section-program-applicability", label: "CMMC levels" });
+  if (document.catalog_id === "fips-199") sectionNavItems.push({ id: "section-baseline-guidance", label: "Review baseline choices" });
   for (const contextRecord of fedrampContextRecords) {
     sectionNavItems.push({ id: `section-fedramp-context-${contextRecord.metadata.item_id}`, label: "FedRAMP 2026 parameters and guidance" });
   }
@@ -378,7 +400,7 @@ export function ObjectDetailPage(props: {
           data-route-primary-header="true" data-route-primary-copy="true">
           <div className="ca-record-heading">
             <h1><AcronymText>{recordHeading}</AcronymText></h1>
-            {publishedName && !isDoDCapability ? <p className="record-official-name"><AcronymText>{publishedName}</AcronymText></p> : null}
+            {publishedName && !isDoDCapability && document.catalog_id !== "nist-critical-software" ? <p className="record-official-name"><AcronymText>{publishedName}</AcronymText></p> : null}
             {identityPresentation.stableIdIsGenerated ? <p className="record-identity-context"><AcronymText>{identityPresentation.context}</AcronymText></p> : null}
             {lifecycleStatus !== "active" ? <p className="record-identity-context" data-record-lifecycle={lifecycleStatus}>
               <Badge tone="warning">{displayNameFor("lifecycle_status", lifecycleStatus)}</Badge>
@@ -425,6 +447,17 @@ export function ObjectDetailPage(props: {
           {!missingSourceFields.length && !hasPublishedSectionContent ? <section className="record-source-absence" data-record-section="publisher-absence">
             <h2>Publisher description</h2><p>The publisher did not publish a separate description for this {sentenceCaseKind(kind)}.</p>
           </section> : null}
+          {rmfParentSteps.length ? <section data-record-section="rmf-step" id="section-rmf-step">
+            <h2>RMF step</h2><p>This task belongs to {rmfParentSteps.map((step: any) => <AppLink key={step.id} view="library-detail" patch={{ node: step.id }} onNavigate={onNavigate}>{recordDisplayTitle(step)}</AppLink>)}.</p>
+          </section> : null}
+          {programLevels.length ? <section data-record-section="program-applicability" id="section-program-applicability">
+            <h2>CMMC levels</h2><p>CMMC uses this requirement in these levels.</p>
+            <ul>{programLevels.map((level: any) => <li key={level.id}><AppLink view="library-detail" patch={{ node: level.id }} onNavigate={onNavigate}>{recordDisplayTitle(level)}</AppLink></li>)}</ul>
+          </section> : null}
+          {document.catalog_id === "fips-199" ? <section data-record-section="baseline-guidance" id="section-baseline-guidance">
+            <h2>Review baseline choices</h2>
+            <AppLink view="catalog-detail" patch={{ catalog: "nist-800-53b" }} onNavigate={onNavigate}>SP 800-53B security and privacy baselines</AppLink>
+          </section> : null}
           {fedrampContextRecords.map((contextRecord: any) => (
             <section className="record-fedramp-context" data-record-section="fedramp-context" id={`section-fedramp-context-${contextRecord.metadata.item_id}`} key={contextRecord.id}>
               <h2>FedRAMP 2026 parameters and guidance</h2>
@@ -440,10 +473,9 @@ export function ObjectDetailPage(props: {
             <div className="section-header"><div><h2>{entry.heading}</h2><p>{entry.note}</p></div>
               <Badge tone="info">{entry.items.length}</Badge>
             </div>
-            <ul>{entry.items.slice(0, 25).map((target: any) => <li key={target.id}>
+            <ul>{entry.items.map((target: any) => <li key={target.id}>
               <AppLink onNavigate={onNavigate} patch={{ node: target.id }} view="library-detail">{selectionItemLabel(target)}</AppLink>
             </li>)}</ul>
-            {entry.items.length > 25 ? <p className="record-connections-overflow">{entry.items.length - 25} more in Atlas</p> : null}
           </section>)}
           {showChildInventory ? <section className="record-child-inventory" data-record-section="child-inventory" id="section-children">
             <div className="section-header"><div><h2>{childHeading}</h2><p>Objects published directly beneath this record.</p></div>

@@ -256,7 +256,7 @@ test("retired destinations point at the right place", () => {
   assert.deepEqual({ ...recordRetirement({ ...args, recordType: "catalog" }) }, { view: "catalog-detail", label: "the publication page", patch: { catalog: "cmmc-2" } });
   assert.equal(recordRetirement({ ...args, catalogId: "atlas-organizing-spine", recordType: "trunk" }).view, "atlas-map");
   assert.deepEqual({ ...recordRetirement({ ...args, catalogId: "atlas-authority-spine", recordType: "statute" }).patch }, { source: "dod-cmmc-rule" });
-  assert.deepEqual({ ...recordRetirement({ ...args, catalogId: "nist-zt", recordType: "zt_collaborator" }).patch }, { query: "Appgate" });
+  assert.deepEqual({ ...recordRetirement({ ...args, catalogId: "nist-zt", recordType: "zt_collaborator" }).patch }, { catalog: "nist-zt", family: "Appgate", browseAll: true });
   assert.equal(recordRetirement({ ...args, catalogId: "nist-800-53", recordType: "control" }), null);
 });
 

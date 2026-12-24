@@ -458,3 +458,14 @@ test('a retained record absent from the current snapshot is not a publisher with
   assert.equal(pulse.events[0].counts.superseded, undefined);
   assert.deepEqual(pulseBriefing(pulse.events), [], 'a presence flag alone cannot establish a reader-facing amendment or retirement');
 });
+
+
+test('relationship totals remain in event history and cannot become public briefing claims', () => {
+  const events = Array.from({ length: 6 }, (_, index) => ({ id: `relationship-${index}`, type: 'relationships_changed', subject: { kind: 'relationship_set', name: 'Published connections' }, counts: { previous_connections: 1, current_connections: 2 } }));
+  const totals = events.filter(event => event.type === 'relationships_changed');
+  assert.ok(totals.length > 0);
+  const before = JSON.stringify(events);
+  const briefing = pulseBriefing(events, null);
+  assert.ok(totals.every(event => !briefing.some(item => item.id === event.id)));
+  assert.equal(JSON.stringify(events), before);
+});

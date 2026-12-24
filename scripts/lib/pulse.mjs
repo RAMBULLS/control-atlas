@@ -406,7 +406,7 @@ export function pulseBriefing(events, disaManifest = null, benchmarks = [], limi
     const product = event.subject?.kind === 'product';
     // Older revised counters include formatting, file hashes and presence flags.
     // They cannot establish a reader-facing amendment or a publisher retirement.
-    if (!product && !['publication_updated', 'records_added', 'relationships_changed'].includes(event.type)) continue;
+    if (!product && !['publication_updated', 'records_added'].includes(event.type)) continue;
     const title = product ? event.title : event.type === 'records_added'
       ? `${event.subject.name} additions are available in Atlas`
       : event.type === 'publication_updated'

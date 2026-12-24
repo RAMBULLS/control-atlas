@@ -664,8 +664,11 @@ test('static Library reference fallback follows the admitted native CISA catalog
   const config = readFileSync('vite.config.ts', 'utf8');
   const registry = JSON.parse(readFileSync('data/source-registry.json', 'utf8'));
   assert.equal(registry.catalog_source_bundles.filter(bundle => bundle.catalog_id === 'cisa-cpg').length, 1);
-  assert.match(config, /const nativeCisa = JSON\.parse\(readFileSync\(resolve\(rootDir, 'data\/source-registry\.json'/);
+  assert.match(config, /const librarySourceRegistry = JSON\.parse\(readFileSync\(resolve\(rootDir, 'data\/source-registry\.json'/);
+  assert.match(config, /const nativeCisa = librarySourceRegistry\.catalog_source_bundles/);
   assert.match(config, /bundle\.catalog_id === 'cisa-cpg'/);
+  assert.match(config, /entry\.id === 'authority-usc-44-3554'/);
+  assert.match(config, /FISMA federal agency responsibilities \(44 USC 3554\)/);
   assert.match(config, /cisaReference && !nativeCisa \? \[/);
   assert.match(config, /libraryReferenceDestinations/);
 });

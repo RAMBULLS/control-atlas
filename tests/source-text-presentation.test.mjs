@@ -1,4 +1,4 @@
-import { publishedReferenceDestination } from "../src/shared/published-reference-destinations.mjs";
+import { publishedReferenceDestination, submittedReferenceDestination, PSSCRM_WORKBOOK } from "../src/shared/published-reference-destinations.mjs";
 import { readableSourceParagraphs } from "../src/shared/source-text-presentation.mjs";
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -92,4 +92,16 @@ test('CCI citations resolve only retained control editions and never substitute 
     assert.ok(!result.fallback.includes('PubsSPs'));
   }
   assert.equal(publishedReferenceDestination({ title: 'Unknown publication' }), null);
+});
+
+
+test('submitted workbook access binds the exact retained publisher file without changing its citation', () => {
+  const source = { id: 194, artifact_url: PSSCRM_WORKBOOK.original, sha256: PSSCRM_WORKBOOK.sha256 };
+  const before = structuredClone(source);
+  assert.equal(submittedReferenceDestination(source).url, PSSCRM_WORKBOOK.url);
+  assert.match(submittedReferenceDestination(source).label, /publisher repository/);
+  assert.deepEqual(source, before);
+  assert.equal(submittedReferenceDestination({ ...source, sha256: 'sha256:' + '0'.repeat(64) }), null);
+  assert.equal(submittedReferenceDestination({ ...source, id: 195 }).url, source.artifact_url);
+  assert.equal(submittedReferenceDestination({ id: 194, artifact_url: 'javascript:invalid' }), null);
 });

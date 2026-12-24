@@ -552,6 +552,19 @@ export function buildCuiPolicyCatalog(snapshotDate, registryManifestPath) {
     },
   ];
 
+  const rule = JSON.parse(readFileSync(new URL('../../data/curated/cui-regulation-context.json', import.meta.url), 'utf8'));
+  for (const record of anchors) {
+    const definitions = rule.sections[0].paragraphs.filter(paragraph => record.id === 'CUI-PROGRAM'
+      || paragraph.label === (record.id === 'CUI-BASIC' ? '(j)' : '(r)'));
+    record.metadata = { document_sections: rule.sections.map(section => ({
+      id: `part-${section.id}`, title: `32 CFR ${section.id}: ${section.title}`,
+      structured_content: [
+        ...(section.id === '2002.4' ? definitions : section.paragraphs).map(paragraph => ({ type: 'paragraph', text: paragraph.text })),
+        { type: 'paragraph', text: `Retained edition ${rule.source.edition}. [Open ${section.title.toLowerCase()} in the rule](${section.url})` },
+      ], source: rule.source,
+    })) };
+  }
+
   const categories = loadNaraCuiCategories(registryManifestPath).map((entry) => {
     // MIXED categories have at least one Basic-tier authority alongside
     // Specified ones; UNKNOWN means the detail page had no safeguarding-
@@ -1183,8 +1196,31 @@ export function buildNistMobileThreatCatalog(snapshotDate, curatedRoot) {
   return { schema_version: '1.0', source_key: NIST_MOBILE_THREAT_SOURCE, records };
 }
 
+let reviewedNist53Withdrawals;
+
 /** Project retained native evidence without rewriting the captured catalog. */
-export function projectNativeCatalogRecord(record, catalogId) {
+export function projectNativeCatalogRecord(record, catalogId, document = {}) {
+  if (catalogId === 'nist-800-53' && record.status === 'withdrawn' && !record.metadata?.publisher_withdrawal) {
+    const reviewed = reviewedNist53Withdrawals ||= JSON.parse(readFileSync(new URL('../../data/curated/nist-800-53-withdrawals.json', import.meta.url), 'utf8'));
+    const inventory = document.publisher_inventory;
+    if (!inventory) return record;
+    if (inventory?.source_sha256 !== `sha256:${reviewed.source.sha256}` || inventory.source_byte_length !== reviewed.source.bytes) {
+      throw new Error(`Unreviewed NIST withdrawal input: ${record.id}`);
+    }
+    const relationships = reviewed.withdrawals[record.id];
+    if (!relationships) throw new Error(`Missing NIST withdrawal evidence: ${record.id}`);
+    const references = relationships.map(reference => {
+      const raw = reference.source_href.replace(/^#/, '');
+      const clause = /^([a-z]+-\d+)_smt\.([a-z])$/i.exec(raw);
+      return { ...reference, href: raw.toUpperCase(), target_catalog: 'nist-800-53',
+        target_id: raw === 'sr' ? 'FAMILY-SR' : clause ? clause[1].toUpperCase() : raw.toUpperCase(),
+        ...(clause ? { clause_id: raw, label: `${clause[1].toUpperCase()}, clause ${clause[2]}` } : {}),
+      };
+    });
+    return { ...record, metadata: { ...record.metadata, publisher_withdrawal: {
+      status: 'withdrawn', subject: 'control', publication_url: 'https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final', references,
+    } } };
+  }
   if (catalogId === 'dod-zt' && record.type === 'zt_activity') {
     const suffix = [record.metadata?.outcomes, record.metadata?.end_state].filter(Boolean).join('\n\n');
     const description = suffix && record.description?.endsWith(`\n\n${suffix}`)

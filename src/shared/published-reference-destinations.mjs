@@ -22,3 +22,23 @@ export function publishedReferenceDestination(reference, hasRecord = () => false
     note: version === "5" && !assessment ? "This cited control is not available in this view."
       : historical ? "This cited edition is not retained in Atlas. NIST marks this edition withdrawn." : "This cited edition is not available in this view." };
 }
+
+
+// Same publisher workbook and admitted digest; its submitted location is
+// retained as provenance, while access uses the publisher's public repository.
+export const PSSCRM_WORKBOOK = Object.freeze({
+  original: 'https://p-sscrm.github.io/assets/data/P-SSCRM_to_SSDF_CROSSWALK_20260219.xlsx',
+  url: 'https://raw.githubusercontent.com/p-sscrm/p-sscrm.github.io/main/static/data/P-SSCRM_to_SSDF_CROSSWALK_20260219.xlsx',
+  sha256: 'sha256:6cf6178d0e19c782c35bcf03ffae8cc41a06362a8c9ae5aef15ae94b473db898',
+  byte_length: 16571,
+});
+
+/** Access navigation never changes the submitted citation or its receipt. */
+export function submittedReferenceDestination(source) {
+  if (source.id === 194 && source.artifact_url === PSSCRM_WORKBOOK.original) {
+    return source.sha256 === PSSCRM_WORKBOOK.sha256
+      ? { url: PSSCRM_WORKBOOK.url, label: 'Open the submitted workbook in the publisher repository' } : null;
+  }
+  return /^https:\/\//.test(source.artifact_url || '')
+    ? { url: source.artifact_url, label: 'Open the submitted reference' } : null;
+}

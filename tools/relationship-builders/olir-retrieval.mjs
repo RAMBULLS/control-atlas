@@ -9,14 +9,7 @@ import { assertOfficialSourceUrl } from '../../scripts/lib/source-url-policy.mjs
 const STRUCTURED_EXTENSIONS = /\.(xlsx|csv|json|xml)$/i;
 const TIMEOUT_MS = 20_000;
 
-// The submitter moved this exact registered workbook into its public repository.
-// It is the same 43-row submission, not the later JSON crosswalk on the site.
-const PSSCRM_WORKBOOK = Object.freeze({
-  original: 'https://p-sscrm.github.io/assets/data/P-SSCRM_to_SSDF_CROSSWALK_20260219.xlsx',
-  url: 'https://raw.githubusercontent.com/p-sscrm/p-sscrm.github.io/main/static/data/P-SSCRM_to_SSDF_CROSSWALK_20260219.xlsx',
-  sha256: 'sha256:6cf6178d0e19c782c35bcf03ffae8cc41a06362a8c9ae5aef15ae94b473db898',
-  byte_length: 16571,
-});
+import { PSSCRM_WORKBOOK } from '../../src/shared/published-reference-destinations.mjs';
 
 // NIST delegates artifact hosting to submitters. Grant only the locations from
 // the current NIST detail response, within audited public hosting services.

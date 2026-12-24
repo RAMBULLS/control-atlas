@@ -170,8 +170,8 @@ const RETIREMENT_DESTINATIONS = Object.freeze({
   regulation: toSources,
   statute: toSources,
   zt_mapping_document: toSources,
-  zt_collaborator: { view: "search", label: "Library search", patch: ({ title }) => ({ query: title }) },
-  zt_mapping_contributor: { view: "search", label: "Library search", patch: ({ title }) => ({ query: title }) },
+  zt_collaborator: { view: "catalog-detail", label: "the contributor’s implementation examples", patch: ({ catalogId, title }) => ({ catalog: catalogId, family: title, browseAll: true }) },
+  zt_mapping_contributor: { view: "catalog-detail", label: "the contributor’s implementation examples", patch: ({ catalogId, title }) => ({ catalog: catalogId, family: title, browseAll: true }) },
   control_context: {
     view: "library-detail",
     label: "the underlying control",

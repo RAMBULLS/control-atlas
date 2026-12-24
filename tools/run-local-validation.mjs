@@ -311,7 +311,7 @@ export const CANONICAL_NORMALIZER_INPUTS = [
   'data/organizations.json', 'data/attack-techniques-enterprise.json', 'data/attack-techniques-ics.json',
   'data/d3fend-countermeasures.json', 'maps/attack-to-d3fend.json', 'data/nist-iot-cybersecurity.json',
   'data/requirements-800-171.json', 'data/requirements-800-172.json',
-  'data/curated/reference-catalogs/csf-transition.json',
+  'data/curated/reference-catalogs/csf-transition.json', 'data/curated/cui-regulation-context.json', 'data/curated/nist-800-53-withdrawals.json',
 ];
 
 export function verifyCanonicalNormalizers(checkout = root, { sandboxParent = tmpdir(), keepSandbox = false, beforeRun, readStaged = false } = {}) {

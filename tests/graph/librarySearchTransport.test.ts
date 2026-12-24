@@ -34,6 +34,8 @@ test("library search transport preserves every result-answer field", async () =>
       },
     ],
     severity: "",
+    lifecycle_status: "withdrawn",
+    lifecycle_summary: "Withdrawn. Addressed by 03.13.08.",
     published_connection_count: 7,
     published_cross_catalog_connection_count: 5,
     published_connection_catalog_count: 4,
@@ -64,10 +66,20 @@ test("library search transport preserves every result-answer field", async () =>
   const expanded = await expandLibrarySearchTransport(compacted) as typeof artifact;
   assert.deepEqual(expanded.library_search.documents, [document]);
   assert.deepEqual(expanded.library_search.facets.publishers, ["NIST"]);
+  for (const removed of [1, 2]) {
+    const oldColumns = structuredClone(compacted);
+    oldColumns.library_search.transport_columns.splice(-removed);
+    const legacy = await expandLibrarySearchTransport(oldColumns) as typeof artifact;
+    const omittedFields = new Set(LIBRARY_DOCUMENT_FIELDS.slice(-removed));
+    const expected = Object.fromEntries(Object.entries(document).filter(([field]) => !omittedFields.has(field as typeof LIBRARY_DOCUMENT_FIELDS[number])));
+    assert.deepEqual(legacy.library_search.documents, [expected]);
+  }
   const oldColumns = structuredClone(compacted);
-  oldColumns.library_search.transport_columns.pop();
+  oldColumns.library_search.transport_columns.splice(-3);
   const legacy = await expandLibrarySearchTransport(oldColumns) as typeof artifact;
-  const { search_aliases: omitted, ...oldDocument } = document;
+  const { search_aliases: omitted, lifecycle_status: omittedStatus, lifecycle_summary: omittedSummary, ...oldDocument } = document;
   assert.deepEqual(legacy.library_search.documents, [oldDocument]);
   assert.deepEqual(omitted, ['NIST AC-2']);
+  assert.equal(omittedStatus, 'withdrawn');
+  assert.equal(omittedSummary, 'Withdrawn. Addressed by 03.13.08.');
 });

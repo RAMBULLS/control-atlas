@@ -1,3 +1,4 @@
+import cuiRuleContext from '../../data/curated/cui-regulation-context.json' with { type: 'json' };
 import { createHash } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import { assertReviewedNistDescription } from '../../tools/normalizers/nist-publication-reconciliation.mjs';
@@ -110,6 +111,19 @@ export function assertCuratedCatalogSemantics(id, records, evidence) {
       if (level?.metadata?.requires_800_171_rev !== 'rev2' || level.metadata.requires_800_172) throw new Error(`Incorrect CMMC ${levelId} dependency`);
     }
   } else if (id === 'cui-policy') {
+    for (const id of ['CUI-PROGRAM', 'CUI-BASIC', 'CUI-SPECIFIED']) {
+      const record = byId.get(id);
+      const sections = record?.metadata?.document_sections;
+      if (sections?.length !== cuiRuleContext.sections.length) throw new Error(`Lost retained CUI rule context: ${id}`);
+      for (const source of cuiRuleContext.sections) {
+        const actual = sections.find(section => section.id === `part-${source.id}`);
+        const paragraphs = source.paragraphs.filter(paragraph => source.id !== '2002.4' || id === 'CUI-PROGRAM'
+          || paragraph.label === (id === 'CUI-BASIC' ? '(j)' : '(r)'));
+        if (!isDeepStrictEqual(actual?.source, cuiRuleContext.source)
+          || !isDeepStrictEqual(actual.structured_content.slice(0, paragraphs.length).map(block => block.text), paragraphs.map(paragraph => paragraph.text))
+          || actual.structured_content.at(-1)?.text !== `Retained edition ${cuiRuleContext.source.edition}. [Open ${source.title.toLowerCase()} in the rule](${source.url})`) throw new Error(`Changed retained CUI rule passage: ${id}.${source.id}`);
+      }
+    }
     const categories = records.filter((record) => record.type === 'cui-category');
     if (categories.length !== evidence.results.length) throw new Error('Incomplete NARA categories');
     for (const entry of evidence.results) {
@@ -226,7 +240,7 @@ export function assertPublisherInventory(format, payload, records, options = {})
         }
         // These catalogs retain withdrawn/deprecated controls; only structural units are excluded.
         add(id, projected, selected ? null : 'structural or non-target OSCAL unit');
-        if (selected && format === 'oscal-800-53' && Array.isArray(node.parts)) {
+        if (selected && format === 'oscal-800-53') {
           semanticUnits.set(projected, node);
           semanticTypes.set(projected, '800-53-control');
         }
@@ -410,7 +424,14 @@ export function assertPublisherInventory(format, payload, records, options = {})
     if (format === 'oscal-800-53') {
       const withdrawn = unit.props?.some((prop) => prop.name === 'status' && prop.value === 'withdrawn');
       if (withdrawn !== (record.status === 'withdrawn')) throw new Error(`Changed NIST control lifecycle: ${record.id}`);
-      if (withdrawn) continue;
+      if (withdrawn) {
+        const expected = (unit.links || []).filter(link => ['incorporated-into', 'moved-to'].includes(link.rel));
+        const actual = record.metadata?.publisher_withdrawal?.references || [];
+        if (actual.length !== expected.length || expected.some((link, index) => actual[index].relationship !== link.rel || actual[index].source_href !== link.href)) {
+          throw new Error(`Lost NIST withdrawal relationship: ${record.id}`);
+        }
+        continue;
+      }
       const contains = (actual, raw, field) => {
         let offset = 0;
         for (const fragment of clean(raw).split(/\{\{\s*insert:\s*param,\s*[\w.-]+\s*\}\}/g).map(clean).filter(Boolean)) {

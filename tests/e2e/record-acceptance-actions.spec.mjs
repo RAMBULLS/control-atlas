@@ -135,9 +135,11 @@ test("baselines, impact levels and program levels lead with what the publisher s
   const cases = [
     ["/#/record/nist-800-53b/HIGH", "Selected controls"],
     ["/#/record/fedramp-rev5/HIGH", "Selected controls"],
-    ["/#/record/fips-199/FIPS-199-HIGH", "Selected baseline"],
     ["/#/record/cmmc-2/LEVEL-2", "Requirements"],
   ];
+  await openRecord(page, "/#/record/fips-199/FIPS-199-HIGH");
+  await expect(page.locator('[data-record-section="selection"]')).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "SP 800-53B security and privacy baselines" })).toHaveAttribute("href", "#/library/publication/nist-800-53b");
   for (const [route, heading] of cases) {
     await openRecord(page, route);
     const section = page.locator('[data-record-section="selection"]');
@@ -160,8 +162,14 @@ test("a selection section is never empty, and a level with nothing published sho
 test("a long selection is capped with a way to see the rest in Atlas", async ({ page }) => {
   await openRecord(page, "/#/record/nist-800-53b/HIGH");
   const section = page.locator('[data-record-section="selection"]');
-  expect(await section.locator("li a").count()).toBeLessThanOrEqual(25);
-  await expect(section.getByText(/^\d+ more in Atlas$/)).toBeVisible();
+  expect(await section.locator("li a").count()).toBeGreaterThan(25);
+  await expect(section.getByText(/^\d+ more in Atlas$/)).toHaveCount(0);
+  const last = section.locator("li a").last();
+  const lastHref = await last.getAttribute("href");
+  await last.click();
+  await expect(page).toHaveURL(url => url.hash === lastHref);
+  await page.goBack();
+  await expect(last).toBeVisible();
   await revealRecordActions(page);
   const atlas = page.getByRole("link", { name: "See connections", exact: true });
   await expect(atlas).toHaveCount(1);

@@ -441,7 +441,7 @@ export function SearchOverlay(props: SearchOverlayProps) {
                               <MarkedSearchText query={query} text={title} />
                             </h3>
                             <span className="search-overlay-result-meta">
-                              {identity.stableIdIsGenerated
+                              {document.lifecycle_status === "withdrawn" ? "Withdrawn · " : ""}{identity.stableIdIsGenerated
                                 ? identity.context
                                 : [publishedName, publication, displayNameFor("object_type", document.object_type)].filter(Boolean).join(" · ")}
                             </span>

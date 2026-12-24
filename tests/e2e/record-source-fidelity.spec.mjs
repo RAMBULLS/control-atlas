@@ -54,11 +54,14 @@ test("AC-2 assessment preserves the published objective boundaries and assessmen
   const assessment = catalog.records.find((record) => record.id === "AC-2").metadata.assessment;
   await openRecord(page, "/#/record/nist-800-53a/AC-2");
   const procedure = page.locator('[data-source-field="procedure_text"]');
-  await expect(procedure.getByRole("heading", { name: "Assessment Procedure" })).toBeVisible();
-  await expect(procedure.getByRole("listitem")).toHaveText(assessment.objectives.map((objective) => objective.prose));
+  await expect(procedure).toHaveCount(0);
   const objectives = page.locator('[data-source-field="assessment_objectives"]');
   await expect(objectives.getByRole("heading", { name: "Objectives" })).toBeVisible();
   await expect(objectives).toContainText(assessment.objectives[0].label);
+  for (const objective of assessment.objectives) {
+    await expect(objectives).toContainText(objective.label);
+    await expect(objectives).toContainText(objective.prose);
+  }
   for (const method of assessment.methods) {
     await expect(page.locator('[data-source-field="assessment_method_details"]')).toContainText(method.method);
   }

@@ -1,0 +1,1173 @@
+{
+  "schema_version": "1.0",
+  "source": {
+    "source_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json",
+    "sha256": "64ca6b4161de51ab6af098a7d101d326f14c95e1abf721396cd8a049e8115eeb",
+    "bytes": 10448237,
+    "version": "5.2.0"
+  },
+  "withdrawals": {
+    "AC-2.10": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ac-2_smt.k"
+      }
+    ],
+    "AC-3.1": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ac-6"
+      }
+    ],
+    "AC-3.6": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#mp-4"
+      },
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#sc-28"
+      }
+    ],
+    "AC-4.16": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ac-4"
+      }
+    ],
+    "AC-4.18": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ac-16"
+      }
+    ],
+    "AC-7.1": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ac-7"
+      }
+    ],
+    "AC-13": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ac-2"
+      },
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#au-6"
+      }
+    ],
+    "AC-14.1": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ac-14"
+      }
+    ],
+    "AC-15": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#mp-3"
+      }
+    ],
+    "AC-17.5": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#si-4"
+      }
+    ],
+    "AC-17.7": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ac-3.10"
+      }
+    ],
+    "AC-17.8": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#cm-7"
+      }
+    ],
+    "AC-18.2": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#si-4"
+      }
+    ],
+    "AC-19.1": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#mp-7"
+      }
+    ],
+    "AC-19.2": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#mp-7"
+      }
+    ],
+    "AC-19.3": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#mp-7"
+      }
+    ],
+    "AT-3.4": [
+      {
+        "relationship": "moved-to",
+        "source_href": "#at-2.4"
+      }
+    ],
+    "AT-5": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#pm-15"
+      }
+    ],
+    "AU-2.1": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#au-12"
+      }
+    ],
+    "AU-2.2": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#au-12"
+      }
+    ],
+    "AU-2.3": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#au-2"
+      }
+    ],
+    "AU-2.4": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ac-6.9"
+      }
+    ],
+    "AU-3.2": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#pl-9"
+      }
+    ],
+    "AU-6.2": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#si-4"
+      }
+    ],
+    "AU-6.10": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#au-6"
+      }
+    ],
+    "AU-7.2": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#au-7.1"
+      }
+    ],
+    "AU-8.1": [
+      {
+        "relationship": "moved-to",
+        "source_href": "#sc-45.1"
+      }
+    ],
+    "AU-8.2": [
+      {
+        "relationship": "moved-to",
+        "source_href": "#sc-45.2"
+      }
+    ],
+    "AU-10.5": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#si-7"
+      }
+    ],
+    "AU-14.2": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#au-14"
+      }
+    ],
+    "AU-15": [
+      {
+        "relationship": "moved-to",
+        "source_href": "#au-5.5"
+      }
+    ],
+    "CA-3.1": [
+      {
+        "relationship": "moved-to",
+        "source_href": "#sc-7.25"
+      }
+    ],
+    "CA-3.2": [
+      {
+        "relationship": "moved-to",
+        "source_href": "#sc-7.26"
+      }
+    ],
+    "CA-3.3": [
+      {
+        "relationship": "moved-to",
+        "source_href": "#sc-7.27"
+      }
+    ],
+    "CA-3.4": [
+      {
+        "relationship": "moved-to",
+        "source_href": "#sc-7.28"
+      }
+    ],
+    "CA-3.5": [
+      {
+        "relationship": "moved-to",
+        "source_href": "#sc-7.5"
+      }
+    ],
+    "CA-4": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ca-2"
+      }
+    ],
+    "CA-7.2": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ca-2"
+      }
+    ],
+    "CM-2.1": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#cm-2"
+      }
+    ],
+    "CM-2.4": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#cm-7.4"
+      }
+    ],
+    "CM-2.5": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#cm-7.5"
+      }
+    ],
+    "CM-5.2": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#cm-3.7"
+      }
+    ],
+    "CM-5.3": [
+      {
+        "relationship": "moved-to",
+        "source_href": "#cm-14"
+      }
+    ],
+    "CM-5.7": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#si-7"
+      }
+    ],
+    "CM-6.3": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#si-7"
+      }
+    ],
+    "CM-6.4": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#cm-4"
+      }
+    ],
+    "CM-8.5": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#cm-8"
+      }
+    ],
+    "CM-11.1": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#cm-8.3"
+      }
+    ],
+    "CP-2.4": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#cp-2.3"
+      }
+    ],
+    "CP-5": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#cp-2"
+      }
+    ],
+    "CP-7.5": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#cp-7"
+      }
+    ],
+    "CP-9.4": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#cp-9"
+      }
+    ],
+    "CP-10.1": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#cp-4"
+      }
+    ],
+    "CP-10.3": [],
+    "CP-10.5": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#si-13"
+      }
+    ],
+    "IA-2.3": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ia-2.1"
+      }
+    ],
+    "IA-2.4": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ia-2.2"
+      }
+    ],
+    "IA-2.7": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ia-2.6"
+      }
+    ],
+    "IA-2.9": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ia-2.8"
+      }
+    ],
+    "IA-2.11": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ia-2.6"
+      }
+    ],
+    "IA-3.2": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ia-3.1"
+      }
+    ],
+    "IA-4.2": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ia-12.1"
+      }
+    ],
+    "IA-4.3": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ia-12.2"
+      }
+    ],
+    "IA-4.7": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ia-12.4"
+      }
+    ],
+    "IA-5.3": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ia-12.4"
+      }
+    ],
+    "IA-5.4": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ia-5.1"
+      }
+    ],
+    "IA-5.11": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ia-2.1"
+      },
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ia-2.2"
+      }
+    ],
+    "IA-8.3": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ia-8.2"
+      }
+    ],
+    "IA-9.1": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ia-9"
+      }
+    ],
+    "IA-9.2": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ia-9"
+      }
+    ],
+    "IR-9.1": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ir-9"
+      }
+    ],
+    "IR-10": [
+      {
+        "relationship": "moved-to",
+        "source_href": "#ir-4.11"
+      }
+    ],
+    "MA-2.1": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ma-2"
+      }
+    ],
+    "MA-4.2": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ma-1"
+      },
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ma-4"
+      }
+    ],
+    "MP-2.1": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#mp-4.2"
+      }
+    ],
+    "MP-2.2": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#sc-28.1"
+      }
+    ],
+    "MP-4.1": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#sc-28.1"
+      }
+    ],
+    "MP-5.1": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#mp-5"
+      }
+    ],
+    "MP-5.2": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#mp-5"
+      }
+    ],
+    "MP-5.4": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#sc-28.1"
+      }
+    ],
+    "MP-6.4": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#mp-6"
+      }
+    ],
+    "MP-6.5": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#mp-6"
+      }
+    ],
+    "MP-6.6": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#mp-6"
+      }
+    ],
+    "MP-7.1": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#mp-7"
+      }
+    ],
+    "PE-3.6": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ca-8"
+      }
+    ],
+    "PE-5.1": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#pe-5"
+      }
+    ],
+    "PE-5.3": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#pe-22"
+      }
+    ],
+    "PE-7": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#pe-2"
+      },
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#pe-3"
+      }
+    ],
+    "PE-8.2": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#pe-2"
+      }
+    ],
+    "PE-10.1": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#pe-10"
+      }
+    ],
+    "PE-13.3": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#pe-13.2"
+      }
+    ],
+    "PE-18.1": [
+      {
+        "relationship": "moved-to",
+        "source_href": "#pe-23"
+      }
+    ],
+    "PL-2.1": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#pl-7"
+      }
+    ],
+    "PL-2.2": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#pl-8"
+      }
+    ],
+    "PL-2.3": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#pl-2"
+      }
+    ],
+    "PL-3": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#pl-2"
+      }
+    ],
+    "PL-5": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ra-8"
+      }
+    ],
+    "PL-6": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#pl-2"
+      }
+    ],
+    "PS-6.1": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ps-3"
+      }
+    ],
+    "RA-4": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ra-3"
+      }
+    ],
+    "RA-5.1": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ra-5"
+      }
+    ],
+    "RA-5.7": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#cm-8"
+      }
+    ],
+    "RA-5.9": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ca-8"
+      }
+    ],
+    "SA-4.4": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#cm-8.9"
+      }
+    ],
+    "SA-5.1": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#sa-4.1"
+      }
+    ],
+    "SA-5.2": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#sa-4.2"
+      }
+    ],
+    "SA-5.3": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#sa-4.2"
+      }
+    ],
+    "SA-5.4": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#sa-4.2"
+      }
+    ],
+    "SA-5.5": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#sa-4.2"
+      }
+    ],
+    "SA-6": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#cm-10"
+      },
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#si-7"
+      }
+    ],
+    "SA-7": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#cm-11"
+      },
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#si-7"
+      }
+    ],
+    "SA-12": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#sr"
+      }
+    ],
+    "SA-12.1": [
+      {
+        "relationship": "moved-to",
+        "source_href": "#sr-5"
+      }
+    ],
+    "SA-12.2": [
+      {
+        "relationship": "moved-to",
+        "source_href": "#sr-6"
+      }
+    ],
+    "SA-12.3": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#sr-3"
+      }
+    ],
+    "SA-12.4": [
+      {
+        "relationship": "moved-to",
+        "source_href": "#sr-3.1"
+      }
+    ],
+    "SA-12.5": [
+      {
+        "relationship": "moved-to",
+        "source_href": "#sr-3.2"
+      }
+    ],
+    "SA-12.6": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#sr-5.1"
+      }
+    ],
+    "SA-12.7": [
+      {
+        "relationship": "moved-to",
+        "source_href": "#sr-5.2"
+      }
+    ],
+    "SA-12.8": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ra-3.2"
+      }
+    ],
+    "SA-12.9": [
+      {
+        "relationship": "moved-to",
+        "source_href": "#sr-7"
+      }
+    ],
+    "SA-12.10": [
+      {
+        "relationship": "moved-to",
+        "source_href": "#sr-4.3"
+      }
+    ],
+    "SA-12.11": [
+      {
+        "relationship": "moved-to",
+        "source_href": "#sr-6.1"
+      }
+    ],
+    "SA-12.12": [
+      {
+        "relationship": "moved-to",
+        "source_href": "#sr-8"
+      }
+    ],
+    "SA-12.13": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ma-6"
+      },
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ra-9"
+      }
+    ],
+    "SA-12.14": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#sr-4.1"
+      },
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#sr-4.2"
+      }
+    ],
+    "SA-12.15": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#sr-3"
+      }
+    ],
+    "SA-13": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#sa-8"
+      }
+    ],
+    "SA-14": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ra-9"
+      }
+    ],
+    "SA-14.1": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#sa-20"
+      }
+    ],
+    "SA-15.4": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#sa-11.2"
+      }
+    ],
+    "SA-15.9": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#sa-3.2"
+      }
+    ],
+    "SA-18": [
+      {
+        "relationship": "moved-to",
+        "source_href": "#sr-9"
+      }
+    ],
+    "SA-18.1": [
+      {
+        "relationship": "moved-to",
+        "source_href": "#sr-9.1"
+      }
+    ],
+    "SA-18.2": [
+      {
+        "relationship": "moved-to",
+        "source_href": "#sr-10"
+      }
+    ],
+    "SA-19": [
+      {
+        "relationship": "moved-to",
+        "source_href": "#sr-11"
+      }
+    ],
+    "SA-19.1": [
+      {
+        "relationship": "moved-to",
+        "source_href": "#sr-11.1"
+      }
+    ],
+    "SA-19.2": [
+      {
+        "relationship": "moved-to",
+        "source_href": "#sr-11.2"
+      }
+    ],
+    "SA-19.3": [
+      {
+        "relationship": "moved-to",
+        "source_href": "#sr-12"
+      }
+    ],
+    "SA-19.4": [
+      {
+        "relationship": "moved-to",
+        "source_href": "#sr-11.3"
+      }
+    ],
+    "SA-21.1": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#sa-21"
+      }
+    ],
+    "SA-22.1": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#sa-22"
+      }
+    ],
+    "SC-4.1": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#sc-4"
+      }
+    ],
+    "SC-7.1": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#sc-7"
+      }
+    ],
+    "SC-7.2": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#sc-7"
+      }
+    ],
+    "SC-7.6": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#sc-7.18"
+      }
+    ],
+    "SC-9": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#sc-8"
+      }
+    ],
+    "SC-12.4": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#sc-12.3"
+      }
+    ],
+    "SC-12.5": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#sc-12.3"
+      }
+    ],
+    "SC-13.1": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#sc-13"
+      }
+    ],
+    "SC-13.2": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#sc-13"
+      }
+    ],
+    "SC-13.3": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#sc-13"
+      }
+    ],
+    "SC-13.4": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#sc-13"
+      }
+    ],
+    "SC-14": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ac-2"
+      },
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ac-3"
+      },
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ac-5"
+      },
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ac-6"
+      },
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#si-3"
+      },
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#si-4"
+      },
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#si-5"
+      },
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#si-7"
+      },
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#si-10"
+      }
+    ],
+    "SC-15.2": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#sc-7"
+      }
+    ],
+    "SC-19": [],
+    "SC-20.1": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#sc-20"
+      }
+    ],
+    "SC-21.1": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#sc-21"
+      }
+    ],
+    "SC-23.2": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ac-12.1"
+      }
+    ],
+    "SC-23.4": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#sc-23.3"
+      }
+    ],
+    "SC-26.1": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#sc-35"
+      }
+    ],
+    "SC-30.1": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#sc-29.1"
+      }
+    ],
+    "SC-33": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#sc-8"
+      }
+    ],
+    "SC-34.3": [
+      {
+        "relationship": "moved-to",
+        "source_href": "#sc-51"
+      }
+    ],
+    "SC-42.3": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#sc-42"
+      }
+    ],
+    "SI-2.1": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#pl-9"
+      }
+    ],
+    "SI-3.1": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#pl-9"
+      }
+    ],
+    "SI-3.2": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#si-3"
+      }
+    ],
+    "SI-3.3": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ac-6.10"
+      }
+    ],
+    "SI-3.5": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#mp-7"
+      }
+    ],
+    "SI-3.7": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#si-3"
+      }
+    ],
+    "SI-3.9": [
+      {
+        "relationship": "moved-to",
+        "source_href": "#ac-17.10"
+      }
+    ],
+    "SI-4.6": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ac-6.10"
+      }
+    ],
+    "SI-4.8": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#si-4"
+      }
+    ],
+    "SI-6.1": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#si-6"
+      }
+    ],
+    "SI-7.4": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#sr-9"
+      }
+    ],
+    "SI-7.11": [
+      {
+        "relationship": "moved-to",
+        "source_href": "#cm-7.6"
+      }
+    ],
+    "SI-7.13": [
+      {
+        "relationship": "moved-to",
+        "source_href": "#cm-7.7"
+      }
+    ],
+    "SI-7.14": [
+      {
+        "relationship": "moved-to",
+        "source_href": "#cm-7.8"
+      }
+    ],
+    "SI-8.1": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#pl-9"
+      }
+    ],
+    "SI-9": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ac-2"
+      },
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ac-3"
+      },
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ac-5"
+      },
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#ac-6"
+      }
+    ],
+    "SI-13.2": [
+      {
+        "relationship": "incorporated-into",
+        "source_href": "#si-7.16"
+      }
+    ]
+  }
+}

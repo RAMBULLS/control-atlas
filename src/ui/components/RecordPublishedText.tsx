@@ -1,4 +1,4 @@
-import { publishedReferenceDestination } from "../../shared/published-reference-destinations.mjs";
+import { publishedReferenceDestination, submittedReferenceDestination } from "../../shared/published-reference-destinations.mjs";
 import { displayNameFor } from "../../app/display-names.mjs";
 import React, { createContext, Fragment, useCallback, useContext, useId, useState, type ReactNode } from "react";
 import { RECORD_FACT_LABELS } from "../../shared/record-fact-labels.mjs";
@@ -46,10 +46,12 @@ const PublisherControlReferenceContext = createContext<{
 }>({ targets: {} });
 
 export function PublisherCitationProvider(props: { citations: Record<string, PublisherCitationEntry>; children: ReactNode }) {
+
   return <PublisherCitationContext.Provider value={props.citations}>{props.children}</PublisherCitationContext.Provider>;
 }
 
 function PublisherCitation(props: { citationKey: string }) {
+
   const citations = useContext(PublisherCitationContext);
   const resolved = citations[props.citationKey];
   const position = Object.keys(citations).indexOf(props.citationKey) + 1;
@@ -91,6 +93,7 @@ const ODP_PATTERN = /\[(?:Assignment|Selection)[^\]]*\]/g;
 const PUBLISHER_INLINE_PATTERN = /(`[^`\n]+`|\*\*[^*\n]+\*\*|\[[^\]\n]+\]\((?:[^()\n]|\([^()\n]*\))*\)|\(Citation:\s*[^)]+\)|\[(?:Assignment|Selection)[^\]]*\])/g;
 
 function PublisherControlReference({ anchor, label }: { anchor: string; label: string }) {
+
   const { targets, onNavigate } = useContext(PublisherControlReferenceContext);
   const node = targets[anchor.toLowerCase()];
   if (typeof node !== "string" || !onNavigate) return label;
@@ -118,7 +121,7 @@ function renderOdpText(text: string): ReactNode {
 
 function renderPublisherInlineText(text: string): ReactNode {
   if (!text) return text;
-  const parts = text.split(PUBLISHER_INLINE_PATTERN);
+  const parts = text.replace(/\[\^(\d+)\]/g, '[$1]').split(PUBLISHER_INLINE_PATTERN);
   return parts.map((part, index) => {
     if (!part) return null;
     if (/^\[(?:Assignment|Selection)[^\]]*\]$/.test(part)) {
@@ -153,6 +156,7 @@ function renderPublisherInlineText(text: string): ReactNode {
 }
 
 function CopyableCodeSnippet(props: { value: string }) {
+
   const [copied, setCopied] = useState(false);
   return (
     <div className="source-code-snippet" data-source-code-snippet>
@@ -180,6 +184,7 @@ function CopyableCodeSnippet(props: { value: string }) {
 }
 
 function PublisherClauseList(props: { text: string; clauses: PublisherClause[] }) {
+
   return (
     <ol className="source-procedure-list source-clause-list" role="list">
       {props.clauses.map((clause) => (
@@ -194,6 +199,7 @@ function PublisherClauseList(props: { text: string; clauses: PublisherClause[] }
 }
 
 export function SourceTextBlocks(props: { value: string; presentation?: any }) {
+
   const text = String(props.value || "");
   const resolvedPresentation = isValidSourceTextPresentation(text, props.presentation)
     ? props.presentation
@@ -274,6 +280,7 @@ type PublisherTableBlock = {
 };
 
 function PublisherTable({ block, sectionTitle }: { block: PublisherTableBlock; sectionTitle?: string }) {
+
   const captionId = useId();
   function renderRows(rows: PublisherTableCell[][], header: boolean) {
     return rows.map((row, rowIndex) => (
@@ -314,6 +321,7 @@ function PublisherTable({ block, sectionTitle }: { block: PublisherTableBlock; s
 }
 
 function StructuredPublisherSections(props: { value: any[]; repeatedIntroduction?: string }) {
+
   const introductionSection = props.repeatedIntroduction
     ? props.value.findIndex((section) => section.structured_content?.some(
         (block: any) => block.type === "paragraph" && block.text === props.repeatedIntroduction,
@@ -359,6 +367,7 @@ function StructuredPublisherSections(props: { value: any[]; repeatedIntroduction
 }
 
 function ControlContextContent(props: { value: string; presentation?: any }) {
+
   const entries = parseControlContext(props.value);
   // Text with no parameter notation keeps the publisher's own text blocks.
   if (!entries.some((entry) => entry.kind === "parameter")) return <SourceTextBlocks presentation={props.presentation} value={props.value} />;
@@ -382,6 +391,7 @@ function ControlContextContent(props: { value: string; presentation?: any }) {
 }
 
 function PublishedReference({ reference }: { reference: any }) {
+
   const context = useContext(PublisherControlReferenceContext);
   if (!reference || typeof reference !== "object") return <li>Reference text is unavailable.</li>;
   if (reference && ("text" in reference || "links" in reference)) {
@@ -396,7 +406,7 @@ function PublishedReference({ reference }: { reference: any }) {
     </li>;
   }
   const label = [reference.creator, reference.title, reference.version ? `Version ${reference.version}` : "", reference.index].filter(Boolean).join(" · ");
-  const destination = publishedReferenceDestination(reference, context.hasRecord);
+  const destination = publishedReferenceDestination(reference, id => Boolean(context.hasRecord?.(id)) || Object.values(context.targets).includes(id));
   if (!destination) return <li>{reference.location ? <a href={reference.location} rel="noopener noreferrer" target="_blank">{label}</a> : label}</li>;
   return <li data-publisher-location={reference.location}>
     <p>{label}</p><p>{destination.purpose}</p>
@@ -407,27 +417,32 @@ function PublishedReference({ reference }: { reference: any }) {
   </li>;
 }
 
-function PublisherWithdrawal({ value }: { value: { status: string; published_notice?: string; published_relationship?: string; publication_url?: string; references: Array<{ relationship: string; href: string; label?: string; locations?: string[]; target_id?: string; target_catalog?: string; cited_id?: string; cited_catalog?: string; citation_url?: string }> } }) {
+function PublisherWithdrawal({ value }: { value: { status: string; subject?: string; published_notice?: string; published_relationship?: string; publication_url?: string; references: Array<{ relationship: string; href: string; label?: string; locations?: string[]; target_id?: string; target_catalog?: string; cited_id?: string; cited_catalog?: string; citation_url?: string }> } }) {
+
   const context = useContext(PublisherControlReferenceContext);
   return <>
-    <p>NIST lists this requirement as withdrawn.</p>
+    <p>NIST lists this {value.subject === 'control' ? 'control' : 'requirement'} as withdrawn.</p>
     {value.published_notice && !value.references.length ? <SourceTextBlocks value={value.published_notice} /> : null}
     <ul className="source-structured-list">{value.references.map((reference, index) => {
       const relationship = reference.target_id ? value.published_relationship || reference.relationship : reference.relationship;
       const label = reference.cited_id ? 'Cited SP 800-171 Rev. 3 requirement' : ['incorporated_into', 'incorporated-into'].includes(relationship) ? 'Incorporated into'
-        : ['addressed_by', 'addressed-by'].includes(relationship) ? 'Addressed by' : 'External reference';
+        : ['addressed_by', 'addressed-by'].includes(relationship) ? 'Addressed by' : relationship === 'moved-to' ? 'Moved to' : 'External reference';
       const catalog = reference.target_catalog || reference.cited_catalog;
       const item = reference.target_id || reference.cited_id;
       const node = catalog && item ? `${catalog}:${item}` : '';
-      const available = node && (context.hasRecord ? context.hasRecord(node) : !reference.cited_id);
+      const bound = node && context.targets[String(reference.href).toLowerCase()] === node;
+      const available = node && (bound || Boolean(context.hasRecord?.(node)));
+      const sourceLabel = reference.label === 'SP_800_171_3_0_0'
+        && reference.locations?.includes('https://csrc.nist.gov/pubs/sp/800/171/r3/final')
+        ? 'NIST SP 800-171 Rev. 3' : reference.label;
       const fallback = reference.citation_url || value.publication_url;
       return <li key={`${reference.relationship}:${reference.href}:${index}`}>
         {label}{' '}{available && context.onNavigate
-          ? <AppLink view="library-detail" patch={{ node }} onNavigate={context.onNavigate}>{reference.href}</AppLink>
-          : available ? <a href={`#/record/${encodeURIComponent(catalog!)}/${encodeURIComponent(item!)}`}>{reference.href}</a>
-            : reference.locations?.length ? reference.locations.filter((url) => /^https?:\/\//.test(url)).map((url) => <a href={url} key={url} target="_blank" rel="noopener noreferrer">{reference.label || reference.href}</a>)
-              : /^https?:\/\//.test(reference.href) ? <a href={reference.href} target="_blank" rel="noopener noreferrer">{reference.label || reference.href}</a>
-                : <span>{reference.label || reference.href}</span>}
+          ? <AppLink view="library-detail" patch={{ node }} onNavigate={context.onNavigate}>{reference.label || reference.href}</AppLink>
+          : available ? <a href={`#/record/${encodeURIComponent(catalog!)}/${encodeURIComponent(item!)}`}>{reference.label || reference.href}</a>
+            : reference.locations?.length ? reference.locations.filter((url) => /^https?:\/\//.test(url)).map((url) => <a href={url} key={url} target="_blank" rel="noopener noreferrer">{sourceLabel || reference.href}</a>)
+              : /^https?:\/\//.test(reference.href) ? <a href={reference.href} target="_blank" rel="noopener noreferrer">{sourceLabel || reference.href}</a>
+                : <span>{sourceLabel || reference.href}</span>}
         {node && !available ? <p>This requirement is not available here.{fallback ? <> <a href={fallback} target="_blank" rel="noopener noreferrer">Open the NIST publication</a></> : null}</p> : null}
       </li>;
     })}</ul>
@@ -457,6 +472,7 @@ const FEDRAMP_SCOPE_LABELS: Record<string, string> = {
 };
 
 function FedrampScopeValue({ field, value }: { field: string; value: unknown }) {
+
   if (field === "assess_yearly") return <>{value === true ? "Included" : value === false ? "Not included" : "Not stated"}</>;
   if (field === "reference_url" && typeof value === "string" && /^https?:\/\//.test(value)) return <a href={value} target="_blank" rel="noopener noreferrer">Open the publisher reference</a>;
   if (typeof value === "string") return <SourceTextBlocks value={field === "timeframe_type" && value === "bizdays" ? "business days" : value} />;
@@ -497,6 +513,7 @@ function FedrampScopeValue({ field, value }: { field: string; value: unknown }) 
 }
 
 function FedrampScopeDetails({ value, consumed = "" }: { value: { common: Record<string, unknown>; classes: Record<string, Record<string, unknown>> }; consumed?: string }) {
+
   const common = value.common || {};
   const normalizedConsumed = consumed.replace(/\s+/g, " ");
   const consumedField = (field: string, entry: unknown) => {
@@ -527,6 +544,7 @@ function FedrampScopeDetails({ value, consumed = "" }: { value: { common: Record
 }
 
 function CuiRegistryDetails({ value }: { value: CuiRegistryContent }) {
+
   const { onNavigate } = useContext(PublisherControlReferenceContext);
   const designation = value.designation === "MIXED" ? "Basic or Specified, depending on the authority"
     : value.designation === "CUI-BASIC" ? "CUI Basic" : value.designation === "CUI-SPECIFIED" ? "CUI Specified" : "Not established by the retained input";
@@ -550,11 +568,13 @@ function CuiRegistryDetails({ value }: { value: CuiRegistryContent }) {
       </li>;
     })}</ul> : <p>Authority details are unavailable in the retained input.</p>}
     {value.detail_url ? <p><a href={value.detail_url} target="_blank" rel="noopener noreferrer">Open this NARA category</a></p> : null}
+    <p>{onNavigate ? <AppLink view="library-detail" patch={{ node: "cui-policy:CUI-PROGRAM" }} onNavigate={onNavigate}>CUI definitions and handling</AppLink> : <a href="#/record/cui-policy/CUI-PROGRAM">CUI definitions and handling</a>}</p>
     <p>{onNavigate ? <AppLink view="sources" patch={{ source: "isoo-cui-regulation" }} onNavigate={onNavigate}>CUI program rule: 32 CFR Part 2002</AppLink> : <a href="#/sources?source=isoo-cui-regulation">CUI program rule: 32 CFR Part 2002</a>}</p>
   </>;
 }
 
 export function SourceSectionContent(props: { kind: string; value: any; presentation?: any; repeatedIntroduction?: string }) {
+
   if (props.kind === 'csf_transition') return <>
     <ul>{props.value.rows.map((row: { id?: string; label?: string; comment?: string; locator?: string }, index: number) => <li key={`${row.locator}:${index}`}>
       {row.id ? <PublisherControlReference anchor={row.id} label={row.label || row.id} /> : null}
@@ -564,7 +584,7 @@ export function SourceSectionContent(props: { kind: string; value: any; presenta
     <p><a href={props.value.source.url} target="_blank" rel="noopener noreferrer">NIST CSF 1.1 to 2.0 crosswalk (XLSX)</a></p>
   </>;
   if (props.kind === 'olir_references') {
-    return props.value.map((group: { source: { id: number; title: string; developer: string; version: string; cited_edition: string; artifact_url: string; catalog_url: string; retained: boolean }; relationships: Array<{ focal_id: string; reference_id: string; relationship: string; property?: string; direction?: string; strength?: string; explanation?: string; locator: string; negative: boolean }> }) => <section key={group.source.id}>
+    return props.value.map((group: { source: { id: number; title: string; developer: string; version: string; cited_edition: string; artifact_url: string; sha256?: string; catalog_url: string; retained: boolean }; relationships: Array<{ focal_id: string; reference_id: string; relationship: string; property?: string; direction?: string; strength?: string; explanation?: string; locator: string; negative: boolean }> }) => <section key={group.source.id}>
       <h3>{group.source.title}</h3>
       <p>{group.source.developer} · submitted to NIST OLIR · version {group.source.version}. Cites {group.source.cited_edition}.</p>
       {group.source.retained ? <p>This is the retained submission; its latest retrieval was unavailable.</p> : null}
@@ -576,7 +596,7 @@ export function SourceSectionContent(props: { kind: string; value: any; presenta
         {row.explanation ? <SourceTextBlocks value={row.explanation} /> : null}
         <p>{row.locator}</p>
       </li>)}</ul>
-      <p>{/^https:\/\//.test(group.source.artifact_url) ? <a href={group.source.artifact_url} target="_blank" rel="noopener noreferrer">Open the submitted reference</a> : null}{' '}
+      <p>{submittedReferenceDestination(group.source) ? <a href={submittedReferenceDestination(group.source)!.url} target="_blank" rel="noopener noreferrer">{submittedReferenceDestination(group.source)!.label}</a> : null}{' '}
         {/^https:\/\//.test(group.source.catalog_url) ? <a href={group.source.catalog_url} target="_blank" rel="noopener noreferrer">NIST informative reference catalog</a> : null}</p>
     </section>);
   }
@@ -713,6 +733,7 @@ function formatFactValue(value: unknown): string {
 }
 
 export function RecordNativeFacts(props: { fields: string[]; metadata: Record<string, any>; title: string }) {
+
   const rows = props.fields.flatMap((field) => {
     const value = props.metadata[field];
     const absenceReason = props.metadata.field_absence_reasons?.[field];
@@ -761,7 +782,13 @@ export function publishedSectionsWithContent(
   sections: PublishedSection[],
   metadata: Record<string, any>,
 ): PublishedSection[] {
-  return sections.filter((section) => sectionHasContent(metadata[section.field]));
+  const normalize = (value: unknown) => String(value || '').replace(/\s+/g, ' ').trim();
+  const objectives = (metadata.assessment_objectives || []).map((entry: any) => entry.prose || entry.description || '').join(' ');
+  const withdrawnTitle = metadata.publisher_withdrawal?.status === 'withdrawn' && normalize(metadata.description) === normalize(metadata.title);
+  const repeatedProcedure = objectives && normalize(objectives) === normalize(metadata.procedure_text);
+  return sections.filter((section) => sectionHasContent(metadata[section.field])
+    && !(section.field === 'description' && withdrawnTitle)
+    && !(section.field === 'procedure_text' && repeatedProcedure));
 }
 
 /**
@@ -782,6 +809,7 @@ export function RecordPublishedText(props: {
   onNavigate?: AppNavigate;
   hasRecord?: (id: string) => boolean;
 }) {
+
   const visible = publishedSectionsWithContent(props.sections, props.metadata);
   const shown = typeof props.limit === "number" ? visible.slice(0, props.limit) : visible;
   if (!shown.length) return null;
@@ -836,6 +864,7 @@ export function RecordPublishedTextPreview(props: {
   /** Where the reader gets the rest, named for the note. */
   fullRecordLabel: string;
 }) {
+
   const [clamped, setClamped] = useState(false);
   const measure = useCallback((node: HTMLDivElement | null) => {
     if (!node) return;

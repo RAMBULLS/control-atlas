@@ -748,7 +748,7 @@ function MappingComparePage(props: ComparePageProps) {
       state.relationshipType ||
       mappingResolution.status === "filtered",
   );
-  const exportScope = `Exports all ${visibleAggregatedRows.length.toLocaleString()} source requirements and ${visibleMappingCount.toLocaleString()} ${visibleMappingCount === 1 ? "mapping" : "mappings"}${narrowed ? " matching your search and filters" : ""}, not just this page.`;
+  const exportScope = `Exports ${visibleAggregatedRows.length.toLocaleString()} source requirement${visibleAggregatedRows.length === 1 ? "" : "s"} and ${visibleMappingCount.toLocaleString()} ${visibleMappingCount === 1 ? "mapping" : "mappings"}${narrowed ? " matching your search and filters" : ""}, not just this page.`;
   const emptyKind = compareEmptyKind({
     pairRows: pairRelationshipRows?.rows.length ?? 0,
     searching: Boolean(resultQuery.trim()),

@@ -220,7 +220,7 @@ const BASE_CONTRACTS = {
     selections: [{
       relationship_type: "selects",
       heading: "Selected controls",
-      note: "The controls this baseline selects, as the publisher published them.",
+      note: "Open a control to read its text and context.",
     }],
   }),
   benchmark: container([section("description", "Benchmark Summary")], [], ["description"], {
@@ -321,13 +321,13 @@ const BASE_CONTRACTS = {
     ["threat_origin", "exploit_examples", "cve_examples", "countermeasures", "bibliography", "publisher_field_availability"],
   ),
   mobile_threat_category: container([section("description", "Threat Category")], ["description"]),
-  policy: atomic([section("description", "Policy Statement")], ["description"]),
+  policy: atomic([section("description", "Policy Statement"), section("document_sections", "Definitions and handling", "structured")], ["description"], ["document_sections"]),
   policy_directive: authorityPublication("Authority Summary"),
   program: container([section("description", "Program Level")], ["description"], [], {
     selections: [{
       relationship_type: "requires",
       heading: "Requirements",
-      note: "The requirements this level requires, as the publisher published them.",
+      note: "Open a requirement to read its text and context.",
     }],
   }),
   regulation: authorityPublication("Authority Summary"),
@@ -587,9 +587,11 @@ const CATALOG_OVERRIDES = Object.freeze({
   "fedramp-2026:control_context": [...BASE_CONTRACTS.control_context.sections, section("fedramp_scope", "Class requirements", "fedramp_scope")],
   "fedramp-2026:rule": [...BASE_CONTRACTS.rule.sections, section("fedramp_scope", "Applicability and class requirements", "fedramp_scope", "rendered_secondary")],
   "fedramp-2026:key_security_indicator": [...BASE_CONTRACTS.key_security_indicator.sections, section("fedramp_scope", "Class requirements", "fedramp_scope", "rendered_secondary")],
-  "cui-policy:policy": [section("description", "Category scope"), section("cui_registry", "Markings and authorities", "cui_registry")],
+  "cui-policy:policy": [section("description", "Category scope"), section("cui_registry", "Markings and authorities", "cui_registry"), section("document_sections", "Definitions and handling", "structured")],
   "cmmc-2:requirement": [section("description", "Requirement"), section("dod_parameters", "DoD-assigned parameters", "list", "rendered_secondary"), section("publisher_context", "Publication basis", "text", "rendered_secondary")],
   'cisa-cpg:requirement': [section('publisher_context', 'Scope', 'text', 'rendered_secondary'), section('description', 'Outcome'), section('document_sections', 'Guidance', 'structured', 'rendered_secondary')],
+  "nist-800-53:control": [section("publisher_withdrawal", "Withdrawal", "withdrawal", "rendered_secondary"), ...BASE_CONTRACTS.control.sections],
+  "nist-800-53:control_enhancement": [section("publisher_withdrawal", "Withdrawal", "withdrawal", "rendered_secondary"), ...BASE_CONTRACTS.control_enhancement.sections],
   "nist-800-171:requirement": [section("publisher_withdrawal", "Withdrawal", "withdrawal", "rendered_secondary"), ...BASE_CONTRACTS.requirement.sections, section("assessment_objectives", "Assessment objectives", "objectives", "rendered_secondary"), section("assessment_method_details", "Assessment methods", "methods", "rendered_secondary"), section("assessment_references", "Assessment publication", "references", "rendered_secondary")],
   "nist-800-172:requirement": [section("publisher_withdrawal", "Withdrawal", "withdrawal", "rendered_secondary"), ...BASE_CONTRACTS.requirement.sections, section("adversary_effects", "Effects on adversaries", "adversary_effects", "rendered_secondary"), section("assessment_objectives", "Assessment objectives", "objectives", "rendered_secondary"), section("assessment_method_details", "Assessment methods", "methods", "rendered_secondary"), section("assessment_references", "Assessment publication", "references", "rendered_secondary")],
   "nist-csf-1.1:requirement": [section("description", "Outcome"), section("informative_references", "Informative References", "list", "rendered_secondary")],

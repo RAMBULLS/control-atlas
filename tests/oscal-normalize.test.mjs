@@ -1,3 +1,4 @@
+import reviewed53Withdrawals from '../data/curated/nist-800-53-withdrawals.json' with { type: 'json' };
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -135,7 +136,8 @@ test('800-171 Rev. 2 CSV normalization preserves requirement identifiers and dis
     framework: '800-171',
     title: '3.1.1',
     family: 'Access Control',
-    description: 'Limit system access to authorized users. Access control discussion.',
+    description: 'Limit system access to authorized users.',
+    metadata: { discussion: 'Access control discussion.' },
   });
 });
 
@@ -442,4 +444,27 @@ test('all 45 published Rev. 3 withdrawals retain status, typed destinations and 
   const wrongWording = structuredClone(r172);
   wrongWording[0].metadata.publisher_withdrawal.published_relationship = 'incorporated_into';
   assert.throws(() => assertPublisherInventory('oscal-800-172', { catalog: fixture['172'].catalog }, wrongWording), /Lost final NIST withdrawal wording/);
+});
+
+
+test('all 182 SP 800-53 withdrawals retain both publisher relationships and reject same-count destination loss', () => {
+  const reviewed = reviewed53Withdrawals;
+  const controls = Object.entries(reviewed.withdrawals).map(([id, references]) => ({
+    id: id.toLowerCase(), class: id.includes('.') ? 'SP800-53-enhancement' : 'SP800-53', title: id,
+    props: [{ name: 'status', value: 'withdrawn' }],
+    links: references.map(reference => ({ rel: reference.relationship, href: reference.source_href })),
+  }));
+  const input = validOscalCatalog({ catalog: { groups: [{ id: 'withdrawals', class: 'family', controls }] } });
+  const records = parse80053Catalog(input, 'nist-oscal').records;
+  assert.equal(records.length, 182);
+  assert.equal(records.flatMap(record => record.metadata.publisher_withdrawal.references).length, 200);
+  assert.equal(records.flatMap(record => record.metadata.publisher_withdrawal.references).filter(reference => reference.relationship === 'moved-to').length, 34);
+  assertPublisherInventory('oscal-800-53', input, records);
+  const mutated = structuredClone(records);
+  mutated.find(record => record.id === 'AT-3.4').metadata.publisher_withdrawal.references[0].source_href = '#ac-1';
+  assert.throws(() => assertPublisherInventory('oscal-800-53', input, mutated), /Lost NIST withdrawal relationship/);
+  const clause = records.find(record => record.id === 'AC-2.10').metadata.publisher_withdrawal.references[0];
+  assert.equal(clause.target_id, 'AC-2');
+  assert.equal(clause.clause_id, 'ac-2_smt.k');
+  assert.equal(records.find(record => record.id === 'SA-12').metadata.publisher_withdrawal.references.some(reference => reference.target_id === 'FAMILY-SR'), true);
 });

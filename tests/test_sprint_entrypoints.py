@@ -661,6 +661,17 @@ class CommittedWorkspaceInteractivity(unittest.TestCase):
         self.assertIn("libraryReferenceDestinations", config)
 
 
+    def test_withdrawn_status_reaches_both_library_and_global_search_cards(self):
+        overlay = source("src/ui/components/SearchOverlay.tsx")
+        library = source("src/ui/pages/ExplorePage.tsx")
+        builder = source("scripts/build-framework-data.mjs")
+        self.assertIn('lifecycle_status', overlay)
+        self.assertIn('Withdrawn', overlay)
+        self.assertIn('row.document.lifecycle_status === "withdrawn"', library)
+        self.assertIn("document.lifecycle_status !== 'withdrawn'", library)
+        self.assertIn('lifecycle_summary', builder)
+
+
 if __name__ == "__main__":
     unittest.main()
 

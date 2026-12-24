@@ -613,3 +613,42 @@ test('AC-2 search links announce their control or assessment publication across 
   await search.getByRole('searchbox', { name: 'Search Control Atlas' }).fill('AC-2');
   for (const [, name] of cases) await expect(search.getByRole('link', { name })).toHaveCount(1);
 });
+
+
+test('cold Library withdrawal destinations open their exact native record and Back restores both origins', async ({ page }) => {
+  await gotoApp(page, '/#/library?q=03.01.13&filter=nist-800-171');
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  const result = page.locator('#library-results a[href="#/record/nist-800-171/3.1.13"]');
+  await expect(result).toHaveCount(1);
+  await expect(page.locator('#library-results')).toContainText('Withdrawn');
+  const libraryUrl = page.url();
+  await result.click();
+  await expect(page).toHaveURL(/#\/record\/nist-800-171\/3\.1\.13$/);
+  const withdrawal = page.locator('[data-source-field="publisher_withdrawal"]');
+  const destination = withdrawal.locator('a[href="#/record/nist-800-171/3.13.8"]');
+  await expect(destination).toHaveText('03.13.08');
+  await expect(withdrawal).not.toContainText('not available here');
+  await destination.click();
+  await expect(page.locator('h1')).toContainText('3.13.8');
+  await page.goBack();
+  await expect(destination).toBeFocused();
+  await page.goBack();
+  await expect(page).toHaveURL(libraryUrl);
+  await expect(result).toBeFocused();
+});
+
+test('cold enhanced withdrawal resolves native and cited-publication destinations without raw source labels', async ({ page }) => {
+  await gotoApp(page, '/#/record/nist-800-172/3.1.3E');
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  const withdrawal = page.locator('[data-source-field="publisher_withdrawal"]');
+  for (const id of ['3.1.9E', '3.1.10E']) await expect(withdrawal.locator(`a[href="#/record/nist-800-172/${id}"]`)).toHaveCount(1);
+  await expect(withdrawal).not.toContainText('SP_800_171_3_0_0');
+  await expect(withdrawal).not.toContainText('not available here');
+  const target = withdrawal.locator('a[href="#/record/nist-800-172/3.1.9E"]');
+  await target.click();
+  await expect(page.locator('h1')).toContainText('3.1.9E');
+  await page.goBack();
+  await expect(target).toBeFocused();
+});

@@ -7,7 +7,7 @@ const records = [
   ["STIG rule", "/#/record/disa-stig/V-222387", "V-222387", "Discussion"],
   ["SRG rule", "/#/record/disa-srg/V-202013", "V-202013", "Discussion"],
   ["ATT&CK technique", "/#/record/mitre-attack-ics/T0800", "T0800", "Technique Description"],
-  ["assessment procedure", "/#/record/nist-800-53a/AC-1", "AC-1", "Assessment Procedure", "procedure_text"],
+  ["assessment procedure", "/#/record/nist-800-53a/AC-1", "AC-1", "Objectives", "assessment_objectives"],
   // D3-AA was the last record type with an empty description (MITRE D3FEND
   // technique/all.json omits d3f:definition; the full ontology graph carries
   // it — docs/PAGE_CONTRACTS.md). No graph node currently has
@@ -36,7 +36,7 @@ for (const [label, width, height] of viewports) {
         await expect(page.locator("h1")).toContainText(itemId);
         const sourceSection = page.locator(`[data-source-field="${sourceField}"]`);
         await expect(sourceSection.getByRole("heading", { name: sourceHeading, exact: true })).toBeVisible();
-        const text = sourceSection.locator(".source-text-blocks");
+        const text = sourceField === "assessment_objectives" ? sourceSection.locator(".assessment-objectives") : sourceSection.locator(".source-text-blocks");
         await expect(text).not.toBeEmpty();
         expect(await text.locator("p, li, pre").count()).toBeGreaterThan(0);
         for (const block of await text.locator("p, li, pre").all()) await expect(block).not.toBeEmpty();

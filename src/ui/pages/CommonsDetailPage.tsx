@@ -124,10 +124,10 @@ export function CommonsDetailPage({ bundle, viewState, onNavigate }: Props) {
   const accessLabel = resourceAccessLabel(resource);
   const restrictedAccess = resource.resourceType === "restricted_service";
   const hasAccess = profileSections.has("access") && Boolean(
-    accessLabel
+    (!restrictedAccess && accessLabel)
     || resource.costType
     || resource.officialStatus
-    || resource.publicAccessNotes
+    || (!restrictedAccess && resource.publicAccessNotes)
     || documentedToolSections.length
     || resource.repositoryUrl
     || resource.downloadLinks?.length

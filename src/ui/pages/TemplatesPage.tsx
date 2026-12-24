@@ -245,7 +245,7 @@ function OfficialArtifactCard(props: {
           artifact.version,
           artifact.formats?.join(", "),
           artifact.retrieved_on
-            ? `Checked ${artifact.retrieved_on}`
+            ? `Retrieved ${artifact.retrieved_on}`
             : undefined,
         ]
           .filter(Boolean)
@@ -330,7 +330,7 @@ function OfficialArtifactCard(props: {
             rel="noopener noreferrer"
             target="_blank"
           >
-            {artifact.download_url ? "Download document" : "View official source"}
+            {/github\.com\/usnistgov\/OSCAL\/releases\/tag\//.test(primaryUrl) ? "Open supported OSCAL release" : /github\.com\/mitre\/emass_client\/tree\/main\/docs/.test(primaryUrl) ? "Open client documentation" : artifact.download_url ? "Download document" : "View official source"}
             <IconExternalLink aria-hidden="true" size={15} stroke={1.8} />
           </ButtonLink>
         ) : null}

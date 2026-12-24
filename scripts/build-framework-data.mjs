@@ -25,7 +25,7 @@ import {
   buildSourceTextPresentation,
   isValidSourceTextPresentation,
 } from "../src/shared/source-text-presentation.mjs";
-import { attachNistControlReferences } from "../src/shared/nist-control-references.mjs";
+import { attachNistControlReferences, attachWithdrawalDestinations } from "../src/shared/nist-control-references.mjs";
 import { writeJsonAtomically } from "./lib/write-json-atomically.mjs";
 import { restoreDisaHistory } from "./lib/disa-record-history.mjs";
 import { benchmarkEditionsFor } from "./lib/benchmark-editions.mjs";
@@ -141,6 +141,8 @@ const LIBRARY_SEARCH_INDEX_FIELDS = [
   "published_cross_catalog_connection_count",
   "published_connection_catalog_count",
   "search_aliases",
+  "lifecycle_status",
+  "lifecycle_summary",
 ];
 const GOVERNANCE_FILES = [
   "build-manifest.json",
@@ -1203,7 +1205,7 @@ export function buildNodes(registry, { catalogs = CATALOGS, readCatalog = readJs
       throw new Error("Conflicting RMF catalog publication identity");
     }
     for (const storedRecord of document.records || []) {
-      const record = projectNativeCatalogRecord(storedRecord, catalogId);
+      const record = projectNativeCatalogRecord(storedRecord, catalogId, document);
       if (catalogId === "nist-800-37" && record.source?.key && record.source.key !== document.source_key) {
         throw new Error("Conflicting RMF record publication identity");
       }
@@ -3071,6 +3073,9 @@ function buildLibraryDocuments(graph) {
         ...Object.values(node.metadata?.cui_registry?.alternative_banner_markings || {}),
       ].flat().filter((value) => typeof value === 'string' && value && value !== itemId))],
       title,
+      lifecycle_status: node.lifecycle_status || 'active',
+      lifecycle_summary: node.lifecycle_status === 'withdrawn'
+        ? `Withdrawn. ${node.metadata?.publisher_withdrawal?.published_notice || 'Open this record for the cited NIST references.'}` : '',
       description_available: Boolean(node.metadata?.description?.trim()),
       official_text_preview: compactOfficialText(previewSource),
       object_type: node.node_type,
@@ -4033,6 +4038,7 @@ export function buildFrameworkData({ generatedDirectory = DEFAULT_GENERATED } = 
   // Stripped here, before the collections are compared with what is
   // already on disk, so an unchanged build keeps its generated_at.
   attachNistControlReferences(graph.nodes);
+  attachWithdrawalDestinations(graph.nodes);
   const strippedGraphNodes = graph.nodes.map(stripDeadNodeFields);
   const emittedNodes = strippedGraphNodes.map(
     ({ ancestor_path, ...node }) => node,

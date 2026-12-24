@@ -369,7 +369,7 @@ export function parseViewState(search: string): ViewState {
     return {
       view,
       node: params.get("node") || "",
-      ...(/^COLLABORATOR-[A-Z0-9-]+$/.test(params.get("section") || "") ? { recordSection: params.get("section")! } : {}),
+      ...(params.get("node") === "nist-zt:SP1800-35" && /^COLLABORATOR-[A-Z0-9-]+$/.test(params.get("section") || "") ? { recordSection: params.get("section")! } : {}),
       relationshipView: params.get("relationshipView") || "",
       relationshipType: params.get("relationshipType") || "",
       provenance: params.get("provenance") || "",
@@ -580,7 +580,7 @@ export function normalizeViewState(
       view,
       node:
         (state as Extract<ViewState, { view: "library-detail" }>).node || "",
-      ...(/^COLLABORATOR-[A-Z0-9-]+$/.test((state as Extract<ViewState, { view: "library-detail" }>).recordSection || "")
+      ...((state as Extract<ViewState, { view: "library-detail" }>).node === "nist-zt:SP1800-35" && /^COLLABORATOR-[A-Z0-9-]+$/.test((state as Extract<ViewState, { view: "library-detail" }>).recordSection || "")
         ? { recordSection: (state as Extract<ViewState, { view: "library-detail" }>).recordSection } : {}),
       relationshipView:
         (state as Extract<ViewState, { view: "library-detail" }>)

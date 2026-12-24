@@ -17,7 +17,7 @@ import { normalizeViewState } from "../../src/ui/lib/viewState";
 import { JourneyCard } from "../../src/ui/components/atlas-territory/JourneyPanels";
 import { JOURNEYS } from "../../src/ui/lib/atlasJourneys";
 import { isRouteRestorationPending, restoreSavedRouteFocus } from "../../src/ui/lib/routeOrientation";
-import { routeRestoration, routeReturnFocusTargets, routeScrollPositions, saveScrollPosition } from "../../src/ui/lib/homeDisclosure";
+import { beginRouteRestoration, getNavigationKey, nextNavigationKey, routeRestoration, routeReturnFocusTargets, routeScrollPositions, saveScrollPosition } from "../../src/ui/lib/homeDisclosure";
 
 import {
   UI_WORKFLOW_STATES,
@@ -567,4 +567,44 @@ test("record section actions and shared identity retain their existing reader co
   assert.equal(root.textContent, "Sources");
   assert.equal(PRODUCT_DEFINITION, productCopy.product.definition);
   assert.equal(PRODUCT_HERO, productCopy.home.definition);
+});
+
+test('new native hash entries cannot consume saved Back positions or focus', () => {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  const previous = { ...routeRestoration };
+  let state: any = { caNavKey: 400 };
+  const listeners = new Map<string, (event: Event) => void>();
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: {
+    scrollY: 3172, history: { get state() { return state; }, replaceState(next: unknown) { state = next; } },
+    addEventListener(name: string, listener: (event: Event) => void) { listeners.set(name, listener); },
+    removeEventListener(name: string) { listeners.delete(name); },
+  } });
+  try {
+    nextNavigationKey();
+    state = null;
+    routeRestoration.key = 400;
+    routeScrollPositions.set(400, 900);
+    routeRestoration.interrupted = false;
+    routeRestoration.removeListeners = () => {};
+    beginRouteRestoration(Object.assign(new Event('popstate'), { state: null }));
+    const fresh = getNavigationKey();
+    assert.ok(fresh > 400);
+    assert.equal(isRouteRestorationPending(), false);
+    assert.equal(routeRestoration.key, null);
+    assert.equal(routeScrollPositions.get(400), 900, 'A clamped outgoing layout cannot overwrite pending Back intent.');
+    state = { caNavKey: 400 };
+    beginRouteRestoration(Object.assign(new Event('popstate'), { state }));
+    assert.equal(isRouteRestorationPending(), true);
+    assert.equal(routeRestoration.key, 400);
+    const pointer = listeners.get('pointerdown');
+    assert.ok(pointer);
+    pointer({ isTrusted: true } as Event);
+    assert.equal(isRouteRestorationPending(), false);
+    assert.equal(routeRestoration.interrupted, true);
+  } finally {
+    routeRestoration.removeListeners();
+    Object.assign(routeRestoration, previous);
+    if (descriptor) Object.defineProperty(globalThis, 'window', descriptor);
+    else Reflect.deleteProperty(globalThis, 'window');
+  }
 });

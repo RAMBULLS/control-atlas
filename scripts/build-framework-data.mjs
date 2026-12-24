@@ -3102,6 +3102,8 @@ function buildLibraryDocuments(graph) {
     return {
       id: node.id,
       item_id: itemId,
+      ...(node.id === "nist-zt:SP1800-35" && node.metadata?.participation?.participants?.length
+        ? { record_sections: node.metadata.participation.participants.map(({ id, name }) => ({ id, name })) } : {}),
       search_aliases: [...new Set([
         node.metadata?.publisher_item_id,
         ...(node.metadata?.participation?.participants || []).map(entry => entry.name),
@@ -3138,6 +3140,8 @@ function buildLibraryDocuments(graph) {
 
 export function buildLibrarySearch(graph) {
   const documents = buildLibraryDocuments(graph);
+  const recordSections = Object.fromEntries(documents.filter(document => document.record_sections?.length)
+    .map(document => [document.id, document.record_sections]));
   const facetValues = (field) =>
     [...new Set(documents.map((document) => document[field]).filter(Boolean))].sort();
   const countBy = (key) => Object.fromEntries(
@@ -3156,6 +3160,7 @@ export function buildLibrarySearch(graph) {
   }
   return {
     document_count: documents.length,
+    ...(Object.keys(recordSections).length ? { record_sections: recordSections } : {}),
     facets: {
       objectTypes: facetValues("object_type"),
       publishers: facetValues("publisher_name"),

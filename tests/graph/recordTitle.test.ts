@@ -527,3 +527,17 @@ test("unambiguous native STIG and technique names retain their established acces
   }
   assert.equal(recordIdentityPresentationFor({publisher: "DISA", catalogId: "disa-stig", family: "Microsoft Windows 11", itemId: "V-253255", title: "", objectType: "stig_rule"}).accessibleName, "DISA Microsoft Windows 11 V-253255");
 });
+
+test('the three NIST Zero Trust publications use their complete publisher titles once', () => {
+  const nodes = readTitleNodes().filter((node: any) => node.metadata.catalog_id === 'nist-zt' && node.node_type === 'zt_publication');
+  assert.equal(nodes.length, 3);
+  for (const node of nodes) {
+    const identity = recordIdentityPresentationFor({ publisher: 'NIST NCCoE', catalogId: 'nist-zt', publicationName: 'NIST Zero Trust Publications',
+      family: node.metadata.family, itemId: node.metadata.item_id, title: node.metadata.title, objectType: node.node_type, metadata: node.metadata });
+    assert.equal(identity.primary, node.metadata.title);
+    assert.equal(identity.accessibleName, node.metadata.title);
+    assert.equal(identity.browserTitle, node.metadata.title);
+    assert.equal(recordDisplayTitle(node), node.metadata.title);
+    assert.doesNotMatch(identity.primary, /NIST NIST|NIST NCCoE NIST/);
+  }
+});

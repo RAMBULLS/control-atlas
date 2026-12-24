@@ -1,4 +1,5 @@
 import { buildAtlasNeighborhoodShards, atlasNeighborhoodShardId } from "../../src/app/atlas-neighborhood.mjs";
+import { recordSearchPatch } from "../../src/ui/lib/searchDestinations.mjs";
 import { clearRuntimeArtifactCache, loadAtlasNeighborhood } from "../../src/ui/lib/runtimeLoader";
 import { controlContextTargetId } from "../../src/shared/record-control-context.mjs";
 import { compareItemPresentation, sourceRefPresentation, SourceRefList } from '../../src/ui/lib/compareHelpers';
@@ -68,7 +69,7 @@ import { ObjectDetailPage } from "../../src/ui/pages/ObjectDetailPage";
 import { PUBLICATION_NON_LEAF_NODE_TYPES } from "../../src/ui/lib/publicationActions";
 import { RETIRED_RECORD_TYPES } from "../../src/shared/record-acceptance.mjs";
 import { ToolRegistryDetail } from "../../src/ui/components/ToolRegistryDetail";
-import { RecordPublishedText } from "../../src/ui/components/RecordPublishedText";
+import { RecordPublishedText, SourceSectionContent } from "../../src/ui/components/RecordPublishedText";
 import { TopNav } from "../../src/ui/components/TopNav";
 import { CheckboxFacet, WorkspaceTemplate } from "../../src/ui/components/WorkspaceTemplate";
 import { HOME_SURFACE } from "../../src/shared/home-surface";
@@ -1812,4 +1813,43 @@ test("all accepted and v33 FedRAMP contexts survive compact target delivery with
       await assert.rejects(loadAtlasNeighborhood(controlContextTargetId(contexts[0].metadata.item_id)!, topology), /does not match its record/);
     }
   } finally { globalThis.fetch = originalFetch; clearRuntimeArtifactCache(); }
+});
+
+test('the native SP1800-35 search projection keeps exact roster destinations sparse and scoped', () => {
+  const catalog = read('../../data/nist-zt.json');
+  const native = buildNodes(loadSourceRegistry(read('../../data/source-registry.json')), {
+    catalogs: [['nist-zt.json', 'nist-zt', 'nist-sp-800-207', 'zt_publication']], readCatalog: () => catalog,
+  });
+  const search = buildLibrarySearch({ nodes: native.nodes, sources: [], edges: [] });
+  const guide = search.documents.find((row: any) => row.id === 'nist-zt:SP1800-35');
+  const roster = native.nodes.find((row: any) => row.id === guide.id).metadata.participation.participants;
+  assert.equal(roster.length, catalog.records.filter((row: any) => row.type === 'zt_collaborator').length);
+  assert.ok(roster.length > 0);
+  assert.deepEqual(Object.keys(search.record_sections), [guide.id]);
+  assert.deepEqual(guide.record_sections, roster.map(({ id, name }: any) => ({ id, name })));
+  assert.ok(search.documents.filter((row: any) => row.id !== guide.id).every((row: any) => !Object.hasOwn(row, 'record_sections')));
+  const participation = native.nodes.find((row: any) => row.id === guide.id).metadata.participation;
+  const rendered = render(React.createElement(SourceSectionContent, { kind: 'participation', value: participation }));
+  for (const participant of roster) {
+    const entry = rendered.querySelector(`#participation-${participant.id}`);
+    assert.ok(entry?.hasAttribute('data-route-return-focus'), participant.name);
+    assert.equal(entry?.querySelector('h3')?.textContent, participant.name);
+  }
+  const fields = ['id', 'item_id', 'catalog_id', 'title', 'object_type', 'search_aliases'];
+  const runtime = createFederalGraphRuntime({ nodes: [], sources: [], edges: [], evidence: [],
+    librarySearch: { ...search, documents: [], indexed_transport: { format: 'columns-v1', fields,
+      columns: fields.map(field => search.documents.map((row: any) => row[field])) } },
+  });
+  for (const participant of roster) {
+    const result = runtime.searchLibrary(participant.name).find((row: any) => row.id === guide.id);
+    assert.ok(result, participant.name);
+    assert.deepEqual(recordSearchPatch(result, participant.name), { node: guide.id, recordSection: participant.id });
+    assert.deepEqual(recordSearchPatch(native.nodes.find((row: any) => row.id === guide.id), participant.name), { node: guide.id, recordSection: participant.id });
+  }
+  for (const query of ['', 'Zero Trust', 'Trellix products', 'Trellix unknown']) {
+    assert.deepEqual(recordSearchPatch(guide, query), { node: guide.id });
+  }
+  assert.deepEqual(recordSearchPatch({ ...guide, catalog_id: 'other' }, 'Trellix'), { node: guide.id });
+  assert.deepEqual(recordSearchPatch({ ...guide, id: 'other:SP1800-35' }, 'Trellix'), { node: 'other:SP1800-35' });
+  assert.deepEqual(recordSearchPatch({ ...guide, record_sections: [] }, 'Trellix'), { node: guide.id });
 });

@@ -139,7 +139,7 @@ class SprintEntrypoints(unittest.TestCase):
         self.assertIn('persistEntryScrollPosition();', history_owner)
         self.assertIn('activeEntryKey !== null && activeEntryKey !== nextKey && routeRestoration.key === null', history_owner)
         self.assertIn('routeScrollPositions.set(activeEntryKey, window.scrollY)', history_owner)
-        boundary = history_owner[history_owner.index('export function beginRouteRestoration()'):history_owner.index('export function connectRouteRestoration()')]
+        boundary = history_owner[history_owner.index('export function beginRouteRestoration('):history_owner.index('export function connectRouteRestoration()')]
         self.assertLess(boundary.index('routeScrollPositions.set(activeEntryKey, window.scrollY)'), boundary.index('routeRestoration.key = nextKey'))
         self.assertIn('routeBundle.catalogRecordsReady !== false', app)
         self.assertIn('reader.dataset.recordsLoading === "true"', app)
@@ -682,6 +682,18 @@ class CommittedWorkspaceInteractivity(unittest.TestCase):
         self.assertIn("document.lifecycle_status === 'withdrawn'", library)
         self.assertIn("crossPublicationCoverageNote", library)
         self.assertIn('lifecycle_summary', builder)
+
+    def test_named_guide_search_actions_share_the_native_section_destination(self):
+        for path in ["src/ui/components/SearchOverlay.tsx", "src/ui/pages/ExplorePage.tsx", "src/ui/pages/CatalogDetailPage.tsx"]:
+            self.assertIn("recordSearchPatch(", source(path), path)
+        preview = source("src/ui/components/RecordPreview.tsx")
+        self.assertIn("recordSection: props.recordSection", preview)
+        app = source("src/ui/App.tsx")
+        self.assertIn('if (nextState.view === "library-detail" && nextState.recordSection) notifyRouteCommitted();', app)
+        self.assertIn('navigate("library-detail", { node: nodeId, recordSection: "" })', app)
+        reader = source("src/ui/pages/ObjectDetailPage.tsx")
+        self.assertIn("window.addEventListener(ROUTE_COMMITTED_EVENT, orient)", reader)
+        self.assertIn('window.location.hash !== hash || isRouteRestorationPending()', reader)
 
 
 if __name__ == "__main__":

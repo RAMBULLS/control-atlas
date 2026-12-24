@@ -18,6 +18,8 @@ test("an exact NIST collaborator section survives the canonical reader route onl
   if (restored.view === "library-detail") assert.equal(restored.recordSection, id);
   assert.equal(canonicalizeHashLocation("/record/nist-zt/SP1800-35?section=workspace").canonicalPath, "/record/nist-zt/SP1800-35");
   assert.equal(canonicalizeHashLocation(`/library/resource/example?section=${id}`).canonicalPath.includes("section="), false);
+  assert.equal(canonicalizeHashLocation(`/record/nist-800-53/AC-2?section=${id}`).canonicalPath, "/record/nist-800-53/AC-2");
+  assert.equal(serializeHashLocation(normalizeViewState("library-detail", { node: "nist-800-53:AC-2", recordSection: id })).includes("section="), false);
 });
 
 test("withdrawn comparison scope survives normalization and native route round trips", () => {

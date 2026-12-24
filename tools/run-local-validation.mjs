@@ -10,7 +10,7 @@ import { requireValidationLocation, isHostedRunner, isHostedRunnerContainer } fr
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
-export function measureOutput(path, limit = 10_000) {
+export function measureOutput(path, limit = 10_000, { temporaryChildren = false, readDirectory = readdirSync } = {}) {
   let bytes = 0;
   let entries = 0;
   const visit = (current) => {
@@ -18,8 +18,23 @@ export function measureOutput(path, limit = 10_000) {
     try { stat = lstatSync(current); }
     catch (error) { if (error.code === 'ENOENT') return; throw error; }
     if (++entries > limit || stat.isSymbolicLink()) throw new Error('Output inventory limit or link encountered.');
-    if (stat.isDirectory()) for (const name of readdirSync(current)) visit(join(current, name));
-    else bytes += stat.size;
+    if (stat.isDirectory()) {
+      let names;
+      try { names = readDirectory(current); }
+      catch (error) {
+        const child = relative(path, current);
+        if (!temporaryChildren || !child || child.startsWith('..') || isAbsolute(child) || error.code !== 'ENOENT') throw error;
+        // Browser teardown can remove a child between lstat and readdir.
+        // Confirm that exact child vanished while the declared root remains.
+        try { lstatSync(current); }
+        catch (missing) {
+          const parent = lstatSync(path);
+          if (missing.code === 'ENOENT' && parent.isDirectory() && !parent.isSymbolicLink()) return;
+        }
+        throw error;
+      }
+      for (const name of names) visit(join(current, name));
+    } else bytes += stat.size;
   };
   visit(path);
   return bytes;
@@ -156,7 +171,8 @@ if (scoped) {
   if (!lstatSync(dependencies).isDirectory()) throw new Error('Missing dependency installation.');
   localDependencyVersions(root, dependenciesUsed);
 }
-const measure = () => monitored.reduce((bytes, path) => bytes + (existsSync(path) ? measureOutput(path, scoped ? 32_768 : 10_000) : 0), 0);
+const measure = () => monitored.reduce((bytes, path) => bytes + (existsSync(path) ? measureOutput(path, scoped ? 32_768 : 10_000,
+  { temporaryChildren: browser && path === temporary }) : 0), 0);
 for (const path of monitored) {
   for (let parent = path; parent; parent = dirname(parent)) {
     try { if (lstatSync(parent).isSymbolicLink()) throw new Error('Output path contains a link.'); }

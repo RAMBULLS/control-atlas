@@ -471,6 +471,10 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
       field,
       indexedLibraryValue(index, field),
     ]));
+    if (document.id === "nist-zt:SP1800-35") {
+      const sections = dataset.librarySearch?.record_sections?.[document.id];
+      if (Array.isArray(sections) && sections.length) document.record_sections = sections;
+    }
     indexedLibraryDocumentCache.set(index, document);
     return document;
   }

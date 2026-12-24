@@ -121,6 +121,7 @@ export function RecordPreview(
     summary: string;
     connections: string;
     onNavigate: AppNavigate;
+    recordSection?: string;
   },
 ) {
   const { id, name, publication, title, summary, connections, onNavigate } = props;
@@ -146,7 +147,7 @@ export function RecordPreview(
           </Dialog.Close>
           <small>{publication}</small>
           <Dialog.Title>
-            <AppLink onNavigate={onNavigate} patch={{ node: id }} view="library-detail">
+            <AppLink onNavigate={onNavigate} patch={{ node: id, recordSection: props.recordSection }} view="library-detail">
               {name} <span aria-hidden="true">→</span>
             </AppLink>
           </Dialog.Title>

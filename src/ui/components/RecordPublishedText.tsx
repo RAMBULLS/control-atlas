@@ -578,7 +578,7 @@ function TechnologyCollaborators({ value }: { value: { context: string; url: str
   return <>
     {value.context ? <SourceTextBlocks value={value.context} /> : null}
     <p>{renderPublisherInlineText(`[NIST project overview](${value.url})`)}</p>
-    {value.participants.map(entry => <section id={`participation-${entry.id}`} key={entry.id} tabIndex={-1}>
+    {value.participants.map(entry => <section data-route-return-focus="" id={`participation-${entry.id}`} key={entry.id} tabIndex={-1}>
       <h3>{entry.name}</h3>
       {!entry.builds.length && !entry.workbook_families.length ? <p>NIST lists {entry.name} as a technology collaborator on SP 1800-35. {renderPublisherInlineText(`[NIST technology collaborators](${value.url})`)}</p> : null}
       {entry.builds.length ? <><p>Named in these architecture summaries:</p><ul>{entry.builds.map(build => <li key={build.id}>{onNavigate

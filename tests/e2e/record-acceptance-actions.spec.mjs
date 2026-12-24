@@ -15,6 +15,8 @@ async function assertNoBlockingViolations(page, contextLabel) {
 
 test("collaborator bookmarks focus their named NIST participation and preserve Back", async ({ page }) => {
   attachPageDiagnostics(page);
+  let documents = 0;
+  page.on('request', request => { if (request.resourceType() === 'document') documents += 1; });
   const catalog = JSON.parse(readFileSync(new URL("../../data/nist-zt.json", import.meta.url), "utf8"));
   for (const name of ["Cisco", "Broadcom", "Trellix"]) {
     const participant = catalog.records.find(row => row.type === "zt_collaborator" && row.title === name);
@@ -42,6 +44,45 @@ test("collaborator bookmarks focus their named NIST participation and preserve B
       await expect(section.getByRole("heading", { name, exact: true })).toBeVisible();
     }
   }
+  const cisco = catalog.records.find(row => row.type === "zt_collaborator" && row.title === "Cisco");
+  const trellix = catalog.records.find(row => row.type === "zt_collaborator" && row.title === "Trellix");
+  await page.goto(`/#/record/nist-zt/SP1800-35?section=${cisco.id}`);
+  await expect(page.locator(`#participation-${cisco.id}`)).toBeFocused();
+  await page.goBack();
+  await expect(page.locator(`#participation-${trellix.id}`)).toBeFocused();
+  expect(documents, 'All handoffs after the first load stay in the same document.').toBe(1);
+});
+
+test("exact roster searches and their preview open the named guide entry", async ({ page }) => {
+  attachPageDiagnostics(page);
+  const catalog = JSON.parse(readFileSync(new URL("../../data/nist-zt.json", import.meta.url), "utf8"));
+  const participant = catalog.records.find(row => row.type === "zt_collaborator" && row.title === "Trellix");
+  const title = catalog.records.find(row => row.id === "SP1800-35").title;
+  const href = `#/record/nist-zt/SP1800-35?section=${participant.id}`;
+  for (const route of ['/#/library?q=Trellix', '/#/library/publication/nist-zt?q=Trellix&browseAll=true']) {
+    await page.goto(route);
+    await waitForAppReady(page, { allowPartial: true });
+    const link = page.getByRole('link', { name: `Open ${title}`, exact: true });
+    await expect(link).toHaveAttribute('href', href);
+    await link.click();
+    await expect(page.locator(`#participation-${participant.id}`)).toBeFocused();
+    await page.goBack();
+    await expect(link).toBeFocused();
+  }
+  await page.goto('/#/library?q=Trellix');
+  await waitForAppReady(page, { allowPartial: true });
+  await page.getByRole('button', { name: `Preview ${title} in NIST Zero Trust Publications`, exact: true }).click();
+  const preview = page.locator('.research-pane');
+  await expect(preview.getByRole('link', { name: title, exact: false }).first()).toHaveAttribute('href', href);
+  await preview.getByRole('link', { name: title, exact: false }).first().click();
+  await expect(page.locator(`#participation-${participant.id}`)).toBeFocused();
+  await page.keyboard.press('Control+k');
+  const dialog = page.getByRole('dialog', { name: 'Search Control Atlas' });
+  await dialog.getByRole('searchbox').fill('Trellix');
+  await expect(dialog.getByRole('link', { name: `Open ${title}`, exact: true })).toHaveAttribute('href', href);
+  await dialog.getByRole('searchbox').press('ArrowDown');
+  await dialog.getByRole('searchbox').press('Enter');
+  await expect(page.locator(`#participation-${participant.id}`)).toBeFocused();
 });
 
 // Issue #279: a record page offers an action only when it can do something

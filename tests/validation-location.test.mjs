@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { posix, win32, join } from 'node:path';
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, symlinkSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, readdirSync, writeFileSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { isHostedRunner, isHostedRunnerContainer, requireHostedLocation, requireValidationLocation, verifyHostedCheckout, verifyRemoteHostedRunner } from '../tools/validation-location.mjs';
-import { assertCapacity, assertGrowth, assertLocalExpansion, incrementalOutputPaths, generationOutputPaths, sourceInputIdentity, localDependencyVersions, boundedDependencyImports, boundedLocalCommands, fingerprintProofInputs, runLocalSemantic, semanticInputBatches } from '../tools/run-local-validation.mjs';
+import { measureOutput, assertCapacity, assertGrowth, assertLocalExpansion, incrementalOutputPaths, generationOutputPaths, sourceInputIdentity, localDependencyVersions, boundedDependencyImports, boundedLocalCommands, fingerprintProofInputs, runLocalSemantic, semanticInputBatches } from '../tools/run-local-validation.mjs';
 import { verifySourceBranch } from '../tools/local-source-hygiene.mjs';
 
 const sha = 'a'.repeat(40);
@@ -463,4 +463,31 @@ test('the existing record presentation script executes every TSX and Node clause
   for (const file of ['tests/graph/recordPresentation.test.ts', 'tests/graph/taxonomyContext.test.ts', 'tests/graph/recordActionPolicy.test.ts', 'tests/record-acceptance.test.mjs', 'tests/record-control-context.test.mjs'])
     assert.ok(projection.commands.some(step => step.args.includes(file)), file);
   assert.ok(!projection.pending.some(step => step.id.startsWith('record-acceptance-contracts')));
+});
+
+test('browser inventory tolerates only a confirmed vanished temporary child', () => {
+  const base = join(process.cwd(), '.agent-local');
+  const fixture = mkdtempSync(join(base, 'browser-inventory-'));
+  const child = join(fixture, 'profile');
+  const missing = () => Object.assign(new Error('The temporary child vanished.'), { code: 'ENOENT' });
+  assert.ok(fixture.startsWith(base + '\\') || fixture.startsWith(base + '/'));
+  try {
+    writeFileSync(join(fixture, 'kept.txt'), 'kept');
+    mkdirSync(child);
+    const vanished = path => {
+      if (path === child) { rmSync(child, { recursive: true }); throw missing(); }
+      return readdirSync(path);
+    };
+    assert.equal(measureOutput(fixture, 100, { temporaryChildren: true, readDirectory: vanished }), 4);
+    mkdirSync(child);
+    assert.throws(() => measureOutput(fixture, 100, { readDirectory: vanished }), /vanished/);
+    mkdirSync(child);
+    const falseMissing = path => { if (path === child) throw missing(); return readdirSync(path); };
+    assert.throws(() => measureOutput(fixture, 100, { temporaryChildren: true, readDirectory: falseMissing }), /vanished/);
+    assert.throws(() => measureOutput(fixture, 100, { temporaryChildren: true, readDirectory: () => { throw Object.assign(new Error('Denied'), { code: 'EACCES' }); } }), /Denied/);
+    assert.throws(() => measureOutput(fixture, 100, { temporaryChildren: true, readDirectory: path => {
+      if (path === fixture) { rmSync(fixture, { recursive: true }); throw missing(); }
+      return readdirSync(path);
+    } }), /vanished/);
+  } finally { rmSync(fixture, { recursive: true, force: true }); }
 });

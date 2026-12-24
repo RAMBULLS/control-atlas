@@ -22,7 +22,7 @@ import {
   resourceTypeLabel,
 } from "../lib/resourceBrands.mjs";
 import { searchResourceDocuments } from "../lib/resourceSearch.mjs";
-import { publicationSearchDestination, searchDestinationFor, searchPublicationDestinations } from "../lib/searchDestinations.mjs";
+import { publicationSearchDestination, recordSearchPatch, searchDestinationFor, searchPublicationDestinations } from "../lib/searchDestinations.mjs";
 import type { RuntimeBundle } from "../lib/runtimeLoader";
 import { AppLink, shouldInterceptAppLink, type AppNavigate } from "./AppLink";
 
@@ -141,7 +141,10 @@ export function SearchOverlay(props: SearchOverlayProps) {
 
   function openResult(nodeId: string) {
     onOpenChange(false);
-    onOpenNode(nodeId);
+    const document = results.libraryResults.find((entry: any) => entry.id === nodeId) || bundle?.runtime.getLibraryDocument(nodeId);
+    const patch = document ? recordSearchPatch(document, query) : { node: nodeId };
+    if (patch.recordSection) onNavigate("library-detail", patch);
+    else onOpenNode(nodeId);
   }
 
   function openCommonsResult(id: string) {
@@ -434,7 +437,7 @@ export function SearchOverlay(props: SearchOverlayProps) {
                             onFocus={() => setHighlightedIndex(index)}
                             onMouseEnter={() => setHighlightedIndex(index)}
                             onNavigate={onNavigate}
-                            patch={{ node: document.id }}
+                            patch={recordSearchPatch(document, query)}
                             view="library-detail"
                           >
                             <h3 className="search-overlay-result-title">

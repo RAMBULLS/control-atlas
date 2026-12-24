@@ -17,6 +17,7 @@ import {
 import { catalogDisplayNameFor, catalogProfileFor } from "../lib/catalogProfiles";
 import { PageHeader, WorkbenchControlSurface } from "../lib/pagePrimitives";
 import { recordIdentityPresentationFor } from "../lib/recordTitle";
+import { recordSearchPatch } from "../lib/searchDestinations.mjs";
 import { taxonomyTagsForRecord } from "../../shared/record-taxonomy.mjs";
 import type { RuntimeBundle } from "../lib/runtimeLoader";
 import type { ViewState } from "../lib/viewState";
@@ -486,7 +487,7 @@ export function CatalogDetailPage(props: {
                         data-route-return-focus=""
                         id={`catalog-record-${encodeURIComponent(record.id)}`}
                         onNavigate={onNavigate}
-                        patch={{ node: record.id }}
+                        patch={recordSearchPatch(record, state.query)}
                         view="library-detail"
                       >
                         <strong>{primaryText}</strong>

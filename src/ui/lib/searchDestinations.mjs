@@ -14,6 +14,23 @@ const RESOURCE_ALIASES = new Map([
   ["nisp emass", "service-dcsa-nisp-emass"],
 ]);
 
+/** An exact publisher roster name opens its named entry; other searches open the guide normally.
+ * @param {{id: string, catalog_id?: string, item_id?: string, record_sections?: Array<{id: string, name: string}>, metadata?: {catalog_id?: string, item_id?: string, participation?: {participants: Array<{id: string, name: string}>}}}} document
+ * @param {string} query
+ * @returns {{node: string, recordSection?: string}}
+ */
+export function recordSearchPatch(document, query) {
+  const patch = { node: document.id };
+  if (document.id !== 'nist-zt:SP1800-35' || (document.catalog_id || document.metadata?.catalog_id) !== 'nist-zt' ||
+      (document.item_id || document.metadata?.item_id) !== 'SP1800-35') return patch;
+  const normalized = normalizeQuery(query);
+  if (!normalized) return patch;
+  const sections = document.record_sections || document.metadata?.participation?.participants || [];
+  const names = Array.isArray(sections) ? sections : [];
+  const participant = names.find(entry => entry && normalizeQuery(entry.name) === normalized && /^COLLABORATOR-[A-Z0-9-]+$/.test(entry.id));
+  return participant ? { ...patch, recordSection: participant.id } : patch;
+}
+
 // Whole publication names and explicitly scoped tasks only. A topic mention
 // within a longer query should continue through ordinary records search.
 /** @type {Array<[RegExp, Array<[string, string?, string?, string?]>]>} */

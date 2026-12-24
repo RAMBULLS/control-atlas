@@ -451,7 +451,7 @@ function canonicalizeReadableHashLocation(input: string): CanonicalRoute {
   if (/^\/library\/publication\/[^/]+$/.test(path)) permitted = CATALOG_PARAMS;
   if (/^\/library\/resource\/[^/]+$/.test(path)) permitted = DETAIL_PARAMS;
   if (/^\/resources\/[^/]+$/.test(path)) permitted = RESOURCE_PARAMS;
-  if (path.startsWith("/record/")) permitted = RECORD_PARAMS;
+  if (path.startsWith("/record/")) permitted = path === "/record/nist-zt/SP1800-35" ? RECORD_PARAMS : DETAIL_PARAMS;
   if (path === "/start") permitted = START_PARAMS;
   if (path === "/compare" || /^\/compare\/[^/]+$/.test(path)) permitted = COMPARE_PARAMS;
   if (path === "/guides") permitted = LEARN_PARAMS;

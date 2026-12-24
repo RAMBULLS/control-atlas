@@ -1,4 +1,5 @@
 import { isRouteRestorationPending } from "../lib/routeOrientation";
+import { ROUTE_COMMITTED_EVENT } from "../../shared/navigation-events";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { IconBolt, IconBook2, IconCompass, IconExternalLink, IconInfoCircle } from "@tabler/icons-react";
 
@@ -153,20 +154,34 @@ export function ObjectDetailPage(props: {
   const hasActiveRecord = Boolean(node && document && !retirement);
   useEffect(() => {
     const section = state.recordSection;
-    if (!hasActiveRecord || node?.id !== "nist-zt:SP1800-35" || !section || isRouteRestorationPending()) return;
+    if (!hasActiveRecord || node?.id !== "nist-zt:SP1800-35" || !section) return;
     if (!node.metadata?.participation?.participants.some((entry: { id: string }) => entry.id === section)) return;
-    let completion = 0;
-    const frame = window.requestAnimationFrame(() => {
-      completion = window.requestAnimationFrame(() => {
-        if (isRouteRestorationPending()) return;
-        const target = window.document.getElementById(`participation-${section}`);
-        if (target) {
-          target.focus({ preventScroll: true });
-          scrollElementBelowHeader(target, "auto");
-        }
+    let frame = 0, completion = 0;
+    const hash = serializeHashUrl(state);
+    const cancel = () => { window.cancelAnimationFrame(frame); window.cancelAnimationFrame(completion); };
+    const orient = () => {
+      cancel();
+      if (window.location.hash !== hash || isRouteRestorationPending()) return;
+      frame = window.requestAnimationFrame(() => {
+        completion = window.requestAnimationFrame(() => {
+          if (window.location.hash !== hash || isRouteRestorationPending()) return;
+          const target = window.document.getElementById(`participation-${section}`);
+          if (target) {
+            target.focus({ preventScroll: true });
+            scrollElementBelowHeader(target, "auto");
+          }
+        });
       });
-    });
-    return () => { window.cancelAnimationFrame(frame); window.cancelAnimationFrame(completion); };
+    };
+    const inputs = ["pointerdown", "keydown", "wheel", "touchstart"];
+    window.addEventListener(ROUTE_COMMITTED_EVENT, orient);
+    for (const event of inputs) window.addEventListener(event, cancel, { capture: true, passive: true });
+    orient();
+    return () => {
+      cancel();
+      window.removeEventListener(ROUTE_COMMITTED_EVENT, orient);
+      for (const event of inputs) window.removeEventListener(event, cancel, true);
+    };
   }, [hasActiveRecord, state.node, state.recordSection]);
 
   useLayoutEffect(() => {

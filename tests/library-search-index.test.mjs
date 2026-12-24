@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import { createFederalGraphRuntime } from "../src/app/runtime.mjs";
-import { matchingLibraryReferenceDestinations, publicationSearchDestination, searchPublicationDestinations } from "../src/ui/lib/searchDestinations.mjs";
+import { matchingLibraryReferenceDestinations, publicationSearchDestination, recordSearchPatch, searchPublicationDestinations } from "../src/ui/lib/searchDestinations.mjs";
 
 function indexedRuntime() {
   const search = JSON.parse(readFileSync("data/generated/library-search.json", "utf8")).library_search;
@@ -202,4 +202,35 @@ test("CPG and FISMA searches expose supported references without admitting the t
   assert.ok(nativeCisa.leaf_record_count > 0);
   assert.deepEqual(searchPublicationDestinations('CISA CPG', [nativeCisa]).map(row => row.id), ['cisa-cpg']);
   assert.deepEqual(searchPublicationDestinations('CISA CPG', [{ ...nativeCisa, leaf_record_count: 0 }]), []);
+});
+
+test('exact admitted collaborator names keep their named guide destinations in the columnar index', () => {
+  const read = path => JSON.parse(readFileSync(path, 'utf8'));
+  const artifact = read('data/generated/library-search.json');
+  const index = read('data/generated/library-search-index.json').library_search_index;
+  const roster = read('data/nist-zt.json').records.filter(row => row.type === 'zt_collaborator');
+  const guideId = 'nist-zt:SP1800-35';
+  assert.deepEqual(Object.keys(artifact.library_search.record_sections), [guideId]);
+  assert.equal(index.fields.includes('record_sections'), false, 'No empty per-record column is added for unrelated publications.');
+  let total = 0, scoped = 0;
+  for (const shard of artifact.sharded_collection.shards) {
+    const rows = read(`data/generated/${shard.path}`).library_search.documents;
+    for (const row of rows) {
+      total += 1;
+      if (Object.hasOwn(row, 'record_sections')) {
+        scoped += 1;
+        assert.equal(row.id, guideId);
+        assert.deepEqual(row.record_sections, roster.map(({ id, title }) => ({ id, name: title })));
+      }
+    }
+  }
+  assert.equal(total, artifact.library_search.document_count);
+  assert.equal(scoped, 1);
+  const runtime = indexedRuntime();
+  for (const participant of roster) {
+    const guide = runtime.searchLibrary(participant.title).find(row => row.id === guideId);
+    assert.ok(guide, participant.title);
+    assert.deepEqual(recordSearchPatch(guide, participant.title), { node: guideId, recordSection: participant.id });
+    assert.deepEqual(recordSearchPatch(guide, ''), { node: guideId });
+  }
 });

@@ -16,7 +16,7 @@ import { CompareModeTabs } from "../components/CompareModeTabs";
 import { AtlasTag } from "../components/AtlasTag";
 import { RecordLink } from "../components/RecordLink";
 import { ListPagination } from "../components/ListPagination";
-import { parseCatalogItemIds, SourceRefList } from "../lib/compareHelpers";
+import { parseCatalogItemIds, SourceRefList, compareItemPresentation } from "../lib/compareHelpers";
 import {
   buildCompareExportData,
   COMPARE_EXPORT_MIME_TYPES,
@@ -261,7 +261,7 @@ function CompareScopeRail(props: {
 // the inner DOM until the user opens the disclosure so the initial render of
 // a full crosswalk stays bounded — the summary label is always present, only
 // the body is lazy.
-function LazyEvidenceDetails({ targets, recordLabel }: { targets: any[]; recordLabel: string }) {
+function LazyEvidenceDetails({ targets, recordLabel, resolveSourceName, resolveIdentity }: { targets: any[]; recordLabel: string; resolveSourceName?: (id: string) => string | undefined; resolveIdentity?: (target: any) => { primary: string; secondary: string } }) {
   const [open, setOpen] = useState(false);
   const [page, setPage] = useState(1);
   useEffect(() => setPage(1), [targets]);
@@ -279,10 +279,10 @@ function LazyEvidenceDetails({ targets, recordLabel }: { targets: any[]; recordL
         <div className="mapping-evidence-list">
           {window.rows.map((target: any) => (
             <section
-              aria-label={`Evidence for ${target.to_item_id}`}
+              aria-label={`Evidence for ${resolveIdentity?.(target).primary || target.to_item_id}`}
               key={`evidence-${target.edge_id || target.to_id}`}
             >
-              <strong>{target.to_item_id}</strong>
+              <strong>{resolveIdentity?.(target).primary || target.to_item_id}</strong>
               {target.publisher_assertions?.length ? (
                 <ul>{target.publisher_assertions.map((assertion: any, index: number) => (
                   <li key={`${assertion.locator}-${index}`}>{assertion.relationship}</li>
@@ -290,7 +290,7 @@ function LazyEvidenceDetails({ targets, recordLabel }: { targets: any[]; recordL
               ) : target.raw_relationship_type && target.raw_relationship_type !== target.published_relationship_type ? (
                 <p>{target.raw_relationship_type}</p>
               ) : null}
-              <SourceRefList refs={target.source_refs} />
+              <SourceRefList refs={target.source_refs} resolveSourceName={resolveSourceName} />
             </section>
           ))}
           <ListPagination label={`Evidence pages for ${recordLabel}`} noun="mappings" {...window} total={targets.length} onPageChange={setPage} />
@@ -303,19 +303,22 @@ function LazyEvidenceDetails({ targets, recordLabel }: { targets: any[]; recordL
 function TargetItem({
   onOpenNode,
   target,
+  resolveIdentity,
   ...listItem
 }: {
   onOpenNode: (nodeId: string) => void;
   target: any;
+  resolveIdentity?: (target: any) => { primary: string; secondary: string };
 } & Omit<ComponentProps<"li">, "className" | "children">) {
   // A title that only repeats the identifier (every CCI) is not shown twice.
-  const context = target.to_title && target.to_title !== target.to_item_id ? target.to_title : target.to_excerpt;
+  const identity = resolveIdentity?.(target);
+  const context = identity ? identity.secondary || target.to_excerpt : target.to_title && target.to_title !== target.to_item_id ? target.to_title : target.to_excerpt;
   return (
     <li className="target-mapping-item" {...listItem}>
       <div>
         <span className="target-mapping-line">
           <RecordLink nodeId={target.to_id} onOpenNode={onOpenNode}>
-            <strong>{target.to_item_id}</strong>
+            <strong>{identity?.primary || target.to_item_id}</strong>
           </RecordLink>
           {target.relationship_type && target.relationship_type !== "maps_to" ? (
             <span className="target-mapping-relationship">
@@ -359,10 +362,12 @@ function RowTargets({
   inlineLimit,
   onOpenNode,
   row,
+  resolveIdentity,
 }: {
   inlineLimit: number;
   onOpenNode: (nodeId: string) => void;
   row: any;
+  resolveIdentity?: (target: any) => { primary: string; secondary: string };
 }) {
   const targets: any[] = row.targets;
   if (targets.length <= inlineLimit) {
@@ -373,20 +378,23 @@ function RowTargets({
             key={target.edge_id || `${row.from_id}-${target.to_id}`}
             onOpenNode={onOpenNode}
             target={target}
+            resolveIdentity={resolveIdentity}
           />
         ))}
       </ul>
     );
   }
-  return <TargetWindow onOpenNode={onOpenNode} row={row} />;
+  return <TargetWindow onOpenNode={onOpenNode} row={row} resolveIdentity={resolveIdentity} />;
 }
 
 function TargetWindow({
   onOpenNode,
   row,
+  resolveIdentity,
 }: {
   onOpenNode: (nodeId: string) => void;
   row: any;
+  resolveIdentity?: (target: any) => { primary: string; secondary: string };
 }) {
   const targets: any[] = row.targets;
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -444,6 +452,7 @@ function TargetWindow({
               onOpenNode={onOpenNode}
               style={{ transform: `translateY(${item.start}px)` }}
               target={targets[item.index]}
+              resolveIdentity={resolveIdentity}
             />
           ))}
         </ul>
@@ -455,7 +464,7 @@ function TargetWindow({
 type ComparePageProps = {
   bundle: RuntimeBundle;
   state: CompareState;
-  onNavigate: (view: ViewState["view"], patch?: Partial<ViewState>) => void;
+  onNavigate: (view: ViewState["view"], patch?: Partial<ViewState>, reset?: boolean, replace?: boolean) => void;
   onOpenNode: (nodeId: string) => void;
   onRetry?: () => void;
 };
@@ -656,7 +665,10 @@ function MappingComparePage(props: ComparePageProps) {
   const filteredMappingCount = countCompareMappings(aggregatedRelationshipRows);
   const visibleMappingCount = countCompareMappings(visibleAggregatedRows);
   const pageWindow = paginateCompareRows(visibleAggregatedRows, state.page);
-  const pageRows = pageWindow.rows;
+  const pageRows = pageWindow.rows.map((row: any) => ({ ...row,
+    identity: compareItemPresentation(bundle.runtime.getNode(row.from_id), row.from_item_id, row.from_title, row.from_catalog_id),
+  }));
+  const resolveTargetIdentity = (target: any) => compareItemPresentation(bundle.runtime.getNode(target.to_id), target.to_item_id, target.to_title, target.to_catalog_id);
 
 
   const sourceIsValid = sourceCatalogOptions.some(
@@ -1024,8 +1036,8 @@ function MappingComparePage(props: ComparePageProps) {
                 <div className="compare-answer-count">
                   <p aria-live="polite" className="compare-mapping-total" role="status">
                     {resultQuery.trim()
-                      ? `${visibleMappingCount.toLocaleString()} of ${filteredMappingCount.toLocaleString()} references match`
-                      : `${visibleMappingCount.toLocaleString()} references · ${visibleAggregatedRows.length.toLocaleString()} source requirements`}
+                      ? `${visibleAggregatedRows.length.toLocaleString()} source requirement${visibleAggregatedRows.length === 1 ? " matches" : "s match"} · ${visibleMappingCount.toLocaleString()} of ${filteredMappingCount.toLocaleString()} references`
+                      : `${visibleMappingCount.toLocaleString()} reference${visibleMappingCount === 1 ? "" : "s"} · ${visibleAggregatedRows.length.toLocaleString()} source requirement${visibleAggregatedRows.length === 1 ? "" : "s"}`}
                   </p>
                   {singleMappingSource ? (
                     <p className="compare-crosswalk-source">
@@ -1155,10 +1167,10 @@ function MappingComparePage(props: ComparePageProps) {
                           <tr key={row.from_id || row.from_item_id}>
                             <td data-label="From">
                               <RecordLink nodeId={row.from_id} onOpenNode={onOpenNode}>
-                                <strong>{row.from_item_id}</strong>
+                                <strong>{row.identity?.primary || row.from_item_id}</strong>
                               </RecordLink>
-                              {row.from_title && row.from_title !== row.from_item_id ? (
-                                <span className="compare-record-title">{row.from_title}</span>
+                              {row.identity?.secondary ? (
+                                <span className="compare-record-title">{row.identity.secondary}</span>
                               ) : null}
                             </td>
                             <td data-label={requestedPair?.scope === "implementation" ? "Related component or outcome" : "Referenced requirements"}>
@@ -1166,6 +1178,7 @@ function MappingComparePage(props: ComparePageProps) {
                                 inlineLimit={inlineTargetLimit}
                                 onOpenNode={onOpenNode}
                                 row={row}
+                                resolveIdentity={resolveTargetIdentity}
                               /> : <p>{row.lifecycle_status === "withdrawn" ? "Withdrawn in this edition. Follow the requirement for its published destinations." : "No documented reference in this crosswalk."}</p>}
                               {row.targets?.length ? <p className="compare-row-source">Source: {[...new Set<string>(
                                 row.targets.flatMap((target: any) => (target.source_refs || []).map((reference: any) => {
@@ -1174,7 +1187,7 @@ function MappingComparePage(props: ComparePageProps) {
                                   return name ? [name, reference.source_version, source?.lifecycle_status === "draft" ? "Draft" : null].filter(Boolean).join(" · ") : "";
                                 })).filter(Boolean),
                               )].join("; ")}</p> : null}
-                              {row.targets?.length ? <LazyEvidenceDetails recordLabel={row.from_item_id} targets={row.targets} /> : null}
+                              {row.targets?.length ? <LazyEvidenceDetails recordLabel={row.identity?.primary || row.from_item_id} targets={row.targets} resolveIdentity={resolveTargetIdentity} resolveSourceName={(id) => { const source = bundle.runtime.getSource(id); return source?.display_name || source?.name; }} /> : null}
                             </td>
                           </tr>
                         ))}

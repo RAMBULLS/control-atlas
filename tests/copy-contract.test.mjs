@@ -219,3 +219,11 @@ test("UI copy contract state messages and action labels are non-empty and task-f
     assert.doesNotMatch(message, /[\u00c2\u00c3]|\u00e2\u20ac/);
   }
 });
+
+
+test('federal program provenance covers requirements without claiming every record is a baseline', () => {
+  assert.match(provenanceDescriptionMap.federal_program, /requirement/);
+  assert.match(provenanceDescriptionMap.federal_program, /baseline/);
+  assert.match(provenanceDescriptionMap.federal_program, /overlay/);
+  assert.doesNotMatch(provenanceDescriptionMap.federal_program, /^A baseline or overlay/);
+});

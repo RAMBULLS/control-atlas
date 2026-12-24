@@ -47,7 +47,7 @@ import {
 import type { RuntimeBundle } from "../lib/runtimeLoader";
 import { publicationSearchDestination, searchDestinationFor, searchPublicationDestinations } from "../lib/searchDestinations.mjs";
 import {
-  connectionSummary,
+  connectionSummary, crossPublicationCoverageNote,
   MarkedSearchText,
   searchPreviewText,
 } from "../lib/searchPresentation";
@@ -312,7 +312,7 @@ export function ExplorePage(props: {
         document,
         identifier: itemId,
         identity: identity.primary,
-        lowCoverage: document.lifecycle_status !== 'withdrawn' && isLowCatalogCoverage(catalogCoverageForId(catalogCoverage, document.catalog_id)),
+        coverageNote: document.lifecycle_status === 'withdrawn' ? '' : crossPublicationCoverageNote(relationshipCount, isLowCatalogCoverage(catalogCoverageForId(catalogCoverage, document.catalog_id))),
         publication,
         publisher,
         relationshipCount,
@@ -869,7 +869,7 @@ export function ExplorePage(props: {
                             ))}
                           </span>
                         ) : null}
-                        {row.lowCoverage ? <span className="workspace-coverage-note">Limited coverage</span> : null}
+                        {row.coverageNote ? <span className="workspace-coverage-note">{row.coverageNote}</span> : null}
                       </div>
                     ) : null}
                   </div>

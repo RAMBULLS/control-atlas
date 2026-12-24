@@ -171,6 +171,7 @@ const COMPATIBILITY_LABELS: Record<string, string> = {
   official_current: "Official current",
   official_legacy: "Official legacy",
   official_guidance: "Official guidance",
+  official_reference: "Official reference",
   schema_aligned: "Schema-aligned",
   community_reference: "Community reference",
   unverified: "Unverified interoperability",

@@ -5,6 +5,7 @@
     "official_current",
     "official_legacy",
     "official_guidance",
+    "official_reference",
     "schema_aligned",
     "community_reference",
     "unverified"
@@ -15,34 +16,42 @@
       "title": "FedRAMP Consolidated Rules for 2026 Structured Data",
       "artifact_family": "fedramp_rules_source",
       "publisher": "General Services Administration FedRAMP",
-      "classification": "official_current",
-      "status": "current_source_of_truth",
+      "classification": "official_reference",
+      "status": "dated_source_reference",
       "version": "2026.07.14.01",
       "retrieved_on": "2026-07-16",
       "landing_url": "https://www.fedramp.gov/2026/sources/",
       "download_url": "https://raw.githubusercontent.com/FedRAMP/rules/main/fedramp-consolidated-rules.json",
-      "formats": ["json"],
-      "summary": "Canonical structured source for current FedRAMP rules, definitions, applicability, effective dates, certification classes, and update history.",
+      "formats": [
+        "json"
+      ],
+      "summary": "Publisher rules dataset with definitions, class applicability, effective dates, and update history.",
       "provenance_note": "FedRAMP directs automation and AI agents to this dataset instead of the rendered HTML site. Control Atlas validates the retrieved JSON against the official schema before deriving transition links.",
       "license_or_use_note": "Official FedRAMP public source data. FedRAMP names and marks remain GSA property.",
-      "limitations": ["A ruleset-level status or date does not replace rule-specific applicability, class variants, effective dates, or related definitions."]
+      "limitations": [
+        "A ruleset-level status or date does not replace rule-specific applicability, class variants, effective dates, or related definitions."
+      ]
     },
     {
       "artifact_id": "fedramp-2026-rules-schema",
       "title": "FedRAMP Consolidated Rules Dataset Schema",
       "artifact_family": "fedramp_rules_source",
       "publisher": "General Services Administration FedRAMP",
-      "classification": "official_current",
-      "status": "current_source_schema",
+      "classification": "official_reference",
+      "status": "dated_schema_reference",
       "version": "paired with rules release 2026.07.14.01",
       "retrieved_on": "2026-07-16",
       "landing_url": "https://github.com/FedRAMP/rules",
       "download_url": "https://raw.githubusercontent.com/FedRAMP/rules/main/schemas/fedramp-consolidated-rules.schema.json",
-      "formats": ["json-schema"],
+      "formats": [
+        "json-schema"
+      ],
       "summary": "Official JSON Schema defining the expected structure of the consolidated rules dataset.",
       "provenance_note": "Control Atlas uses this schema to reject a malformed or structurally incompatible rules refresh.",
       "license_or_use_note": "Official FedRAMP public source data. FedRAMP names and marks remain GSA property.",
-      "limitations": ["Schema validity confirms structure, not that a selected rule applies to a specific organization or certification profile."]
+      "limitations": [
+        "Schema validity confirms structure, not that a selected rule applies to a specific organization or certification profile."
+      ]
     },
     {
       "artifact_id": "fedramp-2026-schema-index",
@@ -711,17 +720,25 @@
       "title": "NIST OSCAL Models and Schemas",
       "artifact_family": "machine_readable_compliance",
       "publisher": "National Institute of Standards and Technology",
-      "classification": "official_current",
-      "status": "current_release",
+      "classification": "official_reference",
+      "status": "supported_edition",
       "version": "1.2.2",
       "retrieved_on": "2026-07-16",
       "landing_url": "https://pages.nist.gov/OSCAL-Reference/models/",
       "download_url": "https://github.com/usnistgov/OSCAL/releases/tag/v1.2.2",
-      "formats": ["json-schema", "xml-schema", "json", "xml", "yaml"],
+      "formats": [
+        "json-schema",
+        "xml-schema",
+        "json",
+        "xml",
+        "yaml"
+      ],
       "summary": "Official NIST models for catalogs, profiles, component definitions, SSPs, assessment plans, assessment results, and POA&Ms.",
       "provenance_note": "NIST publishes the model source, release artifacts, schemas, and converters through its official repositories.",
       "license_or_use_note": "NIST states the project is in the worldwide public domain, subject to its notices and fair-use guidance.",
-      "limitations": ["OSCAL validity does not establish that an agency will accept an artifact without program-specific constraints."]
+      "limitations": [
+        "OSCAL validity does not establish that an agency will accept an artifact without program-specific constraints."
+      ]
     },
     {
       "artifact_id": "mitre-emass-api-openapi-v3-22",

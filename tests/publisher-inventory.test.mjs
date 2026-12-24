@@ -81,7 +81,10 @@ const control = (id) => ({ id, class: 'SP800-53' });
 test('independent OSCAL count catches lost and legitimately added publisher records', () => {
   const payload = oscal([control('ac-1'), control('ac-2')]);
   assert.throws(() => check('oscal-800-53', payload, [{ id: 'AC-1' }]), /mismatch/);
-  const result = check('oscal-800-53', payload, [{ id: 'AC-2' }, { id: 'AC-1' }]);
+  const records = [{ id: 'AC-2', type: '800-53-control' }, { id: 'AC-1', type: '800-53-control' }];
+  const result = check('oscal-800-53', payload, records);
+  assert.throws(() => check('oscal-800-53', payload, records.map(record => ({ ...record, type: 'requirement' }))), /Incorrect publisher record type/);
+  assert.throws(() => check('oscal-800-53', payload, records.map(record => ({ ...record, status: 'withdrawn' }))), /Changed NIST control lifecycle/);
   assert.equal(result.eligible_count, 2);
   assert.equal(result.raw_count, 3);
   assert.equal(result.excluded.length, 1);

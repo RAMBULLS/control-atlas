@@ -1,5 +1,7 @@
+import { compareItemPresentation, sourceRefPresentation, SourceRefList } from '../../src/ui/lib/compareHelpers';
+import { connectionSummary, crossPublicationCoverageNote } from '../../src/ui/lib/searchPresentation';
+import { createRequire } from 'node:module';
 import cuiRegulationContext from '../../data/curated/cui-regulation-context.json' with { type: 'json' };
-import retained171Rev2 from '../../data/requirements-800-171-rev2.json' with { type: 'json' };
 import { createHash } from 'node:crypto';
 import { TemplatesPage } from '../../src/ui/pages/TemplatesPage';
 import { searchPreviewText } from '../../src/ui/lib/searchPresentation';
@@ -11,33 +13,16 @@ import { SourceSummaryCard } from '../../src/ui/lib/pagePrimitives';
 import { readGeneratedCollection } from '../../scripts/lib/generated-graph-artifacts.mjs';
 import { buildCmmcPublicCatalog, buildFips200Catalog } from '../../tools/importers/framework-adapters.mjs';
 import cmmcSelection from '../../data/curated/cmmc-selected-requirements.json' with { type: 'json' };
-import cmmcCatalog from '../../data/cmmc-practices.json' with { type: 'json' };
 import nistPublications from '../../data/curated/nist-final-publications.json' with { type: 'json' };
-import nist171 from '../../data/requirements-800-171.json' with { type: 'json' };
-import nist172 from '../../data/requirements-800-172.json' with { type: 'json' };
-import cuiCatalog from '../../data/cui-policy.json' with { type: 'json' };
 import naraManifest from '../../data/nara-cui-registry-manifest.json' with { type: 'json' };
 import fips200Selection from '../../data/curated/fips-200-requirements.json' with { type: 'json' };
-import fips200Catalog from '../../data/fips-200.json' with { type: 'json' };
-import retainedFedrampCatalog from '../../data/fedramp-2026-catalog.json' with { type: 'json' };
-import rmfCatalog from '../../data/tasks-800-37.json' with { type: 'json' };
 import rmfPublication from '../../data/curated/rmf-tasks.json' with { type: 'json' };
 import { buildOlirNativeContext } from '../../tools/relationship-builders/olir-native-context.mjs';
 import { CATALOGS } from '../../scripts/build-framework-data.mjs';
 import { validateGraphArtifacts } from '../../tools/validators/federal-graph.mjs';
-import aiRmfCatalog from '../../data/ai-rmf.json' with { type: 'json' };
-import ssdfCatalog from '../../data/ssdf.json' with { type: 'json' };
-import dodZtCatalog from '../../data/dod-zt.json' with { type: 'json' };
-import dodZtActivities from '../../data/curated/dod-zt/activities.json' with { type: 'json' };
-import cisaGoalsCatalog from '../../data/cisa-cpg.json' with { type: 'json' };
 import cisaGoals from '../../data/curated/cisa-cpg-goals.json' with { type: 'json' };
-import fips199Catalog from '../../data/fips-199.json' with { type: 'json' };
 import fips199Publication from '../../data/curated/fips-199-impact.json' with { type: 'json' };
-import dodRaiCatalog from '../../data/dod-rai.json' with { type: 'json' };
 import dodRaiGuidance from '../../data/curated/dod-rai-guidance.json' with { type: 'json' };
-import mobileThreatCatalog from '../../data/nist-mobile-threats.json' with { type: 'json' };
-import criticalSoftwareCatalog from '../../data/critical-software.json' with { type: 'json' };
-import fedrampLegacy from '../../data/fedramp-baselines.json' with { type: 'json' };
 import csfTransition from '../../data/curated/reference-catalogs/csf-transition.json' with { type: 'json' };
 import { projectCsfTransition } from '../../tools/relationship-builders/csf-transition.mjs';
 import { parse800171Catalog, parse800172Catalog } from '../../tools/normalizers/oscal-normalize.mjs';
@@ -86,6 +71,64 @@ import { JOURNEYS } from "../../src/ui/lib/atlasJourneys";
 import { homeMap } from "../../src/shared/home-surface-build";
 import { normalizeViewState } from "../../src/ui/lib/viewState";
 import { mergeResourceMembership, applyResourceAccessObservations } from "../../src/shared/resource-membership.mjs";
+
+const require = createRequire(import.meta.url);
+const cmmcCatalogFixtureData: unknown = require('../../data/cmmc-practices.json');
+const nist171FixtureData: unknown = require('../../data/requirements-800-171.json');
+const nist172FixtureData: unknown = require('../../data/requirements-800-172.json');
+const cuiCatalogFixtureData: unknown = require('../../data/cui-policy.json');
+const fips200CatalogFixtureData: unknown = require('../../data/fips-200.json');
+const retainedFedrampCatalogFixtureData: unknown = require('../../data/fedramp-2026-catalog.json');
+const rmfCatalogFixtureData: unknown = require('../../data/tasks-800-37.json');
+const fips199CatalogFixtureData: unknown = require('../../data/fips-199.json');
+const dodRaiCatalogFixtureData: unknown = require('../../data/dod-rai.json');
+const mobileThreatCatalogFixtureData: unknown = require('../../data/nist-mobile-threats.json');
+const criticalSoftwareCatalogFixtureData: unknown = require('../../data/critical-software.json');
+const fedrampLegacyFixtureData: unknown = require('../../data/fedramp-baselines.json');
+const aiRmfCatalogFixtureData: unknown = require('../../data/ai-rmf.json');
+const ssdfCatalogFixtureData: unknown = require('../../data/ssdf.json');
+const dodZtCatalogFixtureData: unknown = require('../../data/dod-zt.json');
+const cisaGoalsCatalogFixtureData: unknown = require('../../data/cisa-cpg.json');
+const retained171Rev2FixtureData: unknown = require('../../data/requirements-800-171-rev2.json');
+const dodZtActivities: { pillars: Array<Record<string, any>>; [field: string]: any } = require('../../data/curated/dod-zt/activities.json');
+
+// Edition-specific fields remain covered by the exact runtime assertions below.
+// Give heterogeneous publisher fixtures their common contract instead of inferring unions of every paragraph.
+type CatalogFixture = {
+  schema_version: string;
+  source_key?: string;
+  records: Array<{ id: string; type?: string; title?: string; description?: string; source?: Record<string, any>; metadata?: Record<string, any>; [field: string]: any }>;
+  [field: string]: any;
+};
+function verifiedCatalogFixture(value: unknown): CatalogFixture {
+  assert.ok(value && typeof value === 'object', 'Catalog fixture is an object');
+  const document = value as Record<string, unknown>;
+  assert.equal(typeof document.schema_version, 'string', 'Catalog schema version is recorded');
+  assert.ok(Array.isArray(document.records), 'Catalog records remain an array');
+  for (const record of document.records) {
+    assert.ok(record && typeof record === 'object' && typeof record.id === 'string', 'Every fixture record has its actual native identity');
+    for (const field of ['title', 'description', 'type']) if (record[field] !== undefined && record[field] !== null) assert.equal(typeof record[field], 'string', `Record ${field} remains text`);
+    for (const field of ['source', 'metadata']) if (record[field] !== undefined && record[field] !== null) assert.equal(typeof record[field], 'object', `Record ${field} remains structured`);
+  }
+  return document as CatalogFixture;
+}
+const cmmcCatalog = verifiedCatalogFixture(cmmcCatalogFixtureData);
+const nist171 = verifiedCatalogFixture(nist171FixtureData);
+const nist172 = verifiedCatalogFixture(nist172FixtureData);
+const cuiCatalog = verifiedCatalogFixture(cuiCatalogFixtureData);
+const fips200Catalog = verifiedCatalogFixture(fips200CatalogFixtureData);
+const retainedFedrampCatalog = verifiedCatalogFixture(retainedFedrampCatalogFixtureData);
+const rmfCatalog = verifiedCatalogFixture(rmfCatalogFixtureData);
+const fips199Catalog = verifiedCatalogFixture(fips199CatalogFixtureData);
+const dodRaiCatalog = verifiedCatalogFixture(dodRaiCatalogFixtureData);
+const mobileThreatCatalog = verifiedCatalogFixture(mobileThreatCatalogFixtureData);
+const criticalSoftwareCatalog = verifiedCatalogFixture(criticalSoftwareCatalogFixtureData);
+const fedrampLegacy = verifiedCatalogFixture(fedrampLegacyFixtureData);
+const aiRmfCatalog = verifiedCatalogFixture(aiRmfCatalogFixtureData);
+const ssdfCatalog = verifiedCatalogFixture(ssdfCatalogFixtureData);
+const dodZtCatalog = verifiedCatalogFixture(dodZtCatalogFixtureData);
+const cisaGoalsCatalog = verifiedCatalogFixture(cisaGoalsCatalogFixtureData);
+const retained171Rev2 = verifiedCatalogFixture(retained171Rev2FixtureData);
 
 const read = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
 const render = (element: React.ReactElement) => parse(renderToStaticMarkup(element));
@@ -934,9 +977,11 @@ test('all eight baseline choices retain per-control legacy tailoring through chu
     getSource: runtime.getSource, buildBaselineComparison: () => ({ ...comparison, shared: [row], only_a: [], only_b: [] }),
   } } as any;
   const root = parse(renderToStaticMarkup(React.createElement(BaselineComparison, { bundle,
-    state: normalizeViewState('matrix', { intent: 'baselines', source: 'fedramp-rev5:LI-SAAS', target: 'nist-800-53b:LOW', compareRun: 'true' }) as any,
+    state: normalizeViewState('matrix', { intent: 'baselines', source: 'fedramp-rev5:LI-SAAS', target: 'nist-800-53b:LOW', compareRun: 'true', query: 'AC-7', baselineGroup: 'shared' }) as any,
     onNavigate: navigate, onOpenNode: navigate })));
   const visible = root.querySelector('[data-baseline-result="shared"]')!;
+  assert.equal(root.querySelector('input[type="search"]')!.getAttribute('value'), 'AC-7');
+  assert.ok(root.querySelector('select option[value="shared"]')!.hasAttribute('selected'));
   assert.ok(visible.structuredText.replace(/\s+/g, ' ').includes(tailoring.comments.replace(/\s+/g, ' ')));
   const csv = buildBaselineExportData({ rows: [{ ...row, group: 'shared' }], labelA: 'Legacy LI-SaaS', labelB: 'NIST Low', resolveSource: runtime.getSource });
   assert.ok(csv.crosswalk[1].some((cell: string) => cell.includes(tailoring.comments)));
@@ -1271,14 +1316,10 @@ test("a matched tool index cannot impersonate a registry-only detail while Commo
 
 test("RMF and FIPS convenience jumps use the real final graph provenance vocabulary", () => {
   const registry = loadSourceRegistry(read("../../data/source-registry.json"));
-  const catalogs: any = [
-    ["tasks-800-37.json", "nist-800-37", "nist-800-37", "rmf_step"],
-    ["fips-199.json", "fips-199", "nist-fips-199", "impact_category"],
-    ["fips-200.json", "fips-200", "nist-fips-200", "requirement"],
-    ["800-53b-baselines.json", "nist-800-53b", "nist-800-53b", "baseline"],
-    ["controls-800-53.json", "nist-800-53", "nist-800-53", "control"],
-  ];
+  const included = new Set(['nist-800-37', 'fips-199', 'fips-200', 'nist-800-53b', 'nist-800-53']);
+  const catalogs = CATALOGS.filter(([, id]: string[]) => included.has(id));
   const projected = buildNodes(registry, { catalogs });
+  assert.equal(projected.nodes.find((node: any) => node.id === 'nist-800-37:P-4')?.source_id, 'nist-800-37-rev2');
   const state = { edges: [], evidence: [], findings: [] } as any;
   addDocumentRelationshipEdges(state, registry, new Set(projected.nodes.map((node: any) => node.id)));
   const jumps = state.edges.filter((edge: any) => /^(?:fips-199|nist-800-37):/.test(edge.source_node_id) && edge.publication_status === "editorial");
@@ -1538,6 +1579,9 @@ test("template reference disclosures distinguish HTML release and documentation 
   assert.ok(root.querySelectorAll('a').some(link => link.textContent.includes('Open supported OSCAL release')), 'Release is not called a document download');
   assert.ok(root.querySelectorAll('a').some(link => link.textContent.includes('Open client documentation')), 'Client documentation is named before activation');
   assert.ok(root.textContent.includes('Retrieved'), 'Retrieval is distinguished from publisher verification');
+  const oscal = root.querySelectorAll('article.nexus-card').find(card => card.querySelector('h3')?.textContent.includes('OSCAL'))!;
+  assert.ok(oscal.textContent.includes('Supported edition'), 'The supported edition is explicit');
+  assert.ok(!/Official current|Current release/.test(oscal.textContent), 'The dated release is never presented as latest');
 });
 
 
@@ -1552,4 +1596,50 @@ test("combined NIST zero trust publication names every admitted document and pre
   const sources = [...new Set(records.map((record: any) => record.source_id))].map(id => bundle.runtime.getSource(id));
   assert.ok(sources.length >= 3, 'Three admitted publications remain distinct');
   for (const item of sources) assert.ok(root.querySelectorAll('a').some(link => link.getAttribute('href') === item.artifact_url), `Exact source ${item.id}`);
+});
+
+
+test("runtime publisher fixtures reject malformed records without weakening their edition-specific assertions", () => {
+  assert.throws(() => verifiedCatalogFixture(null), /Catalog fixture is an object/);
+  assert.throws(() => verifiedCatalogFixture({ schema_version: '1.0', records: [{}] }), /native identity/);
+  assert.throws(() => verifiedCatalogFixture({ schema_version: '1.0', records: [{ id: 'X', title: 12 }] }), /remains text/);
+  assert.throws(() => verifiedCatalogFixture({ schema_version: '1.0', records: [{ id: 'X', source: false }] }), /remains structured/);
+  assert.equal(verifiedCatalogFixture(cmmcCatalog), cmmcCatalog);
+});
+
+test("generated component identities and workbook evidence stay human-readable without changing native routing or provenance", () => {
+  const registry = loadSourceRegistry(read('../../data/source-registry.json'));
+  const native = buildNodes(registry, { catalogs: CATALOGS.filter(([file]: string[]) => file === 'nist-zt.json') });
+  const node = native.nodes.find((item: any) => item.node_type === 'zt_product_component' && item.id.includes('BROADCOM'))!;
+  assert.ok(node, 'Real admitted product component exists');
+  const before = JSON.stringify(node);
+  const identity = compareItemPresentation(node, node.metadata.item_id, node.metadata.title, 'nist-zt');
+  assert.equal(identity.primary, node.metadata.title);
+  assert.equal(identity.secondary, '');
+  assert.equal(compareItemPresentation(null, node.metadata.item_id, node.metadata.title, 'nist-zt').primary, node.metadata.title);
+  assert.equal(JSON.stringify(node), before);
+  const source = registry.byId.get(node.source_id)!;
+  const ref = { source_id: node.source_id, source_version: source.version, locator: node.metadata.source_locator, evidence_quality: 'primary' };
+  const snapshot = JSON.stringify(ref);
+  const value = sourceRefPresentation(ref);
+  const root = render(React.createElement(SourceRefList, { refs: [ref], resolveSourceName: () => source.name }));
+  assert.ok(root.querySelector('a'), 'Evidence retains its actual publisher locator');
+  assert.equal(root.querySelector('a')!.getAttribute('href'), value.url);
+  assert.ok(root.textContent.includes(source.name), 'Evidence is named');
+  assert.ok(root.textContent.includes('Sheet '), 'Workbook sheet is decoded and identified');
+  assert.ok(root.textContent.includes('Row '), 'Workbook row remains explicit');
+  assert.ok(!root.textContent.includes(' @ https://'), 'Raw locator syntax is not the presentation');
+  assert.equal(JSON.stringify(ref), snapshot);
+  assert.equal(sourceRefPresentation({ locator: 'https://example.org/file.xlsx#sheet=%GG&row=12' }).sheet, '%GG');
+  assert.equal(sourceRefPresentation({ locator: 'javascript:invalid' }).url, null);
+});
+
+test("shared search summaries describe connections and never imply completeness from catalog connectivity", () => {
+  assert.equal(connectionSummary(2, 1), '2 published connections');
+  assert.equal(connectionSummary(1, 1), '1 published connection');
+  assert.equal(connectionSummary(0, 0), '');
+  assert.equal(connectionSummary(2, 2), '2 published connections across 2 publications');
+  assert.equal(crossPublicationCoverageNote(2, true), '');
+  assert.equal(crossPublicationCoverageNote(0, true), 'Few cross-publication connections');
+  assert.equal(crossPublicationCoverageNote(0, false), '');
 });

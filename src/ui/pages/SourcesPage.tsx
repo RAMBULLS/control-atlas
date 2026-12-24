@@ -1170,7 +1170,7 @@ export function SourcesPage(props: {
                         <PulsePointerLink index={bundle?.pulsePointers} scope={{ fileUrl: row.artifactLink || row.officialLink }} label="Posting in Pulse" onNavigate={onNavigate} />
                         {row.registryArtifact ? <>
                           {row.registryArtifact.aliasTitles.slice(1).map(title => <p key={title}>{title}</p>)}
-                          <p>{[row.registryArtifact.classification === "community_reference" ? "Community reference" : row.registryArtifact.classification === "unverified" ? "Unverified reference" : row.registryArtifact.classification === "schema_aligned" ? "Schema-aligned reference" : row.format.value === "html" ? "Publisher resource" : "Publisher file", row.version.value, row.format.value].filter(Boolean).join(" · ")}</p>
+                          <p>{[row.registryArtifact.classification === "community_reference" ? "Community reference" : row.registryArtifact.classification === "unverified" ? "Unverified reference" : row.registryArtifact.classification === "schema_aligned" ? "Schema-aligned reference" : row.format.value === "html" ? "Publisher resource" : "Publisher file", row.registryArtifact.status === "supported_edition" ? "Supported edition" : null, row.version.value, row.format.value].filter(Boolean).join(" · ")}</p>
                           {row.registryArtifact.publisherUrl && row.registryArtifact.publisherUrl !== row.officialLink ? <a href={row.registryArtifact.publisherUrl} rel="noopener noreferrer" target="_blank">Publisher page ↗</a> : null}
                           {row.registryArtifact.limitations.map(note => <p key={note}>{note}</p>)}
                         </> : null}

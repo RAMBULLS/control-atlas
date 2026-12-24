@@ -12,6 +12,7 @@ import {
   catalogStructureProfile,
 } from '../src/shared/catalog-structure.mjs';
 import { createGeneratedFixtureReader } from './helpers/generated-fixture-cache.mjs';
+import { readGeneratedCollection } from '../scripts/lib/generated-graph-artifacts.mjs';
 import { assertPublisherVolume } from './helpers/publisher-volume.mjs';
 import {
   RELATIONSHIP_CLASSES,
@@ -24,10 +25,46 @@ import {
   OBJECT_LAYERS,
   resolveNativeType,
 } from '../src/shared/data-trust-contracts.mjs';
-import { recordPresentationContract } from '../src/shared/record-presentation.mjs';
+import { recordPresentationContract, missingRequiredRecordFields } from '../src/shared/record-presentation.mjs';
 import { repairKnownSourceEncoding } from '../src/shared/text-fidelity.mjs';
 
-const generated = createGeneratedFixtureReader();
+// Normal full-suite execution keeps the existing shared immutable cache.
+// Supported local subtests each have their own process and exact name pattern.
+const patternIndex = process.execArgv.indexOf('--test-name-pattern');
+const patternValue = patternIndex >= 0 ? process.execArgv[patternIndex + 1]
+  : process.execArgv.find(argument => argument.startsWith('--test-name-pattern='))?.slice('--test-name-pattern='.length);
+function exactSelectedContract(pattern) {
+  if (!pattern?.startsWith('^') || !pattern.endsWith('$')) return null;
+  const name = pattern.slice(1, -1).replace(/\\(.)/g, '$1');
+  const escape = name => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  const canonical = '^' + escape(name) + '$';
+  return pattern === canonical ? name : null;
+}
+const boundedContract = exactSelectedContract(patternValue);
+const textContract = 'DISA STIG and SRG records carry full, untruncated check and fix text';
+const fullFieldContract = 'every canonical node has exactly one object layer and the generator round-trips with zero drift';
+const generated = createGeneratedFixtureReader({
+  read(root, name) {
+    if (!boundedContract || name !== 'nodes') return readGeneratedCollection(root, name);
+    return readGeneratedCollection(root, name, { project(node) {
+      if (boundedContract === fullFieldContract) {
+        // Validate the full original record before releasing unrelated display
+        // payloads. The test still validates all cross-record edge contracts.
+        assert.deepEqual(validateDataTrustContracts([node], []), [], `${node.id}: complete original node contract`);
+      }
+      if (boundedContract === textContract) {
+        return { id: node.id, node_type: node.node_type, metadata: {
+          item_id: node.metadata?.item_id, check_text: node.metadata?.check_text, fix_text: node.metadata?.fix_text,
+        } };
+      }
+      // None of these four display collections is consumed by this file's
+      // assertions or its graph validators. Prose and source fragments remain.
+      const metadata = { ...node.metadata };
+      for (const key of ['previous_editions', 'taxonomy_tags', 'source_text_presentation', 'olir_references']) delete metadata[key];
+      return { ...node, metadata };
+    } });
+  },
+});
 // build-framework-data.mjs omits evidence_ids from an edge when it is
 // exactly the mechanical `evidence:<edge-id-suffix>` pattern (a real ~2 MiB
 // budget win — see scripts/build-framework-data.mjs); derive it back here,
@@ -84,7 +121,8 @@ const forbiddenStructuralParentTypes = new Set([
 test('generated output uses only the federal graph artifact contract', () => {
   for (const name of expectedArtifacts) {
     assert.ok(existsSync(`data/generated/${name}.json`), `missing ${name}.json`);
-    const artifact = generated(name);
+    // This assertion owns manifest headers, not the collection payload.
+    const artifact = JSON.parse(readFileSync(`data/generated/${name}.json`, 'utf8'));
     assert.equal(artifact.schema_version, '1.0', `${name}.json schema`);
     assert.ok(artifact.generated_at, `${name}.json generated_at`);
   }
@@ -138,7 +176,9 @@ test('tree doctrine keeps baselines and other lenses out of structural parentage
 
 test('displayable edges separate semantics, provenance, confidence, and evidence quality', () => {
   const edges = generated('edges').edges;
-  const evidence = generated('evidence').evidence;
+  const evidence = readGeneratedCollection('.', 'evidence', {
+    project: entry => ({ id: entry.id, evidence_quality: entry.evidence_quality }),
+  }).evidence;
   const evidenceById = new Map(evidence.map((entry) => [entry.id, entry]));
 
   assert.ok(edges.length > 0);
@@ -870,12 +910,20 @@ test('publisher prose is complete when required and omitted rather than fabricat
     for (const node of records.filter((entry) => !(entry.metadata?.description || '').trim())) {
       const profile = recordPresentationContract(catalogId, node.node_type);
       assert.equal(
-        profile.required_fields.includes('description'),
+        missingRequiredRecordFields(profile, node.metadata).includes('description'),
         false,
         `${node.id} omits a profile-required publisher description`,
       );
     }
   }
+  const classOnly = nodes.find(node => node.metadata?.catalog_id === 'fedramp-2026'
+    && node.node_type === 'rule' && !String(node.metadata?.description || '').trim()
+    && Object.values(node.metadata?.fedramp_scope?.classes || {}).some(variant => variant.statement));
+  assert.ok(classOnly, 'The accepted edition includes a rule stated through its class variants');
+  const damaged = structuredClone(classOnly.metadata);
+  for (const variant of Object.values(damaged.fedramp_scope.classes)) delete variant.statement;
+  assert.ok(missingRequiredRecordFields(recordPresentationContract('fedramp-2026', 'rule'), damaged).includes('description'),
+    'Removing the only class statements must fail the same completeness contract');
 });
 
 test('active NIST SP 800-53 controls carry the publisher\'s Discussion text', () => {
@@ -1025,5 +1073,14 @@ test('every node resolves a sourceMaterialId and no connection evidence id colli
       assert.ok(!nodeIds.has(evidenceId), `${edge.id}: connection evidence id ${evidenceId} collides with a node id`);
       assert.ok(!edgeIds.has(evidenceId), `${edge.id}: connection evidence id ${evidenceId} collides with an edge id`);
     }
+  }
+});
+
+
+test('only exact literal contract filters select bounded graph fixture projections', () => {
+  assert.equal(exactSelectedContract('^' + textContract + '$'), textContract);
+  assert.equal(exactSelectedContract('^' + fullFieldContract + '$'), fullFieldContract);
+  for (const pattern of [undefined, '', 'DISA', '.*', '^.*$', '^DISA.*$', '^DISA|STIG$']) {
+    assert.equal(exactSelectedContract(pattern), null, String(pattern));
   }
 });

@@ -159,7 +159,8 @@ test("reviewed project and template destinations preserve distinct identities an
   assert.equal(byId.get("tool-mitre-caldera").publisher, "Apache Software Foundation");
   for (const id of ["tool-terrascan", "reference-microsoft-stigrepo"]) assert.equal(byId.get(id).maintenanceStatus, "archived");
   assert.match(byId.get("directory-dodin-apl").summary, /ended September 30, 2025/);
-  assert.match(byId.get("legacy-diacap-transition").publicAccessNotes, /NIPR only/);
+  assert.equal(byId.get("legacy-diacap-transition").canonicalUrl, "https://www.cyber.mil/stigs/faqs/");
+  assert.match(byId.get("legacy-diacap-transition").summary, /NIPR only/);
   const artifacts = JSON.parse(readFileSync("data/official-artifact-registry.json", "utf8")).artifacts;
   for (const [resourceId, artifactId] of [["template-fedramp-ssp-rev5", "fedramp-legacy-ssp"], ["template-fedramp-poam-rev5", "fedramp-legacy-poam"]]) {
     const resource = byId.get(resourceId);

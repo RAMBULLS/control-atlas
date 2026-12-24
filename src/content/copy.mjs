@@ -35,7 +35,7 @@ export const provenanceDescriptionMap = {
   federal_published:
     "Published by the federal source shown.",
   federal_program:
-    "A baseline or overlay published for this program.",
+    "A requirement, baseline, or overlay published for this program.",
   federal_utilized:
     "Used in federal work but not published by a federal agency.",
   federal_referenced:

@@ -157,6 +157,7 @@ export type ViewState =
       view: "matrix";
       query: string;
       referencePresence: string;
+      baselineGroup?: string;
       crosswalk: CompareCrosswalk;
       source: string;
       target: string;
@@ -294,6 +295,7 @@ function compareState(): Extract<ViewState, { view: "matrix" }> {
     view: "matrix",
     query: "",
     referencePresence: "all",
+    baselineGroup: "",
     crosswalk: "intent",
     source: "",
     target: "",
@@ -412,6 +414,7 @@ export function parseViewState(search: string): ViewState {
       items: params.get("items") || "",
       query,
       referencePresence: ["mapped", "unmapped", "withdrawn"].includes(params.get("referencePresence") || "") ? params.get("referencePresence")! : "all",
+      baselineGroup: ["only_a", "shared", "only_b"].includes(params.get("baselineGroup") || "") ? params.get("baselineGroup")! : "",
       relationshipType: params.get("relationshipType") || "",
       provenance: params.get("provenance") || "",
       confidence: params.get("confidence") || "",
@@ -627,6 +630,7 @@ export function normalizeViewState(
       view,
       crosswalk: incoming.crosswalk || (incoming as any).workbench || "intent",
       referencePresence: ["mapped", "unmapped", "withdrawn"].includes(incoming.referencePresence) ? incoming.referencePresence : "all",
+      baselineGroup: ["only_a", "shared", "only_b"].includes(incoming.baselineGroup || "") ? incoming.baselineGroup : "",
     };
   }
 
@@ -842,6 +846,7 @@ export function serializeViewState(state: ViewState): string {
     params.set("view", state.view);
     setIfValue(params, "q", state.query);
     if (state.referencePresence !== "all") setIfValue(params, "referencePresence", state.referencePresence);
+    setIfValue(params, "baselineGroup", state.baselineGroup);
     setIfValue(params, "crosswalk", state.crosswalk);
     setIfValue(params, "source", state.source);
     setIfValue(params, "target", state.target);

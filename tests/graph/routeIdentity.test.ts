@@ -1,13 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import {
-  CANONICAL_DESTINATIONS,
-  canonicalizeHashLocation,
-  recoveryViewFor,
-  routeIdentityFor,
-  selectedNavFor,
-} from "../../src/ui/lib/routeIdentity";
+import { CANONICAL_DESTINATIONS, canonicalizeHashLocation, recoveryViewFor, routeIdentityFor, selectedNavFor } from "../../src/ui/lib/routeIdentity";
 import { parseHashLocation, serializeHashLocation } from "../../src/ui/lib/hashRoutes";
 import { normalizeViewState } from "../../src/ui/lib/viewState";
 
@@ -557,4 +551,24 @@ test("encoded path validation consumes its decoded value and rejects null identi
     assert.match(result.recoveryMessage, /unreadable identifier/);
   }
   assert.equal(canonicalizeHashLocation("/record/nist-800-53/AC%2525").canonicalPath, "/record/nist-800-53/AC%2525");
+});
+
+
+test("baseline search, group and page survive normalized route round trips without changing the chosen pair", () => {
+  const state = normalizeViewState('matrix', { source: 'fedramp-rev5:HIGH', target: 'nist-800-53b:HIGH', intent: 'baselines', crosswalk: 'relationships', compareRun: 'true', query: 'AC', baselineGroup: 'shared', page: '2' });
+  const hash = serializeHashLocation(state);
+  const canonical = canonicalizeHashLocation(hash);
+  assert.equal(canonical.canonicalPath, hash.replace(/^#/, ''));
+  assert.match(canonical.canonicalPath, /baselineGroup=shared/);
+  const [path, query] = hash.replace(/^#/, '').split('?');
+  const returned = parseHashLocation(path, query ? `?${query}` : '');
+  assert.ok(returned.view === 'matrix');
+  assert.equal(returned.query, 'AC');
+  assert.equal(returned.baselineGroup, 'shared');
+  assert.equal(returned.page, '2');
+  assert.equal(returned.source, 'fedramp-rev5:HIGH');
+  assert.equal(returned.target, 'nist-800-53b:HIGH');
+  const invalid = normalizeViewState('matrix', { baselineGroup: 'wrong' });
+  assert.ok(invalid.view === 'matrix');
+  assert.equal(invalid.baselineGroup, '');
 });

@@ -92,12 +92,12 @@ test("Phase 2 search renders source-backed cross-framework totals on the first t
   expect(expected.every(({ count, id }) => Number.isFinite(count) && id.includes(":"))).toBe(true);
   for (const result of expected) {
     if (result.count === 0) {
-      expect(result.signal).not.toMatch(/\d[\d,]* published mappings?/);
+      expect(result.signal).not.toMatch(/\d[\d,]* published connections?/);
       continue;
     }
     const expectedLabel = result.count === 1
-        ? "1 published mapping"
-        : `${result.count.toLocaleString()} published mappings`;
+        ? "1 published connection"
+        : `${result.count.toLocaleString()} published connections`;
     expect(result.signal).toContain(expectedLabel);
   }
 });

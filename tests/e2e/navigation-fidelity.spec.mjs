@@ -652,3 +652,70 @@ test('cold enhanced withdrawal resolves native and cited-publication destination
   await page.goBack();
   await expect(target).toBeFocused();
 });
+
+
+test('baseline filtered results preserve search, group, page, focus and position on record return without typing history', async ({ page }) => {
+  for (const [query, nextPage] of [['CA-7', false], ['A', true]]) {
+    await gotoApp(page, '/#/compare/relationships?source=fedramp-rev5:HIGH&target=nist-800-53b:HIGH&intent=baselines&compareRun=true');
+    await waitForAppReady(page);
+    await dismissOnboarding(page);
+    const search = page.getByRole('searchbox', { name: 'Search results by ID or title' });
+    const group = page.getByRole('combobox', { name: 'Result group' });
+    const historyLength = await page.evaluate(() => globalThis.history.length);
+    await search.pressSequentially(query);
+    await group.selectOption('shared');
+    if (nextPage) await page.getByRole('navigation', { name: 'Baseline results', exact: true }).getByRole('button', { name: 'Next page', exact: true }).click();
+    await expect(search).toHaveValue(query);
+    await expect(group).toHaveValue('shared');
+    expect(await page.evaluate(() => globalThis.history.length)).toBe(historyLength);
+    const link = page.locator('[data-baseline-result="shared"] a[href^="#/record/"]').first();
+    await link.scrollIntoViewIfNeeded();
+    const href = await link.getAttribute('href');
+    const origin = page.url();
+    if (nextPage) expect(origin).toContain('page=2');
+    const position = await page.evaluate(() => globalThis.scrollY);
+    await link.click();
+    await expect(page).toHaveURL(url => url.hash === href);
+    await page.goBack();
+    await expect(page).toHaveURL(origin);
+    await expect(search).toHaveValue(query);
+    await expect(group).toHaveValue('shared');
+    await expect(link).toBeFocused();
+    await expect.poll(() => page.evaluate(() => globalThis.scrollY)).toBeCloseTo(position, 0);
+  }
+});
+
+test('implementation comparison presents publisher names and readable workbook locators while retaining exact links', async ({ page }) => {
+  await gotoApp(page, '/#/compare/relationships?source=nist-critical-software&target=nist-zt&items=SM-1.1&intent=item-mapping&compareRun=true');
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  const results = page.locator('#compare-results');
+  await expect(results.locator('.target-mapping-line strong').first()).toBeVisible();
+  await expect(results).not.toContainText('PRODUCT-COMPONENT-');
+  await expect(results.locator('.compare-mapping-total')).toContainText('1 source requirement');
+  await results.locator('details.mapping-row-details > summary').click();
+  const evidence = results.locator('.mapping-evidence-list');
+  await expect(evidence).not.toContainText('PRODUCT-COMPONENT-');
+  await expect(evidence.locator('.source-ref-list a').first()).toHaveAttribute('href', /^https:\/\//);
+  await expect(evidence).toContainText('Sheet ');
+  await expect(evidence).toContainText('Row ');
+  await expect(evidence).not.toContainText(' @ https://');
+});
+
+
+test('template source disclosures distinguish a supported model release and use the selected current viewer guide', async ({ page }) => {
+  await gotoApp(page, '/#/build/documents/reciprocity_checklist?format=xlsx');
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  const published = page.locator('.template-sources-panel');
+  await published.locator('summary').click();
+  const oscal = published.locator('article.nexus-card').filter({ has: page.getByRole('link', { name: /Open supported OSCAL release/ }) });
+  await expect(oscal).toContainText('Supported edition');
+  await expect(oscal).not.toContainText('Official current');
+  await expect(oscal).not.toContainText('Current release');
+  await gotoApp(page, '/#/build/documents/evidence_expectation_matrix?format=xlsx');
+  await waitForAppReady(page);
+  await page.locator('.template-sources-panel > summary').click();
+  await expect(page.locator('.template-sources-panel a[href*="User_Guide_V1R8.pdf"]')).toHaveCount(1);
+  await expect(page.locator('.template-sources-panel a[href*="User_Guide_V1R7.pdf"]')).toHaveCount(0);
+});

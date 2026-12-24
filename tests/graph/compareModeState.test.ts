@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import assert from "node:assert/strict";
 import test from "node:test";
 
@@ -28,10 +30,22 @@ import {
 import { readGeneratedCollection } from "../../scripts/lib/generated-graph-artifacts.mjs";
 import { createFederalGraphRuntime } from "../../src/app/runtime.mjs";
 
+function sourceIdentity(value: unknown): value is string {
+  if (!value) return false;
+  assert.equal(typeof value, 'string', 'Native evidence carries an actual source identity');
+  return true;
+}
+
+function matrixState(input: Parameters<typeof normalizeViewState>[1]) {
+  const result = normalizeViewState('matrix', input);
+  assert.ok(result.view === 'matrix', 'Compare fixtures normalize to their actual workspace');
+  return result;
+}
+
 test("each Compare mode has distinct required input state after one activation", () => {
   assert.deepEqual(COMPARE_MODES.map((mode) => mode.id), ["frameworks", "implementation", "item-mapping", "baselines", "content"]);
   for (const mode of COMPARE_MODES) {
-    const state = normalizeViewState("matrix", {
+    const state = matrixState({
       view: "matrix",
       ...activateCompareMode(mode.id),
     });
@@ -43,7 +57,7 @@ test("each Compare mode has distinct required input state after one activation",
 });
 
 test("a pair with exactly one mapping source auto-resolves without a user choice", () => {
-  const state = normalizeViewState("matrix", {
+  const state = matrixState({
     view: "matrix",
     ...activateCompareMode("frameworks"),
     source: "nist-800-53",
@@ -63,7 +77,7 @@ test("a pair with exactly one mapping source auto-resolves without a user choice
 });
 
 test("a pair with zero mapping sources is never ready, even with source and target chosen", () => {
-  const state = normalizeViewState("matrix", {
+  const state = matrixState({
     view: "matrix",
     ...activateCompareMode("frameworks"),
     source: "nist-800-53",
@@ -79,7 +93,7 @@ test("a pair with zero mapping sources is never ready, even with source and targ
 
 test("a pair with multiple mapping sources defaults to all without forcing a filter", () => {
   const eligible = ["source-a", "source-b"];
-  const state = normalizeViewState("matrix", {
+  const state = matrixState({
     view: "matrix",
     ...activateCompareMode("frameworks"),
     source: "nist-800-53",
@@ -99,7 +113,7 @@ test("a pair with multiple mapping sources defaults to all without forcing a fil
 
 test("a stale mapping-source deep link is never silently treated as ready", () => {
   const eligible = ["source-a", "source-b"];
-  const state = normalizeViewState("matrix", {
+  const state = matrixState({
     view: "matrix",
     ...activateCompareMode("frameworks"),
     source: "nist-800-53",
@@ -119,7 +133,7 @@ test("a stale mapping-source deep link is never silently treated as ready", () =
 
 
 test("item mappings require a named published structure before resolving an identifier", () => {
-  const state = normalizeViewState("matrix", {
+  const state = matrixState({
     view: "matrix",
     ...activateCompareMode("item-mapping"),
     items: "AC-2",
@@ -169,7 +183,7 @@ test("T3.11: matrix URL state round-trips through parse/serialize for every fiel
   assert.ok(!multiSourceUrl.includes("confidence="));
   assert.ok(!multiSourceUrl.includes("includeCandidates="));
   const reserialized = serializeViewState(
-    normalizeViewState("matrix", parsed),
+    matrixState(parsed),
   );
   // A second parse/serialize pass changes nothing further — the URL is a
   // fixed point, so refresh/back/forward/shared links are stable.
@@ -177,13 +191,34 @@ test("T3.11: matrix URL state round-trips through parse/serialize for every fiel
 });
 
 test("T3.12/T3.14: real-graph capability feeds the state machine end to end — a zero-source pair never becomes ready, a real pair does", () => {
-  const runtime = createFederalGraphRuntime({
-    sources: readGeneratedCollection(".", "sources").sources,
-    nodes: readGeneratedCollection(".", "nodes").nodes,
-    edges: readGeneratedCollection(".", "edges").edges,
-    evidence: readGeneratedCollection(".", "evidence").evidence,
-    findings: readGeneratedCollection(".", "graph-health").findings,
+  const retain = (name: string, project: (value: any) => any) => {
+    const manifest = JSON.parse(readFileSync(`data/generated/${name}.json`, 'utf8'));
+    const result: any[] = [];
+    let count = 0;
+    const consume = (rows: any[]) => { for (const row of rows) { const selected = project(row); if (selected) result.push(selected); } count += rows.length; };
+    if (manifest.sharded_collection) {
+      for (const shard of manifest.sharded_collection.shards) {
+        const rows = JSON.parse(readFileSync(join('data/generated', shard.path), 'utf8'))[name];
+        assert.equal(rows.length, shard.record_count, `${name}: complete shard`);
+        consume(rows);
+      }
+      assert.equal(count, manifest.sharded_collection.record_count, `${name}: complete collection`);
+    } else consume(manifest[name]);
+    return result;
+  };
+  const nodes = retain('nodes', node => ({ id: node.id, node_type: node.node_type, source_id: node.source_id, label: node.label, lifecycle_status: node.lifecycle_status,
+    metadata: { catalog_id: node.metadata.catalog_id, item_id: node.metadata.item_id, publisher_item_id: node.metadata.publisher_item_id, title: node.metadata.title,
+      ...(node.metadata.publisher_withdrawal ? { publisher_withdrawal: { status: node.metadata.publisher_withdrawal.status } } : {}) } }));
+  const catalogs = new Map(nodes.map(node => [node.id, node.metadata.catalog_id]));
+  const edges = retain('edges', edge => {
+    const a = catalogs.get(edge.source_node_id), b = catalogs.get(edge.target_node_id);
+    return a === 'cmmc-2' || b === 'cmmc-2' || new Set([a, b]).has('nist-800-171') && new Set([a, b]).has('nist-800-53') ? edge : null;
   });
+  const evidenceIds = new Set(edges.flatMap(edge => edge.evidence_ids || [`evidence:${edge.id.slice('edge:'.length)}`]));
+  const evidence = retain('evidence', entry => evidenceIds.has(entry.id) ? entry : null);
+  assert.equal(evidence.length, evidenceIds.size, 'Every retained relationship keeps its actual evidence');
+  const runtime = createFederalGraphRuntime({ sources: readGeneratedCollection('.', 'sources').sources,
+    nodes, edges, evidence, findings: readGeneratedCollection('.', 'graph-health').findings });
 
   // Zero-source case: two catalogs with no published crosswalk between them
   // at all — verified disconnected via runtime.getConnectedCatalogs, not
@@ -208,8 +243,8 @@ test("T3.12/T3.14: real-graph capability feeds the state machine end to end — 
         ),
       ),
     ),
-  ].filter(Boolean);
-  const disconnectedState = normalizeViewState("matrix", {
+  ].filter(sourceIdentity);
+  const disconnectedState = matrixState({
     view: "matrix",
     ...activateCompareMode("frameworks"),
     source: "cmmc-2",
@@ -236,9 +271,9 @@ test("T3.12/T3.14: real-graph capability feeds the state machine end to end — 
         ),
       ),
     ),
-  ].filter(Boolean);
+  ].filter(sourceIdentity);
   assert.equal(realSources.length, 1);
-  const realState = normalizeViewState("matrix", {
+  const realState = matrixState({
     view: "matrix",
     ...activateCompareMode("frameworks"),
     source: "nist-800-171",
@@ -260,7 +295,7 @@ test("an empty result says whether the pair has no published mappings or a searc
 });
 
 test("results need an explicit run: a source-and-target link alone stays at the target step", () => {
-  const fw = normalizeViewState("matrix", { view: "matrix", ...activateCompareMode("frameworks") });
+  const fw = matrixState({ view: "matrix", ...activateCompareMode("frameworks") });
   const configured = { ...fw, source: "nist-800-53", target: "csf-2" };
   assert.equal(getCompareCurrentStep("frameworks", configured), 2);
   assert.equal(getCompareCurrentStep("frameworks", { ...configured, compareRun: "true" }), 3);
@@ -274,7 +309,7 @@ test("staged flow steps and current step index reflect progressive completion ac
   assert.equal(fwSteps[1].id, "target");
   assert.equal(fwSteps[2].id, "results");
 
-  const fwInit = normalizeViewState("matrix", { view: "matrix", ...activateCompareMode("frameworks") });
+  const fwInit = matrixState({ view: "matrix", ...activateCompareMode("frameworks") });
   assert.equal(getCompareCurrentStep("frameworks", fwInit), 1);
   assert.equal(getCompareCurrentStep("frameworks", { ...fwInit, source: "nist-800-53" }), 2);
   assert.equal(getCompareCurrentStep("frameworks", { ...fwInit, source: "nist-800-53", target: "csf-2" }), 2);
@@ -286,7 +321,7 @@ test("staged flow steps and current step index reflect progressive completion ac
   assert.equal(itemSteps[0].id, "item");
   assert.equal(itemSteps[1].id, "target");
   assert.equal(itemSteps[2].id, "results");
-  const itemInit = normalizeViewState("matrix", { view: "matrix", ...activateCompareMode("item-mapping") });
+  const itemInit = matrixState({ view: "matrix", ...activateCompareMode("item-mapping") });
   assert.equal(getCompareCurrentStep("item-mapping", itemInit), 1);
   assert.equal(getCompareCurrentStep("item-mapping", { ...itemInit, source: "nist-800-53" }), 1);
   assert.equal(getCompareCurrentStep("item-mapping", { ...itemInit, source: "nist-800-53", items: "AC-2" }), 2);

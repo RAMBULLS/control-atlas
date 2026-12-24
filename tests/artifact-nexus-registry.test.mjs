@@ -13,6 +13,7 @@ const COMPATIBILITY_LEVELS = [
   'official_current',
   'official_legacy',
   'official_guidance',
+  'official_reference',
   'schema_aligned',
   'community_reference',
   'unverified',
@@ -96,7 +97,7 @@ test('artifact nexus registries are internally consistent', async (t) => {
       'fedramp-2026-schema-index',
     ]) {
       const artifact = artifactsRegistry.artifacts.find((item) => item.artifact_id === id);
-      assert.equal(artifact?.classification, 'official_current', `${id} must be current source truth`);
+      assert.equal(artifact?.classification, id === 'fedramp-2026-schema-index' ? 'official_current' : 'official_reference', `${id} keeps its actual reference scope`);
     }
 
     const legacyIds = new Set(
@@ -283,4 +284,24 @@ test('current Viewer handoffs use V1R8 while older guides and unavailable DCSA f
   assert.equal(maintenance.download_url, null);
   assert.match(maintenance.provenance_note, /February 2020/);
   assert.match(maintenance.landing_url, /NISP-Cybersecurity-Office-NCSO/);
+});
+
+
+test('supported OSCAL and dated rules references never claim a newer current release or a new retrieval', () => {
+  const oscal = officialArtifacts.artifacts.find(row => row.artifact_id === 'nist-oscal-models-v1-2-2');
+  assert.equal(oscal.classification, 'official_reference');
+  assert.equal(oscal.status, 'supported_edition');
+  assert.equal(oscal.version, '1.2.2');
+  assert.equal(oscal.retrieved_on, '2026-07-16');
+  for (const id of ['fedramp-2026-consolidated-rules-json', 'fedramp-2026-rules-schema']) {
+    const row = officialArtifacts.artifacts.find(item => item.artifact_id === id);
+    assert.equal(row.classification, 'official_reference');
+    assert.match(row.status, /^dated_/);
+    assert.equal(row.retrieved_on, '2026-07-16');
+    assert.ok(row.version.includes('2026.07.14.01'));
+  }
+  const template = templateRegistry.templates.find(row => row.template_id === 'tpl-evid-exp');
+  assert.ok(template.official_resource_ids.includes('disa-stig-viewer-guide-v1r8'));
+  assert.ok(!template.official_resource_ids.includes('disa-stig-viewer-guide-v1r7'));
+  assert.ok(officialArtifacts.artifacts.some(row => row.artifact_id === 'disa-stig-viewer-guide-v1r7'));
 });

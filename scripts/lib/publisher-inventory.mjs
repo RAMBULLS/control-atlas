@@ -422,7 +422,7 @@ export function assertPublisherInventory(format, payload, records, options = {})
     if (!unit) continue;
     if (record.type !== semanticTypes.get(record.id)) throw new Error(`Incorrect publisher record type: ${record.id}`);
     if (format === 'oscal-800-53') {
-      const withdrawn = unit.props?.some((prop) => prop.name === 'status' && prop.value === 'withdrawn');
+      const withdrawn = Boolean(unit.props?.some((prop) => prop.name === 'status' && prop.value === 'withdrawn'));
       if (withdrawn !== (record.status === 'withdrawn')) throw new Error(`Changed NIST control lifecycle: ${record.id}`);
       if (withdrawn) {
         const expected = (unit.links || []).filter(link => ['incorporated-into', 'moved-to'].includes(link.rel));
@@ -525,7 +525,7 @@ export function assertPublisherInventory(format, payload, records, options = {})
         if (scope.classes?.[classId]?.assess_yearly !== value) throw new Error(`Lost publisher annual-list field: ${record.id}.${classId}`);
       }
     } else {
-      const withdrawn = unit.props?.some((prop) => prop.name === 'status' && prop.value === 'withdrawn');
+      const withdrawn = Boolean(unit.props?.some((prop) => prop.name === 'status' && prop.value === 'withdrawn'));
       if (withdrawn) {
         assertReviewedNistDescription(payload.catalog, record, format === 'oscal-800-171' ? '171' : '172');
         const references = record.metadata?.publisher_withdrawal?.references;

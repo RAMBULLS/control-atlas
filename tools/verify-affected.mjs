@@ -389,10 +389,12 @@ function baseVerificationPlan(paths, changeMap) {
     });
   }
 
-  if (nodeTests.length > 0) {
+  for (let offset = 0; offset < nodeTests.length; offset += 50) {
+    const files = nodeTests.slice(offset, offset + 50);
     addStep(steps, {
-      id: 'changed-node-tests', command: ['node', '--test', ...nodeTests],
-      expectedTests: nodeTests.length, workers: 1, budgetSeconds: 10,
+      id: offset ? `changed-node-tests-${offset / 50 + 1}` : 'changed-node-tests',
+      command: ['node', '--test', ...files],
+      expectedTests: files.length, workers: 1, budgetSeconds: 10,
     });
   }
   if (graphTests.length > 0) {

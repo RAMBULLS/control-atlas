@@ -309,3 +309,15 @@ test('reviewed reference projections select their actual native and source regre
     assert.ok(plan.steps.some(step => step.id === 'native-source-readers'));
   }
 });
+
+
+test('changed Node test groups preserve every selected file within the existing fifty-file bound', () => {
+  const paths = Array.from({ length: 51 }, (_, index) => `tests/affected-fixture-${index}.test.mjs`);
+  const plan = createVerificationPlan(paths, classifyChangedPaths(paths));
+  assert.equal(plan.blocked, false);
+  const groups = plan.steps.filter(step => step.id.startsWith('changed-node-tests'));
+  assert.deepEqual(groups.map(step => step.expectedTests), [50, 1]);
+  assert.deepEqual(groups.flatMap(step => step.command.slice(2)).sort(), [...paths].sort());
+  assert.equal(new Set(groups.flatMap(step => step.command.slice(2))).size, paths.length);
+  assert.ok(groups.every(step => step.expectedTests <= 50 && step.workers === 1 && step.budgetSeconds === 10));
+});

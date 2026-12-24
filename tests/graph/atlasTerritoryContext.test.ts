@@ -12,7 +12,11 @@ import {
 } from "../../src/ui/lib/atlasTerritoryContext";
 
 const read = (file: string) => JSON.parse(readFileSync(file, "utf8"));
-const nodes = readGeneratedCollection(process.cwd(), "nodes").nodes;
+const nodes = readGeneratedCollection(process.cwd(), "nodes", { project: (node: any) => ({
+  id: node.id, node_type: node.node_type, label: node.label, source_id: node.source_id,
+  status: node.status, lifecycle_status: node.lifecycle_status,
+  metadata: { catalog_id: node.metadata?.catalog_id, taxonomy_tags: node.metadata?.taxonomy_tags },
+}) }).nodes;
 const edges = readGeneratedCollection(process.cwd(), "edges").edges;
 const catalogIds = [...Object.keys(treeSpine.catalogLimbs), ...treeSpine.syntheticCatalogs.map((c) => c.catalog_id)];
 const { index } = buildTerritoryIndex({

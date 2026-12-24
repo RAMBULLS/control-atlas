@@ -227,6 +227,27 @@ export function boundedLocalCommands(plan, scripts) {
         // Its before-hook regenerates the entire corpus; retain the existing
         // hosted selection rather than OOM a bounded local child.
         pending.push({ id: id + ':' + file, command: ['node', '--test', file] });
+      } else if (file === 'tests/federal-graph-contract.test.mjs') {
+        // Rich publisher fields are validated in full, one named contract at
+        // a time, within the same heap and per-command time budget.
+        const ts = createRequire(join(root, 'package.json'))('typescript');
+        const source = ts.createSourceFile(file, readFileSync(join(root, file), 'utf8'), ts.ScriptTarget.Latest, true);
+        const names = [];
+        let calls = 0;
+        const visit = node => {
+          if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'test') {
+            calls += 1;
+            if (ts.isStringLiteralLike(node.arguments[0])) names.push(node.arguments[0].text);
+          }
+          ts.forEachChild(node, visit);
+        };
+        visit(source);
+        if (names.length !== calls || new Set(names).size !== calls) throw new Error('Graph contract batching requires unique static test names.');
+        for (const [index, name] of names.entries()) {
+          const escape = name => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+          const pattern = '^' + escape(name) + '$';
+          add(id + ':' + file + ':' + index, ['--test', '--test-concurrency=1', '--test-name-pattern', pattern, file], budget);
+        }
       } else add(id + ':' + file, ['--test', '--test-concurrency=1', file], budget);
     }
   };
@@ -428,15 +449,39 @@ export async function runBoundedLocalProof(plan, options={}) {
   return proof;
 }
 
-export async function runLocalSemantic(files) {
-  const require=createRequire(join(root,'package.json')),ts=require('typescript');
-  const config=ts.readConfigFile(join(root,'tsconfig.app.json'),ts.sys.readFile);
-  const parsed=ts.parseJsonConfigFileContent(config.config,ts.sys,root);
-  const paths=files.map(file=>resolve(root,file));
-  if(paths.some(path=>relative(root,path).startsWith('..')))throw new Error('Unscoped semantic input.');
-  const program=ts.createProgram([...paths,join(root,'src/vite-env.d.ts')],parsed.options);
-  const diagnostics=paths.flatMap(path=>{const source=program.getSourceFile(path);return source?[...program.getSyntacticDiagnostics(source),...program.getSemanticDiagnostics(source)]:[{category:1,code:0,messageText:'Missing source '+path}];});
-  if(diagnostics.length)throw new Error(ts.formatDiagnosticsWithColorAndContext(diagnostics,{getCurrentDirectory:()=>root,getCanonicalFileName:path=>path,getNewLine:()=> '\n'}));
+export function semanticInputBatches(files, size = 12) {
+  if (!Number.isInteger(size) || size < 1 || size > 12) throw new Error('Invalid semantic batch size.');
+  return Array.from({ length: Math.ceil(files.length / size) }, (_, index) => files.slice(index * size, (index + 1) * size));
+}
+
+export async function runLocalSemantic(files, { batchSize = 12 } = {}) {
+  const require = createRequire(join(root, 'package.json'));
+  const ts = require('typescript');
+  const config = ts.readConfigFile(join(root, 'tsconfig.app.json'), ts.sys.readFile);
+  const parsed = ts.parseJsonConfigFileContent(config.config, ts.sys, root);
+  const paths = files.map(file => resolve(root, file));
+  if (paths.some(path => relative(root, path).startsWith('..'))) throw new Error('Unscoped semantic input.');
+  const hasGlobalAugmentation = node => ts.isModuleDeclaration(node) && (node.flags & ts.NodeFlags.GlobalAugmentation)
+    || Boolean(ts.forEachChild(node, hasGlobalAugmentation));
+  const ambient = paths.filter(path => {
+    const source = ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest, false);
+    return !/\.[cm]js$/.test(path) && !ts.isExternalModule(source) || hasGlobalAugmentation(source);
+  });
+  const checkBatch = batch => {
+    const program = ts.createProgram([...new Set([...ambient, ...batch, join(root, 'src/vite-env.d.ts')])], parsed.options);
+    const diagnostics = batch.flatMap(path => {
+      const source = program.getSourceFile(path);
+      return source ? [...program.getSyntacticDiagnostics(source), ...program.getSemanticDiagnostics(source)]
+        : [{ category: 1, code: 0, messageText: 'Missing source ' + path }];
+    });
+    return diagnostics.length ? ts.formatDiagnosticsWithColorAndContext(diagnostics, {
+      getCurrentDirectory: () => root, getCanonicalFileName: path => path, getNewLine: () => '\n',
+    }) : '';
+  };
+  // Each compiler owns a bounded root set; imports and ambient declarations still resolve together.
+  const failures = semanticInputBatches(paths, batchSize).map(checkBatch).filter(Boolean);
+  if (failures.length) throw new Error(failures.join('\n'));
+  console.log(`Semantic inputs checked: ${paths.length} in bounded programs.`);
   console.log('Affected semantic diagnostics: 0');
 }
 

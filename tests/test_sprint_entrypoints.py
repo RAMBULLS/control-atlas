@@ -668,7 +668,8 @@ class CommittedWorkspaceInteractivity(unittest.TestCase):
         self.assertIn('lifecycle_status', overlay)
         self.assertIn('Withdrawn', overlay)
         self.assertIn('row.document.lifecycle_status === "withdrawn"', library)
-        self.assertIn("document.lifecycle_status !== 'withdrawn'", library)
+        self.assertIn("document.lifecycle_status === 'withdrawn'", library)
+        self.assertIn("crossPublicationCoverageNote", library)
         self.assertIn('lifecycle_summary', builder)
 
 

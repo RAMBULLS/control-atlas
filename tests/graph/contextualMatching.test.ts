@@ -9,11 +9,12 @@ const resources = JSON.parse(
 ).resources;
 
 function fixture(id: string, objectType: string, catalogId: string, title = id) {
+  const metadata: { item_id: string; title: string; catalog_id: string; rmf_step_id?: string } = { item_id: id, title, catalog_id: catalogId };
   return {
     node: {
       id: `${catalogId}:${id}`,
       node_type: objectType,
-      metadata: { item_id: id, title, catalog_id: catalogId },
+      metadata,
     },
     document: {
       item_id: id,

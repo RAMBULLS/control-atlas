@@ -30,9 +30,13 @@ export function connectionSummary(
   publicationCount: number,
 ): string {
   if (connectionCount <= 0) return "";
-  const mappings = `${connectionCount.toLocaleString()} published mapping${connectionCount === 1 ? "" : "s"}`;
+  const mappings = `${connectionCount.toLocaleString()} published connection${connectionCount === 1 ? "" : "s"}`;
   if (publicationCount <= 1) return mappings;
   return `${mappings} across ${publicationCount.toLocaleString()} publications`;
+}
+
+export function crossPublicationCoverageNote(connectionCount: number, lowCatalogConnectivity: boolean): string {
+  return connectionCount === 0 && lowCatalogConnectivity ? "Few cross-publication connections" : "";
 }
 
 function escapeRegExp(value: string): string {

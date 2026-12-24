@@ -5,8 +5,9 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, rmSync, symlinkSyn
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { isHostedRunner, isHostedRunnerContainer, requireHostedLocation, requireValidationLocation, verifyHostedCheckout, verifyRemoteHostedRunner } from '../tools/validation-location.mjs';
-import { assertCapacity, assertGrowth, assertLocalExpansion, incrementalOutputPaths, generationOutputPaths, sourceInputIdentity, localDependencyVersions, boundedDependencyImports, boundedLocalCommands, fingerprintProofInputs } from '../tools/run-local-validation.mjs';
+import { assertCapacity, assertGrowth, assertLocalExpansion, incrementalOutputPaths, generationOutputPaths, sourceInputIdentity, localDependencyVersions, boundedDependencyImports, boundedLocalCommands, fingerprintProofInputs, runLocalSemantic, semanticInputBatches } from '../tools/run-local-validation.mjs';
 import { verifySourceBranch } from '../tools/local-source-hygiene.mjs';
 
 const sha = 'a'.repeat(40);
@@ -360,4 +361,53 @@ test('large real component suites batch every named case once within the existin
   }).flat();
   assert.deepEqual(selected.sort(), names.sort());
   assert.equal(new Set(selected).size, names.length);
+});
+
+
+test('bounded semantic programs retain every input, imported errors and shared global conflicts', async () => {
+  const files = Array.from({ length: 29 }, (_, index) => `file-${index}.ts`);
+  assert.deepEqual(semanticInputBatches(files).flat(), files);
+  assert.ok(semanticInputBatches(files).every(batch => batch.length <= 12));
+  assert.throws(() => semanticInputBatches(files, 0), /Invalid semantic/);
+  const base = join(process.cwd(), '.agent-local');
+  mkdirSync(base, { recursive: true });
+  const fixture = mkdtempSync(join(base, 'semantic-regression-'));
+  const a = join(fixture, 'a.ts'), b = join(fixture, 'b.ts');
+  const firstGlobal = join(fixture, 'global-a.ts'), secondGlobal = join(fixture, 'global-b.ts');
+  try {
+    writeFileSync(a, 'export const amount: number = 1;\n');
+    writeFileSync(b, 'import { amount } from "./a"; export const total: string = amount;\n');
+    await assert.rejects(runLocalSemantic([a, b], { batchSize: 1 }), /not assignable/);
+    writeFileSync(b, 'import { amount } from "./a"; export const total: number = amount;\n');
+    await runLocalSemantic([a, b], { batchSize: 1 });
+    writeFileSync(firstGlobal, 'interface AtlasSemanticFixture { value: number }\n');
+    writeFileSync(secondGlobal, 'interface AtlasSemanticFixture { value: string }\n');
+    await assert.rejects(runLocalSemantic([firstGlobal, secondGlobal], { batchSize: 1 }), /Subsequent property declarations/);
+  } finally {
+    assert.ok(fixture.startsWith(base + '\\') || fixture.startsWith(base + '/'), 'Cleanup remains within the owned fixture directory');
+    rmSync(fixture, { recursive: true, force: true });
+  }
+});
+
+
+test('full graph contracts retain every original case within the same bounded local budget', () => {
+  const file = 'tests/federal-graph-contract.test.mjs';
+  const result = boundedLocalCommands({ blocked: false, paths: [], changeMap: {}, steps: [
+    { id: 'federal-graph-contract', command: ['node', '--test', '--test-concurrency=1', file], expectedTests: 36, budgetSeconds: 15 },
+  ] }, {});
+  const ts = createRequire(import.meta.url)('typescript');
+  const source = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true);
+  const names = [];
+  const visit = node => {
+    if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'test') names.push(node.arguments[0].text);
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  assert.ok(names.length >= 36);
+  assert.equal(result.commands.length, names.length);
+  assert.ok(result.pending.every(step => step.id === 'ci-contracts:' && step.command.length === 1 && step.command[0] === ''));
+  for (const name of names) {
+    assert.equal(result.commands.filter(command => new RegExp(command.args[command.args.indexOf('--test-name-pattern') + 1]).test(name)).length, 1, name);
+  }
+  assert.ok(result.commands.every(command => command.budgetSeconds === 15 && command.workers === 1 && command.args.at(-1) === file));
 });

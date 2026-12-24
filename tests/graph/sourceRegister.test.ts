@@ -84,7 +84,7 @@ test("source layers preserve truthful nullable fields and exact layer counts", (
   const layers = buildSourceLayers(sources.sources, catalogs);
   assert.deepEqual(
     Object.fromEntries(Object.entries(layers).map(([layer, rows]) => [layer, rows.length])),
-    { organization: 2, publication: 51, connection: 28, ingestion: 120 },
+    { organization: 2, publication: 52, connection: 28, ingestion: 122 },
   );
 
   const sp800171Mappings = layers.connection.find(
@@ -142,7 +142,10 @@ test("artifact publishers resolve from their parent publications without fabrica
   const derived = [...layers.connection, ...layers.ingestion].filter(
     (row) => row.publicationSourceId,
   );
-  assert.equal(derived.length, 97);
+  assert.equal(derived.length, 99);
+  for (const id of ['artifact-cisa-cpg', 'artifact-nist-800-53a-procedure-pdf']) {
+    assert.ok(derived.some(row => row.id === id), `${id} retains its admitted publication parent`);
+  }
   assert.ok(derived.every((row) => row.publisher.value), "every parent-linked artifact resolves a publisher");
   assert.ok(derived.some((row) => row.publisher.state === "derived"));
 
@@ -392,10 +395,7 @@ test("all governed publication reviews resolve without replacing source check da
   );
 });
 
-test("canonical publication register builds exactly 51 publication rows with role-grouped source materials", () => {
-  const publications = buildPublicationRegister(sources.sources, catalogs);
-  assert.equal(publications.length, 51);
-
+function assertRoleGroupedPublicationRows(publications: ReturnType<typeof buildPublicationRegister>) {
   // Every publication row must have non-empty displayTitle, publisher, and valid field states
   for (const pub of publications) {
     assert.ok(pub.displayTitle, `${pub.id} has no displayTitle`);
@@ -463,6 +463,23 @@ test("canonical publication register builds exactly 51 publication rows with rol
 
   const cmmc = publications.find((pub) => pub.id === "dod-cmmc-rule");
   assert.equal(cmmc?.publisher.value, "Department of Defense");
+}
+
+test("canonical publication register builds exactly 51 publication rows with role-grouped source materials", () => {
+  // The original 51-publication cohort remains complete after admission of
+  // the separate CISA publication. Check every original role below and the
+  // full current inventory in the adjacent case.
+  const publications = buildPublicationRegister(sources.sources, catalogs).filter(row => row.id !== 'cisa-cpg');
+  assert.equal(publications.length, 51);
+  assert.ok(!publications.some(row => row.id === 'cisa-cpg'));
+  assertRoleGroupedPublicationRows(publications);
+});
+
+test("canonical publication register builds exact publication rows with role-grouped source materials", () => {
+  const publications = buildPublicationRegister(sources.sources, catalogs);
+  assert.equal(publications.length, 52);
+  assert.ok(publications.some(row => row.id === 'cisa-cpg'), 'The admitted CISA goals have their own publication identity');
+  assertRoleGroupedPublicationRows(publications);
 });
 
 test("publication register source-file memberships match the canonical identity index", () => {
@@ -586,7 +603,7 @@ test("canonical and supporting inventories cover every source without promoting 
   const supporting = buildSupportingSourceInventory(sources.sources, catalogs);
   const canonicalIds = new Set(canonical.map((row) => row.id));
   assert.equal(canonical.length, publicationIdentityIndex.identities.length);
-  assert.equal(canonical.length, 51);
+  assert.equal(canonical.length, 52);
   assert.equal(canonical.filter((row) => row.kind === "policy").length, 19);
   assert.ok(supporting.every((row) => !canonicalIds.has(row.id)));
   assert.deepEqual(

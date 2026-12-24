@@ -177,7 +177,7 @@ const SEARCH_PARAMS = new Set(["collection", "q", "filter", "publisher", "kind",
 const CATALOG_PARAMS = new Set(["q", "family", "edition", "benchmarkQ", "browseAll", "type", "area", "publisher", "lifecycle", "page", "fromGuide"]);
 const DETAIL_PARAMS = new Set<string>();
 const START_PARAMS = new Set(["goal", "context"]);
-const COMPARE_PARAMS = new Set(["q", "referencePresence",
+const COMPARE_PARAMS = new Set(["q", "referencePresence", "baselineGroup",
   "source", "target", "items", "relationshipType", "intent", "mappingSource", "compareRun", "page",
 ]);
 const COMPARE_MODES = new Set(["intent", "relationships"]);

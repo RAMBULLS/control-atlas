@@ -721,6 +721,8 @@ test("RecordPreview does not read browser storage before the reader asks to open
     const trigger = root.querySelector('button[aria-label="Preview AC-2 in SP 800-53 Rev. 5"]')!;
     assert.ok(trigger);
     assert.equal(trigger.getAttribute("aria-expanded"), "false");
+    assert.ok(trigger.hasAttribute('data-route-return-focus'));
+    assert.equal(trigger.id, `record-preview-${encodeURIComponent('nist-800-53:AC-2')}`);
     assert.equal(root.querySelectorAll('[role="alert"]').length, 0);
     assert.doesNotMatch(root.textContent, /No records saved yet|Remove from saved/);
   } finally {

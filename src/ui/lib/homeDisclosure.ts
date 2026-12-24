@@ -58,10 +58,10 @@ export function nextNavigationKey(): number {
   return lastNavigationKey;
 }
 
-let activatedNavigationOrigin: HTMLAnchorElement | null = null;
+let activatedNavigationOrigin: HTMLElement | null = null;
 
 /** Mouse activation does not necessarily focus links in WebKit. */
-export function rememberActivatedNavigationOrigin(origin: HTMLAnchorElement): void {
+export function rememberActivatedNavigationOrigin(origin: HTMLElement): void {
   activatedNavigationOrigin = origin;
   queueMicrotask(() => { if (activatedNavigationOrigin === origin) activatedNavigationOrigin = null; });
 }

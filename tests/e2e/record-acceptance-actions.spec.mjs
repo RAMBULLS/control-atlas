@@ -58,6 +58,8 @@ test("exact roster searches and their preview open the named guide entry", async
   const catalog = JSON.parse(readFileSync(new URL("../../data/nist-zt.json", import.meta.url), "utf8"));
   const participant = catalog.records.find(row => row.type === "zt_collaborator" && row.title === "Trellix");
   const title = catalog.records.find(row => row.id === "SP1800-35").title;
+  const publication = JSON.parse(readFileSync(new URL("../../data/generated/catalog-bootstrap.json", import.meta.url), "utf8"))
+    .catalog_bootstrap.catalogs.find(row => row.id === "nist-zt").name;
   const href = `#/record/nist-zt/SP1800-35?section=${participant.id}`;
   for (const route of ['/#/library?q=Trellix', '/#/library/publication/nist-zt?q=Trellix&browseAll=true']) {
     await page.goto(route);
@@ -71,18 +73,26 @@ test("exact roster searches and their preview open the named guide entry", async
   }
   await page.goto('/#/library?q=Trellix');
   await waitForAppReady(page, { allowPartial: true });
-  await page.getByRole('button', { name: `Preview ${title} in NIST Zero Trust Publications`, exact: true }).click();
+  await page.getByRole('button', { name: `Preview ${title} in ${publication}`, exact: true }).click();
   const preview = page.locator('.research-pane');
-  await expect(preview.getByRole('link', { name: title, exact: false }).first()).toHaveAttribute('href', href);
-  await preview.getByRole('link', { name: title, exact: false }).first().click();
+  await expect(preview.getByRole('link', { name: title, exact: true })).toHaveAttribute('href', href);
+  await preview.getByRole('link', { name: title, exact: true }).click();
   await expect(page.locator(`#participation-${participant.id}`)).toBeFocused();
-  await page.keyboard.press('Control+k');
-  const dialog = page.getByRole('dialog', { name: 'Search Control Atlas' });
-  await dialog.getByRole('searchbox').fill('Trellix');
-  await expect(dialog.getByRole('link', { name: `Open ${title}`, exact: true })).toHaveAttribute('href', href);
-  await dialog.getByRole('searchbox').press('ArrowDown');
-  await dialog.getByRole('searchbox').press('Enter');
-  await expect(page.locator(`#participation-${participant.id}`)).toBeFocused();
+  await page.goBack();
+  const trigger = page.getByRole('button', { name: `Preview ${title} in ${publication}`, exact: true });
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toBeInViewport();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('link', { name: `Open ${title}`, exact: true })).toBeFocused();
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    await page.keyboard.press('Control+k');
+    const dialog = page.getByRole('dialog', { name: 'Search Control Atlas' });
+    await dialog.getByRole('searchbox').fill('Trellix');
+    await expect(dialog.getByRole('link', { name: `Open ${title}`, exact: true })).toHaveAttribute('href', href);
+    await dialog.getByRole('searchbox').press('ArrowDown');
+    await dialog.getByRole('searchbox').press('Enter');
+    await expect(page.locator(`#participation-${participant.id}`)).toBeFocused();
+  }
 });
 
 // Issue #279: a record page offers an action only when it can do something

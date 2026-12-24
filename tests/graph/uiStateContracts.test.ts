@@ -17,7 +17,7 @@ import { normalizeViewState } from "../../src/ui/lib/viewState";
 import { JourneyCard } from "../../src/ui/components/atlas-territory/JourneyPanels";
 import { JOURNEYS } from "../../src/ui/lib/atlasJourneys";
 import { isRouteRestorationPending, restoreSavedRouteFocus } from "../../src/ui/lib/routeOrientation";
-import { beginRouteRestoration, getNavigationKey, nextNavigationKey, routeRestoration, routeReturnFocusTargets, routeScrollPositions, saveScrollPosition } from "../../src/ui/lib/homeDisclosure";
+import { beginRouteRestoration, getNavigationKey, nextNavigationKey, rememberActivatedNavigationOrigin, routeRestoration, routeReturnFocusTargets, routeScrollPositions, saveScrollPosition } from "../../src/ui/lib/homeDisclosure";
 
 import {
   UI_WORKFLOW_STATES,
@@ -89,9 +89,19 @@ test("Atlas return restores its saved inspector scrollport without moving the do
     getBoundingClientRect() { const top = 201 + 1000 - inspector.scrollTop; return { top, bottom: top + 44 }; }
     focus() { doc.activeElement = this; }
   }
+  class Button extends Element {
+    id = 'record-preview-return';
+    isConnected = true;
+    matches(selector?: string) { return selector === '[data-route-return-focus][id]'; }
+    closest() { return null; }
+    getBoundingClientRect() { return { top: 120, bottom: 164 }; }
+    focus() { doc.activeElement = this; }
+  }
   const anchor = new Anchor();
+  const button = new Button();
   const doc = {
-    activeElement: anchor as Anchor | null,
+    activeElement: anchor as Anchor | Button | null,
+    getElementById: (id: string) => id === button.id ? button : null,
     querySelectorAll: (selector: string) => selector === "a[href]" ? [anchor] : [{ getBoundingClientRect: () => ({ bottom: 80, height: 80 }) }],
   };
   const outerMoves: number[] = [];
@@ -141,6 +151,13 @@ test("Atlas return restores its saved inspector scrollport without moving the do
     routeRestoration.key = key;
     restoreSavedRouteFocus();
     assert.ok(anchor.getBoundingClientRect().bottom <= 601);
+    doc.activeElement = null;
+    rememberActivatedNavigationOrigin(button as unknown as Parameters<typeof rememberActivatedNavigationOrigin>[0]);
+    saveScrollPosition();
+    assert.deepEqual(routeReturnFocusTargets.get(key), { id: button.id });
+    routeRestoration.key = key;
+    restoreSavedRouteFocus();
+    assert.equal(doc.activeElement, button, 'A preview returns to its persistent trigger after its portal is gone.');
     // A real input cancellation must continue to win over delayed restoration.
     routeRestoration.key = key;
     routeRestoration.interrupted = true;

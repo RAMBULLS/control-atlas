@@ -2,6 +2,7 @@ import * as Dialog from "@radix-ui/react-dialog";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useResearchPane } from "./useResearchPane";
 import { AppLink, type AppNavigate } from "./AppLink";
+import { rememberActivatedNavigationOrigin } from "../lib/homeDisclosure";
 
 type Bookmark = { id: string; name: string; publication: string };
 const storageKey = "atlas.bookmarks.v1";
@@ -127,6 +128,11 @@ export function RecordPreview(
   const { id, name, publication, title, summary, connections, onNavigate } = props;
   const { items, toggle, refresh, notice, unavailable } = useBookmarks();
   const pane = useResearchPane();
+  const trigger = useRef<HTMLButtonElement>(null);
+  const navigateFromPreview: AppNavigate = (...args) => {
+    if (trigger.current) rememberActivatedNavigationOrigin(trigger.current);
+    onNavigate(...args);
+  };
   const saved = items.some((item) => item.id === id);
   return (
     <Dialog.Root
@@ -136,7 +142,8 @@ export function RecordPreview(
         if (open) refresh();
       }}
     >
-      <Dialog.Trigger className="peek" aria-label={`Preview ${name} in ${publication}`}>
+      <Dialog.Trigger className="peek" aria-label={`Preview ${name} in ${publication}`}
+        data-route-return-focus="" id={`record-preview-${encodeURIComponent(id)}`} ref={trigger}>
         Preview
       </Dialog.Trigger>
       <Dialog.Portal>
@@ -147,7 +154,7 @@ export function RecordPreview(
           </Dialog.Close>
           <small>{publication}</small>
           <Dialog.Title>
-            <AppLink onNavigate={onNavigate} patch={{ node: id, recordSection: props.recordSection }} view="library-detail">
+            <AppLink onNavigate={navigateFromPreview} patch={{ node: id, recordSection: props.recordSection }} view="library-detail">
               {name} <span aria-hidden="true">→</span>
             </AppLink>
           </Dialog.Title>
@@ -155,7 +162,7 @@ export function RecordPreview(
           {summary && <p>{summary}</p>}
           {connections && <p>{connections}</p>}
           <div className="preview-actions">
-            <AppLink onNavigate={onNavigate} patch={{ node: id }} view="atlas-map">
+            <AppLink onNavigate={navigateFromPreview} patch={{ node: id }} view="atlas-map">
               Find in Atlas
             </AppLink>
             <button className="save-record" type="button" aria-pressed={unavailable ? undefined : saved} onClick={() => unavailable ? refresh() : toggle(props)}>

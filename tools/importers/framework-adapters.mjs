@@ -1221,6 +1221,32 @@ export function projectNativeCatalogRecord(record, catalogId, document = {}) {
       status: 'withdrawn', subject: 'control', publication_url: 'https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final', references,
     } } };
   }
+  if (catalogId === 'nist-zt' && record.id === 'SP1800-35' && record.type === 'zt_publication') {
+    const rows = document.records || [];
+    const roster = rows.filter(entry => entry.type === 'zt_collaborator');
+    const families = [...new Set(rows.filter(entry => entry.type === 'zt_product_component').map(entry => entry.family).filter(Boolean))];
+    const builds = rows.filter(entry => entry.type === 'zt_build' && entry.metadata?.parent_id === 'SP1800-35');
+    const normalized = value => String(value || '').replace(/\s+/g, ' ').toLowerCase();
+    const participants = roster.map(entry => {
+      const name = normalized(entry.title);
+      const names = name === 'aws' ? [name, 'amazon web services'] : [name];
+      return {
+        id: entry.id, name: entry.title,
+        builds: builds.filter(build => {
+          const summary = normalized(build.description);
+          return names.some(label => new RegExp(`(^|[^a-z0-9])${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z0-9]|$)`, 'i').test(summary));
+        }).map(build => ({ id: build.id, title: build.title })),
+        workbook_families: families.filter(family => {
+          const label = normalized(family);
+          return label === name || label.startsWith(`${name} (`) || label.endsWith(`& ${name}`);
+        }),
+      };
+    });
+    return { ...record, metadata: { ...record.metadata, participation: {
+      context: roster[0]?.metadata?.publisher_context || '',
+      url: String(record.source?.locator || '').split('#')[0], participants,
+    } } };
+  }
   if (catalogId === 'dod-zt' && record.type === 'zt_activity') {
     const suffix = [record.metadata?.outcomes, record.metadata?.end_state].filter(Boolean).join('\n\n');
     const description = suffix && record.description?.endsWith(`\n\n${suffix}`)

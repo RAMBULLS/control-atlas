@@ -18,6 +18,18 @@ const hosted = {
 };
 const options = { realpath: (path) => posix.resolve(path), executable: '/opt/hostedtoolcache/node/bin/node', platform: 'linux' };
 
+test('equivalent selected checks execute once with their existing widest budget', () => {
+  const file = 'tests/verify-affected.test.mjs';
+  const step = { id: 'changed-node-tests', command: ['node', '--test', file], expectedTests: 1, workers: 1, budgetSeconds: 10 };
+  const plan = { blocked: false, paths: [], changeMap: {}, steps: [step] };
+  const scripts = { 'test:ci-contracts': `node --test ${file}` };
+  const selected = boundedLocalCommands(plan, scripts).commands.filter(command => command.args.at(-1) === file);
+  assert.equal(selected.length, 1);
+  assert.equal(selected[0].budgetSeconds, 30);
+  assert.equal(selected[0].workers, 1);
+  assert.throws(() => boundedLocalCommands({ ...plan, steps: [{ ...step, budgetSeconds: 121 }] }, scripts), /exceeds existing iteration limits/);
+});
+
 test('local wrapper rejects stale capacity, unsupported expansions and exceeded output/temporary limits', () => {
   const decision = { ExpectedOutputBytes: 8, ExpectedTemporaryBytes: 8, ReserveBytes: 100 };
   assertCapacity(decision, 108);
@@ -392,9 +404,12 @@ test('bounded semantic programs retain every input, imported errors and shared g
 
 
 test('full graph contracts retain every original case within the same bounded local budget', () => {
-  const file = 'tests/federal-graph-contract.test.mjs';
+  for (const { file, count, budget } of [
+    { file: 'tests/federal-graph-contract.test.mjs', count: 36, budget: 15 },
+    { file: 'tests/pulse.test.mjs', count: 26, budget: 10 },
+  ]) {
   const result = boundedLocalCommands({ blocked: false, paths: [], changeMap: {}, steps: [
-    { id: 'federal-graph-contract', command: ['node', '--test', '--test-concurrency=1', file], expectedTests: 36, budgetSeconds: 15 },
+    { id: 'bounded-contract', command: ['node', '--test', '--test-concurrency=1', file], expectedTests: count, budgetSeconds: budget },
   ] }, {});
   const ts = createRequire(import.meta.url)('typescript');
   const source = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true);
@@ -404,14 +419,15 @@ test('full graph contracts retain every original case within the same bounded lo
     ts.forEachChild(node, visit);
   };
   visit(source);
-  assert.ok(names.length >= 36);
-  const contracts = result.commands.filter(command => command.id.startsWith('federal-graph-contract:'));
+  assert.ok(names.length >= count);
+  const contracts = result.commands.filter(command => command.id.startsWith('bounded-contract:'));
   assert.equal(contracts.length, names.length);
   assert.ok(result.pending.every(step => step.id === 'ci-contracts:' && step.command.length === 1 && step.command[0] === ''));
   for (const name of names) {
     assert.equal(contracts.filter(command => new RegExp(command.args[command.args.indexOf('--test-name-pattern') + 1]).test(name)).length, 1, name);
   }
-  assert.ok(contracts.every(command => command.budgetSeconds === 15 && command.workers === 1 && command.args.at(-1) === file));
+  assert.ok(contracts.every(command => command.budgetSeconds === budget && command.workers === 1 && command.args.at(-1) === file));
+  }
 });
 
 

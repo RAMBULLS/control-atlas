@@ -128,6 +128,7 @@ export const HOME_SHELL_MODULES = Object.freeze([
 ]);
 
 export const RECORD_UI_MODULES = Object.freeze([
+  'src/content/copy.mjs',
   'src/app/display-names.mjs',
   'src/shared/record-taxonomy.mjs',
   'src/ui/components/AppLink.tsx',
@@ -137,7 +138,7 @@ export const RECORD_UI_MODULES = Object.freeze([
   'src/ui/lib/areaVisualLanguage.ts',
   'src/ui/lib/catalogProfiles.ts',
   'src/ui/lib/officialSource.ts',
-  'src/ui/lib/pagePrimitives.tsx',
+  'src/ui/lib/recordPrimitives.tsx',
   'src/ui/lib/recordTitle.ts',
   'src/ui/lib/sourcePresentation.ts',
   'src/ui/lib/waitForRecordPaint.ts',
@@ -196,7 +197,7 @@ export function planInteractiveDelivery(moduleIds, info, rootDir) {
   // Their real publication/task consumers still own the full descriptions.
   // Route validation's build-time names/formats/ids must not pin those source
   // authorities into an arrival group after its fallback branch is folded.
-  for (const path of ['data/template-registry.json', 'data/compliance-workflows.json']) {
+  for (const path of ['data/template-registry.json', 'data/compliance-workflows.json', 'data/curated/authority-spine.json']) {
     const id = source(path);
     if (!id) continue;
     for (const group of [warmup, interactive, recordSupport, resourceSupport]) group.delete(id);
@@ -310,6 +311,10 @@ export function verifyRecordDelivery(bundle, rootDir) {
         throw new Error(`${name} includes full task descriptions instead of compiled route choices.`);
       }
     }
+  }
+  const recordPage = chunks.find(chunk => owns(chunk, 'src/ui/pages/ObjectDetailPage.tsx'));
+  if (recordPage && closure(recordPage).some(chunk => chunk.name === 'resources-ui')) {
+    throw new Error('Record arrival statically imports the Resources directory UI.');
   }
   // The classic progressive-shell script is the fourth allowed request.
   // Count the actual emitted entry, including a facade if one is present.

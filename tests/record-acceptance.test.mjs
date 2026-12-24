@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import { readGeneratedCollection } from "../scripts/lib/generated-graph-artifacts.mjs";
+import { projectNativeCatalogRecord } from "../tools/importers/framework-adapters.mjs";
 import { loadRecordAcceptanceMatrix } from "../tools/record-acceptance-matrix.mjs";
 import { RECORD_FACT_LABELS } from "../src/shared/record-fact-labels.mjs";
 import {  CONTENT_SHAPES,  createRecordMatrixAccumulator,  dispositionFor,  isRetiredRecordPair,  RECORD_DISPOSITIONS,  RECORD_TYPE_DISPOSITIONS,  recordActionPolicy,  recordRetirement,  RETIRED_RECORD_TYPES,  recordShowsChildInventory,  registeredRecordPairs,  REVIEW_STATUS,  shapeDispositionIssue,  TEMPLATE_HANDOFF_FRAMEWORKS,  unlabeledPublishedFacts, } from "../src/shared/record-acceptance.mjs";
@@ -261,12 +262,19 @@ test("retired destinations point at the right place", () => {
   assert.deepEqual({ ...recordRetirement({ ...args, recordType: "catalog" }) }, { view: "catalog-detail", label: "the publication page", patch: { catalog: "cmmc-2" } });
   assert.equal(recordRetirement({ ...args, catalogId: "atlas-organizing-spine", recordType: "trunk" }).view, "atlas-map");
   assert.deepEqual({ ...recordRetirement({ ...args, catalogId: "atlas-authority-spine", recordType: "statute" }).patch }, { source: "dod-cmmc-rule" });
-  assert.deepEqual({ ...recordRetirement({ ...args, catalogId: "nist-zt", recordType: "zt_collaborator" }).patch }, { catalog: "nist-zt", family: "Appgate", browseAll: true });
+  const catalog = JSON.parse(readFileSync("data/nist-zt.json", "utf8"));
+  const participant = catalog.records.find(row => row.type === "zt_collaborator" && row.title === args.title);
+  const rosterTarget = recordRetirement({ ...args, id: `nist-zt:${participant.id}`, catalogId: "nist-zt", recordType: participant.type });
+  assert.deepEqual({ ...rosterTarget.patch }, { node: "nist-zt:SP1800-35", recordSection: participant.id });
   assert.equal(recordRetirement({ ...args, catalogId: "nist-800-53", recordType: "control" }), null);
 });
 
 test("every retired node in the corpus has a destination that exists, and is out of Library search", () => {
-  const nodes = readGeneratedCollection(".", "nodes").nodes;
+  const nodes = readGeneratedCollection(".", "nodes", { project: node => ({ id: node.id, node_type: node.node_type, source_id: node.source_id,
+    metadata: { catalog_id: node.metadata?.catalog_id, title: node.metadata?.title } }) }).nodes;
+  const catalog = JSON.parse(readFileSync("data/nist-zt.json", "utf8"));
+  const parent = catalog.records.find(row => row.id === "SP1800-35");
+  const roster = projectNativeCatalogRecord(parent, "nist-zt", catalog).metadata.participation.participants;
   const sourceIds = new Set(readGeneratedCollection(".", "sources").sources.map((source) => source.id));
   const problems = [];
   let retiredNodes = 0;
@@ -278,6 +286,8 @@ test("every retired node in the corpus has a destination that exists, and is out
       target = recordRetirement({ catalogId: PRESENTATION_SCOPE[type] || catalogId, recordType: type, id: node.id, sourceId: node.source_id || "", title: node.metadata?.title || "" });
     } catch { continue; }
     if (!target) continue;
+    if (type === "zt_collaborator") assert.ok(roster.some(row => row.id === target.patch.recordSection));
+    if (type === "zt_mapping_contributor") assert.ok(catalog.records.some(row => row.type === "zt_product_component" && row.family === target.patch.family));
     retiredNodes += 1;
     if (target.view === "sources" && !sourceIds.has(target.patch.source)) problems.push(`${node.id}: source ${target.patch.source} missing`);
     if (target.view === "search" && !String(target.patch.query || "").trim()) problems.push(`${node.id}: no title to search`);

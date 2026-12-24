@@ -227,9 +227,9 @@ export function boundedLocalCommands(plan, scripts) {
         // Its before-hook regenerates the entire corpus; retain the existing
         // hosted selection rather than OOM a bounded local child.
         pending.push({ id: id + ':' + file, command: ['node', '--test', file] });
-      } else if (file === 'tests/federal-graph-contract.test.mjs') {
-        // Rich publisher fields are validated in full, one named contract at
-        // a time, within the same heap and per-command time budget.
+      } else if (['tests/federal-graph-contract.test.mjs', 'tests/pulse.test.mjs'].includes(file)) {
+        // Rich graph contracts and real Git-history fixtures run one named
+        // case at a time, within the same heap and per-command time budget.
         const ts = createRequire(join(root, 'package.json'))('typescript');
         const source = ts.createSourceFile(file, readFileSync(join(root, file), 'utf8'), ts.ScriptTarget.Latest, true);
         const names = [];
@@ -316,7 +316,13 @@ export function boundedLocalCommands(plan, scripts) {
     else if(command==='npm'&&args[0]==='run'&&/^test:/.test(args[1])&&!args[1].startsWith('test:e2e'))expand(step.id,scripts[args[1]],step.budgetSeconds);
     else pending.push(step);
   }
-  const unique=[...new Map(commands.map(step=>[JSON.stringify(step.args),step])).values()];
+  const byCommand = new Map();
+  for (const step of commands) {
+    const key = JSON.stringify(step.args);
+    const prior = byCommand.get(key);
+    byCommand.set(key, prior ? { ...prior, budgetSeconds: Math.max(prior.budgetSeconds, step.budgetSeconds) } : step);
+  }
+  const unique = [...byCommand.values()];
   return {commands:unique,pending};
 }
 

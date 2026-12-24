@@ -80,7 +80,8 @@ export const CONTENT_SHAPES = Object.freeze({
  * recorded. Tier 1 types can change a product decision; Tier 2 need a pair
  * fixture and a spot check; Tier 3 are covered by the generated assertions.
  */
-export const RECORD_TYPE_DISPOSITIONS = Object.freeze({
+function reviewedRecordTypeDispositions() {
+  return Object.freeze({
   assessment_procedure: keep("Native procedure, objectives and methods; a clear practitioner job.", { shape: CONTENT_SHAPES.CONTENT }),
   attack_technique: keep("Publisher-native threat record with tactics and citations.", { tier: 2, shape: CONTENT_SHAPES.CONTENT }),
   baseline: rework("Baseline membership is applicability, not structural containment.", { tier: 1, shape: CONTENT_SHAPES.SELECTION }),
@@ -134,6 +135,17 @@ export const RECORD_TYPE_DISPOSITIONS = Object.freeze({
   zt_reference_component: keep("Reference architecture function with mapping targets.", { tier: 1, shape: CONTENT_SHAPES.CONTENT }),
   zt_tenet: keep("Substantive publisher tenet.", { shape: CONTENT_SHAPES.CONTENT }),
 });
+}
+
+/** Browser decisions omit native audit prose, without a second authority. */
+export const RECORD_TYPE_DISPOSITIONS = globalThis.__CONTROL_ATLAS_RECORD_DECISIONS_COMPILED__
+  ? Object.freeze(globalThis.__CONTROL_ATLAS_RECORD_DECISIONS__)
+  : reviewedRecordTypeDispositions();
+
+export function runtimeRecordTypeDispositions() {
+  return Object.fromEntries(Object.entries(RECORD_TYPE_DISPOSITIONS).map(([type, entry]) =>
+    [type, Object.fromEntries(Object.entries(entry).filter(([key]) => key !== "reason"))]));
+}
 
 /** Catalog-specific decisions that differ from the type default. */
 export const PAIR_DISPOSITION_OVERRIDES = Object.freeze({});
@@ -170,7 +182,7 @@ const RETIREMENT_DESTINATIONS = Object.freeze({
   regulation: toSources,
   statute: toSources,
   zt_mapping_document: toSources,
-  zt_collaborator: { view: "catalog-detail", label: "the contributor’s implementation examples", patch: ({ catalogId, title }) => ({ catalog: catalogId, family: title, browseAll: true }) },
+  zt_collaborator: { view: "library-detail", label: "the collaborator in SP 1800-35", patch: ({ catalogId, id }) => ({ node: `${catalogId}:SP1800-35`, recordSection: id.slice(id.indexOf(":") + 1) }) },
   zt_mapping_contributor: { view: "catalog-detail", label: "the contributor’s implementation examples", patch: ({ catalogId, title }) => ({ catalog: catalogId, family: title, browseAll: true }) },
   control_context: {
     view: "library-detail",

@@ -1427,6 +1427,7 @@ export function buildNodes(registry, { catalogs = CATALOGS, readCatalog = readJs
             cve_examples: record.metadata?.cve_examples || null,
             countermeasures: record.metadata?.countermeasures || null,
             publisher_context: record.metadata?.publisher_context || null,
+            ...(record.metadata?.participation ? { participation: record.metadata.participation } : {}),
             ...(catalogId === "cui-policy" && record.type === "cui-category" ? { cui_registry: {
               designation: record.metadata.designation,
               banner_marking: record.metadata.banner_marking,
@@ -2023,10 +2024,12 @@ export function addBaselineMembershipEdges(state, registry, nodeIds) {
  * needs a real edge to find it - a raw id lookup alone only works when the
  * corpus is fully loaded, which a record page's own neighborhood is not.
  */
-function addControlContextEdges(state, registry, nodeIds) {
-  const path = join(ROOT, "data", "fedramp-2026-catalog.json");
-  if (!existsSync(path)) return;
-  const document = readJson(path);
+export function addControlContextEdges(state, registry, nodeIds, document = null) {
+  if (!document) {
+    const path = join(ROOT, "data", "fedramp-2026-catalog.json");
+    if (!existsSync(path)) return;
+    document = readJson(path);
+  }
   for (const record of document.records || []) {
     if (record.type !== "control_context") continue;
     const targetLabel = controlContextLabel(record.id);
@@ -3101,6 +3104,7 @@ function buildLibraryDocuments(graph) {
       item_id: itemId,
       search_aliases: [...new Set([
         node.metadata?.publisher_item_id,
+        ...(node.metadata?.participation?.participants || []).map(entry => entry.name),
         node.metadata?.cui_registry?.category_marking,
         node.metadata?.cui_registry?.banner_marking,
         ...Object.values(node.metadata?.cui_registry?.alternative_banner_markings || {}),

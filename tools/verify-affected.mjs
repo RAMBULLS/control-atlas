@@ -216,6 +216,14 @@ function baseVerificationPlan(paths, changeMap) {
     path !== 'tests/strict-conditional-fetch.test.mjs' &&
     path !== 'tests/write-json-atomically.test.mjs');
   const graphTests = paths.filter((path) => path.startsWith('tests/graph/') && path.endsWith('.test.ts'));
+  const graphDependencies = [
+    { sources: ['src/ui/lib/atlasJourneys.ts', 'data/commons-resource-dataset.json', 'data/compliance-workflows.json', 'data/template-registry.json'], test: 'tests/graph/atlasJourneys.test.ts' },
+    { sources: ['src/ui/lib/atlasTerritoryGeography.ts', 'data/curated/atlas-territory-geography.json', 'data/curated/tree-spine.json'], test: 'tests/graph/atlasTerritoryGeography.test.ts' },
+    { sources: ['src/ui/lib/runtimeLoader.ts', 'src/ui/lib/recordRouteModule.ts'], test: 'tests/graph/runtimeLoader.test.ts' },
+  ];
+  for (const entry of graphDependencies) {
+    if (entry.sources.some(source => paths.includes(source)) && !graphTests.includes(entry.test)) graphTests.push(entry.test);
+  }
   const sourceTrustChanged = paths.some((path) =>
     path === 'src/ui/pages/SourcesPage.tsx' ||
     path === 'src/ui/pages/CatalogDetailPage.tsx' ||

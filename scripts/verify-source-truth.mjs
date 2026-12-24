@@ -362,6 +362,7 @@ for (const path of [
   "src/ui/lib/searchPresentation.tsx",
   "src/ui/lib/relationshipProvenance.ts",
   "src/ui/lib/resourceBrands.mjs",
+  "src/ui/lib/resourceLabels.mjs",
 ]) {
   if (publicAbsenceCopy.test(readFileSync(join(ROOT, path), "utf8"))) fail(`${path} contains public absence narration`);
 }

@@ -9,8 +9,16 @@ import { CATALOG_STRUCTURE_PROFILES } from '../src/shared/catalog-structure.mjs'
 import { readGeneratedCollection } from '../scripts/lib/generated-graph-artifacts.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const nodes = readGeneratedCollection(ROOT, 'nodes').nodes;
-const edges = readGeneratedCollection(ROOT, 'edges').edges;
+// Keep every row and enum, without retaining unrelated publisher bodies while
+// the complete graph's display vocabulary is checked.
+const nodes = readGeneratedCollection(ROOT, 'nodes', { project: node => ({
+  id: node.id, node_type: node.node_type, catalog_id: node.catalog_id,
+  metadata: { catalog_id: node.metadata?.catalog_id, title: node.metadata?.title },
+}) }).nodes;
+const edges = readGeneratedCollection(ROOT, 'edges', { project: edge => ({
+  relationship_type: edge.relationship_type, provenance_class: edge.provenance_class,
+  confidence: edge.confidence, publication_status: edge.publication_status,
+}) }).edges;
 
 function distinct(list, key) {
   return [...new Set(list.map((item) => item[key]).filter(Boolean))].sort();

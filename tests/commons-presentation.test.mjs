@@ -1,3 +1,5 @@
+import * as resourceLabels from "../src/ui/lib/resourceLabels.mjs";
+import { resourceAccessLabel, resourceFieldLabel, resourceOriginLabel, resourceTypeLabel } from "../src/ui/lib/resourceBrands.mjs";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -14,11 +16,7 @@ import {
 import {
   RESOURCE_BRAND_REGISTRY,
   RESOURCE_TYPE_FALLBACKS,
-  resourceAccessLabel,
-  resourceFieldLabel,
   resourceBrandIdentity,
-  resourceOriginLabel,
-  resourceTypeLabel,
 } from "../src/ui/lib/resourceBrands.mjs";
 import { resolveIdentityByKey } from "../src/shared/identity-registry.mjs";
 
@@ -581,4 +579,11 @@ test("Resource detail presents single classification section without duplicating
   assert.doesNotMatch(detail, /Related topics<\/a>/);
   assert.doesNotMatch(detail, /Topic basis<\/h3>/);
   assert.doesNotMatch(detail, /AtlasCard title="Related in Control Atlas"/);
+});
+
+
+test("small resource labels preserve the existing public brand module API", () => {
+  for (const [name, fn] of Object.entries({ resourceAccessLabel, resourceFieldLabel, resourceOriginLabel, resourceTypeLabel })) {
+    assert.equal(resourceLabels[name], fn, name);
+  }
 });

@@ -8,7 +8,7 @@ import { buildSourceTextPresentation, readableSourceParagraphs, isValidSourceTex
 import { formatSourceDate } from "../lib/sourcePresentation";
 import { AppLink, type AppNavigate } from "./AppLink";
 import { Button } from "./lsm";
-import { copyText, formatRelationshipLabel } from "../lib/pagePrimitives";
+import { copyText, formatRelationshipLabel } from "../lib/recordPrimitives";
 
 /**
  * Publisher-text rendering, shared by every surface that shows what a record
@@ -573,8 +573,27 @@ function CuiRegistryDetails({ value }: { value: CuiRegistryContent }) {
   </>;
 }
 
+function TechnologyCollaborators({ value }: { value: { context: string; url: string; participants: Array<{ id: string; name: string; builds: Array<{ id: string; title: string }>; workbook_families: string[] }> } }) {
+  const { onNavigate } = useContext(PublisherControlReferenceContext);
+  return <>
+    {value.context ? <SourceTextBlocks value={value.context} /> : null}
+    <p>{renderPublisherInlineText(`[NIST project overview](${value.url})`)}</p>
+    {value.participants.map(entry => <section id={`participation-${entry.id}`} key={entry.id} tabIndex={-1}>
+      <h3>{entry.name}</h3>
+      {!entry.builds.length && !entry.workbook_families.length ? <p>NIST lists {entry.name} as a technology collaborator on SP 1800-35. {renderPublisherInlineText(`[NIST technology collaborators](${value.url})`)}</p> : null}
+      {entry.builds.length ? <><p>Named in these architecture summaries:</p><ul>{entry.builds.map(build => <li key={build.id}>{onNavigate
+        ? <AppLink id={`participant-${entry.id}-build-${build.id}`} data-route-return-focus onNavigate={onNavigate} view="library-detail" patch={{ node: `nist-zt:${build.id}` }}>{build.title}</AppLink>
+        : <a href={`#/record/nist-zt/${build.id}`}>{build.title}</a>}</li>)}</ul></> : null}
+      {entry.workbook_families.length ? <><p>Mapping workbook groups:</p><ul>{entry.workbook_families.map(family => <li key={family}>{onNavigate
+        ? <AppLink id={`participant-${entry.id}-family-${family}`} data-route-return-focus onNavigate={onNavigate} view="catalog-detail" patch={{ catalog: "nist-zt", family, browseAll: "true" }}>{family}</AppLink>
+        : <a href={`#/library/publication/nist-zt?family=${encodeURIComponent(family)}&browseAll=true`}>{family}</a>}</li>)}</ul></> : null}
+    </section>)}
+  </>;
+}
+
 export function SourceSectionContent(props: { kind: string; value: any; presentation?: any; repeatedIntroduction?: string }) {
 
+  if (props.kind === "participation") return <TechnologyCollaborators value={props.value} />;
   if (props.kind === 'csf_transition') return <>
     <ul>{props.value.rows.map((row: { id?: string; label?: string; comment?: string; locator?: string }, index: number) => <li key={`${row.locator}:${index}`}>
       {row.id ? <PublisherControlReference anchor={row.id} label={row.label || row.id} /> : null}

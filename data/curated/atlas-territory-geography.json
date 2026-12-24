@@ -1,6 +1,6 @@
 {
  "_doc": "Control Atlas territory geography. Hand-authored navigation geography, versioned; never generated from data. Adjacency and proximity mean NOTHING about published relationships, authority, applicability, equivalence, dependency, mapping or legal precedence. Territories are polygons over one shared vertex mesh so neighbouring borders are identical. A landmark is placed by an explicit slot id in `assignments`, never by array index; a new publication takes a free reserved slot and existing coordinates change only when this version is deliberately revised. Presentation aliases and the major flag are reviewed presentation metadata, not facts.",
- "version": "territory-2",
+ "version": "territory-3",
  "world": {
   "w": 1600,
   "h": 1000

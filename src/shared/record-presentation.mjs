@@ -456,8 +456,9 @@ const BASE_CONTRACTS = {
       mapping_count: { disposition: "rendered_secondary", origin: "derived" },
     },
   }),
-  zt_publication: publication([section("description", "Publication Summary")], ["description"], ["structured_content"], {
-    fields: { structured_content: { disposition: "source_metadata", origin: "publisher" } },
+  zt_publication: publication([section("description", "Publication Summary"), section("participation", "Technology collaborators", "participation", "rendered_secondary")], ["description"], ["structured_content", "participation"], {
+    fields: { structured_content: { disposition: "source_metadata", origin: "publisher" },
+      participation: { disposition: "rendered_secondary", origin: "derived" } },
   }),
   zt_reference_component: contract({
     role: PAGE_ROLES.IMPLEMENTATION_ARTIFACT,

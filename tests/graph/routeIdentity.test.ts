@@ -4,6 +4,21 @@ import test from "node:test";
 import { CANONICAL_DESTINATIONS, canonicalizeHashLocation, recoveryViewFor, routeIdentityFor, selectedNavFor } from "../../src/ui/lib/routeIdentity";
 import { parseHashLocation, serializeHashLocation } from "../../src/ui/lib/hashRoutes";
 import { normalizeViewState } from "../../src/ui/lib/viewState";
+import { readFileSync } from "node:fs";
+
+test("an exact NIST collaborator section survives the canonical reader route only", () => {
+  const catalog = JSON.parse(readFileSync("data/nist-zt.json", "utf8"));
+  const id = catalog.records.find((row: { type: string; title: string }) => row.type === "zt_collaborator" && row.title === "Cisco").id;
+  const state = normalizeViewState("library-detail", { node: "nist-zt:SP1800-35", recordSection: id });
+  const hash = serializeHashLocation(state);
+  assert.equal(hash, `/record/nist-zt/SP1800-35?section=${id}`);
+  const [path, query] = hash.split("?");
+  const restored = parseHashLocation(path, `?${query}`);
+  assert.equal(restored.view, "library-detail");
+  if (restored.view === "library-detail") assert.equal(restored.recordSection, id);
+  assert.equal(canonicalizeHashLocation("/record/nist-zt/SP1800-35?section=workspace").canonicalPath, "/record/nist-zt/SP1800-35");
+  assert.equal(canonicalizeHashLocation(`/library/resource/example?section=${id}`).canonicalPath.includes("section="), false);
+});
 
 test("withdrawn comparison scope survives normalization and native route round trips", () => {
   const state = normalizeViewState("matrix", { source: "nist-800-171", target: "nist-800-53", referencePresence: "withdrawn" });

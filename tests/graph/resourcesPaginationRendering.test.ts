@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { resourceOriginLabel } from "../../src/ui/lib/resourceLabels.mjs";
 import { readFileSync } from "node:fs";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -131,7 +132,9 @@ test("Resources formats inline checklist names and all four registry-only tool i
     assert.ok(row, addition.id);
     assert.equal(row.querySelectorAll(".workspace-kind-tag").length, 1);
     assert.equal(row.querySelector(".workspace-kind-tag")!.textContent, "Tool");
-    assert.match(row.querySelector(".workspace-result-row__meta")!.textContent, /Publisher/);
+    const identity = row.querySelector(".workspace-result-row__meta")!.textContent;
+    assert.ok(identity.includes(resourceOriginLabel(addition.resourceLane)));
+    assert.ok(identity.includes(addition.publisher));
     assert.ok(!/Tool\s*Tool/.test(row.textContent));
     assert.ok(!row.querySelector(".workspace-result-row__signals")!.querySelectorAll("span").some(span => span.textContent === "maintained"));
     if (addition.toolRegistry.status === "maintained") assert.match(row.textContent, /Maintained/);

@@ -1,5 +1,6 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { readFileSync } from "node:fs";
 
 import { revealRecordActions, attachPageDiagnostics, dismissOnboarding, waitForAppReady } from "./support.mjs";
 
@@ -11,6 +12,37 @@ async function assertNoBlockingViolations(page, contextLabel) {
   const blocking = results.violations.filter((violation) => ["serious", "critical"].includes(violation.impact || ""));
   expect(blocking, `Accessibility violations on ${contextLabel}: ${blocking.map((entry) => `${entry.id} (${entry.impact})`).join(", ")}`).toEqual([]);
 }
+
+test("collaborator bookmarks focus their named NIST participation and preserve Back", async ({ page }) => {
+  attachPageDiagnostics(page);
+  const catalog = JSON.parse(readFileSync(new URL("../../data/nist-zt.json", import.meta.url), "utf8"));
+  for (const name of ["Cisco", "Broadcom", "Trellix"]) {
+    const participant = catalog.records.find(row => row.type === "zt_collaborator" && row.title === name);
+    await page.goto(`/#/record/nist-zt/${participant.id}`);
+    await waitForAppReady(page, { allowPartial: true });
+    const section = page.locator(`#participation-${participant.id}`);
+    await expect(section.getByRole("heading", { name, exact: true })).toBeVisible();
+    await expect(section).toBeFocused();
+    const bounds = await section.boundingBox();
+    const header = await page.locator(".site-header:visible").first().boundingBox();
+    if (!bounds || !header) throw new Error("The named participation and header must have visible bounds.");
+    expect(bounds.y).toBeGreaterThanOrEqual(header.y + header.height);
+    if (name === "Trellix") {
+      await expect(section).toContainText("NIST lists Trellix as a technology collaborator on SP 1800-35.");
+      await expect(section.getByRole("link", { name: "NIST technology collaborators" })).toHaveAttribute("href", "https://pages.nist.gov/zero-trust-architecture/");
+      await expect(section.locator('a[href^="#/record/"]')).toHaveCount(0);
+    } else {
+      const link = section.locator('a[href^="#/record/"]').first();
+      const target = await link.getAttribute("href");
+      const origin = await link.getAttribute("id");
+      await link.click();
+      await expect.poll(() => new URL(page.url()).hash).toBe(target);
+      await page.goBack();
+      await expect(page.locator(`[id="${origin}"]`)).toBeFocused();
+      await expect(section.getByRole("heading", { name, exact: true })).toBeVisible();
+    }
+  }
+});
 
 // Issue #279: a record page offers an action only when it can do something
 // useful, and never renders an empty child inventory. Routes below are stable
@@ -216,6 +248,18 @@ test("FedRAMP control context redirects to its control and reads parameters plai
   await expect(context.locator("li code").first()).toContainText("_odp");
   // It is not repeated as a generic related record.
   await expect(page.locator('[data-record-section="related-records"]')).not.toContainText("CTL-AC-06-01");
+  for (const { item, target, classes } of [
+    { item: "CTL-IA-05", target: "IA-5", classes: ["B", "C", "D"] },
+    { item: "CTL-SA-09-05", target: "SA-9.5", classes: ["C", "D"] },
+  ]) {
+    await page.goto(`/#/record/fedramp-2026/${item}`);
+    await waitForAppReady(page, { allowPartial: true });
+    await expect(page).toHaveURL(new RegExp(`#/record/nist-800-53/${target.replaceAll(".", "\\.")}$`));
+    const folded = page.locator('[data-record-section="fedramp-context"]');
+    for (const name of classes) await expect(folded.getByRole("heading", { name: `Class ${name}`, exact: true })).toBeVisible();
+    await expect(folded.locator('a[href="#/sources?source=fedramp-2026-rules"]')).toBeVisible();
+    await expect(folded).toContainText(item);
+  }
 });
 
 test("guidance-only control context keeps every paragraph once folded onto its control", async ({ page }) => {

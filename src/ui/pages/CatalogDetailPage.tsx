@@ -181,6 +181,7 @@ export function CatalogDetailPage(props: {
           record.metadata?.family,
           record.description || record.metadata?.description,
           record.metadata?.procedure_text,
+          ...(record.metadata?.participation?.participants || []).map((entry: { name: string }) => entry.name),
         ]
           .filter(Boolean)
           .some((value) => String(value).toLowerCase().includes(query))),
@@ -491,7 +492,7 @@ export function CatalogDetailPage(props: {
                         <strong>{primaryText}</strong>
                         {supportingText ? <span>{supportingText}</span> : null}
                       </AppLink></h3>
-                      {catalogRecordPreview(record) ? <p>{catalogRecordPreview(record)}</p> : null}
+                      {!isBenchmarkCatalog && catalogRecordPreview(record) ? <p>{catalogRecordPreview(record)}</p> : null}
                       {!benchmark && record.metadata?.family ? (
                         <small>{record.metadata.family}</small>
                       ) : null}

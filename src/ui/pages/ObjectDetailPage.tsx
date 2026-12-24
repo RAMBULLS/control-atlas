@@ -1,3 +1,4 @@
+import { isRouteRestorationPending } from "../lib/routeOrientation";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { IconBolt, IconBook2, IconCompass, IconExternalLink, IconInfoCircle } from "@tabler/icons-react";
 
@@ -22,10 +23,10 @@ import { publishedSectionsWithContent, RecordNativeFacts, RecordPublishedText, S
 import { RecordJumpButton, RecordRailSection, RecordSectionNavigation, rememberRelatedRecord, restoreRelatedRecord } from "../components/RecordDetailSupport";
 import { TagExplanations, TaxonomyContext } from "../components/TaxonomyContext";
 import { catalogDisplayNameFor, catalogProfileFor } from "../lib/catalogProfiles";
-import { extendCuratedAuthorityTrace, type AtlasTraceHop } from "../lib/atlasTreeModel";
+import { curatedAuthorityTraceEvidence, extendCuratedAuthorityTrace, type AuthorityTraceEvidence, type AtlasTraceHop } from "../lib/atlasTreeModel";
 import { serializeHashUrl } from "../lib/hashRoutes";
 import { officialSourceActionLabel, officialSourceFor } from "../lib/officialSource";
-import { Badge, copyText, formatRelationshipLabel } from "../lib/pagePrimitives";
+import { Badge, copyText, formatRelationshipLabel, scrollElementBelowHeader } from "../lib/recordPrimitives";
 import {
   buildRecordConnectionGroups,
   humanReadableEvidenceLocator,
@@ -39,6 +40,11 @@ import { runtimeRecordIdentityFor } from "../lib/runtimeRecordIdentity";
 import { normalizeViewState, type ViewState } from "../lib/viewState";
 import { recordCommitToken } from "../lib/waitForRecordPaint";
 import { formatSourceDate, sourceFreshnessPresentation, sourceLifecycleDisplayName, sourcePublicationTitle } from "../lib/sourcePresentation";
+
+declare const __CONTROL_ATLAS_AUTHORITY_TRACE_COMPILED__: boolean;
+declare const __CONTROL_ATLAS_AUTHORITY_TRACE__: AuthorityTraceEvidence;
+const authorityTrace = typeof __CONTROL_ATLAS_AUTHORITY_TRACE_COMPILED__ !== "undefined" && __CONTROL_ATLAS_AUTHORITY_TRACE_COMPILED__
+  ? __CONTROL_ATLAS_AUTHORITY_TRACE__ : curatedAuthorityTraceEvidence(authoritySpine);
 
 function sentenceCaseKind(kind: string): string {
   return /[A-Z]/.test(kind.slice(1)) ? kind : kind.toLocaleLowerCase();
@@ -145,6 +151,24 @@ export function ObjectDetailPage(props: {
   }, [retirementKey]);
 
   const hasActiveRecord = Boolean(node && document && !retirement);
+  useEffect(() => {
+    const section = state.recordSection;
+    if (!hasActiveRecord || node?.id !== "nist-zt:SP1800-35" || !section || isRouteRestorationPending()) return;
+    if (!node.metadata?.participation?.participants.some((entry: { id: string }) => entry.id === section)) return;
+    let completion = 0;
+    const frame = window.requestAnimationFrame(() => {
+      completion = window.requestAnimationFrame(() => {
+        if (isRouteRestorationPending()) return;
+        const target = window.document.getElementById(`participation-${section}`);
+        if (target) {
+          target.focus({ preventScroll: true });
+          scrollElementBelowHeader(target, "auto");
+        }
+      });
+    });
+    return () => { window.cancelAnimationFrame(frame); window.cancelAnimationFrame(completion); };
+  }, [hasActiveRecord, state.node, state.recordSection]);
+
   useLayoutEffect(() => {
     const sidebar = sidebarRef.current;
     if (!hasActiveRecord || !sidebar) return;
@@ -248,7 +272,7 @@ export function ObjectDetailPage(props: {
   }>;
   const trace = [...displayPath, { id: node.id, label: recordIdentity,
     node_type: node.node_type || document.object_type, origin: "structural" as const }];
-  const displayedTrace = extendCuratedAuthorityTrace(authoritySpine, trace as AtlasTraceHop[]);
+  const displayedTrace = extendCuratedAuthorityTrace(authorityTrace, trace as AtlasTraceHop[]);
   const sourceMetadata = { ...node.metadata, description: document.description || node.metadata?.description || "" };
   const missingSourceFields = missingRequiredRecordFields(presentation, sourceMetadata);
   const publishedSections = publishedSectionsWithContent(presentation.sections, sourceMetadata);
@@ -485,8 +509,10 @@ export function ObjectDetailPage(props: {
           {fedrampContextRecords.map((contextRecord: any) => (
             <section className="record-fedramp-context" data-record-section="fedramp-context" id={`section-fedramp-context-${contextRecord.metadata.item_id}`} key={contextRecord.id}>
               <h2>FedRAMP 2026 parameters and guidance</h2>
-              <p>FedRAMP publishes these parameters and guidance for this control.</p>
+              <p>FedRAMP publishes these class requirements, parameters and guidance for this control.</p>
               <SourceSectionContent kind="control_parameters" presentation={contextRecord.metadata?.source_text_presentation?.description} value={contextRecord.metadata?.description || ""} />
+              {contextRecord.metadata?.fedramp_scope ? <SourceSectionContent kind="fedramp_scope" value={contextRecord.metadata.fedramp_scope} repeatedIntroduction={contextRecord.metadata.description || ""} /> : null}
+              <p><AppLink view="sources" patch={{ source: contextRecord.publication_source_id || contextRecord.source_id }} onNavigate={onNavigate}>FedRAMP source</AppLink>{` · ${contextRecord.metadata.item_id}`}</p>
             </section>
           ))}
           {presentation.metadata_facts.length && !isTechnicalRule ? <RecordNativeFacts fields={presentation.metadata_facts} metadata={sourceMetadata} title="Published facts" /> : null}

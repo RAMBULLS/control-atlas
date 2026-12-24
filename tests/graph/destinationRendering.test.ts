@@ -1,3 +1,6 @@
+import { buildAtlasNeighborhoodShards, atlasNeighborhoodShardId } from "../../src/app/atlas-neighborhood.mjs";
+import { clearRuntimeArtifactCache, loadAtlasNeighborhood } from "../../src/ui/lib/runtimeLoader";
+import { controlContextTargetId } from "../../src/shared/record-control-context.mjs";
 import { compareItemPresentation, sourceRefPresentation, SourceRefList } from '../../src/ui/lib/compareHelpers';
 import { connectionSummary, crossPublicationCoverageNote } from '../../src/ui/lib/searchPresentation';
 import { createRequire } from 'node:module';
@@ -30,7 +33,7 @@ import { recordPresentationContract, missingRequiredRecordFields } from '../../s
 import { BaselineComparison } from "../../src/ui/pages/BaselineComparison";
 import { EvidenceCard } from "../../src/ui/components/atlas-territory/RecordPanels";
 import { buildFedramp2026FromBytes } from '../../scripts/build-fedramp-2026-catalog.mjs';
-import { addDocumentRelationshipEdges, addCuiPolicyEdges, addCmmcProgramEdges, addFedrampMembershipEdges, addBaselineMembershipEdges, buildNodes, buildLibrarySearch, validateRecordPresentation, validatePublisherNativeContainment } from '../../scripts/build-framework-data.mjs';
+import { addControlContextEdges, addDocumentRelationshipEdges, addCuiPolicyEdges, addCmmcProgramEdges, addFedrampMembershipEdges, addBaselineMembershipEdges, buildNodes, buildLibrarySearch, validateRecordPresentation, validatePublisherNativeContainment } from '../../scripts/build-framework-data.mjs';
 import { buildComparisonArtifacts } from '../../scripts/lib/compare-artifacts.mjs';
 import { buildBaselineExportData } from '../../src/ui/lib/compareExport';
 import { loadSourceRegistry } from '../../tools/validators/source-registry.mjs';
@@ -1710,4 +1713,103 @@ test("native publication rows render evidenced concise requirements and bounded 
       assert.deepEqual(rows.slice(0, 3).map(row => row.querySelector('.catalog-record-title strong')!.textContent), ['3.1.1', '3.1.2', '3.1.3']);
     }
   }
+});
+
+
+test("STIG publication rows keep the compact rule layout and the full reader destination", () => {
+  const bundle = sourceBootstrapFixture();
+  const record = readGeneratedCollection('.', 'nodes', { project: (node: any) => node.id === 'disa-stig:V-237032' ? node : null }).nodes.find(Boolean);
+  assert.ok(record);
+  bundle.runtime = createFederalGraphRuntime({ catalogs: bundle.catalogSummaries, sources: bundle.runtime.dataset.sources,
+    nodes: [record], edges: [], evidence: [], findings: [] });
+  bundle.catalogRecordsReady = true;
+  const root = render(React.createElement(CatalogDetailPage, { bundle,
+    state: normalizeViewState('catalog-detail', { catalog: 'disa-stig', browseAll: 'true' }) as any,
+    onNavigate: navigate, onOpenNode: navigate }));
+  const row = root.querySelector('.stig-rule-row');
+  assert.ok(row);
+  assert.equal(row.querySelector('p'), null, 'benchmark rows do not print the long record description');
+  assert.ok(row.querySelector('a[href="#/record/disa-stig/V-237032"]'));
+  assert.ok(String(record.metadata?.description || record.description).length > 240, 'the complete source statement stays in the record');
+});
+
+
+test("all accepted and v33 FedRAMP contexts survive compact target delivery with exact classes and sources", async () => {
+  const registry = loadSourceRegistry(read('../../data/source-registry.json'));
+  const bytes = readFileSync('tests/fixtures/fedramp/cr26-v33.json');
+  const history = read('../../data/curated/fedramp-transition-mappings.json').historical_rules;
+  const next = buildFedramp2026FromBytes(bytes, { publisher_inventory: {
+    source_sha256: history.current.sha256, source_byte_length: history.current.byte_length,
+  } });
+  const catalogs = read('../../data/generated/catalog-bootstrap.json').catalog_bootstrap.catalogs;
+  const originalFetch = globalThis.fetch;
+  try {
+    for (const [document, expectedCount] of [[retainedFedrampCatalog, 79], [next, 409]] as const) {
+      const native = buildNodes(registry, { catalogs: [['fedramp-2026-catalog.json', 'fedramp-2026', 'fedramp-2026-rules', 'rule']], readCatalog: () => document });
+      const contexts = native.nodes.filter((node: any) => node.node_type === 'control_context');
+      assert.equal(contexts.length, expectedCount);
+      const targetIds = new Set(contexts.map((node: any) => controlContextTargetId(node.metadata.item_id)));
+      const targets = readGeneratedCollection('.', 'nodes', { project: (node: any) => targetIds.has(node.id) ? node : null }).nodes.filter(Boolean);
+      assert.equal(targets.length, targetIds.size);
+      const nodes = [...contexts, ...targets];
+      const state = { edges: [], evidence: [], findings: [] } as any;
+      addControlContextEdges(state, registry, new Set(nodes.map((node: any) => node.id)), document);
+      assert.deepEqual(state.findings, []);
+      assert.equal(state.edges.length, expectedCount);
+      const shards = buildAtlasNeighborhoodShards({ nodes, edges: state.edges });
+      const byShard = new Map(shards.map((shard: any) => [shard.shard_id, shard]));
+      let damaged = false;
+      globalThis.fetch = (async input => {
+        const url = String(input);
+        if (url.includes('.json.gz')) return new Response('', { status: 404 });
+        const match = /atlas-neighborhood\/([a-f0-9]+)\.json/.exec(url);
+        assert.ok(match, url);
+        const shard = structuredClone(byShard.get(match[1]));
+        if (!shard) return new Response('', { status: 404 });
+        if (damaged) for (const record of Object.values(shard.records) as any[]) {
+          const context = record.nodes.find((node: any[]) => node[11]);
+          if (context) context[11].id = 'fedramp-2026:CTL-WRONG';
+        }
+        return new Response(JSON.stringify({ atlas_neighborhood_shard: shard }));
+      }) as typeof fetch;
+      const topology = Promise.resolve({ catalog_bootstrap: { atlas_neighborhood: { shard_count: 8192, hash_algorithm: 'fnv1a-32' } } });
+      for (const context of contexts) {
+        clearRuntimeArtifactCache();
+        const targetId = controlContextTargetId(context.metadata.item_id)!;
+        const record = await loadAtlasNeighborhood(targetId, topology);
+        assert.ok(record, targetId);
+        const delivered = record.nodes.find(node => node.id === context.id)!;
+        assert.ok(delivered, context.id);
+        assert.deepEqual(delivered.metadata?.fedramp_scope, context.metadata.fedramp_scope, context.id);
+        assert.equal(delivered.metadata?.source_locator, context.metadata.source_locator, context.id);
+        assert.deepEqual(delivered.source_refs, context.source_refs, context.id);
+        const raw = byShard.get(atlasNeighborhoodShardId(targetId))!.records[targetId];
+        assert.equal(raw.nodes.find((node: any[]) => node[0] === context.id)[11].id, context.id);
+        if (expectedCount === 79 || ['CTL-IA-05', 'CTL-SA-09-05', 'CTL-AC-02', 'CTL-AC-02-01', 'CTL-MA-04'].includes(context.metadata.item_id)) {
+          const runtime = createFederalGraphRuntime({ nodes: record.nodes, edges: record.edges, evidence: state.evidence, findings: [], sources: registry.sources, catalogs,
+            librarySearch: buildLibrarySearch({ nodes: record.nodes, edges: record.edges, sources: registry.sources }) });
+          const root = render(React.createElement(ObjectDetailPage, { bundle: { runtime, catalogSummaries: catalogs } as any,
+            state: normalizeViewState('library-detail', { node: targetId }) as any, onNavigate: navigate, onOpenGlossary: navigate, onOpenNode: navigate }));
+          const folded = root.querySelector('[data-record-section="fedramp-context"]');
+          assert.ok(folded, context.id);
+          assert.ok(folded.querySelector('a[href="#/sources?source=fedramp-2026-rules"]'), context.id);
+          assert.ok(folded.textContent.includes(context.metadata.item_id));
+          if (!context.metadata.description) assert.ok(folded.querySelectorAll('h3').some(heading => /^Class /.test(heading.textContent)), context.id);
+          for (const [classId, fields] of Object.entries(context.metadata.fedramp_scope.classes) as Array<[string, any]>) {
+            const section = folded.querySelectorAll('section').find(section => section.querySelector('h3')?.textContent === `Class ${classId.toUpperCase()}`);
+            if (fields.force !== undefined) assert.ok(section?.textContent.includes(fields.force), context.id);
+          }
+          const guidance = context.metadata.fedramp_scope.common.guidance?.[0];
+          if (typeof guidance === 'string' && guidance.length > 30) {
+            const compact = (value: string) => value.replace(/\s+/g, ' ').trim();
+            assert.equal(compact(folded.textContent).split(compact(guidance)).length - 1, 1, `${context.id} guidance is not duplicated`);
+          }
+          assert.ok(!folded.textContent.includes('[object Object]'));
+        }
+      }
+      damaged = true;
+      clearRuntimeArtifactCache();
+      await assert.rejects(loadAtlasNeighborhood(controlContextTargetId(contexts[0].metadata.item_id)!, topology), /does not match its record/);
+    }
+  } finally { globalThis.fetch = originalFetch; clearRuntimeArtifactCache(); }
 });

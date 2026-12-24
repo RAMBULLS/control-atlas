@@ -334,7 +334,7 @@ test('generated templates use plain-language prompts without raw schema slugs', 
 test('react shell footer uses the approved open-source guidance disclaimer', () => {
   const footer = readFileSync('src/ui/components/SiteFooter.tsx', 'utf8');
   const identity = readFileSync('src/shared/product-identity.ts', 'utf8');
-  const siteCopy = readFileSync('src/shared/site-copy.mjs', 'utf8');
+  const siteCopy = readFileSync('src/shared/product-copy.mjs', 'utf8');
   assert.match(footer, /PRODUCT_FOOTER_NOTICE/);
   assert.match(identity, /SITE_COPY\.product\.footer/);
   assert.match(siteCopy, /Free and open source\. Not a government system\./);

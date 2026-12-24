@@ -232,7 +232,8 @@ export function serializeHashLocation(state: ViewState): string {
     const [catalog, item] = state.node.includes(":")
       ? state.node.split(":", 2)
       : ["item", state.node];
-    return `/record/${encodeURIComponent(catalog)}/${encodeURIComponent(item || state.node)}`;
+    const section = state.recordSection ? `?section=${encodeURIComponent(state.recordSection)}` : "";
+    return `/record/${encodeURIComponent(catalog)}/${encodeURIComponent(item || state.node)}${section}`;
   }
 
   if (state.view === "atlas-map" && state.node) {

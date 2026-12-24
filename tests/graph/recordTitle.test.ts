@@ -5,6 +5,11 @@ import { readGeneratedCollection } from "../../scripts/lib/generated-graph-artif
 
 import { buildRecordConnectionGroups, familyQualifiedRecordId, formatRecordTitle, GENERATED_STABLE_ID_TYPES, humanReadableEvidenceLocator, officialRecordName, recordIdentityPresentationFor, recordIdentityFor, recordDisplayTitle, recordPublisherName, routeDocumentTitle, usesScaffoldStableId } from "../../src/ui/lib/recordTitle";
 
+const readTitleNodes = () => readGeneratedCollection(".", "nodes", { project: (node: any) => ({
+  id: node.id, node_type: node.node_type, metadata: { catalog_id: node.metadata?.catalog_id, item_id: node.metadata?.item_id,
+    publisher_item_id: node.metadata?.publisher_item_id, title: node.metadata?.title, family: node.metadata?.family },
+}) }).nodes;
+
 test("source detail document titles use the specific source name", () => {
   assert.equal(
     routeDocumentTitle(
@@ -139,7 +144,7 @@ test("FedRAMP control context leads with the control and keeps the publisher tit
 
 test("no scaffold-keyed record in the corpus loses words from its heading", () => {
   const lost: string[] = [];
-  for (const node of readGeneratedCollection(".", "nodes").nodes as any[]) {
+  for (const node of readTitleNodes() as any[]) {
     const metadata = node.metadata || {};
     const itemId = String(metadata.item_id || "").trim();
     const title = String(metadata.title || "").trim();
@@ -273,7 +278,7 @@ test("publisher-native identifiers keep their identity-led presentation", () => 
 });
 
 test("the generated-ID type contract covers the complete current corpus", () => {
-  const nodes = readGeneratedCollection(".", "nodes").nodes;
+  const nodes = readTitleNodes();
   const generated = nodes.filter((node: any) =>
     /-[0-9A-F]{10}$/.test(node.metadata?.item_id || ""),
   );
@@ -490,7 +495,7 @@ test("publisher-native container identifiers lead without replacing stable route
 
 
 test("native AC-2 names distinguish actual control and assessment publication without changing visible identity",()=>{
-  const nodes=readGeneratedCollection(".","nodes").nodes;
+  const nodes=readTitleNodes();
   const names=[];
   for(const [id,kind,publication] of [
     ['nist-800-53:AC-2','Control','NIST SP 800-53 Rev. 5'],

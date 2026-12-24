@@ -1,3 +1,5 @@
+import { runtimeRecordTypeDispositions } from "./src/shared/record-acceptance.mjs";
+import { curatedAuthorityTraceEvidence } from "./src/ui/lib/atlasTreeModel";
 import { renderSignalCover } from './src/shared/signal-cover.mjs';
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
@@ -147,6 +149,12 @@ export default defineConfig(({ command }) => ({
   base: './',
   root: resolve(rootDir, 'src'),
   define: {
+    "globalThis.__CONTROL_ATLAS_RECORD_DECISIONS_COMPILED__": "true",
+    "globalThis.__CONTROL_ATLAS_RECORD_DECISIONS__": JSON.stringify(runtimeRecordTypeDispositions()),
+    __CONTROL_ATLAS_AUTHORITY_TRACE_COMPILED__: 'true',
+    __CONTROL_ATLAS_AUTHORITY_TRACE__: JSON.stringify(curatedAuthorityTraceEvidence(
+      JSON.parse(readFileSync(resolve(rootDir, 'data/curated/authority-spine.json'), 'utf8')),
+    )),
     __CONTROL_ATLAS_BUILD_ROUTE_CHOICES_COMPILED__: 'true',
     __CONTROL_ATLAS_BUILD_ROUTE_CHOICES__: JSON.stringify(buildRouteChoices(
       JSON.parse(readFileSync(resolve(rootDir, 'data/template-registry.json'), 'utf8')),

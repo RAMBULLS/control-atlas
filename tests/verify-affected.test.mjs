@@ -333,3 +333,15 @@ test('public projection owners select the cheap contracts missed by the first co
       assert.ok(command.includes(`tests/${file}.test.mjs`), `${path}: ${file}`);
   }
 });
+
+
+test('existing journey, geography and record-loader owners select their direct graph regressions', () => {
+  for (const [source, regression] of [
+    ['data/commons-resource-dataset.json', 'tests/graph/atlasJourneys.test.ts'],
+    ['data/curated/atlas-territory-geography.json', 'tests/graph/atlasTerritoryGeography.test.ts'],
+    ['src/ui/lib/runtimeLoader.ts', 'tests/graph/runtimeLoader.test.ts'],
+  ]) {
+    const plan = createVerificationPlan([source], classifyChangedPaths([source]));
+    assert.ok(plan.steps.some(step => step.id === 'changed-graph-tests' && step.command.includes(regression)), source);
+  }
+});

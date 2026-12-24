@@ -1,4 +1,4 @@
-import { LIBRARY_COLLECTIONS } from "../../shared/library-entrance.mjs";
+import { LIBRARY_COLLECTIONS } from "../../shared/library-collections.mjs";
 import { resourceCategoryId } from "../../shared/resource-categories.mjs";
 import type { AppView } from "./viewState";
 import {
@@ -176,6 +176,7 @@ function translateLegacyAtlas(path: string, params: URLSearchParams): string {
 const SEARCH_PARAMS = new Set(["collection", "q", "filter", "publisher", "kind", "connectedOnly", "sort", "view", "area", "tag", "group", "publicationGroup"]);
 const CATALOG_PARAMS = new Set(["q", "family", "edition", "benchmarkQ", "browseAll", "type", "area", "publisher", "lifecycle", "page", "fromGuide"]);
 const DETAIL_PARAMS = new Set<string>();
+const RECORD_PARAMS = new Set(["section"]);
 const START_PARAMS = new Set(["goal", "context"]);
 const COMPARE_PARAMS = new Set(["q", "referencePresence", "baselineGroup",
   "source", "target", "items", "relationshipType", "intent", "mappingSource", "compareRun", "page",
@@ -239,6 +240,10 @@ function permittedParams(params: URLSearchParams, permitted: Set<string>): { par
       ["browseAll", "showAll", "connectedOnly", "includeCandidates", "compareRun"].includes(key) &&
       value !== "true"
     ) {
+      discarded = true;
+      continue;
+    }
+    if (key === "section" && !/^COLLABORATOR-[A-Z0-9-]+$/.test(value)) {
       discarded = true;
       continue;
     }
@@ -446,7 +451,7 @@ function canonicalizeReadableHashLocation(input: string): CanonicalRoute {
   if (/^\/library\/publication\/[^/]+$/.test(path)) permitted = CATALOG_PARAMS;
   if (/^\/library\/resource\/[^/]+$/.test(path)) permitted = DETAIL_PARAMS;
   if (/^\/resources\/[^/]+$/.test(path)) permitted = RESOURCE_PARAMS;
-  if (path.startsWith("/record/")) permitted = DETAIL_PARAMS;
+  if (path.startsWith("/record/")) permitted = RECORD_PARAMS;
   if (path === "/start") permitted = START_PARAMS;
   if (path === "/compare" || /^\/compare\/[^/]+$/.test(path)) permitted = COMPARE_PARAMS;
   if (path === "/guides") permitted = LEARN_PARAMS;

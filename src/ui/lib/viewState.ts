@@ -145,6 +145,7 @@ export type ViewState =
   | {
       view: "library-detail";
       node: string;
+      recordSection?: string;
       relationshipView?: string;
       relationshipType?: string;
       provenance?: string;
@@ -368,6 +369,7 @@ export function parseViewState(search: string): ViewState {
     return {
       view,
       node: params.get("node") || "",
+      ...(/^COLLABORATOR-[A-Z0-9-]+$/.test(params.get("section") || "") ? { recordSection: params.get("section")! } : {}),
       relationshipView: params.get("relationshipView") || "",
       relationshipType: params.get("relationshipType") || "",
       provenance: params.get("provenance") || "",
@@ -578,6 +580,8 @@ export function normalizeViewState(
       view,
       node:
         (state as Extract<ViewState, { view: "library-detail" }>).node || "",
+      ...(/^COLLABORATOR-[A-Z0-9-]+$/.test((state as Extract<ViewState, { view: "library-detail" }>).recordSection || "")
+        ? { recordSection: (state as Extract<ViewState, { view: "library-detail" }>).recordSection } : {}),
       relationshipView:
         (state as Extract<ViewState, { view: "library-detail" }>)
           .relationshipView || "",
@@ -828,6 +832,7 @@ export function serializeViewState(state: ViewState): string {
   } else if (state.view === "library-detail") {
     params.set("view", state.view);
     setIfValue(params, "node", state.node);
+    setIfValue(params, "section", state.recordSection || "");
     if (state.relationshipView === "map") {
       params.set("relationshipView", "map");
     } else if (

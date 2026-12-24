@@ -240,6 +240,9 @@ export type AtlasNeighborhoodNode = {
   label?: string;
   parent_id?: string;
   source_id?: string;
+  publication_source_id?: string;
+  artifact_ids?: string[];
+  source_refs?: string[];
   ancestor_path?: Array<{
     id: string;
     label: string;
@@ -270,6 +273,8 @@ export type AtlasNeighborhoodNode = {
       provenance: "referenced" | "inferred";
       source_ref?: { locator?: string; source_id?: string };
     }>;
+    fedramp_scope?: { common: Record<string, unknown>; classes: Record<string, Record<string, unknown>> };
+    source_locator?: string;
     check_text?: string;
     fix_text?: string;
     discussion?: string;
@@ -330,7 +335,7 @@ export type AtlasNeighborhoodRecord = {
 
 type AtlasNeighborhoodShardRecord = {
   center_node?: Record<string, unknown>;
-  nodes: Array<[string, string, string, string, string, string, string, string, string, number, number]>;
+  nodes: Array<[string, string, string, string, string, string, string, string, string, number, number, { id: string; source_id?: string; metadata: Pick<NonNullable<AtlasNeighborhoodNode["metadata"]>, "catalog_id" | "item_id" | "fedramp_scope" | "source_locator" | "source_text_presentation">; source_refs?: AtlasNeighborhoodNode["source_refs"]; publication_source_id?: string; artifact_ids?: string[] }?]>;
   edges: Array<[
     string,
     string,
@@ -781,9 +786,16 @@ export async function loadAtlasNeighborhood(
         description,
         structuralChildCount,
         structuralDescendantRecordCount,
-      ]) => [
-        id,
-        {
+        foldedContext,
+      ]) => {
+        const isFoldedContext = nodeType === "control_context" && catalogId === "fedramp-2026";
+        if ((foldedContext && !isFoldedContext) || (isFoldedContext && (
+          !foldedContext || foldedContext.id !== id || foldedContext.source_id !== sourceId ||
+          foldedContext.metadata.catalog_id !== catalogId || foldedContext.metadata.item_id !== itemId ||
+          !foldedContext.metadata.fedramp_scope || !foldedContext.metadata.source_locator
+        ))) throw new Error("Folded FedRAMP context does not match its record.");
+        return [id, {
+          ...foldedContext,
           id,
           node_type: nodeType,
           source_id: sourceId,
@@ -796,9 +808,10 @@ export async function loadAtlasNeighborhood(
             family,
             structural_child_count: structuralChildCount,
             structural_descendant_record_count: structuralDescendantRecordCount,
+            ...foldedContext?.metadata,
           },
-        } satisfies AtlasNeighborhoodNode,
-      ],
+        } satisfies AtlasNeighborhoodNode] as [string, AtlasNeighborhoodNode];
+      },
     ),
   );
   const centerNode =

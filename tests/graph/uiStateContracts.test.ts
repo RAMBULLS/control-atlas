@@ -1,3 +1,8 @@
+import * as recordPrimitives from "../../src/ui/lib/recordPrimitives";
+import * as pagePrimitives from "../../src/ui/lib/pagePrimitives";
+import { RecordJumpButton } from "../../src/ui/components/RecordDetailSupport";
+import { PRODUCT_DEFINITION, PRODUCT_HERO } from "../../src/shared/product-identity";
+import { SITE_COPY as productCopy } from "../../src/shared/product-copy.mjs";
 import { connectSignalCover } from '../../src/shared/signal-cover-controller';
 import { renderSignalCover } from '../../src/shared/signal-cover.mjs';
 import assert from "node:assert/strict";
@@ -547,4 +552,19 @@ test("Home SSR retains the curated search, Atlas and Resources beneath its hidde
   assert.ok(root.querySelector('.home-curated [aria-label="Atlas preview"]'));
   assert.equal(root.querySelector('.home-resource-feature a')!.getAttribute('href'),'#/resources');
   assert.equal(root.querySelector('.home-section-heading a')!.getAttribute('href'),'#/pulse');
+});
+
+
+test("small record primitives preserve every existing shared helper export", () => {
+  for (const name of ['Badge', 'copyText', 'formatRelationshipLabel', 'scrollElementBelowHeader'] as const) {
+    assert.equal(recordPrimitives[name], pagePrimitives[name], name);
+  }
+});
+
+test("record section actions and shared identity retain their existing reader contract", () => {
+  const root = parse(renderToStaticMarkup(React.createElement(RecordJumpButton, { targetId: "record-sources", children: "Sources" })));
+  assert.equal(root.querySelector("button")?.getAttribute("type"), "button");
+  assert.equal(root.textContent, "Sources");
+  assert.equal(PRODUCT_DEFINITION, productCopy.product.definition);
+  assert.equal(PRODUCT_HERO, productCopy.home.definition);
 });

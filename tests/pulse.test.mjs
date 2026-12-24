@@ -5,7 +5,15 @@ import { pulseBriefing, buildPulseBenchmarkScopes } from "../scripts/lib/pulse.m
 test('every admitted DISA package has exact native reading scopes, including bundled XCCDF editions', () => {
   const read = path => JSON.parse(readFileSync(path, 'utf8'));
   const manifest = read('data/disa-artifact-manifest.json');
-  const documents = { stig: read('data/stig-rules.json'), srg: read('data/srg-requirements.json') };
+  const benchmarkInventory = path => ({ records: read(path).records.map(record => ({
+    metadata: {
+      benchmark_id: record.metadata?.benchmark_id,
+      benchmark_title: record.metadata?.benchmark_title,
+      current_snapshot_presence: record.metadata?.current_snapshot_presence,
+    },
+    source: { version: record.source?.version, locator: record.source?.locator },
+  })) });
+  const documents = { stig: benchmarkInventory('data/stig-rules.json'), srg: benchmarkInventory('data/srg-requirements.json') };
   const scopes = buildPulseBenchmarkScopes(documents, manifest, read('data/curated/disa/stig-srg-to-cci-citations/standalone-packages.json'));
   const feed = pulseBriefing([], manifest, scopes);
   const expected = new Set(Object.entries(documents).flatMap(([kind, doc]) => doc.records

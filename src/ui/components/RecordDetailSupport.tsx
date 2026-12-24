@@ -1,6 +1,6 @@
 import { IconChevronRight } from "@tabler/icons-react";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
-import { scrollElementBelowHeader } from "../lib/pagePrimitives";
+import { scrollElementBelowHeader } from "../lib/recordPrimitives";
 
 type RelatedRecordTrail = {
   recordId: string;

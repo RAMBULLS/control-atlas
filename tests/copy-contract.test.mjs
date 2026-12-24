@@ -58,6 +58,7 @@ const PUBLIC_COPY_FILES = [
   "src/ui/lib/buildRouteState.ts",
   "src/ui/lib/catalogProfiles.ts",
   "src/ui/lib/pagePrimitives.tsx",
+  "src/ui/lib/recordPrimitives.tsx",
   "src/ui/lib/recordTitle.ts",
   "src/shared/product-identity.ts",
   "data/curated/authority-spine.json",

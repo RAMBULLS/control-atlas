@@ -400,6 +400,21 @@ test("desktop Templates show the first file before scrolling and keep category a
   }
 });
 
+async function expectTaskHeadingBelowHeader(page) {
+  await waitForAppReady(page);
+  await page.evaluate(() => new Promise(resolve => globalThis.requestAnimationFrame(
+    () => globalThis.requestAnimationFrame(() => resolve(null)),
+  )));
+  const heading = page.getByRole("heading", { name: "Build an authorization package", level: 1, exact: true });
+  await expect(heading).toBeFocused();
+  await expect(heading).toBeInViewport({ ratio: 1 });
+  await expect.poll(async () => {
+    const title = await heading.boundingBox();
+    const header = await page.locator(".site-header:visible").first().boundingBox();
+    return title && header ? title.y - (header.y + header.height) : -1;
+  }).toBeGreaterThanOrEqual(0);
+}
+
 test("the authorization task starts with its first step and restores the task after opening its file", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto("/#/build");
@@ -409,6 +424,7 @@ test("the authorization task starts with its first step and restores the task af
   await page.getByRole("link", { name: /^Build an authorization package\b/ }).press("Enter");
 
   await expect(page.getByRole("heading", { name: "Build an authorization package", level: 1, exact: true })).toBeInViewport({ ratio: 1 });
+  await expectTaskHeadingBelowHeader(page);
   await expect(page.getByRole("heading", { name: "Tasks", exact: true })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Browse tasks", exact: true })).toHaveCount(0);
   const firstStep = page.getByRole("listitem").filter({
@@ -439,12 +455,36 @@ test("the authorization task starts with its first step and restores the task af
   await page.goBack();
   await expect(page).toHaveURL(taskUrl);
   await expect(starter).toBeInViewport({ ratio: 1 });
+  await expect(starter).toBeFocused();
 
   await expect(page.getByRole("article", { name: "Handoff checks", exact: true })).toContainText("governing source and version");
   const supportingFiles = page.getByRole("region", { name: "Working files", exact: true });
   await expect(supportingFiles.getByRole("heading", { name: "Other working files", exact: true })).toBeVisible();
   await expect(supportingFiles.getByRole("link", { name: /^Hardware Baseline\b/ })).toBeVisible();
   await expect(supportingFiles.getByRole("link", { name: /^Security Plan Starter\b/ })).toHaveCount(0);
+});
+
+test("task pointer navigation keeps its title below the header and restores the working-file link", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/#/build");
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  await page.getByRole("link", { name: "By task", exact: true }).click();
+  const task = page.getByRole("link", { name: /^Build an authorization package\b/ });
+  await task.focus();
+  const listUrl = page.url();
+  await task.press("Space");
+  await expect(page).toHaveURL(listUrl);
+  await task.click();
+  await expectTaskHeadingBelowHeader(page);
+  const starter = page.getByRole("link", { name: "Security Plan Starter", exact: true });
+  const taskUrl = page.url();
+  await starter.click();
+  await expect(page).toHaveURL(/#\/build\/documents\/security_plan_starter/);
+  await page.goBack();
+  await expect(page).toHaveURL(taskUrl);
+  await expect(starter).toBeFocused();
+  await expect(starter).toBeInViewport({ ratio: 1 });
 });
 
 test("a task without step-linked files still opens its declared working file", async ({ page }) => {

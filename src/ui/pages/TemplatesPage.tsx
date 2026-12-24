@@ -527,7 +527,6 @@ export function TemplatesPage(props: {
   const { bundle, state, onNavigate } = props;
   const generationRef = useRef<HTMLElement | null>(null);
   const documentSelectionMountedRef = useRef(false);
-  const workflowDetailRef = useRef<HTMLElement | null>(null);
   const categoryFilter = state.category;
   const queryFilter = state.query;
   const [generating, setGenerating] = useState(false);
@@ -958,12 +957,6 @@ export function TemplatesPage(props: {
                   actionLabel="Open task"
                   selected={state.task === workflow.workflow_id}
                   onNavigate={onNavigate}
-                  onBeforeNavigate={() => {
-                    window.setTimeout(
-                      () => workflowDetailRef.current?.focus({ preventScroll: true }),
-                      0,
-                    );
-                  }}
                   patch={{ buildSection: "tasks", task: workflow.workflow_id, templateType: "" }}
                   view="templates"
                 />
@@ -984,7 +977,6 @@ export function TemplatesPage(props: {
             <section
               aria-labelledby="workflow-steps-heading"
               className="nexus-section workflow-detail"
-              ref={workflowDetailRef}
               tabIndex={-1}
             >
               <h2 className="visually-hidden" id="workflow-steps-heading">Task steps</h2>

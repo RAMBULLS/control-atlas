@@ -668,7 +668,9 @@ export function App() {
       ...(patch as Record<string, unknown>),
     } as Partial<ViewState>);
     const nextLocation = serializeHashLocation(nextState);
-    const changesWorkspace = routeTransitionScope(current) !== routeTransitionScope(nextState);
+    const opensTask = nextState.view === "templates" && Boolean(nextState.task) && !nextState.templateType
+      && (current.view !== "templates" || current.task !== nextState.task || Boolean(current.templateType));
+    const changesWorkspace = routeTransitionScope(current) !== routeTransitionScope(nextState) || opensTask;
     const preserveWorkspaceFilters = !changesWorkspace && current.view === nextView &&
       (nextView === "search" || nextView === "commons") &&
       Boolean(document.activeElement?.closest(".workspace-filter-sheet"));

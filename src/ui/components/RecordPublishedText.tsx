@@ -417,7 +417,7 @@ function PublishedReference({ reference }: { reference: any }) {
   </li>;
 }
 
-function PublisherWithdrawal({ value }: { value: { status: string; subject?: string; published_notice?: string; published_relationship?: string; publication_url?: string; references: Array<{ relationship: string; href: string; label?: string; locations?: string[]; target_id?: string; target_catalog?: string; cited_id?: string; cited_catalog?: string; citation_url?: string }> } }) {
+function PublisherWithdrawal({ value }: { value: { status: string; subject?: string; published_notice?: string; published_relationship?: string; publication_url?: string; references: Array<{ relationship: string; href: string; label?: string; locations?: string[]; target_id?: string; target_catalog?: string; clause_id?: string; cited_id?: string; cited_catalog?: string; citation_url?: string }> } }) {
 
   const context = useContext(PublisherControlReferenceContext);
   return <>
@@ -431,7 +431,7 @@ function PublisherWithdrawal({ value }: { value: { status: string; subject?: str
       const item = reference.target_id || reference.cited_id;
       const node = catalog && item ? `${catalog}:${item}` : '';
       const bound = node && context.targets[String(reference.href).toLowerCase()] === node;
-      const available = node && (bound || Boolean(context.hasRecord?.(node)));
+      const available = node && (bound || (!reference.clause_id && Boolean(context.hasRecord?.(node))));
       const sourceLabel = reference.label === 'SP_800_171_3_0_0'
         && reference.locations?.includes('https://csrc.nist.gov/pubs/sp/800/171/r3/final')
         ? 'NIST SP 800-171 Rev. 3' : reference.label;

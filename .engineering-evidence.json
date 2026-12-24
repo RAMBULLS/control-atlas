@@ -617,7 +617,7 @@
 },
 {
 "path": ".github/external-methods.json",
-"content_sha256": "4695a7018690d36f36a075979c5fa809fe7ab80597e2b603cb1c7dcc72a928e6",
+"content_sha256": "b6a85b8c6ab9796f800fb94d98a023075b95dacdb433b49ba1faf8340fe80a0a",
 "cases": [
 "tests/test_sprint_entrypoints.py::test_integration_methods_bind_the_actual_artifact_and_native_route_checks"
 ]
@@ -1517,17 +1517,6 @@
 ]
 },
 {
-"path": "src/ui/components/RecordPublishedText.tsx",
-"content_sha256": "cf9599ef95b3aba76ce38593675be7bae254343fc79f30c6e56329568fb6d095",
-"cases": [
-"tests/graph/destinationRendering.test.ts::all 200 NIST requirements retain final clauses, stated assessment methods and separate adversary context",
-"tests/graph/destinationRendering.test.ts::all 126 NARA categories retain every authority and marking through the reader projection",
-"tests/graph/destinationRendering.test.ts::v33 native readers retain class force, annual flags, guidance, parameters and historical routes",
-"tests/graph/destinationRendering.test.ts::all 182 SP 800-53 withdrawn readers retain 200 exact native destinations, including moved controls, family and clause context",
-"tests/graph/destinationRendering.test.ts::CUI definitions and handling use only seven exact retained Part 2002 paragraphs with working section links"
-]
-},
-{
 "path": "src/ui/components/SearchOverlay.tsx",
 "content_sha256": "200d0275258e54b055a975caed9cb1a399ba95e1dbf68d920c01a0635215ed6a",
 "cases": [
@@ -1628,6 +1617,17 @@
 "content_sha256": "1d42cb417c25f4c7ed879ee1f52f0e521e99debcda562be9969c0713e71afe0a",
 "cases": [
 "tests/test_sprint_entrypoints.py::test_static_library_fallback_distinguishes_native_cisa_from_an_unadmitted_reference"
+]
+},
+{
+"path": "src/ui/components/RecordPublishedText.tsx",
+"content_sha256": "935d58aa3e065a86dac39e27bd121796b19f5fc37be5c9dd203e028ada6d9669",
+"cases": [
+"tests/graph/destinationRendering.test.ts::all 200 NIST requirements retain final clauses, stated assessment methods and separate adversary context",
+"tests/graph/destinationRendering.test.ts::all 126 NARA categories retain every authority and marking through the reader projection",
+"tests/graph/destinationRendering.test.ts::v33 native readers retain class force, annual flags, guidance, parameters and historical routes",
+"tests/graph/destinationRendering.test.ts::all 182 SP 800-53 withdrawn readers retain 200 exact native destinations, including moved controls, family and clause context",
+"tests/graph/destinationRendering.test.ts::CUI definitions and handling use only seven exact retained Part 2002 paragraphs with working section links"
 ]
 }
 ],
@@ -4867,28 +4867,6 @@
 }
 },
 {
-"path": "src/ui/components/RecordPublishedText.tsx",
-"content_sha256": "cf9599ef95b3aba76ce38593675be7bae254343fc79f30c6e56329568fb6d095",
-"comparison": {
-"direct_read": {
-"status": "ok",
-"summary": "Read the owning source, publisher evidence and existing projection/reader contracts."
-},
-"direct_call": {
-"status": "ok",
-"summary": "Scoped source/model/component tests passed. Earlier monitored generation is retained; refreshed exact candidate remains pending."
-},
-"ui": {
-"status": "not_run",
-"summary": "Exact candidate browser proof pending."
-}
-},
-"choice": {
-"method": "direct_read",
-"reason": "Reuse existing source transactions and projections; preserve receipt scope and held inputs."
-}
-},
-{
 "path": "src/ui/components/SearchOverlay.tsx",
 "content_sha256": "200d0275258e54b055a975caed9cb1a399ba95e1dbf68d920c01a0635215ed6a",
 "comparison": {
@@ -5177,6 +5155,28 @@
 {
 "path": "vite.config.ts",
 "content_sha256": "1d42cb417c25f4c7ed879ee1f52f0e521e99debcda562be9969c0713e71afe0a",
+"comparison": {
+"direct_read": {
+"status": "ok",
+"summary": "Read the owning source, publisher evidence and existing projection/reader contracts."
+},
+"direct_call": {
+"status": "ok",
+"summary": "Scoped source/model/component tests passed. Earlier monitored generation is retained; refreshed exact candidate remains pending."
+},
+"ui": {
+"status": "not_run",
+"summary": "Exact candidate browser proof pending."
+}
+},
+"choice": {
+"method": "direct_read",
+"reason": "Reuse existing source transactions and projections; preserve receipt scope and held inputs."
+}
+},
+{
+"path": "src/ui/components/RecordPublishedText.tsx",
+"content_sha256": "935d58aa3e065a86dac39e27bd121796b19f5fc37be5c9dd203e028ada6d9669",
 "comparison": {
 "direct_read": {
 "status": "ok",

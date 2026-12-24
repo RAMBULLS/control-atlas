@@ -1491,6 +1491,14 @@ test("all 182 SP 800-53 withdrawn readers retain 200 exact native destinations, 
   }
   assert.equal(count, 182);
   assert.equal(links, 200);
+  const missingClause = structuredClone(native.nodes.find((node: any) => node.id === 'nist-800-53:AC-2.10'));
+  missingClause.metadata.publisher_control_references = {};
+  const rejected = render(React.createElement(RecordPublishedText, { sections: recordPresentationContract('nist-800-53', 'control_enhancement').sections,
+    metadata: missingClause.metadata, onNavigate: navigate, hasRecord: () => true }));
+  assert.equal(rejected.querySelectorAll('a[href="#/record/nist-800-53/AC-2"]').length, 0, 'A loaded parent control never proves its missing cited clause');
+  assert.ok(rejected.textContent.includes('not available here'), 'Unbound clause keeps its unavailable disposition');
+  assert.ok(rejected.querySelector(`a[href="${missingClause.metadata.publisher_withdrawal.publication_url}"]`), 'Official publication remains the fallback');
+
   const unknown = structuredClone(document);
   unknown.publisher_inventory.source_sha256 = 'sha256:' + '0'.repeat(64);
   assert.throws(() => project(unknown), /Unreviewed NIST withdrawal input/);

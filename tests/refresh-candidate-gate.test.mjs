@@ -1,3 +1,4 @@
+import { readNativeInventory } from '../scripts/build-catalog-source-inventory.mjs';
 import { runSourceTransaction } from '../scripts/lib/source-transaction.mjs';
 import { semanticContentSha } from '../scripts/lib/publisher-inventory.mjs';
 import { hydrateArtifacts, hydrationResolutions } from '../scripts/hydrate-artifacts.mjs';
@@ -253,4 +254,84 @@ test('real source transactions retain damaged same-count meaning, preserve a hea
   gate.finalize([healthy, recovered]);
   assert.equal(gate.verifyPublished(), true);
   assert.equal(JSON.parse(readFileSync(join(root, 'data/source-baselines.json'))).catalogs['fedramp-2026'].accepted_at, '2026-09-09');
+});
+
+
+function realGovernedCatalogFixture(t) {
+  const { root, committed } = fixture(t);
+  const evidence = {
+    'cmmc-2': 'data/curated/cmmc-selected-requirements.json',
+    'cisa-cpg': 'data/curated/cisa-cpg-goals.json',
+    'fips-200': 'data/curated/fips-200-requirements.json',
+    'fips-199': 'data/curated/fips-199-impact.json',
+    'dod-rai': 'data/curated/dod-rai-guidance.json',
+    'fedramp-rev5': 'data/curated/fedramp-legacy-tailoring.json',
+    'nist-800-37': 'data/curated/rmf-tasks.json',
+    'dod-zt': 'data/curated/dod-zt/activities.json',
+    'cui-policy': 'data/nara-cui-registry-manifest.json',
+  };
+  const baseline = JSON.parse(committed.get('data/source-baselines.json'));
+  const copy = path => {
+    const bytes = readFileSync(path);
+    mkdirSync(resolve(root, path, '..'), { recursive: true });
+    writeFileSync(join(root, path), bytes);
+    committed.set(path, bytes);
+    return bytes;
+  };
+  copy('data/source-registry.json');
+  for (const [id, evidencePath] of Object.entries(evidence)) {
+    const observed = observeCatalog(copy(catalogPath(id)));
+    baseline.catalogs[id] = { anchor: observed, accepted: observed, accepted_at: '2026-09-09', history: [] };
+    copy(evidencePath);
+  }
+  committed.set('data/source-baselines.json', Buffer.from(JSON.stringify(baseline)));
+  writeFileSync(join(root, 'data/source-baselines.json'), committed.get('data/source-baselines.json'));
+  const native = new Map();
+  const gate = createCandidateGate(root, { readCommitted: path => committed.get(path),
+    readNativeInventory: (_root, id) => {
+      if (!native.has(id)) native.set(id, readNativeInventory(process.cwd(), id));
+      return native.get(id);
+    }, commitTimestamp: () => '2026-09-09T00:00:00Z' });
+  const transact = async (id, bytes) => {
+    const path = catalogPath(id), sourceId = `fetch-framework-catalogs:${id}`;
+    const unit = { sourceId, taskId: 'fetch-framework-catalogs', paths: [path] };
+    const result = await runSourceTransaction({ root, sourceId, paths: unit.paths,
+      operation: () => writeFileSync(join(root, path), bytes), validate: () => gate.validateCandidate(unit) });
+    const reported = { ...unit, ...result };
+    gate.recordResult(reported);
+    return reported;
+  };
+  return { root, committed, gate, transact, ids: Object.keys(evidence) };
+}
+
+test('all nine governed publication inputs pass the real native transaction including four historical baselines', async t => {
+  const { gate, transact, committed, ids } = realGovernedCatalogFixture(t);
+  const results = [];
+  for (const id of ids) {
+    const result = await transact(id, committed.get(catalogPath(id)));
+    assert.equal(result.status, 'accepted', `${id}: ${result.error}`);
+    results.push(result);
+  }
+  gate.finalize(results);
+  assert.equal(gate.verifyPublished(), true);
+});
+
+test('same-count legacy baseline, CMMC level and RMF parent damage is retained then recovered by real transactions', async t => {
+  const { root, transact, committed } = realGovernedCatalogFixture(t);
+  const cases = [
+    ['fedramp-rev5', document => { document.records[0].metadata.controls[0] = 'NOT-A-PUBLISHER-CONTROL'; }, /Changed legacy FedRAMP membership/],
+    ['cmmc-2', document => { document.records.find(record => record.id === 'AC.L3-3.1.2e').metadata.program_level = 'LEVEL-1'; }, /Incorrect CMMC requirement level/],
+    ['cmmc-2', document => { document.records.find(record => record.id === 'LEVEL-2').metadata.requires_800_171_rev = 'rev3'; }, /Incorrect CMMC LEVEL-2 dependency/],
+    ['cmmc-2', document => { document.records.find(record => record.id === 'LEVEL-3').metadata.requires_800_171_rev = 'rev3'; }, /Incorrect CMMC LEVEL-3 dependency/],
+    ['nist-800-37', document => { document.records.find(record => record.id === 'A-2').metadata.rmf_step_id = 'RMF-PREPARE'; }, /Incorrect RMF task parent/],
+  ];
+  for (const [id, mutate, expected] of cases) {
+    const path = catalogPath(id), accepted = committed.get(path), damaged = JSON.parse(accepted);
+    mutate(damaged);
+    const held = await transact(id, JSON.stringify(damaged));
+    assert.equal(held.status, 'quarantined');
+    assert.match(held.error, expected);
+    assert.deepEqual(readFileSync(join(root, path)), accepted);
+    assert.equal((await transact(id, accepted)).status, 'accepted');
+  }
 });

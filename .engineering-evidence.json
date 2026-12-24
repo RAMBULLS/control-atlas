@@ -638,7 +638,7 @@
   },
   {
    "path": ".github/external-methods.json",
-   "content_sha256": "6d2c1f31767f0d5d4be84986972564fd999b13acfe1794dbb5be360e63947086",
+   "content_sha256": "a34df2899056849707d80e3558e1e2c4181a8f938b7dd66bfdaa636a2f4a45b2",
    "cases": [
     "tests/test_sprint_entrypoints.py::test_integration_methods_bind_the_actual_artifact_and_native_route_checks"
    ]
@@ -1187,24 +1187,10 @@
    ]
   },
   {
-   "path": "scripts/lib/publisher-inventory.mjs",
-   "content_sha256": "9c96e76777ebced3573ad5715b843e8e9a0f8f1b8b25c3c767e3e61f3ba8f2c5",
-   "cases": [
-    "tests/publisher-inventory.test.mjs::same-count public projections retain complete FIPS, assigned CMMC and NARA authority meaning"
-   ]
-  },
-  {
    "path": "scripts/lib/pulse.mjs",
    "content_sha256": "fed59de656ce76e6d6eb6947cc254e187d3007246f0dd41e4a088d672dd04f8c",
    "cases": [
     "tests/pulse.test.mjs::every admitted DISA package has exact native reading scopes, including bundled XCCDF editions"
-   ]
-  },
-  {
-   "path": "scripts/lib/refresh-candidate-gate.mjs",
-   "content_sha256": "ffa37fdd3816508850f671f1ea5d398ee91988aa049b61c039bff5f40dd1e852",
-   "cases": [
-    "tests/refresh-candidate-gate.test.mjs::real source transactions retain damaged same-count meaning, preserve a healthy source and accept a corrected retry"
    ]
   },
   {
@@ -1562,6 +1548,24 @@
    "content_sha256": "cb72318d47ecb2f104e0f49ce9fdad07c0488120660f6042eadd76cda32c5c5c",
    "cases": [
     "tests/test_sprint_entrypoints.py::test_static_library_fallback_distinguishes_native_cisa_from_an_unadmitted_reference"
+   ]
+  },
+  {
+   "path": "scripts/lib/publisher-inventory.mjs",
+   "content_sha256": "fee12cedc153fded3dea2d30a1bed9cc9f62d2c31ffa8ce8f14ccd5773ec671b",
+   "cases": [
+    "tests/publisher-inventory.test.mjs::same-count public projections retain complete FIPS, assigned CMMC and NARA authority meaning",
+    "tests/refresh-candidate-gate.test.mjs::all nine governed publication inputs pass the real native transaction including four historical baselines",
+    "tests/refresh-candidate-gate.test.mjs::same-count legacy baseline, CMMC level and RMF parent damage is retained then recovered by real transactions"
+   ]
+  },
+  {
+   "path": "scripts/lib/refresh-candidate-gate.mjs",
+   "content_sha256": "a7bd9797ea7894371325ee3fb3c7751eb2ef32d5ecb1f8321c38f8fa88e9a34e",
+   "cases": [
+    "tests/refresh-candidate-gate.test.mjs::real source transactions retain damaged same-count meaning, preserve a healthy source and accept a corrected retry",
+    "tests/refresh-candidate-gate.test.mjs::all nine governed publication inputs pass the real native transaction including four historical baselines",
+    "tests/refresh-candidate-gate.test.mjs::same-count legacy baseline, CMMC level and RMF parent damage is retained then recovered by real transactions"
    ]
   }
  ],
@@ -3767,52 +3771,8 @@
    }
   },
   {
-   "path": "scripts/lib/publisher-inventory.mjs",
-   "content_sha256": "9c96e76777ebced3573ad5715b843e8e9a0f8f1b8b25c3c767e3e61f3ba8f2c5",
-   "comparison": {
-    "direct_read": {
-     "status": "ok",
-     "summary": "Read the owning source, publisher evidence and existing projection/reader contracts."
-    },
-    "direct_call": {
-     "status": "ok",
-     "summary": "Monitored native generation and scoped source/model/component tests passed. Exact rendered candidate remains pending."
-    },
-    "ui": {
-     "status": "not_run",
-     "summary": "Exact candidate browser proof pending."
-    }
-   },
-   "choice": {
-    "method": "direct_read",
-    "reason": "Reuse existing source transactions and projections; preserve receipt scope and held inputs."
-   }
-  },
-  {
    "path": "scripts/lib/pulse.mjs",
    "content_sha256": "fed59de656ce76e6d6eb6947cc254e187d3007246f0dd41e4a088d672dd04f8c",
-   "comparison": {
-    "direct_read": {
-     "status": "ok",
-     "summary": "Read the owning source, publisher evidence and existing projection/reader contracts."
-    },
-    "direct_call": {
-     "status": "ok",
-     "summary": "Monitored native generation and scoped source/model/component tests passed. Exact rendered candidate remains pending."
-    },
-    "ui": {
-     "status": "not_run",
-     "summary": "Exact candidate browser proof pending."
-    }
-   },
-   "choice": {
-    "method": "direct_read",
-    "reason": "Reuse existing source transactions and projections; preserve receipt scope and held inputs."
-   }
-  },
-  {
-   "path": "scripts/lib/refresh-candidate-gate.mjs",
-   "content_sha256": "ffa37fdd3816508850f671f1ea5d398ee91988aa049b61c039bff5f40dd1e852",
    "comparison": {
     "direct_read": {
      "status": "ok",
@@ -4913,6 +4873,50 @@
   {
    "path": "vite.config.ts",
    "content_sha256": "cb72318d47ecb2f104e0f49ce9fdad07c0488120660f6042eadd76cda32c5c5c",
+   "comparison": {
+    "direct_read": {
+     "status": "ok",
+     "summary": "Read the owning source, publisher evidence and existing projection/reader contracts."
+    },
+    "direct_call": {
+     "status": "ok",
+     "summary": "Monitored native generation and scoped source/model/component tests passed. Exact rendered candidate remains pending."
+    },
+    "ui": {
+     "status": "not_run",
+     "summary": "Exact candidate browser proof pending."
+    }
+   },
+   "choice": {
+    "method": "direct_read",
+    "reason": "Reuse existing source transactions and projections; preserve receipt scope and held inputs."
+   }
+  },
+  {
+   "path": "scripts/lib/publisher-inventory.mjs",
+   "content_sha256": "fee12cedc153fded3dea2d30a1bed9cc9f62d2c31ffa8ce8f14ccd5773ec671b",
+   "comparison": {
+    "direct_read": {
+     "status": "ok",
+     "summary": "Read the owning source, publisher evidence and existing projection/reader contracts."
+    },
+    "direct_call": {
+     "status": "ok",
+     "summary": "Monitored native generation and scoped source/model/component tests passed. Exact rendered candidate remains pending."
+    },
+    "ui": {
+     "status": "not_run",
+     "summary": "Exact candidate browser proof pending."
+    }
+   },
+   "choice": {
+    "method": "direct_read",
+    "reason": "Reuse existing source transactions and projections; preserve receipt scope and held inputs."
+   }
+  },
+  {
+   "path": "scripts/lib/refresh-candidate-gate.mjs",
+   "content_sha256": "a7bd9797ea7894371325ee3fb3c7751eb2ef32d5ecb1f8321c38f8fa88e9a34e",
    "comparison": {
     "direct_read": {
      "status": "ok",

@@ -87,7 +87,8 @@ export function createCandidateGate(root, options = {}) {
   const measure = (id) => observeCatalog(readFileSync(join(root, catalogPath(id))));
   const validateRecords = options.validateRecords || ((id) => {
     const document = JSON.parse(readFileSync(join(root, catalogPath(id)), 'utf8'));
-    const current = (document.records || []).filter((record) => record.status !== 'historical');
+    const current = id === 'fedramp-rev5' ? (document.records || [])
+      : (document.records || []).filter((record) => record.status !== 'historical');
     const recorded = document.publisher_inventory?.semantic_content_sha256;
     if (['nist-800-171', 'nist-800-172', 'nist-ai-rmf', 'nist-ssdf', 'fedramp-2026'].includes(id) && !recorded) {
       throw new Error(`Missing source semantic validation: ${id}`);

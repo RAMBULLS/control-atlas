@@ -82,8 +82,10 @@ export function assertCuratedCatalogSemantics(id, records, evidence) {
       }
     } else if (id === 'nist-800-37') {
       if (records.length !== evidence.tasks.length + 7) throw new Error('Incomplete RMF steps and tasks');
+      const stepIds = { P: 'PREPARE', C: 'CATEGORIZE', S: 'SELECT', I: 'IMPLEMENT', A: 'ASSESS', R: 'AUTHORIZE', M: 'MONITOR' };
       for (const task of evidence.tasks) {
         const record = byId.get(task.id);
+        if (record?.metadata?.rmf_step_id !== `RMF-${stepIds[task.id[0]]}`) throw new Error(`Incorrect RMF task parent: ${task.id}`);
         const sections = new Map((record?.metadata?.document_sections || []).map((entry) => [entry.id, entry.structured_content]));
         if (!record || record.type !== 'rmf_task' || record.title !== task.heading || record.description !== task.task
           || !isDeepStrictEqual(sections.get('outcomes')?.[0]?.items, task.outcomes)
@@ -93,16 +95,20 @@ export function assertCuratedCatalogSemantics(id, records, evidence) {
         }
       }
     } else if (id === 'cmmc-2') {
-    const expected = [...evidence.level_1.requirements, ...evidence.level_3.requirements];
+    const expected = [...evidence.level_1.requirements.map(record => ({ ...record, expectedLevel: 'LEVEL-1' })),
+      ...evidence.level_3.requirements.map(record => ({ ...record, expectedLevel: 'LEVEL-3' }))];
     if (records.length !== expected.length + 3) throw new Error('Incomplete CMMC public requirements');
     for (const requirement of expected) {
       const record = byId.get(requirement.id);
       if (!record || record.description !== requirement.description) throw new Error(`Lost CMMC selected requirement: ${requirement.id}`);
+      if (record.metadata?.program_level !== requirement.expectedLevel) throw new Error(`Incorrect CMMC requirement level: ${requirement.id}`);
       if (requirement.selected_requirement && (record.metadata?.selected_requirement !== requirement.selected_requirement
         || !isDeepStrictEqual(record.metadata?.dod_parameters, requirement.dod_parameters))) throw new Error(`Changed CMMC assigned parameters: ${requirement.id}`);
     }
-    const level3 = byId.get('LEVEL-3');
-    if (level3?.metadata?.requires_800_171_rev !== 'rev2' || level3.metadata.requires_800_172) throw new Error('Incorrect CMMC Level 3 dependency');
+    for (const levelId of ['LEVEL-2', 'LEVEL-3']) {
+      const level = byId.get(levelId);
+      if (level?.metadata?.requires_800_171_rev !== 'rev2' || level.metadata.requires_800_172) throw new Error(`Incorrect CMMC ${levelId} dependency`);
+    }
   } else if (id === 'cui-policy') {
     const categories = records.filter((record) => record.type === 'cui-category');
     if (categories.length !== evidence.results.length) throw new Error('Incomplete NARA categories');

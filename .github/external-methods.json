@@ -3218,38 +3218,6 @@
    }
   },
   {
-   "path": "scripts/lib/publisher-inventory.mjs",
-   "owner": "Rivet",
-   "diffSha256": "9f3284fe5ebd2553eed57d2e4c065ee869c5ea3734abddb03b68fa2c51dffefc",
-   "directRead": {
-    "result": "selected",
-    "evidence": [
-     {
-      "path": "tests/publisher-inventory.test.mjs",
-      "sha256": "e39926873e90417ed2d7334dd2faab6a11ca0e7acb44daf72601818211fb3120"
-     }
-    ]
-   },
-   "directCall": {
-    "result": "unavailable",
-    "evidence": [
-     {
-      "path": "tests/publisher-inventory.test.mjs",
-      "sha256": "e39926873e90417ed2d7334dd2faab6a11ca0e7acb44daf72601818211fb3120"
-     }
-    ]
-   },
-   "scriptedUi": {
-    "result": "unavailable",
-    "evidence": [
-     {
-      "path": "tests/publisher-inventory.test.mjs",
-      "sha256": "e39926873e90417ed2d7334dd2faab6a11ca0e7acb44daf72601818211fb3120"
-     }
-    ]
-   }
-  },
-  {
    "path": "scripts/lib/pulse.mjs",
    "owner": "Rivet",
    "diffSha256": "35d1d0a3144d262eee9c33fa392b539c12709d2f4df37b54e07a4f8df7b0889b",
@@ -3277,38 +3245,6 @@
      {
       "path": "tests/pulse.test.mjs",
       "sha256": "d039c0c60e55be8ea291b6e019fbb26c4996c30513b08f67d50fa27f43687505"
-     }
-    ]
-   }
-  },
-  {
-   "path": "scripts/lib/refresh-candidate-gate.mjs",
-   "owner": "Rivet",
-   "diffSha256": "e79dfa066f9421965456462597caff198649ae17aad702476191f5e69ce148b5",
-   "directRead": {
-    "result": "selected",
-    "evidence": [
-     {
-      "path": "tests/refresh-candidate-gate.test.mjs",
-      "sha256": "bce648cb42679fe2b7421726f6cf67fef66af00cc9ff3e8ca1b6ac967245572d"
-     }
-    ]
-   },
-   "directCall": {
-    "result": "unavailable",
-    "evidence": [
-     {
-      "path": "tests/refresh-candidate-gate.test.mjs",
-      "sha256": "bce648cb42679fe2b7421726f6cf67fef66af00cc9ff3e8ca1b6ac967245572d"
-     }
-    ]
-   },
-   "scriptedUi": {
-    "result": "unavailable",
-    "evidence": [
-     {
-      "path": "tests/refresh-candidate-gate.test.mjs",
-      "sha256": "bce648cb42679fe2b7421726f6cf67fef66af00cc9ff3e8ca1b6ac967245572d"
      }
     ]
    }
@@ -4933,6 +4869,82 @@
      {
       "path": "tests/test_sprint_entrypoints.py",
       "sha256": "bd93997e35f878232b78ececaa837b821990c675342bc80b8f700b93e05766cb"
+     }
+    ]
+   }
+  },
+  {
+   "path": "scripts/lib/publisher-inventory.mjs",
+   "owner": "Rivet",
+   "diffSha256": "010efd406bd89f4daa7e9ac0bc92904e417e7a9db09f9d3e465f90add783ff3b",
+   "directRead": {
+    "result": "selected",
+    "evidence": [
+     {
+      "path": "tests/publisher-inventory.test.mjs",
+      "sha256": "e39926873e90417ed2d7334dd2faab6a11ca0e7acb44daf72601818211fb3120"
+     },
+     {
+      "path": "tests/refresh-candidate-gate.test.mjs",
+      "sha256": "20cf5a5c17c09f4811f60f1d988ccbafb943468f4257065c5695803bc46d41fa"
+     }
+    ]
+   },
+   "directCall": {
+    "result": "unavailable",
+    "evidence": [
+     {
+      "path": "tests/publisher-inventory.test.mjs",
+      "sha256": "e39926873e90417ed2d7334dd2faab6a11ca0e7acb44daf72601818211fb3120"
+     },
+     {
+      "path": "tests/refresh-candidate-gate.test.mjs",
+      "sha256": "20cf5a5c17c09f4811f60f1d988ccbafb943468f4257065c5695803bc46d41fa"
+     }
+    ]
+   },
+   "scriptedUi": {
+    "result": "unavailable",
+    "evidence": [
+     {
+      "path": "tests/publisher-inventory.test.mjs",
+      "sha256": "e39926873e90417ed2d7334dd2faab6a11ca0e7acb44daf72601818211fb3120"
+     },
+     {
+      "path": "tests/refresh-candidate-gate.test.mjs",
+      "sha256": "20cf5a5c17c09f4811f60f1d988ccbafb943468f4257065c5695803bc46d41fa"
+     }
+    ]
+   }
+  },
+  {
+   "path": "scripts/lib/refresh-candidate-gate.mjs",
+   "owner": "Rivet",
+   "diffSha256": "ab26835c6dd4842946bf97db20fe42b0e8f8dfc7c840f72d727f8c1ad8c31a2e",
+   "directRead": {
+    "result": "selected",
+    "evidence": [
+     {
+      "path": "tests/refresh-candidate-gate.test.mjs",
+      "sha256": "20cf5a5c17c09f4811f60f1d988ccbafb943468f4257065c5695803bc46d41fa"
+     }
+    ]
+   },
+   "directCall": {
+    "result": "unavailable",
+    "evidence": [
+     {
+      "path": "tests/refresh-candidate-gate.test.mjs",
+      "sha256": "20cf5a5c17c09f4811f60f1d988ccbafb943468f4257065c5695803bc46d41fa"
+     }
+    ]
+   },
+   "scriptedUi": {
+    "result": "unavailable",
+    "evidence": [
+     {
+      "path": "tests/refresh-candidate-gate.test.mjs",
+      "sha256": "20cf5a5c17c09f4811f60f1d988ccbafb943468f4257065c5695803bc46d41fa"
      }
     ]
    }

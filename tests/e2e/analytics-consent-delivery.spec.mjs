@@ -1,3 +1,4 @@
+import { compactInlineScript } from "../../tools/record-delivery.mjs";
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -20,8 +21,9 @@ async function serve(context, page, baseURL, tamper = false) {
   expect(csp).toHaveLength(1);
   const scripts = [...html.matchAll(/<script[^>]*data-inline-consent[^>]*>([\s\S]*?)<\/script>/g)];
   expect(scripts).toHaveLength(1);
-  expect(scripts[0][1]).toBe(source);
-  expect(csp[0]).toContain("'sha256-" + createHash("sha256").update(source).digest("base64") + "'");
+  const deliveredSource = compactInlineScript(source);
+  expect(scripts[0][1]).toBe(deliveredSource);
+  expect(csp[0]).toContain("'sha256-" + createHash("sha256").update(deliveredSource).digest("base64") + "'");
   expect(html).not.toMatch(/<script[^>]*src=["'][^"']*analytics-consent/);
   const stylesheet = await page.request.get(new URL("analytics-consent.css", local).href);
   expect(stylesheet.ok()).toBe(true);
@@ -35,7 +37,7 @@ async function serve(context, page, baseURL, tamper = false) {
   const standalone = await page.request.get(new URL("analytics-consent.js", local).href);
   expect(standalone.ok()).toBe(true);
   expect(await standalone.text()).toBe(source);
-  const controller = tamper ? scripts[0][0].replace(source, source + "\n// unadmitted byte") : scripts[0][0];
+  const controller = tamper ? scripts[0][0].replace(deliveredSource, deliveredSource + "\n// unadmitted byte") : scripts[0][0];
   // Only the already-built consent element, CSP and stylesheet are isolated;
   // the actual emitted controller is never regenerated or re-hashed here.
   const fixture = `<!doctype html><html><head>${csp[0]}${styles[0][0]}${controller}</head><body><h1>Consent delivery</h1></body></html>`;

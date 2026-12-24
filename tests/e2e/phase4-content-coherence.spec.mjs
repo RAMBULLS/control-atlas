@@ -278,13 +278,13 @@ test("worksheet setup keeps its required fields reachable and rebuilds after a c
   }
   await expect(baseline).toHaveAccessibleDescription("Choose a published baseline or All controls.");
   await expect(download).toBeDisabled();
-  await catalog.selectOption({ label: "FedRAMP Rev. 5" });
+  await catalog.selectOption("fedramp-rev5");
   await baseline.selectOption("ALL");
   await expect(preview).toBeVisible();
   await expect(download).toBeEnabled();
   const scope = page.getByRole("complementary", { name: "Current document" });
   await expect(scope).toContainText("All controls");
-  await expect(scope).toContainText("Current release");
+  await expect(scope).toContainText(/Legacy|Historical/i);
   await expect(scope).toContainText("Maintained community implementation");
   await catalog.selectOption("nist-800-53");
   await expect(baseline).toHaveValue("");

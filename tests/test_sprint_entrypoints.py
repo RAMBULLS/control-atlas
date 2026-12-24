@@ -200,6 +200,17 @@ class SprintEntrypoints(unittest.TestCase):
         self.assertEqual(checks.count("checkedAt: sourceCheckedAt("), 4)
         self.assertNotRegex(checks, r"checkedAt: (?:source|publication|artifact)\.retrieved_at")
 
+    def test_source_truth_checks_keep_all_original_rows_in_bounded_shard_traversal(self):
+        checks = source("scripts/verify-source-truth.mjs")
+        self.assertIn("function* readShards(kind)", checks)
+        self.assertIn("yield* JSON.parse", checks)
+        for kind in ["nodes", "edges", "evidence"]:
+            self.assertIn(f"readShards('{kind}')", checks)
+            self.assertIn(f"verifiedRows.{kind}", checks)
+        for validation in ["validateAssertion(", "validateClaimEvidence(", "validateEntity("]:
+            self.assertIn(validation, checks)
+        self.assertNotIn("readShards('nodes').map", checks)
+
     def test_resource_membership_does_not_promote_registry_claims(self):
         index = source("scripts/build-commons-index.mjs")
         self.assertIn("mergeResourceMembership(dataset.resources, toolRegistry)", index)

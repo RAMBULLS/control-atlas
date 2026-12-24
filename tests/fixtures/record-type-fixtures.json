@@ -15,7 +15,7 @@
     { "record_type": "family", "catalog_id": "nist-800-53", "record_id": "FAMILY-AC", "page_role": "container" },
     { "record_type": "function", "catalog_id": "csf-2", "record_id": "FUNCTION-PR", "page_role": "container" },
     { "record_type": "group", "catalog_id": "nist-ssdf", "record_id": "GROUP-PREPARE-THE-ORGANIZATION", "page_role": "container" },
-    { "record_type": "impact_category", "catalog_id": "fips-199", "record_id": "FIPS-199-HIGH", "page_role": "container" },
+    { "record_type": "impact_category", "catalog_id": "fips-199", "record_id": "FIPS-199-HIGH", "page_role": "atomic_record" },
     { "record_type": "iot_capability_domain", "catalog_id": "nist-iot-cybersecurity", "record_id": "DOMAIN-NON-TECHNICAL-MANUFACTURER-CAPABILITIES-1925D28A4B", "page_role": "container" },
     { "record_type": "iot_capability", "catalog_id": "nist-iot-cybersecurity", "record_id": "CAPABILITY-NON-TECHNICAL-MANUFACTURER-CAPABILITIES-A-DOCUMENTATIO-25CA234639", "page_role": "container" },
     { "record_type": "iot_subcapability", "catalog_id": "nist-iot-cybersecurity", "record_id": "SUBCAPABILITY-NON-TECHNICAL-MANUFACTURER-CAPABILITIES-A-DOCUMENTATIO-4780F7DC89", "page_role": "container" },

@@ -27,10 +27,10 @@ test("FedRAMP 2026 requires both terms and ranks the current source first", () =
     artifacts: officialArtifactRegistry.artifacts,
   });
 
-  assert.equal(
-    results.artifacts[0].id,
-    "fedramp-2026-consolidated-rules-json",
-  );
+  const datedRules = results.artifacts.find((artifact) => artifact.id === "fedramp-2026-consolidated-rules-json");
+  assert.ok(datedRules, "the dated original remains discoverable");
+  assert.equal(datedRules.classification, "official_reference");
+  assert.notEqual(results.artifacts[0].id, datedRules.id);
   assert.equal(results.artifacts[0].classification, "official_current");
   assert.ok(
     results.artifacts.every((artifact) =>

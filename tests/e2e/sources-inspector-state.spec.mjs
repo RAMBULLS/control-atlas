@@ -388,8 +388,8 @@ test("Resources to Sources waits for metadata instead of painting missing fields
     release();
   }
   await waitForAppReady(page);
-  await expect(page.locator(".source-register-row")).toHaveCount(51);
   const { identities } = await readServedArtifact(page, "publication-identity-index.json");
+  await expect(page.locator(".source-register-row")).toHaveCount(identities.length);
   const { sources } = await readServedArtifact(page, "sources.json");
   const retired = sources.find((source) => source.id === "fedramp-rev5"
     && identities.some((identity) => identity.id === source.id));
@@ -445,7 +445,8 @@ test("Sources loading failures retain an honest empty register and recover throu
   failSources = false;
   await retry.click();
   await waitForAppReady(page);
-  await expect(page.locator(".source-register-row")).toHaveCount(51);
+  const { identities } = await readServedArtifact(page, "publication-identity-index.json");
+  await expect(page.locator(".source-register-row")).toHaveCount(identities.length);
 });
 
 

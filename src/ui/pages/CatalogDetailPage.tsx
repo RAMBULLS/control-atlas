@@ -11,6 +11,7 @@ import { displayNameFor } from "../../app/display-names.mjs";
 import { practitionerGuides } from "../../app/learn-content.mjs";
 import {
   paginateCatalogRecords,
+  catalogRecordPreview,
   publicationSourceForCatalog,
 } from "../lib/catalogInventory";
 import { catalogDisplayNameFor, catalogProfileFor } from "../lib/catalogProfiles";
@@ -178,7 +179,8 @@ export function CatalogDetailPage(props: {
           record.metadata?.vuln_id,
           record.metadata?.title,
           record.metadata?.family,
-          record.description,
+          record.description || record.metadata?.description,
+          record.metadata?.procedure_text,
         ]
           .filter(Boolean)
           .some((value) => String(value).toLowerCase().includes(query))),
@@ -485,7 +487,7 @@ export function CatalogDetailPage(props: {
                         <strong>{primaryText}</strong>
                         {supportingText ? <span>{supportingText}</span> : null}
                       </AppLink></h3>
-                      {record.description ? <p>{record.description}</p> : null}
+                      {catalogRecordPreview(record) ? <p>{catalogRecordPreview(record)}</p> : null}
                       {!benchmark && record.metadata?.family ? (
                         <small>{record.metadata.family}</small>
                       ) : null}

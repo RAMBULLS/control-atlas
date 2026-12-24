@@ -55,6 +55,23 @@
       "fallback": { "kind": "monogram", "value": "NIST" }
     },
     {
+      "key": "nara",
+      "label": "NARA",
+      "accessible_name": "National Archives and Records Administration",
+      "term_ids": ["organization.nara"],
+      "mark_kind": "monogram",
+      "asset_path": null,
+      "asset_format": null,
+      "asset_source_url": null,
+      "publisher_source": "National Archives and Records Administration",
+      "verification_status": "fallback_only",
+      "usage_status": "not_applicable",
+      "usage_notes": "No official logo asset committed; monogram fallback in use.",
+      "retrieved_at": null,
+      "verified_at": null,
+      "fallback": { "kind": "monogram", "value": "NARA" }
+    },
+    {
       "key": "cisa",
       "label": "CISA",
       "accessible_name": "Cybersecurity and Infrastructure Security Agency",

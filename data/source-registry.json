@@ -513,12 +513,43 @@
       "version": "October 21, 2022",
       "retrieved_at": "2026-08-09",
       "retrieval_method": "manual_review",
-      "artifact_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/DoD-ZTStrategy.pdf",
-      "catalog_browse_url": "https://dodcio.defense.gov/Library/",
+      "artifact_url": "https://dowcio.war.gov/Portals/0/Documents/Library/DoD-ZTStrategy.pdf",
+      "catalog_browse_url": "https://dowcio.war.gov/Library/",
       "graph_eligible": true,
       "metadata": {
         "identity_kind": "publication",
-        "authority_node_id": "authority:DOD-ZT-STRATEGY"
+        "authority_node_id": "authority:DOD-ZT-STRATEGY",
+        "source_recovery": {
+          "source_id": "dod-zt-strategy",
+          "retain_last_good": true,
+          "mutate_items": false,
+          "mutate_connections": false,
+          "lifecycle": "active",
+          "status": "verified_relocation",
+          "accepted_url": "https://dowcio.war.gov/Portals/0/Documents/Library/DoD-ZTStrategy.pdf",
+          "next_action": "reuse_existing_ids_and_captured_content",
+          "byte_evidence": {
+            "sha256": "sha256:cba8e6093fbfa2a33f75f5fd286dd604b3d3ba4212350d1b528fe63462dea635",
+            "bytes": 6141341
+          },
+          "inventory_url": "https://dowcio.war.gov/Library/",
+          "prior_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/DoD-ZTStrategy.pdf",
+          "retrieved_at": "2026-10-19T00:09:59.535Z",
+          "discovery_method": "Explicit live official library anchor read through in-app browser DOM",
+          "acquisition_method": "Native browser downloadMedia on that exact observed official link; direct strict HTTP client returned403",
+          "official_access_observations": [
+            {
+              "url": "https://dowcio.war.gov/Portals/0/Documents/Library/DoD-ZTStrategy.pdf",
+              "status": null,
+              "outcome": "retrieved",
+              "http_status_reason": "Native browser download exposed complete bytes, not HTTP status",
+              "captured_at": "2026-12-23T16:17:30.628839Z",
+              "acquisition_method": "native_browser_download_from_observed_official_library_link",
+              "sha256": "sha256:cba8e6093fbfa2a33f75f5fd286dd604b3d3ba4212350d1b528fe63462dea635",
+              "byte_length": 6141341
+            }
+          ]
+        }
       },
       "entity_kind": "publication",
       "profile_id": "publication.publication",

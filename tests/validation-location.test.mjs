@@ -240,7 +240,8 @@ test('affected local plan is supported without authorizing other heavy lifecycle
     assert.throws(() => requireValidationLocation({ env: { npm_lifecycle_event: event } }), /GitHub-hosted/);
   const script = 'node --test tests/route-style-scope.test.mjs && node --test tests/route-style-scope.test.mjs';
   const result = boundedLocalCommands({ blocked: false, paths: [], steps: [], changeMap: {} }, { 'test:ci-contracts': script });
-  assert.equal(result.commands.length, 1, 'equivalent commands run once');
+  assert.equal(result.commands.length, 2, 'the existing check runs once alongside repository hygiene');
+  assert.equal(result.commands.filter(command => command.args[0] === 'tools/hygiene-check.mjs').length, 1);
   assert.equal(result.commands[0].workers, 1);
   assert.ok(result.commands[0].args.includes('--test-concurrency=1'));
   assert.throws(() => boundedLocalCommands({ blocked: true }, {}), /Unmapped/);
@@ -404,10 +405,46 @@ test('full graph contracts retain every original case within the same bounded lo
   };
   visit(source);
   assert.ok(names.length >= 36);
-  assert.equal(result.commands.length, names.length);
+  const contracts = result.commands.filter(command => command.id.startsWith('federal-graph-contract:'));
+  assert.equal(contracts.length, names.length);
   assert.ok(result.pending.every(step => step.id === 'ci-contracts:' && step.command.length === 1 && step.command[0] === ''));
   for (const name of names) {
-    assert.equal(result.commands.filter(command => new RegExp(command.args[command.args.indexOf('--test-name-pattern') + 1]).test(name)).length, 1, name);
+    assert.equal(contracts.filter(command => new RegExp(command.args[command.args.indexOf('--test-name-pattern') + 1]).test(name)).length, 1, name);
   }
-  assert.ok(result.commands.every(command => command.budgetSeconds === 15 && command.workers === 1 && command.args.at(-1) === file));
+  assert.ok(contracts.every(command => command.budgetSeconds === 15 && command.workers === 1 && command.args.at(-1) === file));
+});
+
+
+test('scoped diagnostics use the actual checked-JavaScript project for Playwright files', async () => {
+  const folder = join(process.cwd(), 'tests', 'e2e');
+  const file = join(folder, `semantic-scope-fixture-${process.pid}.mjs`);
+  try {
+    writeFileSync(file, '/** @param {string} value */\nfunction accept(value) { return value; }\nfor (const [query] of [["CA-7", false], ["A", true]]) accept(query);\nexport {};\n');
+    await assert.rejects(runLocalSemantic([file]), /TS2345/);
+    writeFileSync(file, '/** @param {string} value */\nfunction accept(value) { return value; }\nfor (const {query} of [{query:"CA-7", nextPage:false}, {query:"A", nextPage:true}]) accept(query);\nexport {};\n');
+    await runLocalSemantic([file]);
+  } finally {
+    assert.ok(file.startsWith(folder + '\\') || file.startsWith(folder + '/'), 'Cleanup stays inside the owned Playwright fixture directory');
+    rmSync(file, { force: true });
+  }
+});
+
+
+test('generated-source changes select the actual complete native source-truth validator once', () => {
+  const result = boundedLocalCommands({ blocked: false, paths: ['scripts/build-framework-data.mjs'], changeMap: {}, steps: [] }, {});
+  const selected = result.commands.filter(step => step.id === 'generated-source-truth');
+  assert.equal(selected.length, 1);
+  assert.deepEqual(selected[0].args, ['scripts/verify-source-truth.mjs']);
+  assert.equal(selected[0].workers, 1);
+  assert.equal(selected[0].budgetSeconds, 30);
+});
+
+
+test('the existing record presentation script executes every TSX and Node clause locally', () => {
+  const scripts = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).scripts;
+  const plan = { blocked: false, paths: [], changeMap: {}, steps: [{ id: 'record-acceptance-contracts', command: ['npm', 'run', 'test:record-presentation'], budgetSeconds: 30, expectedTests: 24 }] };
+  const projection = boundedLocalCommands(plan, scripts);
+  for (const file of ['tests/graph/recordPresentation.test.ts', 'tests/graph/taxonomyContext.test.ts', 'tests/graph/recordActionPolicy.test.ts', 'tests/record-acceptance.test.mjs', 'tests/record-control-context.test.mjs'])
+    assert.ok(projection.commands.some(step => step.args.includes(file)), file);
+  assert.ok(!projection.pending.some(step => step.id.startsWith('record-acceptance-contracts')));
 });

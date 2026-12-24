@@ -309,7 +309,8 @@ test("runtime Atlas spine carries full L0-L3 structure and L4 summaries", () => 
     assert.ok(entry.publication_type);
     assert.ok(entry.mandate_note);
   }
-  assert.equal(publicationsByArea.get("atlas:LIMB-COMPLIANCE"), 13);
+  assert.equal(publicationsByArea.get("atlas:LIMB-COMPLIANCE"), 14);
+  assert.ok(catalogEntries.some(entry => entry.id === "cisa-cpg:CATALOG"), "The admitted CISA goals remain an actual publication");
   assert.equal(publicationsByArea.get("atlas:LIMB-GOVERNANCE"), 3);
   assert.equal(publicationsByArea.get("atlas:LIMB-IMPLEMENTATION"), 4);
   assert.ok((publicationsByArea.get("atlas:LIMB-RISK") || 0) > 0);

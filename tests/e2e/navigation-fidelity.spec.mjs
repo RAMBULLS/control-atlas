@@ -655,7 +655,7 @@ test('cold enhanced withdrawal resolves native and cited-publication destination
 
 
 test('baseline filtered results preserve search, group, page, focus and position on record return without typing history', async ({ page }) => {
-  for (const [query, nextPage] of [['CA-7', false], ['A', true]]) {
+  for (const { query, nextPage } of [{ query: 'CA-7', nextPage: false }, { query: 'A', nextPage: true }]) {
     await gotoApp(page, '/#/compare/relationships?source=fedramp-rev5:HIGH&target=nist-800-53b:HIGH&intent=baselines&compareRun=true');
     await waitForAppReady(page);
     await dismissOnboarding(page);

@@ -796,7 +796,7 @@ export function TemplatesPage(props: {
     if (field.invalid || field.option === "selected_controls" || !field.value) return [];
     const choice = setupChoices[field.option].find((option) => option.value === field.value);
     if (!choice) return [];
-    return [field.option === "baseline" && field.value !== "ALL" ? `${choice.label} baseline` : choice.label];
+    return [field.value === "fedramp-rev5" ? `${choice.label} (Legacy)` : field.option === "baseline" && field.value !== "ALL" ? `${choice.label} baseline` : choice.label];
   }).join(" · ") || "Nothing selected yet";
   const neededDocumentInputs = generationSnapshot
     ? generationSnapshot.fields.filter((field) =>

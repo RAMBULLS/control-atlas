@@ -103,7 +103,10 @@ test("every public semantic role uses the governed universal record shell", asyn
     } else {
       await expect(page.locator('[data-record-section="official-text"]')).toBeVisible();
     }
-    await expect(page.getByRole("link", { name: OFFICIAL_SOURCE_ACTION })).toHaveCount(1);
+    if (route.endsWith("/DOC-OVERLAYS")) {
+      await expect(page.getByRole("link", { name: "Open archived copy (PDF)", exact: true })).toHaveAttribute("href", /^https:\/\/raw\.githubusercontent\.com\//);
+      await expect(page.getByRole("link", { name: OFFICIAL_SOURCE_ACTION })).toHaveCount(0);
+    } else await expect(page.getByRole("link", { name: OFFICIAL_SOURCE_ACTION })).toHaveCount(1);
   }
 });
 
@@ -115,7 +118,7 @@ for (const viewport of [
     await page.setViewportSize(viewport);
     await openRecord(page, "/#/record/csf-2/PR.AA-01");
     const official = page.locator('[data-record-section="official-text"]');
-    await expect(official.locator(":scope > section > h2")).toHaveText(["Outcome", "Implementation Examples", "Informative References"]);
+    await expect(official.locator(":scope > section > h2")).toHaveText(["Outcome", "Implementation Examples", "Informative References", "CSF transition", "Submitted references"]);
     const hierarchy = page.locator('[data-record-section="publisher-hierarchy"]');
     await expect(hierarchy).toContainText("PROTECT");
     await expect(hierarchy).toContainText("Identity Management, Authentication, and Access Control");

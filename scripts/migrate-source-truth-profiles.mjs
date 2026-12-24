@@ -477,6 +477,25 @@ export function migrateSourceRegistryDocument(registry, fedramp2026, mitreCatalo
     publication.artifact_url = artifact.artifact_url;
     publication.catalog_browse_url = artifact.artifact_url;
   }
+  // The authority citation is a separate identity for this same dated PDF.
+  // Follow only the already verified relocation, preserving its own receipt.
+  const strategyArtifacts = (registry.artifacts || []).filter(artifact =>
+    artifact.id === "artifact-dod-zt-strategy" && artifact.publication_source_id === "dod-zt-strategy" &&
+    artifact.lifecycle_status === "active" && verifiedDodRelocationUrl(artifact));
+  const strategyAuthorities = (registry.publications || []).filter(publication =>
+    publication.id === "authority-dod-zt-strategy" && publication.lifecycle_status === "active" &&
+    publication.metadata?.authority_node_id === "authority:DOD-ZT-STRATEGY");
+  if (strategyArtifacts.length === 1 && strategyAuthorities.length === 1) {
+    const artifact = strategyArtifacts[0], authority = strategyAuthorities[0];
+    const recovery = artifact.metadata.source_recovery;
+    if (authority.version === artifact.version &&
+        [recovery.prior_url, recovery.accepted_url].includes(authority.artifact_url)) {
+      authority.artifact_url = recovery.accepted_url;
+      if (authority.catalog_browse_url === new URL("/Library/", recovery.prior_url).href)
+        authority.catalog_browse_url = recovery.inventory_url;
+      authority.metadata = { ...authority.metadata, source_recovery: structuredClone(recovery) };
+    }
+  }
   // Final OLIR workbooks can retain "draft" in the publisher filename. Bind
   // these two publication identities to the admitted artifact, not its spelling.
   for (const id of ["nist-olir-csf2-to-sp800-171", "nist-olir-csf2-to-sp800-53"]) {

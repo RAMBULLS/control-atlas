@@ -159,7 +159,12 @@ test("Atlas is promoted to the header only when there is something to explore", 
   const policy = (patch) => recordActionPolicy({ catalogId: "disa-stig", pageRole: PAGE_ROLES.ATOMIC_RECORD, ...patch });
   assert.deepEqual(policy({}).atlas, { header: false, rail: true });
   assert.deepEqual(policy({ connectionCount: 3 }).atlas, { header: true, rail: false });
-  assert.deepEqual(policy({ structuralChildCount: 2 }).atlas, { header: true, rail: false });
+  assert.deepEqual(policy({ structuralChildCount: 2 }).atlas, { header: false, rail: true });
+  assert.deepEqual(policy({ connectionCount: 3, comparableEdgeCount: 1 }).atlas, { header: true, rail: false });
+  for (const patch of [{}, { structuralChildCount: 15 }, { connectionCount: 3 }, { comparableEdgeCount: 1, structuralChildCount: 2 }]) {
+    const atlas = policy(patch).atlas;
+    assert.notEqual(atlas.header, atlas.rail, "one action for the Atlas destination");
+  }
   assert.equal(policy({}).share, true);
   assert.equal(policy({}).report, true);
 });

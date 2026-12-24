@@ -7,6 +7,25 @@ import { parse80053Catalog } from '../tools/normalizers/oscal-normalize.mjs';
 
 test('NIST 53A objective identities, targets, methods and objects survive unchanged record counts', () => {
   const fixture = JSON.parse(readFileSync('tests/fixtures/oscal/800-53-sa24-subset.json', 'utf8'));
+  const resources = new Map(fixture.catalog['back-matter'].resources.map(resource => [resource.uuid, resource]));
+  const references = value => {
+    if (Array.isArray(value)) return value.flatMap(references);
+    if (!value || typeof value !== 'object') return [];
+    return Object.entries(value).flatMap(([key, item]) => key === 'href' && typeof item === 'string'
+      && /^#[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i.test(item) ? [item.slice(1)] : references(item));
+  };
+  const { 'back-matter': backMatter, ...selectedCatalog } = fixture.catalog;
+  const pending = references(selectedCatalog);
+  const reached = new Set();
+  while (pending.length) {
+    const id = pending.pop();
+    if (reached.has(id)) continue;
+    assert.ok(resources.has(id), `Retained publisher reference ${id} resolves`);
+    reached.add(id);
+    pending.push(...references(resources.get(id)));
+  }
+  assert.equal(backMatter.resources.length, 14);
+  assert.deepEqual([...resources.keys()].sort(), [...reached].sort(), 'The subset retains every required resource and no unrelated bibliography');
   const catalog = parse80053Catalog(fixture, 'nist-oscal');
   assert.doesNotThrow(() => check('oscal-800-53', fixture, catalog.records));
   assert.equal(catalog.records[0].metadata.assessment.objectives.length, 16);

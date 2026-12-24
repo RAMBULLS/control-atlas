@@ -11,7 +11,7 @@ import { recordBootstrapSources } from '../src/shared/record-source-bootstrap.mj
 import { decompressArtifactResponse } from '../src/shared/gzip-response.mjs';
 import { buildRouteChoices } from '../src/shared/build-route-choices.mjs';
 import { atlasNeighborhoodShardId, ATLAS_NEIGHBORHOOD_SHARD_COUNT } from '../src/app/atlas-neighborhood.mjs';
-import { externalizeOrbitalFonts, inlineArrivalDelivery, inlineAnalyticsConsent, inlineAnalyticsStyles, inlineOrbitalFontStyles, HOME_SHELL_MODULES, ORBITAL_FONT_HASHES, planInteractiveDelivery, recordChunkGroups, RECORD_UI_MODULES, verifyRecordDelivery } from '../tools/record-delivery.mjs';
+import { compactInlineScript, externalizeOrbitalFonts, inlineArrivalDelivery, inlineAnalyticsConsent, inlineAnalyticsStyles, inlineOrbitalFontStyles, HOME_SHELL_MODULES, ORBITAL_FONT_HASHES, planInteractiveDelivery, recordChunkGroups, RECORD_UI_MODULES, verifyRecordDelivery } from '../tools/record-delivery.mjs';
 
 const require = createRequire(import.meta.url);
 const css = readFileSync(require.resolve('orbital-archive-no-01/fonts.css'), 'utf8');
@@ -397,10 +397,10 @@ test('actual Vite HTML hook returns iterable tags and the bound pinned font and 
   assert.match(environment.result.html, /<style data-orbital-fonts>/);
   assert.equal(environment.result.html.match(/<style data-inline-consent-style>([\s\S]*?)<\/style>/)[1], readFileSync(new URL('../src/public/analytics-consent.css', import.meta.url), 'utf8'));
   assert.match(environment.result.html, /<script data-arrival-delivery>/);
-  assert.equal(environment.result.html.match(/<script[^>]*data-inline-consent>([\s\S]*?)<\/script>/)[1], consentSource);
+  assert.equal(environment.result.html.match(/<script[^>]*data-inline-consent>([\s\S]*?)<\/script>/)[1], compactInlineScript(consentSource));
   assert.doesNotMatch(environment.result.html, /<script[^>]*src=["'][^"']*analytics-consent/);
-  assert.ok(environment.result.html.includes("'sha256-" + createHash('sha256').update(consentSource).digest('base64') + "'"));
-  assert.match(environment.result.html, /document\.fonts\.load/);
+  assert.ok(environment.result.html.includes("'sha256-" + createHash('sha256').update(compactInlineScript(consentSource)).digest('base64') + "'"));
+  assert.match(environment.result.html, /\.fonts\.load/);
   environment.context = {};
   execute();
   assert.deepEqual([...environment.result], [], 'development retains its ordinary stylesheet');
@@ -735,13 +735,14 @@ test('consent inlining preserves actual source bytes, attributes, position and a
   const result = inlineAnalyticsConsent(html, source);
   const match = result.match(/(<script[^>]*data-inline-consent>)([\s\S]*?)<\/script>/);
   assert.ok(match);
-  assert.deepEqual(Buffer.from(match[2], 'utf8'), original);
+  assert.equal(match[2], compactInlineScript(source));
+  assert.ok(gzipSync(match[2]).length < gzipSync(original).length, 'the delivered script reduces first-response bytes');
   assert.ok(match[1].includes('data-hostname="atlas.rambulls.dev"'));
   assert.ok(match[1].includes(html.match(/data-token="[^"]+"/)[0]));
   assert.equal((result.match(/data-inline-consent/g) || []).length, 1);
   assert.doesNotMatch(result, /<script[^>]*src=["'][^"']*analytics-consent/);
   const policy = result.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
-  assert.ok(policy.includes("'sha256-" + createHash('sha256').update(original).digest('base64') + "'"));
+  assert.ok(policy.includes("'sha256-" + createHash('sha256').update(match[2]).digest('base64') + "'"));
   assert.doesNotMatch(policy.match(/script-src[^;]*/)[0], /unsafe-inline|unsafe-eval/);
   assert.ok(result.indexOf('http-equiv="Content-Security-Policy"') < result.indexOf('data-inline-consent'));
   assert.ok(result.indexOf('analytics-consent.css') < result.indexOf('data-inline-consent'));
@@ -771,7 +772,7 @@ test('consent delivery accepts the exact Vite public-base rewrite without accept
   const transformed = html.replace('src="/analytics-consent.js"', 'src="./analytics-consent.js"');
   const source = readFileSync(new URL('../src/public/analytics-consent.js', import.meta.url), 'utf8');
   const output = inlineAnalyticsConsent(transformed, source);
-  assert.equal(output.match(/<script[^>]*data-inline-consent>([\s\S]*?)<\/script>/)[1], source);
+  assert.equal(output.match(/<script[^>]*data-inline-consent>([\s\S]*?)<\/script>/)[1], compactInlineScript(source));
   assert.doesNotMatch(output, /<script[^>]*src=["'][^"']*analytics-consent/);
   for (const path of ['../analytics-consent.js', './analytics-consent.js?other', 'https://example.test/analytics-consent.js']) {
     assert.throws(() => inlineAnalyticsConsent(html.replace('src="/analytics-consent.js"', `src="${path}"`), source), /unchanged external/);
@@ -795,4 +796,21 @@ test('consent stylesheet inlining preserves exact bytes, cascade position, CSP a
   for (const invalid of [output, html.replace('href="/analytics-consent.css"', 'href="https://example.test/analytics-consent.css"')]) assert.throws(() => inlineAnalyticsStyles(invalid, css), /unchanged stylesheet/);
   assert.throws(() => inlineAnalyticsStyles(html.replace("style-src 'self' 'unsafe-inline'", "style-src 'self'"), css), /inline style policy/);
   assert.throws(() => inlineAnalyticsStyles(html.replace("style-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline'; style-src-elem 'self'"), css), /inline style policy/);
+});
+
+
+test('inline minification preserves observable script behavior and rejects invalid input', () => {
+  const source = `(() => {
+    const events = [];
+    const state = { get value() { events.push('read'); return 3; } };
+    window.openWorkspace = () => { events.push(state.value); return events.slice(); };
+    window.results = window.openWorkspace();
+  })();`;
+  const run = code => {
+    const window = {};
+    runInNewContext(code, { window });
+    return JSON.stringify([window.results, window.openWorkspace()]);
+  };
+  assert.equal(run(compactInlineScript(source)), run(source));
+  assert.throws(() => compactInlineScript('function {'), /minification failed/);
 });

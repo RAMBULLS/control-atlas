@@ -238,8 +238,8 @@ const COMPARABLE_ROLES = new Set([
  *  - compare: only when the record has a published cross-publication mapping
  *    to compare (the same predicate the Compare workbench uses).
  *  - template: only where the Templates page can actually preselect the catalog.
- *  - atlas.header: promoted to the header only when there is something to
- *    explore (structure or connections). The sidebar link is always there.
+ *  - atlas.header: promoted to the header for reader connections. A structural
+ *    inventory alone keeps one sidebar handoff and a direct Copy action.
  */
 export function recordActionPolicy({
   catalogId,
@@ -249,7 +249,7 @@ export function recordActionPolicy({
   structuralChildCount = 0,
   connectionCount = 0,
 }) {
-  const atlasInHeader = structuralChildCount > 0 || connectionCount > 0;
+  const atlasInHeader = connectionCount > 0 || (structuralChildCount > 0 && comparableEdgeCount > 0);
   return Object.freeze({
     atlas: Object.freeze({ header: atlasInHeader, rail: !atlasInHeader }),
     compare: Boolean(hasItemId) && COMPARABLE_ROLES.has(pageRole) && comparableEdgeCount > 0,

@@ -64,20 +64,21 @@ for (const catalogId of REPRESENTATIVE) {
     const hero = page.locator(`[data-publication-identity="${catalogId}"]`);
 
     // Identity: practitioner name, exact official title beside it, publisher.
-    await expect(hero.getByRole("heading", { level: 1 })).toHaveText(alias);
-    if (alias !== official) await expect(hero.locator(".catalog-official-title")).toHaveText(`Official title ${official}`);
+    const composite = catalogId === "nist-zt";
+    await expect(hero.getByRole("heading", { level: 1 })).toHaveText(composite ? "NIST zero trust architecture and implementations" : alias);
+    if (!composite && alias !== official) await expect(hero.locator(".catalog-official-title")).toHaveText(`Official title ${official}`);
     else await expect(hero.locator(".catalog-official-title")).toHaveCount(0);
 
 
     // Version, status, freshness and what Control Atlas holds are in view, not behind a disclosure.
     const facts = hero.locator(".catalog-trust-facts");
     await expect(facts).toBeVisible();
-    for (const label of ["Version", "Status", "Source freshness", "In Control Atlas"]) {
+    for (const label of composite ? ["Status", "In Control Atlas"] : ["Version", "Status", "Source freshness", "In Control Atlas"]) {
       await expect(facts.locator("dt", { hasText: new RegExp(`^${label}$`) })).toBeVisible();
     }
     expect(await facts.evaluate((node) => Boolean(node.closest("details:not([open])")))).toBe(false);
     // Freshness says which claim it is: a check, or only a retrieval.
-    await expect(facts.locator("[data-freshness]")).toHaveText(/^(Checked \w{3} \d{1,2}, \d{4}|Retrieved \w{3} \d{1,2}, \d{4} · no check recorded)$/);
+    if (!composite) await expect(facts.locator("[data-freshness]")).toHaveText(/^(Checked \w{3} \d{1,2}, \d{4}|Retrieved \w{3} \d{1,2}, \d{4} · no check recorded)$/);
     // Status is written out; colour is never the only signal.
     await expect(facts.locator("[data-lifecycle]")).toHaveText(/^(Active|Historical|Draft|Superseded|Not recorded)$/);
 
@@ -88,7 +89,13 @@ for (const catalogId of REPRESENTATIVE) {
     const background = page.locator(".research-pane");
     await expect(background).toHaveCount(0);
     await expect(page.locator(".catalog-records").getByRole("searchbox")).toBeVisible();
-    await expect(hero.getByRole("link", { name: /^(Open|Download) official publication.* for .+ \(opens in a new tab\)$/ })).toBeVisible();
+    if (composite) {
+      await expect(hero).toContainText("SP 800-207 architecture, SP 800-207A cloud-native access control, and SP 1800-35 implementation examples.");
+      for (const id of ["nist-sp-800-207", "nist-sp-800-207a", "nist-sp-1800-35"]) {
+        const constituent = sourceById.get(id);
+        await expect(hero.locator(".catalog-source-actions").getByRole("link", { name: new RegExp(`^${constituent.name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`) })).toHaveAttribute("href", constituent.artifact_url);
+      }
+    } else await expect(hero.getByRole("link", { name: /^(Open|Download) official publication.* for .+ \(opens in a new tab\)$/ })).toBeVisible();
 
     // Identity comes before the record inventory.
     const heroBox = await hero.boundingBox();
@@ -103,7 +110,7 @@ for (const catalogId of REPRESENTATIVE) {
     for (const part of await page.locator(".catalog-detail-hero, .catalog-about").all()) await expect(part).not.toContainText(LEAK);
 
     // Same identity and trust facts on the Sources register.
-    const facts1440 = await heroFacts(page);
+    const facts1440 = composite ? null : await heroFacts(page);
     const publisher = (await background.locator(".catalog-publisher").innerText()).replace(/^Published by\s+/i, "").trim();
     await open(page, `/#/sources?source=${sourceId}`);
     const inspector = page.locator(".sources-inspector-pane .source-inspector--inline");
@@ -111,9 +118,13 @@ for (const catalogId of REPRESENTATIVE) {
     if (alias !== official) await expect(inspector.locator("[data-official-title]")).toContainText(official);
     await expect(inspector.locator(".source-inspector-publisher")).toContainText(publisher);
     const summary = inspector.getByRole("region", { name: "Source status summary" });
-    await expect(summary.locator("[data-version-state]")).toContainText(facts1440.version);
-    await expect(summary.locator("[data-lifecycle]")).toHaveText(facts1440.status);
-    await expect(summary.locator("[data-freshness]")).toHaveText(facts1440.freshness);
+    if (facts1440) {
+      await expect(summary.locator("[data-version-state]")).toContainText(facts1440.version);
+      await expect(summary.locator("[data-lifecycle]")).toHaveText(facts1440.status);
+      await expect(summary.locator("[data-freshness]")).toHaveText(facts1440.freshness);
+    } else {
+      await expect(summary.locator("[data-version-state]")).toContainText(sourceById.get(sourceId).version);
+    }
     await expect(inspector).not.toContainText(LEAK);
     await expect(inspector.getByRole("link", { name: "Open the publication page" })).toHaveAttribute("href", new RegExp(`publication/${catalogId}`));
   });

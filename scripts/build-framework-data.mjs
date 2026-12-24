@@ -2433,6 +2433,39 @@ export function addCuiPolicyEdges(state, registry, nodeIds) {
  * structural parent is the catalog as a whole: the CSF Function that the
  * plurality of its controls' correlation edges point to.
  */
+export function attachPublishedContextEvidence(nodes, registry, olirManifest) {
+  const submissions = new Map((olirManifest.processed_items || []).filter(item => item.ingested).map(item => [item.id, item]));
+  for (const node of nodes) {
+    const append = (field, refs, transformation) => {
+      if (!refs.length) throw new Error(`${node.id}: ${field} lacks retained input evidence`);
+      node.claim_evidence = (node.claim_evidence || []).filter(claim => claim.field_path !== `/metadata/${field}`);
+      node.claim_evidence.push({ entity_id: node.id, field_path: `/metadata/${field}`, origin: 'publisher_derived',
+        evidence_refs: [...new Set(refs)], transformation, review_status: 'reviewed' });
+    };
+    const transition = node.metadata?.csf_transition;
+    if (transition) {
+      const source = transition.source;
+      const artifact = registry.byId.get(source.artifact_id);
+      if (!artifact || artifact.sha256 !== source.sha256 || artifact.byte_length !== source.byte_length || artifact.artifact_url !== source.url) {
+        throw new Error(`${node.id}: CSF transition evidence differs from the admitted workbook`);
+      }
+      append('csf_transition', transition.rows.map(row => `${source.artifact_id}${row.locator ? `#${row.locator}` : ''}`),
+        'Published transition context from the cited NIST workbook, preserving grouping and unpaired outcomes.');
+    }
+    const references = node.metadata?.olir_references;
+    if (references?.length) {
+      const refs = references.flatMap(group => {
+        const item = submissions.get(group.source.id);
+        if (!item || group.source.sha256 !== item.artifact.checksum || item.map_file !== `maps/olir/${item.id}.json`) {
+          throw new Error(`${node.id}: OLIR context differs from the retained submission`);
+        }
+        return group.relationships.map(row => `${item.map_file}${row.locator ? `#${row.locator}` : ''}`);
+      });
+      append('olir_references', refs, 'Attributed submission context from the retained checksum-bound maps and their publisher row locators.');
+    }
+  }
+}
+
 function buildEdges(registry, nodes) {
   const nodeIds = new Set(nodes.map((node) => node.id));
   const state = { edges: [], evidence: [], findings: [] };
@@ -3990,11 +4023,13 @@ export function buildFrameworkData({ generatedDirectory = DEFAULT_GENERATED } = 
     findings,
   };
   attachEntityProfilesAndEvidenceIntegrity(graph, registry);
-  const olirContext = buildOlirNativeContext(graph.nodes, readJson(join(ROOT, 'data/olir-catalog-manifest.json')), (path) => readJson(join(ROOT, path)));
+  const olirManifest = readJson(join(ROOT, 'data/olir-catalog-manifest.json'));
+  const olirContext = buildOlirNativeContext(graph.nodes, olirManifest, (path) => readJson(join(ROOT, path)));
   if (olirContext.unresolved.length) throw new Error(`Unresolved scoped OLIR references: ${olirContext.unresolved.length}`);
   for (const node of graph.nodes) {
     if (olirContext.byNode.has(node.id)) node.metadata.olir_references = olirContext.byNode.get(node.id);
   }
+  attachPublishedContextEvidence(graph.nodes, registry, olirManifest);
   validateRecordPresentation(graph.nodes);
   const errors = [
     ...validateGraphArtifacts(graph),

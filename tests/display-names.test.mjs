@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
+import { createFederalGraphRuntime } from '../src/app/runtime.mjs';
 import { displayNameFor, humanizeSlug } from '../src/app/display-names.mjs';
 import { CATALOG_STRUCTURE_PROFILES } from '../src/shared/catalog-structure.mjs';
 import { readGeneratedCollection } from '../scripts/lib/generated-graph-artifacts.mjs';
@@ -131,6 +132,10 @@ test('template types use registry-aligned display names', () => {
 });
 
 test('every catalog reaches the UI with a published name, never its raw id', () => {
+  const cisa = nodes.find((node) => node.catalog_id === 'cisa-cpg' || node.metadata?.catalog_id === 'cisa-cpg');
+  assert.ok(cisa, 'the native CISA catalog has a real projected record');
+  const nativeCatalog = createFederalGraphRuntime({ nodes: [cisa], edges: [], evidence: [], sources: [] }).getCatalogs().find((catalog) => catalog.id === 'cisa-cpg');
+  assert.equal(nativeCatalog?.name, 'CISA CPG 2.0');
   // The Compare pickers and generated documents read catalog names from this
   // artifact, not from the runtime table. Four catalogs were missing from the
   // runtime's name map, so the artifact carried "nist-zt" and

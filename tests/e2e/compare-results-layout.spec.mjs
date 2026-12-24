@@ -315,11 +315,13 @@ test("every record shows all of its targets with no reveal click", async ({ page
     shown: tr.querySelectorAll(".target-mapping-item").length,
     total: Number((tr.querySelector(".mapping-row-details > summary")?.textContent.match(/for ([\d,]+) mapping/) || [0, "0"])[1].replace(/,/g, "")),
     unmapped: tr.textContent.includes("No documented reference in this crosswalk."),
+    withdrawn: tr.textContent.includes("Withdrawn in this edition"),
   })));
   expect(counts.some((row) => row.total > 5), "the page includes a one-to-many record").toBe(true);
   for (const row of counts) {
     expect(row.shown).toBe(row.total);
-    if (row.total === 0) expect(row.unmapped, "a source without references has an explicit explanation").toBe(true);
+    if (row.total === 0) expect(row.unmapped || row.withdrawn, "absence and withdrawal each have their own explicit explanation").toBe(true);
+    if (row.withdrawn) expect(row.unmapped, "withdrawal is not missing crosswalk evidence").toBe(false);
   }
 });
 
@@ -393,23 +395,25 @@ test("export says what it covers and delivers every matching mapping, not the pa
   await open(page, PAIR);
   const total = await mappingsIn(page);
   await expect(page.locator(".compare-export-actions small")).toHaveText(
-    /Exports all [\d,]+ source requirements and [\d,]+ mappings.*not just this page\./,
+    /Exports [\d,]+ source requirements? and [\d,]+ mappings?.*not just this page\./,
   );
   await openTools(page);
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "CSV" }).click()]);
   const rows = (await readFile(await download.path(), "utf8")).split(/\r\n/).filter(Boolean);
   const withoutReference = rows.slice(1).filter(row => row.includes('"No documented reference in this crosswalk"'));
-  expect(rows.length - 1 - withoutReference.length, "CSV includes every mapping plus the complete declared unmapped inventory").toBe(total);
+  const withdrawn = rows.slice(1).filter(row => row.includes("Withdrawn in this edition"));
+  expect(withdrawn.length, "withdrawn sources retain their separate export disposition").toBeGreaterThan(0);
+  expect(rows.length - 1 - withoutReference.length - withdrawn.length, "CSV includes every mapping plus the complete declared unmapped inventory").toBe(total);
   expect(rows[0]).toContain("Source ID");
   expect(rows[0]).toContain("Crosswalk Source");
 
   await openTools(page);
   await page.getByLabel("Search results by ID or title").fill("AC-1");
-  await expect(page.locator(".compare-mapping-total")).toContainText(/of [\d,]+ references match/);
+  await expect(page.locator(".compare-mapping-total")).toContainText(/[\d,]+ source requirements? matches? · [\d,]+ of [\d,]+ references/);
   const narrowed = await mappingsIn(page);
   expect(narrowed).toBeLessThan(total);
   await expect(page.locator(".compare-export-actions small")).toHaveText(
-    /Exports all [\d,]+ source requirements and [\d,]+ mappings? matching your search and filters, not just this page\./,
+    /Exports [\d,]+ source requirements? and [\d,]+ mappings? matching your search and filters, not just this page\./,
   );
 });
 

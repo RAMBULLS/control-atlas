@@ -46,12 +46,17 @@ test("selection objects never render an empty Contained records section", async 
     "/#/record/nist-800-53b/HIGH",
     "/#/record/fedramp-rev5/HIGH",
     "/#/record/fips-199/FIPS-199-HIGH",
-    "/#/record/cmmc-2/LEVEL-1",
   ]) {
     await openRecord(page, route);
     await expect(page.locator('[data-record-section="child-inventory"]'), route).toHaveCount(0);
     await expect(page.locator("main"), route).not.toContainText("No directly contained records");
   }
+  await openRecord(page, "/#/record/cmmc-2/LEVEL-1");
+  const inventory = page.locator('[data-record-section="child-inventory"]');
+  const children = inventory.locator('li a');
+  await expect(children).toHaveCount(15);
+  expect(new Set(await children.evaluateAll(elements => elements.map(element => element.getAttribute("href")))).size).toBe(15);
+  await expect(children.last()).toBeVisible();
 });
 
 test("a structural hub still lists what the publisher published beneath it", async ({ page }) => {
@@ -70,6 +75,7 @@ test("records with no mapping to compare do not offer Compare or Templates", asy
     await openRecord(page, route);
     await expect(page.locator(".record-title-actions").getByRole("button", { name: "Copy link", exact: true }), route).toBeVisible();
     await expect(page.locator(".record-actions-menu"), route).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /^(View in Atlas|See connections)$/ }), route).toHaveCount(1);
     await expect(page.getByRole("link", { name: "Compare this record", exact: true }), route).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Choose a template", exact: true }), route).toHaveCount(0);
     await expect(page.locator(".record-template-sidebar").getByRole("link", { name: "View in Atlas", exact: true }), route).toBeVisible();

@@ -626,7 +626,7 @@ export function recordPresentationContract(catalogId, nodeType) {
   const key = `${resolvedCatalogId || ""}:${nodeType}`;
   if (!supportedKeys.has(key)) throw new Error(`Missing record presentation contract for ${key}`);
   const base = BASE_CONTRACTS[nodeType];
-  const sections = Object.freeze([...(CATALOG_OVERRIDES[key] || base.sections), section('csf_transition', 'CSF transition', 'csf_transition', 'rendered_secondary'), section('olir_references', 'Informative references', 'olir_references', 'rendered_secondary')]);
+  const sections = Object.freeze([...(CATALOG_OVERRIDES[key] || base.sections), section('csf_transition', 'CSF transition', 'csf_transition', 'rendered_secondary'), section('olir_references', 'Submitted references', 'olir_references', 'rendered_secondary')]);
   const requiredFields = Object.freeze(REQUIRED_FIELD_OVERRIDES[key] || base.required_fields);
   const optionalFields = Object.freeze(
     REQUIRED_FIELD_OVERRIDES[key]

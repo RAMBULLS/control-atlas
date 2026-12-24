@@ -1643,3 +1643,35 @@ test("shared search summaries describe connections and never imply completeness 
   assert.equal(crossPublicationCoverageNote(0, true), 'Few cross-publication connections');
   assert.equal(crossPublicationCoverageNote(0, false), '');
 });
+
+
+test("typed CISA CPG searches retain the whole native publication in References", () => {
+  const catalogs = [{ id: 'cisa-cpg', name: 'CISA Cross-Sector Cybersecurity Performance Goals', source_id: 'cisa-cpg', record_count: 34 }];
+  for (const query of ['CISA CPG', 'CPG']) {
+    const root = render(React.createElement(LibraryEntrance, { catalogs, projection: null, category: 'references', hidden: true,
+      state: normalizeViewState('search', { query, collection: 'references' }) as any, references: [], onNavigate: navigate }));
+    const link = root.querySelector('a[data-publication-card="cisa-cpg"]');
+    assert.ok(link, query);
+    assert.equal(link.getAttribute('href'), '#/library/publication/cisa-cpg');
+  }
+});
+
+
+test("native publication rows render evidenced concise requirements and bounded assessment previews", () => {
+  const ids = ['nist-800-171-rev2', 'nist-800-53a'];
+  const nodes = readGeneratedCollection('.', 'nodes', { project: (node: any) => ids.includes(node.metadata?.catalog_id) ? node : null }).nodes.filter(Boolean);
+  for (const id of ids) {
+    const bundle = sourceBootstrapFixture();
+    bundle.runtime = createFederalGraphRuntime({ catalogs: bundle.catalogSummaries, sources: bundle.runtime.dataset.sources,
+      nodes: nodes.filter((node: any) => node.metadata.catalog_id === id), edges: [], evidence: [], findings: [] });
+    bundle.catalogRecordsReady = true;
+    const root = render(React.createElement(CatalogDetailPage, { bundle, state: normalizeViewState('catalog-detail', { catalog: id, browseAll: 'true' }) as any,
+      onNavigate: navigate, onOpenNode: navigate }));
+    const rows = root.querySelectorAll('.catalog-record-row');
+    assert.ok(rows.length > 0, id);
+    const previews = rows.map(row => row.querySelector('p')?.textContent || '').filter(Boolean);
+    assert.ok(previews.length > 0, id);
+    assert.ok(previews.every(text => text.length <= 240), `${id} previews stay compact`);
+    if (id === 'nist-800-171-rev2') assert.match(rows[0].textContent, /Limit system access to authorized users/);
+  }
+});

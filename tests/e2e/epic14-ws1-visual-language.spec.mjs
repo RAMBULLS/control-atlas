@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { attachPageDiagnostics, gotoApp, waitForAppReady } from "./support.mjs";
+import { readServedArtifact, attachPageDiagnostics, gotoApp, waitForAppReady } from "./support.mjs";
 
 test.beforeEach(async ({ page }) => {
   attachPageDiagnostics(page);
@@ -68,7 +68,10 @@ test("WS1 Atlas names every publication with its publisher and counts its author
   // Every publication is a landmark that states its name, publisher and territory
   // to assistive technology and never depends on hover.
   const labels = await map.locator(".lm").evaluateAll((els) => els.map((el) => el.getAttribute("aria-label") || ""));
-  expect(labels).toHaveLength(30);
+  const { atlas_spine } = await readServedArtifact(page, "atlas-spine.json");
+  const catalogIds = atlas_spine.entries.filter(entry => entry.node_type === "catalog").map(entry => entry.id.split(":")[0]);
+  expect(labels).toHaveLength(catalogIds.length);
+  expect(await map.locator(".lm").evaluateAll(elements => elements.map(element => element.getAttribute("data-landmark")).sort())).toEqual(catalogIds.sort());
   for (const label of labels) expect(label).toMatch(/, .+, .+, .+ territory/);
   for (const publisher of ["NIST", "DISA", "MITRE", "FedRAMP"]) {
     expect(labels.some((label) => label.includes(`, ${publisher}`)) || labels.some((label) => label.includes(publisher)), `${publisher} landmark`).toBe(true);

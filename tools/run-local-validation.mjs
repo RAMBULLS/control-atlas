@@ -255,12 +255,24 @@ export function boundedLocalCommands(plan, scripts) {
     for(const clause of String(script||'').split(/\s*&&\s*/)){
       const parts=clause.trim().split(/\s+/);
       if(parts[0]==='node'&&parts[1]==='--test')nodeTests(id,parts.slice(2),budget);
+      else if (parts[0] === 'tsx' && parts[1] === '--tsconfig' && parts[2] === 'tsconfig.app.json' && parts[3] === '--test'
+        && parts.slice(4).length > 0 && parts.slice(4).length <= 50
+        && parts.slice(4).every(file => /^(?:\.\/)?tests\/graph\/[\w-]+\.test\.ts$/.test(file))) {
+        for (const path of parts.slice(4)) {
+          const file = path.replace(/^\.\//, '');
+          add(id + ':' + file, ['node_modules/tsx/dist/cli.mjs', '--tsconfig', 'tsconfig.app.json', '--import', './tests/helpers/register-ssr-css.mjs', '--test', '--test-concurrency=1', file], budget);
+        }
+      }
       else if(parts.length===2&&parts[0]==='node'&&['tools/check-action-pins.mjs','tools/experience-guardian.mjs'].includes(parts[1]))add(id+':'+parts[1],[parts[1]],budget);
       else pending.push({id: id+':'+clause.trim(), command: parts});
     }
   };
   // Both inexpensive #568 misses are part of the normal local path, not a special remembered exception.
   expand('ci-contracts',scripts['test:ci-contracts'],30);
+  add('repository-hygiene', ['tools/hygiene-check.mjs'], 10);
+  if (plan.paths.some(path => ['scripts/build-framework-data.mjs', 'scripts/verify-source-truth.mjs', 'src/shared/record-presentation.mjs'].includes(path))) {
+    add('generated-source-truth', ['scripts/verify-source-truth.mjs'], 30);
+  }
   if(plan.changeMap.stylesChanged||plan.changeMap.codeChanged)add('orbital-style-contract',['node_modules/tsx/dist/cli.mjs','--tsconfig','tsconfig.app.json','--test','--test-concurrency=1','tests/graph/areaVisualLanguage.test.ts']);
   const files=plan.paths.filter(file=>/\.[cm]?[jt]sx?$/.test(file)&&!file.endsWith('.d.ts'));
   if(files.length){
@@ -457,8 +469,15 @@ export function semanticInputBatches(files, size = 12) {
 export async function runLocalSemantic(files, { batchSize = 12 } = {}) {
   const require = createRequire(join(root, 'package.json'));
   const ts = require('typescript');
-  const config = ts.readConfigFile(join(root, 'tsconfig.app.json'), ts.sys.readFile);
-  const parsed = ts.parseJsonConfigFileContent(config.config, ts.sys, root);
+  const parseConfig = name => {
+    const config = ts.readConfigFile(join(root, name), ts.sys.readFile);
+    if (config.error) throw new Error(ts.flattenDiagnosticMessageText(config.error.messageText, '\n'));
+    return ts.parseJsonConfigFileContent(config.config, ts.sys, root);
+  };
+  const appConfig = parseConfig('tsconfig.app.json');
+  const jsConfig = parseConfig('tsconfig.json');
+  const pathKey = path => resolve(path).toLowerCase();
+  const checkedJs = new Set(jsConfig.fileNames.map(pathKey));
   const paths = files.map(file => resolve(root, file));
   if (paths.some(path => relative(root, path).startsWith('..'))) throw new Error('Unscoped semantic input.');
   const hasGlobalAugmentation = node => ts.isModuleDeclaration(node) && (node.flags & ts.NodeFlags.GlobalAugmentation)
@@ -467,8 +486,8 @@ export async function runLocalSemantic(files, { batchSize = 12 } = {}) {
     const source = ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest, false);
     return !/\.[cm]js$/.test(path) && !ts.isExternalModule(source) || hasGlobalAugmentation(source);
   });
-  const checkBatch = batch => {
-    const program = ts.createProgram([...new Set([...ambient, ...batch, join(root, 'src/vite-env.d.ts')])], parsed.options);
+  const checkBatch = (batch, config, app) => {
+    const program = ts.createProgram([...new Set([...ambient, ...batch, ...(app ? [join(root, 'src/vite-env.d.ts')] : [])])], config.options);
     const diagnostics = batch.flatMap(path => {
       const source = program.getSourceFile(path);
       return source ? [...program.getSyntacticDiagnostics(source), ...program.getSemanticDiagnostics(source)]
@@ -479,9 +498,14 @@ export async function runLocalSemantic(files, { batchSize = 12 } = {}) {
     }) : '';
   };
   // Each compiler owns a bounded root set; imports and ambient declarations still resolve together.
-  const failures = semanticInputBatches(paths, batchSize).map(checkBatch).filter(Boolean);
+  const jsPaths = paths.filter(path => checkedJs.has(pathKey(path)));
+  const appPaths = paths.filter(path => !checkedJs.has(pathKey(path)));
+  const failures = [
+    ...semanticInputBatches(jsPaths, batchSize).map(batch => checkBatch(batch, jsConfig, false)),
+    ...semanticInputBatches(appPaths, batchSize).map(batch => checkBatch(batch, appConfig, true)),
+  ].filter(Boolean);
   if (failures.length) throw new Error(failures.join('\n'));
-  console.log(`Semantic inputs checked: ${paths.length} in bounded programs.`);
+  console.log(`Semantic inputs checked: ${paths.length} in bounded programs (${jsPaths.length} with configured JavaScript checks).`);
   console.log('Affected semantic diagnostics: 0');
 }
 

@@ -44,13 +44,6 @@
 ]
 },
 {
-"path": "scripts/verify-source-truth.mjs",
-"content_sha256": "ccb3a970284b5c9fac57683160d0f6be998156223f68a308ad4de0b369c92187",
-"cases": [
-"tests/test_sprint_entrypoints.py::test_reader_news_uses_existing_admitted_evidence_not_processing_counts"
-]
-},
-{
 "path": "src/index.html",
 "content_sha256": "7ca696d50e5eefb4593e47fa096db9cc57ed66cd192078d9d5c59d6536eee4e0",
 "cases": [
@@ -111,13 +104,6 @@
 "content_sha256": "7836ef4a5f61cb6843cac9425e87029a280f0129ba83493cdf2023fc46c37a18",
 "cases": [
 "tests/graph/destinationRendering.test.ts::CategoryButtons preserves a Library query while making the selected collection a native link"
-]
-},
-{
-"path": "src/ui/components/LibraryEntrance.tsx",
-"content_sha256": "72cd369bfe4ad8217dd42dd4edd1da74f08cabb9e49ce78f5c453f2197d91257",
-"cases": [
-"tests/graph/uiStateContracts.test.ts::LibraryEntrance renders a safe static first frame and decorative trace without claiming mappings"
 ]
 },
 {
@@ -289,13 +275,6 @@
 ]
 },
 {
-"path": "src/ui/pages/CatalogDetailPage.tsx",
-"content_sha256": "89f1b273f1d1757367a7ab4ec3dc27a04595a80aad51d9953f05edb91dd01a9a",
-"cases": [
-"tests/graph/destinationRendering.test.ts::FedRAMP historical deep links render exact old text and source while current browse omits them"
-]
-},
-{
 "path": "scripts/lib/reference-reconciliation.mjs",
 "content_sha256": "3f20be23033e6160297f47e093503c7ff2c4ffdf7c4ff1062ba5bf3d51359bba",
 "cases": [
@@ -356,13 +335,6 @@
 "content_sha256": "4cb550a28084ceb11bc2de0fc2f627388422b65e862afde94df74966eb6d8b12",
 "cases": [
 "tests/test_sprint_entrypoints.py::test_local_incremental_config_loader_does_not_write_into_shared_dependencies"
-]
-},
-{
-"path": "tools/record-delivery.mjs",
-"content_sha256": "2487f09aed108a4913f5fc096e351d6aaa6aee768dd87c0930a0bb94ac907924",
-"cases": [
-"tests/test_sprint_entrypoints.py::test_cold_and_hydrated_home_share_the_original_cover_and_cleanup"
 ]
 },
 {
@@ -603,7 +575,7 @@
 },
 {
 "path": ".github/external-methods.json",
-"content_sha256": "20130afcb67bae682c1b1f5abe2749d96729c19ac2cea6afe97484dd6f62505f",
+"content_sha256": "7c504ff3dcdc4d654899d142779cabbe05c2ffe073bd37c449be3a096fb864cf",
 "cases": [
 "tests/test_sprint_entrypoints.py::test_integration_methods_bind_the_actual_artifact_and_native_route_checks"
 ]
@@ -973,14 +945,6 @@
 ]
 },
 {
-"path": "data/source-registry.json",
-"content_sha256": "388ca69e409508e259ab980e710a2b9cc20ea3276420d12e83f500c47439bfa2",
-"cases": [
-"tests/source-freshness-ownership.test.mjs::all admitted OSCAL catalogs and baseline profiles retain their own exact native input tuple",
-"tests/source-freshness-ownership.test.mjs::accepted catalog wire receipts repair held artifact drift without advancing checks or regulation section counts"
-]
-},
-{
 "path": "data/source-review-manifest.json",
 "content_sha256": "2111c5810fb7159d974bbde9b2dd4d3f78bfb770e9a7794827d629cec3be81b7",
 "cases": [
@@ -1094,16 +1058,6 @@
 ]
 },
 {
-"path": "scripts/migrate-source-truth-profiles.mjs",
-"content_sha256": "503edab3993b7f556a179a00ce5ac86916d68f7bc5d7181ebba3877c33ab16f2",
-"cases": [
-"tests/source-freshness-ownership.test.mjs::all admitted OSCAL catalogs and baseline profiles retain their own exact native input tuple",
-"tests/source-freshness-ownership.test.mjs::retained hydration evidence uses the accepted receipt without fabricating a new download or erasing prior attempts",
-"tests/source-freshness-ownership.test.mjs::accepted catalog wire receipts repair held artifact drift without advancing checks or regulation section counts",
-"tests/source-freshness-ownership.test.mjs::Final OLIR publication and source pointers follow their own admitted workbook without promoting genuine drafts"
-]
-},
-{
 "path": "scripts/sync-zero-trust-source-registry.mjs",
 "content_sha256": "b6bfb9ad6fb7649fb1e28cc7afb44c28f50a56d336bcdf6d4ad92160f59be999",
 "cases": [
@@ -1122,13 +1076,6 @@
 "content_sha256": "f902d78b87b5b6a6711f2f14af2a0469ded32008fb6a7dc9be25cbe52b8b5f1b",
 "cases": [
 "tests/learn-content.test.mjs::every practitioner guide answers a real work question with a verified citation"
-]
-},
-{
-"path": "src/app/runtime.mjs",
-"content_sha256": "52f91983bf7714e518a5eacdef78fa543b9a3363f03bdc6718d93d89220ab20f",
-"cases": [
-"tests/library-search-index.test.mjs::approved Library defaults keep ambiguous identifiers, exact records and publication counts in both transports"
 ]
 },
 {
@@ -1394,17 +1341,6 @@
 ]
 },
 {
-"path": "scripts/build-framework-data.mjs",
-"content_sha256": "e19a901212cb303df43b05d4eb312dbd7d85c5a1e5c8fdb4f4eeb2dfb27b12ca",
-"cases": [
-"tests/graph/destinationRendering.test.ts::all 200 NIST requirements retain final clauses, stated assessment methods and separate adversary context",
-"tests/graph/destinationRendering.test.ts::CMMC uses all 24 assigned 2021 selections, the 15 FAR clauses and exactly 110 Rev. 2 requirements",
-"tests/graph/destinationRendering.test.ts::v33 native readers retain class force, annual flags, guidance, parameters and historical routes",
-"tests/graph/destinationRendering.test.ts::all 182 SP 800-53 withdrawn readers retain 200 exact native destinations, including moved controls, family and clause context",
-"tests/graph/destinationRendering.test.ts::real record pages keep RMF, FedRAMP, CMMC applicability and categorization context in their actual scopes"
-]
-},
-{
 "path": "scripts/lib/pulse.mjs",
 "content_sha256": "b7a2b0d3d04d4a9945400348a91dd1218bf87e370bc0b003bd50d67cba5c502f",
 "cases": [
@@ -1424,23 +1360,6 @@
 "content_sha256": "2587b1fb3709c4294e75f115495dfda6e7675e97616903b810ac17cf1f0e265a",
 "cases": [
 "tests/source-text-presentation.test.mjs::submitted workbook access binds the exact retained publisher file without changing its citation"
-]
-},
-{
-"path": "src/shared/record-acceptance.mjs",
-"content_sha256": "6f1371e7060e75c9dc5efe75331310b3da35d0a34f8323355cb134d0ab5a162a",
-"cases": [
-"tests/record-acceptance.test.mjs::every registered catalog x type pair has a recorded disposition"
-]
-},
-{
-"path": "src/shared/record-presentation.mjs",
-"content_sha256": "bea8d115d919c95b3aef9b6fecfad8ea6e0a91f3668614d913868dc5f9cdb44b",
-"cases": [
-"tests/graph/destinationRendering.test.ts::all 200 NIST requirements retain final clauses, stated assessment methods and separate adversary context",
-"tests/graph/destinationRendering.test.ts::v33 native readers retain class force, annual flags, guidance, parameters and historical routes",
-"tests/graph/destinationRendering.test.ts::all 182 SP 800-53 withdrawn readers retain 200 exact native destinations, including moved controls, family and clause context",
-"tests/graph/destinationRendering.test.ts::CUI definitions and handling use only seven exact retained Part 2002 paragraphs with working section links"
 ]
 },
 {
@@ -1623,30 +1542,6 @@
 ]
 },
 {
-"path": "src/ui/pages/TemplatesPage.tsx",
-"content_sha256": "0ee8faae89729457c650b314b723d30a4eece7d07f90e5f3af8c53ff3af8dd25",
-"cases": [
-"tests/graph/destinationRendering.test.ts::template reference disclosures distinguish HTML release and documentation pages from downloads and label retrieval"
-]
-},
-{
-"path": "tools/run-local-validation.mjs",
-"content_sha256": "6e42513aa6fe1ab4979b46cb6bef5304f109b93a5c29fc1aaa2fece56673853c",
-"cases": [
-"tests/validation-location.test.mjs::generate:data keeps canonical outputs bounded and rejects unexpected input changes and linked outputs",
-"tests/validation-location.test.mjs::bounded semantic programs retain every input, imported errors and shared global conflicts",
-"tests/validation-location.test.mjs::full graph contracts retain every original case within the same bounded local budget"
-]
-},
-{
-"path": "tools/verify-affected.mjs",
-"content_sha256": "c1e9a004e674ebd57ed0da46a0f5311eed28ef107dc3d5405f48cd5b074ecf7d",
-"cases": [
-"tests/verify-affected.test.mjs::reviewed reference projections select their actual native and source regression clauses",
-"tests/verify-affected.test.mjs::changed Node test groups preserve every selected file within the existing fifty-file bound"
-]
-},
-{
 "path": "src/ui/pages/BaselineComparison.tsx",
 "content_sha256": "6c10705c0d4af41cb4851718872f7f6fd88f2681ebbcc045cb30e7b61f69d333",
 "cases": [
@@ -1660,6 +1555,148 @@
 "cases": [
 "tests/graph/destinationRendering.test.ts::ObjectDetailPage passes retained-record availability into the real CCI citation renderer",
 "tests/graph/destinationRendering.test.ts::real record pages keep RMF, FedRAMP, CMMC applicability and categorization context in their actual scopes"
+]
+},
+{
+"path": "data/curated/identity-registry.json",
+"content_sha256": "5bd62c719af1d1ec8ae992897b9f156c203c0d90acb747e66ab9bec16c8fdeb2",
+"cases": [
+"tests/taxonomy-registry.test.mjs::tracked taxonomy inputs and the normal generated projection have identical meaning"
+]
+},
+{
+"path": "data/schemas/record-presentation-contract.schema.json",
+"content_sha256": "f728010bd567f67d41a56fe305f0ca5805f8ec6a04ccfd1a3aaf71837134e19b",
+"cases": [
+"tests/graph/recordPresentation.test.ts::record presentation contracts validate against the governed schema"
+]
+},
+{
+"path": "data/source-registry.json",
+"content_sha256": "10ab75be84fb2bc4a5345583dab4551bcb403ed2c29a79db1957ef41ad256aa8",
+"cases": [
+"tests/source-freshness-ownership.test.mjs::all admitted OSCAL catalogs and baseline profiles retain their own exact native input tuple",
+"tests/source-freshness-ownership.test.mjs::accepted catalog wire receipts repair held artifact drift without advancing checks or regulation section counts",
+"tests/source-freshness-ownership.test.mjs::reviewed CIO relocation fixes canonical and legacy reader pointers without advancing checks"
+]
+},
+{
+"path": "scripts/build-framework-data.mjs",
+"content_sha256": "fbb101fea88dc3b50eb693d5259a295a04803e063f2546198a47f3416b5f35ab",
+"cases": [
+"tests/graph/destinationRendering.test.ts::all 200 NIST requirements retain final clauses, stated assessment methods and separate adversary context",
+"tests/graph/destinationRendering.test.ts::CMMC uses all 24 assigned 2021 selections, the 15 FAR clauses and exactly 110 Rev. 2 requirements",
+"tests/graph/destinationRendering.test.ts::v33 native readers retain class force, annual flags, guidance, parameters and historical routes",
+"tests/graph/destinationRendering.test.ts::all 182 SP 800-53 withdrawn readers retain 200 exact native destinations, including moved controls, family and clause context",
+"tests/graph/destinationRendering.test.ts::real record pages keep RMF, FedRAMP, CMMC applicability and categorization context in their actual scopes",
+"tests/csf-transition.test.mjs::late transition and submitted-reference fields retain their own input evidence"
+]
+},
+{
+"path": "scripts/migrate-source-truth-profiles.mjs",
+"content_sha256": "d5886e91c0e90a3c9a8b824019d73bfb21fff2bfa1b660e7b634140c8e2bd114",
+"cases": [
+"tests/source-freshness-ownership.test.mjs::all admitted OSCAL catalogs and baseline profiles retain their own exact native input tuple",
+"tests/source-freshness-ownership.test.mjs::retained hydration evidence uses the accepted receipt without fabricating a new download or erasing prior attempts",
+"tests/source-freshness-ownership.test.mjs::accepted catalog wire receipts repair held artifact drift without advancing checks or regulation section counts",
+"tests/source-freshness-ownership.test.mjs::Final OLIR publication and source pointers follow their own admitted workbook without promoting genuine drafts",
+"tests/source-freshness-ownership.test.mjs::reviewed CIO relocation fixes canonical and legacy reader pointers without advancing checks"
+]
+},
+{
+"path": "scripts/verify-source-truth.mjs",
+"content_sha256": "ac77b6c07b890b94cc3af3d1f02fea38938af30f9e93f8c82cd5dcf64d47c162",
+"cases": [
+"tests/test_sprint_entrypoints.py::test_source_truth_checks_keep_all_original_rows_in_bounded_shard_traversal"
+]
+},
+{
+"path": "src/app/runtime.mjs",
+"content_sha256": "26d1bf3f55c9f8296c6579b2aa0ba5935406a882a8f6dfe56ab931753441832e",
+"cases": [
+"tests/library-search-index.test.mjs::approved Library defaults keep ambiguous identifiers, exact records and publication counts in both transports",
+"tests/display-names.test.mjs::every catalog reaches the UI with a published name, never its raw id"
+]
+},
+{
+"path": "src/shared/record-acceptance.mjs",
+"content_sha256": "1d4f520096aa52d6c5467d51a4ac7f88ffbbc4c4cd47e7be1304fdaf6e501d90",
+"cases": [
+"tests/record-acceptance.test.mjs::every registered catalog x type pair has a recorded disposition",
+"tests/record-acceptance.test.mjs::Atlas is promoted to the header only when there is something to explore"
+]
+},
+{
+"path": "src/shared/record-presentation.mjs",
+"content_sha256": "854943b3208f0a5101048a14d0156b2c628dc9d9db1e6d34ee0fa599f533796f",
+"cases": [
+"tests/graph/destinationRendering.test.ts::all 200 NIST requirements retain final clauses, stated assessment methods and separate adversary context",
+"tests/graph/destinationRendering.test.ts::v33 native readers retain class force, annual flags, guidance, parameters and historical routes",
+"tests/graph/destinationRendering.test.ts::all 182 SP 800-53 withdrawn readers retain 200 exact native destinations, including moved controls, family and clause context",
+"tests/graph/destinationRendering.test.ts::CUI definitions and handling use only seven exact retained Part 2002 paragraphs with working section links",
+"tests/graph/recordPresentation.test.ts::record presentation contracts validate against the governed schema"
+]
+},
+{
+"path": "src/shared/runtime-cache-version.mjs",
+"content_sha256": "249107836f02683fb0e68897b803f3b1ed2b6d0f666b1f9981813bf0ced6e2f0",
+"cases": [
+"tests/graph/runtimeLoader.test.ts::new record cohorts bypass a cached manifest from the previous deployment"
+]
+},
+{
+"path": "src/ui/components/LibraryEntrance.tsx",
+"content_sha256": "174273ed0a195b53dc68ff88448395b795465ea03d5144ef131edbbb899140d0",
+"cases": [
+"tests/graph/destinationRendering.test.ts::typed CISA CPG searches retain the whole native publication in References"
+]
+},
+{
+"path": "src/ui/lib/catalogInventory.ts",
+"content_sha256": "e6e4a54285e13d96c9dd785c5ed3752c3bc6143949753f4ce88eb7475f9ed3aa",
+"cases": [
+"tests/graph/catalogInventory.test.ts::real long STIG and assessment previews stay compact while Rev. 2 keeps its statement"
+]
+},
+{
+"path": "src/ui/pages/CatalogDetailPage.tsx",
+"content_sha256": "1d0b06addd8af62ee510dcf472805a9975e618c430df24acb50dbd3afacbb5a8",
+"cases": [
+"tests/graph/destinationRendering.test.ts::native publication rows render evidenced concise requirements and bounded assessment previews"
+]
+},
+{
+"path": "src/ui/pages/TemplatesPage.tsx",
+"content_sha256": "e4280b10aa10b1374a243133311c5c021ef3b5a5534071cfcedc9080367e23e8",
+"cases": [
+"tests/graph/destinationRendering.test.ts::template reference disclosures distinguish HTML release and documentation pages from downloads and label retrieval"
+]
+},
+{
+"path": "tools/record-delivery.mjs",
+"content_sha256": "f0e5bccfa63ce2b2a883ca57559e0682ac9001c95caba262d5fee7b0915c95b4",
+"cases": [
+"tests/record-delivery.test.mjs::inline minification preserves observable script behavior and rejects invalid input",
+"tests/record-delivery.test.mjs::consent inlining preserves actual source bytes, attributes, position and an exact CSP hash"
+]
+},
+{
+"path": "tools/run-local-validation.mjs",
+"content_sha256": "3d6b2c60db357bde9b1d10bcf8d48330d57c33369801d71efc6cbeb261932e23",
+"cases": [
+"tests/validation-location.test.mjs::generate:data keeps canonical outputs bounded and rejects unexpected input changes and linked outputs",
+"tests/validation-location.test.mjs::bounded semantic programs retain every input, imported errors and shared global conflicts",
+"tests/validation-location.test.mjs::full graph contracts retain every original case within the same bounded local budget",
+"tests/validation-location.test.mjs::the existing record presentation script executes every TSX and Node clause locally"
+]
+},
+{
+"path": "tools/verify-affected.mjs",
+"content_sha256": "dc4079878e2c5cddcb74084b97289817c9dde975b1320b2ed1c8b5300e205dd2",
+"cases": [
+"tests/verify-affected.test.mjs::reviewed reference projections select their actual native and source regression clauses",
+"tests/verify-affected.test.mjs::changed Node test groups preserve every selected file within the existing fifty-file bound",
+"tests/verify-affected.test.mjs::public projection owners select the cheap contracts missed by the first consolidated candidate"
 ]
 }
 ],
@@ -2039,28 +2076,6 @@
 }
 },
 {
-"path": "src/ui/pages/CatalogDetailPage.tsx",
-"content_sha256": "89f1b273f1d1757367a7ab4ec3dc27a04595a80aad51d9953f05edb91dd01a9a",
-"comparison": {
-"direct_read": {
-"status": "ok",
-"summary": "Read exact existing source contracts and official immutable publisher artifacts; preserved accepted snapshots and scoped unavailable-source holds."
-},
-"direct_call": {
-"status": "ok",
-"summary": "Local exact copy11, safety269, graph419 plus59render cases and153CI-contracts passed with the reused exact PR artifact. The full framework-data rebuild fixture is held for heap/scope limits, not claimed as passing. Exact current/future search models are deep-equal; no source refresh occurred."
-},
-"ui": {
-"status": "ok",
-"summary": "Actual native graph/runtime projection and real ObjectDetailPage/CatalogDetailPage renders passed: five historical titles, exact old text/URLs and current browse exclusion. No full generated site or SPA Back browser run is claimed."
-}
-},
-"choice": {
-"method": "direct_read",
-"reason": "Reuse exact publisher records, the existing historical lifecycle, deterministic projection and transaction-local receipts; no source permissions or generic count guards changed."
-}
-},
-{
 "path": "scripts/lib/source-check-receipts.mjs",
 "content_sha256": "1e6be97de398f3ec7f5a9e5e110855bf27e6c3a9efff092883fca10b4be84083",
 "comparison": {
@@ -3293,28 +3308,6 @@
 }
 },
 {
-"path": "data/source-registry.json",
-"content_sha256": "388ca69e409508e259ab980e710a2b9cc20ea3276420d12e83f500c47439bfa2",
-"comparison": {
-"direct_read": {
-"status": "ok",
-"summary": "Read the owning source, publisher evidence and existing projection/reader contracts."
-},
-"direct_call": {
-"status": "ok",
-"summary": "Monitored native generation and scoped source/model/component tests passed. Exact rendered candidate remains pending."
-},
-"ui": {
-"status": "not_run",
-"summary": "Exact candidate browser proof pending."
-}
-},
-"choice": {
-"method": "direct_read",
-"reason": "Reuse existing source transactions and projections; preserve receipt scope and held inputs."
-}
-},
-{
 "path": "data/source-review-manifest.json",
 "content_sha256": "2111c5810fb7159d974bbde9b2dd4d3f78bfb770e9a7794827d629cec3be81b7",
 "comparison": {
@@ -3667,28 +3660,6 @@
 }
 },
 {
-"path": "scripts/migrate-source-truth-profiles.mjs",
-"content_sha256": "503edab3993b7f556a179a00ce5ac86916d68f7bc5d7181ebba3877c33ab16f2",
-"comparison": {
-"direct_read": {
-"status": "ok",
-"summary": "Read the owning source, publisher evidence and existing projection/reader contracts."
-},
-"direct_call": {
-"status": "ok",
-"summary": "Monitored native generation and scoped source/model/component tests passed. Exact rendered candidate remains pending."
-},
-"ui": {
-"status": "not_run",
-"summary": "Exact candidate browser proof pending."
-}
-},
-"choice": {
-"method": "direct_read",
-"reason": "Reuse existing source transactions and projections; preserve receipt scope and held inputs."
-}
-},
-{
 "path": "scripts/sync-zero-trust-source-registry.mjs",
 "content_sha256": "b6bfb9ad6fb7649fb1e28cc7afb44c28f50a56d336bcdf6d4ad92160f59be999",
 "comparison": {
@@ -3735,28 +3706,6 @@
 {
 "path": "src/app/learn-content.mjs",
 "content_sha256": "f902d78b87b5b6a6711f2f14af2a0469ded32008fb6a7dc9be25cbe52b8b5f1b",
-"comparison": {
-"direct_read": {
-"status": "ok",
-"summary": "Read the owning source, publisher evidence and existing projection/reader contracts."
-},
-"direct_call": {
-"status": "ok",
-"summary": "Monitored native generation and scoped source/model/component tests passed. Exact rendered candidate remains pending."
-},
-"ui": {
-"status": "not_run",
-"summary": "Exact candidate browser proof pending."
-}
-},
-"choice": {
-"method": "direct_read",
-"reason": "Reuse existing source transactions and projections; preserve receipt scope and held inputs."
-}
-},
-{
-"path": "src/app/runtime.mjs",
-"content_sha256": "52f91983bf7714e518a5eacdef78fa543b9a3363f03bdc6718d93d89220ab20f",
 "comparison": {
 "direct_read": {
 "status": "ok",
@@ -4591,28 +4540,6 @@
 }
 },
 {
-"path": "scripts/build-framework-data.mjs",
-"content_sha256": "e19a901212cb303df43b05d4eb312dbd7d85c5a1e5c8fdb4f4eeb2dfb27b12ca",
-"comparison": {
-"direct_read": {
-"status": "ok",
-"summary": "Read the owning source, publisher evidence and existing projection/reader contracts."
-},
-"direct_call": {
-"status": "ok",
-"summary": "Scoped source/model/component tests passed. Earlier monitored generation is retained; refreshed exact candidate remains pending."
-},
-"ui": {
-"status": "not_run",
-"summary": "Exact candidate browser proof pending."
-}
-},
-"choice": {
-"method": "direct_read",
-"reason": "Reuse existing source transactions and projections; preserve receipt scope and held inputs."
-}
-},
-{
 "path": "scripts/lib/pulse.mjs",
 "content_sha256": "b7a2b0d3d04d4a9945400348a91dd1218bf87e370bc0b003bd50d67cba5c502f",
 "comparison": {
@@ -4659,50 +4586,6 @@
 {
 "path": "src/shared/published-reference-destinations.mjs",
 "content_sha256": "2587b1fb3709c4294e75f115495dfda6e7675e97616903b810ac17cf1f0e265a",
-"comparison": {
-"direct_read": {
-"status": "ok",
-"summary": "Read the owning source, publisher evidence and existing projection/reader contracts."
-},
-"direct_call": {
-"status": "ok",
-"summary": "Scoped source/model/component tests passed. Earlier monitored generation is retained; refreshed exact candidate remains pending."
-},
-"ui": {
-"status": "not_run",
-"summary": "Exact candidate browser proof pending."
-}
-},
-"choice": {
-"method": "direct_read",
-"reason": "Reuse existing source transactions and projections; preserve receipt scope and held inputs."
-}
-},
-{
-"path": "src/shared/record-acceptance.mjs",
-"content_sha256": "6f1371e7060e75c9dc5efe75331310b3da35d0a34f8323355cb134d0ab5a162a",
-"comparison": {
-"direct_read": {
-"status": "ok",
-"summary": "Read the owning source, publisher evidence and existing projection/reader contracts."
-},
-"direct_call": {
-"status": "ok",
-"summary": "Scoped source/model/component tests passed. Earlier monitored generation is retained; refreshed exact candidate remains pending."
-},
-"ui": {
-"status": "not_run",
-"summary": "Exact candidate browser proof pending."
-}
-},
-"choice": {
-"method": "direct_read",
-"reason": "Reuse existing source transactions and projections; preserve receipt scope and held inputs."
-}
-},
-{
-"path": "src/shared/record-presentation.mjs",
-"content_sha256": "bea8d115d919c95b3aef9b6fecfad8ea6e0a91f3668614d913868dc5f9cdb44b",
 "comparison": {
 "direct_read": {
 "status": "ok",
@@ -5229,72 +5112,6 @@
 }
 },
 {
-"path": "src/ui/pages/TemplatesPage.tsx",
-"content_sha256": "0ee8faae89729457c650b314b723d30a4eece7d07f90e5f3af8c53ff3af8dd25",
-"comparison": {
-"direct_read": {
-"status": "ok",
-"summary": "Read the owning source, publisher evidence and existing projection/reader contracts."
-},
-"direct_call": {
-"status": "ok",
-"summary": "Scoped source/model/component tests passed. Earlier monitored generation is retained; refreshed exact candidate remains pending."
-},
-"ui": {
-"status": "not_run",
-"summary": "Exact candidate browser proof pending."
-}
-},
-"choice": {
-"method": "direct_read",
-"reason": "Reuse existing source transactions and projections; preserve receipt scope and held inputs."
-}
-},
-{
-"path": "tools/run-local-validation.mjs",
-"content_sha256": "6e42513aa6fe1ab4979b46cb6bef5304f109b93a5c29fc1aaa2fece56673853c",
-"comparison": {
-"direct_read": {
-"status": "ok",
-"summary": "Read the owning source, publisher evidence and existing projection/reader contracts."
-},
-"direct_call": {
-"status": "ok",
-"summary": "Scoped source/model/component tests passed. Earlier monitored generation is retained; refreshed exact candidate remains pending."
-},
-"ui": {
-"status": "not_run",
-"summary": "Exact candidate browser proof pending."
-}
-},
-"choice": {
-"method": "direct_read",
-"reason": "Reuse existing source transactions and projections; preserve receipt scope and held inputs."
-}
-},
-{
-"path": "tools/verify-affected.mjs",
-"content_sha256": "c1e9a004e674ebd57ed0da46a0f5311eed28ef107dc3d5405f48cd5b074ecf7d",
-"comparison": {
-"direct_read": {
-"status": "ok",
-"summary": "Read the owning source, publisher evidence and existing projection/reader contracts."
-},
-"direct_call": {
-"status": "ok",
-"summary": "Scoped source/model/component tests passed. Earlier monitored generation is retained; refreshed exact candidate remains pending."
-},
-"ui": {
-"status": "not_run",
-"summary": "Exact candidate browser proof pending."
-}
-},
-"choice": {
-"method": "direct_read",
-"reason": "Reuse existing source transactions and projections; preserve receipt scope and held inputs."
-}
-},
-{
 "path": "src/ui/pages/BaselineComparison.tsx",
 "content_sha256": "6c10705c0d4af41cb4851718872f7f6fd88f2681ebbcc045cb30e7b61f69d333",
 "comparison": {
@@ -5327,6 +5144,380 @@
 "direct_call": {
 "status": "ok",
 "summary": "Scoped source/model/component tests passed. Earlier monitored generation is retained; refreshed exact candidate remains pending."
+},
+"ui": {
+"status": "not_run",
+"summary": "Exact candidate browser proof pending."
+}
+},
+"choice": {
+"method": "direct_read",
+"reason": "Reuse existing source transactions and projections; preserve receipt scope and held inputs."
+}
+},
+{
+"path": "data/curated/identity-registry.json",
+"content_sha256": "5bd62c719af1d1ec8ae992897b9f156c203c0d90acb747e66ab9bec16c8fdeb2",
+"comparison": {
+"direct_read": {
+"status": "ok",
+"summary": "Read the owning source, publisher evidence and existing projection/reader contracts."
+},
+"direct_call": {
+"status": "ok",
+"summary": "Scoped source/model/component tests and monitored exact-input generation passed; full source truth and canonical repeat-stability passed. Exact static/browser candidate remains pending."
+},
+"ui": {
+"status": "not_run",
+"summary": "Exact candidate browser proof pending."
+}
+},
+"choice": {
+"method": "direct_read",
+"reason": "Reuse existing source transactions and projections; preserve receipt scope and held inputs."
+}
+},
+{
+"path": "data/schemas/record-presentation-contract.schema.json",
+"content_sha256": "f728010bd567f67d41a56fe305f0ca5805f8ec6a04ccfd1a3aaf71837134e19b",
+"comparison": {
+"direct_read": {
+"status": "ok",
+"summary": "Read the owning source, publisher evidence and existing projection/reader contracts."
+},
+"direct_call": {
+"status": "ok",
+"summary": "Scoped source/model/component tests and monitored exact-input generation passed; full source truth and canonical repeat-stability passed. Exact static/browser candidate remains pending."
+},
+"ui": {
+"status": "not_run",
+"summary": "Exact candidate browser proof pending."
+}
+},
+"choice": {
+"method": "direct_read",
+"reason": "Reuse existing source transactions and projections; preserve receipt scope and held inputs."
+}
+},
+{
+"path": "data/source-registry.json",
+"content_sha256": "10ab75be84fb2bc4a5345583dab4551bcb403ed2c29a79db1957ef41ad256aa8",
+"comparison": {
+"direct_read": {
+"status": "ok",
+"summary": "Read the owning source, publisher evidence and existing projection/reader contracts."
+},
+"direct_call": {
+"status": "ok",
+"summary": "Scoped source/model/component tests and monitored exact-input generation passed; full source truth and canonical repeat-stability passed. Exact static/browser candidate remains pending."
+},
+"ui": {
+"status": "not_run",
+"summary": "Exact candidate browser proof pending."
+}
+},
+"choice": {
+"method": "direct_read",
+"reason": "Reuse existing source transactions and projections; preserve receipt scope and held inputs."
+}
+},
+{
+"path": "scripts/build-framework-data.mjs",
+"content_sha256": "fbb101fea88dc3b50eb693d5259a295a04803e063f2546198a47f3416b5f35ab",
+"comparison": {
+"direct_read": {
+"status": "ok",
+"summary": "Read the owning source, publisher evidence and existing projection/reader contracts."
+},
+"direct_call": {
+"status": "ok",
+"summary": "Scoped source/model/component tests and monitored exact-input generation passed; full source truth and canonical repeat-stability passed. Exact static/browser candidate remains pending."
+},
+"ui": {
+"status": "not_run",
+"summary": "Exact candidate browser proof pending."
+}
+},
+"choice": {
+"method": "direct_read",
+"reason": "Reuse existing source transactions and projections; preserve receipt scope and held inputs."
+}
+},
+{
+"path": "scripts/migrate-source-truth-profiles.mjs",
+"content_sha256": "d5886e91c0e90a3c9a8b824019d73bfb21fff2bfa1b660e7b634140c8e2bd114",
+"comparison": {
+"direct_read": {
+"status": "ok",
+"summary": "Read the owning source, publisher evidence and existing projection/reader contracts."
+},
+"direct_call": {
+"status": "ok",
+"summary": "Scoped source/model/component tests and monitored exact-input generation passed; full source truth and canonical repeat-stability passed. Exact static/browser candidate remains pending."
+},
+"ui": {
+"status": "not_run",
+"summary": "Exact candidate browser proof pending."
+}
+},
+"choice": {
+"method": "direct_read",
+"reason": "Reuse existing source transactions and projections; preserve receipt scope and held inputs."
+}
+},
+{
+"path": "scripts/verify-source-truth.mjs",
+"content_sha256": "ac77b6c07b890b94cc3af3d1f02fea38938af30f9e93f8c82cd5dcf64d47c162",
+"comparison": {
+"direct_read": {
+"status": "ok",
+"summary": "Read the owning source, publisher evidence and existing projection/reader contracts."
+},
+"direct_call": {
+"status": "ok",
+"summary": "Scoped source/model/component tests and monitored exact-input generation passed; full source truth and canonical repeat-stability passed. Exact static/browser candidate remains pending."
+},
+"ui": {
+"status": "not_run",
+"summary": "Exact candidate browser proof pending."
+}
+},
+"choice": {
+"method": "direct_read",
+"reason": "Reuse existing source transactions and projections; preserve receipt scope and held inputs."
+}
+},
+{
+"path": "src/app/runtime.mjs",
+"content_sha256": "26d1bf3f55c9f8296c6579b2aa0ba5935406a882a8f6dfe56ab931753441832e",
+"comparison": {
+"direct_read": {
+"status": "ok",
+"summary": "Read the owning source, publisher evidence and existing projection/reader contracts."
+},
+"direct_call": {
+"status": "ok",
+"summary": "Scoped source/model/component tests and monitored exact-input generation passed; full source truth and canonical repeat-stability passed. Exact static/browser candidate remains pending."
+},
+"ui": {
+"status": "not_run",
+"summary": "Exact candidate browser proof pending."
+}
+},
+"choice": {
+"method": "direct_read",
+"reason": "Reuse existing source transactions and projections; preserve receipt scope and held inputs."
+}
+},
+{
+"path": "src/shared/record-acceptance.mjs",
+"content_sha256": "1d4f520096aa52d6c5467d51a4ac7f88ffbbc4c4cd47e7be1304fdaf6e501d90",
+"comparison": {
+"direct_read": {
+"status": "ok",
+"summary": "Read the owning source, publisher evidence and existing projection/reader contracts."
+},
+"direct_call": {
+"status": "ok",
+"summary": "Scoped source/model/component tests and monitored exact-input generation passed; full source truth and canonical repeat-stability passed. Exact static/browser candidate remains pending."
+},
+"ui": {
+"status": "not_run",
+"summary": "Exact candidate browser proof pending."
+}
+},
+"choice": {
+"method": "direct_read",
+"reason": "Reuse existing source transactions and projections; preserve receipt scope and held inputs."
+}
+},
+{
+"path": "src/shared/record-presentation.mjs",
+"content_sha256": "854943b3208f0a5101048a14d0156b2c628dc9d9db1e6d34ee0fa599f533796f",
+"comparison": {
+"direct_read": {
+"status": "ok",
+"summary": "Read the owning source, publisher evidence and existing projection/reader contracts."
+},
+"direct_call": {
+"status": "ok",
+"summary": "Scoped source/model/component tests and monitored exact-input generation passed; full source truth and canonical repeat-stability passed. Exact static/browser candidate remains pending."
+},
+"ui": {
+"status": "not_run",
+"summary": "Exact candidate browser proof pending."
+}
+},
+"choice": {
+"method": "direct_read",
+"reason": "Reuse existing source transactions and projections; preserve receipt scope and held inputs."
+}
+},
+{
+"path": "src/shared/runtime-cache-version.mjs",
+"content_sha256": "249107836f02683fb0e68897b803f3b1ed2b6d0f666b1f9981813bf0ced6e2f0",
+"comparison": {
+"direct_read": {
+"status": "ok",
+"summary": "Read the owning source, publisher evidence and existing projection/reader contracts."
+},
+"direct_call": {
+"status": "ok",
+"summary": "Scoped source/model/component tests and monitored exact-input generation passed; full source truth and canonical repeat-stability passed. Exact static/browser candidate remains pending."
+},
+"ui": {
+"status": "not_run",
+"summary": "Exact candidate browser proof pending."
+}
+},
+"choice": {
+"method": "direct_read",
+"reason": "Reuse existing source transactions and projections; preserve receipt scope and held inputs."
+}
+},
+{
+"path": "src/ui/components/LibraryEntrance.tsx",
+"content_sha256": "174273ed0a195b53dc68ff88448395b795465ea03d5144ef131edbbb899140d0",
+"comparison": {
+"direct_read": {
+"status": "ok",
+"summary": "Read the owning source, publisher evidence and existing projection/reader contracts."
+},
+"direct_call": {
+"status": "ok",
+"summary": "Scoped source/model/component tests and monitored exact-input generation passed; full source truth and canonical repeat-stability passed. Exact static/browser candidate remains pending."
+},
+"ui": {
+"status": "not_run",
+"summary": "Exact candidate browser proof pending."
+}
+},
+"choice": {
+"method": "direct_read",
+"reason": "Reuse existing source transactions and projections; preserve receipt scope and held inputs."
+}
+},
+{
+"path": "src/ui/lib/catalogInventory.ts",
+"content_sha256": "e6e4a54285e13d96c9dd785c5ed3752c3bc6143949753f4ce88eb7475f9ed3aa",
+"comparison": {
+"direct_read": {
+"status": "ok",
+"summary": "Read the owning source, publisher evidence and existing projection/reader contracts."
+},
+"direct_call": {
+"status": "ok",
+"summary": "Scoped source/model/component tests and monitored exact-input generation passed; full source truth and canonical repeat-stability passed. Exact static/browser candidate remains pending."
+},
+"ui": {
+"status": "not_run",
+"summary": "Exact candidate browser proof pending."
+}
+},
+"choice": {
+"method": "direct_read",
+"reason": "Reuse existing source transactions and projections; preserve receipt scope and held inputs."
+}
+},
+{
+"path": "src/ui/pages/CatalogDetailPage.tsx",
+"content_sha256": "1d0b06addd8af62ee510dcf472805a9975e618c430df24acb50dbd3afacbb5a8",
+"comparison": {
+"direct_read": {
+"status": "ok",
+"summary": "Read the owning source, publisher evidence and existing projection/reader contracts."
+},
+"direct_call": {
+"status": "ok",
+"summary": "Scoped source/model/component tests and monitored exact-input generation passed; full source truth and canonical repeat-stability passed. Exact static/browser candidate remains pending."
+},
+"ui": {
+"status": "not_run",
+"summary": "Exact candidate browser proof pending."
+}
+},
+"choice": {
+"method": "direct_read",
+"reason": "Reuse existing source transactions and projections; preserve receipt scope and held inputs."
+}
+},
+{
+"path": "src/ui/pages/TemplatesPage.tsx",
+"content_sha256": "e4280b10aa10b1374a243133311c5c021ef3b5a5534071cfcedc9080367e23e8",
+"comparison": {
+"direct_read": {
+"status": "ok",
+"summary": "Read the owning source, publisher evidence and existing projection/reader contracts."
+},
+"direct_call": {
+"status": "ok",
+"summary": "Scoped source/model/component tests and monitored exact-input generation passed; full source truth and canonical repeat-stability passed. Exact static/browser candidate remains pending."
+},
+"ui": {
+"status": "not_run",
+"summary": "Exact candidate browser proof pending."
+}
+},
+"choice": {
+"method": "direct_read",
+"reason": "Reuse existing source transactions and projections; preserve receipt scope and held inputs."
+}
+},
+{
+"path": "tools/record-delivery.mjs",
+"content_sha256": "f0e5bccfa63ce2b2a883ca57559e0682ac9001c95caba262d5fee7b0915c95b4",
+"comparison": {
+"direct_read": {
+"status": "ok",
+"summary": "Read the owning source, publisher evidence and existing projection/reader contracts."
+},
+"direct_call": {
+"status": "ok",
+"summary": "Scoped source/model/component tests and monitored exact-input generation passed; full source truth and canonical repeat-stability passed. Exact static/browser candidate remains pending."
+},
+"ui": {
+"status": "not_run",
+"summary": "Exact candidate browser proof pending."
+}
+},
+"choice": {
+"method": "direct_read",
+"reason": "Reuse existing source transactions and projections; preserve receipt scope and held inputs."
+}
+},
+{
+"path": "tools/run-local-validation.mjs",
+"content_sha256": "3d6b2c60db357bde9b1d10bcf8d48330d57c33369801d71efc6cbeb261932e23",
+"comparison": {
+"direct_read": {
+"status": "ok",
+"summary": "Read the owning source, publisher evidence and existing projection/reader contracts."
+},
+"direct_call": {
+"status": "ok",
+"summary": "Scoped source/model/component tests and monitored exact-input generation passed; full source truth and canonical repeat-stability passed. Exact static/browser candidate remains pending."
+},
+"ui": {
+"status": "not_run",
+"summary": "Exact candidate browser proof pending."
+}
+},
+"choice": {
+"method": "direct_read",
+"reason": "Reuse existing source transactions and projections; preserve receipt scope and held inputs."
+}
+},
+{
+"path": "tools/verify-affected.mjs",
+"content_sha256": "dc4079878e2c5cddcb74084b97289817c9dde975b1320b2ed1c8b5300e205dd2",
+"comparison": {
+"direct_read": {
+"status": "ok",
+"summary": "Read the owning source, publisher evidence and existing projection/reader contracts."
+},
+"direct_call": {
+"status": "ok",
+"summary": "Scoped source/model/component tests and monitored exact-input generation passed; full source truth and canonical repeat-stability passed. Exact static/browser candidate remains pending."
 },
 "ui": {
 "status": "not_run",

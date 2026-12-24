@@ -321,3 +321,15 @@ test('changed Node test groups preserve every selected file within the existing 
   assert.equal(new Set(groups.flatMap(step => step.command.slice(2))).size, paths.length);
   assert.ok(groups.every(step => step.expectedTests <= 50 && step.workers === 1 && step.budgetSeconds === 10));
 });
+
+
+test('public projection owners select the cheap contracts missed by the first consolidated candidate', () => {
+  for (const path of ['scripts/build-framework-data.mjs', 'src/app/runtime.mjs', 'data/curated/identity-registry.json', 'data/official-artifact-registry.json']) {
+    const paths = [path];
+    const plan = createVerificationPlan(paths, classifyChangedPaths(paths));
+    assert.equal(plan.blocked, false, path);
+    const command = plan.steps.find(step => step.id === 'public-projection-contracts').command;
+    for (const file of ['a11y-contract', 'display-names', 'explore-resource-search', 'taxonomy-coverage', 'csf-transition'])
+      assert.ok(command.includes(`tests/${file}.test.mjs`), `${path}: ${file}`);
+  }
+});

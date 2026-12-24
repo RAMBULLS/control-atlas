@@ -1,7 +1,7 @@
 /* global document */
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { attachPageDiagnostics, clickAtlasPublication, dismissOnboarding, gotoApp, waitForAppReady } from "./support.mjs";
+import { readServedArtifact, attachPageDiagnostics, clickAtlasPublication, dismissOnboarding, gotoApp, waitForAppReady } from "./support.mjs";
 
 const CONTEXT = ["program.stig", "product.microsoft-windows", "asset.server"];
 const contextUrl = (extra = "") => `/#/atlas?atlasContext=${encodeURIComponent(CONTEXT.join(","))}${extra}`;
@@ -45,7 +45,10 @@ test("context: STIG + Microsoft Windows + Server highlights only publications wi
   // Only publications that contain matching records are highlighted; everything else is dimmed, and nothing moved.
   await expect(page.locator(".lm.is-match")).toHaveCount(1);
   await expect(page.locator('.lm.is-match[data-landmark="disa-stig"]')).toHaveCount(1);
-  expect(await page.locator(".lm.is-dim").count()).toBe(30 - (await page.locator(".lm.is-match").count()));
+  const { atlas_spine } = await readServedArtifact(page, "atlas-spine.json");
+  const catalogIds = atlas_spine.entries.filter(entry => entry.node_type === "catalog").map(entry => entry.id.split(":")[0]);
+  expect(await page.locator(".lm").evaluateAll(elements => elements.map(element => element.getAttribute("data-landmark")).sort())).toEqual(catalogIds.sort());
+  expect(await page.locator(".lm.is-dim").count()).toBe(catalogIds.length - (await page.locator(".lm.is-match").count()));
   expect(await geography(page), "coordinates drift").toBe(before);
 
   const card = page.locator(".atl-inspector");

@@ -341,6 +341,11 @@ test('reviewed CIO relocation fixes canonical and legacy reader pointers without
     publication.artifact_url = artifact.artifact_url;
     publication.catalog_browse_url = artifact.artifact_url;
   }
+  const retainedStrategy = recovered.find(row => row.id === 'artifact-dod-zt-strategy');
+  const priorAuthority = registry.publications.find(row => row.id === 'authority-dod-zt-strategy');
+  priorAuthority.artifact_url = retainedStrategy.metadata.source_recovery.prior_url;
+  priorAuthority.catalog_browse_url = new URL('/Library/', priorAuthority.artifact_url).href;
+  delete priorAuthority.metadata.source_recovery;
   const fedramp = JSON.parse(readFileSync('data/fedramp-2026-catalog.json', 'utf8'));
   const migrated = migrateSourceRegistryDocument(registry, fedramp, new Map());
   for (const artifact of recovered) {
@@ -359,6 +364,34 @@ test('reviewed CIO relocation fixes canonical and legacy reader pointers without
       assert.equal(current.checksum, old.checksum);
     }
   }
+  const strategy = recovered.find(row => row.id === 'artifact-dod-zt-strategy');
+  const originalAuthority = before.publications.find(row => row.id === 'authority-dod-zt-strategy');
+  const authority = migrated.publications.find(row => row.id === originalAuthority.id);
+  assert.equal(authority.artifact_url, strategy.metadata.source_recovery.accepted_url);
+  assert.equal(authority.catalog_browse_url, strategy.metadata.source_recovery.inventory_url);
+  for (const field of ['id', 'version', 'retrieved_at', 'checked_at', 'sha256', 'checksum'])
+    assert.equal(authority[field], originalAuthority[field], `authority ${field} stays distinct`);
+  assert.deepEqual(authority.metadata.source_recovery, strategy.metadata.source_recovery);
+  for (const damage of [
+    row => { row.version = 'different edition'; },
+    row => { row.artifact_url = 'https://example.test/other.pdf'; },
+    row => { row.metadata.authority_node_id = 'authority:OTHER'; },
+    (row, artifact) => { artifact.sha256 = 'sha256:' + '0'.repeat(64); },
+  ]) {
+    const candidate = structuredClone(before);
+    const row = candidate.publications.find(row => row.id === originalAuthority.id);
+    const artifact = candidate.artifacts.find(row => row.id === strategy.id);
+    row.artifact_url = artifact.metadata.source_recovery.prior_url;
+    row.catalog_browse_url = new URL('/Library/', row.artifact_url).href;
+    delete row.metadata.source_recovery;
+    damage(row, artifact);
+    const original = structuredClone(row);
+    const result = migrateSourceRegistryDocument(candidate, fedramp, new Map());
+    assert.deepEqual(result.publications.find(row => row.id === original.id), original, 'unbound authority pointers remain unchanged');
+  }
+  const separateBrowse = structuredClone(before);
+  separateBrowse.publications.find(row => row.id === originalAuthority.id).catalog_browse_url = 'https://example.test/authority-context';
+  assert.equal(migrateSourceRegistryDocument(separateBrowse, fedramp, new Map()).publications.find(row => row.id === originalAuthority.id).catalog_browse_url, 'https://example.test/authority-context');
   assert.deepEqual(migrated.freshness, before.freshness);
   assert.deepEqual(migrateSourceRegistryDocument(structuredClone(migrated), fedramp, new Map()), migrated);
 });

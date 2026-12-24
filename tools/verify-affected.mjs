@@ -283,7 +283,11 @@ function baseVerificationPlan(paths, changeMap) {
   const recordPageChanged = paths.some((path) => RECORD_PAGE_PATHS.has(path));
   const canonicalProjectionMapped = paths.some(path => CANONICAL_PROJECTION_OWNERS.has(path))
     && paths.filter(path => /^(?:data|maps)\//.test(path)).every(path => ['data/fedramp-2026-catalog.json', 'data/commons-resource-dataset.json'].includes(path));
-  const mappedData = sourceSemanticChanged || canonicalProjectionMapped || stigObservationChanged || incrementalDataChanged || sourceRefreshChanged || operatorEcosystemChanged || phase4DataChanged || recordAcceptanceChanged;
+  const publicProjectionChanged = paths.some(path => ['scripts/build-framework-data.mjs', 'src/app/runtime.mjs',
+    'src/shared/record-presentation.mjs', 'src/ui/lib/searchPresentation.tsx',
+    'data/curated/identity-registry.json', 'data/curated/taxonomy-terms.json',
+    'data/official-artifact-registry.json'].includes(path));
+  const mappedData = publicProjectionChanged || sourceSemanticChanged || canonicalProjectionMapped || stigObservationChanged || incrementalDataChanged || sourceRefreshChanged || operatorEcosystemChanged || phase4DataChanged || recordAcceptanceChanged;
   const mappedRuntime = changeMap.dependenciesChanged || sourceTrustChanged || compareWorkbenchChanged || boundedWorkbenchesChanged || phase4SurfacesChanged || publicShellChanged || mappedData || recordPageChanged || eolPolicyChanged || e2ePaths.length > 0;
 
   if (changeMap.evidenceOnly) {
@@ -515,6 +519,20 @@ function baseVerificationPlan(paths, changeMap) {
     addStep(steps, {
       id: 'record-acceptance-contracts', command: ['npm', 'run', 'test:record-presentation'],
       expectedTests: 24, workers: 2, budgetSeconds: 30,
+    });
+  }
+  if (publicProjectionChanged) {
+    addStep(steps, {
+      id: 'public-projection-contracts',
+      command: ['node', '--test', 'tests/a11y-contract.test.mjs', 'tests/display-names.test.mjs',
+        'tests/explore-resource-search.test.mjs', 'tests/taxonomy-coverage.test.mjs', 'tests/csf-transition.test.mjs'],
+      expectedTests: 5, workers: 1, budgetSeconds: 30,
+    });
+    addStep(steps, {
+      id: 'public-projection-browser',
+      command: ['npm', 'run', 'test:e2e:run', '--', 'tests/e2e/library-entrance.spec.mjs',
+        'tests/e2e/publication-trust.spec.mjs', '--grep', 'References and search keep|publication identity, search and source details: nist-zt'],
+      expectedTests: 2, workers: 1, budgetSeconds: 60,
     });
   }
   if (paths.includes('scripts/build-framework-data.mjs')) {

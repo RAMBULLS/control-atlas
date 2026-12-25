@@ -391,3 +391,44 @@ test('the existing safety command executes exact-byte FedRAMP history regression
   assert.equal(packageJson.scripts['test:refresh-safety'].split(' ').filter(value=>value==='tests/fedramp-history.test.mjs').length,1);
   assert.ok(packageJson.scripts.test.includes('npm run test:refresh-safety'));
 });
+
+
+test('reviewed Actions update keeps immutable node, PR and CodeQL pins consistent across existing jobs', () => {
+  const counts = { node: 0, pullRequest: 0, codeql: 0 };
+  for (const text of Object.values(workflows)) {
+    const workflow = parse(text);
+    for (const job of Object.values(workflow.jobs)) for (const step of job.steps || []) {
+      if (step.uses?.startsWith('actions/setup-node@')) {
+        assert.equal(step.uses, 'actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce'); counts.node += 1;
+      }
+      if (step.uses?.startsWith('peter-evans/create-pull-request@')) {
+        assert.equal(step.uses, 'peter-evans/create-pull-request@197560e40247a4a511e4a792e6dbcfbcabd37b03'); counts.pullRequest += 1;
+      }
+      if (step.uses?.startsWith('github/codeql-action/')) {
+        assert.match(step.uses, /^github\/codeql-action\/(?:init|analyze|upload-sarif)@536ab0cf61cdc964bbc218ac93b5274e7c297b2c$/); counts.codeql += 1;
+      }
+    }
+  }
+  assert.deepEqual(counts, { node: 34, pullRequest: 1, codeql: 4 });
+  const config = parse(readFileSync('.github/dependabot.yml', 'utf8'));
+  const actions = config.updates.find(row => row['package-ecosystem'] === 'github-actions');
+  assert.equal(actions.schedule.interval, 'weekly');
+  assert.deepEqual(actions.groups['github-actions'].patterns, ['*']);
+  assert.equal(actions.groups['codeql-security']['applies-to'], 'security-updates');
+  assert.deepEqual(actions.groups['codeql-security'].patterns, ['github/codeql-action/*']);
+});
+
+test('Python source extraction stays pinned and includes the repaired pypdf release', () => {
+  const requirements = readFileSync('requirements-data.txt', 'utf8').trim().split(/\r?\n/);
+  assert.ok(requirements.every(line => /^[a-zA-Z0-9._-]+==[0-9][a-zA-Z0-9.]*$/.test(line)));
+  const version = requirements.find(line => line.startsWith('pypdf==')).slice(7).split('.').map(Number);
+  assert.ok(version[0] > 7 || version[0] === 7 && version[1] >= 2);
+  assert.match(readFileSync('scripts/setup-data-python.mjs', 'utf8'), /requirements-data\.txt/);
+  assert.match(readFileSync('scripts/extract-pdf-fragments.py', 'utf8'), /pdfplumber\.open/);
+});
+
+
+test('reviewed CSF transition regression runs once in the existing data gate', () => {
+  const script = packageJson.scripts['test:data'];
+  assert.equal(script.split(/\s+/).filter(value => value.replace(/^\.\//, '') === 'tests/csf-transition.test.mjs').length, 1);
+});

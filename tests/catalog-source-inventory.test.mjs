@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { buildInventory, PUBLISHER_INVENTORY_CATALOGS, readNativeInventory, resolveNativeInventory } from '../scripts/build-catalog-source-inventory.mjs';
 import { synchronizeCatalogInventoryContracts } from '../scripts/sync-catalog-inventory-contracts.mjs';
 
@@ -46,7 +47,7 @@ test('inventory contracts correct old self-reference labels and reach a fixed po
   ] };
   const first = synchronizeCatalogInventoryContracts(input);
   assert.equal(first.catalog_source_bundles[0].expected_inventory.evidence_class, 'publisher_inventory_or_reviewed_snapshot');
-  assert.equal(first.catalog_source_bundles[1].expected_inventory.evidence_class, 'reviewed_snapshot');
+  assert.equal(first.catalog_source_bundles[1].expected_inventory.evidence_class, 'publisher_inventory');
   assert.deepEqual(synchronizeCatalogInventoryContracts(first), first);
   assert.equal(input.catalog_source_bundles[0].expected_inventory.evidence_class, 'pre_graph_adapter_inventory');
 });
@@ -91,4 +92,19 @@ test('IoT count synchronization preserves disclosed mapping evidence attribution
   assert.equal(result.expected_inventory.primary_extraction_status, 'not_performed');
   assert.deepEqual(result.mapping_source_ids, ['official-workbook']);
   assert.match(result.expected_inventory.imported_evidence_locator, /normalized_records$/);
+});
+
+
+test('expanded CMMC and RMF source scopes supersede only the narrower dated review inventory', () => {
+  const old = JSON.parse(readFileSync('data/curated/reference-catalogs/publisher-inventories.json', 'utf8'));
+  for (const [id, file, count] of [['cmmc-2', 'cmmc-practices', 42], ['nist-800-37', 'tasks-800-37', 54]]) {
+    const document = JSON.parse(readFileSync(`data/${file}.json`, 'utf8'));
+    const native = readNativeInventory(process.cwd(), id);
+    assert.equal(native.expected_count, count);
+    assert.ok(old.catalogs[id].record_count < count, 'The older independently scoped observation remains intact.');
+    const inventory = buildInventory(document, null, { nativeInventory: native });
+    assert.equal(inventory.normalized_records, count);
+    assert.deepEqual([...native.record_ids].sort(), document.records.map(record => record.id).sort());
+    assert.throws(() => buildInventory({ ...document, records: document.records.slice(1) }, null, { nativeInventory: native }), /mismatch/);
+  }
 });

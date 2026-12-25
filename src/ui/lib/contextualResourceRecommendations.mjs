@@ -53,6 +53,7 @@ export function contextualResourceRecommendations({ resources, contextType, cont
 
 const normalized = (value) => String(value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
 const scopes = {
+  "cui-policy": { query: "CUI", aliases: ["CUI", "CUI Registry", "NARA CUI Registry"] },
   "disa-stig": { query: "STIG", aliases: ["DISA STIG", "DoD STIG", "STIG"] },
   "disa-srg": { query: "SRG", aliases: ["DISA SRG", "SRG"] },
   "nist-800-53": { query: "800-53", aliases: ["NIST SP 800-53", "NIST 800-53", "800-53"] },
@@ -69,6 +70,8 @@ const scopes = {
 
 /** Explicit structured associations qualify a suggestion. Prose overlap cannot. */
 function qualification(resource, catalog, aliases) {
+  if (catalog !== "fedramp-rev5" && ["template-fedramp-ssp-rev5", "template-fedramp-poam-rev5"].includes(resource.id)) return "";
+  if (catalog === "cmmc-2" && resource.id === "service-sprs-cyber-reports") return "";
   const frameworks = (resource.frameworks || []);
   const values = [...frameworks, ...(resource.programs || []), ...(resource.controlFamilies || [])];
   if (catalog === "fedramp-2026" && frameworks.some(value => /fedramprev5/.test(normalized(value))) &&

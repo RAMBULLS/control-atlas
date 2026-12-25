@@ -45,9 +45,9 @@ import {
   recordPublisherName,
 } from "../lib/recordTitle";
 import type { RuntimeBundle } from "../lib/runtimeLoader";
-import { publicationSearchDestination, searchDestinationFor, searchPublicationDestinations } from "../lib/searchDestinations.mjs";
+import { publicationSearchDestination, recordSearchPatch, searchDestinationFor, searchPublicationDestinations } from "../lib/searchDestinations.mjs";
 import {
-  connectionSummary,
+  connectionSummary, crossPublicationCoverageNote,
   MarkedSearchText,
   searchPreviewText,
 } from "../lib/searchPresentation";
@@ -312,7 +312,7 @@ export function ExplorePage(props: {
         document,
         identifier: itemId,
         identity: identity.primary,
-        lowCoverage: isLowCatalogCoverage(catalogCoverageForId(catalogCoverage, document.catalog_id)),
+        coverageNote: document.lifecycle_status === 'withdrawn' ? '' : crossPublicationCoverageNote(relationshipCount, isLowCatalogCoverage(catalogCoverageForId(catalogCoverage, document.catalog_id))),
         publication,
         publisher,
         relationshipCount,
@@ -437,8 +437,8 @@ export function ExplorePage(props: {
     kind: displayNameFor("object_type", row.document.object_type),
     label: row.identity,
     group: row.publication,
-    destination: { view: "library-detail" as const, patch: { node: row.document.id } },
-  })), [rows, state.viewMode]);
+    destination: { view: "library-detail" as const, patch: recordSearchPatch(row.document, state.query) },
+  })), [rows, state.viewMode, state.query]);
   const visibleResultCount = Math.min(visibleCount, rows.length);
   // The cap is already stated at the foot of the list, but a reader who never
   // scrolls 100 rows only ever sees this header. Naming the way to the rest
@@ -830,16 +830,17 @@ export function ExplorePage(props: {
                       id={row.document.id} name={row.identity} title={row.title} publication={row.publication}
                       summary={searchPreviewText(row.document)} connections={connectionSummary(row.crossFrameworkCount, row.crossFrameworkCatalogCount)}
                       onNavigate={onNavigate}
+                      recordSection={recordSearchPatch(row.document, state.query).recordSection}
                     /> : null}
                     <AppLink
                       aria-label={`Open ${row.accessibleName}`}
                       className="workspace-result-row__link"
                       onNavigate={onNavigate}
-                      patch={{ node: row.document.id }}
+                      patch={recordSearchPatch(row.document, state.query)}
                       view="library-detail"
                     >
                       <div className="workspace-result-row__meta">
-                        <span className="workspace-kind-tag">{recordType}</span>
+                        <span className="workspace-kind-tag">{row.document.lifecycle_status === "withdrawn" ? "Withdrawn · " : ""}{recordType}</span>
                         <span>{row.publication}</span>
                       </div>
                       <h3><MarkedSearchText query={state.query} text={row.identity} /></h3>
@@ -869,7 +870,7 @@ export function ExplorePage(props: {
                             ))}
                           </span>
                         ) : null}
-                        {row.lowCoverage ? <span className="workspace-coverage-note">Limited coverage</span> : null}
+                        {row.coverageNote ? <span className="workspace-coverage-note">{row.coverageNote}</span> : null}
                       </div>
                     ) : null}
                   </div>

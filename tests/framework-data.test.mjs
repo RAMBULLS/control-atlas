@@ -296,7 +296,7 @@ test("runtime Atlas spine carries full L0-L3 structure and L4 summaries", () => 
     }
   }
   const catalogEntries = entries.filter((entry) => entry.node_type === "catalog");
-  assert.equal(catalogEntries.length, 30);
+  assert.equal(catalogEntries.length, 31);
   const publicationsByArea = new Map();
   for (const entry of catalogEntries) {
     publicationsByArea.set(
@@ -309,7 +309,8 @@ test("runtime Atlas spine carries full L0-L3 structure and L4 summaries", () => 
     assert.ok(entry.publication_type);
     assert.ok(entry.mandate_note);
   }
-  assert.equal(publicationsByArea.get("atlas:LIMB-COMPLIANCE"), 13);
+  assert.equal(publicationsByArea.get("atlas:LIMB-COMPLIANCE"), 14);
+  assert.ok(catalogEntries.some(entry => entry.id === "cisa-cpg:CATALOG"), "The admitted CISA goals remain an actual publication");
   assert.equal(publicationsByArea.get("atlas:LIMB-GOVERNANCE"), 3);
   assert.equal(publicationsByArea.get("atlas:LIMB-IMPLEMENTATION"), 4);
   assert.ok((publicationsByArea.get("atlas:LIMB-RISK") || 0) > 0);
@@ -358,8 +359,8 @@ test("catalog bootstrap reports actual cross-catalog mapping coverage", () => {
     ["nist-ai-rmf", 0],
     ["nist-ssdf", 0],
     ["dod-rai", 0],
-    ["nist-800-172", 1],
-    ["cui-policy", 2],
+    ["nist-800-172", 0],
+    ["cui-policy", 0],
   ]);
   for (const [catalogId, count] of expected) {
     assert.equal(
@@ -535,23 +536,23 @@ test("issue 12 graph build emits Release 2 program context without a synthetic r
       (edge) =>
         edge.source_node_id === "cmmc-2:LEVEL-2" &&
         edge.target_node_id === "nist-800-171-rev2:3.1.1" &&
+        edge.relationship_type === "requires" && edge.relationship_class === "applicability",
+    ),
+  );
+  assert.ok(
+    edges.some(
+      (edge) =>
+        edge.source_node_id === "cmmc-2:LEVEL-3" &&
+        edge.target_node_id === "nist-800-171-rev2:3.1.1" &&
+        edge.relationship_type === "requires" && edge.relationship_class === "applicability",
+    ),
+  );
+  assert.ok(
+    edges.some(
+      (edge) =>
+        edge.source_node_id === "cmmc-2:LEVEL-3" &&
+        edge.target_node_id === "cmmc-2:AC.L3-3.1.2e" &&
         edge.relationship_type === "requires",
-    ),
-  );
-  assert.ok(
-    edges.some(
-      (edge) =>
-        edge.source_node_id === "cmmc-2:LEVEL-3" &&
-        edge.target_node_id === "nist-800-171-rev2:CATALOG" &&
-        edge.relationship_type === "depends_on",
-    ),
-  );
-  assert.ok(
-    edges.some(
-      (edge) =>
-        edge.source_node_id === "cmmc-2:LEVEL-3" &&
-        edge.target_node_id === "nist-800-172:CATALOG" &&
-        edge.relationship_type === "depends_on",
     ),
   );
   assert.ok(
@@ -559,7 +560,7 @@ test("issue 12 graph build emits Release 2 program context without a synthetic r
       (edge) =>
         edge.source_node_id === "nist-800-171-rev2:CATALOG" &&
         edge.target_node_id === "cui-policy:CUI-BASIC" &&
-        edge.relationship_type === "protects",
+        edge.relationship_type === "protects" && edge.relationship_class === "applicability",
     ),
   );
   assert.ok(
@@ -567,7 +568,7 @@ test("issue 12 graph build emits Release 2 program context without a synthetic r
       (edge) =>
         edge.source_node_id === "nist-800-172:CATALOG" &&
         edge.target_node_id === "cui-policy:CUI-PROGRAM" &&
-        edge.relationship_type === "supports",
+        edge.relationship_type === "supports" && edge.relationship_class === "applicability",
     ),
   );
   assert.ok(

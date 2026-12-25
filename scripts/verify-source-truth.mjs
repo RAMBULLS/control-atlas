@@ -28,12 +28,11 @@ function fail(message) {
   failures.push(message);
 }
 
-function readShards(kind) {
-  const directory = join(ROOT, "data", "generated", "graph-data", kind);
-  return readdirSync(directory)
-    .filter((file) => file.endsWith(".json"))
-    .sort()
-    .flatMap((file) => JSON.parse(readFileSync(join(directory, file), "utf8"))[kind] || []);
+function* readShards(kind) {
+  const directory = join(ROOT, 'data', 'generated', 'graph-data', kind);
+  for (const file of readdirSync(directory).filter(file => file.endsWith('.json')).sort()) {
+    yield* JSON.parse(readFileSync(join(directory, file), 'utf8'))[kind] || [];
+  }
 }
 
 function displayStrings(value, trail = []) {
@@ -53,11 +52,11 @@ const sourceRegistry = readJson("data/source-registry.json");
 const organizations = readJson("data/organizations.json").organizations || [];
 const adapterRegistry = readJson("data/profiles/source-adapter-registry.json");
 const migrationManifest = readJson("data/profiles/source-truth-migration-manifest.json");
-const nodes = readShards("nodes");
-const edges = readShards("edges");
-const evidence = readShards("evidence");
-const nodeIds = new Set(nodes.map((node) => node.id));
-const evidenceById = new Map(evidence.map((entry) => [entry.id, entry]));
+const nodeIds = new Set();
+for (const node of readShards('nodes')) nodeIds.add(node.id);
+const evidenceIds = new Set();
+for (const entry of readShards('evidence')) evidenceIds.add(entry.id);
+const verifiedRows = { nodes: 0, edges: 0, evidence: 0 };
 const sourcesById = new Map([...(sourceRegistry.sources || []), ...(sourceRegistry.artifacts || []), ...(sourceRegistry.publications || [])].map((entry) => [entry.id, entry]));
 const resourceIds = new Set((dataset.resources || []).map((entry) => entry.id));
 const publicationIds = new Set((sourceRegistry.publications || []).map((entry) => entry.id));
@@ -260,7 +259,8 @@ for (const publication of sourceRegistry.publications || []) {
   }), publication.id);
 }
 
-for (const node of nodes) {
+for (const node of readShards('nodes')) {
+  verifiedRows.nodes++;
   const expectedProfile = recordProfileId(node.node_type);
   if (node.entity_kind !== "content_record" || node.profile_id !== expectedProfile) fail(`${node.id} lacks explicit ${expectedProfile} envelope fields`);
   if (!effectiveProfile(expectedProfile)) fail(`${node.id} resolves unknown profile ${expectedProfile}`);
@@ -302,7 +302,8 @@ for (const node of nodes) {
   }), node.id);
 }
 
-for (const edge of edges) {
+for (const edge of readShards('edges')) {
+  verifiedRows.edges++;
   const expectedProfile = assertionProfileId(edge.relationship_type);
   if (edge.relationship_type === "Concept Crosswalk") fail(`${edge.id} retains uncontrolled Concept Crosswalk predicate`);
   if (edge.entity_kind !== "assertion" || edge.profile_id !== expectedProfile) fail(`${edge.id} lacks explicit ${expectedProfile} envelope fields`);
@@ -311,12 +312,13 @@ for (const edge of edges) {
   const envelope = assertionEnvelopeForEdge(edge);
   if (!validateAssertion(envelope)) fail(`${edge.id}: ${ajv.errorsText(validateAssertion.errors)}`);
   if (!["structural", "atlas_navigation"].includes(envelope.assertion_class)) {
-    const matchingEvidence = (edge.evidence_ids || []).map((id) => evidenceById.get(id)).filter(Boolean);
+    const matchingEvidence = (edge.evidence_ids || []).filter((id) => evidenceIds.has(id));
     if (!edge.source_refs?.length && !matchingEvidence.length) fail(`${edge.id} has no resolvable evidence`);
   }
 }
 
-for (const entry of evidence) {
+for (const entry of readShards('evidence')) {
+  verifiedRows.evidence++;
   if (!entry.source_version) fail(`${entry.id} lacks retrieval version context`);
   if (!entry.checksum && !["editorial", "locator_only"].includes(entry.integrity_status)) fail(`${entry.id} lacks checksum or an explicit integrity disposition`);
   if (entry.checksum && !sha256Pattern.test(entry.checksum)) fail(`${entry.id} has invalid checksum`);
@@ -360,6 +362,7 @@ for (const path of [
   "src/ui/lib/searchPresentation.tsx",
   "src/ui/lib/relationshipProvenance.ts",
   "src/ui/lib/resourceBrands.mjs",
+  "src/ui/lib/resourceLabels.mjs",
 ]) {
   if (publicAbsenceCopy.test(readFileSync(join(ROOT, path), "utf8"))) fail(`${path} contains public absence narration`);
 }
@@ -371,4 +374,4 @@ if (failures.length) {
   process.exit(1);
 }
 
-console.log(`PASS: source truth verified across ${organizations.length} organizations, ${dataset.resources.length} resources, ${nodes.length} records, ${edges.length} assertions, ${evidence.length} evidence rows, and ${sourceRegistry.artifacts.length + sourceRegistry.sources.length} artifacts.`);
+console.log(`PASS: source truth verified across ${organizations.length} organizations, ${dataset.resources.length} resources, ${verifiedRows.nodes} records, ${verifiedRows.edges} assertions, ${verifiedRows.evidence} evidence rows, and ${sourceRegistry.artifacts.length + sourceRegistry.sources.length} artifacts.`);

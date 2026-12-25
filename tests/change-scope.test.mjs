@@ -1,10 +1,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import {
-  classifyChangedPaths,
-  classifyNameStatus,
-} from '../tools/classify-change-scope.mjs';
+import { classifyChangedPaths, classifyNameStatus } from '../tools/classify-change-scope.mjs';
+
+test('refresh reporter-only edits run the existing recovery and quarantine unit coverage', () => {
+  const result = classifyChangedPaths(['tools/report-refresh-alerts.mjs']);
+  assert.equal(result.automationChanged, true);
+  assert.equal(result.unitRequired, true);
+  assert.equal(result.buildRequired, false);
+  assert.equal(result.browserRequired, false);
+});
 
 test('audit evidence uses the narrow integrity path', () => {
   const result = classifyChangedPaths(['artifacts/audits/control-atlas/results.md']);

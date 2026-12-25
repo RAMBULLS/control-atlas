@@ -278,13 +278,13 @@ test("worksheet setup keeps its required fields reachable and rebuilds after a c
   }
   await expect(baseline).toHaveAccessibleDescription("Choose a published baseline or All controls.");
   await expect(download).toBeDisabled();
-  await catalog.selectOption({ label: "FedRAMP Rev. 5" });
+  await catalog.selectOption("fedramp-rev5");
   await baseline.selectOption("ALL");
   await expect(preview).toBeVisible();
   await expect(download).toBeEnabled();
   const scope = page.getByRole("complementary", { name: "Current document" });
   await expect(scope).toContainText("All controls");
-  await expect(scope).toContainText("Current release");
+  await expect(scope).toContainText(/Legacy|Historical/i);
   await expect(scope).toContainText("Maintained community implementation");
   await catalog.selectOption("nist-800-53");
   await expect(baseline).toHaveValue("");
@@ -400,6 +400,38 @@ test("desktop Templates show the first file before scrolling and keep category a
   }
 });
 
+async function expectTaskHeadingBelowHeader(page) {
+  await waitForAppReady(page);
+  await page.evaluate(() => new Promise(resolve => globalThis.requestAnimationFrame(
+    () => globalThis.requestAnimationFrame(() => resolve(null)),
+  )));
+  const heading = page.getByRole("heading", { name: "Build an authorization package", level: 1, exact: true });
+  await expect(heading).toBeFocused();
+  await expect(heading).toBeInViewport({ ratio: 1 });
+  await expect.poll(async () => {
+    const title = await heading.boundingBox();
+    const header = await page.locator(".site-header:visible").first().boundingBox();
+    return title && header ? title.y - (header.y + header.height) : -1;
+  }).toBeGreaterThanOrEqual(0);
+}
+
+async function taskScrollAtActivation(link) {
+  return link.evaluateHandle(element => {
+    const position = { scrollY: Number.NaN };
+    element.addEventListener("click", () => { position.scrollY = globalThis.scrollY; }, { capture: true, once: true });
+    return position;
+  });
+}
+
+async function expectTaskScrollRestored(page, savedScroll) {
+  await expect.poll(async () => Math.abs((await page.evaluate(() => globalThis.scrollY)) - savedScroll)).toBeLessThanOrEqual(1);
+  const restoredScroll = await page.evaluate(() => globalThis.scrollY);
+  await test.info().attach("task-return-scroll", {
+    body: JSON.stringify({ activation: savedScroll, restored: restoredScroll }),
+    contentType: "application/json",
+  });
+}
+
 test("the authorization task starts with its first step and restores the task after opening its file", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto("/#/build");
@@ -409,6 +441,7 @@ test("the authorization task starts with its first step and restores the task af
   await page.getByRole("link", { name: /^Build an authorization package\b/ }).press("Enter");
 
   await expect(page.getByRole("heading", { name: "Build an authorization package", level: 1, exact: true })).toBeInViewport({ ratio: 1 });
+  await expectTaskHeadingBelowHeader(page);
   await expect(page.getByRole("heading", { name: "Tasks", exact: true })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Browse tasks", exact: true })).toHaveCount(0);
   const firstStep = page.getByRole("listitem").filter({
@@ -433,18 +466,52 @@ test("the authorization task starts with its first step and restores the task af
     "POA&M Working Register",
   ]);
   const taskUrl = page.url();
+  const origin = await taskScrollAtActivation(starter);
   await starter.press("Enter");
+  const savedScroll = await origin.evaluate(position => position.scrollY);
+  expect(Number.isFinite(savedScroll)).toBe(true);
+  await origin.dispose();
   await expect(page).toHaveURL(/#\/build\/documents\/security_plan_starter/);
   await expect(page.getByRole("heading", { name: "Set up your file" })).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL(taskUrl);
   await expect(starter).toBeInViewport({ ratio: 1 });
+  await expect(starter).toBeFocused();
+  await expectTaskScrollRestored(page, savedScroll);
 
   await expect(page.getByRole("article", { name: "Handoff checks", exact: true })).toContainText("governing source and version");
   const supportingFiles = page.getByRole("region", { name: "Working files", exact: true });
   await expect(supportingFiles.getByRole("heading", { name: "Other working files", exact: true })).toBeVisible();
   await expect(supportingFiles.getByRole("link", { name: /^Hardware Baseline\b/ })).toBeVisible();
   await expect(supportingFiles.getByRole("link", { name: /^Security Plan Starter\b/ })).toHaveCount(0);
+});
+
+test("task pointer navigation keeps its title below the header and restores the working-file link", async ({ page }) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/#/build");
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  await page.getByRole("link", { name: "By task", exact: true }).click();
+  const task = page.getByRole("link", { name: /^Build an authorization package\b/ });
+  await task.focus();
+  const listUrl = page.url();
+  await task.press("Space");
+  await expect(page).toHaveURL(listUrl);
+  await task.click();
+  await expectTaskHeadingBelowHeader(page);
+  const starter = page.getByRole("link", { name: "Security Plan Starter", exact: true });
+  const taskUrl = page.url();
+  const origin = await taskScrollAtActivation(starter);
+  await starter.click();
+  const savedScroll = await origin.evaluate(position => position.scrollY);
+  expect(Number.isFinite(savedScroll)).toBe(true);
+  await origin.dispose();
+  await expect(page).toHaveURL(/#\/build\/documents\/security_plan_starter/);
+  await page.goBack();
+  await expect(page).toHaveURL(taskUrl);
+  await expect(starter).toBeFocused();
+  await expect(starter).toBeInViewport({ ratio: 1 });
+  await expectTaskScrollRestored(page, savedScroll);
 });
 
 test("a task without step-linked files still opens its declared working file", async ({ page }) => {

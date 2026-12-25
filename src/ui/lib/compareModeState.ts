@@ -159,6 +159,7 @@ export function activateCompareMode(modeId: CompareModeId): Partial<CompareState
     chainItem: "",
     baselineA: "",
     baselineB: "",
+    baselineGroup: "",
     compareRun: "",
   };
 }

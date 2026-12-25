@@ -19,6 +19,9 @@ export const LIBRARY_DOCUMENT_FIELDS = [
   "published_connection_count",
   "published_cross_catalog_connection_count",
   "published_connection_catalog_count",
+  "search_aliases",
+  "lifecycle_status",
+  "lifecycle_summary",
 ] as const;
 
 export function compactLibrarySearchTransport(value: unknown) {
@@ -55,18 +58,19 @@ export async function expandLibrarySearchTransport(value: unknown) {
   if (
     transport.transport_format !== "columns-v1" ||
     !Array.isArray(transport.transport_columns) ||
-    transport.transport_columns.length !== LIBRARY_DOCUMENT_FIELDS.length
+    ![0, 1, 2, 3].map(offset => LIBRARY_DOCUMENT_FIELDS.length - offset).includes(transport.transport_columns.length)
   ) {
     return value;
   }
   const columns = transport.transport_columns;
+  const fields = LIBRARY_DOCUMENT_FIELDS.slice(0, columns.length);
   const documents: Array<Record<string, unknown>> = [];
   const chunkSize = 500;
   for (let index = 0; index < columns[0].length; index += chunkSize) {
     const end = Math.min(index + chunkSize, columns[0].length);
     for (let documentIndex = index; documentIndex < end; documentIndex += 1) {
       documents.push(Object.fromEntries(
-        LIBRARY_DOCUMENT_FIELDS.map((field, fieldIndex) => [
+        fields.map((field, fieldIndex) => [
           field,
           columns[fieldIndex][documentIndex],
         ]),

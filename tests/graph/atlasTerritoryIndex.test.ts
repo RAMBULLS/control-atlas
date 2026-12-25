@@ -11,7 +11,7 @@ import { readGeneratedCollection } from "../../scripts/lib/generated-graph-artif
 
 const read = (file: string) => JSON.parse(readFileSync(file, "utf8"));
 const catalogIds = [...Object.keys(treeSpine.catalogLimbs), ...treeSpine.syntheticCatalogs.map((c) => c.catalog_id)];
-const nodes = readGeneratedCollection(process.cwd(), "nodes").nodes;
+const nodes = readGeneratedCollection(process.cwd(), "nodes", { project: (node: any) => ({ id: node.id, metadata: { catalog_id: node.metadata?.catalog_id, taxonomy_tags: node.metadata?.taxonomy_tags } }) }).nodes;
 const edges = readGeneratedCollection(process.cwd(), "edges").edges;
 const input: TerritoryBuildInput = {
   generatedAt: read("data/generated/edges.json").generated_at, geometryVersion: geometry.version, catalogIds,

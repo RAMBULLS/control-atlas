@@ -15,7 +15,7 @@ export function atlasNeighborhoodShardId(
 }
 
 function compactNode(node, structuralChildren, descendantRecordCount) {
-  return [
+  const compact = [
     node.id,
     node.node_type,
     node.metadata?.item_id || node.id,
@@ -28,6 +28,17 @@ function compactNode(node, structuralChildren, descendantRecordCount) {
     (structuralChildren.get(node.id) || []).length,
     descendantRecordCount(node.id),
   ];
+  if (node.node_type === "control_context" && node.metadata?.catalog_id === "fedramp-2026") {
+    compact.push({
+      id: node.id, source_id: node.source_id,
+      metadata: Object.fromEntries(["catalog_id", "item_id", "fedramp_scope", "source_locator", "source_text_presentation"]
+        .filter(key => node.metadata[key] !== undefined).map(key => [key, node.metadata[key]])),
+      source_refs: node.source_refs,
+      publication_source_id: node.publication_source_id,
+      artifact_ids: node.artifact_ids,
+    });
+  }
+  return compact;
 }
 
 function compactEdge(edge) {
@@ -55,7 +66,9 @@ export function atlasNeighborhoodSourceIds(records) {
   const add = id => { if (typeof id === "string" && id) ids.add(id); };
   for (const record of Object.values(records)) {
     add(record.center_node?.source_id);
-    for (const node of record.nodes || []) add(node[5]);
+    for (const node of record.nodes || []) {
+      add(node[5]);
+    }
     for (const edge of record.edges || []) for (const reference of edge[8] || []) add(reference[0]);
   }
   return [...ids].sort();

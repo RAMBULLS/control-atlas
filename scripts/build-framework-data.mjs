@@ -1,6 +1,11 @@
 #!/usr/bin/env node
+import { projectNativeCatalogRecord } from '../tools/importers/framework-adapters.mjs';
 import { buildTemplateDataset } from "../src/app/template-engine.mjs";
 import { buildComparisonArtifacts } from "./lib/compare-artifacts.mjs";
+import { buildOlirNativeContext } from '../tools/relationship-builders/olir-native-context.mjs';
+import { projectCsfTransition } from '../tools/relationship-builders/csf-transition.mjs';
+import csfTransition from '../data/curated/reference-catalogs/csf-transition.json' with { type: 'json' };
+import legacyFedrampTailoring from '../data/curated/fedramp-legacy-tailoring.json' with { type: 'json' };
 import { dodCapabilityParents } from "./lib/dod-zt-parents.mjs";
 import {
   existsSync,
@@ -20,7 +25,7 @@ import {
   buildSourceTextPresentation,
   isValidSourceTextPresentation,
 } from "../src/shared/source-text-presentation.mjs";
-import { attachNistControlReferences } from "../src/shared/nist-control-references.mjs";
+import { attachNistControlReferences, attachWithdrawalDestinations } from "../src/shared/nist-control-references.mjs";
 import { writeJsonAtomically } from "./lib/write-json-atomically.mjs";
 import { restoreDisaHistory } from "./lib/disa-record-history.mjs";
 import { benchmarkEditionsFor } from "./lib/benchmark-editions.mjs";
@@ -135,6 +140,9 @@ const LIBRARY_SEARCH_INDEX_FIELDS = [
   "published_connection_count",
   "published_cross_catalog_connection_count",
   "published_connection_catalog_count",
+  "search_aliases",
+  "lifecycle_status",
+  "lifecycle_summary",
 ];
 const GOVERNANCE_FILES = [
   "build-manifest.json",
@@ -166,6 +174,7 @@ const NON_RECORD_NODE_TYPES = new Set([
 ]);
 const SUPPORTED_RECORD_TYPE_SET = new Set(SUPPORTED_RECORD_TYPES);
 const PUBLISHER_DERIVED_CATALOGS = new Set([
+  'cisa-cpg',
   "cmmc-2",
   "cui-policy",
   "dod-rai",
@@ -234,6 +243,7 @@ export const CATALOGS = [
   ],
   ["fips-199.json", "fips-199", "nist-fips-199", "impact_category"],
   ["fips-200.json", "fips-200", "nist-fips-200", "requirement"],
+  ['cisa-cpg.json', 'cisa-cpg', 'cisa-cpg', 'requirement'],
   ["tasks-800-37.json", "nist-800-37", "nist-800-37-rev2", "rmf_step"],
   [
     "requirements-800-171-rev2.json",
@@ -567,6 +577,7 @@ export const MAPS = [
 ];
 
 const CATALOG_SUMMARIES = new Map([
+  ['cisa-cpg', { sourceId: 'cisa-cpg', title: 'CISA Cybersecurity Performance Goals 2.0' }],
   ["nist-csf-1.1", { sourceId: "nist-csf-1.1", title: "NIST CSF 1.1 Core" }],
   ["nist-critical-software", { sourceId: "nist-critical-software", title: "Security Measures for EO-Critical Software Use" }],
   [
@@ -1190,7 +1201,14 @@ export function buildNodes(registry, { catalogs = CATALOGS, readCatalog = readJs
     const path = join(ROOT, "data", filename);
     if (!existsSync(path)) continue;
     const document = readCatalog(path);
-    for (const record of document.records || []) {
+    if (catalogId === "nist-800-37" && document.source_key !== defaultSourceId) {
+      throw new Error("Conflicting RMF catalog publication identity");
+    }
+    for (const storedRecord of document.records || []) {
+      const record = projectNativeCatalogRecord(storedRecord, catalogId, document);
+      if (catalogId === "nist-800-37" && record.source?.key && record.source.key !== document.source_key) {
+        throw new Error("Conflicting RMF record publication identity");
+      }
       const ingestionSourceId = record.source?.key || defaultSourceId;
       const identity = resolveCatalogPublicationIdentity({
         catalogId,
@@ -1245,7 +1263,7 @@ export function buildNodes(registry, { catalogs = CATALOGS, readCatalog = readJs
         {
           id,
           node_type: SUPPORTED_RECORD_TYPE_SET.has(record.type) && (
-            /^(?:zt_|iot_|mobile_)/.test(record.type) || catalogId === "fedramp-2026"
+            /^(?:zt_|iot_|mobile_)/.test(record.type) || catalogId === "fedramp-2026" || (catalogId === "cmmc-2" && record.type === "requirement") || (catalogId === "nist-800-37" && record.type === "rmf_task")
           )
             ? record.type
             : nodeType(defaultType, record.id),
@@ -1263,6 +1281,17 @@ export function buildNodes(registry, { catalogs = CATALOGS, readCatalog = readJs
             ingestion_source_id: ingestionSourceId,
             source_locator: record.source?.locator || `${filename}#${record.id}`,
             ...(catalogId === "fedramp-2026" && record.status === "historical" ? { historical_source: record.metadata.historical_source } : {}),
+            ...(catalogId === "fedramp-2026" && record.metadata?.fedramp_scope ? { fedramp_scope: record.metadata.fedramp_scope } : {}),
+            ...(catalogId === "fedramp-2026" && record.id === "VDR-TFR-NMV" && record.metadata?.fedramp_scope?.classes && !record.metadata.force ? {
+              program_class_scope: {
+                applicable: Object.entries(record.metadata.fedramp_scope.classes)
+                  .filter(([, variant]) => variant.applicable !== false)
+                  .map(([id]) => id.toUpperCase()),
+                excluded: Object.entries(record.metadata.fedramp_scope.classes)
+                  .filter(([, variant]) => variant.applicable === false)
+                  .map(([id]) => id.toUpperCase()),
+              },
+            } : {}),
             item_id: record.id,
             ...(record.metadata?.publisher_item_id ? { publisher_item_id: record.metadata.publisher_item_id } : {}),
             title: publisherTitle || record.id,
@@ -1338,9 +1367,15 @@ export function buildNodes(registry, { catalogs = CATALOGS, readCatalog = readJs
               ["benchmark_status_date", record.source?.snapshot_date, "The publisher source did not provide a benchmark status date."],
             ].filter(([, value]) => !value).map(([field, , reason]) => [field, reason])),
             superseded_by: record.metadata?.superseded_by || null,
+            ...(record.metadata?.publisher_withdrawal ? { publisher_withdrawal: record.metadata.publisher_withdrawal } : {}),
+            ...(record.metadata?.publisher_reconciliation ? { publisher_reconciliation: record.metadata.publisher_reconciliation } : {}),
             discussion: record.metadata?.discussion
               || (catalogId === "fedramp-2026" ? record.discussion : null)
               || null,
+            ...(catalogId === "nist-ai-rmf" ? Object.fromEntries(['background', 'suggested_actions', 'documentation_prompts', 'published_references', 'ai_actors', 'topics']
+              .filter((field) => record.metadata?.[field]?.length)
+              .map((field) => [field, record.metadata[field]])) : {}),
+            ...(["nist-ai-rmf", "dod-rai"].includes(catalogId) && record.metadata?.publisher_control_references ? { publisher_control_references: record.metadata.publisher_control_references } : {}),
             ...(catalogId === "fedramp-2026" && Array.isArray(record.metadata?.following_information_bullets)
               && record.metadata.following_information_bullets.length
               ? { following_information_bullets: record.metadata.following_information_bullets }
@@ -1356,7 +1391,14 @@ export function buildNodes(registry, { catalogs = CATALOGS, readCatalog = readJs
             parent_technique_id: record.metadata?.parent_technique_id || null,
             implementation_examples: record.metadata?.implementation_examples || null,
             informative_references: record.metadata?.informative_references || null,
+            publisher_clarifications: record.metadata?.publisher_clarifications || null,
             parent_id: record.metadata?.parent_id || null,
+            ...(record.metadata?.rmf_step_id ? { rmf_step_id: record.metadata.rmf_step_id } : {}),
+            ...(catalogId === "nist-800-37" && record.type === "800-37-step" ? {
+              publisher_control_references: Object.fromEntries(document.records
+                .filter((task) => task.type === "rmf_task" && task.metadata?.rmf_step_id === record.id)
+                .map((task) => [task.id.toLowerCase(), nodeId(catalogId, task.id)])),
+            } : {}),
             source_fragments: record.metadata?.source_fragments || null,
             structured_content: record.metadata?.structured_content || null,
             document_sections: record.metadata?.document_sections || null,
@@ -1374,10 +1416,32 @@ export function buildNodes(registry, { catalogs = CATALOGS, readCatalog = readJs
             pillar: record.metadata?.pillar || null,
             component_class: record.metadata?.component_class || null,
             threat_origin: record.metadata?.threat_origin || null,
+            bibliography: record.metadata?.bibliography || null,
+            ...(catalogId === 'nist-800-53' ? { baseline_tailoring: Object.fromEntries(['LOW', 'MODERATE', 'HIGH', 'LI-SAAS'].flatMap((baseline) => {
+              const row = legacyFedrampTailoring.details[baseline].find((entry) => entry.control_id === record.id);
+              return row ? [[`fedramp-rev5:${baseline}`, { ...row, baseline, source_id: 'fedramp-rev5', historical: true,
+                source_url: legacyFedrampTailoring.source.url,
+                ...(baseline === 'LI-SAAS' ? { action_meanings: legacyFedrampTailoring.details.key } : {}) }]] : [];
+            })) } : {}),
             exploit_examples: record.metadata?.exploit_examples || null,
             cve_examples: record.metadata?.cve_examples || null,
             countermeasures: record.metadata?.countermeasures || null,
             publisher_context: record.metadata?.publisher_context || null,
+            ...(record.metadata?.participation ? { participation: record.metadata.participation } : {}),
+            ...(catalogId === "cui-policy" && record.type === "cui-category" ? { cui_registry: {
+              designation: record.metadata.designation,
+              banner_marking: record.metadata.banner_marking,
+              banner_marking_context: record.metadata.banner_marking_context || null,
+              category_marking: record.metadata.category_marking,
+              alternative_banner_markings: record.metadata.alternative_banner_markings,
+              authorities: record.metadata.authorities,
+              detail_url: record.metadata.detail_url,
+            } } : {}),
+            ...(catalogId === "cmmc-2" && record.metadata?.program_level ? {
+              program_level: record.metadata.program_level,
+              selected_requirement: record.metadata.selected_requirement || null,
+              dod_parameters: record.metadata.dod_parameters || [],
+            } : {}),
             publisher_field: record.metadata?.publisher_field || null,
             publisher_status: record.metadata?.publisher_status || null,
             publisher_mappings: record.metadata?.publisher_mappings || null,
@@ -1406,12 +1470,14 @@ export function buildNodes(registry, { catalogs = CATALOGS, readCatalog = readJs
             // assessment_procedure counterpart's rich metadata is invisible
             // from the control's own record page. The control itself is
             // always the shard's center_node, which keeps full metadata.
-            assessment_objectives: record.metadata?.assessment?.objectives || null,
-            assessment_method_details: record.metadata?.assessment?.methods || null,
+            assessment_objectives: record.metadata?.assessment?.objectives || record.metadata?.assessment_objectives || null,
+            assessment_method_details: record.metadata?.assessment?.methods || record.metadata?.assessment_method_details || null,
+            ...(record.metadata?.assessment_references ? { assessment_references: record.metadata.assessment_references } : {}),
+            ...(record.metadata?.adversary_effects ? { adversary_effects: record.metadata.adversary_effects } : {}),
           },
         },
         sourceId,
-        catalogId === "nist-800-53" && record.description === description
+        ["nist-800-53", "nist-800-171", "nist-800-172"].includes(catalogId) && record.description === description
           ? record.metadata?.control_statement_parts
           : undefined,
       );
@@ -1587,7 +1653,7 @@ function addPublishedEdge(state, registry, nodeIds, payload) {
   });
 }
 
-function addDocumentRelationshipEdges(state, registry, nodeIds) {
+export function addDocumentRelationshipEdges(state, registry, nodeIds) {
   for (const [filename, catalogId, defaultSourceId] of CATALOGS) {
     const path = join(ROOT, "data", filename);
     if (!existsSync(path)) continue;
@@ -1621,6 +1687,10 @@ function addDocumentRelationshipEdges(state, registry, nodeIds) {
           relationshipType: relationship.relationship_type || "references",
           rawRelationshipType: relationship.raw_relationship_type,
           publisherAssertions: relationship.publisher_assertions,
+          publicationStatus: relationship.publication_status,
+          provenanceClass: relationship.provenance_class,
+          confidence: relationship.confidence,
+          ...(relationship.publication_status === "editorial" ? { evidenceQuality: "editorial" } : {}),
           locator: relationship.source_locator || `${record.source?.locator || `${filename}#${record.id}`}->${relationship.target_catalog}:${relationship.target_id}`,
           evidenceLocators: relationship.source_locators,
           retrievedAt: record.source?.snapshot_date,
@@ -1912,7 +1982,7 @@ function addAttackSubtechniqueMembershipEdges(state, registry, nodeIds) {
   }
 }
 
-function addBaselineMembershipEdges(state, registry, nodeIds) {
+export function addBaselineMembershipEdges(state, registry, nodeIds) {
   const path = join(ROOT, "data", "controls-800-53.json");
   if (!existsSync(path)) return;
   const document = readJson(path);
@@ -1954,10 +2024,12 @@ function addBaselineMembershipEdges(state, registry, nodeIds) {
  * needs a real edge to find it - a raw id lookup alone only works when the
  * corpus is fully loaded, which a record page's own neighborhood is not.
  */
-function addControlContextEdges(state, registry, nodeIds) {
-  const path = join(ROOT, "data", "fedramp-2026-catalog.json");
-  if (!existsSync(path)) return;
-  const document = readJson(path);
+export function addControlContextEdges(state, registry, nodeIds, document = null) {
+  if (!document) {
+    const path = join(ROOT, "data", "fedramp-2026-catalog.json");
+    if (!existsSync(path)) return;
+    document = readJson(path);
+  }
   for (const record of document.records || []) {
     if (record.type !== "control_context") continue;
     const targetLabel = controlContextLabel(record.id);
@@ -1979,7 +2051,7 @@ function addControlContextEdges(state, registry, nodeIds) {
   }
 }
 
-function addFedrampMembershipEdges(state, registry, nodeIds) {
+export function addFedrampMembershipEdges(state, registry, nodeIds) {
   const path = join(ROOT, "data", "fedramp-baselines.json");
   if (!existsSync(path)) return;
   const document = readJson(path);
@@ -2065,7 +2137,7 @@ function addAssessmentHierarchyEdges(state, registry, nodeIds, nodes) {
   }
 }
 
-function addCmmcProgramEdges(state, registry, nodeIds, nodes) {
+export function addCmmcProgramEdges(state, registry, nodeIds, nodes) {
   const path = join(ROOT, "data", "cmmc-practices.json");
   if (!existsSync(path)) return;
   const document = readJson(path);
@@ -2089,7 +2161,7 @@ function addCmmcProgramEdges(state, registry, nodeIds, nodes) {
           sourceId: record.source?.key || "dod-cmmc-rule",
           sourceNodeId,
           targetNodeId: requirement.id,
-          relationshipType: "requires",
+          relationshipType: "requires", relationshipClass: RELATIONSHIP_CLASSES.applicability,
           confidence: "derived",
           locator: record.source?.locator || "32-CFR-170.14(c)(3)",
           retrievedAt: record.source?.snapshot_date,
@@ -2097,30 +2169,7 @@ function addCmmcProgramEdges(state, registry, nodeIds, nodes) {
         });
       }
     }
-    if (record.metadata?.requires_800_172) {
-      for (const targetNodeId of [
-        "nist-800-171-rev2:CATALOG",
-        "nist-800-172:CATALOG",
-      ]) {
-        const subjectId = relationshipId(
-          "cmmc-level3",
-          sourceNodeId,
-          targetNodeId,
-          "depends_on",
-        );
-        addPublishedEdge(state, registry, nodeIds, {
-          subjectId,
-          sourceId: record.source?.key || "dod-cmmc-rule",
-          sourceNodeId,
-          targetNodeId,
-          relationshipType: "depends_on",
-          confidence: "derived",
-          locator: record.source?.locator || "32-CFR-170.14(c)(4)",
-          retrievedAt: record.source?.snapshot_date,
-          rationale: `${record.title} depends on SP 800-171 Rev. 2 and SP 800-172 requirement context.`,
-        });
-      }
-    }
+
   }
 
   // Every CMMC level is a real child of the CMMC 2.0 program, regardless of
@@ -2129,8 +2178,29 @@ function addCmmcProgramEdges(state, registry, nodeIds, nodes) {
   // this app does not ingest, so it was the one level with no edge at all
   // (isolated) before this. Parenting all three under the catalog fixes
   // that honestly instead of fabricating a link to an uningested source.
+  for (const record of document.records || []) {
+    if (!record.metadata?.program_level) continue;
+    const sourceNodeId = nodeId("cmmc-2", record.metadata.program_level);
+    const targetNodeId = nodeId("cmmc-2", record.id);
+    addPublishedEdge(state, registry, nodeIds, {
+      subjectId: relationshipId("cmmc-selected-requirement", sourceNodeId, targetNodeId, "requires"),
+      sourceId: record.source?.key || "dod-cmmc-rule",
+      sourceNodeId, targetNodeId, relationshipType: "requires", relationshipClass: RELATIONSHIP_CLASSES.applicability, confidence: "direct",
+      locator: record.source?.locator, retrievedAt: record.source?.snapshot_date,
+      rationale: record.metadata.publisher_context,
+    });
+    addPublishedEdge(state, registry, nodeIds, {
+      subjectId: relationshipId("cmmc-level-membership", sourceNodeId, targetNodeId, "contains"),
+      sourceId: record.source?.key || "dod-cmmc-rule",
+      sourceNodeId, targetNodeId, relationshipType: "contains",
+      relationshipClass: RELATIONSHIP_CLASSES.structural, confidence: "direct",
+      locator: record.source?.locator, retrievedAt: record.source?.snapshot_date,
+      rationale: record.metadata.publisher_context,
+    });
+  }
   const catalogNodeId = "cmmc-2:CATALOG";
   for (const record of document.records || []) {
+    if (record.metadata?.program_level) continue;
     const targetNodeId = nodeId("cmmc-2", record.id);
     const subjectId = relationshipId(
       "cmmc-program-membership",
@@ -2148,7 +2218,7 @@ function addCmmcProgramEdges(state, registry, nodeIds, nodes) {
       confidence: "derived",
       locator: record.source?.locator || "32-CFR-170.14",
       retrievedAt: record.source?.snapshot_date,
-      rationale: `${record.title} is one of the three CMMC 2.0 program levels.`,
+      rationale: `${record.title} is a CMMC 2.0 program level.`,
     });
   }
 }
@@ -2269,7 +2339,7 @@ function addDodZeroTrustHierarchyEdges(state, registry, nodeIds) {
   }
 }
 
-function addCuiPolicyEdges(state, registry, nodeIds) {
+export function addCuiPolicyEdges(state, registry, nodeIds) {
   const relationships = [
     {
       subjectId: "issue12-171r2-cui-basic",
@@ -2308,7 +2378,7 @@ function addCuiPolicyEdges(state, registry, nodeIds) {
   ];
 
   for (const relationship of relationships) {
-    addPublishedEdge(state, registry, nodeIds, relationship);
+    addPublishedEdge(state, registry, nodeIds, { ...relationship, relationshipClass: RELATIONSHIP_CLASSES.applicability });
   }
 
   // Every CUI designation is a real child of the CUI Program catalog. Basic
@@ -2366,9 +2436,55 @@ function addCuiPolicyEdges(state, registry, nodeIds) {
  * structural parent is the catalog as a whole: the CSF Function that the
  * plurality of its controls' correlation edges point to.
  */
+export function attachPublishedContextEvidence(nodes, registry, olirManifest) {
+  const submissions = new Map((olirManifest.processed_items || []).filter(item => item.ingested).map(item => [item.id, item]));
+  for (const node of nodes) {
+    const append = (field, refs, transformation) => {
+      if (!refs.length) throw new Error(`${node.id}: ${field} lacks retained input evidence`);
+      node.claim_evidence = (node.claim_evidence || []).filter(claim => claim.field_path !== `/metadata/${field}`);
+      node.claim_evidence.push({ entity_id: node.id, field_path: `/metadata/${field}`, origin: 'publisher_derived',
+        evidence_refs: [...new Set(refs)], transformation, review_status: 'reviewed' });
+    };
+    const transition = node.metadata?.csf_transition;
+    if (transition) {
+      const source = transition.source;
+      const artifact = registry.byId.get(source.artifact_id);
+      if (!artifact || artifact.sha256 !== source.sha256 || artifact.byte_length !== source.byte_length || artifact.artifact_url !== source.url) {
+        throw new Error(`${node.id}: CSF transition evidence differs from the admitted workbook`);
+      }
+      append('csf_transition', transition.rows.map(row => `${source.artifact_id}${row.locator ? `#${row.locator}` : ''}`),
+        'Published transition context from the cited NIST workbook, preserving grouping and unpaired outcomes.');
+    }
+    const references = node.metadata?.olir_references;
+    if (references?.length) {
+      const refs = references.flatMap(group => {
+        const item = submissions.get(group.source.id);
+        if (!item || group.source.sha256 !== item.artifact.checksum || item.map_file !== `maps/olir/${item.id}.json`) {
+          throw new Error(`${node.id}: OLIR context differs from the retained submission`);
+        }
+        return group.relationships.map(row => `${item.map_file}${row.locator ? `#${row.locator}` : ''}`);
+      });
+      append('olir_references', refs, 'Attributed submission context from the retained checksum-bound maps and their publisher row locators.');
+    }
+  }
+}
+
 function buildEdges(registry, nodes) {
   const nodeIds = new Set(nodes.map((node) => node.id));
   const state = { edges: [], evidence: [], findings: [] };
+  const transition = projectCsfTransition(nodes, csfTransition, registry);
+  for (const node of nodes) if (transition.contexts.has(node.id)) {
+    const context = transition.contexts.get(node.id);
+    node.metadata.csf_transition = context;
+    node.metadata.publisher_control_references = { ...(node.metadata.publisher_control_references || {}),
+      ...Object.fromEntries(context.rows.filter((row) => row.id).map((row) => [row.id.toLowerCase(), row.id])) };
+  }
+  for (const row of transition.relationships) addPublishedEdge(state, registry, nodeIds, {
+    subjectId: `csf-transition:row-${row.locator.match(/\d+$/)[0]}`, sourceId: csfTransition.source.id,
+    sourceNodeId: row.current, targetNodeId: row.previous, relationshipType: 'concept_crosswalk',
+    locator: row.locator, checksum: csfTransition.source.sha256,
+    rationale: row.comment || 'NIST CSF 2.0 to CSF 1.1 transition correspondence at the listed workbook scope.',
+  });
 
   for (const [
     filename,
@@ -2983,10 +3099,33 @@ function buildLibraryDocuments(graph) {
     const stigId = node.metadata?.stig_id;
     const desc = node.metadata?.description || "";
     const previewSource = stigId && desc ? `${stigId} - ${desc}` : (stigId || desc);
+    const identifierAliases = [...new Set([
+      node.metadata?.publisher_item_id,
+      ...[node.metadata?.cui_registry?.banner_marking,
+        ...Object.values(node.metadata?.cui_registry?.alternative_banner_markings || {})]
+        .flat().filter(value => typeof value === "string").flatMap(value => {
+          const codes = value.match(/\bCUI\/\/[A-Z0-9]+(?:[-/][A-Z0-9]+)*/gi) || [];
+          return codes.length === 1 ? codes : [];
+        }),
+    ].filter(value => typeof value === "string" && value && value !== itemId))];
     return {
       id: node.id,
       item_id: itemId,
+      ...(node.id === "nist-zt:SP1800-35" && node.metadata?.participation?.participants?.length
+        ? { record_sections: node.metadata.participation.participants.map(({ id, name }) => ({ id, name })) } : {}),
+      search_aliases: [...new Set([
+        ...identifierAliases,
+        node.metadata?.publisher_item_id,
+        ...(node.metadata?.participation?.participants || []).map(entry => entry.name),
+        node.metadata?.cui_registry?.category_marking,
+        node.metadata?.cui_registry?.banner_marking,
+        ...Object.values(node.metadata?.cui_registry?.alternative_banner_markings || {}),
+      ].flat().filter((value) => typeof value === 'string' && value && value !== itemId))],
+      ...(identifierAliases.length ? { identifier_aliases: identifierAliases } : {}),
       title,
+      lifecycle_status: node.lifecycle_status || 'active',
+      lifecycle_summary: node.lifecycle_status === 'withdrawn'
+        ? `Withdrawn. ${node.metadata?.publisher_withdrawal?.published_notice || 'Open this record for the cited NIST references.'}` : '',
       description_available: Boolean(node.metadata?.description?.trim()),
       official_text_preview: compactOfficialText(previewSource),
       object_type: node.node_type,
@@ -3012,6 +3151,10 @@ function buildLibraryDocuments(graph) {
 
 export function buildLibrarySearch(graph) {
   const documents = buildLibraryDocuments(graph);
+  const recordSections = Object.fromEntries(documents.filter(document => document.record_sections?.length)
+    .map(document => [document.id, document.record_sections]));
+  const identifierAliases = Object.fromEntries(documents.filter(document => document.identifier_aliases?.length)
+    .map(document => [document.id, document.identifier_aliases]));
   const facetValues = (field) =>
     [...new Set(documents.map((document) => document[field]).filter(Boolean))].sort();
   const countBy = (key) => Object.fromEntries(
@@ -3030,6 +3173,8 @@ export function buildLibrarySearch(graph) {
   }
   return {
     document_count: documents.length,
+    ...(Object.keys(recordSections).length ? { record_sections: recordSections } : {}),
+    ...(Object.keys(identifierAliases).length ? { identifier_aliases: identifierAliases } : {}),
     facets: {
       objectTypes: facetValues("object_type"),
       publishers: facetValues("publisher_name"),
@@ -3901,6 +4046,13 @@ export function buildFrameworkData({ generatedDirectory = DEFAULT_GENERATED } = 
     findings,
   };
   attachEntityProfilesAndEvidenceIntegrity(graph, registry);
+  const olirManifest = readJson(join(ROOT, 'data/olir-catalog-manifest.json'));
+  const olirContext = buildOlirNativeContext(graph.nodes, olirManifest, (path) => readJson(join(ROOT, path)));
+  if (olirContext.unresolved.length) throw new Error(`Unresolved scoped OLIR references: ${olirContext.unresolved.length}`);
+  for (const node of graph.nodes) {
+    if (olirContext.byNode.has(node.id)) node.metadata.olir_references = olirContext.byNode.get(node.id);
+  }
+  attachPublishedContextEvidence(graph.nodes, registry, olirManifest);
   validateRecordPresentation(graph.nodes);
   const errors = [
     ...validateGraphArtifacts(graph),
@@ -3944,6 +4096,7 @@ export function buildFrameworkData({ generatedDirectory = DEFAULT_GENERATED } = 
   // Stripped here, before the collections are compared with what is
   // already on disk, so an unchanged build keeps its generated_at.
   attachNistControlReferences(graph.nodes);
+  attachWithdrawalDestinations(graph.nodes);
   const strippedGraphNodes = graph.nodes.map(stripDeadNodeFields);
   const emittedNodes = strippedGraphNodes.map(
     ({ ancestor_path, ...node }) => node,
@@ -4047,7 +4200,7 @@ export function buildFrameworkData({ generatedDirectory = DEFAULT_GENERATED } = 
   }
   const mappingSourcesByPair = new Map();
   for (const edge of graph.edges) {
-    if (!isComparisonCapableEdge(edge)) continue;
+    if (!isComparisonCapableEdge(edge, nodeById.get(edge.source_node_id), nodeById.get(edge.target_node_id))) continue;
     const sourceCatalog =
       nodeById.get(edge.source_node_id)?.metadata?.catalog_id || "";
     const targetCatalog =

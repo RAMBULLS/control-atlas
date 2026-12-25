@@ -1,0 +1,61 @@
+{
+  "schema_version": "1.0",
+  "source": {
+    "artifact_id": "artifact-isoo-cui-regulation",
+    "sha256": "sha256:3c595476a48f2b16cec4aacc6d5e78588dafa7ddf4d4c56a5c6bbb2641a1e930",
+    "byte_length": 89692,
+    "edition": "2026-08-01",
+    "landing_url": "https://www.ecfr.gov/current/title-32/subtitle-B/chapter-XX/part-2002"
+  },
+  "sections": [
+    {
+      "id": "2002.4",
+      "title": "Definitions",
+      "url": "https://www.ecfr.gov/current/title-32/subtitle-B/chapter-XX/part-2002/subpart-A/section-2002.4",
+      "paragraphs": [
+        {
+          "label": "(j)",
+          "text": "(j) CUI Basic is the subset of CUI for which the authorizing law, regulation, or Government-wide policy does not set out specific handling or dissemination controls. Agencies handle CUI Basic according to the uniform set of controls set forth in this part and the CUI Registry. CUI Basic differs from CUI Specified (see definition for CUI Specified in this section), and CUI Basic controls apply whenever CUI Specified ones do not cover the involved CUI."
+        },
+        {
+          "label": "(r)",
+          "text": "(r) CUI Specified is the subset of CUI in which the authorizing law, regulation, or Government-wide policy contains specific handling controls that it requires or permits agencies to use that differ from those for CUI Basic. The CUI Registry indicates which laws, regulations, and Government-wide policies include such specific requirements. CUI Specified controls may be more stringent than, or may simply differ from, those required by CUI Basic; the distinction is that the underlying authority spells out specific controls for CUI Specified information and does not for CUI Basic information. CUI Basic controls apply to those aspects of CUI Specified where the authorizing laws, regulations, and Government-wide policies do not provide specific guidance."
+        }
+      ]
+    },
+    {
+      "id": "2002.14",
+      "title": "Safeguarding",
+      "url": "https://www.ecfr.gov/current/title-32/subtitle-B/chapter-XX/part-2002/subpart-B/section-2002.14",
+      "paragraphs": [
+        {
+          "label": "(b)",
+          "text": "(b) CUI safeguarding standards. Authorized holders must safeguard CUI using one of the following types of standards:"
+        },
+        {
+          "label": "(b)(1)",
+          "text": "(1) CUI Basic. CUI Basic is the default set of standards authorized holders must apply to all CUI unless the CUI Registry annotates that CUI as CUI Specified."
+        },
+        {
+          "label": "(b)(2)(i)",
+          "text": "(2) CUI Specified. (i) Authorized holders safeguard CUI Specified in accordance with the requirements of the underlying authorities indicated in the CUI Registry."
+        },
+        {
+          "label": "(b)(2)(ii)",
+          "text": "(ii) When the laws, regulations, or Government-wide policies governing a specific type of CUI Specified are silent on either a safeguarding or disseminating control, agencies must apply CUI Basic standards to that aspect of the information's controls, unless this results in treatment that does not accord with the CUI Specified authority. In such cases, agencies must apply the CUI Specified standards and may apply limited dissemination controls listed in the CUI Registry to ensure they treat the information in accord with the CUI Specified authority."
+        }
+      ]
+    },
+    {
+      "id": "2002.20",
+      "title": "Marking",
+      "url": "https://www.ecfr.gov/current/title-32/subtitle-B/chapter-XX/part-2002/subpart-B/section-2002.20",
+      "paragraphs": [
+        {
+          "label": "(a)",
+          "text": "(a) General marking policy. (1) CUI markings listed in the CUI Registry are the only markings authorized to designate unclassified information requiring safeguarding or dissemination controls. Agencies and authorized holders must, in accordance with the implementation timelines established for the agency by the CUI EA:"
+        }
+      ]
+    }
+  ]
+}

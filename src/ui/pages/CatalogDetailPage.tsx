@@ -11,11 +11,13 @@ import { displayNameFor } from "../../app/display-names.mjs";
 import { practitionerGuides } from "../../app/learn-content.mjs";
 import {
   paginateCatalogRecords,
+  catalogRecordPreview,
   publicationSourceForCatalog,
 } from "../lib/catalogInventory";
 import { catalogDisplayNameFor, catalogProfileFor } from "../lib/catalogProfiles";
 import { PageHeader, WorkbenchControlSurface } from "../lib/pagePrimitives";
 import { recordIdentityPresentationFor } from "../lib/recordTitle";
+import { recordSearchPatch } from "../lib/searchDestinations.mjs";
 import { taxonomyTagsForRecord } from "../../shared/record-taxonomy.mjs";
 import type { RuntimeBundle } from "../lib/runtimeLoader";
 import type { ViewState } from "../lib/viewState";
@@ -107,7 +109,7 @@ export function CatalogDetailPage(props: {
     counts: identityIndexEntry?.catalog_counts,
     datasetCheckedThrough: datasetCheckedThroughFor(bundle.runtime.dataset?.sources || []),
   });
-  const publicationTitle = trust.practitionerName;
+  const publicationTitle = catalog.id === "nist-zt" ? "NIST zero trust architecture and implementations" : trust.practitionerName;
   const publisherName = trust.publisher;
   // CMMC is tagged as both a framework and a program, so the hero showed two
   // chips both reading "CMMC". The dimension glyph does not rescue a duplicate
@@ -178,7 +180,9 @@ export function CatalogDetailPage(props: {
           record.metadata?.vuln_id,
           record.metadata?.title,
           record.metadata?.family,
-          record.description,
+          record.description || record.metadata?.description,
+          record.metadata?.procedure_text,
+          ...(record.metadata?.participation?.participants || []).map((entry: { name: string }) => entry.name),
         ]
           .filter(Boolean)
           .some((value) => String(value).toLowerCase().includes(query))),
@@ -186,6 +190,10 @@ export function CatalogDetailPage(props: {
   if (catalog.id === "nist-800-37") {
     matchingRecords.sort((left: any, right: any) =>
       (RMF_STEP_ORDER.get(left.id) ?? Infinity) - (RMF_STEP_ORDER.get(right.id) ?? Infinity),
+    );
+  } else if (catalog.id === "nist-800-171-rev2") {
+    matchingRecords.sort((left: any, right: any) =>
+      String(left.metadata?.item_id || left.id).localeCompare(String(right.metadata?.item_id || right.id), undefined, { numeric: true }),
     );
   }
   const tierGroups = publishedGroups.length
@@ -479,13 +487,13 @@ export function CatalogDetailPage(props: {
                         data-route-return-focus=""
                         id={`catalog-record-${encodeURIComponent(record.id)}`}
                         onNavigate={onNavigate}
-                        patch={{ node: record.id }}
+                        patch={recordSearchPatch(record, state.query)}
                         view="library-detail"
                       >
                         <strong>{primaryText}</strong>
                         {supportingText ? <span>{supportingText}</span> : null}
                       </AppLink></h3>
-                      {record.description ? <p>{record.description}</p> : null}
+                      {!isBenchmarkCatalog && catalogRecordPreview(record) ? <p>{catalogRecordPreview(record)}</p> : null}
                       {!benchmark && record.metadata?.family ? (
                         <small>{record.metadata.family}</small>
                       ) : null}

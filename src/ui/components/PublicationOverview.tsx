@@ -53,6 +53,12 @@ export function PublicationOverview(props: {
 }) {
   const { bundle, catalog, trust, records, recordLabel, onNavigate } = props;
   const pane = useResearchPane();
+  const composite = catalog.id === "nist-zt";
+  const heading = composite ? "NIST zero trust architecture and implementations" : trust.practitionerName;
+  const constituentSources = composite ? [...new Set(records.map(record => record.source_id))]
+    .map(id => bundle.runtime.getSource(id)).filter(Boolean) : [];
+  const compositeScope = "SP 800-207 architecture, SP 800-207A cloud-native access control, and SP 1800-35 implementation examples.";
+
   const recordsReady = bundle.catalogRecordsReady !== false;
   const recordCount = Number(catalog.leaf_record_count ?? catalog.node_count ?? 0);
   const actions = publicationNextActions({ trust, recordLabel, recordCount, mappingSources: bundle.mappingSources || {} });
@@ -75,39 +81,44 @@ export function PublicationOverview(props: {
   const otherLimitations = trust.limitations.filter((limitation) => !PRIMARY_LIMITATIONS.has(limitation.code));
   const publicationFacts = (
     <dl aria-label="Publication status" className="catalog-trust-facts" data-route-primary-support="true">
-      <div><dt>Version</dt><dd><VersionValue version={trust.version} /></dd></div>
+      {!composite ? <div><dt>Version</dt><dd><VersionValue version={trust.version} /></dd></div> : null}
       <div><dt>Status</dt><dd><LifecycleStatus lifecycle={trust.lifecycle} /></dd></div>
-      <div><dt>Source freshness</dt><dd><FreshnessValue freshness={trust.freshness} /></dd></div>
+      {!composite ? <div><dt>Source freshness</dt><dd><FreshnessValue freshness={trust.freshness} /></dd></div> : null}
       <div><dt>In Control Atlas</dt><dd>{recordCount.toLocaleString()} {inlineLabel(recordLabel)}</dd></div>
     </dl>
   );
 
   return (
     <Dialog.Root open={pane.open} onOpenChange={pane.setOpen}>
-      <header className="catalog-detail-hero catalog-detail-hero--compact" data-publication-identity={catalog.id} data-route-primary-header="true">
+      <header className="catalog-detail-hero catalog-detail-hero--compact" data-publication-composite={composite || undefined} data-publication-identity={catalog.id} data-route-primary-header="true">
         <h1 data-route-primary-copy="true" title={props.scopeName}>
-          {props.scopeName?.replace(/Security Technical Implementation Guide$/i, "STIG") || trust.practitionerName}
+          {props.scopeName?.replace(/Security Technical Implementation Guide$/i, "STIG") || heading}
         </h1>
         {props.scopeName ? <p className="catalog-benchmark-scope">{trust.practitionerName}{props.scopeFacts ? ` · ${props.scopeFacts}` : ""}</p> : null}
-        {!props.scopeName && trust.showsOfficialTitle ? (
+        {!props.scopeName && !composite && trust.showsOfficialTitle ? (
           <p className="catalog-official-title" data-official-title="">
             <span className="catalog-official-title__label">Official title</span>{" "}
             <span>{trust.officialTitle}</span>
           </p>
         ) : null}
+        {composite ? <p className="catalog-synopsis">{compositeScope}</p> : null}
         {!props.scopeName ? publicationFacts : null}
         {trust.lifecycle.note ? <p className="publication-fact-detail">{trust.lifecycle.note}</p> : null}
         <LimitationList limitations={primaryLimitations} />
         <div className="catalog-source-actions" data-route-primary-support="true">
-          {official && official.kind === "official" ? (
+          {!composite && official && official.kind === "official" ? (
             <ButtonLink className="catalog-source-link" href={official.url} rel="noreferrer" target="_blank" variant="secondary">
               {official.label}
               {openInNewTab(trust.officialTitle)}
               <IconExternalLink aria-hidden="true" size={16} />
             </ButtonLink>
           ) : null}
+          {constituentSources.map((source: any) => <ButtonLink className="catalog-source-link" key={source.id}
+            href={source.artifact_url} target="_blank" rel="noopener noreferrer" variant="secondary">
+            {source.name}{source.version ? ` (${source.version})` : ""}{openInNewTab(source.name)}
+          </ButtonLink>)}
           <AppLink className="catalog-source-details" onNavigate={onNavigate} patch={{ source: trust.sourceId } as Partial<ViewState>} view="sources">
-            Source details
+            {composite ? "SP 800-207 source details" : "Source details"}
           </AppLink>
           <Dialog.Trigger className="publication-info" aria-label="Details for this publication">Details</Dialog.Trigger>
         </div>
@@ -117,7 +128,7 @@ export function PublicationOverview(props: {
         <Dialog.Overlay className="research-scrim" />
         <Dialog.Content onCloseAutoFocus={pane.onCloseAutoFocus} className="research-pane" aria-describedby={undefined}>
           <Dialog.Close className="close-pane" aria-label="Close publication details">×</Dialog.Close>
-          <Dialog.Title>{props.scopeName || trust.practitionerName}</Dialog.Title>
+          <Dialog.Title>{props.scopeName || heading}</Dialog.Title>
         {trust.publisher ? (
           <p className="catalog-publisher" data-route-primary-copy="true">
             <span className="catalog-publisher__label">Published by</span> {publisherLine(trust)}
@@ -125,11 +136,11 @@ export function PublicationOverview(props: {
         ) : null}
 
       <section aria-labelledby="catalog-about-title" className="catalog-about" data-publication-about={catalog.id}>
-        <h2 className="visually-hidden" id="catalog-about-title">About {trust.practitionerName}</h2>
+        <h2 className="visually-hidden" id="catalog-about-title">About {heading}</h2>
 
         {props.scopeName && trust.showsOfficialTitle ? <p className="catalog-official-title">{trust.officialTitle}</p> : null}
         {props.scopeName ? publicationFacts : null}
-        {trust.summary ? <p className="catalog-synopsis">{trust.summary}</p> : null}
+        {trust.summary ? <p className="catalog-synopsis">{composite ? compositeScope : trust.summary}</p> : null}
         {props.catalogAtlasTagIds.length > 0 ? (
           <div className="related-in-atlas__tags related-in-atlas__tags--inline">
             {props.catalogAtlasTagIds.map((tagId) => (

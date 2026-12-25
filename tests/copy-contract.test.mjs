@@ -58,6 +58,7 @@ const PUBLIC_COPY_FILES = [
   "src/ui/lib/buildRouteState.ts",
   "src/ui/lib/catalogProfiles.ts",
   "src/ui/lib/pagePrimitives.tsx",
+  "src/ui/lib/recordPrimitives.tsx",
   "src/ui/lib/recordTitle.ts",
   "src/shared/product-identity.ts",
   "data/curated/authority-spine.json",
@@ -218,4 +219,12 @@ test("UI copy contract state messages and action labels are non-empty and task-f
     assert.ok(typeof message === "string" && message.length > 0, `State message ${key} is empty`);
     assert.doesNotMatch(message, /[\u00c2\u00c3]|\u00e2\u20ac/);
   }
+});
+
+
+test('federal program provenance covers requirements without claiming every record is a baseline', () => {
+  assert.match(provenanceDescriptionMap.federal_program, /requirement/);
+  assert.match(provenanceDescriptionMap.federal_program, /baseline/);
+  assert.match(provenanceDescriptionMap.federal_program, /overlay/);
+  assert.doesNotMatch(provenanceDescriptionMap.federal_program, /^A baseline or overlay/);
 });

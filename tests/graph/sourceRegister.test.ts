@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { loadSourceRegistry } from "../../tools/validators/source-registry.mjs";
 
 import { buildPublicationRegister, buildSupportingSourceInventory, buildSourceLayers, publicationReviewsForSource, sourceLayerCompleteness, sourceLayerEntityLabel, sourceLayerOptions } from "../../src/ui/lib/sourceRegister";
 import { sourceIdentityPresentationFor } from "../../src/ui/lib/sourceIdentity";
@@ -83,7 +84,7 @@ test("source layers preserve truthful nullable fields and exact layer counts", (
   const layers = buildSourceLayers(sources.sources, catalogs);
   assert.deepEqual(
     Object.fromEntries(Object.entries(layers).map(([layer, rows]) => [layer, rows.length])),
-    { organization: 2, publication: 51, connection: 28, ingestion: 120 },
+    { organization: 2, publication: 52, connection: 28, ingestion: 122 },
   );
 
   const sp800171Mappings = layers.connection.find(
@@ -101,7 +102,7 @@ test("source layers preserve truthful nullable fields and exact layer counts", (
   // the classifier's default. Every row in the publication layer must trace
   // back to a source whose registry metadata.identity_kind is literally
   // "publication" (source_role never applies to publications[] rows).
-  const sourcesById = new Map(sources.sources.map((source: any) => [source.id, source]));
+  const sourcesById = new Map<string, { id: string; metadata?: { identity_kind?: string } }>(sources.sources.map((source: any) => [source.id, source]));
   for (const row of layers.publication) {
     const source = sourcesById.get(row.id);
     assert.equal(
@@ -141,7 +142,10 @@ test("artifact publishers resolve from their parent publications without fabrica
   const derived = [...layers.connection, ...layers.ingestion].filter(
     (row) => row.publicationSourceId,
   );
-  assert.equal(derived.length, 97);
+  assert.equal(derived.length, 99);
+  for (const id of ['artifact-cisa-cpg', 'artifact-nist-800-53a-procedure-pdf']) {
+    assert.ok(derived.some(row => row.id === id), `${id} retains its admitted publication parent`);
+  }
   assert.ok(derived.every((row) => row.publisher.value), "every parent-linked artifact resolves a publisher");
   assert.ok(derived.some((row) => row.publisher.state === "derived"));
 
@@ -165,7 +169,7 @@ test("artifact publishers resolve from their parent publications without fabrica
     "Taken from DISA CCI, the publication this belongs to.",
   );
 
-  const sourcesById = new Map(sources.sources.map((source) => [source.id, source]));
+  const sourcesById = new Map<string, { id: string; name?: string; display_name?: string; metadata?: { identity_kind?: string } }>(sources.sources.map((source) => [source.id, source]));
   for (const row of derived.filter((candidate) => candidate.publisher.state === "derived")) {
     const parent = sourcesById.get(row.publicationSourceId);
     assert.ok(parent, `${row.id} parent publication is unresolved`);
@@ -305,7 +309,7 @@ test("generated layer completeness accounts for every field state and fails requ
 
 test("all governed publication reviews resolve without replacing source check dates", () => {
   const reviewedCatalogs = catalogs.filter((catalog) => catalog.source_review);
-  assert.equal(reviewedCatalogs.length, 30);
+  assert.equal(reviewedCatalogs.length, 31);
 
   for (const catalog of reviewedCatalogs) {
     const reviews = publicationReviewsForSource(
@@ -391,10 +395,7 @@ test("all governed publication reviews resolve without replacing source check da
   );
 });
 
-test("canonical publication register builds exactly 51 publication rows with role-grouped source materials", () => {
-  const publications = buildPublicationRegister(sources.sources, catalogs);
-  assert.equal(publications.length, 51);
-
+function assertRoleGroupedPublicationRows(publications: ReturnType<typeof buildPublicationRegister>) {
   // Every publication row must have non-empty displayTitle, publisher, and valid field states
   for (const pub of publications) {
     assert.ok(pub.displayTitle, `${pub.id} has no displayTitle`);
@@ -462,6 +463,23 @@ test("canonical publication register builds exactly 51 publication rows with rol
 
   const cmmc = publications.find((pub) => pub.id === "dod-cmmc-rule");
   assert.equal(cmmc?.publisher.value, "Department of Defense");
+}
+
+test("canonical publication register builds exactly 51 publication rows with role-grouped source materials", () => {
+  // The original 51-publication cohort remains complete after admission of
+  // the separate CISA publication. Check every original role below and the
+  // full current inventory in the adjacent case.
+  const publications = buildPublicationRegister(sources.sources, catalogs).filter(row => row.id !== 'cisa-cpg');
+  assert.equal(publications.length, 51);
+  assert.ok(!publications.some(row => row.id === 'cisa-cpg'));
+  assertRoleGroupedPublicationRows(publications);
+});
+
+test("canonical publication register builds exact publication rows with role-grouped source materials", () => {
+  const publications = buildPublicationRegister(sources.sources, catalogs);
+  assert.equal(publications.length, 52);
+  assert.ok(publications.some(row => row.id === 'cisa-cpg'), 'The admitted CISA goals have their own publication identity');
+  assertRoleGroupedPublicationRows(publications);
 });
 
 test("publication register source-file memberships match the canonical identity index", () => {
@@ -585,7 +603,7 @@ test("canonical and supporting inventories cover every source without promoting 
   const supporting = buildSupportingSourceInventory(sources.sources, catalogs);
   const canonicalIds = new Set(canonical.map((row) => row.id));
   assert.equal(canonical.length, publicationIdentityIndex.identities.length);
-  assert.equal(canonical.length, 51);
+  assert.equal(canonical.length, 52);
   assert.equal(canonical.filter((row) => row.kind === "policy").length, 19);
   assert.ok(supporting.every((row) => !canonicalIds.has(row.id)));
   assert.deepEqual(
@@ -649,4 +667,46 @@ test("deduplicated source files retain searchable alias identities and titles",(
    assert.equal(match[0].officialLink,artifact.download_url || artifact.landing_url);
   }
  }
+});
+
+
+test("reference architecture exposes its own historical overlay archival action with exact provenance", () => {
+  const registry = JSON.parse(readFileSync("data/source-registry.json", "utf8"));
+  const loaded = loadSourceRegistry(registry);
+  const rows = buildPublicationRegister(loaded.sources, catalogs);
+  const parent = rows.find(row => row.id === "dod-zt-reference-architecture-v2")!;
+  assert.ok(parent);
+  const item = [...parent.sourceMaterials.primary, ...parent.sourceMaterials.enrichment,
+    ...parent.sourceMaterials.supplemental, ...parent.sourceMaterials.reference, ...parent.connectionEvidence]
+    .find(item => item.id === "dod-zt-overlays-2024" || item.id === "artifact-dod-zt-overlays-2024")!;
+  assert.ok(item, "the actual parent projection must retain the historical file");
+  const artifact = registry.artifacts.find((row: any) => row.id === "artifact-dod-zt-overlays-2024");
+  assert.equal(item.url, "");
+  assert.equal(item.originalUnavailable, true);
+  assert.equal(item.archivalUrl, artifact.metadata.source_recovery.archival_corroboration.url);
+  assert.notEqual(item.archivalUrl, parent.officialLink);
+  const missing = structuredClone(registry);
+  for (const entry of [...missing.publications, ...missing.artifacts, ...missing.sources]) {
+    if (entry.id === "dod-zt-overlays-2024" || entry.id === "artifact-dod-zt-overlays-2024") delete entry.metadata?.source_recovery;
+  }
+  const unavailableParent = buildPublicationRegister(loadSourceRegistry(missing).sources, catalogs)
+    .find(row => row.id === parent.id)!;
+  const unavailableItem = [...unavailableParent.sourceMaterials.primary, ...unavailableParent.sourceMaterials.enrichment,
+    ...unavailableParent.sourceMaterials.supplemental, ...unavailableParent.sourceMaterials.reference, ...unavailableParent.connectionEvidence]
+    .find(entry => entry.id === item.id)!;
+  assert.equal(unavailableItem.archivalUrl, undefined, "missing provenance cannot invent an archival action");
+});
+
+
+test("DCSA source register distinguishes current access information from retained historical examples", () => {
+  const artifacts = JSON.parse(readFileSync("data/official-artifact-registry.json", "utf8")).artifacts;
+  const rows = buildSupportingSourceInventory([], [], {}, artifacts);
+  const current = rows.find((row) => row.registryArtifact?.ids.includes("dcsa-daag-access"))!;
+  assert.ok(current);
+  assert.equal(current.officialLink, "https://www.dcsa.mil/Industrial-Security/NISP-Cybersecurity-Office-NCSO/");
+  assert.equal(current.artifactLink, "");
+  assert.equal(current.verifiedAt.value, null);
+  const previous = rows.filter((row) => row.registryArtifact?.ids.some((id) => id.startsWith("dcsa-") && id !== "dcsa-daag-access"));
+  assert.equal(previous.length, 8);
+  assert.ok(previous.every((row) => row.lifecycle.value === "historical"));
 });

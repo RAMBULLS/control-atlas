@@ -1020,6 +1020,21 @@ body #app .catalog-detail-page {
   justify-content: flex-end;
   gap: 16px;
 }
+#app .catalog-detail-page .catalog-detail-hero[data-publication-composite] {
+  grid-template-columns: minmax(0, 1fr);
+}
+#app .catalog-detail-page .catalog-detail-hero[data-publication-composite] .catalog-source-actions {
+  grid-column: 1;
+  grid-row: auto;
+  flex-wrap: wrap;
+  justify-content: flex-start;
+  min-width: 0;
+  max-width: 100%;
+}
+#app .catalog-detail-hero[data-publication-composite] .catalog-source-link {
+  max-width: 100%;
+  white-space: normal;
+}
 #app .catalog-source-actions :is(.publication-info, .catalog-source-link, .catalog-source-details) {
   display: inline-flex;
   align-items: center;

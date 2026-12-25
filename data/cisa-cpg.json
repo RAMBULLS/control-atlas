@@ -3,11 +3,3747 @@
   "source_key": "cisa-cpg",
   "records": [
     {
-      "id": "CPG-2.1",
-      "type": "cisa-cpg",
+      "id": "1.A",
+      "type": "requirement",
       "framework": "cisa-cpg",
-      "title": "Multi-Factor Authentication",
-      "description": "Implement Multi-Factor Authentication (MFA) for all users and administrative access."
+      "title": "Establish Cybersecurity Responsibilities",
+      "family": "Govern",
+      "description": "Roles, responsibilities, and authorities related to the organization's cybersecurity program are established, communicated, enforced, and aligned within the organization and external partners.",
+      "metadata": {
+        "publisher_context": "CISA’s CPGs are voluntary and not comprehensive.",
+        "document_sections": [
+          {
+            "id": "field-1",
+            "title": "Risk Addressed",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Lack of sufficient cybersecurity accountability, investment, or effectiveness."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-2",
+            "title": "Scope",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "C-suite personnel, critical section leadership, physical and cybersecurity personnel, third-party contractors, vendors, and suppliers"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-3",
+            "title": "Recommended Action",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "All roles and responsibilities involving cybersecurity should be documented in an organization’s cybersecurity policy. .",
+                  "Roles and responsibilities related to the cybersecurity policy and program are distributed across the organization. Third-party contractors can also be involved to assist with these activities.",
+                  "Ensure that legal and regulatory requirements regarding cybersecurity, including privacy, are implemented and managed.",
+                  "OT: Establish and maintain continuous collaboration between information technology (IT) and operational technology (OT) teams in order to streamline processes, enhance security measures, and boost operational effectiveness."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-4",
+            "title": "Cost",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Low"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-5",
+            "title": "Impact",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "High"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-6",
+            "title": "Ease of Implementation",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Moderate"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "cpg-scope",
+            "title": "About these goals",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "The CPGs 2.0 are voluntary practices with high-impact security actions that outline the highest-priority baseline that measures businesses and critical infrastructure owners of all sizes can take to protect themselves against cyber threats. They were developed based on CISA’s operational data, research on the current threat landscape, and collaboration with government, industry groups, and private sector experts to receive input and feedback."
+              },
+              {
+                "type": "paragraph",
+                "text": "CISA’s CPGs are not comprehensive. They do not identify all the cybersecurity practices needed to protect national and economic security and public health and safety. They capture a core set of cybersecurity practices with known risk-reduction value broadly applicable across sectors."
+              },
+              {
+                "type": "paragraph",
+                "text": "[CISA goal 1.A](https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#1A)"
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "key": "cisa-cpg",
+        "snapshot_date": "2026-12-23T20:32:37+00:00",
+        "locator": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#1A"
+      }
+    },
+    {
+      "id": "1.B",
+      "type": "requirement",
+      "framework": "cisa-cpg",
+      "title": "Manage Cybersecurity Oversight",
+      "family": "Govern",
+      "description": "The organization’s cybersecurity risk management strategy, expectations, and policies are established.",
+      "metadata": {
+        "publisher_context": "CISA’s CPGs are voluntary and not comprehensive.",
+        "document_sections": [
+          {
+            "id": "field-1",
+            "title": "Risk Addressed",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Insufficient cybersecurity policies and procedures/practices that can manage cybersecurity risk for the organization's technologies and processes."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-2",
+            "title": "Scope",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Organization-wide."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-3",
+            "title": "Recommended Action",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Policies for managing the cybersecurity program are reviewed at least annually, updated when changes are applied, communicated, and enforced to reflect changes in requirements, risks, threats, technology, and organizational mission. Policies are established based on the organization and its cybersecurity strategy, and priorities are communicated and enforced. It is recommended that organizational governance encompass the policies, procedures, and processes necessary to manage the organization’s regulatory, legal, risk, environmental, and operational obligations.",
+                  "OT: OT-specific policies and procedures should consider the limitations of the existing IT cybersecurity program to identify priorities for critical operational functions, OT-specific security concerns, and compensating controls."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-4",
+            "title": "Cost",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Low"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-5",
+            "title": "Impact",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "High"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-6",
+            "title": "Ease of Implementation",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Moderate"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "cpg-scope",
+            "title": "About these goals",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "The CPGs 2.0 are voluntary practices with high-impact security actions that outline the highest-priority baseline that measures businesses and critical infrastructure owners of all sizes can take to protect themselves against cyber threats. They were developed based on CISA’s operational data, research on the current threat landscape, and collaboration with government, industry groups, and private sector experts to receive input and feedback."
+              },
+              {
+                "type": "paragraph",
+                "text": "CISA’s CPGs are not comprehensive. They do not identify all the cybersecurity practices needed to protect national and economic security and public health and safety. They capture a core set of cybersecurity practices with known risk-reduction value broadly applicable across sectors."
+              },
+              {
+                "type": "paragraph",
+                "text": "[CISA goal 1.B](https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#1B)"
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "key": "cisa-cpg",
+        "snapshot_date": "2026-12-23T20:32:37+00:00",
+        "locator": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#1B"
+      }
+    },
+    {
+      "id": "1.C",
+      "type": "requirement",
+      "framework": "cisa-cpg",
+      "title": "Manage Incident Response Plans",
+      "family": "Govern",
+      "description": "Identify improvements by practicing cybersecurity and incident response (IR) plans to maintain and update the organization’s cybersecurity program.",
+      "metadata": {
+        "publisher_context": "CISA’s CPGs are voluntary and not comprehensive.",
+        "document_sections": [
+          {
+            "id": "field-1",
+            "title": "Risk Addressed",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Inability to quickly and effectively isolate, contain, eradicate, remediate, and communicate about cybersecurity incidents."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-2",
+            "title": "Scope",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Organization-wide."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-3",
+            "title": "Recommended Action",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Organizations develop, maintain, update, and regularly exercise IR plans for common and organizationally specific (e.g., by sector, locality) threat scenarios and tactics, techniques, and procedures (TTPs). Ensure drills are realistic and include all relevant stakeholders. IR plans should be reviewed and drilled, at a minimum, on an annual basis.",
+                  "OT: OT IR plans account for specific safety and containment considerations, which differ from existing IT plans and priorities."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-4",
+            "title": "Cost",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Low"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-5",
+            "title": "Impact",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "High"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-6",
+            "title": "Ease of Implementation",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Moderate"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "cpg-scope",
+            "title": "About these goals",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "The CPGs 2.0 are voluntary practices with high-impact security actions that outline the highest-priority baseline that measures businesses and critical infrastructure owners of all sizes can take to protect themselves against cyber threats. They were developed based on CISA’s operational data, research on the current threat landscape, and collaboration with government, industry groups, and private sector experts to receive input and feedback."
+              },
+              {
+                "type": "paragraph",
+                "text": "CISA’s CPGs are not comprehensive. They do not identify all the cybersecurity practices needed to protect national and economic security and public health and safety. They capture a core set of cybersecurity practices with known risk-reduction value broadly applicable across sectors."
+              },
+              {
+                "type": "paragraph",
+                "text": "[CISA goal 1.C](https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#1C)"
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "key": "cisa-cpg",
+        "snapshot_date": "2026-12-23T20:32:37+00:00",
+        "locator": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#1C"
+      }
+    },
+    {
+      "id": "1.D",
+      "type": "requirement",
+      "framework": "cisa-cpg",
+      "title": "Supply Chain Incident Reporting & Vulnerability Disclosure",
+      "family": "Govern",
+      "description": "Organizations more rapidly learn about and respond to known incidents or breaches across vendors and service providers",
+      "metadata": {
+        "publisher_context": "CISA’s CPGs are voluntary and not comprehensive.",
+        "document_sections": [
+          {
+            "id": "field-1",
+            "title": "Risk Addressed",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Insufficient cybersecurity supply chain risk management (C-SCRM) practices that cannot securely support the organization's technologies and processes."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-2",
+            "title": "Scope",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Third-party vendors and service providers."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-3",
+            "title": "Recommended Action",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Procurement documents and contracts, such as service-level agreements (SLAs), stipulate that vendors and/or service providers notify the procuring customer of security incidents and vulnerabilities within a risk-informed time frame as determined by the organization.",
+                  "OT: Organizations with OT assets need to document and track serial numbers, checksums, digital certificates/signatures, or other identifying features that can enable them to verify the authenticity of vendor-provided OT hardware, software and firmware."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-4",
+            "title": "Cost",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Moderate"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-5",
+            "title": "Impact",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Moderate"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-6",
+            "title": "Ease of Implementation",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Complex"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "cpg-scope",
+            "title": "About these goals",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "The CPGs 2.0 are voluntary practices with high-impact security actions that outline the highest-priority baseline that measures businesses and critical infrastructure owners of all sizes can take to protect themselves against cyber threats. They were developed based on CISA’s operational data, research on the current threat landscape, and collaboration with government, industry groups, and private sector experts to receive input and feedback."
+              },
+              {
+                "type": "paragraph",
+                "text": "CISA’s CPGs are not comprehensive. They do not identify all the cybersecurity practices needed to protect national and economic security and public health and safety. They capture a core set of cybersecurity practices with known risk-reduction value broadly applicable across sectors."
+              },
+              {
+                "type": "paragraph",
+                "text": "[CISA goal 1.D](https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#1D)"
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "key": "cisa-cpg",
+        "snapshot_date": "2026-12-23T20:32:37+00:00",
+        "locator": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#1D"
+      }
+    },
+    {
+      "id": "1.E",
+      "type": "requirement",
+      "framework": "cisa-cpg",
+      "title": "Manage Risks from Managed Service Providers",
+      "family": "Govern",
+      "description": "The risks posed by a managed service provider (MSP) are identified, recorded, assessed, prioritized, monitored, and updated over the course of the relationship.",
+      "metadata": {
+        "publisher_context": "CISA’s CPGs are voluntary and not comprehensive.",
+        "document_sections": [
+          {
+            "id": "field-1",
+            "title": "Risk Addressed",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Adversaries can exploit vulnerabilities by abusing trusted third-party relationships."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-2",
+            "title": "Scope",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Service providers that remotely manage an organization's IT and/or OT infrastructure, cybersecurity processes, and/or other related business operations."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-3",
+            "title": "Recommended Action",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Develop and maintain an understanding of the services, including the security products provided by MSPs. Understand contractual agreements and proactively address any security gaps that fall outside the scope of the contract. For example: contracts should detail how and when MSPs notify the customer of an incident affecting the customer's environment."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-4",
+            "title": "Cost",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Moderate"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-5",
+            "title": "Impact",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Moderate"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-6",
+            "title": "Ease of Implementation",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Complex"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "cpg-scope",
+            "title": "About these goals",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "The CPGs 2.0 are voluntary practices with high-impact security actions that outline the highest-priority baseline that measures businesses and critical infrastructure owners of all sizes can take to protect themselves against cyber threats. They were developed based on CISA’s operational data, research on the current threat landscape, and collaboration with government, industry groups, and private sector experts to receive input and feedback."
+              },
+              {
+                "type": "paragraph",
+                "text": "CISA’s CPGs are not comprehensive. They do not identify all the cybersecurity practices needed to protect national and economic security and public health and safety. They capture a core set of cybersecurity practices with known risk-reduction value broadly applicable across sectors."
+              },
+              {
+                "type": "paragraph",
+                "text": "[CISA goal 1.E](https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#1E)"
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "key": "cisa-cpg",
+        "snapshot_date": "2026-12-23T20:32:37+00:00",
+        "locator": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#1E"
+      }
+    },
+    {
+      "id": "2.A",
+      "type": "requirement",
+      "framework": "cisa-cpg",
+      "title": "Manage Organizational Assets",
+      "family": "Identify",
+      "description": "A maintained asset inventory to improve cybersecurity resilience by reducing downtime, aiding recovery, bolstering defenses, and improving preparedness.",
+      "metadata": {
+        "publisher_context": "CISA’s CPGs are voluntary and not comprehensive.",
+        "document_sections": [
+          {
+            "id": "field-1",
+            "title": "Risk Addressed",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Adversaries might use computer accessories, networking hardware, or other devices as entry points to infiltrate systems or networks."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-2",
+            "title": "Scope",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Data, hardware, software, systems, facilities, personnel."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-3",
+            "title": "Recommended Action",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Maintain a regularly updated inventory of all organizational assets (i.e., data, hardware, software, systems, facilities, and personnel).",
+                  "IT and OT assets determined to be critical for business or operational functions should be updated on a more frequent basis."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-4",
+            "title": "Cost",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Low"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-5",
+            "title": "Impact",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "High"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-6",
+            "title": "Ease of Implementation",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Moderate"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "cpg-scope",
+            "title": "About these goals",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "The CPGs 2.0 are voluntary practices with high-impact security actions that outline the highest-priority baseline that measures businesses and critical infrastructure owners of all sizes can take to protect themselves against cyber threats. They were developed based on CISA’s operational data, research on the current threat landscape, and collaboration with government, industry groups, and private sector experts to receive input and feedback."
+              },
+              {
+                "type": "paragraph",
+                "text": "CISA’s CPGs are not comprehensive. They do not identify all the cybersecurity practices needed to protect national and economic security and public health and safety. They capture a core set of cybersecurity practices with known risk-reduction value broadly applicable across sectors."
+              },
+              {
+                "type": "paragraph",
+                "text": "[CISA goal 2.A](https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#2A)"
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "key": "cisa-cpg",
+        "snapshot_date": "2026-12-23T20:32:37+00:00",
+        "locator": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#2A"
+      }
+    },
+    {
+      "id": "2.B",
+      "type": "requirement",
+      "framework": "cisa-cpg",
+      "title": "Mitigate Known Vulnerabilities",
+      "family": "Identify",
+      "description": "Reduced likelihood of threat actors exploiting known vulnerabilities to breach organizational networks.",
+      "metadata": {
+        "publisher_context": "CISA’s CPGs are voluntary and not comprehensive.",
+        "document_sections": [
+          {
+            "id": "field-1",
+            "title": "Risk Addressed",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Adversaries frequently target unpatched and misconfigured systems, particularly those exposed to the internet. Adversaries often leverage software vulnerabilities, temporary malfunctions, or configuration errors to gain initial access to a network."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-2",
+            "title": "Scope",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "All organizational assets, to include those that face the internet."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-3",
+            "title": "Recommended Action",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Implement a vulnerability management program to patch and mitigate misconfigured software in a timely manner.",
+                  "Monitor risk response progress through tools such as plan of action and milestones (POA&M), risk registers, and risk detail reports.",
+                  "Document potential risks of proposed changes and provide rollback guidance. Assign responsibilities and ensure procedures are followed for processing and responding to cybersecurity threats, vulnerabilities, or incident disclosures from various stakeholders. Incorporate compensating security controls (e.g., defense in depth) to address legacy systems, where possible.",
+                  "OT: For assets where patching is either not possible or may substantially compromise availability or safety, compensating controls are applied (e.g., segmentation, monitoring) and recorded. Sufficient controls either make the asset inaccessible from the public internet or reduce the ability of threat actors to exploit the vulnerabilities in these assets."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-4",
+            "title": "Cost",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "High"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-5",
+            "title": "Impact",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "High"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-6",
+            "title": "Ease of Implementation",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Complex"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "cpg-scope",
+            "title": "About these goals",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "The CPGs 2.0 are voluntary practices with high-impact security actions that outline the highest-priority baseline that measures businesses and critical infrastructure owners of all sizes can take to protect themselves against cyber threats. They were developed based on CISA’s operational data, research on the current threat landscape, and collaboration with government, industry groups, and private sector experts to receive input and feedback."
+              },
+              {
+                "type": "paragraph",
+                "text": "CISA’s CPGs are not comprehensive. They do not identify all the cybersecurity practices needed to protect national and economic security and public health and safety. They capture a core set of cybersecurity practices with known risk-reduction value broadly applicable across sectors."
+              },
+              {
+                "type": "paragraph",
+                "text": "[CISA goal 2.B](https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#2B)"
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "key": "cisa-cpg",
+        "snapshot_date": "2026-12-23T20:32:37+00:00",
+        "locator": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#2B"
+      }
+    },
+    {
+      "id": "2.C",
+      "type": "requirement",
+      "framework": "cisa-cpg",
+      "title": "Obtain Independent Validation of Cybersecurity Controls",
+      "family": "Identify",
+      "description": "Validate that implemented security controls are properly configured and working as intended",
+      "metadata": {
+        "publisher_context": "CISA’s CPGs are voluntary and not comprehensive.",
+        "document_sections": [
+          {
+            "id": "field-1",
+            "title": "Risk Addressed",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Reduce the risk of gaps in cyber defenses or overconfidence in existing protections."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-2",
+            "title": "Scope",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Organizational assets and networks."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-3",
+            "title": "Recommended Action",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Organizations regularly engage third-party cybersecurity experts to validate their defenses through various exercises, such as penetration tests, bug bounties, incident simulations, and table-top exercises. These tests, both announced and unannounced, assess the ability of adversaries to infiltrate and move laterally within the network, targeting critical systems. Ensure findings from these tests are addressed."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-4",
+            "title": "Cost",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "High"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-5",
+            "title": "Impact",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "High"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-6",
+            "title": "Ease of Implementation",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Complex"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "cpg-scope",
+            "title": "About these goals",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "The CPGs 2.0 are voluntary practices with high-impact security actions that outline the highest-priority baseline that measures businesses and critical infrastructure owners of all sizes can take to protect themselves against cyber threats. They were developed based on CISA’s operational data, research on the current threat landscape, and collaboration with government, industry groups, and private sector experts to receive input and feedback."
+              },
+              {
+                "type": "paragraph",
+                "text": "CISA’s CPGs are not comprehensive. They do not identify all the cybersecurity practices needed to protect national and economic security and public health and safety. They capture a core set of cybersecurity practices with known risk-reduction value broadly applicable across sectors."
+              },
+              {
+                "type": "paragraph",
+                "text": "[CISA goal 2.C](https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#2C)"
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "key": "cisa-cpg",
+        "snapshot_date": "2026-12-23T20:32:37+00:00",
+        "locator": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#2C"
+      }
+    },
+    {
+      "id": "2.D",
+      "type": "requirement",
+      "framework": "cisa-cpg",
+      "title": "Maintain Vulnerability Disclosure/Reporting Process",
+      "family": "Identify",
+      "description": "Organizations more rapidly learn about vulnerabilities or weaknesses.",
+      "metadata": {
+        "publisher_context": "CISA’s CPGs are voluntary and not comprehensive.",
+        "document_sections": [
+          {
+            "id": "field-1",
+            "title": "Risk Addressed",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Reporting known security vulnerabilities in a company's software, networks, devices, and systems directly to the organization allows them to address and mitigate these vulnerabilities before adversaries can exploit them."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-2",
+            "title": "Scope",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "All public-facing assets and web domains."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-3",
+            "title": "Recommended Action",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Organizations maintain a public, easily discoverable method for individuals to notify (e.g., via email address or web form) organizations’ security teams of vulnerable, misconfigured, or otherwise exploitable assets. Valid submissions are acknowledged and responded to in a timely manner, taking into account the completeness and complexity of the vulnerability. Validated and exploitable weaknesses are mitigated consistent with their severity.",
+                  "Individuals who identify and report vulnerabilities discovered in good faith should be protected under safe harbor rules. Safe harbor rules are provisions in law that protect individuals or entities from penalties under certain conditions.",
+                  "Security.txt files that conform with the recommendations in RFC 9116 are one commonly utilized standard to streamline vulnerability notifications. This should be applied to all public-facing web domains."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-4",
+            "title": "Cost",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Low"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-5",
+            "title": "Impact",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Low"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-6",
+            "title": "Ease of Implementation",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Moderate"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "cpg-scope",
+            "title": "About these goals",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "The CPGs 2.0 are voluntary practices with high-impact security actions that outline the highest-priority baseline that measures businesses and critical infrastructure owners of all sizes can take to protect themselves against cyber threats. They were developed based on CISA’s operational data, research on the current threat landscape, and collaboration with government, industry groups, and private sector experts to receive input and feedback."
+              },
+              {
+                "type": "paragraph",
+                "text": "CISA’s CPGs are not comprehensive. They do not identify all the cybersecurity practices needed to protect national and economic security and public health and safety. They capture a core set of cybersecurity practices with known risk-reduction value broadly applicable across sectors."
+              },
+              {
+                "type": "paragraph",
+                "text": "[CISA goal 2.D](https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#2D)"
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "key": "cisa-cpg",
+        "snapshot_date": "2026-12-23T20:32:37+00:00",
+        "locator": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#2D"
+      }
+    },
+    {
+      "id": "2.E",
+      "type": "requirement",
+      "framework": "cisa-cpg",
+      "title": "Document Network Topology",
+      "family": "Identify",
+      "description": "More efficiently and effectively respond to incidents and maintain service continuity.",
+      "metadata": {
+        "publisher_context": "CISA’s CPGs are voluntary and not comprehensive.",
+        "document_sections": [
+          {
+            "id": "field-1",
+            "title": "Risk Addressed",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Incomplete or inaccurate understanding of network topology inhibits effective incident response and recovery."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-2",
+            "title": "Scope",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Organizational networks."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-3",
+            "title": "Recommended Action",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Organizations maintain accurate documentation describing current network topology and relevant information across all IT and OT networks. Network reviews should be performed and tracked on an annual basis and documentation updated when network topology changes are made."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-4",
+            "title": "Cost",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Low"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-5",
+            "title": "Impact",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "High"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-6",
+            "title": "Ease of Implementation",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Moderate"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "cpg-scope",
+            "title": "About these goals",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "The CPGs 2.0 are voluntary practices with high-impact security actions that outline the highest-priority baseline that measures businesses and critical infrastructure owners of all sizes can take to protect themselves against cyber threats. They were developed based on CISA’s operational data, research on the current threat landscape, and collaboration with government, industry groups, and private sector experts to receive input and feedback."
+              },
+              {
+                "type": "paragraph",
+                "text": "CISA’s CPGs are not comprehensive. They do not identify all the cybersecurity practices needed to protect national and economic security and public health and safety. They capture a core set of cybersecurity practices with known risk-reduction value broadly applicable across sectors."
+              },
+              {
+                "type": "paragraph",
+                "text": "[CISA goal 2.E](https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#2E)"
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "key": "cisa-cpg",
+        "snapshot_date": "2026-12-23T20:32:37+00:00",
+        "locator": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#2E"
+      }
+    },
+    {
+      "id": "3.A",
+      "type": "requirement",
+      "framework": "cisa-cpg",
+      "title": "Changing Default Passwords",
+      "family": "Protect",
+      "description": "Prevent threat actors from using default passwords to achieve initial access and move laterally in a network.",
+      "metadata": {
+        "publisher_context": "CISA’s CPGs are voluntary and not comprehensive.",
+        "document_sections": [
+          {
+            "id": "field-1",
+            "title": "Risk Addressed",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Adversaries might acquire and exploit default account credentials to gain initial access, maintain persistence, escalate privileges, or evade defenses."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-2",
+            "title": "Scope",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Password-protected newly acquired and legacy IT and OT assets."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-3",
+            "title": "Recommended Action",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Implement an organization-wide policy that requires changing default manufacturer passwords for all hardware, software, and firmware before connecting them to any internal or external network. This includes IT assets used in OT, such as OT administration web pages.",
+                  "If changing default passwords is not feasible (e.g., due to hard-coded passwords in control systems), document and implement appropriate compensating security controls and monitor logs for network traffic and login attempts on these devices.",
+                  "OT: Change default passwords on existing OT systems and establish a policy for changing default credentials on all new or future devices. This will reduce potential risk in the future if vulnerabilities change."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-4",
+            "title": "Cost",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Low"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-5",
+            "title": "Impact",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "High"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-6",
+            "title": "Ease of Implementation",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Simple"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "cpg-scope",
+            "title": "About these goals",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "The CPGs 2.0 are voluntary practices with high-impact security actions that outline the highest-priority baseline that measures businesses and critical infrastructure owners of all sizes can take to protect themselves against cyber threats. They were developed based on CISA’s operational data, research on the current threat landscape, and collaboration with government, industry groups, and private sector experts to receive input and feedback."
+              },
+              {
+                "type": "paragraph",
+                "text": "CISA’s CPGs are not comprehensive. They do not identify all the cybersecurity practices needed to protect national and economic security and public health and safety. They capture a core set of cybersecurity practices with known risk-reduction value broadly applicable across sectors."
+              },
+              {
+                "type": "paragraph",
+                "text": "[CISA goal 3.A](https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#3A)"
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "key": "cisa-cpg",
+        "snapshot_date": "2026-12-23T20:32:37+00:00",
+        "locator": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#3A"
+      }
+    },
+    {
+      "id": "3.B",
+      "type": "requirement",
+      "framework": "cisa-cpg",
+      "title": "Establish Minimum Password Strength",
+      "family": "Protect",
+      "description": "Organizational passwords are harder for threat actors to guess or crack.",
+      "metadata": {
+        "publisher_context": "CISA’s CPGs are voluntary and not comprehensive.",
+        "document_sections": [
+          {
+            "id": "field-1",
+            "title": "Risk Addressed",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Adversaries use brute force techniques to crack passwords when unknown or hashes are obtained. They systematically guess using repetitive methods, either interacting with services to validate credentials or working offline with acquired data."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-2",
+            "title": "Scope",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "User account passwords."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-3",
+            "title": "Recommended Action",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Organizations have a system-enforced policy to establish a minimum password strength, to include a password length of 16 or more characters for all password-protected IT assets and all OT assets, when technically feasible. Organizations should consider leveraging passphrases and password managers to make it easier for users to maintain sufficiently long passwords. In instances where minimum password lengths are not technically feasible, compensating controls are applied and recorded, and all login attempts to those assets are logged. Assets that cannot support passwords of sufficient strength are prioritized for upgrade or replacement."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-4",
+            "title": "Cost",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Low"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-5",
+            "title": "Impact",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "High"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-6",
+            "title": "Ease of Implementation",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Simple"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "cpg-scope",
+            "title": "About these goals",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "The CPGs 2.0 are voluntary practices with high-impact security actions that outline the highest-priority baseline that measures businesses and critical infrastructure owners of all sizes can take to protect themselves against cyber threats. They were developed based on CISA’s operational data, research on the current threat landscape, and collaboration with government, industry groups, and private sector experts to receive input and feedback."
+              },
+              {
+                "type": "paragraph",
+                "text": "CISA’s CPGs are not comprehensive. They do not identify all the cybersecurity practices needed to protect national and economic security and public health and safety. They capture a core set of cybersecurity practices with known risk-reduction value broadly applicable across sectors."
+              },
+              {
+                "type": "paragraph",
+                "text": "[CISA goal 3.B](https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#3B)"
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "key": "cisa-cpg",
+        "snapshot_date": "2026-12-23T20:32:37+00:00",
+        "locator": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#3B"
+      }
+    },
+    {
+      "id": "3.C",
+      "type": "requirement",
+      "framework": "cisa-cpg",
+      "title": "Create Unique Credentials",
+      "family": "Protect",
+      "description": "Adversaries are unable to reuse compromised credentials to move laterally across the organization, particularly between IT and OT networks.",
+      "metadata": {
+        "publisher_context": "CISA’s CPGs are voluntary and not comprehensive.",
+        "document_sections": [
+          {
+            "id": "field-1",
+            "title": "Risk Addressed",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Adversaries can obtain and exploit account credentials to gain access, maintain persistence, escalate privileges, or evade defenses. These credentials can bypass network access controls for continuous access to remote systems and external services."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-2",
+            "title": "Scope",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "User accounts."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-3",
+            "title": "Recommended Action",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Organizations create distinct and separate credentials for similar services and asset access across IT and OT networks. Users refrain from reusing passwords for their accounts, applications, and services. Additionally, system administrators and service/machine accounts have unique passwords that differ from those of regular user accounts.",
+                  "No universal non-person entity (NPE) account passwords should be deployed. If NPE devices are used, leverage different passwords for each.",
+                  "Role based accounts for IT and OT systems are utilized when possible."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-4",
+            "title": "Cost",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Low"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-5",
+            "title": "Impact",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "High"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-6",
+            "title": "Ease of Implementation",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Simple"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "cpg-scope",
+            "title": "About these goals",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "The CPGs 2.0 are voluntary practices with high-impact security actions that outline the highest-priority baseline that measures businesses and critical infrastructure owners of all sizes can take to protect themselves against cyber threats. They were developed based on CISA’s operational data, research on the current threat landscape, and collaboration with government, industry groups, and private sector experts to receive input and feedback."
+              },
+              {
+                "type": "paragraph",
+                "text": "CISA’s CPGs are not comprehensive. They do not identify all the cybersecurity practices needed to protect national and economic security and public health and safety. They capture a core set of cybersecurity practices with known risk-reduction value broadly applicable across sectors."
+              },
+              {
+                "type": "paragraph",
+                "text": "[CISA goal 3.C](https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#3C)"
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "key": "cisa-cpg",
+        "snapshot_date": "2026-12-23T20:32:37+00:00",
+        "locator": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#3C"
+      }
+    },
+    {
+      "id": "3.D",
+      "type": "requirement",
+      "framework": "cisa-cpg",
+      "title": "Revoking Credentials for Departing Staff",
+      "family": "Protect",
+      "description": "Prevent unauthorized access to organizational accounts or resources by former staff.",
+      "metadata": {
+        "publisher_context": "CISA’s CPGs are voluntary and not comprehensive.",
+        "document_sections": [
+          {
+            "id": "field-1",
+            "title": "Risk Addressed",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Adversaries can exploit inactive accounts of former staff to evade detection."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-2",
+            "title": "Scope",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Departing staff, who may include contractors, vendors, etc."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-3",
+            "title": "Recommended Action",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Organizations should have a defined and enforced administrative process to off board staff (e.g., personnel, contractors, vendors). This process should include the return of all physical tokens and/or badges and the revocation of all access to systems and facilities.",
+                  "Review user access and disable accounts when inactive for a specified period (e.g., 30 days). Ideally this review is conducted using an automated process and preset policies implemented via script or platform feature."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-4",
+            "title": "Cost",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Low"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-5",
+            "title": "Impact",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "High"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-6",
+            "title": "Ease of Implementation",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Moderate"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "cpg-scope",
+            "title": "About these goals",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "The CPGs 2.0 are voluntary practices with high-impact security actions that outline the highest-priority baseline that measures businesses and critical infrastructure owners of all sizes can take to protect themselves against cyber threats. They were developed based on CISA’s operational data, research on the current threat landscape, and collaboration with government, industry groups, and private sector experts to receive input and feedback."
+              },
+              {
+                "type": "paragraph",
+                "text": "CISA’s CPGs are not comprehensive. They do not identify all the cybersecurity practices needed to protect national and economic security and public health and safety. They capture a core set of cybersecurity practices with known risk-reduction value broadly applicable across sectors."
+              },
+              {
+                "type": "paragraph",
+                "text": "[CISA goal 3.D](https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#3D)"
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "key": "cisa-cpg",
+        "snapshot_date": "2026-12-23T20:32:37+00:00",
+        "locator": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#3D"
+      }
+    },
+    {
+      "id": "3.E",
+      "type": "requirement",
+      "framework": "cisa-cpg",
+      "title": "Monitor Unsuccessful (Automated) Login Attempts",
+      "family": "Protect",
+      "description": "Protect organizations from automated, credential-based attacks.",
+      "metadata": {
+        "publisher_context": "CISA’s CPGs are voluntary and not comprehensive.",
+        "document_sections": [
+          {
+            "id": "field-1",
+            "title": "Risk Addressed",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Adversaries might acquire and exploit default account credentials to gain access, maintain persistence, escalate privileges, or evade defenses."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-2",
+            "title": "Scope",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Password-protected newly acquired and legacy IT and OT assets."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-3",
+            "title": "Recommended Action",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "All unsuccessful logins are captured and logged as directed by the organization's security policy. Security personnel are notified (e.g., by an alert) after a specific number of consecutive unsuccessful login attempts in a short period and a deviation from normal user behavior. This alert is logged and stored in the relevant security or ticketing system for retroactive analysis."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-4",
+            "title": "Cost",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Moderate"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-5",
+            "title": "Impact",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "High"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-6",
+            "title": "Ease of Implementation",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Moderate"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "cpg-scope",
+            "title": "About these goals",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "The CPGs 2.0 are voluntary practices with high-impact security actions that outline the highest-priority baseline that measures businesses and critical infrastructure owners of all sizes can take to protect themselves against cyber threats. They were developed based on CISA’s operational data, research on the current threat landscape, and collaboration with government, industry groups, and private sector experts to receive input and feedback."
+              },
+              {
+                "type": "paragraph",
+                "text": "CISA’s CPGs are not comprehensive. They do not identify all the cybersecurity practices needed to protect national and economic security and public health and safety. They capture a core set of cybersecurity practices with known risk-reduction value broadly applicable across sectors."
+              },
+              {
+                "type": "paragraph",
+                "text": "[CISA goal 3.E](https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#3E)"
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "key": "cisa-cpg",
+        "snapshot_date": "2026-12-23T20:32:37+00:00",
+        "locator": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#3E"
+      }
+    },
+    {
+      "id": "3.F",
+      "type": "requirement",
+      "framework": "cisa-cpg",
+      "title": "Implement Multi-factor Authentication",
+      "family": "Protect",
+      "description": "Add a critical, additional layer of security to protect assets accounts.",
+      "metadata": {
+        "publisher_context": "CISA’s CPGs are voluntary and not comprehensive.",
+        "document_sections": [
+          {
+            "id": "field-1",
+            "title": "Risk Addressed",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Adversaries without prior knowledge of legitimate credentials might try commonly used passwords across various accounts to gain access. They might also systematically guess passwords using repetitive or iterative methods."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-2",
+            "title": "Scope",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Organizational assets with remote access, such as workstations and human-machine interfaces (HMIs), where safe and technically feasible."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-3",
+            "title": "Recommended Action",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Organizations require MFA to access assets using the strongest available method, if MFA is available for that asset.",
+                  "MFA options sorted by strength, high to low, are as follows:1. Phishing-resistant MFA (e.g., FIDO/WebAuthn or public key infrastructure [PKI]-based—see CISA guidance in “Support Resources”).2. If phishing-resistant MFA is not available, then mobile app-based soft tokens (preferably push notification with number matching).3. MFA via short message service (SMS) or voice is only used when no other options are possible.",
+                  "IT: All IT accounts leverage MFA to access organizational resources. Prioritize accounts with highest risk, such as privileged administrative accounts for key IT systems.",
+                  "OT: MFA is enabled on all accounts and systems that can be accessed remotely, including vendors/maintenance accounts, remotely accessible user and engineering workstations, and remotely accessible HMIs when available. If MFA is not available, remove remote access, introduce additional segmentation steps, and prioritize credential management."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-4",
+            "title": "Cost",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Moderate"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-5",
+            "title": "Impact",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "High"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-6",
+            "title": "Ease of Implementation",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Moderate"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "cpg-scope",
+            "title": "About these goals",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "The CPGs 2.0 are voluntary practices with high-impact security actions that outline the highest-priority baseline that measures businesses and critical infrastructure owners of all sizes can take to protect themselves against cyber threats. They were developed based on CISA’s operational data, research on the current threat landscape, and collaboration with government, industry groups, and private sector experts to receive input and feedback."
+              },
+              {
+                "type": "paragraph",
+                "text": "CISA’s CPGs are not comprehensive. They do not identify all the cybersecurity practices needed to protect national and economic security and public health and safety. They capture a core set of cybersecurity practices with known risk-reduction value broadly applicable across sectors."
+              },
+              {
+                "type": "paragraph",
+                "text": "[CISA goal 3.F](https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#3F)"
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "key": "cisa-cpg",
+        "snapshot_date": "2026-12-23T20:32:37+00:00",
+        "locator": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#3F"
+      }
+    },
+    {
+      "id": "3.G",
+      "type": "requirement",
+      "framework": "cisa-cpg",
+      "title": "Administrators Maintain Separate User and Privileged Accounts",
+      "family": "Protect",
+      "description": "Make it harder for threat actors to gain access to administrator or privileged accounts, even if common user accounts are compromised.",
+      "metadata": {
+        "publisher_context": "CISA’s CPGs are voluntary and not comprehensive.",
+        "document_sections": [
+          {
+            "id": "field-1",
+            "title": "Risk Addressed",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Adversaries might obtain and exploit credentials from existing accounts for initial access, persistence, privilege escalation, or defense evasion. These compromised credentials can bypass network access controls and provide continuous access to remote systems and external services."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-2",
+            "title": "Scope",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Organizational assets, where safe and technically feasible."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-3",
+            "title": "Recommended Action",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "User accounts do not have administrator privileges. Administrators maintain separate user accounts for activities unrelated to their admin role, such as business email and web browsing. Privileges are re-evaluated on a recurring basis to validate continued need for a given set of permissions.",
+                  "Separation of duties is maintained by distributing responsibilities across multiple individuals or roles to reduce the risk of unauthorized actions, errors, or fraud."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-4",
+            "title": "Cost",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Low"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-5",
+            "title": "Impact",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "High"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-6",
+            "title": "Ease of Implementation",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Simple"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "cpg-scope",
+            "title": "About these goals",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "The CPGs 2.0 are voluntary practices with high-impact security actions that outline the highest-priority baseline that measures businesses and critical infrastructure owners of all sizes can take to protect themselves against cyber threats. They were developed based on CISA’s operational data, research on the current threat landscape, and collaboration with government, industry groups, and private sector experts to receive input and feedback."
+              },
+              {
+                "type": "paragraph",
+                "text": "CISA’s CPGs are not comprehensive. They do not identify all the cybersecurity practices needed to protect national and economic security and public health and safety. They capture a core set of cybersecurity practices with known risk-reduction value broadly applicable across sectors."
+              },
+              {
+                "type": "paragraph",
+                "text": "[CISA goal 3.G](https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#3G)"
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "key": "cisa-cpg",
+        "snapshot_date": "2026-12-23T20:32:37+00:00",
+        "locator": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#3G"
+      }
+    },
+    {
+      "id": "3.H",
+      "type": "requirement",
+      "framework": "cisa-cpg",
+      "title": "Implement the Principles of Least Privilege",
+      "family": "Protect",
+      "description": "Minimizes unauthorized access to systems, data, and processes, reduces human error, and prevents malicious actions; helping ensure the organization's sensitive information and critical assets remain protected.",
+      "metadata": {
+        "publisher_context": "CISA’s CPGs are voluntary and not comprehensive.",
+        "document_sections": [
+          {
+            "id": "field-1",
+            "title": "Risk Addressed",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Unauthorized access to network resources and the potential for adversaries to move across systems undetected, compromising sensitive data and critical systems."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-2",
+            "title": "Scope",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "All organizational accounts."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-3",
+            "title": "Recommended Action",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "All user accounts, system roles, and processes operate with the minimum privileges necessary to perform their tasks.",
+                  "Perform quarterly reviews of access permissions and role assignments to verify compliance with established policies."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-4",
+            "title": "Cost",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Low"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-5",
+            "title": "Impact",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "High"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-6",
+            "title": "Ease of Implementation",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Simple"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "cpg-scope",
+            "title": "About these goals",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "The CPGs 2.0 are voluntary practices with high-impact security actions that outline the highest-priority baseline that measures businesses and critical infrastructure owners of all sizes can take to protect themselves against cyber threats. They were developed based on CISA’s operational data, research on the current threat landscape, and collaboration with government, industry groups, and private sector experts to receive input and feedback."
+              },
+              {
+                "type": "paragraph",
+                "text": "CISA’s CPGs are not comprehensive. They do not identify all the cybersecurity practices needed to protect national and economic security and public health and safety. They capture a core set of cybersecurity practices with known risk-reduction value broadly applicable across sectors."
+              },
+              {
+                "type": "paragraph",
+                "text": "[CISA goal 3.H](https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#3H)"
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "key": "cisa-cpg",
+        "snapshot_date": "2026-12-23T20:32:37+00:00",
+        "locator": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#3H"
+      }
+    },
+    {
+      "id": "3.I",
+      "type": "requirement",
+      "framework": "cisa-cpg",
+      "title": "Implement Logical/Physical Network Segmentation",
+      "family": "Protect",
+      "description": "Limiting the impact(s) of a potential breach and preventing adversaries from accessing sensitive data, spaces, and/or critical infrastructure.",
+      "metadata": {
+        "publisher_context": "CISA’s CPGs are voluntary and not comprehensive.",
+        "document_sections": [
+          {
+            "id": "field-1",
+            "title": "Risk Addressed",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "If a network is compromised by an unauthorized user, a securely segregated network can contain malicious occurrences."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-2",
+            "title": "Scope",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Organizational assets, where safe and technically feasible."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-3",
+            "title": "Recommended Action",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Routers are placed between networks to create boundaries, increase the number of broadcast domains, and effectively filter users’ broadcast traffic. These boundaries can be used to contain security breaches by restricting traffic to separate segments and can even shut down segments of the network during an intrusion, restricting adversary access.",
+                  "OT: When applicable, physically segment OT enclaves (e.g., data diodes)."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-4",
+            "title": "Cost",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "High"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-5",
+            "title": "Impact",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "High"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-6",
+            "title": "Ease of Implementation",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Complex"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "cpg-scope",
+            "title": "About these goals",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "The CPGs 2.0 are voluntary practices with high-impact security actions that outline the highest-priority baseline that measures businesses and critical infrastructure owners of all sizes can take to protect themselves against cyber threats. They were developed based on CISA’s operational data, research on the current threat landscape, and collaboration with government, industry groups, and private sector experts to receive input and feedback."
+              },
+              {
+                "type": "paragraph",
+                "text": "CISA’s CPGs are not comprehensive. They do not identify all the cybersecurity practices needed to protect national and economic security and public health and safety. They capture a core set of cybersecurity practices with known risk-reduction value broadly applicable across sectors."
+              },
+              {
+                "type": "paragraph",
+                "text": "[CISA goal 3.I](https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#3I)"
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "key": "cisa-cpg",
+        "snapshot_date": "2026-12-23T20:32:37+00:00",
+        "locator": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#3I"
+      }
+    },
+    {
+      "id": "3.J",
+      "type": "requirement",
+      "framework": "cisa-cpg",
+      "title": "Implement Cybersecurity Training",
+      "family": "Protect",
+      "description": "Organizational users learn and perform more secure behaviors.",
+      "metadata": {
+        "publisher_context": "CISA’s CPGs are voluntary and not comprehensive.",
+        "document_sections": [
+          {
+            "id": "field-1",
+            "title": "Risk Addressed",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Train users on recognizing access or manipulation attempts by adversaries to lower the risk of successful spear phishing, social engineering, and other techniques that involve user interaction."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-2",
+            "title": "Scope",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "All employees, contractors, partners, suppliers, providers, and other users of the organization’s non-public resources."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-3",
+            "title": "Recommended Action",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "New employees receive initial cybersecurity training prior to accessing computer systems.",
+                  "Provide at least annual cybersecurity training for all organizational users to train personnel in recognizing social engineering attempts and other common attacks, reporting attacks and suspicious activity, complying with acceptable use policies, and performing basic cyber hygiene tasks (e.g., choosing passwords, protecting credentials).",
+                  "Identify the specialized roles within the organization that require additional cybersecurity training, such as physical and cybersecurity personnel, system administrators, finance personnel, senior leadership, and anyone with access to business-critical data. Provide role-based cybersecurity training to all those in specialized roles, including contractors, partners, suppliers, and other third parties.",
+                  "OT: Personnel should receive security awareness and training for the OT environment. In addition, organizations should identify, document, and train all personnel who have significant OT roles and responsibilities."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-4",
+            "title": "Cost",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Low"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-5",
+            "title": "Impact",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "High"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-6",
+            "title": "Ease of Implementation",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Moderate"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "cpg-scope",
+            "title": "About these goals",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "The CPGs 2.0 are voluntary practices with high-impact security actions that outline the highest-priority baseline that measures businesses and critical infrastructure owners of all sizes can take to protect themselves against cyber threats. They were developed based on CISA’s operational data, research on the current threat landscape, and collaboration with government, industry groups, and private sector experts to receive input and feedback."
+              },
+              {
+                "type": "paragraph",
+                "text": "CISA’s CPGs are not comprehensive. They do not identify all the cybersecurity practices needed to protect national and economic security and public health and safety. They capture a core set of cybersecurity practices with known risk-reduction value broadly applicable across sectors."
+              },
+              {
+                "type": "paragraph",
+                "text": "[CISA goal 3.J](https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#3J)"
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "key": "cisa-cpg",
+        "snapshot_date": "2026-12-23T20:32:37+00:00",
+        "locator": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#3J"
+      }
+    },
+    {
+      "id": "3.K",
+      "type": "requirement",
+      "framework": "cisa-cpg",
+      "title": "Utilize Strong Encryption",
+      "family": "Protect",
+      "description": "Encryption is deployed to maintain confidentiality and integrity of sensitive data across the organization's network to protect from unauthorized access.",
+      "metadata": {
+        "publisher_context": "CISA’s CPGs are voluntary and not comprehensive.",
+        "document_sections": [
+          {
+            "id": "field-1",
+            "title": "Risk Addressed",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Adversaries can position themselves between networked devices to enable network sniffing and data manipulation, or to steal operational data from environments for personal gain or future operations."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-2",
+            "title": "Scope",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Passwords, credentials, secrets, and other sensitive or controlled information."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-3",
+            "title": "Recommended Action",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Use encryption, digital signatures, and cryptographic hashes to protect the confidentiality and integrity of network communications.",
+                  "Identify critical electronic file types and data to protect while in transit and at rest. This may include personally identifiable information and sensitive, proprietary or trade secret information (e.g., PLC program code, robot programs, computer-aided drafting [CAD] or computer-aided manufacturing [MAC] files, operating manuals and documentation, electrical diagrams, network diagrams, historical production data).",
+                  "Sensitive data, including passwords, are not electronically stored in plaintext anywhere in the organization and can only be accessed by authenticated and authorized users. Credentials are stored in a secure manner, such as with a credential/password manager.",
+                  "OT: Use encryption for external connections and where latency issues would not result in an impact to operations."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-4",
+            "title": "Cost",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Moderate"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-5",
+            "title": "Impact",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "High"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-6",
+            "title": "Ease of Implementation",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Complex"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "cpg-scope",
+            "title": "About these goals",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "The CPGs 2.0 are voluntary practices with high-impact security actions that outline the highest-priority baseline that measures businesses and critical infrastructure owners of all sizes can take to protect themselves against cyber threats. They were developed based on CISA’s operational data, research on the current threat landscape, and collaboration with government, industry groups, and private sector experts to receive input and feedback."
+              },
+              {
+                "type": "paragraph",
+                "text": "CISA’s CPGs are not comprehensive. They do not identify all the cybersecurity practices needed to protect national and economic security and public health and safety. They capture a core set of cybersecurity practices with known risk-reduction value broadly applicable across sectors."
+              },
+              {
+                "type": "paragraph",
+                "text": "[CISA goal 3.K](https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#3K)"
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "key": "cisa-cpg",
+        "snapshot_date": "2026-12-23T20:32:37+00:00",
+        "locator": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#3K"
+      }
+    },
+    {
+      "id": "3.L",
+      "type": "requirement",
+      "framework": "cisa-cpg",
+      "title": "Enable Email Security",
+      "family": "Protect",
+      "description": "Reduce risk from common email-based threats, such as spoofing, phishing, and interception.",
+      "metadata": {
+        "publisher_context": "CISA’s CPGs are voluntary and not comprehensive.",
+        "document_sections": [
+          {
+            "id": "field-1",
+            "title": "Risk Addressed",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Adversaries might send victims emails with malicious attachments or links, aiming to run harmful code on their systems. They can also conduct phishing through third-party services like social media platforms."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-2",
+            "title": "Scope",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "All organizational email infrastructure."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-3",
+            "title": "Recommended Action",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "On all corporate email infrastructure (1) STARTTLS is enabled, (2) Sender Policy Framework (SPF) and DomainKeys Identified Mail (DKIM) are enabled, and (3) Domain-based Message Authentication, Reporting, and Conformance (DMARC) is enabled and set to “reject.”"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-4",
+            "title": "Cost",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Low"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-5",
+            "title": "Impact",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "High"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-6",
+            "title": "Ease of Implementation",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Moderate"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "cpg-scope",
+            "title": "About these goals",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "The CPGs 2.0 are voluntary practices with high-impact security actions that outline the highest-priority baseline that measures businesses and critical infrastructure owners of all sizes can take to protect themselves against cyber threats. They were developed based on CISA’s operational data, research on the current threat landscape, and collaboration with government, industry groups, and private sector experts to receive input and feedback."
+              },
+              {
+                "type": "paragraph",
+                "text": "CISA’s CPGs are not comprehensive. They do not identify all the cybersecurity practices needed to protect national and economic security and public health and safety. They capture a core set of cybersecurity practices with known risk-reduction value broadly applicable across sectors."
+              },
+              {
+                "type": "paragraph",
+                "text": "[CISA goal 3.L](https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#3L)"
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "key": "cisa-cpg",
+        "snapshot_date": "2026-12-23T20:32:37+00:00",
+        "locator": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#3L"
+      }
+    },
+    {
+      "id": "3.M",
+      "type": "requirement",
+      "framework": "cisa-cpg",
+      "title": "Disable Autorun & Macros By Default",
+      "family": "Protect",
+      "description": "Reduce the risk from embedded macros and similar executable code.",
+      "metadata": {
+        "publisher_context": "CISA’s CPGs are voluntary and not comprehensive.",
+        "document_sections": [
+          {
+            "id": "field-1",
+            "title": "Risk Addressed",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Adversaries rely on users to open malicious files to execute code. Social engineering tactics could be used to convince users to open such files."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-2",
+            "title": "Scope",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "All organizational assets."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-3",
+            "title": "Recommended Action",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "A system-enforced policy that disables macros, or similar embedded code, by default on all devices to prevent automatic execution of code or applications.",
+                  "If macros must be enabled in specific circumstances, establish a policy for authorized users to request that macros are enabled on specific assets.",
+                  "Autorun, or AutoPlay, should also be disabled by default to prevent unintentional code execution from sources such as USB or optical drives."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-4",
+            "title": "Cost",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Low"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-5",
+            "title": "Impact",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Moderate"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-6",
+            "title": "Ease of Implementation",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Simple"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "cpg-scope",
+            "title": "About these goals",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "The CPGs 2.0 are voluntary practices with high-impact security actions that outline the highest-priority baseline that measures businesses and critical infrastructure owners of all sizes can take to protect themselves against cyber threats. They were developed based on CISA’s operational data, research on the current threat landscape, and collaboration with government, industry groups, and private sector experts to receive input and feedback."
+              },
+              {
+                "type": "paragraph",
+                "text": "CISA’s CPGs are not comprehensive. They do not identify all the cybersecurity practices needed to protect national and economic security and public health and safety. They capture a core set of cybersecurity practices with known risk-reduction value broadly applicable across sectors."
+              },
+              {
+                "type": "paragraph",
+                "text": "[CISA goal 3.M](https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#3M)"
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "key": "cisa-cpg",
+        "snapshot_date": "2026-12-23T20:32:37+00:00",
+        "locator": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#3M"
+      }
+    },
+    {
+      "id": "3.N",
+      "type": "requirement",
+      "framework": "cisa-cpg",
+      "title": "Establish Change Management Processes",
+      "family": "Protect",
+      "description": "Policies and procedures exist to manage system changes and configurations.",
+      "metadata": {
+        "publisher_context": "CISA’s CPGs are voluntary and not comprehensive.",
+        "document_sections": [
+          {
+            "id": "field-1",
+            "title": "Risk Addressed",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Delayed, insufficient, or incomplete ability to maintain or restore functionality of critical devices and service operations."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-2",
+            "title": "Scope",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Organizational assets."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-3",
+            "title": "Recommended Action",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Implement policies and processes to develop, document, and maintain secure change management for technology platforms and enforce configuration restrictions to prevent unauthorized changes.",
+                  "Technical configuration change control processes are in place, prohibiting unauthorized changes unless approved. Test and document proposed changes in a non-production environment and analyze potential security impacts before implementation.",
+                  "OT: Implement limited functionality by permitting only specific functions, protocols, and services necessary for OT operations."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-4",
+            "title": "Cost",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Moderate"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-5",
+            "title": "Impact",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "High"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-6",
+            "title": "Ease of Implementation",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Complex"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "cpg-scope",
+            "title": "About these goals",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "The CPGs 2.0 are voluntary practices with high-impact security actions that outline the highest-priority baseline that measures businesses and critical infrastructure owners of all sizes can take to protect themselves against cyber threats. They were developed based on CISA’s operational data, research on the current threat landscape, and collaboration with government, industry groups, and private sector experts to receive input and feedback."
+              },
+              {
+                "type": "paragraph",
+                "text": "CISA’s CPGs are not comprehensive. They do not identify all the cybersecurity practices needed to protect national and economic security and public health and safety. They capture a core set of cybersecurity practices with known risk-reduction value broadly applicable across sectors."
+              },
+              {
+                "type": "paragraph",
+                "text": "[CISA goal 3.N](https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#3N)"
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "key": "cisa-cpg",
+        "snapshot_date": "2026-12-23T20:32:37+00:00",
+        "locator": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#3N"
+      }
+    },
+    {
+      "id": "3.O",
+      "type": "requirement",
+      "framework": "cisa-cpg",
+      "title": "Maintain System Backups & Restoration Ability",
+      "family": "Protect",
+      "description": "Organizations reduce data loss and service disruption risks while efficiently managing, responding to, and recovering from incidents to maintain continuous service delivery.",
+      "metadata": {
+        "publisher_context": "CISA’s CPGs are voluntary and not comprehensive.",
+        "document_sections": [
+          {
+            "id": "field-1",
+            "title": "Risk Addressed",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Adversaries can disrupt critical systems to halt the delivery of products or services. They can delete data and disable recovery services, preventing system recovery. Adversaries may turn off services designed to aid in recovering a corrupted system."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-2",
+            "title": "Scope",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Organizational assets necessary for business operations."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-3",
+            "title": "Recommended Action",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Develop a list of all maintained backups, including installation media, license keys, configuration information, and backup retention period of the information.",
+                  "Back up critical operations systems in near-real-time, and frequently back up all systems necessary for operations on a regular schedule consistent with the needs of the organization.",
+                  "Securely store backups offsite and offline. Test backups and recovery on a recurring basis, no less than once per year.",
+                  "Before initiating restoration, validate the integrity of backups and other assets intended for restoration. This verification process is to ensure that data is intact, accurate, and reliable, minimizing the risk of data corruption during the restoration process.",
+                  "Check restoration assets for indicators of compromise, file corruption, and other integrity issues before use.",
+                  "Regularly test backup information to verify media reliability and information integrity.",
+                  "OT: Stored information for OT assets includes, at a minimum, device configurations, roles, engineering drawings, and tools."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-4",
+            "title": "Cost",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "High"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-5",
+            "title": "Impact",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "High"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-6",
+            "title": "Ease of Implementation",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Moderate"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "cpg-scope",
+            "title": "About these goals",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "The CPGs 2.0 are voluntary practices with high-impact security actions that outline the highest-priority baseline that measures businesses and critical infrastructure owners of all sizes can take to protect themselves against cyber threats. They were developed based on CISA’s operational data, research on the current threat landscape, and collaboration with government, industry groups, and private sector experts to receive input and feedback."
+              },
+              {
+                "type": "paragraph",
+                "text": "CISA’s CPGs are not comprehensive. They do not identify all the cybersecurity practices needed to protect national and economic security and public health and safety. They capture a core set of cybersecurity practices with known risk-reduction value broadly applicable across sectors."
+              },
+              {
+                "type": "paragraph",
+                "text": "[CISA goal 3.O](https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#3O)"
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "key": "cisa-cpg",
+        "snapshot_date": "2026-12-23T20:32:37+00:00",
+        "locator": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#3O"
+      }
+    },
+    {
+      "id": "3.P",
+      "type": "requirement",
+      "framework": "cisa-cpg",
+      "title": "Maintain Hardware & Software Approval Process",
+      "family": "Protect",
+      "description": "Increase visibility into deployed technology assets and reduce the likelihood of breach by users installing unapproved hardware, firmware, or software.",
+      "metadata": {
+        "publisher_context": "CISA’s CPGs are voluntary and not comprehensive.",
+        "document_sections": [
+          {
+            "id": "field-1",
+            "title": "Risk Addressed",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Adversaries can manipulate products or delivery mechanisms before they reach final users and attempt data or system compromise. They can target devices that move across industrial control systems and production networks."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-2",
+            "title": "Scope",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Organizational assets."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-3",
+            "title": "Recommended Action",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Implement an administrative policy and process that requires review, testing, and approval before new hardware, firmware, or software is installed or deployed.",
+                  "Organizations maintain a list of approved hardware, firmware, and software that includes specification of approved versions, when technically feasible.",
+                  "OT: Consider additional requirements for organizations with OT environments when deploying patches and updates. This includes testing and validation to ensure they do not impact operational capabilities or safety."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-4",
+            "title": "Cost",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Moderate"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-5",
+            "title": "Impact",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "High"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-6",
+            "title": "Ease of Implementation",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Moderate"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "cpg-scope",
+            "title": "About these goals",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "The CPGs 2.0 are voluntary practices with high-impact security actions that outline the highest-priority baseline that measures businesses and critical infrastructure owners of all sizes can take to protect themselves against cyber threats. They were developed based on CISA’s operational data, research on the current threat landscape, and collaboration with government, industry groups, and private sector experts to receive input and feedback."
+              },
+              {
+                "type": "paragraph",
+                "text": "CISA’s CPGs are not comprehensive. They do not identify all the cybersecurity practices needed to protect national and economic security and public health and safety. They capture a core set of cybersecurity practices with known risk-reduction value broadly applicable across sectors."
+              },
+              {
+                "type": "paragraph",
+                "text": "[CISA goal 3.P](https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#3P)"
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "key": "cisa-cpg",
+        "snapshot_date": "2026-12-23T20:32:37+00:00",
+        "locator": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#3P"
+      }
+    },
+    {
+      "id": "3.Q",
+      "type": "requirement",
+      "framework": "cisa-cpg",
+      "title": "Maintain Log Collection & Storage",
+      "family": "Protect",
+      "description": "Enhance visibility to detect and respond to cyber incidents while ensuring security logs are protected from unauthorized access and tampering.",
+      "metadata": {
+        "publisher_context": "CISA’s CPGs are voluntary and not comprehensive.",
+        "document_sections": [
+          {
+            "id": "field-1",
+            "title": "Risk Addressed",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Delayed, insufficient, or incomplete ability to detect and respond to potential cyber incidents"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-2",
+            "title": "Scope",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Organizational assets on all assets, where safe and technically feasible."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-3",
+            "title": "Recommended Action",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Administrative and security-focused logs (e.g., operating systems, applications, and services; intrusion detection systems/intrusion prevention systems; firewalls; data loss prevention; virtual private networks) are collected and stored for use in both detection and incident response activities (e.g., forensics).",
+                  "Logs are stored in a central system, such as a security information and event management tool or central database and can only be accessed or modified by authorized and authenticated users. Logs are stored for a duration informed by risk or pertinent regulatory guidelines.",
+                  "Security teams are notified when a critical log function is disabled.",
+                  "OT: For OT assets where logs are non-standard or not available, network traffic and communications between those assets and other assets is collected."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-4",
+            "title": "Cost",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Moderate"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-5",
+            "title": "Impact",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "High"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-6",
+            "title": "Ease of Implementation",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Moderate"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "cpg-scope",
+            "title": "About these goals",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "The CPGs 2.0 are voluntary practices with high-impact security actions that outline the highest-priority baseline that measures businesses and critical infrastructure owners of all sizes can take to protect themselves against cyber threats. They were developed based on CISA’s operational data, research on the current threat landscape, and collaboration with government, industry groups, and private sector experts to receive input and feedback."
+              },
+              {
+                "type": "paragraph",
+                "text": "CISA’s CPGs are not comprehensive. They do not identify all the cybersecurity practices needed to protect national and economic security and public health and safety. They capture a core set of cybersecurity practices with known risk-reduction value broadly applicable across sectors."
+              },
+              {
+                "type": "paragraph",
+                "text": "[CISA goal 3.Q](https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#3Q)"
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "key": "cisa-cpg",
+        "snapshot_date": "2026-12-23T20:32:37+00:00",
+        "locator": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#3Q"
+      }
+    },
+    {
+      "id": "3.R",
+      "type": "requirement",
+      "framework": "cisa-cpg",
+      "title": "Prohibit Connection of Unauthorized Devices",
+      "family": "Protect",
+      "description": "Prevent malicious actors from achieving initial access or data exfiltration via unauthorized portable media devices.",
+      "metadata": {
+        "publisher_context": "CISA’s CPGs are voluntary and not comprehensive.",
+        "document_sections": [
+          {
+            "id": "field-1",
+            "title": "Risk Addressed",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Adversaries might infiltrate systems, including disconnected or air-gapped networks, by copying malware to removable media such as USB drives."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-2",
+            "title": "Scope",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Organizational assets."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-3",
+            "title": "Recommended Action",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Organizations maintain policies and processes to ensure that unauthorized media and hardware are not connected to IT and OT assets, such as limiting use of USB devices and removable media.",
+                  "OT: When feasible, establish procedures to remove, disable, or otherwise secure physical ports to prevent the connection of unauthorized devices or establish procedures for granting access through approved exceptions."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-4",
+            "title": "Cost",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Moderate"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-5",
+            "title": "Impact",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "High"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-6",
+            "title": "Ease of Implementation",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Complex"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "cpg-scope",
+            "title": "About these goals",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "The CPGs 2.0 are voluntary practices with high-impact security actions that outline the highest-priority baseline that measures businesses and critical infrastructure owners of all sizes can take to protect themselves against cyber threats. They were developed based on CISA’s operational data, research on the current threat landscape, and collaboration with government, industry groups, and private sector experts to receive input and feedback."
+              },
+              {
+                "type": "paragraph",
+                "text": "CISA’s CPGs are not comprehensive. They do not identify all the cybersecurity practices needed to protect national and economic security and public health and safety. They capture a core set of cybersecurity practices with known risk-reduction value broadly applicable across sectors."
+              },
+              {
+                "type": "paragraph",
+                "text": "[CISA goal 3.R](https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#3R)"
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "key": "cisa-cpg",
+        "snapshot_date": "2026-12-23T20:32:37+00:00",
+        "locator": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#3R"
+      }
+    },
+    {
+      "id": "3.S",
+      "type": "requirement",
+      "framework": "cisa-cpg",
+      "title": "Secure Internet Facing Devices",
+      "family": "Protect",
+      "description": "Unauthorized users cannot gain an initial system foothold by exploiting known weaknesses in internet-facing assets.",
+      "metadata": {
+        "publisher_context": "CISA’s CPGs are voluntary and not comprehensive.",
+        "document_sections": [
+          {
+            "id": "field-1",
+            "title": "Risk Addressed",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Adversaries might exploit weaknesses in internet-facing hosts or systems to gain initial network access, targeting software bugs, temporary glitches, or misconfigurations."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-2",
+            "title": "Scope",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Organizational assets on the public internet."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-3",
+            "title": "Recommended Action",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Minimize internet-facing assets whenever possible. Prioritize keeping software current with timely patches and updates. If unable to apply updates, consider removing that asset, or implement compensating controls to prevent common forms of exploitation. These controls may include network segmentation or firewalls.",
+                  "All operating system applications, software and network protocols that are not necessary for mission-critical applications are disabled on internet-facing assets.",
+                  "Network management interfaces (NMI’s) should never be exposed to the public internet and should only be accessible from within enterprise networks.",
+                  "Logically segment enterprise networks and production networks, including cloud-based platforms, according to trust boundaries and platform types (e.g., IT, IoT, OT, mobile, guests), and only permit required communications between segments."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-4",
+            "title": "Cost",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Moderate"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-5",
+            "title": "Impact",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "High"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-6",
+            "title": "Ease of Implementation",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Complex"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "cpg-scope",
+            "title": "About these goals",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "The CPGs 2.0 are voluntary practices with high-impact security actions that outline the highest-priority baseline that measures businesses and critical infrastructure owners of all sizes can take to protect themselves against cyber threats. They were developed based on CISA’s operational data, research on the current threat landscape, and collaboration with government, industry groups, and private sector experts to receive input and feedback."
+              },
+              {
+                "type": "paragraph",
+                "text": "CISA’s CPGs are not comprehensive. They do not identify all the cybersecurity practices needed to protect national and economic security and public health and safety. They capture a core set of cybersecurity practices with known risk-reduction value broadly applicable across sectors."
+              },
+              {
+                "type": "paragraph",
+                "text": "[CISA goal 3.S](https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#3S)"
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "key": "cisa-cpg",
+        "snapshot_date": "2026-12-23T20:32:37+00:00",
+        "locator": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#3S"
+      }
+    },
+    {
+      "id": "4.A",
+      "type": "requirement",
+      "framework": "cisa-cpg",
+      "title": "Establish Malicious Code Detection",
+      "family": "Detect",
+      "description": "Enables early threat identification, strengthens system integrity, provides insights for faster remediation, and minimizes downtime.",
+      "metadata": {
+        "publisher_context": "CISA’s CPGs are voluntary and not comprehensive.",
+        "document_sections": [
+          {
+            "id": "field-1",
+            "title": "Risk Addressed",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Malicious software can involve payloads, droppers, backdoors, etc. Adversaries use malware to control remote machines, evade defenses, and execute post-compromise actions."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-2",
+            "title": "Scope",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Organization-wide."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-3",
+            "title": "Recommended Action",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Implement signature-based mechanisms (relying on known patterns or signatures of malicious code used by antivirus software to identify and block threats) and non-signature-based mechanisms (focusing behavior, heuristics, or anomalies) to detect and eradicate malicious code at system endpoints. Ensure antivirus software is updated, active, and configured to automatically scan emails and removable media (e.g., flash drives) for ransomware and other malware.",
+                  "OT: Using antivirus software with OT devices may require special practices, including compatibility checks, change management, and performance impact metrics. These practices should be employed to test new signatures and new versions of malicious code protection solutions."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-4",
+            "title": "Cost",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Moderate"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-5",
+            "title": "Impact",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "High"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-6",
+            "title": "Ease of Implementation",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Moderate"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "cpg-scope",
+            "title": "About these goals",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "The CPGs 2.0 are voluntary practices with high-impact security actions that outline the highest-priority baseline that measures businesses and critical infrastructure owners of all sizes can take to protect themselves against cyber threats. They were developed based on CISA’s operational data, research on the current threat landscape, and collaboration with government, industry groups, and private sector experts to receive input and feedback."
+              },
+              {
+                "type": "paragraph",
+                "text": "CISA’s CPGs are not comprehensive. They do not identify all the cybersecurity practices needed to protect national and economic security and public health and safety. They capture a core set of cybersecurity practices with known risk-reduction value broadly applicable across sectors."
+              },
+              {
+                "type": "paragraph",
+                "text": "[CISA goal 4.A](https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#4A)"
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "key": "cisa-cpg",
+        "snapshot_date": "2026-12-23T20:32:37+00:00",
+        "locator": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#4A"
+      }
+    },
+    {
+      "id": "4.B",
+      "type": "requirement",
+      "framework": "cisa-cpg",
+      "title": "Identify Adverse Events",
+      "family": "Detect",
+      "description": "Organizations can identify adverse security events.",
+      "metadata": {
+        "publisher_context": "CISA’s CPGs are voluntary and not comprehensive.",
+        "document_sections": [
+          {
+            "id": "field-1",
+            "title": "Risk Addressed",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Initial access, privilege escalation, and lateral movement."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-2",
+            "title": "Scope",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Organization-wide."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-3",
+            "title": "Recommended Action",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Ensure the organization has defined clear criteria and processes for adverse events. If an adverse event is suspected, follow the protocol outlined in the incident response plan to escalate the situation.",
+                  "Automate event information analysis as much as possible to accelerate the investigative timeline for managing suspected adverse events. This will give analysts the time and capacity to mitigate these events effectively.",
+                  "Conduct analyst role-specific training on the proper protocols and procedures to follow in the event of a suspected cyber incident.",
+                  "OT: Organizations should account for OT-specific events and anomalies in their processes and environments. It’s important to recognize that certain tools and alerts for behaviors or events that could indicate an intrusion might actually be normal within the OT environment."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-4",
+            "title": "Cost",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Moderate"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-5",
+            "title": "Impact",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "High"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-6",
+            "title": "Ease of Implementation",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Complex"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "cpg-scope",
+            "title": "About these goals",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "The CPGs 2.0 are voluntary practices with high-impact security actions that outline the highest-priority baseline that measures businesses and critical infrastructure owners of all sizes can take to protect themselves against cyber threats. They were developed based on CISA’s operational data, research on the current threat landscape, and collaboration with government, industry groups, and private sector experts to receive input and feedback."
+              },
+              {
+                "type": "paragraph",
+                "text": "CISA’s CPGs are not comprehensive. They do not identify all the cybersecurity practices needed to protect national and economic security and public health and safety. They capture a core set of cybersecurity practices with known risk-reduction value broadly applicable across sectors."
+              },
+              {
+                "type": "paragraph",
+                "text": "[CISA goal 4.B](https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#4B)"
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "key": "cisa-cpg",
+        "snapshot_date": "2026-12-23T20:32:37+00:00",
+        "locator": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#4B"
+      }
+    },
+    {
+      "id": "5.A",
+      "type": "requirement",
+      "framework": "cisa-cpg",
+      "title": "Establish Incident Communication Procedures",
+      "family": "Respond",
+      "description": "Coordinate crisis communication methods between internal and external organization partners and critical suppliers.",
+      "metadata": {
+        "publisher_context": "CISA’s CPGs are voluntary and not comprehensive.",
+        "document_sections": [
+          {
+            "id": "field-1",
+            "title": "Risk Addressed",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Without established communication procedures, incidents can disrupt coordination among response teams, slowing incident resolution, increasing downtime, and amplifying overall damage."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-2",
+            "title": "Scope",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Organization-wide."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-3",
+            "title": "Recommended Action",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Design a communications plan that identifies stakeholders and mechanisms for coordination and communications during an incident.",
+                  "Collaborate with stakeholders and securely share information consistent with response plans and information-sharing agreements. Priorities for sharing information include preventing the spread of infections to other systems and networks.",
+                  "Regularly update senior leadership on the status of major incidents.",
+                  "Notify human resources when malicious insider activity occurs.",
+                  "Establish and follow media communications procedures for incident response that comply with the organization’s policies on media interaction and information disclosure."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-4",
+            "title": "Cost",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Low"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-5",
+            "title": "Impact",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "High"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-6",
+            "title": "Ease of Implementation",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Moderate"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "cpg-scope",
+            "title": "About these goals",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "The CPGs 2.0 are voluntary practices with high-impact security actions that outline the highest-priority baseline that measures businesses and critical infrastructure owners of all sizes can take to protect themselves against cyber threats. They were developed based on CISA’s operational data, research on the current threat landscape, and collaboration with government, industry groups, and private sector experts to receive input and feedback."
+              },
+              {
+                "type": "paragraph",
+                "text": "CISA’s CPGs are not comprehensive. They do not identify all the cybersecurity practices needed to protect national and economic security and public health and safety. They capture a core set of cybersecurity practices with known risk-reduction value broadly applicable across sectors."
+              },
+              {
+                "type": "paragraph",
+                "text": "[CISA goal 5.A](https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#5A)"
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "key": "cisa-cpg",
+        "snapshot_date": "2026-12-23T20:32:37+00:00",
+        "locator": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#5A"
+      }
+    },
+    {
+      "id": "5.B",
+      "type": "requirement",
+      "framework": "cisa-cpg",
+      "title": "Establish Incident Reporting Procedures",
+      "family": "Respond",
+      "description": "CISA and other organizations are better able to provide assistance or understand the broader scope of a cyber incident.",
+      "metadata": {
+        "publisher_context": "CISA’s CPGs are voluntary and not comprehensive.",
+        "document_sections": [
+          {
+            "id": "field-1",
+            "title": "Risk Addressed",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Without timely incident reporting, CISA and other groups are less able to assist affected organizations and lack critical insight into the broader threat landscape, such as whether a broader attack is occurring against a specific sector."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-2",
+            "title": "Scope",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Organization-wide."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-3",
+            "title": "Recommended Action",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Organizations maintain policy and procedures on to whom and how to report all confirmed cybersecurity incidents to appropriate external entities (e.g., state/federal regulators or sector risk management agencies [SRMAs] as required, information sharing and analysis centers [ISACs], information sharing and analysis organizations [ISAOs], and CISA).",
+                  "Known incidents are reported to CISA as well as other necessary parties within time frames directed by applicable regulatory guidance or in the absence of guidance, as soon as safely feasible."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-4",
+            "title": "Cost",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Moderate"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-5",
+            "title": "Impact",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "High"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-6",
+            "title": "Ease of Implementation",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Moderate"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "cpg-scope",
+            "title": "About these goals",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "The CPGs 2.0 are voluntary practices with high-impact security actions that outline the highest-priority baseline that measures businesses and critical infrastructure owners of all sizes can take to protect themselves against cyber threats. They were developed based on CISA’s operational data, research on the current threat landscape, and collaboration with government, industry groups, and private sector experts to receive input and feedback."
+              },
+              {
+                "type": "paragraph",
+                "text": "CISA’s CPGs are not comprehensive. They do not identify all the cybersecurity practices needed to protect national and economic security and public health and safety. They capture a core set of cybersecurity practices with known risk-reduction value broadly applicable across sectors."
+              },
+              {
+                "type": "paragraph",
+                "text": "[CISA goal 5.B](https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#5B)"
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "key": "cisa-cpg",
+        "snapshot_date": "2026-12-23T20:32:37+00:00",
+        "locator": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#5B"
+      }
+    },
+    {
+      "id": "6.A",
+      "type": "requirement",
+      "framework": "cisa-cpg",
+      "title": "Incident Planning and Preparedness",
+      "family": "Recover",
+      "description": "Organizations are capable of safely and effectively recovering from a cybersecurity incident.",
+      "metadata": {
+        "publisher_context": "CISA’s CPGs are voluntary and not comprehensive.",
+        "document_sections": [
+          {
+            "id": "field-1",
+            "title": "Risk Addressed",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Disruption to the availability of an asset, service, or system."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-2",
+            "title": "Scope",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Organizational assets."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-3",
+            "title": "Recommended Action",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Execute plans to recover and restore service to business- or mission-critical assets or systems that might be impacted by a cybersecurity incident. This may include the ability to execute mission essential functions in a degraded manner without access to critical assets or even internet access (e.g., shift to paper-based operations, radio communications, etc.)",
+                  "Complete post-incident analysis to identify areas for improvement and refine the incident response plan. Focus on incorporating lessons learned, enhancing detection and response capabilities, updating policies and procedures including training, and ensuring that all stakeholders are informed of the changes."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-4",
+            "title": "Cost",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Moderate"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-5",
+            "title": "Impact",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "High"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "field-6",
+            "title": "Ease of Implementation",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Complex"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "cpg-scope",
+            "title": "About these goals",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "The CPGs 2.0 are voluntary practices with high-impact security actions that outline the highest-priority baseline that measures businesses and critical infrastructure owners of all sizes can take to protect themselves against cyber threats. They were developed based on CISA’s operational data, research on the current threat landscape, and collaboration with government, industry groups, and private sector experts to receive input and feedback."
+              },
+              {
+                "type": "paragraph",
+                "text": "CISA’s CPGs are not comprehensive. They do not identify all the cybersecurity practices needed to protect national and economic security and public health and safety. They capture a core set of cybersecurity practices with known risk-reduction value broadly applicable across sectors."
+              },
+              {
+                "type": "paragraph",
+                "text": "[CISA goal 6.A](https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#6A)"
+              }
+            ]
+          }
+        ]
+      },
+      "source": {
+        "key": "cisa-cpg",
+        "snapshot_date": "2026-12-23T20:32:37+00:00",
+        "locator": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0#6A"
+      }
     }
-  ]
+  ],
+  "publisher_inventory": {
+    "source_url": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0",
+    "source_sha256": "sha256:866da5288f68673d6c281c55bb223207bdb646c6388efe22aa616e44f75fade3",
+    "source_byte_length": 98914,
+    "publisher_version": "2.0",
+    "raw_count": 34,
+    "eligible_count": 34,
+    "imported_count": 34,
+    "raw_identity_sha256": "sha256:044f4f17da3b82a21794622c0c630dadc424ea7f337e0a7a3b6773f064c2486d",
+    "imported_identity_sha256": "sha256:044f4f17da3b82a21794622c0c630dadc424ea7f337e0a7a3b6773f064c2486d",
+    "excluded": [],
+    "evidence_scope": "reviewed_official_html_goals"
+  }
 }

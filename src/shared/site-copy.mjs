@@ -1,16 +1,9 @@
+import { SITE_COPY as PRODUCT_COPY } from "./product-copy.mjs";
 export const SITE_COPY = Object.freeze({
-  product: Object.freeze({
-    definition:
-      "Control Atlas is a public research tool for federal cybersecurity requirements, controls, techniques, and guidance.",
-    boundary:
-      "Use Control Atlas for research, not compliance or authorization decisions.",
-    footer: "Free and open source. Not a government system.",
-    searchPlaceholder: "Search by ID, title or technology",
-  }),
+  product: PRODUCT_COPY.product,
   home: Object.freeze({
     headline: "Find security controls and guidance.",
-    definition:
-      "Understand what applies, what it means, and what to do next.",
+    definition: PRODUCT_COPY.home.definition,
     lead: "Search controls, STIGs, and guidance. Follow their connections back to the source.",
     examples: ["AC-2", "Zero Trust", "V-205646"],
     searchPlaceholder: "Topic, title, or ID",

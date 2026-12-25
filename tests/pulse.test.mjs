@@ -1,6 +1,50 @@
 import { PULSE_TOPICS, pulseTopicFor, pulseEventTopic, pulseLegacyScopeLabel } from '../src/shared/pulse-topics.mjs';
 import { buildPulsePointers, pulsePointerFor } from "../src/shared/pulse-pointers.mjs";
-import { pulseBriefing } from "../scripts/lib/pulse.mjs";
+import { pulseBriefing, buildPulseBenchmarkScopes } from "../scripts/lib/pulse.mjs";
+
+test('every admitted DISA package has exact native reading scopes, including bundled XCCDF editions', () => {
+  const read = path => JSON.parse(readFileSync(path, 'utf8'));
+  const manifest = read('data/disa-artifact-manifest.json');
+  const benchmarkInventory = path => ({ records: read(path).records.map(record => ({
+    metadata: {
+      benchmark_id: record.metadata?.benchmark_id,
+      benchmark_title: record.metadata?.benchmark_title,
+      current_snapshot_presence: record.metadata?.current_snapshot_presence,
+    },
+    source: { version: record.source?.version, locator: record.source?.locator },
+  })) });
+  const documents = { stig: benchmarkInventory('data/stig-rules.json'), srg: benchmarkInventory('data/srg-requirements.json') };
+  const scopes = buildPulseBenchmarkScopes(documents, manifest, read('data/curated/disa/stig-srg-to-cci-citations/standalone-packages.json'));
+  const feed = pulseBriefing([], manifest, scopes);
+  const expected = new Set(Object.entries(documents).flatMap(([kind, doc]) => doc.records
+    .filter(record => record.metadata?.benchmark_title && record.metadata.current_snapshot_presence !== false)
+    .map(record => JSON.stringify([kind === 'srg' ? 'disa-srg' : 'disa-stig', record.metadata.benchmark_title, record.source.version]))));
+  const actual = new Set(feed.flatMap(event => event.benchmark_targets.map(target => JSON.stringify([target.patch.catalog, target.patch.family, target.patch.edition]))));
+  assert.deepEqual(actual, expected);
+  assert.ok(feed.every(event => event.benchmark_targets.length));
+  const vision = feed.find(event => event.download.href.includes('U_Apple_visionOS_27_'));
+  assert.equal(vision.benchmark_targets.length, 1);
+  assert.equal(vision.destination.patch.family, vision.benchmark_targets[0].patch.family);
+  assert.match(vision.destination.patch.edition, /^V\d+R\d+$/);
+  assert.notEqual(vision.destination.patch.edition, 'Y26M11');
+  assert.ok(vision.title.includes(vision.destination.patch.edition));
+  assert.ok(vision.title.includes('Y26M11 package'));
+  const citrix = feed.find(event => event.download.href.includes('U_Citrix_NetScaler_'));
+  assert.equal(citrix.benchmark_targets.length, 2);
+  assert.equal(citrix.destination.view, 'pulse');
+  assert.equal(citrix.destination.patch.event, citrix.id);
+  assert.ok(citrix.benchmark_targets.some(target => target.patch.family.includes('ALG')));
+  assert.ok(citrix.benchmark_targets.some(target => target.patch.family.includes('NDM')));
+  const pointers = buildPulsePointers(feed, read('data/source-registry.json'));
+  for (const target of citrix.benchmark_targets) assert.equal(pulsePointerFor(pointers, { catalog: target.patch.catalog, family: target.patch.family, edition: target.patch.edition }).id, citrix.id);
+});
+
+test('Pulse withholds a posting when no admitted native benchmark destination exists', () => {
+  const row = { publisher_id: 'File-fixture', filename: 'U_Missing_V1R1_STIG.zip', literal_url: 'https://dl.dod.cyber.mil/stigs/U_Missing_V1R1_STIG.zip', publisher_upload_date: '2026-11-30', disposition: 'active_manual_candidate', accepted_filename_coverage: 'standalone', family: 'Missing', kind: 'stig', version: 'V1R1' };
+  const manifest = { public_inventory: { reconciliation: { dispositions: [row] } } };
+  assert.deepEqual(pulseBriefing([], manifest, []), []);
+  assert.deepEqual(pulseBriefing([], manifest, [{ kind: 'stig', title: 'Other STIG', version: 'V1R1', package_urls: ['https://dl.dod.cyber.mil/stigs/Other.zip'] }]), []);
+});
 // Pulse, Phase 1: every shown event is backed by accepted evidence, nothing
 // quarantined, rejected, unaccepted or merely re-stamped can surface, and the
 // same inputs always give the same artifact with the same event ids.
@@ -310,7 +354,8 @@ test('Git: without full history nothing is asserted as shipped', (t) => {
 test('briefing uses admitted publisher dates and literal ZIP links, not revision counters', () => {
   const row = { publisher_id: 'x', filename: 'U_MySQL.zip', literal_url: 'https://dl.dod.cyber.mil/stigs/U_MySQL.zip', publisher_upload_date: '2026-11-30', disposition: 'active_manual_candidate', accepted_filename_coverage: 'standalone', family: 'MySQL_9.x', kind: 'stig', version: 'V1R1' };
   const manifest = dispositions => ({ public_inventory: { reconciliation: { dispositions } } });
-  const news = pulseBriefing([], manifest([row, row, { ...row, publisher_upload_date: '2026-02-30' }, { ...row, disposition: 'excluded' }]));
+  const scopes = [{ kind: 'stig', title: 'MySQL 9.x STIG', version: 'V1R1', package_urls: [row.literal_url] }];
+  const news = pulseBriefing([], manifest([row, row, { ...row, publisher_upload_date: '2026-02-30' }, { ...row, disposition: 'excluded' }]), scopes);
   assert.equal(news.length, 1);
   assert.equal(news[0].date, '2026-11-30');
   assert.equal(news[0].title, 'DISA posted MySQL 9.x STIG V1R1');
@@ -336,7 +381,8 @@ test('retained briefing dates and omitted updates derive from the admitted histo
     family: 'Technology_' + i, kind: 'stig', publisher_upload_date: '2026-11-30',
     filename: 'guide-' + i + '.zip', literal_url: 'https://dl.dod.cyber.mil/stigs/zip/guide-' + i + '.zip',
   }));
-  const result = build({ disaManifest: { public_inventory: { reconciliation: { dispositions } } } });
+  const result = build({ disaManifest: { public_inventory: { reconciliation: { dispositions } } },
+    benchmarks: dispositions.map(row => ({ kind: 'stig', title: row.family, version: 'V1R1', package_urls: [row.literal_url] })) });
   assert.equal(result.briefing.length, 45);
   assert.deepEqual(result.briefing_history, {
     earliest_retained_date: '2026-11-30', latest_retained_date: '2026-11-30',
@@ -419,4 +465,15 @@ test('a retained record absent from the current snapshot is not a publisher with
   assert.equal(pulse.events[0].counts.removed, 0);
   assert.equal(pulse.events[0].counts.superseded, undefined);
   assert.deepEqual(pulseBriefing(pulse.events), [], 'a presence flag alone cannot establish a reader-facing amendment or retirement');
+});
+
+
+test('relationship totals remain in event history and cannot become public briefing claims', () => {
+  const events = Array.from({ length: 6 }, (_, index) => ({ id: `relationship-${index}`, type: 'relationships_changed', subject: { kind: 'relationship_set', name: 'Published connections' }, counts: { previous_connections: 1, current_connections: 2 } }));
+  const totals = events.filter(event => event.type === 'relationships_changed');
+  assert.ok(totals.length > 0);
+  const before = JSON.stringify(events);
+  const briefing = pulseBriefing(events, null);
+  assert.ok(totals.every(event => !briefing.some(item => item.id === event.id)));
+  assert.equal(JSON.stringify(events), before);
 });

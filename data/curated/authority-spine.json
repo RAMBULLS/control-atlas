@@ -275,6 +275,21 @@
   ],
   "publications": [
     {
+      "catalog_id": "cisa-cpg",
+      "mandate": "issued_without_federal_mandate",
+      "primary_authority": null,
+      "also_required_by": [],
+      "publication_type": "Voluntary cybersecurity goals",
+      "mandate_note": "CISA describes these goals as voluntary and not comprehensive.",
+      "source_refs": [
+        {
+          "source_id": "cisa-cpg",
+          "ref_type": "primary",
+          "locator": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0"
+        }
+      ]
+    },
+    {
       "catalog_id": "nist-800-53",
       "mandate": "statutory",
       "primary_authority": "authority:USC-40-11331",

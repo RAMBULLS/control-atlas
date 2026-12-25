@@ -1,13 +1,30 @@
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, mkdirSync, mkdtempSync, writeFileSync, rmSync } from "node:fs";
+import { resolve, join } from 'node:path';
+import { execFileSync } from 'node:child_process';
 import test from "node:test";
+import registry, { assembleTaxonomyRegistry } from '../src/shared/taxonomy-registry.mjs';
+import curatedTerms from '../data/curated/taxonomy-terms.json' with { type: 'json' };
+import curatedRelationships from '../data/curated/taxonomy-relationships.json' with { type: 'json' };
+import curatedIdentities from '../data/curated/identity-registry.json' with { type: 'json' };
 
-import {
-  TAXONOMY_CONTRACT,
-  TAXONOMY_TAGS,
-  TAXONOMY_TAG_BY_ID,
-  taxonomyTagMatchesQuery,
-} from "../src/shared/taxonomy-contract.mjs";
+test('tracked taxonomy inputs and the normal generated projection have identical meaning', (t) => {
+  mkdirSync('.local', { recursive: true });
+  const root = mkdtempSync(resolve('.local', 'taxonomy-parity-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(join(root, 'data/curated'), { recursive: true });
+  for (const [file, value] of [['taxonomy-terms', curatedTerms], ['taxonomy-relationships', curatedRelationships], ['identity-registry', curatedIdentities]]) {
+    writeFileSync(join(root, `data/curated/${file}.json`), JSON.stringify(value));
+  }
+  execFileSync(process.execPath, [resolve('scripts/build-taxonomy-registry.mjs')], { cwd: root, stdio: 'pipe' });
+  const generated = JSON.parse(readFileSync(join(root, 'data/generated/taxonomy-registry.json'), 'utf8'));
+  assert.deepEqual(assembleTaxonomyRegistry(curatedTerms, curatedRelationships, curatedIdentities, generated.generated_at), generated);
+  const { generated_at: timestamp, ...meaning } = generated;
+  assert.ok(timestamp);
+  assert.deepEqual(registry, meaning);
+});
+
+import { TAXONOMY_CONTRACT, TAXONOMY_TAGS, TAXONOMY_TAG_BY_ID, taxonomyTagMatchesQuery, } from "../src/shared/taxonomy-contract.mjs";
 
 const ORIGINAL_IDS = [
   "asset.application", "asset.container", "asset.database",

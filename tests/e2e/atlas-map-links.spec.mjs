@@ -58,6 +58,7 @@ test("publication rows reconcile their source-file count to the inspector", asyn
   const inspector = page.locator(
     ".sources-inspector-pane .source-inspector--inline",
   );
+  await expect(inspector.getByRole('link', { name: 'Open AI Assurance Toolkit', exact: false })).toHaveAttribute('href', 'https://rai.acqbot.com/executive-summary');
   const sourceFiles = inspector
     .locator("details.source-inspector-section")
     .filter({ hasText: /^Source files \(\d+\)/ })

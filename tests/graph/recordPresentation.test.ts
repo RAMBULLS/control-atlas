@@ -1,6 +1,7 @@
+import recordPresentationSchema from "../../data/schemas/record-presentation-contract.schema.json" with { type: "json" };
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { join } from "node:path";
+import { readGeneratedCollection } from "../../scripts/lib/generated-graph-artifacts.mjs";
 import test from "node:test";
 import Ajv2020 from "ajv/dist/2020.js";
 import { createElement } from "react";
@@ -8,16 +9,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { parse } from "node-html-parser";
 import { RecordPublishedText, SourceSectionContent } from "../../src/ui/components/RecordPublishedText";
 
-import {
-  missingRequiredRecordFields,
-  PAGE_ROLES,
-  relationshipTreatmentFor,
-  RELATIONSHIP_TREATMENTS,
-  recordPresentationContract,
-  SUPPORTED_RECORD_CONTRACT_KEYS,
-  SUPPORTED_RECORD_TYPES,
-  undeclaredCapturedRecordFields,
-} from "../../src/shared/record-presentation.mjs";
+import { missingRequiredRecordFields, PAGE_ROLES, relationshipTreatmentFor, RELATIONSHIP_TREATMENTS, recordPresentationContract, SUPPORTED_RECORD_CONTRACT_KEYS, SUPPORTED_RECORD_TYPES, undeclaredCapturedRecordFields } from "../../src/shared/record-presentation.mjs";
 import {
   buildPublisherClausePresentation,
   buildSourceTextPresentation,
@@ -89,8 +81,8 @@ test("published Zero Trust tables keep their row context and show the introducti
 });
 
 test("record presentation profiles use source-native headings", () => {
-  assert.equal(recordPresentationContract("nist-800-53", "control").sections[0].heading, "Control Statement");
-  assert.equal(recordPresentationContract("nist-800-171", "requirement").sections[0].heading, "Requirement");
+  assert.equal(recordPresentationContract("nist-800-53", "control").sections.find(section => section.field === "description")!.heading, "Control Statement");
+  assert.equal(recordPresentationContract("nist-800-171", "requirement").sections.find(section => section.field === "description")!.heading, "Requirement");
   assert.equal(recordPresentationContract("disa-stig", "stig_rule").sections[0].heading, "Discussion");
   assert.equal(recordPresentationContract("mitre-attack", "attack_technique").sections[0].heading, "Technique Description");
   assert.equal(recordPresentationContract("mitre-d3fend", "defend_countermeasure").sections[0].heading, "Countermeasure Description");
@@ -113,8 +105,8 @@ test("record presentation rejects unknown kinds and missing required source fiel
 
 test("FedRAMP following-information lists are optional publisher text, never inferred ratings", () => {
   const profile = recordPresentationContract("fedramp-2026", "rule");
-  assert.deepEqual(profile.sections.map((section) => [section.field, section.kind]), [
-    ["description", "text"], ["following_information_bullets", "list"], ["discussion", "text"],
+  assert.deepEqual(profile.sections.filter(section => !["csf_transition", "olir_references"].includes(section.field)).map((section) => [section.field, section.kind]), [
+    ["description", "text"], ["following_information_bullets", "list"], ["discussion", "text"], ["fedramp_scope", "fedramp_scope"],
   ]);
   assert.deepEqual(profile.field_dispositions.following_information_bullets, {
     disposition: "rendered_secondary", origin: "publisher",
@@ -128,8 +120,8 @@ test("FedRAMP following-information lists are optional publisher text, never inf
 
 test("catalog-specific profiles preserve source-native nouns", () => {
   assert.equal(recordPresentationContract("csf-2", "requirement").sections[0].heading, "Outcome");
-  assert.equal(recordPresentationContract("nist-ssdf", "requirement").sections[0].heading, "Practice");
-  assert.equal(recordPresentationContract("nist-ai-rmf", "requirement").sections[0].heading, "Action");
+  assert.equal(recordPresentationContract("nist-ssdf", "requirement").sections[0].heading, "Task");
+  assert.equal(recordPresentationContract("nist-ai-rmf", "requirement").sections[0].heading, "Outcome");
   assert.equal(recordPresentationContract("dod-rai", "requirement").sections[0].heading, "Guidance");
   assert.equal(recordPresentationContract("disa-cci", "requirement").sections[1].field, "references");
   assert.equal(recordPresentationContract("dod-zt", "zt_activity").sections[1].field, "outcomes");
@@ -159,21 +151,20 @@ test("every supported record form has a presentation contract", () => {
 });
 
 test("record presentation contracts validate against the governed schema", () => {
-  const schema = JSON.parse(readFileSync("data/schemas/record-presentation-contract.schema.json", "utf8"));
+  const schema = recordPresentationSchema;
   const validate = new Ajv2020({ allErrors: true, strict: true }).compile(schema);
   for (const key of SUPPORTED_RECORD_CONTRACT_KEYS) {
     const separator = key.indexOf(":");
     const value = recordPresentationContract(key.slice(0, separator), key.slice(separator + 1));
     assert.equal(validate(value), true, `${key}: ${JSON.stringify(validate.errors)}`);
+    assert.equal(validate({ ...value, sections: [{ ...value.sections[0], kind: "unsupported_kind" }] }), false, `${key}: unknown section kinds stay rejected`);
   }
 });
 
 test("fixture manifest covers every final supported record type with a real runtime node", () => {
   const fixture = JSON.parse(readFileSync("tests/fixtures/record-type-fixtures.json", "utf8"));
-  const manifest = JSON.parse(readFileSync("data/generated/nodes.json", "utf8"));
-  const nodes = manifest.sharded_collection.shards.flatMap((shard: { path: string }) =>
-    JSON.parse(readFileSync(join("data/generated", shard.path), "utf8")).nodes,
-  );
+  const wanted = new Set<string>(fixture.records.map((entry: any) => `${entry.catalog_id}:${entry.record_id}`));
+  const nodes = readGeneratedCollection('.', 'nodes', { project: (node: any) => wanted.has(node.id) ? node : null }).nodes.filter(Boolean);
   const byId = new Map(nodes.map((node: any) => [node.id, node]));
   assert.deepEqual(new Set(fixture.records.map((entry: any) => entry.record_type)), new Set(SUPPORTED_RECORD_TYPES));
   for (const entry of fixture.records) {
@@ -192,11 +183,7 @@ test("fixture manifest covers every final supported record type with a real runt
 });
 
 test("high-risk publisher fields survive normalization into runtime metadata exactly", () => {
-  const manifest = JSON.parse(readFileSync("data/generated/nodes.json", "utf8"));
-  const nodes = manifest.sharded_collection.shards.flatMap((shard: { path: string }) =>
-    JSON.parse(readFileSync(join("data/generated", shard.path), "utf8")).nodes,
-  );
-  const byId = new Map(nodes.map((node: any) => [node.id, node]));
+
   const cases = [
     ...["VER-EVA-EPA", "IEC-CSO-EFI"].map((recordId) => ({
       catalogId: "fedramp-2026",
@@ -227,6 +214,9 @@ test("high-risk publisher fields survive normalization into runtime metadata exa
       metadataFields: [],
     },
   ];
+  const wanted = new Set(cases.map(entry => `${entry.catalogId}:${entry.recordId}`));
+  const nodes = readGeneratedCollection('.', 'nodes', { project: (node: any) => wanted.has(node.id) ? node : null }).nodes.filter(Boolean);
+  const byId = new Map(nodes.map((node: any) => [node.id, node]));
   for (const entry of cases) {
     const source = JSON.parse(readFileSync(entry.sourcePath, "utf8")).records.find(
       (record: any) => record.id === entry.recordId,
@@ -253,14 +243,14 @@ test("relationship governance preserves edges while selecting page treatment", (
 });
 
 test("every observed supported correlation tuple resolves to a governed treatment", () => {
-  const nodeManifest = JSON.parse(readFileSync("data/generated/nodes.json", "utf8"));
-  const edgeManifest = JSON.parse(readFileSync("data/generated/edges.json", "utf8"));
-  const nodes = nodeManifest.sharded_collection.shards.flatMap((shard: { path: string }) =>
-    JSON.parse(readFileSync(join("data/generated", shard.path), "utf8")).nodes,
-  );
-  const edges = edgeManifest.sharded_collection.shards.flatMap((shard: { path: string }) =>
-    JSON.parse(readFileSync(join("data/generated", shard.path), "utf8")).edges,
-  );
+  const nodes = readGeneratedCollection('.', 'nodes', { project: (node: any) => ({
+    id: node.id, node_type: node.node_type, metadata: { catalog_id: node.metadata?.catalog_id },
+  }) }).nodes;
+  const edges = readGeneratedCollection('.', 'edges', { project: (edge: any) => ({
+    source_node_id: edge.source_node_id, target_node_id: edge.target_node_id,
+    publication_status: edge.publication_status, relationship_class: edge.relationship_class,
+    relationship_type: edge.relationship_type,
+  }) }).edges;
   const byId = new Map(nodes.map((node: any) => [node.id, node]));
   const supported = new Set(SUPPORTED_RECORD_CONTRACT_KEYS);
   const observed = new Set<string>();
@@ -300,6 +290,8 @@ test("V-256609 formatting keeps exact command and configuration source ranges", 
     const snippets = presentation.blocks.filter((block) => block.kind === "code");
     assert.ok(snippets.length > 0);
     for (const snippet of snippets) {
+      assert.ok('start' in snippet && typeof snippet.start === 'number');
+      assert.ok('end' in snippet && typeof snippet.end === 'number');
       assert.equal(text.slice(snippet.start, snippet.end), text.substring(snippet.start, snippet.end));
       assert.match(text.slice(snippet.start, snippet.end), /^# /);
     }

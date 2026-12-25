@@ -9,6 +9,7 @@ import { assertPublisherInventory } from './lib/publisher-inventory.mjs';
 import { baselineUrls, byteEvidence, discoverBaselineProfiles, fetchBaselineProfiles, gitBlobSha, verifyBaselineManifest, verifyBaselineReconciliation } from './lib/nist-baseline-profiles.mjs';
 import {
   buildCmmcPublicCatalog,
+  buildCisaCpgCatalog,
   buildCuiPolicyCatalog,
   buildDodRaiPublicCatalog,
   buildDodZeroTrustCatalog,
@@ -134,6 +135,13 @@ const REMOTE_CATALOGS = [
         source_sha256: `sha256:${createHash('sha256').update(bytes).digest('hex')}`,
         source_byte_length: bytes.length,
         publisher_version: '2.0',
+        context_artifacts: [{
+          source_url: context.catalogEvidence.url,
+          source_sha256: context.catalogEvidence.sha256,
+          source_byte_length: context.catalogEvidence.byte_length,
+          publisher_version: context.catalogEvidence.publisher_version,
+          scope: 'OSCAL structure reconciled to the CSF Reference Tool export',
+        }],
       };
       return enriched.records;
     },
@@ -176,6 +184,7 @@ const REMOTE_CATALOGS = [
 ];
 
 const PUBLIC_CATALOGS = [
+  ['cisa-cpg.json', buildCisaCpgCatalog],
   ['cmmc-practices.json', buildCmmcPublicCatalog],
   ['fips-199.json', buildFips199Catalog],
   ['fips-200.json', buildFips200Catalog],
@@ -192,7 +201,7 @@ const PUBLIC_CATALOGS = [
 ];
 
 function writeCatalog(filename, document, writeJson = writeJsonAtomically) {
-  writeJson(join(ROOT, 'data', filename), document);
+  writeJson(join(ROOT, 'data', filename), document, filename === 'nist-mobile-threats.json' ? { recordArrays: ['records'] } : undefined);
   return { filename, records: document.records.length };
 }
 
@@ -243,7 +252,7 @@ export async function fetchFrameworkCatalogs(options = {}) {
   const results = [];
   let fedrampMembership = null;
   if (publicTargets.some(([, build]) => build === buildFedrampPublicCatalog)) {
-    fedrampMembership = await (options.fetchFedrampMembership || fetchFedrampBaselineMembership)();
+    fedrampMembership = await (options.fetchFedrampMembership || (() => fetchFedrampBaselineMembership({ includeDetails: true })))();
   }
 
   const fallbacks = [];

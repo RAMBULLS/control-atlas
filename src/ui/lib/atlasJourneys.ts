@@ -180,8 +180,8 @@ export const JOURNEYS: readonly Journey[] = Object.freeze([
     resources: [
       { id: "official-fedramp-marketplace", label: "FedRAMP Marketplace" },
       { id: "official-fedramp-20x", label: "FedRAMP 20x" },
-      { id: "template-fedramp-ssp-rev5", label: "FedRAMP Rev. 5 SSP Template" },
-      { id: "template-fedramp-poam-rev5", label: "FedRAMP POA&M Template" },
+      { id: "template-fedramp-ssp-rev5", label: "Legacy Rev. 5 SSP (Word)" },
+      { id: "template-fedramp-poam-rev5", label: "Legacy Rev. 5 POA&M (Excel)" },
     ],
     sources: [],
     extraPolicy: [],
@@ -269,8 +269,8 @@ export const JOURNEYS: readonly Journey[] = Object.freeze([
     ],
     collections: [],
     resources: [
-      { id: "template-fedramp-ssp-rev5", label: "FedRAMP Rev. 5 SSP Template" },
-      { id: "template-fedramp-poam-rev5", label: "FedRAMP POA&M Template" },
+      { id: "template-fedramp-ssp-rev5", label: "Legacy Rev. 5 SSP (Word)" },
+      { id: "template-fedramp-poam-rev5", label: "Legacy Rev. 5 POA&M (Excel)" },
       { id: "tool-gsa-oscal-ssp-word", label: "GSA OSCAL Word Gen" },
     ],
     sources: [],

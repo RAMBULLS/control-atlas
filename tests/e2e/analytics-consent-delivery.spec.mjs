@@ -1,3 +1,4 @@
+import { compactInlineScript } from "../../tools/record-delivery.mjs";
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { createHash } from "node:crypto";
@@ -20,8 +21,9 @@ async function serve(context, page, baseURL, tamper = false) {
   expect(csp).toHaveLength(1);
   const scripts = [...html.matchAll(/<script[^>]*data-inline-consent[^>]*>([\s\S]*?)<\/script>/g)];
   expect(scripts).toHaveLength(1);
-  expect(scripts[0][1]).toBe(source);
-  expect(csp[0]).toContain("'sha256-" + createHash("sha256").update(source).digest("base64") + "'");
+  const deliveredSource = compactInlineScript(source);
+  expect(scripts[0][1]).toBe(deliveredSource);
+  expect(csp[0]).toContain("'sha256-" + createHash("sha256").update(deliveredSource).digest("base64") + "'");
   expect(html).not.toMatch(/<script[^>]*src=["'][^"']*analytics-consent/);
   const stylesheet = await page.request.get(new URL("analytics-consent.css", local).href);
   expect(stylesheet.ok()).toBe(true);
@@ -35,16 +37,16 @@ async function serve(context, page, baseURL, tamper = false) {
   const standalone = await page.request.get(new URL("analytics-consent.js", local).href);
   expect(standalone.ok()).toBe(true);
   expect(await standalone.text()).toBe(source);
-  const controller = tamper ? scripts[0][0].replace(source, source + "\n// unadmitted byte") : scripts[0][0];
+  const controller = tamper ? scripts[0][0].replace(deliveredSource, deliveredSource + "\n// unadmitted byte") : scripts[0][0];
   // Only the already-built consent element, CSP and stylesheet are isolated;
   // the actual emitted controller is never regenerated or re-hashed here.
-  const fixture = `<!doctype html><html><head>${csp[0]}${styles[0][0]}${controller}</head><body><h1>Consent delivery</h1></body></html>`;
+  const fixture = `<!doctype html><html><head><meta charset="utf-8">${csp[0]}${styles[0][0]}${controller}</head><body><h1>Consent delivery</h1></body></html>`;
   const requests = [];
   await context.route("**/*", async route => {
     const url = new URL(route.request().url());
     requests.push(url.href);
     if (url.pathname === "/consent-fixture" && ["atlas.rambulls.dev", "preview.example.test"].includes(url.hostname))
-      return route.fulfill({ status: 200, contentType: "text/html", body: fixture });
+      return route.fulfill({ status: 200, contentType: "text/html; charset=utf-8", body: fixture });
     if (url.pathname === "/analytics-consent.js") return route.fulfill({ contentType: "application/javascript", body: source });
     if (url.pathname === "/analytics-consent.css") return route.fulfill({ contentType: "text/css", body: css });
     if (url.href === beacon) return route.fulfill({ contentType: "application/javascript", body: "globalThis.__fixtureBeaconLoads = (globalThis.__fixtureBeaconLoads || 0) + 1;" });
@@ -62,7 +64,7 @@ for (const width of [390, 1440]) {
     const settings = page.getByRole("button", { name: "Analytics settings", exact: true });
     await expect(banner).toBeVisible();
     await expect(settings).toBeVisible();
-    expect(await page.locator("script[data-inline-consent]").textContent()).toBe(source);
+    expect(await page.locator("script[data-inline-consent]").textContent()).toBe(compactInlineScript(source));
     await expect(page.locator("script[data-inline-consent]")).toHaveAttribute("data-hostname", "atlas.rambulls.dev");
     expect(requests.some(url => /analytics-consent\.js|cloudflareinsights/.test(url))).toBe(false);
     await settings.click();
@@ -125,7 +127,7 @@ test("inline consent preserves privacy signals and unsupported-host guards", asy
         else Object.defineProperty(globalThis.navigator, "doNotTrack", { value: "1", configurable: true });
       }, signal);
       await page.goto(url, { waitUntil: "load" });
-      if (url.startsWith(origin)) {
+      if (new URL(url).origin === origin) {
         await page.getByRole("button", { name: "Analytics settings", exact: true }).click();
         await expect(page.locator("#rb-panel-allow")).toBeDisabled();
         await expect(page.locator("#rb-analytics-desc")).toContainText("strictly disabled");

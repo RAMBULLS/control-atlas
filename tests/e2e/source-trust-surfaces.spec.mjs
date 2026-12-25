@@ -11,6 +11,7 @@ async function open(page, path) {
 
 test("source register, inspector, catalog, and record use one official publication identity", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await open(page, "/#/sources?q=DISA%20STIG");
 
   const publication = page.getByRole("button", { name: "DISA STIG", exact: true });
@@ -43,7 +44,9 @@ test("source register, inspector, catalog, and record use one official publicati
   if (await about.getAttribute("open") === null) await about.locator(":scope > summary").click();
   const sourceDetails = about.locator("[data-record-source-details]");
   await expect(sourceDetails).not.toHaveAttribute("open", "");
+  await expect(page.locator("html")).toHaveCSS("scroll-behavior", "auto");
   await sourceDetails.locator("summary").click();
+  await expect(sourceDetails).toHaveAttribute("open", "");
   // Publisher refreshes advance the benchmark version; identity and a complete
   // version stay required without freezing an otherwise valid source update.
   await expect(sourceDetails.locator("dl")).toContainText(/PublicationDISA Public STIG Library · V\d+R\d+/);

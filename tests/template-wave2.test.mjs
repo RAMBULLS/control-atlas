@@ -3,12 +3,11 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { strFromU8, unzipSync } from 'fflate';
 
+import { normalizeFedramp2026, fedrampClassVariants } from '../scripts/build-fedramp-2026-catalog.mjs';
+import { buildNodes } from '../scripts/build-framework-data.mjs';
+import { loadSourceRegistry } from '../tools/validators/source-registry.mjs';
 import { docToXlsx, officeDocumentToSheets } from '../src/app/office-export.mjs';
-import {
-  CONMON_BASIS_LABELS,
-  FEDRAMP_CONMON_RULES,
-  buildTemplateDocument,
-} from '../src/app/template-engine.mjs';
+import { CONMON_BASIS_LABELS, FEDRAMP_CONMON_RULES, buildTemplateDocument, buildTemplateDataset } from '../src/app/template-engine.mjs';
 
 const registry = JSON.parse(readFileSync('data/template-registry.json', 'utf8'));
 
@@ -134,21 +133,51 @@ test('FedRAMP program cadences appear only when FedRAMP is selected, each with i
 });
 
 test('every FedRAMP cadence we cite still exists in the FedRAMP rules data with that timeframe', () => {
-  const data = JSON.parse(readFileSync('data/fedramp-2026-rules.json', 'utf8'));
-  const statements = new Map();
-  (function walk(value) {
-    if (Array.isArray(value)) return value.forEach(walk);
-    if (value && typeof value === 'object') {
-      for (const [key, child] of Object.entries(value)) {
-        if (/^[A-Z]{3}-[A-Z]{3}-[A-Z]{3}$/.test(key) && child && typeof child.statement === 'string') statements.set(key, child);
-        walk(child);
-      }
+    const data = JSON.parse(readFileSync('data/fedramp-2026-rules.json', 'utf8'));
+    const statements = new Map();
+    (function walk(value) {
+        if (Array.isArray(value))
+            return value.forEach(walk);
+        if (value && typeof value === 'object') {
+            for (const [key, child] of Object.entries(value)) {
+                if (/^[A-Z]{3}-[A-Z]{3}-[A-Z]{3}$/.test(key) && child && (typeof child.statement === 'string' || child.varies_by_class))
+                    statements.set(key, child);
+                walk(child);
+            }
+        }
+    })(data.FRR);
+    for (const rule of FEDRAMP_CONMON_RULES) {
+        const found = statements.get(rule.ruleId);
+        assert.ok(found, `${rule.ruleId} must exist in data/fedramp-2026-rules.json`);
+        const variants = Object.keys(found.varies_by_class || {}).length ? Object.values(fedrampClassVariants(found, 'all', null)).filter(variant => variant.applicable !== false) : [found];
+        assert.ok(variants.length, `${rule.ruleId} needs an applicable published variant`);
+        for (const variant of variants) {
+            assert.match(variant.statement.toLowerCase(), new RegExp(rule.timeframe.replace(/ /g, '\\s+')), `${rule.ruleId} must still state "${rule.timeframe}"`);
+            assert.equal(variant.force, 'MUST', `${rule.ruleId} must still be a MUST`);
+        }
     }
-  })(data.FRR);
-  for (const rule of FEDRAMP_CONMON_RULES) {
-    const found = statements.get(rule.ruleId);
-    assert.ok(found, `${rule.ruleId} must exist in data/fedramp-2026-rules.json`);
-    assert.match(found.statement.toLowerCase(), new RegExp(rule.timeframe.replace(/ /g, '\\s+')), `${rule.ruleId} must still state "${rule.timeframe}"`);
-    assert.equal(found.force, 'MUST', `${rule.ruleId} must still be a MUST`);
-  }
+});
+
+
+test('admitted v33 monitoring cadence carries applicable classes through the real template projection', () => {
+    const raw = JSON.parse(readFileSync('tests/fixtures/fedramp/cr26-v33.json', 'utf8'));
+    const catalog = normalizeFedramp2026(raw);
+    const registry = loadSourceRegistry(JSON.parse(readFileSync('data/source-registry.json', 'utf8')));
+    const nodes = buildNodes(registry, { catalogs: [['fedramp-2026-catalog.json', 'fedramp-2026', 'fedramp-2026-rules', 'rule']], readCatalog: () => catalog }).nodes;
+    const selected = { ...control('AC-2'), id: 'fedramp-rev5:AC-2', metadata: { ...control('AC-2').metadata, catalog_id: 'fedramp-rev5' } };
+    const input = { nodes: [...nodes, selected], edges: [], sources: [{ id: 'fedramp-2026-rules', version: '33' }] };
+    const compact = buildTemplateDataset(input);
+    const options = { templateType: 'conmon_calendar', framework: 'fedramp-rev5', sourceRefs: [] };
+    const full = buildTemplateDocument(options, input).doc;
+    assert.deepEqual(buildTemplateDocument(options, compact).doc, full);
+    const schedule = table(full);
+    const at = name => schedule.headers.indexOf(name);
+    const row = schedule.rows.find(row => String(row[at('Cadence Source')]).includes('VDR-TFR-NMV'));
+    assert.match(row[at('Cadence Source')], /Classes B, C, D/);
+    assert.equal(row[at('Source / Program Cadence')], 'At least once every 3 months');
+    const node = compact.nodes.find(node => node.id === 'fedramp-2026:VDR-TFR-NMV');
+    assert.deepEqual(node.metadata.program_class_scope.applicable, ['B', 'C', 'D']);
+    assert.deepEqual(node.metadata.program_class_scope.excluded, ['A']);
+    assert.ok(!row[at('Cadence Source')].includes('Classes A'));
+    assert.equal(node.metadata.class_variants, undefined);
 });

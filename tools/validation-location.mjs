@@ -70,8 +70,8 @@ export function requireValidationLocation(options = {}) {
     const expires = Date.parse(receipt.expiresAt);
     const outputPath = resolve(receipt.outputPath ?? '');
     if (decision?.Allowed === true && decision.Workload === 'Heavy' &&
-        decision.ExplicitLocalRequestRecorded === true && typeof receipt.authorization === 'string' &&
-        receipt.authorization.trim() && issued <= now && expires > now && expires - issued <= 15 * 60_000 &&
+        decision.ExplicitLocalRequestRecorded === true && typeof receipt.userRequestReference === 'string' &&
+        receipt.userRequestReference.trim() && issued <= now && expires > now && expires - issued <= 15 * 60_000 &&
         resolve(decision.Path ?? '') === resolve(options.root ?? root) &&
         Array.isArray(receipt.tasks) && receipt.tasks.includes(task) &&
         Number.isSafeInteger(decision.ExpectedOutputBytes) && decision.ExpectedOutputBytes >= 0 &&
@@ -82,7 +82,7 @@ export function requireValidationLocation(options = {}) {
         Number.isSafeInteger(Number(env.ATLAS_LOCAL_MONITOR_PID)) && Number(env.ATLAS_LOCAL_MONITOR_PID) > 0 &&
         decision.ReserveBytes >= Math.max(1024 ** 3, 2 * decision.ExpectedTemporaryBytes) &&
         decision.FreeBytes - decision.ExpectedOutputBytes >= decision.ReserveBytes) {
-      return { location: 'explicit-local-request', authorization: receipt.authorization };
+      return { location: 'explicit-local-request', userRequestReference: receipt.userRequestReference };
     }
     throw new Error('Local preflight receipt is missing, expired, unscoped, or denied. No workload started.');
   }

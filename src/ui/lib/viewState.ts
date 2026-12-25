@@ -145,6 +145,7 @@ export type ViewState =
   | {
       view: "library-detail";
       node: string;
+      recordSection?: string;
       relationshipView?: string;
       relationshipType?: string;
       provenance?: string;
@@ -157,6 +158,7 @@ export type ViewState =
       view: "matrix";
       query: string;
       referencePresence: string;
+      baselineGroup?: string;
       crosswalk: CompareCrosswalk;
       source: string;
       target: string;
@@ -294,6 +296,7 @@ function compareState(): Extract<ViewState, { view: "matrix" }> {
     view: "matrix",
     query: "",
     referencePresence: "all",
+    baselineGroup: "",
     crosswalk: "intent",
     source: "",
     target: "",
@@ -366,6 +369,7 @@ export function parseViewState(search: string): ViewState {
     return {
       view,
       node: params.get("node") || "",
+      ...(params.get("node") === "nist-zt:SP1800-35" && /^COLLABORATOR-[A-Z0-9-]+$/.test(params.get("section") || "") ? { recordSection: params.get("section")! } : {}),
       relationshipView: params.get("relationshipView") || "",
       relationshipType: params.get("relationshipType") || "",
       provenance: params.get("provenance") || "",
@@ -399,7 +403,7 @@ export function parseViewState(search: string): ViewState {
 
   if (view === "matrix") {
     if (!["source", "target", "items", "intent", "crosswalk", "workbench"].some(key => params.has(key))) {
-      return { ...compareState(), crosswalk: "relationships", source: "nist-800-171", target: "nist-800-53", intent: "frameworks", compareRun: "true", query, referencePresence: ["mapped", "unmapped"].includes(params.get("referencePresence") || "") ? params.get("referencePresence")! : "all" };
+      return { ...compareState(), crosswalk: "relationships", source: "nist-800-171", target: "nist-800-53", intent: "frameworks", compareRun: "true", query, referencePresence: ["mapped", "unmapped", "withdrawn"].includes(params.get("referencePresence") || "") ? params.get("referencePresence")! : "all" };
     }
     const state = compareState();
     return {
@@ -411,7 +415,8 @@ export function parseViewState(search: string): ViewState {
       target: params.get("target") || "",
       items: params.get("items") || "",
       query,
-      referencePresence: ["mapped", "unmapped"].includes(params.get("referencePresence") || "") ? params.get("referencePresence")! : "all",
+      referencePresence: ["mapped", "unmapped", "withdrawn"].includes(params.get("referencePresence") || "") ? params.get("referencePresence")! : "all",
+      baselineGroup: ["only_a", "shared", "only_b"].includes(params.get("baselineGroup") || "") ? params.get("baselineGroup")! : "",
       relationshipType: params.get("relationshipType") || "",
       provenance: params.get("provenance") || "",
       confidence: params.get("confidence") || "",
@@ -575,6 +580,8 @@ export function normalizeViewState(
       view,
       node:
         (state as Extract<ViewState, { view: "library-detail" }>).node || "",
+      ...((state as Extract<ViewState, { view: "library-detail" }>).node === "nist-zt:SP1800-35" && /^COLLABORATOR-[A-Z0-9-]+$/.test((state as Extract<ViewState, { view: "library-detail" }>).recordSection || "")
+        ? { recordSection: (state as Extract<ViewState, { view: "library-detail" }>).recordSection } : {}),
       relationshipView:
         (state as Extract<ViewState, { view: "library-detail" }>)
           .relationshipView || "",
@@ -626,7 +633,8 @@ export function normalizeViewState(
       ...incoming,
       view,
       crosswalk: incoming.crosswalk || (incoming as any).workbench || "intent",
-      referencePresence: ["mapped", "unmapped"].includes(incoming.referencePresence) ? incoming.referencePresence : "all",
+      referencePresence: ["mapped", "unmapped", "withdrawn"].includes(incoming.referencePresence) ? incoming.referencePresence : "all",
+      baselineGroup: ["only_a", "shared", "only_b"].includes(incoming.baselineGroup || "") ? incoming.baselineGroup : "",
     };
   }
 
@@ -824,6 +832,7 @@ export function serializeViewState(state: ViewState): string {
   } else if (state.view === "library-detail") {
     params.set("view", state.view);
     setIfValue(params, "node", state.node);
+    setIfValue(params, "section", state.recordSection || "");
     if (state.relationshipView === "map") {
       params.set("relationshipView", "map");
     } else if (
@@ -842,6 +851,7 @@ export function serializeViewState(state: ViewState): string {
     params.set("view", state.view);
     setIfValue(params, "q", state.query);
     if (state.referencePresence !== "all") setIfValue(params, "referencePresence", state.referencePresence);
+    setIfValue(params, "baselineGroup", state.baselineGroup);
     setIfValue(params, "crosswalk", state.crosswalk);
     setIfValue(params, "source", state.source);
     setIfValue(params, "target", state.target);

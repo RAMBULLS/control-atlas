@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, writeFileSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 
-import { assertCommonsHealthUrl, assertOfficialSourceUrl } from '../scripts/lib/source-url-policy.mjs';
+import { assertCommonsHealthUrl, assertOfficialSourceUrl, verifiedDodRelocationUrl } from '../scripts/lib/source-url-policy.mjs';
 import { fetchRangeWithCurl } from '../scripts/fetch-disa-stigs.mjs';
 import { check, summarizeHealth } from '../scripts/check-commons-health.mjs';
 
@@ -157,4 +157,26 @@ test('Commons health retries HEAD 404/501 with GET before reporting an HTTP fail
   assert.equal(stillMissing.ok, false);
   assert.equal(stillMissing.outcome, 'http_error');
   assert.equal(stillMissing.status, 404);
+});
+
+
+test('reviewed DoD relocation requires exact source identity, accepted bytes and original official path', () => {
+  const registry = JSON.parse(readFileSync('data/source-registry.json', 'utf8'));
+  const artifacts = registry.artifacts.filter(row => row.metadata?.source_recovery?.status === 'verified_relocation');
+  assert.equal(artifacts.length, 7);
+  for (const artifact of artifacts) assert.equal(verifiedDodRelocationUrl(artifact), artifact.metadata.source_recovery.accepted_url);
+  const artifact = artifacts[0];
+  for (const mutate of [
+    row => { row.id = 'artifact-unrelated'; },
+    row => { row.publication_source_id = 'unrelated'; },
+    row => { row.metadata.source_recovery.source_id = 'another-source'; },
+    row => { row.metadata.source_recovery.accepted_url = 'https://foreign.example/file.pdf'; },
+    row => { row.metadata.source_recovery.accepted_url += '?not-reviewed=1'; },
+    row => { row.metadata.source_recovery.byte_evidence.bytes += 1; },
+    row => { row.metadata.source_recovery.byte_evidence.sha256 = 'sha256:' + '0'.repeat(64); },
+    row => { delete row.metadata.source_recovery; },
+  ]) {
+    const invalid = structuredClone(artifact); mutate(invalid);
+    assert.equal(verifiedDodRelocationUrl(invalid), null);
+  }
 });

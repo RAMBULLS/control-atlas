@@ -378,14 +378,14 @@ test("WS2 exposes governed publication names, not raw catalog identifiers", asyn
 
 test("WS2 keeps every published record form readable at compact width", async ({ page }) => {
   const records = [
-    ["assessment procedure", "/#/record/nist-800-53a/AC-1", "Assessment Procedure"],
+    ["assessment procedure", "/#/record/nist-800-53a/AC-1", "Objectives"],
     ["ATT&CK technique", "/#/record/mitre-attack-ics/T0800", "Technique Description"],
     ["baseline", "/#/record/fedramp-rev5/HIGH", "Baseline"],
     ["control", "/#/record/nist-800-53/AC-1", "Control Statement"],
     ["control enhancement", "/#/record/nist-800-53/AC-11.1", "Control Statement"],
     ["D3FEND countermeasure", "/#/record/mitre-d3fend/D3-AA", "Countermeasure Description"],
     ["impact category", "/#/record/fips-199/FIPS-199-HIGH", "Impact Category"],
-    ["policy", "/#/record/cui-policy/CATEGORY-ACCIDENT-INVESTIGATION", "Policy Statement"],
+    ["policy", "/#/record/cui-policy/CATEGORY-ACCIDENT-INVESTIGATION", "Category scope"],
     ["program", "/#/record/cmmc-2/LEVEL-1", "Program Level"],
     ["requirement", "/#/record/csf-2/DE.AE-02", "Outcome"],
     ["RMF step", "/#/record/nist-800-37/RMF-ASSESS", "RMF Step"],

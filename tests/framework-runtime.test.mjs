@@ -429,7 +429,19 @@ const fixture = {
         item_id: "LEVEL-3",
         title: "CMMC Level 3",
         description:
-          "Protecting critical CUI using SP 800-171 Rev. 2 and SP 800-172.",
+          "Protecting critical CUI using SP 800-171 Rev. 2 and 24 selected February 2021 requirements with DoD assignments.",
+      },
+    },
+    {
+      id: "cmmc-2:AC.L3-3.1.2e",
+      node_type: "requirement",
+      label: "AC.L3-3.1.2e Organization-provided resources",
+      source_id: "dod-cmmc-rule",
+      plain_language_summary: "A selected February 2021 requirement with DoD assignments.",
+      metadata: {
+        catalog_id: "cmmc-2", item_id: "AC.L3-3.1.2e", title: "Organization-provided resources",
+        description: "Restrict access to systems and system components to only those information resources that are owned, provisioned, or issued by the organization.",
+        selected_requirement: "3.1.2e", program_level: "LEVEL-3",
       },
     },
     {
@@ -762,8 +774,8 @@ const fixture = {
     {
       id: "edge:cmmc-level3-171r2",
       source_node_id: "cmmc-2:LEVEL-3",
-      target_node_id: "nist-800-171-rev2:CATALOG",
-      relationship_type: "depends_on",
+      target_node_id: "nist-800-171-rev2:3.1.1",
+      relationship_type: "requires",
       provenance_class: "federal_program",
       confidence: "direct",
       publication_status: "published",
@@ -776,8 +788,8 @@ const fixture = {
     {
       id: "edge:cmmc-level3-172",
       source_node_id: "cmmc-2:LEVEL-3",
-      target_node_id: "nist-800-172:CATALOG",
-      relationship_type: "depends_on",
+      target_node_id: "cmmc-2:AC.L3-3.1.2e",
+      relationship_type: "requires",
       provenance_class: "federal_program",
       confidence: "direct",
       publication_status: "published",
@@ -1552,14 +1564,14 @@ test("runtime composes issue 12 program and CUI context without implying a rev3 
     requirementContext.programRequirementContext.map(
       (entry) => entry.relatedNode.id,
     ),
-    ["cmmc-2:LEVEL-2"],
+    ["cmmc-2:LEVEL-2", "cmmc-2:LEVEL-3"],
   );
   assert.deepEqual(requirementContext.cuiPolicyContext, []);
 
   const cmmcContext = getFederalContext(runtime, "cmmc-2:LEVEL-3");
   assert.deepEqual(
     cmmcContext.cmmcProgramContext.map((entry) => entry.relatedNode.id),
-    ["nist-800-171-rev2:CATALOG", "nist-800-172:CATALOG"],
+    ["nist-800-171-rev2:3.1.1"],
   );
 
   const cuiContext = getFederalContext(runtime, "cui-policy:CUI-BASIC");

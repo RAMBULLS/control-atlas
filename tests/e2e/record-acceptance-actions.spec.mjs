@@ -1,7 +1,8 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { readFileSync } from "node:fs";
 
-import { revealRecordActions, attachPageDiagnostics, dismissOnboarding, waitForAppReady } from "./support.mjs";
+import { revealRecordActions, attachPageDiagnostics, dismissOnboarding, readServedArtifact, waitForAppReady } from "./support.mjs";
 
 async function assertNoBlockingViolations(page, contextLabel) {
   const results = await new AxeBuilder({ page })
@@ -11,6 +12,105 @@ async function assertNoBlockingViolations(page, contextLabel) {
   const blocking = results.violations.filter((violation) => ["serious", "critical"].includes(violation.impact || ""));
   expect(blocking, `Accessibility violations on ${contextLabel}: ${blocking.map((entry) => `${entry.id} (${entry.impact})`).join(", ")}`).toEqual([]);
 }
+
+test("collaborator bookmarks focus their named NIST participation and preserve Back", async ({ page }) => {
+  attachPageDiagnostics(page);
+  let documents = 0;
+  page.on('request', request => { if (request.resourceType() === 'document') documents += 1; });
+  const catalog = JSON.parse(readFileSync(new URL("../../data/nist-zt.json", import.meta.url), "utf8"));
+  for (const name of ["Cisco", "Broadcom", "Trellix"]) {
+    const participant = catalog.records.find(row => row.type === "zt_collaborator" && row.title === name);
+    await page.goto(`/#/record/nist-zt/${participant.id}`);
+    await waitForAppReady(page, { allowPartial: true });
+    const section = page.locator(`#participation-${participant.id}`);
+    await expect(section.getByRole("heading", { name, exact: true })).toBeVisible();
+    await expect(section).toBeFocused();
+    const bounds = await section.boundingBox();
+    const header = await page.locator(".site-header:visible").first().boundingBox();
+    if (!bounds || !header) throw new Error("The named participation and header must have visible bounds.");
+    expect(bounds.y).toBeGreaterThanOrEqual(header.y + header.height);
+    if (name === "Trellix") {
+      await expect(section).toContainText("NIST lists Trellix as a technology collaborator on SP 1800-35.");
+      await expect(section.getByRole("link", { name: "NIST technology collaborators" })).toHaveAttribute("href", "https://pages.nist.gov/zero-trust-architecture/");
+      await expect(section.locator('a[href^="#/record/"]')).toHaveCount(0);
+    } else {
+      const link = section.locator('a[href^="#/record/"]').first();
+      const target = await link.getAttribute("href");
+      const origin = await link.getAttribute("id");
+      await link.click();
+      await expect.poll(() => new URL(page.url()).hash).toBe(target);
+      await page.goBack();
+      await expect(page.locator(`[id="${origin}"]`)).toBeFocused();
+      await expect(section.getByRole("heading", { name, exact: true })).toBeVisible();
+    }
+  }
+  const cisco = catalog.records.find(row => row.type === "zt_collaborator" && row.title === "Cisco");
+  const trellix = catalog.records.find(row => row.type === "zt_collaborator" && row.title === "Trellix");
+  await page.goto(`/#/record/nist-zt/SP1800-35?section=${cisco.id}`);
+  await expect(page.locator(`#participation-${cisco.id}`)).toBeFocused();
+  await page.goBack();
+  await expect(page.locator(`#participation-${trellix.id}`)).toBeFocused();
+  expect(documents, 'All handoffs after the first load stay in the same document.').toBe(1);
+});
+
+test("exact roster searches and their preview open the named guide entry", async ({ page, browserName }) => {
+  attachPageDiagnostics(page);
+  const catalog = JSON.parse(readFileSync(new URL("../../data/nist-zt.json", import.meta.url), "utf8"));
+  const participant = catalog.records.find(row => row.type === "zt_collaborator" && row.title === "Trellix");
+  const title = catalog.records.find(row => row.id === "SP1800-35").title;
+  const publication = (await readServedArtifact(page, "catalog-bootstrap.json"))
+    .catalog_bootstrap.catalogs.find(row => row.id === "nist-zt").name;
+  const href = `#/record/nist-zt/SP1800-35?section=${participant.id}`;
+  for (const route of ['/#/library?q=Trellix', '/#/library/publication/nist-zt?q=Trellix&browseAll=true']) {
+    await page.goto(route);
+    await waitForAppReady(page, { allowPartial: true });
+    const link = page.getByRole('link', { name: `Open ${title}`, exact: true });
+    await expect(link).toHaveAttribute('href', href);
+    await link.click();
+    await expect(page.locator(`#participation-${participant.id}`)).toBeFocused();
+    await page.goBack();
+    await expect(link).toBeFocused();
+  }
+  await page.goto('/#/library?q=Trellix');
+  await waitForAppReady(page, { allowPartial: true });
+  const trigger = page.getByRole('button', { name: `Preview ${title} in ${publication}`, exact: true });
+  const result = page.getByRole('link', { name: `Open ${title}`, exact: true });
+  const focusedControl = () => page.evaluate(() => ({
+    tag: globalThis.document.activeElement?.tagName,
+    id: globalThis.document.activeElement?.id,
+    label: globalThis.document.activeElement?.getAttribute('aria-label'),
+    href: globalThis.document.activeElement?.getAttribute('href'),
+  }));
+  await trigger.focus();
+  await page.keyboard.press('Tab');
+  const firstTabFocus = await focusedControl();
+  if (browserName === 'webkit' && firstTabFocus.tag === 'BODY') await page.keyboard.press('Tab');
+  const nextControl = await focusedControl();
+  expect(nextControl.tag, JSON.stringify(nextControl)).not.toBe('BODY');
+  if (browserName !== 'webkit') await expect(result).toBeFocused();
+  await trigger.click();
+  const preview = page.locator('.research-pane');
+  await expect(preview.getByRole('link', { name: title, exact: true })).toHaveAttribute('href', href);
+  await preview.getByRole('link', { name: title, exact: true }).click();
+  await expect(page.locator(`#participation-${participant.id}`)).toBeFocused();
+  await page.goBack();
+  await expect(trigger).toBeFocused();
+  await expect(trigger).toBeInViewport();
+  await page.keyboard.press('Tab');
+  expect(await focusedControl()).toEqual(firstTabFocus);
+  if (browserName === 'webkit' && firstTabFocus.tag === 'BODY') await page.keyboard.press('Tab');
+  expect(await focusedControl()).toEqual(nextControl);
+  if (browserName !== 'webkit') await expect(result).toBeFocused();
+  for (let attempt = 0; attempt < 2; attempt += 1) {
+    await page.keyboard.press('Control+k');
+    const dialog = page.getByRole('dialog', { name: 'Search Control Atlas' });
+    await dialog.getByRole('searchbox').fill('Trellix');
+    await expect(dialog.getByRole('link', { name: `Open ${title}`, exact: true })).toHaveAttribute('href', href);
+    await dialog.getByRole('searchbox').press('ArrowDown');
+    await dialog.getByRole('searchbox').press('Enter');
+    await expect(page.locator(`#participation-${participant.id}`)).toBeFocused();
+  }
+});
 
 // Issue #279: a record page offers an action only when it can do something
 // useful, and never renders an empty child inventory. Routes below are stable
@@ -46,19 +146,39 @@ test("selection objects never render an empty Contained records section", async 
     "/#/record/nist-800-53b/HIGH",
     "/#/record/fedramp-rev5/HIGH",
     "/#/record/fips-199/FIPS-199-HIGH",
-    "/#/record/cmmc-2/LEVEL-1",
   ]) {
     await openRecord(page, route);
     await expect(page.locator('[data-record-section="child-inventory"]'), route).toHaveCount(0);
     await expect(page.locator("main"), route).not.toContainText("No directly contained records");
   }
+  await openRecord(page, "/#/record/cmmc-2/LEVEL-1");
+  const inventory = page.locator('[data-record-section="child-inventory"]');
+  const children = inventory.locator('li a');
+  await expect(children).toHaveCount(15);
+  await expect(inventory.getByRole('heading', { name: 'FAR safeguards', exact: true })).toBeVisible();
+  expect(new Set(await children.evaluateAll(elements => elements.map(element => element.getAttribute("href")))).size).toBe(15);
+  await expect(children.last()).toBeVisible();
+  await openRecord(page, "/#/record/cmmc-2/LEVEL-3");
+  const additional = page.locator('[data-record-section="child-inventory"]');
+  const inherited = page.locator('[data-selection-type="requires"]');
+  await expect(additional.getByRole('heading', { name: 'Additional Level 3 requirements', exact: true })).toBeVisible();
+  await expect(additional.locator('li a')).toHaveCount(24);
+  await expect(additional.locator('li a').first()).toContainText('AC.L3-');
+  await expect(inherited.locator('li a')).toHaveCount(110);
+  const headings = await page.locator('article h2').allTextContents();
+  expect(headings.indexOf('Additional Level 3 requirements')).toBeLessThan(headings.indexOf('Level 2 requirements'));
+  const jumps = page.getByRole('navigation', { name: 'Record sections', exact: true });
+  await jumps.getByRole('button', { name: 'Level 2 requirements', exact: true }).click();
+  await expect(inherited.getByRole('heading', { name: 'Level 2 requirements', exact: true })).toBeInViewport();
+  await jumps.getByRole('button', { name: 'Additional Level 3 requirements', exact: true }).click();
+  await expect(additional.getByRole('heading', { name: 'Additional Level 3 requirements', exact: true })).toBeInViewport();
 });
 
 test("a structural hub still lists what the publisher published beneath it", async ({ page }) => {
   await openRecord(page, "/#/record/csf-2/CATEGORY-PR.AA");
   const inventory = page.locator('[data-record-section="child-inventory"]');
   await expect(inventory).toBeVisible();
-  await expect(inventory.getByRole("heading", { name: "Contained records", level: 2 })).toBeVisible();
+  await expect(inventory.getByRole("heading", { name: "Contents", level: 2 })).toBeVisible();
   expect(await inventory.locator("li a").count()).toBeGreaterThan(0);
 });
 
@@ -70,6 +190,7 @@ test("records with no mapping to compare do not offer Compare or Templates", asy
     await openRecord(page, route);
     await expect(page.locator(".record-title-actions").getByRole("button", { name: "Copy link", exact: true }), route).toBeVisible();
     await expect(page.locator(".record-actions-menu"), route).toHaveCount(0);
+    await expect(page.getByRole("link", { name: /^(View in Atlas|See connections)$/ }), route).toHaveCount(1);
     await expect(page.getByRole("link", { name: "Compare this record", exact: true }), route).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Choose a template", exact: true }), route).toHaveCount(0);
     await expect(page.locator(".record-template-sidebar").getByRole("link", { name: "View in Atlas", exact: true }), route).toBeVisible();
@@ -135,9 +256,11 @@ test("baselines, impact levels and program levels lead with what the publisher s
   const cases = [
     ["/#/record/nist-800-53b/HIGH", "Selected controls"],
     ["/#/record/fedramp-rev5/HIGH", "Selected controls"],
-    ["/#/record/fips-199/FIPS-199-HIGH", "Selected baseline"],
-    ["/#/record/cmmc-2/LEVEL-2", "Requirements"],
+    ["/#/record/cmmc-2/LEVEL-2", "Level 2 requirements"],
   ];
+  await openRecord(page, "/#/record/fips-199/FIPS-199-HIGH");
+  await expect(page.locator('[data-record-section="selection"]')).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "SP 800-53B security and privacy baselines" })).toHaveAttribute("href", "#/library/publication/nist-800-53b");
   for (const [route, heading] of cases) {
     await openRecord(page, route);
     const section = page.locator('[data-record-section="selection"]');
@@ -160,8 +283,14 @@ test("a selection section is never empty, and a level with nothing published sho
 test("a long selection is capped with a way to see the rest in Atlas", async ({ page }) => {
   await openRecord(page, "/#/record/nist-800-53b/HIGH");
   const section = page.locator('[data-record-section="selection"]');
-  expect(await section.locator("li a").count()).toBeLessThanOrEqual(25);
-  await expect(section.getByText(/^\d+ more in Atlas$/)).toBeVisible();
+  expect(await section.locator("li a").count()).toBeGreaterThan(25);
+  await expect(section.getByText(/^\d+ more in Atlas$/)).toHaveCount(0);
+  const last = section.locator("li a").last();
+  const lastHref = await last.getAttribute("href");
+  await last.click();
+  await expect(page).toHaveURL(url => url.hash === lastHref);
+  await page.goBack();
+  await expect(last).toBeVisible();
   await revealRecordActions(page);
   const atlas = page.getByRole("link", { name: "See connections", exact: true });
   await expect(atlas).toHaveCount(1);
@@ -187,6 +316,18 @@ test("FedRAMP control context redirects to its control and reads parameters plai
   await expect(context.locator("li code").first()).toContainText("_odp");
   // It is not repeated as a generic related record.
   await expect(page.locator('[data-record-section="related-records"]')).not.toContainText("CTL-AC-06-01");
+  for (const { item, target, classes } of [
+    { item: "CTL-IA-05", target: "IA-5", classes: ["B", "C", "D"] },
+    { item: "CTL-SA-09-05", target: "SA-9.5", classes: ["C", "D"] },
+  ]) {
+    await page.goto(`/#/record/fedramp-2026/${item}`);
+    await waitForAppReady(page, { allowPartial: true });
+    await expect(page).toHaveURL(new RegExp(`#/record/nist-800-53/${target.replaceAll(".", "\\.")}$`));
+    const folded = page.locator('[data-record-section="fedramp-context"]');
+    for (const name of classes) await expect(folded.getByRole("heading", { name: `Class ${name}`, exact: true })).toBeVisible();
+    await expect(folded.locator('a[href="#/sources?source=fedramp-2026-rules"]')).toBeVisible();
+    await expect(folded).toContainText(item);
+  }
 });
 
 test("guidance-only control context keeps every paragraph once folded onto its control", async ({ page }) => {
@@ -247,7 +388,8 @@ test("retired helper entities are out of Library search, and public product page
   await expect(page.getByRole("link", { name: /Appgate Headless Client/ }).first()).toBeVisible();
   const hrefs = await page.locator("main a[href*='/record/']").evaluateAll((links) => links.map((link) => link.getAttribute("href") || ""));
   expect(hrefs.length).toBeGreaterThan(0);
-  expect(hrefs.filter((href) => /COLLABORATOR-|MAPPING-CONTRIBUTOR-|MAPPING-DOCUMENT-/.test(href))).toEqual([]);
+  expect(hrefs.filter((href) => /\/record\/nist-zt\/(?:COLLABORATOR-|MAPPING-CONTRIBUTOR-|MAPPING-DOCUMENT-)/.test(href.split('?')[0]))).toEqual([]);
+  expect(hrefs).toContain('#/record/nist-zt/SP1800-35?section=COLLABORATOR-APPGATE-835EC7F121');
 
   const product = "/#/record/nist-zt/PRODUCT-COMPONENT-APPGATE-APPGATE-HEADLESS-CLIENT-RESOURCE-PROTECTION-CL-E65DEBF0E8";
   await page.goto(product);

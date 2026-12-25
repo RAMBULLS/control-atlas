@@ -46,7 +46,7 @@ test('Pulse category and benchmark destination survive a return visit', async ({
   await gotoApp(page, '/#/pulse?category=Databases');
   await waitForAppReady(page);
   await expect(page.getByRole('heading', { name: /DISA posted MySQL 9.x STIG V1R1/ })).toBeVisible();
-  const open = page.locator('.pulse-date li').filter({ hasText: 'MySQL 9.x' }).getByRole('link', { name: 'Read in Atlas', exact: true });
+  const open = page.locator('.pulse-date > ul > li').filter({ hasText: 'MySQL 9.x' }).getByRole('link', { name: 'Read in Atlas', exact: true });
   await expect(open).toHaveAttribute('href', /library\/publication\/disa-stig.*family=/);
   await open.click();
   await waitForAppReady(page);

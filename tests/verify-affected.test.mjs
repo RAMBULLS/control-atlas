@@ -4,6 +4,14 @@ import test from 'node:test';
 import { classifyChangedPaths } from '../tools/classify-change-scope.mjs';
 import { createVerificationPlan } from '../tools/verify-affected.mjs';
 
+test('source registry and coverage owners select the cheap actual identity completeness regression', () => {
+  for (const path of ['data/source-registry.json', 'data/source-coverage-manifest.json', 'scripts/verify-manifests.mjs']) {
+    const plan = createVerificationPlan([path], classifyChangedPaths([path]));
+    assert.deepEqual(plan.steps.find((step) => step.id === 'source-coverage-completeness').command,
+      ['node', '--test', 'tests/completeness-gate.test.mjs']);
+  }
+});
+
 test('refresh safety maps affected contracts without a build and rejects unknown modules', () => {
   const paths = ['scripts/lib/source-baseline.mjs'];
   const plan = createVerificationPlan(paths, classifyChangedPaths(paths));
@@ -154,11 +162,21 @@ test('dependency changes select bounded supply-chain and product proof', () => {
 });
 
 test('unmapped runtime and data changes fail before an expensive fallback', () => {
-  for (const paths of [['src/ui/pages/UnknownPage.tsx'], ['data/source-registry.json']]) {
+  for (const paths of [['src/ui/pages/UnknownPage.tsx'], ['data/unmapped-public-source.json']]) {
     const plan = createVerificationPlan(paths, classifyChangedPaths(paths));
     assert.equal(plan.blocked, true, paths[0]);
     assert.ok(plan.reasons.length > 0, paths[0]);
   }
+});
+
+test('publisher meaning and registry changes select native semantics, transaction isolation and actual reader components', () => {
+  const paths = ['data/source-registry.json', 'data/curated/nist-final-publications.json'];
+  const plan = createVerificationPlan(paths, classifyChangedPaths(paths));
+  assert.equal(plan.blocked, false);
+  for (const id of ['publisher-semantic-contracts', 'source-admission-contracts', 'curated-source-contracts', 'native-source-readers', 'source-coverage-completeness']) {
+    assert.ok(plan.steps.some((step) => step.id === id), id);
+  }
+  assert.ok(plan.steps.find((step) => step.id === 'native-source-readers').command.includes('tests/graph/destinationRendering.test.ts'));
 });
 
 test('public shell metadata and static assets use the focused browser contract', () => {
@@ -277,4 +295,53 @@ test('record search generation includes its structural copy contract in bounded 
   const plan=createVerificationPlan(paths,classifyChangedPaths(paths));
   assert.equal(plan.blocked,false);
   assert.equal(plan.steps.find(step=>step.id==='search-document-contracts').command[2],'tests/copy-contract.test.mjs');
+});
+
+
+test('reviewed reference projections select their actual native and source regression clauses', () => {
+  for (const path of ['data/curated/reference-catalogs/csf-transition.json', 'tools/relationship-builders/olir-native-context.mjs', 'data/curated/cisa-cpg-goals.json']) {
+    const paths = [path];
+    const plan = createVerificationPlan(paths, classifyChangedPaths(paths));
+    assert.equal(plan.blocked, false, path);
+    const source = plan.steps.find(step => step.id === 'curated-source-contracts');
+    assert.ok(source.command.includes('tests/csf-transition.test.mjs'));
+    assert.ok(source.command.includes('tests/olir-discovery.test.mjs'));
+    assert.ok(plan.steps.some(step => step.id === 'native-source-readers'));
+  }
+});
+
+
+test('changed Node test groups preserve every selected file within the existing fifty-file bound', () => {
+  const paths = Array.from({ length: 51 }, (_, index) => `tests/affected-fixture-${index}.test.mjs`);
+  const plan = createVerificationPlan(paths, classifyChangedPaths(paths));
+  assert.equal(plan.blocked, false);
+  const groups = plan.steps.filter(step => step.id.startsWith('changed-node-tests'));
+  assert.deepEqual(groups.map(step => step.expectedTests), [50, 1]);
+  assert.deepEqual(groups.flatMap(step => step.command.slice(2)).sort(), [...paths].sort());
+  assert.equal(new Set(groups.flatMap(step => step.command.slice(2))).size, paths.length);
+  assert.ok(groups.every(step => step.expectedTests <= 50 && step.workers === 1 && step.budgetSeconds === 10));
+});
+
+
+test('public projection owners select the cheap contracts missed by the first consolidated candidate', () => {
+  for (const path of ['scripts/build-framework-data.mjs', 'src/app/runtime.mjs', 'data/curated/identity-registry.json', 'data/official-artifact-registry.json']) {
+    const paths = [path];
+    const plan = createVerificationPlan(paths, classifyChangedPaths(paths));
+    assert.equal(plan.blocked, false, path);
+    const command = plan.steps.find(step => step.id === 'public-projection-contracts').command;
+    for (const file of ['a11y-contract', 'display-names', 'explore-resource-search', 'taxonomy-coverage', 'csf-transition'])
+      assert.ok(command.includes(`tests/${file}.test.mjs`), `${path}: ${file}`);
+  }
+});
+
+
+test('existing journey, geography and record-loader owners select their direct graph regressions', () => {
+  for (const [source, regression] of [
+    ['data/commons-resource-dataset.json', 'tests/graph/atlasJourneys.test.ts'],
+    ['data/curated/atlas-territory-geography.json', 'tests/graph/atlasTerritoryGeography.test.ts'],
+    ['src/ui/lib/runtimeLoader.ts', 'tests/graph/runtimeLoader.test.ts'],
+  ]) {
+    const plan = createVerificationPlan([source], classifyChangedPaths([source]));
+    assert.ok(plan.steps.some(step => step.id === 'changed-graph-tests' && step.command.includes(regression)), source);
+  }
 });

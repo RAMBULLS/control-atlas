@@ -9,6 +9,7 @@
 // both with a real HTML parser (node-html-parser) — no hand-authored
 // category list, no regex-over-flattened-text guessing.
 import { createHash } from 'node:crypto';
+import { isDeepStrictEqual } from 'node:util';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,7 +22,6 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const LIST_URL = 'https://www.archives.gov/cui/registry/category-list';
 const CHANGE_LOG_URL = 'https://www.archives.gov/cui/registry/registry-change-log';
 const MARKING_LIST_URL = 'https://www.archives.gov/cui/registry/category-marking-list';
-const DETAIL_BASE = 'https://www.archives.gov/cui/registry/category-detail/';
 
 function sha256(buffer) {
   return createHash('sha256').update(buffer).digest('hex');
@@ -31,14 +31,14 @@ async function fetchText(url) {
   const response = await strictConditionalFetch(url);
   if (!response.ok) throw new Error(`fetch failed (${response.status}): ${url}`);
   const buffer = Buffer.from(await response.arrayBuffer());
-  return { text: buffer.toString('utf8'), buffer };
+  return { text: buffer.toString('utf8'), buffer, retrieved_at: new Date().toISOString() };
 }
 
 function cellText(cell) {
   return cell.text.replace(/\s+/g, ' ').trim();
 }
 
-function parseCategoryList(html) {
+export function parseCategoryList(html) {
   const root = parseHtml(html);
   const categories = [];
   for (const table of root.querySelectorAll('table')) {
@@ -53,31 +53,34 @@ function parseCategoryList(html) {
       for (const link of cells[1].querySelectorAll('a')) {
         const href = link.getAttribute('href') || '';
         if (!href.includes('/cui/registry/category-detail/')) continue;
+        const detail = new URL(href, LIST_URL);
+        if (detail.protocol !== 'https:' || detail.hostname !== 'www.archives.gov' || detail.username || detail.password || detail.port || !detail.pathname.startsWith('/cui/registry/category-detail/')) continue;
         // NARA's own markup has at least one doubled-path link
         // (.../category-detail/cui/registry/category-detail/privileged-safety-info)
         // — repeatedly strip the leading prefix (with or without its slash,
         // since the second occurrence in a doubled href has none) so the
         // real trailing slug survives.
-        let slug = href.replace(/^\/+/, '');
+        let slug = detail.pathname.replace(/^\/+/, '');
         const prefixNoSlash = 'cui/registry/category-detail/';
         while (slug.startsWith(prefixNoSlash)) slug = slug.slice(prefixNoSlash.length);
         slug = slug.replace(/[/?#].*$/, '').replace(/\.html?$/i, '');
         if (!/^[a-z0-9-]+$/.test(slug)) continue;
-        categories.push({ slug, title: cellText(link), grouping });
+        categories.push({ slug, title: cellText(link), grouping, detail_url: detail.href });
       }
     }
   }
   return categories;
 }
 
-function parseCategoryDetail(html, slug) {
+export function parseCategoryDetail(html, slug) {
   const root = parseHtml(html);
   const h1 = root.querySelectorAll('h1').map((e) => e.text.trim())[0] || null;
   // NARA's markup is inconsistent about which heading level carries the
   // top-line banner marking (h2 on some pages, h3 on others) — match any.
   const headings = root.querySelectorAll('h1,h2,h3,h4').map((e) => e.text.replace(/\s+/g, ' ').trim());
   const bannerHeading = headings.find((t) => t.startsWith('Banner Marking'));
-  const banner_marking = bannerHeading ? bannerHeading.replace(/^Banner Marking:\s*/, '').trim() : null;
+  const bannerMatch = bannerHeading?.match(/^Banner Marking(?: for (.*?))?:\s*(.*)$/);
+  const banner_marking = bannerMatch ? bannerMatch[2].trim() || null : null;
 
   const fields = {};
   const tables = root.querySelectorAll('table');
@@ -96,7 +99,8 @@ function parseCategoryDetail(html, slug) {
 
   const authorityTable = tables.find((table) => {
     const headerCells = (table.querySelectorAll('tr')[0]?.querySelectorAll('th') || []).map(cellText);
-    return headerCells.some((h) => h.includes('Safeguarding'));
+    return headerCells.length >= 3 && /Authority/i.test(headerCells[0])
+      && /Basic.*Specified/i.test(headerCells[1]) && /Banner.*Marking/i.test(headerCells[2]);
   });
   const authorities = [];
   if (authorityTable) {
@@ -124,6 +128,7 @@ function parseCategoryDetail(html, slug) {
     slug,
     title: h1 ? h1.replace(/^CUI Category:\s*/, '').trim() : null,
     banner_marking,
+    ...(bannerMatch?.[1] ? { banner_marking_context: bannerMatch[1] } : {}),
     description: fields['Category Description'] || null,
     category_marking: fields['Category Marking'] || null,
     alternative_banner_markings: Object.fromEntries(
@@ -161,6 +166,15 @@ export function validateNaraCandidate(manifest, previous = { results: [] }) {
   if (failures.some((entry) => !entry || !knownMissing.has(entry.slug)) || lost.length || manifest.results.length !== manifest.total_entries || !manifest.change_log || manifest.change_log.status === 'FAILED') {
     throw new Error(`NARA CUI refresh incomplete: ${failures.length} detail failure(s); ${lost.length} previously accepted details lost; change log ${manifest.change_log?.status === 'FAILED' ? 'failed' : 'retrieved'}; ${failures.map((entry) => entry?.error || entry?.slug || 'missing detail').join('; ')}`);
   }
+  for (const prior of previous.results.filter((entry) => entry.status === 'OK')) {
+    const candidate = manifest.results.find((entry) => entry.slug === prior.slug);
+    if ((prior.authorities?.length || 0) > (candidate.authorities?.length || 0)
+      || (prior.description && !candidate.description)) throw new Error(`NARA CUI source meaning lost: ${prior.slug}`);
+    if (!prior.sha256 || prior.sha256 !== candidate.sha256 || prior.byte_length !== candidate.byte_length) continue;
+    for (const field of ['title', 'description', 'designation', 'banner_marking', 'category_marking', 'alternative_banner_markings', 'authorities']) {
+      if (!isDeepStrictEqual(prior[field] ?? null, candidate[field] ?? null)) throw new Error(`NARA CUI unchanged publisher bytes changed ${field}: ${prior.slug}`);
+    }
+  }
 }
 
 export async function fetchNaraCuiRegistry({ concurrency = 8 } = {}) {
@@ -176,15 +190,16 @@ export async function fetchNaraCuiRegistry({ concurrency = 8 } = {}) {
       cursor += 1;
       const entry = categories[index];
       try {
-        const { text, buffer } = await fetchText(`${DETAIL_BASE}${entry.slug}`);
+        const { text, buffer, retrieved_at } = await fetchText(entry.detail_url);
         const detail = parseCategoryDetail(text, entry.slug);
         results[index] = {
           ...entry,
           ...detail,
           title: detail.title || entry.title,
-          detail_url: `${DETAIL_BASE}${entry.slug}`,
+          detail_url: entry.detail_url,
           byte_length: buffer.length,
           sha256: sha256(buffer),
+          retrieved_at,
           status: 'OK',
         };
       } catch (error) {

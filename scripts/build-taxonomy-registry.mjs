@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 
 import { writeJsonAtomically } from "./lib/write-json-atomically.mjs";
 import { generatedAt } from "./lib/stable-generated-at.mjs";
+import { assembleTaxonomyRegistry } from '../src/shared/taxonomy-registry.mjs';
 
 const OUT = "data/generated/taxonomy-registry.json";
 
@@ -110,29 +111,7 @@ if (errors.length > 0) {
   process.exit(1);
 }
 
-const identityByTermId = new Map();
-for (const identity of identities.identities) {
-  for (const tid of identity.term_ids) {
-    identityByTermId.set(tid, identity.key);
-  }
-}
-
-const registry = {
-  schema_version: "1.0",
-  generated_at: generatedAt(),
-  source: {
-    terms_version: terms.schema_version,
-    relationships_version: relationships.schema_version,
-    identity_version: identities.schema_version,
-  },
-  dimensions: terms.dimensions,
-  terms: terms.terms.map((t) => ({
-    ...t,
-    identity_key: t.identity_key ?? identityByTermId.get(t.id) ?? null,
-  })),
-  relationships: relationships.relationships,
-  identities: identities.identities,
-};
+const registry = assembleTaxonomyRegistry(terms, relationships, identities, generatedAt());
 
 writeJsonAtomically(OUT, registry);
 

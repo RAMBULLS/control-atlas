@@ -88,6 +88,25 @@ const CANONICAL_PROJECTION_OWNERS = new Set([
   'scripts/lib/write-json-atomically.mjs', 'data/fedramp-2026-rules.json', 'data/fedramp-2026-catalog.json',
   'data/commons-resource-dataset.json', 'tests/canonical-normalizers.test.mjs',
 ]);
+const COVERAGE_PROJECTION_OWNERS = new Set([
+  'data/source-registry.json', 'data/source-coverage-manifest.json',
+  'scripts/verify-manifests.mjs', 'scripts/reconcile-artifact-counts.mjs', 'tests/completeness-gate.test.mjs',
+]);
+const PUBLISHER_SEMANTIC_PATHS = new Set([
+  "data/curated/rmf-tasks.json", "data/curated/cisa-cpg-goals.json", "data/curated/fips-199-impact.json",
+  "data/curated/dod-rai-guidance.json", "data/curated/critical-software-clarifications.json",
+  "data/curated/nist-structured-catalogs/mobile-bibliography.json", "data/curated/fedramp-legacy-tailoring.json",
+  "data/curated/reference-catalogs/csf-transition.json", "tools/relationship-builders/csf-transition.mjs",
+  "tools/relationship-builders/olir-native-context.mjs",
+  'data/source-registry.json', 'data/source-coverage-manifest.json',
+  'data/cmmc-practices.json', 'data/cui-policy.json', 'data/fips-200.json', 'data/nara-cui-registry-manifest.json',
+  'data/requirements-800-171.json', 'data/requirements-800-172.json', 'data/csf-subcategories.json',
+  'data/official-artifact-registry.json', 'data/compliance-workflows.json', 'data/curated/taxonomy-terms.json',
+  'data/curated/cmmc-selected-requirements.json', 'data/curated/fips-200-requirements.json', 'data/curated/nist-final-publications.json',
+  'tools/normalizers/oscal-normalize.mjs', 'tools/normalizers/nist-publication-reconciliation.mjs',
+  'tools/importers/framework-adapters.mjs', 'tools/importers/cui-inventory.mjs',
+  'scripts/fetch-nara-cui-registry.mjs', 'scripts/lib/publisher-inventory.mjs', 'scripts/lib/catalog-refresh-profiles.mjs',
+]);
 
 function baseVerificationPlan(paths, changeMap) {
   const steps = [];
@@ -197,6 +216,14 @@ function baseVerificationPlan(paths, changeMap) {
     path !== 'tests/strict-conditional-fetch.test.mjs' &&
     path !== 'tests/write-json-atomically.test.mjs');
   const graphTests = paths.filter((path) => path.startsWith('tests/graph/') && path.endsWith('.test.ts'));
+  const graphDependencies = [
+    { sources: ['src/ui/lib/atlasJourneys.ts', 'data/commons-resource-dataset.json', 'data/compliance-workflows.json', 'data/template-registry.json'], test: 'tests/graph/atlasJourneys.test.ts' },
+    { sources: ['src/ui/lib/atlasTerritoryGeography.ts', 'data/curated/atlas-territory-geography.json', 'data/curated/tree-spine.json'], test: 'tests/graph/atlasTerritoryGeography.test.ts' },
+    { sources: ['src/ui/lib/runtimeLoader.ts', 'src/ui/lib/recordRouteModule.ts'], test: 'tests/graph/runtimeLoader.test.ts' },
+  ];
+  for (const entry of graphDependencies) {
+    if (entry.sources.some(source => paths.includes(source)) && !graphTests.includes(entry.test)) graphTests.push(entry.test);
+  }
   const sourceTrustChanged = paths.some((path) =>
     path === 'src/ui/pages/SourcesPage.tsx' ||
     path === 'src/ui/pages/CatalogDetailPage.tsx' ||
@@ -260,10 +287,15 @@ function baseVerificationPlan(paths, changeMap) {
   // The record acceptance gate (issue #279): registry, labels, dispositions and
   // the generator. Deterministic contract tests need no publisher requests.
   const recordAcceptanceChanged = paths.some((path) => RECORD_ACCEPTANCE_PATHS.has(path));
+  const sourceSemanticChanged = paths.some((path) => PUBLISHER_SEMANTIC_PATHS.has(path));
   const recordPageChanged = paths.some((path) => RECORD_PAGE_PATHS.has(path));
   const canonicalProjectionMapped = paths.some(path => CANONICAL_PROJECTION_OWNERS.has(path))
     && paths.filter(path => /^(?:data|maps)\//.test(path)).every(path => ['data/fedramp-2026-catalog.json', 'data/commons-resource-dataset.json'].includes(path));
-  const mappedData = canonicalProjectionMapped || stigObservationChanged || incrementalDataChanged || sourceRefreshChanged || operatorEcosystemChanged || phase4DataChanged || recordAcceptanceChanged;
+  const publicProjectionChanged = paths.some(path => ['scripts/build-framework-data.mjs', 'src/app/runtime.mjs',
+    'src/shared/record-presentation.mjs', 'src/ui/lib/searchPresentation.tsx',
+    'data/curated/identity-registry.json', 'data/curated/taxonomy-terms.json',
+    'data/official-artifact-registry.json'].includes(path));
+  const mappedData = publicProjectionChanged || sourceSemanticChanged || canonicalProjectionMapped || stigObservationChanged || incrementalDataChanged || sourceRefreshChanged || operatorEcosystemChanged || phase4DataChanged || recordAcceptanceChanged;
   const mappedRuntime = changeMap.dependenciesChanged || sourceTrustChanged || compareWorkbenchChanged || boundedWorkbenchesChanged || phase4SurfacesChanged || publicShellChanged || mappedData || recordPageChanged || eolPolicyChanged || e2ePaths.length > 0;
 
   if (changeMap.evidenceOnly) {
@@ -369,10 +401,12 @@ function baseVerificationPlan(paths, changeMap) {
     });
   }
 
-  if (nodeTests.length > 0) {
+  for (let offset = 0; offset < nodeTests.length; offset += 50) {
+    const files = nodeTests.slice(offset, offset + 50);
     addStep(steps, {
-      id: 'changed-node-tests', command: ['node', '--test', ...nodeTests],
-      expectedTests: nodeTests.length, workers: 1, budgetSeconds: 10,
+      id: offset ? `changed-node-tests-${offset / 50 + 1}` : 'changed-node-tests',
+      command: ['node', '--test', ...files],
+      expectedTests: files.length, workers: 1, budgetSeconds: 10,
     });
   }
   if (graphTests.length > 0) {
@@ -448,6 +482,12 @@ function baseVerificationPlan(paths, changeMap) {
       expectedTests: 3, workers: 2, budgetSeconds: 30,
     });
   }
+  if (sourceSemanticChanged) {
+    addStep(steps, { id: 'publisher-semantic-contracts', command: ['node', '--test', 'tests/oscal-normalize.test.mjs', 'tests/publisher-inventory.test.mjs', 'tests/publisher-inventory-integration.test.mjs'], expectedTests: 43, workers: 1, budgetSeconds: 30 });
+    addStep(steps, { id: 'source-admission-contracts', command: ['node', '--test', 'tests/source-unit-selection.test.mjs', 'tests/source-freshness-ownership.test.mjs', 'tests/refresh-candidate-gate.test.mjs'], expectedTests: 38, workers: 1, budgetSeconds: 30 });
+    addStep(steps, { id: 'curated-source-contracts', command: ['node', '--test', 'tests/artifact-nexus-registry.test.mjs', 'tests/reference-dispositions.test.mjs', 'tests/record-taxonomy.test.mjs', 'tests/completeness-gate.test.mjs', 'tests/reference-catalogs.test.mjs', 'tests/csf-transition.test.mjs', 'tests/olir-discovery.test.mjs'], expectedTests: 38, workers: 1, budgetSeconds: 15 });
+    addStep(steps, { id: 'native-source-readers', command: ['npm', 'run', 'test:affected:graph', '--', 'tests/graph/destinationRendering.test.ts'], expectedTests: 40, workers: 1, budgetSeconds: 30 });
+  }
   if (publicUiChanged) {
     // The rendered-copy check is the cheap half and catches the class of
     // failure we actually shipped, so it belongs in the inner loop. The full
@@ -487,6 +527,20 @@ function baseVerificationPlan(paths, changeMap) {
     addStep(steps, {
       id: 'record-acceptance-contracts', command: ['npm', 'run', 'test:record-presentation'],
       expectedTests: 24, workers: 2, budgetSeconds: 30,
+    });
+  }
+  if (publicProjectionChanged) {
+    addStep(steps, {
+      id: 'public-projection-contracts',
+      command: ['node', '--test', 'tests/a11y-contract.test.mjs', 'tests/display-names.test.mjs',
+        'tests/explore-resource-search.test.mjs', 'tests/taxonomy-coverage.test.mjs', 'tests/csf-transition.test.mjs'],
+      expectedTests: 5, workers: 1, budgetSeconds: 30,
+    });
+    addStep(steps, {
+      id: 'public-projection-browser',
+      command: ['npm', 'run', 'test:e2e:run', '--', 'tests/e2e/library-entrance.spec.mjs',
+        'tests/e2e/publication-trust.spec.mjs', '--grep', 'References and search keep|publication identity, search and source details: nist-zt'],
+      expectedTests: 2, workers: 1, budgetSeconds: 60,
     });
   }
   if (paths.includes('scripts/build-framework-data.mjs')) {
@@ -560,6 +614,11 @@ function baseVerificationPlan(paths, changeMap) {
 
 export function createVerificationPlan(paths, changeMap) {
   const plan = baseVerificationPlan(paths, changeMap);
+  if (paths.some((path) => COVERAGE_PROJECTION_OWNERS.has(path))) {
+    addStep(plan.steps, { id: 'source-coverage-completeness', command: ['node', '--test', 'tests/completeness-gate.test.mjs'], expectedTests: 15, workers: 1, budgetSeconds: 5 });
+    plan.totalExpectedTests += 15;
+    plan.totalBudgetSeconds += 5;
+  }
   if (paths.some(path => CANONICAL_PROJECTION_OWNERS.has(path))) {
     plan.steps.unshift({ id: 'canonical-normalizers', command: ['node', 'tools/run-local-validation.mjs', '--canonical-normalizers'], expectedTests: 2, workers: 1, budgetSeconds: 60 });
     plan.totalExpectedTests += 2;

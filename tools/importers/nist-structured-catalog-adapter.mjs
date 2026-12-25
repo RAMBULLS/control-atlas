@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto';
 import readXlsxFile from 'read-excel-file/node';
 import csf11 from '../../data/csf-1.1.json' with { type: 'json' };
 import referenceManifest from '../../data/curated/reference-catalogs/source-manifest.json' with { type: 'json' };
+import mobileBibliography from '../../data/curated/nist-structured-catalogs/mobile-bibliography.json' with { type: 'json' };
 import { rejectInvalidPublisherIdentifier } from './reference-dispositions.mjs';
 
 const csf11Ids = new Set(csf11.records.map((record) => record.id));
@@ -216,6 +217,23 @@ export async function parseNistIoTRequirementWorkbooks(sp80053Bytes, csfBytes, s
 
 const MTC_ACTORS = new Set(['Enterprise', 'Mobile App Developer', 'Mobile Device User', 'Mobile OS Developer', 'Network Operator']);
 
+export function mobileBibliographicReferences(record) {
+  const content = JSON.stringify([record.threat_origin, record.exploit_examples, record.countermeasures]);
+  const numbers = [...new Set([...content.matchAll(/\[\^?(\d+)\]/g)].map((match) => match[1]))];
+  return numbers.flatMap((number) => {
+    const definitions = mobileBibliography.entries.filter((entry) => entry.number === number);
+    if (!definitions.length) throw new Error(`Missing NIST bibliography number: ${number}`);
+    return definitions.map((entry) => ({ text: `[${number}] ${entry.citation}${definitions.length > 1 ? ' (NIST lists more than one citation under this number.)' : ''}`,
+      links: [{ title: 'NIST bibliography', url: mobileBibliography.source.url }] }));
+  });
+}
+
+export function mobilePublishedExample(value) {
+  if (Array.isArray(value)) return value.map(mobilePublishedExample).filter(Boolean).join('; ');
+  if (value && typeof value === 'object') return Object.entries(value).map(([label, detail]) => `${label}: ${mobilePublishedExample(detail)}`).join('; ');
+  return text(value);
+}
+
 function normalizeCountermeasure(entry) {
   if (!Array.isArray(entry) || entry.length !== 2) return { actors: ['Unspecified'], actions: [text(entry)] };
   const [first, second] = entry;
@@ -270,7 +288,7 @@ export function parseNistMobileThreatCatalogue(jsonBytes, csvBytes, sources) {
       parent_id: categoryId,
       category,
       threat_origin: entry.ThreatOrigin,
-      exploit_examples: Array.isArray(entry.ExploitExample) ? entry.ExploitExample.map(text).filter(Boolean) : [text(entry.ExploitExample)].filter(Boolean),
+      exploit_examples: Array.isArray(entry.ExploitExample) ? entry.ExploitExample.map(mobilePublishedExample).filter(Boolean) : [mobilePublishedExample(entry.ExploitExample)].filter(Boolean),
       cve_examples: cves,
       countermeasures,
       locator,

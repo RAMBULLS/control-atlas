@@ -14,12 +14,172 @@
           {
             "target_catalog": "fips-200",
             "target_id": "AC",
-            "relationship_type": "references"
+            "relationship_type": "references",
+            "publication_status": "editorial",
+            "provenance_class": "control_atlas_derived",
+            "confidence": "derived",
+            "rationale": "Control Atlas navigation to related guidance."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "P-1",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=48",
+            "rationale": "SP 800-37 Rev. 2 places task P-1 in the Prepare step."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "P-2",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=48",
+            "rationale": "SP 800-37 Rev. 2 places task P-2 in the Prepare step."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "P-3",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=49",
+            "rationale": "SP 800-37 Rev. 2 places task P-3 in the Prepare step."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "P-4",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=50",
+            "rationale": "SP 800-37 Rev. 2 places task P-4 in the Prepare step."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "P-5",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=51",
+            "rationale": "SP 800-37 Rev. 2 places task P-5 in the Prepare step."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "P-6",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=52",
+            "rationale": "SP 800-37 Rev. 2 places task P-6 in the Prepare step."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "P-7",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=53",
+            "rationale": "SP 800-37 Rev. 2 places task P-7 in the Prepare step."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "P-8",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=55",
+            "rationale": "SP 800-37 Rev. 2 places task P-8 in the Prepare step."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "P-9",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=56",
+            "rationale": "SP 800-37 Rev. 2 places task P-9 in the Prepare step."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "P-10",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=57",
+            "rationale": "SP 800-37 Rev. 2 places task P-10 in the Prepare step."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "P-11",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=57",
+            "rationale": "SP 800-37 Rev. 2 places task P-11 in the Prepare step."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "P-12",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=58",
+            "rationale": "SP 800-37 Rev. 2 places task P-12 in the Prepare step."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "P-13",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=59",
+            "rationale": "SP 800-37 Rev. 2 places task P-13 in the Prepare step."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "P-14",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=60",
+            "rationale": "SP 800-37 Rev. 2 places task P-14 in the Prepare step."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "P-15",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=61",
+            "rationale": "SP 800-37 Rev. 2 places task P-15 in the Prepare step."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "P-16",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=62",
+            "rationale": "SP 800-37 Rev. 2 places task P-16 in the Prepare step."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "P-17",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=63",
+            "rationale": "SP 800-37 Rev. 2 places task P-17 in the Prepare step."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "P-18",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=64",
+            "rationale": "SP 800-37 Rev. 2 places task P-18 in the Prepare step."
+          }
+        ],
+        "document_sections": [
+          {
+            "id": "tasks",
+            "title": "Tasks",
+            "structured_content": [
+              {
+                "type": "ordered_list",
+                "items": [
+                  "[P-1: RISK MANAGEMENT ROLES](#P-1)",
+                  "[P-2: RISK MANAGEMENT STRATEGY](#P-2)",
+                  "[P-3: RISK ASSESSMENT—ORGANIZATION](#P-3)",
+                  "[P-4: ORGANIZATIONALLY-TAILORED CONTROL BASELINES AND CYBERSECURITY FRAMEWORK PROFILES (Optional)](#P-4)",
+                  "[P-5: COMMON CONTROL IDENTIFICATION](#P-5)",
+                  "[P-6: IMPACT-LEVEL PRIORITIZATION (Optional)](#P-6)",
+                  "[P-7: CONTINUOUS MONITORING STRATEGY—ORGANIZATION](#P-7)",
+                  "[P-8: MISSION OR BUSINESS FOCUS](#P-8)",
+                  "[P-9: SYSTEM STAKEHOLDERS](#P-9)",
+                  "[P-10: ASSET IDENTIFICATION](#P-10)",
+                  "[P-11: AUTHORIZATION BOUNDARY](#P-11)",
+                  "[P-12: INFORMATION TYPES](#P-12)",
+                  "[P-13: INFORMATION LIFE CYCLE](#P-13)",
+                  "[P-14: RISK ASSESSMENT—SYSTEM](#P-14)",
+                  "[P-15: REQUIREMENTS DEFINITION](#P-15)",
+                  "[P-16: ENTERPRISE ARCHITECTURE](#P-16)",
+                  "[P-17: REQUIREMENTS ALLOCATION](#P-17)",
+                  "[P-18: SYSTEM REGISTRATION](#P-18)"
+                ]
+              }
+            ]
           }
         ]
       },
       "source": {
-        "key": "nist-800-37-rev2",
         "snapshot_date": "2026-12-19T08:54:10.585Z",
         "locator": "sp800-37#prepare"
       }
@@ -36,22 +196,70 @@
           {
             "target_catalog": "fips-199",
             "target_id": "FIPS-199-LOW",
-            "relationship_type": "uses"
+            "relationship_type": "uses",
+            "publication_status": "editorial",
+            "provenance_class": "control_atlas_derived",
+            "confidence": "derived",
+            "rationale": "Control Atlas navigation to related guidance."
           },
           {
             "target_catalog": "fips-199",
             "target_id": "FIPS-199-MODERATE",
-            "relationship_type": "uses"
+            "relationship_type": "uses",
+            "publication_status": "editorial",
+            "provenance_class": "control_atlas_derived",
+            "confidence": "derived",
+            "rationale": "Control Atlas navigation to related guidance."
           },
           {
             "target_catalog": "fips-199",
             "target_id": "FIPS-199-HIGH",
-            "relationship_type": "uses"
+            "relationship_type": "uses",
+            "publication_status": "editorial",
+            "provenance_class": "control_atlas_derived",
+            "confidence": "derived",
+            "rationale": "Control Atlas navigation to related guidance."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "C-1",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=65",
+            "rationale": "SP 800-37 Rev. 2 places task C-1 in the Categorize step."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "C-2",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=66",
+            "rationale": "SP 800-37 Rev. 2 places task C-2 in the Categorize step."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "C-3",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=67",
+            "rationale": "SP 800-37 Rev. 2 places task C-3 in the Categorize step."
+          }
+        ],
+        "document_sections": [
+          {
+            "id": "tasks",
+            "title": "Tasks",
+            "structured_content": [
+              {
+                "type": "ordered_list",
+                "items": [
+                  "[C-1: SYSTEM DESCRIPTION](#C-1)",
+                  "[C-2: SECURITY CATEGORIZATION](#C-2)",
+                  "[C-3: SECURITY CATEGORIZATION REVIEW AND APPROVAL](#C-3)"
+                ]
+              }
+            ]
           }
         ]
       },
       "source": {
-        "key": "nist-800-37-rev2",
         "snapshot_date": "2026-12-19T08:54:10.585Z",
         "locator": "sp800-37#categorize"
       }
@@ -68,27 +276,103 @@
           {
             "target_catalog": "nist-800-53b",
             "target_id": "LOW",
-            "relationship_type": "selects"
+            "relationship_type": "selects",
+            "publication_status": "editorial",
+            "provenance_class": "control_atlas_derived",
+            "confidence": "derived",
+            "rationale": "Control Atlas navigation to related guidance."
           },
           {
             "target_catalog": "nist-800-53b",
             "target_id": "MODERATE",
-            "relationship_type": "selects"
+            "relationship_type": "selects",
+            "publication_status": "editorial",
+            "provenance_class": "control_atlas_derived",
+            "confidence": "derived",
+            "rationale": "Control Atlas navigation to related guidance."
           },
           {
             "target_catalog": "nist-800-53b",
             "target_id": "HIGH",
-            "relationship_type": "selects"
+            "relationship_type": "selects",
+            "publication_status": "editorial",
+            "provenance_class": "control_atlas_derived",
+            "confidence": "derived",
+            "rationale": "Control Atlas navigation to related guidance."
           },
           {
             "target_catalog": "nist-800-53b",
             "target_id": "PRIVACY",
-            "relationship_type": "selects"
+            "relationship_type": "selects",
+            "publication_status": "editorial",
+            "provenance_class": "control_atlas_derived",
+            "confidence": "derived",
+            "rationale": "Control Atlas navigation to related guidance."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "S-1",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=69",
+            "rationale": "SP 800-37 Rev. 2 places task S-1 in the Select step."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "S-2",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=70",
+            "rationale": "SP 800-37 Rev. 2 places task S-2 in the Select step."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "S-3",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=72",
+            "rationale": "SP 800-37 Rev. 2 places task S-3 in the Select step."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "S-4",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=73",
+            "rationale": "SP 800-37 Rev. 2 places task S-4 in the Select step."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "S-5",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=74",
+            "rationale": "SP 800-37 Rev. 2 places task S-5 in the Select step."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "S-6",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=75",
+            "rationale": "SP 800-37 Rev. 2 places task S-6 in the Select step."
+          }
+        ],
+        "document_sections": [
+          {
+            "id": "tasks",
+            "title": "Tasks",
+            "structured_content": [
+              {
+                "type": "ordered_list",
+                "items": [
+                  "[S-1: CONTROL SELECTION](#S-1)",
+                  "[S-2: CONTROL TAILORING](#S-2)",
+                  "[S-3: CONTROL ALLOCATION](#S-3)",
+                  "[S-4: DOCUMENTATION OF PLANNED CONTROL IMPLEMENTATIONS](#S-4)",
+                  "[S-5: CONTINUOUS MONITORING STRATEGY—SYSTEM](#S-5)",
+                  "[S-6: PLAN REVIEW AND APPROVAL](#S-6)"
+                ]
+              }
+            ]
           }
         ]
       },
       "source": {
-        "key": "nist-800-37-rev2",
         "snapshot_date": "2026-12-19T08:54:10.585Z",
         "locator": "sp800-37#select"
       }
@@ -105,12 +389,44 @@
           {
             "target_catalog": "nist-800-53",
             "target_id": "FAMILY-AC",
-            "relationship_type": "uses"
+            "relationship_type": "uses",
+            "publication_status": "editorial",
+            "provenance_class": "control_atlas_derived",
+            "confidence": "derived",
+            "rationale": "Control Atlas navigation to related guidance."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "I-1",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=77",
+            "rationale": "SP 800-37 Rev. 2 places task I-1 in the Implement step."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "I-2",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=79",
+            "rationale": "SP 800-37 Rev. 2 places task I-2 in the Implement step."
+          }
+        ],
+        "document_sections": [
+          {
+            "id": "tasks",
+            "title": "Tasks",
+            "structured_content": [
+              {
+                "type": "ordered_list",
+                "items": [
+                  "[I-1: CONTROL IMPLEMENTATION](#I-1)",
+                  "[I-2: UPDATE CONTROL IMPLEMENTATION INFORMATION](#I-2)"
+                ]
+              }
+            ]
           }
         ]
       },
       "source": {
-        "key": "nist-800-37-rev2",
         "snapshot_date": "2026-12-19T08:54:10.585Z",
         "locator": "sp800-37#implement"
       }
@@ -127,12 +443,76 @@
           {
             "target_catalog": "nist-800-53",
             "target_id": "FAMILY-AC",
-            "relationship_type": "uses"
+            "relationship_type": "uses",
+            "publication_status": "editorial",
+            "provenance_class": "control_atlas_derived",
+            "confidence": "derived",
+            "rationale": "Control Atlas navigation to related guidance."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "A-1",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=81",
+            "rationale": "SP 800-37 Rev. 2 places task A-1 in the Assess step."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "A-2",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=82",
+            "rationale": "SP 800-37 Rev. 2 places task A-2 in the Assess step."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "A-3",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=83",
+            "rationale": "SP 800-37 Rev. 2 places task A-3 in the Assess step."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "A-4",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=84",
+            "rationale": "SP 800-37 Rev. 2 places task A-4 in the Assess step."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "A-5",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=85",
+            "rationale": "SP 800-37 Rev. 2 places task A-5 in the Assess step."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "A-6",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=86",
+            "rationale": "SP 800-37 Rev. 2 places task A-6 in the Assess step."
+          }
+        ],
+        "document_sections": [
+          {
+            "id": "tasks",
+            "title": "Tasks",
+            "structured_content": [
+              {
+                "type": "ordered_list",
+                "items": [
+                  "[A-1: ASSESSOR SELECTION](#A-1)",
+                  "[A-2: ASSESSMENT PLAN](#A-2)",
+                  "[A-3: CONTROL ASSESSMENTS](#A-3)",
+                  "[A-4: ASSESSMENT REPORTS](#A-4)",
+                  "[A-5: REMEDIATION ACTIONS](#A-5)",
+                  "[A-6: PLAN OF ACTION AND MILESTONES](#A-6)"
+                ]
+              }
+            ]
           }
         ]
       },
       "source": {
-        "key": "nist-800-37-rev2",
         "snapshot_date": "2026-12-19T08:54:10.585Z",
         "locator": "sp800-37#assess"
       }
@@ -149,22 +529,86 @@
           {
             "target_catalog": "nist-800-53b",
             "target_id": "LOW",
-            "relationship_type": "applies_to"
+            "relationship_type": "applies_to",
+            "publication_status": "editorial",
+            "provenance_class": "control_atlas_derived",
+            "confidence": "derived",
+            "rationale": "Control Atlas navigation to related guidance."
           },
           {
             "target_catalog": "nist-800-53b",
             "target_id": "MODERATE",
-            "relationship_type": "applies_to"
+            "relationship_type": "applies_to",
+            "publication_status": "editorial",
+            "provenance_class": "control_atlas_derived",
+            "confidence": "derived",
+            "rationale": "Control Atlas navigation to related guidance."
           },
           {
             "target_catalog": "nist-800-53b",
             "target_id": "HIGH",
-            "relationship_type": "applies_to"
+            "relationship_type": "applies_to",
+            "publication_status": "editorial",
+            "provenance_class": "control_atlas_derived",
+            "confidence": "derived",
+            "rationale": "Control Atlas navigation to related guidance."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "R-1",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=88",
+            "rationale": "SP 800-37 Rev. 2 places task R-1 in the Authorize step."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "R-2",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=90",
+            "rationale": "SP 800-37 Rev. 2 places task R-2 in the Authorize step."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "R-3",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=91",
+            "rationale": "SP 800-37 Rev. 2 places task R-3 in the Authorize step."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "R-4",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=92",
+            "rationale": "SP 800-37 Rev. 2 places task R-4 in the Authorize step."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "R-5",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=94",
+            "rationale": "SP 800-37 Rev. 2 places task R-5 in the Authorize step."
+          }
+        ],
+        "document_sections": [
+          {
+            "id": "tasks",
+            "title": "Tasks",
+            "structured_content": [
+              {
+                "type": "ordered_list",
+                "items": [
+                  "[R-1: AUTHORIZATION PACKAGE](#R-1)",
+                  "[R-2: RISK ANALYSIS AND DETERMINATION](#R-2)",
+                  "[R-3: RISK RESPONSE](#R-3)",
+                  "[R-4: AUTHORIZATION DECISION](#R-4)",
+                  "[R-5: AUTHORIZATION REPORTING](#R-5)"
+                ]
+              }
+            ]
           }
         ]
       },
       "source": {
-        "key": "nist-800-37-rev2",
         "snapshot_date": "2026-12-19T08:54:10.585Z",
         "locator": "sp800-37#authorize"
       }
@@ -181,15 +625,3558 @@
           {
             "target_catalog": "nist-800-53",
             "target_id": "FAMILY-AC",
-            "relationship_type": "uses"
+            "relationship_type": "uses",
+            "publication_status": "editorial",
+            "provenance_class": "control_atlas_derived",
+            "confidence": "derived",
+            "rationale": "Control Atlas navigation to related guidance."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "M-1",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=95",
+            "rationale": "SP 800-37 Rev. 2 places task M-1 in the Monitor step."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "M-2",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=97",
+            "rationale": "SP 800-37 Rev. 2 places task M-2 in the Monitor step."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "M-3",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=97",
+            "rationale": "SP 800-37 Rev. 2 places task M-3 in the Monitor step."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "M-4",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=98",
+            "rationale": "SP 800-37 Rev. 2 places task M-4 in the Monitor step."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "M-5",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=99",
+            "rationale": "SP 800-37 Rev. 2 places task M-5 in the Monitor step."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "M-6",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=100",
+            "rationale": "SP 800-37 Rev. 2 places task M-6 in the Monitor step."
+          },
+          {
+            "target_catalog": "nist-800-37",
+            "target_id": "M-7",
+            "relationship_type": "describes",
+            "source_locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=101",
+            "rationale": "SP 800-37 Rev. 2 places task M-7 in the Monitor step."
+          }
+        ],
+        "document_sections": [
+          {
+            "id": "tasks",
+            "title": "Tasks",
+            "structured_content": [
+              {
+                "type": "ordered_list",
+                "items": [
+                  "[M-1: SYSTEM AND ENVIRONMENT CHANGES](#M-1)",
+                  "[M-2: ONGOING ASSESSMENTS](#M-2)",
+                  "[M-3: ONGOING RISK RESPONSE](#M-3)",
+                  "[M-4: AUTHORIZATION PACKAGE UPDATES](#M-4)",
+                  "[M-5: SECURITY AND PRIVACY REPORTING](#M-5)",
+                  "[M-6: ONGOING AUTHORIZATION](#M-6)",
+                  "[M-7: SYSTEM DISPOSAL](#M-7)"
+                ]
+              }
+            ]
           }
         ]
       },
       "source": {
-        "key": "nist-800-37-rev2",
         "snapshot_date": "2026-12-19T08:54:10.585Z",
         "locator": "sp800-37#monitor"
       }
+    },
+    {
+      "id": "P-1",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "RISK MANAGEMENT ROLES",
+      "family": "Prepare",
+      "description": "Identify and assign individuals to specific roles associated with security and privacy risk management.",
+      "metadata": {
+        "rmf_step_id": "RMF-PREPARE",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Individuals are identified and assigned key roles for executing the Risk Management Framework."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Organizational security and privacy policies and procedures; organizational charts."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Documented Risk Management Framework role assignments."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Head of Agency; Chief Information Officer; Senior Agency Official for Privacy."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 29](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=48)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          48,
+          48
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=48"
+      }
+    },
+    {
+      "id": "P-2",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "RISK MANAGEMENT STRATEGY",
+      "family": "Prepare",
+      "description": "Establish a risk management strategy for the organization that includes a determination of risk tolerance.",
+      "metadata": {
+        "rmf_step_id": "RMF-PREPARE",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "A risk management strategy for the organization that includes a determination and expression of organizational risk tolerance is established."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Organizational mission statement; organizational policies; organizational risk assumptions, constraints, priorities and trade-offs."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Risk management strategy and statement of risk tolerance inclusive of information security and privacy risk."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Head of Agency."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 29](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=48)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          48,
+          48
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=48"
+      }
+    },
+    {
+      "id": "P-3",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "RISK ASSESSMENT—ORGANIZATION",
+      "family": "Prepare",
+      "description": "Assess organization-wide security and privacy risk and update the risk assessment results on an ongoing basis.",
+      "metadata": {
+        "rmf_step_id": "RMF-PREPARE",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "An organization-wide risk assessment is completed or an existing risk assessment is updated."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Risk management strategy; mission or business objectives; current threat information; system-level security and privacy risk assessment results; supply chain risk assessment results; previous organization-level security and privacy risk assessment results; information sharing agreements or memoranda of understanding; security and privacy information from continuous monitoring."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Organization-level risk assessment results."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Senior Accountable Official for Risk Management or Risk Executive (Function); Senior Agency Information Security Officer; Senior Agency Official for Privacy."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 30](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=49)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          49,
+          49
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=49"
+      }
+    },
+    {
+      "id": "P-4",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "ORGANIZATIONALLY-TAILORED CONTROL BASELINES AND CYBERSECURITY FRAMEWORK PROFILES (Optional)",
+      "family": "Prepare",
+      "description": "Establish, document, and publish organizationally-tailored control baselines and/or Cybersecurity Framework Profiles.",
+      "metadata": {
+        "rmf_step_id": "RMF-PREPARE",
+        "document_sections": [
+          {
+            "id": "optional",
+            "title": "Optional task",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "NIST identifies this task as optional."
+              }
+            ]
+          },
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Organizationally-tailored control baselines and/or Cybersecurity Framework Profiles are established and made available."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Documented security and privacy requirements directing the use of organizationally-tailored control baselines; mission or business objectives; enterprise architecture; security architecture; privacy architecture; organization- and system-level risk assessment results; list of common control providers and common controls available for inheritance; NIST Special Publication 800-53B control baselines."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "List of approved or directed organizationally-tailored control baselines; [NIST CSF] Profiles."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Mission or Business Owner; Senior Accountable Official for Risk Management or Risk Executive (Function)."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 31](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=50)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          50,
+          50
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=50"
+      }
+    },
+    {
+      "id": "P-5",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "COMMON CONTROL IDENTIFICATION",
+      "family": "Prepare",
+      "description": "Identify, document, and publish organization-wide common controls that are available for inheritance by organizational systems.",
+      "metadata": {
+        "rmf_step_id": "RMF-PREPARE",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Common controls that are available for inheritance by organizational systems are identified, documented, and published."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Documented security and privacy requirements; existing common control providers and associated security and privacy plans; information security and privacy program plans; organization- and system-level security and privacy risk assessment results."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "List of common control providers and common controls available for inheritance; security and privacy plans (or equivalent documents) providing a description of the common control implementation (including inputs, expected behavior, and expected outputs)."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Senior Agency Information Security Officer; Senior Agency Official for Privacy."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 32](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=51)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          51,
+          51
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=51"
+      }
+    },
+    {
+      "id": "P-6",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "IMPACT-LEVEL PRIORITIZATION (Optional)",
+      "family": "Prepare",
+      "description": "Prioritize organizational systems with the same impact level.",
+      "metadata": {
+        "rmf_step_id": "RMF-PREPARE",
+        "document_sections": [
+          {
+            "id": "optional",
+            "title": "Optional task",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "NIST identifies this task as optional."
+              }
+            ]
+          },
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "A prioritization of organizational systems with the same impact level is conducted."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Security categorization information for organizational systems; system descriptions; organization- and system-level risk assessment results; mission or business objectives; Cybersecurity Framework Profiles."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Organizational systems prioritized into low-, moderate-, and high-impact sub-categories."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Senior Accountable Official for Risk Management or Risk Executive (Function)."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 33](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=52)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          52,
+          52
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=52"
+      }
+    },
+    {
+      "id": "P-7",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "CONTINUOUS MONITORING STRATEGY—ORGANIZATION",
+      "family": "Prepare",
+      "description": "Develop and implement an organization-wide strategy for continuously monitoring control effectiveness.",
+      "metadata": {
+        "rmf_step_id": "RMF-PREPARE",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "An organization-wide strategy for monitoring control effectiveness is developed and implemented."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Risk management strategy; organization- and system-level risk assessment results; organizational security and privacy policies."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "An implemented organizational continuous monitoring strategy."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Senior Accountable Official for Risk Management or Risk Executive (Function)."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 34](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=53)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          53,
+          53
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=53"
+      }
+    },
+    {
+      "id": "P-8",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "MISSION OR BUSINESS FOCUS",
+      "family": "Prepare",
+      "description": "Identify the missions, business functions, and mission/business processes that the system is intended to support.",
+      "metadata": {
+        "rmf_step_id": "RMF-PREPARE",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Missions, business functions, and mission/business processes that the system is intended to support are identified."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Organizational mission statement; organizational policies; mission/business process information; system stakeholder information; Cybersecurity Framework Profiles; requests for proposal or other acquisition documents; concept of operations."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Missions, business functions, and mission/business processes that the system will support."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Mission or Business Owner."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 36](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=55)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          55,
+          55
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=55"
+      }
+    },
+    {
+      "id": "P-9",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "SYSTEM STAKEHOLDERS",
+      "family": "Prepare",
+      "description": "Identify stakeholders who have an interest in the design, development, implementation, assessment, operation, maintenance, or disposal of the system.",
+      "metadata": {
+        "rmf_step_id": "RMF-PREPARE",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "The stakeholders having an interest in the system are identified."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Organizational mission statement; mission or business objectives; missions, business functions, and mission/business processes that the system will support; other mission/business process information; organizational security and privacy policies and procedures; organizational charts; information about individuals or groups (internal and external) that have an interest in and decision-making responsibility for the system."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "List of system stakeholders."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Mission or Business Owner; System Owner."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 37](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=56)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          56,
+          56
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=56"
+      }
+    },
+    {
+      "id": "P-10",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "ASSET IDENTIFICATION",
+      "family": "Prepare",
+      "description": "Identify assets that require protection.",
+      "metadata": {
+        "rmf_step_id": "RMF-PREPARE",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Stakeholder assets are identified and prioritized."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Missions, business functions, and mission/business processes the information system will support; business impact analyses; internal stakeholders; system stakeholder information; system information; information about other systems that interact with the system."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Set of assets to be protected."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "System Owner."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 38](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=57)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          57,
+          57
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=57"
+      }
+    },
+    {
+      "id": "P-11",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "AUTHORIZATION BOUNDARY",
+      "family": "Prepare",
+      "description": "Determine the authorization boundary of the system.",
+      "metadata": {
+        "rmf_step_id": "RMF-PREPARE",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "The authorization boundary (i.e., system) is determined."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "System design documentation; network diagrams; system stakeholder information; asset information; network and/or enterprise architecture diagrams; organizational structure (charts, information)."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Documented authorization boundary."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Authorizing Official."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 38](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=57)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          57,
+          57
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=57"
+      }
+    },
+    {
+      "id": "P-12",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "INFORMATION TYPES",
+      "family": "Prepare",
+      "description": "Identify the types of information to be processed, stored, and transmitted by the system.",
+      "metadata": {
+        "rmf_step_id": "RMF-PREPARE",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "The types of information processed, stored, and transmitted by the system are identified."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "System design documentation; assets to be protected; mission/business process information; system design documentation."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "A list of information types for the system."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "System Owner; Information Owner or Steward."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 39](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=58)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          58,
+          58
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=58"
+      }
+    },
+    {
+      "id": "P-13",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "INFORMATION LIFE CYCLE",
+      "family": "Prepare",
+      "description": "Identify and understand all stages of the information life cycle for each information type processed, stored, or transmitted by the system.",
+      "metadata": {
+        "rmf_step_id": "RMF-PREPARE",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "All stages of the information life cycle are identified and understood for each information type processed, stored, or transmitted by the system."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Missions, business functions, and mission/business processes the system will support; system stakeholder information; authorization boundary information; information about other systems that interact with the system (e.g., information exchange/connection agreements); system design documentation; system element information; list of system information types."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Documentation of the stages through which information passes in the system, such as a data map or model illustrating how information is structured or is processed by the system throughout its life cycle. Such documentation includes, for example, data flow diagrams, entity relationship diagrams, database schemas, and data dictionaries."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Senior Agency Official for Privacy; System Owner; Information Owner or Steward."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 40](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=59)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          59,
+          59
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=59"
+      }
+    },
+    {
+      "id": "P-14",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "RISK ASSESSMENT—SYSTEM",
+      "family": "Prepare",
+      "description": "Conduct a system-level risk assessment and update the risk assessment results on an ongoing basis.",
+      "metadata": {
+        "rmf_step_id": "RMF-PREPARE",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "A system-level risk assessment is completed or an existing risk assessment is updated."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Assets to be protected; missions, business functions, and mission/business processes the system will support; business impact analyses or criticality analyses; system stakeholder information; information about other systems that interact with the system; provider information; threat information; data map; system design documentation; Cybersecurity Framework Profiles; risk management strategy; organization-level risk assessment results."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Security and privacy risk assessment reports."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "System Owner; System Security Officer; System Privacy Officer."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 41](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=60)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          60,
+          60
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=60"
+      }
+    },
+    {
+      "id": "P-15",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "REQUIREMENTS DEFINITION",
+      "family": "Prepare",
+      "description": "Define the security and privacy requirements for the system and the environment of operation.",
+      "metadata": {
+        "rmf_step_id": "RMF-PREPARE",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Security and privacy requirements are defined and prioritized."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "System design documentation; organization- and system-level risk assessment results; known set of stakeholder assets to be protected; missions, business functions, and mission/business processes the system will support; business impact analyses or criticality analyses; system stakeholder information; data map of the information life cycle for PII; Cybersecurity Framework Profiles; information about other systems that interact with the system; supply chain information; threat information; laws, executive orders, directives, regulations, or policies that apply to the system; risk management strategy."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Documented security and privacy requirements."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Mission or Business Owner; System Owner; Information Owner or Steward; System Privacy Officer."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 42](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=61)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          61,
+          61
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=61"
+      }
+    },
+    {
+      "id": "P-16",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "ENTERPRISE ARCHITECTURE",
+      "family": "Prepare",
+      "description": "Determine the placement of the system within the enterprise architecture.",
+      "metadata": {
+        "rmf_step_id": "RMF-PREPARE",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "The placement of the system within the enterprise architecture is determined."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Security and privacy requirements; organization- and system-level risk assessment results; enterprise architecture information; security architecture information; privacy architecture information; asset information."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Updated enterprise architecture; updated security architecture; updated privacy architecture; plans to use cloud-based systems and shared systems, services, or applications."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Mission or Business Owner; Enterprise Architect; Security Architect; Privacy Architect."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 43](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=62)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          62,
+          63
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=62"
+      }
+    },
+    {
+      "id": "P-17",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "REQUIREMENTS ALLOCATION",
+      "family": "Prepare",
+      "description": "Allocate security and privacy requirements to the system and to the environment of operation.",
+      "metadata": {
+        "rmf_step_id": "RMF-PREPARE",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Security and privacy requirements are allocated to the system and to the environment in which the system operates."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Organization- and system-level risk assessment results; documented security and privacy requirements; organization- and system-level risk assessment results; list of common control providers and common controls available for inheritance; system description; system element information; system component inventory; relevant laws, executive orders, directives, regulations, and policies."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "List of security and privacy requirements allocated to the system, system elements, and the environment of operation."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Security Architect; Privacy Architect; System Security Officer; System Privacy Officer."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 44](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=63)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          63,
+          63
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=63"
+      }
+    },
+    {
+      "id": "P-18",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "SYSTEM REGISTRATION",
+      "family": "Prepare",
+      "description": "Register the system with organizational program or management offices.",
+      "metadata": {
+        "rmf_step_id": "RMF-PREPARE",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "The system is registered for purposes of management, accountability, coordination, and oversight."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Organizational policy on system registration; system information."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Registered system in accordance with organizational policy."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "System Owner."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 45](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=64)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          64,
+          64
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=64"
+      }
+    },
+    {
+      "id": "C-1",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "SYSTEM DESCRIPTION",
+      "family": "Categorize",
+      "description": "Document the characteristics of the system.",
+      "metadata": {
+        "rmf_step_id": "RMF-CATEGORIZE",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "The characteristics of the system are described and documented."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "System design and requirements documentation; authorization boundary information; list of security and privacy requirements allocated to the system, system elements, and the environment of operation; physical or other processes controlled by system elements; system element information; system component inventory; system element supply chain information, including inventory and supplier information; security categorization; data map of the information life cycle for information types processed, stored, and transmitted by the system; information on system use, users, and roles."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Documented system description."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "System Owner."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 46](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=65)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          65,
+          66
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=65"
+      }
+    },
+    {
+      "id": "C-2",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "SECURITY CATEGORIZATION",
+      "family": "Categorize",
+      "description": "Categorize the system and document the security categorization results.",
+      "metadata": {
+        "rmf_step_id": "RMF-CATEGORIZE",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "A security categorization of the system, including the information processed by the system represented by the organization-identified information types, is completed.",
+                  "Security categorization results are documented in the security, privacy, and SCRM plans.",
+                  "Security categorization results are consistent with the enterprise architecture and commitment to protecting organizational missions, business functions, and mission/business processes.",
+                  "Security categorization results reflect the organization’s risk management strategy."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Risk management strategy; organizational risk tolerance; authorization boundary (i.e., system) information; organization- and system-level risk assessment results; information types processed, stored, or transmitted by the system; list of security and privacy requirements allocated to the system, system elements, and environment of operation; organizational authority or purpose for operating the system; business impact analyses or criticality analyses; information about missions, business functions, and mission/business processes supported by the system."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Impact levels determined for each information type and for each security objective (confidentiality, integrity, availability); security categorization based on high-water mark of information type impact levels."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "System Owner; Information Owner or Steward."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 47](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=66)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          66,
+          67
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=66"
+      }
+    },
+    {
+      "id": "C-3",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "SECURITY CATEGORIZATION REVIEW AND APPROVAL",
+      "family": "Categorize",
+      "description": "Review and approve the security categorization results and decision.",
+      "metadata": {
+        "rmf_step_id": "RMF-CATEGORIZE",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "The security categorization results are reviewed and the categorization decision is approved by senior leaders in the organization."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Impact levels determined for each information type and for each security objective (confidentiality, integrity, availability); security categorization based on high-water mark of information type impact levels; list of high value assets for the organization."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Approval of security categorization for the system."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Authorizing Official or Authorizing Official Designated Representative; Senior Agency Official for Privacy."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 48](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=67)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          67,
+          67
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=67"
+      }
+    },
+    {
+      "id": "S-1",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "CONTROL SELECTION",
+      "family": "Select",
+      "description": "Select the controls for the system and the environment of operation.",
+      "metadata": {
+        "rmf_step_id": "RMF-SELECT",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Control baselines necessary to protect the system commensurate with risk are selected."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Security categorization; organization- and system-level risk assessment results; system element information; system component inventory; list of security and privacy requirements allocated to the system, system elements, and environment of operation; list of contractual requirements allocated to external providers of the system or system element; business impact analysis or criticality analysis; risk management strategy; organizational security and privacy policy; federal or organization-approved or mandated baselines or overlays; Cybersecurity Framework Profiles."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Controls selected for the system and the environment of operation."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "System Owner; Common Control Provider."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 50](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=69)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          69,
+          70
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=69"
+      }
+    },
+    {
+      "id": "S-2",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "CONTROL TAILORING",
+      "family": "Select",
+      "description": "Tailor the controls selected for the system and the environment of operation.",
+      "metadata": {
+        "rmf_step_id": "RMF-SELECT",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Controls are tailored producing tailored control baselines."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Initial control baselines; organization- and system-level risk assessment results; system element information; system component inventory; list of security and privacy requirements allocated to the system, system elements, and environment of operation; business impact analysis or criticality analysis; risk management strategy; organizational security and privacy policies; federal or organization-approved or mandated overlays."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "List of tailored controls for the system and environment of operation (i.e., tailored control baselines)."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "System Owner; Common Control Provider."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 51](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=70)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          70,
+          71
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=70"
+      }
+    },
+    {
+      "id": "S-3",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "CONTROL ALLOCATION",
+      "family": "Select",
+      "description": "Allocate security and privacy controls to the system and to the environment of operation.",
+      "metadata": {
+        "rmf_step_id": "RMF-SELECT",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Controls are designated as system-specific, hybrid, or common controls.",
+                  "Controls are allocated to the specific system elements (i.e., machine, physical, or human elements)."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Security categorization; organization- and system-level risk assessment results; organizational policy on system registration; enterprise architecture; security and privacy architectures; security and privacy requirements; list of security and privacy requirements allocated to the system, system elements, and the environment of operation; list of common control providers and common controls available for inheritance; system description; system element information; system component inventory; relevant laws, executive orders, directives, regulations, and policies."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "List of security and privacy controls allocated to the system, system elements, and the environment of operation."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Security Architect; Privacy Architect; System Security Officer; System Privacy Officer."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 53](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=72)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          72,
+          72
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=72"
+      }
+    },
+    {
+      "id": "S-4",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "DOCUMENTATION OF PLANNED CONTROL IMPLEMENTATIONS",
+      "family": "Select",
+      "description": "Document the controls for the system and environment of operation in security and privacy plans.",
+      "metadata": {
+        "rmf_step_id": "RMF-SELECT",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Controls and associated tailoring actions are documented in security and privacy plans or equivalent documents."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Security categorization; organization- and system-level risk assessment results (security, privacy, and/or supply chain); system element information; system component inventory; business impact or criticality analysis; list of security and privacy requirements allocated to the system, system elements, and environment of operation; risk management strategy; list of selected controls for the system and environment of operation; organizational security, privacy, and SCRM policies."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Security and privacy plans for the system."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "System Owner; Common Control Provider."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 54](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=73)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          73,
+          73
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=73"
+      }
+    },
+    {
+      "id": "S-5",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "CONTINUOUS MONITORING STRATEGY—SYSTEM",
+      "family": "Select",
+      "description": "Develop and implement a system-level strategy for monitoring control effectiveness that is consistent with and supplements the organizational continuous monitoring strategy.",
+      "metadata": {
+        "rmf_step_id": "RMF-SELECT",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "A continuous monitoring strategy for the system that reflects the organizational risk management strategy is developed."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Organizational risk management strategy; organizational continuous monitoring strategy; organization- and system-level risk assessment results; security and privacy plans; organizational security and privacy policies."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Continuous monitoring strategy for the system including time-based trigger for ongoing authorization."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "System Owner; Common Control Provider."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 55](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=74)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          74,
+          74
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=74"
+      }
+    },
+    {
+      "id": "S-6",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "PLAN REVIEW AND APPROVAL",
+      "family": "Select",
+      "description": "Review and approve the security and privacy plans for the system and the environment of operation.",
+      "metadata": {
+        "rmf_step_id": "RMF-SELECT",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Security and privacy plans reflecting the selection of controls necessary to protect the system and the environment of operation commensurate with risk are reviewed and approved by the authorizing official."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Security and privacy plans; organization- and system-level risk assessment results."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Security and privacy plans approved by the authorizing official."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Authorizing Official or Authorizing Official Designated Representative."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 56](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=75)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          75,
+          75
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=75"
+      }
+    },
+    {
+      "id": "I-1",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "CONTROL IMPLEMENTATION",
+      "family": "Implement",
+      "description": "Implement the controls in the security and privacy plans.",
+      "metadata": {
+        "rmf_step_id": "RMF-IMPLEMENT",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Controls specified in the security and privacy plans are implemented.",
+                  "Systems security and privacy engineering methodologies are used to implement the controls in the system security and privacy plans."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Approved security and privacy plans; system design documents; organizational security and privacy policies and procedures; business impact or criticality analyses; enterprise architecture information; security architecture information; privacy architecture information; list of security and privacy requirements allocated to the system, system elements; and environment of operation; system element information; system component inventory; organization- and system-level risk assessment results."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Implemented controls."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "System Owner; Common Control Provider."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 58](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=77)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          77,
+          77
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=77"
+      }
+    },
+    {
+      "id": "I-2",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "UPDATE CONTROL IMPLEMENTATION INFORMATION",
+      "family": "Implement",
+      "description": "Document changes to planned control implementations based on the “as-implemented” state of controls.",
+      "metadata": {
+        "rmf_step_id": "RMF-IMPLEMENT",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Changes to the planned implementation of controls are documented.",
+                  "The security and privacy plans are updated based on information obtained during the implementation of the controls."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Security and privacy plans; information from control implementation efforts."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Security and privacy plans updated with implementation detail sufficient for use by assessors; system configuration baseline."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "System Owner; Common Control Provider."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 60](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=79)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          79,
+          79
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=79"
+      }
+    },
+    {
+      "id": "A-1",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "ASSESSOR SELECTION",
+      "family": "Assess",
+      "description": "Select the appropriate assessor or assessment team for the type of control assessment to be conducted.",
+      "metadata": {
+        "rmf_step_id": "RMF-ASSESS",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "An assessor or assessment team is selected to conduct the control assessments.",
+                  "The appropriate level of independence is achieved for the assessor or assessment team selected."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Security, privacy, and SCRM plans; program management control information; common control documentation; organizational security and privacy program plans; SCRM strategy; system design documentation; enterprise, security, and privacy architecture information; security, privacy, and SCRM policies and procedures applicable to the system."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Selection of assessor or assessment team responsible for conducting the control assessment."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Authorizing Official or Authorizing Official Designated Representative."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 62](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=81)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          81,
+          81
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=81"
+      }
+    },
+    {
+      "id": "A-2",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "ASSESSMENT PLAN",
+      "family": "Assess",
+      "description": "Develop, review, and approve plans to assess implemented controls.",
+      "metadata": {
+        "rmf_step_id": "RMF-ASSESS",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Documentation needed to conduct the assessments is provided to the assessor or assessment team.",
+                  "Security and privacy assessment plans are developed and documented.",
+                  "Security and privacy assessment plans are reviewed and approved to establish the expectations for the control assessments and the level of effort required."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Security, privacy, and SCRM plans; program management control information; common control documentation; organizational security and privacy program plans; SCRM strategy; system design documentation; supply chain information; enterprise, security, and privacy architecture information; security, privacy, and SCRM policies and procedures applicable to the system."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Security and privacy assessment plans approved by the authorizing official."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Authorizing Official or Authorizing Official Designated Representative; Control Assessor."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 63](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=82)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          82,
+          82
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=82"
+      }
+    },
+    {
+      "id": "A-3",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "CONTROL ASSESSMENTS",
+      "family": "Assess",
+      "description": "Assess the controls in accordance with the assessment procedures described in assessment plans.",
+      "metadata": {
+        "rmf_step_id": "RMF-ASSESS",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Control assessments are conducted in accordance with the security and privacy assessment plans.",
+                  "Opportunities to reuse assessment results from previous assessments to make the risk management process timely and cost-effective are considered.",
+                  "Use of automation to conduct control assessments is maximized to increase speed, effectiveness, and efficiency of assessments."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Security and privacy assessment plans; security and privacy plans; external assessment or audit results (if applicable)."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Completed control assessments and associated assessment evidence."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Control Assessor."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 64](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=83)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          83,
+          83
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=83"
+      }
+    },
+    {
+      "id": "A-4",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "ASSESSMENT REPORTS",
+      "family": "Assess",
+      "description": "Prepare the assessment reports documenting the findings and recommendations from the control assessments.",
+      "metadata": {
+        "rmf_step_id": "RMF-ASSESS",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Security and privacy assessment reports that provide findings and recommendations are completed."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Completed control assessments and associated assessment evidence."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Completed security and privacy assessment reports detailing the assessor findings and recommendations."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Control Assessor."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 65](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=84)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          84,
+          84
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=84"
+      }
+    },
+    {
+      "id": "A-5",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "REMEDIATION ACTIONS",
+      "family": "Assess",
+      "description": "Conduct initial remediation actions on the controls and reassess remediated controls.",
+      "metadata": {
+        "rmf_step_id": "RMF-ASSESS",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Remediation actions to address deficiencies in the controls implemented in the system and environment of operation are taken.",
+                  "Security and privacy plans are updated to reflect control implementation changes made based on the assessments and subsequent remediation actions."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Completed security and privacy assessment reports with findings and recommendations; security and privacy plans; security and privacy assessment plans; organization- and system-level risk assessment results."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Completed initial remediation actions based on the security and privacy assessment reports; changes to implementations reassessed by the assessment team; updated security and privacy assessment reports; updated security and privacy plans including changes to the control implementations."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "System Owner; Common Control Provider; Control Assessor."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 66](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=85)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          85,
+          85
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=85"
+      }
+    },
+    {
+      "id": "A-6",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "PLAN OF ACTION AND MILESTONES",
+      "family": "Assess",
+      "description": "Prepare the plan of action and milestones based on the findings and recommendations of the assessment reports.",
+      "metadata": {
+        "rmf_step_id": "RMF-ASSESS",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "A plan of action and milestones detailing remediation plans for unacceptable risks identified in security and privacy assessment reports is developed."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Updated security and privacy assessment reports; updated security and privacy plans; organization- and system-level risk assessment results; organizational risk management strategy and risk tolerance."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "A plan of action and milestones detailing the findings from the security and privacy assessment reports that are to be remediated."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "System Owner; Common Control Provider."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 67](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=86)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          86,
+          87
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=86"
+      }
+    },
+    {
+      "id": "R-1",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "AUTHORIZATION PACKAGE",
+      "family": "Authorize",
+      "description": "Assemble the authorization package and submit the package to the authorizing official for an authorization decision.",
+      "metadata": {
+        "rmf_step_id": "RMF-AUTHORIZE",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "An authorization package is developed for submission to the authorizing official."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Security and privacy plans; security and privacy assessment reports; plan of action and milestones; supporting assessment evidence or other documentation, as required."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Authorization package (with an executive summary), which may be generated from a security or privacy management tool94 for submission to the authorizing official."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "System Owner; Common Control Provider; Senior Agency Official for Privacy."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 69](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=88)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          88,
+          88
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=88"
+      }
+    },
+    {
+      "id": "R-2",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "RISK ANALYSIS AND DETERMINATION",
+      "family": "Authorize",
+      "description": "Analyze and determine the risk from the operation or use of the system or the provision of common controls.",
+      "metadata": {
+        "rmf_step_id": "RMF-AUTHORIZE",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "A risk determination by the authorizing official that reflects the risk management strategy including risk tolerance, is rendered."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Authorization package; supporting assessment evidence or other documentation as required; information provided by the senior accountable official for risk management or risk executive (function); organizational risk management strategy and risk tolerance; organization- and system-level risk assessment results."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Risk determination."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Authorizing Official or Authorizing Official Designated Representative."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 71](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=90)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          90,
+          90
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=90"
+      }
+    },
+    {
+      "id": "R-3",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "RISK RESPONSE",
+      "family": "Authorize",
+      "description": "Identify and implement a preferred course of action in response to the risk determined.",
+      "metadata": {
+        "rmf_step_id": "RMF-AUTHORIZE",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Risk responses for determined risks are provided."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Authorization package; risk determination; organization- and system-level risk assessment results."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Risk responses for determined risks."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Authorizing Official or Authorizing Official Designated Representative."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 72](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=91)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          91,
+          91
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=91"
+      }
+    },
+    {
+      "id": "R-4",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "AUTHORIZATION DECISION",
+      "family": "Authorize",
+      "description": "Determine if the risk from the operation or use of the information system or the provision or use of common controls is acceptable.",
+      "metadata": {
+        "rmf_step_id": "RMF-AUTHORIZE",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "The authorization for the system or the common controls is approved or denied."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Risk responses for determined risks."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Authorization to operate, authorization to use, common control authorization; denial of authorization to operate, denial of authorization to use, denial of common control authorization."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Authorizing Official."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 73](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=92)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          92,
+          92
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=92"
+      }
+    },
+    {
+      "id": "R-5",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "AUTHORIZATION REPORTING",
+      "family": "Authorize",
+      "description": "Report the authorization decision and any deficiencies in controls that represent significant security or privacy risk.",
+      "metadata": {
+        "rmf_step_id": "RMF-AUTHORIZE",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Authorization decisions, significant vulnerabilities, and risks are reported to organizational officials."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Authorization decision."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "A report indicating the authorization decision for a system or set of common controls; annotation of authorization status in the organizational system registry."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Authorizing Official or Authorizing Official Designated Representative."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 75](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=94)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          94,
+          94
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=94"
+      }
+    },
+    {
+      "id": "M-1",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "SYSTEM AND ENVIRONMENT CHANGES",
+      "family": "Monitor",
+      "description": "Monitor the information system and its environment of operation for changes that impact the security and privacy posture of the system.",
+      "metadata": {
+        "rmf_step_id": "RMF-MONITOR",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "The information system and environment of operation are monitored in accordance with the continuous monitoring strategy."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Organizational continuous monitoring strategy; organizational configuration management policy and procedures; organizational policy and procedures for handling unauthorized system changes; security and privacy plans; configuration change requests/approvals; system design documentation; security and privacy assessment reports; plans of action and milestones; information from automated and manual monitoring tools."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Updated security and privacy plans; updated plans of action and milestones; updated security and privacy assessment reports."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "System Owner or Common Control Provider; Senior Agency Information Security Officer; Senior Agency Official for Privacy."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 76](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=95)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          95,
+          96
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=95"
+      }
+    },
+    {
+      "id": "M-2",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "ONGOING ASSESSMENTS",
+      "family": "Monitor",
+      "description": "Assess the controls implemented within and inherited by the system in accordance with the continuous monitoring strategy.",
+      "metadata": {
+        "rmf_step_id": "RMF-MONITOR",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Ongoing assessments of control effectiveness are conducted in accordance with the continuous monitoring strategy."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Organizational continuous monitoring strategy and system level continuous monitoring strategy (if applicable); security and privacy plans; security and privacy assessment plans; security and privacy assessment reports; plans of action and milestones; information from automated and manual monitoring tools; organization- and system-level risk assessment results; external assessment or audit results (if applicable)."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Updated security and privacy assessment reports."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Control Assessor."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 78](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=97)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          97,
+          97
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=97"
+      }
+    },
+    {
+      "id": "M-3",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "ONGOING RISK RESPONSE",
+      "family": "Monitor",
+      "description": "Respond to risk based on the results of ongoing monitoring activities, risk assessments, and outstanding items in plans of action and milestones.",
+      "metadata": {
+        "rmf_step_id": "RMF-MONITOR",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "The output of continuous monitoring activities is analyzed and responded to appropriately."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Security and privacy assessment reports; organization- and system-level risk assessment results; security and privacy plans; plans of action and milestones."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Mitigation actions or risk acceptance decisions; updated security and privacy assessment reports."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Authorizing Official; System Owner; Common Control Provider."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 78](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=97)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          97,
+          98
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=97"
+      }
+    },
+    {
+      "id": "M-4",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "AUTHORIZATION PACKAGE UPDATES",
+      "family": "Monitor",
+      "description": "Update plans, assessment reports, and plans of action and milestones based on the results of the continuous monitoring process.",
+      "metadata": {
+        "rmf_step_id": "RMF-MONITOR",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Risk management documents are updated based on continuous monitoring activities."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Security and privacy assessment reports; organization- and system-level risk assessment results; security and privacy plans; plans of action and milestones."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Updated security and privacy assessment reports;108 updated plans of action and milestones; updated risk assessment results; updated security and privacy plans."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "System Owner; Common Control Provider."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 79](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=98)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          98,
+          98
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=98"
+      }
+    },
+    {
+      "id": "M-5",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "SECURITY AND PRIVACY REPORTING",
+      "family": "Monitor",
+      "description": "Report the security and privacy posture of the system to the authorizing official and other organizational officials on an ongoing basis in accordance with the organizational continuous monitoring strategy.",
+      "metadata": {
+        "rmf_step_id": "RMF-MONITOR",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "A process is in place to report the security and privacy posture to the authorizing official and other senior leaders and executives."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Security and privacy assessment reports; plans of action and milestones; organization- and system-level risk assessment results; organization- and system-level continuous monitoring strategy; security and privacy plans; Cybersecurity Framework Profile."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Security and privacy posture reports."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "System Owner; Common Control Provider; Senior Agency Information Security Officer; Senior Agency Official for Privacy."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 80](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=99)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          99,
+          99
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=99"
+      }
+    },
+    {
+      "id": "M-6",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "ONGOING AUTHORIZATION",
+      "family": "Monitor",
+      "description": "Review the security and privacy posture of the system on an ongoing basis to determine whether the risk remains acceptable.",
+      "metadata": {
+        "rmf_step_id": "RMF-MONITOR",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "Authorizing officials conduct ongoing authorizations using the results of continuous monitoring activities and communicate changes in risk determination and acceptance decisions."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Risk tolerance; security and privacy posture reports; plans of action and milestones; organization- and system-level risk assessment results; security and privacy plans."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "A determination of risk; ongoing authorization to operate, ongoing authorization to use, ongoing common control authorization; denial of ongoing authorization to operate, denial of ongoing authorization to use, denial of ongoing common control authorization."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Authorizing Official."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 81](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=100)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          100,
+          101
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=100"
+      }
+    },
+    {
+      "id": "M-7",
+      "type": "rmf_task",
+      "framework": "800-37",
+      "title": "SYSTEM DISPOSAL",
+      "family": "Monitor",
+      "description": "Implement a system disposal strategy and execute required actions when a system is removed from operation.",
+      "metadata": {
+        "rmf_step_id": "RMF-MONITOR",
+        "document_sections": [
+          {
+            "id": "outcomes",
+            "title": "Outcomes",
+            "structured_content": [
+              {
+                "type": "unordered_list",
+                "items": [
+                  "A system disposal strategy is developed and implemented, as needed."
+                ]
+              }
+            ]
+          },
+          {
+            "id": "inputs",
+            "title": "Expected inputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Security and privacy plans; organization- and system-level risk assessment results; system component inventory."
+              }
+            ]
+          },
+          {
+            "id": "outputs",
+            "title": "Expected outputs",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "Disposal strategy; updated system component inventory; updated security and privacy plans."
+              }
+            ]
+          },
+          {
+            "id": "primary",
+            "title": "Primary responsibility",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "System Owner."
+              }
+            ]
+          },
+          {
+            "id": "source",
+            "title": "Publication",
+            "structured_content": [
+              {
+                "type": "paragraph",
+                "text": "[SP 800-37 Rev. 2, printed page 82](https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=101)"
+              }
+            ]
+          }
+        ],
+        "source_pages": [
+          101,
+          101
+        ]
+      },
+      "source": {
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=101"
+      }
     }
-  ]
+  ],
+  "publisher_evidence": {
+    "title": "NIST SP 800-37 Rev. 2",
+    "version": "2018-12",
+    "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf",
+    "sha256": "sha256:4f75e1136bb905a654f1bcd9eefefb4108f47597276ee5eec0688f6d96f6a01d",
+    "byte_length": 2270327,
+    "scope": "Chapter 3 tasks, expected inputs, expected outputs, primary responsibility and outcomes"
+  }
 }

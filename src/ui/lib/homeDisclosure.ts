@@ -58,10 +58,10 @@ export function nextNavigationKey(): number {
   return lastNavigationKey;
 }
 
-let activatedNavigationOrigin: HTMLAnchorElement | null = null;
+let activatedNavigationOrigin: HTMLElement | null = null;
 
 /** Mouse activation does not necessarily focus links in WebKit. */
-export function rememberActivatedNavigationOrigin(origin: HTMLAnchorElement): void {
+export function rememberActivatedNavigationOrigin(origin: HTMLElement): void {
   activatedNavigationOrigin = origin;
   queueMicrotask(() => { if (activatedNavigationOrigin === origin) activatedNavigationOrigin = null; });
 }
@@ -73,6 +73,11 @@ export function saveScrollPosition(): void {
   persistEntryScrollPosition();
   const active = activatedNavigationOrigin?.isConnected ? activatedNavigationOrigin : document.activeElement;
   activatedNavigationOrigin = null;
+  rememberEntryFocus(key, active);
+}
+
+function rememberEntryFocus(key: number, active: Element | null): void {
+  if (!active) { routeReturnFocusTargets.delete(key); return; }
   if (active instanceof HTMLElement && active.matches("[data-route-return-focus][id]")) {
     routeReturnFocusTargets.set(key, { id: active.id });
   } else if (active instanceof HTMLAnchorElement && active.hasAttribute("href")) {
@@ -93,7 +98,25 @@ export const routeRestoration: { key: number | null; interrupted: boolean; remov
 };
 
 /** User input after Back wins over a late catalog or record response. */
-export function beginRouteRestoration(): void {
+export function beginRouteRestoration(event?: Event): void {
+  if (event?.type === "popstate" && typeof (event as PopStateEvent).state?.caNavKey !== "number") {
+    // A newly entered hash has no saved Atlas entry. It must not reuse key 0
+    // or an interrupted Back position from the page it just left.
+    if (activeEntryKey !== null && routeRestoration.key === null) {
+      routeScrollPositions.set(activeEntryKey, window.scrollY);
+      rememberEntryFocus(activeEntryKey, typeof document === "undefined" ? null : document.activeElement);
+    }
+    routeRestoration.removeListeners();
+    routeRestoration.key = null;
+    routeRestoration.interrupted = false;
+    const state = window.history.state;
+    try {
+      window.history.replaceState({ ...(state && typeof state === "object" ? state : {}), caNavKey: nextNavigationKey() }, "");
+    } catch {
+      // A denied history write must not turn a new hash into a saved Back entry.
+    }
+    return;
+  }
   const nextKey = getNavigationKey();
   // popstate has already selected its destination history entry, while the
   // viewport still belongs to the outgoing page. A scroll event can be queued
@@ -121,6 +144,10 @@ export function beginRouteRestoration(): void {
 /** The app restores route entries. Native auto restoration must not race it.
  * Keep full-document reload/return positions in this entry's own history state. */
 export function connectRouteRestoration(): void {
+  if (typeof window.history.state?.caNavKey !== "number") {
+    try { window.history.replaceState({ ...(window.history.state || {}), caNavKey: getNavigationKey() }, ""); }
+    catch { /* Keep the existing native fallback when history writes are denied. */ }
+  }
   activeEntryKey = getNavigationKey();
   try {
     window.history.scrollRestoration = "manual";

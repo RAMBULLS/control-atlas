@@ -45,18 +45,763 @@
       "framework": "cmmc",
       "title": "CMMC Level 3",
       "family": "CMMC 2.0 Levels",
-      "description": "Protecting Controlled Unclassified Information using selected NIST SP 800-172 requirements and DoD-defined parameters.",
+      "description": "Level 3 adds the 24 requirements selected in 32 CFR 170.14(c)(4), Table 1, from NIST SP 800-172, February 2021, with DoD-assigned parameters. The 110 Level 2 requirements still apply. This selection does not refer to SP 800-172 Revision 3.",
       "metadata": {
         "dependencies": [
           "NIST SP 800-171 Rev. 2",
-          "NIST SP 800-172"
+          "NIST SP 800-172, February 2021, Table 1 selections only"
         ],
-        "requires_800_172": true
+        "requires_800_171_rev": "rev2"
       },
       "source": {
         "key": "dod-cmmc-rule",
         "snapshot_date": "2026-12-19T08:54:10.585Z",
         "locator": "32-CFR-170.14(c)(4)"
+      }
+    },
+    {
+      "id": "FAR-52.204-21-b-1-i",
+      "type": "requirement",
+      "framework": "cmmc",
+      "title": "FAR-52.204-21-b-1-i",
+      "family": "CMMC Level 1",
+      "description": "Limit information system access to authorized users, processes acting on behalf of authorized users, or devices (including other information systems).",
+      "metadata": {
+        "program_level": "LEVEL-1",
+        "publisher_context": "FAR 52.204-21(b)(1)."
+      },
+      "source": {
+        "key": "dod-cmmc-rule",
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "FAR 52.204-21(b)(1)(i)"
+      }
+    },
+    {
+      "id": "FAR-52.204-21-b-1-ii",
+      "type": "requirement",
+      "framework": "cmmc",
+      "title": "FAR-52.204-21-b-1-ii",
+      "family": "CMMC Level 1",
+      "description": "Limit information system access to the types of transactions and functions that authorized users are permitted to execute.",
+      "metadata": {
+        "program_level": "LEVEL-1",
+        "publisher_context": "FAR 52.204-21(b)(1)."
+      },
+      "source": {
+        "key": "dod-cmmc-rule",
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "FAR 52.204-21(b)(1)(ii)"
+      }
+    },
+    {
+      "id": "FAR-52.204-21-b-1-iii",
+      "type": "requirement",
+      "framework": "cmmc",
+      "title": "FAR-52.204-21-b-1-iii",
+      "family": "CMMC Level 1",
+      "description": "Verify and control/limit connections to and use of external information systems.",
+      "metadata": {
+        "program_level": "LEVEL-1",
+        "publisher_context": "FAR 52.204-21(b)(1)."
+      },
+      "source": {
+        "key": "dod-cmmc-rule",
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "FAR 52.204-21(b)(1)(iii)"
+      }
+    },
+    {
+      "id": "FAR-52.204-21-b-1-iv",
+      "type": "requirement",
+      "framework": "cmmc",
+      "title": "FAR-52.204-21-b-1-iv",
+      "family": "CMMC Level 1",
+      "description": "Control information posted or processed on publicly accessible information systems.",
+      "metadata": {
+        "program_level": "LEVEL-1",
+        "publisher_context": "FAR 52.204-21(b)(1)."
+      },
+      "source": {
+        "key": "dod-cmmc-rule",
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "FAR 52.204-21(b)(1)(iv)"
+      }
+    },
+    {
+      "id": "FAR-52.204-21-b-1-v",
+      "type": "requirement",
+      "framework": "cmmc",
+      "title": "FAR-52.204-21-b-1-v",
+      "family": "CMMC Level 1",
+      "description": "Identify information system users, processes acting on behalf of users, or devices.",
+      "metadata": {
+        "program_level": "LEVEL-1",
+        "publisher_context": "FAR 52.204-21(b)(1)."
+      },
+      "source": {
+        "key": "dod-cmmc-rule",
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "FAR 52.204-21(b)(1)(v)"
+      }
+    },
+    {
+      "id": "FAR-52.204-21-b-1-vi",
+      "type": "requirement",
+      "framework": "cmmc",
+      "title": "FAR-52.204-21-b-1-vi",
+      "family": "CMMC Level 1",
+      "description": "Authenticate (or verify) the identities of those users, processes, or devices, as a prerequisite to allowing access to organizational information systems.",
+      "metadata": {
+        "program_level": "LEVEL-1",
+        "publisher_context": "FAR 52.204-21(b)(1)."
+      },
+      "source": {
+        "key": "dod-cmmc-rule",
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "FAR 52.204-21(b)(1)(vi)"
+      }
+    },
+    {
+      "id": "FAR-52.204-21-b-1-vii",
+      "type": "requirement",
+      "framework": "cmmc",
+      "title": "FAR-52.204-21-b-1-vii",
+      "family": "CMMC Level 1",
+      "description": "Sanitize or destroy information system media containing Federal Contract Information before disposal or release for reuse.",
+      "metadata": {
+        "program_level": "LEVEL-1",
+        "publisher_context": "FAR 52.204-21(b)(1)."
+      },
+      "source": {
+        "key": "dod-cmmc-rule",
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "FAR 52.204-21(b)(1)(vii)"
+      }
+    },
+    {
+      "id": "FAR-52.204-21-b-1-viii",
+      "type": "requirement",
+      "framework": "cmmc",
+      "title": "FAR-52.204-21-b-1-viii",
+      "family": "CMMC Level 1",
+      "description": "Limit physical access to organizational information systems, equipment, and the respective operating environments to authorized individuals.",
+      "metadata": {
+        "program_level": "LEVEL-1",
+        "publisher_context": "FAR 52.204-21(b)(1)."
+      },
+      "source": {
+        "key": "dod-cmmc-rule",
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "FAR 52.204-21(b)(1)(viii)"
+      }
+    },
+    {
+      "id": "FAR-52.204-21-b-1-ix",
+      "type": "requirement",
+      "framework": "cmmc",
+      "title": "FAR-52.204-21-b-1-ix",
+      "family": "CMMC Level 1",
+      "description": "Escort visitors and monitor visitor activity; maintain audit logs of physical access; and control and manage physical access devices.",
+      "metadata": {
+        "program_level": "LEVEL-1",
+        "publisher_context": "FAR 52.204-21(b)(1)."
+      },
+      "source": {
+        "key": "dod-cmmc-rule",
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "FAR 52.204-21(b)(1)(ix)"
+      }
+    },
+    {
+      "id": "FAR-52.204-21-b-1-x",
+      "type": "requirement",
+      "framework": "cmmc",
+      "title": "FAR-52.204-21-b-1-x",
+      "family": "CMMC Level 1",
+      "description": "Monitor, control, and protect organizational communications (i.e., information transmitted or received by organizational information systems) at the external boundaries and key internal boundaries of the information systems.",
+      "metadata": {
+        "program_level": "LEVEL-1",
+        "publisher_context": "FAR 52.204-21(b)(1)."
+      },
+      "source": {
+        "key": "dod-cmmc-rule",
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "FAR 52.204-21(b)(1)(x)"
+      }
+    },
+    {
+      "id": "FAR-52.204-21-b-1-xi",
+      "type": "requirement",
+      "framework": "cmmc",
+      "title": "FAR-52.204-21-b-1-xi",
+      "family": "CMMC Level 1",
+      "description": "Implement subnetworks for publicly accessible system components that are physically or logically separated from internal networks.",
+      "metadata": {
+        "program_level": "LEVEL-1",
+        "publisher_context": "FAR 52.204-21(b)(1)."
+      },
+      "source": {
+        "key": "dod-cmmc-rule",
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "FAR 52.204-21(b)(1)(xi)"
+      }
+    },
+    {
+      "id": "FAR-52.204-21-b-1-xii",
+      "type": "requirement",
+      "framework": "cmmc",
+      "title": "FAR-52.204-21-b-1-xii",
+      "family": "CMMC Level 1",
+      "description": "Identify, report, and correct information and information system flaws in a timely manner.",
+      "metadata": {
+        "program_level": "LEVEL-1",
+        "publisher_context": "FAR 52.204-21(b)(1)."
+      },
+      "source": {
+        "key": "dod-cmmc-rule",
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "FAR 52.204-21(b)(1)(xii)"
+      }
+    },
+    {
+      "id": "FAR-52.204-21-b-1-xiii",
+      "type": "requirement",
+      "framework": "cmmc",
+      "title": "FAR-52.204-21-b-1-xiii",
+      "family": "CMMC Level 1",
+      "description": "Provide protection from malicious code at appropriate locations within organizational information systems.",
+      "metadata": {
+        "program_level": "LEVEL-1",
+        "publisher_context": "FAR 52.204-21(b)(1)."
+      },
+      "source": {
+        "key": "dod-cmmc-rule",
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "FAR 52.204-21(b)(1)(xiii)"
+      }
+    },
+    {
+      "id": "FAR-52.204-21-b-1-xiv",
+      "type": "requirement",
+      "framework": "cmmc",
+      "title": "FAR-52.204-21-b-1-xiv",
+      "family": "CMMC Level 1",
+      "description": "Update malicious code protection mechanisms when new releases are available.",
+      "metadata": {
+        "program_level": "LEVEL-1",
+        "publisher_context": "FAR 52.204-21(b)(1)."
+      },
+      "source": {
+        "key": "dod-cmmc-rule",
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "FAR 52.204-21(b)(1)(xiv)"
+      }
+    },
+    {
+      "id": "FAR-52.204-21-b-1-xv",
+      "type": "requirement",
+      "framework": "cmmc",
+      "title": "FAR-52.204-21-b-1-xv",
+      "family": "CMMC Level 1",
+      "description": "Perform periodic scans of the information system and real-time scans of files from external sources as files are downloaded, opened, or executed.",
+      "metadata": {
+        "program_level": "LEVEL-1",
+        "publisher_context": "FAR 52.204-21(b)(1)."
+      },
+      "source": {
+        "key": "dod-cmmc-rule",
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "FAR 52.204-21(b)(1)(xv)"
+      }
+    },
+    {
+      "id": "AC.L3-3.1.2e",
+      "type": "requirement",
+      "framework": "cmmc",
+      "title": "AC.L3-3.1.2e",
+      "family": "CMMC Level 3",
+      "description": "Restrict access to systems and system components to only those information resources that are owned, provisioned, or issued by the organization.",
+      "metadata": {
+        "program_level": "LEVEL-3",
+        "publisher_context": "32 CFR 170.14(c)(4), Table 1: selected NIST SP 800-172, February 2021, with DoD-assigned parameters. These are additional to Level 2.",
+        "selected_requirement": "3.1.2e",
+        "dod_parameters": []
+      },
+      "source": {
+        "key": "dod-cmmc-rule",
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "32 CFR 170.14(c)(4), Table 1, row (i)"
+      }
+    },
+    {
+      "id": "AC.L3-3.1.3e",
+      "type": "requirement",
+      "framework": "cmmc",
+      "title": "AC.L3-3.1.3e",
+      "family": "CMMC Level 3",
+      "description": "Employ secure information transfer solutions to control information flows between security domains on connected systems.",
+      "metadata": {
+        "program_level": "LEVEL-3",
+        "publisher_context": "32 CFR 170.14(c)(4), Table 1: selected NIST SP 800-172, February 2021, with DoD-assigned parameters. These are additional to Level 2.",
+        "selected_requirement": "3.1.3e",
+        "dod_parameters": [
+          "secure information transfer solutions"
+        ]
+      },
+      "source": {
+        "key": "dod-cmmc-rule",
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "32 CFR 170.14(c)(4), Table 1, row (ii)"
+      }
+    },
+    {
+      "id": "AT.L3-3.2.1e",
+      "type": "requirement",
+      "framework": "cmmc",
+      "title": "AT.L3-3.2.1e",
+      "family": "CMMC Level 3",
+      "description": "Provide awareness training upon initial hire, following a significant cyber event, and at least annually, focused on recognizing and responding to threats from social engineering, advanced persistent threat actors, breaches, and suspicious behaviors; update the training at least annually or when there are significant changes to the threat.",
+      "metadata": {
+        "program_level": "LEVEL-3",
+        "publisher_context": "32 CFR 170.14(c)(4), Table 1: selected NIST SP 800-172, February 2021, with DoD-assigned parameters. These are additional to Level 2.",
+        "selected_requirement": "3.2.1e",
+        "dod_parameters": [
+          "upon initial hire, following a significant cyber event, and at least annually",
+          "at least annually"
+        ]
+      },
+      "source": {
+        "key": "dod-cmmc-rule",
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "32 CFR 170.14(c)(4), Table 1, row (iii)"
+      }
+    },
+    {
+      "id": "AT.L3-3.2.2e",
+      "type": "requirement",
+      "framework": "cmmc",
+      "title": "AT.L3-3.2.2e",
+      "family": "CMMC Level 3",
+      "description": "Include practical exercises in awareness training for all users, tailored by roles, to include general users, users with specialized roles, and privileged users, that are aligned with current threat scenarios and provide feedback to individuals involved in the training and their supervisors.",
+      "metadata": {
+        "program_level": "LEVEL-3",
+        "publisher_context": "32 CFR 170.14(c)(4), Table 1: selected NIST SP 800-172, February 2021, with DoD-assigned parameters. These are additional to Level 2.",
+        "selected_requirement": "3.2.2e",
+        "dod_parameters": [
+          "all users, tailored by roles, to include general users, users with specialized roles, and privileged users,"
+        ]
+      },
+      "source": {
+        "key": "dod-cmmc-rule",
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "32 CFR 170.14(c)(4), Table 1, row (iv)"
+      }
+    },
+    {
+      "id": "CM.L3-3.4.1e",
+      "type": "requirement",
+      "framework": "cmmc",
+      "title": "CM.L3-3.4.1e",
+      "family": "CMMC Level 3",
+      "description": "Establish and maintain an authoritative source and repository to provide a trusted source and accountability for approved and implemented system components.",
+      "metadata": {
+        "program_level": "LEVEL-3",
+        "publisher_context": "32 CFR 170.14(c)(4), Table 1: selected NIST SP 800-172, February 2021, with DoD-assigned parameters. These are additional to Level 2.",
+        "selected_requirement": "3.4.1e",
+        "dod_parameters": []
+      },
+      "source": {
+        "key": "dod-cmmc-rule",
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "32 CFR 170.14(c)(4), Table 1, row (v)"
+      }
+    },
+    {
+      "id": "CM.L3-3.4.2e",
+      "type": "requirement",
+      "framework": "cmmc",
+      "title": "CM.L3-3.4.2e",
+      "family": "CMMC Level 3",
+      "description": "Employ automated mechanisms to detect misconfigured or unauthorized system components; after detection, remove the components or place the components in a quarantine or remediation network to facilitate patching, re-configuration, or other mitigations.",
+      "metadata": {
+        "program_level": "LEVEL-3",
+        "publisher_context": "32 CFR 170.14(c)(4), Table 1: selected NIST SP 800-172, February 2021, with DoD-assigned parameters. These are additional to Level 2.",
+        "selected_requirement": "3.4.2e",
+        "dod_parameters": [
+          "remove the components or place the components in a quarantine or remediation network"
+        ]
+      },
+      "source": {
+        "key": "dod-cmmc-rule",
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "32 CFR 170.14(c)(4), Table 1, row (vi)"
+      }
+    },
+    {
+      "id": "CM.L3-3.4.3e",
+      "type": "requirement",
+      "framework": "cmmc",
+      "title": "CM.L3-3.4.3e",
+      "family": "CMMC Level 3",
+      "description": "Employ automated discovery and management tools to maintain an up-to-date, complete, accurate, and readily available inventory of system components.",
+      "metadata": {
+        "program_level": "LEVEL-3",
+        "publisher_context": "32 CFR 170.14(c)(4), Table 1: selected NIST SP 800-172, February 2021, with DoD-assigned parameters. These are additional to Level 2.",
+        "selected_requirement": "3.4.3e",
+        "dod_parameters": []
+      },
+      "source": {
+        "key": "dod-cmmc-rule",
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "32 CFR 170.14(c)(4), Table 1, row (vii)"
+      }
+    },
+    {
+      "id": "IA.L3-3.5.1e",
+      "type": "requirement",
+      "framework": "cmmc",
+      "title": "IA.L3-3.5.1e",
+      "family": "CMMC Level 3",
+      "description": "Identify and authenticate systems and system components, where possible, before establishing a network connection using bidirectional authentication that is cryptographically based and replay resistant.",
+      "metadata": {
+        "program_level": "LEVEL-3",
+        "publisher_context": "32 CFR 170.14(c)(4), Table 1: selected NIST SP 800-172, February 2021, with DoD-assigned parameters. These are additional to Level 2.",
+        "selected_requirement": "3.5.1e",
+        "dod_parameters": [
+          "systems and system components, where possible,"
+        ]
+      },
+      "source": {
+        "key": "dod-cmmc-rule",
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "32 CFR 170.14(c)(4), Table 1, row (viii)"
+      }
+    },
+    {
+      "id": "IA.L3-3.5.3e",
+      "type": "requirement",
+      "framework": "cmmc",
+      "title": "IA.L3-3.5.3e",
+      "family": "CMMC Level 3",
+      "description": "Employ automated or manual/procedural mechanisms to prohibit system components from connecting to organizational systems unless the components are known, authenticated, in a properly configured state, or in a trust profile.",
+      "metadata": {
+        "program_level": "LEVEL-3",
+        "publisher_context": "32 CFR 170.14(c)(4), Table 1: selected NIST SP 800-172, February 2021, with DoD-assigned parameters. These are additional to Level 2.",
+        "selected_requirement": "3.5.3e",
+        "dod_parameters": []
+      },
+      "source": {
+        "key": "dod-cmmc-rule",
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "32 CFR 170.14(c)(4), Table 1, row (ix)"
+      }
+    },
+    {
+      "id": "IR.L3-3.6.1e",
+      "type": "requirement",
+      "framework": "cmmc",
+      "title": "IR.L3-3.6.1e",
+      "family": "CMMC Level 3",
+      "description": "Establish and maintain a security operations center capability that operates 24/7, with allowance for remote/on-call staff.",
+      "metadata": {
+        "program_level": "LEVEL-3",
+        "publisher_context": "32 CFR 170.14(c)(4), Table 1: selected NIST SP 800-172, February 2021, with DoD-assigned parameters. These are additional to Level 2.",
+        "selected_requirement": "3.6.1e",
+        "dod_parameters": [
+          "24/7, with allowance for remote/on-call staff."
+        ]
+      },
+      "source": {
+        "key": "dod-cmmc-rule",
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "32 CFR 170.14(c)(4), Table 1, row (x)"
+      }
+    },
+    {
+      "id": "IR.L3-3.6.2e",
+      "type": "requirement",
+      "framework": "cmmc",
+      "title": "IR.L3-3.6.2e",
+      "family": "CMMC Level 3",
+      "description": "Establish and maintain a cyber-incident response team that can be deployed by the organization within 24 hours.",
+      "metadata": {
+        "program_level": "LEVEL-3",
+        "publisher_context": "32 CFR 170.14(c)(4), Table 1: selected NIST SP 800-172, February 2021, with DoD-assigned parameters. These are additional to Level 2.",
+        "selected_requirement": "3.6.2e",
+        "dod_parameters": [
+          "24 hours."
+        ]
+      },
+      "source": {
+        "key": "dod-cmmc-rule",
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "32 CFR 170.14(c)(4), Table 1, row (xi)"
+      }
+    },
+    {
+      "id": "PS.L3-3.9.2e",
+      "type": "requirement",
+      "framework": "cmmc",
+      "title": "PS.L3-3.9.2e",
+      "family": "CMMC Level 3",
+      "description": "Ensure that organizational systems are protected if adverse information develops or is obtained about individuals with access to CUI.",
+      "metadata": {
+        "program_level": "LEVEL-3",
+        "publisher_context": "32 CFR 170.14(c)(4), Table 1: selected NIST SP 800-172, February 2021, with DoD-assigned parameters. These are additional to Level 2.",
+        "selected_requirement": "3.9.2e",
+        "dod_parameters": []
+      },
+      "source": {
+        "key": "dod-cmmc-rule",
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "32 CFR 170.14(c)(4), Table 1, row (xii)"
+      }
+    },
+    {
+      "id": "RA.L3-3.11.1e",
+      "type": "requirement",
+      "framework": "cmmc",
+      "title": "RA.L3-3.11.1e",
+      "family": "CMMC Level 3",
+      "description": "Employ threat intelligence, at a minimum from open or commercial sources, and any DoD-provided sources, as part of a risk assessment to guide and inform the development of organizational systems, security architectures, selection of security solutions, monitoring, threat hunting, and response and recovery activities.",
+      "metadata": {
+        "program_level": "LEVEL-3",
+        "publisher_context": "32 CFR 170.14(c)(4), Table 1: selected NIST SP 800-172, February 2021, with DoD-assigned parameters. These are additional to Level 2.",
+        "selected_requirement": "3.11.1e",
+        "dod_parameters": [
+          "threat intelligence, at a minimum from open or commercial sources, and any DoD-provided sources,"
+        ]
+      },
+      "source": {
+        "key": "dod-cmmc-rule",
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "32 CFR 170.14(c)(4), Table 1, row (xiii)"
+      }
+    },
+    {
+      "id": "RA.L3-3.11.2e",
+      "type": "requirement",
+      "framework": "cmmc",
+      "title": "RA.L3-3.11.2e",
+      "family": "CMMC Level 3",
+      "description": "Conduct cyber threat hunting activities on an on-going aperiodic basis or when indications warrant, to search for indicators of compromise in organizational systems and detect, track, and disrupt threats that evade existing controls.",
+      "metadata": {
+        "program_level": "LEVEL-3",
+        "publisher_context": "32 CFR 170.14(c)(4), Table 1: selected NIST SP 800-172, February 2021, with DoD-assigned parameters. These are additional to Level 2.",
+        "selected_requirement": "3.11.2e",
+        "dod_parameters": [
+          "on an on-going aperiodic basis or when indications warrant,",
+          "organizational systems"
+        ]
+      },
+      "source": {
+        "key": "dod-cmmc-rule",
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "32 CFR 170.14(c)(4), Table 1, row (xiv)"
+      }
+    },
+    {
+      "id": "RA.L3-3.11.3e",
+      "type": "requirement",
+      "framework": "cmmc",
+      "title": "RA.L3-3.11.3e",
+      "family": "CMMC Level 3",
+      "description": "Employ advanced automation and analytics capabilities in support of analysts to predict and identify risks to organizations, systems, and system components.",
+      "metadata": {
+        "program_level": "LEVEL-3",
+        "publisher_context": "32 CFR 170.14(c)(4), Table 1: selected NIST SP 800-172, February 2021, with DoD-assigned parameters. These are additional to Level 2.",
+        "selected_requirement": "3.11.3e",
+        "dod_parameters": []
+      },
+      "source": {
+        "key": "dod-cmmc-rule",
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "32 CFR 170.14(c)(4), Table 1, row (xv)"
+      }
+    },
+    {
+      "id": "RA.L3-3.11.4e",
+      "type": "requirement",
+      "framework": "cmmc",
+      "title": "RA.L3-3.11.4e",
+      "family": "CMMC Level 3",
+      "description": "Document or reference in the system security plan the security solution selected, the rationale for the security solution, and the risk determination.",
+      "metadata": {
+        "program_level": "LEVEL-3",
+        "publisher_context": "32 CFR 170.14(c)(4), Table 1: selected NIST SP 800-172, February 2021, with DoD-assigned parameters. These are additional to Level 2.",
+        "selected_requirement": "3.11.4e",
+        "dod_parameters": []
+      },
+      "source": {
+        "key": "dod-cmmc-rule",
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "32 CFR 170.14(c)(4), Table 1, row (xvi)"
+      }
+    },
+    {
+      "id": "RA.L3-3.11.5e",
+      "type": "requirement",
+      "framework": "cmmc",
+      "title": "RA.L3-3.11.5e",
+      "family": "CMMC Level 3",
+      "description": "Assess the effectiveness of security solutions at least annually or upon receipt of relevant cyber threat information, or in response to a relevant cyber incident, to address anticipated risk to organizational systems and the organization based on current and accumulated threat intelligence.",
+      "metadata": {
+        "program_level": "LEVEL-3",
+        "publisher_context": "32 CFR 170.14(c)(4), Table 1: selected NIST SP 800-172, February 2021, with DoD-assigned parameters. These are additional to Level 2.",
+        "selected_requirement": "3.11.5e",
+        "dod_parameters": [
+          "at least annually or upon receipt of relevant cyber threat information, or in response to a relevant cyber incident,"
+        ]
+      },
+      "source": {
+        "key": "dod-cmmc-rule",
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "32 CFR 170.14(c)(4), Table 1, row (xvii)"
+      }
+    },
+    {
+      "id": "RA.L3-3.11.6e",
+      "type": "requirement",
+      "framework": "cmmc",
+      "title": "RA.L3-3.11.6e",
+      "family": "CMMC Level 3",
+      "description": "Assess, respond to, and monitor supply chain risks associated with organizational systems and system components.",
+      "metadata": {
+        "program_level": "LEVEL-3",
+        "publisher_context": "32 CFR 170.14(c)(4), Table 1: selected NIST SP 800-172, February 2021, with DoD-assigned parameters. These are additional to Level 2.",
+        "selected_requirement": "3.11.6e",
+        "dod_parameters": []
+      },
+      "source": {
+        "key": "dod-cmmc-rule",
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "32 CFR 170.14(c)(4), Table 1, row (xviii)"
+      }
+    },
+    {
+      "id": "RA.L3-3.11.7e",
+      "type": "requirement",
+      "framework": "cmmc",
+      "title": "RA.L3-3.11.7e",
+      "family": "CMMC Level 3",
+      "description": "Develop a plan for managing supply chain risks associated with organizational systems and system components; update the plan at least annually, and upon receipt of relevant cyber threat information, or in response to a relevant cyber incident.",
+      "metadata": {
+        "program_level": "LEVEL-3",
+        "publisher_context": "32 CFR 170.14(c)(4), Table 1: selected NIST SP 800-172, February 2021, with DoD-assigned parameters. These are additional to Level 2.",
+        "selected_requirement": "3.11.7e",
+        "dod_parameters": [
+          "at least annually, and upon receipt of relevant cyber threat information, or in response to a relevant cyber incident."
+        ]
+      },
+      "source": {
+        "key": "dod-cmmc-rule",
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "32 CFR 170.14(c)(4), Table 1, row (xix)"
+      }
+    },
+    {
+      "id": "CA.L3-3.12.1e",
+      "type": "requirement",
+      "framework": "cmmc",
+      "title": "CA.L3-3.12.1e",
+      "family": "CMMC Level 3",
+      "description": "Conduct penetration testing at least annually or when significant security changes are made to the system, leveraging automated scanning tools and ad hoc tests using subject matter experts.",
+      "metadata": {
+        "program_level": "LEVEL-3",
+        "publisher_context": "32 CFR 170.14(c)(4), Table 1: selected NIST SP 800-172, February 2021, with DoD-assigned parameters. These are additional to Level 2.",
+        "selected_requirement": "3.12.1e",
+        "dod_parameters": [
+          "at least annually or when significant security changes are made to the system,"
+        ]
+      },
+      "source": {
+        "key": "dod-cmmc-rule",
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "32 CFR 170.14(c)(4), Table 1, row (xx)"
+      }
+    },
+    {
+      "id": "SC.L3-3.13.4e",
+      "type": "requirement",
+      "framework": "cmmc",
+      "title": "SC.L3-3.13.4e",
+      "family": "CMMC Level 3",
+      "description": "Employ physical isolation techniques or logical isolation techniques or both in organizational systems and system components.",
+      "metadata": {
+        "program_level": "LEVEL-3",
+        "publisher_context": "32 CFR 170.14(c)(4), Table 1: selected NIST SP 800-172, February 2021, with DoD-assigned parameters. These are additional to Level 2.",
+        "selected_requirement": "3.13.4e",
+        "dod_parameters": [
+          "physical isolation techniques or logical isolation techniques or both"
+        ]
+      },
+      "source": {
+        "key": "dod-cmmc-rule",
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "32 CFR 170.14(c)(4), Table 1, row (xxi)"
+      }
+    },
+    {
+      "id": "SI.L3-3.14.1e",
+      "type": "requirement",
+      "framework": "cmmc",
+      "title": "SI.L3-3.14.1e",
+      "family": "CMMC Level 3",
+      "description": "Verify the integrity of security critical and essential software using root of trust mechanisms or cryptographic signatures.",
+      "metadata": {
+        "program_level": "LEVEL-3",
+        "publisher_context": "32 CFR 170.14(c)(4), Table 1: selected NIST SP 800-172, February 2021, with DoD-assigned parameters. These are additional to Level 2.",
+        "selected_requirement": "3.14.1e",
+        "dod_parameters": [
+          "security critical and essential software"
+        ]
+      },
+      "source": {
+        "key": "dod-cmmc-rule",
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "32 CFR 170.14(c)(4), Table 1, row (xxii)"
+      }
+    },
+    {
+      "id": "SI.L3-3.14.3e",
+      "type": "requirement",
+      "framework": "cmmc",
+      "title": "SI.L3-3.14.3e",
+      "family": "CMMC Level 3",
+      "description": "Ensure that specialized assets including IoT, IIoT, OT, GFE, Restricted Information Systems, and test equipment are included in the scope of the specified enhanced security requirements or are segregated in purpose-specific networks.",
+      "metadata": {
+        "program_level": "LEVEL-3",
+        "publisher_context": "32 CFR 170.14(c)(4), Table 1: selected NIST SP 800-172, February 2021, with DoD-assigned parameters. These are additional to Level 2.",
+        "selected_requirement": "3.14.3e",
+        "dod_parameters": [
+          "specialized assets including IoT, IIoT, OT, GFE, Restricted Information Systems, and test equipment"
+        ]
+      },
+      "source": {
+        "key": "dod-cmmc-rule",
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "32 CFR 170.14(c)(4), Table 1, row (xxiii)"
+      }
+    },
+    {
+      "id": "SI.L3-3.14.6e",
+      "type": "requirement",
+      "framework": "cmmc",
+      "title": "SI.L3-3.14.6e",
+      "family": "CMMC Level 3",
+      "description": "Use threat indicator information and effective mitigations obtained from, at a minimum, open or commercial sources, and any DoD-provided sources, to guide and inform intrusion detection and threat hunting.",
+      "metadata": {
+        "program_level": "LEVEL-3",
+        "publisher_context": "32 CFR 170.14(c)(4), Table 1: selected NIST SP 800-172, February 2021, with DoD-assigned parameters. These are additional to Level 2.",
+        "selected_requirement": "3.14.6e",
+        "dod_parameters": [
+          "at a minimum, open or commercial sources, and any DoD-provided sources,"
+        ]
+      },
+      "source": {
+        "key": "dod-cmmc-rule",
+        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "locator": "32 CFR 170.14(c)(4), Table 1, row (xxiv)"
       }
     }
   ]

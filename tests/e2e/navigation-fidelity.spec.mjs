@@ -244,7 +244,7 @@ test('Atlas landing renders the territory sheet from its own small index, not th
   const sheet = page.locator('.terr');
   await expect(sheet).toBeVisible();
   await expect(sheet.locator('.district')).toHaveCount(9);
-  await expect(sheet.locator('.lm')).toHaveCount(30);
+  await expect(sheet.locator('.lm')).toHaveCount(31);
   // Orientation is SVG and DOM only: no canvas renderer and no flow graph is loaded
   // before the visitor asks for one.
   await expect(page.locator('canvas')).toHaveCount(0);
@@ -336,8 +336,8 @@ test('expanded Pulse history preserves permalink Back and Forward and respects i
   const earlier=page.getByRole('link',{name:'Show earlier updates',exact:true});
   await expect(earlier).toBeVisible(); await earlier.click();
   await expect(page).toHaveURL(/page=2/);
-  await expect.poll(()=>page.locator('.pulse-date li').count()).toBeGreaterThan(40);
-  const entry=page.locator('.pulse-date li').last();
+  await expect.poll(()=>page.locator('.pulse-date > ul > li').count()).toBeGreaterThan(40);
+  const entry=page.locator('.pulse-date > ul > li').last();
   const id=await entry.getAttribute('id');
   const permalink=entry.getByRole('link',{name:/^Link to /});
   const href=await permalink.getAttribute('href');
@@ -346,7 +346,7 @@ test('expanded Pulse history preserves permalink Back and Forward and respects i
   await permalink.click(); await waitForAppReady(page);
   const detailUrl=page.url();
   expect(detailUrl).toContain('event=');
-  await expect(page.locator('.pulse-date li')).toHaveCount(1);
+  await expect(page.locator('.pulse-date > ul > li')).toHaveCount(1);
   await page.goBack(); await waitForAppReady(page);
   await expect(page).toHaveURL(/page=2/);
   const returned=page.locator(`[id="${id}"]`).getByRole('link',{name:/^Link to /});
@@ -356,7 +356,7 @@ test('expanded Pulse history preserves permalink Back and Forward and respects i
   await page.goForward(); await waitForAppReady(page);
   await expect(page).toHaveURL(detailUrl);
   await page.goBack();
-  await expect.poll(()=>page.locator(".pulse-date li").count()).toBeGreaterThan(40);
+  await expect.poll(()=>page.locator(".pulse-date > ul > li").count()).toBeGreaterThan(40);
   const beforeWheel=await page.evaluate(()=>globalThis.scrollY);
   const afterWheel = await settledWheel(page, beforeWheel > 600 ? -450 : 600);
   expect(afterWheel).not.toBe(beforeWheel);
@@ -365,6 +365,34 @@ test('expanded Pulse history preserves permalink Back and Forward and respects i
   await page.evaluate(()=>new Promise(resolve=>globalThis.requestAnimationFrame(()=>globalThis.requestAnimationFrame(resolve))));
   expect(await page.evaluate(()=>globalThis.scrollY)).toBeCloseTo(Number(afterWheel),0);
   await expect(page).toHaveURL(/page=2/);
+});
+
+test('Pulse bundle choices preserve the exact edition and filtered feed return without losing the activated link', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await gotoApp(page, '/#/pulse?category=Networks');
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  const notice = page.locator('.pulse-date > ul > li').filter({ has: page.getByRole('heading', { name: /DISA posted Citrix NetScaler STIG package/ }) });
+  const action = notice.getByRole('link', { name: 'Open included STIGs', exact: true });
+  await action.scrollIntoViewIfNeeded();
+  const position = await page.evaluate(() => globalThis.scrollY);
+  const feedUrl = page.url();
+  await action.click();
+  const choices = page.getByRole('region', { name: 'Included guides' }).getByRole('link');
+  await expect(choices).toHaveCount(2);
+  const original = choices.filter({ hasText: 'Citrix NetScaler ALG' });
+  const href = await original.getAttribute('href');
+  expect(new URLSearchParams(href.split('?')[1]).get('edition')).toBe('V1R1');
+  await original.click();
+  await waitForAppReady(page);
+  await expect(page).toHaveURL(/family=Citrix\+NetScaler\+ALG/);
+  await expect(page).toHaveURL(/edition=V1R1/);
+  await page.goBack();
+  await expect(original).toBeFocused();
+  await page.goBack();
+  await expect(page).toHaveURL(feedUrl);
+  await expect(action).toBeFocused();
+  await expect.poll(() => page.evaluate(() => globalThis.scrollY)).toBeCloseTo(position, 0);
 });
 
 test('a native record action opened while supporting context is loading survives its arrival',async({page})=>{
@@ -584,4 +612,119 @@ test('AC-2 search links announce their control or assessment publication across 
   const search = page.getByRole('dialog', { name: 'Search Control Atlas', exact: true });
   await search.getByRole('searchbox', { name: 'Search Control Atlas' }).fill('AC-2');
   for (const [, name] of cases) await expect(search.getByRole('link', { name })).toHaveCount(1);
+});
+
+
+test('cold Library withdrawal destinations open their exact native record and Back restores both origins', async ({ page }) => {
+  await gotoApp(page, '/#/library?q=03.01.13&filter=nist-800-171');
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  const result = page.locator('#library-results a[href="#/record/nist-800-171/3.1.13"]');
+  await expect(result).toHaveCount(1);
+  await expect(page.locator('#library-results')).toContainText('Withdrawn');
+  const libraryUrl = page.url();
+  await result.click();
+  await expect(page).toHaveURL(/#\/record\/nist-800-171\/3\.1\.13$/);
+  const withdrawal = page.locator('[data-source-field="publisher_withdrawal"]');
+  const destination = withdrawal.locator('a[href="#/record/nist-800-171/3.13.8"]');
+  await expect(destination).toHaveText('03.13.08');
+  await expect(withdrawal).not.toContainText('not available here');
+  await destination.click();
+  await expect(page.locator('h1')).toContainText('3.13.8');
+  await page.goBack();
+  await expect(destination).toBeFocused();
+  await page.goBack();
+  await expect(page).toHaveURL(libraryUrl);
+  await expect(result).toBeFocused();
+});
+
+test('cold enhanced withdrawal resolves native and cited-publication destinations without raw source labels', async ({ page }) => {
+  await gotoApp(page, '/#/record/nist-800-172/3.1.3E');
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  const withdrawal = page.locator('[data-source-field="publisher_withdrawal"]');
+  for (const id of ['3.1.9E', '3.1.10E']) await expect(withdrawal.locator(`a[href="#/record/nist-800-172/${id}"]`)).toHaveCount(1);
+  await expect(withdrawal).not.toContainText('SP_800_171_3_0_0');
+  await expect(withdrawal).not.toContainText('not available here');
+  const target = withdrawal.locator('a[href="#/record/nist-800-172/3.1.9E"]');
+  await target.click();
+  await expect(page.locator('h1')).toContainText('3.1.9E');
+  await page.goBack();
+  await expect(target).toBeFocused();
+});
+
+
+test('baseline filtered results preserve search, group, page, focus and position on record return without typing history', async ({ page }) => {
+  for (const { query, nextPage } of [{ query: 'CA-7', nextPage: false }, { query: 'A', nextPage: true }]) {
+    await gotoApp(page, '/#/compare/relationships?source=fedramp-rev5:HIGH&target=nist-800-53b:HIGH&intent=baselines&compareRun=true');
+    await waitForAppReady(page);
+    await dismissOnboarding(page);
+    const search = page.getByRole('searchbox', { name: 'Search results by ID or title' });
+    const group = page.getByRole('combobox', { name: 'Result group' });
+    const historyLength = await page.evaluate(() => globalThis.history.length);
+    await search.pressSequentially(query);
+    await group.selectOption('shared');
+    if (nextPage) await page.getByRole('navigation', { name: 'Baseline results', exact: true }).getByRole('button', { name: 'Next page', exact: true }).click();
+    await expect(search).toHaveValue(query);
+    await expect(group).toHaveValue('shared');
+    expect(await page.evaluate(() => globalThis.history.length)).toBe(historyLength);
+    const link = page.locator('[data-baseline-result="shared"] a[href^="#/record/"]').first();
+    await link.scrollIntoViewIfNeeded();
+    const href = await link.getAttribute('href');
+    const origin = page.url();
+    if (nextPage) expect(origin).toContain('page=2');
+    const position = await page.evaluate(() => globalThis.scrollY);
+    await link.click();
+    await expect(page).toHaveURL(url => url.hash === href);
+    await page.goBack();
+    await expect(page).toHaveURL(origin);
+    await expect(search).toHaveValue(query);
+    await expect(group).toHaveValue('shared');
+    await expect(link).toBeFocused();
+    await expect.poll(() => page.evaluate(() => globalThis.scrollY)).toBeCloseTo(position, 0);
+    if (!nextPage) {
+      await search.fill('');
+      await expect(search).toHaveValue('');
+      await expect.poll(() => page.evaluate(() => new URLSearchParams(globalThis.location.hash.split('?')[1]).get('q'))).toBeNull();
+      await search.pressSequentially(query);
+      await expect(search).toHaveValue(query);
+      await expect.poll(() => page.evaluate(() => new URLSearchParams(globalThis.location.hash.split('?')[1]).get('q'))).toBe(query);
+      expect(await page.evaluate(() => globalThis.history.length)).toBe(historyLength + 1);
+    }
+  }
+});
+
+test('implementation comparison presents publisher names and readable workbook locators while retaining exact links', async ({ page }) => {
+  await gotoApp(page, '/#/compare/relationships?source=nist-critical-software&target=nist-zt&items=SM-1.1&intent=item-mapping&compareRun=true');
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  const results = page.locator('#compare-results');
+  await expect(results.locator('.target-mapping-line strong').first()).toBeVisible();
+  await expect(results).not.toContainText('PRODUCT-COMPONENT-');
+  await expect(results.locator('.compare-mapping-total')).toContainText('1 source requirement');
+  await results.locator('details.mapping-row-details > summary').click();
+  const evidence = results.locator('.mapping-evidence-list');
+  await expect(evidence).not.toContainText('PRODUCT-COMPONENT-');
+  await expect(evidence.locator('.source-ref-list a').first()).toHaveAttribute('href', /^https:\/\//);
+  await expect(evidence).toContainText('Sheet ');
+  await expect(evidence).toContainText('Row ');
+  await expect(evidence).not.toContainText(' @ https://');
+});
+
+
+test('template source disclosures distinguish a supported model release and use the selected current viewer guide', async ({ page }) => {
+  await gotoApp(page, '/#/build/documents/reciprocity_checklist?format=xlsx');
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  const published = page.locator('.template-sources-panel');
+  await published.locator(':scope > summary').click();
+  const oscal = published.locator('article.nexus-card').filter({ has: page.getByRole('link', { name: /Open supported OSCAL release/ }) });
+  await expect(oscal).toContainText('Supported edition');
+  await expect(oscal).not.toContainText('Official current');
+  await expect(oscal).not.toContainText('Current release');
+  await gotoApp(page, '/#/build/documents/evidence_expectation_matrix?format=xlsx');
+  await waitForAppReady(page);
+  await page.locator('.template-sources-panel > summary').click();
+  await expect(page.locator('.template-sources-panel a[href*="User_Guide_V1R8.pdf"]')).toHaveCount(1);
+  await expect(page.locator('.template-sources-panel a[href*="User_Guide_V1R7.pdf"]')).toHaveCount(0);
 });

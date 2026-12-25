@@ -1,11 +1,18 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import { readFileSync } from "node:fs";
+import { LIBRARY_COLLECTIONS as reviewedCollections } from "../src/shared/library-collections.mjs";
+import { LIBRARY_COLLECTIONS } from "../src/shared/library-entrance.mjs";
 import { buildLibraryEntrance, libraryEntranceDestination, selectEntranceTerms, libraryEntranceDocuments, entranceCapacity } from "../src/shared/library-entrance.mjs";
 
 const catalogs = [{ id: "a", name: "Framework A" }, { id: "b", name: "Assessment procedures" }];
 const record = (id, catalog = "a") => ({ id: catalog + ":" + id, item_id: id, catalog_id: catalog,
   control_family: "Access", taxonomy_tags: [{ id: "topic:identity", label: "Identity" }] });
+
+test("Library collection extraction preserves the public entrance inventory", () => {
+  assert.equal(LIBRARY_COLLECTIONS, reviewedCollections);
+  assert.ok(LIBRARY_COLLECTIONS.every(group => group.id && group.name && group.ids.length));
+});
 test("entrance uses distinct admitted records and preserves namesake identities", () => {
   const projection = buildLibraryEntrance([record("AC-2"), record("AC-2"), record("AC-2", "b")], catalogs);
   assert.equal(projection.terms.find((t) => t.identity === "publication:a").count, 1);

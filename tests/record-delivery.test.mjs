@@ -10,14 +10,45 @@ import { startRoutePrefetch, takeRouteResponse, waitForStaticRoutePaint, warmOrb
 import { recordBootstrapSources } from '../src/shared/record-source-bootstrap.mjs';
 import { decompressArtifactResponse } from '../src/shared/gzip-response.mjs';
 import { buildRouteChoices } from '../src/shared/build-route-choices.mjs';
+import * as acceptance from '../src/shared/record-acceptance.mjs';
 import { atlasNeighborhoodShardId, ATLAS_NEIGHBORHOOD_SHARD_COUNT } from '../src/app/atlas-neighborhood.mjs';
-import { externalizeOrbitalFonts, inlineArrivalDelivery, inlineAnalyticsConsent, inlineAnalyticsStyles, inlineOrbitalFontStyles, HOME_SHELL_MODULES, ORBITAL_FONT_HASHES, planInteractiveDelivery, recordChunkGroups, RECORD_UI_MODULES, verifyRecordDelivery } from '../tools/record-delivery.mjs';
+import { compactInlineScript, externalizeOrbitalFonts, inlineArrivalDelivery, inlineAnalyticsConsent, inlineAnalyticsStyles, inlineOrbitalFontStyles, HOME_SHELL_MODULES, ORBITAL_FONT_HASHES, planInteractiveDelivery, recordChunkGroups, RECORD_UI_MODULES, verifyRecordDelivery } from '../tools/record-delivery.mjs';
 
 const require = createRequire(import.meta.url);
 const css = readFileSync(require.resolve('orbital-archive-no-01/fonts.css'), 'utf8');
 const consentSource = readFileSync(new URL('../src/public/analytics-consent.js', import.meta.url), 'utf8');
 const progressiveShell = readFileSync(new URL('../src/public/progressive-shell.js', import.meta.url), 'utf8');
 const root = '/workspace/control-atlas';
+
+test('compiled record decisions preserve every semantic field and native audit reasons', async () => {
+  const modules = Object.fromEntries(await Promise.all([
+    'compare-capability', 'record-control-context', 'record-fact-labels', 'record-presentation',
+  ].map(async name => [`./${name}.mjs`, await import(`../src/shared/${name}.mjs`)])));
+  const source = readFileSync('src/shared/record-acceptance.mjs', 'utf8');
+  const code = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022 } }).outputText;
+  const decisions = acceptance.runtimeRecordTypeDispositions();
+  const run = compiled => {
+    const exports = {};
+    const context = { exports, require: name => modules[name],
+      __CONTROL_ATLAS_RECORD_DECISIONS_COMPILED__: compiled,
+      __CONTROL_ATLAS_RECORD_DECISIONS__: decisions };
+    runInNewContext(code, context);
+    return exports;
+  };
+  const native = run(false), compiled = run(true);
+  assert.ok(Object.values(native.RECORD_TYPE_DISPOSITIONS).every(entry => typeof entry.reason === 'string' && entry.reason.length > 10));
+  assert.ok(Object.values(compiled.RECORD_TYPE_DISPOSITIONS).every(entry => !Object.hasOwn(entry, 'reason')));
+  for (const pair of acceptance.registeredRecordPairs()) {
+    const original = native.dispositionFor(pair.catalogId, pair.recordType);
+    const semantic = Object.fromEntries(Object.entries(original).filter(([key]) => key !== 'reason'));
+    assert.equal(JSON.stringify(compiled.dispositionFor(pair.catalogId, pair.recordType)), JSON.stringify(semantic), pair.key);
+    assert.equal(compiled.isRetiredRecordPair(pair.catalogId, pair.recordType), native.isRetiredRecordPair(pair.catalogId, pair.recordType), pair.key);
+  }
+  assert.deepEqual([...compiled.RETIRED_RECORD_TYPES].sort(), [...native.RETIRED_RECORD_TYPES].sort());
+  const config = readFileSync('vite.config.ts', 'utf8');
+  assert.match(config, /"globalThis\.__CONTROL_ATLAS_RECORD_DECISIONS_COMPILED__": "true"/);
+  assert.match(config, /"globalThis\.__CONTROL_ATLAS_RECORD_DECISIONS__": JSON\.stringify\(runtimeRecordTypeDispositions\(\)\)/);
+});
 
 test('native and installed fallback gzip decoders retain complete artifact bytes', async () => {
   assert.equal(typeof DecompressionStream, 'function');
@@ -219,7 +250,7 @@ test('resolved static graph batches interactive code while preserving Home, warm
     [id('src/main.tsx'), [id('src/shared/navigation-events.ts')]],
     [id('src/ui/App.tsx'), [id('src/shared/navigation-events.ts'), id('src/ui/lib/hashRoutes.ts'), id('src/ui/components/TopNav.tsx'), id('src/ui/lib/recordRouteModule.ts')]],
     [id('src/ui/lib/runtimeLoader.ts'), [id('src/app/runtime.mjs')]],
-    [id('src/ui/lib/hashRoutes.ts'), [id('src/shared/navigation-events.ts'), id('data/template-registry.json'), id('data/compliance-workflows.json')]],
+    [id('src/ui/lib/hashRoutes.ts'), [id('src/shared/navigation-events.ts'), id('data/template-registry.json'), id('data/compliance-workflows.json'), id('data/curated/authority-spine.json')]],
     [id('src/ui/pages/ObjectDetailPage.tsx'), [id('node_modules/@tabler/icons-react/dist/esm/icons/IconBook2.mjs'), id('src/ui/components/RecordPublishedText.tsx')]],
     [id('src/ui/components/RecordPublishedText.tsx'), [id('src/ui/lib/publisherName.ts')]],
     [id('src/ui/pages/CommonsPage.tsx'), [id('src/ui/lib/commonsPresentation.ts'), id('src/ui/lib/publisherName.ts')]],
@@ -269,7 +300,7 @@ test('resolved static graph batches interactive code while preserving Home, warm
     assert.equal(shell.test(id(path)), false, path);
     assert.equal(renderer.test(id(path)), true, path);
   }
-  for (const path of ['data/template-registry.json', 'data/compliance-workflows.json']) {
+  for (const path of ['data/template-registry.json', 'data/compliance-workflows.json', 'data/curated/authority-spine.json']) {
     for (const group of [warmup, shell, recordUi, resourcesUi]) assert.equal(group.test(id(path)), false, path);
   }
   for (const path of ['src/main.tsx', 'src/shared/navigation-events.ts', 'src/ui/lib/runtimeLoader.ts', 'src/ui/lib/hashRoutes.ts', 'src/ui/lib/recordRouteModule.ts', 'src/ui/pages/ObjectDetailPage.tsx', 'src/ui/pages/ComparePage.tsx']) assert.equal(shell.test(id(path)), false, path);
@@ -397,10 +428,10 @@ test('actual Vite HTML hook returns iterable tags and the bound pinned font and 
   assert.match(environment.result.html, /<style data-orbital-fonts>/);
   assert.equal(environment.result.html.match(/<style data-inline-consent-style>([\s\S]*?)<\/style>/)[1], readFileSync(new URL('../src/public/analytics-consent.css', import.meta.url), 'utf8'));
   assert.match(environment.result.html, /<script data-arrival-delivery>/);
-  assert.equal(environment.result.html.match(/<script[^>]*data-inline-consent>([\s\S]*?)<\/script>/)[1], consentSource);
+  assert.equal(environment.result.html.match(/<script[^>]*data-inline-consent>([\s\S]*?)<\/script>/)[1], compactInlineScript(consentSource));
   assert.doesNotMatch(environment.result.html, /<script[^>]*src=["'][^"']*analytics-consent/);
-  assert.ok(environment.result.html.includes("'sha256-" + createHash('sha256').update(consentSource).digest('base64') + "'"));
-  assert.match(environment.result.html, /document\.fonts\.load/);
+  assert.ok(environment.result.html.includes("'sha256-" + createHash('sha256').update(compactInlineScript(consentSource)).digest('base64') + "'"));
+  assert.match(environment.result.html, /\.fonts\.load/);
   environment.context = {};
   execute();
   assert.deepEqual([...environment.result], [], 'development retains its ordinary stylesheet');
@@ -703,6 +734,11 @@ test('emitted graph rejects UI in Home or data warm-up, merged pages, and change
   merged['record.js'].modules[`${root}/src/ui/pages/ComparePage.tsx`] = {};
   delete merged['compare.js'];
   assert.throws(() => verifyRecordDelivery(merged, root), /Page entries were coalesced/);
+  const directory = bundle();
+  directory['resources-ui.js'] = { ...chunk('resources-ui.js', ['src/content/copy.mjs']), name: 'resources-ui' };
+  directory['record-ui.js'].imports.push('resources-ui.js');
+  directory['record.js'].imports.push('record-ui.js');
+  assert.throws(() => verifyRecordDelivery(directory, root), /Record arrival statically imports the Resources directory UI/);
   const changed = bundle();
   delete changed[`${ORBITAL_FONT_HASHES[0]}.woff2`];
   assert.throws(() => verifyRecordDelivery(changed, root), /font asset was omitted/);
@@ -735,13 +771,14 @@ test('consent inlining preserves actual source bytes, attributes, position and a
   const result = inlineAnalyticsConsent(html, source);
   const match = result.match(/(<script[^>]*data-inline-consent>)([\s\S]*?)<\/script>/);
   assert.ok(match);
-  assert.deepEqual(Buffer.from(match[2], 'utf8'), original);
+  assert.equal(match[2], compactInlineScript(source));
+  assert.ok(gzipSync(match[2]).length < gzipSync(original).length, 'the delivered script reduces first-response bytes');
   assert.ok(match[1].includes('data-hostname="atlas.rambulls.dev"'));
   assert.ok(match[1].includes(html.match(/data-token="[^"]+"/)[0]));
   assert.equal((result.match(/data-inline-consent/g) || []).length, 1);
   assert.doesNotMatch(result, /<script[^>]*src=["'][^"']*analytics-consent/);
   const policy = result.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/)[1];
-  assert.ok(policy.includes("'sha256-" + createHash('sha256').update(original).digest('base64') + "'"));
+  assert.ok(policy.includes("'sha256-" + createHash('sha256').update(match[2]).digest('base64') + "'"));
   assert.doesNotMatch(policy.match(/script-src[^;]*/)[0], /unsafe-inline|unsafe-eval/);
   assert.ok(result.indexOf('http-equiv="Content-Security-Policy"') < result.indexOf('data-inline-consent'));
   assert.ok(result.indexOf('analytics-consent.css') < result.indexOf('data-inline-consent'));
@@ -771,7 +808,7 @@ test('consent delivery accepts the exact Vite public-base rewrite without accept
   const transformed = html.replace('src="/analytics-consent.js"', 'src="./analytics-consent.js"');
   const source = readFileSync(new URL('../src/public/analytics-consent.js', import.meta.url), 'utf8');
   const output = inlineAnalyticsConsent(transformed, source);
-  assert.equal(output.match(/<script[^>]*data-inline-consent>([\s\S]*?)<\/script>/)[1], source);
+  assert.equal(output.match(/<script[^>]*data-inline-consent>([\s\S]*?)<\/script>/)[1], compactInlineScript(source));
   assert.doesNotMatch(output, /<script[^>]*src=["'][^"']*analytics-consent/);
   for (const path of ['../analytics-consent.js', './analytics-consent.js?other', 'https://example.test/analytics-consent.js']) {
     assert.throws(() => inlineAnalyticsConsent(html.replace('src="/analytics-consent.js"', `src="${path}"`), source), /unchanged external/);
@@ -795,4 +832,21 @@ test('consent stylesheet inlining preserves exact bytes, cascade position, CSP a
   for (const invalid of [output, html.replace('href="/analytics-consent.css"', 'href="https://example.test/analytics-consent.css"')]) assert.throws(() => inlineAnalyticsStyles(invalid, css), /unchanged stylesheet/);
   assert.throws(() => inlineAnalyticsStyles(html.replace("style-src 'self' 'unsafe-inline'", "style-src 'self'"), css), /inline style policy/);
   assert.throws(() => inlineAnalyticsStyles(html.replace("style-src 'self' 'unsafe-inline'", "style-src 'self' 'unsafe-inline'; style-src-elem 'self'"), css), /inline style policy/);
+});
+
+
+test('inline minification preserves observable script behavior and rejects invalid input', () => {
+  const source = `(() => {
+    const events = [];
+    const state = { get value() { events.push('read'); return 3; } };
+    window.openWorkspace = () => { events.push(state.value); return events.slice(); };
+    window.results = window.openWorkspace();
+  })();`;
+  const run = code => {
+    const window = {};
+    runInNewContext(code, { window });
+    return JSON.stringify([window.results, window.openWorkspace()]);
+  };
+  assert.equal(run(compactInlineScript(source)), run(source));
+  assert.throws(() => compactInlineScript('function {'), /minification failed/);
 });

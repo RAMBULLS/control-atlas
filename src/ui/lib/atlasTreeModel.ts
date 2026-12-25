@@ -73,6 +73,15 @@ export type AuthorityTraceEvidence = {
   publications: Array<{ catalog_id: string; primary_authority: string | null }>;
 };
 
+/** Finite reader evidence; unrelated map presentation stays with the Atlas. */
+export function curatedAuthorityTraceEvidence(evidence: AuthorityTraceEvidence): AuthorityTraceEvidence {
+  return {
+    publications: evidence.publications.map(({ catalog_id, primary_authority }) => ({ catalog_id, primary_authority })),
+    instruments: evidence.instruments.map(({ id, label, node_type, parent, blurb, source_refs }) =>
+      ({ id, label, node_type, parent, blurb, source_refs })),
+  };
+}
+
 const AUTHORITY_TYPES = new Set(["statute", "regulation", "policy_directive"]);
 function itemId(id: string) {
   const separator = id.indexOf(":");

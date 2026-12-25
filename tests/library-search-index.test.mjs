@@ -3,7 +3,8 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import { createFederalGraphRuntime } from "../src/app/runtime.mjs";
-import { matchingLibraryReferenceDestinations, publicationSearchDestination, searchPublicationDestinations } from "../src/ui/lib/searchDestinations.mjs";
+import { buildLibrarySearch } from "../scripts/build-framework-data.mjs";
+import { matchingLibraryReferenceDestinations, publicationSearchDestination, recordSearchPatch, searchPublicationDestinations } from "../src/ui/lib/searchDestinations.mjs";
 
 function indexedRuntime() {
   const search = JSON.parse(readFileSync("data/generated/library-search.json", "utf8")).library_search;
@@ -197,4 +198,111 @@ test("CPG and FISMA searches expose supported references without admitting the t
   assert.deepEqual(matchingLibraryReferenceDestinations('CPGs', [cisa]), [cisa]);
   assert.deepEqual(matchingLibraryReferenceDestinations('unrelated', [cisa]), []);
   assert.deepEqual(searchPublicationDestinations('CISA CPG', [{ id: 'cisa-cpg', name: 'Unverified summary' }]), []);
+  assert.deepEqual(searchPublicationDestinations('CISA CPG', [{ id: 'cisa-cpg', name: 'CISA CPG 2.0', source_id: 'cisa-cpg', record_count: 34 }]).map(row => row.id), ['cisa-cpg']);
+  const nativeCisa = JSON.parse(readFileSync('data/generated/catalog-bootstrap.json', 'utf8')).catalog_bootstrap.catalogs.find(catalog => catalog.id === 'cisa-cpg');
+  assert.ok(nativeCisa.leaf_record_count > 0);
+  assert.deepEqual(searchPublicationDestinations('CISA CPG', [nativeCisa]).map(row => row.id), ['cisa-cpg']);
+  assert.deepEqual(searchPublicationDestinations('CISA CPG', [{ ...nativeCisa, leaf_record_count: 0 }]), []);
+});
+
+test('exact admitted collaborator names keep their named guide destinations in the columnar index', () => {
+  const read = path => JSON.parse(readFileSync(path, 'utf8'));
+  const artifact = read('data/generated/library-search.json');
+  const index = read('data/generated/library-search-index.json').library_search_index;
+  const roster = read('data/nist-zt.json').records.filter(row => row.type === 'zt_collaborator');
+  const guideId = 'nist-zt:SP1800-35';
+  assert.deepEqual(Object.keys(artifact.library_search.record_sections), [guideId]);
+  assert.equal(index.fields.includes('record_sections'), false, 'No empty per-record column is added for unrelated publications.');
+  let total = 0, scoped = 0;
+  for (const shard of artifact.sharded_collection.shards) {
+    const rows = read(`data/generated/${shard.path}`).library_search.documents;
+    for (const row of rows) {
+      total += 1;
+      if (Object.hasOwn(row, 'record_sections')) {
+        scoped += 1;
+        assert.equal(row.id, guideId);
+        assert.deepEqual(row.record_sections, roster.map(({ id, title }) => ({ id, name: title })));
+      }
+    }
+  }
+  assert.equal(total, artifact.library_search.document_count);
+  assert.equal(scoped, 1);
+  const runtime = indexedRuntime();
+  for (const participant of roster) {
+    const guide = runtime.searchLibrary(participant.title).find(row => row.id === guideId);
+    assert.ok(guide, participant.title);
+    assert.deepEqual(recordSearchPatch(guide, participant.title), { node: guideId, recordSection: participant.id });
+    assert.deepEqual(recordSearchPatch(guide, ''), { node: guideId });
+  }
+  const products = read('data/nist-zt.json').records.filter(row => row.type === 'zt_product_component' && row.title.includes('Appgate'));
+  for (const filters of [{}, { catalog_id: 'nist-zt' }]) {
+    const results = runtime.searchLibrary('Appgate', filters);
+    assert.equal(results[0].id, guideId);
+    for (const product of products) assert.ok(results.some(row => row.id === `nist-zt:${product.id}`), product.id);
+  }
+});
+
+test('keyword aliases retain product and topical matches while source identifiers remain exact in both transports', () => {
+  const guideId = 'nist-zt:SP1800-35';
+  const names = ['Appgate', 'F5', 'Microsoft'];
+  const sections = names.map((name, index) => ({ name, id: `COLLABORATOR-${index}` }));
+  const words = ['CUI', 'CCI', 'ID', 'CTI', 'APP', 'OPSEC', 'WATER', 'CONTRACT'];
+  const document = (id, title, extra = {}) => ({
+    id, item_id: id.split(':')[1], title, catalog_id: id.split(':')[0],
+    object_type: 'requirement', source_name: 'Reviewed source', official_text_preview: title,
+    search_aliases: [], ...extra,
+  });
+  const documents = [
+    document(guideId, 'Implementing a Zero Trust Architecture', { search_aliases: names, record_sections: sections }),
+    ...names.map((name, index) => document(`nist-zt:PRODUCT-${index}`, `${name} product`)),
+    document('cui-policy:TOPIC', 'Category', { search_aliases: [...words, 'CUI//SP-CTI'], identifier_aliases: ['CUI//SP-CTI'] }),
+    ...words.map((word, index) => document(`other:TOPIC-${index}`, `${word} context`)),
+    document('nist-critical-software:SM-1-1', 'Security objective', { search_aliases: ['SM-1.1'], identifier_aliases: ['SM-1.1'] }),
+  ];
+  const identifiers = Object.fromEntries(documents.filter(row => row.identifier_aliases).map(row => [row.id, row.identifier_aliases]));
+  for (const columnar of [false, true]) {
+    const fields = [...new Set(documents.flatMap(row => Object.keys(row)))].filter(field => !['record_sections', 'identifier_aliases'].includes(field));
+    const runtime = createFederalGraphRuntime({
+      sources: [], nodes: [], edges: [], evidence: [], findings: [],
+      librarySearch: {
+        documents: columnar ? [] : documents,
+        record_sections: { [guideId]: sections }, identifier_aliases: identifiers,
+        ...(columnar ? { indexed_transport: { format: 'columns-v1', fields, columns: fields.map(field => documents.map(row => row[field])) } } : {}),
+      },
+    });
+    for (const [index, name] of names.entries()) {
+      const results = runtime.searchLibrary(name);
+      assert.equal(results[0].id, guideId);
+      assert.ok(results.some(row => row.id === `nist-zt:PRODUCT-${index}`));
+    }
+    for (const [index, word] of words.entries()) {
+      const ids = runtime.searchLibrary(word).map(row => row.id);
+      assert.ok(ids.includes('cui-policy:TOPIC'), word);
+      assert.ok(ids.includes(`other:TOPIC-${index}`), word);
+    }
+    assert.deepEqual(runtime.searchLibrary('CUI//SP-CTI').map(row => row.id), ['cui-policy:TOPIC']);
+    assert.deepEqual(runtime.searchLibrary('SM-1.1').map(row => row.id), ['nist-critical-software:SM-1-1']);
+  }
+});
+
+test('source-owned alias kinds separate participant and category words from publisher IDs and full markings', () => {
+  const node = (id, metadata) => ({ id, node_type: 'requirement', source_id: 'fixture', label: id, metadata });
+  const result = buildLibrarySearch({
+    sources: [{ id: 'fixture', display_name: 'Reviewed source' }], edges: [],
+    nodes: [
+      node('nist-zt:SP1800-35', { catalog_id: 'nist-zt', item_id: 'SP1800-35', participation: { participants: [{ id: 'COLLABORATOR-F5', name: 'F5' }] } }),
+      node('cui-policy:CATEGORY', { catalog_id: 'cui-policy', item_id: 'CATEGORY', cui_registry: { category_marking: 'CTI', banner_marking: 'CUI//SP-CTI', alternative_banner_markings: { alternate: 'CUI//CTI' } } }),
+      node('cui-policy:QUALIFIED', { catalog_id: 'cui-policy', item_id: 'QUALIFIED', cui_registry: { category_marking: 'ADPO', banner_marking: 'Banner Marking for Specified Authorities: CUI//SP-ADPO', alternative_banner_markings: { alternate: 'CUI//ADPO' } } }),
+      node('nist-critical-software:SM-1-1', { catalog_id: 'nist-critical-software', item_id: 'SM-1-1', publisher_item_id: 'SM-1.1' }),
+    ],
+  });
+  assert.deepEqual(result.identifier_aliases, {
+    'cui-policy:CATEGORY': ['CUI//SP-CTI', 'CUI//CTI'],
+    'cui-policy:QUALIFIED': ['CUI//SP-ADPO', 'CUI//ADPO'],
+    'nist-critical-software:SM-1-1': ['SM-1.1'],
+  });
+  assert.ok(result.documents.find(row => row.id === 'nist-zt:SP1800-35').search_aliases.includes('F5'));
+  assert.ok(result.documents.find(row => row.id === 'cui-policy:CATEGORY').search_aliases.includes('CTI'));
+  assert.ok(result.documents.find(row => row.id === 'cui-policy:QUALIFIED').search_aliases.includes('Banner Marking for Specified Authorities: CUI//SP-ADPO'));
+  assert.equal(Object.hasOwn(result.documents[0], 'identifier_aliases'), false);
 });

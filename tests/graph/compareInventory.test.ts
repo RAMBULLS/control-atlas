@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
+import { buildCompareExportData } from "../../src/ui/lib/compareExport";
 import { completeCompareInventory, filterReferencePresence } from "../../src/ui/lib/compareInventory";
+import { buildMappingInventoryRows } from "../../src/shared/content-comparison.mjs";
 
 const record = (id: string) => ({ id: `nist-800-171:${id}`, node_type: "requirement",
   label: id, metadata: { catalog_id: "nist-800-171", item_id: id } });
@@ -22,3 +24,25 @@ describe("whole-publication inventory", () => {
     assert.deepEqual(completeCompareInventory([], [], "nist-800-171"), []);
   });
 });
+
+
+  it("withdrawn rows stay reachable but cannot count as current mappings or mapping gaps", () => {
+    const withdrawn = { ...record("3.1.13"), lifecycle_status: "withdrawn", metadata: { ...record("3.1.13").metadata,
+      publisher_withdrawal: { status: "withdrawn", references: [{ relationship: "addressed_by", href: "03.13.08", target_id: "3.13.8", target_catalog: "nist-800-171" }] } } };
+    const rows = completeCompareInventory([{ from_id: withdrawn.id, targets: [{ to_id: "nist-800-53:AC-1" }] }], [withdrawn, record("3.1.1")], "nist-800-171");
+    assert.equal(rows.length, 2);
+    assert.deepEqual(filterReferencePresence(rows, "mapped"), []);
+    assert.deepEqual(filterReferencePresence(rows, "unmapped").map((row) => row.from_item_id), ["3.1.1"]);
+    const historical = filterReferencePresence(rows, "withdrawn");
+    assert.equal(historical.length, 1);
+    assert.deepEqual(historical[0].targets, []);
+    assert.equal(historical[0].publisher_withdrawal?.references[0].target_id, "3.13.8");
+    const inventory = buildMappingInventoryRows([withdrawn], [record("3.1.1")], [{ edge_id: "old-reference", from_id: withdrawn.id, to_id: record("3.1.1").id }]);
+    assert.equal(inventory.some((row) => row.group === "mapped"), false);
+    assert.equal(inventory.find((row) => row.a?.id === withdrawn.id)?.group, "withdrawn");
+    const exported = buildCompareExportData({ buildLabel: "fixture", generatedAt: "2026-12-23T00:00:00Z", rows: historical,
+      sourceCatalog: { id: "nist-800-171", name: "SP 800-171 Rev. 3" }, targetCatalog: { id: "nist-800-53", name: "SP 800-53" }, resolveSource: () => null });
+    assert.equal(exported.mappingCount, 0);
+    assert.match(exported.crosswalk[1][4], /Withdrawn in this edition; addressed_by: 03.13.08/);
+    assert.ok(!exported.crosswalk[1].join(" ").includes("No documented reference"));
+  });

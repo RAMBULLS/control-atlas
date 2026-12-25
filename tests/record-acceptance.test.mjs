@@ -3,25 +3,10 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 import { readGeneratedCollection } from "../scripts/lib/generated-graph-artifacts.mjs";
+import { projectNativeCatalogRecord } from "../tools/importers/framework-adapters.mjs";
 import { loadRecordAcceptanceMatrix } from "../tools/record-acceptance-matrix.mjs";
 import { RECORD_FACT_LABELS } from "../src/shared/record-fact-labels.mjs";
-import {
-  CONTENT_SHAPES,
-  createRecordMatrixAccumulator,
-  dispositionFor,
-  isRetiredRecordPair,
-  RECORD_DISPOSITIONS,
-  RECORD_TYPE_DISPOSITIONS,
-  recordActionPolicy,
-  recordRetirement,
-  RETIRED_RECORD_TYPES,
-  recordShowsChildInventory,
-  registeredRecordPairs,
-  REVIEW_STATUS,
-  shapeDispositionIssue,
-  TEMPLATE_HANDOFF_FRAMEWORKS,
-  unlabeledPublishedFacts,
-} from "../src/shared/record-acceptance.mjs";
+import {  CONTENT_SHAPES,  createRecordMatrixAccumulator,  dispositionFor,  isRetiredRecordPair,  RECORD_DISPOSITIONS,  RECORD_TYPE_DISPOSITIONS,  recordActionPolicy,  recordRetirement,  RETIRED_RECORD_TYPES,  recordShowsChildInventory,  registeredRecordPairs,  REVIEW_STATUS,  shapeDispositionIssue,  TEMPLATE_HANDOFF_FRAMEWORKS,  unlabeledPublishedFacts, } from "../src/shared/record-acceptance.mjs";
 import {
   CATALOG_RECORD_TYPES,
   NON_RECORD_NODE_TYPES,
@@ -175,7 +160,12 @@ test("Atlas is promoted to the header only when there is something to explore", 
   const policy = (patch) => recordActionPolicy({ catalogId: "disa-stig", pageRole: PAGE_ROLES.ATOMIC_RECORD, ...patch });
   assert.deepEqual(policy({}).atlas, { header: false, rail: true });
   assert.deepEqual(policy({ connectionCount: 3 }).atlas, { header: true, rail: false });
-  assert.deepEqual(policy({ structuralChildCount: 2 }).atlas, { header: true, rail: false });
+  assert.deepEqual(policy({ structuralChildCount: 2 }).atlas, { header: false, rail: true });
+  assert.deepEqual(policy({ connectionCount: 3, comparableEdgeCount: 1 }).atlas, { header: true, rail: false });
+  for (const patch of [{}, { structuralChildCount: 15 }, { connectionCount: 3 }, { comparableEdgeCount: 1, structuralChildCount: 2 }]) {
+    const atlas = policy(patch).atlas;
+    assert.notEqual(atlas.header, atlas.rail, "one action for the Atlas destination");
+  }
   assert.equal(policy({}).share, true);
   assert.equal(policy({}).report, true);
 });
@@ -272,12 +262,19 @@ test("retired destinations point at the right place", () => {
   assert.deepEqual({ ...recordRetirement({ ...args, recordType: "catalog" }) }, { view: "catalog-detail", label: "the publication page", patch: { catalog: "cmmc-2" } });
   assert.equal(recordRetirement({ ...args, catalogId: "atlas-organizing-spine", recordType: "trunk" }).view, "atlas-map");
   assert.deepEqual({ ...recordRetirement({ ...args, catalogId: "atlas-authority-spine", recordType: "statute" }).patch }, { source: "dod-cmmc-rule" });
-  assert.deepEqual({ ...recordRetirement({ ...args, catalogId: "nist-zt", recordType: "zt_collaborator" }).patch }, { query: "Appgate" });
+  const catalog = JSON.parse(readFileSync("data/nist-zt.json", "utf8"));
+  const participant = catalog.records.find(row => row.type === "zt_collaborator" && row.title === args.title);
+  const rosterTarget = recordRetirement({ ...args, id: `nist-zt:${participant.id}`, catalogId: "nist-zt", recordType: participant.type });
+  assert.deepEqual({ ...rosterTarget.patch }, { node: "nist-zt:SP1800-35", recordSection: participant.id });
   assert.equal(recordRetirement({ ...args, catalogId: "nist-800-53", recordType: "control" }), null);
 });
 
 test("every retired node in the corpus has a destination that exists, and is out of Library search", () => {
-  const nodes = readGeneratedCollection(".", "nodes").nodes;
+  const nodes = readGeneratedCollection(".", "nodes", { project: node => ({ id: node.id, node_type: node.node_type, source_id: node.source_id,
+    metadata: { catalog_id: node.metadata?.catalog_id, title: node.metadata?.title } }) }).nodes;
+  const catalog = JSON.parse(readFileSync("data/nist-zt.json", "utf8"));
+  const parent = catalog.records.find(row => row.id === "SP1800-35");
+  const roster = projectNativeCatalogRecord(parent, "nist-zt", catalog).metadata.participation.participants;
   const sourceIds = new Set(readGeneratedCollection(".", "sources").sources.map((source) => source.id));
   const problems = [];
   let retiredNodes = 0;
@@ -289,6 +286,8 @@ test("every retired node in the corpus has a destination that exists, and is out
       target = recordRetirement({ catalogId: PRESENTATION_SCOPE[type] || catalogId, recordType: type, id: node.id, sourceId: node.source_id || "", title: node.metadata?.title || "" });
     } catch { continue; }
     if (!target) continue;
+    if (type === "zt_collaborator") assert.ok(roster.some(row => row.id === target.patch.recordSection));
+    if (type === "zt_mapping_contributor") assert.ok(catalog.records.some(row => row.type === "zt_product_component" && row.family === target.patch.family));
     retiredNodes += 1;
     if (target.view === "sources" && !sourceIds.has(target.patch.source)) problems.push(`${node.id}: source ${target.patch.source} missing`);
     if (target.view === "search" && !String(target.patch.query || "").trim()) problems.push(`${node.id}: no title to search`);
@@ -302,4 +301,13 @@ test("every retired node in the corpus has a destination that exists, and is out
   assert.deepEqual(leaked.slice(0, 5), [], "retired record types must not appear in Library search");
   const nodeTypes = new Set(nodes.map((node) => node.node_type));
   for (const type of RETIRED_RECORD_TYPES) assert.ok(nodeTypes.has(type), `${type} nodes must stay in the graph`);
+});
+
+
+test("FIPS 199 guidance is standalone content without a manufactured baseline selection", () => {
+  assert.equal(dispositionFor("fips-199", "impact_category").shape, CONTENT_SHAPES.CONTENT);
+  const { rows } = loadRecordAcceptanceMatrix();
+  const row = rows.find(entry => entry.pair === "fips-199:impact_category");
+  assert.ok(row);
+  assert.deepEqual(row.issues, []);
 });

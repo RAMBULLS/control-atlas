@@ -87,6 +87,8 @@ export type SourceMaterialItem = {
   provenance: string;
   isCommunity: boolean;
   isHistorical: boolean;
+  originalUnavailable?: boolean;
+  archivalUrl?: string;
 };
 
 export type ConnectionEvidenceItem = {
@@ -98,6 +100,8 @@ export type ConnectionEvidenceItem = {
   relationshipCount: number | null;
   recordCount: number | null;
   url: string;
+  originalUnavailable?: boolean;
+  archivalUrl?: string;
 };
 
 export type SourceRegisterRow = {
@@ -423,11 +427,20 @@ function resolveSourceMaterialItems(
   parent: any,
   role: "primary" | "enrichment" | "reference" | "supplemental",
 ): SourceMaterialItem[] {
+  const repeatedTitles = new Map<string, number>();
+  for (const id of ids) {
+    const source = sourcesById.get(id);
+    if (!source) continue;
+    const title = sourceTitle(source, parent);
+    repeatedTitles.set(title, (repeatedTitles.get(title) || 0) + 1);
+  }
   return ids
     .map((id) => {
       const source = sourcesById.get(id);
       if (!source) return null;
-      const displayTitle = sourceTitle(source, parent);
+      const shortTitle = sourceTitle(source, parent);
+      const displayTitle = (repeatedTitles.get(shortTitle) || 0) > 1 && isRecordedString(source.name)
+        ? source.name.trim() : shortTitle;
       const isCommunity =
         source.metadata?.identity_kind === "reference" ||
         /community|open source|unofficial/i.test(source.owner || "");
@@ -457,11 +470,15 @@ function resolveSourceMaterialItems(
           typeof source.relationship_count === "number"
             ? source.relationship_count
             : null,
-        url: retrievedArtifactFor(source).url,
+        url: isHistorical && source.metadata?.publisher_retirement ? null : retrievedArtifactFor(source).url,
         role,
         provenance: source.provenance_class || "",
         isCommunity,
         isHistorical,
+        ...(retrievedArtifactFor(source).originalUnavailable || isHistorical && source.metadata?.publisher_retirement ? {
+          originalUnavailable: true,
+          ...(officialSourceFor(source).isArchive ? { archivalUrl: officialSourceFor(source).url } : {}),
+        } : {}),
       };
     })
     .filter((item): item is SourceMaterialItem => item !== null)
@@ -477,7 +494,7 @@ function resolveConnectionEvidenceItems(
     .map((id) => {
       const source = sourcesById.get(id);
       if (!source) return null;
-      const displayTitle = sourceTitle(source, parent);
+      const displayTitle = isRecordedString(source.name) ? source.name.trim() : sourceTitle(source, parent);
       return {
         id: source.id,
         displayTitle,
@@ -491,6 +508,10 @@ function resolveConnectionEvidenceItems(
         recordCount:
           typeof source.record_count === "number" ? source.record_count : null,
         url: retrievedArtifactFor(source).url,
+        ...(retrievedArtifactFor(source).originalUnavailable ? {
+          originalUnavailable: true,
+          ...(officialSourceFor(source).isArchive ? { archivalUrl: officialSourceFor(source).url } : {}),
+        } : {}),
       };
     })
     .filter((item): item is ConnectionEvidenceItem => item !== null)

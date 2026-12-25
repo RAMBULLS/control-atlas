@@ -171,6 +171,7 @@ const COMPATIBILITY_LABELS: Record<string, string> = {
   official_current: "Official current",
   official_legacy: "Official legacy",
   official_guidance: "Official guidance",
+  official_reference: "Official reference",
   schema_aligned: "Schema-aligned",
   community_reference: "Community reference",
   unverified: "Unverified interoperability",
@@ -245,7 +246,7 @@ function OfficialArtifactCard(props: {
           artifact.version,
           artifact.formats?.join(", "),
           artifact.retrieved_on
-            ? `Checked ${artifact.retrieved_on}`
+            ? `Retrieved ${artifact.retrieved_on}`
             : undefined,
         ]
           .filter(Boolean)
@@ -330,7 +331,7 @@ function OfficialArtifactCard(props: {
             rel="noopener noreferrer"
             target="_blank"
           >
-            {artifact.download_url ? "Download document" : "View official source"}
+            {/github\.com\/usnistgov\/OSCAL\/releases\/tag\//.test(primaryUrl) ? "Open supported OSCAL release" : /github\.com\/mitre\/emass_client\/tree\/main\/docs/.test(primaryUrl) ? "Open client documentation" : artifact.download_url ? "Download document" : "View official source"}
             <IconExternalLink aria-hidden="true" size={15} stroke={1.8} />
           </ButtonLink>
         ) : null}
@@ -526,7 +527,6 @@ export function TemplatesPage(props: {
   const { bundle, state, onNavigate } = props;
   const generationRef = useRef<HTMLElement | null>(null);
   const documentSelectionMountedRef = useRef(false);
-  const workflowDetailRef = useRef<HTMLElement | null>(null);
   const categoryFilter = state.category;
   const queryFilter = state.query;
   const [generating, setGenerating] = useState(false);
@@ -795,7 +795,7 @@ export function TemplatesPage(props: {
     if (field.invalid || field.option === "selected_controls" || !field.value) return [];
     const choice = setupChoices[field.option].find((option) => option.value === field.value);
     if (!choice) return [];
-    return [field.option === "baseline" && field.value !== "ALL" ? `${choice.label} baseline` : choice.label];
+    return [field.value === "fedramp-rev5" ? `${choice.label} (Legacy)` : field.option === "baseline" && field.value !== "ALL" ? `${choice.label} baseline` : choice.label];
   }).join(" · ") || "Nothing selected yet";
   const neededDocumentInputs = generationSnapshot
     ? generationSnapshot.fields.filter((field) =>
@@ -957,12 +957,6 @@ export function TemplatesPage(props: {
                   actionLabel="Open task"
                   selected={state.task === workflow.workflow_id}
                   onNavigate={onNavigate}
-                  onBeforeNavigate={() => {
-                    window.setTimeout(
-                      () => workflowDetailRef.current?.focus(),
-                      0,
-                    );
-                  }}
                   patch={{ buildSection: "tasks", task: workflow.workflow_id, templateType: "" }}
                   view="templates"
                 />
@@ -983,7 +977,6 @@ export function TemplatesPage(props: {
             <section
               aria-labelledby="workflow-steps-heading"
               className="nexus-section workflow-detail"
-              ref={workflowDetailRef}
               tabIndex={-1}
             >
               <h2 className="visually-hidden" id="workflow-steps-heading">Task steps</h2>

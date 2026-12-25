@@ -216,6 +216,7 @@ export function recordContextKind(
   if (catalogId === "disa-cci") return "cci";
   if (nodeType === "stig_rule" || nodeType === "srg_requirement") return "stig";
   if (nodeType === "assessment_procedure") return "assessment";
+  if (nodeType === "rmf_task" && node.metadata?.rmf_step_id === "RMF-ASSESS") return "assessment";
   if (nodeType === "attack_technique") return "attack";
   if (nodeType === "defend_countermeasure") return "defense";
   if (

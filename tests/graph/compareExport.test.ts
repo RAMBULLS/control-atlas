@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync, writeFileSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import test from "node:test";
@@ -7,15 +7,7 @@ import test from "node:test";
 import { strFromU8, unzipSync } from "fflate";
 import readXlsxFile from "read-excel-file/node";
 
-import {
-  buildCompareExportData,
-  compareExportToCsv,
-  compareExportToXlsx,
-  countCompareMappings,
-  CROSSWALK_COLUMNS,
-  filterCompareRows,
-  SOURCES_COLUMNS,
-} from "../../src/ui/lib/compareExport";
+import { buildCompareExportData, buildContentExportData, compareExportToCsv, compareExportToXlsx, countCompareMappings, CROSSWALK_COLUMNS, filterCompareRows, SOURCES_COLUMNS, type AggregatedCompareRow } from "../../src/ui/lib/compareExport";
 
 const sources = new Map([
   [
@@ -125,7 +117,7 @@ const rows = [
   },
 ];
 
-function exportData(exportRows = rows) {
+function exportData(exportRows: AggregatedCompareRow[] = rows) {
   return buildCompareExportData({
     buildLabel: "2026-08-20",
     generatedAt: "2026-08-20T12:34:56.000Z",
@@ -224,14 +216,31 @@ test("XLSX has exactly three filterable sheets, frozen headers, text IDs, wrappe
   const file = join(directory, "compare.xlsx");
   try {
     writeFileSync(file, bytes);
-    const parsed = await readXlsxFile(file, { sheet: "Crosswalk" });
-    const crosswalkRows = Array.isArray(parsed) && parsed[0]?.data
-      ? parsed[0].data
-      : parsed.data || parsed;
+    const parsed = await readXlsxFile(file);
+    const crosswalk = parsed.find(sheet => sheet.sheet === "Crosswalk");
+    assert.ok(crosswalk, "the named Crosswalk sheet must exist");
+    const crosswalkRows = crosswalk.data;
     assert.deepEqual(crosswalkRows[0], [...CROSSWALK_COLUMNS]);
     assert.equal(crosswalkRows.length - 1, 3);
     assert.equal(crosswalkRows[1][3], "Comma, \"quote\" — Unicode 連携");
   } finally {
     rmSync(directory, { force: true, recursive: true });
   }
+});
+
+
+test("actual historical overlay keeps publisher provenance in every official export field", () => {
+  const registry = JSON.parse(readFileSync("data/source-registry.json", "utf8"));
+  const source = registry.publications.find((row: any) => row.id === "dod-zt-overlays-2024");
+  const archive = source.metadata.source_recovery.archival_corroboration.url;
+  const node = { id: "fixture:overlay-source", node_type: "zt_document", source_id: source.id,
+    metadata: { catalog_id: "dod-zt", item_id: "fixture", title: source.display_name, description: "Source link fixture" } };
+  const data = buildContentExportData({ labelA: source.display_name, labelB: "Fixture B", countA: 1, countB: 0,
+    basis: "Literal source fields", inventorySourcesA: [source.id], resolveSource: () => source,
+    rows: [{ group: "only_a", a: node, b: null, alignment: "unmatched", changed: [], source_refs: [{ source_id: source.id }] }] });
+  const headers = data.crosswalk[0], row = data.crosswalk[1];
+  assert.equal(row[headers.indexOf("A official URL")], source.artifact_url);
+  assert.equal(JSON.parse(row[headers.indexOf("A inventory sources")])[0].official_url, source.artifact_url);
+  assert.equal(JSON.parse(row[headers.indexOf("Mapping sources and evidence")])[0].official_url, source.artifact_url);
+  assert.ok(!JSON.stringify(data).includes(archive), "an archive must never be exported under an official URL label");
 });

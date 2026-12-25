@@ -186,7 +186,18 @@
           }
         ],
         "primary_artifact_id": "artifact-nist-critical-software",
-        "publication_date": "2021-07-08"
+        "publication_date": "2021-07-08",
+        "publisher_clarifications": [
+          {
+            "text": "Verifier impersonation-resistant authentication protocols and credentials ensure that when a user or administrator attempts to connect to EO-critical software or an EO-critical software platform over a network, both parties (the person and the platform) are legitimate. Verifier impersonation resistance helps prevent people from having their credentials stolen by phishing attacks, and also helps prevent attackers from using stolen authentication information to impersonate a user or administrator. There are several ways to achieve verifier impersonation resistance; an example of a verifier impersonation-resistant protocol is client-authenticated Transport Layer Security (TLS). See Section 5.2.5 of NIST SP 800-63B for more information.",
+            "links": [
+              {
+                "title": "SM 1.1 includes the term “verifier impersonation-resistant.” What does that mean?",
+                "url": "https://www.nist.gov/itl/executive-order-improving-nations-cybersecurity/security-measures-eo-critical-software-use-1#Ref_FAQ7"
+              }
+            ]
+          }
+        ]
       },
       "source": {
         "key": "nist-critical-software",
@@ -262,7 +273,8 @@
           }
         ],
         "primary_artifact_id": "artifact-nist-critical-software",
-        "publication_date": "2021-07-08"
+        "publication_date": "2021-07-08",
+        "publisher_clarifications": []
       },
       "source": {
         "key": "nist-critical-software",
@@ -347,7 +359,8 @@
           }
         ],
         "primary_artifact_id": "artifact-nist-critical-software",
-        "publication_date": "2021-07-08"
+        "publication_date": "2021-07-08",
+        "publisher_clarifications": []
       },
       "source": {
         "key": "nist-critical-software",
@@ -477,7 +490,8 @@
           }
         ],
         "primary_artifact_id": "artifact-nist-critical-software",
-        "publication_date": "2021-07-08"
+        "publication_date": "2021-07-08",
+        "publisher_clarifications": []
       },
       "source": {
         "key": "nist-critical-software",
@@ -598,7 +612,18 @@
           }
         ],
         "primary_artifact_id": "artifact-nist-critical-software",
-        "publication_date": "2021-07-08"
+        "publication_date": "2021-07-08",
+        "publisher_clarifications": [
+          {
+            "text": "Agencies should continue to take risk-based approaches for protecting data, and thus should only apply the types of protection that will reduce risk for a particular scenario. For example, protecting the confidentiality of publicly available information typically will not reduce risk, and thus would not be necessary.",
+            "links": [
+              {
+                "title": "Objective 2 says to “protect the confidentiality, integrity, and availability of data,” but what about cases where not all three of those are needed, like protecting the confidentiality of publicly available information?",
+                "url": "https://www.nist.gov/itl/executive-order-improving-nations-cybersecurity/security-measures-eo-critical-software-use-1#Ref_FAQ6"
+              }
+            ]
+          }
+        ]
       },
       "source": {
         "key": "nist-critical-software",
@@ -710,7 +735,18 @@
           }
         ],
         "primary_artifact_id": "artifact-nist-critical-software",
-        "publication_date": "2021-07-08"
+        "publication_date": "2021-07-08",
+        "publisher_clarifications": [
+          {
+            "text": "Agencies should continue to take risk-based approaches for protecting data, and thus should only apply the types of protection that will reduce risk for a particular scenario. For example, protecting the confidentiality of publicly available information typically will not reduce risk, and thus would not be necessary.",
+            "links": [
+              {
+                "title": "Objective 2 says to “protect the confidentiality, integrity, and availability of data,” but what about cases where not all three of those are needed, like protecting the confidentiality of publicly available information?",
+                "url": "https://www.nist.gov/itl/executive-order-improving-nations-cybersecurity/security-measures-eo-critical-software-use-1#Ref_FAQ6"
+              }
+            ]
+          }
+        ]
       },
       "source": {
         "key": "nist-critical-software",
@@ -831,7 +867,18 @@
           }
         ],
         "primary_artifact_id": "artifact-nist-critical-software",
-        "publication_date": "2021-07-08"
+        "publication_date": "2021-07-08",
+        "publisher_clarifications": [
+          {
+            "text": "Agencies should continue to take risk-based approaches for protecting data, and thus should only apply the types of protection that will reduce risk for a particular scenario. For example, protecting the confidentiality of publicly available information typically will not reduce risk, and thus would not be necessary.",
+            "links": [
+              {
+                "title": "Objective 2 says to “protect the confidentiality, integrity, and availability of data,” but what about cases where not all three of those are needed, like protecting the confidentiality of publicly available information?",
+                "url": "https://www.nist.gov/itl/executive-order-improving-nations-cybersecurity/security-measures-eo-critical-software-use-1#Ref_FAQ6"
+              }
+            ]
+          }
+        ]
       },
       "source": {
         "key": "nist-critical-software",
@@ -988,7 +1035,18 @@
           }
         ],
         "primary_artifact_id": "artifact-nist-critical-software",
-        "publication_date": "2021-07-08"
+        "publication_date": "2021-07-08",
+        "publisher_clarifications": [
+          {
+            "text": "Agencies should continue to take risk-based approaches for protecting data, and thus should only apply the types of protection that will reduce risk for a particular scenario. For example, protecting the confidentiality of publicly available information typically will not reduce risk, and thus would not be necessary.",
+            "links": [
+              {
+                "title": "Objective 2 says to “protect the confidentiality, integrity, and availability of data,” but what about cases where not all three of those are needed, like protecting the confidentiality of publicly available information?",
+                "url": "https://www.nist.gov/itl/executive-order-improving-nations-cybersecurity/security-measures-eo-critical-software-use-1#Ref_FAQ6"
+              }
+            ]
+          }
+        ]
       },
       "source": {
         "key": "nist-critical-software",
@@ -1082,7 +1140,18 @@
           }
         ],
         "primary_artifact_id": "artifact-nist-critical-software",
-        "publication_date": "2021-07-08"
+        "publication_date": "2021-07-08",
+        "publisher_clarifications": [
+          {
+            "text": "Agencies should continue to take risk-based approaches for protecting data, and thus should only apply the types of protection that will reduce risk for a particular scenario. For example, protecting the confidentiality of publicly available information typically will not reduce risk, and thus would not be necessary.",
+            "links": [
+              {
+                "title": "Objective 2 says to “protect the confidentiality, integrity, and availability of data,” but what about cases where not all three of those are needed, like protecting the confidentiality of publicly available information?",
+                "url": "https://www.nist.gov/itl/executive-order-improving-nations-cybersecurity/security-measures-eo-critical-software-use-1#Ref_FAQ6"
+              }
+            ]
+          }
+        ]
       },
       "source": {
         "key": "nist-critical-software",
@@ -1203,7 +1272,8 @@
           }
         ],
         "primary_artifact_id": "artifact-nist-critical-software",
-        "publication_date": "2021-07-08"
+        "publication_date": "2021-07-08",
+        "publisher_clarifications": []
       },
       "source": {
         "key": "nist-critical-software",
@@ -1342,7 +1412,8 @@
           }
         ],
         "primary_artifact_id": "artifact-nist-critical-software",
-        "publication_date": "2021-07-08"
+        "publication_date": "2021-07-08",
+        "publisher_clarifications": []
       },
       "source": {
         "key": "nist-critical-software",
@@ -1472,7 +1543,8 @@
           }
         ],
         "primary_artifact_id": "artifact-nist-critical-software",
-        "publication_date": "2021-07-08"
+        "publication_date": "2021-07-08",
+        "publisher_clarifications": []
       },
       "source": {
         "key": "nist-critical-software",
@@ -1584,7 +1656,8 @@
           }
         ],
         "primary_artifact_id": "artifact-nist-critical-software",
-        "publication_date": "2021-07-08"
+        "publication_date": "2021-07-08",
+        "publisher_clarifications": []
       },
       "source": {
         "key": "nist-critical-software",
@@ -1687,7 +1760,8 @@
           }
         ],
         "primary_artifact_id": "artifact-nist-critical-software",
-        "publication_date": "2021-07-08"
+        "publication_date": "2021-07-08",
+        "publisher_clarifications": []
       },
       "source": {
         "key": "nist-critical-software",
@@ -1826,7 +1900,8 @@
           }
         ],
         "primary_artifact_id": "artifact-nist-critical-software",
-        "publication_date": "2021-07-08"
+        "publication_date": "2021-07-08",
+        "publisher_clarifications": []
       },
       "source": {
         "key": "nist-critical-software",
@@ -1965,7 +2040,8 @@
           }
         ],
         "primary_artifact_id": "artifact-nist-critical-software",
-        "publication_date": "2021-07-08"
+        "publication_date": "2021-07-08",
+        "publisher_clarifications": []
       },
       "source": {
         "key": "nist-critical-software",
@@ -2059,7 +2135,8 @@
           }
         ],
         "primary_artifact_id": "artifact-nist-critical-software",
-        "publication_date": "2021-07-08"
+        "publication_date": "2021-07-08",
+        "publisher_clarifications": []
       },
       "source": {
         "key": "nist-critical-software",
@@ -2144,7 +2221,8 @@
           }
         ],
         "primary_artifact_id": "artifact-nist-critical-software",
-        "publication_date": "2021-07-08"
+        "publication_date": "2021-07-08",
+        "publisher_clarifications": []
       },
       "source": {
         "key": "nist-critical-software",
@@ -2220,7 +2298,8 @@
           }
         ],
         "primary_artifact_id": "artifact-nist-critical-software",
-        "publication_date": "2021-07-08"
+        "publication_date": "2021-07-08",
+        "publisher_clarifications": []
       },
       "source": {
         "key": "nist-critical-software",
@@ -2305,7 +2384,8 @@
           }
         ],
         "primary_artifact_id": "artifact-nist-critical-software",
-        "publication_date": "2021-07-08"
+        "publication_date": "2021-07-08",
+        "publisher_clarifications": []
       },
       "source": {
         "key": "nist-critical-software",

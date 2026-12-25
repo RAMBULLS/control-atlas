@@ -10,7 +10,7 @@ import { useMemo, useState, type ReactNode } from "react";
 
 import "../../../styles/resources.css";
 import { applyResourceAccessObservations } from "../../shared/resource-membership.mjs";
-import { ToolRegistryDetail } from "../components/ToolRegistryDetail";
+import { ToolRegistryDetail, ToolRegistryFacts } from "../components/ToolRegistryDetail";
 import { ResourceIdentityMark } from "../components/CommonsResourceCard";
 import { AppLink } from "../components/AppLink";
 import type { CommonsResource } from "../lib/commonsTypes";
@@ -57,8 +57,8 @@ export function CommonsDetailPage({ bundle, viewState, onNavigate }: Props) {
     return applyResourceAccessObservations([original], observation ? [observation] : [])[0] as CommonsResource;
   }, [dataset, id, bundle?.commonsSearchIndex]);
 
-  const registryResource = (bundle?.commonsSearchIndex?.documents as Array<any> | undefined)?.find(entry => entry.id === id && entry.membershipKind === "tool_registry_projection");
-  if (!resource && registryResource) return <ToolRegistryDetail resource={registryResource} state={viewState} onNavigate={onNavigate} />;
+  const registryResource = (bundle?.commonsSearchIndex?.documents as Array<any> | undefined)?.find(entry => entry.id === id);
+  if (!resource && registryResource?.membershipKind === "tool_registry_projection") return <ToolRegistryDetail resource={registryResource} state={viewState} onNavigate={onNavigate} />;
 
   if (!resource) {
     return <div className="resource-detail-page"><section className="empty-state"><IconAlertTriangle aria-hidden="true" size={36} /><h1>Resource not found</h1><p>This directory does not contain “{id}”.</p></section></div>;
@@ -124,10 +124,10 @@ export function CommonsDetailPage({ bundle, viewState, onNavigate }: Props) {
   const accessLabel = resourceAccessLabel(resource);
   const restrictedAccess = resource.resourceType === "restricted_service";
   const hasAccess = profileSections.has("access") && Boolean(
-    accessLabel
+    (!restrictedAccess && accessLabel)
     || resource.costType
     || resource.officialStatus
-    || resource.publicAccessNotes
+    || (!restrictedAccess && resource.publicAccessNotes)
     || documentedToolSections.length
     || resource.repositoryUrl
     || resource.downloadLinks?.length
@@ -177,8 +177,8 @@ export function CommonsDetailPage({ bundle, viewState, onNavigate }: Props) {
             </div>
             {restrictedAccess && (accessLabel || resource.publicAccessNotes) ? (
               <div id="resource-access-summary">
-                {accessLabel ? <dl className="resource-detail-brief"><div><dt>Access</dt><dd>{accessLabel}</dd></div></dl> : null}
-                {resource.publicAccessNotes ? <p>{resource.publicAccessNotes}</p> : null}
+                <dl className="resource-detail-brief"><div><dt>Access</dt><dd>{accessLabel || resource.publicAccessNotes}</dd></div></dl>
+                {accessLabel && resource.publicAccessNotes ? <p>{resource.publicAccessNotes}</p> : null}
               </div>
             ) : null}
             <div className="resource-detail-actions">
@@ -192,6 +192,7 @@ export function CommonsDetailPage({ bundle, viewState, onNavigate }: Props) {
 
         <div className="resource-detail-grid">
           <article className="resource-detail-main">
+            {registryResource?.toolRegistry ? <ToolRegistryFacts tool={registryResource.toolRegistry} /> : null}
             {hasOverview ? <DetailSection id="what-it-is" title="What it is">
               {overviewText ? <p>{overviewText}</p> : null}
               {whatItDoesText && whatItDoes ? <EvidenceCopy section={{ ...whatItDoes, text: whatItDoesText }} /> : null}

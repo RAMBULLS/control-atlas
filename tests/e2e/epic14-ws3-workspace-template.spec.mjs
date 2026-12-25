@@ -273,8 +273,9 @@ test("eMASS results distinguish restricted service access from the developer cli
   await expect(detail).toHaveAccessibleDescription(/training and an approved account/);
   await expect(detail).toHaveAttribute("href", /^#\/resources\/service-dcsa-nisp-emass/);
   await detail.click();
-  await expect(page.getByRole("heading", { name: "How to use or access", exact: true })).toBeVisible();
   const accessSummary = page.locator(".resource-detail-hero #resource-access-summary");
+  await expect(accessSummary).toBeVisible();
+  await expect(accessSummary.getByText("Access", { exact: true })).toBeVisible();
   await expect(accessSummary).toContainText("training and an approved account");
   await expect(page.getByRole("link", { name: "Open resource", exact: true })).toHaveAccessibleDescription(/training and an approved account/);
   expect(await accessSummary.evaluate(element => {

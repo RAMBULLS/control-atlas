@@ -1,3 +1,5 @@
+import { SITE_COPY } from "../src/shared/site-copy.mjs";
+import { SITE_COPY as productCopy } from "../src/shared/product-copy.mjs";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import test from "node:test";
@@ -56,9 +58,13 @@ test("canonical direction defines the current product, page, data, and release c
 });
 
 test("public product surfaces share one identity and decision boundary", () => {
+  assert.equal(SITE_COPY.product, productCopy.product);
+  assert.equal(SITE_COPY.home.definition, productCopy.home.definition);
   const definition = "Control Atlas is a public research tool for federal cybersecurity requirements, controls, techniques, and guidance.";
   const boundary = "Use Control Atlas for research, not compliance or authorization decisions.";
-  for (const path of ["README.md", "CONTRIBUTING.md", "src/shared/site-copy.mjs"]) {
+  assert.equal(SITE_COPY.product.definition, definition);
+  assert.equal(SITE_COPY.product.boundary, boundary);
+  for (const path of ["README.md", "CONTRIBUTING.md", "src/shared/product-copy.mjs"]) {
     const content = readFileSync(path, "utf8");
     assert.ok(content.includes(definition), `${path} product definition`);
     assert.ok(content.includes(boundary), `${path} decision boundary`);

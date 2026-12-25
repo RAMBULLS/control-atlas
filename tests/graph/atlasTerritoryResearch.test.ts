@@ -7,18 +7,17 @@ import { recordIdentityPresentationFor } from "../../src/ui/lib/recordTitle";
 import { readGeneratedCollection } from "../../scripts/lib/generated-graph-artifacts.mjs";
 
 // The same projection the build applies to the accepted corpus, so these are real-corpus results.
-const nodes = readGeneratedCollection(process.cwd(), "nodes").nodes;
 const edges = readGeneratedCollection(process.cwd(), "edges").edges;
 const index: ResearchIndex = {
   schemaVersion: 1, policyVersion: 1, generatedAt: "test", sourceHashes: { nodes: "a".repeat(64), edges: "b".repeat(64) },
-  nodes: nodes.map((node: any) => {
+  nodes: readGeneratedCollection(process.cwd(), "nodes", { project: (node: any) => {
     const md = node.metadata || {}; const catalogId = md.catalog_id || "";
     const identity = recordIdentityPresentationFor({ publisher: "", catalogId, publicationName: catalogDisplayNameFor(catalogId), family: md.family || "",
       itemId: md.item_id || node.label || "", title: md.title || "", objectType: node.node_type || "", metadata: md });
     return { id: node.id, node_type: node.node_type, source_id: node.source_id, lifecycle_status: node.lifecycle_status,
       metadata: { catalog_id: catalogId, item_id: md.item_id }, identity: { label: identity.stableIdIsGenerated ? identity.primary : md.publisher_item_id || md.item_id || identity.primary,
         title: identity.secondary || "", publication: catalogDisplayNameFor(catalogId), catalogId, itemId: md.item_id || "" } };
-  }),
+  } }).nodes,
   edges: edges.filter((e: any) => isAtlasResearchEdge(e, true)),
 } as ResearchIndex;
 const engine = new AtlasResearchEngine(index);

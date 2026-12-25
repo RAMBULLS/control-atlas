@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -95,6 +96,29 @@ test('the command restores a bookkeeping-only tree and leaves a material one alo
   const today = new Date().toISOString().slice(0, 10);
   writeFileSync(join(repo, 'data/source-registry.json'), JSON.stringify(registry(today)));
   writeFileSync(join(repo, 'data/catalog.json'), JSON.stringify({ generated_at: '1', records: [{ id: 'A' }] }));
+  mkdirSync(join(repo, 'tests'));
+  const seedCase = 'seed records and synchronized freshness are preserved';
+  writeFileSync(join(repo, 'tests/seed.test.mjs'), `import assert from 'node:assert/strict';
+import test from 'node:test';
+import catalog from '../data/catalog.json' with { type: 'json' };
+import registry from '../data/source-registry.json' with { type: 'json' };
+test('${seedCase}', () => {
+  assert.deepEqual(catalog, { generated_at: '1', records: [{ id: 'A' }] });
+  assert.deepEqual(registry.freshness.sources, [
+    { source_id: 'a', sync_model: 'auto_synced', last_checked: '${today}' },
+    { source_id: 'curated', sync_model: 'curated', last_checked: '2020-01-01' },
+  ]);
+});
+`);
+  execFileSync(process.execPath, ['--test', 'tests/seed.test.mjs'], { cwd: repo, stdio: 'pipe' });
+  writeFileSync(join(repo, '.engineering-evidence.json'), JSON.stringify({
+    version: 1,
+    regression: ['data/catalog.json', 'data/source-registry.json'].map((path) => ({
+      path,
+      content_sha256: createHash('sha256').update(readFileSync(join(repo, path))).digest('hex'),
+      cases: [`tests/seed.test.mjs::${seedCase}`],
+    })),
+  }));
   run(['init', '-q']);
   run(['add', '-A']);
   run(['commit', '-q', '-m', 'seed']);

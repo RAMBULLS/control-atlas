@@ -17,6 +17,8 @@ import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { unzipSync } from 'fflate';
 import { strictConditionalFetch } from './lib/strict-conditional-fetch.mjs';
+import { verifiedDodRelocationUrl } from './lib/source-url-policy.mjs';
+import { admittedOscalArtifactInputs } from './lib/catalog-refresh-profiles.mjs';
 import { writeJsonAtomically } from './lib/write-json-atomically.mjs';
 import { retrievalScope, ecfrEditionDiscovery, ecfrPinnedUnits } from './lib/source-check-receipts.mjs';
 import readXlsxFile from 'read-excel-file/node';
@@ -78,8 +80,7 @@ function countCciItems(buf) {
   return m ? m.length : 0;
 }
 
-// NIST OSCAL content is pinned to release tag v1.5.0 (published 2026-05-13) so
-// re-runs are deterministic against a fixed tree rather than the moving `main`.
+// Compatibility locators; live resolution uses the exact admitted native input.
 const OSCAL = 'https://raw.githubusercontent.com/usnistgov/oscal-content/v1.5.0/nist.gov';
 
 // Each resolution: exact file URL + parser label + counting method.
@@ -102,7 +103,8 @@ export const BASE_RESOLUTIONS = Object.freeze([
   // and the execution manifest recorded checksums of genuinely different bytes
   // and verify-manifests rejected all three. One artifact, one hydrator.
   { id: 'artifact-disa-cci-list', url: 'https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/CCI_List.zip', format: 'oscal_xml', parser: 'cci-xml', parser_version: '1.0.0', count: 'cci' },
-  // NIST OSCAL catalog family (pinned v1.5.0). These target the graph-cited
+  // Legacy locators. The loader binds this family to its admitted native inputs.
+  // These target the graph-cited
   // artifact ids (artifact-<catalogId>) so node/edge provenance resolves to
   // real evidence; the fabricated `-oscal`/`-oscal-mappings` twins are removed.
   { id: 'artifact-nist-800-53', url: `${OSCAL}/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json`, format: 'oscal_json', parser: 'oscal-json', parser_version: '1.5.0', count: 'oscal_catalog' },
@@ -226,12 +228,29 @@ export function loadHydrationResolutions(root = ROOT) {
   }
   const registryPath = join(root, 'data/source-registry.json');
   if (existsSync(registryPath)) {
-    const artifacts = JSON.parse(readFileSync(registryPath, 'utf8')).artifacts || [];
+    const registry = JSON.parse(readFileSync(registryPath, 'utf8'));
+    const artifacts = registry.artifacts || [];
+    const admitted = admittedOscalArtifactInputs(registry, (relative) => JSON.parse(readFileSync(join(root, relative), 'utf8')));
+    for (const resolution of resolutions) {
+      const input = admitted.get(resolution.id);
+      if (input) {
+        resolution.url = input.url;
+        resolution.admitted_input = input;
+      }
+    }
     for (const resolution of resolutions.filter(row => row.fragmentManifest)) {
       const artifact = artifacts.find(row => row.id === resolution.id);
       const recovery = artifact?.metadata?.source_recovery;
-      if (recovery?.status === 'verified_relocation' && recovery.byte_evidence?.sha256 === artifact.sha256 &&
-          recovery.byte_evidence?.bytes === artifact.byte_length) resolution.url = recovery.accepted_url;
+      if (recovery?.status !== 'verified_relocation') continue;
+      const accepted = verifiedDodRelocationUrl(artifact);
+      if (!accepted || recovery.prior_url !== resolution.url) continue;
+      try {
+        const extraction = JSON.parse(readFileSync(join(root, resolution.fragmentManifest), 'utf8'));
+        if (extraction.document_key === recovery.source_id &&
+            extraction.source?.url === recovery.prior_url &&
+            extraction.source.sha256 === artifact.sha256 &&
+            extraction.source.byte_length === artifact.byte_length) resolution.url = accepted;
+      } catch { /* Unbound extraction evidence cannot change a publisher URL. */ }
     }
   }
   return resolutions;
@@ -281,34 +300,22 @@ async function countRecords(method, buf, root = ROOT) {
   return null;
 }
 
-function sleep(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
 // A handful of sources (eCFR in particular) return transient 5xx under load.
 // Retrying here means one flaky response doesn't wipe out a previously
 // attested artifact's evidence just because this particular run hit it.
-async function fetchBytes(url, options = {}) {
+export async function fetchBytes(url, options = {}) {
   const headers = options.noBotUa
     ? {}
     : { 'User-Agent': options.userAgent || 'ControlAtlas-ingestion/1.0 (+https://github.com/rambulls/control-atlas)' };
-  let lastError;
-  for (let attempt = 0; attempt < 3; attempt += 1) {
-    if (attempt > 0) await sleep(1500 * attempt);
-    try {
-      const res = await strictConditionalFetch(url, { redirect: 'follow', headers });
-      if (!res.ok) {
-        lastError = new Error(`HTTP ${res.status}`);
-        if (res.status >= 500) continue; // retry server errors
-        throw lastError; // 4xx: no point retrying
-      }
-      const buf = Buffer.from(await res.arrayBuffer());
-      return { buf, status: res.status };
-    } catch (error) {
-      lastError = error;
-    }
+  // The strict client owns the sole bounded retry policy. Never retry its
+  // completed HTTP answer or multiply its three-attempt transport bound.
+  const response = await (options.fetchImpl || strictConditionalFetch)(url, { redirect: 'follow', headers });
+  if (!response.ok) {
+    const error = new Error(`HTTP ${response.status}`);
+    error.status = response.status;
+    throw error;
   }
-  throw lastError;
+  return { buf: Buffer.from(await response.arrayBuffer()), status: response.status };
 }
 
 export async function hydrateArtifacts({ root = ROOT, only = null, onlyPrefix = null, resolutions = loadHydrationResolutions(root), fetchImpl = fetchBytes, verifyPublisherBytes = process.env.CONTROL_ATLAS_REQUIRE_FRESH_FETCH === '1' } = {}) {
@@ -345,6 +352,11 @@ export async function hydrateArtifacts({ root = ROOT, only = null, onlyPrefix = 
       log.push({ id: r.id, status: 'ERROR', reason: 'artifact id not in registry' }); continue;
     }
     try {
+      if (r.format === 'oscal_json' && !r.admitted_input
+        && registry.catalog_source_bundles?.some((bundle) => (bundle.primary_artifact_ids || []).includes(r.id)
+          || bundle.publication_source_id === art.publication_source_id)) {
+        throw new Error('OSCAL artifact has no bound admitted input; retaining prior evidence');
+      }
       if (r.fragmentManifest) {
         const extraction = JSON.parse(readFileSync(join(root, r.fragmentManifest), 'utf8'));
         const extractedSource = extraction?.source || {};
@@ -441,9 +453,10 @@ export async function hydrateArtifacts({ root = ROOT, only = null, onlyPrefix = 
         publisherIdentity = { url: r.publisher_page, report: 'NIST SP 800-53A Rev. 5', sha256: 'sha256:' + createHash('sha256').update(identity.buf).digest('hex'), byte_length: identity.buf.length };
       }
       let editionDiscovery = null;
+      let pinnedUnitCount = null;
       const pinnedPart = r.url?.match(/\/full\/(\d{4}-\d{2}-\d{2})\/title-32\.xml\?part=(170|2002)$/);
       if (['artifact-isoo-cui-regulation', 'artifact-dod-cmmc-rule'].includes(r.id) && pinnedPart) {
-        ecfrPinnedUnits(buf, pinnedPart[2]);
+        pinnedUnitCount = ecfrPinnedUnits(buf, pinnedPart[2]).size;
         const url = `https://www.ecfr.gov/api/versioner/v1/versions/title-32.json?part=${pinnedPart[2]}`;
         try {
           const versions = await fetchImpl(url);
@@ -454,7 +467,30 @@ export async function hydrateArtifacts({ root = ROOT, only = null, onlyPrefix = 
       }
       const sha256 = 'sha256:' + createHash('sha256').update(buf).digest('hex');
       const byteLength = buf.length;
-      const recordCount = await countRecords(r.count, buf, root);
+      let admittedInputCount = null;
+      let admittedInputVersion = null;
+      if (r.admitted_input) {
+        const input = JSON.parse(buf.toString('utf8'));
+        const version = input.catalog?.metadata?.version || input.profile?.metadata?.version;
+        if (r.url !== r.admitted_input.url || sha256 !== r.admitted_input.sha256 || byteLength !== r.admitted_input.byte_length || version !== r.admitted_input.publisher_version) {
+          throw new Error('OSCAL publisher bytes differ from the admitted catalog or profile input; retaining prior evidence');
+        }
+        admittedInputVersion = version;
+      }
+      if (r.id === 'artifact-fedramp-2026-rules') {
+        const catalog = JSON.parse(readFileSync(join(root, 'data/fedramp-2026-catalog.json'), 'utf8'));
+        const accepted = catalog.publisher_inventory;
+        const input = JSON.parse(buf.toString('utf8'));
+        if (accepted?.source_sha256 !== sha256 || accepted?.source_byte_length !== byteLength || catalog.source_version !== input.info?.version) {
+          throw new Error('FedRAMP publisher bytes do not match the admitted catalog input; retaining the accepted artifact and edition');
+        }
+        admittedInputCount = catalog.records?.filter((record) => record.status !== 'historical').length;
+        if (!Number.isInteger(admittedInputCount) || admittedInputCount < 1 || admittedInputCount !== accepted.eligible_count) {
+          throw new Error('FedRAMP admitted catalog has no reconciled current record inventory');
+        }
+        admittedInputVersion = String(input.info.version);
+      }
+      const recordCount = admittedInputCount ?? pinnedUnitCount ?? await countRecords(r.count, buf, root);
       const contentChanged = art.sha256 !== sha256;
       // Preserve retrieved_at when bytes are unchanged (stable re-runs).
       const priorEvidence = priorById.get(r.id);
@@ -466,6 +502,7 @@ export async function hydrateArtifacts({ root = ROOT, only = null, onlyPrefix = 
       art.format = r.format;
       art.parser = r.parser;
       art.parser_version = r.parser_version;
+      if (admittedInputVersion) art.version = admittedInputVersion;
       art.sha256 = sha256;
       art.byte_length = byteLength;
       art.retrieved_at = retrievedAt;
@@ -480,6 +517,10 @@ export async function hydrateArtifacts({ root = ROOT, only = null, onlyPrefix = 
         art.record_count = 0;
       } else if (recordCount !== null) {
         art.record_count = recordCount;
+      }
+      if (pinnedUnitCount !== null) {
+        art.metadata ||= {};
+        art.metadata.record_count_basis = 'Sections and appendices in the complete verified pinned CFR part; separate from Atlas program and category records.';
       }
       if (typeof art.relationship_count !== 'number') art.relationship_count = 0;
 

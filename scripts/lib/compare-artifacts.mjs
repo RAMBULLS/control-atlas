@@ -1,4 +1,3 @@
-import { isHistoricalFedrampRecord } from "../../src/shared/record-acceptance.mjs";
 import { isComparisonRecord, projectComparisonRecord } from "../../src/shared/content-comparison.mjs";
 import { createHash } from "node:crypto";
 import { comparisonExcerptFor, comparisonPairKey, comparisonScopeForNodes } from "../../src/shared/compare-scope.mjs";
@@ -14,9 +13,10 @@ function compactNode(node) {
   const metadata = node.metadata || {};
   const excerpt = comparisonExcerptFor(node);
   return {
-    id: node.id, node_type: node.node_type, label: node.label, source_id: node.source_id,
+    id: node.id, node_type: node.node_type, label: node.label, source_id: node.source_id, lifecycle_status: node.lifecycle_status,
     metadata: { catalog_id: metadata.catalog_id, item_id: metadata.item_id,
       title: metadata.title, taxonomy_tags: metadata.taxonomy_tags || [],
+      ...(metadata.baseline_tailoring ? { baseline_tailoring: metadata.baseline_tailoring } : {}),
       ...(excerpt ? { comparison_excerpt: excerpt } : {}) },
   };
 }
@@ -41,10 +41,9 @@ export function buildComparisonArtifacts(graph, budget = COMPARE_CHUNK_BYTES, in
       values.push(edge);
       baselines.set(edge.source_node_id, values);
     }
-    if (!isComparisonCapableEdge(edge)) continue;
     const from = nodes.get(edge.source_node_id);
     const to = nodes.get(edge.target_node_id);
-    if ([from, to].some(node => node && isHistoricalFedrampRecord(node))) continue;
+    if (!isComparisonCapableEdge(edge, from, to)) continue;
     const a = from?.metadata?.catalog_id;
     const b = to?.metadata?.catalog_id;
     const key = comparisonPairKey(a, b);

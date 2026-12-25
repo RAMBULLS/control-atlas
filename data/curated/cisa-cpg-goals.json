@@ -1,0 +1,1814 @@
+{
+  "schema_version": "1.0",
+  "source": {
+    "title": "Cybersecurity Performance Goals 2.0 (CPG 2.0)",
+    "version": "2.0",
+    "url": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0",
+    "sha256": "sha256:866da5288f68673d6c281c55bb223207bdb646c6388efe22aa616e44f75fade3",
+    "byte_length": 98914,
+    "retrieved_at": "2026-12-23T20:32:37+00:00"
+  },
+  "scope": [
+    "The CPGs 2.0 are voluntary practices with high-impact security actions that outline the highest-priority baseline that measures businesses and critical infrastructure owners of all sizes can take to protect themselves against cyber threats. They were developed based on CISA’s operational data, research on the current threat landscape, and collaboration with government, industry groups, and private sector experts to receive input and feedback.",
+    "CISA’s CPGs are not comprehensive. They do not identify all the cybersecurity practices needed to protect national and economic security and public health and safety. They capture a core set of cybersecurity practices with known risk-reduction value broadly applicable across sectors."
+  ],
+  "goals": [
+    {
+      "id": "1.A",
+      "title": "Establish Cybersecurity Responsibilities",
+      "family": "Govern",
+      "anchor": "1A",
+      "sections": [
+        {
+          "heading": "Outcome",
+          "items": [
+            "Roles, responsibilities, and authorities related to the organization's cybersecurity program are established, communicated, enforced, and aligned within the organization and external partners."
+          ]
+        },
+        {
+          "heading": "Risk Addressed",
+          "items": [
+            "Lack of sufficient cybersecurity accountability, investment, or effectiveness."
+          ]
+        },
+        {
+          "heading": "Scope",
+          "items": [
+            "C-suite personnel, critical section leadership, physical and cybersecurity personnel, third-party contractors, vendors, and suppliers"
+          ]
+        },
+        {
+          "heading": "Recommended Action",
+          "items": [
+            "All roles and responsibilities involving cybersecurity should be documented in an organization’s cybersecurity policy. .",
+            "Roles and responsibilities related to the cybersecurity policy and program are distributed across the organization. Third-party contractors can also be involved to assist with these activities.",
+            "Ensure that legal and regulatory requirements regarding cybersecurity, including privacy, are implemented and managed.",
+            "OT: Establish and maintain continuous collaboration between information technology (IT) and operational technology (OT) teams in order to streamline processes, enhance security measures, and boost operational effectiveness."
+          ]
+        },
+        {
+          "heading": "Cost",
+          "items": [
+            "Low"
+          ]
+        },
+        {
+          "heading": "Impact",
+          "items": [
+            "High"
+          ]
+        },
+        {
+          "heading": "Ease of Implementation",
+          "items": [
+            "Moderate"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1.B",
+      "title": "Manage Cybersecurity Oversight",
+      "family": "Govern",
+      "anchor": "1B",
+      "sections": [
+        {
+          "heading": "Outcome",
+          "items": [
+            "The organization’s cybersecurity risk management strategy, expectations, and policies are established."
+          ]
+        },
+        {
+          "heading": "Risk Addressed",
+          "items": [
+            "Insufficient cybersecurity policies and procedures/practices that can manage cybersecurity risk for the organization's technologies and processes."
+          ]
+        },
+        {
+          "heading": "Scope",
+          "items": [
+            "Organization-wide."
+          ]
+        },
+        {
+          "heading": "Recommended Action",
+          "items": [
+            "Policies for managing the cybersecurity program are reviewed at least annually, updated when changes are applied, communicated, and enforced to reflect changes in requirements, risks, threats, technology, and organizational mission. Policies are established based on the organization and its cybersecurity strategy, and priorities are communicated and enforced. It is recommended that organizational governance encompass the policies, procedures, and processes necessary to manage the organization’s regulatory, legal, risk, environmental, and operational obligations.",
+            "OT: OT-specific policies and procedures should consider the limitations of the existing IT cybersecurity program to identify priorities for critical operational functions, OT-specific security concerns, and compensating controls."
+          ]
+        },
+        {
+          "heading": "Cost",
+          "items": [
+            "Low"
+          ]
+        },
+        {
+          "heading": "Impact",
+          "items": [
+            "High"
+          ]
+        },
+        {
+          "heading": "Ease of Implementation",
+          "items": [
+            "Moderate"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1.C",
+      "title": "Manage Incident Response Plans",
+      "family": "Govern",
+      "anchor": "1C",
+      "sections": [
+        {
+          "heading": "Outcome",
+          "items": [
+            "Identify improvements by practicing cybersecurity and incident response (IR) plans to maintain and update the organization’s cybersecurity program."
+          ]
+        },
+        {
+          "heading": "Risk Addressed",
+          "items": [
+            "Inability to quickly and effectively isolate, contain, eradicate, remediate, and communicate about cybersecurity incidents."
+          ]
+        },
+        {
+          "heading": "Scope",
+          "items": [
+            "Organization-wide."
+          ]
+        },
+        {
+          "heading": "Recommended Action",
+          "items": [
+            "Organizations develop, maintain, update, and regularly exercise IR plans for common and organizationally specific (e.g., by sector, locality) threat scenarios and tactics, techniques, and procedures (TTPs). Ensure drills are realistic and include all relevant stakeholders. IR plans should be reviewed and drilled, at a minimum, on an annual basis.",
+            "OT: OT IR plans account for specific safety and containment considerations, which differ from existing IT plans and priorities."
+          ]
+        },
+        {
+          "heading": "Cost",
+          "items": [
+            "Low"
+          ]
+        },
+        {
+          "heading": "Impact",
+          "items": [
+            "High"
+          ]
+        },
+        {
+          "heading": "Ease of Implementation",
+          "items": [
+            "Moderate"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1.D",
+      "title": "Supply Chain Incident Reporting & Vulnerability Disclosure",
+      "family": "Govern",
+      "anchor": "1D",
+      "sections": [
+        {
+          "heading": "Outcome",
+          "items": [
+            "Organizations more rapidly learn about and respond to known incidents or breaches across vendors and service providers"
+          ]
+        },
+        {
+          "heading": "Risk Addressed",
+          "items": [
+            "Insufficient cybersecurity supply chain risk management (C-SCRM) practices that cannot securely support the organization's technologies and processes."
+          ]
+        },
+        {
+          "heading": "Scope",
+          "items": [
+            "Third-party vendors and service providers."
+          ]
+        },
+        {
+          "heading": "Recommended Action",
+          "items": [
+            "Procurement documents and contracts, such as service-level agreements (SLAs), stipulate that vendors and/or service providers notify the procuring customer of security incidents and vulnerabilities within a risk-informed time frame as determined by the organization.",
+            "OT: Organizations with OT assets need to document and track serial numbers, checksums, digital certificates/signatures, or other identifying features that can enable them to verify the authenticity of vendor-provided OT hardware, software and firmware."
+          ]
+        },
+        {
+          "heading": "Cost",
+          "items": [
+            "Moderate"
+          ]
+        },
+        {
+          "heading": "Impact",
+          "items": [
+            "Moderate"
+          ]
+        },
+        {
+          "heading": "Ease of Implementation",
+          "items": [
+            "Complex"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "1.E",
+      "title": "Manage Risks from Managed Service Providers",
+      "family": "Govern",
+      "anchor": "1E",
+      "sections": [
+        {
+          "heading": "Outcome",
+          "items": [
+            "The risks posed by a managed service provider (MSP) are identified, recorded, assessed, prioritized, monitored, and updated over the course of the relationship."
+          ]
+        },
+        {
+          "heading": "Risk Addressed",
+          "items": [
+            "Adversaries can exploit vulnerabilities by abusing trusted third-party relationships."
+          ]
+        },
+        {
+          "heading": "Scope",
+          "items": [
+            "Service providers that remotely manage an organization's IT and/or OT infrastructure, cybersecurity processes, and/or other related business operations."
+          ]
+        },
+        {
+          "heading": "Recommended Action",
+          "items": [
+            "Develop and maintain an understanding of the services, including the security products provided by MSPs. Understand contractual agreements and proactively address any security gaps that fall outside the scope of the contract. For example: contracts should detail how and when MSPs notify the customer of an incident affecting the customer's environment."
+          ]
+        },
+        {
+          "heading": "Cost",
+          "items": [
+            "Moderate"
+          ]
+        },
+        {
+          "heading": "Impact",
+          "items": [
+            "Moderate"
+          ]
+        },
+        {
+          "heading": "Ease of Implementation",
+          "items": [
+            "Complex"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2.A",
+      "title": "Manage Organizational Assets",
+      "family": "Identify",
+      "anchor": "2A",
+      "sections": [
+        {
+          "heading": "Outcome",
+          "items": [
+            "A maintained asset inventory to improve cybersecurity resilience by reducing downtime, aiding recovery, bolstering defenses, and improving preparedness."
+          ]
+        },
+        {
+          "heading": "Risk Addressed",
+          "items": [
+            "Adversaries might use computer accessories, networking hardware, or other devices as entry points to infiltrate systems or networks."
+          ]
+        },
+        {
+          "heading": "Scope",
+          "items": [
+            "Data, hardware, software, systems, facilities, personnel."
+          ]
+        },
+        {
+          "heading": "Recommended Action",
+          "items": [
+            "Maintain a regularly updated inventory of all organizational assets (i.e., data, hardware, software, systems, facilities, and personnel).",
+            "IT and OT assets determined to be critical for business or operational functions should be updated on a more frequent basis."
+          ]
+        },
+        {
+          "heading": "Cost",
+          "items": [
+            "Low"
+          ]
+        },
+        {
+          "heading": "Impact",
+          "items": [
+            "High"
+          ]
+        },
+        {
+          "heading": "Ease of Implementation",
+          "items": [
+            "Moderate"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2.B",
+      "title": "Mitigate Known Vulnerabilities",
+      "family": "Identify",
+      "anchor": "2B",
+      "sections": [
+        {
+          "heading": "Outcome",
+          "items": [
+            "Reduced likelihood of threat actors exploiting known vulnerabilities to breach organizational networks."
+          ]
+        },
+        {
+          "heading": "Risk Addressed",
+          "items": [
+            "Adversaries frequently target unpatched and misconfigured systems, particularly those exposed to the internet. Adversaries often leverage software vulnerabilities, temporary malfunctions, or configuration errors to gain initial access to a network."
+          ]
+        },
+        {
+          "heading": "Scope",
+          "items": [
+            "All organizational assets, to include those that face the internet."
+          ]
+        },
+        {
+          "heading": "Recommended Action",
+          "items": [
+            "Implement a vulnerability management program to patch and mitigate misconfigured software in a timely manner.",
+            "Monitor risk response progress through tools such as plan of action and milestones (POA&M), risk registers, and risk detail reports.",
+            "Document potential risks of proposed changes and provide rollback guidance. Assign responsibilities and ensure procedures are followed for processing and responding to cybersecurity threats, vulnerabilities, or incident disclosures from various stakeholders. Incorporate compensating security controls (e.g., defense in depth) to address legacy systems, where possible.",
+            "OT: For assets where patching is either not possible or may substantially compromise availability or safety, compensating controls are applied (e.g., segmentation, monitoring) and recorded. Sufficient controls either make the asset inaccessible from the public internet or reduce the ability of threat actors to exploit the vulnerabilities in these assets."
+          ]
+        },
+        {
+          "heading": "Cost",
+          "items": [
+            "High"
+          ]
+        },
+        {
+          "heading": "Impact",
+          "items": [
+            "High"
+          ]
+        },
+        {
+          "heading": "Ease of Implementation",
+          "items": [
+            "Complex"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2.C",
+      "title": "Obtain Independent Validation of Cybersecurity Controls",
+      "family": "Identify",
+      "anchor": "2C",
+      "sections": [
+        {
+          "heading": "Outcome",
+          "items": [
+            "Validate that implemented security controls are properly configured and working as intended"
+          ]
+        },
+        {
+          "heading": "Risk Addressed",
+          "items": [
+            "Reduce the risk of gaps in cyber defenses or overconfidence in existing protections."
+          ]
+        },
+        {
+          "heading": "Scope",
+          "items": [
+            "Organizational assets and networks."
+          ]
+        },
+        {
+          "heading": "Recommended Action",
+          "items": [
+            "Organizations regularly engage third-party cybersecurity experts to validate their defenses through various exercises, such as penetration tests, bug bounties, incident simulations, and table-top exercises. These tests, both announced and unannounced, assess the ability of adversaries to infiltrate and move laterally within the network, targeting critical systems. Ensure findings from these tests are addressed."
+          ]
+        },
+        {
+          "heading": "Cost",
+          "items": [
+            "High"
+          ]
+        },
+        {
+          "heading": "Impact",
+          "items": [
+            "High"
+          ]
+        },
+        {
+          "heading": "Ease of Implementation",
+          "items": [
+            "Complex"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2.D",
+      "title": "Maintain Vulnerability Disclosure/Reporting Process",
+      "family": "Identify",
+      "anchor": "2D",
+      "sections": [
+        {
+          "heading": "Outcome",
+          "items": [
+            "Organizations more rapidly learn about vulnerabilities or weaknesses."
+          ]
+        },
+        {
+          "heading": "Risk Addressed",
+          "items": [
+            "Reporting known security vulnerabilities in a company's software, networks, devices, and systems directly to the organization allows them to address and mitigate these vulnerabilities before adversaries can exploit them."
+          ]
+        },
+        {
+          "heading": "Scope",
+          "items": [
+            "All public-facing assets and web domains."
+          ]
+        },
+        {
+          "heading": "Recommended Action",
+          "items": [
+            "Organizations maintain a public, easily discoverable method for individuals to notify (e.g., via email address or web form) organizations’ security teams of vulnerable, misconfigured, or otherwise exploitable assets. Valid submissions are acknowledged and responded to in a timely manner, taking into account the completeness and complexity of the vulnerability. Validated and exploitable weaknesses are mitigated consistent with their severity.",
+            "Individuals who identify and report vulnerabilities discovered in good faith should be protected under safe harbor rules. Safe harbor rules are provisions in law that protect individuals or entities from penalties under certain conditions.",
+            "Security.txt files that conform with the recommendations in RFC 9116 are one commonly utilized standard to streamline vulnerability notifications. This should be applied to all public-facing web domains."
+          ]
+        },
+        {
+          "heading": "Cost",
+          "items": [
+            "Low"
+          ]
+        },
+        {
+          "heading": "Impact",
+          "items": [
+            "Low"
+          ]
+        },
+        {
+          "heading": "Ease of Implementation",
+          "items": [
+            "Moderate"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "2.E",
+      "title": "Document Network Topology",
+      "family": "Identify",
+      "anchor": "2E",
+      "sections": [
+        {
+          "heading": "Outcome",
+          "items": [
+            "More efficiently and effectively respond to incidents and maintain service continuity."
+          ]
+        },
+        {
+          "heading": "Risk Addressed",
+          "items": [
+            "Incomplete or inaccurate understanding of network topology inhibits effective incident response and recovery."
+          ]
+        },
+        {
+          "heading": "Scope",
+          "items": [
+            "Organizational networks."
+          ]
+        },
+        {
+          "heading": "Recommended Action",
+          "items": [
+            "Organizations maintain accurate documentation describing current network topology and relevant information across all IT and OT networks. Network reviews should be performed and tracked on an annual basis and documentation updated when network topology changes are made."
+          ]
+        },
+        {
+          "heading": "Cost",
+          "items": [
+            "Low"
+          ]
+        },
+        {
+          "heading": "Impact",
+          "items": [
+            "High"
+          ]
+        },
+        {
+          "heading": "Ease of Implementation",
+          "items": [
+            "Moderate"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3.A",
+      "title": "Changing Default Passwords",
+      "family": "Protect",
+      "anchor": "3A",
+      "sections": [
+        {
+          "heading": "Outcome",
+          "items": [
+            "Prevent threat actors from using default passwords to achieve initial access and move laterally in a network."
+          ]
+        },
+        {
+          "heading": "Risk Addressed",
+          "items": [
+            "Adversaries might acquire and exploit default account credentials to gain initial access, maintain persistence, escalate privileges, or evade defenses."
+          ]
+        },
+        {
+          "heading": "Scope",
+          "items": [
+            "Password-protected newly acquired and legacy IT and OT assets."
+          ]
+        },
+        {
+          "heading": "Recommended Action",
+          "items": [
+            "Implement an organization-wide policy that requires changing default manufacturer passwords for all hardware, software, and firmware before connecting them to any internal or external network. This includes IT assets used in OT, such as OT administration web pages.",
+            "If changing default passwords is not feasible (e.g., due to hard-coded passwords in control systems), document and implement appropriate compensating security controls and monitor logs for network traffic and login attempts on these devices.",
+            "OT: Change default passwords on existing OT systems and establish a policy for changing default credentials on all new or future devices. This will reduce potential risk in the future if vulnerabilities change."
+          ]
+        },
+        {
+          "heading": "Cost",
+          "items": [
+            "Low"
+          ]
+        },
+        {
+          "heading": "Impact",
+          "items": [
+            "High"
+          ]
+        },
+        {
+          "heading": "Ease of Implementation",
+          "items": [
+            "Simple"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3.B",
+      "title": "Establish Minimum Password Strength",
+      "family": "Protect",
+      "anchor": "3B",
+      "sections": [
+        {
+          "heading": "Outcome",
+          "items": [
+            "Organizational passwords are harder for threat actors to guess or crack."
+          ]
+        },
+        {
+          "heading": "Risk Addressed",
+          "items": [
+            "Adversaries use brute force techniques to crack passwords when unknown or hashes are obtained. They systematically guess using repetitive methods, either interacting with services to validate credentials or working offline with acquired data."
+          ]
+        },
+        {
+          "heading": "Scope",
+          "items": [
+            "User account passwords."
+          ]
+        },
+        {
+          "heading": "Recommended Action",
+          "items": [
+            "Organizations have a system-enforced policy to establish a minimum password strength, to include a password length of 16 or more characters for all password-protected IT assets and all OT assets, when technically feasible. Organizations should consider leveraging passphrases and password managers to make it easier for users to maintain sufficiently long passwords. In instances where minimum password lengths are not technically feasible, compensating controls are applied and recorded, and all login attempts to those assets are logged. Assets that cannot support passwords of sufficient strength are prioritized for upgrade or replacement."
+          ]
+        },
+        {
+          "heading": "Cost",
+          "items": [
+            "Low"
+          ]
+        },
+        {
+          "heading": "Impact",
+          "items": [
+            "High"
+          ]
+        },
+        {
+          "heading": "Ease of Implementation",
+          "items": [
+            "Simple"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3.C",
+      "title": "Create Unique Credentials",
+      "family": "Protect",
+      "anchor": "3C",
+      "sections": [
+        {
+          "heading": "Outcome",
+          "items": [
+            "Adversaries are unable to reuse compromised credentials to move laterally across the organization, particularly between IT and OT networks."
+          ]
+        },
+        {
+          "heading": "Risk Addressed",
+          "items": [
+            "Adversaries can obtain and exploit account credentials to gain access, maintain persistence, escalate privileges, or evade defenses. These credentials can bypass network access controls for continuous access to remote systems and external services."
+          ]
+        },
+        {
+          "heading": "Scope",
+          "items": [
+            "User accounts."
+          ]
+        },
+        {
+          "heading": "Recommended Action",
+          "items": [
+            "Organizations create distinct and separate credentials for similar services and asset access across IT and OT networks. Users refrain from reusing passwords for their accounts, applications, and services. Additionally, system administrators and service/machine accounts have unique passwords that differ from those of regular user accounts.",
+            "No universal non-person entity (NPE) account passwords should be deployed. If NPE devices are used, leverage different passwords for each.",
+            "Role based accounts for IT and OT systems are utilized when possible."
+          ]
+        },
+        {
+          "heading": "Cost",
+          "items": [
+            "Low"
+          ]
+        },
+        {
+          "heading": "Impact",
+          "items": [
+            "High"
+          ]
+        },
+        {
+          "heading": "Ease of Implementation",
+          "items": [
+            "Simple"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3.D",
+      "title": "Revoking Credentials for Departing Staff",
+      "family": "Protect",
+      "anchor": "3D",
+      "sections": [
+        {
+          "heading": "Outcome",
+          "items": [
+            "Prevent unauthorized access to organizational accounts or resources by former staff."
+          ]
+        },
+        {
+          "heading": "Risk Addressed",
+          "items": [
+            "Adversaries can exploit inactive accounts of former staff to evade detection."
+          ]
+        },
+        {
+          "heading": "Scope",
+          "items": [
+            "Departing staff, who may include contractors, vendors, etc."
+          ]
+        },
+        {
+          "heading": "Recommended Action",
+          "items": [
+            "Organizations should have a defined and enforced administrative process to off board staff (e.g., personnel, contractors, vendors). This process should include the return of all physical tokens and/or badges and the revocation of all access to systems and facilities.",
+            "Review user access and disable accounts when inactive for a specified period (e.g., 30 days). Ideally this review is conducted using an automated process and preset policies implemented via script or platform feature."
+          ]
+        },
+        {
+          "heading": "Cost",
+          "items": [
+            "Low"
+          ]
+        },
+        {
+          "heading": "Impact",
+          "items": [
+            "High"
+          ]
+        },
+        {
+          "heading": "Ease of Implementation",
+          "items": [
+            "Moderate"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3.E",
+      "title": "Monitor Unsuccessful (Automated) Login Attempts",
+      "family": "Protect",
+      "anchor": "3E",
+      "sections": [
+        {
+          "heading": "Outcome",
+          "items": [
+            "Protect organizations from automated, credential-based attacks."
+          ]
+        },
+        {
+          "heading": "Risk Addressed",
+          "items": [
+            "Adversaries might acquire and exploit default account credentials to gain access, maintain persistence, escalate privileges, or evade defenses."
+          ]
+        },
+        {
+          "heading": "Scope",
+          "items": [
+            "Password-protected newly acquired and legacy IT and OT assets."
+          ]
+        },
+        {
+          "heading": "Recommended Action",
+          "items": [
+            "All unsuccessful logins are captured and logged as directed by the organization's security policy. Security personnel are notified (e.g., by an alert) after a specific number of consecutive unsuccessful login attempts in a short period and a deviation from normal user behavior. This alert is logged and stored in the relevant security or ticketing system for retroactive analysis."
+          ]
+        },
+        {
+          "heading": "Cost",
+          "items": [
+            "Moderate"
+          ]
+        },
+        {
+          "heading": "Impact",
+          "items": [
+            "High"
+          ]
+        },
+        {
+          "heading": "Ease of Implementation",
+          "items": [
+            "Moderate"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3.F",
+      "title": "Implement Multi-factor Authentication",
+      "family": "Protect",
+      "anchor": "3F",
+      "sections": [
+        {
+          "heading": "Outcome",
+          "items": [
+            "Add a critical, additional layer of security to protect assets accounts."
+          ]
+        },
+        {
+          "heading": "Risk Addressed",
+          "items": [
+            "Adversaries without prior knowledge of legitimate credentials might try commonly used passwords across various accounts to gain access. They might also systematically guess passwords using repetitive or iterative methods."
+          ]
+        },
+        {
+          "heading": "Scope",
+          "items": [
+            "Organizational assets with remote access, such as workstations and human-machine interfaces (HMIs), where safe and technically feasible."
+          ]
+        },
+        {
+          "heading": "Recommended Action",
+          "items": [
+            "Organizations require MFA to access assets using the strongest available method, if MFA is available for that asset.",
+            "MFA options sorted by strength, high to low, are as follows:1. Phishing-resistant MFA (e.g., FIDO/WebAuthn or public key infrastructure [PKI]-based—see CISA guidance in “Support Resources”).2. If phishing-resistant MFA is not available, then mobile app-based soft tokens (preferably push notification with number matching).3. MFA via short message service (SMS) or voice is only used when no other options are possible.",
+            "IT: All IT accounts leverage MFA to access organizational resources. Prioritize accounts with highest risk, such as privileged administrative accounts for key IT systems.",
+            "OT: MFA is enabled on all accounts and systems that can be accessed remotely, including vendors/maintenance accounts, remotely accessible user and engineering workstations, and remotely accessible HMIs when available. If MFA is not available, remove remote access, introduce additional segmentation steps, and prioritize credential management."
+          ]
+        },
+        {
+          "heading": "Cost",
+          "items": [
+            "Moderate"
+          ]
+        },
+        {
+          "heading": "Impact",
+          "items": [
+            "High"
+          ]
+        },
+        {
+          "heading": "Ease of Implementation",
+          "items": [
+            "Moderate"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3.G",
+      "title": "Administrators Maintain Separate User and Privileged Accounts",
+      "family": "Protect",
+      "anchor": "3G",
+      "sections": [
+        {
+          "heading": "Outcome",
+          "items": [
+            "Make it harder for threat actors to gain access to administrator or privileged accounts, even if common user accounts are compromised."
+          ]
+        },
+        {
+          "heading": "Risk Addressed",
+          "items": [
+            "Adversaries might obtain and exploit credentials from existing accounts for initial access, persistence, privilege escalation, or defense evasion. These compromised credentials can bypass network access controls and provide continuous access to remote systems and external services."
+          ]
+        },
+        {
+          "heading": "Scope",
+          "items": [
+            "Organizational assets, where safe and technically feasible."
+          ]
+        },
+        {
+          "heading": "Recommended Action",
+          "items": [
+            "User accounts do not have administrator privileges. Administrators maintain separate user accounts for activities unrelated to their admin role, such as business email and web browsing. Privileges are re-evaluated on a recurring basis to validate continued need for a given set of permissions.",
+            "Separation of duties is maintained by distributing responsibilities across multiple individuals or roles to reduce the risk of unauthorized actions, errors, or fraud."
+          ]
+        },
+        {
+          "heading": "Cost",
+          "items": [
+            "Low"
+          ]
+        },
+        {
+          "heading": "Impact",
+          "items": [
+            "High"
+          ]
+        },
+        {
+          "heading": "Ease of Implementation",
+          "items": [
+            "Simple"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3.H",
+      "title": "Implement the Principles of Least Privilege",
+      "family": "Protect",
+      "anchor": "3H",
+      "sections": [
+        {
+          "heading": "Outcome",
+          "items": [
+            "Minimizes unauthorized access to systems, data, and processes, reduces human error, and prevents malicious actions; helping ensure the organization's sensitive information and critical assets remain protected."
+          ]
+        },
+        {
+          "heading": "Risk Addressed",
+          "items": [
+            "Unauthorized access to network resources and the potential for adversaries to move across systems undetected, compromising sensitive data and critical systems."
+          ]
+        },
+        {
+          "heading": "Scope",
+          "items": [
+            "All organizational accounts."
+          ]
+        },
+        {
+          "heading": "Recommended Action",
+          "items": [
+            "All user accounts, system roles, and processes operate with the minimum privileges necessary to perform their tasks.",
+            "Perform quarterly reviews of access permissions and role assignments to verify compliance with established policies."
+          ]
+        },
+        {
+          "heading": "Cost",
+          "items": [
+            "Low"
+          ]
+        },
+        {
+          "heading": "Impact",
+          "items": [
+            "High"
+          ]
+        },
+        {
+          "heading": "Ease of Implementation",
+          "items": [
+            "Simple"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3.I",
+      "title": "Implement Logical/Physical Network Segmentation",
+      "family": "Protect",
+      "anchor": "3I",
+      "sections": [
+        {
+          "heading": "Outcome",
+          "items": [
+            "Limiting the impact(s) of a potential breach and preventing adversaries from accessing sensitive data, spaces, and/or critical infrastructure."
+          ]
+        },
+        {
+          "heading": "Risk Addressed",
+          "items": [
+            "If a network is compromised by an unauthorized user, a securely segregated network can contain malicious occurrences."
+          ]
+        },
+        {
+          "heading": "Scope",
+          "items": [
+            "Organizational assets, where safe and technically feasible."
+          ]
+        },
+        {
+          "heading": "Recommended Action",
+          "items": [
+            "Routers are placed between networks to create boundaries, increase the number of broadcast domains, and effectively filter users’ broadcast traffic. These boundaries can be used to contain security breaches by restricting traffic to separate segments and can even shut down segments of the network during an intrusion, restricting adversary access.",
+            "OT: When applicable, physically segment OT enclaves (e.g., data diodes)."
+          ]
+        },
+        {
+          "heading": "Cost",
+          "items": [
+            "High"
+          ]
+        },
+        {
+          "heading": "Impact",
+          "items": [
+            "High"
+          ]
+        },
+        {
+          "heading": "Ease of Implementation",
+          "items": [
+            "Complex"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3.J",
+      "title": "Implement Cybersecurity Training",
+      "family": "Protect",
+      "anchor": "3J",
+      "sections": [
+        {
+          "heading": "Outcome",
+          "items": [
+            "Organizational users learn and perform more secure behaviors."
+          ]
+        },
+        {
+          "heading": "Risk Addressed",
+          "items": [
+            "Train users on recognizing access or manipulation attempts by adversaries to lower the risk of successful spear phishing, social engineering, and other techniques that involve user interaction."
+          ]
+        },
+        {
+          "heading": "Scope",
+          "items": [
+            "All employees, contractors, partners, suppliers, providers, and other users of the organization’s non-public resources."
+          ]
+        },
+        {
+          "heading": "Recommended Action",
+          "items": [
+            "New employees receive initial cybersecurity training prior to accessing computer systems.",
+            "Provide at least annual cybersecurity training for all organizational users to train personnel in recognizing social engineering attempts and other common attacks, reporting attacks and suspicious activity, complying with acceptable use policies, and performing basic cyber hygiene tasks (e.g., choosing passwords, protecting credentials).",
+            "Identify the specialized roles within the organization that require additional cybersecurity training, such as physical and cybersecurity personnel, system administrators, finance personnel, senior leadership, and anyone with access to business-critical data. Provide role-based cybersecurity training to all those in specialized roles, including contractors, partners, suppliers, and other third parties.",
+            "OT: Personnel should receive security awareness and training for the OT environment. In addition, organizations should identify, document, and train all personnel who have significant OT roles and responsibilities."
+          ]
+        },
+        {
+          "heading": "Cost",
+          "items": [
+            "Low"
+          ]
+        },
+        {
+          "heading": "Impact",
+          "items": [
+            "High"
+          ]
+        },
+        {
+          "heading": "Ease of Implementation",
+          "items": [
+            "Moderate"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3.K",
+      "title": "Utilize Strong Encryption",
+      "family": "Protect",
+      "anchor": "3K",
+      "sections": [
+        {
+          "heading": "Outcome",
+          "items": [
+            "Encryption is deployed to maintain confidentiality and integrity of sensitive data across the organization's network to protect from unauthorized access."
+          ]
+        },
+        {
+          "heading": "Risk Addressed",
+          "items": [
+            "Adversaries can position themselves between networked devices to enable network sniffing and data manipulation, or to steal operational data from environments for personal gain or future operations."
+          ]
+        },
+        {
+          "heading": "Scope",
+          "items": [
+            "Passwords, credentials, secrets, and other sensitive or controlled information."
+          ]
+        },
+        {
+          "heading": "Recommended Action",
+          "items": [
+            "Use encryption, digital signatures, and cryptographic hashes to protect the confidentiality and integrity of network communications.",
+            "Identify critical electronic file types and data to protect while in transit and at rest. This may include personally identifiable information and sensitive, proprietary or trade secret information (e.g., PLC program code, robot programs, computer-aided drafting [CAD] or computer-aided manufacturing [MAC] files, operating manuals and documentation, electrical diagrams, network diagrams, historical production data).",
+            "Sensitive data, including passwords, are not electronically stored in plaintext anywhere in the organization and can only be accessed by authenticated and authorized users. Credentials are stored in a secure manner, such as with a credential/password manager.",
+            "OT: Use encryption for external connections and where latency issues would not result in an impact to operations."
+          ]
+        },
+        {
+          "heading": "Cost",
+          "items": [
+            "Moderate"
+          ]
+        },
+        {
+          "heading": "Impact",
+          "items": [
+            "High"
+          ]
+        },
+        {
+          "heading": "Ease of Implementation",
+          "items": [
+            "Complex"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3.L",
+      "title": "Enable Email Security",
+      "family": "Protect",
+      "anchor": "3L",
+      "sections": [
+        {
+          "heading": "Outcome",
+          "items": [
+            "Reduce risk from common email-based threats, such as spoofing, phishing, and interception."
+          ]
+        },
+        {
+          "heading": "Risk Addressed",
+          "items": [
+            "Adversaries might send victims emails with malicious attachments or links, aiming to run harmful code on their systems. They can also conduct phishing through third-party services like social media platforms."
+          ]
+        },
+        {
+          "heading": "Scope",
+          "items": [
+            "All organizational email infrastructure."
+          ]
+        },
+        {
+          "heading": "Recommended Action",
+          "items": [
+            "On all corporate email infrastructure (1) STARTTLS is enabled, (2) Sender Policy Framework (SPF) and DomainKeys Identified Mail (DKIM) are enabled, and (3) Domain-based Message Authentication, Reporting, and Conformance (DMARC) is enabled and set to “reject.”"
+          ]
+        },
+        {
+          "heading": "Cost",
+          "items": [
+            "Low"
+          ]
+        },
+        {
+          "heading": "Impact",
+          "items": [
+            "High"
+          ]
+        },
+        {
+          "heading": "Ease of Implementation",
+          "items": [
+            "Moderate"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3.M",
+      "title": "Disable Autorun & Macros By Default",
+      "family": "Protect",
+      "anchor": "3M",
+      "sections": [
+        {
+          "heading": "Outcome",
+          "items": [
+            "Reduce the risk from embedded macros and similar executable code."
+          ]
+        },
+        {
+          "heading": "Risk Addressed",
+          "items": [
+            "Adversaries rely on users to open malicious files to execute code. Social engineering tactics could be used to convince users to open such files."
+          ]
+        },
+        {
+          "heading": "Scope",
+          "items": [
+            "All organizational assets."
+          ]
+        },
+        {
+          "heading": "Recommended Action",
+          "items": [
+            "A system-enforced policy that disables macros, or similar embedded code, by default on all devices to prevent automatic execution of code or applications.",
+            "If macros must be enabled in specific circumstances, establish a policy for authorized users to request that macros are enabled on specific assets.",
+            "Autorun, or AutoPlay, should also be disabled by default to prevent unintentional code execution from sources such as USB or optical drives."
+          ]
+        },
+        {
+          "heading": "Cost",
+          "items": [
+            "Low"
+          ]
+        },
+        {
+          "heading": "Impact",
+          "items": [
+            "Moderate"
+          ]
+        },
+        {
+          "heading": "Ease of Implementation",
+          "items": [
+            "Simple"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3.N",
+      "title": "Establish Change Management Processes",
+      "family": "Protect",
+      "anchor": "3N",
+      "sections": [
+        {
+          "heading": "Outcome",
+          "items": [
+            "Policies and procedures exist to manage system changes and configurations."
+          ]
+        },
+        {
+          "heading": "Risk Addressed",
+          "items": [
+            "Delayed, insufficient, or incomplete ability to maintain or restore functionality of critical devices and service operations."
+          ]
+        },
+        {
+          "heading": "Scope",
+          "items": [
+            "Organizational assets."
+          ]
+        },
+        {
+          "heading": "Recommended Action",
+          "items": [
+            "Implement policies and processes to develop, document, and maintain secure change management for technology platforms and enforce configuration restrictions to prevent unauthorized changes.",
+            "Technical configuration change control processes are in place, prohibiting unauthorized changes unless approved. Test and document proposed changes in a non-production environment and analyze potential security impacts before implementation.",
+            "OT: Implement limited functionality by permitting only specific functions, protocols, and services necessary for OT operations."
+          ]
+        },
+        {
+          "heading": "Cost",
+          "items": [
+            "Moderate"
+          ]
+        },
+        {
+          "heading": "Impact",
+          "items": [
+            "High"
+          ]
+        },
+        {
+          "heading": "Ease of Implementation",
+          "items": [
+            "Complex"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3.O",
+      "title": "Maintain System Backups & Restoration Ability",
+      "family": "Protect",
+      "anchor": "3O",
+      "sections": [
+        {
+          "heading": "Outcome",
+          "items": [
+            "Organizations reduce data loss and service disruption risks while efficiently managing, responding to, and recovering from incidents to maintain continuous service delivery."
+          ]
+        },
+        {
+          "heading": "Risk Addressed",
+          "items": [
+            "Adversaries can disrupt critical systems to halt the delivery of products or services. They can delete data and disable recovery services, preventing system recovery. Adversaries may turn off services designed to aid in recovering a corrupted system."
+          ]
+        },
+        {
+          "heading": "Scope",
+          "items": [
+            "Organizational assets necessary for business operations."
+          ]
+        },
+        {
+          "heading": "Recommended Action",
+          "items": [
+            "Develop a list of all maintained backups, including installation media, license keys, configuration information, and backup retention period of the information.",
+            "Back up critical operations systems in near-real-time, and frequently back up all systems necessary for operations on a regular schedule consistent with the needs of the organization.",
+            "Securely store backups offsite and offline. Test backups and recovery on a recurring basis, no less than once per year.",
+            "Before initiating restoration, validate the integrity of backups and other assets intended for restoration. This verification process is to ensure that data is intact, accurate, and reliable, minimizing the risk of data corruption during the restoration process.",
+            "Check restoration assets for indicators of compromise, file corruption, and other integrity issues before use.",
+            "Regularly test backup information to verify media reliability and information integrity.",
+            "OT: Stored information for OT assets includes, at a minimum, device configurations, roles, engineering drawings, and tools."
+          ]
+        },
+        {
+          "heading": "Cost",
+          "items": [
+            "High"
+          ]
+        },
+        {
+          "heading": "Impact",
+          "items": [
+            "High"
+          ]
+        },
+        {
+          "heading": "Ease of Implementation",
+          "items": [
+            "Moderate"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3.P",
+      "title": "Maintain Hardware & Software Approval Process",
+      "family": "Protect",
+      "anchor": "3P",
+      "sections": [
+        {
+          "heading": "Outcome",
+          "items": [
+            "Increase visibility into deployed technology assets and reduce the likelihood of breach by users installing unapproved hardware, firmware, or software."
+          ]
+        },
+        {
+          "heading": "Risk Addressed",
+          "items": [
+            "Adversaries can manipulate products or delivery mechanisms before they reach final users and attempt data or system compromise. They can target devices that move across industrial control systems and production networks."
+          ]
+        },
+        {
+          "heading": "Scope",
+          "items": [
+            "Organizational assets."
+          ]
+        },
+        {
+          "heading": "Recommended Action",
+          "items": [
+            "Implement an administrative policy and process that requires review, testing, and approval before new hardware, firmware, or software is installed or deployed.",
+            "Organizations maintain a list of approved hardware, firmware, and software that includes specification of approved versions, when technically feasible.",
+            "OT: Consider additional requirements for organizations with OT environments when deploying patches and updates. This includes testing and validation to ensure they do not impact operational capabilities or safety."
+          ]
+        },
+        {
+          "heading": "Cost",
+          "items": [
+            "Moderate"
+          ]
+        },
+        {
+          "heading": "Impact",
+          "items": [
+            "High"
+          ]
+        },
+        {
+          "heading": "Ease of Implementation",
+          "items": [
+            "Moderate"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3.Q",
+      "title": "Maintain Log Collection & Storage",
+      "family": "Protect",
+      "anchor": "3Q",
+      "sections": [
+        {
+          "heading": "Outcome",
+          "items": [
+            "Enhance visibility to detect and respond to cyber incidents while ensuring security logs are protected from unauthorized access and tampering."
+          ]
+        },
+        {
+          "heading": "Risk Addressed",
+          "items": [
+            "Delayed, insufficient, or incomplete ability to detect and respond to potential cyber incidents"
+          ]
+        },
+        {
+          "heading": "Scope",
+          "items": [
+            "Organizational assets on all assets, where safe and technically feasible."
+          ]
+        },
+        {
+          "heading": "Recommended Action",
+          "items": [
+            "Administrative and security-focused logs (e.g., operating systems, applications, and services; intrusion detection systems/intrusion prevention systems; firewalls; data loss prevention; virtual private networks) are collected and stored for use in both detection and incident response activities (e.g., forensics).",
+            "Logs are stored in a central system, such as a security information and event management tool or central database and can only be accessed or modified by authorized and authenticated users. Logs are stored for a duration informed by risk or pertinent regulatory guidelines.",
+            "Security teams are notified when a critical log function is disabled.",
+            "OT: For OT assets where logs are non-standard or not available, network traffic and communications between those assets and other assets is collected."
+          ]
+        },
+        {
+          "heading": "Cost",
+          "items": [
+            "Moderate"
+          ]
+        },
+        {
+          "heading": "Impact",
+          "items": [
+            "High"
+          ]
+        },
+        {
+          "heading": "Ease of Implementation",
+          "items": [
+            "Moderate"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3.R",
+      "title": "Prohibit Connection of Unauthorized Devices",
+      "family": "Protect",
+      "anchor": "3R",
+      "sections": [
+        {
+          "heading": "Outcome",
+          "items": [
+            "Prevent malicious actors from achieving initial access or data exfiltration via unauthorized portable media devices."
+          ]
+        },
+        {
+          "heading": "Risk Addressed",
+          "items": [
+            "Adversaries might infiltrate systems, including disconnected or air-gapped networks, by copying malware to removable media such as USB drives."
+          ]
+        },
+        {
+          "heading": "Scope",
+          "items": [
+            "Organizational assets."
+          ]
+        },
+        {
+          "heading": "Recommended Action",
+          "items": [
+            "Organizations maintain policies and processes to ensure that unauthorized media and hardware are not connected to IT and OT assets, such as limiting use of USB devices and removable media.",
+            "OT: When feasible, establish procedures to remove, disable, or otherwise secure physical ports to prevent the connection of unauthorized devices or establish procedures for granting access through approved exceptions."
+          ]
+        },
+        {
+          "heading": "Cost",
+          "items": [
+            "Moderate"
+          ]
+        },
+        {
+          "heading": "Impact",
+          "items": [
+            "High"
+          ]
+        },
+        {
+          "heading": "Ease of Implementation",
+          "items": [
+            "Complex"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "3.S",
+      "title": "Secure Internet Facing Devices",
+      "family": "Protect",
+      "anchor": "3S",
+      "sections": [
+        {
+          "heading": "Outcome",
+          "items": [
+            "Unauthorized users cannot gain an initial system foothold by exploiting known weaknesses in internet-facing assets."
+          ]
+        },
+        {
+          "heading": "Risk Addressed",
+          "items": [
+            "Adversaries might exploit weaknesses in internet-facing hosts or systems to gain initial network access, targeting software bugs, temporary glitches, or misconfigurations."
+          ]
+        },
+        {
+          "heading": "Scope",
+          "items": [
+            "Organizational assets on the public internet."
+          ]
+        },
+        {
+          "heading": "Recommended Action",
+          "items": [
+            "Minimize internet-facing assets whenever possible. Prioritize keeping software current with timely patches and updates. If unable to apply updates, consider removing that asset, or implement compensating controls to prevent common forms of exploitation. These controls may include network segmentation or firewalls.",
+            "All operating system applications, software and network protocols that are not necessary for mission-critical applications are disabled on internet-facing assets.",
+            "Network management interfaces (NMI’s) should never be exposed to the public internet and should only be accessible from within enterprise networks.",
+            "Logically segment enterprise networks and production networks, including cloud-based platforms, according to trust boundaries and platform types (e.g., IT, IoT, OT, mobile, guests), and only permit required communications between segments."
+          ]
+        },
+        {
+          "heading": "Cost",
+          "items": [
+            "Moderate"
+          ]
+        },
+        {
+          "heading": "Impact",
+          "items": [
+            "High"
+          ]
+        },
+        {
+          "heading": "Ease of Implementation",
+          "items": [
+            "Complex"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "4.A",
+      "title": "Establish Malicious Code Detection",
+      "family": "Detect",
+      "anchor": "4A",
+      "sections": [
+        {
+          "heading": "Outcome",
+          "items": [
+            "Enables early threat identification, strengthens system integrity, provides insights for faster remediation, and minimizes downtime."
+          ]
+        },
+        {
+          "heading": "Risk Addressed",
+          "items": [
+            "Malicious software can involve payloads, droppers, backdoors, etc. Adversaries use malware to control remote machines, evade defenses, and execute post-compromise actions."
+          ]
+        },
+        {
+          "heading": "Scope",
+          "items": [
+            "Organization-wide."
+          ]
+        },
+        {
+          "heading": "Recommended Action",
+          "items": [
+            "Implement signature-based mechanisms (relying on known patterns or signatures of malicious code used by antivirus software to identify and block threats) and non-signature-based mechanisms (focusing behavior, heuristics, or anomalies) to detect and eradicate malicious code at system endpoints. Ensure antivirus software is updated, active, and configured to automatically scan emails and removable media (e.g., flash drives) for ransomware and other malware.",
+            "OT: Using antivirus software with OT devices may require special practices, including compatibility checks, change management, and performance impact metrics. These practices should be employed to test new signatures and new versions of malicious code protection solutions."
+          ]
+        },
+        {
+          "heading": "Cost",
+          "items": [
+            "Moderate"
+          ]
+        },
+        {
+          "heading": "Impact",
+          "items": [
+            "High"
+          ]
+        },
+        {
+          "heading": "Ease of Implementation",
+          "items": [
+            "Moderate"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "4.B",
+      "title": "Identify Adverse Events",
+      "family": "Detect",
+      "anchor": "4B",
+      "sections": [
+        {
+          "heading": "Outcome",
+          "items": [
+            "Organizations can identify adverse security events."
+          ]
+        },
+        {
+          "heading": "Risk Addressed",
+          "items": [
+            "Initial access, privilege escalation, and lateral movement."
+          ]
+        },
+        {
+          "heading": "Scope",
+          "items": [
+            "Organization-wide."
+          ]
+        },
+        {
+          "heading": "Recommended Action",
+          "items": [
+            "Ensure the organization has defined clear criteria and processes for adverse events. If an adverse event is suspected, follow the protocol outlined in the incident response plan to escalate the situation.",
+            "Automate event information analysis as much as possible to accelerate the investigative timeline for managing suspected adverse events. This will give analysts the time and capacity to mitigate these events effectively.",
+            "Conduct analyst role-specific training on the proper protocols and procedures to follow in the event of a suspected cyber incident.",
+            "OT: Organizations should account for OT-specific events and anomalies in their processes and environments. It’s important to recognize that certain tools and alerts for behaviors or events that could indicate an intrusion might actually be normal within the OT environment."
+          ]
+        },
+        {
+          "heading": "Cost",
+          "items": [
+            "Moderate"
+          ]
+        },
+        {
+          "heading": "Impact",
+          "items": [
+            "High"
+          ]
+        },
+        {
+          "heading": "Ease of Implementation",
+          "items": [
+            "Complex"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "5.A",
+      "title": "Establish Incident Communication Procedures",
+      "family": "Respond",
+      "anchor": "5A",
+      "sections": [
+        {
+          "heading": "Outcome",
+          "items": [
+            "Coordinate crisis communication methods between internal and external organization partners and critical suppliers."
+          ]
+        },
+        {
+          "heading": "Risk Addressed",
+          "items": [
+            "Without established communication procedures, incidents can disrupt coordination among response teams, slowing incident resolution, increasing downtime, and amplifying overall damage."
+          ]
+        },
+        {
+          "heading": "Scope",
+          "items": [
+            "Organization-wide."
+          ]
+        },
+        {
+          "heading": "Recommended Action",
+          "items": [
+            "Design a communications plan that identifies stakeholders and mechanisms for coordination and communications during an incident.",
+            "Collaborate with stakeholders and securely share information consistent with response plans and information-sharing agreements. Priorities for sharing information include preventing the spread of infections to other systems and networks.",
+            "Regularly update senior leadership on the status of major incidents.",
+            "Notify human resources when malicious insider activity occurs.",
+            "Establish and follow media communications procedures for incident response that comply with the organization’s policies on media interaction and information disclosure."
+          ]
+        },
+        {
+          "heading": "Cost",
+          "items": [
+            "Low"
+          ]
+        },
+        {
+          "heading": "Impact",
+          "items": [
+            "High"
+          ]
+        },
+        {
+          "heading": "Ease of Implementation",
+          "items": [
+            "Moderate"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "5.B",
+      "title": "Establish Incident Reporting Procedures",
+      "family": "Respond",
+      "anchor": "5B",
+      "sections": [
+        {
+          "heading": "Outcome",
+          "items": [
+            "CISA and other organizations are better able to provide assistance or understand the broader scope of a cyber incident."
+          ]
+        },
+        {
+          "heading": "Risk Addressed",
+          "items": [
+            "Without timely incident reporting, CISA and other groups are less able to assist affected organizations and lack critical insight into the broader threat landscape, such as whether a broader attack is occurring against a specific sector."
+          ]
+        },
+        {
+          "heading": "Scope",
+          "items": [
+            "Organization-wide."
+          ]
+        },
+        {
+          "heading": "Recommended Action",
+          "items": [
+            "Organizations maintain policy and procedures on to whom and how to report all confirmed cybersecurity incidents to appropriate external entities (e.g., state/federal regulators or sector risk management agencies [SRMAs] as required, information sharing and analysis centers [ISACs], information sharing and analysis organizations [ISAOs], and CISA).",
+            "Known incidents are reported to CISA as well as other necessary parties within time frames directed by applicable regulatory guidance or in the absence of guidance, as soon as safely feasible."
+          ]
+        },
+        {
+          "heading": "Cost",
+          "items": [
+            "Moderate"
+          ]
+        },
+        {
+          "heading": "Impact",
+          "items": [
+            "High"
+          ]
+        },
+        {
+          "heading": "Ease of Implementation",
+          "items": [
+            "Moderate"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "6.A",
+      "title": "Incident Planning and Preparedness",
+      "family": "Recover",
+      "anchor": "6A",
+      "sections": [
+        {
+          "heading": "Outcome",
+          "items": [
+            "Organizations are capable of safely and effectively recovering from a cybersecurity incident."
+          ]
+        },
+        {
+          "heading": "Risk Addressed",
+          "items": [
+            "Disruption to the availability of an asset, service, or system."
+          ]
+        },
+        {
+          "heading": "Scope",
+          "items": [
+            "Organizational assets."
+          ]
+        },
+        {
+          "heading": "Recommended Action",
+          "items": [
+            "Execute plans to recover and restore service to business- or mission-critical assets or systems that might be impacted by a cybersecurity incident. This may include the ability to execute mission essential functions in a degraded manner without access to critical assets or even internet access (e.g., shift to paper-based operations, radio communications, etc.)",
+            "Complete post-incident analysis to identify areas for improvement and refine the incident response plan. Focus on incorporating lessons learned, enhancing detection and response capabilities, updating policies and procedures including training, and ensuring that all stakeholders are informed of the changes."
+          ]
+        },
+        {
+          "heading": "Cost",
+          "items": [
+            "Moderate"
+          ]
+        },
+        {
+          "heading": "Impact",
+          "items": [
+            "High"
+          ]
+        },
+        {
+          "heading": "Ease of Implementation",
+          "items": [
+            "Complex"
+          ]
+        }
+      ]
+    }
+  ],
+  "publisher_inventory": {
+    "record_count": 34,
+    "record_ids": [
+      "1.A",
+      "1.B",
+      "1.C",
+      "1.D",
+      "1.E",
+      "2.A",
+      "2.B",
+      "2.C",
+      "2.D",
+      "2.E",
+      "3.A",
+      "3.B",
+      "3.C",
+      "3.D",
+      "3.E",
+      "3.F",
+      "3.G",
+      "3.H",
+      "3.I",
+      "3.J",
+      "3.K",
+      "3.L",
+      "3.M",
+      "3.N",
+      "3.O",
+      "3.P",
+      "3.Q",
+      "3.R",
+      "3.S",
+      "4.A",
+      "4.B",
+      "5.A",
+      "5.B",
+      "6.A"
+    ]
+  }
+}

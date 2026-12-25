@@ -139,7 +139,7 @@ class SprintEntrypoints(unittest.TestCase):
         self.assertIn('persistEntryScrollPosition();', history_owner)
         self.assertIn('activeEntryKey !== null && activeEntryKey !== nextKey && routeRestoration.key === null', history_owner)
         self.assertIn('routeScrollPositions.set(activeEntryKey, window.scrollY)', history_owner)
-        boundary = history_owner[history_owner.index('export function beginRouteRestoration()'):history_owner.index('export function connectRouteRestoration()')]
+        boundary = history_owner[history_owner.index('export function beginRouteRestoration('):history_owner.index('export function connectRouteRestoration()')]
         self.assertLess(boundary.index('routeScrollPositions.set(activeEntryKey, window.scrollY)'), boundary.index('routeRestoration.key = nextKey'))
         self.assertIn('routeBundle.catalogRecordsReady !== false', app)
         self.assertIn('reader.dataset.recordsLoading === "true"', app)
@@ -186,7 +186,8 @@ class SprintEntrypoints(unittest.TestCase):
         self.assertIn("publisher_upload_date", news)
         self.assertIn("accepted_filename_coverage", news)
         self.assertIn("row.disposition !== 'active_manual_candidate'", news)
-        self.assertIn("current_snapshot_presence", producer)
+        self.assertIn("buildPulseBenchmarkScopes", producer)
+        self.assertIn("current_snapshot_presence", news)
         self.assertIn("const briefing = pulseBriefing([...found.values()].filter(readerVisible), disaManifest, benchmarks)", news)
         self.assertIn("earliest_retained_date: briefing.at(-1)?.date ?? null", news)
         self.assertIn("complete_publisher_history: false", news)
@@ -199,6 +200,17 @@ class SprintEntrypoints(unittest.TestCase):
         self.assertEqual(checks.count("checkedAt: sourceCheckedAt("), 4)
         self.assertNotRegex(checks, r"checkedAt: (?:source|publication|artifact)\.retrieved_at")
 
+    def test_source_truth_checks_keep_all_original_rows_in_bounded_shard_traversal(self):
+        checks = source("scripts/verify-source-truth.mjs")
+        self.assertIn("function* readShards(kind)", checks)
+        self.assertIn("yield* JSON.parse", checks)
+        for kind in ["nodes", "edges", "evidence"]:
+            self.assertIn(f"readShards('{kind}')", checks)
+            self.assertIn(f"verifiedRows.{kind}", checks)
+        for validation in ["validateAssertion(", "validateClaimEvidence(", "validateEntity("]:
+            self.assertIn(validation, checks)
+        self.assertNotIn("readShards('nodes').map", checks)
+
     def test_resource_membership_does_not_promote_registry_claims(self):
         index = source("scripts/build-commons-index.mjs")
         self.assertIn("mergeResourceMembership(dataset.resources, toolRegistry)", index)
@@ -206,7 +218,8 @@ class SprintEntrypoints(unittest.TestCase):
         self.assertIn("accessObservation: res.accessObservation", index)
         self.assertIn("applyResourceAccessObservations(membership.resources, accessObservations)", index)
         detail = source("src/ui/pages/CommonsDetailPage.tsx")
-        self.assertIn('entry.membershipKind === "tool_registry_projection"', detail)
+        self.assertIn('registryResource?.membershipKind === "tool_registry_projection"', detail)
+        self.assertIn("registryResource?.toolRegistry ? <ToolRegistryFacts", detail)
         self.assertIn("<ToolRegistryDetail", detail)
         directory = source("src/ui/pages/CommonsPage.tsx")
         self.assertIn("toolRegistry.statusLabel", directory)
@@ -605,6 +618,84 @@ class CommittedWorkspaceInteractivity(unittest.TestCase):
         self.assertIn('background: var(--ca-research-hover)', styles)
 
 
+
+    def test_current_publication_structures_and_reviews_share_the_governed_catalog_identity(self):
+        registry = json.loads(source("data/source-registry.json"))
+        authority = json.loads(source("data/curated/authority-spine.json"))
+        tree = json.loads(source("data/curated/tree-spine.json"))
+        geometry = json.loads(source("data/curated/atlas-territory-geography.json"))
+        reviews = json.loads(source("data/source-review-manifest.json"))
+        catalogs = {row["catalog_id"] for row in registry["catalog_source_bundles"]}
+        self.assertEqual({row["catalog_id"] for row in authority["publications"]}, catalogs)
+        self.assertTrue(set(tree["catalogLimbs"]).issubset(catalogs))
+        self.assertEqual(set(geometry["assignments"]), catalogs)
+        self.assertEqual({row["catalog_id"] for row in reviews["catalogs"]}, catalogs)
+        cisa = next(row for row in authority["publications"] if row["catalog_id"] == "cisa-cpg")
+        self.assertIsNone(cisa["primary_authority"])
+        review = next(row for row in reviews["catalogs"] if row["catalog_id"] == "cisa-cpg")
+        self.assertNotEqual(review["upstream_currentness_review"], "verified")
+
+    def test_canonical_entity_outputs_resolve_every_declared_profile(self):
+        profiles = json.loads(source("data/profiles/profile-registry.json"))
+        adapters = json.loads(source("data/profiles/source-adapter-registry.json"))
+        migration = json.loads(source("data/profiles/source-truth-migration-manifest.json"))
+        organizations = json.loads(source("data/organizations.json"))["organizations"]
+        profile_ids = {row["profile_id"] for row in profiles["profiles"]}
+        self.assertEqual(len(profile_ids), len(profiles["profiles"]))
+        self.assertTrue(organizations)
+        self.assertEqual(len({row["id"] for row in organizations}), len(organizations))
+        for row in organizations:
+            self.assertEqual(row["entity_kind"], "organization")
+            self.assertIn(row["profile_id"], profile_ids)
+        for adapter in adapters["adapters"]:
+            self.assertTrue(set(adapter["produced_profile_ids"]).issubset(profile_ids))
+        for row in migration["mappings"]:
+            self.assertIn(row["profile_id"], profile_ids)
+
+    def test_taxonomy_side_effect_producer_uses_the_same_tracked_assembly_as_cold_runtime(self):
+        producer = source("scripts/build-taxonomy-registry.mjs")
+        contract = source("src/shared/taxonomy-contract.mjs")
+        factory = source("src/shared/taxonomy-registry.mjs")
+        self.assertIn("assembleTaxonomyRegistry", producer)
+        self.assertIn("taxonomy-registry.mjs", producer)
+        self.assertIn("taxonomy-registry.mjs", contract)
+        self.assertNotRegex(contract, r"(?m)^\s*import[^\n]*data/generated/taxonomy-registry\.json")
+        for path in ["taxonomy-terms.json", "taxonomy-relationships.json", "identity-registry.json"]:
+            self.assertIn(path, factory)
+
+    def test_static_library_fallback_distinguishes_native_cisa_from_an_unadmitted_reference(self):
+        config = source("vite.config.ts")
+        registry = json.loads(source("data/source-registry.json"))
+        self.assertEqual(sum(row["catalog_id"] == "cisa-cpg" for row in registry["catalog_source_bundles"]), 1)
+        self.assertIn("bundle.catalog_id === 'cisa-cpg'", config)
+        self.assertIn("cisaReference && !nativeCisa", config)
+        self.assertIn("libraryReferenceDestinations", config)
+
+
+    def test_withdrawn_status_reaches_both_library_and_global_search_cards(self):
+        overlay = source("src/ui/components/SearchOverlay.tsx")
+        library = source("src/ui/pages/ExplorePage.tsx")
+        builder = source("scripts/build-framework-data.mjs")
+        self.assertIn('lifecycle_status', overlay)
+        self.assertIn('Withdrawn', overlay)
+        self.assertIn('row.document.lifecycle_status === "withdrawn"', library)
+        self.assertIn("document.lifecycle_status === 'withdrawn'", library)
+        self.assertIn("crossPublicationCoverageNote", library)
+        self.assertIn('lifecycle_summary', builder)
+
+    def test_named_guide_search_actions_share_the_native_section_destination(self):
+        for path in ["src/ui/components/SearchOverlay.tsx", "src/ui/pages/ExplorePage.tsx", "src/ui/pages/CatalogDetailPage.tsx"]:
+            self.assertIn("recordSearchPatch(", source(path), path)
+        preview = source("src/ui/components/RecordPreview.tsx")
+        self.assertIn("recordSection: props.recordSection", preview)
+        app = source("src/ui/App.tsx")
+        self.assertIn('if (nextState.view === "library-detail" && nextState.recordSection) notifyRouteCommitted();', app)
+        self.assertIn('navigate("library-detail", { node: nodeId, recordSection: "" })', app)
+        reader = source("src/ui/pages/ObjectDetailPage.tsx")
+        self.assertIn("window.addEventListener(ROUTE_COMMITTED_EVENT, orient)", reader)
+        self.assertIn('window.location.hash !== hash || isRouteRestorationPending()', reader)
+
+
 if __name__ == "__main__":
     unittest.main()
 
@@ -706,7 +797,7 @@ class RestoredHomeCoverIntegration(unittest.TestCase):
         self.assertEqual(catalog["snapshot_date"], raw["info"]["last_updated"])
         self.assertEqual(catalog["record_count"], len(catalog["records"]))
         self.assertEqual(len({record["id"] for record in catalog["records"]}), catalog["record_count"])
-        self.assertTrue(any(record.get("metadata", {}).get("class_variants") for record in catalog["records"]))
+        self.assertTrue(any(record.get("metadata", {}).get("fedramp_scope", {}).get("classes") for record in catalog["records"]))
 
 
     def test_reviewed_fedramp_history_binds_exact_current_bytes_and_explicit_prior_subset(self):
@@ -729,3 +820,62 @@ class RestoredHomeCoverIntegration(unittest.TestCase):
         self.assertIn("tests/fedramp-history.test.mjs", scripts["test:refresh-safety"])
         self.assertIn("npm run test:refresh-safety", scripts["test"])
         self.assertTrue(scripts["test:refresh-safety"].startswith("node --test "))
+
+
+    def test_reviewed_dod_capture_observations_preserve_native_source_identity_and_unknown_http(self):
+        registry = json.loads(source("data/source-registry.json"))
+        manifest = json.loads(source("data/curated/dod-zt/source-manifest.json"))
+        hydration = json.loads(source("data/artifact-hydration-manifest.json"))
+        recovered = [row for row in registry["artifacts"] if
+                     row.get("metadata", {}).get("source_recovery", {}).get("status") == "verified_relocation"]
+        self.assertEqual(len(recovered), 7)
+        for artifact in recovered:
+            recovery = artifact["metadata"]["source_recovery"]
+            document = next(row for row in manifest["documents"] if row["source_key"] == artifact["publication_source_id"])
+            self.assertEqual(document["checksum"], artifact["sha256"])
+            self.assertEqual(document["byte_length"], artifact["byte_length"])
+            self.assertEqual(document["source_url"], recovery["prior_url"])
+            self.assertEqual(artifact["artifact_url"], recovery["accepted_url"])
+            for observation in recovery["official_access_observations"]:
+                self.assertIsNone(observation["status"])
+                self.assertEqual(observation["outcome"], "retrieved")
+                self.assertIn("not HTTP status", observation["http_status_reason"])
+                self.assertEqual(observation["sha256"], artifact["sha256"])
+                self.assertEqual(observation["byte_length"], artifact["byte_length"])
+                self.assertRegex(observation["captured_at"], r"^2026-12-23T[0-9:.]+Z$")
+            attestation = next(row for row in hydration["results"] if row["id"] == artifact["id"])
+            self.assertEqual(attestation["url"], recovery["accepted_url"])
+            self.assertEqual(attestation["sha256"], artifact["sha256"])
+
+
+    def test_implicit_scroll_is_native_while_reduced_motion_controls_remain(self):
+        for path in ("styles/base.css", "styles/surfaces.css"):
+            css = source(path)
+            for block in re.findall(r"html\s*\{([^}]+)\}", css):
+                self.assertNotRegex(block, r"scroll-behavior\s*:\s*smooth")
+        self.assertIn("prefers-reduced-motion", source("styles/base.css"))
+
+    def test_composite_publication_layout_stays_scoped_to_its_header(self):
+        css = source("styles/publication-trust.css")
+        selectors = [selector.strip() for selector in re.findall(r"([^{}]+)\{", css)
+                     if "[data-publication-composite]" in selector]
+        self.assertTrue(selectors, "The composite publication has an owned layout")
+        for selector in selectors:
+            self.assertTrue(all(".catalog-detail-hero[data-publication-composite]" in part
+                                for part in selector.split(",")), selector)
+
+    def test_zero_trust_locator_sync_uses_the_bound_recovery_for_publication_and_artifact(self):
+        sync = source("scripts/sync-zero-trust-source-registry.mjs")
+        self.assertIn("verifiedDodRelocationUrl", sync)
+        self.assertEqual(sync.count("url: dodDocumentUrl(entry)"), 2)
+        self.assertIn("publication_source_id: entry.key", sync)
+        self.assertIn("sha256: entry.document.checksum", sync)
+        self.assertIn("byte_length: entry.document.byte_length", sync)
+        self.assertIn("return recovered || entry.url || entry.document.source_url", sync)
+
+
+    def test_reviewed_actions_groups_preserve_existing_weekly_version_and_security_scopes(self):
+        configuration = source(".github/dependabot.yml")
+        self.assertIn('package-ecosystem: "github-actions"', configuration)
+        self.assertRegex(configuration, r"github-actions:\s*patterns:\s*- \"\*\"")
+        self.assertRegex(configuration, r"codeql-security:\s*applies-to: security-updates\s*patterns:\s*- \"github/codeql-action/\*\"")

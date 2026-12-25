@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
 import test from "node:test";
+import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 
 import { readGeneratedCollection } from "../scripts/lib/generated-graph-artifacts.mjs";
 import { createFederalGraphRuntime } from "../src/app/runtime.mjs";
@@ -9,9 +12,18 @@ import { createFederalGraphRuntime } from "../src/app/runtime.mjs";
 // production data, not a hand-built fixture that could drift from it.
 function loadRuntime() {
   const sources = readGeneratedCollection(".", "sources").sources;
-  const nodes = readGeneratedCollection(".", "nodes").nodes;
+  const nodes = readGeneratedCollection(".", "nodes", { project: node => ({
+    id: node.id, node_type: node.node_type, source_id: node.source_id, label: node.label,
+    status: node.status, lifecycle_status: node.lifecycle_status,
+    metadata: { catalog_id: node.metadata?.catalog_id, item_id: node.metadata?.item_id,
+      publisher_item_id: node.metadata?.publisher_item_id, title: node.metadata?.title,
+      publisher_withdrawal: node.metadata?.publisher_withdrawal ? { status: node.metadata.publisher_withdrawal.status } : undefined },
+  }) }).nodes;
   const edges = readGeneratedCollection(".", "edges").edges;
-  const evidence = readGeneratedCollection(".", "evidence").evidence;
+  const evidence = readGeneratedCollection(".", "evidence", { project: entry => ({
+    id: entry.id, source_id: entry.source_id, source_version: entry.source_version,
+    locator: entry.locator, evidence_quality: entry.evidence_quality,
+  }) }).evidence;
   const findings = readGeneratedCollection(".", "graph-health").findings;
   return createFederalGraphRuntime({ sources, nodes, edges, evidence, findings });
 }
@@ -73,11 +85,12 @@ test("T3.13: SP 800-171 Rev. 3 is selectable in the frameworks mode and complete
     "nist-800-171 must be selectable as Publication A: T0.6 documented it as a dead-end, and that must not still be true",
   );
   const targetIds = targets.map((target) => target.id).sort();
-  // These three targets are the current real, evidenced crosswalks. If this
+  // These two targets are the current real, evidenced crosswalks. CUI remains program context. If this
   // list ever shrinks to zero the SP 800-171 dead-end has returned; if it
   // changes shape (grows/shrinks membership) that is real data movement to
   // re-verify, not a reason to loosen this assertion to "length > 0" only.
-  assert.deepEqual(targetIds, ["csf-2", "cui-policy", "nist-800-53"]);
+  assert.deepEqual(targetIds, ["csf-2", "nist-800-53"]);
+  assert.ok(!runtime.getConnectedCatalogs("cui-policy").some(target => target.id === "nist-800-171"));
 
   for (const targetId of targetIds) {
     const rows = runtime.buildRelationshipRows({
@@ -120,5 +133,35 @@ test("a catalog with zero cross-catalog capability is never offered as Publicati
         `${catalog.id} has no outgoing valid target but is reachable as a target from ${other.id} — connection direction should be symmetric`,
       );
     }
+  }
+});
+
+
+test("per-shard projection preserves every native identity and rejects incomplete collections", () => {
+  const root = mkdtempSync(join(tmpdir(), "atlas-shard-projection-"));
+  const generated = join(root, "data", "generated");
+  mkdirSync(generated, { recursive: true });
+  const write = (name, value) => writeFileSync(join(generated, name), JSON.stringify(value));
+  const manifest = { sharded_collection: { record_count: 3, shards: [
+    { path: "a.json", record_count: 2 }, { path: "b.json", record_count: 1 },
+  ] } };
+  try {
+    write("nodes.json", manifest);
+    write("a.json", { nodes: [{ id: "a", description: "first" }, { id: "b", description: "second" }] });
+    write("b.json", { nodes: [{ id: "c", description: "third" }] });
+    const project = node => ({ id: node.id });
+    assert.deepEqual(readGeneratedCollection(root, "nodes", { project }).nodes, [{ id: "a" }, { id: "b" }, { id: "c" }]);
+    assert.equal(readGeneratedCollection(root, "nodes").nodes[0].description, "first");
+    write("b.json", { nodes: [] });
+    assert.throws(() => readGeneratedCollection(root, "nodes", { project }), /count or collection missing/);
+    write("b.json", { wrong: [] });
+    assert.throws(() => readGeneratedCollection(root, "nodes", { project }), /count or collection missing/);
+    write("b.json", { nodes: [{ id: "c" }] });
+    write("nodes.json", { sharded_collection: { ...manifest.sharded_collection, record_count: 4 } });
+    assert.throws(() => readGeneratedCollection(root, "nodes", { project }), /shard total differs/);
+    write("nodes.json", { nodes: [{ id: "a", description: "first" }] });
+    assert.deepEqual(readGeneratedCollection(root, "nodes", { project }).nodes, [{ id: "a" }]);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
   }
 });

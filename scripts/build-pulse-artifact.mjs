@@ -7,7 +7,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { RELATIONSHIP_SET_ENDPOINTS } from "./lib/catalog-refresh-profiles.mjs";
 import { observeRelationshipSet } from "./lib/source-change-evidence.mjs";
-import { PRESENTATION_PATH, buildPulse } from "./lib/pulse.mjs";
+import { PRESENTATION_PATH, buildPulse, buildPulseBenchmarkScopes } from "./lib/pulse.mjs";
 import { readProductHistory } from "./lib/product-history.mjs";
 import { datasetIdentity } from "./lib/dataset-identity.mjs";
 import { serializeHashUrl } from "../src/ui/lib/hashRoutes.ts";
@@ -20,6 +20,7 @@ const INPUTS = [
   "data/disa-artifact-manifest.json",
   "data/stig-rules.json",
   "data/srg-requirements.json",
+  "data/curated/disa/stig-srg-to-cci-citations/standalone-packages.json",
   "data/source-baselines.json",
   PRESENTATION_PATH,
   "data/source-registry.json",
@@ -38,13 +39,8 @@ export function buildPulseArtifact(root = ROOT, { head = process.env.CONTROL_ATL
   const presentation = json(PRESENTATION_PATH);
   // Shipping facts come from the Git history of the commit being built, never from the presentation file.
   const history = readProductHistory(root, { head, tags: (presentation?.releases || []).map((entry) => entry.tag) });
-  const benchmarks = [...new Map([
-    ...['stig', 'srg'].flatMap(kind => (json(kind === 'stig' ? "data/stig-rules.json" : "data/srg-requirements.json")?.records || [])
-      .filter(record => record.metadata?.benchmark_title && record.metadata?.current_snapshot_presence !== false)
-      .map(record => [`${kind}|${record.metadata.benchmark_id}|${record.source?.version}`, {
-        kind, title: record.metadata.benchmark_title, locator: record.source?.locator || '', version: record.source?.version,
-      }])),
-  ]).values()];
+  const benchmarks = buildPulseBenchmarkScopes({ stig: json("data/stig-rules.json"), srg: json("data/srg-requirements.json") },
+    json("data/disa-artifact-manifest.json"), json("data/curated/disa/stig-srg-to-cci-citations/standalone-packages.json"));
   const pulse = buildPulse({
     changeLog: json("data/source-change-log.json"),
     disaManifest: json("data/disa-artifact-manifest.json"),

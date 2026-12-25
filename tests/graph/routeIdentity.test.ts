@@ -1,15 +1,36 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 
-import {
-  CANONICAL_DESTINATIONS,
-  canonicalizeHashLocation,
-  recoveryViewFor,
-  routeIdentityFor,
-  selectedNavFor,
-} from "../../src/ui/lib/routeIdentity";
+import { CANONICAL_DESTINATIONS, canonicalizeHashLocation, recoveryViewFor, routeIdentityFor, selectedNavFor } from "../../src/ui/lib/routeIdentity";
 import { parseHashLocation, serializeHashLocation } from "../../src/ui/lib/hashRoutes";
 import { normalizeViewState } from "../../src/ui/lib/viewState";
+import { readFileSync } from "node:fs";
+
+test("an exact NIST collaborator section survives the canonical reader route only", () => {
+  const catalog = JSON.parse(readFileSync("data/nist-zt.json", "utf8"));
+  const id = catalog.records.find((row: { type: string; title: string }) => row.type === "zt_collaborator" && row.title === "Cisco").id;
+  const state = normalizeViewState("library-detail", { node: "nist-zt:SP1800-35", recordSection: id });
+  const hash = serializeHashLocation(state);
+  assert.equal(hash, `/record/nist-zt/SP1800-35?section=${id}`);
+  const [path, query] = hash.split("?");
+  const restored = parseHashLocation(path, `?${query}`);
+  assert.equal(restored.view, "library-detail");
+  if (restored.view === "library-detail") assert.equal(restored.recordSection, id);
+  assert.equal(canonicalizeHashLocation("/record/nist-zt/SP1800-35?section=workspace").canonicalPath, "/record/nist-zt/SP1800-35");
+  assert.equal(canonicalizeHashLocation(`/library/resource/example?section=${id}`).canonicalPath.includes("section="), false);
+  assert.equal(canonicalizeHashLocation(`/record/nist-800-53/AC-2?section=${id}`).canonicalPath, "/record/nist-800-53/AC-2");
+  assert.equal(serializeHashLocation(normalizeViewState("library-detail", { node: "nist-800-53:AC-2", recordSection: id })).includes("section="), false);
+});
+
+test("withdrawn comparison scope survives normalization and native route round trips", () => {
+  const state = normalizeViewState("matrix", { source: "nist-800-171", target: "nist-800-53", referencePresence: "withdrawn" });
+  const hash = serializeHashLocation(state);
+  assert.match(hash, /referencePresence=withdrawn/);
+  const [path, query] = hash.replace(/^#/, "").split("?");
+  const recovered = parseHashLocation(path, `?${query}`);
+  assert.equal(recovered.view, "matrix");
+  if (recovered.view === "matrix") assert.equal(recovered.referencePresence, "withdrawn");
+});
 import { orbitalRouteContext } from "../../src/ui/components/OrbitalContextBar";
 import { START_HERE_ACCEPTANCE_MATRIX } from "../../src/app/start-here-compatibility.mjs";
 
@@ -70,6 +91,7 @@ test("Resource detail context preserves the active Resources workspace on return
     showAll: "true",
     viewMode: "map",
   });
+  assert.ok(state.view === "commons-detail");
   assert.equal(
     serializeHashLocation(state),
     "/resources/tool-cisa-scubagear?q=ScubaGear&resourceType=tool&collection=cloud-devsecops-software-factories&owner=Cybersecurity+and+Infrastructure+Security+Agency&sort=name&showAll=true&viewMode=map",
@@ -310,7 +332,7 @@ test("direct task destinations and overflow pages own consistent active navigati
   assert.equal(selectedNavFor("sources"), "sources");
   assert.equal(selectedNavFor("about"), "about");
 
-  const destinations = new Map(CANONICAL_DESTINATIONS.map((entry) => [entry.view, entry]));
+  const destinations = new Map<string, (typeof CANONICAL_DESTINATIONS)[number]>(CANONICAL_DESTINATIONS.map((entry) => [entry.view, entry]));
   assert.equal(destinations.has("start-here"), false);
   assert.equal(destinations.get("search")?.label, "Library");
   assert.equal(destinations.get("matrix")?.label, "Compare");
@@ -546,4 +568,24 @@ test("encoded path validation consumes its decoded value and rejects null identi
     assert.match(result.recoveryMessage, /unreadable identifier/);
   }
   assert.equal(canonicalizeHashLocation("/record/nist-800-53/AC%2525").canonicalPath, "/record/nist-800-53/AC%2525");
+});
+
+
+test("baseline search, group and page survive normalized route round trips without changing the chosen pair", () => {
+  const state = normalizeViewState('matrix', { source: 'fedramp-rev5:HIGH', target: 'nist-800-53b:HIGH', intent: 'baselines', crosswalk: 'relationships', compareRun: 'true', query: 'AC', baselineGroup: 'shared', page: '2' });
+  const hash = serializeHashLocation(state);
+  const canonical = canonicalizeHashLocation(hash);
+  assert.equal(canonical.canonicalPath, hash.replace(/^#/, ''));
+  assert.match(canonical.canonicalPath, /baselineGroup=shared/);
+  const [path, query] = hash.replace(/^#/, '').split('?');
+  const returned = parseHashLocation(path, query ? `?${query}` : '');
+  assert.ok(returned.view === 'matrix');
+  assert.equal(returned.query, 'AC');
+  assert.equal(returned.baselineGroup, 'shared');
+  assert.equal(returned.page, '2');
+  assert.equal(returned.source, 'fedramp-rev5:HIGH');
+  assert.equal(returned.target, 'nist-800-53b:HIGH');
+  const invalid = normalizeViewState('matrix', { baselineGroup: 'wrong' });
+  assert.ok(invalid.view === 'matrix');
+  assert.equal(invalid.baselineGroup, '');
 });

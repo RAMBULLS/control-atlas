@@ -149,3 +149,24 @@ test('confirmed resource moves and authentication notes survive the authoritativ
   assert.equal(byId.get('tool-platform-one-ironbank').summary, 'DoD repository of hardened container images and supporting security evidence.');
   assert.doesNotMatch(byId.get('tool-platform-one-ironbank').summary, /accredited|authorized for deployment/);
 });
+
+
+test("reviewed project and template destinations preserve distinct identities and historical scope", () => {
+  assert.equal(byId.get("tool-compliance-trestle").canonicalUrl, "https://github.com/oscal-compass/compliance-trestle");
+  assert.equal(byId.get("tool-compliance-trestle").publisher, "OSCAL Compass");
+  assert.equal(byId.get("ecosystem-attack-workbench").canonicalUrl, "https://github.com/mitre-attack/attack-workbench-frontend");
+  assert.equal(byId.get("tool-mitre-caldera").canonicalUrl, "https://incubator.apache.org/projects/caldera");
+  assert.equal(byId.get("tool-mitre-caldera").publisher, "Apache Software Foundation");
+  for (const id of ["tool-terrascan", "reference-microsoft-stigrepo"]) assert.equal(byId.get(id).maintenanceStatus, "archived");
+  assert.match(byId.get("directory-dodin-apl").summary, /ended September 30, 2025/);
+  assert.equal(byId.get("legacy-diacap-transition").canonicalUrl, "https://www.cyber.mil/stigs/faqs/");
+  assert.match(byId.get("legacy-diacap-transition").summary, /NIPR only/);
+  const artifacts = JSON.parse(readFileSync("data/official-artifact-registry.json", "utf8")).artifacts;
+  for (const [resourceId, artifactId] of [["template-fedramp-ssp-rev5", "fedramp-legacy-ssp"], ["template-fedramp-poam-rev5", "fedramp-legacy-poam"]]) {
+    const resource = byId.get(resourceId);
+    const artifact = artifacts.find(item => item.artifact_id === artifactId);
+    assert.ok(artifact, artifactId);
+    assert.equal(resource.canonicalUrl, artifact.download_url);
+    assert.ok(resource.canonicalUrl.includes("/legacy/assets/"));
+  }
+});

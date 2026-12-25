@@ -1,4 +1,4 @@
-import registry from "../../data/generated/taxonomy-registry.json" with { type: "json" };
+import registry from './taxonomy-registry.mjs';
 
 const byKey = new Map(registry.identities.map((entry) => [entry.key, entry]));
 const byTermId = new Map();

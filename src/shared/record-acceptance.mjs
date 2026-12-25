@@ -80,7 +80,8 @@ export const CONTENT_SHAPES = Object.freeze({
  * recorded. Tier 1 types can change a product decision; Tier 2 need a pair
  * fixture and a spot check; Tier 3 are covered by the generated assertions.
  */
-export const RECORD_TYPE_DISPOSITIONS = Object.freeze({
+function reviewedRecordTypeDispositions() {
+  return Object.freeze({
   assessment_procedure: keep("Native procedure, objectives and methods; a clear practitioner job.", { shape: CONTENT_SHAPES.CONTENT }),
   attack_technique: keep("Publisher-native threat record with tactics and citations.", { tier: 2, shape: CONTENT_SHAPES.CONTENT }),
   baseline: rework("Baseline membership is applicability, not structural containment.", { tier: 1, shape: CONTENT_SHAPES.SELECTION }),
@@ -95,7 +96,7 @@ export const RECORD_TYPE_DISPOSITIONS = Object.freeze({
   family: keep("Publisher browse hub; needs a fixture per catalog.", { tier: 2, shape: CONTENT_SHAPES.HIERARCHY }),
   function: keep("CSF publisher hierarchy.", { tier: 2, shape: CONTENT_SHAPES.HIERARCHY }),
   group: keep("Publisher-native grouping; SSDF, AI RMF and DoD RAI accepted separately.", { tier: 2, shape: CONTENT_SHAPES.HIERARCHY }),
-  impact_category: rework("FIPS 199 levels matter for baseline selection, not for child containment.", { tier: 1, shape: CONTENT_SHAPES.SELECTION }),
+  impact_category: rework("FIPS 199 levels carry categorization definitions and guidance; baseline review links are navigation, not automatic selection.", { tier: 1, shape: CONTENT_SHAPES.CONTENT }),
   iot_capability_domain: keep("Native hierarchical browse object.", { tier: 2, shape: CONTENT_SHAPES.HIERARCHY }),
   iot_capability: keep("Native hierarchical browse object.", { tier: 2, shape: CONTENT_SHAPES.HIERARCHY }),
   iot_subcapability: keep("Native hierarchical browse object.", { tier: 2, shape: CONTENT_SHAPES.HIERARCHY }),
@@ -110,7 +111,8 @@ export const RECORD_TYPE_DISPOSITIONS = Object.freeze({
   program: rework("CMMC levels need dependency and assessment context, not a generic container.", { tier: 1, shape: CONTENT_SHAPES.SELECTION }),
   regulation: sourceOnly("Governing source, not an ordinary Library record.", { tier: 1, shape: CONTENT_SHAPES.REFERENCE }),
   requirement: keep("Core source record; accepted per catalog pair. Some catalogs publish one-sentence requirements (FIPS 200) and others publish paragraphs (CSF 2.0) - both are complete on their own.", { tier: 1, shape: CONTENT_SHAPES.CONTENT }),
-  rmf_step: keep("Practitioner navigation object and Atlas journey anchor; each step's one-sentence description is complete, not a fragment of something longer.", { shape: CONTENT_SHAPES.CONTENT }),
+  rmf_step: keep("Practitioner journey anchor with direct access to its chapter 3 tasks.", { shape: CONTENT_SHAPES.CONTENT }),
+  rmf_task: keep("A complete chapter 3 task with its stated outcomes, inputs, outputs and responsibility.", { shape: CONTENT_SHAPES.CONTENT }),
   rule: keep("FedRAMP 2026 rules are first-class requirements.", { shape: CONTENT_SHAPES.CONTENT }),
   srg_requirement: keep("Core DISA record: Discussion, Check, Fix, native IDs.", { shape: CONTENT_SHAPES.CONTENT }),
   statute: sourceOnly("Governing source, not an ordinary Library record.", { tier: 1, shape: CONTENT_SHAPES.REFERENCE }),
@@ -133,6 +135,17 @@ export const RECORD_TYPE_DISPOSITIONS = Object.freeze({
   zt_reference_component: keep("Reference architecture function with mapping targets.", { tier: 1, shape: CONTENT_SHAPES.CONTENT }),
   zt_tenet: keep("Substantive publisher tenet.", { shape: CONTENT_SHAPES.CONTENT }),
 });
+}
+
+/** Browser decisions omit native audit prose, without a second authority. */
+export const RECORD_TYPE_DISPOSITIONS = globalThis.__CONTROL_ATLAS_RECORD_DECISIONS_COMPILED__
+  ? Object.freeze(globalThis.__CONTROL_ATLAS_RECORD_DECISIONS__)
+  : reviewedRecordTypeDispositions();
+
+export function runtimeRecordTypeDispositions() {
+  return Object.fromEntries(Object.entries(RECORD_TYPE_DISPOSITIONS).map(([type, entry]) =>
+    [type, Object.fromEntries(Object.entries(entry).filter(([key]) => key !== "reason"))]));
+}
 
 /** Catalog-specific decisions that differ from the type default. */
 export const PAIR_DISPOSITION_OVERRIDES = Object.freeze({});
@@ -169,8 +182,8 @@ const RETIREMENT_DESTINATIONS = Object.freeze({
   regulation: toSources,
   statute: toSources,
   zt_mapping_document: toSources,
-  zt_collaborator: { view: "search", label: "Library search", patch: ({ title }) => ({ query: title }) },
-  zt_mapping_contributor: { view: "search", label: "Library search", patch: ({ title }) => ({ query: title }) },
+  zt_collaborator: { view: "library-detail", label: "the collaborator in SP 1800-35", patch: ({ catalogId, id }) => ({ node: `${catalogId}:SP1800-35`, recordSection: id.slice(id.indexOf(":") + 1) }) },
+  zt_mapping_contributor: { view: "catalog-detail", label: "the contributor’s implementation examples", patch: ({ catalogId, title }) => ({ catalog: catalogId, family: title, browseAll: true }) },
   control_context: {
     view: "library-detail",
     label: "the underlying control",
@@ -237,8 +250,8 @@ const COMPARABLE_ROLES = new Set([
  *  - compare: only when the record has a published cross-publication mapping
  *    to compare (the same predicate the Compare workbench uses).
  *  - template: only where the Templates page can actually preselect the catalog.
- *  - atlas.header: promoted to the header only when there is something to
- *    explore (structure or connections). The sidebar link is always there.
+ *  - atlas.header: promoted to the header for reader connections. A structural
+ *    inventory alone keeps one sidebar handoff and a direct Copy action.
  */
 export function recordActionPolicy({
   catalogId,
@@ -248,7 +261,7 @@ export function recordActionPolicy({
   structuralChildCount = 0,
   connectionCount = 0,
 }) {
-  const atlasInHeader = structuralChildCount > 0 || connectionCount > 0;
+  const atlasInHeader = connectionCount > 0 || (structuralChildCount > 0 && comparableEdgeCount > 0);
   return Object.freeze({
     atlas: Object.freeze({ header: atlasInHeader, rail: !atlasInHeader }),
     compare: Boolean(hasItemId) && COMPARABLE_ROLES.has(pageRole) && comparableEdgeCount > 0,
@@ -379,6 +392,8 @@ export function createRecordMatrixAccumulator() {
       populatedFacts,
       chars,
       lifecycle: String(node.lifecycle_status || "active"),
+      lifecycle_status: node.lifecycle_status,
+      metadata: { publisher_withdrawal: node.metadata?.publisher_withdrawal },
       itemId: node.metadata?.item_id || "",
       edges: 0,
       comparable: 0,
@@ -391,9 +406,9 @@ export function createRecordMatrixAccumulator() {
   const addEdge = (edge) => {
     if (edge.publication_status !== "published") return;
     const structural = edge.relationship_class === "structural";
-    const comparable = isComparisonCapableEdge(edge);
     const source = pairs.get(pairOfNode.get(edge.source_node_id))?.nodes.get(edge.source_node_id);
     const target = pairs.get(pairOfNode.get(edge.target_node_id))?.nodes.get(edge.target_node_id);
+    const comparable = isComparisonCapableEdge(edge, source, target);
     if (structural) {
       if (source) source.children += 1;
       return;

@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import test from "node:test";
 import treeSpine from "../../data/curated/tree-spine.json";
+import reviewedGeometry from "../../data/curated/atlas-territory-geography.json";
 import {
   TERRITORY_GEOMETRY, TERRITORY_GEOMETRY_VERSION, assignFreeSlot, landmarkPosition, pointInPolygon, territoryPolygon,
   validateTerritoryGeometry, type TerritoryGeometry,
@@ -12,27 +13,30 @@ const catalogTerritory: Record<string, string> = {
   ...Object.fromEntries(treeSpine.syntheticCatalogs.map((c) => [c.catalog_id, c.limb])),
 };
 const territoryIds = treeSpine.limbs.map((l) => l.id);
-const clone = (): { -readonly [K in keyof TerritoryGeometry]: TerritoryGeometry[K] } => JSON.parse(JSON.stringify(TERRITORY_GEOMETRY));
+type Mutable<T> = { -readonly [K in keyof T]: T[K] extends object ? Mutable<T[K]> : T[K] };
+const clone = (): Mutable<TerritoryGeometry> => JSON.parse(JSON.stringify(TERRITORY_GEOMETRY));
 const positions = (g: TerritoryGeometry, catalogs = Object.keys(g.assignments)) =>
   Object.fromEntries(catalogs.sort().map((c) => [c, landmarkPosition(g, c)]));
 
 // Changing any landmark coordinate is a deliberate geography revision: bump the version and this fingerprint together.
 const POSITIONS_FINGERPRINT_TERRITORY_1 = "25beb0b82994630a04b9aef611028ba408aae9ce546ba6551dd4f201b271b6e9";
 const POSITIONS_FINGERPRINT_TERRITORY_2 = "5f627cc2bf852bee8fcbb462bedd92d08b0f780debae4782c0748027d86a4f45";
+const POSITIONS_FINGERPRINT_TERRITORY_3 = "bea83cf33bc36206b1c305a074d11690e1970cf39ca0eed908d20bcd80c0219c";
 const fingerprint = (g: TerritoryGeometry) => createHash("sha256").update(JSON.stringify(positions(g))).digest("hex");
 
 test("the geography is the reviewed version and satisfies every structural rule", () => {
-  assert.equal(TERRITORY_GEOMETRY_VERSION, "territory-2");
+  assert.deepEqual(TERRITORY_GEOMETRY, reviewedGeometry);
+  assert.equal(TERRITORY_GEOMETRY_VERSION, "territory-3");
   assert.deepEqual(validateTerritoryGeometry(TERRITORY_GEOMETRY, catalogTerritory, territoryIds), []);
 });
 
 test("every landmark coordinate matches the reviewed geography version", () => {
-  assert.equal(fingerprint(TERRITORY_GEOMETRY), POSITIONS_FINGERPRINT_TERRITORY_2, "landmark coordinates changed without a geography version revision");
+  assert.equal(fingerprint(TERRITORY_GEOMETRY), POSITIONS_FINGERPRINT_TERRITORY_3, "landmark coordinates changed without a geography version revision");
 });
 
 test("restored reference catalogs occupy reserved slots without moving the original 28 publications", () => {
   const added = ["nist-csf-1.1", "nist-critical-software"];
-  const legacy = positions(TERRITORY_GEOMETRY, Object.keys(TERRITORY_GEOMETRY.assignments).filter((id) => !added.includes(id)));
+  const legacy = positions(TERRITORY_GEOMETRY, Object.keys(TERRITORY_GEOMETRY.assignments).filter((id) => !added.includes(id) && id !== "cisa-cpg"));
   assert.equal(Object.keys(legacy).length, 28);
   assert.equal(createHash("sha256").update(JSON.stringify(legacy)).digest("hex"), POSITIONS_FINGERPRINT_TERRITORY_1);
   for (const id of added) {
@@ -40,6 +44,19 @@ test("restored reference catalogs occupy reserved slots without moving the origi
     assert.equal(TERRITORY_GEOMETRY.presentation[id].major, false);
   }
   assert.equal(TERRITORY_GEOMETRY.presentation["nist-csf-1.1"].alias, "CSF 1.1");
+});
+
+test("CISA CPG takes a reserved slot without moving the previous 30 publications", () => {
+  const g = clone();
+  const { ["cisa-cpg"]: cisaSlot, ...priorAssignments } = g.assignments;
+  const { ["cisa-cpg"]: _cisaPresentation, ...priorPresentation } = g.presentation;
+  g.assignments = priorAssignments;
+  g.presentation = priorPresentation;
+  assert.equal(Object.keys(priorAssignments).length, 30);
+  assert.equal(fingerprint(g), POSITIONS_FINGERPRINT_TERRITORY_2);
+  assert.equal(assignFreeSlot(g, "atlas:LIMB-COMPLIANCE"), cisaSlot);
+  assert.deepEqual(positions(TERRITORY_GEOMETRY, Object.keys(priorAssignments)), positions(g));
+  assert.equal(TERRITORY_GEOMETRY.presentation["cisa-cpg"].major, false);
 });
 
 test("nine canonical territories form one landmass with shared borders", () => {
@@ -52,7 +69,7 @@ test("landmark placement is by explicit slot id, not array position", () => {
   const before = positions(TERRITORY_GEOMETRY);
   const g = clone();
   const compliance = g.territories.find((t) => t.key === "compliance")!;
-  compliance.slots = [{ id: "territory.compliance.slot.99", at: [600, 400] }, ...compliance.slots].reverse();
+  compliance.slots = [{ id: "territory.compliance.slot.99", at: [600, 400] as [number, number] }, ...compliance.slots].reverse();
   assert.deepEqual(positions(g), before, "reordering or inserting slot definitions must not move an assigned landmark");
 });
 

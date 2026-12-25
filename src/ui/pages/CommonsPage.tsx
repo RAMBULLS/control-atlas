@@ -313,6 +313,11 @@ export function CommonsPage(props: {
                 <tr><th scope="row">Purpose</th>{selectedResources.map((resource) => <td key={resource.id}>{resource.cardPurpose || resource.summary}</td>)}</tr>
                 <tr><th scope="row">Type</th>{selectedResources.map((resource) => <td key={resource.id}>{resourceTypeLabel(resource.resourceType)}</td>)}</tr>
                 <tr><th scope="row">Owner</th>{selectedResources.map((resource) => <td key={resource.id}>{resource.publisher}</td>)}</tr>
+                {selectedResources.some(resource => resource.toolRegistry) ? <>
+                  <tr><th scope="row">Recorded release</th>{selectedResources.map(resource => <td key={resource.id}>{resource.toolRegistry?.versionOrRelease || "Not recorded"}</td>)}</tr>
+                  <tr><th scope="row">Inputs / outputs</th>{selectedResources.map(resource => <td key={resource.id}>{[...(resource.toolRegistry?.supportedInputs || []), ...(resource.toolRegistry?.supportedOutputs || [])].join("; ") || "Not recorded"}</td>)}</tr>
+                  <tr><th scope="row">Tool limitations</th>{selectedResources.map(resource => <td key={resource.id}>{resource.toolRegistry?.limitations.join("; ") || "Not recorded"}</td>)}</tr>
+                </> : null}
                 {selectedResources.some((resource) => resourceAccessLabel(resource)) ? <tr><th scope="row">Access</th>{selectedResources.map((resource) => <td key={resource.id}>{resourceAccessLabel(resource)}</td>)}</tr> : null}
                 {selectedResources.some((resource) => resource.maintenanceStatus) ? <tr><th scope="row">Maintenance</th>{selectedResources.map((resource) => <td key={resource.id}>{resourceFieldLabel(resource.maintenanceStatus)}</td>)}</tr> : null}
               </tbody>

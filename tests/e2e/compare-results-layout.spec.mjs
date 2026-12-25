@@ -88,17 +88,36 @@ test("Compare explains each mode before selection and shows scope when a source 
 });
 
 test("CMMC Level 2 lists Rev. 2 requirements in natural order with publisher text", async ({ page }) => {
-  await gotoApp(page, "/#/compare/relationships?source=cmmc-2&target=nist-800-171-rev2&intent=frameworks&compareRun=true");
-  await waitForAppReady(page, { allowPartial: true });
-  await dismissOnboarding(page);
-  const row = page.getByRole("row").filter({ hasText: "Level 2" }).first();
-  const targets = row.locator(".target-mapping-item");
-  await expect(targets.nth(2)).toBeVisible();
-  await expect.poll(() => targets.evaluateAll((elements) =>
-    elements.slice(0, 3).map((element) => element.querySelector("strong")?.textContent),
-  )).toEqual(["3.1.1", "3.1.2", "3.1.3"]);
-  await expect(targets.first()).toContainText("Requires");
-  await expect(targets.first()).toContainText("Limit system access to authorized users");
+  // These old Compare bookmarks now identify program applicability. Keep the
+  // actual Level 2 selection and every published target directly reachable.
+  for (const [source, target] of [["cmmc-2", "nist-800-171-rev2"], ["nist-800-171-rev2", "cmmc-2"]]) {
+    await gotoApp(page, `/#/compare/relationships?source=${source}&target=${target}&intent=frameworks&compareRun=true`);
+    await waitForAppReady(page, { allowPartial: true });
+    await dismissOnboarding(page);
+    await expect(page.getByRole("heading", { name: "CMMC requirements by level", exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Read Level 2 and its 110 requirements", exact: true })).toHaveAttribute("href", "#/record/cmmc-2/LEVEL-2");
+    await expect(page.locator(".compare-mapping-total")).toHaveCount(0);
+    const requirements = page.locator('a[href^="#/library/publication/nist-800-171-rev2?"]').first();
+    await expect(requirements).toHaveAttribute("href", /browseAll=true/);
+    await requirements.click();
+    const rows = page.locator(".catalog-record-row");
+    await expect(rows.first()).toContainText("Limit system access to authorized users");
+    await expect.poll(() => rows.locator(".catalog-record-title strong").evaluateAll(elements => elements.slice(0, 3).map(element => element.textContent))).toEqual(["3.1.1", "3.1.2", "3.1.3"]);
+    const all = [];
+    for (;;) {
+      all.push(...await rows.locator(".catalog-record-title").evaluateAll(elements => elements.map(element => element.getAttribute("href"))));
+      const next = page.getByRole("navigation", { name: "Catalog result pages" }).getByRole("link", { name: "Next", exact: true });
+      if (!await next.count()) break;
+      const nextHref = await next.getAttribute("href");
+      const priorFirst = await rows.first().locator(".catalog-record-title").getAttribute("href");
+      await next.click();
+      await expect.poll(() => page.url().endsWith(nextHref)).toBe(true);
+      await expect(rows.first().locator(".catalog-record-title")).not.toHaveAttribute("href", priorFirst);
+      await expect(rows.first()).toBeVisible();
+    }
+    expect(all).toHaveLength(110);
+    expect(new Set(all).size).toBe(110);
+  }
 });
 
 test("published mapping headings meet the site header as readers scroll in either direction", async ({ page }) => {
@@ -186,7 +205,7 @@ async function openTools(page) {
 
 const mappingsIn = async (page) => {
   const text = (await page.locator(".compare-mapping-total").textContent()).trim();
-  const match = text.match(/^([\d,]+)(?: of [\d,]+)? references/);
+  const match = text.match(/(?:^| · )([\d,]+)(?: of [\d,]+)? references/);
   expect(match, "the complete reference total is present even when optional tools are closed").not.toBeNull();
   return Number(match[1].replace(/,/g, ""));
 };
@@ -296,11 +315,13 @@ test("every record shows all of its targets with no reveal click", async ({ page
     shown: tr.querySelectorAll(".target-mapping-item").length,
     total: Number((tr.querySelector(".mapping-row-details > summary")?.textContent.match(/for ([\d,]+) mapping/) || [0, "0"])[1].replace(/,/g, "")),
     unmapped: tr.textContent.includes("No documented reference in this crosswalk."),
+    withdrawn: tr.textContent.includes("Withdrawn in this edition"),
   })));
   expect(counts.some((row) => row.total > 5), "the page includes a one-to-many record").toBe(true);
   for (const row of counts) {
     expect(row.shown).toBe(row.total);
-    if (row.total === 0) expect(row.unmapped, "a source without references has an explicit explanation").toBe(true);
+    if (row.total === 0) expect(row.unmapped || row.withdrawn, "absence and withdrawal each have their own explicit explanation").toBe(true);
+    if (row.withdrawn) expect(row.unmapped, "withdrawal is not missing crosswalk evidence").toBe(false);
   }
 });
 
@@ -374,23 +395,25 @@ test("export says what it covers and delivers every matching mapping, not the pa
   await open(page, PAIR);
   const total = await mappingsIn(page);
   await expect(page.locator(".compare-export-actions small")).toHaveText(
-    /Exports all [\d,]+ source requirements and [\d,]+ mappings.*not just this page\./,
+    /Exports [\d,]+ source requirements? and [\d,]+ mappings?.*not just this page\./,
   );
   await openTools(page);
   const [download] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "CSV" }).click()]);
   const rows = (await readFile(await download.path(), "utf8")).split(/\r\n/).filter(Boolean);
   const withoutReference = rows.slice(1).filter(row => row.includes('"No documented reference in this crosswalk"'));
-  expect(rows.length - 1 - withoutReference.length, "CSV includes every mapping plus the complete declared unmapped inventory").toBe(total);
+  const withdrawn = rows.slice(1).filter(row => row.includes("Withdrawn in this edition"));
+  expect(withdrawn.length, "withdrawn sources retain their separate export disposition").toBeGreaterThan(0);
+  expect(rows.length - 1 - withoutReference.length - withdrawn.length, "CSV includes every mapping plus the complete declared unmapped inventory").toBe(total);
   expect(rows[0]).toContain("Source ID");
   expect(rows[0]).toContain("Crosswalk Source");
 
   await openTools(page);
   await page.getByLabel("Search results by ID or title").fill("AC-1");
-  await expect(page.locator(".compare-mapping-total")).toContainText(/of [\d,]+ references match/);
+  await expect(page.locator(".compare-mapping-total")).toContainText(/(?:1 source requirement matches|[\d,]+ source requirements match) · [\d,]+ of [\d,]+ references/);
   const narrowed = await mappingsIn(page);
   expect(narrowed).toBeLessThan(total);
   await expect(page.locator(".compare-export-actions small")).toHaveText(
-    /Exports all [\d,]+ source requirements and [\d,]+ mappings? matching your search and filters, not just this page\./,
+    /Exports [\d,]+ source requirements? and [\d,]+ mappings? matching your search and filters, not just this page\./,
   );
 });
 

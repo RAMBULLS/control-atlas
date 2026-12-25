@@ -2,21 +2,19 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-import {
-  contextualSuggestionsForRecord,
-  recordContextKind,
-} from "../../src/ui/lib/contextualMatching";
+import { contextualSuggestionsForRecord, recordContextKind, } from "../../src/ui/lib/contextualMatching";
 
 const resources = JSON.parse(
   readFileSync("data/commons-resource-dataset.json", "utf8"),
 ).resources;
 
 function fixture(id: string, objectType: string, catalogId: string, title = id) {
+  const metadata: { item_id: string; title: string; catalog_id: string; rmf_step_id?: string } = { item_id: id, title, catalog_id: catalogId };
   return {
     node: {
       id: `${catalogId}:${id}`,
       node_type: objectType,
-      metadata: { item_id: id, title, catalog_id: catalogId },
+      metadata,
     },
     document: {
       item_id: id,
@@ -63,6 +61,18 @@ test("editorial suggestions carry visible reasons and never become graph edges",
     assert.equal(Object.hasOwn(suggestion, "target_node_id"), false);
     assert.equal(Object.hasOwn(suggestion, "relationship_type"), false);
   }
+});
+
+test('RMF assessment tasks receive assessment-stage resources while other task scopes remain distinct', () => {
+  const assess = fixture('A-2', 'rmf_task', 'nist-800-37', 'Assessment Plan');
+  assess.node.metadata = { ...assess.node.metadata, rmf_step_id: 'RMF-ASSESS' };
+  assert.equal(recordContextKind(assess.node, assess.document), 'assessment');
+  const suggestions = contextualSuggestionsForRecord({ ...assess, resources });
+  assert.ok(suggestions.some((entry) => entry.id === 'resource:tool-mitre-saf-cli'));
+  assert.ok(suggestions.every((entry) => entry.kind === 'control_atlas_suggestion' && entry.structural === false));
+  const prepare = fixture('P-1', 'rmf_task', 'nist-800-37', 'Risk Management Roles');
+  prepare.node.metadata = { ...prepare.node.metadata, rmf_step_id: 'RMF-PREPARE' };
+  assert.notEqual(recordContextKind(prepare.node, prepare.document), 'assessment');
 });
 
 test("context groups stay small and sparse records omit empty help", () => {

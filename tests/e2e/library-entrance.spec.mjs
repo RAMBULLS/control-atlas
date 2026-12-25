@@ -48,16 +48,16 @@ for (const width of [320, 390, 930, 1440]) test(`Library entrance stays usable a
 test('References and search keep CPG and FISMA destinations truthful and directly accessible', async ({ page }) => {
   await gotoApp(page, '/#/library?collection=references');
   await waitForAppReady(page);
-  const cisa = page.locator('a[href="https://www.cisa.gov/cross-sector-cybersecurity-performance-goals"]');
+  const cisa = page.locator('a[href="#/library/publication/cisa-cpg"]');
   await expect(cisa).toContainText('CISA');
-  await expect(cisa).toContainText('Publisher website');
+  await expect(cisa).toHaveAccessibleName(/CISA/);
   const search = page.locator('.workspace-search input[type=search]');
   await search.fill('CISA CPG');
   await search.press('Enter');
   await expect(cisa).toBeVisible();
   await gotoApp(page, '/#/library?q=CISA+CPG');
   await waitForAppReady(page);
-  await expect(page.getByRole('navigation', { name: 'Matching references' }).locator('a')).toHaveAttribute('href', 'https://www.cisa.gov/cross-sector-cybersecurity-performance-goals');
+  await expect(page.getByRole('navigation', { name: 'Matching publications' }).locator('a')).toHaveAttribute('href', '#/library/publication/cisa-cpg');
   await gotoApp(page, '/#/library?q=FISMA');
   await waitForAppReady(page);
   const matches = page.getByRole('navigation', { name: 'Matching publications' });

@@ -7,16 +7,21 @@ import addFormats from 'ajv-formats';
 
 import { recordPresentationContract, missingRequiredRecordFields, undeclaredCapturedRecordFields } from '../src/shared/record-presentation.mjs';
 import { assertFedrampRecordContinuity } from '../scripts/fetch-fedramp-2026-rules.mjs';
-import { parseFedrampBaselineWorkbookSheets } from '../tools/importers/catalog-adapters-ext.mjs';
-import { assertPublisherInventory } from '../scripts/lib/publisher-inventory.mjs';
+import { parseFedrampBaselineWorkbookSheets, parseFedrampBaselineWorkbookDetails } from '../tools/importers/catalog-adapters-ext.mjs';
+import { buildFedrampPublicCatalog } from '../tools/importers/framework-adapters.mjs';
+import legacyTailoring from '../data/curated/fedramp-legacy-tailoring.json' with { type: 'json' };
+import legacyCatalog from '../data/fedramp-baselines.json' with { type: 'json' };
+import { assertPublisherInventory, assertCuratedCatalogSemantics } from '../scripts/lib/publisher-inventory.mjs';
 import { assertPublisherVolume } from './helpers/publisher-volume.mjs';
-import { buildFedramp2026FromBytes, normalizeFedramp2026, fedrampClassVariants } from '../scripts/build-fedramp-2026-catalog.mjs';
+import { buildFedramp2026FromBytes, normalizeFedramp2026, fedrampClassVariants, fedrampRecordPartition } from '../scripts/build-fedramp-2026-catalog.mjs';
 
 const rules = JSON.parse(readFileSync('data/fedramp-2026-rules.json', 'utf8'));
 const schema = JSON.parse(readFileSync('data/fedramp-2026-rules.schema.json', 'utf8'));
 const transitions = JSON.parse(readFileSync('data/fedramp-transition-index.json', 'utf8'));
 const artifacts = JSON.parse(readFileSync('data/official-artifact-registry.json', 'utf8'));
 const catalog = JSON.parse(readFileSync('data/fedramp-2026-catalog.json', 'utf8'));
+const { current: currentRecords, historical: historicalRecords } = fedrampRecordPartition(catalog);
+const retainedInventory = inventory => historicalRecords.length ? { ...inventory, rules: inventory.rules + historicalRecords.length, current_total: currentRecords.length, historical_records: historicalRecords.length, total: currentRecords.length + historicalRecords.length } : inventory;
 const sourceRegistry = JSON.parse(readFileSync('data/source-registry.json', 'utf8'));
 const adapterRegistry = JSON.parse(readFileSync('data/profiles/source-adapter-registry.json', 'utf8'));
 
@@ -53,9 +58,10 @@ test('every FedRAMP following-information bullet survives normalization literall
   const labels = (id) => byId.get(id).metadata.following_information_bullets.map((bullet) => bullet.match(/^\*\*(N\d)\*\*/)?.[1]);
   assert.deepEqual(labels('VER-EVA-EPA'), ['N0', 'N1', 'N2', 'N3', 'N4', 'N5']);
   assert.deepEqual(labels('IEC-CSO-EFI'), ['N1', 'N2', 'N3', 'N4', 'N5']);
-  assert.deepEqual(normalized.source_inventory, catalog.source_inventory);
-  assert.equal(normalized.record_count, catalog.record_count);
-  assert.deepEqual(normalized.records.map((record) => record.id), catalog.records.map((record) => record.id));
+  assert.deepEqual(retainedInventory(normalized.source_inventory), catalog.source_inventory);
+  assert.equal(normalized.record_count, currentRecords.length);
+  assert.equal(catalog.record_count, currentRecords.length + historicalRecords.length);
+  assert.deepEqual(normalized.records.map((record) => record.id), currentRecords.map((record) => record.id));
   assert.deepEqual(buildFedramp2026FromBytes(readFileSync('data/fedramp-2026-rules.json'), catalog).publisher_inventory, catalog.publisher_inventory);
 });
 
@@ -75,7 +81,7 @@ test('every published FedRAMP following-information paragraph and note survives 
     else assert.equal(expected, '', `${id} lost published discussion`);
     if (expected) discussions += 1;
   }
-  assert.equal(catalog.records.filter((record) => record.discussion).length, discussions);
+  assert.equal(currentRecords.filter((record) => record.discussion).length, discussions);
   assert.ok(discussions >= 108, 'retain the reviewed publisher discussion inventory');
 });
 
@@ -177,10 +183,40 @@ test('FedRAMP baseline workbook parser preserves program-specific membership', (
   });
 });
 
+test('legacy FedRAMP tailoring preserves assignments, separate requirements and conditional LI-SaaS scope', () => {
+  const fixture = JSON.parse(readFileSync('tests/fixtures/fedramp-legacy-tailoring-subset.json', 'utf8'));
+  const parsed = parseFedrampBaselineWorkbookDetails(fixture.sheets);
+  const highCa7 = parsed.HIGH.find((row) => row.control_id === 'CA-7');
+  assert.equal(highCa7.parameters, null);
+  assert.ok(highCa7.parameter_marker);
+  assert.ok(highCa7.additional_requirements);
+  const ac7 = parsed['LI-SAAS'].find((row) => row.control_id === 'AC-7');
+  assert.match(ac7.comments, /non-privileged/i);
+  assert.match(ac7.comments, /privileged/i);
+  assert.match(parsed.key.find((row) => row.symbol === 'FED').meaning, /Federal Government, not the CSP/);
+  assert.match(parsed.key.find((row) => row.symbol === 'NSO').meaning, /does not impact/);
+  assert.match(parsed.key.find((row) => row.symbol === 'Document and Assess (Conditional)').meaning, /If the condition exists/);
+  for (const [level, counts] of [['HIGH', [169, 92, 170, 73]], ['MODERATE', [136, 81, 136, 73]], ['LOW', [79, 49, 79, 55]]]) {
+    assert.deepEqual(['parameters', 'additional_requirements', 'parameter_marker', 'monitoring_periodicity'].map((field) => legacyTailoring.details[level].filter((row) => row[field]).length), counts);
+  }
+  assert.equal(legacyTailoring.details['LI-SAAS'].filter((row) => row.comments).length, 41);
+  const membership = Object.fromEntries(legacyCatalog.records.map((record) => [record.id, record.metadata.controls]));
+  const projected = buildFedrampPublicCatalog(legacyCatalog.records[0].source.snapshot_date, membership);
+  assert.deepEqual(JSON.parse(JSON.stringify(projected)), legacyCatalog);
+  assert.doesNotThrow(() => assertCuratedCatalogSemantics('fedramp-rev5', projected.records, legacyTailoring));
+  const damaged = structuredClone(projected.records);
+  damaged.find((record) => record.id === 'HIGH').metadata.document_sections.find((section) => section.id === 'additional_requirements').structured_content[0].items.pop();
+  assert.throws(() => assertCuratedCatalogSemantics('fedramp-rev5', damaged, legacyTailoring), /Lost legacy FedRAMP/);
+  for (const record of projected.records) {
+    assert.equal(record.status, 'historical');
+    assert.ok(record.metadata.document_sections[0].structured_content[0].text.includes('LEGACY NOTICE'));
+  }
+});
+
 test('current FedRAMP rules and historical Rev. 5 remain distinct source families', () => {
   assert.equal(catalog.source_version, rules.info.version);
   assertPublisherVolume('fedramp-2026', 'data/fedramp-2026-catalog.json', catalog.record_count);
-  const inventory = assertPublisherInventory('fedramp-2026', rules, catalog.records);
+  const inventory = assertPublisherInventory('fedramp-2026', rules, currentRecords);
   const excluded = new Set(inventory.excluded.map((entry) => entry.id));
   const rawCounts = { control_context: 0, definitions: Object.keys(rules.FRD.data.all).length, rules: 0, key_security_indicators: 0 };
   for (const [family, controls] of Object.entries(rules.CTL)) for (const id of Object.keys(controls)) {
@@ -192,10 +228,10 @@ test('current FedRAMP rules and historical Rev. 5 remain distinct source familie
   for (const [group, value] of Object.entries(rules.KSI)) for (const id of Object.keys(value.indicators)) {
     if (!excluded.has(`KSI.${group}.indicators.${id}`)) rawCounts.key_security_indicators += 1;
   }
-  assert.deepEqual(catalog.source_inventory, {
+  assert.deepEqual(catalog.source_inventory, retainedInventory({
     ...rawCounts,
     total: inventory.eligible_count,
-  });
+  }));
   assert.deepEqual(
     [...new Set(catalog.records.map((record) => record.type))].sort(),
     ['control_context', 'definition', 'key_security_indicator', 'rule'],
@@ -230,18 +266,18 @@ test('CR26.v33 preserves exact class statements, force and nested discussions', 
     for (const [classId, variant] of Object.entries(rule.varies_by_class)) {
       for (const field of ['statement', 'following_information', 'notes', 'note']) {
         for (const passage of [variant[field]].flat().filter(Boolean)) {
-          assert.ok(`${record.description}\n${record.discussion}`.includes(passage), `${id} Class ${classId} ${field}`);
+          assert.deepEqual(record.metadata.fedramp_scope.classes[classId][field], variant[field], `${id} Class ${classId} ${field}`);
         }
       }
-      assert.ok(`${record.description}\n${record.discussion}`.includes(`Class ${classId.toUpperCase()}:`));
+      assert.ok(record.metadata.fedramp_scope.classes[classId]);
     }
     assert.doesNotMatch(record.description, /Class [A-D]:\s*(?:\n\n|$)/);
   }
   const trust = records.find(item => item.id === 'CDS-CSO-UTC');
-  assert.match(trust.description, /Class A: Providers MAY/);
-  assert.match(trust.description, /Class B: Providers MUST/);
-  assert.equal(trust.metadata.class_variants.a.force, 'MAY');
-  assert.equal(trust.metadata.class_variants.b.force, 'MUST');
+  assert.match(trust.metadata.fedramp_scope.classes.a.statement, /Providers MAY/);
+  assert.match(trust.metadata.fedramp_scope.classes.b.statement, /Providers MUST/);
+  assert.equal(trust.metadata.fedramp_scope.classes.a.force, 'MAY');
+  assert.equal(trust.metadata.fedramp_scope.classes.b.force, 'MUST');
 });
 
 test('class overrides replace whole fields, inherit only omitted fields and retain explicit false or empty values', () => {
@@ -260,9 +296,9 @@ test('class overrides replace whole fields, inherit only omitted fields and reta
 
 
 test('CR26.v33 stays held until all five removed retained destinations have historical dispositions', () => {
-  const fixture = JSON.parse(readFileSync('tests/fixtures/fedramp-v33-class-overrides.json', 'utf8'));
-  const candidate = { source_version: fixture.info.version, records: fixture.candidate_ids.map(id => ({ id })) };
-  const incoming = new Set(fixture.candidate_ids);
+  const fixture = JSON.parse(readFileSync('tests/fixtures/fedramp/cr26-v33.json', 'utf8'));
+  const candidate = normalizeFedramp2026(fixture);
+  const incoming = new Set(candidate.records.map((record) => record.id));
   const removed = catalog.records.filter(record => !incoming.has(record.id)).map(record => record.id).sort();
   assert.deepEqual(removed, ['CDS-UTC-AAD', 'FRC-CLA-IVV', 'FRC-CLA-MFR', 'FRC-CLA-OFR', 'FRC-CLA-RFR']);
   assert.throws(() => assertFedrampRecordContinuity(candidate, catalog), /retaining the accepted edition until each historical destination/);
@@ -275,9 +311,45 @@ test('retained normalized class text is compatible with the actual rule reading 
   assert.ok(contract.sections.some(section => section.field === 'description'));
   assert.ok(contract.sections.some(section => section.field === 'discussion'));
   for (const record of catalog.records.filter(record => record.type === 'rule')) {
-    const presentation = { description: record.description, discussion: record.discussion,
+    const presentation = { description: record.description, discussion: record.discussion, fedramp_scope: record.metadata.fedramp_scope,
       ...(record.metadata.following_information_bullets ? { following_information_bullets: record.metadata.following_information_bullets } : {}) };
     assert.deepEqual(missingRequiredRecordFields(contract, presentation), [], record.id);
     assert.deepEqual(undeclaredCapturedRecordFields(contract, presentation), [], record.id);
   }
+});
+
+
+test('v33 preserves all 409 control contexts and matches the independent class control and annual-assessment lists', () => {
+  const input = JSON.parse(readFileSync('tests/fixtures/fedramp/cr26-v33.json', 'utf8'));
+  const normalized = normalizeFedramp2026(input);
+  const controls = normalized.records.filter((record) => record.type === 'control_context');
+  const native = Object.values(input.CTL).flatMap((family) => Object.keys(family));
+  assert.equal(native.length, 409);
+  assert.deepEqual(controls.map((record) => record.id).sort(), native.map((id) => `CTL-${id}`).sort());
+  const raw = new Map(rawRuleEntries(input).map(({ id, rule }) => [id, rule]));
+  const canonicalId = (id) => id.replace(/\s*\((\d+)\)/g, '-$1');
+  const idsIn = (rule, cls) => Object.values(rule.varies_by_class[cls].rev5_controls_list).flat().map(canonicalId).sort();
+  for (const cls of ['b', 'c', 'd']) {
+    const must = controls.filter((record) => record.metadata.fedramp_scope.classes[cls].force === 'MUST').map((record) => record.id.slice(4)).sort();
+    const yearly = controls.filter((record) => record.metadata.fedramp_scope.classes[cls].assess_yearly === true).map((record) => record.id.slice(4)).sort();
+    assert.deepEqual(must, idsIn(raw.get('FRC-CSF-BSL'), cls), `Class ${cls} required controls`);
+    assert.deepEqual(yearly, idsIn(raw.get('IVV-CSF-AIA'), cls), `Class ${cls} annual-list controls`);
+  }
+  for (const [family, rows] of Object.entries(input.CTL)) for (const [id, unit] of Object.entries(rows)) {
+    const record = controls.find((entry) => entry.id === `CTL-${id}`);
+    assert.equal(record.source.locator, `CTL.${family}.${id}`);
+    for (const [cls, variant] of Object.entries(unit.varies_by_class || {})) {
+      const projected = record.metadata.fedramp_scope.classes[cls];
+      for (const [field, value] of Object.entries(variant)) assert.deepEqual(projected[field], value, `${id} ${cls} ${field}`);
+      if (unit.assess_yearly_by_class) assert.equal(projected.assess_yearly, unit.assess_yearly_by_class[cls]);
+    }
+  }
+  const ac = controls.find((record) => record.id === 'CTL-AC-02-01').metadata.fedramp_scope.classes;
+  assert.equal(ac.b.force, 'MAY'); assert.equal(ac.b.assess_yearly, false);
+  assert.equal(ac.c.force, 'MUST'); assert.equal(ac.c.assess_yearly, true);
+  assert.equal(normalized.records.length, 779);
+  const ksi = normalized.records.find((record) => record.id === 'KSI-CED-RAT');
+  assert.equal(ksi.metadata.fedramp_scope.classes.a.force, 'MAY');
+  assert.equal(ksi.metadata.fedramp_scope.classes.d.force, 'MUST');
+  assert.ok(!ksi.description.includes('Class A: '));
 });

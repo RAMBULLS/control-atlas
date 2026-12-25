@@ -29,8 +29,12 @@ source's previously accepted files and records quarantine; unrelated sources
 continue. Final validation checks the combined candidate before publication.
 The run report at `.local/source-refresh-results.json` records accepted and
 quarantined sources. `tools/report-refresh-alerts.mjs` creates, updates or reopens
-one generated GitHub issue per quarantined source, and closes it after an explicit
-accepted recovery. Missing or untouched source results never imply recovery.
+one generated GitHub issue per quarantined source. The eight known DoD CIO
+Zero Trust access-denial/unavailable cases share one publisher follow-up, reusing
+the oldest affected incident; every file keeps its own result, dates and quarantine.
+Other failure types stay individually actionable. Recovery closes only after all
+required sources are explicitly accepted and the combined report completes.
+Missing or untouched source results never imply recovery.
 Alert delivery errors fail the job.
 Nightly sweeps and weekly refreshes have separate incident labels, so an
 unrelated successful schedule cannot close a failed refresh's alert. Disabling
@@ -239,8 +243,10 @@ forever. Retention with no recorded cause still keeps it open.
 Three alert states exist on purpose and must not be merged into one health state:
 
 - **Source alert** (`control-atlas-refresh:<source>` issues, for example OLIR or DISA):
-  closes when that one source is accepted, or safely retained under its partial
-  policy with the limitation recorded.
+  closes only after the combined refresh report completes successfully, when that
+  source is accepted or safely retained under its partial policy with the
+  limitation recorded. Failed or running reports retain its incident even if
+  an individual source transaction was accepted.
 - **Aggregate refresh alert** (`sweep-red-refresh`): closes only when the whole
   refresh job, including repository verification, succeeds. A source can recover
   while this alert stays open.
@@ -278,14 +284,20 @@ Conflicting identities, completed jobs, and ambiguous matches fail immediately;
 there is no automatic test relaxation or whole-workflow retry loop.
 
 The existing RAM.BULLS Weekly Operating Review owns the weekly exception check
-and practical repairs for Control Atlas. Its Sunday 09:00 America/New_York run
-checks current main CI, the deployed SHA, source/sweep/release incidents, and
+and practical repairs for Control Atlas. The existing Sunday review uses Bastion
+followed by HORN to check current main CI, the deployed SHA, source/sweep/release incidents, and
 actionable dependency/security changes before starting any work. Reuse passing
 evidence and check other active writers first. A clear, reversible correction
 may proceed through a feature branch, focused proof, required hosted gates,
 protected PR merge and exact-SHA live verification under Bryant's maintenance
 authorization. Record the original failure, correction and result in the same
-incident or PR. Routine implementation choices do not need founder approval.
+incident or PR. Reuse the existing receipts to inspect material changes and an
+apparently successful sample, such as an unchanged count after a withdrawal.
+Reconcile suggested meaning or gaps against publisher evidence before acting.
+One optional read-only worker pass may inspect public material changes and one
+rotating successful sample. Verify its findings against the publisher before
+acting; continue the review without the worker when it is unavailable.
+Routine implementation choices do not need founder approval.
 
 Keep one repair candidate at a time, within current shared resource limits.
 Use the existing required PR gate DAG for final integration when the exact
@@ -345,6 +357,10 @@ sandbox. They run twice; canonical drift or a non-idempotent second run fails
 before any graph/corpus generation. The checkout is read-only for this proof.
 It includes CI contracts and the authored-color/route-style regressions that
 caught the prior inexpensive failures; it does not replace final hosted gates.
+The full-corpus `framework-data.test.mjs` before-hook remains selected in CI;
+local affected proof reports it as pending instead of regenerating under its
+bounded child heap. The cheap copy contract and source-specific model checks
+still run locally.
 This read-only check has ten-second subprocess deadlines and creates no generated
 data, browser profiles or build output. `npm run git:push` runs it automatically.
 The complete brand, copy, disclaimer and style audit remains `prepush:audit`, now
@@ -378,7 +394,7 @@ groups and labels through the GitHub jobs API when recording acceptance.
 An explicitly requested local heavy task additionally requires the canonical
 resource helper's successful Heavy preflight. `ATLAS_LOCAL_PREFLIGHT` can point to
 a receipt containing `decision` (the unchanged helper result), the current user
-`authorization` reference, exact permitted npm `tasks`, `outputPath`, the preflight's
+`userRequestReference` (a nonsecret reference to the actual user order), exact permitted npm `tasks`, `outputPath`, the preflight's
 declared `expectedSeconds` and `checkCount`, `issuedAt` and `expiresAt`
 (at most fifteen minutes apart), and an existing `temporaryPath` inside the
 checkout. Local exceptions support the four existing generation/build entrypoints
@@ -455,6 +471,13 @@ an ephemeral one-day localhost certificate and admits only that certificate's
 SPKI hash in Chrome. No system trust or general certificate exception changes.
 Measured documents and transferred same-origin assets must report `h2`.
 The static server's ordinary browser-test mode remains HTTP/1.1.
+Runtime data requests, arrival preloads and build diagnostics share
+`src/shared/runtime-cache-version.mjs`. Change that release identity when reader
+or projection changes make previously cached data incompatible; keep ordinary
+caching and byte validation in place. Inline arrival and consent scripts use the
+installed bundler's minifier before their exact delivered-byte CSP hashes are
+calculated. The standalone consent source and its behavior remain unchanged.
+
 Content-addressed WOFF2 files use Pages' ten-minute cache lifetime so declared
 weights can share one font response. Other local assets retain `no-store`.
 Each measured Lighthouse sample still starts with a fresh browser profile.
@@ -603,3 +626,16 @@ An obsolete public hostname for an earlier release still exists in the wild and 
 ## Runtime boundary
 
 The deployed site is static and public-data-only. It has no backend, authentication, telemetry, user uploads, organizational data, compliance scoring, operational integrations, or stored generated templates.
+
+
+For a locally authorized full data projection, use the existing monitored
+`npm run local:heavy -- generate:data <receipt>` entry point. Its receipt lists
+`generate:data`, its normal `build:data` child, and `migrate:source-truth`.
+The monitor measures `data/generated`, the receipt's temporary directory, and
+only the canonical files owned by those producers. It rejects linked outputs,
+checks the reused dependency versions before and after, and binds all other
+tracked and nonignored source inputs before and after generation. Source
+changes outside those owners fail the proof. Existing disk, runtime and byte
+limits still apply. Then use the separately authorized existing
+`build:site:incremental` path; this does not authorize `build:site` or arbitrary
+commands. Keep one heavy workload at a time.

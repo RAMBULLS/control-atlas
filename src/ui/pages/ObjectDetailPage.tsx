@@ -1,3 +1,5 @@
+import { isRouteRestorationPending } from "../lib/routeOrientation";
+import { ROUTE_COMMITTED_EVENT } from "../../shared/navigation-events";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { IconBolt, IconBook2, IconCompass, IconExternalLink, IconInfoCircle } from "@tabler/icons-react";
 
@@ -22,10 +24,10 @@ import { publishedSectionsWithContent, RecordNativeFacts, RecordPublishedText, S
 import { RecordJumpButton, RecordRailSection, RecordSectionNavigation, rememberRelatedRecord, restoreRelatedRecord } from "../components/RecordDetailSupport";
 import { TagExplanations, TaxonomyContext } from "../components/TaxonomyContext";
 import { catalogDisplayNameFor, catalogProfileFor } from "../lib/catalogProfiles";
-import { extendCuratedAuthorityTrace, type AtlasTraceHop } from "../lib/atlasTreeModel";
+import { curatedAuthorityTraceEvidence, extendCuratedAuthorityTrace, type AuthorityTraceEvidence, type AtlasTraceHop } from "../lib/atlasTreeModel";
 import { serializeHashUrl } from "../lib/hashRoutes";
 import { officialSourceActionLabel, officialSourceFor } from "../lib/officialSource";
-import { Badge, copyText, formatRelationshipLabel } from "../lib/pagePrimitives";
+import { Badge, copyText, formatRelationshipLabel, scrollElementBelowHeader } from "../lib/recordPrimitives";
 import {
   buildRecordConnectionGroups,
   humanReadableEvidenceLocator,
@@ -39,6 +41,11 @@ import { runtimeRecordIdentityFor } from "../lib/runtimeRecordIdentity";
 import { normalizeViewState, type ViewState } from "../lib/viewState";
 import { recordCommitToken } from "../lib/waitForRecordPaint";
 import { formatSourceDate, sourceFreshnessPresentation, sourceLifecycleDisplayName, sourcePublicationTitle } from "../lib/sourcePresentation";
+
+declare const __CONTROL_ATLAS_AUTHORITY_TRACE_COMPILED__: boolean;
+declare const __CONTROL_ATLAS_AUTHORITY_TRACE__: AuthorityTraceEvidence;
+const authorityTrace = typeof __CONTROL_ATLAS_AUTHORITY_TRACE_COMPILED__ !== "undefined" && __CONTROL_ATLAS_AUTHORITY_TRACE_COMPILED__
+  ? __CONTROL_ATLAS_AUTHORITY_TRACE__ : curatedAuthorityTraceEvidence(authoritySpine);
 
 function sentenceCaseKind(kind: string): string {
   return /[A-Z]/.test(kind.slice(1)) ? kind : kind.toLocaleLowerCase();
@@ -84,7 +91,10 @@ function RecordTitleActions({ primary, secondary, getUrl }: {
   }, [status]);
 
   const copyLink = (
-    <Button onClick={async () => {
+    <Button onClick={async (event) => {
+      // WebKit pointer activation need not focus a button. Own this action's
+      // focus so Escape reaches its disclosure without moving the viewport.
+      event.currentTarget.focus({ preventScroll: true });
       try {
         const copied = await copyText(getUrl());
         setStatus(copied ? "copied" : "error");
@@ -142,6 +152,38 @@ export function ObjectDetailPage(props: {
   }, [retirementKey]);
 
   const hasActiveRecord = Boolean(node && document && !retirement);
+  useEffect(() => {
+    const section = state.recordSection;
+    if (!hasActiveRecord || node?.id !== "nist-zt:SP1800-35" || !section) return;
+    if (!node.metadata?.participation?.participants.some((entry: { id: string }) => entry.id === section)) return;
+    let frame = 0, completion = 0;
+    const hash = serializeHashUrl(state);
+    const cancel = () => { window.cancelAnimationFrame(frame); window.cancelAnimationFrame(completion); };
+    const orient = () => {
+      cancel();
+      if (window.location.hash !== hash || isRouteRestorationPending()) return;
+      frame = window.requestAnimationFrame(() => {
+        completion = window.requestAnimationFrame(() => {
+          if (window.location.hash !== hash || isRouteRestorationPending()) return;
+          const target = window.document.getElementById(`participation-${section}`);
+          if (target) {
+            target.focus({ preventScroll: true });
+            scrollElementBelowHeader(target, "auto");
+          }
+        });
+      });
+    };
+    const inputs = ["pointerdown", "keydown", "wheel", "touchstart"];
+    window.addEventListener(ROUTE_COMMITTED_EVENT, orient);
+    for (const event of inputs) window.addEventListener(event, cancel, { capture: true, passive: true });
+    orient();
+    return () => {
+      cancel();
+      window.removeEventListener(ROUTE_COMMITTED_EVENT, orient);
+      for (const event of inputs) window.removeEventListener(event, cancel, true);
+    };
+  }, [hasActiveRecord, state.node, state.recordSection]);
+
   useLayoutEffect(() => {
     const sidebar = sidebarRef.current;
     if (!hasActiveRecord || !sidebar) return;
@@ -202,9 +244,22 @@ export function ObjectDetailPage(props: {
   const officialSource = officialSourceFor(source);
   const claimOrigin = node.metadata?.origin || "publisher_normalized";
   const sourceIdentityLabel = claimOrigin === "atlas_editorial" ? "Control Atlas context"
-    : claimOrigin === "publisher_derived" ? "Publisher-derived projection" : "Publisher source";
+    : "Source";
   const lifecycleStatus = String(node.lifecycle_status || "active");
   const edges = bundle.runtime.getEdgesForNode(node.id, { publication_status: "published" });
+  const isFedrampContextEdge = (edge: any) => {
+    const origin = bundle.runtime.getNode(edge.source_node_id);
+    const target = bundle.runtime.getNode(edge.target_node_id);
+    return edge.relationship_type === CONTROL_CONTEXT_RELATIONSHIP_TYPE
+      && origin?.metadata?.catalog_id === "fedramp-2026" && origin.node_type === "control_context"
+      && target?.metadata?.catalog_id === "nist-800-53";
+  };
+  const programLevels = edges.filter((edge: any) => edge.target_node_id === node.id
+    && edge.relationship_type === "requires" && edge.relationship_class === "applicability")
+    .map((edge: any) => bundle.runtime.getNode(edge.source_node_id))
+    .filter((origin: any) => origin?.metadata?.catalog_id === "cmmc-2" && ["program", "program_level"].includes(origin.node_type))
+    .sort((left: any, right: any) => left.id.localeCompare(right.id));
+
   const presentation = recordPresentationContract(document.catalog_id, node.node_type || document.object_type);
   // What a baseline selects or a program level requires is the record's own
   // content, so it gets its own section and is not repeated as a related link.
@@ -214,7 +269,7 @@ export function ObjectDetailPage(props: {
   const selectionTypes = new Set(presentation.selections.map((entry: { relationship_type: string }) => entry.relationship_type));
   const relatedEdges = edges.filter((edge: any) =>
     !(edge.source_node_id === node.id && selectionTypes.has(edge.relationship_type))
-    && edge.relationship_type !== CONTROL_CONTEXT_RELATIONSHIP_TYPE);
+    && !isFedrampContextEdge(edge));
   const connectionGroups = buildRecordConnectionGroups(node.id, document.catalog_id, relatedEdges, bundle.runtime.getNode, (catalogId) => {
     const relatedCatalog = catalogs.find((entry: any) => entry.id === catalogId);
     return catalogDisplayNameFor(catalogId, relatedCatalog?.name || "");
@@ -232,7 +287,7 @@ export function ObjectDetailPage(props: {
   }>;
   const trace = [...displayPath, { id: node.id, label: recordIdentity,
     node_type: node.node_type || document.object_type, origin: "structural" as const }];
-  const displayedTrace = extendCuratedAuthorityTrace(authoritySpine, trace as AtlasTraceHop[]);
+  const displayedTrace = extendCuratedAuthorityTrace(authorityTrace, trace as AtlasTraceHop[]);
   const sourceMetadata = { ...node.metadata, description: document.description || node.metadata?.description || "" };
   const missingSourceFields = missingRequiredRecordFields(presentation, sourceMetadata);
   const publishedSections = publishedSectionsWithContent(presentation.sections, sourceMetadata);
@@ -248,24 +303,39 @@ export function ObjectDetailPage(props: {
   // a raw id-based corpus scan would not, since a record page only has its
   // immediate neighborhood loaded, not the full graph.
   const fedrampContextRecords = edges
-    .filter((edge: any) => edge.target_node_id === node.id && edge.relationship_type === CONTROL_CONTEXT_RELATIONSHIP_TYPE)
+    .filter((edge: any) => edge.target_node_id === node.id && isFedrampContextEdge(edge))
     .map((edge: any) => bundle.runtime.getNode(edge.source_node_id))
     .filter(Boolean)
     .sort((left: any, right: any) => String(left.metadata?.item_id || "").localeCompare(String(right.metadata?.item_id || ""), undefined, { numeric: true }));
+  const rmfParentSteps = document.catalog_id === "nist-800-37" ? edges
+    .filter((edge: any) => edge.target_node_id === node.id && edge.relationship_type === "describes")
+    .map((edge: any) => bundle.runtime.getNode(edge.source_node_id))
+    .filter((origin: any) => origin?.metadata?.catalog_id === "nist-800-37" && origin.node_type === "rmf_step") : [];
+  const cmmcLevel = document.catalog_id === "cmmc-2" ? String(node.metadata?.item_id || "") : "";
+  const additionalLevelThree = cmmcLevel === "LEVEL-3";
   const selectionSections = presentation.selections.map((entry: { relationship_type: string; heading: string; note: string }) => {
     const seen = new Set<string>();
     const items = edges
       .filter((edge: any) => edge.source_node_id === node.id && edge.relationship_type === entry.relationship_type)
       .map((edge: any) => bundle.runtime.getNode(edge.target_node_id))
-      .filter((target: any) => target && !seen.has(target.id) && seen.add(target.id))
+      .filter((target: any) => target
+        && !(document.catalog_id === "cmmc-2" && structuralChildren.some((child: any) => child.id === target.id))
+        && !seen.has(target.id) && seen.add(target.id))
       .sort((left: any, right: any) => String(left.metadata?.item_id || left.id)
         .localeCompare(String(right.metadata?.item_id || right.id), undefined, { numeric: true }));
-    return { ...entry, items };
+    return { ...entry, items,
+      ...(cmmcLevel && entry.relationship_type === "requires" ? {
+        heading: "Level 2 requirements",
+        note: additionalLevelThree ? "Level 3 also uses these 110 SP 800-171 Rev. 2 requirements." : "The 110 requirements in SP 800-171 Rev. 2.",
+      } : {}),
+    };
   }).filter((entry: { items: unknown[] }) => entry.items.length > 0);
   const showChildInventory = recordShowsChildInventory({
     pageRole: presentation.page_role, structuralChildCount: structuralChildren.length,
   });
-  const childHeading = presentation.page_role === PAGE_ROLES.PUBLICATION_DOCUMENT ? "Contents" : "Contained records";
+  const childHeading = additionalLevelThree ? "Additional Level 3 requirements"
+    : cmmcLevel === "LEVEL-1" ? "FAR safeguards"
+    : "Contents";
   const structuralTrace = displayedTrace.filter((entry) => entry.origin === "structural");
   const governedConnectionGroups = relatedConnectionGroups.map((group) => {
     const counterpart = group.items[0] ? bundle.runtime.getNode(group.items[0].nodeId) : null;
@@ -300,11 +370,15 @@ export function ObjectDetailPage(props: {
     for (const section of publishedSections) sectionNavItems.push({ id: `section-${section.field}`, label: section.heading });
   }
   if (isTechnicalRule && overviewFields.length) sectionNavItems.push({ id: "section-overview", label: "Overview" });
+  if (rmfParentSteps.length) sectionNavItems.push({ id: "section-rmf-step", label: "RMF step" });
+  if (programLevels.length) sectionNavItems.push({ id: "section-program-applicability", label: "CMMC levels" });
+  if (document.catalog_id === "fips-199") sectionNavItems.push({ id: "section-baseline-guidance", label: "Review baseline choices" });
   for (const contextRecord of fedrampContextRecords) {
     sectionNavItems.push({ id: `section-fedramp-context-${contextRecord.metadata.item_id}`, label: "FedRAMP 2026 parameters and guidance" });
   }
+  if (showChildInventory && additionalLevelThree) sectionNavItems.push({ id: "section-children", label: childHeading });
   for (const entry of selectionSections) sectionNavItems.push({ id: `section-selection-${entry.relationship_type}`, label: entry.heading });
-  if (showChildInventory) sectionNavItems.push({ id: "section-children", label: childHeading });
+  if (showChildInventory && !additionalLevelThree) sectionNavItems.push({ id: "section-children", label: childHeading });
   if (visibleConnectionGroups.length) sectionNavItems.push({ id: "section-related-records", label: "Related records" });
 
   const benchmarkTitle = String(node.metadata?.benchmark_title || "");
@@ -330,7 +404,7 @@ export function ObjectDetailPage(props: {
     : { view: "catalog-detail" as const, patch: publicationScope };
   const actions = recordActionPolicy({
     catalogId: document.catalog_id, pageRole: presentation.page_role, hasItemId: Boolean(itemId),
-    comparableEdgeCount: edges.filter(isComparisonCapableEdge).length,
+    comparableEdgeCount: edges.filter((edge: any) => isComparisonCapableEdge(edge, bundle.runtime.getNode(edge.source_node_id), bundle.runtime.getNode(edge.target_node_id))).length,
     structuralChildCount: structuralChildren.length,
     connectionCount: connectionGroups.reduce((total, group) => total + group.items.length, 0)
       + selectionSections.reduce((total: number, entry: { items: unknown[] }) => total + entry.items.length, 0),
@@ -348,12 +422,23 @@ export function ObjectDetailPage(props: {
   const selectionItemLabel = (target: any) => {
     const title = recordDisplayTitle(target);
     const itemId = String(target?.metadata?.item_id || "");
-    if (title !== itemId) return title;
+    if (title !== itemId) return itemId && !title.includes(itemId) ? `${itemId}: ${title}` : title;
     const description = String(target?.metadata?.description || "").trim();
     if (!description) return title;
     const snippet = description.length > 100 ? `${description.slice(0, 97).trimEnd()}…` : description;
-    return `${title} — ${snippet}`;
+    return `${title}: ${snippet}`;
   };
+  const childInventory = showChildInventory ? <section className="record-child-inventory" data-record-section="child-inventory" id="section-children">
+    <div className="section-header"><div><h2>{childHeading}</h2>
+      {additionalLevelThree ? <p>Selected from SP 800-172 (February 2021).</p>
+        : cmmcLevel === "LEVEL-1" ? <p>The 15 safeguards in FAR 52.204-21(b)(1).</p>
+        : null}
+    </div><Badge tone="info">{structuralChildren.length}</Badge></div>
+    <ul>{structuralChildren.slice(0, 25).map((child: any) => <li key={child.id}>
+      <AppLink onNavigate={onNavigate} patch={{ node: child.id }} view="library-detail">{cmmcLevel ? selectionItemLabel(child) : recordDisplayTitle(child)}</AppLink>
+    </li>)}</ul>
+    {structuralChildren.length > 25 ? <p className="record-connections-overflow">{structuralChildren.length - 25} more in Atlas</p> : null}
+  </section> : null;
 
   return (
     <section
@@ -378,7 +463,7 @@ export function ObjectDetailPage(props: {
           data-route-primary-header="true" data-route-primary-copy="true">
           <div className="ca-record-heading">
             <h1><AcronymText>{recordHeading}</AcronymText></h1>
-            {publishedName && !isDoDCapability ? <p className="record-official-name"><AcronymText>{publishedName}</AcronymText></p> : null}
+            {publishedName && !isDoDCapability && document.catalog_id !== "nist-critical-software" ? <p className="record-official-name"><AcronymText>{publishedName}</AcronymText></p> : null}
             {identityPresentation.stableIdIsGenerated ? <p className="record-identity-context"><AcronymText>{identityPresentation.context}</AcronymText></p> : null}
             {lifecycleStatus !== "active" ? <p className="record-identity-context" data-record-lifecycle={lifecycleStatus}>
               <Badge tone="warning">{displayNameFor("lifecycle_status", lifecycleStatus)}</Badge>
@@ -425,35 +510,40 @@ export function ObjectDetailPage(props: {
           {!missingSourceFields.length && !hasPublishedSectionContent ? <section className="record-source-absence" data-record-section="publisher-absence">
             <h2>Publisher description</h2><p>The publisher did not publish a separate description for this {sentenceCaseKind(kind)}.</p>
           </section> : null}
+          {rmfParentSteps.length ? <section data-record-section="rmf-step" id="section-rmf-step">
+            <h2>RMF step</h2><p>This task belongs to {rmfParentSteps.map((step: any) => <AppLink key={step.id} view="library-detail" patch={{ node: step.id }} onNavigate={onNavigate}>{recordDisplayTitle(step)}</AppLink>)}.</p>
+          </section> : null}
+          {programLevels.length ? <section data-record-section="program-applicability" id="section-program-applicability">
+            <h2>CMMC levels</h2><p>CMMC uses this requirement in these levels.</p>
+            <ul>{programLevels.map((level: any) => <li key={level.id}><AppLink view="library-detail" patch={{ node: level.id }} onNavigate={onNavigate}>{recordDisplayTitle(level)}</AppLink></li>)}</ul>
+          </section> : null}
+          {document.catalog_id === "fips-199" ? <section data-record-section="baseline-guidance" id="section-baseline-guidance">
+            <h2>Review baseline choices</h2>
+            <AppLink view="catalog-detail" patch={{ catalog: "nist-800-53b" }} onNavigate={onNavigate}>SP 800-53B security and privacy baselines</AppLink>
+          </section> : null}
           {fedrampContextRecords.map((contextRecord: any) => (
             <section className="record-fedramp-context" data-record-section="fedramp-context" id={`section-fedramp-context-${contextRecord.metadata.item_id}`} key={contextRecord.id}>
               <h2>FedRAMP 2026 parameters and guidance</h2>
-              <p>FedRAMP publishes these parameters and guidance for this control.</p>
+              <p>FedRAMP publishes these class requirements, parameters and guidance for this control.</p>
               <SourceSectionContent kind="control_parameters" presentation={contextRecord.metadata?.source_text_presentation?.description} value={contextRecord.metadata?.description || ""} />
+              {contextRecord.metadata?.fedramp_scope ? <SourceSectionContent kind="fedramp_scope" value={contextRecord.metadata.fedramp_scope} repeatedIntroduction={contextRecord.metadata.description || ""} /> : null}
+              <p><AppLink view="sources" patch={{ source: contextRecord.publication_source_id || contextRecord.source_id }} onNavigate={onNavigate}>FedRAMP source</AppLink>{` · ${contextRecord.metadata.item_id}`}</p>
             </section>
           ))}
           {presentation.metadata_facts.length && !isTechnicalRule ? <RecordNativeFacts fields={presentation.metadata_facts} metadata={sourceMetadata} title="Published facts" /> : null}
           {structuralTrace.length > 1 ? <section className="record-hierarchy" data-record-section="publisher-hierarchy">
-            <h2>Publisher hierarchy</h2><ol>{structuralTrace.map((entry) => <li key={entry.id}>{entry.label}</li>)}</ol>
+            <h2>Where this fits</h2><ol>{structuralTrace.map((entry) => <li key={entry.id}>{entry.label}</li>)}</ol>
           </section> : null}
+          {additionalLevelThree ? childInventory : null}
           {selectionSections.map((entry: { relationship_type: string; heading: string; note: string; items: any[] }) => <section className="record-child-inventory record-selection" data-record-section="selection" data-selection-type={entry.relationship_type} id={`section-selection-${entry.relationship_type}`} key={entry.relationship_type}>
             <div className="section-header"><div><h2>{entry.heading}</h2><p>{entry.note}</p></div>
               <Badge tone="info">{entry.items.length}</Badge>
             </div>
-            <ul>{entry.items.slice(0, 25).map((target: any) => <li key={target.id}>
+            <ul>{entry.items.map((target: any) => <li key={target.id}>
               <AppLink onNavigate={onNavigate} patch={{ node: target.id }} view="library-detail">{selectionItemLabel(target)}</AppLink>
             </li>)}</ul>
-            {entry.items.length > 25 ? <p className="record-connections-overflow">{entry.items.length - 25} more in Atlas</p> : null}
           </section>)}
-          {showChildInventory ? <section className="record-child-inventory" data-record-section="child-inventory" id="section-children">
-            <div className="section-header"><div><h2>{childHeading}</h2><p>Objects published directly beneath this record.</p></div>
-              <Badge tone="info">{structuralChildren.length}</Badge>
-            </div>
-            <ul>{structuralChildren.slice(0, 25).map((child: any) => <li key={child.id}>
-              <AppLink onNavigate={onNavigate} patch={{ node: child.id }} view="library-detail">{recordDisplayTitle(child)}</AppLink>
-            </li>)}</ul>
-            {structuralChildren.length > 25 ? <p className="record-connections-overflow">{structuralChildren.length - 25} more in Atlas</p> : null}
-          </section> : null}
+          {!additionalLevelThree ? childInventory : null}
           {bundle.recordContextReady === false || (bundle.recordContextReady === undefined && bundle.sourcesReady === false) ? (
             <section className="record-connections" data-record-section="related-records" id="section-related-records">
               <h2>Connections</h2>

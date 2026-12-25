@@ -163,6 +163,12 @@
       "max_delta_pct": 20,
       "max_anchor_delta_pct": 20,
       "require_independent_inventory": false
+    },
+    "cisa-cpg": {
+      "absolute_floor": 34,
+      "max_delta_pct": 20,
+      "max_anchor_delta_pct": 20,
+      "require_independent_inventory": true
     }
   }
 }

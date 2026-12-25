@@ -207,6 +207,6 @@ test("computed resource, manifest, collection, and index counts agree", () => {
     const generated = index.documents.find(resource => resource.id === addition.id);
     assert.equal(generated.membershipKind, "tool_registry_projection");
     assert.equal(generated.toolRegistry.retrievedOn, addition.toolRegistry.retrievedOn);
-    assert.equal(Object.hasOwn(generated, "lastCheckedAt"), false);
+    assert.equal(generated.lastCheckedAt, null, "Registry registration is distinct from a publisher check.");
   }
 });

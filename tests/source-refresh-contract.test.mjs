@@ -1,13 +1,13 @@
+import sourceRefreshContract from '../data/source-refresh-contract.json' with { type: 'json' };
+import sourceRefreshPolicy from '../data/source-refresh-policy.json' with { type: 'json' };
+import sourceBaselines from '../data/source-baselines.json' with { type: 'json' };
 import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
 
 import { INGESTION_TASKS } from '../scripts/lib/ingestion-pipeline.mjs';
-import {
-  loadSourceRefreshContract,
-  validateSourceRefreshContract,
-} from '../scripts/lib/source-refresh-contract.mjs';
+import { loadSourceRefreshContract, validateSourceRefreshContract, } from '../scripts/lib/source-refresh-contract.mjs';
 
 const workflow = readFileSync('.github/workflows/ci.yml', 'utf8');
 const sourceRegistry = JSON.parse(readFileSync('data/source-registry.json', 'utf8'));
@@ -102,4 +102,23 @@ test('each task declares required and optional artifacts, identity, change polic
   const noBehavior = structuredClone(contract);
   delete noBehavior.behavior.large_change_policy;
   assert.match(validateSourceRefreshContract(noBehavior, INGESTION_TASKS, workflow, sourceRegistry).join('\n'), /behavior is missing large_change_policy/);
+});
+
+
+test('every admission-governed catalog has an owning refresh task in the inverse inventory', () => {
+  const policy = sourceRefreshPolicy;
+  const baselines = sourceBaselines;
+  const catalogs = Object.keys(policy.catalogs).sort();
+  assert.deepEqual(Object.keys(baselines.catalogs).sort(), catalogs);
+  const missing = contract => {
+    const owned = new Set(contract.tasks.flatMap(task => task.catalog_ids));
+    return catalogs.filter(id => !owned.has(id));
+  };
+  const contract = loadSourceRefreshContract();
+  assert.deepEqual(contract, sourceRefreshContract);
+  assert.deepEqual(missing(contract), []);
+  const damaged = structuredClone(contract);
+  for (const task of damaged.tasks) task.catalog_ids = task.catalog_ids.filter(id => id !== 'cisa-cpg');
+  assert.deepEqual(missing(damaged), ['cisa-cpg']);
+  assert.equal(contract.tasks.find(task => task.task_id === 'fetch-framework-catalogs').catalog_ids.includes('cisa-cpg'), true);
 });

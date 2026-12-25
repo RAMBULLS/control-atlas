@@ -1,13 +1,16 @@
+import { buildFedramp2026FromBytes } from '../scripts/build-fedramp-2026-catalog.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
 import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, rmdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test, { after } from 'node:test';
-import { hydrateArtifacts, hydrationResolutions, countXlsxRows } from '../scripts/hydrate-artifacts.mjs';
+import { hydrateArtifacts, hydrationResolutions, loadHydrationResolutions, fetchBytes, countXlsxRows } from '../scripts/hydrate-artifacts.mjs';
 import { enrichCommonsDataset, repositoryResourceIds, repositoryIdentity } from '../scripts/enrich-commons-resources.mjs';
 import { sourceUnitsForTask, loadSourceUnitInventory } from '../scripts/lib/refresh-source-outputs.mjs';
 import { verifyNormalizedArtifactEvidence } from '../scripts/lib/normalized-artifact-evidence.mjs';
+import { createStrictConditionalFetch } from '../scripts/lib/strict-conditional-fetch.mjs';
 import { artifactOrigin } from '../scripts/migrate-source-truth-profiles.mjs';
 
 const fixtures = join(dirname(fileURLToPath(import.meta.url)), '..', '.local', 'source-unit-tests');
@@ -180,6 +183,29 @@ test('live fragment verification preserves old extraction on403 or changed bytes
 });
 
 
+test('complete admitted CFR parts count their own sections and appendices rather than derived Atlas records', async (t) => {
+  const accepted = JSON.parse(readFileSync('data/source-registry.json', 'utf8'));
+  for (const [id, part, expected] of [['artifact-dod-cmmc-rule', '170', 25], ['artifact-isoo-cui-regulation', '2002', 26]]) {
+    const { root, put, get } = setup(t);
+    const current = accepted.artifacts.find((artifact) => artifact.id === id);
+    const bytes = readFileSync(`tests/fixtures/ecfr/title-32-part-${part}-2026-08-01.xml`);
+    assert.equal(checksum(bytes), current.sha256);
+    assert.equal(bytes.length, current.byte_length);
+    put('data/source-registry.json', { artifacts: [current], catalog_source_bundles: [] });
+    await hydrateArtifacts({ root, only: id, resolutions: [{ id, url: current.artifact_url, format: 'xml', parser: 'ecfr-xml', parser_version: '1.0.0' }],
+      fetchImpl: async (url) => {
+        if (url !== current.artifact_url) throw new Error('Metadata unavailable');
+        return { status: 200, buf: bytes };
+      } });
+    const actual = JSON.parse(get('data/source-registry.json')).artifacts[0];
+    assert.equal(actual.record_count, expected);
+    assert.equal(actual.retrieved_at, current.retrieved_at);
+    assert.equal(actual.sha256, current.sha256);
+    assert.equal(actual.byte_length, current.byte_length);
+    assert.ok(actual.metadata.record_count_basis.includes('Sections and appendices'));
+  }
+});
+
 test('eCFR metadata failure retains verified pinned bytes without claiming currentness', async t=>{
   const {root,put,get}=setup(t);
   const id='artifact-dod-cmmc-rule',url='https://www.ecfr.gov/api/versioner/v1/full/2026-08-01/title-32.xml?part=170';
@@ -195,4 +221,175 @@ test('eCFR metadata failure retains verified pinned bytes without claiming curre
   const before=get('data/source-registry.json');
   await assert.rejects(hydrateArtifacts({root,only:id,resolutions:[r],fetchImpl:async()=>({status:200,buf:Buffer.from(xml.toString().replace('N="170"','N="2002"'))})}),/requested part/);
   assert.equal(get('data/source-registry.json'),before);
+});
+
+
+test('artifact hydration delegates retries to the strict client without multiplying requests', async (t) => {
+  const { root } = setup(t);
+  for (const status of [400, 403, 404]) {
+    let attempts = 0;
+    const client = createStrictConditionalFetch({
+      cachePath: join(root, `cache-${status}`),
+      fetchImpl: async () => { attempts += 1; return new Response('', { status }); },
+      sleep: () => assert.fail('permanent response must not sleep'),
+    });
+    await assert.rejects(fetchBytes('https://www.nist.gov/example', { fetchImpl: client }), new RegExp(`HTTP ${status}`));
+    assert.equal(attempts, 1);
+  }
+  let attempts = 0;
+  const delays = [];
+  const client = createStrictConditionalFetch({
+    cachePath: join(root, 'transient-cache'),
+    fetchImpl: async () => new Response(++attempts < 3 ? '' : 'retained bytes', { status: attempts < 3 ? 503 : 200 }),
+    sleep: async delay => delays.push(delay),
+  });
+  const response = await fetchBytes('https://www.nist.gov/example', { fetchImpl: client });
+  assert.equal(attempts, 3);
+  assert.equal(delays.length, 2);
+  assert.equal(response.buf.toString(), 'retained bytes');
+});
+
+test('all seven reviewed DoD relocations bind exact source, original URL and accepted extraction bytes', (t) => {
+  const f = setup(t);
+  const registry = JSON.parse(readFileSync('data/source-registry.json', 'utf8'));
+  const artifacts = registry.artifacts.filter(row => row.metadata?.source_recovery?.status === 'verified_relocation');
+  assert.equal(artifacts.length, 7);
+  f.put('data/source-registry.json', { artifacts });
+  for (const resolution of hydrationResolutions().filter(row => row.fragmentManifest)) {
+    f.put(resolution.fragmentManifest, JSON.parse(readFileSync(resolution.fragmentManifest, 'utf8')));
+  }
+  const selected = () => loadHydrationResolutions(f.root);
+  for (const artifact of artifacts) {
+    assert.equal(selected().find(row => row.id === artifact.id).url, artifact.metadata.source_recovery.accepted_url);
+  }
+  const artifact = artifacts[0];
+  const original = structuredClone(artifact);
+  const baseline = hydrationResolutions().find(row => row.id === artifact.id).url;
+  for (const mutate of [
+    row => { row.metadata.source_recovery.source_id = 'other-source'; },
+    row => { row.metadata.source_recovery.prior_url = 'https://dodcio.defense.gov/other.pdf'; },
+    row => { row.metadata.source_recovery.accepted_url = 'https://foreign.example/Portals/0/Documents/Library/example.pdf'; },
+    row => { row.metadata.source_recovery.accepted_url += '?unbound=1'; },
+    row => { row.metadata.source_recovery.byte_evidence.sha256 = 'sha256:' + '0'.repeat(64); },
+    row => { row.byte_length += 1; },
+  ]) {
+    Object.assign(artifact, structuredClone(original));
+    mutate(artifact);
+    f.put('data/source-registry.json', { artifacts });
+    assert.equal(selected().find(row => row.id === artifact.id).url, baseline);
+  }
+  assert.equal(selected().find(row => row.id === 'artifact-dod-zt-overlays-2024').url,
+    hydrationResolutions().find(row => row.id === 'artifact-dod-zt-overlays-2024').url);
+});
+
+
+test('native Zero Trust registry sync preserves all seven reviewed locators on repeat', (t) => {
+  const f = setup(t);
+  const files = ['scripts/sync-zero-trust-source-registry.mjs', 'scripts/lib/source-url-policy.mjs',
+    'scripts/lib/write-json-atomically.mjs', 'data/source-registry.json',
+    'data/curated/nist-zt/nist-source-manifest.json', 'data/curated/nist-zt/structured-source-manifest.json',
+    'data/curated/nist-structured-catalogs/source-manifest.json', 'data/curated/dod-zt/source-manifest.json',
+    'maps/800-53-to-dod-zt-overlays.json'];
+  for (const file of files) {
+    mkdirSync(dirname(join(f.root, file)), { recursive: true });
+    writeFileSync(join(f.root, file), readFileSync(file));
+  }
+  const before = JSON.parse(f.get('data/source-registry.json'));
+  const script = join(f.root, 'scripts/sync-zero-trust-source-registry.mjs');
+  execFileSync(process.execPath, [script], { cwd: f.root, timeout: 15000 });
+  const first = JSON.parse(f.get('data/source-registry.json'));
+  execFileSync(process.execPath, [script], { cwd: f.root, timeout: 15000 });
+  assert.deepEqual(JSON.parse(f.get('data/source-registry.json')), first);
+  for (const artifact of before.artifacts.filter(row => row.metadata?.source_recovery?.status === 'verified_relocation')) {
+    const next = first.artifacts.find(row => row.id === artifact.id);
+    assert.equal(next.artifact_url, artifact.metadata.source_recovery.accepted_url);
+    assert.equal(next.sha256, artifact.sha256);
+    assert.equal(next.byte_length, artifact.byte_length);
+    assert.equal(next.retrieved_at, artifact.retrieved_at);
+    assert.deepEqual(next.metadata.source_recovery, artifact.metadata.source_recovery);
+    assert.equal(first.publications.find(row => row.id === artifact.publication_source_id).artifact_url, next.artifact_url);
+  }
+  assert.deepEqual(first.freshness, before.freshness);
+  const overlay = first.artifacts.find((artifact) => artifact.id === 'artifact-dod-zt-overlays-2024');
+  assert.equal(overlay.lifecycle_status, 'historical');
+  assert.equal(overlay.metadata.source_recovery.status, 'archive_content_verified');
+  assert.notEqual(overlay.artifact_url, overlay.metadata.source_recovery.archival_corroboration.url);
+  const beforeChangedInput = f.get('data/source-registry.json');
+  const manifest = JSON.parse(f.get('data/curated/dod-zt/source-manifest.json'));
+  const changed = manifest.documents.find((entry) => entry.source_key === 'dod-zt-capabilities');
+  const sameLocator = changed.source_url;
+  changed.checksum = checksum(Buffer.from('Different publisher bytes at the same location'));
+  changed.byte_length += 1;
+  f.put('data/curated/dod-zt/source-manifest.json', manifest);
+  assert.equal(changed.source_url, sameLocator);
+  assert.throws(() => execFileSync(process.execPath, [script], { cwd: f.root, timeout: 15000, stdio: 'pipe' }), /Reviewed DoD source relocation no longer matches/);
+  assert.equal(f.get('data/source-registry.json'), beforeChangedInput);
+});
+
+
+test('FedRAMP hydration cannot replace accepted artifact bytes while the catalog retains another edition', async (t) => {
+  const { root, put, get } = setup(t);
+  const registry = JSON.parse(readFileSync('data/source-registry.json', 'utf8'));
+  const resolution = hydrationResolutions().find((row) => row.id === 'artifact-fedramp-2026-rules');
+  const priorArtifact = registry.artifacts.find((row) => row.id === resolution.id);
+  const oldBytes = readFileSync('data/fedramp-2026-rules.json');
+  const incoming = readFileSync('tests/fixtures/fedramp/cr26-v33.json');
+  put('data/source-registry.json', registry);
+  put('data/fedramp-2026-catalog.json', JSON.parse(readFileSync('data/fedramp-2026-catalog.json', 'utf8')));
+  const before = get('data/source-registry.json');
+  await assert.rejects(hydrateArtifacts({ root, only: resolution.id, resolutions: [resolution], fetchImpl: async () => ({ buf: incoming, status: 200 }) }), /do not match the admitted catalog input/);
+  assert.equal(get('data/source-registry.json'), before);
+  assert.equal(JSON.parse(before).artifacts.find((row) => row.id === resolution.id).sha256, priorArtifact.sha256);
+  await hydrateArtifacts({ root, only: resolution.id, resolutions: [resolution], fetchImpl: async () => ({ buf: oldBytes, status: 200 }) });
+  const accepted = JSON.parse(get('data/source-registry.json')).artifacts.find((row) => row.id === resolution.id);
+  const catalog = JSON.parse(get('data/fedramp-2026-catalog.json'));
+  assert.equal(accepted.sha256, catalog.publisher_inventory.source_sha256);
+  assert.equal(accepted.byte_length, oldBytes.length);
+  assert.equal(accepted.record_count, catalog.publisher_inventory.eligible_count);
+  const receipt = JSON.parse(get('data/artifact-hydration-manifest.json')).results.find((row) => row.id === resolution.id);
+  assert.equal(receipt.sha256, accepted.sha256);
+  assert.equal(receipt.byte_length, oldBytes.length);
+  assert.equal(receipt.record_count, catalog.publisher_inventory.eligible_count);
+  const nextCatalog = buildFedramp2026FromBytes(incoming, { publisher_inventory: { source_sha256: checksum(incoming), source_byte_length: incoming.length } });
+  put('data/fedramp-2026-catalog.json', nextCatalog);
+  await hydrateArtifacts({ root, only: resolution.id, resolutions: [resolution], fetchImpl: async () => ({ buf: incoming, status: 200 }) });
+  const next = JSON.parse(get('data/source-registry.json')).artifacts.find((row) => row.id === resolution.id);
+  assert.equal(next.sha256, checksum(incoming));
+  assert.equal(next.byte_length, incoming.length);
+  assert.equal(next.version, String(nextCatalog.source_version));
+  assert.equal(next.record_count, 779);
+  assert.equal(nextCatalog.records.length, 784, 'five prior records remain outside the current artifact count');
+});
+
+test('OSCAL hydration follows the admitted source identity and refuses older pinned or changed bytes before writes', async (t) => {
+  const { root, put, get } = setup(t);
+  const id = 'artifact-nist-800-172-rev3';
+  const url = 'https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-172/rev3/json/NIST_SP800-172_rev3_catalog.json';
+  const previous = Buffer.from(JSON.stringify({ catalog: { metadata: { version: '1.0.0' }, groups: [{ controls: [{ id: '03.01.01E' }] }] } }));
+  const incoming = Buffer.from(JSON.stringify({ catalog: { metadata: { version: '1.0.1' }, groups: [{ controls: [{ id: '03.01.01E', title: 'Current requirement' }] }] } }));
+  put('data/source-registry.json', {
+    publications: [{ id: 'nist-800-172-rev3' }], sources: [],
+    artifacts: [{ id, publication_source_id: 'nist-800-172-rev3', source_role: 'primary_data', format: 'oscal_json',
+      artifact_url: url.replace('/main/', '/v1.5.0/'), sha256: checksum(previous), byte_length: previous.length, version: '1.0.0', record_count: 1, retrieved_at: '2026-08-07' }],
+    catalog_source_bundles: [{ catalog_id: 'nist-800-172', publication_source_id: 'nist-800-172-rev3', primary_artifact_ids: [id] }],
+  });
+  put('data/requirements-800-172.json', { records: [{ id: '3.1.1E' }],
+    publisher_inventory: { source_url: url, source_sha256: checksum(incoming), source_byte_length: incoming.length, publisher_version: '1.0.1' } });
+  const resolution = loadHydrationResolutions(root).find((entry) => entry.id === id);
+  assert.equal(resolution.url, url);
+  const before = get('data/source-registry.json');
+  await assert.rejects(hydrateArtifacts({ root, only: id, fetchImpl: async (requested) => {
+    assert.equal(requested, url); return { buf: previous, status: 200 };
+  } }), /OSCAL publisher bytes differ/);
+  assert.equal(get('data/source-registry.json'), before);
+  await hydrateArtifacts({ root, only: id, fetchImpl: async () => ({ buf: incoming, status: 200 }) });
+  const accepted = JSON.parse(get('data/source-registry.json')).artifacts[0];
+  assert.equal(accepted.artifact_url, url);
+  assert.equal(accepted.sha256, checksum(incoming));
+  assert.equal(accepted.byte_length, incoming.length);
+  assert.equal(accepted.version, '1.0.1');
+  const acceptedBytes = get('data/source-registry.json');
+  const damaged = Buffer.from(incoming); damaged[damaged.length - 2] ^= 1;
+  await assert.rejects(hydrateArtifacts({ root, only: id, fetchImpl: async () => ({ buf: damaged, status: 200 }) }));
+  assert.equal(get('data/source-registry.json'), acceptedBytes);
 });

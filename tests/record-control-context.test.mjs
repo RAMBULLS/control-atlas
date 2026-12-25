@@ -42,11 +42,20 @@ test("guidance and parameters stay in the publisher's order and nothing is dropp
   assert.deepEqual(parseControlContext(""), []);
 });
 
+// Retain every native identity, and the complete fields these contracts inspect,
+// while releasing other catalogs' rich descriptions at each shard boundary.
+const contextNodes = () => readGeneratedCollection('.', 'nodes', { project: node => ({
+  id: node.id, node_type: node.node_type,
+  metadata: { catalog_id: node.metadata?.catalog_id, item_id: node.metadata?.item_id,
+    ...(node.node_type === 'control_context' ? { description: node.metadata?.description } : {}) },
+}) }).nodes;
+
 test("every FedRAMP control context in the corpus parses without loss and points at a real control", () => {
-  const nodes = readGeneratedCollection(".", "nodes").nodes;
+  const nodes = contextNodes();
   const ids = new Set(nodes.map((node) => node.id));
   const contexts = nodes.filter((node) => node.node_type === "control_context");
   assert.ok(contexts.length > 0);
+  assert.ok(contexts.every(node => node.metadata.catalog_id === "fedramp-2026"));
   const problems = [];
   for (const node of contexts) {
     const itemId = node.metadata.item_id;
@@ -70,12 +79,13 @@ test("every FedRAMP control context has a real published edge to the control it 
   // an id computed at render time is not enough - the context must be
   // reachable through a real edge, the same way every other membership
   // relationship in this graph is.
-  const nodes = readGeneratedCollection(".", "nodes").nodes;
+  const nodes = contextNodes();
   const edges = readGeneratedCollection(".", "edges").edges;
   const contexts = nodes.filter((node) => node.node_type === "control_context");
+  const contextIds = new Set(contexts.map(node => node.id));
   const describesEdges = new Map(
     edges
-      .filter((edge) => edge.relationship_type === CONTROL_CONTEXT_RELATIONSHIP_TYPE && edge.publication_status === "published")
+      .filter((edge) => contextIds.has(edge.source_node_id) && edge.relationship_type === CONTROL_CONTEXT_RELATIONSHIP_TYPE && edge.publication_status === "published")
       .map((edge) => [edge.source_node_id, edge.target_node_id]),
   );
   assert.equal(describesEdges.size, contexts.length, "one describes edge per control context record");

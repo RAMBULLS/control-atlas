@@ -1,3 +1,4 @@
+import { minifySync } from "rolldown/utils";
 import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -42,12 +43,13 @@ export function inlineArrivalDelivery(html, bundle, rootDir, options, shell) {
   // of the required record data and renderer on the shared connection.
   const source = `(${startRoutePrefetch.toString()})(${JSON.stringify({ ...options, modules, routeModules })});\nif (!/^#\\/record\\//.test(location.hash)) (${warmOrbitalFonts.toString()})(document);\n${shell}\ndocument.addEventListener("DOMContentLoaded", window.controlAtlasSyncFirstPaintShell, {once:true});\n`;
   if (/<\/script/i.test(source)) throw new Error('Arrival source cannot contain a script end tag.');
-  const digest = createHash('sha256').update(source).digest('base64');
+  const deliveredSource = compactInlineScript(source);
+  const digest = createHash('sha256').update(deliveredSource).digest('base64');
   if (!html.includes("script-src 'self'") || !html.includes('<title>Control Atlas</title>')) throw new Error('Arrival delivery requires the existing CSP and title.');
   return html.replace('<script src="./progressive-shell.js"></script>', '')
     .replace('<link rel="preload" href="./progressive-shell.js" as="script">', '')
     .replace(/script-src ([^;]+);/, `script-src $1 'sha256-${digest}';`)
-    .replace('<title>Control Atlas</title>', `<title>Control Atlas</title>\n<script data-arrival-delivery>${source}</script>`);
+    .replace('<title>Control Atlas</title>', `<title>Control Atlas</title>\n<script data-arrival-delivery>${deliveredSource}</script>`);
 }
 
 /** Inline only the existing first-party consent controller, with its exact CSP hash.
@@ -79,11 +81,12 @@ export function inlineAnalyticsConsent(html, source) {
   if (scriptPolicies.length !== 1 || !scriptPolicies[0].split(/\s+/).includes("'self'") ||
       /'unsafe-inline'|'unsafe-eval'|'none'/.test(scriptPolicies[0]) || directives.some(value => /^script-src-(?:elem|attr)(?:\s|$)/.test(value)))
     throw new Error('Consent delivery requires one strict script-src policy without overrides.');
-  const digest = createHash('sha256').update(source, 'utf8').digest('base64');
+  const deliveredSource = compactInlineScript(source);
+  const digest = createHash('sha256').update(deliveredSource, 'utf8').digest('base64');
   const permission = `'sha256-${digest}'`;
   const nextPolicy = policy.replace(/(^|;)(\s*script-src)(\s+[^;]*)/, (_match, prefix, name, values) =>
     `${prefix}${name}${values}${values.split(/\s+/).includes(permission) ? '' : ' ' + permission}`);
-  const inline = tag[0].replace(/ src="(?:\.\/|\/)analytics-consent\.js"/, '').replace(/>$/, ' data-inline-consent>') + source + '</script>';
+  const inline = tag[0].replace(/ src="(?:\.\/|\/)analytics-consent\.js"/, '').replace(/>$/, ' data-inline-consent>') + deliveredSource + '</script>';
   // Replace the later script first so the original CSP offsets remain valid.
   const next = html.slice(0, tag.index) + inline + html.slice(tag.index + tag[0].length + 9);
   return next.slice(0, meta.index) + meta[0].replace(policy, nextPolicy) + next.slice(meta.index + meta[0].length);
@@ -125,6 +128,7 @@ export const HOME_SHELL_MODULES = Object.freeze([
 ]);
 
 export const RECORD_UI_MODULES = Object.freeze([
+  'src/content/copy.mjs',
   'src/app/display-names.mjs',
   'src/shared/record-taxonomy.mjs',
   'src/ui/components/AppLink.tsx',
@@ -134,7 +138,7 @@ export const RECORD_UI_MODULES = Object.freeze([
   'src/ui/lib/areaVisualLanguage.ts',
   'src/ui/lib/catalogProfiles.ts',
   'src/ui/lib/officialSource.ts',
-  'src/ui/lib/pagePrimitives.tsx',
+  'src/ui/lib/recordPrimitives.tsx',
   'src/ui/lib/recordTitle.ts',
   'src/ui/lib/sourcePresentation.ts',
   'src/ui/lib/waitForRecordPaint.ts',
@@ -193,7 +197,7 @@ export function planInteractiveDelivery(moduleIds, info, rootDir) {
   // Their real publication/task consumers still own the full descriptions.
   // Route validation's build-time names/formats/ids must not pin those source
   // authorities into an arrival group after its fallback branch is folded.
-  for (const path of ['data/template-registry.json', 'data/compliance-workflows.json']) {
+  for (const path of ['data/template-registry.json', 'data/compliance-workflows.json', 'data/curated/authority-spine.json']) {
     const id = source(path);
     if (!id) continue;
     for (const group of [warmup, interactive, recordSupport, resourceSupport]) group.delete(id);
@@ -308,6 +312,10 @@ export function verifyRecordDelivery(bundle, rootDir) {
       }
     }
   }
+  const recordPage = chunks.find(chunk => owns(chunk, 'src/ui/pages/ObjectDetailPage.tsx'));
+  if (recordPage && closure(recordPage).some(chunk => chunk.name === 'resources-ui')) {
+    throw new Error('Record arrival statically imports the Resources directory UI.');
+  }
   // The classic progressive-shell script is the fourth allowed request.
   // Count the actual emitted entry, including a facade if one is present.
   for (const entry of homeEntries) {
@@ -353,4 +361,11 @@ export function verifyRecordDelivery(bundle, rootDir) {
       modules: Object.keys(chunk.modules).map(normalized), moduleLengths: Object.entries(chunk.modules).map(([id, module]) => ({ id: normalized(id), renderedLength: Number.isFinite(module.renderedLength) ? module.renderedLength : null })), imports: chunk.imports })),
     fontHashes: [...new Set(ORBITAL_FONT_HASHES)],
   };
+}
+
+/** Minify delivered scripts before their existing byte-bound CSP calculation. */
+export function compactInlineScript(source) {
+  const result = minifySync("inline-arrival.js", source, { module: false, mangle: true });
+  if (result.errors.length) throw new Error("Inline script minification failed.");
+  return result.code;
 }

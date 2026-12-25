@@ -9245,6 +9245,15 @@
     "source_url": "https://csrc.nist.gov/extensions/nudp/services/json/csf/download?olirids=all",
     "source_sha256": "sha256:c092bcc097d5f7d5bb26ff16835e72624667cf2c35b89df654da88b1fd3d95f7",
     "source_byte_length": 146546,
-    "publisher_version": "2.0"
+    "publisher_version": "2.0",
+    "context_artifacts": [
+      {
+        "source_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/CSF/v2.0/json/NIST_CSF_v2.0_catalog.json",
+        "source_sha256": "sha256:0ac12904a4bcd877ec91be8e7ddc27278c88b0088c7db77d60ee24918e2563e2",
+        "source_byte_length": 341930,
+        "publisher_version": "1.2.1",
+        "scope": "OSCAL structure reconciled to the CSF Reference Tool export"
+      }
+    ]
   }
 }

@@ -3,6 +3,9 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import officialArtifacts from '../data/official-artifact-registry.json' with { type: 'json' };
+import complianceWorkflows from '../data/compliance-workflows.json' with { type: 'json' };
+import templateRegistry from '../data/template-registry.json' with { type: 'json' };
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const RETRIEVED_ON = '2026-07-16';
@@ -10,6 +13,7 @@ const COMPATIBILITY_LEVELS = [
   'official_current',
   'official_legacy',
   'official_guidance',
+  'official_reference',
   'schema_aligned',
   'community_reference',
   'unverified',
@@ -71,7 +75,7 @@ test('artifact nexus registries are internally consistent', async (t) => {
         assert.ok(artifact[field].trim(), `${artifact.artifact_id}.${field} must not be blank`);
       }
       assert.ok(COMPATIBILITY_LEVELS.includes(artifact.classification), `${artifact.artifact_id} has an unknown classification`);
-      assert.equal(artifact.retrieved_on, RETRIEVED_ON, `${artifact.artifact_id} retrieval date must be pinned`);
+      assert.equal(artifact.retrieved_on, artifact.artifact_id.endsWith('-v1r8') ? '2026-12-24' : artifact.artifact_id === 'dcsa-daag-access' ? '2026-12-23' : RETRIEVED_ON, `${artifact.artifact_id} retrieval date must match its own recorded observation`);
       assertHttps(artifact.landing_url, `${artifact.artifact_id}.landing_url`);
       if (artifact.download_url !== null) {
         assertHttps(artifact.download_url, `${artifact.artifact_id}.download_url`);
@@ -93,7 +97,7 @@ test('artifact nexus registries are internally consistent', async (t) => {
       'fedramp-2026-schema-index',
     ]) {
       const artifact = artifactsRegistry.artifacts.find((item) => item.artifact_id === id);
-      assert.equal(artifact?.classification, 'official_current', `${id} must be current source truth`);
+      assert.equal(artifact?.classification, id === 'fedramp-2026-schema-index' ? 'official_current' : 'official_reference', `${id} keeps its actual reference scope`);
     }
 
     const legacyIds = new Set(
@@ -236,4 +240,68 @@ test('artifact nexus registries are internally consistent', async (t) => {
       }
     }
   });
+});
+
+
+test('DCSA current workflows use DAAG access while DAAPM and 2020 forms remain historical', () => {
+  const artifacts = officialArtifacts.artifacts;
+  const guide = artifacts.find((row) => row.artifact_id === 'dcsa-daag-access');
+  assert.equal(guide.download_url, null);
+  assert.equal(guide.landing_url, 'https://www.dcsa.mil/Industrial-Security/NISP-Cybersecurity-Office-NCSO/');
+  assert.ok(guide.summary.includes('get the guide in NISP eMASS'));
+  assert.ok(guide.provenance_note.includes('250930%20VOI%20Newsletter.pdf#page=3'));
+  const prior = artifacts.filter((row) => row.artifact_id.startsWith('dcsa-') && row.artifact_id !== guide.artifact_id);
+  assert.equal(prior.length, 8);
+  assert.ok(prior.every((row) => row.status === 'legacy_transition_reference' && row.classification === 'official_legacy'));
+  assert.ok(prior.find((row) => row.artifact_id === 'dcsa-daapm-v2-2').summary.includes('October 1, 2025'));
+  for (const id of ['build-authorization-package', 'prepare-reciprocity-review']) {
+    const workflow = complianceWorkflows.workflows.find((row) => row.workflow_id === id);
+    assert.ok(workflow.artifact_ids.includes(guide.artifact_id));
+    assert.ok(!JSON.stringify(workflow).includes('dcsa-daapm-v2-2'));
+  }
+  const template = templateRegistry.templates.find((row) => row.template_id === 'tpl-reciprocity');
+  assert.ok(template.official_resource_ids.includes(guide.artifact_id));
+});
+
+
+test('current Viewer handoffs use V1R8 while older guides and unavailable DCSA forms remain historical', () => {
+  const artifacts = officialArtifacts.artifacts;
+  const workflow = complianceWorkflows.workflows.find(item => item.workflow_id === 'run-stig-assessment');
+  assert.ok(workflow);
+  for (const id of workflow.artifact_ids.filter(id => id.startsWith('disa-stig-viewer-'))) {
+    assert.ok(id.endsWith('-v1r8'));
+    const artifact = artifacts.find(item => item.artifact_id === id);
+    assert.match(artifact.download_url, /U_STIG_Viewer_3-x_User_Guide_V1R8.pdf$/);
+    assert.match(artifact.provenance_note, /August 13, 2026/);
+    assert.match(artifact.provenance_note, /August 18, 2026/);
+  }
+  for (const artifact of artifacts.filter(item => item.artifact_id.startsWith('disa-stig-viewer-') && item.artifact_id.endsWith('-v1r7'))) {
+    assert.equal(artifact.status, 'historical');
+    assert.equal(artifact.classification, 'official_legacy');
+    assert.match(artifact.download_url, /V1R7/);
+  }
+  const maintenance = artifacts.find(item => item.artifact_id === 'dcsa-maintenance-change-log-2020');
+  assert.equal(maintenance.download_url, null);
+  assert.match(maintenance.provenance_note, /February 2020/);
+  assert.match(maintenance.landing_url, /NISP-Cybersecurity-Office-NCSO/);
+});
+
+
+test('supported OSCAL and dated rules references never claim a newer current release or a new retrieval', () => {
+  const oscal = officialArtifacts.artifacts.find(row => row.artifact_id === 'nist-oscal-models-v1-2-2');
+  assert.equal(oscal.classification, 'official_reference');
+  assert.equal(oscal.status, 'supported_edition');
+  assert.equal(oscal.version, '1.2.2');
+  assert.equal(oscal.retrieved_on, '2026-07-16');
+  for (const id of ['fedramp-2026-consolidated-rules-json', 'fedramp-2026-rules-schema']) {
+    const row = officialArtifacts.artifacts.find(item => item.artifact_id === id);
+    assert.equal(row.classification, 'official_reference');
+    assert.match(row.status, /^dated_/);
+    assert.equal(row.retrieved_on, '2026-07-16');
+    assert.ok(row.version.includes('2026.07.14.01'));
+  }
+  const template = templateRegistry.templates.find(row => row.template_id === 'tpl-evid-exp');
+  assert.ok(template.official_resource_ids.includes('disa-stig-viewer-guide-v1r8'));
+  assert.ok(!template.official_resource_ids.includes('disa-stig-viewer-guide-v1r7'));
+  assert.ok(officialArtifacts.artifacts.some(row => row.artifact_id === 'disa-stig-viewer-guide-v1r7'));
 });

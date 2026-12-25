@@ -46,7 +46,7 @@ test("authority spine covers all 30 Atlas publications including both restored r
   const actual = authority.publications.map((entry) => entry.catalog_id).sort();
   assert.equal(new Set(actual).size, actual.length, "duplicate authority publication");
   assert.deepEqual(actual, expected);
-  assert.equal(actual.length, 30);
+  assert.equal(actual.length, 31);
   for (const id of ["nist-csf-1.1", "nist-critical-software"]) assert.ok(actual.includes(id), id);
 });
 

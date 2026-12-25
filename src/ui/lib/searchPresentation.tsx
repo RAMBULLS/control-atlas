@@ -2,6 +2,8 @@ import { Fragment, type ReactNode } from "react";
 
 type SearchDocument = {
   description?: string;
+  lifecycle_status?: string;
+  lifecycle_summary?: string;
   official_text_preview?: string;
   publisher_name?: string;
   source_name?: string;
@@ -19,6 +21,7 @@ export function publisherPublicationLabel(document: SearchDocument): string {
 }
 
 export function searchPreviewText(document: SearchDocument): string {
+  if (document.lifecycle_status === 'withdrawn') return document.lifecycle_summary?.trim() || 'Withdrawn. Open the record for the cited NIST references.';
   return document.description?.trim() || document.official_text_preview?.trim() || "";
 }
 
@@ -27,9 +30,13 @@ export function connectionSummary(
   publicationCount: number,
 ): string {
   if (connectionCount <= 0) return "";
-  const mappings = `${connectionCount.toLocaleString()} published mapping${connectionCount === 1 ? "" : "s"}`;
+  const mappings = `${connectionCount.toLocaleString()} published connection${connectionCount === 1 ? "" : "s"}`;
   if (publicationCount <= 1) return mappings;
   return `${mappings} across ${publicationCount.toLocaleString()} publications`;
+}
+
+export function crossPublicationCoverageNote(connectionCount: number, lowCatalogConnectivity: boolean): string {
+  return connectionCount === 0 && lowCatalogConnectivity ? "Few cross-publication connections" : "";
 }
 
 function escapeRegExp(value: string): string {

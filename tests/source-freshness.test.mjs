@@ -25,25 +25,35 @@ test('source freshness handles leap boundaries and invalid dates deterministical
 test('newcomer-facing freshness wording names the source check date exactly', () => {
   const fresh = { version: 'Rev. 5', last_checked: '2026-06-09', stale_after_days: 45 };
   const stale = { version: 'Rev. 5', last_checked: '2025-01-23', stale_after_days: 45 };
-  assert.equal(sourceCurrentAsOf(fresh, now), 'Version Rev. 5 · Source last checked 2026-06-09');
+  assert.equal(sourceCurrentAsOf(fresh, now), 'Available edition: Rev. 5 · Source last checked 2026-06-09');
   assert.equal(
     sourceCurrentAsOf(stale, now),
-    'Version Rev. 5 · Source last checked 2025-01-23',
+    'Available edition: Rev. 5 · Source last checked 2025-01-23',
   );
   assert.doesNotMatch(sourceCurrentAsOf(stale, now), /Current as of/);
   assert.equal(
     sourceCurrentAsOf({ version: 'Spring 2021' }, now),
-    'Version Spring 2021 · Source check date not recorded',
+    'Available edition: Spring 2021',
   );
   assert.equal(
     sourceFreshnessWarning(stale, now),
-    'Source last checked on 2025-01-23. The source may have changed since then; open the official source for the latest version.',
+    'Check the publisher for a newer edition.',
   );
   assert.equal(
     sourceFreshnessWarning({}, now),
-    'No source check date is recorded. Open the official source for the latest version.',
+    'No publisher currentness check is recorded.',
   );
   assert.equal(sourceFreshnessWarning(fresh, now), null);
+});
+
+test('reader source cards distinguish retained updates and retrieval from publisher verification', () => {
+  const capture = { retrieved_at: '2026-12-23T20:32:37+00:00', version: '2.0', last_checked: null };
+  assert.equal(sourceCurrentAsOf(capture), 'Available edition: 2.0 · Retrieved 2026-12-23');
+  assert.equal(sourceFreshnessWarning(capture), 'No publisher currentness check is recorded.');
+  const held = { ...capture, last_checked: '2026-12-19', metadata: { retained_refresh: { attempted_on: '2026-12-23', reason: 'schema mismatch' } } };
+  assert.equal(sourceFreshnessWarning(held, new Date('2026-12-24')), 'Atlas still serves the prior edition. The refresh attempted on 2026-12-23 was not accepted.');
+  assert.equal(sourceCurrentAsOf(held), 'Available edition: 2.0 · Source last checked 2026-12-19');
+  assert.equal(sourceCurrentAsOf({ retrieved_at: '2026-02-30', last_checked: '2026-02-30' }), '');
 });
 
 test('verification dates never fall back to retrieval or edition dates', () => {

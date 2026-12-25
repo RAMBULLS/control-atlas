@@ -1,1 +1,1 @@
-export const RUNTIME_CACHE_VERSION = "20261020-record-delivery-8";
+export const RUNTIME_CACHE_VERSION = "20261224-source-reader-12";

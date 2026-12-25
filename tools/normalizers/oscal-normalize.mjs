@@ -4,6 +4,7 @@
  */
 
 import Ajv from 'ajv';
+import { reconcileNistPublication } from './nist-publication-reconciliation.mjs';
 import { buildPublisherClausePresentation } from '../../src/shared/source-text-presentation.mjs';
 
 const ASSESSMENT_SOURCE_KEY = 'nist-800-53a-assessment-procedures';
@@ -119,6 +120,7 @@ function validationMessage(errors) {
  * then parent-control params for enhancements, then any additional pools supplied).
  */
 function createParamResolver(...paramSources) {
+  const options = !Array.isArray(paramSources.at(-1)) && paramSources.at(-1)?.preferUsage ? paramSources.pop() : {};
   const paramIndex = new Map();
   for (const source of paramSources) {
     for (const param of source || []) {
@@ -134,11 +136,13 @@ function createParamResolver(...paramSources) {
     if (param.select) {
       const select = param.select;
       const choices = (select.choice || []).map((choice) => resolveText(String(choice || ''), seen));
-      const label = select['how-many'] === 'one-or-more' ? 'Selection (one or more): ' : 'Selection: ';
+      const label = select['how-many'] === 'one-or-more' ? 'Selection (one or more): '
+        : options.preferUsage && select['how-many'] === 'one' ? 'Selection (one): ' : 'Selection: ';
       return `[${label}${choices.join('; ')}]`;
     }
-    if (param.label) {
-      return `[Assignment: ${resolveText(String(param.label), seen)}]`;
+    const usage = options.preferUsage && typeof param.usage === 'string' ? param.usage : param.label;
+    if (usage) {
+      return `[Assignment: ${resolveText(String(usage), seen)}]`;
     }
     return UNRESOLVED_ASSIGNMENT;
   }
@@ -181,7 +185,7 @@ function collectPartProse(part, out, resolveInserts) {
 function proseForPartName(parts, name, resolveInserts) {
   const out = [];
   for (const part of parts || []) {
-    if (part.name === name) collectPartProse(part, out, resolveInserts);
+    if (part.name === name && !(name === 'statement' && part.class === 'adversary_effect')) collectPartProse(part, out, resolveInserts);
   }
   return out.filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
 }
@@ -205,7 +209,7 @@ function controlStatementParts(parts, description, resolveInserts) {
     const label = typeof publisherLabel === 'string' ? publisherLabel.trim() : '';
     return { id: part.id, ...(label ? { label } : {}), ...range, children };
   }
-  const roots = (parts || []).filter((part) => part.name === 'statement').map(visit).filter(Boolean);
+  const roots = (parts || []).filter((part) => part.name === 'statement' && part.class !== 'adversary_effect').map(visit).filter(Boolean);
   const hasClauses = roots.length > 1 || roots.some((root) => root.children.length > 0);
   return hasClauses && matchesDescription && buildPublisherClausePresentation(description, roots) ? roots : null;
 }
@@ -213,6 +217,7 @@ function controlStatementParts(parts, description, resolveInserts) {
 function descriptionFromControl(control, resolveInserts) {
   const statementText = proseForPartName(control.parts, 'statement', resolveInserts);
   if (statementText) return statementText;
+  if (['requirement', 'security_requirement'].includes(control.class)) return '';
   // Catalogs with no statement/guidance split (e.g. CSF subcategories): fall
   // back to every prose part in the node.
   const chunks = [];
@@ -257,7 +262,7 @@ function flattenAssessmentObjectives(parts, resolveInserts, entries = []) {
     if (prose) {
       entries.push({
         id: part.id || '',
-        label: propValue(part.props, 'label') || part.id || '',
+        label: (propValue(part.props, 'label') || part.id || '').replace(/^(?:assessment-objective_)?DS-/, ''),
         prose,
         statement_refs: assessmentLinks(part),
       });
@@ -336,6 +341,11 @@ export function validateNormalizedRecords(output) {
   if (!validateNormalizedOscal(output)) {
     throw new Error(`Invalid internal normalized records: ${validationMessage(validateNormalizedOscal.errors)}`);
   }
+  for (const record of output.records) {
+    if (['800-171-requirement', '800-172-requirement'].includes(record.type) && !record.description.trim() && record.status !== 'withdrawn') {
+      throw new Error(`Active ${record.framework} requirement ${record.id} is missing publisher prose`);
+    }
+  }
   return output;
 }
 
@@ -346,13 +356,13 @@ export function normalize80053Id(oscalId) {
 }
 
 export function normalize800171Id(oscalId) {
-  const match = String(oscalId || '').match(/(\d{2})\.(\d{2})\.(\d{2})/);
+  const match = String(oscalId || '').match(/(\d{1,2})\.(\d{1,2})\.(\d{1,2})/);
   if (!match) return oscalId;
   return `${Number(match[1])}.${Number(match[2])}.${Number(match[3])}`;
 }
 
 export function normalize800172Id(oscalId) {
-  const match = String(oscalId || '').match(/(\d{2})\.(\d{2})\.(\d{2})([A-Z]?)/i);
+  const match = String(oscalId || '').match(/(\d{1,2})\.(\d{1,2})\.(\d{1,2})([A-Z]?)/i);
   if (!match) return oscalId;
   return `${Number(match[1])}.${Number(match[2])}.${Number(match[3])}${match[4]?.toUpperCase() || ''}`;
 }
@@ -363,7 +373,7 @@ function isWithdrawn(node) {
 
 function supersededByIds(node) {
   return (node.links || [])
-    .filter((link) => link.rel === 'incorporated-into')
+    .filter((link) => ['incorporated-into', 'moved-to'].includes(link.rel))
     .map((link) => normalize80053Id(String(link.href || '').replace(/^#/, '')))
     .filter(Boolean);
 }
@@ -384,6 +394,17 @@ function buildControlRecord(node, family, sourceKey, resolveInserts) {
     ...(discussion ? { discussion } : {}),
     ...(relatedControls.length ? { related_controls: relatedControls } : {}),
     ...(supersededBy.length ? { superseded_by: supersededBy } : {}),
+    ...(withdrawn ? { publisher_withdrawal: {
+      status: 'withdrawn', subject: 'control', publication_url: 'https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final',
+      references: (node.links || []).filter(link => ['incorporated-into', 'moved-to'].includes(link.rel)).map(link => {
+        const href = String(link.href || '').replace(/^#/, '');
+        const normalized = normalize80053Id(href);
+        const clause = /^([a-z]+-\d+)_smt\.([a-z])$/i.exec(href);
+        return { relationship: link.rel, href: normalized, source_href: link.href,
+          target_catalog: 'nist-800-53', target_id: href === 'sr' ? 'FAMILY-SR' : clause ? normalize80053Id(clause[1]) : normalized,
+          ...(clause ? { clause_id: href, label: `${normalize80053Id(clause[1])}, clause ${clause[2]}` } : {}) };
+      }),
+    } } : {}),
   };
   return {
     id: normalize80053Id(node.id),
@@ -486,18 +507,78 @@ export function parseCsfCatalog(catalogJson, sourceKey) {
   });
 }
 
-function walk800171(nodes, familyTitle, records) {
+function requirementWithdrawal(node, normalizeId, resources) {
+  if (!isWithdrawn(node)) return null;
+  const citedResources = (node.links || []).filter((link) => link.rel === 'external_reference')
+    .map((link) => resources.find((resource) => `#${resource.uuid}` === link.href))
+    .filter((resource) => resource?.title === 'SP_800_171_3_0_0'
+      && resource.rlinks?.some((link) => link.href === 'https://csrc.nist.gov/pubs/sp/800/171/r3/final'));
+  const references = (node.links || []).map((link) => {
+    const relationship = String(link.rel || '');
+    const href = String(link.href || '');
+    const isDestination = ['incorporated_into', 'incorporated-into', 'addressed_by', 'addressed-by'].includes(relationship)
+      && /^#?(?:SP_800_17[12]_)?\d{1,2}\.\d{1,2}\.\d{1,2}E?$/i.test(href);
+    const resource = resources.find((entry) => `#${entry.uuid}` === href);
+    return {
+      relationship,
+      href,
+      ...(resource ? { label: resource.title || resource.citation?.text || href, locations: (resource.rlinks || []).map((entry) => entry.href) } : {}),
+      ...(relationship === 'external_reference' && citedResources.length === 1 && /^\d{2}\.\d{2}\.\d{2}$/.test(href)
+        ? { cited_catalog: 'nist-800-171', cited_id: normalize800171Id(href), citation_url: 'https://csrc.nist.gov/pubs/sp/800/171/r3/final' } : {}),
+      ...(isDestination ? { target_id: normalizeId(href.replace(/^#/, '')), target_catalog: normalizeId === normalize800171Id ? 'nist-800-171' : 'nist-800-172' } : {}),
+    };
+  });
+  const publicationPath = normalizeId === normalize800171Id ? '/pubs/sp/800/171/r3/final' : '/pubs/sp/800/172/r3/final';
+  const publicationUrl = resources.flatMap((resource) => resource.rlinks || [])
+    .map((link) => link.href).find((href) => href === `https://csrc.nist.gov${publicationPath}`);
+  return { status: 'withdrawn', references, ...(publicationUrl ? { publication_url: publicationUrl } : {}) };
+}
+
+function requirementAssessment(node, resolveInserts) {
+  const objectives = flattenAssessmentObjectives(node.parts, resolveInserts);
+  const methods = collectAssessmentMethods(node.parts, resolveInserts);
+  return {
+    ...(objectives.length ? { assessment_objectives: objectives } : {}),
+    ...(methods.length ? { assessment_method_details: methods } : {}),
+  };
+}
+
+function adversaryEffects(node, resolveInserts, resources) {
+  const groups = (node.parts || []).filter((part) => part.name === 'statement' && part.class === 'adversary_effect');
+  if (!groups.length) return null;
+  const items = groups.flatMap((group) => (group.parts || []).map((effect) => {
+    const children = effect.parts || [];
+    if (children.some((part) => !/^(?:I-|ER-)/.test(part.class || ''))) throw new Error(`Unsupported NIST adversary effect context: ${effect.id}`);
+    return {
+      id: effect.id, label: String(effect.class || '').split('-AE-')[0],
+      description: cleanText(effect.prose, resolveInserts),
+      impacts: children.filter((part) => part.class.startsWith('I-')).map((part) => ({ id: part.id, text: cleanText(part.prose, resolveInserts) })),
+      expected_results: children.filter((part) => part.class.startsWith('ER-')).map((part) => ({ id: part.id, text: cleanText(part.prose, resolveInserts) })),
+    };
+  }));
+  const references = groups.flatMap((group) => (group.links || []).flatMap((link) => {
+    const resource = resources.find((entry) => `#${entry.uuid}` === link.href);
+    return (resource?.rlinks || []).map((entry) => ({ title: resource.title || resource.citation?.text || 'NIST context source', url: entry.href }));
+  }));
+  return { items, references: references.filter((entry, index) => references.findIndex((prior) => prior.url === entry.url) === index) };
+}
+
+function walk800171(nodes, familyTitle, records, resources) {
   for (const node of nodes || []) {
     const family = node.class === 'family' ? node.title : familyTitle;
-    if (node.controls) walk800171(node.controls, family, records);
-    if (node.groups) walk800171(node.groups, family, records);
+    if (node.controls) walk800171(node.controls, family, records, resources);
+    if (node.groups) walk800171(node.groups, family, records, resources);
     if (node.class === 'requirement' && node.id) {
       const id = normalize800171Id(node.id);
-      const resolveInserts = createParamResolver(node.params);
+      const resolveInserts = createParamResolver(node.params, { preferUsage: true });
       const desc = descriptionFromControl(node, resolveInserts);
       const discussion = discussionFromControl(node, resolveInserts);
       const relatedControls = relatedControlIds(node, normalize800171Id);
+      const withdrawal = requirementWithdrawal(node, normalize800171Id, resources);
       const metadata = {
+        ...(withdrawal ? { publisher_withdrawal: withdrawal } : {}),
+        ...(!withdrawal ? requirementAssessment(node, resolveInserts) : {}),
+        ...(controlStatementParts(node.parts, desc, resolveInserts) ? { control_statement_parts: controlStatementParts(node.parts, desc, resolveInserts) } : {}),
         ...(discussion ? { discussion } : {}),
         ...(relatedControls.length ? { related_controls: relatedControls } : {}),
       };
@@ -508,6 +589,7 @@ function walk800171(nodes, familyTitle, records) {
         title: node.title || id,
         family: family || 'Requirements',
         description: desc,
+        ...(withdrawal ? { status: 'withdrawn' } : {}),
         metadata: Object.keys(metadata).length ? metadata : undefined,
       });
     }
@@ -517,7 +599,8 @@ function walk800171(nodes, familyTitle, records) {
 export function parse800171Catalog(catalogJson, sourceKey) {
   validateOscalDocumentBoundary(catalogJson, 'catalog');
   const records = [];
-  walk800171(catalogJson.catalog?.groups, null, records);
+  walk800171(catalogJson.catalog?.groups, null, records, catalogJson.catalog?.['back-matter']?.resources || []);
+  reconcileNistPublication(catalogJson.catalog, records, '171');
   return validatedNormalizedOutput({
     schema_version: '1.0',
     source_key: sourceKey,
@@ -573,7 +656,8 @@ export function parse800171CsvCatalog(csvText, sourceKey) {
   const records = rows
     .filter((row) => row[identifierColumn])
     .map((row) => {
-      const desc = cleanText([row[requirementColumn], row[discussionColumn]].filter(Boolean).join(' '));
+      const desc = cleanText(row[requirementColumn]);
+      const discussion = cleanText(row[discussionColumn]);
       const id = normalize800171Id(row[identifierColumn]);
       return {
         id,
@@ -582,6 +666,7 @@ export function parse800171CsvCatalog(csvText, sourceKey) {
         title: id,
         family: cleanText(row[familyColumn]) || 'Requirements',
         description: desc,
+        ...(discussion ? { metadata: { discussion } } : {}),
       };
     });
 
@@ -592,18 +677,24 @@ export function parse800171CsvCatalog(csvText, sourceKey) {
   };
 }
 
-function walk800172(nodes, familyTitle, records) {
+function walk800172(nodes, familyTitle, records, resources) {
   for (const node of nodes || []) {
     const family = node.class === 'family' ? node.title : familyTitle;
-    if (node.controls) walk800172(node.controls, family, records);
-    if (node.groups) walk800172(node.groups, family, records);
+    if (node.controls) walk800172(node.controls, family, records, resources);
+    if (node.groups) walk800172(node.groups, family, records, resources);
     if (node.class === 'security_requirement' && node.id) {
       const id = normalize800172Id(node.id);
-      const resolveInserts = createParamResolver(node.params);
+      const resolveInserts = createParamResolver(node.params, { preferUsage: true });
       const desc = descriptionFromControl(node, resolveInserts);
       const discussion = discussionFromControl(node, resolveInserts);
       const relatedControls = relatedControlIds(node, normalize800172Id);
+      const withdrawal = requirementWithdrawal(node, normalize800172Id, resources);
+      const effects = adversaryEffects(node, resolveInserts, resources);
       const metadata = {
+        ...(withdrawal ? { publisher_withdrawal: withdrawal } : {}),
+        ...(!withdrawal ? requirementAssessment(node, resolveInserts) : {}),
+        ...(effects ? { adversary_effects: effects } : {}),
+        ...(controlStatementParts(node.parts, desc, resolveInserts) ? { control_statement_parts: controlStatementParts(node.parts, desc, resolveInserts) } : {}),
         ...(discussion ? { discussion } : {}),
         ...(relatedControls.length ? { related_controls: relatedControls } : {}),
       };
@@ -614,6 +705,7 @@ function walk800172(nodes, familyTitle, records) {
         title: node.title || id,
         family: family || 'Requirements',
         description: desc,
+        ...(withdrawal ? { status: 'withdrawn' } : {}),
         metadata: Object.keys(metadata).length ? metadata : undefined,
       });
     }
@@ -623,7 +715,8 @@ function walk800172(nodes, familyTitle, records) {
 export function parse800172Catalog(catalogJson, sourceKey) {
   validateOscalDocumentBoundary(catalogJson, 'catalog');
   const records = [];
-  walk800172(catalogJson.catalog?.groups, null, records);
+  walk800172(catalogJson.catalog?.groups, null, records, catalogJson.catalog?.['back-matter']?.resources || []);
+  reconcileNistPublication(catalogJson.catalog, records, '172');
   return validatedNormalizedOutput({
     schema_version: '1.0',
     source_key: sourceKey,

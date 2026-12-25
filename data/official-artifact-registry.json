@@ -5,6 +5,7 @@
     "official_current",
     "official_legacy",
     "official_guidance",
+    "official_reference",
     "schema_aligned",
     "community_reference",
     "unverified"
@@ -15,34 +16,42 @@
       "title": "FedRAMP Consolidated Rules for 2026 Structured Data",
       "artifact_family": "fedramp_rules_source",
       "publisher": "General Services Administration FedRAMP",
-      "classification": "official_current",
-      "status": "current_source_of_truth",
+      "classification": "official_reference",
+      "status": "dated_source_reference",
       "version": "2026.07.14.01",
       "retrieved_on": "2026-07-16",
       "landing_url": "https://www.fedramp.gov/2026/sources/",
       "download_url": "https://raw.githubusercontent.com/FedRAMP/rules/main/fedramp-consolidated-rules.json",
-      "formats": ["json"],
-      "summary": "Canonical structured source for current FedRAMP rules, definitions, applicability, effective dates, certification classes, and update history.",
+      "formats": [
+        "json"
+      ],
+      "summary": "Publisher rules dataset with definitions, class applicability, effective dates, and update history.",
       "provenance_note": "FedRAMP directs automation and AI agents to this dataset instead of the rendered HTML site. Control Atlas validates the retrieved JSON against the official schema before deriving transition links.",
       "license_or_use_note": "Official FedRAMP public source data. FedRAMP names and marks remain GSA property.",
-      "limitations": ["A ruleset-level status or date does not replace rule-specific applicability, class variants, effective dates, or related definitions."]
+      "limitations": [
+        "A ruleset-level status or date does not replace rule-specific applicability, class variants, effective dates, or related definitions."
+      ]
     },
     {
       "artifact_id": "fedramp-2026-rules-schema",
       "title": "FedRAMP Consolidated Rules Dataset Schema",
       "artifact_family": "fedramp_rules_source",
       "publisher": "General Services Administration FedRAMP",
-      "classification": "official_current",
-      "status": "current_source_schema",
+      "classification": "official_reference",
+      "status": "dated_schema_reference",
       "version": "paired with rules release 2026.07.14.01",
       "retrieved_on": "2026-07-16",
       "landing_url": "https://github.com/FedRAMP/rules",
       "download_url": "https://raw.githubusercontent.com/FedRAMP/rules/main/schemas/fedramp-consolidated-rules.schema.json",
-      "formats": ["json-schema"],
+      "formats": [
+        "json-schema"
+      ],
       "summary": "Official JSON Schema defining the expected structure of the consolidated rules dataset.",
       "provenance_note": "Control Atlas uses this schema to reject a malformed or structurally incompatible rules refresh.",
       "license_or_use_note": "Official FedRAMP public source data. FedRAMP names and marks remain GSA property.",
-      "limitations": ["Schema validity confirms structure, not that a selected rule applies to a specific organization or certification profile."]
+      "limitations": [
+        "Schema validity confirms structure, not that a selected rule applies to a specific organization or certification profile."
+      ]
     },
     {
       "artifact_id": "fedramp-2026-schema-index",
@@ -440,144 +449,184 @@
       "title": "DCSA Assessment and Authorization Process Manual",
       "artifact_family": "nisp_authorization_guidance",
       "publisher": "Defense Counterintelligence and Security Agency",
-      "classification": "official_guidance",
-      "status": "published_guidance",
+      "classification": "official_legacy",
+      "status": "legacy_transition_reference",
       "version": "2.2, 2020-08-31",
       "retrieved_on": "2026-07-16",
       "landing_url": "https://www.dcsa.mil/mc/ctp/tools/",
       "download_url": "https://www.dcsa.mil/Portals/91/Documents/CTP/tools/DCSA%20Assessment%20and%20Authorization%20Process%20Manual%20Version%202.2.pdf",
-      "formats": ["pdf"],
-      "summary": "DCSA process guidance for cleared contractors participating in the National Industrial Security Program.",
-      "provenance_note": "Official DCSA publication; its embedded appendices include hardware, software, access, change, and package artifacts.",
+      "formats": [
+        "pdf"
+      ],
+      "summary": "Historical DAAPM v2.2 guidance. DAAG superseded all DAAPM editions effective October 1, 2025. Obtain current DCSA guidance through NISP eMASS or the NISP Cybersecurity Office.",
+      "provenance_note": "Official DCSA publication; its embedded appendices include hardware, software, access, change, and package artifacts. DCSA transition notice: https://www.dcsa.mil/Portals/128/Documents/CTP/tools/250930%20VOI%20Newsletter.pdf#page=3",
       "license_or_use_note": "Public federal guidance; preserve agency attribution and any notices in the source.",
-      "limitations": ["Applicability is limited to the scope described by DCSA.", "Confirm later DCSA direction with the assigned ISSP."]
+      "limitations": [
+        "Superseded by DAAG effective October 1, 2025. Retained for historical context.",
+        "Use the current DAAG and confirm requirements with the assigned ISSP."
+      ]
     },
     {
       "artifact_id": "dcsa-hardware-list-2020",
       "title": "DCSA Hardware List",
       "artifact_family": "hardware_inventory",
       "publisher": "Defense Counterintelligence and Security Agency",
-      "classification": "official_guidance",
-      "status": "published_template",
+      "classification": "official_legacy",
+      "status": "legacy_transition_reference",
       "version": "February 2020",
       "retrieved_on": "2026-07-16",
       "landing_url": "https://www.dcsa.mil/mc/ctp/tools/",
       "download_url": "https://www.dcsa.mil/Portals/91/Documents/CTP/tools/Hardware_List_%28February2020%29.pdf",
-      "formats": ["pdf"],
-      "summary": "Official DCSA one-page hardware inventory template associated with the DAAPM.",
+      "formats": [
+        "pdf"
+      ],
+      "summary": "2020 example. Official DCSA one-page hardware inventory template associated with the DAAPM.",
       "provenance_note": "Listed by DCSA under DAAPM Forms/Templates.",
       "license_or_use_note": "Public federal form; preserve agency attribution and notices.",
-      "limitations": ["PDF form is not an eMASS import workbook."]
+      "limitations": [
+        "Dated example retained with its original source. Current DCSA acceptance has not been established.",
+        "Confirm the required current form through DAAG, NISP eMASS or the assigned ISSP."
+      ]
     },
     {
       "artifact_id": "dcsa-software-list-2020",
       "title": "DCSA Software List",
       "artifact_family": "software_inventory",
       "publisher": "Defense Counterintelligence and Security Agency",
-      "classification": "official_guidance",
-      "status": "published_template",
+      "classification": "official_legacy",
+      "status": "legacy_transition_reference",
       "version": "February 2020",
       "retrieved_on": "2026-07-16",
       "landing_url": "https://www.dcsa.mil/mc/ctp/tools/",
       "download_url": "https://www.dcsa.mil/Portals/91/Documents/CTP/tools/Software_List_%28February2020%29.pdf",
-      "formats": ["pdf"],
-      "summary": "Official DCSA one-page software inventory template associated with the DAAPM.",
+      "formats": [
+        "pdf"
+      ],
+      "summary": "2020 example. Official DCSA one-page software inventory template associated with the DAAPM.",
       "provenance_note": "Listed by DCSA under DAAPM Forms/Templates.",
       "license_or_use_note": "Public federal form; preserve agency attribution and notices.",
-      "limitations": ["PDF form is not an eMASS import workbook."]
+      "limitations": [
+        "Dated example retained with its original source. Current DCSA acceptance has not been established.",
+        "Confirm the required current form through DAAG, NISP eMASS or the assigned ISSP."
+      ]
     },
     {
       "artifact_id": "dcsa-access-authorization-2020",
       "title": "DCSA IS Access Authorization and Briefing Form",
       "artifact_family": "account_access",
       "publisher": "Defense Counterintelligence and Security Agency",
-      "classification": "official_guidance",
-      "status": "published_template",
+      "classification": "official_legacy",
+      "status": "legacy_transition_reference",
       "version": "February 2020",
       "retrieved_on": "2026-07-16",
       "landing_url": "https://www.dcsa.mil/mc/ctp/tools/",
       "download_url": "https://www.dcsa.mil/Portals/91/Documents/CTP/tools/IS_Access_Authorization_and_Briefing_Form_%28February2020%29.pdf",
-      "formats": ["pdf"],
-      "summary": "DCSA form for documenting information-system access authorization and required briefing acknowledgements.",
+      "formats": [
+        "pdf"
+      ],
+      "summary": "2020 example. DCSA form for documenting information-system access authorization and required briefing acknowledgements.",
       "provenance_note": "Listed by DCSA under DAAPM Forms/Templates.",
       "license_or_use_note": "Public federal form; preserve agency attribution and notices.",
-      "limitations": ["May need local or contractual fields."]
+      "limitations": [
+        "Dated example retained with its original source. Current DCSA acceptance has not been established.",
+        "Confirm the required current form through DAAG, NISP eMASS or the assigned ISSP."
+      ]
     },
     {
       "artifact_id": "dcsa-privileged-access-authorization-2020",
       "title": "DCSA IS Privileged Access Authorization and Briefing Form",
       "artifact_family": "privileged_access",
       "publisher": "Defense Counterintelligence and Security Agency",
-      "classification": "official_guidance",
-      "status": "published_template",
+      "classification": "official_legacy",
+      "status": "legacy_transition_reference",
       "version": "February 2020",
       "retrieved_on": "2026-07-16",
       "landing_url": "https://www.dcsa.mil/mc/ctp/tools/",
       "download_url": "https://www.dcsa.mil/Portals/91/Documents/CTP/tools/IS_Privileged_Access_Authorization_and_Briefing_Form_%28February2020%29.pdf",
-      "formats": ["pdf"],
-      "summary": "DCSA form for documenting privileged access authorization, responsibilities, and briefing acknowledgement.",
+      "formats": [
+        "pdf"
+      ],
+      "summary": "2020 example. DCSA form for documenting privileged access authorization, responsibilities, and briefing acknowledgement.",
       "provenance_note": "Listed by DCSA under DAAPM Forms/Templates.",
       "license_or_use_note": "Public federal form; preserve agency attribution and notices.",
-      "limitations": ["May need local or contractual fields."]
+      "limitations": [
+        "Dated example retained with its original source. Current DCSA acceptance has not been established.",
+        "Confirm the required current form through DAAG, NISP eMASS or the assigned ISSP."
+      ]
     },
     {
       "artifact_id": "dcsa-upgrade-downgrade-record-2020",
       "title": "DCSA Upgrade/Downgrade Procedure Record",
       "artifact_family": "configuration_change",
       "publisher": "Defense Counterintelligence and Security Agency",
-      "classification": "official_guidance",
-      "status": "published_template",
+      "classification": "official_legacy",
+      "status": "legacy_transition_reference",
       "version": "February 2020",
       "retrieved_on": "2026-07-16",
       "landing_url": "https://www.dcsa.mil/mc/ctp/tools/",
       "download_url": "https://www.dcsa.mil/Portals/91/Documents/CTP/tools/Upgrade-Downgrade_Procedure_Record_%28February2020%29.pdf",
-      "formats": ["pdf"],
-      "summary": "DCSA template for recording classified-system upgrade and downgrade actions.",
+      "formats": [
+        "pdf"
+      ],
+      "summary": "2020 example. DCSA template for recording classified-system upgrade and downgrade actions.",
       "provenance_note": "Listed by DCSA under DAAPM Forms/Templates.",
       "license_or_use_note": "Public federal form; preserve agency attribution and notices.",
-      "limitations": ["DCSA directs industry to modify the template for additional or contractual requirements."]
+      "limitations": [
+        "Dated example retained with its original source. Current DCSA acceptance has not been established.",
+        "Confirm the required current form through DAAG, NISP eMASS or the assigned ISSP."
+      ]
     },
     {
       "artifact_id": "dcsa-maintenance-change-log-2020",
       "title": "DCSA Maintenance, Operating System, and Security Software Change Log",
       "artifact_family": "configuration_change",
       "publisher": "Defense Counterintelligence and Security Agency",
-      "classification": "official_guidance",
-      "status": "published_template",
+      "classification": "official_legacy",
+      "status": "legacy_transition_reference",
       "version": "February 2020",
       "retrieved_on": "2026-07-16",
-      "landing_url": "https://www.dcsa.mil/mc/ctp/tools/",
-      "download_url": "https://www.dcsa.mil/Portals/91/Documents/CTP/tools/Maintenance_Operating_System_Security_Software_Change_log%28February2020%29.pdf",
-      "formats": ["pdf"],
-      "summary": "DCSA log for recording maintenance and operating-system or security-software changes.",
-      "provenance_note": "Listed by DCSA under DAAPM Forms/Templates.",
+      "landing_url": "https://www.dcsa.mil/Industrial-Security/NISP-Cybersecurity-Office-NCSO/",
+      "download_url": null,
+      "formats": [
+        "pdf"
+      ],
+      "summary": "2020 example. DCSA log for recording maintenance and operating-system or security-software changes.",
+      "provenance_note": "Historical February 2020 citation: https://www.dcsa.mil/Portals/91/Documents/CTP/tools/Maintenance_Operating_System_Security_Software_Change_log%28February2020%29.pdf. The former download is unavailable; use NISP eMASS Help or the NISP Cybersecurity Office for current template access.",
       "license_or_use_note": "Public federal form; preserve agency attribution and notices.",
-      "limitations": ["A local change-control process may require additional approvals and evidence."]
+      "limitations": [
+        "Dated example retained with its original source. Current DCSA acceptance has not been established.",
+        "Confirm the required current form through DAAG, NISP eMASS or the assigned ISSP."
+      ]
     },
     {
       "artifact_id": "dcsa-mobility-system-plan-2020",
       "title": "DCSA Mobility System Plan Template",
       "artifact_family": "mobility_plan",
       "publisher": "Defense Counterintelligence and Security Agency",
-      "classification": "official_guidance",
-      "status": "published_template",
+      "classification": "official_legacy",
+      "status": "legacy_transition_reference",
       "version": "February 2020",
       "retrieved_on": "2026-07-16",
       "landing_url": "https://www.dcsa.mil/mc/ctp/tools/",
       "download_url": "https://www.dcsa.mil/Portals/91/Documents/CTP/tools/Mobility_System_Plan_Template_%28February2020%29.pdf",
-      "formats": ["pdf"],
-      "summary": "DCSA template for planning security controls and operating procedures for mobile systems.",
+      "formats": [
+        "pdf"
+      ],
+      "summary": "2020 example. DCSA template for planning security controls and operating procedures for mobile systems.",
       "provenance_note": "Listed by DCSA under DAAPM Forms/Templates.",
       "license_or_use_note": "Public federal form; preserve agency attribution and notices.",
-      "limitations": ["Applicability depends on the system and contract."]
+      "limitations": [
+        "Dated example retained with its original source. Current DCSA acceptance has not been established.",
+        "Confirm the required current form through DAAG, NISP eMASS or the assigned ISSP."
+      ]
     },
     {
       "artifact_id": "disa-stig-viewer-guide-v1r7",
       "title": "DISA STIG Viewer 3.x User Guide",
       "artifact_family": "stig_assessment",
       "publisher": "Defense Information Systems Agency",
-      "classification": "official_guidance",
-      "status": "published_guidance",
+      "classification": "official_legacy",
+      "status": "historical",
       "version": "V1R7",
       "retrieved_on": "2026-07-16",
       "landing_url": "https://public.cyber.mil/stigs/srg-stig-tools/",
@@ -593,34 +642,44 @@
       "title": "DISA STIG Viewer CSV Round-Trip Contract",
       "artifact_family": "stig_assessment_results",
       "publisher": "Defense Information Systems Agency",
-      "classification": "official_guidance",
-      "status": "documented_interchange",
+      "classification": "official_legacy",
+      "status": "historical",
       "version": "STIG Viewer Guide V1R7",
       "retrieved_on": "2026-07-16",
-      "landing_url": "https://public.cyber.mil/stigs/srg-stig-tools/",
+      "landing_url": "https://www.cyber.mil/stigs/srg-stig-tools/",
       "download_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/pdf/U_STIG_Viewer_3-x_User_Guide_V1R7.pdf",
-      "formats": ["csv"],
-      "summary": "Officially documented STIG Viewer CSV import and export workflow, including required headers and validation behavior.",
-      "provenance_note": "Derived only from the official DISA user guide, not from a community CSV variant.",
+      "formats": [
+        "csv"
+      ],
+      "summary": "Export CSV with All Rules, keep all 12 original headers and match Benchmark ID and Rule ID when importing.",
+      "provenance_note": "STIG Viewer 3.x Guide V1R7, sections 5.6.3.1–2 and Table 5-1, printed pages 69–70.",
       "license_or_use_note": "Use the exact documented headers and allowed values.",
-      "limitations": ["A CSV valid by shape still requires import and round-trip testing in the target STIG Viewer release."]
+      "limitations": [
+        "Blank Status imports as Not Reviewed. Conflicting asset values are flagged during import.",
+        "Validate the reviewed export in the receiving STIG Viewer release."
+      ]
     },
     {
       "artifact_id": "disa-stig-viewer-cklb-emass-guidance-v1r7",
       "title": "DISA CKLB to eMASS Interchange Guidance",
       "artifact_family": "stig_assessment_results",
       "publisher": "Defense Information Systems Agency",
-      "classification": "official_guidance",
-      "status": "documented_interchange",
+      "classification": "official_legacy",
+      "status": "historical",
       "version": "STIG Viewer Guide V1R7",
       "retrieved_on": "2026-07-16",
-      "landing_url": "https://public.cyber.mil/stigs/srg-stig-tools/",
+      "landing_url": "https://www.cyber.mil/stigs/srg-stig-tools/",
       "download_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/pdf/U_STIG_Viewer_3-x_User_Guide_V1R7.pdf",
-      "formats": ["cklb"],
-      "summary": "Official DISA guidance states that STIG Viewer CKLB output can be imported into eMASS.",
-      "provenance_note": "The claim is scoped to CKLB produced by supported STIG Viewer behavior.",
+      "formats": [
+        "cklb"
+      ],
+      "summary": "Use supported STIG Viewer CKLB output for an eMASS handoff. eMASS access is managed separately.",
+      "provenance_note": "STIG Viewer 3.x Guide V1R7, section 5.7, printed pages 71–72.",
       "license_or_use_note": "Preserve checklist provenance and use official tool validation.",
-      "limitations": ["Control Atlas must not claim CKLB compatibility until it passes schema and STIG Viewer round-trip tests."]
+      "limitations": [
+        "CKLB format support does not grant access to eMASS.",
+        "Open and validate the checklist in the receiving tool before handoff."
+      ]
     },
     {
       "artifact_id": "dodi-8551-01-ppsm-2023",
@@ -661,17 +720,25 @@
       "title": "NIST OSCAL Models and Schemas",
       "artifact_family": "machine_readable_compliance",
       "publisher": "National Institute of Standards and Technology",
-      "classification": "official_current",
-      "status": "current_release",
+      "classification": "official_reference",
+      "status": "supported_edition",
       "version": "1.2.2",
       "retrieved_on": "2026-07-16",
       "landing_url": "https://pages.nist.gov/OSCAL-Reference/models/",
       "download_url": "https://github.com/usnistgov/OSCAL/releases/tag/v1.2.2",
-      "formats": ["json-schema", "xml-schema", "json", "xml", "yaml"],
+      "formats": [
+        "json-schema",
+        "xml-schema",
+        "json",
+        "xml",
+        "yaml"
+      ],
       "summary": "Official NIST models for catalogs, profiles, component definitions, SSPs, assessment plans, assessment results, and POA&Ms.",
       "provenance_note": "NIST publishes the model source, release artifacts, schemas, and converters through its official repositories.",
       "license_or_use_note": "NIST states the project is in the worldwide public domain, subject to its notices and fair-use guidance.",
-      "limitations": ["OSCAL validity does not establish that an agency will accept an artifact without program-specific constraints."]
+      "limitations": [
+        "OSCAL validity does not establish that an agency will accept an artifact without program-specific constraints."
+      ]
     },
     {
       "artifact_id": "mitre-emass-api-openapi-v3-22",
@@ -689,6 +756,95 @@
       "provenance_note": "MITRE describes the client as generated from an OpenAPI representation of the official eMASS API specification.",
       "license_or_use_note": "Apache-2.0 with MITRE redistribution and notice terms; retain LICENSE and NOTICE requirements when reusing code or schema content.",
       "limitations": ["Not a DISA-published blank import template.", "Version 3.22 may trail a target eMASS instance.", "Schema alignment is not proof of successful import or API submission."]
+    },
+    {
+      "artifact_id": "dcsa-daag-access",
+      "title": "DCSA Assessment and Authorization Guide access",
+      "artifact_family": "nisp_authorization_guidance",
+      "publisher": "Defense Counterintelligence and Security Agency",
+      "classification": "official_guidance",
+      "status": "current_source_of_truth",
+      "version": "Effective October 1, 2025",
+      "retrieved_on": "2026-12-23",
+      "landing_url": "https://www.dcsa.mil/Industrial-Security/NISP-Cybersecurity-Office-NCSO/",
+      "download_url": null,
+      "formats": [
+        "html"
+      ],
+      "summary": "For DCSA-cleared contractors: get the guide in NISP eMASS, or request a copy from the NISP Cybersecurity Office. DAAG superseded DAAPM on October 1, 2025.",
+      "provenance_note": "DCSA announced that DAAG superseded all DAAPM editions effective October 1, 2025: https://www.dcsa.mil/Portals/128/Documents/CTP/tools/250930%20VOI%20Newsletter.pdf#page=3. Access route reuses the registered official NCSO destination.",
+      "license_or_use_note": "Official access information; retain DCSA attribution.",
+      "limitations": [
+        "Access may require an authorized NISP eMASS account or a request to NCSO."
+      ]
+    },
+    {
+      "artifact_id": "disa-stig-viewer-guide-v1r8",
+      "title": "DISA STIG Viewer 3.x User Guide",
+      "artifact_family": "stig_assessment",
+      "publisher": "Defense Information Systems Agency",
+      "classification": "official_guidance",
+      "status": "published_guidance",
+      "version": "V1R8",
+      "retrieved_on": "2026-12-24",
+      "landing_url": "https://public.cyber.mil/stigs/srg-stig-tools/",
+      "download_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/pdf/U_STIG_Viewer_3-x_User_Guide_V1R8.pdf",
+      "formats": [
+        "pdf"
+      ],
+      "summary": "Official instructions for checklist creation, import, export, review, and validation in STIG Viewer.",
+      "provenance_note": "Published by DISA on the DoD Cyber Exchange download service. Content reviewed in the published guide. Cover date August 13, 2026; inventory posting August 18, 2026. These are separate from Viewer 3.8.1 package dates.",
+      "license_or_use_note": "Official federal guidance; preserve source attribution.",
+      "limitations": [
+        "Tool behavior can change with later STIG Viewer releases.",
+        "Content review does not establish a new artifact byte receipt or scheduled publisher check."
+      ]
+    },
+    {
+      "artifact_id": "disa-stig-viewer-csv-contract-v1r8",
+      "title": "DISA STIG Viewer CSV Round-Trip Contract",
+      "artifact_family": "stig_assessment_results",
+      "publisher": "Defense Information Systems Agency",
+      "classification": "official_guidance",
+      "status": "documented_interchange",
+      "version": "STIG Viewer Guide V1R8",
+      "retrieved_on": "2026-12-24",
+      "landing_url": "https://www.cyber.mil/stigs/srg-stig-tools/",
+      "download_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/pdf/U_STIG_Viewer_3-x_User_Guide_V1R8.pdf",
+      "formats": [
+        "csv"
+      ],
+      "summary": "Export CSV with All Rules, keep all 12 original headers and match Benchmark ID and Rule ID when importing.",
+      "provenance_note": "STIG Viewer 3.x Guide V1R8, sections 5.6.3.1–2 and Table 5-1, printed pages 68–70. Content reviewed in the published guide. Cover date August 13, 2026; inventory posting August 18, 2026. These are separate from Viewer 3.8.1 package dates.",
+      "license_or_use_note": "Use the exact documented headers and allowed values.",
+      "limitations": [
+        "Blank Status imports as Not Reviewed. Conflicting asset values are flagged during import.",
+        "Validate the reviewed export in the receiving STIG Viewer release.",
+        "Content review does not establish a new artifact byte receipt or scheduled publisher check."
+      ]
+    },
+    {
+      "artifact_id": "disa-stig-viewer-cklb-emass-guidance-v1r8",
+      "title": "DISA CKLB to eMASS Interchange Guidance",
+      "artifact_family": "stig_assessment_results",
+      "publisher": "Defense Information Systems Agency",
+      "classification": "official_guidance",
+      "status": "documented_interchange",
+      "version": "STIG Viewer Guide V1R8",
+      "retrieved_on": "2026-12-24",
+      "landing_url": "https://www.cyber.mil/stigs/srg-stig-tools/",
+      "download_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/pdf/U_STIG_Viewer_3-x_User_Guide_V1R8.pdf",
+      "formats": [
+        "cklb"
+      ],
+      "summary": "Use supported STIG Viewer CKLB output for an eMASS handoff. eMASS access is managed separately.",
+      "provenance_note": "STIG Viewer 3.x Guide V1R8, section 5.7, printed pages 71–72. Content reviewed in the published guide. Cover date August 13, 2026; inventory posting August 18, 2026. These are separate from Viewer 3.8.1 package dates.",
+      "license_or_use_note": "Preserve checklist provenance and use official tool validation.",
+      "limitations": [
+        "CKLB format support does not grant access to eMASS.",
+        "Open and validate the checklist in the receiving tool before handoff.",
+        "Content review does not establish a new artifact byte receipt or scheduled publisher check."
+      ]
     }
   ]
 }

@@ -54,11 +54,14 @@ test("AC-2 assessment preserves the published objective boundaries and assessmen
   const assessment = catalog.records.find((record) => record.id === "AC-2").metadata.assessment;
   await openRecord(page, "/#/record/nist-800-53a/AC-2");
   const procedure = page.locator('[data-source-field="procedure_text"]');
-  await expect(procedure.getByRole("heading", { name: "Assessment Procedure" })).toBeVisible();
-  await expect(procedure.getByRole("listitem")).toHaveText(assessment.objectives.map((objective) => objective.prose));
+  await expect(procedure).toHaveCount(0);
   const objectives = page.locator('[data-source-field="assessment_objectives"]');
   await expect(objectives.getByRole("heading", { name: "Objectives" })).toBeVisible();
   await expect(objectives).toContainText(assessment.objectives[0].label);
+  for (const objective of assessment.objectives) {
+    await expect(objectives).toContainText(objective.label);
+    await expect(objectives).toContainText(objective.prose);
+  }
   for (const method of assessment.methods) {
     await expect(page.locator('[data-source-field="assessment_method_details"]')).toContainText(method.method);
   }
@@ -100,7 +103,14 @@ test("every public semantic role uses the governed universal record shell", asyn
     } else {
       await expect(page.locator('[data-record-section="official-text"]')).toBeVisible();
     }
-    await expect(page.getByRole("link", { name: OFFICIAL_SOURCE_ACTION })).toHaveCount(1);
+    if (route.endsWith("/DOC-OVERLAYS")) {
+      const registry = JSON.parse(readFileSync("data/source-registry.json", "utf8"));
+      const overlay = registry.publications.find(source => source.id === "dod-zt-overlays-2024");
+      const archive = overlay.metadata.source_recovery.archival_corroboration;
+      expect(archive.acquisition_kind).toBe("public_archival_mirror");
+      await expect(page.getByRole("link", { name: "Open archived copy (PDF)", exact: true })).toHaveAttribute("href", archive.url);
+      await expect(page.getByRole("link", { name: OFFICIAL_SOURCE_ACTION })).toHaveCount(0);
+    } else await expect(page.getByRole("link", { name: OFFICIAL_SOURCE_ACTION })).toHaveCount(1);
   }
 });
 
@@ -112,7 +122,7 @@ for (const viewport of [
     await page.setViewportSize(viewport);
     await openRecord(page, "/#/record/csf-2/PR.AA-01");
     const official = page.locator('[data-record-section="official-text"]');
-    await expect(official.locator(":scope > section > h2")).toHaveText(["Outcome", "Implementation Examples", "Informative References"]);
+    await expect(official.locator(":scope > section > h2")).toHaveText(["Outcome", "Implementation Examples", "Informative References", "CSF transition", "Submitted references"]);
     const hierarchy = page.locator('[data-record-section="publisher-hierarchy"]');
     await expect(hierarchy).toContainText("PROTECT");
     await expect(hierarchy).toContainText("Identity Management, Authentication, and Access Control");

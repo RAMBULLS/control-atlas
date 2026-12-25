@@ -384,7 +384,7 @@ for (const width of [320, 390, 1440]) {
     expect(headlines.length).toBeGreaterThan(0);
     await page.locator('.home-section-heading a[href="#/pulse"]').click();
     await waitForAppReady(page);
-    const news = page.locator('.pulse-date li');
+    const news = page.locator('.pulse-date > ul > li');
     await expect(news.first().locator('h3')).toHaveText(headlines[0]);
     await expect(news.first().locator('h3')).toBeInViewport({ ratio: 1 });
     for (let index = 0; index < headlines.length; index++) {

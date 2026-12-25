@@ -513,12 +513,43 @@
       "version": "October 21, 2022",
       "retrieved_at": "2026-08-09",
       "retrieval_method": "manual_review",
-      "artifact_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/DoD-ZTStrategy.pdf",
-      "catalog_browse_url": "https://dodcio.defense.gov/Library/",
+      "artifact_url": "https://dowcio.war.gov/Portals/0/Documents/Library/DoD-ZTStrategy.pdf",
+      "catalog_browse_url": "https://dowcio.war.gov/Library/",
       "graph_eligible": true,
       "metadata": {
         "identity_kind": "publication",
-        "authority_node_id": "authority:DOD-ZT-STRATEGY"
+        "authority_node_id": "authority:DOD-ZT-STRATEGY",
+        "source_recovery": {
+          "source_id": "dod-zt-strategy",
+          "retain_last_good": true,
+          "mutate_items": false,
+          "mutate_connections": false,
+          "lifecycle": "active",
+          "status": "verified_relocation",
+          "accepted_url": "https://dowcio.war.gov/Portals/0/Documents/Library/DoD-ZTStrategy.pdf",
+          "next_action": "reuse_existing_ids_and_captured_content",
+          "byte_evidence": {
+            "sha256": "sha256:cba8e6093fbfa2a33f75f5fd286dd604b3d3ba4212350d1b528fe63462dea635",
+            "bytes": 6141341
+          },
+          "inventory_url": "https://dowcio.war.gov/Library/",
+          "prior_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/DoD-ZTStrategy.pdf",
+          "retrieved_at": "2026-10-19T00:09:59.535Z",
+          "discovery_method": "Explicit live official library anchor read through in-app browser DOM",
+          "acquisition_method": "Native browser downloadMedia on that exact observed official link; direct strict HTTP client returned403",
+          "official_access_observations": [
+            {
+              "url": "https://dowcio.war.gov/Portals/0/Documents/Library/DoD-ZTStrategy.pdf",
+              "status": null,
+              "outcome": "retrieved",
+              "http_status_reason": "Native browser download exposed complete bytes, not HTTP status",
+              "captured_at": "2026-12-23T16:17:30.628839Z",
+              "acquisition_method": "native_browser_download_from_observed_official_library_link",
+              "sha256": "sha256:cba8e6093fbfa2a33f75f5fd286dd604b3d3ba4212350d1b528fe63462dea635",
+              "byte_length": 6141341
+            }
+          ]
+        }
       },
       "entity_kind": "publication",
       "profile_id": "publication.publication",
@@ -539,7 +570,7 @@
       "lifecycle_status": "active",
       "eligibility_status": "eligible",
       "access_status": "public",
-      "version": "April 21, 2015, incorporating Change 1",
+      "version": "November 21, 2014, incorporating Change 1, September 19, 2017",
       "retrieved_at": "2026-08-09",
       "retrieval_method": "manual_review",
       "artifact_url": "https://www.esd.whs.mil/portals/54/documents/dd/issuances/dodd/514402p.pdf",
@@ -801,8 +832,8 @@
       "version": "Current through July 14, 2026",
       "retrieved_at": "2026-08-09",
       "retrieval_method": "manual_review",
-      "artifact_url": "https://uscode.house.gov/view.xhtml?edition=prelim&num=0&req=granuleid%3AUSC-prelim-title40-section11331",
-      "catalog_browse_url": "https://uscode.house.gov/view.xhtml?edition=prelim&num=0&req=granuleid%3AUSC-prelim-title40-section11331",
+      "artifact_url": "https://uscode.house.gov/us/usc/t40/s11331/",
+      "catalog_browse_url": "https://uscode.house.gov/us/usc/t40/s11331/",
       "graph_eligible": true,
       "metadata": {
         "identity_kind": "publication",
@@ -830,8 +861,8 @@
       "version": "Current as of August 9, 2026",
       "retrieved_at": "2026-08-09",
       "retrieval_method": "manual_review",
-      "artifact_url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title41-section1303",
-      "catalog_browse_url": "https://uscode.house.gov/view.xhtml?req=granuleid:USC-prelim-title41-section1303",
+      "artifact_url": "https://uscode.house.gov/us/usc/t41/s1303/",
+      "catalog_browse_url": "https://uscode.house.gov/us/usc/t41/s1303/",
       "graph_eligible": true,
       "metadata": {
         "identity_kind": "publication",
@@ -859,8 +890,8 @@
       "version": "Current through July 7, 2026",
       "retrieved_at": "2026-08-09",
       "retrieval_method": "manual_review",
-      "artifact_url": "https://uscode.house.gov/view.xhtml?req=%28title%3A44+section%3A3504+edition%3Aprelim%29",
-      "catalog_browse_url": "https://uscode.house.gov/view.xhtml?req=%28title%3A44+section%3A3504+edition%3Aprelim%29",
+      "artifact_url": "https://uscode.house.gov/us/usc/t44/s3504/",
+      "catalog_browse_url": "https://uscode.house.gov/us/usc/t44/s3504/",
       "graph_eligible": true,
       "metadata": {
         "identity_kind": "publication",
@@ -888,8 +919,8 @@
       "version": "Current through July 17, 2026",
       "retrieved_at": "2026-08-09",
       "retrieval_method": "manual_review",
-      "artifact_url": "https://uscode.house.gov/view.xhtml?req=%28title%3A44+section%3A3554+edition%3Aprelim%29",
-      "catalog_browse_url": "https://uscode.house.gov/view.xhtml?req=%28title%3A44+section%3A3554+edition%3Aprelim%29",
+      "artifact_url": "https://uscode.house.gov/us/usc/t44/s3554/",
+      "catalog_browse_url": "https://uscode.house.gov/us/usc/t44/s3554/",
       "graph_eligible": true,
       "metadata": {
         "identity_kind": "publication",
@@ -917,8 +948,8 @@
       "version": "Current as of August 9, 2026",
       "retrieved_at": "2026-08-09",
       "retrieval_method": "manual_review",
-      "artifact_url": "https://www.fedramp.gov/2026/authority/law/gsa/",
-      "catalog_browse_url": "https://www.fedramp.gov/2026/authority/law/",
+      "artifact_url": "https://uscode.house.gov/us/usc/t44/s3608/",
+      "catalog_browse_url": "https://uscode.house.gov/us/usc/t44/s3608/",
       "graph_eligible": true,
       "metadata": {
         "identity_kind": "publication",
@@ -946,8 +977,8 @@
       "version": "Current as of August 9, 2026",
       "retrieved_at": "2026-08-09",
       "retrieval_method": "manual_review",
-      "artifact_url": "https://www.fedramp.gov/2026/authority/law/omb/",
-      "catalog_browse_url": "https://www.fedramp.gov/2026/authority/law/",
+      "artifact_url": "https://uscode.house.gov/us/usc/t44/s3614/",
+      "catalog_browse_url": "https://uscode.house.gov/us/usc/t44/s3614/",
       "graph_eligible": true,
       "metadata": {
         "identity_kind": "publication",
@@ -1530,7 +1561,14 @@
         "parser": "dod-rai-toolkit-html",
         "version_unknown_reason": "The current publisher landing page and operational toolkit do not expose a release version.",
         "provenance_note": "The CDAO Responsible AI Toolkit article is the official source. Other toolkit links are supporting material.",
-        "identity_kind": "publication"
+        "identity_kind": "publication",
+        "readable_reference": {
+          "artifact_id": "artifact-dod-rai-toolkit",
+          "url": "https://rai.acqbot.com/executive-summary",
+          "source_role": "reference_only",
+          "sha256": "sha256:720a7b775d90380a28f0b73f428bae7acb7cf3774be44a4f4b6447abe1fa7f91",
+          "byte_length": 41933
+        }
       },
       "entity_kind": "publication",
       "profile_id": "publication.publication",
@@ -1552,8 +1590,8 @@
       "version": null,
       "retrieved_at": "2026-08-12",
       "retrieval_method": "extracted_from_official_publication",
-      "artifact_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/ZT-CapabilitiesActivities.pdf",
-      "catalog_browse_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/ZT-CapabilitiesActivities.pdf",
+      "artifact_url": "https://dowcio.war.gov/Portals/0/Documents/Library/ZT-CapabilitiesActivities.pdf",
+      "catalog_browse_url": "https://dowcio.war.gov/Portals/0/Documents/Library/ZT-CapabilitiesActivities.pdf",
       "federal_referenced_by": [],
       "graph_eligible": true,
       "metadata": {
@@ -1581,7 +1619,19 @@
           "prior_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/ZT-CapabilitiesActivities.pdf",
           "retrieved_at": "2026-10-19T00:09:59.440Z",
           "discovery_method": "Explicit live official library anchor read through in-app browser DOM",
-          "acquisition_method": "Native browser downloadMedia on that exact observed official link; direct strict HTTP client returned403"
+          "acquisition_method": "Native browser downloadMedia on that exact observed official link; direct strict HTTP client returned403",
+          "official_access_observations": [
+            {
+              "url": "https://dowcio.war.gov/Portals/0/Documents/Library/ZT-CapabilitiesActivities.pdf",
+              "status": null,
+              "outcome": "retrieved",
+              "http_status_reason": "Native browser download exposed complete bytes, not HTTP status",
+              "captured_at": "2026-12-23T16:03:49.0723066Z",
+              "acquisition_method": "native_browser_download_from_observed_official_library_link",
+              "sha256": "sha256:756abc470d22dfddf399bcf3264b23c23fecedd8ac32b98b4f3461c96ed43be1",
+              "byte_length": 651809
+            }
+          ]
         }
       },
       "entity_kind": "publication",
@@ -1604,8 +1654,8 @@
       "version": "1.1 (November 22, 2024)",
       "retrieved_at": "2026-08-12",
       "retrieval_method": "extracted_from_official_publication",
-      "artifact_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/ZT-ExecutionRoadmap-v1.1.pdf",
-      "catalog_browse_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/ZT-ExecutionRoadmap-v1.1.pdf",
+      "artifact_url": "https://dowcio.war.gov/Portals/0/Documents/Library/ZT-ExecutionRoadmap-v1.1.pdf",
+      "catalog_browse_url": "https://dowcio.war.gov/Portals/0/Documents/Library/ZT-ExecutionRoadmap-v1.1.pdf",
       "federal_referenced_by": [],
       "graph_eligible": true,
       "metadata": {
@@ -1632,7 +1682,19 @@
           "prior_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/ZT-ExecutionRoadmap-v1.1.pdf",
           "retrieved_at": "2026-10-19T00:09:59.479Z",
           "discovery_method": "Explicit live official library anchor read through in-app browser DOM",
-          "acquisition_method": "Native browser downloadMedia on that exact observed official link; direct strict HTTP client returned403"
+          "acquisition_method": "Native browser downloadMedia on that exact observed official link; direct strict HTTP client returned403",
+          "official_access_observations": [
+            {
+              "url": "https://dowcio.war.gov/Portals/0/Documents/Library/ZT-ExecutionRoadmap-v1.1.pdf",
+              "status": null,
+              "outcome": "retrieved",
+              "http_status_reason": "Native browser download exposed complete bytes, not HTTP status",
+              "captured_at": "2026-12-23T16:17:29.6789743Z",
+              "acquisition_method": "native_browser_download_from_observed_official_library_link",
+              "sha256": "sha256:cd25245394b6bf128425519f489468858ac8a4569226c046d0e4055283ca3774",
+              "byte_length": 3540044
+            }
+          ]
         }
       },
       "entity_kind": "publication",
@@ -1655,8 +1717,8 @@
       "version": "November 2024",
       "retrieved_at": "2026-08-12",
       "retrieval_method": "extracted_from_official_publication",
-      "artifact_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/ZT-NewsletterNov.pdf",
-      "catalog_browse_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/ZT-NewsletterNov.pdf",
+      "artifact_url": "https://dowcio.war.gov/Portals/0/Documents/Library/ZT-NewsletterNov.pdf",
+      "catalog_browse_url": "https://dowcio.war.gov/Portals/0/Documents/Library/ZT-NewsletterNov.pdf",
       "federal_referenced_by": [],
       "graph_eligible": true,
       "metadata": {
@@ -1683,7 +1745,19 @@
           "prior_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/ZT-NewsletterNov.pdf",
           "retrieved_at": "2026-10-19T00:09:59.498Z",
           "discovery_method": "Explicit live official library anchor read through in-app browser DOM",
-          "acquisition_method": "Native browser downloadMedia on that exact observed official link; direct strict HTTP client returned403"
+          "acquisition_method": "Native browser downloadMedia on that exact observed official link; direct strict HTTP client returned403",
+          "official_access_observations": [
+            {
+              "url": "https://dowcio.war.gov/Portals/0/Documents/Library/ZT-NewsletterNov.pdf",
+              "status": null,
+              "outcome": "retrieved",
+              "http_status_reason": "Native browser download exposed complete bytes, not HTTP status",
+              "captured_at": "2026-12-23T16:04:22.8836833Z",
+              "acquisition_method": "native_browser_download_from_observed_official_library_link",
+              "sha256": "sha256:2be18eaf9c5b2c2d0aaf56d68514d49c5ea726f3540afb5fe81bb8b59fd3bc8b",
+              "byte_length": 1902008
+            }
+          ]
         }
       },
       "format": "pdf",
@@ -1707,8 +1781,8 @@
       "version": "Version 2",
       "retrieved_at": "2026-08-12",
       "retrieval_method": "extracted_from_official_publication",
-      "artifact_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/ZT-OperationalTechnologyActivitiesOutcomes_v2.pdf",
-      "catalog_browse_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/ZT-OperationalTechnologyActivitiesOutcomes_v2.pdf",
+      "artifact_url": "https://dowcio.war.gov/Portals/0/Documents/Library/ZT-OperationalTechnologyActivitiesOutcomes_v2.pdf",
+      "catalog_browse_url": "https://dowcio.war.gov/Portals/0/Documents/Library/ZT-OperationalTechnologyActivitiesOutcomes_v2.pdf",
       "federal_referenced_by": [],
       "graph_eligible": true,
       "metadata": {
@@ -1735,7 +1809,19 @@
           "prior_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/ZT-OperationalTechnologyActivitiesOutcomes_v2.pdf",
           "retrieved_at": "2026-10-19T00:09:59.489Z",
           "discovery_method": "Explicit live official library anchor read through in-app browser DOM",
-          "acquisition_method": "Native browser downloadMedia on that exact observed official link; direct strict HTTP client returned403"
+          "acquisition_method": "Native browser downloadMedia on that exact observed official link; direct strict HTTP client returned403",
+          "official_access_observations": [
+            {
+              "url": "https://dowcio.war.gov/Portals/0/Documents/Library/ZT-OperationalTechnologyActivitiesOutcomes_v2.pdf",
+              "status": null,
+              "outcome": "retrieved",
+              "http_status_reason": "Native browser download exposed complete bytes, not HTTP status",
+              "captured_at": "2026-12-23T16:04:21.081198Z",
+              "acquisition_method": "native_browser_download_from_observed_official_library_link",
+              "sha256": "sha256:34ddda61b7078e45255d9df2e7ccfab8e8741f3e7713467feef2b8964434a152",
+              "byte_length": 1602017
+            }
+          ]
         }
       },
       "format": "pdf",
@@ -1768,10 +1854,36 @@
           "dod-zt"
         ],
         "parser": "pdfplumber-located-lines",
-        "retirement_reason": "The previously published artifact URL now returns HTTP 404 and is no longer listed by DoD CIO.",
+        "retirement_reason": "Historical February 2024 edition retained. Original publisher downloads are unavailable; publisher withdrawal or replacement is unconfirmed.",
         "successor_not_identified": true,
         "identity_kind": "supplemental",
-        "canonical_publication_id": "dod-zt-reference-architecture-v2"
+        "canonical_publication_id": "dod-zt-reference-architecture-v2",
+        "source_recovery": {
+          "status": "archive_content_verified",
+          "retain_last_good": true,
+          "lifecycle_currentness": "UNKNOWN",
+          "official_access_observations": [
+            {
+              "url": "https://dodcio.defense.gov/Portals/0/Documents/Library/ZeroTrustOverlays-2024Feb.pdf",
+              "status": 404
+            },
+            {
+              "url": "https://dowcio.war.gov/Portals/0/Documents/Library/ZeroTrustOverlays-2024Feb.pdf",
+              "status": 404
+            }
+          ],
+          "archival_corroboration": {
+            "url": "https://github.com/redhat-et/zero-trust-catalog/blob/ce7233237346fc1a1c536d12ef9fed372bc61f8b/doc/ZeroTrustOverlays-2024Feb.pdf",
+            "sha256": "sha256:4e2f5bc3059512b6cd2671d3faf4ca56085263ef76443f47bd2f6e709142085d",
+            "byte_length": 6398718,
+            "pages": 383,
+            "exact_page_text_matches": 383,
+            "retained_capture_sha256": "sha256:653d0c6baf7f18a8558824c7f1082524a4fa59d2a0a6a349ea111e7708c72d6e",
+            "acquisition_kind": "public_archival_mirror",
+            "publisher_currentness": "UNKNOWN",
+            "reason": "All383extractedpage texts match the retained official capture exactly. Archive PDF is6byteslonger with a different checksum; original official byte identity is preserved separately. No deprecation or replacement is inferred."
+          }
+        }
       },
       "entity_kind": "publication",
       "profile_id": "publication.supplemental",
@@ -1795,8 +1907,8 @@
       "version": "2.0 (July 2022)",
       "retrieved_at": "2026-08-12",
       "retrieval_method": "extracted_from_official_publication",
-      "artifact_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/(U)ZT_RA_v2.0(U)_Sep22.pdf",
-      "catalog_browse_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/(U)ZT_RA_v2.0(U)_Sep22.pdf",
+      "artifact_url": "https://dowcio.war.gov/Portals/0/Documents/Library/(U)ZT_RA_v2.0(U)_Sep22.pdf",
+      "catalog_browse_url": "https://dowcio.war.gov/Portals/0/Documents/Library/(U)ZT_RA_v2.0(U)_Sep22.pdf",
       "federal_referenced_by": [],
       "graph_eligible": true,
       "metadata": {
@@ -1822,7 +1934,19 @@
           "prior_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/(U)ZT_RA_v2.0(U)_Sep22.pdf",
           "retrieved_at": "2026-10-19T00:09:59.570Z",
           "discovery_method": "Explicit live official library anchor read through in-app browser DOM",
-          "acquisition_method": "Native browser downloadMedia on that exact observed official link; direct strict HTTP client returned403"
+          "acquisition_method": "Native browser downloadMedia on that exact observed official link; direct strict HTTP client returned403",
+          "official_access_observations": [
+            {
+              "url": "https://dowcio.war.gov/Portals/0/Documents/Library/(U)ZT_RA_v2.0(U)_Sep22.pdf",
+              "status": null,
+              "outcome": "retrieved",
+              "http_status_reason": "Native browser download exposed complete bytes, not HTTP status",
+              "captured_at": "2026-12-23T16:05:48.4429165Z",
+              "acquisition_method": "native_browser_download_from_observed_official_library_link",
+              "sha256": "sha256:b51eabcd5a41033164b701724ce40ac127f8eabda0826bb042761b508c8db799",
+              "byte_length": 6733190
+            }
+          ]
         }
       },
       "entity_kind": "publication",
@@ -1845,8 +1969,8 @@
       "version": "October 21, 2022",
       "retrieved_at": "2026-08-12",
       "retrieval_method": "extracted_from_official_publication",
-      "artifact_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/DoD-ZTStrategy.pdf",
-      "catalog_browse_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/DoD-ZTStrategy.pdf",
+      "artifact_url": "https://dowcio.war.gov/Portals/0/Documents/Library/DoD-ZTStrategy.pdf",
+      "catalog_browse_url": "https://dowcio.war.gov/Portals/0/Documents/Library/DoD-ZTStrategy.pdf",
       "federal_referenced_by": [],
       "graph_eligible": true,
       "metadata": {
@@ -1873,7 +1997,19 @@
           "prior_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/DoD-ZTStrategy.pdf",
           "retrieved_at": "2026-10-19T00:09:59.535Z",
           "discovery_method": "Explicit live official library anchor read through in-app browser DOM",
-          "acquisition_method": "Native browser downloadMedia on that exact observed official link; direct strict HTTP client returned403"
+          "acquisition_method": "Native browser downloadMedia on that exact observed official link; direct strict HTTP client returned403",
+          "official_access_observations": [
+            {
+              "url": "https://dowcio.war.gov/Portals/0/Documents/Library/DoD-ZTStrategy.pdf",
+              "status": null,
+              "outcome": "retrieved",
+              "http_status_reason": "Native browser download exposed complete bytes, not HTTP status",
+              "captured_at": "2026-12-23T16:17:30.628839Z",
+              "acquisition_method": "native_browser_download_from_observed_official_library_link",
+              "sha256": "sha256:cba8e6093fbfa2a33f75f5fd286dd604b3d3ba4212350d1b528fe63462dea635",
+              "byte_length": 6141341
+            }
+          ]
         }
       },
       "entity_kind": "publication",
@@ -1896,8 +2032,8 @@
       "version": null,
       "retrieved_at": "2026-08-12",
       "retrieval_method": "extracted_from_official_publication",
-      "artifact_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/ZT-StrategyPlacemats.pdf",
-      "catalog_browse_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/ZT-StrategyPlacemats.pdf",
+      "artifact_url": "https://dowcio.war.gov/Portals/0/Documents/Library/ZT-StrategyPlacemats.pdf",
+      "catalog_browse_url": "https://dowcio.war.gov/Portals/0/Documents/Library/ZT-StrategyPlacemats.pdf",
       "federal_referenced_by": [],
       "graph_eligible": true,
       "metadata": {
@@ -1925,7 +2061,19 @@
           "prior_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/ZT-StrategyPlacemats.pdf",
           "retrieved_at": "2026-10-19T00:09:59.506Z",
           "discovery_method": "Explicit live official library anchor read through in-app browser DOM",
-          "acquisition_method": "Native browser downloadMedia on that exact observed official link; direct strict HTTP client returned403"
+          "acquisition_method": "Native browser downloadMedia on that exact observed official link; direct strict HTTP client returned403",
+          "official_access_observations": [
+            {
+              "url": "https://dowcio.war.gov/Portals/0/Documents/Library/ZT-StrategyPlacemats.pdf",
+              "status": null,
+              "outcome": "retrieved",
+              "http_status_reason": "Native browser download exposed complete bytes, not HTTP status",
+              "captured_at": "2026-12-23T16:04:34.659479Z",
+              "acquisition_method": "native_browser_download_from_observed_official_library_link",
+              "sha256": "sha256:453ba7af10d64034af963ef28da60b85c7a920d638388a4b153c8212113c85d3",
+              "byte_length": 740009
+            }
+          ]
         }
       },
       "format": "pdf",
@@ -2382,7 +2530,7 @@
       "lifecycle_status": "active",
       "eligibility_status": "eligible",
       "access_status": "public",
-      "version": "2026-05",
+      "version": "1.0.1",
       "retrieved_at": "2026-06-13",
       "retrieval_method": "direct_file_import",
       "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-172/rev3/json/NIST_SP800-172_rev3_catalog.json",
@@ -2772,7 +2920,8 @@
       },
       "entity_kind": "publication",
       "profile_id": "publication.mapping",
-      "origin": "publisher_normalized"
+      "origin": "publisher_normalized",
+      "relationship_count": 185
     },
     {
       "id": "nist-fips-199",
@@ -3013,14 +3162,14 @@
         "FIPS 200"
       ],
       "license_or_use": "NIST CSRC OLIR Program License-free Public Domain",
-      "lifecycle_status": "draft",
+      "lifecycle_status": "active",
       "eligibility_status": "eligible",
       "access_status": "public",
-      "version": "2024-02-20",
-      "retrieved_at": "2024-02-20",
+      "version": "2.0-final",
+      "retrieved_at": "2026-08-07",
       "retrieval_method": "direct_file_import",
-      "artifact_url": "https://csrc.nist.gov/csrc/media/projects/olir/documents/submissions/Cybersecurity_Framework_v2-0_Concept_Crosswalk_800-171_3_draft.xlsx",
-      "catalog_browse_url": "https://csrc.nist.gov/csrc/media/projects/olir/documents/submissions/Cybersecurity_Framework_v2-0_Concept_Crosswalk_800-171_3_draft.xlsx",
+      "artifact_url": "https://csrc.nist.gov/csrc/media/Projects/olir/documents/submissions/CSFv2.0_Concept_Crosswalk_SP171r3_OLIR.xlsx",
+      "catalog_browse_url": "https://csrc.nist.gov/csrc/media/Projects/olir/documents/submissions/CSFv2.0_Concept_Crosswalk_SP171r3_OLIR.xlsx",
       "federal_referenced_by": [],
       "graph_eligible": true,
       "metadata": {
@@ -3030,7 +3179,13 @@
         ],
         "parser": "olir-xlsx",
         "identity_kind": "mapping",
-        "canonical_publication_id": "nist-csf-2"
+        "canonical_publication_id": "nist-csf-2",
+        "retained_pre_final_identity": {
+          "artifact_url": "https://csrc.nist.gov/csrc/media/projects/olir/documents/submissions/Cybersecurity_Framework_v2-0_Concept_Crosswalk_800-171_3_draft.xlsx",
+          "version": "2024-02-20",
+          "lifecycle_status": "draft",
+          "retrieved_at": "2024-02-20"
+        }
       },
       "entity_kind": "publication",
       "profile_id": "publication.mapping",
@@ -3049,7 +3204,7 @@
         "FIPS 200"
       ],
       "license_or_use": "NIST CSRC OLIR Program License-free Public Domain",
-      "lifecycle_status": "draft",
+      "lifecycle_status": "active",
       "eligibility_status": "eligible",
       "access_status": "public",
       "version": "2.0-final",
@@ -3066,7 +3221,13 @@
         ],
         "parser": "olir-xlsx",
         "identity_kind": "mapping",
-        "canonical_publication_id": "nist-csf-2"
+        "canonical_publication_id": "nist-csf-2",
+        "retained_pre_final_identity": {
+          "artifact_url": "https://csrc.nist.gov/csrc/media/projects/olir/documents/submissions/Cybersecurity_Framework_v2-0_Concept_Crosswalk_800-53_5_2_0_draft.xlsx",
+          "version": "2.0-final",
+          "lifecycle_status": "draft",
+          "retrieved_at": "2024-02-20"
+        }
       },
       "entity_kind": "publication",
       "profile_id": "publication.mapping",
@@ -3549,6 +3710,38 @@
       "entity_kind": "publication",
       "profile_id": "publication.reference",
       "origin": "publisher_normalized"
+    },
+    {
+      "id": "cisa-cpg",
+      "name": "Cybersecurity Performance Goals 2.0 (CPG 2.0)",
+      "display_name": "CISA CPG 2.0",
+      "display_group": "CISA",
+      "owner": "CISA",
+      "provenance_class": "federal_published",
+      "mandate_basis": [],
+      "version": "2.0",
+      "retrieved_at": "2026-12-23T20:32:37+00:00",
+      "retrieval_method": "extracted_from_official_publication",
+      "artifact_url": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0",
+      "access_status": "public",
+      "license_or_use": "Attributed CISA goal text; original publisher attribution retained.",
+      "lifecycle_status": "active",
+      "eligibility_status": "eligible",
+      "federal_referenced_by": [],
+      "graph_eligible": true,
+      "metadata": {
+        "frameworks": [
+          "cisa-cpg"
+        ],
+        "parser": "reviewed-cisa-cpg-goals",
+        "scope": "Voluntary, noncomprehensive cybersecurity guidance.",
+        "identity_kind": "publication"
+      },
+      "authority_class": "publisher",
+      "catalog_browse_url": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0",
+      "entity_kind": "publication",
+      "profile_id": "publication.publication",
+      "origin": "publisher_normalized"
     }
   ],
   "artifacts": [
@@ -3822,12 +4015,15 @@
       "sha256": "sha256:3dc8b9bebbe56753206429657cbac24ff32bfd64c75356ba276af38a1032b628",
       "parser": "ecfr-xml",
       "parser_version": "1.0.0",
-      "record_count": 4,
+      "record_count": 25,
       "relationship_count": 115,
       "license_or_use": "32 CFR Part 170 CMMC Program Rule Public Domain",
       "entity_kind": "artifact",
       "profile_id": "artifact.xml",
-      "origin": "publisher_normalized"
+      "origin": "publisher_normalized",
+      "metadata": {
+        "record_count_basis": "Sections and appendices in the complete verified pinned CFR part; separate from Atlas program and category records."
+      }
     },
     {
       "id": "artifact-dod-rai-toolkit",
@@ -3869,7 +4065,7 @@
       "lifecycle_status": "active",
       "retrieval_method": "extracted_from_official_publication",
       "retrieved_at": "2026-08-12",
-      "artifact_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/ZT-CapabilitiesActivities.pdf",
+      "artifact_url": "https://dowcio.war.gov/Portals/0/Documents/Library/ZT-CapabilitiesActivities.pdf",
       "byte_length": 651809,
       "sha256": "sha256:756abc470d22dfddf399bcf3264b23c23fecedd8ac32b98b4f3461c96ed43be1",
       "parser": "pdfplumber-located-lines",
@@ -3896,7 +4092,19 @@
           "prior_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/ZT-CapabilitiesActivities.pdf",
           "retrieved_at": "2026-10-19T00:09:59.440Z",
           "discovery_method": "Explicit live official library anchor read through in-app browser DOM",
-          "acquisition_method": "Native browser downloadMedia on that exact observed official link; direct strict HTTP client returned403"
+          "acquisition_method": "Native browser downloadMedia on that exact observed official link; direct strict HTTP client returned403",
+          "official_access_observations": [
+            {
+              "url": "https://dowcio.war.gov/Portals/0/Documents/Library/ZT-CapabilitiesActivities.pdf",
+              "status": null,
+              "outcome": "retrieved",
+              "http_status_reason": "Native browser download exposed complete bytes, not HTTP status",
+              "captured_at": "2026-12-23T16:03:49.0723066Z",
+              "acquisition_method": "native_browser_download_from_observed_official_library_link",
+              "sha256": "sha256:756abc470d22dfddf399bcf3264b23c23fecedd8ac32b98b4f3461c96ed43be1",
+              "byte_length": 651809
+            }
+          ]
         }
       },
       "entity_kind": "artifact",
@@ -3915,7 +4123,7 @@
       "lifecycle_status": "active",
       "retrieval_method": "extracted_from_official_publication",
       "retrieved_at": "2026-08-12",
-      "artifact_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/ZT-ExecutionRoadmap-v1.1.pdf",
+      "artifact_url": "https://dowcio.war.gov/Portals/0/Documents/Library/ZT-ExecutionRoadmap-v1.1.pdf",
       "byte_length": 3540044,
       "sha256": "sha256:cd25245394b6bf128425519f489468858ac8a4569226c046d0e4055283ca3774",
       "parser": "pdfplumber-located-lines",
@@ -3944,7 +4152,19 @@
           "prior_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/ZT-ExecutionRoadmap-v1.1.pdf",
           "retrieved_at": "2026-10-19T00:09:59.479Z",
           "discovery_method": "Explicit live official library anchor read through in-app browser DOM",
-          "acquisition_method": "Native browser downloadMedia on that exact observed official link; direct strict HTTP client returned403"
+          "acquisition_method": "Native browser downloadMedia on that exact observed official link; direct strict HTTP client returned403",
+          "official_access_observations": [
+            {
+              "url": "https://dowcio.war.gov/Portals/0/Documents/Library/ZT-ExecutionRoadmap-v1.1.pdf",
+              "status": null,
+              "outcome": "retrieved",
+              "http_status_reason": "Native browser download exposed complete bytes, not HTTP status",
+              "captured_at": "2026-12-23T16:17:29.6789743Z",
+              "acquisition_method": "native_browser_download_from_observed_official_library_link",
+              "sha256": "sha256:cd25245394b6bf128425519f489468858ac8a4569226c046d0e4055283ca3774",
+              "byte_length": 3540044
+            }
+          ]
         }
       }
     },
@@ -3960,7 +4180,7 @@
       "lifecycle_status": "active",
       "retrieval_method": "extracted_from_official_publication",
       "retrieved_at": "2026-08-12",
-      "artifact_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/ZT-NewsletterNov.pdf",
+      "artifact_url": "https://dowcio.war.gov/Portals/0/Documents/Library/ZT-NewsletterNov.pdf",
       "byte_length": 1902008,
       "sha256": "sha256:2be18eaf9c5b2c2d0aaf56d68514d49c5ea726f3540afb5fe81bb8b59fd3bc8b",
       "parser": "pdfplumber-located-lines",
@@ -3989,7 +4209,19 @@
           "prior_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/ZT-NewsletterNov.pdf",
           "retrieved_at": "2026-10-19T00:09:59.498Z",
           "discovery_method": "Explicit live official library anchor read through in-app browser DOM",
-          "acquisition_method": "Native browser downloadMedia on that exact observed official link; direct strict HTTP client returned403"
+          "acquisition_method": "Native browser downloadMedia on that exact observed official link; direct strict HTTP client returned403",
+          "official_access_observations": [
+            {
+              "url": "https://dowcio.war.gov/Portals/0/Documents/Library/ZT-NewsletterNov.pdf",
+              "status": null,
+              "outcome": "retrieved",
+              "http_status_reason": "Native browser download exposed complete bytes, not HTTP status",
+              "captured_at": "2026-12-23T16:04:22.8836833Z",
+              "acquisition_method": "native_browser_download_from_observed_official_library_link",
+              "sha256": "sha256:2be18eaf9c5b2c2d0aaf56d68514d49c5ea726f3540afb5fe81bb8b59fd3bc8b",
+              "byte_length": 1902008
+            }
+          ]
         }
       }
     },
@@ -4005,7 +4237,7 @@
       "lifecycle_status": "active",
       "retrieval_method": "extracted_from_official_publication",
       "retrieved_at": "2026-08-12",
-      "artifact_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/ZT-OperationalTechnologyActivitiesOutcomes_v2.pdf",
+      "artifact_url": "https://dowcio.war.gov/Portals/0/Documents/Library/ZT-OperationalTechnologyActivitiesOutcomes_v2.pdf",
       "byte_length": 1602017,
       "sha256": "sha256:34ddda61b7078e45255d9df2e7ccfab8e8741f3e7713467feef2b8964434a152",
       "parser": "pdfplumber-located-lines",
@@ -4034,7 +4266,19 @@
           "prior_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/ZT-OperationalTechnologyActivitiesOutcomes_v2.pdf",
           "retrieved_at": "2026-10-19T00:09:59.489Z",
           "discovery_method": "Explicit live official library anchor read through in-app browser DOM",
-          "acquisition_method": "Native browser downloadMedia on that exact observed official link; direct strict HTTP client returned403"
+          "acquisition_method": "Native browser downloadMedia on that exact observed official link; direct strict HTTP client returned403",
+          "official_access_observations": [
+            {
+              "url": "https://dowcio.war.gov/Portals/0/Documents/Library/ZT-OperationalTechnologyActivitiesOutcomes_v2.pdf",
+              "status": null,
+              "outcome": "retrieved",
+              "http_status_reason": "Native browser download exposed complete bytes, not HTTP status",
+              "captured_at": "2026-12-23T16:04:21.081198Z",
+              "acquisition_method": "native_browser_download_from_observed_official_library_link",
+              "sha256": "sha256:34ddda61b7078e45255d9df2e7ccfab8e8741f3e7713467feef2b8964434a152",
+              "byte_length": 1602017
+            }
+          ]
         }
       }
     },
@@ -4102,7 +4346,7 @@
       "lifecycle_status": "active",
       "retrieval_method": "extracted_from_official_publication",
       "retrieved_at": "2026-08-12",
-      "artifact_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/(U)ZT_RA_v2.0(U)_Sep22.pdf",
+      "artifact_url": "https://dowcio.war.gov/Portals/0/Documents/Library/(U)ZT_RA_v2.0(U)_Sep22.pdf",
       "byte_length": 6733190,
       "sha256": "sha256:b51eabcd5a41033164b701724ce40ac127f8eabda0826bb042761b508c8db799",
       "parser": "pdfplumber-located-lines",
@@ -4131,7 +4375,19 @@
           "prior_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/(U)ZT_RA_v2.0(U)_Sep22.pdf",
           "retrieved_at": "2026-10-19T00:09:59.570Z",
           "discovery_method": "Explicit live official library anchor read through in-app browser DOM",
-          "acquisition_method": "Native browser downloadMedia on that exact observed official link; direct strict HTTP client returned403"
+          "acquisition_method": "Native browser downloadMedia on that exact observed official link; direct strict HTTP client returned403",
+          "official_access_observations": [
+            {
+              "url": "https://dowcio.war.gov/Portals/0/Documents/Library/(U)ZT_RA_v2.0(U)_Sep22.pdf",
+              "status": null,
+              "outcome": "retrieved",
+              "http_status_reason": "Native browser download exposed complete bytes, not HTTP status",
+              "captured_at": "2026-12-23T16:05:48.4429165Z",
+              "acquisition_method": "native_browser_download_from_observed_official_library_link",
+              "sha256": "sha256:b51eabcd5a41033164b701724ce40ac127f8eabda0826bb042761b508c8db799",
+              "byte_length": 6733190
+            }
+          ]
         }
       }
     },
@@ -4147,7 +4403,7 @@
       "lifecycle_status": "active",
       "retrieval_method": "extracted_from_official_publication",
       "retrieved_at": "2026-08-12",
-      "artifact_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/DoD-ZTStrategy.pdf",
+      "artifact_url": "https://dowcio.war.gov/Portals/0/Documents/Library/DoD-ZTStrategy.pdf",
       "byte_length": 6141341,
       "sha256": "sha256:cba8e6093fbfa2a33f75f5fd286dd604b3d3ba4212350d1b528fe63462dea635",
       "parser": "pdfplumber-located-lines",
@@ -4176,7 +4432,19 @@
           "prior_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/DoD-ZTStrategy.pdf",
           "retrieved_at": "2026-10-19T00:09:59.535Z",
           "discovery_method": "Explicit live official library anchor read through in-app browser DOM",
-          "acquisition_method": "Native browser downloadMedia on that exact observed official link; direct strict HTTP client returned403"
+          "acquisition_method": "Native browser downloadMedia on that exact observed official link; direct strict HTTP client returned403",
+          "official_access_observations": [
+            {
+              "url": "https://dowcio.war.gov/Portals/0/Documents/Library/DoD-ZTStrategy.pdf",
+              "status": null,
+              "outcome": "retrieved",
+              "http_status_reason": "Native browser download exposed complete bytes, not HTTP status",
+              "captured_at": "2026-12-23T16:17:30.628839Z",
+              "acquisition_method": "native_browser_download_from_observed_official_library_link",
+              "sha256": "sha256:cba8e6093fbfa2a33f75f5fd286dd604b3d3ba4212350d1b528fe63462dea635",
+              "byte_length": 6141341
+            }
+          ]
         }
       }
     },
@@ -4192,7 +4460,7 @@
       "lifecycle_status": "active",
       "retrieval_method": "extracted_from_official_publication",
       "retrieved_at": "2026-08-12",
-      "artifact_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/ZT-StrategyPlacemats.pdf",
+      "artifact_url": "https://dowcio.war.gov/Portals/0/Documents/Library/ZT-StrategyPlacemats.pdf",
       "byte_length": 740009,
       "sha256": "sha256:453ba7af10d64034af963ef28da60b85c7a920d638388a4b153c8212113c85d3",
       "parser": "pdfplumber-located-lines",
@@ -4219,7 +4487,19 @@
           "prior_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/ZT-StrategyPlacemats.pdf",
           "retrieved_at": "2026-10-19T00:09:59.506Z",
           "discovery_method": "Explicit live official library anchor read through in-app browser DOM",
-          "acquisition_method": "Native browser downloadMedia on that exact observed official link; direct strict HTTP client returned403"
+          "acquisition_method": "Native browser downloadMedia on that exact observed official link; direct strict HTTP client returned403",
+          "official_access_observations": [
+            {
+              "url": "https://dowcio.war.gov/Portals/0/Documents/Library/ZT-StrategyPlacemats.pdf",
+              "status": null,
+              "outcome": "retrieved",
+              "http_status_reason": "Native browser download exposed complete bytes, not HTTP status",
+              "captured_at": "2026-12-23T16:04:34.659479Z",
+              "acquisition_method": "native_browser_download_from_observed_official_library_link",
+              "sha256": "sha256:453ba7af10d64034af963ef28da60b85c7a920d638388a4b153c8212113c85d3",
+              "byte_length": 740009
+            }
+          ]
         }
       },
       "entity_kind": "artifact",
@@ -4237,18 +4517,42 @@
       "version": "2026.11.02.01",
       "lifecycle_status": "active",
       "retrieval_method": "direct_file_import",
-      "retrieved_at": "2026-12-06",
+      "retrieved_at": "2026-12-03",
       "artifact_url": "https://raw.githubusercontent.com/FedRAMP/rules/main/fedramp-consolidated-rules.json",
-      "byte_length": 740136,
-      "sha256": "sha256:f3f4efc9a25ce2610e6a5469c43b7ee77afb8029601272f01a688b89f83e8de4",
+      "byte_length": 588800,
+      "sha256": "sha256:782faecae3eee4aa2aa9d32cdb0de4c929524f2e41dc1f3d143a94a9ca64c4e3",
       "parser": "fedramp-consolidated-rules-json",
       "parser_version": "1.0.0",
-      "record_count": 449,
+      "record_count": 451,
       "relationship_count": 0,
       "license_or_use": "Official FedRAMP public source data; FedRAMP names and marks remain GSA property",
       "entity_kind": "artifact",
       "profile_id": "artifact.json",
-      "origin": "publisher_normalized"
+      "origin": "publisher_normalized",
+      "metadata": {
+        "retained_source_reconciliation": {
+          "previous_registry_tuple": {
+            "sha256": "sha256:f3f4efc9a25ce2610e6a5469c43b7ee77afb8029601272f01a688b89f83e8de4",
+            "byte_length": 740136,
+            "version": "2026.11.02.01",
+            "retrieved_at": "2026-12-06"
+          },
+          "basis": "Accepted catalog input and matching retained publisher-artifact receipt; no new retrieval or currentness check.",
+          "accepted_receipt": {
+            "source_id": "fedramp-2026-rules",
+            "scope": "publisher_artifact_retrieval",
+            "request": {
+              "url": "https://raw.githubusercontent.com/FedRAMP/rules/main/fedramp-consolidated-rules.json",
+              "resolved_url": "https://raw.githubusercontent.com/FedRAMP/rules/main/fedramp-consolidated-rules.json",
+              "checked_at": "2026-12-03T09:05:09.316Z",
+              "http": 200,
+              "validation": "revalidated",
+              "sha256": "sha256:782faecae3eee4aa2aa9d32cdb0de4c929524f2e41dc1f3d143a94a9ca64c4e3",
+              "byte_length": 588800
+            }
+          }
+        }
+      }
     },
     {
       "id": "artifact-fedramp-rev5",
@@ -4291,12 +4595,15 @@
       "sha256": "sha256:3c595476a48f2b16cec4aacc6d5e78588dafa7ddf4d4c56a5c6bbb2641a1e930",
       "parser": "ecfr-xml",
       "parser_version": "1.0.0",
-      "record_count": 2,
+      "record_count": 26,
       "relationship_count": 1,
       "license_or_use": "eCFR Public Domain",
       "entity_kind": "artifact",
       "profile_id": "artifact.xml",
-      "origin": "publisher_exact"
+      "origin": "publisher_exact",
+      "metadata": {
+        "record_count_basis": "Sections and appendices in the complete verified pinned CFR part; separate from Atlas program and category records."
+      }
     },
     {
       "id": "artifact-microsoft-zero-trust-maturity-questionnaire-v1-1",
@@ -4468,10 +4775,10 @@
       "version": "1.1.0",
       "lifecycle_status": "active",
       "retrieval_method": "direct_file_import",
-      "retrieved_at": "2026-08-07",
-      "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/v1.5.0/nist.gov/SP800-171/rev3/json/NIST_SP800-171_rev3_catalog.json",
-      "byte_length": 905711,
-      "sha256": "sha256:21b6f3b118b6e5b305aaed3a0e4b70fa5d1d9aa388a0b92e7d6ddfed69e93ac3",
+      "retrieved_at": "2026-12-19",
+      "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-171/rev3/json/NIST_SP800-171_rev3_catalog.json",
+      "byte_length": 905717,
+      "sha256": "sha256:fd68bad4c1fee98dd1b2511884b585fb1f14265d4c5693d0492a25dd66e73dde",
       "parser": "oscal-json",
       "parser_version": "1.5.0",
       "record_count": 130,
@@ -4479,7 +4786,32 @@
       "license_or_use": "NIST Computer Security Resource Center Terms of Use",
       "entity_kind": "artifact",
       "profile_id": "artifact.oscal_json",
-      "origin": "publisher_exact"
+      "origin": "publisher_exact",
+      "metadata": {
+        "retained_source_reconciliation": {
+          "previous_registry_tuple": {
+            "sha256": "sha256:21b6f3b118b6e5b305aaed3a0e4b70fa5d1d9aa388a0b92e7d6ddfed69e93ac3",
+            "byte_length": 905711,
+            "version": "1.1.0",
+            "retrieved_at": "2026-08-07",
+            "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/v1.5.0/nist.gov/SP800-171/rev3/json/NIST_SP800-171_rev3_catalog.json"
+          },
+          "basis": "Accepted catalog input and matching retained publisher-artifact receipt; no new retrieval or currentness check.",
+          "accepted_receipt": {
+            "source_id": "nist-oscal",
+            "scope": "publisher_artifact_retrieval",
+            "request": {
+              "url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-171/rev3/json/NIST_SP800-171_rev3_catalog.json",
+              "resolved_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-171/rev3/json/NIST_SP800-171_rev3_catalog.json",
+              "checked_at": "2026-12-19T08:54:05.941Z",
+              "http": 200,
+              "validation": "revalidated",
+              "sha256": "sha256:fd68bad4c1fee98dd1b2511884b585fb1f14265d4c5693d0492a25dd66e73dde",
+              "byte_length": 905717
+            }
+          }
+        }
+      }
     },
     {
       "id": "artifact-nist-800-171-rev2",
@@ -4513,13 +4845,13 @@
       "source_role": "primary_data",
       "authority_class": "publisher",
       "format": "oscal_json",
-      "version": "2026-05",
+      "version": "1.0.1",
       "lifecycle_status": "active",
       "retrieval_method": "direct_file_import",
-      "retrieved_at": "2026-08-07",
-      "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/v1.5.0/nist.gov/SP800-172/rev3/json/NIST_SP800-172_rev3_catalog.json",
-      "byte_length": 980722,
-      "sha256": "sha256:21c6df17c7ff1c8330f16334fdddd488ffc10f71051078dd73c18595a33da5ab",
+      "retrieved_at": "2026-12-19",
+      "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-172/rev3/json/NIST_SP800-172_rev3_catalog.json",
+      "byte_length": 993703,
+      "sha256": "sha256:694a5a3ea7bf1f78af112f5634af33fca9c22f6044c2bc824565876e5126e893",
       "parser": "oscal-json",
       "parser_version": "1.5.0",
       "record_count": 115,
@@ -4527,7 +4859,32 @@
       "license_or_use": "NIST Computer Security Resource Center Terms of Use",
       "entity_kind": "artifact",
       "profile_id": "artifact.oscal_json",
-      "origin": "publisher_exact"
+      "origin": "publisher_exact",
+      "metadata": {
+        "retained_source_reconciliation": {
+          "previous_registry_tuple": {
+            "sha256": "sha256:21c6df17c7ff1c8330f16334fdddd488ffc10f71051078dd73c18595a33da5ab",
+            "byte_length": 980722,
+            "version": "2026-05",
+            "retrieved_at": "2026-08-07",
+            "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/v1.5.0/nist.gov/SP800-172/rev3/json/NIST_SP800-172_rev3_catalog.json"
+          },
+          "basis": "Accepted catalog input and matching retained publisher-artifact receipt; no new retrieval or currentness check.",
+          "accepted_receipt": {
+            "source_id": "nist-800-172-rev3",
+            "scope": "publisher_artifact_retrieval",
+            "request": {
+              "url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-172/rev3/json/NIST_SP800-172_rev3_catalog.json",
+              "resolved_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-172/rev3/json/NIST_SP800-172_rev3_catalog.json",
+              "checked_at": "2026-12-19T08:54:07.492Z",
+              "http": 200,
+              "validation": "revalidated",
+              "sha256": "sha256:694a5a3ea7bf1f78af112f5634af33fca9c22f6044c2bc824565876e5126e893",
+              "byte_length": 993703
+            }
+          }
+        }
+      }
     },
     {
       "id": "artifact-nist-800-37-rev2",
@@ -4561,13 +4918,13 @@
       "source_role": "primary_data",
       "authority_class": "publisher",
       "format": "oscal_json",
-      "version": "Revision 5, Release 5.2.0",
+      "version": "5.2.0",
       "lifecycle_status": "active",
       "retrieval_method": "extracted_from_official_publication",
-      "retrieved_at": "2026-08-07",
-      "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/v1.5.0/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json",
-      "byte_length": 10442037,
-      "sha256": "sha256:01f37cf90ea99d92242c936cbfbdebcc338eef1f71454e2acac36cc56e9bc062",
+      "retrieved_at": "2026-12-19",
+      "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json",
+      "byte_length": 10448237,
+      "sha256": "sha256:64ca6b4161de51ab6af098a7d101d326f14c95e1abf721396cd8a049e8115eeb",
       "parser": "oscal-json",
       "parser_version": "1.5.0",
       "record_count": 1196,
@@ -4575,7 +4932,32 @@
       "license_or_use": "NIST Computer Security Resource Center Terms of Use",
       "entity_kind": "artifact",
       "profile_id": "artifact.oscal_json",
-      "origin": "publisher_exact"
+      "origin": "publisher_exact",
+      "metadata": {
+        "retained_source_reconciliation": {
+          "previous_registry_tuple": {
+            "sha256": "sha256:01f37cf90ea99d92242c936cbfbdebcc338eef1f71454e2acac36cc56e9bc062",
+            "byte_length": 10442037,
+            "version": "Revision 5, Release 5.2.0",
+            "retrieved_at": "2026-08-07",
+            "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/v1.5.0/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json"
+          },
+          "basis": "Accepted catalog input and matching retained publisher-artifact receipt; no new retrieval or currentness check.",
+          "accepted_receipt": {
+            "source_id": "nist-oscal",
+            "scope": "publisher_artifact_retrieval",
+            "request": {
+              "url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json",
+              "resolved_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json",
+              "checked_at": "2026-12-19T08:54:01.470Z",
+              "http": 200,
+              "validation": "revalidated",
+              "sha256": "sha256:64ca6b4161de51ab6af098a7d101d326f14c95e1abf721396cd8a049e8115eeb",
+              "byte_length": 10448237
+            }
+          }
+        }
+      }
     },
     {
       "id": "artifact-nist-800-53-rev4-rev5-crosswalk",
@@ -4637,13 +5019,13 @@
       "version": "5.2.0",
       "lifecycle_status": "active",
       "retrieval_method": "direct_file_import",
-      "retrieved_at": "2026-10-18",
-      "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/v1.5.0/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_HIGH-baseline_profile.json",
+      "retrieved_at": "2026-12-19",
+      "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/f0de6d8d8c059d374f15e0ae07508d82e370fc1d/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_HIGH-baseline_profile.json",
       "byte_length": 12492,
-      "sha256": "sha256:60576970caef91b2cba56d46e5948b72e3b879434fc2a4840bc4179e5e75cfd7",
+      "sha256": "sha256:d2ef340986b9f1ee820ad866a0f964d9a9d1088b24080c74b795ddb0148b9f83",
       "parser": "oscal-profile",
       "parser_version": "1.5.0",
-      "record_count": 1,
+      "record_count": 370,
       "relationship_count": 370,
       "license_or_use": "NIST Computer Security Resource Center Terms of Use",
       "entity_kind": "artifact",
@@ -4651,7 +5033,30 @@
       "origin": "publisher_exact",
       "metadata": {
         "byte_evidence_kind": "downloaded_publisher_bytes",
-        "native_baseline_id": "HIGH"
+        "native_baseline_id": "HIGH",
+        "retained_source_reconciliation": {
+          "previous_registry_tuple": {
+            "sha256": "sha256:60576970caef91b2cba56d46e5948b72e3b879434fc2a4840bc4179e5e75cfd7",
+            "byte_length": 12492,
+            "version": "5.2.0",
+            "retrieved_at": "2026-10-18",
+            "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/v1.5.0/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_HIGH-baseline_profile.json"
+          },
+          "basis": "Accepted catalog input and matching retained publisher-artifact receipt; no new retrieval or currentness check.",
+          "accepted_receipt": {
+            "source_id": "nist-800-53b-baselines",
+            "scope": "publisher_revision_retrieval",
+            "request": {
+              "url": "https://raw.githubusercontent.com/usnistgov/oscal-content/f0de6d8d8c059d374f15e0ae07508d82e370fc1d/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_HIGH-baseline_profile.json",
+              "resolved_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/f0de6d8d8c059d374f15e0ae07508d82e370fc1d/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_HIGH-baseline_profile.json",
+              "checked_at": "2026-12-19T08:54:02.408Z",
+              "http": 200,
+              "validation": "revalidated",
+              "sha256": "sha256:d2ef340986b9f1ee820ad866a0f964d9a9d1088b24080c74b795ddb0148b9f83",
+              "byte_length": 12492
+            }
+          }
+        }
       }
     },
     {
@@ -4665,13 +5070,13 @@
       "version": "5.2.0",
       "lifecycle_status": "active",
       "retrieval_method": "direct_file_import",
-      "retrieved_at": "2026-10-18",
-      "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/v1.5.0/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_LOW-baseline_profile.json",
+      "retrieved_at": "2026-12-19",
+      "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/f0de6d8d8c059d374f15e0ae07508d82e370fc1d/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_LOW-baseline_profile.json",
       "byte_length": 7234,
-      "sha256": "sha256:8fd206017c8d718b44bdef612c2ff321a9fd84d97a515c8ec33c4619accbef6e",
+      "sha256": "sha256:cfd4f5d9a192eb42dc04b745d82f95a85926a2a85a45418034a380a42bda9424",
       "parser": "oscal-profile",
       "parser_version": "1.5.0",
-      "record_count": 1,
+      "record_count": 149,
       "relationship_count": 149,
       "license_or_use": "NIST Computer Security Resource Center Terms of Use",
       "entity_kind": "artifact",
@@ -4679,7 +5084,30 @@
       "origin": "publisher_exact",
       "metadata": {
         "byte_evidence_kind": "downloaded_publisher_bytes",
-        "native_baseline_id": "LOW"
+        "native_baseline_id": "LOW",
+        "retained_source_reconciliation": {
+          "previous_registry_tuple": {
+            "sha256": "sha256:8fd206017c8d718b44bdef612c2ff321a9fd84d97a515c8ec33c4619accbef6e",
+            "byte_length": 7234,
+            "version": "5.2.0",
+            "retrieved_at": "2026-10-18",
+            "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/v1.5.0/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_LOW-baseline_profile.json"
+          },
+          "basis": "Accepted catalog input and matching retained publisher-artifact receipt; no new retrieval or currentness check.",
+          "accepted_receipt": {
+            "source_id": "nist-800-53b-baselines",
+            "scope": "publisher_revision_retrieval",
+            "request": {
+              "url": "https://raw.githubusercontent.com/usnistgov/oscal-content/f0de6d8d8c059d374f15e0ae07508d82e370fc1d/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_LOW-baseline_profile.json",
+              "resolved_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/f0de6d8d8c059d374f15e0ae07508d82e370fc1d/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_LOW-baseline_profile.json",
+              "checked_at": "2026-12-19T08:54:02.214Z",
+              "http": 200,
+              "validation": "revalidated",
+              "sha256": "sha256:cfd4f5d9a192eb42dc04b745d82f95a85926a2a85a45418034a380a42bda9424",
+              "byte_length": 7234
+            }
+          }
+        }
       }
     },
     {
@@ -4693,13 +5121,13 @@
       "version": "5.2.0",
       "lifecycle_status": "active",
       "retrieval_method": "direct_file_import",
-      "retrieved_at": "2026-10-18",
-      "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/v1.5.0/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_MODERATE-baseline_profile.json",
+      "retrieved_at": "2026-12-19",
+      "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/f0de6d8d8c059d374f15e0ae07508d82e370fc1d/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_MODERATE-baseline_profile.json",
       "byte_length": 10498,
-      "sha256": "sha256:9030dbf1f13169947eb97eb101b4bd2f00d3c151b100455a923ac75803f00ea1",
+      "sha256": "sha256:e3a0f11237cfaac24dfcf1586e07683f17423757fd84208deb33196b12e8f590",
       "parser": "oscal-profile",
       "parser_version": "1.5.0",
-      "record_count": 1,
+      "record_count": 287,
       "relationship_count": 287,
       "license_or_use": "NIST Computer Security Resource Center Terms of Use",
       "entity_kind": "artifact",
@@ -4707,7 +5135,30 @@
       "origin": "publisher_exact",
       "metadata": {
         "byte_evidence_kind": "downloaded_publisher_bytes",
-        "native_baseline_id": "MODERATE"
+        "native_baseline_id": "MODERATE",
+        "retained_source_reconciliation": {
+          "previous_registry_tuple": {
+            "sha256": "sha256:9030dbf1f13169947eb97eb101b4bd2f00d3c151b100455a923ac75803f00ea1",
+            "byte_length": 10498,
+            "version": "5.2.0",
+            "retrieved_at": "2026-10-18",
+            "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/v1.5.0/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_MODERATE-baseline_profile.json"
+          },
+          "basis": "Accepted catalog input and matching retained publisher-artifact receipt; no new retrieval or currentness check.",
+          "accepted_receipt": {
+            "source_id": "nist-800-53b-baselines",
+            "scope": "publisher_revision_retrieval",
+            "request": {
+              "url": "https://raw.githubusercontent.com/usnistgov/oscal-content/f0de6d8d8c059d374f15e0ae07508d82e370fc1d/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_MODERATE-baseline_profile.json",
+              "resolved_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/f0de6d8d8c059d374f15e0ae07508d82e370fc1d/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_MODERATE-baseline_profile.json",
+              "checked_at": "2026-12-19T08:54:02.317Z",
+              "http": 200,
+              "validation": "revalidated",
+              "sha256": "sha256:e3a0f11237cfaac24dfcf1586e07683f17423757fd84208deb33196b12e8f590",
+              "byte_length": 10498
+            }
+          }
+        }
       }
     },
     {
@@ -4721,13 +5172,13 @@
       "version": "5.2.0",
       "lifecycle_status": "active",
       "retrieval_method": "direct_file_import",
-      "retrieved_at": "2026-10-18",
-      "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/v1.5.0/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_PRIVACY-baseline_profile.json",
+      "retrieved_at": "2026-12-19",
+      "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/f0de6d8d8c059d374f15e0ae07508d82e370fc1d/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_PRIVACY-baseline_profile.json",
       "byte_length": 6064,
-      "sha256": "sha256:7e650c4397ad633eadeaf510baa523372849b1fa3e18207b6c6b70ed456224f9",
+      "sha256": "sha256:c0e3d54d9f474bc6c33338a8e524bc52ad070f94f9274db7ec48242242fecacc",
       "parser": "oscal-profile",
       "parser_version": "1.5.0",
-      "record_count": 1,
+      "record_count": 96,
       "relationship_count": 96,
       "license_or_use": "NIST Computer Security Resource Center Terms of Use",
       "entity_kind": "artifact",
@@ -4735,7 +5186,30 @@
       "origin": "publisher_exact",
       "metadata": {
         "byte_evidence_kind": "downloaded_publisher_bytes",
-        "native_baseline_id": "PRIVACY"
+        "native_baseline_id": "PRIVACY",
+        "retained_source_reconciliation": {
+          "previous_registry_tuple": {
+            "sha256": "sha256:7e650c4397ad633eadeaf510baa523372849b1fa3e18207b6c6b70ed456224f9",
+            "byte_length": 6064,
+            "version": "5.2.0",
+            "retrieved_at": "2026-10-18",
+            "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/v1.5.0/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_PRIVACY-baseline_profile.json"
+          },
+          "basis": "Accepted catalog input and matching retained publisher-artifact receipt; no new retrieval or currentness check.",
+          "accepted_receipt": {
+            "source_id": "nist-800-53b-baselines",
+            "scope": "publisher_revision_retrieval",
+            "request": {
+              "url": "https://raw.githubusercontent.com/usnistgov/oscal-content/f0de6d8d8c059d374f15e0ae07508d82e370fc1d/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_PRIVACY-baseline_profile.json",
+              "resolved_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/f0de6d8d8c059d374f15e0ae07508d82e370fc1d/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_PRIVACY-baseline_profile.json",
+              "checked_at": "2026-12-19T08:54:02.497Z",
+              "http": 200,
+              "validation": "revalidated",
+              "sha256": "sha256:c0e3d54d9f474bc6c33338a8e524bc52ad070f94f9274db7ec48242242fecacc",
+              "byte_length": 6064
+            }
+          }
+        }
       }
     },
     {
@@ -4815,24 +5289,49 @@
       "publication_source_id": "nist-csf-2",
       "name": "NIST Cybersecurity Framework 2.0 Artifact",
       "display_name": "Cybersecurity Framework 2.0 Artifact",
-      "source_role": "primary_data",
+      "source_role": "reconciliation",
       "authority_class": "publisher",
       "format": "oscal_json",
-      "version": "2.0",
+      "version": "1.2.1",
       "lifecycle_status": "active",
       "retrieval_method": "extracted_from_official_publication",
-      "retrieved_at": "2026-08-07",
-      "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/v1.5.0/nist.gov/CSF/v2.0/json/NIST_CSF_v2.0_catalog.json",
-      "byte_length": 349827,
-      "sha256": "sha256:4836943f21d393f2821df85ada4e6f3c0617243b4ddf44263fe68205400210b4",
+      "retrieved_at": "2026-12-19",
+      "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/CSF/v2.0/json/NIST_CSF_v2.0_catalog.json",
+      "byte_length": 341930,
+      "sha256": "sha256:0ac12904a4bcd877ec91be8e7ddc27278c88b0088c7db77d60ee24918e2563e2",
       "parser": "oscal-json",
       "parser_version": "1.5.0",
-      "record_count": 219,
+      "record_count": 106,
       "relationship_count": 134,
       "license_or_use": "NIST Terms of Use",
       "entity_kind": "artifact",
       "profile_id": "artifact.oscal_json",
-      "origin": "publisher_exact"
+      "origin": "publisher_exact",
+      "metadata": {
+        "retained_source_reconciliation": {
+          "previous_registry_tuple": {
+            "sha256": "sha256:4836943f21d393f2821df85ada4e6f3c0617243b4ddf44263fe68205400210b4",
+            "byte_length": 349827,
+            "version": "2.0",
+            "retrieved_at": "2026-08-07",
+            "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/v1.5.0/nist.gov/CSF/v2.0/json/NIST_CSF_v2.0_catalog.json"
+          },
+          "basis": "Accepted catalog input and matching retained publisher-artifact receipt; no new retrieval or currentness check.",
+          "accepted_receipt": {
+            "source_id": "nist-oscal",
+            "scope": "publisher_artifact_retrieval",
+            "request": {
+              "url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/CSF/v2.0/json/NIST_CSF_v2.0_catalog.json",
+              "resolved_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/CSF/v2.0/json/NIST_CSF_v2.0_catalog.json",
+              "checked_at": "2026-12-19T08:54:03.952Z",
+              "http": 200,
+              "validation": "revalidated",
+              "sha256": "sha256:0ac12904a4bcd877ec91be8e7ddc27278c88b0088c7db77d60ee24918e2563e2",
+              "byte_length": 341930
+            }
+          }
+        }
+      }
     },
     {
       "id": "artifact-nist-csf-53-supplemental",
@@ -4899,8 +5398,8 @@
       "sha256": "sha256:3c0f2edc9206a828f6795241af2cf6e2bf390522ca97ff01dfc5156f5d9e52a4",
       "parser": "olir-xlsx",
       "parser_version": "1.0.0",
-      "record_count": 0,
-      "relationship_count": 0,
+      "record_count": 205,
+      "relationship_count": 185,
       "license_or_use": "NIST Computer Security Resource Center Terms of Use",
       "entity_kind": "artifact",
       "profile_id": "artifact.spreadsheet",
@@ -6192,24 +6691,126 @@
       "source_role": "primary_data",
       "authority_class": "publisher",
       "format": "oscal_json",
-      "version": "1.1",
+      "version": "1.0.0",
       "lifecycle_status": "active",
       "retrieval_method": "extracted_from_official_publication",
-      "retrieved_at": "2026-08-07",
-      "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/v1.5.0/nist.gov/SP800-218/ver1/json/NIST_SP800-218_ver1_catalog.json",
-      "byte_length": 253878,
-      "sha256": "sha256:b01634a5fdb382e7a12660c379a4d0bc3a2b8e29abccf2861834880005137117",
+      "retrieved_at": "2026-12-19",
+      "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-218/ver1/json/NIST_SP800-218_ver1_catalog.json",
+      "byte_length": 253884,
+      "sha256": "sha256:fb864f27ccfe2c501737455180db91d8c05285a2ebb3fe1bdf1e193b06081634",
       "parser": "oscal-json",
       "parser_version": "1.5.0",
-      "record_count": 61,
+      "record_count": 42,
       "relationship_count": 46,
       "license_or_use": "NIST Computer Security Resource Center Terms of Use",
       "entity_kind": "artifact",
       "profile_id": "artifact.oscal_json",
-      "origin": "publisher_exact"
+      "origin": "publisher_exact",
+      "metadata": {
+        "retained_source_reconciliation": {
+          "previous_registry_tuple": {
+            "sha256": "sha256:b01634a5fdb382e7a12660c379a4d0bc3a2b8e29abccf2861834880005137117",
+            "byte_length": 253878,
+            "version": "1.1",
+            "retrieved_at": "2026-08-07",
+            "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/v1.5.0/nist.gov/SP800-218/ver1/json/NIST_SP800-218_ver1_catalog.json"
+          },
+          "basis": "Accepted catalog input and matching retained publisher-artifact receipt; no new retrieval or currentness check.",
+          "accepted_receipt": {
+            "source_id": "nist-ssdf",
+            "scope": "publisher_artifact_retrieval",
+            "request": {
+              "url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-218/ver1/json/NIST_SP800-218_ver1_catalog.json",
+              "resolved_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-218/ver1/json/NIST_SP800-218_ver1_catalog.json",
+              "checked_at": "2026-12-19T08:54:09.029Z",
+              "http": 200,
+              "validation": "revalidated",
+              "sha256": "sha256:fb864f27ccfe2c501737455180db91d8c05285a2ebb3fe1bdf1e193b06081634",
+              "byte_length": 253884
+            }
+          }
+        }
+      }
+    },
+    {
+      "publication_source_id": "nist-800-53a-assessment-procedures",
+      "name": "NIST SP 800-53A Revision 5 procedure publication PDF",
+      "display_name": "SP 800-53A Rev. 5 PDF",
+      "source_role": "reconciliation",
+      "authority_class": "publisher",
+      "version": "Revision 5",
+      "lifecycle_status": "active",
+      "retrieval_method": "direct_file_import",
+      "record_count": 0,
+      "relationship_count": 0,
+      "license_or_use": "NIST Public Access and Copyright Notice",
+      "entity_kind": "artifact",
+      "profile_id": "artifact.pdf",
+      "origin": "publisher_exact",
+      "metadata": {
+        "provenance_note": "This PDF establishes the assessment publication and edition. Procedures in Atlas remain sourced from the separately listed NIST OSCAL assessment metadata."
+      },
+      "id": "artifact-nist-800-53a-procedure-pdf",
+      "artifact_url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-53Ar5.pdf",
+      "format": "pdf",
+      "parser": "publication-reference-only",
+      "parser_version": "1.0.0",
+      "sha256": "sha256:75665570048b969ad465a4f4f1db425ce505c374951c2c64e462949c6b21be47",
+      "byte_length": 7469808,
+      "retrieved_at": "2026-12-19"
+    },
+    {
+      "id": "artifact-cisa-cpg",
+      "publication_source_id": "cisa-cpg",
+      "name": "Cybersecurity Performance Goals 2.0 (CPG 2.0)",
+      "display_name": "CISA CPG 2.0 page",
+      "source_role": "primary_data",
+      "authority_class": "publisher",
+      "format": "html",
+      "version": "2.0",
+      "lifecycle_status": "active",
+      "retrieval_method": "extracted_from_official_publication",
+      "retrieved_at": "2026-12-23T20:32:37+00:00",
+      "artifact_url": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0",
+      "byte_length": 98914,
+      "sha256": "sha256:866da5288f68673d6c281c55bb223207bdb646c6388efe22aa616e44f75fade3",
+      "parser": "reviewed-cisa-cpg-goals",
+      "parser_version": "1.0.0",
+      "record_count": 34,
+      "relationship_count": 0,
+      "license_or_use": "Attributed CISA goal text; original publisher attribution retained.",
+      "entity_kind": "artifact",
+      "profile_id": "artifact.html",
+      "origin": "publisher_exact",
+      "metadata": {
+        "count_basis": "Complete dt/dd goal pairs in the captured official CISA page",
+        "capture_scope": "Official page retrieval only; no publisher release or currentness check inferred."
+      }
     }
   ],
   "catalog_source_bundles": [
+    {
+      "catalog_id": "cisa-cpg",
+      "publication_source_id": "cisa-cpg",
+      "primary_artifact_ids": [
+        "artifact-cisa-cpg"
+      ],
+      "enrichment_artifact_ids": [],
+      "mapping_source_ids": [],
+      "assessment_source_ids": [],
+      "automation_source_ids": [],
+      "reconciliation_source_ids": [],
+      "expected_inventory": {
+        "basis": "All goal IDs and seven content fields in the reviewed official CISA CPG 2.0 page.",
+        "evidence_class": "publisher_inventory",
+        "evidence_locator": "data/curated/cisa-cpg-goals.json#publisher_inventory.record_count",
+        "imported_evidence_locator": "data/generated/catalog-source-inventory.json#catalogs.cisa-cpg.normalized_records",
+        "exclusions": []
+      },
+      "entity_kind": "assertion",
+      "profile_id": "assertion.source_bundle",
+      "origin": "atlas_editorial"
+    },
     {
       "catalog_id": "cmmc-2",
       "publication_source_id": "dod-cmmc-rule",
@@ -6224,7 +6825,7 @@
       "expected_inventory": {
         "basis": "All native CMMC levels defined in32CFR170.14. This catalog models program levels, not the full assessment-objective or security-requirement catalogs.",
         "evidence_class": "publisher_inventory",
-        "evidence_locator": "data/curated/reference-catalogs/publisher-inventories.json#catalogs.cmmc-2.record_count",
+        "evidence_locator": "data/curated/cmmc-selected-requirements.json#publisher_inventory.record_count",
         "imported_evidence_locator": "data/generated/catalog-source-inventory.json#catalogs.cmmc-2.normalized_records",
         "exclusions": []
       },
@@ -6683,7 +7284,7 @@
       "expected_inventory": {
         "basis": "All seven named RMF steps in chapter3 of SP800-37Rev2.",
         "evidence_class": "publisher_inventory",
-        "evidence_locator": "data/curated/reference-catalogs/publisher-inventories.json#catalogs.nist-800-37.record_count",
+        "evidence_locator": "data/curated/rmf-tasks.json#publisher_inventory.record_count",
         "imported_evidence_locator": "data/generated/catalog-source-inventory.json#catalogs.nist-800-37.normalized_records",
         "exclusions": []
       },
@@ -6732,7 +7333,9 @@
       "mapping_source_ids": [],
       "assessment_source_ids": [],
       "automation_source_ids": [],
-      "reconciliation_source_ids": [],
+      "reconciliation_source_ids": [
+        "artifact-nist-800-53a-procedure-pdf"
+      ],
       "expected_inventory": {
         "basis": "All SP800-53 controls/enhancements carrying native assessment-objective parts in the retained NIST OSCAL release.",
         "evidence_class": "publisher_inventory",
@@ -7214,7 +7817,7 @@
       "owner": "NIST",
       "provenance_class": "federal_published",
       "mandate_basis": [],
-      "version": "2026-05",
+      "version": "1.0.1",
       "retrieved_at": "2026-06-13",
       "retrieval_method": "download",
       "artifact_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-172/rev3/json/NIST_SP800-172_rev3_catalog.json",
@@ -8039,7 +8642,14 @@
         ],
         "parser": "dod-rai-toolkit-html",
         "version_unknown_reason": "The current publisher landing page and operational toolkit do not expose a release version.",
-        "provenance_note": "These records restate the official CDAO Responsible AI Toolkit article in a comparable form. They are not the publisher's own wording."
+        "provenance_note": "These records restate the official CDAO Responsible AI Toolkit article in a comparable form. They are not the publisher's own wording.",
+        "readable_reference": {
+          "artifact_id": "artifact-dod-rai-toolkit",
+          "url": "https://rai.acqbot.com/executive-summary",
+          "source_role": "reference_only",
+          "sha256": "sha256:720a7b775d90380a28f0b73f428bae7acb7cf3774be44a4f4b6447abe1fa7f91",
+          "byte_length": 41933
+        }
       },
       "entity_kind": "artifact",
       "profile_id": "artifact.publication",
@@ -8273,7 +8883,8 @@
       },
       "entity_kind": "artifact",
       "profile_id": "artifact.spreadsheet",
-      "origin": "publisher_normalized"
+      "origin": "publisher_normalized",
+      "relationship_count": 185
     },
     {
       "id": "nist-800-171-oscal-mappings",
@@ -8583,7 +9194,7 @@
       "checksum": "sha256:5521fa73ace64d8a3014a7b1e971f0f20d32df5ff5e174632723bda09e7e908f",
       "access_status": "public",
       "license_or_use": "NIST CSRC OLIR Program License-free Public Domain",
-      "lifecycle_status": "draft",
+      "lifecycle_status": "active",
       "eligibility_status": "eligible",
       "federal_referenced_by": [],
       "graph_eligible": true,
@@ -8592,7 +9203,14 @@
           "csf-2",
           "nist-800-53"
         ],
-        "parser": "olir-xlsx"
+        "parser": "olir-xlsx",
+        "retained_pre_final_identity": {
+          "artifact_url": "https://csrc.nist.gov/csrc/media/projects/olir/documents/submissions/Cybersecurity_Framework_v2-0_Concept_Crosswalk_800-53_5_2_0_draft.xlsx",
+          "version": "2.0-final",
+          "lifecycle_status": "draft",
+          "retrieved_at": "2024-02-20",
+          "checksum": "sha256:5521fa73ace64d8a3014a7b1e971f0f20d32df5ff5e174632723bda09e7e908f"
+        }
       },
       "entity_kind": "artifact",
       "profile_id": "artifact.spreadsheet",
@@ -8609,15 +9227,15 @@
         "FISMA",
         "FIPS 200"
       ],
-      "version": "2024-02-20",
-      "retrieved_at": "2024-02-20",
+      "version": "2.0-final",
+      "retrieved_at": "2026-08-07",
       "retrieval_method": "download",
-      "artifact_url": "https://csrc.nist.gov/csrc/media/projects/olir/documents/submissions/Cybersecurity_Framework_v2-0_Concept_Crosswalk_800-171_3_draft.xlsx",
+      "artifact_url": "https://csrc.nist.gov/csrc/media/Projects/olir/documents/submissions/CSFv2.0_Concept_Crosswalk_SP171r3_OLIR.xlsx",
       "artifact_type": "spreadsheet",
-      "checksum": "sha256:07349f327dceffd659cd24ccbefd1b9aec6ac98dface7f46525dc9b47a69f512",
+      "checksum": "sha256:08e50ecfe201417d1b7e257d5b68ee8a69686c8a31d1521c722892732809f0a0",
       "access_status": "public",
       "license_or_use": "NIST CSRC OLIR Program License-free Public Domain",
-      "lifecycle_status": "draft",
+      "lifecycle_status": "active",
       "eligibility_status": "eligible",
       "federal_referenced_by": [],
       "graph_eligible": true,
@@ -8626,7 +9244,14 @@
           "csf-2",
           "nist-800-171"
         ],
-        "parser": "olir-xlsx"
+        "parser": "olir-xlsx",
+        "retained_pre_final_identity": {
+          "artifact_url": "https://csrc.nist.gov/csrc/media/projects/olir/documents/submissions/Cybersecurity_Framework_v2-0_Concept_Crosswalk_800-171_3_draft.xlsx",
+          "version": "2024-02-20",
+          "lifecycle_status": "draft",
+          "retrieved_at": "2024-02-20",
+          "checksum": "sha256:07349f327dceffd659cd24ccbefd1b9aec6ac98dface7f46525dc9b47a69f512"
+        }
       },
       "entity_kind": "artifact",
       "profile_id": "artifact.spreadsheet",
@@ -8645,7 +9270,7 @@
       "version": "2022-07",
       "retrieved_at": "2026-06-15",
       "retrieval_method": "extracted_from_official_publication",
-      "artifact_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/(U)ZT_RA_v2.0(U)_Sep22.pdf",
+      "artifact_url": "https://dowcio.war.gov/Portals/0/Documents/Library/(U)ZT_RA_v2.0(U)_Sep22.pdf",
       "artifact_type": "publication",
       "checksum": "sha256:b51eabcd5a41033164b701724ce40ac127f8eabda0826bb042761b508c8db799",
       "access_status": "public",
@@ -8658,7 +9283,38 @@
         "frameworks": [
           "dod-zt"
         ],
-        "parser": "pdf-extract"
+        "parser": "pdf-extract",
+        "source_recovery": {
+          "source_id": "dod-zt-reference-architecture-v2",
+          "retain_last_good": true,
+          "mutate_items": false,
+          "mutate_connections": false,
+          "lifecycle": "active",
+          "status": "verified_relocation",
+          "accepted_url": "https://dowcio.war.gov/Portals/0/Documents/Library/(U)ZT_RA_v2.0(U)_Sep22.pdf",
+          "next_action": "reuse_existing_ids_and_captured_content",
+          "byte_evidence": {
+            "sha256": "sha256:b51eabcd5a41033164b701724ce40ac127f8eabda0826bb042761b508c8db799",
+            "bytes": 6733190
+          },
+          "inventory_url": "https://dowcio.war.gov/Library/",
+          "prior_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/(U)ZT_RA_v2.0(U)_Sep22.pdf",
+          "retrieved_at": "2026-10-19T00:09:59.570Z",
+          "discovery_method": "Explicit live official library anchor read through in-app browser DOM",
+          "acquisition_method": "Native browser downloadMedia on that exact observed official link; direct strict HTTP client returned403",
+          "official_access_observations": [
+            {
+              "url": "https://dowcio.war.gov/Portals/0/Documents/Library/(U)ZT_RA_v2.0(U)_Sep22.pdf",
+              "status": null,
+              "outcome": "retrieved",
+              "http_status_reason": "Native browser download exposed complete bytes, not HTTP status",
+              "captured_at": "2026-12-23T16:05:48.4429165Z",
+              "acquisition_method": "native_browser_download_from_observed_official_library_link",
+              "sha256": "sha256:b51eabcd5a41033164b701724ce40ac127f8eabda0826bb042761b508c8db799",
+              "byte_length": 6733190
+            }
+          ]
+        }
       },
       "entity_kind": "artifact",
       "profile_id": "artifact.publication",
@@ -8677,7 +9333,7 @@
       "version": "2022-10",
       "retrieved_at": "2026-06-15",
       "retrieval_method": "download",
-      "artifact_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/DoD-ZTStrategy.pdf",
+      "artifact_url": "https://dowcio.war.gov/Portals/0/Documents/Library/DoD-ZTStrategy.pdf",
       "artifact_type": "publication",
       "checksum": "sha256:c3a29e637b9a03170e0622e5b1e3dc84e36405e8bd67e3c8a806d9ebaca2e5c6",
       "access_status": "public",
@@ -8690,7 +9346,38 @@
         "frameworks": [
           "dod-zt"
         ],
-        "parser": "pdf-extract"
+        "parser": "pdf-extract",
+        "source_recovery": {
+          "source_id": "dod-zt-strategy",
+          "retain_last_good": true,
+          "mutate_items": false,
+          "mutate_connections": false,
+          "lifecycle": "active",
+          "status": "verified_relocation",
+          "accepted_url": "https://dowcio.war.gov/Portals/0/Documents/Library/DoD-ZTStrategy.pdf",
+          "next_action": "reuse_existing_ids_and_captured_content",
+          "byte_evidence": {
+            "sha256": "sha256:cba8e6093fbfa2a33f75f5fd286dd604b3d3ba4212350d1b528fe63462dea635",
+            "bytes": 6141341
+          },
+          "inventory_url": "https://dowcio.war.gov/Library/",
+          "prior_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/DoD-ZTStrategy.pdf",
+          "retrieved_at": "2026-10-19T00:09:59.535Z",
+          "discovery_method": "Explicit live official library anchor read through in-app browser DOM",
+          "acquisition_method": "Native browser downloadMedia on that exact observed official link; direct strict HTTP client returned403",
+          "official_access_observations": [
+            {
+              "url": "https://dowcio.war.gov/Portals/0/Documents/Library/DoD-ZTStrategy.pdf",
+              "status": null,
+              "outcome": "retrieved",
+              "http_status_reason": "Native browser download exposed complete bytes, not HTTP status",
+              "captured_at": "2026-12-23T16:17:30.628839Z",
+              "acquisition_method": "native_browser_download_from_observed_official_library_link",
+              "sha256": "sha256:cba8e6093fbfa2a33f75f5fd286dd604b3d3ba4212350d1b528fe63462dea635",
+              "byte_length": 6141341
+            }
+          ]
+        }
       },
       "entity_kind": "artifact",
       "profile_id": "artifact.publication",
@@ -8743,7 +9430,7 @@
       "version": "2022-11",
       "retrieved_at": "2026-06-15",
       "retrieval_method": "download",
-      "artifact_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/ZTCapabilitiesActivities.pdf",
+      "artifact_url": "https://dowcio.war.gov/Portals/0/Documents/Library/ZT-CapabilitiesActivities.pdf",
       "artifact_type": "publication",
       "checksum": "sha256:c3a29e637b9a03170e0622e5b1e3dc84e36405e8bd67e3c8a806d9ebaca2e5c6",
       "access_status": "public",
@@ -8756,7 +9443,38 @@
         "frameworks": [
           "dod-zt"
         ],
-        "parser": "pdf-extract"
+        "parser": "pdf-extract",
+        "source_recovery": {
+          "source_id": "dod-zt-capabilities",
+          "retain_last_good": true,
+          "mutate_items": false,
+          "mutate_connections": false,
+          "lifecycle": "active",
+          "status": "verified_relocation",
+          "accepted_url": "https://dowcio.war.gov/Portals/0/Documents/Library/ZT-CapabilitiesActivities.pdf",
+          "next_action": "reuse_existing_ids_and_captured_content",
+          "byte_evidence": {
+            "sha256": "sha256:756abc470d22dfddf399bcf3264b23c23fecedd8ac32b98b4f3461c96ed43be1",
+            "bytes": 651809
+          },
+          "inventory_url": "https://dowcio.war.gov/Library/",
+          "prior_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/ZT-CapabilitiesActivities.pdf",
+          "retrieved_at": "2026-10-19T00:09:59.440Z",
+          "discovery_method": "Explicit live official library anchor read through in-app browser DOM",
+          "acquisition_method": "Native browser downloadMedia on that exact observed official link; direct strict HTTP client returned403",
+          "official_access_observations": [
+            {
+              "url": "https://dowcio.war.gov/Portals/0/Documents/Library/ZT-CapabilitiesActivities.pdf",
+              "status": null,
+              "outcome": "retrieved",
+              "http_status_reason": "Native browser download exposed complete bytes, not HTTP status",
+              "captured_at": "2026-12-23T16:03:49.0723066Z",
+              "acquisition_method": "native_browser_download_from_observed_official_library_link",
+              "sha256": "sha256:756abc470d22dfddf399bcf3264b23c23fecedd8ac32b98b4f3461c96ed43be1",
+              "byte_length": 651809
+            }
+          ]
+        }
       },
       "entity_kind": "artifact",
       "profile_id": "artifact.publication",
@@ -8775,7 +9493,7 @@
       "version": "2024-11",
       "retrieved_at": "2026-06-15",
       "retrieval_method": "download",
-      "artifact_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/ZT-ExecutionRoadmap-v1.1.pdf",
+      "artifact_url": "https://dowcio.war.gov/Portals/0/Documents/Library/ZT-ExecutionRoadmap-v1.1.pdf",
       "artifact_type": "publication",
       "checksum": "sha256:c3a29e637b9a03170e0622e5b1e3dc84e36405e8bd67e3c8a806d9ebaca2e5c6",
       "access_status": "public",
@@ -8788,10 +9506,72 @@
         "frameworks": [
           "dod-zt"
         ],
-        "parser": "pdf-extract"
+        "parser": "pdf-extract",
+        "source_recovery": {
+          "source_id": "dod-zt-execution-roadmap",
+          "retain_last_good": true,
+          "mutate_items": false,
+          "mutate_connections": false,
+          "lifecycle": "active",
+          "status": "verified_relocation",
+          "accepted_url": "https://dowcio.war.gov/Portals/0/Documents/Library/ZT-ExecutionRoadmap-v1.1.pdf",
+          "next_action": "reuse_existing_ids_and_captured_content",
+          "byte_evidence": {
+            "sha256": "sha256:cd25245394b6bf128425519f489468858ac8a4569226c046d0e4055283ca3774",
+            "bytes": 3540044
+          },
+          "inventory_url": "https://dowcio.war.gov/Library/",
+          "prior_url": "https://dodcio.defense.gov/Portals/0/Documents/Library/ZT-ExecutionRoadmap-v1.1.pdf",
+          "retrieved_at": "2026-10-19T00:09:59.479Z",
+          "discovery_method": "Explicit live official library anchor read through in-app browser DOM",
+          "acquisition_method": "Native browser downloadMedia on that exact observed official link; direct strict HTTP client returned403",
+          "official_access_observations": [
+            {
+              "url": "https://dowcio.war.gov/Portals/0/Documents/Library/ZT-ExecutionRoadmap-v1.1.pdf",
+              "status": null,
+              "outcome": "retrieved",
+              "http_status_reason": "Native browser download exposed complete bytes, not HTTP status",
+              "captured_at": "2026-12-23T16:17:29.6789743Z",
+              "acquisition_method": "native_browser_download_from_observed_official_library_link",
+              "sha256": "sha256:cd25245394b6bf128425519f489468858ac8a4569226c046d0e4055283ca3774",
+              "byte_length": 3540044
+            }
+          ]
+        }
       },
       "entity_kind": "artifact",
       "profile_id": "artifact.publication",
+      "origin": "publisher_normalized"
+    },
+    {
+      "id": "cisa-cpg",
+      "name": "Cybersecurity Performance Goals 2.0 (CPG 2.0)",
+      "display_name": "CISA CPG 2.0",
+      "display_group": "CISA",
+      "owner": "CISA",
+      "provenance_class": "federal_published",
+      "mandate_basis": [],
+      "version": "2.0",
+      "retrieved_at": "2026-12-23T20:32:37+00:00",
+      "retrieval_method": "extracted_from_official_publication",
+      "artifact_url": "https://www.cisa.gov/cybersecurity-performance-goals-2-0-cpg-2-0",
+      "access_status": "public",
+      "license_or_use": "Attributed CISA goal text; original publisher attribution retained.",
+      "lifecycle_status": "active",
+      "eligibility_status": "eligible",
+      "federal_referenced_by": [],
+      "graph_eligible": true,
+      "metadata": {
+        "frameworks": [
+          "cisa-cpg"
+        ],
+        "parser": "reviewed-cisa-cpg-goals",
+        "scope": "Voluntary, noncomprehensive cybersecurity guidance."
+      },
+      "checksum": "sha256:866da5288f68673d6c281c55bb223207bdb646c6388efe22aa616e44f75fade3",
+      "artifact_type": "html",
+      "entity_kind": "artifact",
+      "profile_id": "artifact.html",
       "origin": "publisher_normalized"
     }
   ],
@@ -11223,6 +12003,13 @@
             }
           ]
         }
+      },
+      {
+        "source_id": "cisa-cpg",
+        "sync_model": "curated",
+        "last_checked": null,
+        "last_imported": null,
+        "hash": "sha256:866da5288f68673d6c281c55bb223207bdb646c6388efe22aa616e44f75fade3"
       }
     ]
   },

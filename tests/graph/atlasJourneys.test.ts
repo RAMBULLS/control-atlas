@@ -27,7 +27,7 @@ const { index: territory } = buildTerritoryIndex({
   catalogIds: [...Object.keys(treeSpine.catalogLimbs), ...treeSpine.syntheticCatalogs.map((c) => c.catalog_id)],
   identities: read("data/generated/publication-identity-index.json").identities, taxonomy: read("data/generated/taxonomy-registry.json"),
   sources: registry.sources, registryPublications: registry.publications,
-  nodes: readGeneratedCollection(process.cwd(), "nodes").nodes, edges: readGeneratedCollection(process.cwd(), "edges").edges,
+  nodes: readGeneratedCollection(process.cwd(), "nodes", { project: (node: any) => ({ id: node.id, metadata: { catalog_id: node.metadata?.catalog_id, taxonomy_tags: node.metadata?.taxonomy_tags } }) }).nodes, edges: readGeneratedCollection(process.cwd(), "edges").edges,
 });
 const publishedRoutes = new Set(territory.routes.map((r) => r.key));
 

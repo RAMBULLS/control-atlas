@@ -19,5 +19,5 @@ export function cuiPublisherInventory(categoryHtml, regulationXml, regulationUrl
     source_evidence: [
       { url: 'https://www.archives.gov/cui/registry/category-list', sha256: `sha256:${createHash('sha256').update(categoryHtml).digest('hex')}`, byte_length: Buffer.byteLength(categoryHtml), units: categories.length },
       { url: regulationUrl, sha256: `sha256:${createHash('sha256').update(regulationXml).digest('hex')}`, byte_length: Buffer.byteLength(regulationXml), units: 3 },
-    ], exclusions: ['Unavailable Privileged Safety Information detail prose and safeguarding authorities remain UNKNOWN; category identity/marking comes from the official marking table.'] };
+    ], exclusions: ['This inventory checks category identities; detail-page limitations are recorded on each manifest entry.'] };
 }

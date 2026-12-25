@@ -668,12 +668,17 @@ export function App() {
       ...(patch as Record<string, unknown>),
     } as Partial<ViewState>);
     const nextLocation = serializeHashLocation(nextState);
-    const changesWorkspace = routeTransitionScope(current) !== routeTransitionScope(nextState);
+    const opensTask = nextState.view === "templates" && Boolean(nextState.task) && !nextState.templateType
+      && (current.view !== "templates" || current.task !== nextState.task || Boolean(current.templateType));
+    const changesWorkspace = routeTransitionScope(current) !== routeTransitionScope(nextState) || opensTask;
     const preserveWorkspaceFilters = !changesWorkspace && current.view === nextView &&
       (nextView === "search" || nextView === "commons") &&
       Boolean(document.activeElement?.closest(".workspace-filter-sheet"));
     closeOverlays(preserveWorkspaceFilters);
-    if (nextLocation === serializeHashLocation(current)) return;
+    if (nextLocation === serializeHashLocation(current)) {
+      if (nextState.view === "library-detail" && nextState.recordSection) notifyRouteCommitted();
+      return;
+    }
     if (changesWorkspace) {
       // The transition is presentation state. A stale or duplicate visual
       // transition must never veto the underlying route change.
@@ -691,7 +696,7 @@ export function App() {
   navigateRef.current = navigate;
 
   function openNode(nodeId: string) {
-    navigate("library-detail", { node: nodeId });
+    navigate("library-detail", { node: nodeId, recordSection: "" });
   }
 
   function openNodeByItemId(itemId: string) {

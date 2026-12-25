@@ -471,6 +471,10 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
       field,
       indexedLibraryValue(index, field),
     ]));
+    if (document.id === "nist-zt:SP1800-35") {
+      const sections = dataset.librarySearch?.record_sections?.[document.id];
+      if (Array.isArray(sections) && sections.length) document.record_sections = sections;
+    }
     indexedLibraryDocumentCache.set(index, document);
     return document;
   }
@@ -543,6 +547,7 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
   };
   const CATALOG_DISPLAY_NAMES = {
     "cmmc-2": { name: "CMMC 2.0", group: "Other" },
+    "cisa-cpg": { name: "CISA CPG 2.0", group: "Other" },
     "csf-2": { name: "NIST CSF 2.0", group: "NIST" },
     "nist-csf-1.1": { name: "NIST CSF 1.1", group: "NIST" },
     "nist-critical-software": { name: "NIST Critical Software Security Measures", group: "NIST" },
@@ -600,7 +605,7 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
       sourceCatalog &&
       targetCatalog &&
       sourceCatalog !== targetCatalog &&
-      isComparisonCapableEdge(edge)
+      isComparisonCapableEdge(edge, nodeById.get(edge.source_node_id), nodeById.get(edge.target_node_id))
     ) {
       crossCatalogConnectedNodeIds.add(edge.source_node_id);
       crossCatalogConnectedNodeIds.add(edge.target_node_id);
@@ -678,7 +683,7 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
   const catalogConnectionKey = (fromCatalog, toCatalog) =>
     `${fromCatalog}\u0000${toCatalog}`;
   for (const edge of dataset.edges) {
-    if (!isComparisonCapableEdge(edge)) continue;
+    if (!isComparisonCapableEdge(edge, nodeById.get(edge.source_node_id), nodeById.get(edge.target_node_id))) continue;
     if (!mappingSourceIdsForEdge(edge).length) continue;
     const fromCatalog = nodeById.get(edge.source_node_id)?.metadata?.catalog_id;
     const toCatalog = nodeById.get(edge.target_node_id)?.metadata?.catalog_id;
@@ -772,7 +777,7 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
     const requestedNodeIds = new Set(request.node_ids || []);
     const matchedEdges = dataset.edges
       .map((edge) => {
-        if (request.comparisons_only && (!isComparisonCapableEdge(edge) || !mappingSourceIdsForEdge(edge).length)) return null;
+        if (request.comparisons_only && (!isComparisonCapableEdge(edge, nodeById.get(edge.source_node_id), nodeById.get(edge.target_node_id)) || !mappingSourceIdsForEdge(edge).length)) return null;
         const orientation = relationshipOrientation(
           edge,
           request.source_catalog,
@@ -1065,6 +1070,8 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
         )
         .map((edge) => ({
           control_node: nodeById.get(edge.target_node_id),
+          baseline_tailoring: nodeById.get(edge.target_node_id)?.metadata?.baseline_tailoring?.[baselineId]
+            ? [{ ...nodeById.get(edge.target_node_id).metadata.baseline_tailoring[baselineId], baseline_id: baselineId }] : [],
           relationship_edge: edge,
           source_refs: resolveSourceRefs(edge),
         }))
@@ -1305,6 +1312,15 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
     return left.score - right.score || right.rankBoost - left.rankBoost || leftId.localeCompare(rightId);
   }
 
+  function identifierAliasMatches(values, aliases) {
+    return (values || []).some(value => aliases.includes(normalize(value)));
+  }
+
+  function namedGuideMatch(id, query, sections) {
+    return id === "nist-zt:SP1800-35" && Array.isArray(sections)
+      && sections.some(section => normalize(section.name) === query);
+  }
+
   function indexedLibraryMatches(query, filters = {}) {
     const needle = normalize(query);
     const aliases = resolveControlAliases(needle);
@@ -1329,6 +1345,7 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
         needle && (
           aliases.includes(normalizedItemId) ||
           aliases.includes(normalizedId) ||
+          identifierAliasMatches(dataset.librarySearch?.identifier_aliases?.[indexedLibraryValue(index, "id")], aliases) ||
           (isStigNeedle && aliases.some((a) => officialPreview.startsWith(a + " -") || officialPreview.startsWith(a + ":")))
         )
       ) {
@@ -1348,12 +1365,14 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
         normalize(indexedLibraryValue(index, "source_name")),
         normalize(indexedLibraryValue(index, "publisher_name")),
         normalize(indexedLibraryValue(index, "official_text_preview")),
+        ...(indexedLibraryValue(index, "search_aliases") || []).map(normalize),
       ].join(" ");
       if (!searchTerms.every((term) => searchableText.includes(term))) continue;
       matches.push({
         index,
         rankBoost: indexedLibraryRankBoost(index, searchNeedle),
-        score: aliases.some((a) => normalizedItemId.startsWith(a))
+        score: namedGuideMatch(indexedLibraryValue(index, "id"), needle,
+          dataset.librarySearch?.record_sections?.[indexedLibraryValue(index, "id")]) ? 1 : aliases.some((a) => normalizedItemId.startsWith(a))
           ? 1
           : librarySourceNamesQuery(indexedLibraryValue(index, "source_name"), typedPhrase)
             ? 1.5
@@ -1375,12 +1394,14 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
         normalize(indexedLibraryValue(index, "source_name")),
         normalize(indexedLibraryValue(index, "publisher_name")),
         normalize(indexedLibraryValue(index, "official_text_preview")),
+        ...(indexedLibraryValue(index, "search_aliases") || []).map(normalize),
       ].join(" ");
       if (!literalMatchers.every((matches) => matches(searchableText))) continue;
       matches.push({
         index,
         rankBoost: indexedLibraryRankBoost(index, literalNeedle),
-        score: librarySourceNamesQuery(indexedLibraryValue(index, "source_name"), typedPhrase)
+        score: namedGuideMatch(indexedLibraryValue(index, "id"), needle,
+          dataset.librarySearch?.record_sections?.[indexedLibraryValue(index, "id")]) ? 1 : librarySourceNamesQuery(indexedLibraryValue(index, "source_name"), typedPhrase)
           ? 1.5
           : title.includes(literalNeedle)
             ? 2
@@ -1405,6 +1426,7 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
       return (
         aliases.includes(itemId) ||
         aliases.includes(id) ||
+        identifierAliasMatches(document.identifier_aliases, aliases) ||
         (isStigNeedle && aliases.some((a) => officialPreview.startsWith(a + " -") || officialPreview.startsWith(a + ":")))
       );
     });
@@ -1433,12 +1455,13 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
           normalize(document.source_name),
           normalize(document.publisher_name),
           normalize(document.official_text_preview),
+          ...(document.search_aliases || []).map(normalize),
         ].join(" ");
         if (!matchers.every((matches) => matches(searchableText))) continue;
         found.push({
           document,
           rankBoost: librarySearchRankBoost(document, needle),
-          score: aliases.some((a) => itemId.startsWith(a))
+          score: namedGuideMatch(document.id, normalize(query), document.record_sections) ? 1 : aliases.some((a) => itemId.startsWith(a))
             ? 1
             : librarySourceNamesQuery(document.source_name, typedPhrase)
               ? 1.5
@@ -2163,6 +2186,7 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
         shared: controlsA.filter((entry) => idsB.has(entry.control_node.id)).map((entry) => ({
           ...entry,
           source_refs: [...entry.source_refs, ...controlsB.find((other) => other.control_node.id === entry.control_node.id).source_refs],
+          baseline_tailoring: [...entry.baseline_tailoring, ...controlsB.find((other) => other.control_node.id === entry.control_node.id).baseline_tailoring],
         })),
         only_a: controlsA.filter((entry) => !idsB.has(entry.control_node.id)),
         only_b: controlsB.filter((entry) => !idsA.has(entry.control_node.id)),

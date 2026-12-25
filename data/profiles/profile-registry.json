@@ -1556,6 +1556,13 @@
       "parent_profile_id": "record.base"
     },
     {
+      "profile_id": "record.rmf_task",
+      "entity_kind": "content_record",
+      "native_type": "rmf_task",
+      "status": "active",
+      "parent_profile_id": "record.base"
+    },
+    {
       "profile_id": "record.rule",
       "entity_kind": "content_record",
       "native_type": "rule",

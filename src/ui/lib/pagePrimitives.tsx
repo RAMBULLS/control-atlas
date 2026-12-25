@@ -1,10 +1,11 @@
+import { Badge, scrollElementBelowHeader } from "./recordPrimitives";
+export { Badge, copyText, formatRelationshipLabel, scrollElementBelowHeader } from "./recordPrimitives";
 import { IconCheck, IconX } from "@tabler/icons-react";
 import React, { useId, type CSSProperties, type ElementType, type ReactNode } from "react";
 
 import { displayNameFor } from "../../app/display-names.mjs";
 import {
   sourceCurrentAsOf,
-  sourceFreshness,
   sourceFreshnessWarning,
 } from "../../shared/source-freshness.mjs";
 import { AcronymText } from "../components/AccessibleTerm";
@@ -40,35 +41,6 @@ export function openAtlasMapForNode(
   nodeId: string,
 ) {
   navigate("atlas-map", { node: nodeId });
-}
-
-function copyTextWithSelection(value: string) {
-  const area = document.createElement("textarea");
-  area.value = value;
-  area.setAttribute("readonly", "");
-  area.style.position = "fixed";
-  area.style.opacity = "0";
-  document.body.appendChild(area);
-  const previousFocus = document.activeElement;
-  try {
-    area.select();
-    return document.execCommand("copy");
-  } finally {
-    area.remove();
-    if (previousFocus instanceof HTMLElement && document.activeElement !== previousFocus) previousFocus.focus();
-  }
-}
-
-export async function copyText(value: string) {
-  if (navigator.clipboard?.writeText) {
-    try {
-      await navigator.clipboard.writeText(value);
-      return true;
-    } catch {
-      // Clipboard permissions can be denied in otherwise supported browsers.
-    }
-  }
-  return copyTextWithSelection(value);
 }
 
 export function downloadBlobFile(
@@ -153,10 +125,8 @@ export function sourceWarnings(source: any) {
       "Access restrictions may limit what can be verified from this source.",
     );
   }
-  if (sourceFreshness(source).is_stale) {
-    const freshnessWarning = sourceFreshnessWarning(source);
-    if (freshnessWarning) warnings.push(freshnessWarning);
-  }
+  const freshnessWarning = sourceFreshnessWarning(source);
+  if (freshnessWarning) warnings.push(freshnessWarning);
   return warnings;
 }
 
@@ -216,10 +186,6 @@ export function nodeProvenanceBreakdown(
   ] as string[];
 
   return { importedFrom, enrichedBy, connectionsSuppliedBy };
-}
-
-export function formatRelationshipLabel(edge: any) {
-  return displayNameFor("relationship_type", edge.relationship_type);
 }
 
 export function formatConfidence(value: string) {
@@ -415,17 +381,6 @@ export function SummaryCard(props: {
   );
 }
 
-export function Badge(props: {
-  children: ReactNode;
-  tone?: "default" | "info" | "warning" | "success" | "applicability";
-}) {
-  return (
-    <span className={`badge tone-${props.tone || "default"}`}>
-      {props.children}
-    </span>
-  );
-}
-
 export function jumpToSection(id: string) {
   const el = document.getElementById(id);
   if (!el) {
@@ -434,21 +389,6 @@ export function jumpToSection(id: string) {
   scrollElementBelowHeader(el);
   el.tabIndex = -1;
   el.focus({ preventScroll: true });
-}
-
-export function scrollElementBelowHeader(
-  element: HTMLElement,
-  behavior: "auto" | "smooth" = "smooth",
-) {
-  const header = document.querySelector<HTMLElement>(".site-header:not([hidden])");
-  const safeOffset = (header?.getBoundingClientRect().height || 0) + 12;
-  window.scrollTo({
-    behavior,
-    top: Math.max(
-      0,
-      window.scrollY + element.getBoundingClientRect().top - safeOffset,
-    ),
-  });
 }
 
 export function PageJumpNav(props: {

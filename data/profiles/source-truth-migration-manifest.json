@@ -293,6 +293,12 @@
       "status": "active"
     },
     {
+      "old_type": "rmf_task",
+      "entity_kind": "content_record",
+      "profile_id": "record.rmf_task",
+      "status": "active"
+    },
+    {
       "old_type": "rule",
       "entity_kind": "content_record",
       "profile_id": "record.rule",

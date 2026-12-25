@@ -1,8 +1,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { posix, win32 } from 'node:path';
+import { posix, win32, join } from 'node:path';
+import { mkdtempSync, mkdirSync, readFileSync, readdirSync, writeFileSync, rmSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { pathToFileURL } from 'node:url';
+import { execFileSync } from 'node:child_process';
+import { createRequire } from 'node:module';
 import { isHostedRunner, isHostedRunnerContainer, requireHostedLocation, requireValidationLocation, verifyHostedCheckout, verifyRemoteHostedRunner } from '../tools/validation-location.mjs';
-import { assertCapacity, assertGrowth, assertLocalExpansion, incrementalOutputPaths, boundedLocalCommands, fingerprintProofInputs } from '../tools/run-local-validation.mjs';
+import { measureOutput, assertCapacity, assertGrowth, assertLocalExpansion, incrementalOutputPaths, generationOutputPaths, sourceInputIdentity, localDependencyVersions, boundedDependencyImports, boundedLocalCommands, fingerprintProofInputs, runLocalSemantic, semanticInputBatches } from '../tools/run-local-validation.mjs';
 import { verifySourceBranch } from '../tools/local-source-hygiene.mjs';
 
 const sha = 'a'.repeat(40);
@@ -12,6 +17,18 @@ const hosted = {
   GITHUB_REPOSITORY: 'RAMBULLS/control-atlas', RUNNER_TOOL_CACHE: '/opt/hostedtoolcache', GITHUB_RUN_ATTEMPT: '1',
 };
 const options = { realpath: (path) => posix.resolve(path), executable: '/opt/hostedtoolcache/node/bin/node', platform: 'linux' };
+
+test('equivalent selected checks execute once with their existing widest budget', () => {
+  const file = 'tests/verify-affected.test.mjs';
+  const step = { id: 'changed-node-tests', command: ['node', '--test', file], expectedTests: 1, workers: 1, budgetSeconds: 10 };
+  const plan = { blocked: false, paths: [], changeMap: {}, steps: [step] };
+  const scripts = { 'test:ci-contracts': `node --test ${file}` };
+  const selected = boundedLocalCommands(plan, scripts).commands.filter(command => command.args.at(-1) === file);
+  assert.equal(selected.length, 1);
+  assert.equal(selected[0].budgetSeconds, 30);
+  assert.equal(selected[0].workers, 1);
+  assert.throws(() => boundedLocalCommands({ ...plan, steps: [{ ...step, budgetSeconds: 121 }] }, scripts), /exceeds existing iteration limits/);
+});
 
 test('local wrapper rejects stale capacity, unsupported expansions and exceeded output/temporary limits', () => {
   const decision = { ExpectedOutputBytes: 8, ExpectedTemporaryBytes: 8, ReserveBytes: 100 };
@@ -190,7 +207,7 @@ test('source hygiene admits main only with exact hosted checkout and current job
 test('explicit local requests require a current checkout-scoped canonical preflight receipt', () => {
   const now = Date.parse('2026-10-06T12:00:00Z');
   const receipt = {
-    authorization: 'current explicit user request', tasks: ['build:data'],
+    userRequestReference: 'current explicit user request', tasks: ['build:data'],
     outputPath: '/checkout',
     expectedSeconds: 30, checkCount: 1,
     issuedAt: '2026-10-06T11:59:00Z', expiresAt: '2026-10-06T12:04:00Z',
@@ -203,7 +220,9 @@ test('explicit local requests require a current checkout-scoped canonical prefli
     readFile: () => JSON.stringify(receipt) };
   assert.equal(requireValidationLocation(local).location, 'explicit-local-request');
   for (const changed of [
-    { ...receipt, authorization: '' }, { ...receipt, tasks: ['test'] },
+    { ...receipt, userRequestReference: '' }, { ...receipt, userRequestReference: undefined },
+    { ...receipt, userRequestReference: null }, { ...receipt, userRequestReference: 42 },
+    { ...receipt, userRequestReference: '   ' }, { ...receipt, tasks: ['test'] },
     { ...receipt, expiresAt: '2026-10-06T11:59:59Z' },
     { ...receipt, decision: { ...receipt.decision, Allowed: false } },
     { ...receipt, decision: { ...receipt.decision, ExplicitLocalRequestRecorded: false } },
@@ -233,7 +252,8 @@ test('affected local plan is supported without authorizing other heavy lifecycle
     assert.throws(() => requireValidationLocation({ env: { npm_lifecycle_event: event } }), /GitHub-hosted/);
   const script = 'node --test tests/route-style-scope.test.mjs && node --test tests/route-style-scope.test.mjs';
   const result = boundedLocalCommands({ blocked: false, paths: [], steps: [], changeMap: {} }, { 'test:ci-contracts': script });
-  assert.equal(result.commands.length, 1, 'equivalent commands run once');
+  assert.equal(result.commands.length, 2, 'the existing check runs once alongside repository hygiene');
+  assert.equal(result.commands.filter(command => command.args[0] === 'tools/hygiene-check.mjs').length, 1);
   assert.equal(result.commands[0].workers, 1);
   assert.ok(result.commands[0].args.includes('--test-concurrency=1'));
   assert.throws(() => boundedLocalCommands({ blocked: true }, {}), /Unmapped/);
@@ -242,6 +262,9 @@ test('affected local plan is supported without authorizing other heavy lifecycle
 
 test('rendered local expansion requires exact existing specs and a bounded grep', () => {
   assertLocalExpansion('test:e2e:run', ['tests/e2e/navigation-fidelity.spec.mjs', '--grep', 'Forward settles']);
+  assertLocalExpansion('test:e2e:run', ['tests/e2e/comparison-handoffs.spec.ts', '--grep', 'comparison']);
+  assert.throws(() => assertLocalExpansion('test:e2e:run', ['tests/e2e/../comparison-handoffs.spec.ts', '--grep', 'comparison']), /does not support/);
+  assert.throws(() => assertLocalExpansion('test:e2e:run', ['tests/e2e/unrelated.spec.ts', '--grep', 'comparison']), /does not support/);
   for (const args of [[], ['tests/e2e/navigation-fidelity.spec.mjs'], ['../outside.spec.mjs', '--grep', 'x'], ['tests/e2e/navigation-fidelity.spec.mjs', '--config', 'other'], ['tests/e2e/navigation-fidelity.spec.mjs', '--grep', '']])
     assert.throws(() => assertLocalExpansion('test:e2e:run', args), /does not support/);
 });
@@ -263,4 +286,211 @@ test('affected fingerprints bind intentional absence and reject paths outside th
   assert.notEqual(present.sha256, absent.sha256);
   assert.deepEqual(fingerprintProofInputs(process.cwd(), [path])[path], absent);
   assert.throws(() => fingerprintProofInputs(process.cwd(), ['../outside']), /outside checkout/);
+});
+
+
+test('local projection leaves full corpus regeneration explicitly pending while cheap copy contracts still run', () => {
+  const result = boundedLocalCommands({ blocked: false, paths: [], changeMap: {}, steps: [
+    { id: 'search-document-contracts', command: ['node', '--test', 'tests/copy-contract.test.mjs', 'tests/framework-data.test.mjs'], budgetSeconds: 60, expectedTests: 2 },
+  ] }, { 'test:ci-contracts': 'node --test tests/package-scripts.test.mjs' });
+  assert.ok(result.commands.some(step => step.args.includes('tests/copy-contract.test.mjs')));
+  assert.ok(!result.commands.some(step => step.args.includes('tests/framework-data.test.mjs')));
+  assert.deepEqual(result.pending, [{ id: 'search-document-contracts:tests/framework-data.test.mjs', command: ['node', '--test', 'tests/framework-data.test.mjs'] }]);
+});
+
+
+test('generate:data keeps canonical outputs bounded and rejects unexpected input changes and linked outputs', () => {
+  const checkout = mkdtempSync(join(tmpdir(), 'atlas-generation-scope-'));
+  try {
+    execFileSync('git', ['init', '--quiet', checkout]);
+    mkdirSync(join(checkout, 'data'), { recursive: true });
+    const temporary = join(checkout, 'temporary');
+    mkdirSync(temporary);
+    writeFileSync(join(checkout, 'input.json'), '{"source":"retained"}');
+    const outputs = generationOutputPaths(checkout, temporary);
+    assert.ok(outputs.includes(join(checkout, 'data/source-registry.json')));
+    assert.ok(outputs.includes(join(checkout, 'data/generated')));
+    assert.ok(!outputs.includes(join(checkout, 'data')));
+    const before = sourceInputIdentity(checkout, outputs);
+    writeFileSync(join(checkout, 'data/source-registry.json'), '{"normalized":true}');
+    assert.equal(sourceInputIdentity(checkout, outputs), before);
+    writeFileSync(join(checkout, 'unexpected.json'), '{}');
+    assert.notEqual(sourceInputIdentity(checkout, outputs), before);
+    rmSync(join(checkout, 'unexpected.json'));
+    mkdirSync(join(checkout, 'foreign'));
+    symlinkSync(join(checkout, 'foreign'), join(checkout, 'data/generated'), process.platform === 'win32' ? 'junction' : 'dir');
+    assert.throws(() => generationOutputPaths(checkout, temporary), /link/);
+  } finally {
+    rmSync(checkout, { recursive: true, force: true });
+  }
+});
+
+test('reused dependencies require the locked package identity and version', () => {
+  const checkout = mkdtempSync(join(tmpdir(), 'atlas-dependency-proof-'));
+  try {
+    mkdirSync(join(checkout, 'node_modules/example'), { recursive: true });
+    writeFileSync(join(checkout, 'package.json'), '{}');
+    writeFileSync(join(checkout, 'package-lock.json'), JSON.stringify({ packages: { 'node_modules/example': { version: '1.0.0' } } }));
+    writeFileSync(join(checkout, 'node_modules/example/package.json'), JSON.stringify({ name: 'example', version: '1.0.0' }));
+    assert.deepEqual(localDependencyVersions(checkout, ['example']), [{ name: 'example', version: '1.0.0' }]);
+    writeFileSync(join(checkout, 'node_modules/example/package.json'), JSON.stringify({ name: 'example', version: '2.0.0' }));
+    assert.throws(() => localDependencyVersions(checkout, ['example']), /lock requires 1.0.0/);
+  } finally {
+    rmSync(checkout, { recursive: true, force: true });
+  }
+});
+
+
+test('bounded local children retain only byte-bound file imports and the fixed heap cap', () => {
+  const checkout = mkdtempSync(join(tmpdir(), 'atlas-import-proof-'));
+  try {
+    const path = join(checkout, 'dependency.mjs');
+    writeFileSync(path, 'export {};');
+    const url = pathToFileURL(path).href;
+    const proof = boundedDependencyImports(`--max-old-space-size=2048 --import ${url}`);
+    assert.deepEqual(proof.args, ['--import', url]);
+    assert.match(proof.bindings[0].sha256, /^[a-f0-9]{64}$/);
+    writeFileSync(path, 'export const changed = true;');
+    assert.notEqual(boundedDependencyImports(`--import ${url}`).bindings[0].sha256, proof.bindings[0].sha256);
+    for (const flags of ['--require other.js', '--inspect', '--import https://example.test/module.mjs']) assert.throws(() => boundedDependencyImports(flags), /Unsupported/);
+    assert.deepEqual(boundedDependencyImports(`--import ${url}`, true), []);
+  } finally {
+    rmSync(checkout, { recursive: true, force: true });
+  }
+});
+
+
+test('large real component suites batch every named case once within the existing fifty-case bound', () => {
+  const file = 'tests/graph/destinationRendering.test.ts';
+  const plan = { blocked: false, paths: [], changeMap: {}, steps: [{ id: 'native-readers', command: ['npm', 'run', 'test:affected:graph', '--', file], expectedTests: 40, budgetSeconds: 30 }] };
+  const result = boundedLocalCommands(plan, {});
+  const batches = result.commands.filter(step => step.id.startsWith('native-readers:'));
+  assert.ok(batches.length >= 2);
+  const source = readFileSync(file, 'utf8');
+  const names = [...source.matchAll(/\btest\((["'])(.*?)\1/g)].map(match => match[2]);
+  const selected = batches.map(step => {
+    const pattern = step.args[step.args.indexOf('--test-name-pattern') + 1];
+    assert.ok(step.args.includes('--test-concurrency=1'));
+    const matches = names.filter(name => new RegExp(pattern).test(name));
+    assert.ok(matches.length > 0 && matches.length <= 50);
+    return matches;
+  }).flat();
+  assert.deepEqual(selected.sort(), names.sort());
+  assert.equal(new Set(selected).size, names.length);
+});
+
+
+test('bounded semantic programs retain every input, imported errors and shared global conflicts', async () => {
+  const files = Array.from({ length: 29 }, (_, index) => `file-${index}.ts`);
+  assert.deepEqual(semanticInputBatches(files).flat(), files);
+  assert.ok(semanticInputBatches(files).every(batch => batch.length <= 12));
+  assert.throws(() => semanticInputBatches(files, 0), /Invalid semantic/);
+  const base = join(process.cwd(), '.agent-local');
+  mkdirSync(base, { recursive: true });
+  const fixture = mkdtempSync(join(base, 'semantic-regression-'));
+  const a = join(fixture, 'a.ts'), b = join(fixture, 'b.ts');
+  const firstGlobal = join(fixture, 'global-a.ts'), secondGlobal = join(fixture, 'global-b.ts');
+  try {
+    writeFileSync(a, 'export const amount: number = 1;\n');
+    writeFileSync(b, 'import { amount } from "./a"; export const total: string = amount;\n');
+    await assert.rejects(runLocalSemantic([a, b], { batchSize: 1 }), /not assignable/);
+    writeFileSync(b, 'import { amount } from "./a"; export const total: number = amount;\n');
+    await runLocalSemantic([a, b], { batchSize: 1 });
+    writeFileSync(firstGlobal, 'interface AtlasSemanticFixture { value: number }\n');
+    writeFileSync(secondGlobal, 'interface AtlasSemanticFixture { value: string }\n');
+    await assert.rejects(runLocalSemantic([firstGlobal, secondGlobal], { batchSize: 1 }), /Subsequent property declarations/);
+  } finally {
+    assert.ok(fixture.startsWith(base + '\\') || fixture.startsWith(base + '/'), 'Cleanup remains within the owned fixture directory');
+    rmSync(fixture, { recursive: true, force: true });
+  }
+});
+
+
+test('full graph contracts retain every original case within the same bounded local budget', () => {
+  for (const { file, count, budget } of [
+    { file: 'tests/federal-graph-contract.test.mjs', count: 36, budget: 15 },
+    { file: 'tests/pulse.test.mjs', count: 26, budget: 10 },
+  ]) {
+  const result = boundedLocalCommands({ blocked: false, paths: [], changeMap: {}, steps: [
+    { id: 'bounded-contract', command: ['node', '--test', '--test-concurrency=1', file], expectedTests: count, budgetSeconds: budget },
+  ] }, {});
+  const ts = createRequire(import.meta.url)('typescript');
+  const source = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true);
+  const names = [];
+  const visit = node => {
+    if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'test') names.push(node.arguments[0].text);
+    ts.forEachChild(node, visit);
+  };
+  visit(source);
+  assert.ok(names.length >= count);
+  const contracts = result.commands.filter(command => command.id.startsWith('bounded-contract:'));
+  assert.equal(contracts.length, names.length);
+  assert.ok(result.pending.every(step => step.id === 'ci-contracts:' && step.command.length === 1 && step.command[0] === ''));
+  for (const name of names) {
+    assert.equal(contracts.filter(command => new RegExp(command.args[command.args.indexOf('--test-name-pattern') + 1]).test(name)).length, 1, name);
+  }
+  assert.ok(contracts.every(command => command.budgetSeconds === budget && command.workers === 1 && command.args.at(-1) === file));
+  }
+});
+
+
+test('scoped diagnostics use the actual checked-JavaScript project for Playwright files', async () => {
+  const folder = join(process.cwd(), 'tests', 'e2e');
+  const file = join(folder, `semantic-scope-fixture-${process.pid}.mjs`);
+  try {
+    writeFileSync(file, '/** @param {string} value */\nfunction accept(value) { return value; }\nfor (const [query] of [["CA-7", false], ["A", true]]) accept(query);\nexport {};\n');
+    await assert.rejects(runLocalSemantic([file]), /TS2345/);
+    writeFileSync(file, '/** @param {string} value */\nfunction accept(value) { return value; }\nfor (const {query} of [{query:"CA-7", nextPage:false}, {query:"A", nextPage:true}]) accept(query);\nexport {};\n');
+    await runLocalSemantic([file]);
+  } finally {
+    assert.ok(file.startsWith(folder + '\\') || file.startsWith(folder + '/'), 'Cleanup stays inside the owned Playwright fixture directory');
+    rmSync(file, { force: true });
+  }
+});
+
+
+test('generated-source changes select the actual complete native source-truth validator once', () => {
+  const result = boundedLocalCommands({ blocked: false, paths: ['scripts/build-framework-data.mjs'], changeMap: {}, steps: [] }, {});
+  const selected = result.commands.filter(step => step.id === 'generated-source-truth');
+  assert.equal(selected.length, 1);
+  assert.deepEqual(selected[0].args, ['scripts/verify-source-truth.mjs']);
+  assert.equal(selected[0].workers, 1);
+  assert.equal(selected[0].budgetSeconds, 30);
+});
+
+
+test('the existing record presentation script executes every TSX and Node clause locally', () => {
+  const scripts = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).scripts;
+  const plan = { blocked: false, paths: [], changeMap: {}, steps: [{ id: 'record-acceptance-contracts', command: ['npm', 'run', 'test:record-presentation'], budgetSeconds: 30, expectedTests: 24 }] };
+  const projection = boundedLocalCommands(plan, scripts);
+  for (const file of ['tests/graph/recordPresentation.test.ts', 'tests/graph/taxonomyContext.test.ts', 'tests/graph/recordActionPolicy.test.ts', 'tests/record-acceptance.test.mjs', 'tests/record-control-context.test.mjs'])
+    assert.ok(projection.commands.some(step => step.args.includes(file)), file);
+  assert.ok(!projection.pending.some(step => step.id.startsWith('record-acceptance-contracts')));
+});
+
+test('browser inventory tolerates only a confirmed vanished temporary child', () => {
+  const base = join(process.cwd(), '.agent-local');
+  const fixture = mkdtempSync(join(base, 'browser-inventory-'));
+  const child = join(fixture, 'profile');
+  const missing = () => Object.assign(new Error('The temporary child vanished.'), { code: 'ENOENT' });
+  assert.ok(fixture.startsWith(base + '\\') || fixture.startsWith(base + '/'));
+  try {
+    writeFileSync(join(fixture, 'kept.txt'), 'kept');
+    mkdirSync(child);
+    const vanished = path => {
+      if (path === child) { rmSync(child, { recursive: true }); throw missing(); }
+      return readdirSync(path);
+    };
+    assert.equal(measureOutput(fixture, 100, { temporaryChildren: true, readDirectory: vanished }), 4);
+    mkdirSync(child);
+    assert.throws(() => measureOutput(fixture, 100, { readDirectory: vanished }), /vanished/);
+    mkdirSync(child);
+    const falseMissing = path => { if (path === child) throw missing(); return readdirSync(path); };
+    assert.throws(() => measureOutput(fixture, 100, { temporaryChildren: true, readDirectory: falseMissing }), /vanished/);
+    assert.throws(() => measureOutput(fixture, 100, { temporaryChildren: true, readDirectory: () => { throw Object.assign(new Error('Denied'), { code: 'EACCES' }); } }), /Denied/);
+    assert.throws(() => measureOutput(fixture, 100, { temporaryChildren: true, readDirectory: path => {
+      if (path === fixture) { rmSync(fixture, { recursive: true }); throw missing(); }
+      return readdirSync(path);
+    } }), /vanished/);
+  } finally { rmSync(fixture, { recursive: true, force: true }); }
 });

@@ -1,3 +1,4 @@
+import clarifications from '../data/curated/critical-software-clarifications.json' with { type: 'json' };
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
@@ -78,6 +79,20 @@ test('critical-software parser retains full text, objective and references witho
   assert.equal(result.records[0].metadata.informative_references.length, 1);
   assert.equal(result.records[0].metadata.relationships, undefined);
   assert.throws(() => parseCriticalSoftware(Buffer.from('<table></table>')), /table not found/);
+});
+
+test('critical-software NIST FAQ context remains separate from the normative measure', () => {
+  const records = read('data/critical-software.json').records;
+  const first = records.find((record) => record.id === 'SM-1.1');
+  assert.equal(first.metadata.publisher_clarifications.length, 1);
+  assert.ok(first.metadata.publisher_clarifications[0].links[0].url.endsWith('#Ref_FAQ7'));
+  assert.match(first.metadata.publisher_clarifications[0].text, /both parties.*legitimate/);
+  assert.ok(!first.description.includes(first.metadata.publisher_clarifications[0].text));
+  assert.equal(first.metadata.publisher_clarifications[0].text, clarifications.items.find(item => item.id === 'Ref_FAQ7').answer);
+  for (const record of records.filter((entry) => entry.metadata.category === '2')) {
+    assert.ok(record.metadata.publisher_clarifications[0].links[0].url.endsWith('#Ref_FAQ6'));
+    assert.match(record.metadata.publisher_clarifications[0].text, /only apply the types of protection that will reduce risk/);
+  }
 });
 
 test('complete official catalogs reconcile identifiers, groups and stored source fragments', () => {

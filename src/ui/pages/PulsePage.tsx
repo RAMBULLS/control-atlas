@@ -30,6 +30,7 @@ type BriefingEvent = {
     href: string;
     label: string;
   };
+  benchmark_targets?: Array<{ view: ViewState["view"]; patch: Partial<ViewState>; label: string }>;
 };
 type Briefing = {
   schema_version: string;
@@ -130,7 +131,8 @@ export function PulseBriefingView({ state, onNavigate, data, failed, onRetry }: 
               <h3>{event.title}</h3>
               {event.summary ? <p>{event.summary}</p> : null}
               <div className="pulse-links">
-                <AppLink onNavigate={onNavigate} view={event.destination.view} patch={event.destination.patch}>{event.destination.label}</AppLink>
+                {!(state.event === event.id && (event.benchmark_targets?.length || 0) > 1)
+                  ? <AppLink onNavigate={onNavigate} view={event.destination.view} patch={event.destination.patch}>{event.destination.label}</AppLink> : null}
                 {event.download ? <a href={event.download.href}>{event.download.label}</a> : null}
                 <AppLink
                   onNavigate={onNavigate}
@@ -138,6 +140,12 @@ export function PulseBriefingView({ state, onNavigate, data, failed, onRetry }: 
                   patch={{ event: event.id }}
                   aria-label={`Link to ${event.title}`}><IconLink aria-hidden="true" size={17} /></AppLink>
               </div>
+              {state.event === event.id && (event.benchmark_targets?.length || 0) > 1 ? <section aria-label="Included guides">
+                <h4>Included guides</h4>
+                <ul>{event.benchmark_targets!.map(target => <li key={JSON.stringify(target.patch)}>
+                  <AppLink onNavigate={onNavigate} view={target.view} patch={target.patch}>{target.label}</AppLink>
+                </li>)}</ul>
+              </section> : null}
             </li>)}</ul>
           </section>)}</div>}
     {visible.length < matches.length ? <nav aria-label="Pulse history" className="pulse-history-navigation">

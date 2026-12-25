@@ -11,6 +11,18 @@ const css = readFileSync('styles/tokens.css', 'utf8');
 const orbitalCss = readFileSync('styles/orbital.css', 'utf8');
 const packageJson = JSON.parse(readFileSync('package.json', 'utf8'));
 
+test('browser manifest expectations read the served immutable artifact rather than ignored generation output', () => {
+  const ignoredGeneratedRead = /readFile(?:Sync)?\(\s*(?:new URL\(\s*)?[`"'](?:\.\.\/|\.\/)*data\/generated\//;
+  assert.match("readFile('data/generated/catalog-bootstrap.json')", ignoredGeneratedRead);
+  assert.match("readFileSync(new URL('../../data/generated/catalog-bootstrap.json', import.meta.url))", ignoredGeneratedRead);
+  assert.doesNotMatch("readFile('dist/site/data/generated/catalog-bootstrap.json')", ignoredGeneratedRead);
+  assert.doesNotMatch("page.request.get('/data/generated/catalog-bootstrap.json')", ignoredGeneratedRead);
+  for (const name of readdirSync('tests/e2e', { recursive: true, encoding: 'utf8' }).filter(name => /\.spec\.(?:mjs|ts)$/.test(name))) {
+    const source = readFileSync(`tests/e2e/${name}`, 'utf8');
+    assert.doesNotMatch(source, ignoredGeneratedRead, name);
+  }
+});
+
 const mainEntrypoint = existsSync('src/main.tsx') ? readFileSync('src/main.tsx', 'utf8') : '';
 const reactApp = existsSync('src/ui/App.tsx') ? readFileSync('src/ui/App.tsx', 'utf8') : '';
 const router = existsSync('src/ui/lib/hashRoutes.ts')
@@ -657,4 +669,18 @@ test('small Sources and Resources lists show every match while source metadata h
   assert.match(loader, /sourcesReady: Boolean\(sourcesArtifact\) \|\| \(completeSources && catalogBootstrap\.record_source_delivery !== "neighborhood-v1"\)/);
   assert.match(loader, /recordContextReady: plan\.recordNodeId \? completeSources : undefined/);
   assert.match(loader, /completeSources = recordSources\.complete/);
+});
+
+
+test('static Library reference fallback follows the admitted native CISA catalog boundary', () => {
+  const config = readFileSync('vite.config.ts', 'utf8');
+  const registry = JSON.parse(readFileSync('data/source-registry.json', 'utf8'));
+  assert.equal(registry.catalog_source_bundles.filter(bundle => bundle.catalog_id === 'cisa-cpg').length, 1);
+  assert.match(config, /const librarySourceRegistry = JSON\.parse\(readFileSync\(resolve\(rootDir, 'data\/source-registry\.json'/);
+  assert.match(config, /const nativeCisa = librarySourceRegistry\.catalog_source_bundles/);
+  assert.match(config, /bundle\.catalog_id === 'cisa-cpg'/);
+  assert.match(config, /entry\.id === 'authority-usc-44-3554'/);
+  assert.match(config, /FISMA federal agency responsibilities \(44 USC 3554\)/);
+  assert.match(config, /cisaReference && !nativeCisa \? \[/);
+  assert.match(config, /libraryReferenceDestinations/);
 });

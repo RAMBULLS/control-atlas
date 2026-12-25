@@ -1,0 +1,1446 @@
+{
+  "source": {
+    "id": "nist-csf11-csf20-crosswalk",
+    "artifact_id": "artifact-nist-csf11-csf20-crosswalk",
+    "url": "https://csrc.nist.gov/csrc/media/Projects/olir/documents/submissions/CSFv1.1_to_CSFv2.0_CROSSWALK_20240220.xlsx",
+    "sha256": "sha256:3c0f2edc9206a828f6795241af2cf6e2bf390522ca97ff01dfc5156f5d9e52a4",
+    "byte_length": 26451
+  },
+  "rows": [
+    {
+      "current_id": "GV",
+      "previous_id": "ID.GV",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-2"
+    },
+    {
+      "current_id": "GV.OC",
+      "previous_id": "ID.BE",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-3"
+    },
+    {
+      "current_id": "GV.OC-01",
+      "previous_id": "ID.BE-2",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-4"
+    },
+    {
+      "current_id": "GV.OC-01",
+      "previous_id": "ID.BE-3",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-5"
+    },
+    {
+      "current_id": "GV.OC-02",
+      "previous_id": "ID.SC-2",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-6"
+    },
+    {
+      "current_id": "GV.OC-02",
+      "previous_id": "ID.GV-2",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-7"
+    },
+    {
+      "current_id": "GV.OC-03",
+      "previous_id": "ID.GV-3",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-8"
+    },
+    {
+      "current_id": "GV.OC-04",
+      "previous_id": "ID.BE-4",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-9"
+    },
+    {
+      "current_id": "GV.OC-04",
+      "previous_id": "ID.BE-5",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-10"
+    },
+    {
+      "current_id": "GV.OC-05",
+      "previous_id": "ID.BE-1",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-11"
+    },
+    {
+      "current_id": "GV.OC-05",
+      "previous_id": "ID.BE-4",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-12"
+    },
+    {
+      "current_id": "GV.RM",
+      "previous_id": "ID.RM",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-13"
+    },
+    {
+      "current_id": "GV.RM-01",
+      "previous_id": "ID.RM-1",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-14"
+    },
+    {
+      "current_id": "GV.RM-02",
+      "previous_id": "ID.RM-2",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-15"
+    },
+    {
+      "current_id": "GV.RM-02",
+      "previous_id": "ID.RM-3",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-16"
+    },
+    {
+      "current_id": "GV.RM-03",
+      "previous_id": "ID.GV-4",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-17"
+    },
+    {
+      "current_id": "GV.RM-04",
+      "previous_id": "ID.RM-2",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-18"
+    },
+    {
+      "current_id": "GV.RM-05",
+      "previous_id": "ID.SC-1",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-19"
+    },
+    {
+      "current_id": "GV.RM-06",
+      "previous_id": "ID.RM-1",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-20"
+    },
+    {
+      "current_id": "GV.RM-07",
+      "previous_id": null,
+      "comment": "Conceptually new in 2.0",
+      "strength": null,
+      "locator": "Relationships!row-21"
+    },
+    {
+      "current_id": "GV.SC",
+      "previous_id": "ID.SC",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-22"
+    },
+    {
+      "current_id": "GV.SC-01",
+      "previous_id": "ID.SC-1",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-23"
+    },
+    {
+      "current_id": "GV.SC-02",
+      "previous_id": "ID.AM-6",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-24"
+    },
+    {
+      "current_id": "GV.SC-03",
+      "previous_id": "ID.SC-2",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-25"
+    },
+    {
+      "current_id": "GV.SC-03",
+      "previous_id": null,
+      "comment": "Conceptually new in 2.0",
+      "strength": null,
+      "locator": "Relationships!row-26"
+    },
+    {
+      "current_id": "GV.SC-04",
+      "previous_id": "ID.SC-2",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-27"
+    },
+    {
+      "current_id": "GV.SC-05",
+      "previous_id": "ID.SC-3",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-28"
+    },
+    {
+      "current_id": "GV.SC-06",
+      "previous_id": "ID.SC-1",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-29"
+    },
+    {
+      "current_id": "GV.SC-07",
+      "previous_id": "ID.SC-2",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-30"
+    },
+    {
+      "current_id": "GV.SC-07",
+      "previous_id": "ID.SC-4",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-31"
+    },
+    {
+      "current_id": "GV.SC-08",
+      "previous_id": "ID.SC-5",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-32"
+    },
+    {
+      "current_id": "GV.SC-09",
+      "previous_id": "ID.SC-1",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-33"
+    },
+    {
+      "current_id": "GV.SC-10",
+      "previous_id": "ID.SC-1",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-34"
+    },
+    {
+      "current_id": "GV.RR",
+      "previous_id": "ID.GV-2",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-35"
+    },
+    {
+      "current_id": "GV.RR-01",
+      "previous_id": null,
+      "comment": "Conceptually new in 2.0",
+      "strength": null,
+      "locator": "Relationships!row-36"
+    },
+    {
+      "current_id": "GV.RR-02",
+      "previous_id": "ID.AM-6",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-37"
+    },
+    {
+      "current_id": "GV.RR-02",
+      "previous_id": "ID.GV-2",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-38"
+    },
+    {
+      "current_id": "GV.RR-02",
+      "previous_id": "DE.DP-1",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-39"
+    },
+    {
+      "current_id": "GV.RR-03",
+      "previous_id": "ID.RM-1",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-40"
+    },
+    {
+      "current_id": "GV.RR-04",
+      "previous_id": "PR.IP-11",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-41"
+    },
+    {
+      "current_id": "GV.PO",
+      "previous_id": "ID.GV-1",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-42"
+    },
+    {
+      "current_id": "GV.PO-01",
+      "previous_id": "ID.GV-1",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-43"
+    },
+    {
+      "current_id": "GV.PO-02",
+      "previous_id": "ID.GV-1",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-44"
+    },
+    {
+      "current_id": "GV.OV",
+      "previous_id": null,
+      "comment": "Conceptually new in 2.0",
+      "strength": null,
+      "locator": "Relationships!row-45"
+    },
+    {
+      "current_id": "GV.OV-01",
+      "previous_id": null,
+      "comment": "Conceptually new in 2.0",
+      "strength": null,
+      "locator": "Relationships!row-46"
+    },
+    {
+      "current_id": "GV.OV-02",
+      "previous_id": null,
+      "comment": "Conceptually new in 2.0",
+      "strength": null,
+      "locator": "Relationships!row-47"
+    },
+    {
+      "current_id": "GV.OV-03",
+      "previous_id": null,
+      "comment": "Conceptually new in 2.0",
+      "strength": null,
+      "locator": "Relationships!row-48"
+    },
+    {
+      "current_id": "ID",
+      "previous_id": "ID",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-49"
+    },
+    {
+      "current_id": "ID.AM",
+      "previous_id": "ID.AM",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-50"
+    },
+    {
+      "current_id": "ID.AM-01",
+      "previous_id": "ID.AM-1",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-51"
+    },
+    {
+      "current_id": "ID.AM-02",
+      "previous_id": "ID.AM-2",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-52"
+    },
+    {
+      "current_id": "ID.AM-03",
+      "previous_id": "ID.AM-3",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-53"
+    },
+    {
+      "current_id": "ID.AM-03",
+      "previous_id": "DE.AE-1",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-54"
+    },
+    {
+      "current_id": "ID.AM-04",
+      "previous_id": "ID.AM-4",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-55"
+    },
+    {
+      "current_id": "ID.AM-05",
+      "previous_id": "ID.AM-5",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-56"
+    },
+    {
+      "current_id": "ID.AM-07",
+      "previous_id": null,
+      "comment": "Conceptually new in 2.0",
+      "strength": null,
+      "locator": "Relationships!row-57"
+    },
+    {
+      "current_id": "ID.AM-08",
+      "previous_id": "PR.DS-3",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-58"
+    },
+    {
+      "current_id": "ID.AM-08",
+      "previous_id": "PR.IP-2",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-59"
+    },
+    {
+      "current_id": "ID.AM-08",
+      "previous_id": "PR.MA-1",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-60"
+    },
+    {
+      "current_id": "ID.AM-08",
+      "previous_id": "PR.MA-2",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-61"
+    },
+    {
+      "current_id": "ID.AM-08",
+      "previous_id": "PR.IP-6",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-62"
+    },
+    {
+      "current_id": "ID.AM-08",
+      "previous_id": "PR.DS",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-63"
+    },
+    {
+      "current_id": "ID.RA",
+      "previous_id": "ID.RA",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-64"
+    },
+    {
+      "current_id": "ID.RA-01",
+      "previous_id": "ID.RA-1",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-65"
+    },
+    {
+      "current_id": "ID.RA-01",
+      "previous_id": "PR.IP-12",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-66"
+    },
+    {
+      "current_id": "ID.RA-01",
+      "previous_id": "DE.CM-8",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-67"
+    },
+    {
+      "current_id": "ID.RA-02",
+      "previous_id": "ID.RA-2",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-68"
+    },
+    {
+      "current_id": "ID.RA-03",
+      "previous_id": "ID.RA-3",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-69"
+    },
+    {
+      "current_id": "ID.RA-04",
+      "previous_id": "ID.RA-4",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-70"
+    },
+    {
+      "current_id": "ID.RA-05",
+      "previous_id": "ID.RA-5",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-71"
+    },
+    {
+      "current_id": "ID.RA-06",
+      "previous_id": "ID.RA-6",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-72"
+    },
+    {
+      "current_id": "ID.RA-06",
+      "previous_id": "RS.MI-3",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-73"
+    },
+    {
+      "current_id": "ID.RA-07",
+      "previous_id": "PR.IP-3",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-74"
+    },
+    {
+      "current_id": "ID.RA-08",
+      "previous_id": "RS.AN-5",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-75"
+    },
+    {
+      "current_id": "ID.RA-09",
+      "previous_id": "PR.DS-8",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-76"
+    },
+    {
+      "current_id": "ID.RA-10",
+      "previous_id": "ID.SC-2",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-77"
+    },
+    {
+      "current_id": "ID.RA-10",
+      "previous_id": "ID.SC-4",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-78"
+    },
+    {
+      "current_id": "ID.IM",
+      "previous_id": "RS.IM",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-79"
+    },
+    {
+      "current_id": "ID.IM",
+      "previous_id": "RC.IM",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-80"
+    },
+    {
+      "current_id": "ID.IM",
+      "previous_id": "PR.IP-7",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-81"
+    },
+    {
+      "current_id": "ID.IM",
+      "previous_id": "DE.DP-5",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-82"
+    },
+    {
+      "current_id": "ID.IM-01",
+      "previous_id": null,
+      "comment": "Conceptually new in 2.0",
+      "strength": null,
+      "locator": "Relationships!row-83"
+    },
+    {
+      "current_id": "ID.IM-02",
+      "previous_id": "ID.SC-5",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-84"
+    },
+    {
+      "current_id": "ID.IM-02",
+      "previous_id": "PR.IP-10",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-85"
+    },
+    {
+      "current_id": "ID.IM-02",
+      "previous_id": "DE.DP-3",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-86"
+    },
+    {
+      "current_id": "ID.IM-03",
+      "previous_id": "PR.IP-7",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-87"
+    },
+    {
+      "current_id": "ID.IM-03",
+      "previous_id": "PR.IP-8",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-88"
+    },
+    {
+      "current_id": "ID.IM-03",
+      "previous_id": "DE.DP-5",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-89"
+    },
+    {
+      "current_id": "ID.IM-03",
+      "previous_id": "RS.IM-1",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-90"
+    },
+    {
+      "current_id": "ID.IM-03",
+      "previous_id": "RS.IM-2",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-91"
+    },
+    {
+      "current_id": "ID.IM-03",
+      "previous_id": "RC.IM-1",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-92"
+    },
+    {
+      "current_id": "ID.IM-03",
+      "previous_id": "RC.IM-2",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-93"
+    },
+    {
+      "current_id": "ID.IM-04",
+      "previous_id": "PR.IP-9",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-94"
+    },
+    {
+      "current_id": "ID.IM-04",
+      "previous_id": "RS.IM-1",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-95"
+    },
+    {
+      "current_id": "ID.IM-04",
+      "previous_id": "RC.IM-1",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-96"
+    },
+    {
+      "current_id": "ID.IM-04",
+      "previous_id": "PR.IP-10",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-97"
+    },
+    {
+      "current_id": "PR",
+      "previous_id": "PR",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-98"
+    },
+    {
+      "current_id": "PR.AA",
+      "previous_id": "PR.AC",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-99"
+    },
+    {
+      "current_id": "PR.AA-01",
+      "previous_id": "PR.AC-1",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-100"
+    },
+    {
+      "current_id": "PR.AA-02",
+      "previous_id": "PR.AC-6",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-101"
+    },
+    {
+      "current_id": "PR.AA-03",
+      "previous_id": "PR.AC-3",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-102"
+    },
+    {
+      "current_id": "PR.AA-03",
+      "previous_id": "PR.AC-7",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-103"
+    },
+    {
+      "current_id": "PR.AA-04",
+      "previous_id": null,
+      "comment": "Conceptually new in 2.0",
+      "strength": null,
+      "locator": "Relationships!row-104"
+    },
+    {
+      "current_id": "PR.AA-05",
+      "previous_id": "PR.AC-1",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-105"
+    },
+    {
+      "current_id": "PR.AA-05",
+      "previous_id": "PR.AC-3",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-106"
+    },
+    {
+      "current_id": "PR.AA-05",
+      "previous_id": "PR.AC-4",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-107"
+    },
+    {
+      "current_id": "PR.AA-06",
+      "previous_id": "PR.AC-2",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-108"
+    },
+    {
+      "current_id": "PR.AA-06",
+      "previous_id": "PR.PT-4",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-109"
+    },
+    {
+      "current_id": "PR.AT",
+      "previous_id": "PR.AT",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-110"
+    },
+    {
+      "current_id": "PR.AT-01",
+      "previous_id": "PR.AT-1",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-111"
+    },
+    {
+      "current_id": "PR.AT-01",
+      "previous_id": "PR.AT-3",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-112"
+    },
+    {
+      "current_id": "PR.AT-01",
+      "previous_id": "RS.CO-1",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-113"
+    },
+    {
+      "current_id": "PR.AT-02",
+      "previous_id": "PR.AT-2",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-114"
+    },
+    {
+      "current_id": "PR.AT-02",
+      "previous_id": "PR.AT-3",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-115"
+    },
+    {
+      "current_id": "PR.AT-02",
+      "previous_id": "PR.AT-4",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-116"
+    },
+    {
+      "current_id": "PR.AT-02",
+      "previous_id": "PR.AT-5",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-117"
+    },
+    {
+      "current_id": "PR.DS",
+      "previous_id": "PR.DS",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-118"
+    },
+    {
+      "current_id": "PR.DS-01",
+      "previous_id": "PR.DS-1",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-119"
+    },
+    {
+      "current_id": "PR.DS-01",
+      "previous_id": "PR.DS-5",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-120"
+    },
+    {
+      "current_id": "PR.DS-01",
+      "previous_id": "PR.DS-6",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-121"
+    },
+    {
+      "current_id": "PR.DS-01",
+      "previous_id": "PR.PT-2",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-122"
+    },
+    {
+      "current_id": "PR.DS-02",
+      "previous_id": "PR.DS-2",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-123"
+    },
+    {
+      "current_id": "PR.DS-02",
+      "previous_id": "PR.DS-5",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-124"
+    },
+    {
+      "current_id": "PR.DS-10",
+      "previous_id": "PR.DS-5",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-125"
+    },
+    {
+      "current_id": "PR.DS-11",
+      "previous_id": "PR.IP-4",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-126"
+    },
+    {
+      "current_id": "PR.PS",
+      "previous_id": null,
+      "comment": "Conceptually new in 2.0",
+      "strength": null,
+      "locator": "Relationships!row-127"
+    },
+    {
+      "current_id": "PR.PS-01",
+      "previous_id": "PR.IP-1",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-128"
+    },
+    {
+      "current_id": "PR.PS-01",
+      "previous_id": "PR.IP-3",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-129"
+    },
+    {
+      "current_id": "PR.PS-01",
+      "previous_id": "PR.PT-2",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-130"
+    },
+    {
+      "current_id": "PR.PS-01",
+      "previous_id": "PR.PT-3",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-131"
+    },
+    {
+      "current_id": "PR.PS-02",
+      "previous_id": "PR.IP-12",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-132"
+    },
+    {
+      "current_id": "PR.PS-02",
+      "previous_id": "PR.MA-2",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-133"
+    },
+    {
+      "current_id": "PR.PS-03",
+      "previous_id": "PR.MA-1",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-134"
+    },
+    {
+      "current_id": "PR.PS-03",
+      "previous_id": "PR.DS-3",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-135"
+    },
+    {
+      "current_id": "PR.PS-04",
+      "previous_id": "PR.PT-1",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-136"
+    },
+    {
+      "current_id": "PR.PS-05",
+      "previous_id": null,
+      "comment": "Conceptually new in 2.0",
+      "strength": null,
+      "locator": "Relationships!row-137"
+    },
+    {
+      "current_id": "PR.PS-06",
+      "previous_id": "PR.IP-2",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-138"
+    },
+    {
+      "current_id": "PR.IR",
+      "previous_id": null,
+      "comment": "Conceptually new in 2.0",
+      "strength": null,
+      "locator": "Relationships!row-139"
+    },
+    {
+      "current_id": "PR.IR-01",
+      "previous_id": "PR.AC-3",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-140"
+    },
+    {
+      "current_id": "PR.IR-01",
+      "previous_id": "PR.AC-5",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-141"
+    },
+    {
+      "current_id": "PR.IR-01",
+      "previous_id": "PR.DS-7",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-142"
+    },
+    {
+      "current_id": "PR.IR-01",
+      "previous_id": "PR.PT-4",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-143"
+    },
+    {
+      "current_id": "PR.IR-02",
+      "previous_id": "PR.IP-5",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-144"
+    },
+    {
+      "current_id": "PR.IR-03",
+      "previous_id": "PR.PT-5",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-145"
+    },
+    {
+      "current_id": "PR.IR-04",
+      "previous_id": "PR.DS-4",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-146"
+    },
+    {
+      "current_id": "DE",
+      "previous_id": "DE",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-147"
+    },
+    {
+      "current_id": "DE.CM",
+      "previous_id": "DE.CM",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-148"
+    },
+    {
+      "current_id": "DE.CM-01",
+      "previous_id": "DE.CM-1",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-149"
+    },
+    {
+      "current_id": "DE.CM-01",
+      "previous_id": "DE.CM-4",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-150"
+    },
+    {
+      "current_id": "DE.CM-01",
+      "previous_id": "DE.CM-5",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-151"
+    },
+    {
+      "current_id": "DE.CM-01",
+      "previous_id": "DE.CM-7",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-152"
+    },
+    {
+      "current_id": "DE.CM-02",
+      "previous_id": "DE.CM-2",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-153"
+    },
+    {
+      "current_id": "DE.CM-03",
+      "previous_id": "DE.CM-3",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-154"
+    },
+    {
+      "current_id": "DE.CM-03",
+      "previous_id": "DE.CM-7",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-155"
+    },
+    {
+      "current_id": "DE.CM-06",
+      "previous_id": "DE.CM-6",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-156"
+    },
+    {
+      "current_id": "DE.CM-06",
+      "previous_id": "DE.CM-7",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-157"
+    },
+    {
+      "current_id": "DE.CM-09",
+      "previous_id": "PR.DS-6",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-158"
+    },
+    {
+      "current_id": "DE.CM-09",
+      "previous_id": "PR.DS-8",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-159"
+    },
+    {
+      "current_id": "DE.CM-09",
+      "previous_id": "DE.CM-4",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-160"
+    },
+    {
+      "current_id": "DE.CM-09",
+      "previous_id": "DE.CM-5",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-161"
+    },
+    {
+      "current_id": "DE.CM-09",
+      "previous_id": "DE.CM-7",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-162"
+    },
+    {
+      "current_id": "DE.AE",
+      "previous_id": "DE.AE",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-163"
+    },
+    {
+      "current_id": "DE.AE",
+      "previous_id": "DE.DP-2",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-164"
+    },
+    {
+      "current_id": "DE.AE-02",
+      "previous_id": "DE.AE-2",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-165"
+    },
+    {
+      "current_id": "DE.AE-03",
+      "previous_id": "DE.AE-3",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-166"
+    },
+    {
+      "current_id": "DE.AE-04",
+      "previous_id": "DE.AE-4",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-167"
+    },
+    {
+      "current_id": "DE.AE-06",
+      "previous_id": "DE.DP-4",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-168"
+    },
+    {
+      "current_id": "DE.AE-07",
+      "previous_id": "DE.AE-3",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-169"
+    },
+    {
+      "current_id": "DE.AE-08",
+      "previous_id": "DE.AE-5",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-170"
+    },
+    {
+      "current_id": "RS",
+      "previous_id": "RS",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-171"
+    },
+    {
+      "current_id": "RS.MA",
+      "previous_id": "RS.RP",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-172"
+    },
+    {
+      "current_id": "RS.MA-01",
+      "previous_id": "RS.RP-1",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-173"
+    },
+    {
+      "current_id": "RS.MA-01",
+      "previous_id": "RS.CO-4",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-174"
+    },
+    {
+      "current_id": "RS.MA-02",
+      "previous_id": "RS.AN-1",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-175"
+    },
+    {
+      "current_id": "RS.MA-02",
+      "previous_id": "RS.AN-2",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-176"
+    },
+    {
+      "current_id": "RS.MA-03",
+      "previous_id": "RS.AN-4",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-177"
+    },
+    {
+      "current_id": "RS.MA-03",
+      "previous_id": "RS.AN-2",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-178"
+    },
+    {
+      "current_id": "RS.MA-04",
+      "previous_id": "RS.AN-2",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-179"
+    },
+    {
+      "current_id": "RS.MA-04",
+      "previous_id": "RS.CO-4",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-180"
+    },
+    {
+      "current_id": "RS.MA-05",
+      "previous_id": null,
+      "comment": "Conceptually new in 2.0",
+      "strength": null,
+      "locator": "Relationships!row-181"
+    },
+    {
+      "current_id": "RS.AN",
+      "previous_id": "RS.AN",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-182"
+    },
+    {
+      "current_id": "RS.AN-03",
+      "previous_id": "RS.AN-3",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-183"
+    },
+    {
+      "current_id": "RS.AN-06",
+      "previous_id": "RS.AN-3",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-184"
+    },
+    {
+      "current_id": "RS.AN-07",
+      "previous_id": null,
+      "comment": "Conceptually new in 2.0",
+      "strength": null,
+      "locator": "Relationships!row-185"
+    },
+    {
+      "current_id": "RS.AN-08",
+      "previous_id": null,
+      "comment": "Conceptually new in 2.0",
+      "strength": null,
+      "locator": "Relationships!row-186"
+    },
+    {
+      "current_id": "RS.CO",
+      "previous_id": "RS.CO",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-187"
+    },
+    {
+      "current_id": "RS.CO-02",
+      "previous_id": "RS.CO-2",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-188"
+    },
+    {
+      "current_id": "RS.CO-02",
+      "previous_id": "RS.CO-3",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-189"
+    },
+    {
+      "current_id": "RS.CO-03",
+      "previous_id": "RS.CO-3",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-190"
+    },
+    {
+      "current_id": "RS.CO-03",
+      "previous_id": "RS.CO-5",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-191"
+    },
+    {
+      "current_id": "RS.MI",
+      "previous_id": "RS.MI",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-192"
+    },
+    {
+      "current_id": "RS.MI-01",
+      "previous_id": "RS.MI-1",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-193"
+    },
+    {
+      "current_id": "RS.MI-02",
+      "previous_id": "RS.MI-2",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-194"
+    },
+    {
+      "current_id": "RC",
+      "previous_id": "RC",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-195"
+    },
+    {
+      "current_id": "RC.RP",
+      "previous_id": "RC.RP",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-196"
+    },
+    {
+      "current_id": "RC.RP-01",
+      "previous_id": "RC.RP-1",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-197"
+    },
+    {
+      "current_id": "RC.RP-02",
+      "previous_id": "RC.RP-1",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-198"
+    },
+    {
+      "current_id": "RC.RP-03",
+      "previous_id": null,
+      "comment": "Conceptually new in 2.0",
+      "strength": null,
+      "locator": "Relationships!row-199"
+    },
+    {
+      "current_id": "RC.RP-04",
+      "previous_id": null,
+      "comment": "Conceptually new in 2.0",
+      "strength": null,
+      "locator": "Relationships!row-200"
+    },
+    {
+      "current_id": "RC.RP-05",
+      "previous_id": null,
+      "comment": "Conceptually new in 2.0",
+      "strength": null,
+      "locator": "Relationships!row-201"
+    },
+    {
+      "current_id": "RC.RP-06",
+      "previous_id": null,
+      "comment": "Conceptually new in 2.0",
+      "strength": null,
+      "locator": "Relationships!row-202"
+    },
+    {
+      "current_id": "RC.CO",
+      "previous_id": "RC.CO",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-203"
+    },
+    {
+      "current_id": "RC.CO-03",
+      "previous_id": "RC.CO-3",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-204"
+    },
+    {
+      "current_id": "RC.CO-04",
+      "previous_id": "RC.CO-1",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-205"
+    },
+    {
+      "current_id": "RC.CO-04",
+      "previous_id": "RS.CO-2",
+      "comment": null,
+      "strength": null,
+      "locator": "Relationships!row-206"
+    }
+  ]
+}

@@ -11,10 +11,11 @@ export function buildPulsePointers(briefing, registry) {
         result.bySource[id] = pointer;
     }
     if (event.download?.href && !Object.hasOwn(result.byFile, event.download.href)) result.byFile[event.download.href] = pointer;
-    const patch = event.destination?.patch;
+    for (const patch of [event.destination?.patch, ...(event.benchmark_targets || []).map((target) => target.patch)]) {
     if (patch?.catalog && patch.family && patch.edition) {
       const key = JSON.stringify([patch.catalog, patch.family, patch.edition]);
       if (!Object.hasOwn(result.byBenchmark, key)) result.byBenchmark[key] = pointer;
+    }
     }
   }
   return result;

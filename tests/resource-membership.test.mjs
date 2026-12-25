@@ -14,8 +14,12 @@ test('all eleven tools reconcile by stored URL while every Commons resource is p
  assert.deepEqual(result.additions.map(item=>item.toolRegistry.toolId).sort(),
   ['disa-evaluate-stig','mitre-emasser','stig-manager-client-modules','vulnerator']);
  assert.equal(result.resources.length,dataset.resources.length+4);
- assert.deepEqual(result.resources.slice(0,dataset.resources.length),dataset.resources);
- result.resources.slice(0,dataset.resources.length).forEach((resource,i)=>assert.equal(resource,dataset.resources[i]));
+ assert.deepEqual(result.resources.slice(0,dataset.resources.length).map(({toolRegistry, ...resource}) => resource), dataset.resources);
+ for (const resource of result.resources.slice(0, dataset.resources.length)) {
+  const matched = result.audit.find(item => item.disposition === 'matched' && item.resourceId === resource.id);
+  if (matched) assert.equal(resource.toolRegistry.toolId, matched.toolId);
+  else assert.equal(resource, dataset.resources.find(item => item.id === resource.id));
+ }
  const again=mergeResourceMembership(result.resources,registry);
  assert.equal(again.additions.length,0);
  assert.equal(again.resources.length,result.resources.length);
@@ -30,14 +34,19 @@ test('verified aliases and shared repository references do not erase distinct to
  assert.ok(openscap.relatedResourceIds.includes('tool-openscap-workbench'));
  const emass=result.audit.find(item=>item.toolId==='mitre-emass-client');
  assert.equal(emass.resourceId,'tool-mitre-emass-client');
- assert.ok(emass.conflicts.some(conflict=>conflict.includes('Python')));
+ assert.deepEqual(emass.conflicts, [], 'Nonexclusive language lists do not prove a conflict.');
+ const projected=result.resources.find(resource=>resource.id===emass.resourceId);
+ assert.ok(projected.toolRegistry.supportedInputs.length);
+ assert.equal(projected.lastCheckedAt,dataset.resources.find(resource=>resource.id===emass.resourceId).lastCheckedAt);
 });
 test('retrieval dates and registry claims never become check, access, cost or official claims',()=>{
  const result=mergeResourceMembership(dataset.resources,registry);
  for(const resource of result.additions){
   assert.equal(resource.membershipKind,'tool_registry_projection');
   assert.equal(resource.toolRegistry.retrievedOn,'2026-07-16');
-  for(const field of ['lastCheckedAt','claimEvidence','costType','officialStatus','openSource','accessType','accountRequired','authenticationRequired'])
+  assert.equal(resource.lastCheckedAt, null, 'registration does not establish a publisher check');
+  assert.ok(resource.publisherType && resource.resourceLane);
+  for(const field of ['claimEvidence','costType','officialStatus','openSource','accessType','accountRequired','authenticationRequired'])
    assert.ok(!Object.hasOwn(resource,field),field);
  }
  const historical=result.additions.find(resource=>resource.toolRegistry.toolId==='vulnerator');

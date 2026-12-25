@@ -4,19 +4,27 @@ import type { AggregatedCompareRow } from "./compareExport";
 export function completeCompareInventory(mapped: AggregatedCompareRow[], records: Array<any>, catalog: string): AggregatedCompareRow[] {
   const rows = new Map(mapped.map((row) => [row.from_id, row]));
   for (const node of records) {
-    if (node.metadata?.catalog_id !== catalog || !isComparisonRecord(node) || rows.has(node.id))
+    if (node.metadata?.catalog_id !== catalog || !isComparisonRecord(node))
       continue;
+    const withdrawal = node.metadata?.publisher_withdrawal;
+    const withdrawn = node.lifecycle_status === "withdrawn" || withdrawal?.status === "withdrawn";
+    const existing = rows.get(node.id);
     rows.set(node.id, {
+      ...existing,
+      lifecycle_status: withdrawn ? "withdrawn" : node.lifecycle_status || "active",
+      publisher_withdrawal: withdrawal,
       from_id: node.id, from_item_id: node.metadata.item_id,
-      from_title: node.metadata.title || node.label, targets: []
+      from_title: node.metadata.title || node.label, targets: withdrawn ? [] : existing?.targets || []
     });
   }
   return [...rows.values()].sort((a, b) => String(a.from_item_id).localeCompare(String(b.from_item_id), undefined, { numeric: true }));
 }
 export function filterReferencePresence(rows: AggregatedCompareRow[], presence: string) {
+  if (presence === "withdrawn") return rows.filter((row) => row.lifecycle_status === "withdrawn");
+  const current = rows.filter((row) => row.lifecycle_status !== "withdrawn");
   if (presence === "mapped")
-    return rows.filter((row) => Boolean(row.targets?.length));
+    return current.filter((row) => Boolean(row.targets?.length));
   if (presence === "unmapped")
-    return rows.filter((row) => !row.targets?.length);
+    return current.filter((row) => !row.targets?.length);
   return rows;
 }

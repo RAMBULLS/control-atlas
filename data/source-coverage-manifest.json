@@ -1,13 +1,13 @@
 {
   "schema_version": "4.0",
-  "generated_at": "2026-12-19T08:58:28.098Z",
+  "generated_at": "2026-12-24T02:33:43.217Z",
   "completeness": {
-    "total_publications": 103,
-    "total_artifacts": 98,
-    "total_catalog_bundles": 30,
+    "total_publications": 104,
+    "total_artifacts": 100,
+    "total_catalog_bundles": 31,
     "manual_seed_artifacts": 0,
     "catalog_states": {
-      "reconciled": 30,
+      "reconciled": 31,
       "partial": 0,
       "discovered": 0,
       "unknown": 0,
@@ -17,17 +17,40 @@
   },
   "catalogs": [
     {
-      "catalog_id": "cmmc-2",
+      "catalog_id": "cisa-cpg",
       "completeness_status": "reconciled",
-      "expected_records": 3,
+      "expected_records": 34,
       "snapshot_expected_records": null,
       "inventory_evidence_class": "publisher_inventory",
       "independent_inventory": true,
-      "imported_records": 3,
+      "imported_records": 34,
+      "excluded_records": 0,
+      "missing_records": 0,
+      "expected_basis": "All goal IDs and seven content fields in the reviewed official CISA CPG 2.0 page.",
+      "expected_evidence": "data/curated/cisa-cpg-goals.json#publisher_inventory.record_count",
+      "imported_evidence": "data/generated/catalog-source-inventory.json#catalogs.cisa-cpg.normalized_records",
+      "exclusions": [],
+      "primary_artifacts": 1,
+      "supplemental_artifacts": 0,
+      "mapping_artifacts": 0,
+      "methods": [
+        "extracted_from_official_publication"
+      ],
+      "last_refresh": "2026-12-23T20:32:37+00:00",
+      "has_shard": true
+    },
+    {
+      "catalog_id": "cmmc-2",
+      "completeness_status": "reconciled",
+      "expected_records": 42,
+      "snapshot_expected_records": null,
+      "inventory_evidence_class": "publisher_inventory",
+      "independent_inventory": true,
+      "imported_records": 42,
       "excluded_records": 0,
       "missing_records": 0,
       "expected_basis": "All native CMMC levels defined in32CFR170.14. This catalog models program levels, not the full assessment-objective or security-requirement catalogs.",
-      "expected_evidence": "data/curated/reference-catalogs/publisher-inventories.json#catalogs.cmmc-2.record_count",
+      "expected_evidence": "data/curated/cmmc-selected-requirements.json#publisher_inventory.record_count",
       "imported_evidence": "data/generated/catalog-source-inventory.json#catalogs.cmmc-2.normalized_records",
       "exclusions": [],
       "primary_artifacts": 1,
@@ -68,7 +91,7 @@
       "completeness_status": "reconciled",
       "expected_records": 129,
       "snapshot_expected_records": null,
-      "inventory_evidence_class": "native_manifest",
+      "inventory_evidence_class": "publisher_inventory",
       "independent_inventory": true,
       "imported_records": 129,
       "excluded_records": 0,
@@ -204,11 +227,11 @@
     {
       "catalog_id": "fedramp-2026",
       "completeness_status": "reconciled",
-      "expected_records": 449,
+      "expected_records": 451,
       "snapshot_expected_records": null,
       "inventory_evidence_class": "publisher_inventory",
       "independent_inventory": true,
-      "imported_records": 449,
+      "imported_records": 451,
       "excluded_records": 0,
       "missing_records": 0,
       "expected_basis": "Eligible publisher identities from an independently reconciled raw inventory when present. Accepted older snapshots explicitly use tracked reviewed counts; the inventory entry declares which evidence applies.",
@@ -221,7 +244,7 @@
       "methods": [
         "direct_file_import"
       ],
-      "last_refresh": "2026-12-06",
+      "last_refresh": "2026-12-03",
       "has_shard": true
     },
     {
@@ -405,7 +428,7 @@
       "methods": [
         "direct_file_import"
       ],
-      "last_refresh": "2026-08-07",
+      "last_refresh": "2026-12-19",
       "has_shard": true
     },
     {
@@ -451,21 +474,21 @@
       "methods": [
         "direct_file_import"
       ],
-      "last_refresh": "2026-08-07",
+      "last_refresh": "2026-12-19",
       "has_shard": true
     },
     {
       "catalog_id": "nist-800-37",
       "completeness_status": "reconciled",
-      "expected_records": 7,
+      "expected_records": 54,
       "snapshot_expected_records": null,
       "inventory_evidence_class": "publisher_inventory",
       "independent_inventory": true,
-      "imported_records": 7,
+      "imported_records": 54,
       "excluded_records": 0,
       "missing_records": 0,
       "expected_basis": "All seven named RMF steps in chapter3 of SP800-37Rev2.",
-      "expected_evidence": "data/curated/reference-catalogs/publisher-inventories.json#catalogs.nist-800-37.record_count",
+      "expected_evidence": "data/curated/rmf-tasks.json#publisher_inventory.record_count",
       "imported_evidence": "data/generated/catalog-source-inventory.json#catalogs.nist-800-37.normalized_records",
       "exclusions": [],
       "primary_artifacts": 1,
@@ -516,12 +539,13 @@
       "imported_evidence": "data/generated/catalog-source-inventory.json#catalogs.nist-800-53a.normalized_records",
       "exclusions": [],
       "primary_artifacts": 1,
-      "supplemental_artifacts": 0,
+      "supplemental_artifacts": 1,
       "mapping_artifacts": 0,
       "methods": [
-        "extracted_from_official_publication"
+        "extracted_from_official_publication",
+        "direct_file_import"
       ],
-      "last_refresh": "2026-08-07",
+      "last_refresh": "2026-12-19",
       "has_shard": true
     },
     {
@@ -575,7 +599,7 @@
       "completeness_status": "reconciled",
       "expected_records": 20,
       "snapshot_expected_records": null,
-      "inventory_evidence_class": "native_manifest",
+      "inventory_evidence_class": "publisher_inventory",
       "independent_inventory": true,
       "imported_records": 20,
       "excluded_records": 0,
@@ -598,7 +622,7 @@
       "completeness_status": "reconciled",
       "expected_records": 108,
       "snapshot_expected_records": null,
-      "inventory_evidence_class": "native_manifest",
+      "inventory_evidence_class": "publisher_inventory",
       "independent_inventory": true,
       "imported_records": 108,
       "excluded_records": 0,
@@ -682,7 +706,7 @@
       "methods": [
         "extracted_from_official_publication"
       ],
-      "last_refresh": "2026-08-07",
+      "last_refresh": "2026-12-19",
       "has_shard": true
     },
     {

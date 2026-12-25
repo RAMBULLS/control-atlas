@@ -35,16 +35,25 @@ export function sourceFreshness(source, now = new Date()) {
 }
 
 export function sourceCurrentAsOf(source, now = new Date()) {
-  const version = source?.version || 'not recorded';
-  return source?.last_checked
-    ? `Version ${version} · Source last checked ${source.last_checked}`
-    : `Version ${version} · Source check date not recorded`;
+  const edition = source?.version && !/^current(?:\s+published\s+data)?$/i.test(source.version) ? `Available edition: ${source.version}` : null;
+  const checked = sourceCheckedAt(source);
+  const retrieved = String(source?.retrieved_at || '').slice(0, 10);
+  const evidence = checked ? `Source last checked ${checked}`
+    : utcDay(retrieved) !== null ? `Retrieved ${retrieved}`
+      : null;
+  return [edition, evidence].filter(Boolean).join(' · ');
 }
 
 export function sourceFreshnessWarning(source, now = new Date()) {
+  const retained = source?.metadata?.retained_refresh;
+  if (retained) {
+    const attempted = String(retained.attempted_on || '').slice(0, 10);
+    return `Atlas still serves the prior edition. The refresh${utcDay(attempted) !== null ? ` attempted on ${attempted}` : ''} was not accepted.`;
+  }
   const freshness = sourceFreshness(source, now);
   if (!freshness.is_stale) return null;
-  return source?.last_checked
-    ? `Source last checked on ${source.last_checked}. The source may have changed since then; open the official source for the latest version.`
-    : 'No source check date is recorded. Open the official source for the latest version.';
+  const checked = sourceCheckedAt(source);
+  return checked
+    ? "Check the publisher for a newer edition."
+    : "No publisher currentness check is recorded.";
 }

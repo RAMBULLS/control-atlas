@@ -6,6 +6,7 @@
       "adapter_id": "atlas-reviewed-publication-projection",
       "adapter_version": "2.0.0",
       "catalog_ids": [
+        "cisa-cpg",
         "cmmc-2",
         "cui-policy",
         "dod-rai",
@@ -24,7 +25,8 @@
         "record.impact_category",
         "record.policy",
         "record.requirement",
-        "record.rmf_step"
+        "record.rmf_step",
+        "record.rmf_task"
       ],
       "field_transformations": [
         "project reviewed source fragments into concise Atlas records labeled publisher-derived"

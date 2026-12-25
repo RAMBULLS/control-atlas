@@ -1,3 +1,5 @@
+import { runtimeRecordTypeDispositions } from "./src/shared/record-acceptance.mjs";
+import { curatedAuthorityTraceEvidence } from "./src/ui/lib/atlasTreeModel";
 import { renderSignalCover } from './src/shared/signal-cover.mjs';
 import { fileURLToPath } from 'node:url';
 import { readFileSync } from 'node:fs';
@@ -27,11 +29,17 @@ import { homeAreaLabel, type HomeSurface } from './src/shared/home-surface.ts';
 
 const rootDir = fileURLToPath(new URL('.', import.meta.url));
 const orbitalFonts = materializeOrbitalFonts(rootDir);
-// The prior curation disposition routes this official publication to Library.
-// It is a direct publisher destination, not the unadmitted one-record stub.
+// Keep the direct publisher fallback only when no admitted native CPG reader exists.
 const cisaReference = JSON.parse(readFileSync(resolve(rootDir, 'data/resource-ecosystem-disposition.json'), 'utf8')).candidates
   .find((entry: any) => entry.candidate === 'CISA Cross-Sector Cybersecurity Performance Goals (CPGs)');
-const libraryReferenceDestinations = cisaReference ? [{ name: cisaReference.candidate, href: cisaReference.canonicalUrl }] : [];
+const librarySourceRegistry = JSON.parse(readFileSync(resolve(rootDir, 'data/source-registry.json'), 'utf8'));
+const nativeCisa = librarySourceRegistry.catalog_source_bundles
+  .some((bundle: { catalog_id: string }) => bundle.catalog_id === 'cisa-cpg');
+const fismaResponsibilities = librarySourceRegistry.publications.find((entry: { id: string }) => entry.id === 'authority-usc-44-3554');
+const libraryReferenceDestinations = [
+  ...(cisaReference && !nativeCisa ? [{ name: cisaReference.candidate, href: cisaReference.canonicalUrl }] : []),
+  ...(fismaResponsibilities ? [{ name: 'FISMA federal agency responsibilities (44 USC 3554)', href: fismaResponsibilities.artifact_url }] : []),
+];
 
 
 function readGeneratedJson(relativePath: string) {
@@ -141,6 +149,12 @@ export default defineConfig(({ command }) => ({
   base: './',
   root: resolve(rootDir, 'src'),
   define: {
+    "globalThis.__CONTROL_ATLAS_RECORD_DECISIONS_COMPILED__": "true",
+    "globalThis.__CONTROL_ATLAS_RECORD_DECISIONS__": JSON.stringify(runtimeRecordTypeDispositions()),
+    __CONTROL_ATLAS_AUTHORITY_TRACE_COMPILED__: 'true',
+    __CONTROL_ATLAS_AUTHORITY_TRACE__: JSON.stringify(curatedAuthorityTraceEvidence(
+      JSON.parse(readFileSync(resolve(rootDir, 'data/curated/authority-spine.json'), 'utf8')),
+    )),
     __CONTROL_ATLAS_BUILD_ROUTE_CHOICES_COMPILED__: 'true',
     __CONTROL_ATLAS_BUILD_ROUTE_CHOICES__: JSON.stringify(buildRouteChoices(
       JSON.parse(readFileSync(resolve(rootDir, 'data/template-registry.json'), 'utf8')),

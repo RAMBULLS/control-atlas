@@ -1,6 +1,7 @@
 /* global document, Element, MutationObserver */
 import { expect, test } from "@playwright/test";
 import { createHash } from "node:crypto";
+import { compactInlineScript } from "../../tools/record-delivery.mjs";
 import { SITE_COPY } from "../../src/shared/site-copy.mjs";
 import { atlasNeighborhoodShardId } from "../../src/app/atlas-neighborhood.mjs";
 import { gzipSync, gunzipSync } from "node:zlib";
@@ -733,7 +734,7 @@ test("home bootstrap avoids graph JSON artifacts", async ({ page }) => {
   expect(consentResponse.ok()).toBeTruthy();
   const consentBytes = await consentResponse.body();
   expect(consentBytes.length).toBeLessThanOrEqual(14 * 1024);
-  const consentText = consentBytes.toString('utf8').replace(/\r\n/g, '\n');
+  const consentText = compactInlineScript(consentBytes.toString('utf8').replace(/\r\n/g, '\n'));
   expect(await inlineConsent.textContent()).toBe(consentText);
   const consentHash = createHash('sha256').update(consentText).digest('base64');
   await expect(page.locator('meta[http-equiv="Content-Security-Policy"]').first()).toHaveAttribute('content', expect.stringContaining(`'sha256-${consentHash}'`));

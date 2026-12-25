@@ -9,6 +9,8 @@ import { assertOfficialSourceUrl } from '../../scripts/lib/source-url-policy.mjs
 const STRUCTURED_EXTENSIONS = /\.(xlsx|csv|json|xml)$/i;
 const TIMEOUT_MS = 20_000;
 
+import { PSSCRM_WORKBOOK } from '../../src/shared/published-reference-destinations.mjs';
+
 // NIST delegates artifact hosting to submitters. Grant only the locations from
 // the current NIST detail response, within audited public hosting services.
 const OLIR_HOSTS = new Set(['github.com', 'raw.githubusercontent.com', 'docs.google.com',
@@ -29,6 +31,7 @@ export function createRegisteredOlirFetch(registeredUrls, options = {}) {
     if (url.protocol !== 'https:' || url.username || url.password || url.port || !OLIR_HOSTS.has(url.hostname)) return false;
     if (/[\\\s]/.test(input) || /%(?:2e|2f|5c|25)/i.test(url.pathname)) return false;
     exact.add(url.href);
+    if (url.href === PSSCRM_WORKBOOK.original) exact.add(PSSCRM_WORKBOOK.url);
     const zenodoId = url.pathname.match(/^\/10\.5281\/zenodo\.(\d+)$/)?.[1];
     if (url.hostname === 'doi.org' && zenodoId) {
       exact.add(`https://zenodo.org/doi${url.pathname}`);
@@ -196,6 +199,17 @@ export async function retrieveStructuredOlirArtifact(candidates, options = {}) {
       }
       const result = await requestBytes(candidate, fetchImpl);
       attempted.push({ kind: 'artifact download', url: candidate, status: result.status, final_url: result.final_url, content_type: result.content_type, byte_length: result.bytes.length });
+      if ([404, 410].includes(result.status) && candidate === PSSCRM_WORKBOOK.original
+        && options.sourceIdentifier === 'P-SSCRM-v2.0-to-SSDF-v1.1') {
+        queue.splice(index + 1, 0, PSSCRM_WORKBOOK.url);
+        continue;
+      }
+      if (candidate === PSSCRM_WORKBOOK.url && queue.includes(PSSCRM_WORKBOOK.original)
+        && (result.final_url !== candidate || result.bytes.length !== PSSCRM_WORKBOOK.byte_length
+          || sha256(result.bytes) !== PSSCRM_WORKBOOK.sha256)) {
+        attempted.at(-1).availability = 'reviewed_relocation_bytes_changed';
+        continue;
+      }
       if (result.status === 429 || result.status >= 500) {
         await retryCandidate(candidate, index);
         continue;
@@ -279,6 +293,8 @@ function parseRows(rows, sourceLocator, rowNumbers = []) {
   const relation = headers.findIndex((header) => /^(relationship|relationship[ _]type)$/.test(header));
   const strength = headers.findIndex((header) => header.includes('strength'));
   const explanation = headers.findIndex((header) => header.includes('explanation'));
+  const property = headers.indexOf('relationship property');
+  const direction = headers.indexOf('relationship direction');
   const comment = headers.findIndex((header) => header.includes('comment') || header.includes('rationale'));
   if (focal < 0 || reference < 0) throw new Error('focal/reference relationship columns are absent');
   const seen = new Set();
@@ -288,10 +304,13 @@ function parseRows(rows, sourceLocator, rowNumbers = []) {
     const raw = textCell(row[relation]);
     const why = textCell(row[comment]);
     return referenceIds.flatMap((referenceId) => {
-      const key = `${focalId}\u0000${referenceId}\u0000${raw}`;
+      const key = `${focalId}\u0000${referenceId}\u0000${raw}\u0000${textCell(row[property])}\u0000${textCell(row[direction])}`;
       if (!focalId || seen.has(key)) return [];
       seen.add(key);
-      return [{ focal_id: focalId, reference_id: referenceId, relationship_type: relationshipType(raw), raw_relationship_type: raw || 'Concept Crosswalk', relationship_strength: textCell(row[strength]) || null, relationship_explanation: textCell(row[explanation]) || null, rationale: why || null, source_locator: `${sourceLocator}#row-${rowNumbers[headerRow + rowIndex + 1] || headerRow + rowIndex + 2}` }];
+      return [{ focal_id: focalId, reference_id: referenceId, relationship_type: relationshipType(raw), raw_relationship_type: raw || 'Concept Crosswalk', relationship_strength: textCell(row[strength]) || null, relationship_explanation: textCell(row[explanation]) || null, rationale: why || null,
+        ...(property >= 0 ? { relationship_property: textCell(row[property]) || null } : {}),
+        ...(direction >= 0 ? { relationship_direction: textCell(row[direction]) || null } : {}),
+        source_locator: `${sourceLocator}#row-${rowNumbers[headerRow + rowIndex + 1] || headerRow + rowIndex + 2}` }];
     });
   });
 }

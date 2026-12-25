@@ -325,7 +325,7 @@ export function publicationTrustFor(input: PublicationTrustInput): PublicationTr
     review,
     coverageNote: text(source?.metadata?.provenance_note),
     limitations,
-    official: officialSourceFor(source),
+    official: officialSourceFor(source, { allowSupportingReference: false }),
   };
 }
 

@@ -14,6 +14,7 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'data/generated/catalog-source-inventory.json');
 
 export const PROFILES = Object.freeze({
+  'cisa-cpg': { file: 'data/cisa-cpg.json' },
   'nist-csf-1.1': { file: 'data/csf-1.1.json' },
   'nist-critical-software': { file: 'data/critical-software.json' },
   'cmmc-2': { file: 'data/cmmc-practices.json' },
@@ -52,11 +53,15 @@ export const PROFILES = Object.freeze({
 });
 
 export const PUBLISHER_INVENTORY_CATALOGS = Object.freeze([
+  'cisa-cpg',
   'csf-2', 'disa-cci', 'fedramp-2026', 'mitre-attack', 'mitre-attack-ics', 'mitre-d3fend',
   'nist-800-171', 'nist-800-171-rev2', 'nist-800-172', 'nist-800-53', 'nist-ai-rmf', 'nist-ssdf',
 ]);
 
 export const NATIVE_INVENTORIES = Object.freeze({
+  'cmmc-2': { file: 'data/curated/cmmc-selected-requirements.json', field: 'publisher_inventory.record_count', identityField: 'publisher_inventory.record_ids', evidenceClass: 'publisher_inventory', supersedesReviewedScope: true },
+  'nist-800-37': { file: 'data/curated/rmf-tasks.json', field: 'publisher_inventory.record_count', identityField: 'publisher_inventory.record_ids', evidenceClass: 'publisher_inventory', supersedesReviewedScope: true },
+  'cisa-cpg': { file: 'data/curated/cisa-cpg-goals.json', field: 'publisher_inventory.record_count', identityField: 'publisher_inventory.record_ids', evidenceClass: 'publisher_inventory' },
   'cui-policy': { file: 'data/nara-cui-registry-manifest.json', field: 'publisher_inventory.record_count', identityField: 'publisher_inventory.record_ids', evidenceClass: 'publisher_inventory' },
   'nist-csf-1.1': { file: 'data/curated/reference-catalogs/source-manifest.json', field: 'catalogs.csf11.records', identityField: 'catalogs.csf11.record_ids', evidenceClass: 'publisher_inventory' },
   'nist-critical-software': { file: 'data/curated/reference-catalogs/source-manifest.json', field: 'catalogs.critical_software.records', identityField: 'catalogs.critical_software.record_ids', evidenceClass: 'publisher_inventory' },
@@ -89,11 +94,13 @@ export function resolveNativeInventory(catalogId, manifest) {
   if (profile.identityField && (!Array.isArray(recordIds) || recordIds.length !== expected || new Set(recordIds).size !== expected)) {
     throw new Error(`Invalid publisher identity inventory for ${catalogId}`);
   }
-  return { expected_count: expected, excluded_count: excluded, ...(recordIds ? { record_ids: recordIds } : {}), evidence_locator: `${profile.file}#${profile.field}` };
+  return { expected_count: expected, excluded_count: excluded, ...(recordIds ? { record_ids: recordIds } : {}), ...(profile.evidenceClass ? { evidence_class: profile.evidenceClass } : {}), evidence_locator: `${profile.file}#${profile.field}` };
 }
 
 /** Resolve native count evidence before accepting any source transaction. */
 export function readNativeInventory(root, catalogId) {
+  const current = NATIVE_INVENTORIES[catalogId];
+  if (current?.supersedesReviewedScope) return resolveNativeInventory(catalogId, JSON.parse(readFileSync(join(root, current.file), 'utf8')));
   const proofPath = join(root, PUBLISHER_UNIT_PROOF_PATH);
   if (existsSync(proofPath)) {
     const proof = resolvePublisherUnitProof(catalogId, JSON.parse(readFileSync(proofPath, 'utf8')));

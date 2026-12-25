@@ -228,6 +228,10 @@ export function recordIdentityPresentationFor(input: {
   const displayId = publisherItemId || stableId;
   const nativePrimary = recordIdentityFor({ ...input, itemId: displayId });
   const publishedName = officialRecordName(displayId, input.title);
+  if (input.catalogId === "nist-zt" && input.objectType === "zt_publication" && input.title.trim()) {
+    const primary = input.title.trim();
+    return { primary, secondary: "", context: "", accessibleName: primary, browserTitle: primary, stableId, stableIdIsGenerated: false };
+  }
 
   // FedRAMP publishes control context under its own id (CTL-AC-06-01). Lead with
   // the control practitioners know and keep the publisher's exact title beneath.
@@ -337,6 +341,7 @@ export function recordDisplayTitle(node: TitledNode | null | undefined): string 
   const itemId = node.metadata?.item_id ?? "";
   const publisherItemId = node.metadata?.publisher_item_id ?? "";
   const title = node.metadata?.title ?? "";
+  if (node.metadata?.catalog_id === "nist-zt" && node.node_type === "zt_publication" && title) return title;
   if (!title) return node.label || itemId || node.id;
   if (publisherItemId) return formatRecordTitle(publisherItemId, title);
   if (!itemId || title === itemId) return title;

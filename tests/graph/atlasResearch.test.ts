@@ -134,7 +134,12 @@ test("shared neighbors exclude editorial/candidate bridges and require real pins
 
 test("the accepted corpus resolves V-205646 through its real CCI reference with exact evidence", async () => {
   const { readGeneratedCollection } = await import("../../scripts/lib/generated-graph-artifacts.mjs");
-  const nodes = readGeneratedCollection(process.cwd(), "nodes")?.nodes;
+  // Traversal needs every identity; publisher text is checked by the record
+  // validator. Keep all original edge objects and their exact evidence below.
+  const nodes = readGeneratedCollection(process.cwd(), "nodes", { project: (node: any) => ({
+    id: node.id, node_type: node.node_type, lifecycle_status: node.lifecycle_status,
+    metadata: { catalog_id: node.metadata?.catalog_id, item_id: node.metadata?.item_id },
+  }) })?.nodes;
   const edges = readGeneratedCollection(process.cwd(), "edges")?.edges;
   assert.ok(nodes?.length && edges?.length, "Generate the accepted corpus before the graph suite.");
   const start = "disa-stig:V-205646";

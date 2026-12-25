@@ -31,14 +31,42 @@ export function parseFedrampBaselineWorkbookSheets(sheets) {
   );
 }
 
-export async function fetchFedrampBaselineMembership() {
+export function parseFedrampBaselineWorkbookDetails(sheets) {
+  const byName = new Map(sheets.map((sheet) => [sheet.sheet, sheet.data]));
+  const details = {};
+  for (const [baseline, name] of Object.entries(FEDRAMP_BASELINE_SHEETS)) {
+    const rows = byName.get(name);
+    if (!rows) throw new Error(`FedRAMP baseline workbook is missing sheet: ${name}`);
+    const idColumn = baseline === 'LI-SAAS' ? 1 : 2;
+    details[baseline] = rows.flatMap((row, index) => {
+      const id = normalizeWorkbookControlId(row[idColumn]);
+      if (!/^[A-Z]{2}-\d+(?:\.\d+)?$/.test(id)) return [];
+      const value = (column) => row[column] == null ? null : String(row[column]).trim() || null;
+      return [{ control_id: id, locator: `${name}!row-${index + 1}`,
+        ...(baseline === 'LI-SAAS' ? { action: value(3), comments: value(4) }
+          : { parameters: value(6), additional_requirements: value(7), parameter_marker: value(8), monitoring_periodicity: value(9) }) }];
+    });
+  }
+  const key = byName.get('Key to LI-SaaS Baseline');
+  if (!key) throw new Error('FedRAMP LI-SaaS tailoring key is missing');
+  details.key = key.flatMap((row, index) => {
+    const cells = row.filter((value) => value != null && String(value).trim()).map(String);
+    return cells.length === 2 && ['FED', 'NSO', 'Document and Assess', 'Document and Assess (Conditional)', 'Attest'].includes(cells[0])
+      ? [{ symbol: cells[0], meaning: cells[1], locator: `Key to LI-SaaS Baseline!row-${index + 1}` }] : [];
+  });
+  if (details.key.length !== 5) throw new Error('FedRAMP LI-SaaS tailoring key is incomplete');
+  return details;
+}
+
+export async function fetchFedrampBaselineMembership({ includeDetails = false } = {}) {
   const response = await strictConditionalFetch(FEDRAMP_BASELINE_WORKBOOK_URL);
   if (!response.ok) {
     throw new Error(`FedRAMP baseline fetch returned status ${response.status} for ${FEDRAMP_BASELINE_WORKBOOK_URL}`);
   }
   const workbook = Buffer.from(await response.arrayBuffer());
   const sheets = await readXlsxFile(workbook, { getSheets: true });
-  return parseFedrampBaselineWorkbookSheets(sheets);
+  const membership = parseFedrampBaselineWorkbookSheets(sheets);
+  return includeDetails ? { membership, details: parseFedrampBaselineWorkbookDetails(sheets) } : membership;
 }
 
 export async function fetch80053BBaselines(fetchImpl = strictConditionalFetch) {

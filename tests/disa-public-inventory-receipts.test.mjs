@@ -69,7 +69,7 @@ function acceptNative(f) {
 const issues = [255, 419].map((number) => ({ number, state: 'open', title: 'Source refresh quarantined: fetch-disa-library',
   body: '<!-- control-atlas-refresh:fetch-disa-library -->\nRecorded legacy directory HTTP 403. Source not recovered.' }));
 function reportPlans(f, status) {
-  f.put('.local/source-refresh-results.json', { ...f.report, results: [{ ...f.unit, status }] });
+  f.put('.local/source-refresh-results.json', { ...f.report, status: 'complete', results: [{ ...f.unit, status }] });
   return reportRefreshAlerts({ root: f.root, reportPath: join(f.root, '.local/source-refresh-results.json'),
     repository: 'RAMBULLS/control-atlas', execFileImpl: (_command, args) => args.includes('--slurp') ? JSON.stringify([issues]) : '{}' });
 }

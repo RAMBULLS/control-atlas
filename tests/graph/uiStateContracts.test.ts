@@ -1,3 +1,8 @@
+import * as recordPrimitives from "../../src/ui/lib/recordPrimitives";
+import * as pagePrimitives from "../../src/ui/lib/pagePrimitives";
+import { RecordJumpButton } from "../../src/ui/components/RecordDetailSupport";
+import { PRODUCT_DEFINITION, PRODUCT_HERO } from "../../src/shared/product-identity";
+import { SITE_COPY as productCopy } from "../../src/shared/product-copy.mjs";
 import { connectSignalCover } from '../../src/shared/signal-cover-controller';
 import { renderSignalCover } from '../../src/shared/signal-cover.mjs';
 import assert from "node:assert/strict";
@@ -12,7 +17,7 @@ import { normalizeViewState } from "../../src/ui/lib/viewState";
 import { JourneyCard } from "../../src/ui/components/atlas-territory/JourneyPanels";
 import { JOURNEYS } from "../../src/ui/lib/atlasJourneys";
 import { isRouteRestorationPending, restoreSavedRouteFocus } from "../../src/ui/lib/routeOrientation";
-import { routeRestoration, routeReturnFocusTargets, routeScrollPositions, saveScrollPosition } from "../../src/ui/lib/homeDisclosure";
+import { beginRouteRestoration, getNavigationKey, nextNavigationKey, rememberActivatedNavigationOrigin, routeRestoration, routeReturnFocusTargets, routeScrollPositions, saveScrollPosition } from "../../src/ui/lib/homeDisclosure";
 
 import {
   UI_WORKFLOW_STATES,
@@ -84,9 +89,19 @@ test("Atlas return restores its saved inspector scrollport without moving the do
     getBoundingClientRect() { const top = 201 + 1000 - inspector.scrollTop; return { top, bottom: top + 44 }; }
     focus() { doc.activeElement = this; }
   }
+  class Button extends Element {
+    id = 'record-preview-return';
+    isConnected = true;
+    matches(selector?: string) { return selector === '[data-route-return-focus][id]'; }
+    closest() { return null; }
+    getBoundingClientRect() { return { top: 120, bottom: 164 }; }
+    focus() { doc.activeElement = this; }
+  }
   const anchor = new Anchor();
+  const button = new Button();
   const doc = {
-    activeElement: anchor as Anchor | null,
+    activeElement: anchor as Anchor | Button | null,
+    getElementById: (id: string) => id === button.id ? button : null,
     querySelectorAll: (selector: string) => selector === "a[href]" ? [anchor] : [{ getBoundingClientRect: () => ({ bottom: 80, height: 80 }) }],
   };
   const outerMoves: number[] = [];
@@ -136,6 +151,13 @@ test("Atlas return restores its saved inspector scrollport without moving the do
     routeRestoration.key = key;
     restoreSavedRouteFocus();
     assert.ok(anchor.getBoundingClientRect().bottom <= 601);
+    doc.activeElement = null;
+    rememberActivatedNavigationOrigin(button as unknown as Parameters<typeof rememberActivatedNavigationOrigin>[0]);
+    saveScrollPosition();
+    assert.deepEqual(routeReturnFocusTargets.get(key), { id: button.id });
+    routeRestoration.key = key;
+    restoreSavedRouteFocus();
+    assert.equal(doc.activeElement, button, 'A preview returns to its persistent trigger after its portal is gone.');
     // A real input cancellation must continue to win over delayed restoration.
     routeRestoration.key = key;
     routeRestoration.interrupted = true;
@@ -547,4 +569,59 @@ test("Home SSR retains the curated search, Atlas and Resources beneath its hidde
   assert.ok(root.querySelector('.home-curated [aria-label="Atlas preview"]'));
   assert.equal(root.querySelector('.home-resource-feature a')!.getAttribute('href'),'#/resources');
   assert.equal(root.querySelector('.home-section-heading a')!.getAttribute('href'),'#/pulse');
+});
+
+
+test("small record primitives preserve every existing shared helper export", () => {
+  for (const name of ['Badge', 'copyText', 'formatRelationshipLabel', 'scrollElementBelowHeader'] as const) {
+    assert.equal(recordPrimitives[name], pagePrimitives[name], name);
+  }
+});
+
+test("record section actions and shared identity retain their existing reader contract", () => {
+  const root = parse(renderToStaticMarkup(React.createElement(RecordJumpButton, { targetId: "record-sources", children: "Sources" })));
+  assert.equal(root.querySelector("button")?.getAttribute("type"), "button");
+  assert.equal(root.textContent, "Sources");
+  assert.equal(PRODUCT_DEFINITION, productCopy.product.definition);
+  assert.equal(PRODUCT_HERO, productCopy.home.definition);
+});
+
+test('new native hash entries cannot consume saved Back positions or focus', () => {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  const previous = { ...routeRestoration };
+  let state: any = { caNavKey: 400 };
+  const listeners = new Map<string, (event: Event) => void>();
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: {
+    scrollY: 3172, history: { get state() { return state; }, replaceState(next: unknown) { state = next; } },
+    addEventListener(name: string, listener: (event: Event) => void) { listeners.set(name, listener); },
+    removeEventListener(name: string) { listeners.delete(name); },
+  } });
+  try {
+    nextNavigationKey();
+    state = null;
+    routeRestoration.key = 400;
+    routeScrollPositions.set(400, 900);
+    routeRestoration.interrupted = false;
+    routeRestoration.removeListeners = () => {};
+    beginRouteRestoration(Object.assign(new Event('popstate'), { state: null }));
+    const fresh = getNavigationKey();
+    assert.ok(fresh > 400);
+    assert.equal(isRouteRestorationPending(), false);
+    assert.equal(routeRestoration.key, null);
+    assert.equal(routeScrollPositions.get(400), 900, 'A clamped outgoing layout cannot overwrite pending Back intent.');
+    state = { caNavKey: 400 };
+    beginRouteRestoration(Object.assign(new Event('popstate'), { state }));
+    assert.equal(isRouteRestorationPending(), true);
+    assert.equal(routeRestoration.key, 400);
+    const pointer = listeners.get('pointerdown');
+    assert.ok(pointer);
+    pointer({ isTrusted: true } as Event);
+    assert.equal(isRouteRestorationPending(), false);
+    assert.equal(routeRestoration.interrupted, true);
+  } finally {
+    routeRestoration.removeListeners();
+    Object.assign(routeRestoration, previous);
+    if (descriptor) Object.defineProperty(globalThis, 'window', descriptor);
+    else Reflect.deleteProperty(globalThis, 'window');
+  }
 });

@@ -2,7 +2,7 @@ import React, { useMemo } from "react";
 import type { RuntimeBundle } from "../lib/runtimeLoader";
 import type { ViewState } from "../lib/viewState";
 import { contextualResourceRecommendations, contextualScopeLabel, eligibleContextualResources } from "../lib/contextualResourceRecommendations.mjs";
-import { resourceAccessLabel, resourceOriginLabel, resourceTypeLabel } from "../lib/resourceBrands.mjs";
+import { resourceAccessLabel, resourceOriginLabel, resourceTypeLabel } from "../lib/resourceLabels.mjs";
 import { resourceTaskContext } from "../../shared/practitioner-resource-context.mjs";
 import { AppLink } from "./AppLink";
 type ContextualCommonsModuleProps = {

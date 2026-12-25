@@ -1,0 +1,138 @@
+{
+  "schema_version": "1.0",
+  "source": {
+    "artifact_id": "artifact-dod-rai-toolkit",
+    "url": "https://rai.acqbot.com/executive-summary",
+    "sha256": "sha256:720a7b775d90380a28f0b73f428bae7acb7cf3774be44a4f4b6447abe1fa7f91",
+    "byte_length": 41933,
+    "retrieved_at": "2026-08-07",
+    "source_role": "reference_only"
+  },
+  "principles": [
+    {
+      "id": "PRINCIPLE-MODULAR",
+      "title": "Modular and Tailorable",
+      "description": "Tailor toolkit content to the project’s use case, context and priorities.",
+      "source_text": "Modular and Tailorable: The AIA Toolkit is built to be customized because every project differs in use case, context, or priorities. Toolkit users can tailor the content they see by tagging relevant labels. This means that rather than wrestling with irrelevant content, you only see what you need to see."
+    },
+    {
+      "id": "PRINCIPLE-RASCI",
+      "title": "Aligned to RASCI Matrix",
+      "description": "Identify who is responsible, accountable, supporting, consulted and informed for an activity.",
+      "source_text": "Aligned to RASCI Matrix: The AIA Toolkit uses a RASCI (Responsible, Accountable, Supporting, Consulted, and Informed) Matrix. This makes it clear who is best situated to answer each question or execute on each action item and helps to more clearly delineate roles and responsibilities. This results in a more effective overall process, while promoting accountability. This alignment to a RASCI Matrix does not assume program managers (PMs) to have complete knowledge of a program and it does not require PMs to chase down appropriate experts for answers."
+    },
+    {
+      "id": "PRINCIPLE-HOLISTIC",
+      "title": "Holistic",
+      "description": "Consider development, governance and operational use across the AI system lifecycle.",
+      "source_text": "Holistic: The AIA Toolkit provides resources for evaluating and improving AI systems — it’s not just about engineering them. The Toolkit attempts to foster reliable development and use. This document starts with technological governance, but future versions will include resources for organizational governance and operational guidance."
+    },
+    {
+      "id": "PRINCIPLE-ETHICS",
+      "title": "DoW AI Ethical Principles",
+      "description": "Trace assurance work to the DoW AI Ethical Principles.",
+      "source_text": "DoW AI Ethical Principles: The AIA Toolkit incorporates the DoW AI Ethical Principles. This allows a user to trace each element back to those Principles."
+    },
+    {
+      "id": "PRINCIPLE-TOOLS",
+      "title": "Tools List",
+      "description": "Use the public tools list as a starting point. Inclusion is not DoW or CDAO endorsement; normal software deployment approval still applies.",
+      "source_text": "Tools List: The AIA Toolkit offers a list of 70+ tools to assist in mitigating risks or improving development of AI systems. For this version of the Toolkit, the majority of the tools are industry-standard, open-source options. Many of these tools will eventually be replaced by DoW-specific tools and the inclusion of these open-source tools in the AIA Tools List should not be seen as an endorsement by the DoW or CDAO. However, these open-source tools are available as a starting point for innovators and DoW personnel should still go through normal software deployment approval processes before using them."
+    }
+  ],
+  "shield": [
+    {
+      "id": "SHIELD-SET",
+      "title": "Set Foundations",
+      "atlas_example": {
+        "text": "Describe who uses the system and what decision it supports. The public activity “Determine the Use Case for the AI” includes CONOPS Examples/Templates.",
+        "activity": "Determine the Use Case for the AI",
+        "tool": "CONOPS Examples/Templates"
+      }
+    },
+    {
+      "id": "SHIELD-HONE",
+      "title": "Hone Operationalizations",
+      "atlas_example": {
+        "text": "Turn one concern into a question the team can check. The public activity “Identify Risks & Opportunities / Navigate Tradeoffs” includes DIU Worksheets.",
+        "activity": "Identify Risks & Opportunities / Navigate Tradeoffs",
+        "tool": "DIU Worksheets"
+      }
+    },
+    {
+      "id": "SHIELD-IMPROVE",
+      "title": "Improve & Innovate",
+      "atlas_example": {
+        "text": "Document a change to the data and why the team made it. The public activity “Instrument AI to promote Assurance” includes Aether Datasheet Template.",
+        "activity": "Instrument AI to promote Assurance",
+        "tool": "Aether Datasheet Template"
+      }
+    },
+    {
+      "id": "SHIELD-EVALUATE",
+      "title": "Evaluate Status",
+      "atlas_example": {
+        "text": "Compare observed behavior against a baseline. The public activity “Operational Testing” includes Baseline Data Sets.",
+        "activity": "Operational Testing",
+        "tool": "Baseline Data Sets"
+      }
+    },
+    {
+      "id": "SHIELD-LOG",
+      "title": "Log for Traceability",
+      "atlas_example": {
+        "text": "Record a lesson, the response and what the team will check next. The public activity “Record Lessons Learned” includes AI Incidents Database.",
+        "activity": "Record Lessons Learned",
+        "tool": "AI Incidents Database"
+      }
+    },
+    {
+      "id": "SHIELD-DETECT",
+      "title": "Detect via continuous Monitoring",
+      "atlas_example": {
+        "text": "Monitor for shifts in real use, context or the surrounding ecosystem. The public continuous-monitoring activity includes Drift Tools.",
+        "activity": "Perform Continuous Monitoring of the System and its Use, Context, & Ecosystem",
+        "tool": "Drift Tools"
+      }
+    }
+  ],
+  "concern_context": "SHIELD uses statements of concern to identify risks and develop mitigation plans. The list can be revisited as an AI project changes throughout its lifecycle.",
+  "concern_source_text": "A SHIELD assessment routes users to the relevant Tools List to conduct an assessment. The essence of SHIELD are short factual statements that identify risks projected in models called Statements of Concern (SOCs). These SOCs provide a starting point to personnel at all stages of the AI lifecycle to develop mitigation plans. They also provide a list of issues that innovators and users can continually reference as their products develop.",
+  "activity_examples": [
+    {
+      "activity": "Determine the Use Case for the AI",
+      "tool": "CONOPS Examples/Templates"
+    },
+    {
+      "activity": "Identify Risks & Opportunities / Navigate Tradeoffs",
+      "tool": "DIU Worksheets"
+    },
+    {
+      "activity": "Instrument AI to promote Assurance",
+      "tool": "Aether Datasheet Template"
+    },
+    {
+      "activity": "Assess Requirements, Statements of Concern, Mitigations, and Metrics",
+      "tool": "AI Incidents Database"
+    },
+    {
+      "activity": "Operational Testing",
+      "tool": "Baseline Data Sets"
+    },
+    {
+      "activity": "Record Lessons Learned",
+      "tool": "AI Incidents Database"
+    },
+    {
+      "activity": "Perform Continuous Monitoring of the System and its Use, Context, & Ecosystem",
+      "tool": "Drift Tools"
+    }
+  ],
+  "activity_evidence": {
+    "url": "https://rai.acqbot.com/tools-list",
+    "method": "signed-out public browser observation",
+    "start_utc": "2026-12-24T00:37:44Z",
+    "end_utc": "2026-12-24T00:38:45Z",
+    "scope": "Illustrative activity examples; no project created and no mandatory step-to-tool assignment."
+  }
+}

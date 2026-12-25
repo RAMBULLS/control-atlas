@@ -7,7 +7,11 @@ import { readGeneratedCollection } from "../scripts/lib/generated-graph-artifact
 import { referencedNistFamilies } from '../src/shared/nist-families.mjs';
 import { assertPublisherVolume } from './helpers/publisher-volume.mjs';
 
-const nodes = readGeneratedCollection(".", "nodes").nodes;
+const nodes = readGeneratedCollection('.', 'nodes', { project: node => ({ id: node.id, node_type: node.node_type,
+  metadata: { catalog_id: node.metadata?.catalog_id, item_id: node.metadata?.item_id, taxonomy_tags: node.metadata?.taxonomy_tags,
+    related_categories: node.metadata?.related_categories, benchmark_title: node.metadata?.benchmark_title,
+    identity_category: node.metadata?.identity_category, family: node.metadata?.family },
+}) }).nodes;
 // Match buildTaxonomyCoverage's record boundary: catalog and benchmark
 // containers can carry item IDs and titles but do not receive record tags.
 const taxonomyNodes = nodes.filter((node) =>

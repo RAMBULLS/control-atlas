@@ -62,6 +62,22 @@ function world(t) {
   const native = new Map();
   const gate = () => createCandidateGate(root, {
     readCommitted: (path) => committed.get(path), readNativeInventory: (_root, id) => native.get(id) ?? null,
+    // R-n records isolate transport, policy and ledger behavior; they are not
+    // NIST or DISA content. Validate their explicit fixture contract here.
+    // refresh-candidate-gate's real-source transaction case exercises the
+    // production field validator with admitted registry/catalog/raw inputs.
+    validateRecords: (id) => {
+      const document = JSON.parse(get(catalogPath(id)));
+      assert.ok(Array.isArray(document.records));
+      const identities = new Set();
+      for (const entry of document.records) {
+        assert.equal(typeof entry.id, 'string');
+        assert.ok(entry.id && !identities.has(entry.id));
+        assert.equal(typeof entry.title, 'string');
+        assert.ok(entry.title);
+        identities.add(entry.id);
+      }
+    },
     commitTimestamp: () => '2026-09-16T00:00:00.000Z',
   });
   const unit = (id) => ({ sourceId: `fetch-${id}`, taskId: `fetch-${id}`, paths: [catalogPath(id)], retries: 1 });

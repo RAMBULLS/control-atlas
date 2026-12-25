@@ -5,5 +5,5 @@ pdfminer.six==20260107
 pdfplumber==0.11.10
 pillow==13.0.0
 pycparser==3.0
-pypdf==6.21.4
+pypdf==7.2.0
 pypdfium2==5.12.1

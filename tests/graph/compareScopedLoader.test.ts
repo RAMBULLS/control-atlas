@@ -30,8 +30,8 @@ const projection = buildComparisonArtifacts(graph);
 const catalogs = [{ id: "csf-2", name: "CSF 2.0" }, { id: "nist-zt", name: "NIST Zero Trust" }];
 function bundle(): RuntimeBundle {
   return { runtime: createFederalGraphRuntime({ sources: [source], nodes: [], edges: [], evidence: [], catalogs }),
-    templateRegistry: {}, catalogSummaries: catalogs, comparisonPairs: projection.manifest,
-    comparisonItems: projection.itemManifest, graphReady: false, routeReady: true, librarySearchReady: false };
+    templateRegistry: {}, catalogSummaries: catalogs, comparisonPairs: projection.manifest as RuntimeBundle["comparisonPairs"],
+    comparisonItems: projection.itemManifest as RuntimeBundle["comparisonItems"], graphReady: false, routeReady: true, librarySearchReady: false };
 }
 const state = (patch = {}) => normalizeViewState("matrix", {
   crosswalk: "relationships", source: "csf-2", target: "nist-zt", compareRun: "true", intent: "implementation", ...patch,
@@ -48,7 +48,7 @@ test("baseline selections load complete same-catalog sets with both citations an
   })));
   const projected = buildComparisonArtifacts({ sources: [source], nodes: [...baselineNodes, ...controls], edges: selections,
     evidence: selections.map((selection) => ({ id: selection.evidence_ids[0], source_id: source.id, locator: selection.id })) }, 4096);
-  const baselineBundle = { ...bundle(), comparisonBaselines: projected.baselineManifest };
+  const baselineBundle: RuntimeBundle = { ...bundle(), comparisonBaselines: projected.baselineManifest as RuntimeBundle["comparisonBaselines"] };
   const transport = async (path: string) => JSON.parse(projected.files.get(path)!);
   const loaded = await loadComparePhase(state({ intent: "baselines", source: "a", target: "b" }), baselineBundle, undefined, transport);
   assert.equal(loaded.comparisonStatus, "ready");
@@ -235,7 +235,7 @@ test("complete content inventories preserve literal fields, missing text, source
   const mapping = { ...edge, id: "edge:content", source_node_id: a[0].id, target_node_id: b[30].id, evidence_ids: ["evidence:content"] };
   const projected = buildComparisonArtifacts({ sources: [source], nodes: [...a, ...b], edges: [mapping],
     evidence: [{ id: "evidence:content", source_id: source.id, locator: "Crosswalk row" }] }, 4096, true);
-  const contentBundle = { ...bundle(), comparisonContent: projected.contentManifest, comparisonPairs: projected.manifest };
+  const contentBundle: RuntimeBundle = { ...bundle(), comparisonContent: projected.contentManifest as RuntimeBundle["comparisonContent"], comparisonPairs: projected.manifest as RuntimeBundle["comparisonPairs"] };
   const transport = async (path: string) => JSON.parse(projected.files.get(path)!);
   const request = state({ intent: "content", source: "nist-800-171-rev2", target: "nist-800-171" });
   const loaded = await loadComparePhase(request, contentBundle, undefined, transport);
@@ -306,8 +306,9 @@ test("generated content inventory reconciles exactly to all public source record
   const { isComparisonRecord, projectComparisonRecord } = await import("../../src/shared/content-comparison.mjs");
   const read = (path: string) => JSON.parse(readFileSync(`data/generated/${path}`, "utf8"));
   const manifest = read("catalog-bootstrap.json").catalog_bootstrap.comparison_content;
-  const graphRecords = readGeneratedCollection(".", "nodes").nodes.filter(isComparisonRecord);
-  const expected = new Map(graphRecords.map((node: any) => [node.id, projectComparisonRecord(node)]));
+  const expected = new Map<string, any>(readGeneratedCollection(".", "nodes", {
+    project: (node: any) => isComparisonRecord(node) ? [node.id, projectComparisonRecord(node)] : null,
+  }).nodes.filter(Boolean));
   const actual = new Map();
   for (const [catalog, entry] of Object.entries(manifest) as Array<[string, any]>) {
     const header = read(entry.path);

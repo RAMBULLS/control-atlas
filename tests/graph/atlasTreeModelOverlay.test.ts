@@ -4,6 +4,7 @@ import test from "node:test";
 
 import { atlasNeighborhoodShardId } from "../../src/app/atlas-neighborhood.mjs";
 import type { AtlasSpine } from "../../src/ui/lib/atlasSpine";
+import { curatedAuthorityTraceEvidence } from "../../src/ui/lib/atlasTreeModel";
 import {
   atlasDisplayTrace,
   buildAtlasTreeModel,
@@ -31,7 +32,7 @@ function neighborhood(nodeId: string): AtlasNeighborhoodRecord {
     new URL(`../../data/generated/atlas-neighborhood/${shardId}.json`, import.meta.url), "utf8",
   )).atlas_neighborhood_shard;
   const record = artifact.records[nodeId];
-  const nodes = record.nodes.map((node: string[]) => ({
+  const nodes: AtlasNeighborhoodNode[] = record.nodes.map((node: string[]) => ({
     id: node[0], node_type: node[1], source_id: node[5],
     metadata: { item_id: node[2], title: node[3], catalog_id: node[4], family: node[6], description: node[8] },
   })) satisfies AtlasNeighborhoodNode[];
@@ -127,4 +128,15 @@ test("a saved benchmark link opens that benchmark record on the territory sheet"
   const parsed = parseViewState(`?view=atlas-map&node=${benchmarkId}`);
   assert.equal(parsed.view === "atlas-map" && parsed.node, benchmarkId);
   assert.match(serializeViewState(parsed), /node=disa-stig%3ABENCHMARK-ORACLE-LINUX-9-STIG/);
+});
+
+
+test("the finite reader authority evidence preserves every publication trace and source reference", () => {
+  const projected = curatedAuthorityTraceEvidence(authority);
+  for (const publication of authority.publications) {
+    const canonical = [{ id: `${publication.catalog_id}:CATALOG`, label: publication.catalog_id, node_type: "catalog", origin: "structural" as const }];
+    assert.deepEqual(extendCuratedAuthorityTrace(projected, canonical), extendCuratedAuthorityTrace(authority, canonical), publication.catalog_id);
+  }
+  assert.deepEqual(projected.instruments.map(entry => entry.source_refs), authority.instruments.map(entry => entry.source_refs));
+  assert.deepEqual(projected.publications.map(entry => entry.catalog_id), authority.publications.map(entry => entry.catalog_id));
 });

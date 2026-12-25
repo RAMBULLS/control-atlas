@@ -1,0 +1,1934 @@
+{
+  "171": {
+    "provenance": {
+      "url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-171/rev3/json/NIST_SP800-171_rev3_catalog.json",
+      "sha256": "fd68bad4c1fee98dd1b2511884b585fb1f14265d4c5693d0492a25dd66e73dde",
+      "scope": "Exact withdrawn control subset; all publisher identifiers listed separately."
+    },
+    "all_ids": [
+      "SP_800_171_03.01.01",
+      "statement_03.01.01",
+      "SP_800_171_03.01.02",
+      "statement_03.01.02",
+      "SP_800_171_03.01.03",
+      "statement_03.01.03",
+      "SP_800_171_03.01.04",
+      "statement_03.01.04",
+      "SP_800_171_03.01.05",
+      "statement_03.01.05",
+      "SP_800_171_03.01.06",
+      "statement_03.01.06",
+      "SP_800_171_03.01.07",
+      "statement_03.01.07",
+      "SP_800_171_03.01.08",
+      "statement_03.01.08",
+      "SP_800_171_03.01.09",
+      "statement_03.01.09",
+      "SP_800_171_03.01.10",
+      "statement_03.01.10",
+      "SP_800_171_03.01.11",
+      "statement_03.01.11",
+      "SP_800_171_03.01.12",
+      "statement_03.01.12",
+      "SP_800_171_03.01.13",
+      "SP_800_171_03.01.14",
+      "SP_800_171_03.01.15",
+      "SP_800_171_03.01.16",
+      "statement_03.01.16",
+      "SP_800_171_03.01.17",
+      "SP_800_171_03.01.18",
+      "statement_03.01.18",
+      "SP_800_171_03.01.19",
+      "SP_800_171_03.01.20",
+      "statement_03.01.20",
+      "SP_800_171_03.01.21",
+      "SP_800_171_03.01.22",
+      "statement_03.01.22",
+      "SP_800_171_03.02.01",
+      "statement_03.02.01",
+      "SP_800_171_03.02.02",
+      "statement_03.02.02",
+      "SP_800_171_03.02.03",
+      "SP_800_171_03.03.01",
+      "statement_03.03.01",
+      "SP_800_171_03.03.02",
+      "statement_03.03.02",
+      "SP_800_171_03.03.03",
+      "statement_03.03.03",
+      "SP_800_171_03.03.04",
+      "statement_03.03.04",
+      "SP_800_171_03.03.05",
+      "statement_03.03.05",
+      "SP_800_171_03.03.06",
+      "statement_03.03.06",
+      "SP_800_171_03.03.07",
+      "statement_03.03.07",
+      "SP_800_171_03.03.08",
+      "statement_03.03.08",
+      "SP_800_171_03.03.09",
+      "SP_800_171_03.04.01",
+      "statement_03.04.01",
+      "SP_800_171_03.04.02",
+      "statement_03.04.02",
+      "SP_800_171_03.04.03",
+      "statement_03.04.03",
+      "SP_800_171_03.04.04",
+      "statement_03.04.04",
+      "SP_800_171_03.04.05",
+      "statement_03.04.05",
+      "SP_800_171_03.04.06",
+      "statement_03.04.06",
+      "SP_800_171_03.04.07",
+      "SP_800_171_03.04.08",
+      "statement_03.04.08",
+      "SP_800_171_03.04.09",
+      "SP_800_171_03.04.10",
+      "statement_03.04.10",
+      "SP_800_171_03.04.11",
+      "statement_03.04.11",
+      "SP_800_171_03.04.12",
+      "statement_03.04.12",
+      "SP_800_171_03.05.01",
+      "statement_03.05.01",
+      "SP_800_171_03.05.02",
+      "statement_03.05.02",
+      "SP_800_171_03.05.03",
+      "statement_03.05.03",
+      "SP_800_171_03.05.04",
+      "statement_03.05.04",
+      "SP_800_171_03.05.05",
+      "statement_03.05.05",
+      "SP_800_171_03.05.06",
+      "SP_800_171_03.05.07",
+      "statement_03.05.07",
+      "SP_800_171_03.05.08",
+      "SP_800_171_03.05.09",
+      "SP_800_171_03.05.10",
+      "SP_800_171_03.05.11",
+      "statement_03.05.11",
+      "SP_800_171_03.05.12",
+      "statement_03.05.12",
+      "SP_800_171_03.06.01",
+      "statement_03.06.01",
+      "SP_800_171_03.06.02",
+      "statement_03.06.02",
+      "SP_800_171_03.06.03",
+      "statement_03.06.03",
+      "SP_800_171_03.06.04",
+      "statement_03.06.04",
+      "SP_800_171_03.06.05",
+      "statement_03.06.05",
+      "SP_800_171_03.07.01",
+      "SP_800_171_03.07.02",
+      "SP_800_171_03.07.03",
+      "SP_800_171_03.07.04",
+      "statement_03.07.04",
+      "SP_800_171_03.07.05",
+      "statement_03.07.05",
+      "SP_800_171_03.07.06",
+      "statement_03.07.06",
+      "SP_800_171_03.08.01",
+      "statement_03.08.01",
+      "SP_800_171_03.08.02",
+      "statement_03.08.02",
+      "SP_800_171_03.08.03",
+      "statement_03.08.03",
+      "SP_800_171_03.08.04",
+      "statement_03.08.04",
+      "SP_800_171_03.08.05",
+      "statement_03.08.05",
+      "SP_800_171_03.08.06",
+      "SP_800_171_03.08.07",
+      "statement_03.08.07",
+      "SP_800_171_03.08.08",
+      "SP_800_171_03.08.09",
+      "statement_03.08.09",
+      "SP_800_171_03.09.01",
+      "statement_03.09.01",
+      "SP_800_171_03.09.02",
+      "statement_03.09.02",
+      "SP_800_171_03.10.01",
+      "statement_03.10.01",
+      "SP_800_171_03.10.02",
+      "statement_03.10.02",
+      "SP_800_171_03.10.03",
+      "SP_800_171_03.10.04",
+      "SP_800_171_03.10.05",
+      "SP_800_171_03.10.06",
+      "statement_03.10.06",
+      "SP_800_171_03.10.07",
+      "statement_03.10.07",
+      "SP_800_171_03.10.08",
+      "statement_03.10.08",
+      "SP_800_171_03.11.01",
+      "statement_03.11.01",
+      "SP_800_171_03.11.02",
+      "statement_03.11.02",
+      "SP_800_171_03.11.03",
+      "SP_800_171_03.11.04",
+      "statement_03.11.04",
+      "SP_800_171_03.12.01",
+      "statement_03.12.01",
+      "SP_800_171_03.12.02",
+      "statement_03.12.02",
+      "SP_800_171_03.12.03",
+      "statement_03.12.03",
+      "SP_800_171_03.12.04",
+      "SP_800_171_03.12.05",
+      "statement_03.12.05",
+      "SP_800_171_03.13.01",
+      "statement_03.13.01",
+      "SP_800_171_03.13.02",
+      "SP_800_171_03.13.03",
+      "SP_800_171_03.13.04",
+      "statement_03.13.04",
+      "SP_800_171_03.13.05",
+      "SP_800_171_03.13.06",
+      "statement_03.13.06",
+      "SP_800_171_03.13.07",
+      "SP_800_171_03.13.08",
+      "statement_03.13.08",
+      "SP_800_171_03.13.09",
+      "statement_03.13.09",
+      "SP_800_171_03.13.10",
+      "statement_03.13.10",
+      "SP_800_171_03.13.11",
+      "statement_03.13.11",
+      "SP_800_171_03.13.12",
+      "statement_03.13.12",
+      "SP_800_171_03.13.13",
+      "statement_03.13.13",
+      "SP_800_171_03.13.14",
+      "SP_800_171_03.13.15",
+      "statement_03.13.15",
+      "SP_800_171_03.13.16",
+      "SP_800_171_03.14.01",
+      "statement_03.14.01",
+      "SP_800_171_03.14.02",
+      "statement_03.14.02",
+      "SP_800_171_03.14.03",
+      "statement_03.14.03",
+      "SP_800_171_03.14.04",
+      "SP_800_171_03.14.05",
+      "SP_800_171_03.14.06",
+      "statement_03.14.06",
+      "SP_800_171_03.14.07",
+      "SP_800_171_03.14.08",
+      "statement_03.14.08",
+      "SP_800_171_03.15.01",
+      "statement_03.15.01",
+      "SP_800_171_03.15.02",
+      "statement_03.15.02",
+      "SP_800_171_03.15.03",
+      "statement_03.15.03",
+      "SP_800_171_03.16.01",
+      "statement_03.16.01",
+      "SP_800_171_03.16.02",
+      "statement_03.16.02",
+      "SP_800_171_03.16.03",
+      "statement_03.16.03",
+      "SP_800_171_03.17.01",
+      "statement_03.17.01",
+      "SP_800_171_03.17.02",
+      "statement_03.17.02",
+      "SP_800_171_03.17.03",
+      "statement_03.17.03"
+    ],
+    "catalog": {
+      "uuid": "90832f77-0f17-4f7f-971d-085307437125",
+      "metadata": {
+        "title": "Electronic (OSCAL) Version of Protecting Controlled Unclassified Information in Nonfederal Systems and Organizations",
+        "published": "2026-10-22T16:00:00.00000-00:00",
+        "last-modified": "2026-10-22T11:30:00.00000-00:00",
+        "version": "1.1.0",
+        "oscal-version": "v1.2.3",
+        "revisions": [
+          {
+            "title": "Electronic (OSCAL) Version of Protecting Controlled Unclassified Information in Nonfederal Systems and Organizations",
+            "last-modified": "2026-01-05T10:24:35.693009-05:00",
+            "version": "1.0.1",
+            "oscal-version": "v1.1.3",
+            "links": [
+              {
+                "href": "b1e4def8-5f2d-4cbe-a7f8-7b9c6bfb9cb8",
+                "rel": "version-history"
+              }
+            ],
+            "remarks": "This revision of the OSCAL representation of the NIST SP 800-171 Rev 3 provides a bug fix for empty statements in security requirements."
+          },
+          {
+            "title": "Electronic (OSCAL) Version of Protecting Controlled Unclassified Information in Nonfederal Systems and Organizations",
+            "last-modified": "2025-07-06T21:01:17.00000-00:00",
+            "version": "1.0.0",
+            "oscal-version": "v1.1.3",
+            "links": [
+              {
+                "href": "98cf22b5-912b-4efc-a622-4cf49f42ac13",
+                "rel": "version-history"
+              }
+            ],
+            "remarks": "OSCAL v1.1.3 representation of the content of SP800-171 Protecting Controlled Unclassified Information in Nonfederal Systems and Organizations."
+          }
+        ],
+        "props": [
+          {
+            "name": "framework-identifier",
+            "ns": "https://csrc.nist.gov/ns/cprt",
+            "value": "SP_800_171"
+          },
+          {
+            "name": "framework-version-identifier",
+            "ns": "https://csrc.nist.gov/ns/cprt",
+            "value": "SP_800_171_3_0_0"
+          },
+          {
+            "name": "generated-by",
+            "ns": "https://csrc.nist.gov/ns/cprt",
+            "value": "Cybersecurity And Privacy Open Reference Datasets In OSCAL (CAPORDINO)"
+          },
+          {
+            "name": "publication-status",
+            "ns": "https://csrc.nist.gov/ns/cprt",
+            "value": "Final"
+          }
+        ],
+        "links": [
+          {
+            "href": "#6845eb53-a392-4552-83f4-04b129b40d3f",
+            "rel": "alternate"
+          },
+          {
+            "href": "#6957f4cd-7e2e-43a9-9f76-720c861efb45",
+            "rel": "canonical"
+          },
+          {
+            "href": "#e59e6d39-499f-4235-aa9f-8463b3bba156",
+            "rel": "cprt"
+          }
+        ],
+        "roles": [
+          {
+            "id": "creator",
+            "title": "OSCAL Document Creator"
+          },
+          {
+            "id": "publisher",
+            "title": "SP 800-171 Publisher"
+          },
+          {
+            "id": "contact-creator",
+            "title": "Contact Electronic Version Creator"
+          },
+          {
+            "id": "contact-publisher",
+            "title": "Contact Publisher"
+          }
+        ],
+        "parties": [
+          {
+            "uuid": "98c78f9b-5d50-4b01-b47f-d16801e8d0ab",
+            "type": "organization",
+            "name": "OSCAL Program",
+            "short-name": "NIST OSCAL",
+            "email-addresses": [
+              "oscal@nist.gov"
+            ],
+            "addresses": [
+              {
+                "addr-lines": [
+                  "National Institute of Standards and Technology",
+                  "Attn: Computer Security Division",
+                  "Information Technology Laboratory",
+                  "100 Bureau Drive (Mail Stop 2000)"
+                ],
+                "city": "Gaithersburg",
+                "state": "MD",
+                "postal-code": "20899-2000"
+              }
+            ]
+          },
+          {
+            "uuid": "4809f9d2-fdb1-47b0-b444-11271f09ff22",
+            "type": "organization",
+            "name": "National Institute of Standards and Technology",
+            "short-name": "NIST",
+            "email-addresses": [
+              "800-171comments@list.nist.gov"
+            ],
+            "addresses": [
+              {
+                "addr-lines": [
+                  "National Institute of Standards and Technology",
+                  "Attn: Computer Security Division",
+                  "Information Technology Laboratory",
+                  "100 Bureau Drive (Mail Stop 2000)"
+                ],
+                "city": "Gaithersburg",
+                "state": "MD",
+                "postal-code": "20899-2000"
+              }
+            ]
+          }
+        ],
+        "responsible-parties": [
+          {
+            "role-id": "creator",
+            "party-uuids": [
+              "98c78f9b-5d50-4b01-b47f-d16801e8d0ab"
+            ]
+          },
+          {
+            "role-id": "publisher",
+            "party-uuids": [
+              "4809f9d2-fdb1-47b0-b444-11271f09ff22"
+            ]
+          },
+          {
+            "role-id": "contact-publisher",
+            "party-uuids": [
+              "4809f9d2-fdb1-47b0-b444-11271f09ff22"
+            ]
+          },
+          {
+            "role-id": "contact-creator",
+            "party-uuids": [
+              "98c78f9b-5d50-4b01-b47f-d16801e8d0ab"
+            ]
+          }
+        ]
+      },
+      "groups": [
+        {
+          "id": "withdrawals",
+          "title": "Withdrawal subset",
+          "controls": [
+            {
+              "id": "SP_800_171_03.01.13",
+              "class": "requirement",
+              "title": "03.01.13",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "03.01.13"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ],
+              "links": [
+                {
+                  "href": "03.13.08",
+                  "rel": "addressed_by"
+                }
+              ]
+            },
+            {
+              "id": "SP_800_171_03.01.14",
+              "class": "requirement",
+              "title": "03.01.14",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "03.01.14"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ],
+              "links": [
+                {
+                  "href": "03.01.12",
+                  "rel": "incorporated_into"
+                }
+              ]
+            },
+            {
+              "id": "SP_800_171_03.01.15",
+              "class": "requirement",
+              "title": "03.01.15",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "03.01.15"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ],
+              "links": [
+                {
+                  "href": "03.01.12",
+                  "rel": "incorporated_into"
+                }
+              ]
+            },
+            {
+              "id": "SP_800_171_03.01.17",
+              "class": "requirement",
+              "title": "03.01.17",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "03.01.17"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ],
+              "links": [
+                {
+                  "href": "03.01.16",
+                  "rel": "incorporated_into"
+                }
+              ]
+            },
+            {
+              "id": "SP_800_171_03.01.19",
+              "class": "requirement",
+              "title": "03.01.19",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "03.01.19"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ],
+              "links": [
+                {
+                  "href": "03.01.18",
+                  "rel": "incorporated_into"
+                }
+              ]
+            },
+            {
+              "id": "SP_800_171_03.01.21",
+              "class": "requirement",
+              "title": "03.01.21",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "03.01.21"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ],
+              "links": [
+                {
+                  "href": "03.01.20",
+                  "rel": "incorporated_into"
+                }
+              ]
+            },
+            {
+              "id": "SP_800_171_03.02.03",
+              "class": "requirement",
+              "title": "03.02.03",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "03.02.03"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ],
+              "links": [
+                {
+                  "href": "03.02.01",
+                  "rel": "incorporated_into"
+                }
+              ]
+            },
+            {
+              "id": "SP_800_171_03.03.09",
+              "class": "requirement",
+              "title": "03.03.09",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "03.03.09"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ],
+              "links": [
+                {
+                  "href": "03.03.08",
+                  "rel": "incorporated_into"
+                }
+              ]
+            },
+            {
+              "id": "SP_800_171_03.04.07",
+              "class": "requirement",
+              "title": "03.04.07",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "03.04.07"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ],
+              "links": [
+                {
+                  "href": "03.04.06",
+                  "rel": "incorporated_into"
+                },
+                {
+                  "href": "03.04.08",
+                  "rel": "incorporated_into"
+                }
+              ]
+            },
+            {
+              "id": "SP_800_171_03.04.09",
+              "class": "requirement",
+              "title": "03.04.09",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "03.04.09"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ],
+              "links": [
+                {
+                  "href": "03.01.05",
+                  "rel": "addressed_by"
+                },
+                {
+                  "href": "03.01.06",
+                  "rel": "addressed_by"
+                },
+                {
+                  "href": "03.01.07",
+                  "rel": "addressed_by"
+                },
+                {
+                  "href": "03.04.08",
+                  "rel": "addressed_by"
+                },
+                {
+                  "href": "03.12.03",
+                  "rel": "addressed_by"
+                }
+              ]
+            },
+            {
+              "id": "SP_800_171_03.05.06",
+              "class": "requirement",
+              "title": "03.05.06",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "03.05.06"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ]
+            },
+            {
+              "id": "SP_800_171_03.05.08",
+              "class": "requirement",
+              "title": "03.05.08",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "03.05.08"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ]
+            },
+            {
+              "id": "SP_800_171_03.05.09",
+              "class": "requirement",
+              "title": "03.05.09",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "03.05.09"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ]
+            },
+            {
+              "id": "SP_800_171_03.05.10",
+              "class": "requirement",
+              "title": "03.05.10",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "03.05.10"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ],
+              "links": [
+                {
+                  "href": "03.05.07",
+                  "rel": "incorporated_into"
+                }
+              ]
+            },
+            {
+              "id": "SP_800_171_03.07.01",
+              "class": "requirement",
+              "title": "03.07.01",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "03.07.01"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ]
+            },
+            {
+              "id": "SP_800_171_03.07.02",
+              "class": "requirement",
+              "title": "03.07.02",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "03.07.02"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ],
+              "links": [
+                {
+                  "href": "03.07.04",
+                  "rel": "incorporated_into"
+                },
+                {
+                  "href": "03.07.06",
+                  "rel": "incorporated_into"
+                }
+              ]
+            },
+            {
+              "id": "SP_800_171_03.07.03",
+              "class": "requirement",
+              "title": "03.07.03",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "03.07.03"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ],
+              "links": [
+                {
+                  "href": "03.08.03",
+                  "rel": "incorporated_into"
+                }
+              ]
+            },
+            {
+              "id": "SP_800_171_03.08.06",
+              "class": "requirement",
+              "title": "03.08.06",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "03.08.06"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ],
+              "links": [
+                {
+                  "href": "03.13.08",
+                  "rel": "incorporated_into"
+                }
+              ]
+            },
+            {
+              "id": "SP_800_171_03.08.08",
+              "class": "requirement",
+              "title": "03.08.08",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "03.08.08"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ],
+              "links": [
+                {
+                  "href": "03.08.07",
+                  "rel": "incorporated_into"
+                }
+              ]
+            },
+            {
+              "id": "SP_800_171_03.10.03",
+              "class": "requirement",
+              "title": "03.10.03",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "03.10.03"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ],
+              "links": [
+                {
+                  "href": "03.10.07",
+                  "rel": "incorporated_into"
+                }
+              ]
+            },
+            {
+              "id": "SP_800_171_03.10.04",
+              "class": "requirement",
+              "title": "03.10.04",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "03.10.04"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ],
+              "links": [
+                {
+                  "href": "03.10.07",
+                  "rel": "incorporated_into"
+                }
+              ]
+            },
+            {
+              "id": "SP_800_171_03.10.05",
+              "class": "requirement",
+              "title": "03.10.05",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "03.10.05"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ],
+              "links": [
+                {
+                  "href": "03.10.07",
+                  "rel": "incorporated_into"
+                }
+              ]
+            },
+            {
+              "id": "SP_800_171_03.11.03",
+              "class": "requirement",
+              "title": "03.11.03",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "03.11.03"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ],
+              "links": [
+                {
+                  "href": "03.11.02",
+                  "rel": "incorporated_into"
+                }
+              ]
+            },
+            {
+              "id": "SP_800_171_03.12.04",
+              "class": "requirement",
+              "title": "03.12.04",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "03.12.04"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ],
+              "links": [
+                {
+                  "href": "03.15.02",
+                  "rel": "incorporated_into"
+                }
+              ]
+            },
+            {
+              "id": "SP_800_171_03.13.02",
+              "class": "requirement",
+              "title": "03.13.02",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "03.13.02"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ]
+            },
+            {
+              "id": "SP_800_171_03.13.03",
+              "class": "requirement",
+              "title": "03.13.03",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "03.13.03"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ],
+              "links": [
+                {
+                  "href": "03.01.01",
+                  "rel": "addressed_by"
+                },
+                {
+                  "href": "03.01.02",
+                  "rel": "addressed_by"
+                },
+                {
+                  "href": "03.01.03",
+                  "rel": "addressed_by"
+                },
+                {
+                  "href": "03.01.04",
+                  "rel": "addressed_by"
+                },
+                {
+                  "href": "03.01.05",
+                  "rel": "addressed_by"
+                },
+                {
+                  "href": "03.01.06",
+                  "rel": "addressed_by"
+                },
+                {
+                  "href": "03.01.07",
+                  "rel": "addressed_by"
+                }
+              ]
+            },
+            {
+              "id": "SP_800_171_03.13.05",
+              "class": "requirement",
+              "title": "03.13.05",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "03.13.05"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ],
+              "links": [
+                {
+                  "href": "03.13.01",
+                  "rel": "incorporated_into"
+                }
+              ]
+            },
+            {
+              "id": "SP_800_171_03.13.07",
+              "class": "requirement",
+              "title": "03.13.07",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "03.13.07"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ],
+              "links": [
+                {
+                  "href": "03.01.12",
+                  "rel": "addressed_by"
+                },
+                {
+                  "href": "03.04.02",
+                  "rel": "addressed_by"
+                },
+                {
+                  "href": "03.04.06",
+                  "rel": "addressed_by"
+                }
+              ]
+            },
+            {
+              "id": "SP_800_171_03.13.14",
+              "class": "requirement",
+              "title": "03.13.14",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "03.13.14"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ]
+            },
+            {
+              "id": "SP_800_171_03.13.16",
+              "class": "requirement",
+              "title": "03.13.16",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "03.13.16"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ],
+              "links": [
+                {
+                  "href": "03.13.08",
+                  "rel": "incorporated_into"
+                }
+              ]
+            },
+            {
+              "id": "SP_800_171_03.14.04",
+              "class": "requirement",
+              "title": "03.14.04",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "03.14.04"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ],
+              "links": [
+                {
+                  "href": "03.14.02",
+                  "rel": "incorporated_into"
+                }
+              ]
+            },
+            {
+              "id": "SP_800_171_03.14.05",
+              "class": "requirement",
+              "title": "03.14.05",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "03.14.05"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ],
+              "links": [
+                {
+                  "href": "03.14.02",
+                  "rel": "addressed_by"
+                }
+              ]
+            },
+            {
+              "id": "SP_800_171_03.14.07",
+              "class": "requirement",
+              "title": "03.14.07",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "03.14.07"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ],
+              "links": [
+                {
+                  "href": "03.14.06",
+                  "rel": "incorporated_into"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "back-matter": {
+        "resources": []
+      }
+    }
+  },
+  "172": {
+    "provenance": {
+      "url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-172/rev3/json/NIST_SP800-172_rev3_catalog.json",
+      "sha256": "694a5a3ea7bf1f78af112f5634af33fca9c22f6044c2bc824565876e5126e893",
+      "scope": "Exact withdrawn control subset; all publisher identifiers listed separately."
+    },
+    "all_ids": [
+      "SP_800_172_03.01.01E",
+      "SP_800_172_03.01.02E",
+      "SP_800_172_03.01.03E",
+      "SP_800_172_03.01.04E",
+      "SP_800_172_03.01.05E",
+      "SP_800_172_03.01.06E",
+      "SP_800_172_03.01.07E",
+      "SP_800_172_03.01.08E",
+      "SP_800_172_03.01.09E",
+      "SP_800_172_03.01.10E",
+      "SP_800_172_03.01.11E",
+      "SP_800_172_03.01.12E",
+      "SP_800_172_03.01.13E",
+      "SP_800_172_03.01.14E",
+      "SP_800_172_03.01.15E",
+      "SP_800_172_03.01.16E",
+      "SP_800_172_03.01.17E",
+      "SP_800_172_03.02.01E",
+      "SP_800_172_03.02.02E",
+      "SP_800_172_03.02.03E",
+      "SP_800_172_03.02.04E",
+      "SP_800_172_03.03.01E",
+      "SP_800_172_03.03.02E",
+      "SP_800_172_03.03.03E",
+      "SP_800_172_03.03.04E",
+      "SP_800_172_03.04.01E",
+      "SP_800_172_03.04.02E",
+      "SP_800_172_03.04.03E",
+      "SP_800_172_03.04.04E",
+      "SP_800_172_03.04.05E",
+      "SP_800_172_03.04.06E",
+      "SP_800_172_03.04.07E",
+      "SP_800_172_03.04.08E",
+      "SP_800_172_03.05.01E",
+      "SP_800_172_03.05.02E",
+      "SP_800_172_03.05.03E",
+      "SP_800_172_03.05.04E",
+      "SP_800_172_03.05.05E",
+      "SP_800_172_03.05.06E",
+      "SP_800_172_03.05.07E",
+      "SP_800_172_03.06.01E",
+      "SP_800_172_03.06.02E",
+      "SP_800_172_03.06.03E",
+      "SP_800_172_03.06.04E",
+      "SP_800_172_03.07.01E",
+      "SP_800_172_03.08.01E",
+      "SP_800_172_03.08.02E",
+      "SP_800_172_03.08.03E",
+      "SP_800_172_03.08.04E",
+      "SP_800_172_03.09.01E",
+      "SP_800_172_03.09.02E",
+      "SP_800_172_03.09.03E",
+      "SP_800_172_03.09.04E",
+      "SP_800_172_03.10.01E",
+      "SP_800_172_03.10.02E",
+      "SP_800_172_03.11.01E",
+      "SP_800_172_03.11.02E",
+      "SP_800_172_03.11.03E",
+      "SP_800_172_03.11.04E",
+      "SP_800_172_03.11.05E",
+      "SP_800_172_03.11.06E",
+      "SP_800_172_03.11.07E",
+      "SP_800_172_03.11.08E",
+      "SP_800_172_03.11.09E",
+      "SP_800_172_03.11.10E",
+      "SP_800_172_03.11.11E",
+      "SP_800_172_03.11.12E",
+      "SP_800_172_03.12.01E",
+      "SP_800_172_03.12.02E",
+      "SP_800_172_03.12.03E",
+      "SP_800_172_03.12.04E",
+      "SP_800_172_03.13.01E",
+      "SP_800_172_03.13.02E",
+      "SP_800_172_03.13.03E",
+      "SP_800_172_03.13.04E",
+      "SP_800_172_03.13.05E",
+      "SP_800_172_03.13.06E",
+      "SP_800_172_03.13.07E",
+      "SP_800_172_03.13.08E",
+      "SP_800_172_03.13.09E",
+      "SP_800_172_03.13.10E",
+      "SP_800_172_03.13.11E",
+      "SP_800_172_03.13.12E",
+      "SP_800_172_03.13.13E",
+      "SP_800_172_03.13.14E",
+      "SP_800_172_03.13.15E",
+      "SP_800_172_03.13.16E",
+      "SP_800_172_03.14.01E",
+      "SP_800_172_03.14.02E",
+      "SP_800_172_03.14.03E",
+      "SP_800_172_03.14.04E",
+      "SP_800_172_03.14.05E",
+      "SP_800_172_03.14.06E",
+      "SP_800_172_03.14.07E",
+      "SP_800_172_03.14.08E",
+      "SP_800_172_03.14.09E",
+      "SP_800_172_03.14.10E",
+      "SP_800_172_03.14.11E",
+      "SP_800_172_03.14.12E",
+      "SP_800_172_03.14.13E",
+      "SP_800_172_03.14.14E",
+      "SP_800_172_03.14.15E",
+      "SP_800_172_03.14.16E",
+      "SP_800_172_03.14.17E",
+      "SP_800_172_03.14.18E",
+      "SP_800_172_03.14.19E",
+      "SP_800_172_03.15.01E",
+      "SP_800_172_03.15.02E",
+      "SP_800_172_03.15.03E",
+      "SP_800_172_03.16.01E",
+      "SP_800_172_03.17.01E",
+      "SP_800_172_03.17.02E",
+      "SP_800_172_03.17.03E",
+      "SP_800_172_03.17.04E",
+      "SP_800_172_03.17.05E"
+    ],
+    "catalog": {
+      "uuid": "4c90674e-37a8-4833-8782-a482f9cc0a04",
+      "metadata": {
+        "title": "Electronic (OSCAL) Version of Enhanced Security Requirements for Protecting Controlled Unclassified Information v3.0.0",
+        "published": "2026-10-22T16:00:00.00000-00:00",
+        "last-modified": "2026-10-22T11:30:00.00000-00:00",
+        "version": "1.0.1",
+        "oscal-version": "v1.2.3",
+        "revisions": [
+          {
+            "title": "Electronic (OSCAL) Version of Enhanced Security Requirements for Protecting Controlled Unclassified Information v3.0.0",
+            "last-modified": "2026-05-12T16:10:46.938769-04:00",
+            "version": "1.0.0",
+            "oscal-version": "v1.2.2",
+            "links": [
+              {
+                "href": "66bdfab0-ebad-4fec-8e96-e02bc9013988",
+                "rel": "version-history"
+              }
+            ],
+            "remarks": "Version 1.0.0 release of OSCAL v1.2.2 representation of the content of SP800-172 Enhanced Security Requirements for Protecting Controlled Unclassified Information v3.0.0"
+          }
+        ],
+        "props": [
+          {
+            "name": "framework-identifier",
+            "ns": "https://csrc.nist.gov/ns/cprt",
+            "value": "SP800_172"
+          },
+          {
+            "name": "framework-version-identifier",
+            "ns": "https://csrc.nist.gov/ns/cprt",
+            "value": "SP_800_172_3_0_0"
+          },
+          {
+            "name": "generated-by",
+            "ns": "https://csrc.nist.gov/ns/cprt",
+            "value": "Cybersecurity And Privacy Open Reference Datasets In OSCAL (CAPORDINO)"
+          }
+        ],
+        "links": [
+          {
+            "href": "#666de17a-c620-4fa2-a8bf-3f7cd62aca72",
+            "rel": "alternate"
+          },
+          {
+            "href": "#56515ab3-80b5-4e50-a2ed-270cb67bd5bd",
+            "rel": "cprt"
+          }
+        ],
+        "roles": [
+          {
+            "id": "creator",
+            "title": "OSCAL Document Creator"
+          },
+          {
+            "id": "publisher",
+            "title": "SP 800-172 Publisher"
+          },
+          {
+            "id": "contact-creator",
+            "title": "Contact Electronic Version Creator"
+          },
+          {
+            "id": "contact-publisher",
+            "title": "Contact Publisher"
+          }
+        ],
+        "parties": [
+          {
+            "uuid": "98c78f9b-5d50-4b01-b47f-d16801e8d0ab",
+            "type": "organization",
+            "name": "OSCAL Program",
+            "short-name": "NIST OSCAL",
+            "email-addresses": [
+              "oscal@nist.gov"
+            ],
+            "addresses": [
+              {
+                "addr-lines": [
+                  "National Institute of Standards and Technology",
+                  "Attn: Computer Security Division",
+                  "Information Technology Laboratory",
+                  "100 Bureau Drive (Mail Stop 203.)"
+                ],
+                "city": "Gaithersburg",
+                "state": "MD",
+                "postal-code": "20899-203."
+              }
+            ]
+          },
+          {
+            "uuid": "47c54e80-574f-44e7-b971-47c0a6bf6ec0",
+            "type": "organization",
+            "name": "National Institute of Standards and Technology",
+            "short-name": "NIST",
+            "email-addresses": [
+              "sec-cert@nist.gov"
+            ],
+            "addresses": [
+              {
+                "addr-lines": [
+                  "National Institute of Standards and Technology",
+                  "Attn: Computer Security Division",
+                  "Information Technology Laboratory",
+                  "100 Bureau Drive (Mail Stop 203.)"
+                ],
+                "city": "Gaithersburg",
+                "state": "MD",
+                "postal-code": "20899-203."
+              }
+            ]
+          }
+        ],
+        "responsible-parties": [
+          {
+            "role-id": "creator",
+            "party-uuids": [
+              "98c78f9b-5d50-4b01-b47f-d16801e8d0ab"
+            ]
+          },
+          {
+            "role-id": "publisher",
+            "party-uuids": [
+              "47c54e80-574f-44e7-b971-47c0a6bf6ec0"
+            ]
+          },
+          {
+            "role-id": "contact-creator",
+            "party-uuids": [
+              "98c78f9b-5d50-4b01-b47f-d16801e8d0ab"
+            ]
+          },
+          {
+            "role-id": "contact-publisher",
+            "party-uuids": [
+              "47c54e80-574f-44e7-b971-47c0a6bf6ec0"
+            ]
+          }
+        ],
+        "remarks": "This electronic version of NIST SP800-172 in OSCAL v1.2.2 updates group/control ids to support backwards compatibility in future versions, aligns sort ids with CPRT, and includes ids from the publication as alt identifiers."
+      },
+      "groups": [
+        {
+          "id": "withdrawals",
+          "title": "Withdrawal subset",
+          "controls": [
+            {
+              "id": "SP_800_172_03.01.03E",
+              "class": "security_requirement",
+              "title": "03.01.03E",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "00001.00003"
+                },
+                {
+                  "name": "label",
+                  "value": "03.01.03E"
+                },
+                {
+                  "name": "alt-identifier",
+                  "value": "03.01.03E"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ],
+              "links": [
+                {
+                  "href": "03.01.09E",
+                  "rel": "incorporated_into"
+                },
+                {
+                  "href": "03.01.10E",
+                  "rel": "incorporated_into"
+                },
+                {
+                  "href": "#bc9414f9-b22d-4945-8949-7f0d02441f6f",
+                  "rel": "external_reference"
+                },
+                {
+                  "href": "03.01.03",
+                  "rel": "external_reference"
+                }
+              ]
+            },
+            {
+              "id": "SP_800_172_03.04.01E",
+              "class": "security_requirement",
+              "title": "03.04.01E",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "00004.00001"
+                },
+                {
+                  "name": "label",
+                  "value": "03.04.01E"
+                },
+                {
+                  "name": "alt-identifier",
+                  "value": "03.04.01E"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ],
+              "links": [
+                {
+                  "href": "03.04.08E",
+                  "rel": "incorporated_into"
+                },
+                {
+                  "href": "03.14.04E",
+                  "rel": "incorporated_into"
+                },
+                {
+                  "href": "03.17.03E",
+                  "rel": "incorporated_into"
+                },
+                {
+                  "href": "03.17.04E",
+                  "rel": "incorporated_into"
+                },
+                {
+                  "href": "03.17.05E",
+                  "rel": "incorporated_into"
+                },
+                {
+                  "href": "#bc9414f9-b22d-4945-8949-7f0d02441f6f",
+                  "rel": "external_reference"
+                },
+                {
+                  "href": "03.04.01",
+                  "rel": "external_reference"
+                },
+                {
+                  "href": "03.04.03",
+                  "rel": "external_reference"
+                },
+                {
+                  "href": "03.04.10",
+                  "rel": "external_reference"
+                }
+              ]
+            },
+            {
+              "id": "SP_800_172_03.09.01E",
+              "class": "security_requirement",
+              "title": "03.09.01E",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "00009.00001"
+                },
+                {
+                  "name": "label",
+                  "value": "03.09.01E"
+                },
+                {
+                  "name": "alt-identifier",
+                  "value": "03.09.01E"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ],
+              "links": [
+                {
+                  "href": "#bc9414f9-b22d-4945-8949-7f0d02441f6f",
+                  "rel": "external_reference"
+                },
+                {
+                  "href": "03.09.01",
+                  "rel": "external_reference"
+                }
+              ]
+            },
+            {
+              "id": "SP_800_172_03.09.02E",
+              "class": "security_requirement",
+              "title": "03.09.02E",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "00009.00002"
+                },
+                {
+                  "name": "label",
+                  "value": "03.09.02E"
+                },
+                {
+                  "name": "alt-identifier",
+                  "value": "03.09.02E"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ],
+              "links": [
+                {
+                  "href": "#bc9414f9-b22d-4945-8949-7f0d02441f6f",
+                  "rel": "external_reference"
+                },
+                {
+                  "href": "03.01.01",
+                  "rel": "external_reference"
+                },
+                {
+                  "href": "03.09.01",
+                  "rel": "external_reference"
+                }
+              ]
+            },
+            {
+              "id": "SP_800_172_03.11.04E",
+              "class": "security_requirement",
+              "title": "03.11.04E",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "00011.00004"
+                },
+                {
+                  "name": "label",
+                  "value": "03.11.04E"
+                },
+                {
+                  "name": "alt-identifier",
+                  "value": "03.11.04E"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ],
+              "links": [
+                {
+                  "href": "03.15.01E",
+                  "rel": "incorporated_into"
+                },
+                {
+                  "href": "#bc9414f9-b22d-4945-8949-7f0d02441f6f",
+                  "rel": "external_reference"
+                },
+                {
+                  "href": "03.11.01",
+                  "rel": "external_reference"
+                },
+                {
+                  "href": "03.11.04",
+                  "rel": "external_reference"
+                },
+                {
+                  "href": "03.15.02",
+                  "rel": "external_reference"
+                }
+              ]
+            },
+            {
+              "id": "SP_800_172_03.11.05E",
+              "class": "security_requirement",
+              "title": "03.11.05E",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "00011.00005"
+                },
+                {
+                  "name": "label",
+                  "value": "03.11.05E"
+                },
+                {
+                  "name": "alt-identifier",
+                  "value": "03.11.05E"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ],
+              "links": [
+                {
+                  "href": "03.11.01E",
+                  "rel": "incorporated_into"
+                },
+                {
+                  "href": "03.11.03E",
+                  "rel": "incorporated_into"
+                },
+                {
+                  "href": "#bc9414f9-b22d-4945-8949-7f0d02441f6f",
+                  "rel": "external_reference"
+                },
+                {
+                  "href": "03.11.01",
+                  "rel": "external_reference"
+                },
+                {
+                  "href": "03.11.04",
+                  "rel": "external_reference"
+                },
+                {
+                  "href": "03.12.01",
+                  "rel": "external_reference"
+                },
+                {
+                  "href": "03.12.03",
+                  "rel": "external_reference"
+                }
+              ]
+            },
+            {
+              "id": "SP_800_172_03.11.06E",
+              "class": "security_requirement",
+              "title": "03.11.06E",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "00011.00006"
+                },
+                {
+                  "name": "label",
+                  "value": "03.11.06E"
+                },
+                {
+                  "name": "alt-identifier",
+                  "value": "03.11.06E"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ],
+              "links": [
+                {
+                  "href": "03.12.03E",
+                  "rel": "incorporated_into"
+                },
+                {
+                  "href": "#bc9414f9-b22d-4945-8949-7f0d02441f6f",
+                  "rel": "external_reference"
+                },
+                {
+                  "href": "03.11.01",
+                  "rel": "external_reference"
+                },
+                {
+                  "href": "03.11.04",
+                  "rel": "external_reference"
+                },
+                {
+                  "href": "03.12.01",
+                  "rel": "external_reference"
+                },
+                {
+                  "href": "03.12.03",
+                  "rel": "external_reference"
+                },
+                {
+                  "href": "03.17.03",
+                  "rel": "external_reference"
+                }
+              ]
+            },
+            {
+              "id": "SP_800_172_03.11.07E",
+              "class": "security_requirement",
+              "title": "03.11.07E",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "00011.00007"
+                },
+                {
+                  "name": "label",
+                  "value": "03.11.07E"
+                },
+                {
+                  "name": "alt-identifier",
+                  "value": "03.11.07E"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ],
+              "links": [
+                {
+                  "href": "#bc9414f9-b22d-4945-8949-7f0d02441f6f",
+                  "rel": "external_reference"
+                },
+                {
+                  "href": "03.17.01",
+                  "rel": "external_reference"
+                }
+              ]
+            },
+            {
+              "id": "SP_800_172_03.14.02E",
+              "class": "security_requirement",
+              "title": "03.14.02E",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "00014.00002"
+                },
+                {
+                  "name": "label",
+                  "value": "03.14.02E"
+                },
+                {
+                  "name": "alt-identifier",
+                  "value": "03.14.02E"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ],
+              "links": [
+                {
+                  "href": "#bc9414f9-b22d-4945-8949-7f0d02441f6f",
+                  "rel": "external_reference"
+                },
+                {
+                  "href": "03.14.06",
+                  "rel": "external_reference"
+                }
+              ]
+            },
+            {
+              "id": "SP_800_172_03.14.03E",
+              "class": "security_requirement",
+              "title": "03.14.03E",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "00014.00003"
+                },
+                {
+                  "name": "label",
+                  "value": "03.14.03E"
+                },
+                {
+                  "name": "alt-identifier",
+                  "value": "03.14.03E"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ],
+              "links": [
+                {
+                  "href": "03.13.16E",
+                  "rel": "incorporated_into"
+                },
+                {
+                  "href": "03.15.01E",
+                  "rel": "incorporated_into"
+                },
+                {
+                  "href": "#bc9414f9-b22d-4945-8949-7f0d02441f6f",
+                  "rel": "external_reference"
+                },
+                {
+                  "href": "03.12.01",
+                  "rel": "external_reference"
+                },
+                {
+                  "href": "03.13.01",
+                  "rel": "external_reference"
+                },
+                {
+                  "href": "03.16.01",
+                  "rel": "external_reference"
+                }
+              ]
+            },
+            {
+              "id": "SP_800_172_03.14.06E",
+              "class": "security_requirement",
+              "title": "03.14.06E",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "00014.00006"
+                },
+                {
+                  "name": "label",
+                  "value": "03.14.06E"
+                },
+                {
+                  "name": "alt-identifier",
+                  "value": "03.14.06E"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ],
+              "links": [
+                {
+                  "href": "03.11.02E",
+                  "rel": "incorporated_into"
+                },
+                {
+                  "href": "03.11.09E",
+                  "rel": "incorporated_into"
+                }
+              ]
+            },
+            {
+              "id": "SP_800_172_03.14.07E",
+              "class": "security_requirement",
+              "title": "03.14.07E",
+              "props": [
+                {
+                  "name": "sort-id",
+                  "value": "00014.00007"
+                },
+                {
+                  "name": "label",
+                  "value": "03.14.07E"
+                },
+                {
+                  "name": "alt-identifier",
+                  "value": "03.14.07E"
+                },
+                {
+                  "name": "status",
+                  "value": "withdrawn"
+                }
+              ],
+              "links": [
+                {
+                  "href": "03.14.08E",
+                  "rel": "incorporated_into"
+                },
+                {
+                  "href": "03.14.10E",
+                  "rel": "incorporated_into"
+                },
+                {
+                  "href": "03.14.14E",
+                  "rel": "incorporated_into"
+                },
+                {
+                  "href": "03.17.03E",
+                  "rel": "incorporated_into"
+                },
+                {
+                  "href": "#bc9414f9-b22d-4945-8949-7f0d02441f6f",
+                  "rel": "external_reference"
+                },
+                {
+                  "href": "03.16.01",
+                  "rel": "external_reference"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "back-matter": {
+        "resources": [
+          {
+            "uuid": "bc9414f9-b22d-4945-8949-7f0d02441f6f",
+            "title": "SP_800_171_3_0_0",
+            "rlinks": [
+              {
+                "href": "https://csrc.nist.gov/pubs/sp/800/171/r3/final"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,6 +1,70 @@
+import { olirHtmlTables } from '../tools/relationship-builders/olir-html.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { readFileSync } from 'node:fs';
+import { createRegisteredOlirFetch, parseOlirStructuredArtifact } from '../tools/relationship-builders/olir-retrieval.mjs';
 import { retrieveStructuredOlirArtifact } from '../tools/relationship-builders/olir-retrieval.mjs';
+
+test('Five Laws submissions preserve supporting direction, example property and every law row', async () => {
+  for (const [id, scope, path, count] of [[238, 'csf-2', 'csf-2-0', 6], [239, 'nist-800-53', 'sp-800-53', 11], [240, 'nist-ai-rmf', 'ai-rmf', 7]]) {
+    const bytes = readFileSync(`tests/fixtures/olir/aam-five-laws-${id}.html`);
+    const url = `https://aamcyber.com/standard/five-laws/${path}/`;
+    const parsed = await parseOlirStructuredArtifact({ bytes, url, content_type: 'text/html' }, { focalCatalogId: scope });
+    const tables = olirHtmlTables(bytes.toString('utf8'), url, scope);
+    assert.equal(tables.reduce((total, table) => total + table.rows.length - 1, 0), count);
+    assert.equal(parsed.relationships.length, count);
+    assert.ok(parsed.relationships.every((row) => row.raw_relationship_type === 'supports'
+      && row.relationship_type === 'Supportive' && row.relationship_property === 'example of'
+      && row.relationship_direction === 'reference_to_focal' && row.source_locator.startsWith('table-1#row-')));
+    if (id === 240) {
+      const rows = parsed.relationships.filter((row) => row.focal_id === 'GOVERN 1.7');
+      assert.equal(rows.length, 2);
+      assert.equal(new Set(rows.map((row) => row.reference_id)).size, 2);
+    }
+    if (id === 239) assert.ok(parsed.relationships.some((row) => /-[0-9]{2}/.test(row.focal_id)));
+  }
+});
+
+test('Infoblox submitted workbook keeps its 60 pairs and does not invent blank counterparts', async () => {
+  const bytes = readFileSync('tests/fixtures/olir/infoblox-csf-2026.xlsx');
+  const url = 'https://www.infoblox.com/wp-content/uploads/Cybersecurity_Framework_v2_0_Concept_Crosswalk_SP800-81r3.xlsx';
+  const result = await retrieveStructuredOlirArtifact(['https://www.infoblox.com/infoblox-datasheet-nist-csf-20-mapping-to-nist-sp-800-81r3/'], {
+    fetchImpl: async () => ({ status: 200, url, headers: new Headers({ 'content-type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), arrayBuffer: async () => bytes }),
+  });
+  assert.equal(result.artifact.url, url);
+  assert.equal(result.artifact.sha256, 'sha256:7170fc2f6458231e5e7452c3f7e1e52975eeac3dd5784331172eae1c60d64e0c');
+  const parsed = await parseOlirStructuredArtifact(result.artifact, { focalCatalogId: 'csf-2' });
+  assert.equal(parsed.relationships.length, 60);
+  assert.ok(parsed.relationships.every((row) => row.reference_id && row.focal_id));
+});
+
+test('the moved P-SSCRM submission recovers only its exact original workbook and 43 published relationships', async () => {
+  const original = 'https://p-sscrm.github.io/assets/data/P-SSCRM_to_SSDF_CROSSWALK_20260219.xlsx';
+  const current = 'https://raw.githubusercontent.com/p-sscrm/p-sscrm.github.io/main/static/data/P-SSCRM_to_SSDF_CROSSWALK_20260219.xlsx';
+  const bytes = readFileSync('tests/fixtures/olir/psscrm-20260219.xlsx');
+  const transport = (content) => async (url) => {
+    assert.ok([original, current].includes(String(url)), 'no newer site JSON or unrelated repository file is requested');
+    return String(url) === original ? new Response('missing', { status: 404 }) : new Response(content, { headers: { 'content-type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' } });
+  };
+  const run = (content) => retrieveStructuredOlirArtifact([original], {
+    sourceIdentifier: 'P-SSCRM-v2.0-to-SSDF-v1.1',
+    fetchImpl: createRegisteredOlirFetch([original], { fetchImpl: transport(content) }),
+  });
+  const result = await run(bytes);
+  assert.equal(result.artifact.url, current);
+  assert.equal(result.artifact.sha256, 'sha256:6cf6178d0e19c782c35bcf03ffae8cc41a06362a8c9ae5aef15ae94b473db898');
+  assert.equal(result.artifact.bytes.length, 16571);
+  const parsed = await parseOlirStructuredArtifact(result.artifact, { focalCatalogId: 'nist-ssdf' });
+  assert.equal(parsed.relationships.length, 43);
+  assert.ok(parsed.relationships.some((row) => row.focal_id === 'PO.1.1' && row.reference_id === 'G.1.1'
+    && row.rationale === 'Organizational security requirements, such as those imposed by standards and regulations, are included in the SDLC.'));
+  assert.ok(parsed.relationships.every((row) => row.source_locator.startsWith('Sheet1#row-')));
+  const changed = await run(Buffer.concat([bytes, Buffer.from('changed')]));
+  assert.equal(changed.artifact, null);
+  assert.ok(changed.attempted.some((attempt) => attempt.availability === 'reviewed_relocation_bytes_changed'));
+  await assert.rejects(createRegisteredOlirFetch([], { fetchImpl: transport(bytes) })(current), /source URL policy/);
+  await assert.rejects(createRegisteredOlirFetch([original], { fetchImpl: transport(bytes) })(current.replace('/main/', '/other/')), /source URL policy/);
+});
 
 test('GitHub blob XLSX is retrieved through the Contents API without a HEAD page probe', async () => {
   const originalFetch = globalThis.fetch;

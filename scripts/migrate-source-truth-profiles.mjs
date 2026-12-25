@@ -2,7 +2,11 @@
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { isDeepStrictEqual } from 'node:util';
 import { writeJsonAtomically } from "./lib/write-json-atomically.mjs";
+import { verifiedDodRelocationUrl } from "./lib/source-url-policy.mjs";
+import { admittedOscalArtifactInputs } from './lib/catalog-refresh-profiles.mjs';
+import csfTransition from '../data/curated/reference-catalogs/csf-transition.json' with { type: 'json' };
 import {
   artifactProfileId,
   publicationProfileId,
@@ -274,10 +278,70 @@ function migrateSourceRegistry() {
   const registry = JSON.parse(readFileSync(sourcePath, "utf8"));
   const fedramp2026 = JSON.parse(readFileSync(fedramp2026Path, "utf8"));
   const mitreCatalogs = new Map([...mitreCatalogPaths].map(([id, path]) => [id, JSON.parse(readFileSync(path, "utf8"))]));
-  writeJsonAtomically(sourcePath, migrateSourceRegistryDocument(registry, fedramp2026, mitreCatalogs));
+  const requirementCatalogs = new Map([
+    ['nist-800-172-rev3', JSON.parse(readFileSync(join(ROOT, 'data/requirements-800-172.json'), 'utf8'))],
+  ]);
+  const oscalInputs = admittedOscalArtifactInputs(registry, (path) => JSON.parse(readFileSync(join(ROOT, path), 'utf8')));
+  const migrated = migrateSourceRegistryDocument(registry, fedramp2026, mitreCatalogs, requirementCatalogs, oscalInputs);
+  writeJsonAtomically(sourcePath, migrated);
+  const hydrationPath = join(ROOT, 'data/artifact-hydration-manifest.json');
+  writeJsonAtomically(hydrationPath, reconcileRetainedHydrationEvidence(JSON.parse(readFileSync(hydrationPath, 'utf8')), migrated));
 }
 
-export function migrateSourceRegistryDocument(registry, fedramp2026, mitreCatalogs) {
+export function migrateSourceRegistryDocument(registry, fedramp2026, mitreCatalogs, requirementCatalogs = new Map(), oscalInputs = new Map()) {
+  const transitionArtifact = registry.artifacts?.find((row) => row.id === csfTransition.source.artifact_id);
+  if (transitionArtifact?.artifact_url === csfTransition.source.url && transitionArtifact.sha256 === csfTransition.source.sha256 && transitionArtifact.byte_length === csfTransition.source.byte_length) {
+    transitionArtifact.record_count = csfTransition.rows.length;
+    transitionArtifact.relationship_count = csfTransition.rows.filter((row) => row.previous_id).length;
+    for (const row of [...(registry.publications || []), ...(registry.sources || [])]) if (row.id === csfTransition.source.id) row.relationship_count = transitionArtifact.relationship_count;
+  }
+  const acceptedInputs = [...new Map([['fedramp-2026-rules', fedramp2026], ...requirementCatalogs])].flatMap(([sourceId, catalog]) => {
+    const inventory = catalog.publisher_inventory;
+    const artifact = registry.artifacts?.find((entry) => entry.publication_source_id === sourceId && entry.source_role === 'primary_data');
+    return inventory && artifact ? [[artifact.id, { url: inventory.source_url, sha256: inventory.source_sha256,
+      byte_length: inventory.source_byte_length, publisher_version: inventory.publisher_version,
+      publication_source_id: sourceId, receipt_source_ids: [sourceId], record_count: catalog.records.filter((record) => record.status !== 'historical').length }]] : [];
+  });
+  for (const [artifactId, input] of new Map([...acceptedInputs, ...oscalInputs])) {
+    const sourceId = input.publication_source_id;
+    if (!input.sha256 || !input.byte_length || !input.publisher_version) continue;
+    const check = registry.freshness?.sources?.find((entry) => input.receipt_source_ids.includes(entry.source_id)
+      && entry.check_evidence?.requests?.some((request) => request.sha256 === input.sha256 && request.byte_length === input.byte_length));
+    const receipt = check?.check_evidence?.scope === (input.receipt_scope || 'publisher_artifact_retrieval')
+      ? check.check_evidence.requests?.find((request) => request.sha256 === input.sha256
+        && request.http === 200
+        && request.byte_length === input.byte_length
+        && [request.url, request.resolved_url].includes(input.url)
+        && /^\d{4}-\d{2}-\d{2}T/.test(request.checked_at || '')) : null;
+    if (!receipt) continue;
+    const artifact = registry.artifacts?.find((entry) => entry.id === artifactId && entry.publication_source_id === sourceId);
+    if (!artifact) continue;
+    const mismatch = artifact.sha256 !== input.sha256 || artifact.byte_length !== input.byte_length
+      || artifact.version !== input.publisher_version || artifact.artifact_url !== input.url;
+    if (mismatch) {
+      artifact.metadata = { ...(artifact.metadata || {}), retained_source_reconciliation: {
+        previous_registry_tuple: { sha256: artifact.sha256, byte_length: artifact.byte_length, version: artifact.version, retrieved_at: artifact.retrieved_at,
+          ...(artifact.metadata?.retained_source_reconciliation?.previous_registry_tuple || {}), artifact_url: artifact.metadata?.retained_source_reconciliation?.previous_registry_tuple?.artifact_url || artifact.artifact_url },
+        basis: 'Accepted catalog input and matching retained publisher-artifact receipt; no new retrieval or currentness check.',
+      } };
+      artifact.sha256 = input.sha256;
+      artifact.byte_length = input.byte_length;
+      artifact.version = input.publisher_version;
+      artifact.artifact_url = input.url;
+      artifact.retrieved_at = receipt.checked_at.slice(0, 10);
+    }
+    if (artifact.metadata?.retained_source_reconciliation) {
+      artifact.metadata.retained_source_reconciliation.accepted_receipt = {
+        source_id: check.source_id, scope: check.check_evidence.scope, request: structuredClone(receipt),
+      };
+    }
+    if (Number.isSafeInteger(input.record_count)) artifact.record_count = input.record_count;
+    if (input.context_only) artifact.source_role = 'reconciliation';
+    const publication = registry.publications?.find((entry) => entry.id === sourceId);
+    if (publication && ['fedramp-2026-rules', 'nist-800-172-rev3'].includes(sourceId)) publication.version = input.publisher_version;
+    const legacy = registry.sources?.find((entry) => entry.id === sourceId);
+    if (legacy && ['fedramp-2026-rules', 'nist-800-172-rev3'].includes(sourceId)) legacy.version = input.publisher_version;
+  }
   const syncMitreIdentity = (entry, catalog, kind) => {
     entry.version = catalog.source_version;
     entry.retrieved_at = catalog.snapshot_date;
@@ -379,6 +443,8 @@ export function migrateSourceRegistryDocument(registry, fedramp2026, mitreCatalo
         provenance_note: "Supporting toolkit material. The official ai.mil CDAO article is the source of record.",
       };
     }
+    const recoveredUrl = verifiedDodRelocationUrl(artifact);
+    if (recoveredUrl) artifact.artifact_url = recoveredUrl;
     artifact.entity_kind = "artifact";
     if (artifact.lifecycle_status === "final") {
       artifact.metadata = { ...(artifact.metadata || {}), release_status: "final" };
@@ -394,6 +460,8 @@ export function migrateSourceRegistryDocument(registry, fedramp2026, mitreCatalo
     ["disa-cci-list", "artifact-disa-cci-list"],
     ["disa-cci-nist-references", "artifact-disa-cci-list"],
     ["mitre-d3fend-mappings", "artifact-mitre-d3fend-mappings"],
+    ...(registry.artifacts || []).filter(artifact => verifiedDodRelocationUrl(artifact))
+      .map(artifact => [artifact.publication_source_id, artifact.id]),
   ]);
   for (const publication of registry.publications || []) {
     const artifactId = directDownloads.get(publication.id);
@@ -402,14 +470,78 @@ export function migrateSourceRegistryDocument(registry, fedramp2026, mitreCatalo
     if (matches.length !== 1) continue;
     const artifact = matches[0];
     if (![publication.id, publication.metadata?.canonical_publication_id].includes(artifact.publication_source_id) ||
-        !artifact.version || artifact.version !== publication.version ||
+        (!verifiedDodRelocationUrl(artifact) && !artifact.version) || artifact.version !== publication.version ||
         !/^https:\/\//.test(artifact.artifact_url || "") ||
         !/^sha256:[a-f0-9]{64}$/.test(artifact.sha256 || "") ||
         !Number.isSafeInteger(artifact.byte_length) || artifact.byte_length <= 0) continue;
     publication.artifact_url = artifact.artifact_url;
     publication.catalog_browse_url = artifact.artifact_url;
   }
+  // The authority citation is a separate identity for this same dated PDF.
+  // Follow only the already verified relocation, preserving its own receipt.
+  const strategyArtifacts = (registry.artifacts || []).filter(artifact =>
+    artifact.id === "artifact-dod-zt-strategy" && artifact.publication_source_id === "dod-zt-strategy" &&
+    artifact.lifecycle_status === "active" && verifiedDodRelocationUrl(artifact));
+  const strategyAuthorities = (registry.publications || []).filter(publication =>
+    publication.id === "authority-dod-zt-strategy" && publication.lifecycle_status === "active" &&
+    publication.metadata?.authority_node_id === "authority:DOD-ZT-STRATEGY");
+  if (strategyArtifacts.length === 1 && strategyAuthorities.length === 1) {
+    const artifact = strategyArtifacts[0], authority = strategyAuthorities[0];
+    const recovery = artifact.metadata.source_recovery;
+    if (authority.version === artifact.version &&
+        [recovery.prior_url, recovery.accepted_url].includes(authority.artifact_url)) {
+      authority.artifact_url = recovery.accepted_url;
+      if (authority.catalog_browse_url === new URL("/Library/", recovery.prior_url).href)
+        authority.catalog_browse_url = recovery.inventory_url;
+      authority.metadata = { ...authority.metadata, source_recovery: structuredClone(recovery) };
+    }
+  }
+  // Final OLIR workbooks can retain "draft" in the publisher filename. Bind
+  // these two publication identities to the admitted artifact, not its spelling.
+  for (const id of ["nist-olir-csf2-to-sp800-171", "nist-olir-csf2-to-sp800-53"]) {
+    const matches = (registry.artifacts || []).filter(artifact =>
+      artifact.id === `artifact-${id}` && artifact.publication_source_id === id &&
+      artifact.lifecycle_status === "active" && artifact.metadata?.release_status === "final" &&
+      artifact.version && /^sha256:[a-f0-9]{64}$/.test(artifact.sha256 || "") &&
+      Number.isSafeInteger(artifact.byte_length) && artifact.byte_length > 0 &&
+      /^https:\/\/csrc\.nist\.gov\//i.test(artifact.artifact_url || ""));
+    if (matches.length !== 1) continue;
+    const artifact = matches[0];
+    for (const entry of [...(registry.sources || []), ...(registry.publications || [])]) {
+      if (entry.id !== id) continue;
+      if (!entry.metadata?.retained_pre_final_identity &&
+          (entry.lifecycle_status !== "active" || entry.artifact_url !== artifact.artifact_url)) {
+        entry.metadata = { ...(entry.metadata || {}), retained_pre_final_identity: {
+          artifact_url: entry.artifact_url, version: entry.version,
+          lifecycle_status: entry.lifecycle_status, retrieved_at: entry.retrieved_at,
+          ...(entry.checksum ? { checksum: entry.checksum } : {}),
+        } };
+      }
+      entry.artifact_url = artifact.artifact_url;
+      if ("catalog_browse_url" in entry) entry.catalog_browse_url = artifact.artifact_url;
+      if ("checksum" in entry) entry.checksum = artifact.sha256;
+      entry.version = artifact.version;
+      entry.retrieved_at = artifact.retrieved_at;
+      entry.lifecycle_status = "active";
+    }
+  }
+  const overlayArtifact = (registry.artifacts || []).find(artifact =>
+    artifact.id === "artifact-dod-zt-overlays-2024" &&
+    artifact.publication_source_id === "dod-zt-overlays-2024" &&
+    artifact.metadata?.source_recovery?.status === "archive_content_verified");
+  if (overlayArtifact) {
+    for (const entry of [...(registry.publications || []), ...(registry.sources || [])]) {
+      if (entry.id !== "dod-zt-overlays-2024" || entry.lifecycle_status !== "historical") continue;
+      entry.metadata = { ...(entry.metadata || {}),
+        source_recovery: structuredClone(overlayArtifact.metadata.source_recovery),
+        retirement_reason: "Historical February 2024 edition retained. Original publisher downloads are unavailable; publisher withdrawal or replacement is unconfirmed.",
+      };
+    }
+  }
   for (const source of registry.sources || []) {
+    const recoveredArtifact = (registry.artifacts || []).find(artifact =>
+      artifact.publication_source_id === source.id && verifiedDodRelocationUrl(artifact));
+    if (recoveredArtifact) source.artifact_url = recoveredArtifact.artifact_url;
     if (source.id === "nist-800-171-oscal-mappings") {
       source.display_name = "SP 800-171 Rev. 3 OSCAL Artifact";
     }
@@ -430,6 +562,21 @@ export function migrateSourceRegistryDocument(registry, fedramp2026, mitreCatalo
     source.entity_kind = "artifact";
     source.profile_id = artifactProfileId(source.artifact_type || "other");
     source.origin = source.provenance_class === "control_atlas_derived" ? "atlas_editorial" : "publisher_normalized";
+  }
+  const toolkit = (registry.artifacts || []).filter((artifact) =>
+    artifact.id === "artifact-dod-rai-toolkit" && artifact.publication_source_id === "dod-rai-toolkit" &&
+    artifact.source_role === "reference_only" && artifact.lifecycle_status === "active" &&
+    artifact.artifact_url === "https://rai.acqbot.com/executive-summary" &&
+    /^sha256:[a-f0-9]{64}$/.test(artifact.sha256 || "") &&
+    Number.isSafeInteger(artifact.byte_length) && artifact.byte_length > 0);
+  for (const entry of [...(registry.publications || []), ...(registry.sources || [])]) {
+    if (entry.id !== "dod-rai-toolkit") continue;
+    entry.metadata = { ...(entry.metadata || {}) };
+    delete entry.metadata.readable_reference;
+    if (toolkit.length === 1) entry.metadata.readable_reference = {
+      artifact_id: toolkit[0].id, url: toolkit[0].artifact_url, source_role: toolkit[0].source_role,
+      sha256: toolkit[0].sha256, byte_length: toolkit[0].byte_length,
+    };
   }
   for (const bundle of registry.catalog_source_bundles || []) {
     bundle.entity_kind = "assertion";
@@ -486,6 +633,31 @@ export function migrateSourceRegistryDocument(registry, fedramp2026, mitreCatalo
   return registry;
 }
 
+export function reconcileRetainedHydrationEvidence(manifest, registry) {
+  for (const entry of manifest.results || []) {
+    const artifact = registry.artifacts?.find((row) => row.id === entry.id);
+    const proof = artifact?.metadata?.retained_source_reconciliation?.accepted_receipt;
+    if (!artifact || entry.status !== 'OK' || !proof) continue;
+    if (entry.sha256 === artifact.sha256 && entry.byte_length === artifact.byte_length && entry.url === artifact.artifact_url) continue;
+    const check = registry.freshness?.sources?.find((row) => row.source_id === proof.source_id);
+    const request = proof.request;
+    if (!['publisher_artifact_retrieval', 'publisher_revision_retrieval'].includes(proof.scope)
+      || check?.check_evidence?.scope !== proof.scope
+      || !check.check_evidence.requests?.some((row) => isDeepStrictEqual(row, request))
+      || request.http !== 200 || request.sha256 !== artifact.sha256 || request.byte_length !== artifact.byte_length
+      || ![request.url, request.resolved_url].includes(artifact.artifact_url)) continue;
+    const previous = entry.prior_attestation || structuredClone(entry);
+    Object.assign(entry, {
+      http: 'retained-hash-native-verified', url: artifact.artifact_url, sha256: artifact.sha256,
+      byte_length: artifact.byte_length, record_count: artifact.record_count, retrieved_at: artifact.retrieved_at,
+      checked_at: request.checked_at, check_scope: proof.scope, publisher_bytes_retrieved: false,
+      attestation: 'Retained publisher response used by the accepted native input; no new retrieval or check.',
+      prior_attestation: previous,
+    });
+  }
+  return manifest;
+}
+
 function removeCopiedDescriptions() {
   for (const path of duplicateDescriptionPaths) {
     const document = JSON.parse(readFileSync(path, "utf8"));
@@ -502,6 +674,10 @@ function removeCopiedDescriptions() {
 function upgradeProfileRegistry() {
   const registry = JSON.parse(readFileSync(profilePath, "utf8"));
   registry.schema_version = "2.0";
+  if (!registry.profiles.some((profile) => profile.profile_id === 'record.rmf_task')) {
+    const index = registry.profiles.findIndex((profile) => profile.profile_id === 'record.rmf_step');
+    registry.profiles.splice(index + 1, 0, { profile_id: 'record.rmf_task', entity_kind: 'content_record', native_type: 'rmf_task', status: 'active', parent_profile_id: 'record.base' });
+  }
   const predicates = [...new Set((registry.profiles || [])
     .filter((profile) => profile.entity_kind === "assertion" && profile.native_type !== "assertion")
     .map((profile) => profile.native_type))]
@@ -665,9 +841,9 @@ function upgradeAdapterRegistry() {
     {
       adapter_id: "atlas-reviewed-publication-projection",
       adapter_version: "2.0.0",
-      catalog_ids: ["cmmc-2", "cui-policy", "dod-rai", "fips-199", "fips-200", "nist-800-37"],
+      catalog_ids: ["cisa-cpg", "cmmc-2", "cui-policy", "dod-rai", "fips-199", "fips-200", "nist-800-37"],
       accepted_source_types: ["html", "pdf", "publication"],
-      produced_profile_ids: ["record.baseline", "record.category", "record.impact_category", "record.policy", "record.requirement", "record.rmf_step"],
+      produced_profile_ids: ["record.baseline", "record.category", "record.impact_category", "record.policy", "record.requirement", "record.rmf_step", "record.rmf_task"],
       field_transformations: ["project reviewed source fragments into concise Atlas records labeled publisher-derived"],
       relationship_rules: ["only explicit publisher relationships are published mappings; Atlas organization remains navigation"],
       fixture_set: "tests/data-trust-contracts.test.mjs",

@@ -1,4 +1,4 @@
-import { SITE_COPY } from "./site-copy.mjs";
+import { SITE_COPY } from "./product-copy.mjs";
 
 export const PRODUCT_DEFINITION = SITE_COPY.product.definition;
 export const PRODUCT_HERO = SITE_COPY.home.definition;

@@ -415,8 +415,9 @@ test("connection transparency distinguishes inventory from completeness", () => 
   assert.doesNotMatch(sourcesPage, /data-level=/);
   assert.doesNotMatch(sourcesPage, /catalog\.pct/);
 
-  // ExplorePage result cards derive coverage per document and surface a
-  // "Limited coverage" badge so absence of a link is not over-trusted.
+  // Result cards distinguish cross-publication connectivity from complete
+  // native record coverage and avoid a completeness badge on connected rows.
   assert.match(explorePage, /catalogCoverageForId\(catalogCoverage/);
-  assert.match(explorePage, /Limited coverage/);
+  assert.match(explorePage, /crossPublicationCoverageNote/);
+  assert.doesNotMatch(explorePage, /Limited coverage/);
 });

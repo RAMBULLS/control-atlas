@@ -3,13 +3,22 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
+import { createFederalGraphRuntime } from '../src/app/runtime.mjs';
 import { displayNameFor, humanizeSlug } from '../src/app/display-names.mjs';
 import { CATALOG_STRUCTURE_PROFILES } from '../src/shared/catalog-structure.mjs';
 import { readGeneratedCollection } from '../scripts/lib/generated-graph-artifacts.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const nodes = readGeneratedCollection(ROOT, 'nodes').nodes;
-const edges = readGeneratedCollection(ROOT, 'edges').edges;
+// Keep every row and enum, without retaining unrelated publisher bodies while
+// the complete graph's display vocabulary is checked.
+const nodes = readGeneratedCollection(ROOT, 'nodes', { project: node => ({
+  id: node.id, node_type: node.node_type, catalog_id: node.catalog_id,
+  metadata: { catalog_id: node.metadata?.catalog_id, title: node.metadata?.title },
+}) }).nodes;
+const edges = readGeneratedCollection(ROOT, 'edges', { project: edge => ({
+  relationship_type: edge.relationship_type, provenance_class: edge.provenance_class,
+  confidence: edge.confidence, publication_status: edge.publication_status,
+}) }).edges;
 
 function distinct(list, key) {
   return [...new Set(list.map((item) => item[key]).filter(Boolean))].sort();
@@ -131,6 +140,10 @@ test('template types use registry-aligned display names', () => {
 });
 
 test('every catalog reaches the UI with a published name, never its raw id', () => {
+  const cisa = nodes.find((node) => node.catalog_id === 'cisa-cpg' || node.metadata?.catalog_id === 'cisa-cpg');
+  assert.ok(cisa, 'the native CISA catalog has a real projected record');
+  const nativeCatalog = createFederalGraphRuntime({ nodes: [cisa], edges: [], evidence: [], sources: [] }).getCatalogs().find((catalog) => catalog.id === 'cisa-cpg');
+  assert.equal(nativeCatalog?.name, 'CISA CPG 2.0');
   // The Compare pickers and generated documents read catalog names from this
   // artifact, not from the runtime table. Four catalogs were missing from the
   // runtime's name map, so the artifact carried "nist-zt" and

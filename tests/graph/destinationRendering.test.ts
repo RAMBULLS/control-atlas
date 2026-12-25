@@ -1596,7 +1596,7 @@ test("CUI definitions and handling use only seven exact retained Part 2002 parag
   const xml = readFileSync('tests/fixtures/ecfr/title-32-part-2002-2026-08-01.xml');
   assert.equal(`sha256:${createHash('sha256').update(xml).digest('hex')}`, context.source.sha256);
   assert.equal(xml.length, context.source.byte_length);
-  const text = xml.toString().replace(/<[^>]*>/g, '').replace(/\s+/g, ' ');
+  const text = parse(xml.toString()).textContent.replace(/\s+/g, ' ');
   assert.equal(context.sections.flatMap((section: any) => section.paragraphs).length, 7);
   for (const section of context.sections) for (const paragraph of section.paragraphs) {
     assert.ok(text.includes(paragraph.text), `Exact paragraph ${section.id} ${paragraph.label}`);

@@ -415,6 +415,23 @@ async function expectTaskHeadingBelowHeader(page) {
   }).toBeGreaterThanOrEqual(0);
 }
 
+async function taskScrollAtActivation(link) {
+  return link.evaluateHandle(element => {
+    const position = { scrollY: Number.NaN };
+    element.addEventListener("click", () => { position.scrollY = globalThis.scrollY; }, { capture: true, once: true });
+    return position;
+  });
+}
+
+async function expectTaskScrollRestored(page, savedScroll) {
+  await expect.poll(async () => Math.abs((await page.evaluate(() => globalThis.scrollY)) - savedScroll)).toBeLessThanOrEqual(1);
+  const restoredScroll = await page.evaluate(() => globalThis.scrollY);
+  await test.info().attach("task-return-scroll", {
+    body: JSON.stringify({ activation: savedScroll, restored: restoredScroll }),
+    contentType: "application/json",
+  });
+}
+
 test("the authorization task starts with its first step and restores the task after opening its file", async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto("/#/build");
@@ -449,13 +466,18 @@ test("the authorization task starts with its first step and restores the task af
     "POA&M Working Register",
   ]);
   const taskUrl = page.url();
+  const origin = await taskScrollAtActivation(starter);
   await starter.press("Enter");
+  const savedScroll = await origin.evaluate(position => position.scrollY);
+  expect(Number.isFinite(savedScroll)).toBe(true);
+  await origin.dispose();
   await expect(page).toHaveURL(/#\/build\/documents\/security_plan_starter/);
   await expect(page.getByRole("heading", { name: "Set up your file" })).toBeVisible();
   await page.goBack();
   await expect(page).toHaveURL(taskUrl);
   await expect(starter).toBeInViewport({ ratio: 1 });
   await expect(starter).toBeFocused();
+  await expectTaskScrollRestored(page, savedScroll);
 
   await expect(page.getByRole("article", { name: "Handoff checks", exact: true })).toContainText("governing source and version");
   const supportingFiles = page.getByRole("region", { name: "Working files", exact: true });
@@ -479,12 +501,17 @@ test("task pointer navigation keeps its title below the header and restores the 
   await expectTaskHeadingBelowHeader(page);
   const starter = page.getByRole("link", { name: "Security Plan Starter", exact: true });
   const taskUrl = page.url();
+  const origin = await taskScrollAtActivation(starter);
   await starter.click();
+  const savedScroll = await origin.evaluate(position => position.scrollY);
+  expect(Number.isFinite(savedScroll)).toBe(true);
+  await origin.dispose();
   await expect(page).toHaveURL(/#\/build\/documents\/security_plan_starter/);
   await page.goBack();
   await expect(page).toHaveURL(taskUrl);
   await expect(starter).toBeFocused();
   await expect(starter).toBeInViewport({ ratio: 1 });
+  await expectTaskScrollRestored(page, savedScroll);
 });
 
 test("a task without step-linked files still opens its declared working file", async ({ page }) => {

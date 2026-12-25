@@ -417,6 +417,15 @@ function PublishedReference({ reference }: { reference: any }) {
   </li>;
 }
 
+function isExactUrl(value: string, expectedOrigin: string, expectedPath: string): boolean {
+  try {
+    const parsed = new URL(value);
+    return parsed.origin === expectedOrigin && parsed.pathname === expectedPath && !parsed.search && !parsed.hash;
+  } catch {
+    return false;
+  }
+}
+
 function PublisherWithdrawal({ value }: { value: { status: string; subject?: string; published_notice?: string; published_relationship?: string; publication_url?: string; references: Array<{ relationship: string; href: string; label?: string; locations?: string[]; target_id?: string; target_catalog?: string; clause_id?: string; cited_id?: string; cited_catalog?: string; citation_url?: string }> } }) {
 
   const context = useContext(PublisherControlReferenceContext);
@@ -433,7 +442,8 @@ function PublisherWithdrawal({ value }: { value: { status: string; subject?: str
       const bound = node && context.targets[String(reference.href).toLowerCase()] === node;
       const available = node && (bound || (!reference.clause_id && Boolean(context.hasRecord?.(node))));
       const sourceLabel = reference.label === 'SP_800_171_3_0_0'
-        && reference.locations?.includes('https://csrc.nist.gov/pubs/sp/800/171/r3/final')
+        && Array.isArray(reference.locations)
+        && reference.locations.some((url) => isExactUrl(url, 'https://csrc.nist.gov', '/pubs/sp/800/171/r3/final'))
         ? 'NIST SP 800-171 Rev. 3' : reference.label;
       const fallback = reference.citation_url || value.publication_url;
       return <li key={`${reference.relationship}:${reference.href}:${index}`}>

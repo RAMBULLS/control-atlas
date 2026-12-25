@@ -85,7 +85,7 @@ export function ecfrPinnedUnits(pinnedXml, part) {
     if (root) {
         const encoded = root[1].match(/\bhierarchy_metadata=["']([^"']+)["']/i)?.[1];
         try {
-            const metadata = JSON.parse((encoded || '').replace(/&amp;/g, '&').replace(/&quot;/g, '"'));
+            const metadata = JSON.parse((encoded || '').replace(/&(?:amp;quot|quot|amp);/g, (entity) => (entity === '&amp;' ? '&' : '"')));
             rootedPart = new RegExp(`^/on/(?:_SUBSTITUTE_DATE_|\\d{4}-\\d{2}-\\d{2})/title-32/part-${part}$`).test(metadata.path) && metadata.citation === `32 CFR Part ${part}` && /<\/DIV5>\s*$/.test(xml);
         }
         catch { /* Missing or malformed scope remains unverified. */ }

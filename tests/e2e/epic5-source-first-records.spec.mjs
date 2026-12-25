@@ -59,12 +59,19 @@ test('NIST SP 1800-35 collaborator and mapping-contributor pages fold into vendo
   const participant = page.locator('#participation-COLLABORATOR-APPGATE-835EC7F121');
   await expect(participant).toBeFocused();
   await expect(participant).toBeInViewport();
-  const product = participant.getByRole('link', { name: /Appgate Headless Client/ }).first();
+  const family = participant.getByRole('link', { name: 'Appgate', exact: true });
+  await expect(family).toHaveAttribute('href', '#/library/publication/nist-zt?family=Appgate&browseAll=true');
+  await family.click();
+  await expect(page).toHaveURL(/#\/library\/publication\/nist-zt\?/);
+  const product = page.getByRole('link', { name: /Appgate Headless Client/ }).first();
   await expect(product).toBeVisible();
   await product.click();
   await expect(page).toHaveURL(/#\/record\/nist-zt\/PRODUCT-COMPONENT-APPGATE-APPGATE-HEADLESS-CLIENT/);
   await page.goBack();
   await expect(product).toBeFocused();
+  await page.goBack();
+  await expect(family).toBeFocused();
+  await expect(participant).toBeInViewport();
 
   await page.goto('/#/record/nist-zt/MAPPING-CONTRIBUTOR-APPGATE-835EC7F121');
   await waitForAppReady(page, { allowPartial: true });

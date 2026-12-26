@@ -38,7 +38,13 @@ test('production acceptance: RMF reaches controls, assessment and a useful workb
   await revealRecordActions(page);
   await page.getByRole('link', { name: /^(See connections|View in Atlas)$/ }).click();
   await page.getByRole('link', { name: 'Full connection list', exact: true }).click();
-  await page.getByRole('link', { name: 'MODERATE — Moderate Impact Baseline', exact: true }).click();
+  await page.getByRole('link', { name: 'S-1 — CONTROL SELECTION', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Outcomes', exact: true })).toBeVisible();
+  await expect(page.locator('#workspace')).toContainText('Control baselines necessary to protect the system');
+  await page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('link', { name: 'Library', exact: true }).click();
+  await page.getByRole('searchbox', { name: 'Search by ID, title or technology', exact: true }).fill('Moderate Impact Baseline');
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await page.getByRole('link', { name: 'Open Moderate Impact Baseline, Baseline, SP 800-53B', exact: true }).click();
   await page.getByRole('link', { name: 'AC-2 — Account Management', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Control Statement', exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'AC-2 — Account Management Assessment Procedure', exact: true }).click();

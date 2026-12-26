@@ -41,7 +41,10 @@ test('production acceptance: RMF reaches controls, assessment and a useful workb
   await page.getByRole('link', { name: 'S-1 — CONTROL SELECTION', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Outcomes', exact: true })).toBeVisible();
   await expect(page.locator('#workspace')).toContainText('Control baselines necessary to protect the system');
-  await gotoApp(page, '/#/record/nist-800-53b/MODERATE');
+  await page.getByRole('navigation', { name: 'Primary navigation' }).getByRole('link', { name: 'Library', exact: true }).click();
+  await page.getByRole('searchbox', { name: 'Search by ID, title or technology', exact: true }).fill('Moderate Impact Baseline');
+  await page.getByRole('button', { name: 'Search', exact: true }).click();
+  await page.getByRole('link', { name: 'Open Moderate Impact Baseline, Baseline, SP 800-53B', exact: true }).click();
   await page.getByRole('link', { name: 'AC-2 — Account Management', exact: true }).click();
   await expect(page.getByRole('heading', { name: 'Control Statement', exact: true })).toBeVisible();
   await page.getByRole('link', { name: 'AC-2 — Account Management Assessment Procedure', exact: true }).click();

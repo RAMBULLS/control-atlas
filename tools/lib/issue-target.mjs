@@ -5,6 +5,7 @@ const checkout = fileURLToPath(new URL('../../', import.meta.url));
 
 export function currentRepository(execute = execFileSync) {
   // Resolve through the signed-in CLI, without displaying or copying remote URLs.
+  /** @type {NodeJS.ProcessEnv} */
   const env = { ...process.env, GH_PROMPT_DISABLED: '1' };
   delete env.GH_REPO;
   delete env.GH_HOST;

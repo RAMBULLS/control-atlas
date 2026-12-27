@@ -5,7 +5,7 @@ These scripts illustrate optional automation you can adapt after a project workf
 ## Included
 
 - `bootstrap-labels.ts` - example script that bootstraps GitHub labels via the API.
-- `create-branch.sh`, `create-issue.sh`, `Init.ps1` - helper scripts for issue-first git workflows.
+- `create-branch.sh` and `create-issue.sh` - helper scripts for issue-first git workflows.
 - `mcp-monitor.js`, `start-mcp-monitor.bat` - sample monitors for MCP tool health.
 - `security-scan` - opinionated security sweep script.
 - `validate-ticket-headers.js` - example linter for ticket documents.

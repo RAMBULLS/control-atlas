@@ -6,22 +6,20 @@
 3. If the target port is free, run `npm run dev:guarded`.
 4. If the port is busy and belongs to this project, report "server already running" and attach instead of spawning a duplicate.
 
-## Stop and clean
-- POSIX: `npm run ports:free`
-- Windows: `npm run ports:free:win`
+## Stop one owned server
+
+Use the PID and port printed by `npm run dev:guarded` for your task.
+Start with `npm run ports:free -- --pid <PID> --port <port> --dry-run`.
+Remove `--dry-run` only after the check confirms the expected listener.
+The Windows alias `ports:free:win` takes the same arguments.
+
+The command checks ownership twice. It leaves ambiguous listeners alone.
+Linux and macOS need `lsof`. Windows requires an absolute entrypoint, as
+launched by `dev:guarded`. Use the original terminal for other launches.
 
 ## Branch workflow
-1. `git checkout -b feat/<task-slug>`
-2. Make minimal changes limited to the request.
-3. Run `npm run precommit`
-4. Commit, push the branch, and update the linked issue or completion note with summary, risks, rollback, and test output.
 
-## Before editing
-- Re-scan project structure if files changed outside Cursor.
-- Restate task, constraints, and rule highlights (`AGENTS.md`).
-- If manual prerequisites (tokens, credentials) are required, stop and ask the user to complete them.
-
-## After editing
-- Show `git status` and diff of touched files.
-- Run `npm run precommit` and share the output.
-- If any guard fails, stop and request guidance—do not auto-fix without consent.
+1. Use one issue and an isolated branch. Review the existing changes first.
+2. Run `npm run verify:local` and `npm run verify:affected -- --run`.
+3. Record what ran and any pending proof. Keep the normal Git hooks enabled.
+4. Push the reviewed branch. Hosted CI supplies the clean-checkout and release checks.

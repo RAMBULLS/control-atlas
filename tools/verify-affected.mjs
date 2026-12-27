@@ -4,11 +4,12 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import process from 'node:process';
 import { pathToFileURL } from 'node:url';
 
-import { classifyNameStatus } from './classify-change-scope.mjs';
-import { isHostedRunner, isHostedRunnerContainer } from './validation-location.mjs';
+import { classifyChangedPaths, classifyNameStatus } from './classify-change-scope.mjs';
+import { isHostedRunner, isHostedRunnerContainer, LOCAL_LIMITS, requireHostedLocation, verifyCheckoutContents } from './validation-location.mjs';
 import { reviewSelection } from './ui-review-routes.mjs';
 
 const AUTOMATION_TESTS = new Set([
+  'tests/port-cleanup.test.mjs',
   'tests/recover-refresh-pr.test.mjs',
   'tests/build-layout-contract.test.mjs',
   'tests/change-scope.test.mjs',
@@ -206,6 +207,26 @@ function baseVerificationPlan(paths, changeMap) {
       totalExpectedTests: 12, totalBudgetSeconds: 10,
     };
   }
+  // A mixed change keeps each mapped family, including the fast offline
+  // cases above. Plan only the remainder with the general runtime rules.
+  const families = [pipelinePaths, refreshSafetyPaths, refreshRuntimePaths];
+  if (paths.some(path => families.some(group => group.has(path)))) {
+    let remaining = [...paths];
+    const parts = [];
+    for (const group of families) {
+      const selected = remaining.filter(path => group.has(path));
+      if (selected.length) parts.push(baseVerificationPlan(selected, classifyChangedPaths(selected)));
+      remaining = remaining.filter(path => !group.has(path));
+    }
+    if (remaining.length) parts.push(baseVerificationPlan(remaining, classifyChangedPaths(remaining)));
+    const reasons = parts.flatMap(part => part.reasons);
+    for (const part of parts) for (const step of part.steps) addStep(steps, step);
+    return {
+      paths, changeMap, steps, reasons, blocked: parts.some(part => part.blocked),
+      totalExpectedTests: steps.reduce((sum, step) => sum + step.expectedTests, 0),
+      totalBudgetSeconds: steps.reduce((sum, step) => sum + step.budgetSeconds, 0),
+    };
+  }
   const e2ePaths = paths.filter((path) => path.startsWith('tests/e2e/') && path.endsWith('.mjs'));
   const nodeTests = paths.filter((path) =>
     path.startsWith('tests/') && path.endsWith('.test.mjs') &&
@@ -296,7 +317,12 @@ function baseVerificationPlan(paths, changeMap) {
     'data/curated/identity-registry.json', 'data/curated/taxonomy-terms.json',
     'data/official-artifact-registry.json'].includes(path));
   const mappedData = publicProjectionChanged || sourceSemanticChanged || canonicalProjectionMapped || stigObservationChanged || incrementalDataChanged || sourceRefreshChanged || operatorEcosystemChanged || phase4DataChanged || recordAcceptanceChanged;
-  const mappedRuntime = changeMap.dependenciesChanged || sourceTrustChanged || compareWorkbenchChanged || boundedWorkbenchesChanged || phase4SurfacesChanged || publicShellChanged || mappedData || recordPageChanged || eolPolicyChanged || e2ePaths.length > 0;
+  const staticServer = paths.includes('tools/serve-static-site.mjs') || paths.includes('tests/route-style-build.test.mjs');
+  if (staticServer) addStep(steps, {
+    id: 'static-server-contracts', command: ['node', '--test', 'tests/build-layout-contract.test.mjs', 'tests/port-cleanup.test.mjs', 'tests/route-style-scope.test.mjs'],
+    expectedTests: 30, workers: 1, budgetSeconds: 20,
+  });
+  const mappedRuntime = staticServer || changeMap.dependenciesChanged || sourceTrustChanged || compareWorkbenchChanged || boundedWorkbenchesChanged || phase4SurfacesChanged || publicShellChanged || mappedData || recordPageChanged || eolPolicyChanged || e2ePaths.length > 0;
 
   if (changeMap.evidenceOnly) {
     addStep(steps, {
@@ -401,10 +427,10 @@ function baseVerificationPlan(paths, changeMap) {
     });
   }
 
-  for (let offset = 0; offset < nodeTests.length; offset += 50) {
-    const files = nodeTests.slice(offset, offset + 50);
+  for (let offset = 0; offset < nodeTests.length; offset += LOCAL_LIMITS.tests) {
+    const files = nodeTests.slice(offset, offset + LOCAL_LIMITS.tests);
     addStep(steps, {
-      id: offset ? `changed-node-tests-${offset / 50 + 1}` : 'changed-node-tests',
+      id: offset ? `changed-node-tests-${offset / LOCAL_LIMITS.tests + 1}` : 'changed-node-tests',
       command: ['node', '--test', ...files],
       expectedTests: files.length, workers: 1, budgetSeconds: 10,
     });
@@ -596,11 +622,6 @@ function baseVerificationPlan(paths, changeMap) {
   if (changeMap.browserRequired && !mappedRuntime && e2ePaths.length === 0) {
     reasons.push('runtime browser surface is not mapped to a bounded route-family check');
   }
-  for (const step of steps) {
-    if (step.expectedTests > 50) reasons.push(`${step.id} exceeds the 50-test iteration limit`);
-    if (step.budgetSeconds > 120) reasons.push(`${step.id} exceeds the two-minute iteration limit`);
-  }
-
   return {
     blocked: reasons.length > 0,
     reasons,
@@ -625,6 +646,20 @@ export function createVerificationPlan(paths, changeMap) {
     plan.totalBudgetSeconds += 60;
   }
   return plan;
+}
+
+// Unknown paths stay visible even when another input independently selects a build.
+export function mappedSubset(plan) {
+  const mapped = [], unmapped = [];
+  for (const path of plan.paths) {
+    const check = createVerificationPlan([path], classifyChangedPaths([path]));
+    (check.blocked ? unmapped : mapped).push(path);
+  }
+  if (!unmapped.length && !plan.blocked) return { local: plan, unmapped };
+  if (!mapped.length) return { local: null, unmapped };
+  const local = createVerificationPlan(mapped, classifyChangedPaths(mapped));
+  if (local.blocked) return { local: null, unmapped: plan.paths };
+  return { local, unmapped };
 }
 
 function argumentValue(name) {
@@ -687,19 +722,28 @@ async function runCli() {
     console.log(`  - ${step.id}: ${commandLabel(step.command)} [tests~${step.expectedTests}; workers=${step.workers}; budget=${step.budgetSeconds}s]`);
   }
 
+  const executeLocally = process.argv.includes('--local') ||
+    (process.argv.includes('--run') && !isHostedRunner() && !isHostedRunnerContainer());
+  const { local, unmapped } = mappedSubset(plan);
+  if (unmapped.length) {
+    console.error('Coverage pending for unmapped paths:', ...unmapped);
+    process.exitCode = 2;
+  }
+  if (executeLocally) {
+    if (local) {
+      const { runBoundedLocalProof } = await import('./run-local-validation.mjs');
+      await runBoundedLocalProof(local);
+    }
+    return;
+  }
   if (plan.blocked) {
-    console.error('Affected verification stopped before execution:');
-    for (const reason of plan.reasons) console.error(`  - ${reason}`);
-    console.error('Add a bounded mapping or explicitly run the final integration gate.');
+    console.error('Affected verification still needs mapping:', ...plan.reasons);
     process.exitCode = 2;
     return;
   }
-  if(process.argv.includes('--local') || (process.argv.includes('--run') && !isHostedRunner() && !isHostedRunnerContainer())) {
-    const {runBoundedLocalProof}=await import('./run-local-validation.mjs');
-    await runBoundedLocalProof(plan);
-    return;
-  }
-  if (!process.argv.includes('--run')) return;
+  if (unmapped.length || !process.argv.includes('--run')) return;
+  await requireHostedLocation();
+  verifyCheckoutContents();
   for (const step of plan.steps) runStep(step);
 }
 

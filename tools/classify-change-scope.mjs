@@ -16,14 +16,37 @@ const DATA_PREFIXES = [
 ];
 const TEST_PREFIXES = ['tests/'];
 const WORKFLOW_PREFIXES = ['.github/'];
-const DOCUMENTATION_PREFIXES = ['docs/'];
+const DOCUMENTATION_PREFIXES = ['docs/', 'ops/docs/', 'examples/automation/'];
 const RUNTIME_PREFIXES = ['src/', 'public/'];
 
 const DEPENDENCY_FILES = new Set([
   'artifacts/sbom.cdx.json',
   'package-lock.json',
+  'requirements-data.txt',
 ]);
+// These removed entrypoints are covered by the executable retirement check.
+export const retiredSetup = [
+  '.engineering-evidence.json', 'env.example', 'examples/automation/Init.ps1',
+  'tools/convert-to-app.mjs', 'tools/feature-new.mjs', 'tools/health-check.mjs',
+  'tools/postinstall-check.mjs', 'tools/preset-webapp.mjs',
+];
 const AUTOMATION_FILES = new Set([
+  ...retiredSetup,
+  '.env.example',
+  'ops/cleanup/kill-ports.sh',
+  'ops/cleanup/kill-ports.ps1',
+  'tools/dev-guarded.mjs',
+  'tools/ports-free-win.mjs',
+  'tools/lib/port-cleanup.mjs',
+  'tests/port-cleanup.test.mjs',
+  'tools/github-init-issues.mjs',
+  'tools/github-issue.mjs',
+  'tools/github-labels.mjs',
+  'tools/lib/issue-target.mjs',
+  'tools/verify-github-issue.mjs',
+  'tools/lib/app-mode-policy.mjs',
+  'tools/lib/workflow-utils.mjs',
+  'tools/guard-runner.mjs',
   'tools/validation-location.mjs',
   'tools/local-source-hygiene.mjs',
   'tools/run-local-validation.mjs',
@@ -73,6 +96,7 @@ const AUTOMATION_FILES = new Set([
   'tests/wait-for-checks.test.mjs',
 ]);
 const BUILD_FILES = new Set([
+  'tests/route-style-build.test.mjs',
   'index.html',
   'vite.config.ts',
   'tsconfig.json',
@@ -190,6 +214,7 @@ export function classifyChangedPaths(rawPaths) {
   let dependenciesChanged = false;
   let buildConfigurationChanged = false;
   let browserTestsChanged = false;
+  let unitTestsChanged = false;
   let unknownChanged = false;
 
   for (const path of paths) {
@@ -206,7 +231,8 @@ export function classifyChangedPaths(rawPaths) {
     }
     else if (hasPrefix(path, TEST_PREFIXES)) {
       testsChanged = true;
-      browserTestsChanged ||= path.startsWith('tests/e2e/');
+      if (path.startsWith('tests/e2e/')) browserTestsChanged = true;
+      else unitTestsChanged = true;
     } else if (hasPrefix(path, DATA_PREFIXES)) dataChanged = true;
     else if (hasPrefix(path, RUNTIME_PREFIXES)) {
       if (isStyle(path)) stylesChanged = true;
@@ -227,7 +253,7 @@ export function classifyChangedPaths(rawPaths) {
   const browserRequired = runtimeChanged || browserTestsChanged;
   const buildRequired = runtimeChanged || browserRequired;
   const unitRequired = codeChanged || dataChanged || dependenciesChanged || paths.includes('tools/report-refresh-alerts.mjs') ||
-    (testsChanged && !browserTestsChanged);
+    unitTestsChanged;
   const categories = [
     codeChanged && 'code',
     stylesChanged && 'styles',
@@ -260,7 +286,8 @@ export function classifyChangedPaths(rawPaths) {
     browserRequired,
     accessibilityRequired: runtimeChanged,
     lighthouseRequired: runtimeChanged,
-    dataRequired: dataChanged,
+    dataRequired: dataChanged || dependenciesChanged || paths.some(path =>
+      path === 'tests/graph/brandRotation.test.ts' || path === 'tools/generated-data-cache-key.mjs'),
     securityRequired: codeChanged || dependenciesChanged,
     workflowLintRequired: workflowsChanged,
     changedPaths: paths,

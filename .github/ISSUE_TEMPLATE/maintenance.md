@@ -1,27 +1,15 @@
 ---
-name: Maintenance / Chore
-about: Track upkeep work (dependency bumps, refactors, CI tweaks)
-title: "[Chore] "
-labels: ["status:plan", "maintenance"]
+name: Maintenance
+about: Report recurring overhead, a broken check or a dependency change.
+title: "[Maintenance] "
+labels: []
 assignees: []
 ---
 
-## Goal
-What are we improving or maintaining? Reference related issues when useful.
+## What is affected?
 
-## Scope
-- Included:
-- Excluded:
+Describe the cost or risk and link the failing run or advisory. Use the existing issue for repeat failures.
 
-## Acceptance Tests
-- [ ] Test or verification step 1
-- [ ] Test or verification step 2
+## How will we know it works?
 
-## Checklist
-- [ ] Vector updated `/docs/Plan.md` (if needed)
-- [ ] Nexus confirmed CI/automation impacts
-- [ ] Pixel verified tests or tooling still pass
-- [ ] Muse noted changes if user-facing
-
-## Notes
-Add context, follow-up tasks, or scheduling constraints.
+Identify the affected checks, expected result and recovery step. For a resource health problem, use the hosted `npm run resources:health` check and keep the last verified date until that source passes.

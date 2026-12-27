@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { createReadStream, existsSync, readFileSync, statSync } from 'node:fs';
-import { extname, join, normalize } from 'node:path';
+import { extname, join, normalize, sep } from 'node:path';
 import { createServer } from 'node:http';
 import { createSecureServer } from 'node:http2';
 import { gzipSync } from 'node:zlib';
@@ -52,7 +52,7 @@ const handler = (request, response) => {
   const rawPath = request.url.split('?')[0];
   const requestPath = rawPath === '/' ? '/index.html' : rawPath;
   const filePath = normalize(join(ROOT, requestPath));
-  if (!filePath.startsWith(ROOT) || !existsSync(filePath) || statSync(filePath).isDirectory()) {
+  if (!filePath.startsWith(ROOT + sep) || !existsSync(filePath) || statSync(filePath).isDirectory()) {
     // Mirror GitHub Pages: unknown paths serve 404.html (which redirects
     // path-style deep links into the HashRouter) with a 404 status.
     const notFoundPage = join(ROOT, '404.html');
@@ -95,5 +95,5 @@ const server = http2 ? createSecureServer({
 }, handler) : createServer(handler);
 
 server.listen(PORT, 'localhost', () => {
-  console.log(`Control Atlas static site available at ${http2 ? 'https' : 'http'}://localhost:${PORT}`);
+  console.log(`Control Atlas static site available at ${http2 ? 'https' : 'http'}://localhost:${PORT} (PID ${process.pid})`);
 });

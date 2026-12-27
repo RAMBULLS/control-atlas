@@ -255,7 +255,7 @@ function generateReport(packageJson, projectType, githubRepo, mcpSuggestions, ag
     recommendations: {
       nextSteps: [
         projectType.type === 'template'
-          ? 'This appears to be a template. Let the agent run `npm run agent:bootstrap -- --apply`.'
+          ? 'Review the project requirements and the current issue before making changes.'
           : `Detected ${projectType.type} project. Let the agent review setup before editing.`,
         githubRepo.detected
           ? `GitHub repo detected: ${githubRepo.fullName}`
@@ -300,10 +300,9 @@ function printHuman(report) {
   });
 
   console.log(`\n💡 Quick Commands:`);
-  console.log(`   npm run agent:bootstrap -- --apply`);
-  console.log(`   npm run mcp:suggest`);
-  console.log(`   npm run setup:agents  # optional saved agents`);
-  console.log(`   npm run status\n`);
+  console.log('   npm run verify:local');
+  console.log('   npm run verify:affected');
+  console.log('   Hosted resource checks use npm run resources:health.\n');
 }
 
 function main() {

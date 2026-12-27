@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { dirname, isAbsolute, join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { resolveCommitSha } from './wait-for-checks.mjs';
-import { requireValidationLocation, isHostedRunner, isHostedRunnerContainer } from './validation-location.mjs';
+import { requireValidationLocation, isHostedRunner, isHostedRunnerContainer, LOCAL_LIMITS } from './validation-location.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -232,40 +232,56 @@ try {
 
 
 /** Projected from verify-affected, never an authorization flag for another npm task. */
-export function boundedLocalCommands(plan, scripts) {
+export function boundedLocalCommands(plan, scripts, {
+  readSuite = file => existsSync(join(root, file)) ? readFileSync(join(root, file), 'utf8') : null,
+} = {}) {
   if (plan.blocked) throw new Error('Unmapped affected plan; no local work started.');
   const commands=[], pending=[];
-  const add=(id,args,budget=30)=>commands.push({id,args,budgetSeconds:Math.min(120,Math.max(1,budget)),workers:1});
+  const add=(id,args,budget=30)=>commands.push({id,args,budgetSeconds:Math.min(LOCAL_LIMITS.seconds,Math.max(1,budget)),workers:1});
+  const batchFile = (id, base, file, budget, limit = LOCAL_LIMITS.tests) => {
+    const text = readSuite(file);
+    const ts = createRequire(join(root, 'package.json'))('typescript');
+    const names = [];
+    let calls = 0;
+    const visit = node => {
+      if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'test') {
+        calls += 1;
+        if (ts.isStringLiteralLike(node.arguments[0])) names.push(node.arguments[0].text);
+      }
+      ts.forEachChild(node, visit);
+    };
+    if (text !== null) visit(ts.createSourceFile(file, text, ts.ScriptTarget.Latest, false));
+    if (calls <= limit) {
+      add(id + ':' + file, [...base, file], budget);
+      return;
+    }
+    if (names.length !== calls || new Set(names).size !== calls) {
+      pending.push({ id: id + ':' + file, command: ['node', ...base, file], reason: 'cannot split dynamic test names' });
+      return;
+    }
+    const escape = name => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    for (let offset = 0; offset < names.length; offset += limit) {
+      const group = names.slice(offset, offset + limit).map(escape);
+      const pattern = group.length === 1 ? '^' + group[0] + '$' : '^(?:' + group.join('|') + ')$';
+      add(id + ':' + file + ':' + offset, [...base, '--test-name-pattern', pattern, file], budget);
+    }
+  };
   const nodeTests=(id,args,budget)=>{
+    if (args.some(arg => arg.startsWith('--') && !/^--test-concurrency=\d+$/.test(arg))) {
+      pending.push({ id, command: ['node', '--test', ...args] });
+      return;
+    }
     const files=args.filter(arg=>!arg.startsWith('--')).map(file=>file.replace(/^\.\//,''));
     if(files.some(file=>!/^tests\/[\w./-]+\.(?:test|spec)\.[cm]?[jt]sx?$/.test(file)||file.includes('..')))throw new Error('Unscoped local test path.');
     for (const file of files) {
-      if (file === 'tests/framework-data.test.mjs') {
-        // Its before-hook regenerates the entire corpus; retain the existing
-        // hosted selection rather than OOM a bounded local child.
+      if (['tests/route-style-build.test.mjs', 'tests/framework-data.test.mjs', 'tests/atlas-neighborhood.test.mjs', 'tests/commons-operator-ecosystem.test.mjs'].includes(file)) {
+        // These require the built site, full corpus or a generator. Keep them pending for hosted proof.
         pending.push({ id: id + ':' + file, command: ['node', '--test', file] });
-      } else if (['tests/federal-graph-contract.test.mjs', 'tests/pulse.test.mjs'].includes(file)) {
-        // Rich graph contracts and real Git-history fixtures run one named
-        // case at a time, within the same heap and per-command time budget.
-        const ts = createRequire(join(root, 'package.json'))('typescript');
-        const source = ts.createSourceFile(file, readFileSync(join(root, file), 'utf8'), ts.ScriptTarget.Latest, true);
-        const names = [];
-        let calls = 0;
-        const visit = node => {
-          if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'test') {
-            calls += 1;
-            if (ts.isStringLiteralLike(node.arguments[0])) names.push(node.arguments[0].text);
-          }
-          ts.forEachChild(node, visit);
-        };
-        visit(source);
-        if (names.length !== calls || new Set(names).size !== calls) throw new Error('Graph contract batching requires unique static test names.');
-        for (const [index, name] of names.entries()) {
-          const escape = name => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-          const pattern = '^' + escape(name) + '$';
-          add(id + ':' + file + ':' + index, ['--test', '--test-concurrency=1', '--test-name-pattern', pattern, file], budget);
-        }
-      } else add(id + ':' + file, ['--test', '--test-concurrency=1', file], budget);
+      } else {
+        // These two expensive suites still need one named case at a time.
+        const isolated = ['tests/federal-graph-contract.test.mjs', 'tests/pulse.test.mjs'].includes(file);
+        batchFile(id, ['--test', '--test-concurrency=1'], file, budget, isolated ? 1 : LOCAL_LIMITS.tests);
+      }
     }
   };
   const expand=(id,script,budget)=>{
@@ -273,12 +289,15 @@ export function boundedLocalCommands(plan, scripts) {
       const parts=clause.trim().split(/\s+/);
       if(parts[0]==='node'&&parts[1]==='--test')nodeTests(id,parts.slice(2),budget);
       else if (parts[0] === 'tsx' && parts[1] === '--tsconfig' && parts[2] === 'tsconfig.app.json' && parts[3] === '--test'
-        && parts.slice(4).length > 0 && parts.slice(4).length <= 50
+        && parts.slice(4).length > 0 && parts.slice(4).length <= LOCAL_LIMITS.tests
         && parts.slice(4).every(file => /^(?:\.\/)?tests\/graph\/[\w-]+\.test\.ts$/.test(file))) {
         for (const path of parts.slice(4)) {
           const file = path.replace(/^\.\//, '');
-          add(id + ':' + file, ['node_modules/tsx/dist/cli.mjs', '--tsconfig', 'tsconfig.app.json', '--import', './tests/helpers/register-ssr-css.mjs', '--test', '--test-concurrency=1', file], budget);
+          batchFile(id, ['node_modules/tsx/dist/cli.mjs', '--tsconfig', 'tsconfig.app.json', '--import', './tests/helpers/register-ssr-css.mjs', '--test', '--test-concurrency=1'], file, budget);
         }
+      }
+      else if (clause.trim() === 'npm run test:style' && scripts['test:style'] === 'node ./tools/test-vale-style.mjs') {
+        add('style-fixtures', ['tools/test-vale-style.mjs'], 30);
       }
       else if(parts.length===2&&parts[0]==='node'&&['tools/check-action-pins.mjs','tools/experience-guardian.mjs'].includes(parts[1]))add(id+':'+parts[1],[parts[1]],budget);
       else pending.push({id: id+':'+clause.trim(), command: parts});
@@ -291,44 +310,34 @@ export function boundedLocalCommands(plan, scripts) {
     add('generated-source-truth', ['scripts/verify-source-truth.mjs'], 30);
   }
   if(plan.changeMap.stylesChanged||plan.changeMap.codeChanged)add('orbital-style-contract',['node_modules/tsx/dist/cli.mjs','--tsconfig','tsconfig.app.json','--test','--test-concurrency=1','tests/graph/areaVisualLanguage.test.ts']);
-  const files=plan.paths.filter(file=>/\.[cm]?[jt]sx?$/.test(file)&&!file.endsWith('.d.ts'));
+  // Keep deleted inputs fingerprinted. Only existing source is linted and parsed.
+  const files = plan.paths.filter(file => /\.[cm]?[jt]sx?$/.test(file) &&
+    !file.endsWith('.d.ts') && existsSync(join(root, file)));
   if(files.length){
     add('affected-eslint',['node_modules/eslint/bin/eslint.js',...files]);
-    add('affected-types',['tools/run-local-validation.mjs','--semantic',...files],120);
+    add('affected-types',['tools/run-local-validation.mjs','--semantic',...files],LOCAL_LIMITS.seconds);
   }
   for(const step of plan.steps){
-    if(step.budgetSeconds>120||step.expectedTests>50)throw new Error('Affected step exceeds existing iteration limits.');
+    if (!Number.isSafeInteger(step.budgetSeconds) || step.budgetSeconds < 1 ||
+        !Number.isSafeInteger(step.expectedTests) || step.expectedTests < 0) throw new Error('Invalid iteration estimate.');
+    const splitFiles = step.command[0] === 'node' && step.command[1] === '--test' &&
+      step.command.slice(2).filter(arg => !arg.startsWith('--')).length > 1;
+    if (step.budgetSeconds > LOCAL_LIMITS.seconds || (step.expectedTests > LOCAL_LIMITS.tests && !splitFiles)) {
+      pending.push({ ...step, reason: 'exceeds local iteration limit' });
+      continue;
+    }
     const [command,...args]=step.command;
     if(command==='node'&&args.join(' ')==='tools/run-local-validation.mjs --canonical-normalizers')commands.unshift({id:step.id,args,budgetSeconds:60,workers:1});
     else if(command==='node'&&args[0]==='--test')nodeTests(step.id,args.slice(1),step.budgetSeconds);
-    else if(command==='npm'&&args[0]==='run'&&args[1]==='test:affected:graph'){
+    else if(command==='npm'&&args[0]==='run'&&args[1]==='test:affected:graph'&&args[2]==='--'&&args.length>3){
       const tests=args.slice(3);
       for(const file of tests){
         if(!/^tests\/[\w./-]+\.test\.[cm]?[jt]sx?$/.test(file)||file.includes('..'))throw new Error('Unscoped component test.');
-        const ts = createRequire(join(root, 'package.json'))('typescript');
-        const source = ts.createSourceFile(file, readFileSync(join(root, file), 'utf8'), ts.ScriptTarget.Latest, true);
-        const names = [];
-        let calls = 0;
-        const visit = node => {
-          if (ts.isCallExpression(node) && ts.isIdentifier(node.expression) && node.expression.text === 'test') {
-            calls += 1;
-            if (ts.isStringLiteralLike(node.arguments[0])) names.push(node.arguments[0].text);
-          }
-          ts.forEachChild(node, visit);
-        };
-        visit(source);
         const base = ['node_modules/tsx/dist/cli.mjs','--tsconfig','tsconfig.app.json','--import','./tests/helpers/register-ssr-css.mjs','--test','--test-concurrency=1'];
-        if (calls <= 50) add(step.id+':'+file, [...base, file], step.budgetSeconds);
-        else {
-          if (names.length !== calls || new Set(names).size !== calls) throw new Error('Component test batching requires unique static test names.');
-          const escape = name => name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-          for (let offset = 0; offset < names.length; offset += 50) {
-            const pattern = '^(?:' + names.slice(offset, offset + 50).map(escape).join('|') + ')$';
-            add(step.id+':'+file+':'+offset, [...base, '--test-name-pattern', pattern, file], step.budgetSeconds);
-          }
-        }
+        batchFile(step.id, base, file, step.budgetSeconds);
       }
-    }else if(command==='npm'&&args[0]==='run'&&args[1]==='test:ci-contracts'){/* Already split above. */}
+    }else if(command==='npm'&&args[0]==='run'&&args.length!==2)pending.push(step);
+    else if(command==='npm'&&args[0]==='run'&&args[1]==='test:ci-contracts'){/* Already split above. */}
     else if(command==='npm'&&args[0]==='run'&&args[1].startsWith('lint:')){/* Replaced by exact changed-file lint above. */}
     else if(command==='npm'&&args[0]==='run'&&/^test:/.test(args[1])&&!args[1].startsWith('test:e2e'))expand(step.id,scripts[args[1]],step.budgetSeconds);
     else pending.push(step);

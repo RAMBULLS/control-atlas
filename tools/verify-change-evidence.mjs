@@ -3,6 +3,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { parse } from 'yaml';
+import ts from 'typescript';
 import { assertRefreshPaths } from './automerge-source-refresh.mjs';
 import { classifyNameStatus } from './classify-change-scope.mjs';
 
@@ -13,7 +14,9 @@ const gates = {
 };
 export function verifyGateEvidence(map, results, candidate) {
   if (!candidate || map.candidateSha !== candidate) throw new Error('Stale or missing candidate evidence');
-  const required = new Set(['changes', 'prepush', 'generated']);
+  const required = new Set(['changes', 'prepush']);
+  if (map.buildRequired || map.unitRequired || map.dataRequired) required.add('generated');
+  if (map.buildRequired || map.unitRequired) required.add('automation');
   for (const [flag, job] of Object.entries(gates)) {
     if (typeof map[flag] !== 'boolean') throw new Error(`Missing change-map field ${flag}`);
     if (map[flag]) required.add(job);
@@ -22,7 +25,11 @@ export function verifyGateEvidence(map, results, candidate) {
   if ((map.buildRequired || map.unitRequired) && !map.evidenceOnly && !map.automationOnly) required.add('fast');
   if (map.buildRequired) { required.add('contracts'); required.add('windows-process'); }
   if (map.browserRequired) required.add('visual');
-  if (map.buildRequired && results.changes?.outputs?.ui_review_required === 'true') required.add('ui-review');
+  if (map.buildRequired) {
+    const review = results.changes?.outputs?.ui_review_required;
+    if (!['true', 'false'].includes(review)) throw new Error('Missing ui-review selection');
+    if (review === 'true') required.add('ui-review');
+  }
   if (map.buildRequired && process.env.GITHUB_EVENT_NAME === 'pull_request' && process.env.GITHUB_HEAD_REF === 'chore/rb-domain-t16-analytics') required.add('analytics-candidate');
   for (const job of required) {
     if (results[job]?.result !== 'success') throw new Error(`Missing successful evidence for selected gate ${job}`);
@@ -40,6 +47,140 @@ export function verifyCandidateMap(map, base, head, { root = process.cwd() } = {
   for (const key of Object.keys(expected)) {
     if (JSON.stringify(map[key]) !== JSON.stringify(expected[key])) throw new Error(`Contradictory change map: ${key}`);
   }
+}
+
+// Use the parser pinned by the comparison base. No candidate module runs here.
+const externalModule = /(?:sdk|client|analytics|posthog|sentry|firebase|supabase|axios|octokit|undici|node-fetch|make-fetch-happen|(?:^|:)(?:got|https?|http2|net|tls)$)/i;
+const sourceKey = /^(?:endpoint|baseUrl|apiUrl|sourceUrl|sourceUri|sourcePath|origin|url|uri|host|headers|method|transport|provider|redirect|credentials|apiVersion)$/i;
+const network = /^(?:fetch|request|WebSocket|XMLHttpRequest|EventSource|sendBeacon|got|axios|posthog|sentry|firebase|supabase|skyscanner|Image|URL|readFile|readFileSync|createReadStream|readJson|readCsv|openSync|importScripts)$/i;
+const shellSource = /\b(?:curl|wget|Invoke-(?:WebRequest|RestMethod)|gh\s+api)\b|https?:\/\//i;
+
+function codeInputs(path, source) {
+  const tree = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true);
+  if (tree.parseDiagnostics.length) return [source];
+  const printer = ts.createPrinter({ removeComments: true, newLine: ts.NewLineKind.LineFeed });
+  const inputs = new Set(), bindings = new Map(), clients = new Set(), calls = new Map();
+  const walk = (node, fn) => {
+    fn(node);
+    ts.forEachChild(node, child => { walk(child, fn); });
+  };
+  const bind = (name, node) => {
+    if (!bindings.has(name)) bindings.set(name, []);
+    bindings.get(name).push(node);
+  };
+  walk(tree, node => {
+    if (ts.isCallExpression(node)) {
+      const callee = node.expression;
+      if (ts.isIdentifier(callee)) {
+        if (!calls.has(callee.text)) calls.set(callee.text, []);
+        calls.get(callee.text).push(node);
+      } else if (ts.isPropertyAccessExpression(callee) && ts.isIdentifier(callee.expression) &&
+          /^(?:set|append|delete|add)$/.test(callee.name.text)) {
+        bind(callee.expression.text, node);
+      }
+    }
+    if (ts.isImportDeclaration(node) && node.importClause) {
+      const names = [];
+      walk(node.importClause, item => { if (ts.isIdentifier(item)) names.push(item.text); });
+      for (const name of names) {
+        bind(name, node);
+        if (externalModule.test(node.moduleSpecifier.text) || network.test(name)) clients.add(name);
+      }
+    }
+    if (ts.isVariableDeclaration(node) || ts.isFunctionDeclaration(node) || ts.isParameter(node)) {
+      if (node.name && ts.isIdentifier(node.name)) bind(node.name.text, node);
+      if (node.name && ts.isObjectBindingPattern(node.name)) {
+        for (const item of node.name.elements) if (ts.isIdentifier(item.name)) bind(item.name.text, node);
+      }
+    }
+    if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken) {
+      const root = node.left.getText(tree).split(/[.[]/)[0];
+      bind(root, node);
+    }
+  });
+  walk(tree, node => {
+    if (ts.isCallExpression(node) || ts.isNewExpression(node)) {
+      const call = node.expression.getText(tree);
+      const parts = call.split(/[.[]/);
+      if (parts.some(name => network.test(name) || clients.has(name)) ||
+          /^(?:https?|http2|client|sdk|api|page|browser|octokit)\b/i.test(call) ||
+          (['import', 'require'].includes(call) && externalModule.test(node.arguments?.[0]?.text || ''))) inputs.add(node);
+    }
+    if (ts.isVariableDeclaration(node) || ts.isPropertyAssignment(node) || ts.isPropertyDeclaration(node)) {
+      if (node.name && /^(?:endpoint|baseUrl|apiUrl|sourceUrl|sourceUri|sourcePath)$/i.test(node.name.text || '')) {
+        inputs.add(node.initializer || node);
+      }
+    }
+    if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken &&
+        /(?:^|\.)(?:src|href|endpoint|baseUrl|apiUrl|url|method|headers)$/.test(node.left.getText(tree))) inputs.add(node);
+    if (ts.isImportDeclaration(node) && externalModule.test(node.moduleSpecifier.text)) inputs.add(node);
+    if ((ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) &&
+        /^(script|iframe)$/i.test(node.tagName.getText(tree))) inputs.add(node);
+  });
+  // Follow referenced declarations transitively, including split URL construction,
+  // SDK options and later assignments. The Set bounds recursion on cyclic bindings.
+  for (const input of inputs) {
+    walk(input, item => {
+      if (!ts.isIdentifier(item) || (ts.isPropertyAccessExpression(item.parent) && item.parent.name === item)) return;
+      if (ts.isPropertyAssignment(item.parent) && item.parent.name === item) return;
+      for (const definition of bindings.get(item.text) || []) {
+        if (ts.isParameter(definition)) {
+          // Follow only arguments actually used at the boundary, including in arrow helpers.
+          const fn = definition.parent;
+          const name = fn.name?.text ?? (ts.isVariableDeclaration(fn.parent) ? fn.parent.name.text : null);
+          const index = fn.parameters.indexOf(definition);
+          for (const call of calls.get(name) || []) {
+            const argument = call.arguments[index];
+            if (argument) inputs.add(argument);
+          }
+          if (definition.initializer) inputs.add(definition.initializer);
+        } else if (ts.isVariableDeclaration(definition) && definition.initializer) {
+          inputs.add(definition.initializer);
+        } else inputs.add(definition);
+      }
+    });
+  }
+  return [...inputs].map(node => printer.printNode(ts.EmitHint.Unspecified, node, tree));
+}
+
+function boundaryInputs(path, source) {
+  if (!source.trim()) return [];
+  // Issue forms collect answers. They cannot execute a retrieval method, and
+  // a broken old form must remain repairable. Parse every current form in CI.
+  if (path.startsWith('.github/ISSUE_TEMPLATE/')) return [];
+  if (/\.[cm]?[jt]sx?$/i.test(path)) return codeInputs(path, source);
+  if (path === 'package.json') {
+    const { dependencies, devDependencies, optionalDependencies, overrides, scripts } = JSON.parse(source);
+    const dependenciesUsed = Object.entries({ ...devDependencies, ...dependencies, ...optionalDependencies, ...overrides })
+      .filter(([name, spec]) => externalModule.test(name) || shellSource.test(String(spec)));
+    const commands = Object.entries(scripts || {}).filter(([, command]) => shellSource.test(command));
+    return [...dependenciesUsed, ...commands].sort(([a], [b]) => a.localeCompare(b));
+  }
+  if (/\.(?:json|ya?ml)$/i.test(path)) {
+    const inputs = [];
+    const collect = (value, prefix) => {
+      if (value && typeof value === 'object') {
+        for (const [key, item] of Object.entries(value)) {
+          const name = prefix + '/' + key;
+          const isTransport = /^(?:timeout|timeoutMs|retry|retries|body|cache|mode|params|query)$/i.test(key) &&
+            Object.keys(value).some(field => sourceKey.test(field));
+          if (sourceKey.test(key) || isTransport) inputs.push([name, item]);
+          else collect(item, name);
+        }
+      } else if (typeof value === 'string' && shellSource.test(value)) inputs.push([prefix, value]);
+    };
+    collect(path.endsWith('.json') ? JSON.parse(source) : parse(source, { maxAliasCount: 0 }), '');
+    return inputs.sort(([left], [right]) => left.localeCompare(right));
+  }
+  if (/\.(?:html?|css|vue)$/i.test(path)) {
+    return source.match(/<(?:script|iframe)\b[^>]*\bsrc\s*=[^>]*>|@import\s+[^;]+|url\s*\(\s*['"]?https?[^)]+\)/gi) || [];
+  }
+  return source.split(/\r?\n/).filter(line => !/^\s*#/.test(line) &&
+    (shellSource.test(line) || /\b(?:endpoint|apiUrl|baseUrl|requests\.|httpx\.|urlopen|fetch)\b/i.test(line)));
+}
+
+export function methodChanged(path, before, after) {
+  return JSON.stringify(boundaryInputs(path, before)) !== JSON.stringify(boundaryInputs(path, after));
 }
 
 export function externalPaths(paths, sources = {}, ownedPaths = []) {
@@ -145,7 +286,13 @@ export function verifyEnforcementWorkflow(workflow) {
   exact('required', 'Require actual evidence for every selected gate',
     'node .ci/trusted/tools/verify-change-evidence.mjs --results --map .ci/ci-change-map.json', { GATE_RESULTS: '${{ toJSON(needs) }}', BASE_SHA: '${{ steps.base.outputs.base }}' });
   exact('checks', 'Publish branch-protection compatibility status', 'test "$REQUIRED_RESULT" = success', { REQUIRED_RESULT: '${{ needs.required.result }}' });
-  if (jobs.changes.outputs?.comparison_base !== '${{ steps.base.outputs.base }}') fail();
+  if (jobs.changes.outputs?.comparison_base !== '${{ steps.base.outputs.base }}' ||
+      jobs.changes.outputs?.ui_review_required !== '${{ steps.review.outputs.ui_review_required }}' ||
+      jobs.checks.needs !== 'required' || !Array.isArray(jobs.required.needs)) fail();
+  for (const job of ['changes', 'prepush', 'evidence', 'contracts', 'windows-process', 'fast', 'visual',
+    'analytics-candidate', 'ui-review', ...Object.values(gates)]) {
+    if (!jobs[job] || !jobs.required.needs.includes(job)) fail();
+  }
   for (const job of ['changes', 'required']) {
     exact(job, 'Fetch only the comparison base', BASE_STEP, { EVENT_BASE_SHA: job === 'changes' ? '${{ github.event.pull_request.base.sha || github.event.before }}' : '${{ needs.changes.outputs.comparison_base }}' });
     exact(job, 'Load reviewed evidence tools', TRUSTED_STEP, { BASE_SHA: '${{ steps.base.outputs.base }}' });
@@ -157,7 +304,7 @@ export function verifyEnforcementWorkflow(workflow) {
 
 function argument(name) { return process.argv[process.argv.indexOf(name) + 1]; }
 
-export function verifyChangedMethods(base, head, { root = process.cwd() } = {}) {
+export function verifyChangedMethods(base, head, { root = process.cwd(), integrations = [] } = {}) {
   const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024, stdio: ['ignore', 'pipe', 'pipe'] });
   verifyEnforcementWorkflow(git('show', `${head}:.github/workflows/ci.yml`));
   if (!base) {
@@ -169,28 +316,53 @@ export function verifyChangedMethods(base, head, { root = process.cwd() } = {}) 
   try { assertRefreshPaths(paths); return 'Source-data admission owns this change.'; } catch { /* Other changes use this gate. */ }
   const verification = paths.filter(path => path.startsWith('tests/') || path.startsWith('.github/workflows/') || /^(?:package\.json|playwright.*|eslint.*|.*\.config\.[cm]?[jt]s)$/.test(path));
   if (verification.length) verifyNoSuppression(git('diff', '--no-ext-diff', '--unified=0', `${base}..${head}`, '--', ...verification));
-  const optionalGit = (...args) => { try { return git(...args); } catch { return ''; } };
-  const previous = JSON.parse(optionalGit('show', `${base}:.github/external-methods.json`) || '{"integrations":[]}');
-  const ownedPaths = (previous.integrations || []).map(entry => entry.path);
-  // Inspect the complete old and new file, so a small SDK option edit or deletion still
-  // retains its integration ownership even when the changed lines contain no URL.
-  const sources = Object.fromEntries(paths.filter(path => /^(src|scripts|tools|config|public|\.github)\//.test(path) || /^(?:package\.json|index\.html)$/.test(path)).map(path =>
-    [path, optionalGit('show', `${base}:${path}`) + '\n' + optionalGit('show', `${head}:${path}`)]));
-  if (paths.includes('package.json')) {
-    const before = JSON.parse(optionalGit('show', `${base}:package.json`) || '{}');
-    const after = JSON.parse(optionalGit('show', `${head}:package.json`) || '{}');
-    sources['package.json'] = JSON.stringify([before.dependencies, before.devDependencies]) === JSON.stringify([after.dependencies, after.devDependencies]) ? '' : 'dependenciesChanged';
+  const entries = git('diff', '--name-status', '--no-renames', '-z', `${base}..${head}`).split('\0');
+  entries.pop();
+  const affected = [];
+  for (let i = 0; i < entries.length; i += 2) {
+    const status = entries[i], path = entries[i + 1];
+    if (!/^(?:[AMDT])$/.test(status) || !path) throw new Error('Unrecognised comparison entry');
+    if (path === '.github/external-methods.json' || !/^(?:(?:src|tools|scripts|config|public|styles|ops|\.github)\/.*\.(?:[cm]?[jt]sx?|json|ya?ml|toml|html?|css|vue|py|sh|ps1)|package\.json|index\.html|requirements-data\.txt)$/.test(path)) continue;
+    const blob = rev => {
+      if (!/^100(?:644|755) blob /.test(git('ls-tree', rev, '--', ':(literal)' + path))) {
+        throw new Error(`Expected a regular tracked source: ${path}`);
+      }
+      return git('show', `${rev}:${path}`);
+    };
+    // Only a real addition or deletion has an absent side. Other Git errors are fatal.
+    if (methodChanged(path, status === 'A' ? '' : blob(base), status === 'D' ? '' : blob(head))) affected.push(path);
   }
-  const affected = externalPaths(paths, sources, ownedPaths);
   const changes = Object.fromEntries(affected.map(path => [path,
-    createHash('sha256').update(git('diff', '--no-ext-diff', '--raw', '--no-abbrev', '--no-renames', '-z', `${base}..${head}`, '--', path)).digest('hex')]));
+    createHash('sha256').update(git('diff', '--no-ext-diff', '--raw', '--no-abbrev', '--no-renames', '-z', `${base}..${head}`, '--', ':(literal)' + path)).digest('hex')]));
   let record;
-  if (Object.keys(changes).length) record = JSON.parse(git('show', `${head}:.github/external-methods.json`));
-  verifyMethodComparison(paths, changes, record, sources, ownedPaths, path => {
-    if (!/^100(?:644|755) blob /.test(git('ls-tree', head, '--', path))) throw new Error('Method evidence must be a regular tracked file');
-    return git('show', `${head}:${path}`);
+  if (affected.length) {
+    if (!/^100644 blob /.test(git('ls-tree', head, '--', '.github/external-methods.json'))) throw new Error('Missing .github/external-methods.json');
+    record = JSON.parse(git('show', `${head}:.github/external-methods.json`));
+  }
+  verifyMethodComparison(affected, changes, record, {}, affected, path => {
+    if (!/^100(?:644|755) blob /.test(git('ls-tree', head, '--', ':(literal)' + path))) throw new Error('Method evidence must be a regular tracked file');
+    return execFileSync('git', ['show', `${head}:${path}`], { cwd: root, maxBuffer: 32 * 1024 * 1024 });
   });
-  return `Method evidence checked for ${Object.keys(changes).length} changed integrations.`;
+  for (const path of affected) {
+    const decision = record.integrations.find(entry => entry.path === path);
+    const selected = ['directRead', 'directCall', 'scriptedUi'].find(key => decision[key].result === 'selected');
+    integrations.push({ path, diffSha256: changes[path], owner: decision.owner, selected });
+  }
+  return `Method evidence checked for ${affected.length} changed integrations.`;
+}
+
+export function integrationReceipt(map, results, candidate, integrations) {
+  const required = verifyGateEvidence(map, results, candidate);
+  return {
+    version: 2,
+    comparisonBase: map.comparisonBase,
+    candidateSha: candidate,
+    run: process.env.GITHUB_RUN_ID,
+    attempt: process.env.GITHUB_RUN_ATTEMPT,
+    required,
+    gates: Object.fromEntries(Object.entries(results).map(([job, value]) => [job, value.result])),
+    integrations,
+  };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
@@ -198,6 +370,9 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     const map = JSON.parse(readFileSync(argument('--map'), 'utf8'));
     const results = JSON.parse(process.env.GATE_RESULTS || '{}');
     verifyCandidateMap(map, process.env.BASE_SHA, process.env.GITHUB_SHA);
-    console.log(`Accepted hosted job evidence: ${verifyGateEvidence(map, results, process.env.GITHUB_SHA).join(', ')}`);
+    const integrations = [];
+    verifyChangedMethods(process.env.BASE_SHA, process.env.GITHUB_SHA, { integrations });
+    const receipt = integrationReceipt(map, results, process.env.GITHUB_SHA, integrations);
+    console.log('Hosted integration evidence: ' + JSON.stringify(receipt));
   } else console.log(verifyChangedMethods(argument('--base'), argument('--head')));
 }

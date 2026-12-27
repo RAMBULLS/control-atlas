@@ -32,7 +32,6 @@ const DEFAULT_ALLOWED_ROOT_FILES = new Set([
   '.prettierignore',
   '.env.example',
   'README.md',
-  'env.example',
   'package.json',
   'package-lock.json',
   'pnpm-lock.yaml',

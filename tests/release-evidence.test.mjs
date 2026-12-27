@@ -8,7 +8,7 @@ import { parse, stringify } from 'yaml';
 import { runInNewContext } from 'node:vm';
 import test from "node:test";
 import { classifyChangedPaths } from '../tools/classify-change-scope.mjs';
-import { verifyGateEvidence, verifyMethodComparison, verifyNoSuppression, verifyEnforcementWorkflow, externalPaths, verifyChangedMethods, verifyCandidateMap } from '../tools/verify-change-evidence.mjs';
+import { methodChanged, integrationReceipt, verifyGateEvidence, verifyMethodComparison, verifyNoSuppression, verifyEnforcementWorkflow, externalPaths, verifyChangedMethods, verifyCandidateMap } from '../tools/verify-change-evidence.mjs';
 
 const sha = value => createHash('sha256').update(value).digest('hex');
 
@@ -18,12 +18,17 @@ function fixture(paths = ['src/ui/App.tsx']) {
   const results = Object.fromEntries(['changes', 'prepush', 'generated', 'fast', 'unit', 'build', 'browser',
     'accessibility', 'lighthouse', 'contracts', 'windows-process', 'visual', 'automation', 'content', 'workflow-lint', 'evidence']
     .map(name => [name, { result: 'success' }]));
+  results.changes.outputs = { ui_review_required: 'false' };
   return { map, results };
 }
 
 test('changed behavior requires actual selected hosted job results for the exact candidate', () => {
   const { map, results } = fixture();
   assert.ok(verifyGateEvidence(map, results, candidate).includes('browser'));
+  for (const flag of [undefined, '', 'unknown', true]) {
+    const changes = { result: 'success', outputs: { ui_review_required: flag } };
+    assert.throws(() => verifyGateEvidence(map, { ...results, changes }, candidate), /ui-review/);
+  }
   assert.throws(() => verifyGateEvidence(map, results, 'b'.repeat(40)), /Stale/);
   for (const state of ['skipped', 'cancelled', 'failure', undefined]) {
     assert.throws(() => verifyGateEvidence(map, { ...results, browser: { result: state } }, candidate), /browser/);
@@ -96,6 +101,78 @@ test('integration ownership follows SDK, fetch, endpoint configuration and renam
   assert.throws(() => verifyMethodComparison(['src/shared/service.ts'], { 'src/shared/service.ts': 'digest' }, undefined, sources), /Missing external/);
 });
 
+
+test('integration decisions follow changed methods, including options and referenced endpoints', () => {
+  const path = 'scripts/fetch-example.mjs';
+  const before = `const root = 'https://publisher.example';
+    const part = '/current';
+    const uri = new URL(part, root);
+    const options = {method: 'GET', redirect: 'error'};
+    const read = async () => fetch(uri, options);
+    console.log('working');`;
+  assert.equal(methodChanged(path, before, before.replace('working', 'loading')), false);
+  assert.equal(methodChanged(path, before, '// reviewed\n' + before.replace('uri, options', 'uri,options')), false);
+  for (const [a, b] of [['/current', '/previous'], ['GET', 'POST'], ['error', 'follow'], ['publisher', 'other'], ['fetch(', 'client.get(']]) {
+    assert.equal(methodChanged(path, before, before.replace(a, b)), true, a);
+  }
+  assert.equal(methodChanged(path, before, ''), true);
+  assert.equal(methodChanged(path, '', before), true);
+  const a = 'import SDK from "@vendor/sdk"; SDK.init({timeout: 20}); const label = "x"';
+  assert.equal(methodChanged('src/client.ts', a, a.replace('20', '50')), true);
+  assert.equal(methodChanged('src/client.ts', a, a.replace('"x"', '"y"')), false);
+  assert.equal(methodChanged('src/reader.ts', 'const read = () => fetch("/a")', 'const read = () => fetch("/b")'), true);
+  assert.equal(methodChanged('src/widget.tsx', 'const title = "A";', 'const title = "B";'), false);
+  assert.equal(methodChanged('tools/snapshot.mjs', 'const a = readFileSync("input-1")', 'const a = readFileSync("input-2")'), true);
+  assert.equal(methodChanged('config/client.json', '{"endpoint":"v1","title":"old"}', '{"endpoint":"v1","title":"new"}'), false);
+  assert.equal(methodChanged('config/client.json', '{"endpoint":"v1"}', '{"endpoint":"v2"}'), true);
+  assert.equal(methodChanged('package.json', '{"scripts":{"test":"one"}}', '{"scripts":{"test":"two"}}'), false);
+  assert.equal(methodChanged('package.json', '{"dependencies":{"vendor-sdk":"1"}}', '{"dependencies":{"vendor-sdk":"2"}}'), true);
+  assert.equal(methodChanged('.github/workflows/example.yml', 'run: curl https://example.org/a', 'run: curl https://example.org/b'), true);
+  assert.equal(methodChanged('.github/workflows/example.yml', 'run: npm test', 'run: npm run lint'), false);
+  assert.equal(methodChanged('src/App.ts', 'const x = fetch("a")', 'const x = fetch('), true);
+});
+
+test('only inputs that feed the integration affect a source comparison', () => {
+  const path = 'src/client.ts';
+  for (const body of [
+    'function load(url, label) { console.log(label); return fetch(url); }',
+    'const load = (url, label) => { console.log(label); return fetch(url); };',
+  ]) {
+    const code = body + ' load("/current", "waiting");';
+    assert.equal(methodChanged(path, code, code.replace('current', 'next')), true);
+    assert.equal(methodChanged(path, code, code.replace('waiting', 'started')), false);
+  }
+  const headers = 'const h = new Headers(); h.set("Accept", "text/plain"); fetch("/a", { headers: h })';
+  assert.equal(methodChanged(path, headers, headers.replace('text/plain', 'application/json')), true);
+  const options = 'const opts: RequestInit = {cache:"no-store"}; fetch("/a",opts)';
+  assert.equal(methodChanged(path, options, options.replace(': RequestInit', '')), false);
+  assert.equal(methodChanged(path, 'window.scrollTo(0,10)', 'window.scrollTo(0,20)'), false);
+  assert.equal(methodChanged(path, 'const card = {url:"/help"}', 'const card = {url:"/about"}'), false);
+  assert.equal(methodChanged('.github/ISSUE_TEMPLATE/correction.yml',
+    'placeholder: Category: Example', 'placeholder: "Category: Example"'), false);
+  const config = '{"endpoint":"/a","timeout":1000}';
+  assert.equal(methodChanged('config/client.json', config, config.replace('1000', '5000')), true);
+  assert.equal(methodChanged('config/client.json', config, '{"timeout":1000,"endpoint":"/a"}'), false);
+  assert.equal(methodChanged('config/client.yml', 'endpoint: /a\n', '# updated\nendpoint: /a\n'), false);
+});
+
+test('only actual hosted job conclusions enter the receipt for the exact candidate', () => {
+  const { map, results } = fixture(['docs/README.md']);
+  map.comparisonBase = 'c'.repeat(40);
+  results.generated.result = 'skipped';
+  const receipt = integrationReceipt(map, results, candidate, []);
+  assert.equal(receipt.candidateSha, candidate);
+  assert.equal(receipt.comparisonBase, map.comparisonBase);
+  assert.equal(receipt.gates.generated, 'skipped');
+  assert.equal(receipt.gates.content, 'success');
+  assert.deepEqual(receipt.integrations, []);
+  assert.ok(!JSON.stringify(receipt).includes('outputs'));
+  assert.throws(() => integrationReceipt(map, results, 'd'.repeat(40), []), /Stale/);
+  assert.throws(() => integrationReceipt(map, { ...results, content: { result: 'skipped' } }, candidate, []), /content/);
+  const built = fixture(['data/catalog.json']);
+  assert.throws(() => verifyGateEvidence(built.map, { ...built.results, generated: { result: 'skipped' } }, candidate), /generated/);
+});
+
 test('new skipped tests and ignored workflow failures cannot supply acceptance', () => {
   for (const line of ['+test.skip("missing proof", () => {})', '+it.only("one case", () => {})', '+  continue-on-error: true',
     '+test.describe.skip("x", () => {})', '+test.fixme("x")', '+test.todo("x")', '+xit("x")',
@@ -122,6 +199,12 @@ test('required workflow retains unconditional validation and actual result bindi
     assert.throws(() => verifyEnforcementWorkflow(stringify(document)), /enforcement/);
   }
   const document = parse(workflow);
+  const unbound = parse(workflow);
+  unbound.jobs.required.needs = unbound.jobs.required.needs.filter(job => job !== 'ui-review');
+  assert.throws(() => verifyEnforcementWorkflow(stringify(unbound)), /enforcement/);
+  delete document.jobs.changes.outputs.ui_review_required;
+  assert.throws(() => verifyEnforcementWorkflow(stringify(document)), /enforcement/);
+  document.jobs.changes.outputs.ui_review_required = parse(workflow).jobs.changes.outputs.ui_review_required;
   const drifted = parse(workflow);
   drifted.jobs.required.steps.find(step => step.id === 'base').env = { EVENT_BASE_SHA: '${{ github.event.pull_request.base.sha || github.event.before }}' };
   assert.throws(() => verifyEnforcementWorkflow(stringify(drifted)), /enforcement/);
@@ -160,6 +243,10 @@ test('git-backed validation binds renamed/deleted integrations, fixture bytes an
   write('src/old.ts', 'export const read = () => fetch("https://publisher.example/api");\n');
   write('tests/fixtures/method.json', '{"observed":"official payload"}\n');
   const base = commit();
+  write('src/old.ts', readFileSync(join(root, 'src/old.ts'), 'utf8') + "const title = 'updated';\n");
+  const cosmetic = commit();
+  assert.match(verifyChangedMethods(base, cosmetic, { root }), /0 changed integrations/);
+  write('src/old.ts', 'export const read = () => fetch("https://publisher.example/api");\n');
   write('src/new.ts', readFileSync(join(root, 'src/old.ts'), 'utf8'));
   rmSync(join(root, 'src/old.ts'));
   const changed = commit();
@@ -183,6 +270,25 @@ test('git-backed validation binds renamed/deleted integrations, fixture bytes an
   const map = JSON.parse(readFileSync(join(root, 'map.json'), 'utf8'));
   assert.equal(map.candidateSha, proved);
   assert.doesNotThrow(() => verifyCandidateMap(map, base, proved, { root }));
+  const { results } = fixture();
+  const run = (baseSha, sha, jobs) => execFileSync(process.execPath, [
+    join(process.cwd(), 'tools/verify-change-evidence.mjs'), '--results', '--map', 'map.json',
+  ], {
+    cwd: root, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'],
+    env: { ...process.env, GITHUB_EVENT_NAME: 'push', BASE_SHA: baseSha, GITHUB_SHA: sha,
+      GITHUB_RUN_ID: '101', GITHUB_RUN_ATTEMPT: '2', GATE_RESULTS: JSON.stringify(jobs) },
+  });
+  const receipt = JSON.parse(run(base, proved, results).split('Hosted integration evidence: ')[1]);
+  assert.equal(receipt.candidateSha, proved);
+  assert.equal(receipt.comparisonBase, base);
+  assert.equal(receipt.run, '101');
+  assert.equal(receipt.attempt, '2');
+  assert.equal(receipt.integrations.length, 2);
+  assert.equal(receipt.gates.browser, 'success');
+  for (const args of [[proved, proved, results], [base, stale, results],
+    [base, proved, { ...results, browser: { result: 'failure' } }]]) {
+    assert.throws(() => run(...args), error => error.status !== 0 && !error.stdout.includes('Hosted integration evidence'));
+  }
   assert.throws(() => verifyCandidateMap({ ...map, browserRequired: false }, base, proved, { root }), /Contradictory change map/);
   assert.throws(() => verifyCandidateMap(map, proved, proved, { root }), /provenance/);
   write('docs/README.md', 'A presentation-only example mentioning fetch(endpoint).\n');

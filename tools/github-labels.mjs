@@ -5,14 +5,14 @@
  * Requires a personal access token with repo scope.
  *
  * Usage:
- *   GITHUB_TOKEN=... npm run github:labels
+ *   GITHUB_TOKEN=... node tools/github-labels.mjs
  * Optional: set GITHUB_REPO="owner/name"
  */
 
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { execSync } from 'node:child_process';
+import { issueTarget } from './lib/issue-target.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '..');
@@ -30,42 +30,6 @@ function getToken() {
   return token;
 }
 
-function parseRepoFromRemote(remote) {
-  if (!remote) {
-    throw new Error('Unable to determine GitHub repository. Set GITHUB_REPO=owner/name.');
-  }
-
-  // git@github.com:owner/repo.git
-  const sshMatch = remote.match(/^git@github\.com:(.+?)\/(.+?)(\.git)?$/);
-  if (sshMatch) {
-    return `${sshMatch[1]}/${sshMatch[2]}`;
-  }
-
-  // https://github.com/owner/repo.git
-  const httpsMatch = remote.match(/^https:\/\/github\.com\/(.+?)\/(.+?)(\.git)?$/);
-  if (httpsMatch) {
-    return `${httpsMatch[1]}/${httpsMatch[2]}`;
-  }
-
-  throw new Error(`Unrecognised GitHub remote format: ${remote}`);
-}
-
-function getRepo() {
-  if (process.env.GITHUB_REPO) {
-    return process.env.GITHUB_REPO;
-  }
-  try {
-    const remote = execSync('git config --get remote.origin.url', {
-      cwd: repoRoot,
-      stdio: ['ignore', 'pipe', 'ignore'],
-      encoding: 'utf8',
-    }).trim();
-    return parseRepoFromRemote(remote);
-  } catch (error) {
-    throw new Error('Failed to read remote.origin.url. Set GITHUB_REPO=owner/name and retry.');
-  }
-}
-
 async function fetchAllLabels(baseUrl, token) {
   const all = [];
   let page = 1;
@@ -74,7 +38,7 @@ async function fetchAllLabels(baseUrl, token) {
       headers: {
         Authorization: `Bearer ${token}`,
         Accept: 'application/vnd.github+json',
-        'User-Agent': 'cursor-agent-template',
+        'User-Agent': 'control-atlas',
       },
     });
     if (!response.ok) {
@@ -94,8 +58,14 @@ async function fetchAllLabels(baseUrl, token) {
 }
 
 async function main() {
+  const target = issueTarget(process.argv.slice(2));
+  const repo = target.resolve();
+  if (target.show) {
+    console.log(repo);
+    return;
+  }
+  if (target.args.length) throw new Error('Use --show-target or --repo OWNER/REPOSITORY.');
   const token = getToken();
-  const repo = getRepo();
   const [owner, name] = repo.split('/');
   if (!owner || !name) {
     throw new Error(`Invalid GITHUB_REPO value: ${repo}`);
@@ -123,7 +93,7 @@ async function main() {
         headers: {
           Authorization: `Bearer ${token}`,
           Accept: 'application/vnd.github+json',
-          'User-Agent': 'cursor-agent-template',
+          'User-Agent': 'control-atlas',
         },
         body: JSON.stringify(payload),
       });
@@ -137,7 +107,7 @@ async function main() {
         headers: {
           Authorization: `Bearer ${token}`,
           Accept: 'application/vnd.github+json',
-          'User-Agent': 'cursor-agent-template',
+          'User-Agent': 'control-atlas',
         },
         body: JSON.stringify(payload),
       });

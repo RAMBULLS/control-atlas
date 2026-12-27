@@ -2,7 +2,7 @@
 
 - **Owner:** Product owner
 - **Status:** Canonical manifest
-- **Last reviewed:** 2026-08-12
+- **Last reviewed:** 2026-12-27
 - **Supersession:** A newer approved decision must update the affected canonical document in the same change. Git history, pull requests, and releases retain history.
 
 Only durable direction belongs in `docs/`:
@@ -26,6 +26,6 @@ Only durable direction belongs in `docs/`:
 
 - Recent owner-approved direction takes precedence and must replace conflicting text rather than creating another document.
 - [Backlog](BACKLOG.md) links to the active GitHub epic and preserves deferred product decisions. Maintain delivery status and evidence on the owning child issue.
-- `docs/Plan.md` may exist only while one initiative is active. Delete it in the shipping change.
+- Keep acceptance criteria, implementation decisions and results on one GitHub issue. Link the pull request to it.
 - Do not commit dated audits, research dumps, spikes, completion reports, evidence packets, handoff state, or historical status documents. Use issues, pull requests, Actions artifacts, releases, and Git history.
 - Every canonical document identifies its owner, status, last-reviewed date, and supersession rule.

@@ -1,30 +1,17 @@
-# Purpose: Free common dev ports safely on Windows
+# Stop one explicitly selected static server from this checkout.
 param(
-  [int[]]$Ports = @(
-    if ($Env:HTTP_PORT) { [int]$Env:HTTP_PORT } else { 3000 },
-    if ($Env:API_PORT) { [int]$Env:API_PORT } else { 3001 },
-    if ($Env:WS_PORT) { [int]$Env:WS_PORT } else { 3002 }
-  )
+  [int]$TaskProcessId,
+  [int]$Port,
+  [switch]$DryRun
 )
 
-function Kill-Port {
-  param([int]$Port)
-  $lines = netstat -ano | Select-String ":$Port\s+.*LISTENING"
-  if ($lines) {
-    $pids = ($lines -replace '.*\s(\d+)$','$1') | Sort-Object -Unique
-    foreach ($pid in $pids) {
-      try { Stop-Process -Id $pid -Force -ErrorAction SilentlyContinue } catch {}
-      Start-Sleep -Milliseconds 200
-    }
-    Write-Output "Killed PIDs on :$Port -> $($pids -join ',')"
-  } else {
-    Write-Output "No listeners on :$Port"
-  }
+$ErrorActionPreference = 'Stop'
+if ($TaskProcessId -lt 2 -or $Port -lt 1 -or $Port -gt 65535) {
+  Write-Error 'Use -TaskProcessId <server PID> -Port <TCP port> [-DryRun].'
+  exit 2
 }
-
-foreach ($p in $Ports) {
-  Kill-Port -Port $p
-}
-
-Get-Process node -ErrorAction SilentlyContinue | Where-Object { $_.Path -match 'node' } | Stop-Process -Force -ErrorAction SilentlyContinue
-Write-Output "Ports freed."
+$repositoryRoot = (Resolve-Path -LiteralPath (Join-Path $PSScriptRoot '../..')).Path
+$cleanupArguments = @('--pid', [string]$TaskProcessId, '--port', [string]$Port)
+if ($DryRun) { $cleanupArguments += '--dry-run' }
+& node (Join-Path $repositoryRoot 'tools/ports-free-win.mjs') @cleanupArguments
+exit $LASTEXITCODE

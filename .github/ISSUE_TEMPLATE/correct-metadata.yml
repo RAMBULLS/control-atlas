@@ -25,7 +25,7 @@ body:
     id: proposed_correction
     attributes:
       label: Proposed Correction
-      placeholder: Describe the exact correct values (e.g. License: MIT, Frameworks: NIST SP 800-171)...
+      placeholder: "Describe the exact correct values (e.g. License: MIT, Frameworks: NIST SP 800-171)..."
     validations:
       required: true
   - type: input

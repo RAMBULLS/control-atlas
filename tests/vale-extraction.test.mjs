@@ -27,3 +27,11 @@ test('Windows Vale extraction remains on native Expand-Archive', () => {
   assert.match(extraction.args.at(-1), /Expand-Archive -LiteralPath/);
   assert.match(extraction.args.at(-1), /-DestinationPath/);
 });
+
+test('Windows extraction uses its own archive module, fails closed and quotes literal paths', () => {
+  const command = valeExtractionCommand('win32', "C:\\user's docs\\tool.zip", "C:\\user's docs\\bin").args.at(-1);
+  assert.match(command, /Import-Module .*PSHOME.*Microsoft\.PowerShell\.Archive\.psd1/);
+  assert.match(command, /\$ErrorActionPreference = 'Stop'/);
+  assert.ok(command.includes("-LiteralPath 'C:\\user''s docs\\tool.zip'"));
+  assert.ok(command.includes("-DestinationPath 'C:\\user''s docs\\bin'"));
+});

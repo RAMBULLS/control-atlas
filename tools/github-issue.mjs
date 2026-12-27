@@ -1,22 +1,10 @@
 #!/usr/bin/env node
-
-/**
- * Creates a GitHub Issue using one of the local templates.
- *
- * Usage:
- *   npm run github:issue -- kickoff "Improve onboarding flow"
- *   npm run github:issue -- bug "Health check returns 500"
- *   npm run github:issue -- from-spec    # Auto-create from current feature spec
- *
- * Requires:
- *   - GITHUB_TOKEN (repo scope)
- *   - GITHUB_REPO ("owner/name") or git remote origin pointing at GitHub
- */
-
+// node tools/github-issue.mjs bug "Short issue title" [--repo OWNER/REPOSITORY]
+// Use --show-target to inspect the destination without creating an issue.
 import { readFileSync, existsSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { execSync } from 'node:child_process';
+import { issueTarget } from './lib/issue-target.mjs';
 import { loadCurrentFeature } from './lib/workflow-utils.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -25,7 +13,7 @@ const issueTemplateDir = path.join(repoRoot, '.github', 'ISSUE_TEMPLATE');
 
 const templateMap = {
   kickoff: {
-    file: 'kickoff.md',
+    file: '0-spec.md',
   },
   spec: {
     file: '0-spec.md',
@@ -58,37 +46,6 @@ function getToken() {
   return token;
 }
 
-function parseRepoFromRemote(remote) {
-  if (!remote) {
-    throw new Error('Unable to determine GitHub repository. Set GITHUB_REPO=owner/name.');
-  }
-  const sshMatch = remote.match(/^git@github\.com:(.+?)\/(.+?)(?:\.git)?$/);
-  if (sshMatch) {
-    return `${sshMatch[1]}/${sshMatch[2]}`;
-  }
-  const httpsMatch = remote.match(/^https:\/\/github\.com\/(.+?)\/(.+?)(?:\.git)?$/);
-  if (httpsMatch) {
-    return `${httpsMatch[1]}/${httpsMatch[2]}`;
-  }
-  throw new Error(`Unrecognised GitHub remote format: ${remote}`);
-}
-
-function getRepo() {
-  if (process.env.GITHUB_REPO) {
-    return process.env.GITHUB_REPO;
-  }
-  try {
-    const remote = execSync('git config --get remote.origin.url', {
-      cwd: repoRoot,
-      stdio: ['ignore', 'pipe', 'ignore'],
-      encoding: 'utf8',
-    }).trim();
-    return parseRepoFromRemote(remote);
-  } catch (error) {
-    throw new Error('Failed to read remote.origin.url. Set GITHUB_REPO=owner/name and retry.');
-  }
-}
-
 function loadTemplateBody(templateFile) {
   const filePath = path.join(issueTemplateDir, templateFile);
   const raw = readFileSync(filePath, 'utf8');
@@ -112,7 +69,7 @@ async function createIssue({ repo, token, title, body, labels }) {
     headers: {
       Authorization: `Bearer ${token}`,
       Accept: 'application/vnd.github+json',
-      'User-Agent': 'cursor-agent-template',
+      'User-Agent': 'control-atlas',
     },
     body: JSON.stringify({
       title,
@@ -145,9 +102,10 @@ function deriveLabelsFromBody(body) {
 function loadSpecFromCurrentFeature() {
   const current = loadCurrentFeature();
   if (!current) {
-    throw new Error('No active feature found. Run `npm run feature:new` first.');
+    throw new Error('No current draft. Choose the spec template and provide a title.');
   }
 
+  if (!/^[a-z0-9][a-z0-9_-]*$/i.test(current.slug || '')) throw new Error('Invalid local feature name.');
   const specPath = path.join(repoRoot, '.notes', 'features', current.slug, 'spec.md');
   if (!existsSync(specPath)) {
     throw new Error(`Spec file not found: ${specPath}`);
@@ -171,10 +129,15 @@ function loadSpecFromCurrentFeature() {
 }
 
 async function main() {
-  const args = process.argv.slice(2);
+  const target = issueTarget(process.argv.slice(2));
+  if (target.show) {
+    console.log(target.resolve());
+    return;
+  }
+  const { args } = target;
   if (args.length < 1 || args.includes('--help') || args.includes('-h')) {
-    console.log('Usage: npm run github:issue -- <template> "<title>"');
-    console.log('   or: npm run github:issue -- from-spec    # Auto-create from current feature');
+    console.log('Usage: node tools/github-issue.mjs <template> "<title>"');
+    console.log('   or: node tools/github-issue.mjs from-spec    # Auto-create from current feature');
     console.log('Templates:', Object.keys(templateMap).join(', '));
     process.exit(0);
   }
@@ -200,7 +163,7 @@ async function main() {
   }
 
   const token = getToken();
-  const repo = getRepo();
+  const repo = target.resolve();
 
   const templateLabels = [];
   if (templateKey !== 'from-spec') {
@@ -211,14 +174,11 @@ async function main() {
       if (labelMatch) {
         const labels = labelMatch[1]
           .split(',')
-          .map(label => label.replace(/["'\[\]]/g, '').trim())
+          .map(label => label.replace(/["'[\]]/g, '').trim())
           .filter(Boolean);
         templateLabels.push(...labels);
       }
     }
-  } else {
-    // Default labels for spec issues
-    templateLabels.push('stage:spec', 'needs:plan');
   }
 
   const inferred = deriveLabelsFromBody(body);
@@ -227,11 +187,6 @@ async function main() {
   const result = await createIssue({ repo, token, title, body, labels });
   console.log(`Created issue #${result.number}: ${result.html_url}`);
 
-  if (templateKey === 'from-spec') {
-    console.log(`\nNext steps:`);
-    console.log(`1. Update docs/Plan.md with issue #${result.number}`);
-    console.log(`2. Ask @Vector to refine the plan`);
-  }
 }
 
 main().catch(error => {

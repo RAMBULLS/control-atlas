@@ -612,6 +612,9 @@ Keep the resolver pin and this command aligned when upgrading npm.
    require the complete selected hosted gate DAG, reusing equivalent PR evidence
    through the waiter above instead of launching a duplicate standard run.
 3. Push with `npm run git:push` and open a pull request to `main`.
+   The command uses the checked-out task branch and the configured `origin`.
+   It can retry a transport failure twice. It leaves the remote URL, Git hooks
+   and system DNS settings alone. A rejection or a branch change stops the push.
 4. Require exact-head CI and security checks to pass.
 5. Verify fresh-checkout acceptance on GitHub, including the checkout SHA and
    the artifact identities. Do not clone and rebuild locally for this step.

@@ -5,8 +5,7 @@ on:
     branches: [main]
   pull_request:
   schedule:
-    # Weekly deep browser and accessibility sweep. It runs only when main holds a
-    # commit the sweep has not tested (see sweep-gate), so quiet weeks cost nothing.
+    # Recheck a new head or an incomplete sweep. A full pass covers an unchanged head.
     - cron: '37 6 * * 0'
     - cron: '17 7 * * 3'
     - cron: '17 9 1 * *'
@@ -940,9 +939,8 @@ jobs:
 
   sweep-gate:
     name: Is a deep check due
-    # Re-testing a commit that already went through the same job proves nothing.
-    # The weekly deep sweep and the monthly OSCAL check run only for a commit
-    # that has not been through them. Manual dispatch always runs.
+    # A weekly pass includes the build, all shards, accessibility and the report.
+    # The monthly OSCAL job is independent. Manual dispatch always runs.
     if: ${{ github.event.schedule == '37 6 * * 0' || github.event.schedule == '17 9 1 * *' }}
     runs-on: ubuntu-latest
     outputs:
@@ -1124,7 +1122,7 @@ jobs:
            (github.event_name == 'workflow_dispatch'
             && (inputs.task == 'nightly' ||
                 (inputs.task == 'refresh' && github.ref == 'refs/heads/main')))) }}
-    needs: [sweep-gate, nightly-build, nightly-browser, nightly-accessibility, refresh]
+    needs: [sweep-gate, nightly-build, nightly-browser, nightly-accessibility, nightly-report, refresh]
     permissions:
       contents: read
       issues: write
@@ -1147,6 +1145,7 @@ jobs:
           RESULT_BUILD: ${{ needs.nightly-build.result }}
           RESULT_BROWSER: ${{ needs.nightly-browser.result }}
           RESULT_ACCESSIBILITY: ${{ needs.nightly-accessibility.result }}
+          RESULT_REPORT: ${{ needs.nightly-report.result }}
           RESULT_REFRESH: ${{ needs.refresh.result }}
         run: node tools/report-sweep-alert.mjs
 

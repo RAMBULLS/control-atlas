@@ -321,7 +321,7 @@ source and security jobs remain independent of that local agent.
 | Wednesday refresh, quiet for 21 days | Same fetch | Same | Bookkeeping dates only | Same | PR and deploy, so "last checked" stays inside the 45-day window |
 | Pull request | Not applicable | Change map picks affected gates | Affected build | Affected unit, contract and browser subset | No |
 | Merge to `main` | Not applicable | Full required CI, Security | Full site build | Full gates, Lighthouse budgets | Verified deploy, production smoke and Lighthouse |
-| Sunday sweep, only if `main` holds a commit it has not tested | Not applicable | Full generated-data contracts | Full site build | All browsers, complete accessibility | No |
+| Sunday sweep, new commit or previous sweep incomplete | Not applicable | Full generated-data contracts | Full site build | All browsers, complete accessibility and merged report | No |
 | Monthly OSCAL, only if `main` holds a commit it has not tested | Not applicable | Independent OSCAL cross-check | None | OSCAL validation | No |
 
 Measured cost (2026-09): refresh data phase about 5 minutes (hydration 97
@@ -329,22 +329,16 @@ seconds and resource enrichment 90 seconds dominate); main CI about 4.5 minutes
 wall; deploy about 4 minutes; the Sunday sweep about 60 runner minutes (build 5
 minutes, six browser shards 6 to 9 minutes each, accessibility 2.3 minutes).
 
-Every scheduled job exists for one reason. Anything that re-tests our own
-unchanged code is gated by `tools/sweep-due.mjs`: the Sunday sweep and the
-monthly OSCAL check run only when the commit on `main` has not already been
-through that same job, in any earlier scheduled or manual run. A failed run
-counts as tested (the same code cannot turn green; a fix is a new commit and is
-due). If the gate cannot decide it runs the check. Manual dispatch always runs.
-The Wednesday refresh and the Monday security scan are never gated: they watch
-publishers and advisories, which change without any commit.
+`tools/sweep-due.mjs` skips Sunday only after the latest full attempt for that
+commit passed the build, all six browser shards, accessibility and the merged
+report in one run. An incomplete run remains due at the next scheduled check.
+The existing incident stays open until those results succeed together. Focused
+diagnostics and unrelated jobs cannot supply a missing result.
 
-The Sunday sweep is the deliberate deep confidence run. It exists because pull
-request CI runs one browser engine and a subset of specs, so Firefox, WebKit and
-the full spec list are only exercised there. It does not re-prove source
-integrity, which the Wednesday refresh and its admission gate already cover, and
-it runs weekly rather than nightly because unchanged code does not need daily
-proof. Refresh cadence is one weekly job because unchanged sources cost a 304,
-not a download; per-source cadence would add scheduling without measured savings.
+Pull requests run the Chromium smoke and tagged regressions in Firefox and
+WebKit. Sunday exercises the full suite across all three engines. The monthly
+OSCAL check keeps its separate single-job policy. The Wednesday publisher
+refresh and Monday security scan run even if the commit is unchanged.
 
 ## Execution location and required gates
 

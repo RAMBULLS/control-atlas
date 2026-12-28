@@ -33,6 +33,40 @@ export function connectHomeDisclosure(details: HTMLDetailsElement): () => void {
   };
 }
 
+// Register before the asynchronous React download. Replacing the pressed
+// header between pointerdown and click would discard the native activation.
+let headerPress: PointerEvent | undefined;
+const pressListeners = new Set<() => void>();
+export function staticHeaderPressed() { return Boolean(headerPress); }
+export function subscribeStaticHeaderPress(listener: () => void) {
+  pressListeners.add(listener);
+  return () => { pressListeners.delete(listener); };
+}
+export function trackStaticHeaderPress(header: HTMLElement) {
+  const finish = (event: Event) => {
+    const press = headerPress;
+    if (!press || ("pointerId" in event && event.pointerId !== press.pointerId)) return;
+    window.removeEventListener("pointerup", finish, true);
+    window.removeEventListener("pointercancel", finish, true);
+    window.removeEventListener("blur", finish);
+    // Let the browser finish click dispatch (including modified clicks).
+    // A release outside the link or a cancellation must never navigate.
+    window.requestAnimationFrame(() => {
+      if (headerPress !== press) return;
+      headerPress = undefined;
+      pressListeners.forEach(listener => listener());
+    });
+  };
+  header.addEventListener("pointerdown", event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    headerPress = event;
+    window.addEventListener("pointerup", finish, true);
+    window.addEventListener("pointercancel", finish, true);
+    window.addEventListener("blur", finish);
+    pressListeners.forEach(listener => listener());
+  }, true);
+}
+
 // One in-memory selection per browser history entry, shared by cold and React Home.
 const homeAreaSelections = new Map<number, string>();
 export function selectedHomeArea(navigationKey: number): string {
@@ -105,12 +139,14 @@ function rememberEntryFocus(key: number, active: Element | null): void {
   if (target && inspector) target.inspectorScrollTop = inspector.scrollTop;
 }
 
-export const routeRestoration: { key: number | null; interrupted: boolean; removeListeners: () => void } = {
-  key: null, interrupted: false, removeListeners: () => {},
+export const routeRestoration: { key: number | null; attempt: number; interrupted: boolean; removeListeners: () => void } = {
+  key: null, attempt: 0, interrupted: false, removeListeners: () => {},
 };
 
 /** User input after Back wins over a late catalog or record response. */
 export function beginRouteRestoration(event?: Event): void {
+  // Back can revisit the same history entry before the previous frames run.
+  routeRestoration.attempt++;
   if (event?.type === "popstate" && typeof (event as PopStateEvent).state?.caNavKey !== "number") {
     // A newly entered hash has no saved Atlas entry. It must not reuse key 0
     // or an interrupted Back position from the page it just left.

@@ -519,34 +519,50 @@ export async function runLocalSemantic(files, { batchSize = 12 } = {}) {
   };
   const appConfig = parseConfig('tsconfig.app.json');
   const jsConfig = parseConfig('tsconfig.json');
-  const pathKey = path => resolve(path).toLowerCase();
+  const pathKey = path => ts.sys.useCaseSensitiveFileNames ? resolve(path) : resolve(path).toLowerCase();
   const checkedJs = new Set(jsConfig.fileNames.map(pathKey));
   const paths = files.map(file => resolve(root, file));
-  if (paths.some(path => relative(root, path).startsWith('..'))) throw new Error('Unscoped semantic input.');
+  if (paths.some(path => {
+    const child = relative(root, path);
+    return isAbsolute(child) || /^\.\.(?:[\\/]|$)/.test(child);
+  })) throw new Error('Unscoped semantic input.');
   const hasGlobalAugmentation = node => ts.isModuleDeclaration(node) && (node.flags & ts.NodeFlags.GlobalAugmentation)
     || Boolean(ts.forEachChild(node, hasGlobalAugmentation));
   const ambient = paths.filter(path => {
     const source = ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest, false);
     return !/\.[cm]js$/.test(path) && !ts.isExternalModule(source) || hasGlobalAugmentation(source);
   });
-  const checkBatch = (batch, config, app) => {
-    const program = ts.createProgram([...new Set([...ambient, ...batch, ...(app ? [join(root, 'src/vite-env.d.ts')] : [])])], config.options);
-    const diagnostics = batch.flatMap(path => {
-      const source = program.getSourceFile(path);
-      return source ? [...program.getSyntacticDiagnostics(source), ...program.getSemanticDiagnostics(source)]
-        : [{ category: 1, code: 0, messageText: 'Missing source ' + path }];
-    });
-    return diagnostics.length ? ts.formatDiagnosticsWithColorAndContext(diagnostics, {
-      getCurrentDirectory: () => root, getCanonicalFileName: path => path, getNewLine: () => '\n',
-    }) : '';
+  const checkProject = (inputs, config) => {
+    const app = config === appConfig;
+    const globals = ambient.filter(path => inputs.includes(path));
+    if (app) globals.push(join(root, 'src/vite-env.d.ts'));
+    const failures = new Set();
+    const format = { getCurrentDirectory: () => root, getCanonicalFileName: pathKey, getNewLine: () => '\n' };
+    for (const batch of semanticInputBatches(inputs, batchSize)) {
+      const program = ts.createProgram([...new Set([...globals, ...batch])], config.options);
+      const sources = batch.map(path => {
+        const source = program.getSourceFile(path);
+        if (!source) throw new Error('Missing source ' + path);
+        return source;
+      });
+      // A new import can bring a previously unchecked module under checkJs.
+      // The full app imports generated publication data built in hosted CI.
+      const diagnostics = app
+        ? sources.flatMap(source => [...program.getSyntacticDiagnostics(source), ...program.getSemanticDiagnostics(source)])
+        : [...program.getSyntacticDiagnostics(), ...program.getSemanticDiagnostics()];
+      for (const diagnostic of diagnostics) {
+        failures.add(ts.formatDiagnosticsWithColorAndContext([diagnostic], format));
+      }
+    }
+    return [...failures];
   };
   // Each compiler owns a bounded root set; imports and ambient declarations still resolve together.
   const jsPaths = paths.filter(path => checkedJs.has(pathKey(path)));
   const appPaths = paths.filter(path => !checkedJs.has(pathKey(path)));
   const failures = [
-    ...semanticInputBatches(jsPaths, batchSize).map(batch => checkBatch(batch, jsConfig, false)),
-    ...semanticInputBatches(appPaths, batchSize).map(batch => checkBatch(batch, appConfig, true)),
-  ].filter(Boolean);
+    ...checkProject(jsPaths, jsConfig),
+    ...checkProject(appPaths, appConfig),
+  ];
   if (failures.length) throw new Error(failures.join('\n'));
   console.log(`Semantic inputs checked: ${paths.length} in bounded programs (${jsPaths.length} with configured JavaScript checks).`);
   console.log('Affected semantic diagnostics: 0');

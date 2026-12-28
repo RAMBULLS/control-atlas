@@ -330,7 +330,7 @@ test('malformed document and record identifiers recover without breaking global 
   }
 });
 
-test('expanded Pulse history preserves permalink Back and Forward and respects interrupted scrolling', async ({page})=>{
+test('expanded Pulse history preserves permalink Back and Forward and respects interrupted scrolling', { tag: '@cross-browser' }, async ({page})=>{
   await page.setViewportSize({width:390,height:844});
   await gotoApp(page,'/#/pulse'); await waitForAppReady(page); await dismissOnboarding(page);
   const earlier=page.getByRole('link',{name:'Show earlier updates',exact:true});
@@ -367,7 +367,7 @@ test('expanded Pulse history preserves permalink Back and Forward and respects i
   await expect(page).toHaveURL(/page=2/);
 });
 
-test('Pulse bundle choices preserve the exact edition and filtered feed return without losing the activated link', async ({ page }) => {
+test('Pulse bundle choices preserve the exact edition and filtered feed return without losing the activated link', { tag: '@cross-browser' }, async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await gotoApp(page, '/#/pulse?category=Networks');
   await waitForAppReady(page);

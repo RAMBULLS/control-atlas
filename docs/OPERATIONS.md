@@ -251,7 +251,8 @@ Three alert states exist on purpose and must not be merged into one health state
   refresh job, including repository verification, succeeds. A source can recover
   while this alert stays open.
 - **Nightly product alert** (`sweep-red-nightly`): closes only when the Sunday
-  sweep's build, browser and accessibility jobs pass.
+  sweep passes the build, all six browser shards, accessibility and the merged
+  report in the same attempt.
 
 Tests must not pin numbers that a publisher changes. A valid refresh once broke
 two tests that hard-coded the CCI-000366 mapping count; read or derive such
@@ -345,7 +346,10 @@ refresh and Monday security scan run even if the commit is unchanged.
 
 Local work starts with source edits, Git inspection, `npm run verify:local` and
 `npm run verify:affected -- --run`. The affected runner uses installed dependencies,
-scoped lint/semantic checks and single-worker test commands locally by default.
+scoped lint and single-worker tests. Checked JavaScript files bring their
+imports into local type checking, including modules outside the configured
+file list. Application files use the bundler settings separately. Local checks
+cover changed application files. CI checks the full app with generated data.
 Changes to the FedRAMP catalog normalizer, source/profile migration or their
 canonical inputs also select the exact two producers in a temporary retained-input
 sandbox. They run twice; canonical drift or a non-idempotent second run fails

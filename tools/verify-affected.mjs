@@ -238,6 +238,8 @@ function baseVerificationPlan(paths, changeMap) {
     path !== 'tests/write-json-atomically.test.mjs');
   const graphTests = paths.filter((path) => path.startsWith('tests/graph/') && path.endsWith('.test.ts'));
   const navigationSources = ['src/main.tsx', 'src/ui/App.tsx', 'src/ui/components/AppLink.tsx',
+    'src/ui/components/LibraryEntrance.tsx', 'src/ui/pages/PulsePage.tsx', 'src/ui/pages/HomePage.tsx',
+    'src/ui/components/TopNav.tsx', 'src/shared/navigation-events.ts',
     'src/ui/lib/homeDisclosure.ts', 'src/ui/lib/routeOrientation.ts'];
   const navigationChanged = paths.some(path => navigationSources.includes(path));
   const comparisonSources = ['src/shared/content-comparison.mjs', 'src/ui/lib/compareInventory.ts',
@@ -329,7 +331,9 @@ function baseVerificationPlan(paths, changeMap) {
     'src/shared/record-presentation.mjs', 'src/ui/lib/searchPresentation.tsx',
     'data/curated/identity-registry.json', 'data/curated/taxonomy-terms.json',
     'data/official-artifact-registry.json'].includes(path));
-  const mappedData = comparisonProjectionChanged || publicProjectionChanged || sourceSemanticChanged || canonicalProjectionMapped || stigObservationChanged || incrementalDataChanged || sourceRefreshChanged || operatorEcosystemChanged || phase4DataChanged || recordAcceptanceChanged;
+  // The build classifies all of src/shared as data. The navigation event
+  // module is exercised by the shell and history tests and has no publisher.
+  const mappedData = paths.includes('src/shared/navigation-events.ts') || comparisonProjectionChanged || publicProjectionChanged || sourceSemanticChanged || canonicalProjectionMapped || stigObservationChanged || incrementalDataChanged || sourceRefreshChanged || operatorEcosystemChanged || phase4DataChanged || recordAcceptanceChanged;
   const staticServer = paths.includes('tools/serve-static-site.mjs') || paths.includes('tests/route-style-build.test.mjs');
   if (staticServer) addStep(steps, {
     id: 'static-server-contracts', command: ['node', '--test', 'tests/build-layout-contract.test.mjs', 'tests/port-cleanup.test.mjs', 'tests/route-style-scope.test.mjs'],
@@ -544,8 +548,9 @@ function baseVerificationPlan(paths, changeMap) {
       command: ['npm', 'run', 'test:e2e:run', '--',
         'tests/e2e/record-source-fidelity.spec.mjs', 'tests/e2e/navigation-fidelity.spec.mjs',
         'tests/e2e/home-atlas-pulse.spec.mjs', 'tests/e2e/phase4-content-coherence.spec.mjs',
+        'tests/e2e/record-acceptance-actions.spec.mjs', 'tests/e2e/library-entrance.spec.mjs',
         '--grep', '@cross-browser'],
-      expectedTests: 8, workers: 2, budgetSeconds: 60,
+      expectedTests: 14, workers: 2, budgetSeconds: 60,
     });
   }
   if (compareWorkbenchChanged) {
@@ -640,13 +645,23 @@ function baseVerificationPlan(paths, changeMap) {
       expectedTests: 1, workers: 1, budgetSeconds: 60,
     });
   }
-  const remaining = e2ePaths.filter(path => /\.spec\.(?:mjs|ts)$/.test(path) &&
-    !steps.some(step => step.command.includes(path)));
-  // The helper exports navigation and readiness operations. Select a real
-  // consumer, never the helper itself or an unfiltered local run.
+  // A title filter can select just one test in an edited file. Run the
+  // entire file once and keep the filtered checks for untouched siblings.
+  const isSpec = path => /^tests\/e2e\/.*\.spec\.(?:mjs|ts)$/.test(path);
+  const requested = new Set(e2ePaths.filter(isSpec));
   const navigation = 'tests/e2e/navigation-fidelity.spec.mjs';
-  if (e2ePaths.includes('tests/e2e/support.mjs') && !remaining.includes(navigation) &&
-      !steps.some(step => step.command.includes(navigation))) remaining.push(navigation);
+  if (e2ePaths.includes('tests/e2e/support.mjs')) requested.add(navigation);
+  const unfiltered = new Set(steps.filter(step => !step.command.includes('--grep'))
+    .flatMap(step => step.command.filter(isSpec)));
+  for (const step of [...steps]) {
+    if (step.command[2] !== 'test:e2e:run' || !step.command.includes('--grep')) continue;
+    const retained = step.command.filter(arg => !requested.has(arg) && !unfiltered.has(arg));
+    if (retained.length === step.command.length) continue;
+    // A filter without a file list would silently expand to the whole suite.
+    if (retained.some(isSpec)) step.command = retained;
+    else steps.splice(steps.indexOf(step), 1);
+  }
+  const remaining = [...requested].filter(path => !unfiltered.has(path));
   if (remaining.length) {
     addStep(steps, {
       id: 'changed-browser-tests',

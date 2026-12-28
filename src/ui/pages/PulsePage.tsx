@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { IconLink, IconApps, IconDatabase, IconDeviceMobile, IconDeviceDesktop, IconCode, IconNetwork, IconFileText, IconCompass, IconCloud, IconTool } from "@tabler/icons-react";
 import { pulseEventTopic, pulseLegacyScopeLabel } from "../../shared/pulse-topics.mjs";
 import { SITE_COPY } from "../../shared/site-copy.mjs";
-import { restoreSavedRouteFocus } from "../lib/routeOrientation";
+import { scheduleSavedRouteFocus } from "../lib/routeOrientation";
 import { CategoryButtons } from "../components/CategoryButtons";
 import { AppLink, type AppNavigate } from "../components/AppLink";
 import { MissionPage, MissionPageHeader } from "../lib/pagePrimitives";
@@ -88,8 +88,7 @@ export function PulsePage({ state, onNavigate }: {
   useEffect(() => {
     if (!data)
       return;
-    const frame = requestAnimationFrame(restoreSavedRouteFocus);
-    return () => cancelAnimationFrame(frame);
+    return scheduleSavedRouteFocus();
   }, [data, state]);
   return <PulseBriefingView state={state} onNavigate={onNavigate} data={data} failed={failed} onRetry={() => setAttempt(value => value + 1)} />;
 }

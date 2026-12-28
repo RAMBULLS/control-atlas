@@ -10,9 +10,9 @@
  */
 
 import { getNavigationKey, routeRestoration, routeScrollPositions as scrollPositions, routeReturnFocusTargets as returnFocusTargets } from "./homeDisclosure";
-export { beginRouteRestoration, getNavigationKey, nextNavigationKey, saveScrollPosition } from "./homeDisclosure";
-export function isRouteRestorationPending(expectedKey = getNavigationKey()): boolean {
-  return getNavigationKey() === expectedKey &&
+export { beginRouteRestoration, getNavigationKey, nextNavigationKey, routeRestoration, saveScrollPosition } from "./homeDisclosure";
+export function isRouteRestorationPending(expectedKey = getNavigationKey(), attempt = routeRestoration.attempt): boolean {
+  return getNavigationKey() === expectedKey && routeRestoration.attempt === attempt &&
     routeRestoration.key === expectedKey && !routeRestoration.interrupted;
 }
 
@@ -24,6 +24,17 @@ export function trackRouteScroll(): () => void {
   };
   window.addEventListener("scroll", remember, { passive: true });
   return () => window.removeEventListener("scroll", remember);
+}
+
+/** A measured layout can finish rendering after the user leaves and returns. */
+export function scheduleSavedRouteFocus(): (() => void) | undefined {
+  const key = getNavigationKey();
+  const attempt = routeRestoration.attempt;
+  if (!isRouteRestorationPending(key, attempt)) return;
+  const frame = window.requestAnimationFrame(() => {
+    if (isRouteRestorationPending(key, attempt)) restoreSavedRouteFocus();
+  });
+  return () => window.cancelAnimationFrame(frame);
 }
 
 export function restoreSavedRouteFocus(): void {
@@ -95,10 +106,11 @@ export function restoreReadyRoutePosition(): void {
 
 export function restoreScrollPosition(): boolean {
   const key = getNavigationKey();
+  const attempt = routeRestoration.attempt;
   const y = scrollPositions.get(key);
-  if (y != null && routeRestoration.key === key && !routeRestoration.interrupted) {
+  if (y != null && isRouteRestorationPending(key, attempt)) {
     window.requestAnimationFrame(() => {
-      if (getNavigationKey() === key && routeRestoration.key === key && !routeRestoration.interrupted)
+      if (isRouteRestorationPending(key, attempt))
         window.scrollTo({ top: y, behavior: "instant" });
     });
     return true;

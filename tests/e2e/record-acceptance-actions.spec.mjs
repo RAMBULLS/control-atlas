@@ -205,7 +205,7 @@ test("a record with no published mapping does not offer Compare, and templates s
   await expect(page.getByRole("link", { name: "Choose a template", exact: true })).toHaveCount(0);
 });
 
-test("AC-2 offers one route to its connections, item comparison and template handoff", async ({ page }) => {
+test("AC-2 offers one route to its connections, item comparison and template handoff", { tag: "@cross-browser" }, async ({ page }) => {
   await openRecord(page, "/#/record/nist-800-53/AC-2");
   const record = page.locator('[data-template="E"]');
   const originalUrl = page.url();

@@ -1,10 +1,10 @@
 /* global document */
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import readXlsxFile from "read-excel-file/node";
 import { csvRows } from "../../scripts/lib/publisher-inventory.mjs";
-import { referenceUnitId } from "../../tools/importers/framework-adapters.mjs";
 import { dismissOnboarding, gotoApp, roundCssPixels, waitForAppReady } from "./support.mjs";
 
 const EXACT = "/#/compare/relationships?source=csf-2&target=nist-zt&intent=frameworks&compareRun=true";
@@ -19,16 +19,24 @@ async function open(page, route) {
   await dismissOnboarding(page);
 }
 
-// Derive the comparison from the admitted workbook cells. Only the stable
-// component ID format is shared with ingestion. Keep every distinct citation
-// when grouping. A cell without an explicit predicate adds no assertion.
+// Check the published identity independently of the catalog builder. A changed
+// component key must fail even if both exports match the same broken graph.
+function publishedComponent(row) {
+  const prefix = row.collaborator ? "PRODUCT-COMPONENT" : "REFERENCE-COMPONENT";
+  const key = [row.collaborator || "reference", row.product || "", row.architecture_component, row.component_function].join("\0");
+  const label = key.replace(/<[^>]+>/g, " ").toUpperCase().replace(/[^A-Z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 54);
+  const suffix = createHash("sha256").update(key).digest("hex").slice(0, 10).toUpperCase();
+  return [prefix, label, suffix].join("-");
+}
+
+// Keep every distinct citation when grouping the admitted workbook cells.
+// A cell without an explicit predicate adds no assertion.
 async function expectedMappings() {
   const { records } = JSON.parse(await readFile("data/curated/nist-zt/mappings.json", "utf8"));
   const groups = new Map();
   for (const row of records) {
     if (row.mapping_kind !== "csf_2") continue;
-    const component = referenceUnitId(row.collaborator ? "PRODUCT-COMPONENT" : "REFERENCE-COMPONENT",
-      [row.collaborator || "reference", row.product || "", row.architecture_component, row.component_function].join("\0"));
+    const component = publishedComponent(row);
     const target = /-\d+$/.test(row.target_id) ? row.target_id : "CATEGORY-" + row.target_id;
     for (const { relationship_type: type } of row.relationship_clauses) {
       const key = JSON.stringify([component, type, target]);

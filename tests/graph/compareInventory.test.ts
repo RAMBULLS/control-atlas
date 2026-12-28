@@ -23,6 +23,29 @@ describe("whole-publication inventory", () => {
     assert.deepEqual(filterReferencePresence(rows, "mapped"), []);
     assert.deepEqual(completeCompareInventory([], [], "nist-800-171"), []);
   });
+
+  it("distinguishes a filtered-out reference from a genuine gap on screen and in exports", () => {
+    const before = new Set(["nist-800-171:3.1.1"]);
+    const rows = completeCompareInventory([], [record("3.1.1"), record("3.1.2")], "nist-800-171", before);
+    assert.deepEqual(filterReferencePresence(rows, "unmapped").map((row) => row.from_item_id), ["3.1.2"]);
+    assert.deepEqual(filterReferencePresence(rows, "mapped"), []);
+    const exported = buildCompareExportData({ rows, buildLabel: "fixture", generatedAt: "2026-12-23T00:00:00Z",
+      sourceCatalog: { id: "nist-800-171" }, targetCatalog: { id: "nist-800-53" }, resolveSource: () => null });
+    assert.equal(exported.mappingCount, 0);
+    assert.deepEqual(exported.crosswalk.slice(1).map(row => row[4]),
+      ["No reference matches the selected filters", "No documented reference in this crosswalk"]);
+  });
+
+  it("honors publisher-only withdrawals on either side of the inventory", () => {
+    const retired = record("3.1.13");
+    const withdrawn = { ...retired, metadata: { ...retired.metadata, publisher_withdrawal: { status: "withdrawn" } } };
+    const current = record("3.1.1");
+    for (const [a, b] of [[withdrawn, current], [current, withdrawn]]) {
+      const rows = buildMappingInventoryRows([a], [b], [{ edge_id: "old", from_id: a.id, to_id: b.id }]);
+      assert.deepEqual(rows.map(row => row.group).sort(), [a === withdrawn ? "only_b" : "only_a", "withdrawn"]);
+      assert.match(rows.find(row => row.group === "withdrawn")?.alignment, /Withdrawn in this edition/);
+    }
+  });
 });
 
 

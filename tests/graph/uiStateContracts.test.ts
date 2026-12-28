@@ -16,7 +16,7 @@ import { LibraryEntrance } from "../../src/ui/components/LibraryEntrance";
 import { normalizeViewState } from "../../src/ui/lib/viewState";
 import { JourneyCard } from "../../src/ui/components/atlas-territory/JourneyPanels";
 import { JOURNEYS } from "../../src/ui/lib/atlasJourneys";
-import { isRouteRestorationPending, restoreSavedRouteFocus } from "../../src/ui/lib/routeOrientation";
+import { isRouteRestorationPending, restoreSavedRouteFocus, scheduleRouteHeadingFocus, trackRouteScroll } from "../../src/ui/lib/routeOrientation";
 import { beginRouteRestoration, getNavigationKey, nextNavigationKey, rememberActivatedNavigationOrigin, routeRestoration, routeReturnFocusTargets, routeScrollPositions, saveScrollPosition } from "../../src/ui/lib/homeDisclosure";
 
 import {
@@ -584,6 +584,122 @@ test("record section actions and shared identity retain their existing reader co
   assert.equal(root.textContent, "Sources");
   assert.equal(PRODUCT_DEFINITION, productCopy.product.definition);
   assert.equal(PRODUCT_HERO, productCopy.home.definition);
+});
+
+test("Back recognizes a repeated hash visit even when the browser dropped the entry key", () => {
+  const globals = ["window", "document", "HTMLElement", "HTMLAnchorElement"] as const;
+  const descriptors = globals.map(name => Object.getOwnPropertyDescriptor(globalThis, name));
+  const previous = { ...routeRestoration };
+  const initial = routeScrollPositions.get(0);
+  const listeners = new Map<string, () => void>();
+  class Anchor {
+    matches() { return false; }
+    closest() { return null; }
+    hasAttribute(name: string) { return name === "href"; }
+    getAttribute() { return "#/record/nist-800-53/IA-5.2"; }
+  }
+  const anchor = new Anchor();
+  const history = {
+    state: { caScrollY: 1036, unrelated: "retain" } as Record<string, unknown>,
+    replaceState(next: Record<string, unknown>) { this.state = next; },
+  };
+  const values = [{
+    history, scrollY: 1036,
+    addEventListener(name: string, listener: () => void) { listeners.set(name, listener); },
+    removeEventListener(name: string) { listeners.delete(name); },
+  }, { activeElement: anchor, querySelectorAll: () => [anchor] }, Anchor, Anchor];
+  globals.forEach((name, index) => Object.defineProperty(globalThis, name, { configurable: true, value: values[index] }));
+  let saved = 0;
+  try {
+    routeRestoration.key = null;
+    routeScrollPositions.set(0, 210);
+    const detach = trackRouteScroll();
+    listeners.get("scroll")!();
+    detach();
+    assert.equal(routeScrollPositions.get(0), 210);
+    saveScrollPosition();
+    saved = getNavigationKey();
+    assert.ok(saved > 0);
+    assert.equal(history.state.unrelated, "retain");
+    const origin = history.state;
+    history.state = { caNavKey: nextNavigationKey() };
+    history.state = origin;
+    beginRouteRestoration(Object.assign(new Event("popstate"), { state: origin }));
+    assert.equal(isRouteRestorationPending(saved), true);
+    assert.equal(routeScrollPositions.get(saved), 1036);
+    assert.deepEqual(routeReturnFocusTargets.get(saved), { href: anchor.getAttribute(), occurrence: 0 });
+  } finally {
+    routeRestoration.removeListeners();
+    Object.assign(routeRestoration, previous);
+    if (saved) { routeReturnFocusTargets.delete(saved); routeScrollPositions.delete(saved); }
+    if (initial === undefined) routeScrollPositions.delete(0);
+    else routeScrollPositions.set(0, initial);
+    globals.forEach((name, i) => {
+      if (descriptors[i]) Object.defineProperty(globalThis, name, descriptors[i]!);
+      else Reflect.deleteProperty(globalThis, name);
+    });
+  }
+});
+
+test("only the committed destination can consume heading focus and reader input wins while loading", () => {
+  const originalWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
+  const originalDocument = Object.getOwnPropertyDescriptor(globalThis, "document");
+  const events = new EventTarget();
+  const frames = new Map<number, () => void>();
+  let sequence = 0, moves = 0;
+  const paint = () => {
+    const callbacks = [...frames.values()];
+    frames.clear();
+    callbacks.forEach(callback => callback());
+  };
+  const target = { getClientRects: () => [1], hasAttribute: () => true, focus: () => { moves++; } };
+  Object.defineProperty(globalThis, "window", { configurable: true, value: Object.assign(events, {
+    requestAnimationFrame(fn: () => void) { frames.set(++sequence, fn); return sequence; },
+    cancelAnimationFrame(id: number) { frames.delete(id); },
+    getComputedStyle() { return { visibility: "visible" }; },
+  }) });
+  Object.defineProperty(globalThis, "document", { configurable: true, value: { querySelectorAll: () => [target] } });
+  const path = "/build/tasks/build-authorization-package";
+  const pending: { current: { path: string } | null } = { current: { path: "/build/tasks" } };
+  try {
+    const old = scheduleRouteHeadingFocus(pending, "/build/tasks", true)!;
+    paint();
+    const next = { path };
+    pending.current = next;
+    events.dispatchEvent(new Event("focusin"));
+    paint();
+    old();
+    assert.equal(pending.current, next);
+    assert.equal(moves, 0);
+    const clean = scheduleRouteHeadingFocus(pending, path, true)!;
+    paint();
+    assert.equal(moves, 0);
+    paint();
+    clean();
+    assert.equal(moves, 1);
+    assert.equal(pending.current, null);
+    for (const name of ["focusin", "pointerdown", "keydown", "wheel", "touchstart"]) {
+      pending.current = { path };
+      const stop = scheduleRouteHeadingFocus(pending, path, false)!;
+      events.dispatchEvent(new Event(name));
+      stop();
+      assert.equal(pending.current, null, name);
+      assert.equal(scheduleRouteHeadingFocus(pending, path, true), undefined);
+    }
+    pending.current = { path };
+    const dispose = scheduleRouteHeadingFocus(pending, path, true)!;
+    paint();
+    dispose();
+    paint();
+    events.dispatchEvent(new Event("keydown"));
+    assert.deepEqual(pending.current, { path });
+    assert.equal(moves, 1);
+  } finally {
+    if (originalWindow) Object.defineProperty(globalThis, "window", originalWindow);
+    else Reflect.deleteProperty(globalThis, "window");
+    if (originalDocument) Object.defineProperty(globalThis, "document", originalDocument);
+    else Reflect.deleteProperty(globalThis, "document");
+  }
 });
 
 test('new native hash entries cannot consume saved Back positions or focus', () => {

@@ -198,8 +198,8 @@ function rememberStaticHome() {
 function navigateFromStaticHome(target: string) {
   if (!beginRouteTransition("Opening Control Atlas", target)) return;
   if (window.location.hash !== target) {
-    rememberStaticHome();
     saveScrollPosition();
+    rememberStaticHome();
     window.history.pushState(
       { controlAtlasInternalNavigation: true, caNavKey: nextNavigationKey() },
       '', target,

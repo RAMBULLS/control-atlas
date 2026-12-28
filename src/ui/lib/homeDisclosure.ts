@@ -67,6 +67,18 @@ export function rememberActivatedNavigationOrigin(origin: HTMLElement): void {
 }
 
 export function saveScrollPosition(): void {
+  // Even a same-document visit to the current hash can leave an unkeyed
+  // entry. Stamp it before pushing so Back can recognize the saved origin.
+  if (typeof window.history.state?.caNavKey !== "number") {
+    const state = window.history.state;
+    try {
+      window.history.replaceState({ ...(state && typeof state === "object" ? state : {}), caNavKey: nextNavigationKey() }, "");
+    } catch {
+      // Do not overwrite the initial entry's focus or block native navigation.
+      activatedNavigationOrigin = null;
+      return;
+    }
+  }
   const key = getNavigationKey();
   activeEntryKey = key;
   routeScrollPositions.set(key, window.scrollY);

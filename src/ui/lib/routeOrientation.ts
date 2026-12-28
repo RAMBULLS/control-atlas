@@ -19,7 +19,8 @@ export function isRouteRestorationPending(expectedKey = getNavigationKey()): boo
 /** Keep Forward positions as the reader scrolls, without replacing an async Back target. */
 export function trackRouteScroll(): () => void {
   const remember = () => {
-    if (routeRestoration.key === null) scrollPositions.set(getNavigationKey(), window.scrollY);
+    if (routeRestoration.key === null && typeof window.history.state?.caNavKey === "number")
+      scrollPositions.set(getNavigationKey(), window.scrollY);
   };
   window.addEventListener("scroll", remember, { passive: true });
   return () => window.removeEventListener("scroll", remember);
@@ -107,6 +108,41 @@ export function restoreScrollPosition(): boolean {
 
 export function scrollToTop(): void {
   window.scrollTo({ top: 0, behavior: "instant" });
+}
+
+/** A previous route's frames or listeners can outlive the next push. Only
+ * consume the request that was present when this destination committed. */
+export function scheduleRouteHeadingFocus(
+  pending: { current: { path: string } | null },
+  path: string,
+  ready: boolean,
+): (() => void) | undefined {
+  const request = pending.current;
+  if (!request || request.path !== path) return;
+  const cancel = () => {
+    if (pending.current === request) pending.current = null;
+  };
+  const events = ["focusin", "pointerdown", "keydown", "wheel", "touchstart"] as const;
+  const options = { capture: true, passive: true };
+  const detach = () => {
+    for (const event of events) window.removeEventListener(event, cancel, options);
+  };
+  for (const event of events) window.addEventListener(event, cancel, options);
+  // Input during loading still wins over late content. A ready commit will
+  // schedule the frames if this request is still current.
+  if (!ready) return detach;
+  let frame = window.requestAnimationFrame(() => {
+    frame = window.requestAnimationFrame(() => {
+      detach();
+      if (pending.current !== request) return;
+      pending.current = null;
+      focusRouteHeading();
+    });
+  });
+  return () => {
+    window.cancelAnimationFrame(frame);
+    detach();
+  };
 }
 
 export function focusRouteHeading(): void {

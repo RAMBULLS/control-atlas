@@ -94,7 +94,7 @@ test('generated record routes keep stable history while browser titles distingui
   await expect(page).toHaveURL(/DOMAIN-NON-TECHNICAL-MANUFACTURER-CAPABILITIES-1925D28A4B$/);
 });
 
-test('Back restores the open connection, evidence and originating link on IA-5', async ({ page }) => {
+test('Back restores the open connection, evidence and originating link on IA-5', { tag: "@cross-browser" }, async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
   await gotoApp(page, '/#/library?q=multifactor+authentication');
   await waitForAppReady(page);
@@ -252,7 +252,7 @@ test('Atlas landing renders the territory sheet from its own small index, not th
   expect(requests.some((url) => /RelationshipGraph-|atlas-network|atlas-spine|atlas-research\//.test(url))).toBe(false);
 });
 
-test('Back restores a scrolled Library directory anchor', async ({ page }) => {
+test('Back restores a scrolled Library directory anchor', { tag: "@cross-browser" }, async ({ page }) => {
   await gotoApp(page, '/#/library');
   await waitForAppReady(page);
   await dismissOnboarding(page);
@@ -615,7 +615,7 @@ test('AC-2 search links announce their control or assessment publication across 
 });
 
 
-test('cold Library withdrawal destinations open their exact native record and Back restores both origins', async ({ page }) => {
+test('cold Library withdrawal destinations open their exact native record and Back restores both origins', { tag: "@cross-browser" }, async ({ page }) => {
   await gotoApp(page, '/#/library?q=03.01.13&filter=nist-800-171');
   await waitForAppReady(page);
   await dismissOnboarding(page);

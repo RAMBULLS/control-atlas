@@ -126,7 +126,7 @@ test("Home follows the curated map, Pulse and Resources composition from #547", 
   await expect(area).toHaveAttribute("aria-pressed", "false");
 });
 
-test("the topic list is hidden by default and opens, closes and returns focus from the keyboard", async ({ page }) => {
+test("the topic list is hidden by default and opens, closes and returns focus from the keyboard", { tag: "@cross-browser" }, async ({ page }) => {
   await openHome(page);
   const topics = page.locator("#workspace [data-home-topics]");
   const summary = topics.locator("summary");
@@ -331,7 +331,7 @@ test("source changes are publications only: a desktop sidecar of at most two and
   }
 });
 
-test("Home restores each history entry's selected map area and originating link", async ({ page }) => {
+test("Home restores each history entry's selected map area and originating link", { tag: "@cross-browser" }, async ({ page }) => {
   await openHome(page);
   await page.getByRole('button', { name: 'Select Risk', exact: true }).click();
   const risk = page.getByRole('link', { name: 'Open Risk', exact: true });

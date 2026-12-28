@@ -18,13 +18,27 @@ const workflows = { ci, security, deploy, refreshMerge };
 
 test('hosted checks include publication trust and journey handoffs', () => {
   const browser = packageJson.scripts['test:e2e:smoke'].split(' ');
-  for (const suite of ['comparison-handoffs.spec.ts', 'commons-filter-history.spec.mjs', 'atlas-journeys.spec.mjs']) {
+  for (const suite of [
+    'comparison-handoffs.spec.ts', 'commons-filter-history.spec.mjs', 'atlas-journeys.spec.mjs',
+    'compare-pagination.spec.mjs', 'epic12-phase4-plain-language.spec.mjs',
+    'context-aware-experience.spec.mjs', 'source-trust-surfaces.spec.mjs',
+  ]) {
     assert.ok(browser.includes('tests/e2e/' + suite), suite);
   }
   const graph = packageJson.scripts['test:graph'].split(' ');
   for (const suite of ['atlasTerritoryResearch', 'publicationIdentity', 'pulseDestinations']) {
     assert.ok(graph.includes('./tests/graph/' + suite + '.test.ts'), suite);
   }
+});
+
+test('both browser shards exercise the cross-browser contracts against the built site', () => {
+  const { strategy, steps } = parse(ci).jobs.browser;
+  const engines = strategy.matrix.include.map(({ shard, engine }) => [shard, engine]);
+  assert.deepEqual(engines, [[1, 'firefox'], [2, 'webkit']]);
+  const step = steps.find(({ run }) => run?.includes('@cross-browser'));
+  assert.equal(step.env.PLAYWRIGHT_BROWSER, '${{ matrix.engine }}');
+  assert.match(step.run, /test:e2e:run -- --grep @cross-browser/);
+  assert.equal(step['continue-on-error'], undefined);
 });
 
 test('the automation surface contains the four admitted workflows', () => {

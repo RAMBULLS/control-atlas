@@ -161,6 +161,29 @@ test('dependency changes select bounded supply-chain and product proof', () => {
   assert.equal(plan.steps.every((step) => step.budgetSeconds <= 120), true);
 });
 
+test('route and comparison edits select their own behavior checks in isolation and together', () => {
+  const navigation = ['src/main.tsx', 'src/ui/App.tsx', 'src/ui/components/AppLink.tsx',
+    'src/ui/lib/homeDisclosure.ts', 'src/ui/lib/routeOrientation.ts'];
+  const comparison = ['src/ui/lib/compareInventory.ts', 'src/ui/lib/compareExport.ts', 'src/shared/content-comparison.mjs'];
+  for (const path of [...navigation, ...comparison]) {
+    const plan = createVerificationPlan([path], classifyChangedPaths([path]));
+    assert.equal(plan.blocked, false, path);
+    const required = navigation.includes(path)
+      ? ['tests/graph/uiStateContracts.test.ts', 'tests/e2e/record-source-fidelity.spec.mjs', '@cross-browser']
+      : ['tests/graph/compareInventory.test.ts', 'tests/graph/compareExport.test.ts', 'tests/e2e/compare-pagination.spec.mjs'];
+    const commands = plan.steps.flatMap(step => step.command);
+    for (const file of required) assert.equal(commands.filter(name => name === file).length, 1, path + ' ' + file);
+  }
+  const paths = [...navigation, ...comparison, 'tests/graph/uiStateContracts.test.ts', 'data/unmapped-public-source.json'];
+  const { local, unmapped } = mappedSubset(createVerificationPlan(paths, classifyChangedPaths(paths)));
+  assert.deepEqual(unmapped, ['data/unmapped-public-source.json']);
+  const commands = local.steps.flatMap(step => step.command);
+  assert.equal(commands.filter(name => name === 'tests/graph/uiStateContracts.test.ts').length, 1);
+  assert.ok(commands.includes('tests/graph/compareInventory.test.ts'));
+  assert.ok(commands.includes('tests/compare-capability.test.mjs'));
+  assert.ok(commands.includes('build:site'));
+});
+
 test('unmapped runtime and data changes fail before an expensive fallback', () => {
   for (const paths of [['src/ui/pages/UnknownPage.tsx'], ['data/unmapped-public-source.json']]) {
     const plan = createVerificationPlan(paths, classifyChangedPaths(paths));

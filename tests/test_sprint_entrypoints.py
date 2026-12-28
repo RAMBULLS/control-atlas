@@ -86,7 +86,7 @@ class SprintEntrypoints(unittest.TestCase):
         self.assertIn("routeRestoration.interrupted", orientation)
         self.assertIn("bounds.top < headerBottom + 8", orientation)
         self.assertIn("bounds.bottom > window.innerHeight - 8", orientation)
-        self.assertIn('if (routeRestoration.key === null) scrollPositions.set(getNavigationKey(), window.scrollY)', orientation)
+        self.assertIn('scrollPositions.set(getNavigationKey(), window.scrollY)', orientation)
         self.assertIn('window.addEventListener("scroll", remember, { passive: true })', orientation)
         self.assertIn('useEffect(trackRouteScroll, [])', app)
         self.assertIn('restoreReadyRoutePosition();', app)
@@ -97,9 +97,9 @@ class SprintEntrypoints(unittest.TestCase):
         self.assertIn('if (!ownsRestoration()) return;', app)
         self.assertIn('if (!ownsRestoration()) { observer.disconnect(); return; }', app)
         self.assertIn('getNavigationKey() === expectedKey', orientation)
-        self.assertIn('const cancelHeadingFocus = () => { pushNavigationRef.current = false; };', app)
-        self.assertIn('["focusin", "pointerdown", "keydown", "wheel", "touchstart"] as const', app)
-        self.assertIn('window.removeEventListener(event, cancelHeadingFocus, true)', app)
+        # The history and input cases execute in uiStateContracts.test.ts.
+        self.assertIn('scheduleRouteHeadingFocus(', app)
+        self.assertIn('export function scheduleRouteHeadingFocus(', orientation)
         self.assertIn('routeRestoration.interrupted || returnFocusTargets.has(key)', orientation)
         self.assertIn('const y = scrollPositions.get(key);', orientation)
         home = source("src/ui/pages/HomePage.tsx")
@@ -609,12 +609,9 @@ class SavedRecordStorageTruth(unittest.TestCase):
 class CommittedWorkspaceInteractivity(unittest.TestCase):
     def test_committed_controls_release_inert_before_deferred_heading_focus(self):
         app = source("src/ui/App.tsx")
-        owner = app.split('  useLayoutEffect(() => {\n    // The destination DOM is committed.', 1)[1].split('  }, [viewState]);', 1)[0]
-        self.assertLess(owner.index('completeRouteTransition();'), owner.index('window.requestAnimationFrame'))
-        self.assertIn('const cancelHeadingFocus = () => { pushNavigationRef.current = false; };', owner)
-        self.assertIn('window.removeEventListener(event, cancelHeadingFocus, true)', owner)
-        self.assertIn('focusRouteHeading();', owner)
-        self.assertEqual(owner.count('completeRouteTransition();'), 1)
+        self.assertEqual(app.count('completeRouteTransition();'), 1)
+        self.assertLess(app.index('completeRouteTransition();'), app.index('scheduleRouteHeadingFocus('))
+        self.assertRegex(app, r'scheduleRouteHeadingFocus\(\s*pushNavigationRef,\s*serializeHashLocation\(viewState\),\s*readyState')
 
     def test_hover_cannot_duplicate_the_selected_compare_mode(self):
         styles = source("styles/compare.css")

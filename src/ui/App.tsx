@@ -64,7 +64,7 @@ import {
   ROUTE_TRANSITION_END_EVENT,
 } from "../shared/navigation-events";
 import {
-  focusRouteHeading,
+  scheduleRouteHeadingFocus,
   getNavigationKey,
   trackRouteScroll,
   restoreSavedRouteFocus,
@@ -242,7 +242,7 @@ function routeTransitionScope(state: ViewState): string {
 export function App() {
   const [location, setLocation] = useState(readHashLocation);
   useEffect(trackRouteScroll, []);
-  const pushNavigationRef = useRef(false);
+  const pushNavigationRef = useRef<{ path: string } | null>(null);
   const routerNavigate = useCallback(
     (to: string, options?: { replace?: boolean }) => {
       const hash = `#${to.startsWith("/") ? to : `/${to}`}`;
@@ -326,7 +326,7 @@ export function App() {
     const syncLocation = (event: Event) => {
       // Back/Forward can interrupt a push before its heading receives focus.
       if (event.type === "popstate") {
-        pushNavigationRef.current = false;
+        pushNavigationRef.current = null;
         // The persistent lightweight shell owns restoration and interruption.
       }
       const nextLocation = readHashLocation();
@@ -684,7 +684,7 @@ export function App() {
       // transition must never veto the underlying route change.
       beginRouteTransition("Opening the selected workspace", nextLocation);
     }
-    if (changesWorkspace) pushNavigationRef.current = true;
+    pushNavigationRef.current = changesWorkspace ? { path: nextLocation } : null;
     latestNavStateRef.current = nextState;
     routerNavigate(nextLocation, replace ? { replace: true } : undefined);
     if (changesWorkspace) scrollToTop();
@@ -747,28 +747,11 @@ export function App() {
     // paint, rather than leaving a ready-looking page inert for two frames.
     completeRouteTransition();
     if (!pushNavigationRef.current) restoreScrollPosition();
-    // An early input, link activation or scroll owns focus from this point.
-    // Never let queued route-heading focus consume its next key press.
-    const cancelHeadingFocus = () => { pushNavigationRef.current = false; };
-    const focusEvents = ["focusin", "pointerdown", "keydown", "wheel", "touchstart"] as const;
-    for (const event of focusEvents) window.addEventListener(event, cancelHeadingFocus, { capture: true, passive: true });
-    let completionFrame = 0;
-    const frame = window.requestAnimationFrame(() => {
-      completionFrame = window.requestAnimationFrame(() => {
-        for (const event of focusEvents) window.removeEventListener(event, cancelHeadingFocus, true);
-        // Orient the new route after paint unless the reader engaged first.
-        if (pushNavigationRef.current) {
-          pushNavigationRef.current = false;
-          focusRouteHeading();
-        }
-      });
-    });
-    return () => {
-      window.cancelAnimationFrame(frame);
-      window.cancelAnimationFrame(completionFrame);
-      for (const event of focusEvents) window.removeEventListener(event, cancelHeadingFocus, true);
-    };
   }, [viewState]);
+
+  useLayoutEffect(() => scheduleRouteHeadingFocus(
+    pushNavigationRef, serializeHashLocation(viewState), readyState === "true" || readyState === "error",
+  ), [viewState, readyState]);
 
   useEffect(() => {
     if (readyState !== "true") return;

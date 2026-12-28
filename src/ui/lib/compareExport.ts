@@ -67,6 +67,7 @@ export type AggregatedCompareRow = {
   from_item_id?: string;
   from_title?: string;
   lifecycle_status?: string;
+  references_filtered?: boolean;
   publisher_withdrawal?: { status: string; published_notice?: string; published_relationship?: string; references: Array<{ relationship: string; href: string; target_id?: string; target_catalog?: string }> };
   targets?: Array<{
     edge_id?: string;
@@ -174,6 +175,10 @@ export function countCompareMappings(rows: AggregatedCompareRow[]) {
   return rows.reduce((total, row) => total + (row.targets?.length || 0), 0);
 }
 
+export function missingReferenceLabel(row: AggregatedCompareRow) {
+  return row.references_filtered ? "No reference matches the selected filters" : "No documented reference in this crosswalk";
+}
+
 export function buildCompareExportData(
   input: CompareExportInput,
 ): CompareExportData {
@@ -192,7 +197,7 @@ export function buildCompareExportData(
         input.sourceCatalog.name || input.sourceCatalog.id || "",
         input.sourceCatalog.source_version || sourceCatalogSource?.version || "",
         row.from_item_id || row.from_id || "", row.from_title || "",
-        row.lifecycle_status === "withdrawn" ? `Withdrawn in this edition${row.publisher_withdrawal?.published_notice ? "; " + row.publisher_withdrawal.published_notice : row.publisher_withdrawal?.references?.length ? "; " + row.publisher_withdrawal.references.map((ref) => `${ref.relationship}: ${ref.href}`).join(" | ") : ""}` : "No documented reference in this crosswalk",
+        row.lifecycle_status === "withdrawn" ? `Withdrawn in this edition${row.publisher_withdrawal?.published_notice ? "; " + row.publisher_withdrawal.published_notice : row.publisher_withdrawal?.references?.length ? "; " + row.publisher_withdrawal.references.map((ref) => `${ref.relationship}: ${ref.href}`).join(" | ") : ""}` : missingReferenceLabel(row),
         input.targetCatalog.name || input.targetCatalog.id || "",
         input.targetCatalog.source_version || targetCatalogSource?.version || "",
         ...Array(10).fill(""),

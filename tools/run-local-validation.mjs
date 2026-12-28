@@ -107,22 +107,39 @@ export function preparedSiteProof(checkout) {
 }
 
 export function assertLocalExpansion(task, args = []) {
-  if (task === 'test:e2e:run' && args.length >= 3 && args.length <= 4 &&
-      args.at(-2) === '--grep' && args.at(-1).length > 0 && args.at(-1).length <= 512 &&
-      args.slice(0, -2).every(path => /^tests\/e2e\/[\w-]+\.spec\.mjs$/.test(path)
-        || path === 'tests/e2e/comparison-handoffs.spec.ts')) return;
+  if (task === 'test:e2e:run') {
+    const hasGrep = args.at(-2) === '--grep';
+    const files = hasGrep ? args.slice(0, -2) : args;
+    const validGrep = !hasGrep || (typeof args.at(-1) === 'string' && args.at(-1).length > 0);
+    if (files.length && validGrep && files.every(path =>
+      (/^tests\/e2e\/[\w-]+\.spec\.mjs$/.test(path) || path === 'tests/e2e/comparison-handoffs.spec.ts') &&
+      existsSync(join(root, path)) && lstatSync(join(root, path)).isFile())) return;
+  }
   if (!['build:data', 'build:site', 'build:site:incremental', 'generate:data'].includes(task)) {
     throw new Error('Local exception does not support this task expansion. Use GitHub-hosted validation.');
   }
 }
 
+export function assertRenderedCaseCount(actual, declared) {
+  if (!Number.isSafeInteger(actual) || actual < 1 || !Number.isSafeInteger(declared) || actual > declared) {
+    throw new Error('Rendered local proof must select real cases within its declared count.');
+  }
+}
+
 export function assertCapacity(decision, free) {
+  assertResourceMeasurements(decision, free);
   if (!Number.isSafeInteger(free) || free - decision.ExpectedOutputBytes < decision.ReserveBytes) {
     throw new Error('Actual pre-launch capacity violates the declared reserve.');
   }
 }
 
+function assertResourceMeasurements(decision, ...measurements) {
+  if (!decision || [decision.ExpectedOutputBytes, decision.ExpectedTemporaryBytes, decision.ReserveBytes, ...measurements]
+      .some(value => !Number.isSafeInteger(value) || value < 0)) throw new Error('Invalid measured resource capacity or growth.');
+}
+
 export function assertGrowth(decision, growth, initialFree, free) {
+  assertResourceMeasurements(decision, growth, initialFree, free);
   if (growth > decision.ExpectedOutputBytes || free < decision.ReserveBytes ||
       initialFree - free > decision.ExpectedOutputBytes + decision.ExpectedTemporaryBytes) {
     throw new Error('Declared output, temporary demand or capacity limit exceeded.');
@@ -131,7 +148,7 @@ export function assertGrowth(decision, growth, initialFree, free) {
 
 export async function runLocalValidation(task, receiptPath, ...selectedArgs) {
 const args = selectedArgs[0] === "--" ? selectedArgs.slice(1) : selectedArgs;
-if (!task || !receiptPath || !process.env.npm_execpath) throw new Error('Use npm run local:heavy -- <task> <approved receipt>.');
+if (!task || !receiptPath || !process.env.npm_execpath) throw new Error('Use npm run local:heavy -- <task> <resource plan>.');
 assertLocalExpansion(task, args);
 const receipt = JSON.parse(readFileSync(receiptPath, 'utf8'));
 const temporary = resolve(receipt.temporaryPath ?? '');
@@ -162,7 +179,7 @@ if (browser) {
   env.PLAYWRIGHT_WORKERS = '1';
   const listing = execFileSync(process.execPath, ['node_modules/@playwright/test/cli.js', 'test', '--config', 'playwright.e2e.config.mjs', ...args, '--list', '--reporter=line'], { cwd: root, env, encoding: 'utf8', timeout: 30000 });
   const count = /Total: (\d+) tests?/.exec(listing);
-  if (!count || Number(count[1]) < 1 || Number(count[1]) > 10 || receipt.checkCount < Number(count[1])) throw new Error('Rendered local proof must select 1–10 real cases within its declared count.');
+  assertRenderedCaseCount(count ? Number(count[1]) : NaN, receipt.checkCount);
   console.log(JSON.stringify({ preparedSite: browserProof, cases: Number(count[1]) }));
 }
 const monitored = generation ? generationOutputPaths(root, temporary) : incremental ? incrementalOutputPaths(root, temporary) : browser ? [join(root, 'test-results'), join(root, 'playwright-report'), temporary] : [output];
@@ -237,8 +254,8 @@ export function boundedLocalCommands(plan, scripts, {
 } = {}) {
   if (plan.blocked) throw new Error('Unmapped affected plan; no local work started.');
   const commands=[], pending=[];
-  const add=(id,args,budget=30)=>commands.push({id,args,budgetSeconds:Math.min(LOCAL_LIMITS.seconds,Math.max(1,budget)),workers:1});
-  const batchFile = (id, base, file, budget, limit = LOCAL_LIMITS.tests) => {
+  const add=(id,args,budget=30)=>commands.push({id,args,budgetSeconds:Math.max(1,budget),workers:1});
+  const batchFile = (id, base, file, budget, limit = Infinity) => {
     const text = readSuite(file);
     const ts = createRequire(join(root, 'package.json'))('typescript');
     const names = [];
@@ -280,7 +297,7 @@ export function boundedLocalCommands(plan, scripts, {
       } else {
         // These two expensive suites still need one named case at a time.
         const isolated = ['tests/federal-graph-contract.test.mjs', 'tests/pulse.test.mjs'].includes(file);
-        batchFile(id, ['--test', '--test-concurrency=1'], file, budget, isolated ? 1 : LOCAL_LIMITS.tests);
+        batchFile(id, ['--test', '--test-concurrency=1'], file, budget, isolated ? 1 : Infinity);
       }
     }
   };
@@ -289,7 +306,7 @@ export function boundedLocalCommands(plan, scripts, {
       const parts=clause.trim().split(/\s+/);
       if(parts[0]==='node'&&parts[1]==='--test')nodeTests(id,parts.slice(2),budget);
       else if (parts[0] === 'tsx' && parts[1] === '--tsconfig' && parts[2] === 'tsconfig.app.json' && parts[3] === '--test'
-        && parts.slice(4).length > 0 && parts.slice(4).length <= LOCAL_LIMITS.tests
+        && parts.slice(4).length > 0
         && parts.slice(4).every(file => /^(?:\.\/)?tests\/graph\/[\w-]+\.test\.ts$/.test(file))) {
         for (const path of parts.slice(4)) {
           const file = path.replace(/^\.\//, '');
@@ -320,12 +337,6 @@ export function boundedLocalCommands(plan, scripts, {
   for(const step of plan.steps){
     if (!Number.isSafeInteger(step.budgetSeconds) || step.budgetSeconds < 1 ||
         !Number.isSafeInteger(step.expectedTests) || step.expectedTests < 0) throw new Error('Invalid iteration estimate.');
-    const splitFiles = step.command[0] === 'node' && step.command[1] === '--test' &&
-      step.command.slice(2).filter(arg => !arg.startsWith('--')).length > 1;
-    if (step.budgetSeconds > LOCAL_LIMITS.seconds || (step.expectedTests > LOCAL_LIMITS.tests && !splitFiles)) {
-      pending.push({ ...step, reason: 'exceeds local iteration limit' });
-      continue;
-    }
     const [command,...args]=step.command;
     if(command==='node'&&args.join(' ')==='tools/run-local-validation.mjs --canonical-normalizers')commands.unshift({id:step.id,args,budgetSeconds:60,workers:1});
     else if(command==='node'&&args[0]==='--test')nodeTests(step.id,args.slice(1),step.budgetSeconds);

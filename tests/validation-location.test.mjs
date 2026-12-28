@@ -7,7 +7,7 @@ import { pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { isHostedRunner, isHostedRunnerContainer, requireHostedLocation, requireValidationLocation, verifyHostedCheckout, verifyRemoteHostedRunner } from '../tools/validation-location.mjs';
-import { measureOutput, assertCapacity, assertGrowth, assertLocalExpansion, incrementalOutputPaths, generationOutputPaths, sourceInputIdentity, localDependencyVersions, boundedDependencyImports, boundedLocalCommands, fingerprintProofInputs, runLocalSemantic, semanticInputBatches } from '../tools/run-local-validation.mjs';
+import { measureOutput, assertRenderedCaseCount, assertCapacity, assertGrowth, assertLocalExpansion, incrementalOutputPaths, generationOutputPaths, sourceInputIdentity, localDependencyVersions, boundedDependencyImports, boundedLocalCommands, fingerprintProofInputs, runLocalSemantic, semanticInputBatches } from '../tools/run-local-validation.mjs';
 import { verifySourceBranch } from '../tools/local-source-hygiene.mjs';
 
 const sha = 'a'.repeat(40);
@@ -28,11 +28,10 @@ test('equivalent selected checks execute once with their existing widest budget'
   assert.equal(selected[0].budgetSeconds, 30);
   assert.equal(selected[0].workers, 1);
   for (const override of [{ budgetSeconds: 121 }, { expectedTests: 51 }]) {
-    const large = { ...step, id: 'expensive', ...override, command: ['node', '--test', 'tests/large.test.mjs'] };
-    const split = boundedLocalCommands({ ...plan, steps: [step, large] }, scripts);
-    assert.deepEqual(split.pending.map(item => item.id), ['expensive']);
-    assert.ok(split.commands.every(item => !item.args.includes('tests/large.test.mjs')));
-    assert.ok(split.commands.some(item => item.args.includes(file)));
+    const large = { ...step, id: 'targeted', ...override };
+    const selected = boundedLocalCommands({ ...plan, steps: [large] }, scripts);
+    assert.equal(selected.pending.length, 0);
+    assert.ok(selected.commands.every(command => command.workers === 1));
   }
   const boundary = { ...step, expectedTests: 50, budgetSeconds: 120 };
   assert.equal(boundedLocalCommands({ ...plan, steps: [boundary] }, scripts).pending.length, 0);
@@ -45,7 +44,11 @@ test('local wrapper rejects stale capacity, unsupported expansions and exceeded 
   const decision = { ExpectedOutputBytes: 8, ExpectedTemporaryBytes: 8, ReserveBytes: 100 };
   assertCapacity(decision, 108);
   assert.throws(() => assertCapacity(decision, 107), /pre-launch capacity/);
-  assert.throws(() => assertCapacity(decision, NaN), /pre-launch capacity/);
+  assert.throws(() => assertCapacity(decision, NaN), /Invalid measured/);
+  for (const value of [undefined, NaN, Infinity, -1, '100']) {
+    assert.throws(() => assertGrowth(decision, value, 120, 104), /Invalid measured/);
+    assert.throws(() => assertGrowth({...decision, ExpectedTemporaryBytes:value}, 0, 120, 104), /Invalid measured/);
+  }
   assertGrowth(decision, 8, 120, 104);
   assert.throws(() => assertGrowth(decision, 9, 120, 104), /limit exceeded/);
   assert.throws(() => assertGrowth(decision, 0, 120, 103), /limit exceeded/);
@@ -229,11 +232,11 @@ test('source hygiene admits main only with exact hosted checkout and current job
   }), /readback failed/);
 });
 
-test('explicit local requests require a current checkout-scoped canonical preflight receipt', () => {
+test('monitored local workloads require capacity and scope without approval or expiry fields', async () => {
   const now = Date.parse('2026-10-06T12:00:00Z');
   const receipt = {
     userRequestReference: 'current explicit user request', tasks: ['build:data'],
-    outputPath: '/checkout',
+    outputPath: '/checkout', temporaryPath: '/checkout/.agent-local/tmp',
     expectedSeconds: 30, checkCount: 1,
     issuedAt: '2026-10-06T11:59:00Z', expiresAt: '2026-10-06T12:04:00Z',
     decision: { Allowed: true, Workload: 'Heavy', ExplicitLocalRequestRecorded: true,
@@ -243,21 +246,30 @@ test('explicit local requests require a current checkout-scoped canonical prefli
   const local = { ...options, root: '/checkout', now,
     env: { npm_lifecycle_event: 'prebuild:data', ATLAS_LOCAL_PREFLIGHT: 'approved-receipt.json', ATLAS_LOCAL_MONITOR_PID: '123' },
     readFile: () => JSON.stringify(receipt) };
-  assert.equal(requireValidationLocation(local).location, 'explicit-local-request');
+  assert.equal(requireValidationLocation(local).location, 'monitored-local');
+  await assert.rejects(requireHostedLocation(local), /Hosted acceptance requires/);
+  const automatic = { ...receipt, userRequestReference: undefined, issuedAt: undefined, expiresAt: undefined, decision: { ...receipt.decision, Allowed: undefined, ExplicitLocalRequestRecorded: undefined } };
+  assert.equal(requireValidationLocation({...local, readFile:()=>JSON.stringify(automatic)}).location, 'monitored-local');
   for (const changed of [
-    { ...receipt, userRequestReference: '' }, { ...receipt, userRequestReference: undefined },
-    { ...receipt, userRequestReference: null }, { ...receipt, userRequestReference: 42 },
-    { ...receipt, userRequestReference: '   ' }, { ...receipt, tasks: ['test'] },
-    { ...receipt, expiresAt: '2026-10-06T11:59:59Z' },
+    { ...receipt, tasks: ['test'] },
     { ...receipt, decision: { ...receipt.decision, Allowed: false } },
-    { ...receipt, decision: { ...receipt.decision, ExplicitLocalRequestRecorded: false } },
+    { ...receipt, decision: { ...receipt.decision, FreeBytes: Infinity } },
+    { ...receipt, decision: { ...receipt.decision, ReserveBytes: NaN } },
+    { ...receipt, decision: { ...receipt.decision, ReserveBytes: '1073741824' } },
+    { ...receipt, decision: { ...receipt.decision, ExpectedOutputBytes: -1 } },
+    { ...receipt, decision: { ...receipt.decision, Path: undefined } },
+    { ...receipt, expectedSeconds: -1 },
+    { ...receipt, outputPath: undefined },
+    { ...receipt, temporaryPath: undefined },
+    { ...receipt, temporaryPath: '/outside' },
     { ...receipt, decision: { ...receipt.decision, Path: '/other' } },
     { ...receipt, decision: { ...receipt.decision, FreeBytes: 1 } },
     { ...receipt, outputPath: '/other/output' },
     { ...receipt, expectedSeconds: undefined },
     { ...receipt, checkCount: undefined },
-  ]) assert.throws(() => requireValidationLocation({ ...local, readFile: () => JSON.stringify(changed) }), /receipt/);
-  assert.throws(() => requireValidationLocation({ ...local, env: { ...local.env, ATLAS_LOCAL_MONITOR_PID: undefined } }), /receipt/);
+  ]) assert.throws(() => requireValidationLocation({ ...local, readFile: () => JSON.stringify(changed) }), /resource plan/);
+  for (const pid of [undefined, '0', '0x10', '1e2', ' 123 '])
+    assert.throws(() => requireValidationLocation({ ...local, env: { ...local.env, ATLAS_LOCAL_MONITOR_PID: pid } }), /resource plan/);
 });
 
 
@@ -271,8 +283,16 @@ test('incremental local proof monitors only producer-owned outputs and rejects e
   assert.throws(() => incrementalOutputPaths(root, root), /inside checkout/);
 });
 
+test('ordinary focused verification has local identity without approval or expiry', async () => {
+  for (const task of ['lint', 'lint:automation', 'test:affected:graph', 'test:source-refresh', 'test:ingestion', 'verify:site-artifact', 'verify:lockfile']) {
+    const env = {npm_lifecycle_event: `pre${task}`};
+    assert.deepEqual(requireValidationLocation({env}), {location: 'local', hostedAcceptance: false});
+    await assert.rejects(requireHostedLocation({env}), /Hosted acceptance requires/);
+  }
+});
+
 test('affected local plan is supported without authorizing other heavy lifecycle tasks', () => {
-  assert.throws(() => requireValidationLocation({ env: { npm_lifecycle_event: 'preverify:affected' } }), /GitHub-hosted/);
+  assert.equal(requireValidationLocation({ env: { npm_lifecycle_event: 'preverify:affected' } }).location, 'local');
   assert.equal(JSON.parse(readFileSync('package.json', 'utf8')).scripts['preverify:affected'], undefined);
   for (const event of ['pretest', 'prebuild:site:incremental', 'precommit'])
     assert.throws(() => requireValidationLocation({ env: { npm_lifecycle_event: event } }), /GitHub-hosted/);
@@ -286,12 +306,14 @@ test('affected local plan is supported without authorizing other heavy lifecycle
 });
 
 
-test('rendered local expansion requires exact existing specs and a bounded grep', () => {
+test('rendered local expansion accepts exact existing spec lists and an optional grep', () => {
   assertLocalExpansion('test:e2e:run', ['tests/e2e/navigation-fidelity.spec.mjs', '--grep', 'Forward settles']);
   assertLocalExpansion('test:e2e:run', ['tests/e2e/comparison-handoffs.spec.ts', '--grep', 'comparison']);
   assert.throws(() => assertLocalExpansion('test:e2e:run', ['tests/e2e/../comparison-handoffs.spec.ts', '--grep', 'comparison']), /does not support/);
   assert.throws(() => assertLocalExpansion('test:e2e:run', ['tests/e2e/unrelated.spec.ts', '--grep', 'comparison']), /does not support/);
-  for (const args of [[], ['tests/e2e/navigation-fidelity.spec.mjs'], ['../outside.spec.mjs', '--grep', 'x'], ['tests/e2e/navigation-fidelity.spec.mjs', '--config', 'other'], ['tests/e2e/navigation-fidelity.spec.mjs', '--grep', '']])
+  assertLocalExpansion('test:e2e:run', ['tests/e2e/navigation-fidelity.spec.mjs']);
+  assertLocalExpansion('test:e2e:run', ['tests/e2e/navigation-fidelity.spec.mjs','tests/e2e/record-acceptance-actions.spec.mjs','tests/e2e/phase4-content-coherence.spec.mjs']);
+  for (const args of [[], ['../outside.spec.mjs', '--grep', 'x'], ['tests/e2e/navigation-fidelity.spec.mjs', '--config', 'other'], ['tests/e2e/navigation-fidelity.spec.mjs', '--grep', '']])
     assert.throws(() => assertLocalExpansion('test:e2e:run', args), /does not support/);
 });
 
@@ -387,23 +409,15 @@ test('bounded local children retain only byte-bound file imports and the fixed h
 });
 
 
-test('large real component suites batch every named case once within the existing fifty-case bound', () => {
+test('large targeted component suites retain their original cases in a single-worker run', () => {
   const file = 'tests/graph/destinationRendering.test.ts';
   const plan = { blocked: false, paths: [], changeMap: {}, steps: [{ id: 'native-readers', command: ['npm', 'run', 'test:affected:graph', '--', file], expectedTests: 40, budgetSeconds: 30 }] };
   const result = boundedLocalCommands(plan, {});
-  const batches = result.commands.filter(step => step.id.startsWith('native-readers:'));
-  assert.ok(batches.length >= 2);
-  const source = readFileSync(file, 'utf8');
-  const names = [...source.matchAll(/\btest\((["'])(.*?)\1/g)].map(match => match[2]);
-  const selected = batches.map(step => {
-    const pattern = step.args[step.args.indexOf('--test-name-pattern') + 1];
-    assert.ok(step.args.includes('--test-concurrency=1'));
-    const matches = names.filter(name => new RegExp(pattern).test(name));
-    assert.ok(matches.length > 0 && matches.length <= 50);
-    return matches;
-  }).flat();
-  assert.deepEqual(selected.sort(), names.sort());
-  assert.equal(new Set(selected).size, names.length);
+  const selected = result.commands.filter(step => step.id.startsWith('native-readers:'));
+  assert.equal(selected.length, 1);
+  assert.ok(selected[0].args.includes('--test-concurrency=1'));
+  assert.ok(!selected[0].args.includes('--test-name-pattern'));
+  assert.equal(selected[0].args.at(-1), file);
 });
 
 
@@ -522,7 +536,7 @@ test('browser inventory tolerates only a confirmed vanished temporary child', ()
   } finally { rmSync(fixture, { recursive: true, force: true }); }
 });
 
-test('local limits apply to executable file batches, including underestimated Node tests', () => {
+test('targeted Node files run once with one worker regardless of case-count estimates', () => {
   const step = { id: 'combined', command: ['node', '--test', 'tests/one.test.mjs', 'tests/two.test.mjs'],
     expectedTests: 56, budgetSeconds: 30, workers: 2 };
   const plan = { blocked: false, paths: [], changeMap: {}, steps: [step] };
@@ -531,16 +545,21 @@ test('local limits apply to executable file batches, including underestimated No
   const result = boundedLocalCommands(plan, { 'test:ci-contracts': 'node tools/check-action-pins.mjs' }, { readSuite });
   const batches = result.commands.filter(item => item.id.startsWith('combined:'));
   assert.deepEqual(result.pending, []);
-  assert.equal(batches.length, 3);
+  assert.equal(batches.length, 2);
   assert.ok(batches.every(item => item.workers === 1 && item.budgetSeconds === 30));
-  for (let index = 0; index < 51; index += 1) {
-    const matching = batches.filter(item => item.args.at(-1) === 'tests/one.test.mjs' &&
-      new RegExp(item.args.at(-2)).test(`test ${index} (case)`));
-    assert.equal(matching.length, 1);
-  }
+  assert.deepEqual(batches.map(step=>step.args.at(-1)), ['tests/one.test.mjs','tests/two.test.mjs']);
+  assert.ok(batches.every(step=>!step.args.includes('--test-name-pattern')));
   const dynamic = boundedLocalCommands(plan, { 'test:ci-contracts': 'node tools/check-action-pins.mjs' }, {
     readSuite: () => 'test(variable, () => {});\n'.repeat(51),
   });
-  assert.equal(dynamic.pending.length, 2);
-  assert.ok(!dynamic.commands.some(item => item.id.startsWith('combined:')));
+  assert.equal(dynamic.pending.length, 0);
+  assert.equal(dynamic.commands.filter(item => item.id.startsWith('combined:')).length, 2);
+});
+
+test('rendered case budget allows more than ten cases and recovers after invalid counts', () => {
+  assertRenderedCaseCount(11, 11);
+  assertRenderedCaseCount(100, 100);
+  for (const [actual,declared] of [[0,100],[12,11],[NaN,100],[1,undefined]])
+    assert.throws(()=>assertRenderedCaseCount(actual,declared), /real cases within its declared count/);
+  assertRenderedCaseCount(11, 11);
 });

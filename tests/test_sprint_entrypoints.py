@@ -482,7 +482,7 @@ class SprintEntrypoints(unittest.TestCase):
         self.assertIn("npm run test:graph", scripts["test"])
         self.assertIn("npm run test:data", scripts["test"])
         self.assertRegex(workflow, r"(?m)^ +-[ ]run: npm test$")
-        self.assertIn("run: npm run test:e2e:smoke -- --shard=", workflow)
+        self.assertIn("run: npm run test:e2e:run -- --shard=", workflow)
         expected = {
             "src/index.html": "tests/e2e/home-atlas-pulse.spec.mjs",
             "src/main.tsx": "tests/e2e/home-atlas-pulse.spec.mjs",

@@ -112,7 +112,7 @@ export function assertLocalExpansion(task, args = []) {
     const files = hasGrep ? args.slice(0, -2) : args;
     const validGrep = !hasGrep || (typeof args.at(-1) === 'string' && args.at(-1).length > 0);
     if (files.length && validGrep && files.every(path =>
-      (/^tests\/e2e\/[\w-]+\.spec\.mjs$/.test(path) || path === 'tests/e2e/comparison-handoffs.spec.ts') &&
+      /^tests\/e2e\/[\w-]+\.spec\.(?:mjs|ts)$/.test(path) &&
       existsSync(join(root, path)) && lstatSync(join(root, path)).isFile())) return;
   }
   if (!['build:data', 'build:site', 'build:site:incremental', 'generate:data'].includes(task)) {

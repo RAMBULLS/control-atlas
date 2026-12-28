@@ -35,6 +35,15 @@ test('both browser shards exercise the cross-browser contracts against the built
   const { strategy, steps } = parse(ci).jobs.browser;
   const engines = strategy.matrix.include.map(({ shard, engine }) => [shard, engine]);
   assert.deepEqual(engines, [[1, 'firefox'], [2, 'webkit']]);
+  // A hand-picked file list let failures through until the next weekly run.
+  // Both shards must discover the functional suite without a path or title filter.
+  const chromium = steps.find(({ env, run }) => env?.PLAYWRIGHT_BROWSER === 'chromium' && run?.includes('--shard'));
+  assert.match(chromium.run, /npm run test:e2e:run\b/);
+  assert.match(chromium.run, /--shard[= ]\$\{\{\s*matrix\.shard\s*\}\}\/2\b/);
+  assert.equal(chromium['continue-on-error'], undefined);
+  const functional = packageJson.scripts['test:e2e:run'];
+  assert.match(functional, /--config[= ]playwright\.e2e\.config\.mjs/);
+  assert.doesNotMatch(functional + ' ' + chromium.run, /--grep|--test-list|\.spec\.|\|\|/);
   const step = steps.find(({ run }) => run?.includes('@cross-browser'));
   assert.equal(step.env.PLAYWRIGHT_BROWSER, '${{ matrix.engine }}');
   assert.match(step.run, /test:e2e:run -- --grep @cross-browser/);

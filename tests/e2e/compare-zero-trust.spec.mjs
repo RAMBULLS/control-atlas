@@ -3,6 +3,8 @@ import { readFile } from "node:fs/promises";
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import readXlsxFile from "read-excel-file/node";
+import { csvRows } from "../../scripts/lib/publisher-inventory.mjs";
+import { referenceUnitId } from "../../tools/importers/framework-adapters.mjs";
 import { dismissOnboarding, gotoApp, roundCssPixels, waitForAppReady } from "./support.mjs";
 
 const EXACT = "/#/compare/relationships?source=csf-2&target=nist-zt&intent=frameworks&compareRun=true";
@@ -15,6 +17,48 @@ async function open(page, route) {
   await gotoApp(page, route);
   await waitForAppReady(page);
   await dismissOnboarding(page);
+}
+
+// Derive the comparison from the admitted workbook cells. Only the stable
+// component ID format is shared with ingestion. Keep every distinct citation
+// when grouping. A cell without an explicit predicate adds no assertion.
+async function expectedMappings() {
+  const { records } = JSON.parse(await readFile("data/curated/nist-zt/mappings.json", "utf8"));
+  const groups = new Map();
+  for (const row of records) {
+    if (row.mapping_kind !== "csf_2") continue;
+    const component = referenceUnitId(row.collaborator ? "PRODUCT-COMPONENT" : "REFERENCE-COMPONENT",
+      [row.collaborator || "reference", row.product || "", row.architecture_component, row.component_function].join("\0"));
+    const target = /-\d+$/.test(row.target_id) ? row.target_id : "CATEGORY-" + row.target_id;
+    for (const { relationship_type: type } of row.relationship_clauses) {
+      const key = JSON.stringify([component, type, target]);
+      if (!groups.has(key)) groups.set(key, { component, type, target, text: new Set(), locators: new Set() });
+      const group = groups.get(key);
+      group.text.add(row.raw_relationship_type);
+      group.locators.add(row.locator);
+    }
+  }
+  const expected = [...groups.values()].map(({ component, type, target, text, locators }) =>
+    JSON.stringify(["nist-zt:" + component, type, "csf-2:" + target, [...text].sort(), [...locators].sort()])).sort();
+  const sources = new Set([...groups.values()].map(group => group.target));
+  return { expected, total: expected.length.toLocaleString("en-US") + " references · " +
+    sources.size.toLocaleString("en-US") + " source requirements" };
+}
+
+function checkReversedExport(rows, expected) {
+  expect(rows[0].slice(12)).toEqual([
+    "Evidence / Locator", "Published Source ID", "Published Relationship", "Published Target ID", "Publisher Relationship Text",
+  ]);
+  expect(rows.length - 1).toBe(expected.length);
+  const mappings = rows.slice(1);
+  expect(mappings.some(row => row[4] === "supports" && row[14] === "supported_by" && row[16])).toBe(true);
+  expect(mappings.every(row => row.length === rows[0].length &&
+    row[13] === "nist-zt:" + row[7] && row[15] === "csf-2:" + row[2] &&
+    ((row[4] === "supports" && row[14] === "supported_by") ||
+      (row[4] === "supported_by" && row[14] === "supports")))).toBe(true);
+  const actual = mappings.map(row =>
+    JSON.stringify([row[13], row[14], row[15], row[16].split(" | ").sort(), row[12].split(" | ").sort()])).sort();
+  expect(actual).toEqual(expected);
 }
 
 for (const width of [320, 390, 1440]) {
@@ -56,7 +100,7 @@ for (const width of [320, 390, 1440]) {
     await expect(results(page).first()).toBeVisible({ timeout: 30_000 });
     await expect(page).toHaveURL(/intent=implementation/);
     await expect(page.getByText("Published component-support mappings, not framework equivalence.", { exact: true })).toBeVisible();
-    await expect(page.locator(".compare-mapping-total")).toContainText("632 references");
+    await expect(page.locator(".compare-mapping-total")).toHaveText((await expectedMappings()).total);
     expect(requests.some(fullGraphRequest)).toBe(false);
     const paths = requests.filter((url) => url.includes("/compare-data/")).map((url) => new URL(url).pathname);
     expect(paths.length).toBe(7); // Pair index and all six bounded chunks.
@@ -117,22 +161,22 @@ test("reversing the selected publications reverses the displayed support predica
 test("reversed Zero Trust exports retain the native assertion in CSV and Excel", async ({ page }) => {
   test.setTimeout(120_000);
   await open(page, IMPLEMENTATION);
-  await expect(page.locator(".compare-mapping-total")).toContainText("632 references");
+  const { expected, total } = await expectedMappings();
+  await expect(page.locator(".compare-mapping-total")).toHaveText(total);
   const [csvDownload] = await Promise.all([
     page.waitForEvent("download"), page.getByRole("button", { name: "CSV", exact: true }).click(),
   ]);
-  const csv = await readFile(await csvDownload.path(), "utf8");
+  const bytes = await readFile(await csvDownload.path());
+  expect([...bytes.subarray(0, 3)]).toEqual([0xef, 0xbb, 0xbf]);
+  const csv = new TextDecoder("utf-8", { fatal: true }).decode(bytes);
   expect(csv).toContain('"Published Source ID","Published Relationship","Published Target ID","Publisher Relationship Text"');
   expect(csv).toContain("Is supported by");
+  checkReversedExport(csvRows(csv), expected);
 
   const [xlsxDownload] = await Promise.all([
     page.waitForEvent("download"), page.getByRole("button", { name: "Excel workbook" }).click(),
   ]);
   const parsed = /** @type {any} */ (await readXlsxFile(await xlsxDownload.path()));
   const rows = Array.isArray(parsed) && parsed[0]?.data ? parsed[0].data : parsed.data || parsed;
-  expect(rows.length - 1).toBe(632);
-  expect(rows[0].slice(13)).toEqual([
-    "Published Source ID", "Published Relationship", "Published Target ID", "Publisher Relationship Text",
-  ]);
-  expect(rows.some((row) => row[4] === "supports" && row[14] === "supported_by" && row[16])).toBe(true);
+  checkReversedExport(rows, expected);
 });

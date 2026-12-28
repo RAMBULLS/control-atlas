@@ -227,7 +227,7 @@ function baseVerificationPlan(paths, changeMap) {
       totalBudgetSeconds: steps.reduce((sum, step) => sum + step.budgetSeconds, 0),
     };
   }
-  const e2ePaths = paths.filter((path) => path.startsWith('tests/e2e/') && path.endsWith('.mjs'));
+  const e2ePaths = paths.filter(path => path.startsWith('tests/e2e/') && /\.(?:mjs|ts)$/.test(path));
   const nodeTests = paths.filter((path) =>
     path.startsWith('tests/') && path.endsWith('.test.mjs') &&
     !AUTOMATION_TESTS.has(path) &&
@@ -531,7 +531,7 @@ function baseVerificationPlan(paths, changeMap) {
     // The rendered-copy check is the cheap half and catches the class of
     // failure we actually shipped, so it belongs in the inner loop. The full
     // layout sweep walks every route at six widths and costs minutes; it runs
-    // in the CI browser gate via test:e2e:smoke, not on every local edit.
+    // in the full hosted Chromium suite.
     addStep(steps, {
       id: 'public-copy-browser',
       command: ['npm', 'run', 'test:e2e:run', '--', 'tests/e2e/public-copy.spec.mjs'],
@@ -629,11 +629,30 @@ function baseVerificationPlan(paths, changeMap) {
       budgetSeconds: 10,
     });
   }
-  if (!sourceTrustChanged && !compareWorkbenchChanged && !boundedWorkbenchesChanged && !phase4SurfacesChanged && e2ePaths.length > 0) {
+  // A named route group does not cover unrelated edited specs in the same PR.
+  // The functional configuration explicitly excludes these two suites.
+  for (const [file, script] of [
+    ['tests/e2e/accessibility.spec.mjs', 'test:a11y:run'],
+    ['tests/e2e/visual-regression.spec.mjs', 'test:visual'],
+  ]) {
+    if (e2ePaths.includes(file)) addStep(steps, {
+      id: script, command: ['npm', 'run', script, '--', file],
+      expectedTests: 1, workers: 1, budgetSeconds: 60,
+    });
+  }
+  const remaining = e2ePaths.filter(path => /\.spec\.(?:mjs|ts)$/.test(path) &&
+    !steps.some(step => step.command.includes(path)));
+  // The helper exports navigation and readiness operations. Select a real
+  // consumer, never the helper itself or an unfiltered local run.
+  const navigation = 'tests/e2e/navigation-fidelity.spec.mjs';
+  if (e2ePaths.includes('tests/e2e/support.mjs') && !remaining.includes(navigation) &&
+      !steps.some(step => step.command.includes(navigation))) remaining.push(navigation);
+  if (remaining.length) {
     addStep(steps, {
       id: 'changed-browser-tests',
-      command: ['npm', 'run', 'test:e2e:run', '--', ...e2ePaths],
-      expectedTests: e2ePaths.length, workers: 2, budgetSeconds: 60,
+      command: ['npm', 'run', 'test:e2e:run', '--', ...remaining],
+      expectedTests: remaining.reduce((count, file) => count + (file === navigation ? 30 : 1), 0),
+      workers: 2, budgetSeconds: 60,
     });
   }
 

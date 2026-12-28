@@ -4,6 +4,29 @@ import test from 'node:test';
 import { classifyChangedPaths } from '../tools/classify-change-scope.mjs';
 import { createVerificationPlan, mappedSubset } from '../tools/verify-affected.mjs';
 
+test('mixed route changes keep other edited browser specs in their own configurations', () => {
+  const named = 'tests/e2e/compare-pagination.spec.mjs';
+  const additional = [
+    'tests/e2e/compare-zero-trust.spec.mjs', 'tests/e2e/commons-filter-history.spec.mjs',
+    'tests/e2e/comparison-handoffs.spec.ts',
+  ];
+  const accessibility = 'tests/e2e/accessibility.spec.mjs';
+  const visual = 'tests/e2e/visual-regression.spec.mjs';
+  const paths = [named, ...additional, accessibility, visual];
+  const plan = createVerificationPlan(paths, classifyChangedPaths(paths));
+  assert.equal(plan.blocked, false);
+  const scripts = file => plan.steps.filter(step => step.command.includes(file)).map(step => step.command[2]);
+  for (const file of [named, ...additional]) assert.deepEqual(scripts(file), ['test:e2e:run'], file);
+  assert.deepEqual(scripts(accessibility), ['test:a11y:run']);
+  assert.deepEqual(scripts(visual), ['test:visual']);
+  const helper = ['tests/e2e/support.mjs'];
+  const harness = createVerificationPlan(helper, classifyChangedPaths(helper));
+  const selected = harness.steps.find(step => step.command[2] === 'test:e2e:run');
+  assert.ok(selected.command.includes('tests/e2e/navigation-fidelity.spec.mjs'));
+  assert.ok(selected.expectedTests > 0);
+  assert.ok(!harness.steps.some(step => step.command.includes(helper[0])));
+});
+
 test('source registry and coverage owners select the cheap actual identity completeness regression', () => {
   for (const path of ['data/source-registry.json', 'data/source-coverage-manifest.json', 'scripts/verify-manifests.mjs']) {
     const plan = createVerificationPlan([path], classifyChangedPaths([path]));

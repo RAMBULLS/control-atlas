@@ -335,7 +335,8 @@ report in one run. An incomplete run remains due at the next scheduled check.
 The existing incident stays open until those results succeed together. Focused
 diagnostics and unrelated jobs cannot supply a missing result.
 
-Pull requests run the Chromium smoke and tagged regressions in Firefox and
+When a pull request needs browser checks, both shards together run the full
+Chromium functional suite. They also check tagged regressions in Firefox and
 WebKit. Sunday exercises the full suite across all three engines. The monthly
 OSCAL check keeps its separate single-job policy. The Wednesday publisher
 refresh and Monday security scan run even if the commit is unchanged.

@@ -22,7 +22,9 @@ sharing one immutable site artifact.
 
 `Change map` determines which gates are required. Lint, types, unit tests, build, contracts, browser shards, accessibility, visual regression, Lighthouse, and workflow lint report independently. `Required CI` fails if any selected gate fails or is cancelled.
 
-Both browser shards use the same built site. The Chromium smoke includes comparison pagination and exports, filter order, publisher text, and source identity. Each shard also runs the tests tagged `@cross-browser` in one additional engine, Firefox or WebKit. These cover native Back and focus restoration, Library motion and the publisher contracts that previously failed in the weekly sweep. Keep regressions that depend on engine behavior tagged when moving or renaming a test. The scheduled sweep still runs the full suite in all three engines.
+Both browser shards use the same built site. The Chromium jobs split the complete functional suite, including critical navigation and benchmark journeys. New functional specs enter this check automatically. Accessibility and visual comparisons use their own configurations. The shorter `test:e2e:smoke` command remains available for focused work.
+
+Each shard also runs the tests tagged `@cross-browser` in one additional engine, Firefox or WebKit. These cover native Back and focus restoration, Library motion and the publisher contracts that previously failed in the weekly sweep. Keep regressions that depend on engine behavior tagged when moving or renaming a test. The scheduled sweep still runs the full suite in all three engines.
 
 The final `checks` job mirrors `Required CI` for compatibility with the repository's existing protected-branch status context. It does not bypass or duplicate validation.
 

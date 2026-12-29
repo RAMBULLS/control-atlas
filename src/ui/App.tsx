@@ -7,6 +7,8 @@ import {
   useCallback,
   useEffect,
   useLayoutEffect,
+  useMemo,
+  useReducer,
   useRef,
   useState,
   useSyncExternalStore,
@@ -35,6 +37,7 @@ import {
 } from "./components/OrbitalContextBar";
 import { userFacingLoadError } from "../app/display-names.mjs";
 import type { RuntimeBundle } from "./lib/runtimeLoader";
+import { runtimeDelivery } from "./lib/runtimeDelivery";
 import {
   browserReloadClock,
   claimChunkReload,
@@ -66,6 +69,7 @@ import {
   ROUTE_TRANSITION_END_EVENT,
 } from "../shared/navigation-events";
 import {
+  type RouteHeadingRequest,
   scheduleRouteHeadingFocus,
   getNavigationKey,
   trackRouteScroll,
@@ -246,7 +250,7 @@ function routeTransitionScope(state: ViewState): string {
 export function App() {
   const [location, setLocation] = useState(readHashLocation);
   useEffect(trackRouteScroll, []);
-  const pushNavigationRef = useRef<{ path: string } | null>(null);
+  const pushNavigationRef = useRef<RouteHeadingRequest | null>(null);
   const routerNavigate = useCallback(
     (to: string, options?: { replace?: boolean }) => {
       const hash = `#${to.startsWith("/") ? to : `/${to}`}`;
@@ -270,17 +274,16 @@ export function App() {
     },
     [],
   );
-  const [viewState, setViewState] = useState<ViewState>(() =>
-    parseHashLocation(location.pathname, location.search),
+  // Parse in the same render as the URL change. A passive effect left links
+  // from the previous results page clickable under the new URL for a frame.
+  const viewState = useMemo(
+    () => parseHashLocation(location.pathname, location.search),
+    [location.pathname, location.search, location.restorationAttempt],
   );
-  // Latest URL-derived state, updated synchronously by navigate() and the
-  // location effect, ahead of viewState's own commit. The runtime-load effect
-  // below reads this ref instead of viewState so it always sees the most
-  // recent navigation even if its own dependencies haven't re-run yet.
+  // Consecutive navigation commands can run before the next render. Only
+  // event handlers need the pending destination. Loads use committed state.
   const latestNavStateRef = useRef<ViewState>(viewState);
-  // Commit the data and its scope together. A ref written inside an updater
-  // could describe a render React has not committed or has abandoned.
-  const [bundle, setBundle] = useState<(RuntimeBundle & { loadedScopeKey: string }) | null>(null);
+  const [{ bundle }, deliver] = useReducer(runtimeDelivery, { request: null, bundle: null });
   const [loadError, setLoadError] = useState<string>("");
   const [loadSlow, setLoadSlow] = useState(false);
   const [loadAttempt, setLoadAttempt] = useState(0);
@@ -377,13 +380,16 @@ export function App() {
             ? `${viewState.view}:${viewState.buildSection}:${viewState.task}:${viewState.templateType}`
             : viewState.view;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     let cancelled = false;
     const loadController = new AbortController();
+    // Aborting a load cannot retract a transition it already queued. Establish
+    // ownership before paint, even when leaving for a static page.
+    const request = { scopeKey: runtimeScopeKey, view: viewState.view };
+    deliver({ phase: "begin", request, snapshot: bundle });
     setLoadSlow(false);
     setLoadError("");
-    const runtimeState = latestNavStateRef.current;
-    const scopeKey = runtimeScopeKey;
+    const runtimeState = viewState;
 
     const needsRuntime =
       runtimeState.view === "search" ||
@@ -431,27 +437,7 @@ export function App() {
               window.clearTimeout(slowTimer);
               window.clearTimeout(timeoutTimer);
               setLoadSlow(false);
-              const commitBundle = () => {
-                setBundle((current) => {
-                  // Only retain a graphReady bundle from the same scope. A
-                  // graphReady bundle from a prior route (e.g. Compare) may be
-                  // missing data this route needs (e.g. templateRegistry), so
-                  // crossing scopes must always commit the fresh result.
-                  const sameScopeGraphReady =
-                    runtimeState.view !== "library-detail" && current?.graphReady && current.loadedScopeKey === scopeKey;
-                  const next = runtimeState.view === "catalog-detail"
-                    ? result
-                    : sameScopeGraphReady
-                      ? current
-                      : result;
-                  const nextWithSpine = current?.atlasSpine && !next.atlasSpine
-                    ? { ...next, atlasSpine: current.atlasSpine }
-                    : next;
-                  return nextWithSpine === current
-                    ? current
-                    : { ...nextWithSpine, loadedScopeKey: scopeKey };
-                });
-              };
+              const commitBundle = () => deliver({ phase: "search", request, result });
               if (runtimeState.view === "library-detail") commitBundle();
               else startTransition(commitBundle);
               setLoadError("");
@@ -462,13 +448,7 @@ export function App() {
               window.clearTimeout(slowTimer);
               window.clearTimeout(timeoutTimer);
               setLoadSlow(false);
-              startTransition(() => {
-                setBundle((current) => {
-                  return current?.atlasSpine && !result.atlasSpine
-                    ? { ...result, atlasSpine: current.atlasSpine, loadedScopeKey: scopeKey }
-                    : { ...result, loadedScopeKey: scopeKey };
-                });
-              });
+              startTransition(() => deliver({ phase: "full", request, result }));
               setLoadError("");
             }
           },
@@ -507,7 +487,7 @@ export function App() {
   function resetRuntimeLoad(preserveBundle: boolean) {
     void import("./lib/runtimeLoader").then(({ clearRuntimeArtifactCache }) => {
       clearRuntimeArtifactCache();
-      if (!preserveBundle) setBundle(null);
+      if (!preserveBundle) deliver({ phase: "begin", request: null, snapshot: null });
       setLoadError("");
       setLoadSlow(false);
       setGraphRequested(false);
@@ -518,7 +498,8 @@ export function App() {
   function retryLoad() { resetRuntimeLoad(false); }
   function retryRecordContext() { resetRuntimeLoad(bundle?.loadedScopeKey === runtimeScopeKey); }
 
-  useEffect(() => {
+  useLayoutEffect(() => {
+    latestNavStateRef.current = viewState;
     const canonical = canonicalizeHashLocation(`${location.pathname}${location.search}`);
     if (canonical.recoveryMessage) {
       pendingRouteRecovery = canonical.recoveryMessage;
@@ -529,15 +510,7 @@ export function App() {
     }
     setRouteRecovery(pendingRouteRecovery);
     pendingRouteRecovery = "";
-    const parsed = parseHashLocation(location.pathname, location.search);
-    latestNavStateRef.current = parsed;
-    // Route changes must commit immediately: wrapping this in startTransition
-    // let a same-path, query-only navigation (e.g. switching Explore areas via
-    // a direct hash edit, bookmark, or back/forward, not a click) get
-    // superseded before it ever painted, leaving the previous area on screen
-    // while the URL had already moved on.
-    setViewState(parsed);
-  }, [location.pathname, location.search, location.restorationAttempt, routerNavigate]);
+  }, [location.pathname, location.search, viewState, routerNavigate]);
 
   // Per-route document.title (CATL-61): honest browser-history/bookmark labels,
   // with record pages resolving to the official record name once the graph is
@@ -690,7 +663,10 @@ export function App() {
       // transition must never veto the underlying route change.
       beginRouteTransition("Opening the selected workspace", nextLocation);
     }
-    pushNavigationRef.current = changesWorkspace ? { path: nextLocation } : null;
+    pushNavigationRef.current = changesWorkspace ? {
+      path: nextLocation,
+      startAtTop: !replace && !(nextState.view === "library-detail" && nextState.recordSection),
+    } : null;
     latestNavStateRef.current = nextState;
     routerNavigate(nextLocation, replace ? { replace: true } : undefined);
     if (changesWorkspace) scrollToTop();

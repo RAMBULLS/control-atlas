@@ -22,6 +22,42 @@ import { requiresFullGraph } from "../../src/ui/lib/navigationState";
 import { normalizeViewState } from "../../src/ui/lib/viewState";
 import { recordCommitToken, waitForRecordPaint } from "../../src/ui/lib/waitForRecordPaint";
 import { createRecordRouteModuleCache } from "../../src/ui/lib/recordRouteModule";
+import { runtimeDelivery } from "../../src/ui/lib/runtimeDelivery";
+
+test("Back keeps the committed record when a pending Compare update replays before or after it", () => {
+  const record = { view: "library-detail", scopeKey: "library-detail:AC-2" } as const;
+  const compare = { view: "matrix", scopeKey: "matrix:AC-2" } as const;
+  const snapshot = { loadedScopeKey: record.scopeKey, recordContextReady: true } as RuntimeBundle & { loadedScopeKey: string };
+  const away = { request: compare, bundle: snapshot };
+  const back = { phase: "begin", request: { ...record }, snapshot } as const;
+  const pending = { phase: "full", request: compare, result: { graphReady: true } as RuntimeBundle } as const;
+  const replay = runtimeDelivery(away, pending);
+  assert.equal(replay.bundle?.loadedScopeKey, compare.scopeKey);
+  const restored = runtimeDelivery(replay, back);
+  assert.equal(restored.bundle, snapshot);
+  assert.equal(runtimeDelivery(restored, pending), restored);
+  // A late response from the first visit has the right key but the wrong owner.
+  assert.equal(runtimeDelivery(restored, { ...pending, request: record }), restored);
+  assert.equal(runtimeDelivery(restored, { ...pending, request: back.request }).bundle?.graphReady, true);
+});
+
+test("a partial load keeps a complete graph only in its own scope and preserves the shared spine", () => {
+  const atlasSpine = {} as RuntimeBundle["atlasSpine"];
+  const result = { graphReady: false } as RuntimeBundle;
+  for (const view of ["matrix", "catalog-detail", "library-detail"] as const) {
+    const request = { view, scopeKey: view };
+    const bundle = { loadedScopeKey: view, graphReady: true, atlasSpine } as RuntimeBundle & { loadedScopeKey: string };
+    const current = { request, bundle };
+    const partial = runtimeDelivery(current, { phase: "search", request, result });
+    assert.equal(partial.bundle?.graphReady, view === "matrix");
+    assert.equal(partial.bundle?.atlasSpine, atlasSpine);
+    const other = { view, scopeKey: "other" };
+    const changed = runtimeDelivery({ request: other, bundle }, { phase: "search", request: other, result });
+    assert.equal(changed.bundle?.loadedScopeKey, other.scopeKey);
+    assert.equal(changed.bundle?.graphReady, false);
+    assert.equal(changed.bundle?.atlasSpine, atlasSpine);
+  }
+});
 
 test("record module warm-up shares pending and fulfilled imports with rendering", async () => {
   let resolveModule = (_module: object) => {};
@@ -221,7 +257,7 @@ test("cohort record arrival shares complete source context with warm-up and its 
     await preloadRuntimeArtifacts(fixture.state);
     await loadRuntimeDatasetStaged({ state: fixture.state,
       onSearchReady: bundle => { stages.push(bundle); },
-      onRecordRendered: bundle => { assert.equal(bundle.sourcesReady, false); assert.equal(bundle.recordContextReady, true); },
+      onRecordRendered: async bundle => { assert.equal(bundle.sourcesReady, false); assert.equal(bundle.recordContextReady, true); },
       onFullReady: bundle => { stages.push(bundle); }, onError: error => { throw error; },
     });
     assert.equal(stages.length, 2);
@@ -792,6 +828,7 @@ test("expensive graph scope begins only after an explicit graph-dependent action
     source: "nist-800-53",
     target: "csf-2",
   });
+  assert.equal(configuredCompare.view, "matrix");
   assert.equal(runtimeArtifactPlan(configuredCompare).fullGraph, false);
   assert.equal(
     runtimeArtifactPlan({ ...configuredCompare, compareRun: "true" }).fullGraph,
@@ -811,6 +848,7 @@ test("expensive graph scope begins only after an explicit graph-dependent action
   assert.equal(requiresFullGraph(configuredItemCompare), false);
 
   const build = normalizeViewState("templates");
+  assert.equal(build.view, "templates");
   // Templates lands on the document browser rather than an interstitial, so
   // the small template registries are needed on arrival. The expensive graph
   // still waits for a chosen document.

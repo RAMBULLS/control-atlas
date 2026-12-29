@@ -62,8 +62,7 @@ export function restoreSavedRouteFocus(): void {
   if (y !== undefined) window.scrollTo({ top: y, behavior: "instant" });
   element.focus({ preventScroll: true });
   if (document.activeElement === element) {
-    const headerBottom = [...document.querySelectorAll<HTMLElement>(".site-header")]
-      .map(header => header.getBoundingClientRect()).find(rect => rect.height > 0)?.bottom || 0;
+    const headerBottom = visibleHeaderBottom();
     const inspector = element.closest<HTMLElement>(".atl-inspector");
     if (inspector) {
       // The Atlas inspector scrolls independently. Moving the document cannot
@@ -122,42 +121,76 @@ export function scrollToTop(): void {
   window.scrollTo({ top: 0, behavior: "instant" });
 }
 
+function visibleHeaderBottom(): number {
+  return [...document.querySelectorAll<HTMLElement>(".site-header")]
+    .map(header => header.getBoundingClientRect()).find(rect => rect.height > 0)?.bottom || 0;
+}
+
+export type RouteHeadingRequest = { path: string; startAtTop?: boolean };
+
 /** A previous route's frames or listeners can outlive the next push. Only
  * consume the request that was present when this destination committed. */
 export function scheduleRouteHeadingFocus(
-  pending: { current: { path: string } | null },
+  pending: { current: RouteHeadingRequest | null },
   path: string,
   ready: boolean,
 ): (() => void) | undefined {
   const request = pending.current;
   if (!request || request.path !== path) return;
+  const entry = request.startAtTop ? getNavigationKey() : null;
+  let frame: number | undefined;
   const cancel = () => {
     if (pending.current === request) pending.current = null;
+    detach();
   };
-  const events = ["focusin", "pointerdown", "keydown", "wheel", "touchstart"] as const;
+  const events = ["focusin", "pointerdown", "keydown", "wheel", "touchstart", "popstate", "hashchange"] as const;
   const options = { capture: true, passive: true };
+  const listen = () => {
+    for (const event of events) window.addEventListener(event, cancel, options);
+  };
   const detach = () => {
+    if (frame !== undefined) window.cancelAnimationFrame(frame);
+    frame = undefined;
     for (const event of events) window.removeEventListener(event, cancel, options);
   };
-  for (const event of events) window.addEventListener(event, cancel, options);
+  listen();
   // Input during loading still wins over late content. A ready commit will
   // schedule the frames if this request is still current.
   if (!ready) return detach;
-  let frame = window.requestAnimationFrame(() => {
+  frame = window.requestAnimationFrame(() => {
     frame = window.requestAnimationFrame(() => {
       detach();
       if (pending.current !== request) return;
       pending.current = null;
-      focusRouteHeading();
+      const heading = focusRouteHeading();
+      if (entry === null || !heading || document.activeElement !== heading) return;
+
+      // A previous Space scroll can resume after both scrollend at zero and
+      // heading focus. Keep focus immediate. Settle only this push after the
+      // viewport holds still across two paints, yielding to any reader input.
+      listen();
+      let previous = window.scrollY;
+      let stable = false;
+      const settle = () => {
+        const unchanged = previous === window.scrollY;
+        if (!stable || !unchanged) {
+          previous = window.scrollY;
+          stable = unchanged;
+          frame = window.requestAnimationFrame(settle);
+          return;
+        }
+        detach();
+        if (pending.current || entry !== getNavigationKey() || routeRestoration.key !== null ||
+            document.activeElement !== heading || window.scrollY <= 0) return;
+        if (heading.getBoundingClientRect().top < visibleHeaderBottom()) scrollToTop();
+      };
+      frame = window.requestAnimationFrame(settle);
     });
   });
-  return () => {
-    window.cancelAnimationFrame(frame);
-    detach();
-  };
+  return detach;
 }
 
-export function focusRouteHeading(): void {
+export function focusRouteHeading(): HTMLElement | undefined {
   // App calls this after its two-frame route commit, immediately after removing
   // inert. Finish focus in that same turn: another frame can steal focus from a
   // user who has already moved to the search button on the interactive page.
@@ -168,7 +201,8 @@ export function focusRouteHeading(): void {
   if (heading) {
     if (!heading.hasAttribute("tabindex")) heading.tabIndex = -1;
     heading.focus({ preventScroll: true });
-  } else {
-    document.getElementById("workspace")?.focus({ preventScroll: true });
+    return heading;
   }
+  document.getElementById("workspace")?.focus({ preventScroll: true });
+  return undefined;
 }

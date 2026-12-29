@@ -654,7 +654,40 @@ test('cold enhanced withdrawal resolves native and cited-publication destination
 });
 
 
-test('baseline filtered results preserve search, group, page, focus and position on record return without typing history', async ({ page }) => {
+test('the first Windows 11 benchmark result accepts keyboard focus as soon as search updates', { tag: '@cross-browser' }, async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await gotoApp(page, '/#/library/publication/disa-stig');
+  await waitForAppReady(page, { allowPartial: true });
+  await dismissOnboarding(page);
+  const search = page.getByRole('searchbox', { name: 'Search DISA STIG benchmarks' });
+  const windows = page.getByRole('link', { name: /Microsoft Windows 11 Security Technical Implementation Guide/i });
+  await search.fill('Windows 11');
+  // The same benchmark is present before and after filtering. A late assertion
+  // can see the right label even if the first focus attempt was lost.
+  await windows.evaluate(link => {
+    const { id } = link;
+    const results = link.closest('[data-catalog-query]');
+    globalThis.benchmarkActivation = new Promise(resolve => {
+      const observer = new globalThis.MutationObserver(() => {
+        observer.disconnect();
+        const match = globalThis.document.getElementById(id);
+        match?.focus();
+        resolve({
+          query: results.getAttribute('data-catalog-query'),
+          focused: Boolean(match && match === globalThis.document.activeElement),
+        });
+      });
+      observer.observe(results, { attributes: true, attributeFilter: ['aria-busy', 'data-catalog-query'] });
+    });
+  });
+  await search.press('Enter');
+  expect(await page.evaluate(() => globalThis.benchmarkActivation)).toEqual({ query: 'Windows 11', focused: true });
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: /Microsoft Windows 11/, level: 1 })).toBeVisible();
+  expect(new URLSearchParams(new URL(page.url()).hash.split('?')[1]).get('benchmarkQ')).toBe('Windows 11');
+});
+
+test('baseline filtered results preserve search, group, page, focus and position on record return without typing history', { tag: '@cross-browser' }, async ({ page }) => {
   for (const { query, nextPage } of [{ query: 'CA-7', nextPage: false }, { query: 'A', nextPage: true }]) {
     await gotoApp(page, '/#/compare/relationships?source=fedramp-rev5:HIGH&target=nist-800-53b:HIGH&intent=baselines&compareRun=true');
     await waitForAppReady(page);
@@ -664,11 +697,32 @@ test('baseline filtered results preserve search, group, page, focus and position
     const historyLength = await page.evaluate(() => globalThis.history.length);
     await search.pressSequentially(query);
     await group.selectOption('shared');
-    if (nextPage) await page.getByRole('navigation', { name: 'Baseline results', exact: true }).getByRole('button', { name: 'Next page', exact: true }).click();
+    const links = page.locator('[data-baseline-result="shared"] a[href^="#/record/"]');
+    if (nextPage) {
+      const next = page.getByRole('navigation', { name: 'Baseline results', exact: true }).getByRole('button', { name: 'Next page', exact: true });
+      // Sample every link in the next frame, before waiting for the results to settle.
+      const firstPage = await links.evaluateAll(rows => rows.map(row => row.getAttribute('href')));
+      await next.evaluate(button => {
+        button.addEventListener('click', () => {
+          globalThis.baselinePaint = new Promise(resolve => globalThis.requestAnimationFrame(() => resolve({
+            page: new URLSearchParams(globalThis.location.hash.split('?')[1]).get('page'),
+            links: Array.from(globalThis.document.querySelectorAll('[data-baseline-result] a[href^="#/record/"]'),
+              row => row.getAttribute('href')),
+          })));
+        }, { once: true });
+      });
+      await next.click();
+      const paint = await page.evaluate(() => globalThis.baselinePaint);
+      expect(paint.page).toBe('2');
+      expect(firstPage.length).toBeGreaterThan(0);
+      expect(paint.links.length).toBeGreaterThan(0);
+      expect(paint.links.filter(href => firstPage.includes(href))).toEqual([]);
+      expect(await links.evaluateAll(rows => rows.map(row => row.getAttribute('href')))).toEqual(paint.links);
+    }
     await expect(search).toHaveValue(query);
     await expect(group).toHaveValue('shared');
     expect(await page.evaluate(() => globalThis.history.length)).toBe(historyLength);
-    const link = page.locator('[data-baseline-result="shared"] a[href^="#/record/"]').first();
+    const link = links.first();
     await link.scrollIntoViewIfNeeded();
     const href = await link.getAttribute('href');
     const origin = page.url();
@@ -680,6 +734,7 @@ test('baseline filtered results preserve search, group, page, focus and position
     await expect(page).toHaveURL(origin);
     await expect(search).toHaveValue(query);
     await expect(group).toHaveValue('shared');
+    await expect(link).toHaveAttribute('href', href);
     await expect(link).toBeFocused();
     await expect.poll(() => page.evaluate(() => globalThis.scrollY)).toBeCloseTo(position, 0);
     if (!nextPage) {

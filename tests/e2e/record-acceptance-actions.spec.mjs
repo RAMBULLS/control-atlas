@@ -209,12 +209,14 @@ test("AC-2 offers one route to its connections, item comparison and template han
   await openRecord(page, "/#/record/nist-800-53/AC-2");
   const record = page.locator('[data-template="E"]');
   const originalUrl = page.url();
-  for (const { label, route, submenu } of [
-    { label: "See connections", route: /#\/atlas/, submenu: true },
-    { label: "Compare this record", route: /#\/compare(?:\/relationships)?\?.*(source=nist-800-53.*items=AC-2|items=AC-2.*source=nist-800-53)/, submenu: true },
+  // Open once. Reopening after Back would hide a late replacement that closes
+  // the disclosure after focus has already returned to its original link.
+  const menu = await openActionsMenu(page);
+  for (const { label, route } of [
+    { label: "See connections", route: /#\/atlas/ },
+    { label: "Compare this record", route: /#\/compare(?:\/relationships)?\?.*(source=nist-800-53.*items=AC-2|items=AC-2.*source=nist-800-53)/ },
   ]) {
-    if (submenu) await openActionsMenu(page);
-    const action = record.getByRole("link", { name: label, exact: true });
+    const action = menu.getByRole("link", { name: label, exact: true });
     await expect(action).toBeVisible();
     const href = await action.getAttribute("href");
     const destinations = await record.locator("a[href]").evaluateAll((links) => links.map((link) => link.getAttribute("href")));
@@ -224,10 +226,10 @@ test("AC-2 offers one route to its connections, item comparison and template han
     await page.goBack();
     await expect(page).toHaveURL(originalUrl);
     await expect(record.getByRole("heading", { name: /NIST AC-2/, level: 1 })).toBeVisible();
-    // Back restores the originating action inside its disclosure, not just its heading.
-    await expect(record.getByRole("link", { name: label, exact: true })).toBeFocused();
+    await expect(action).toBeFocused();
+    await expect(record).toHaveAttribute("data-record-context-ready", "true");
+    await expect(action).toBeFocused();
   }
-  const menu = await openActionsMenu(page);
   const template = menu.getByRole("link", { name: "Choose a template" });
   await expect(template).toBeVisible();
   await template.click();

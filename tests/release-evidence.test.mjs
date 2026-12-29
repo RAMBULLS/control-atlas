@@ -132,6 +132,25 @@ test('integration decisions follow changed methods, including options and refere
   assert.equal(methodChanged('src/App.ts', 'const x = fetch("a")', 'const x = fetch('), true);
 });
 
+test('publisher requests through the shared fetch helper retain endpoint and option evidence', () => {
+  const path = 'scripts/fetch-example.mjs';
+  for (const source of [
+    "import { strictConditionalFetch } from './lib/strict-conditional-fetch.mjs';",
+    "import { strictConditionalFetch as requestPage } from './lib/strict-conditional-fetch.mjs';",
+    "import { createStrictConditionalFetch } from './lib/strict-conditional-fetch.mjs'; const requestPage = createStrictConditionalFetch({});",
+    "import { createStrictConditionalFetch as build } from './lib/strict-conditional-fetch.mjs'; const requestPage = build({});",
+  ]) {
+    const get = source.includes('requestPage') ? 'requestPage' : 'strictConditionalFetch';
+    const code = source + `
+      const CHANGE_LOG_URL = 'https://publisher.example/current';
+      async function fetchText(url, label) { console.log(label); return ${get}(url, { redirect: 'error' }); }
+      fetchText(CHANGE_LOG_URL, 'loading');`;
+    assert.equal(methodChanged(path, code, code.replace('/current', '/archived')), true, source);
+    assert.equal(methodChanged(path, code, code.replace('error', 'follow')), true, source);
+    assert.equal(methodChanged(path, code, code.replace('loading', 'received')), false, source);
+  }
+});
+
 test('only inputs that feed the integration affect a source comparison', () => {
   const path = 'src/client.ts';
   for (const body of [

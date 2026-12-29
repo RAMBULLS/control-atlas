@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, readdirSync, unlinkSync, rmdirSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, unlinkSync, rmdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { verifyCandidateMap } from './verify-change-evidence.mjs';
+import { isDeepStrictEqual } from 'node:util';
 import { pathToFileURL } from 'node:url';
 
 export const CHECK_WORKFLOW_FILE = 'ci.yml';
@@ -51,6 +51,31 @@ export function verifyPrGateReuse({ candidate, map, pr, main, headCommit, mergeC
   return { testedCommit: map.candidateSha, candidate, base: main, tree: headCommit.tree.sha };
 }
 
+// Hosted classification is owned by the reviewed base. A PR can legitimately
+// change its successor. Replaying the candidate classifier would then both
+// reject valid checks and let a candidate judge its own gate selection.
+export function verifyReviewedMap(map, main, candidate, root = process.cwd()) {
+  if (![main, candidate].every((sha) => /^[a-f0-9]{40}$/.test(sha)) ||
+      map?.comparisonBase !== main || map.candidateSha !== candidate) {
+    throw new Error('Missing or stale change-map provenance');
+  }
+  const directory = mkdtempSync(join(tmpdir(), 'atlas-reviewed-map-'));
+  const script = join(directory, 'classify-change-scope.mjs');
+  const output = join(directory, 'expected.json');
+  try {
+    const bytes = execFileSync('git', ['show', `${main}:tools/classify-change-scope.mjs`], { cwd: root });
+    writeFileSync(script, bytes, { flag: 'wx' });
+    execFileSync(process.execPath, [script, '--base', main, '--head', candidate, '--json', output], { cwd: root });
+    const expected = JSON.parse(readFileSync(output, 'utf8'));
+    if (!isDeepStrictEqual(map, expected)) throw new Error('Contradictory change map for the reviewed base');
+  } finally {
+    for (const name of readdirSync(directory)) {
+      if (['classify-change-scope.mjs', 'expected.json'].includes(name)) unlinkSync(join(directory, name));
+    }
+    if (!readdirSync(directory).length) rmdirSync(directory);
+  }
+}
+
 function readPrGateReuse(run, candidate, runGh) {
   const api = path => JSON.parse(runGh(['api', `repos/RAMBULLS/control-atlas/${path}`]));
   const metadata = api(`actions/runs/${run.databaseId}`);
@@ -64,9 +89,8 @@ function readPrGateReuse(run, candidate, runGh) {
     const map = JSON.parse(readFileSync(join(directory, 'ci-change-map.json'), 'utf8'));
     const proof = verifyPrGateReuse({ candidate, map, pr, main,
       headCommit: api(`git/commits/${candidate}`), mergeCommit: api(`git/commits/${map.candidateSha}`) });
-    // Identical trees and the same base imply the same raw change set. Reuse
-    // the existing trusted classifier instead of inventing a second gate map.
-    verifyCandidateMap({ ...map, candidateSha: candidate }, main, candidate);
+    // Only normalize the merge SHA after proving both parents and the tree.
+    verifyReviewedMap({ ...map, candidateSha: candidate }, main, candidate);
     return proof;
   } finally {
     for (const name of readdirSync(directory)) {
@@ -85,8 +109,25 @@ export async function waitForChecks(commitSha, options = {}) {
   const now = options.now ?? Date.now;
   const log = options.log ?? console.log;
   const started = now();
+  let lastProgress = started;
+  let progressRun;
+  let mostPassed = 0;
+  function observePending(run, details) {
+    // Explicit deadlines are absolute. The default bounds inactivity on
+    // the same push or PR, including work before GitHub lists both gates.
+    if (options.timeoutMs != null || !['push', 'pull_request'].includes(run.event) || details.status !== 'in_progress') return;
+    const passed = new Set((details.jobs ?? []).filter(job => job.status === 'completed' && job.conclusion === 'success')
+      .map(job => job.name)).size;
+    if (progressRun === undefined) {
+      progressRun = run.databaseId;
+      mostPassed = passed;
+    } else if (run.databaseId === progressRun && passed > mostPassed) {
+      mostPassed = passed;
+      lastProgress = now();
+    }
+  }
 
-  while (now() - started < timeoutMs) {
+  while (now() - lastProgress < timeoutMs) {
     const raw = runGh([
       'run',
       'list',
@@ -110,13 +151,19 @@ export async function waitForChecks(commitSha, options = {}) {
       const required = details.jobs?.filter(job => job.name === 'Required CI') ?? [];
       const compatibility = details.jobs?.filter(job => job.name === 'checks') ?? [];
       // A missing/pending inventory cannot justify falling back to an older run.
-      if (required.length !== 1 || compatibility.length !== 1) break;
+      if (required.length !== 1 || compatibility.length !== 1) {
+        observePending(checksRun, details);
+        break;
+      }
       const gates = [required[0], compatibility[0]];
       // Scheduled and diagnostic tasks explicitly skip both acceptance jobs.
       if (gates.every(job => job.status === 'completed' && job.conclusion === 'skipped')) continue;
       const failed = gates.find(job => job.status === 'completed' && !['success', 'skipped'].includes(job.conclusion));
       if (failed) throw new Error(`${CHECK_WORKFLOW_NAME} failed (${failed.name}: ${failed.conclusion}). See ${checksRun.url}`);
-      if (details.status !== 'completed' || gates.some(job => job.status !== 'completed')) break;
+      if (details.status !== 'completed' || gates.some(job => job.status !== 'completed')) {
+        observePending(checksRun, details);
+        break;
+      }
       if (gates.some(job => job.conclusion !== 'success')) {
         throw new Error(`${CHECK_WORKFLOW_NAME} failed (incomplete acceptance). See ${checksRun.url}`);
       }

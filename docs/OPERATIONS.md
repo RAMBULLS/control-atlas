@@ -272,15 +272,19 @@ Three alert states exist on purpose and must not be merged into one health state
   refresh job, including repository verification, succeeds. A source can recover
   while this alert stays open.
 - **Nightly product alert** (`sweep-red-nightly`): closes only when the Sunday
-  sweep's build, browser and accessibility jobs pass.
+  sweep passes the build, all six browser shards, accessibility and the merged
+  report in the same attempt.
 
 Tests must not pin numbers that a publisher changes. A valid refresh once broke
 two tests that hard-coded the CCI-000366 mapping count; read or derive such
 counts from the record under test.
 
-One issue exists per failing sweep. `tools/report-sweep-alert.mjs` names only the
-jobs that failed, updates the issue when the failing set changes, and closes it
-when the sweep next passes. A job the sweep schedules that was skipped counts as
+One issue tracks each failing sweep. The merged browser report lists failures
+and tests that passed on retry separately in its job summary. When the failed
+cases change, `tools/report-sweep-alert.mjs` updates the existing incident with
+the affected test files, engines and run link. A new run with the same failures
+stays quiet. Missing case details cannot clear a failure. Only job outcomes
+decide recovery. A job the sweep schedules that was skipped counts as
 red, so a sweep that did not run cannot look green. Jobs are never marked
 `continue-on-error`.
 
@@ -342,7 +346,7 @@ source and security jobs remain independent of that local agent.
 | Wednesday refresh, quiet for 21 days | Same fetch | Same | Bookkeeping dates only | Same | PR and deploy, so "last checked" stays inside the 45-day window |
 | Pull request | Not applicable | Change map picks affected gates | Affected build | Affected unit, contract and browser subset | No |
 | Merge to `main` | Not applicable | Full required CI, Security | Full site build | Full gates, Lighthouse budgets | Verified deploy, production smoke and Lighthouse |
-| Sunday sweep, only if `main` holds a commit it has not tested | Not applicable | Full generated-data contracts | Full site build | All browsers, complete accessibility | No |
+| Sunday sweep, new commit or previous sweep incomplete | Not applicable | Full generated-data contracts | Full site build | All browsers, complete accessibility and merged report | No |
 | Monthly OSCAL, only if `main` holds a commit it has not tested | Not applicable | Independent OSCAL cross-check | None | OSCAL validation | No |
 
 Measured cost (2026-09): refresh data phase about 5 minutes (hydration 97
@@ -350,28 +354,26 @@ seconds and resource enrichment 90 seconds dominate); main CI about 4.5 minutes
 wall; deploy about 4 minutes; the Sunday sweep about 60 runner minutes (build 5
 minutes, six browser shards 6 to 9 minutes each, accessibility 2.3 minutes).
 
-Every scheduled job exists for one reason. Anything that re-tests our own
-unchanged code is gated by `tools/sweep-due.mjs`: the Sunday sweep and the
-monthly OSCAL check run only when the commit on `main` has not already been
-through that same job, in any earlier scheduled or manual run. A failed run
-counts as tested (the same code cannot turn green; a fix is a new commit and is
-due). If the gate cannot decide it runs the check. Manual dispatch always runs.
-The Wednesday refresh and the Monday security scan are never gated: they watch
-publishers and advisories, which change without any commit.
+`tools/sweep-due.mjs` skips Sunday only after the latest full attempt for that
+commit passed the build, all six browser shards, accessibility and the merged
+report in one run. An incomplete run remains due at the next scheduled check.
+The existing incident stays open until those results succeed together. Focused
+diagnostics and unrelated jobs cannot supply a missing result.
 
-The Sunday sweep is the deliberate deep confidence run. It exists because pull
-request CI runs one browser engine and a subset of specs, so Firefox, WebKit and
-the full spec list are only exercised there. It does not re-prove source
-integrity, which the Wednesday refresh and its admission gate already cover, and
-it runs weekly rather than nightly because unchanged code does not need daily
-proof. Refresh cadence is one weekly job because unchanged sources cost a 304,
-not a download; per-source cadence would add scheduling without measured savings.
+When a pull request needs browser checks, both shards together run the full
+Chromium functional suite. They also check tagged regressions in Firefox and
+WebKit. Sunday exercises the full suite across all three engines. The monthly
+OSCAL check keeps its separate single-job policy. The Wednesday publisher
+refresh and Monday security scan run even if the commit is unchanged.
 
 ## Execution location and required gates
 
 Local work starts with source edits, Git inspection, `npm run verify:local` and
 `npm run verify:affected -- --run`. The affected runner uses installed dependencies,
-scoped lint/semantic checks and single-worker test commands locally by default.
+scoped lint and single-worker tests. Checked JavaScript files bring their
+imports into local type checking, including modules outside the configured
+file list. Application files use the bundler settings separately. Local checks
+cover changed application files. CI checks the full app with generated data.
 Changes to the FedRAMP catalog normalizer, source/profile migration or their
 canonical inputs also select the exact two producers in a temporary retained-input
 sandbox. They run twice; canonical drift or a non-idempotent second run fails
@@ -633,7 +635,13 @@ Keep the resolver pin and this command aligned when upgrading npm.
    require the complete selected hosted gate DAG, reusing equivalent PR evidence
    through the waiter above instead of launching a duplicate standard run.
 3. Push with `npm run git:push` and open a pull request to `main`.
+   The command uses the checked-out task branch and the configured `origin`.
+   It can retry a transport failure twice. It leaves the remote URL, Git hooks
+   and system DNS settings alone. A rejection or a branch change stops the push.
 4. Require exact-head CI and security checks to pass.
+   `npm run checks:wait` allows 20 minutes without progress. The default clock
+   restarts when more distinct jobs pass on the same push or PR run. An
+   explicit timeout stays fixed. A timeout never counts as a successful check.
 5. Verify fresh-checkout acceptance on GitHub, including the checkout SHA and
    the artifact identities. Do not clone and rebuild locally for this step.
 6. Merge through the repository ship flow; never merge locally around CI.

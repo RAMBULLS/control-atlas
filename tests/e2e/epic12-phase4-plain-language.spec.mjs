@@ -87,7 +87,7 @@ test("Phase 4 bans internal language across every supported route and a represen
   }
 });
 
-test("Phase 4 keeps rendered filters useful, sorted, and consistently cased", async ({ page }) => {
+test("Phase 4 keeps rendered filters useful, sorted, and consistently cased", { tag: "@cross-browser" }, async ({ page }) => {
   test.setTimeout(240_000);
   await page.setViewportSize({ width: 1440, height: 900 });
 

@@ -1,5 +1,6 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { readFileSync } from "node:fs";
 
 import { dismissOnboarding, gotoApp, waitForAppReady } from "./support.mjs";
 
@@ -53,7 +54,7 @@ test("source register, inspector, catalog, and record use one official publicati
   await expect(sourceDetails.getByRole("link", { name: "Open source record" })).toBeVisible();
 });
 
-test("NIST publication headings and OSCAL mapping evidence keep distinct identities", async ({ page }) => {
+test("NIST publication headings and OSCAL mapping evidence keep distinct identities", { tag: "@cross-browser" }, async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 1000 });
 
   for (const [route, heading, official] of [
@@ -72,7 +73,14 @@ test("NIST publication headings and OSCAL mapping evidence keep distinct identit
   const crosswalks = page.locator("details.source-inspector-section").filter({
     hasText: "Published crosswalk evidence",
   });
-  await expect(crosswalks).toContainText("SP 800-171 Rev. 3 OSCAL Artifact");
+  const registry = JSON.parse(readFileSync("data/source-registry.json", "utf8"));
+  const artifact = registry.artifacts.find(item => item.id === "artifact-nist-800-171-oscal-mappings");
+  expect(artifact.name).toMatch(/SP 800-171 Rev\. 3 OSCAL/);
+  expect(artifact.artifact_url).toContain("/SP800-171/rev3/");
+  const reference = crosswalks.locator("li.source-material-item").filter({ hasText: artifact.name });
+  await expect(reference.locator(".source-material-title")).toHaveText(artifact.name);
+  await expect(reference.getByRole("link", { name: /Open crosswalk file/ })).toHaveAttribute("href", artifact.artifact_url);
+  await expect(reference).toContainText(`${artifact.relationship_count.toLocaleString("en-US")} published links`);
   await expect(crosswalks).not.toContainText("SP 800-53 Rev. 5");
 });
 

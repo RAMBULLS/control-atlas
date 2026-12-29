@@ -229,7 +229,7 @@ function baseVerificationPlan(paths, changeMap) {
       totalBudgetSeconds: steps.reduce((sum, step) => sum + step.budgetSeconds, 0),
     };
   }
-  const e2ePaths = paths.filter((path) => path.startsWith('tests/e2e/') && path.endsWith('.mjs'));
+  const e2ePaths = paths.filter(path => path.startsWith('tests/e2e/') && /\.(?:mjs|ts)$/.test(path));
   const nodeTests = paths.filter((path) =>
     path.startsWith('tests/') && path.endsWith('.test.mjs') &&
     !AUTOMATION_TESTS.has(path) &&
@@ -239,7 +239,21 @@ function baseVerificationPlan(paths, changeMap) {
     path !== 'tests/strict-conditional-fetch.test.mjs' &&
     path !== 'tests/write-json-atomically.test.mjs');
   const graphTests = paths.filter((path) => path.startsWith('tests/graph/') && path.endsWith('.test.ts'));
+  const navigationSources = ['src/main.tsx', 'src/ui/App.tsx', 'src/ui/components/AppLink.tsx',
+    'src/ui/components/LibraryEntrance.tsx', 'src/ui/pages/PulsePage.tsx', 'src/ui/pages/HomePage.tsx',
+    'src/ui/components/TopNav.tsx', 'src/shared/navigation-events.ts',
+    'src/ui/lib/homeDisclosure.ts', 'src/ui/lib/routeOrientation.ts'];
+  const navigationChanged = paths.some(path => navigationSources.includes(path));
+  const comparisonSources = ['src/shared/content-comparison.mjs', 'src/ui/lib/compareInventory.ts',
+    'src/ui/lib/compareExport.ts'];
+  const comparisonProjectionChanged = paths.includes('src/shared/content-comparison.mjs');
+  if (comparisonProjectionChanged && !nodeTests.includes('tests/compare-capability.test.mjs')) {
+    nodeTests.push('tests/compare-capability.test.mjs');
+  }
   const graphDependencies = [
+    { sources: navigationSources, test: 'tests/graph/uiStateContracts.test.ts' },
+    { sources: comparisonSources, test: 'tests/graph/compareInventory.test.ts' },
+    { sources: comparisonSources, test: 'tests/graph/compareExport.test.ts' },
     { sources: ['src/ui/lib/atlasJourneys.ts', 'data/commons-resource-dataset.json', 'data/compliance-workflows.json', 'data/template-registry.json'], test: 'tests/graph/atlasJourneys.test.ts' },
     { sources: ['src/ui/lib/atlasTerritoryGeography.ts', 'data/curated/atlas-territory-geography.json', 'data/curated/tree-spine.json'], test: 'tests/graph/atlasTerritoryGeography.test.ts' },
     { sources: ['src/ui/lib/runtimeLoader.ts', 'src/ui/lib/recordRouteModule.ts'], test: 'tests/graph/runtimeLoader.test.ts' },
@@ -261,6 +275,7 @@ function baseVerificationPlan(paths, changeMap) {
   // ui-review gate asks, answered by the same module so the two cannot drift.
   const publicUiChanged = reviewSelection(paths).material;
   const compareWorkbenchChanged = paths.some((path) =>
+    comparisonSources.includes(path) ||
     path === 'src/ui/pages/ComparePage.tsx' ||
     path === 'src/ui/lib/comparePagination.ts' ||
     path === 'tests/graph/comparePagination.test.ts' ||
@@ -318,13 +333,15 @@ function baseVerificationPlan(paths, changeMap) {
     'src/shared/record-presentation.mjs', 'src/ui/lib/searchPresentation.tsx',
     'data/curated/identity-registry.json', 'data/curated/taxonomy-terms.json',
     'data/official-artifact-registry.json'].includes(path));
-  const mappedData = publicProjectionChanged || sourceSemanticChanged || canonicalProjectionMapped || stigObservationChanged || incrementalDataChanged || sourceRefreshChanged || operatorEcosystemChanged || phase4DataChanged || recordAcceptanceChanged;
+  // The build classifies all of src/shared as data. The navigation event
+  // module is exercised by the shell and history tests and has no publisher.
+  const mappedData = paths.includes('src/shared/navigation-events.ts') || comparisonProjectionChanged || publicProjectionChanged || sourceSemanticChanged || canonicalProjectionMapped || stigObservationChanged || incrementalDataChanged || sourceRefreshChanged || operatorEcosystemChanged || phase4DataChanged || recordAcceptanceChanged;
   const staticServer = paths.includes('tools/serve-static-site.mjs') || paths.includes('tests/route-style-build.test.mjs');
   if (staticServer) addStep(steps, {
     id: 'static-server-contracts', command: ['node', '--test', 'tests/build-layout-contract.test.mjs', 'tests/port-cleanup.test.mjs', 'tests/route-style-scope.test.mjs'],
     expectedTests: 30, workers: 1, budgetSeconds: 20,
   });
-  const mappedRuntime = staticServer || changeMap.dependenciesChanged || sourceTrustChanged || compareWorkbenchChanged || boundedWorkbenchesChanged || phase4SurfacesChanged || publicShellChanged || mappedData || recordPageChanged || eolPolicyChanged || e2ePaths.length > 0;
+  const mappedRuntime = navigationChanged || staticServer || changeMap.dependenciesChanged || sourceTrustChanged || compareWorkbenchChanged || boundedWorkbenchesChanged || phase4SurfacesChanged || publicShellChanged || mappedData || recordPageChanged || eolPolicyChanged || e2ePaths.length > 0;
 
   if (changeMap.evidenceOnly) {
     addStep(steps, {
@@ -520,11 +537,22 @@ function baseVerificationPlan(paths, changeMap) {
     // The rendered-copy check is the cheap half and catches the class of
     // failure we actually shipped, so it belongs in the inner loop. The full
     // layout sweep walks every route at six widths and costs minutes; it runs
-    // in the CI browser gate via test:e2e:smoke, not on every local edit.
+    // in the full hosted Chromium suite.
     addStep(steps, {
       id: 'public-copy-browser',
       command: ['npm', 'run', 'test:e2e:run', '--', 'tests/e2e/public-copy.spec.mjs'],
       expectedTests: 23, workers: 2, budgetSeconds: 60,
+    });
+  }
+  if (navigationChanged) {
+    addStep(steps, {
+      id: 'native-navigation-browser',
+      command: ['npm', 'run', 'test:e2e:run', '--',
+        'tests/e2e/record-source-fidelity.spec.mjs', 'tests/e2e/navigation-fidelity.spec.mjs',
+        'tests/e2e/home-atlas-pulse.spec.mjs', 'tests/e2e/phase4-content-coherence.spec.mjs',
+        'tests/e2e/record-acceptance-actions.spec.mjs', 'tests/e2e/library-entrance.spec.mjs',
+        '--grep', '@cross-browser'],
+      expectedTests: 14, workers: 2, budgetSeconds: 60,
     });
   }
   if (compareWorkbenchChanged) {
@@ -608,11 +636,40 @@ function baseVerificationPlan(paths, changeMap) {
       budgetSeconds: 10,
     });
   }
-  if (!sourceTrustChanged && !compareWorkbenchChanged && !boundedWorkbenchesChanged && !phase4SurfacesChanged && e2ePaths.length > 0) {
+  // A named route group does not cover unrelated edited specs in the same PR.
+  // The functional configuration explicitly excludes these two suites.
+  for (const [file, script] of [
+    ['tests/e2e/accessibility.spec.mjs', 'test:a11y:run'],
+    ['tests/e2e/visual-regression.spec.mjs', 'test:visual'],
+  ]) {
+    if (e2ePaths.includes(file)) addStep(steps, {
+      id: script, command: ['npm', 'run', script, '--', file],
+      expectedTests: 1, workers: 1, budgetSeconds: 60,
+    });
+  }
+  // A title filter can select just one test in an edited file. Run the
+  // entire file once and keep the filtered checks for untouched siblings.
+  const isSpec = path => /^tests\/e2e\/.*\.spec\.(?:mjs|ts)$/.test(path);
+  const requested = new Set(e2ePaths.filter(isSpec));
+  const navigation = 'tests/e2e/navigation-fidelity.spec.mjs';
+  if (e2ePaths.includes('tests/e2e/support.mjs')) requested.add(navigation);
+  const unfiltered = new Set(steps.filter(step => !step.command.includes('--grep'))
+    .flatMap(step => step.command.filter(isSpec)));
+  for (const step of [...steps]) {
+    if (step.command[2] !== 'test:e2e:run' || !step.command.includes('--grep')) continue;
+    const retained = step.command.filter(arg => !requested.has(arg) && !unfiltered.has(arg));
+    if (retained.length === step.command.length) continue;
+    // A filter without a file list would silently expand to the whole suite.
+    if (retained.some(isSpec)) step.command = retained;
+    else steps.splice(steps.indexOf(step), 1);
+  }
+  const remaining = [...requested].filter(path => !unfiltered.has(path));
+  if (remaining.length) {
     addStep(steps, {
       id: 'changed-browser-tests',
-      command: ['npm', 'run', 'test:e2e:run', '--', ...e2ePaths],
-      expectedTests: e2ePaths.length, workers: 2, budgetSeconds: 60,
+      command: ['npm', 'run', 'test:e2e:run', '--', ...remaining],
+      expectedTests: remaining.reduce((count, file) => count + (file === navigation ? 30 : 1), 0),
+      workers: 2, budgetSeconds: 60,
     });
   }
 

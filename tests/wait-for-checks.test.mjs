@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFileSync } from 'node:fs';
-import { CHECK_WORKFLOW_FILE, CHECK_WORKFLOW_NAME, waitForChecks, verifyPrGateReuse } from '../tools/wait-for-checks.mjs';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { classifyNameStatus } from '../tools/classify-change-scope.mjs';
+import { CHECK_WORKFLOW_FILE, CHECK_WORKFLOW_NAME, waitForChecks, verifyPrGateReuse, verifyReviewedMap } from '../tools/wait-for-checks.mjs';
 
 const commitSha = '89fc3d55c3a850e89fe184d026fd542b1854b017';
 const run = (databaseId, status = 'completed', conclusion = 'success') => ({
@@ -127,6 +131,27 @@ test('PR reuse requires exact current base, tested merge and identical branch tr
   ]) { const invalid = structuredClone(proof); modify(invalid); assert.throws(() => verifyPrGateReuse(invalid), /not equivalent/); }
 });
 
+test('a classifier change uses the reviewed Git object for every field of the hosted change map', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'atlas-map-test-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
+  git('init', '-q');
+  mkdirSync(join(root, 'tools'));
+  const path = 'tools/classify-change-scope.mjs';
+  writeFileSync(join(root, path), readFileSync(path));
+  git('add', path);
+  const base = git('write-tree');
+  writeFileSync(join(root, path), 'throw new Error("Do not run the candidate classifier");\n');
+  git('add', path);
+  const candidate = git('write-tree');
+  const map = { ...classifyNameStatus(`M\0${path}\0`), comparisonBase: base, candidateSha: candidate };
+  verifyReviewedMap(map, base, candidate, root);
+  for (const key of ['reason', 'codeChanged', 'dataRequired', 'changedPaths']) {
+    assert.throws(() => verifyReviewedMap({ ...map, [key]: null }, base, candidate, root), /Contradictory/);
+  }
+  assert.throws(() => verifyReviewedMap(map, candidate, base, root), /provenance/);
+});
+
 test('successful aggregates without the exact fresh checkout audit cannot be reused', async () => {
   const value = run(1), fixture = harness([value], { 1: details(value, [job('Required CI'), job('checks')]) });
   await assert.rejects(waitForChecks(commitSha, fixture.options), /fresh-checkout audit/);
@@ -145,4 +170,49 @@ test('recorded successful PR and standard runs selected identical gates and test
     headCommit: { sha: candidate, tree: { sha: tree } }, mergeCommit: { sha: merge, tree: { sha: tree }, parents: [{ sha: base }, { sha: candidate }] } });
   assert.equal(proof.tree, tree);
   assert.equal(proof.candidate, candidate);
+});
+
+const minute = 60_000;
+
+test('push checks can outlast twenty minutes while jobs finish before the acceptance jobs appear', async () => {
+  const current = { ...run(2), event: 'pull_request' };
+  const prior = run(1);
+  const fixture = harness([current, prior], (id, clock) => {
+    if (id === 1) return details(prior);
+    if (clock >= 30 * minute) return details(current);
+    const jobs = [job('Build'), job('Browser', '', 'in_progress')];
+    if (clock >= 15 * minute) jobs.push(job('Accessibility'));
+    return details(run(2, 'in_progress', ''), jobs);
+  });
+  let verified = 0;
+  const result = await waitForChecks(commitSha, { ...fixture.options, timeoutMs: undefined, pollMs: 5 * minute,
+    verifyPrReuse() { verified += 1; return { tree: 'same' }; } });
+  assert.equal(result.databaseId, 2);
+  assert.equal(verified, 1);
+  assert.ok(!fixture.calls.some(args => args[1] === 'view' && args[2] === '1'));
+});
+
+test('waiting for a push keeps explicit deadlines and times out on a stalled inventory', async () => {
+  const pending = { ...run(2, 'in_progress', ''), event: 'push' };
+  for (const explicit of [true, false]) {
+    const fixture = harness([pending], (id, clock) => {
+      const jobs = [job('Build'), job('Required CI', '', 'queued'), job('checks', '', 'queued')];
+      if (clock >= 10 * minute && clock !== 15 * minute) jobs.push(job('Unit'));
+      if (clock >= 20 * minute) jobs.push(job('Unit'), job('Release', 'skipped'));
+      return details(pending, clock % (10 * minute) ? jobs : jobs.reverse());
+    });
+    const options = { ...fixture.options, timeoutMs: explicit ? 20 * minute : undefined, pollMs: 5 * minute };
+    await assert.rejects(waitForChecks(commitSha, options), /Timed out/);
+    assert.equal(fixture.calls.filter(args => args[1] === 'list').length, explicit ? 4 : 6);
+  }
+});
+
+test('a different run or scheduled diagnostic cannot renew the time available for push checks', async () => {
+  for (const event of ['pull_request', 'schedule']) {
+    const pending = clock => ({ ...run(event === 'schedule' || clock < 10 * minute ? 2 : 3, 'in_progress', ''), event });
+    const fixture = harness(clock => [pending(clock)], (id, clock) =>
+      details(pending(clock), clock >= 10 * minute ? [job('Build'), job('Unit')] : [job('Build')]));
+    await assert.rejects(waitForChecks(commitSha, { ...fixture.options, timeoutMs: undefined, pollMs: 5 * minute }), /Timed out/);
+    assert.equal(fixture.calls.filter(args => args[1] === 'list').length, 4);
+  }
 });

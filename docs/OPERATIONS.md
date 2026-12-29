@@ -615,6 +615,11 @@ Use `npm run refresh:recover-pr -- --verify-only` with `GITHUB_REPOSITORY`,
 - `npm run verify:affected -- --run` executes that bounded plan. Unknown data or
   UI paths fail closed until a source-specific or route-family mapping exists.
 
+In Windows PowerShell, use `npm.cmd run verify:affected -- --run` or
+`node tools/verify-affected.mjs --run`. Some npm PowerShell wrappers drop
+`--run` and exit successfully after printing the plan. Check the test results
+before treating the run as evidence.
+
 Run focused mapped checks locally with one worker. Case-count estimates and
 runtime estimates do not determine whether a suite is allowed to start. Targeted
 Node suites run their original files, including dynamically named cases. Existing

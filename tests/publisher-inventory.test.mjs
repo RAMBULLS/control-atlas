@@ -157,10 +157,10 @@ test('AI RMF records explicit exclusions and rejects cleaned-empty IDs', () => {
 test('FedRAMP independently walks each section and excludes empty variants', () => {
   const payload = { CTL: { AC: { 'AC-1': { guidance: ['guide'] }, 'AC-2': {} } }, FRD: { data: { all: { D1: { definition: 'meaning' } } } }, FRR: { P: { data: { all: { S: { R1: { statement: 'rule' }, R2: { varies_by_class: { a: { statement: '' } } } } } } } }, KSI: { G: { indicators: { K1: { varies_by_class: { a: { statement: 'indicator' } } } } } } };
   const records = [
-    { id: 'CTL-AC-1', type: 'control_context', metadata: { fedramp_scope: { common: { guidance: ['guide'] }, classes: {} } } },
+    { id: 'CTL-AC-1', type: 'control_context', description: 'guide', metadata: { fedramp_scope: { common: { guidance: ['guide'] }, classes: {} } } },
     { id: 'D1', type: 'definition', title: 'D1', description: 'meaning' },
-    { id: 'R1', type: 'rule', metadata: { fedramp_scope: { common: { statement: 'rule', applicable: 'all' }, classes: {} } } },
-    { id: 'K1', type: 'key_security_indicator', metadata: { fedramp_scope: { common: {}, classes: { a: { statement: 'indicator' } } } } },
+    { id: 'R1', type: 'rule', description: 'rule', metadata: { fedramp_scope: { common: { statement: 'rule', applicable: 'all' }, classes: {} } } },
+    { id: 'K1', type: 'key_security_indicator', description: '', metadata: { fedramp_scope: { common: {}, classes: { a: { statement: 'indicator' } } } } },
   ];
   const result = check('fedramp-2026', payload, records);
   assert.equal(result.raw_count, 6);

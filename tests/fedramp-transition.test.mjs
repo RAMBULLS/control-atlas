@@ -319,6 +319,27 @@ test('retained normalized class text is compatible with the actual rule reading 
 });
 
 
+test('published FedRAMP text must match the raw publisher even when the structured classes are intact', () => {
+  const v33 = JSON.parse(readFileSync('tests/fixtures/fedramp/cr26-v33.json', 'utf8'));
+  for (const [publisher, rows] of [[rules, currentRecords], [v33, normalizeFedramp2026(v33).records]]) {
+    const verify = records => assertPublisherInventory('fedramp-2026', publisher, records);
+    verify(rows);
+    const edits = [
+      ['IVV-CSF-AIA', 'Class B annual controls include AC-02-01.'],
+      ...['control_context', 'rule', 'key_security_indicator'].map(type => [
+        rows.find(r => r.type === type && r.description)?.id, 'A different obligation.',
+      ]),
+    ];
+    for (const [id, description] of edits) {
+      assert.ok(id);
+      const changed = rows.map(r => r.id === id ? { ...r, description } : r);
+      assert.equal(changed.length, rows.length);
+      assert.throws(() => verify(changed), /FedRAMP publisher text/);
+    }
+    verify(rows);
+  }
+});
+
 test('v33 preserves all 409 control contexts and matches the independent class control and annual-assessment lists', () => {
   const input = JSON.parse(readFileSync('tests/fixtures/fedramp/cr26-v33.json', 'utf8'));
   const normalized = normalizeFedramp2026(input);

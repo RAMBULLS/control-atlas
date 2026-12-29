@@ -242,7 +242,7 @@ function baseVerificationPlan(paths, changeMap) {
   const navigationSources = ['src/main.tsx', 'src/ui/App.tsx', 'src/ui/components/AppLink.tsx',
     'src/ui/components/LibraryEntrance.tsx', 'src/ui/pages/PulsePage.tsx', 'src/ui/pages/HomePage.tsx',
     'src/ui/components/TopNav.tsx', 'src/shared/navigation-events.ts',
-    'src/ui/lib/homeDisclosure.ts', 'src/ui/lib/routeOrientation.ts'];
+    'src/ui/lib/homeDisclosure.ts', 'src/ui/lib/routeOrientation.ts', 'src/ui/lib/runtimeDelivery.ts'];
   const navigationChanged = paths.some(path => navigationSources.includes(path));
   const comparisonSources = ['src/shared/content-comparison.mjs', 'src/ui/lib/compareInventory.ts',
     'src/ui/lib/compareExport.ts'];
@@ -256,7 +256,7 @@ function baseVerificationPlan(paths, changeMap) {
     { sources: comparisonSources, test: 'tests/graph/compareExport.test.ts' },
     { sources: ['src/ui/lib/atlasJourneys.ts', 'data/commons-resource-dataset.json', 'data/compliance-workflows.json', 'data/template-registry.json'], test: 'tests/graph/atlasJourneys.test.ts' },
     { sources: ['src/ui/lib/atlasTerritoryGeography.ts', 'data/curated/atlas-territory-geography.json', 'data/curated/tree-spine.json'], test: 'tests/graph/atlasTerritoryGeography.test.ts' },
-    { sources: ['src/ui/lib/runtimeLoader.ts', 'src/ui/lib/recordRouteModule.ts'], test: 'tests/graph/runtimeLoader.test.ts' },
+    { sources: ['src/ui/lib/runtimeLoader.ts', 'src/ui/lib/recordRouteModule.ts', 'src/ui/lib/runtimeDelivery.ts'], test: 'tests/graph/runtimeLoader.test.ts' },
   ];
   for (const entry of graphDependencies) {
     if (entry.sources.some(source => paths.includes(source)) && !graphTests.includes(entry.test)) graphTests.push(entry.test);
@@ -552,7 +552,7 @@ function baseVerificationPlan(paths, changeMap) {
         'tests/e2e/home-atlas-pulse.spec.mjs', 'tests/e2e/phase4-content-coherence.spec.mjs',
         'tests/e2e/record-acceptance-actions.spec.mjs', 'tests/e2e/library-entrance.spec.mjs',
         '--grep', '@cross-browser'],
-      expectedTests: 14, workers: 2, budgetSeconds: 60,
+      expectedTests: 15, workers: 2, budgetSeconds: 60,
     });
   }
   if (compareWorkbenchChanged) {

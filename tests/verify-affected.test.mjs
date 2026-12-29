@@ -223,7 +223,7 @@ test('route and comparison edits select their own behavior checks in isolation a
   const navigation = ['src/main.tsx', 'src/ui/App.tsx', 'src/ui/components/AppLink.tsx',
     'src/ui/components/LibraryEntrance.tsx', 'src/ui/pages/PulsePage.tsx', 'src/ui/pages/HomePage.tsx',
     'src/ui/components/TopNav.tsx', 'src/shared/navigation-events.ts',
-    'src/ui/lib/homeDisclosure.ts', 'src/ui/lib/routeOrientation.ts'];
+    'src/ui/lib/homeDisclosure.ts', 'src/ui/lib/routeOrientation.ts', 'src/ui/lib/runtimeDelivery.ts'];
   const comparison = ['src/ui/lib/compareInventory.ts', 'src/ui/lib/compareExport.ts', 'src/shared/content-comparison.mjs'];
   for (const path of [...navigation, ...comparison]) {
     const plan = createVerificationPlan([path], classifyChangedPaths([path]));
@@ -425,6 +425,7 @@ test('existing journey, geography and record-loader owners select their direct g
     ['data/commons-resource-dataset.json', 'tests/graph/atlasJourneys.test.ts'],
     ['data/curated/atlas-territory-geography.json', 'tests/graph/atlasTerritoryGeography.test.ts'],
     ['src/ui/lib/runtimeLoader.ts', 'tests/graph/runtimeLoader.test.ts'],
+    ['src/ui/lib/runtimeDelivery.ts', 'tests/graph/runtimeLoader.test.ts'],
   ]) {
     const plan = createVerificationPlan([source], classifyChangedPaths([source]));
     assert.ok(plan.steps.some(step => step.id === 'changed-graph-tests' && step.command.includes(regression)), source);

@@ -438,7 +438,13 @@ test("the authorization task starts with its first step and restores the task af
   await waitForAppReady(page);
   await dismissOnboarding(page);
   await page.getByRole("link", { name: "By task", exact: true }).press("Enter");
-  await page.getByRole("link", { name: /^Build an authorization package\b/ }).press("Enter");
+  const task = page.getByRole("link", { name: /^Build an authorization package\b/ });
+  await task.focus();
+  const listUrl = page.url();
+  await task.press("Space");
+  await expect(page).toHaveURL(listUrl);
+  await expect(task).toBeFocused();
+  await task.press("Enter");
 
   await expect(page.getByRole("heading", { name: "Build an authorization package", level: 1, exact: true })).toBeInViewport({ ratio: 1 });
   await expectTaskHeadingBelowHeader(page);
@@ -494,10 +500,20 @@ test("task pointer navigation keeps its title below the header and restores the 
   await page.getByRole("link", { name: "By task", exact: true }).click();
   const task = page.getByRole("link", { name: /^Build an authorization package\b/ });
   await task.focus();
-  const listUrl = page.url();
-  await task.press("Space");
-  await expect(page).toHaveURL(listUrl);
+  // A real Space scroll can move the link out from under the pointer between
+  // press and release. Keep the click native, then deliver the residual scroll
+  // on the next frame, after the route reset and before heading focus.
+  const motion = await task.evaluateHandle(link => {
+    const position = { scrollY: 0 };
+    link.addEventListener("click", () => globalThis.requestAnimationFrame(() => {
+      globalThis.scrollTo({ top: globalThis.innerHeight / 2, behavior: "instant" });
+      position.scrollY = globalThis.scrollY;
+    }), { once: true, capture: true });
+    return position;
+  });
   await task.click();
+  await expect.poll(() => motion.evaluate(position => position.scrollY)).toBeGreaterThan(0);
+  await motion.dispose();
   await expectTaskHeadingBelowHeader(page);
   const starter = page.getByRole("link", { name: "Security Plan Starter", exact: true });
   const taskUrl = page.url();

@@ -7,6 +7,7 @@ import { connectSignalCover } from '../../src/shared/signal-cover-controller';
 import { staticHeaderPressed, subscribeStaticHeaderPress, trackStaticHeaderPress } from "../../src/ui/lib/homeDisclosure";
 import { renderSignalCover } from '../../src/shared/signal-cover.mjs';
 import assert from "node:assert/strict";
+import { getEventListeners } from "node:events";
 import test from "node:test";
 import React from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -791,6 +792,182 @@ test("only the committed destination can consume heading focus and reader input 
     else Reflect.deleteProperty(globalThis, "window");
     if (originalDocument) Object.defineProperty(globalThis, "document", originalDocument);
     else Reflect.deleteProperty(globalThis, "document");
+  }
+});
+
+test('a workspace push settles native scroll without overriding the reader or Back', () => {
+  const originalWindow = Object.getOwnPropertyDescriptor(globalThis, 'window');
+  const originalDocument = Object.getOwnPropertyDescriptor(globalThis, 'document');
+  const events = new EventTarget();
+  let sequence = 0, focusCount = 0, position = 0;
+  const frames = new Map<number, () => void>();
+  const send = (name: string) => events.dispatchEvent(new Event(name));
+  const paint = () => {
+    const batch = [...frames.values()];
+    frames.clear();
+    batch.forEach(callback => callback());
+  };
+  const history = { state: { caNavKey: 302 } };
+  const view = Object.assign(events, {
+    history, onscrollend: null,
+    requestAnimationFrame(fn: () => void) { frames.set(++sequence, fn); return sequence; },
+    cancelAnimationFrame(id: number) { frames.delete(id); },
+    getComputedStyle() { return { visibility: 'visible' }; },
+    scrollTo({ top, behavior }: { top: number; behavior: string }) {
+      assert.equal(behavior, 'instant');
+      position = top;
+    },
+  });
+  Object.defineProperty(view, 'scrollY', { get: () => position });
+  const header = { getBoundingClientRect: () => ({ height: 68, bottom: 68 }) };
+  const heading = {
+    getClientRects: () => [1], hasAttribute: () => true,
+    getBoundingClientRect: () => ({ top: 181 - position, bottom: 225 - position }),
+    focus() { focusCount++; doc.activeElement = heading; send('focusin'); },
+  };
+  const doc = {
+    activeElement: null as unknown,
+    querySelectorAll: (selector: string) => selector.includes('site-header') ? [header] : [heading],
+  };
+  const released = () => {
+    for (const name of ['focusin', 'pointerdown', 'wheel', 'touchstart', 'keydown', 'hashchange', 'popstate', 'scroll', 'scrollend']) {
+      assert.equal(getEventListeners(events, name).length, 0, name);
+    }
+    assert.equal(frames.size, 0);
+  };
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: view });
+  Object.defineProperty(globalThis, 'document', { configurable: true, value: doc });
+  const path = '/build/tasks/build-authorization-package';
+  const start = ({ startAtTop = true, ended = 'pending', distance = 147 } = {}) => {
+    position = focusCount = 0;
+    doc.activeElement = null;
+    const pending = { current: { path, startAtTop } };
+    const clean = scheduleRouteHeadingFocus(pending, path, true)!;
+    // Firefox emitted scrollend at zero, then resumed the previous Space scroll.
+    send('scrollend');
+    paint();
+    position = distance;
+    if (ended === 'before-scroll') send('scrollend');
+    if (distance) send('scroll');
+    if (ended === 'after-scroll') send('scrollend');
+    paint();
+    assert.equal(focusCount, 1);
+    assert.equal(doc.activeElement, heading);
+    assert.equal(pending.current, null);
+    return clean;
+  };
+  const finish = () => {
+    position = 607;
+    send('scroll');
+    if ('onscrollend' in view) send('scrollend');
+    paint();
+    paint();
+    paint();
+    assert.equal(focusCount, 1);
+    assert.equal(frames.size, 0);
+  };
+  try {
+    let clean = start();
+    finish();
+    assert.equal(position, 0);
+    released();
+    assert.ok(heading.getBoundingClientRect().top >= header.getBoundingClientRect().bottom);
+    finish();
+    assert.equal(position, 607, 'the next scroll belongs to the reader');
+    clean();
+    clean = start({ ended: 'after-scroll', distance: 536 });
+    paint();
+    paint();
+    assert.equal(position, 0, 'motion that finished before focus');
+    clean();
+    clean = start({ ended: 'before-scroll', distance: 421 });
+    paint();
+    paint();
+    assert.equal(position, 0, 'the trailing scroll at the settled position cannot restart motion');
+    released();
+    clean();
+    clean = start({ ended: 'after-scroll', distance: 10 });
+    paint();
+    paint();
+    assert.equal(position, 10, 'leave a fully visible heading alone');
+    clean();
+    clean = start({ distance: 147 });
+    paint();
+    position = 233;
+    paint();
+    assert.equal(position, 233, 'do not correct during a moving frame');
+    finish();
+    assert.equal(position, 0, 'wait for a stable position');
+    released();
+    clean();
+    clean = start({ distance: 121 });
+    paint();
+    paint();
+    assert.equal(position, 0, 'an interrupted scroll may end behind the header without a final scrollend');
+    released();
+    clean();
+    clean = start({ distance: 0 });
+    paint();
+    paint();
+    released();
+    finish();
+    assert.equal(position, 607, 'cancelled motion cannot claim a later scrollbar drag');
+    clean();
+    clean = start({ distance: 0 });
+    send('scrollend');
+    finish();
+    assert.equal(position, 0, 'the first scroll can arrive after heading focus and a reset at zero');
+    released();
+    clean();
+    clean = start({ distance: 0 });
+    send('keydown');
+    finish();
+    assert.equal(position, 607, 'the next key after focus cancels delayed motion handling');
+    released();
+    clean();
+    clean = start({ startAtTop: false });
+    finish();
+    assert.equal(position, 607, 'a section link owns its own position');
+    clean();
+    for (const event of ['pointerdown', 'wheel', 'keydown', 'touchstart', 'focusin', 'popstate', 'hashchange', 'cleanup', 'new entry']) {
+      clean = start();
+      if (event === 'cleanup') clean();
+      else if (event === 'new entry') history.state.caNavKey++;
+      else send(event);
+      finish();
+      assert.equal(position, 607, event);
+      released();
+      clean();
+    }
+    Reflect.deleteProperty(view, 'onscrollend');
+    clean = start({ distance: 0 });
+    paint();
+    finish();
+    assert.equal(position, 0, 'delayed motion without native scrollend');
+    released();
+    clean();
+    clean = start({ distance: 536 });
+    paint();
+    paint();
+    assert.equal(position, 0, 'a clipped title can be revealed on focus without native scrollend');
+    released();
+    clean();
+    clean = start();
+    finish();
+    assert.equal(position, 0, 'motion can also finish after focus without native scrollend');
+    released();
+    clean();
+    clean = start();
+    send('wheel');
+    finish();
+    assert.equal(position, 607);
+    released();
+    clean();
+  } finally {
+    if (originalWindow) Object.defineProperty(globalThis, 'window', originalWindow);
+    else Reflect.deleteProperty(globalThis, 'window');
+    if (originalDocument) Object.defineProperty(globalThis, 'document', originalDocument);
+    else Reflect.deleteProperty(globalThis, 'document');
   }
 });
 

@@ -43,11 +43,19 @@ for (const width of [390, 1440]) {
 }
 
 test("a consolidated bookmark survives reload and back navigation", async ({ page }) => {
+  // The old hash is replaced before the Resources workspace finishes loading.
+  const expectResources = async () => {
+    await expect.poll(() => new URL(page.url()).hash).toBe("#/resources");
+    await waitForAppReady(page);
+    await expect(page.getByRole("heading", { level: 1, name: "Resources", exact: true })).toBeVisible();
+  };
   await page.goto("/#/start?goal=tools&context=fedramp");
-  await expect.poll(() => new URL(page.url()).hash).toBe("#/resources");
+  await expectResources();
   await page.reload();
-  await expect.poll(() => new URL(page.url()).hash).toBe("#/resources");
+  await expectResources();
   await page.goto("/#/about");
+  await waitForAppReady(page);
+  await expect(page.getByRole("heading", { level: 1, name: "About", exact: true })).toBeVisible();
   await page.goBack();
-  await expect.poll(() => new URL(page.url()).hash).toBe("#/resources");
+  await expectResources();
 });

@@ -258,9 +258,12 @@ Tests must not pin numbers that a publisher changes. A valid refresh once broke
 two tests that hard-coded the CCI-000366 mapping count; read or derive such
 counts from the record under test.
 
-One issue exists per failing sweep. `tools/report-sweep-alert.mjs` names only the
-jobs that failed, updates the issue when the failing set changes, and closes it
-when the sweep next passes. A job the sweep schedules that was skipped counts as
+One issue tracks each failing sweep. The merged browser report lists failures
+and tests that passed on retry separately in its job summary. When the failed
+cases change, `tools/report-sweep-alert.mjs` updates the existing incident with
+the affected test files, engines and run link. A new run with the same failures
+stays quiet. Missing case details cannot clear a failure. Only job outcomes
+decide recovery. A job the sweep schedules that was skipped counts as
 red, so a sweep that did not run cannot look green. Jobs are never marked
 `continue-on-error`.
 

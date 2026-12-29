@@ -1138,11 +1138,14 @@ jobs:
           RESULT_BROWSER: ${{ needs.nightly-browser.result }}
           RESULT_ACCESSIBILITY: ${{ needs.nightly-accessibility.result }}
           RESULT_REPORT: ${{ needs.nightly-report.result }}
+          BROWSER_FAILURES: ${{ needs.nightly-report.outputs.failures }}
           RESULT_REFRESH: ${{ needs.refresh.result }}
         run: node tools/report-sweep-alert.mjs
 
   nightly-report:
     name: Nightly browser report
+    outputs:
+      failures: ${{ steps.merge.outputs.failures }}
     if: >-
       ${{ !cancelled() &&
           ((github.event.schedule == '37 6 * * 0' && needs.sweep-gate.outputs.nightly_due == 'true') ||
@@ -1163,7 +1166,8 @@ jobs:
           pattern: nightly-blob-*
           path: all-blob-reports
           merge-multiple: true
-      - run: npx playwright merge-reports --reporter=html all-blob-reports
+      - id: merge
+        run: npx playwright merge-reports --reporter=html,./tools/report-sweep-alert.mjs all-blob-reports
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: nightly-playwright-report

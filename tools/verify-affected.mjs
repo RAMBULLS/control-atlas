@@ -129,6 +129,7 @@ function baseVerificationPlan(paths, changeMap) {
     };
   }
   const refreshSafetyPaths = new Set([
+    'scripts/sync-catalog-source-bundles.mjs', 'tests/source-refresh-reconciliation.test.mjs',
     'scripts/lib/catalog-refresh-profiles.mjs', 'scripts/lib/publisher-inventory.mjs', 'scripts/lib/cci-inventory.mjs',
     'scripts/lib/refresh-candidate-gate.mjs', 'scripts/lib/refresh-source-outputs.mjs',
     'scripts/lib/source-baseline.mjs', 'scripts/lib/source-transaction.mjs', 'scripts/lib/source-url-policy.mjs',
@@ -157,6 +158,7 @@ function baseVerificationPlan(paths, changeMap) {
       pulse: ['pulse', 'source-health-harness'],
       'product-history': ['pulse'],
       'classify-refresh-outcome': ['refresh-outcome'],
+      'sync-catalog-source-bundles': ['source-refresh-reconciliation'],
       'report-sweep-alert': ['sweep-alert'],
       'sweep-due': ['sweep-due'],
       'refresh-source-outputs': ['refresh-isolation', 'source-unit-selection'],

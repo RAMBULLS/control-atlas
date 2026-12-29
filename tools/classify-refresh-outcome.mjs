@@ -14,25 +14,37 @@ import { execFileSync } from 'node:child_process';
 import { appendFileSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { sourceCheckedAt, sourceFreshness } from '../src/shared/source-freshness.mjs';
 
 // Dates and timings describe the run, not the source.
 export const VOLATILE_KEYS = new Set([
   'generated_at', 'retrieved_at', 'retrieval_timestamp', 'snapshot_date', 'observed_at', 'last_checked',
   'last_imported', 'lastUpdated', 'attempted_at', 'started_at', 'completed_at', 'checked_at', 'duration_ms',
-  'last_retrieval_checked', 'check_evidence', 'retrieval_evidence',
+  'last_retrieval_checked',
 ]);
+const RECEIPT_TELEMETRY = new Set(['code_commit', 'verified_at', 'raw_path']);
 // Whole files that record what this run did and nothing about the sources.
 export const TELEMETRY_FILES = new Set(['data/ingestion-pipeline-manifest.json']);
 export const HEARTBEAT_DAYS = 21;
-const DAY_MS = 86_400_000;
 
-function stable(value) {
-  if (Array.isArray(value)) return `[${value.map(stable).join(',')}]`;
+function stable(value, receipt = false) {
+  if (Array.isArray(value)) return `[${value.map((item) => stable(item, receipt)).join(',')}]`;
   if (value && typeof value === 'object') {
-    return `{${Object.keys(value).filter((key) => !VOLATILE_KEYS.has(key)).sort()
-      .map((key) => `${JSON.stringify(key)}:${stable(value[key])}`).join(',')}}`;
+    // Revalidation and a fresh download can prove the same bytes. Preserve
+    // scope, source identity, checksums and any loss of proof in either case.
+    return `{${Object.keys(value).filter((key) => !VOLATILE_KEYS.has(key) && !(receipt && RECEIPT_TELEMETRY.has(key))).sort()
+      .map((key) => {
+        const field = receipt && key === 'validation' && value[key] === 'revalidated' ? 'remote' : value[key];
+        return `${JSON.stringify(key)}:${stable(field, receipt || key === 'check_evidence' || key === 'retrieval_evidence')}`;
+      }).join(',')}}`;
   }
   return JSON.stringify(value);
+}
+
+function automaticChecks(registry) {
+  return new Map((registry?.freshness?.sources || [])
+    .filter((entry) => entry.sync_model === 'auto_synced')
+    .map((entry) => [entry.source_id, sourceCheckedAt(entry)]));
 }
 
 export function isMaterialChange(path, head, working) {
@@ -41,7 +53,17 @@ export function isMaterialChange(path, head, working) {
   if (Buffer.compare(head, working) === 0) return false;
   if (!path.endsWith('.json')) return true;
   try {
-    return stable(JSON.parse(head.toString('utf8'))) !== stable(JSON.parse(working.toString('utf8')));
+    const before = JSON.parse(head.toString('utf8'));
+    const after = JSON.parse(working.toString('utf8'));
+    // Losing or correcting a previously published check is a change to the
+    // claim readers see. Pass it to validation even on an otherwise quiet day.
+    if (path === 'data/source-registry.json') {
+      const current = automaticChecks(after);
+      for (const [id, day] of automaticChecks(before)) {
+        if (day && (!current.get(id) || current.get(id) < day)) return true;
+      }
+    }
+    return stable(before) !== stable(after);
   } catch {
     return true;
   }
@@ -50,47 +72,69 @@ export function isMaterialChange(path, head, working) {
 /** Oldest "last checked" among sources this refresh keeps current. */
 export function oldestCheckedDay(registry) {
   const days = (registry?.freshness?.sources || [])
-    .filter((entry) => entry.sync_model === 'auto_synced' && /^\d{4}-\d{2}-\d{2}$/.test(entry.last_checked || ''))
+    .filter((entry) => entry.sync_model === 'auto_synced' && sourceCheckedAt(entry))
     .map((entry) => Date.parse(`${entry.last_checked}T00:00:00Z`));
   return days.length ? Math.min(...days) : null;
 }
 
-export function classifyRefresh({ changes, headRegistry, now = new Date() }) {
-  const material = changes.filter(({ path, head, working }) => isMaterialChange(path, head, working)).map(({ path }) => path);
+// A retained old date cannot get fresher by republishing it. Match each
+// automatic source separately so a hold cannot hide a different due source.
+function dueForUpdate(headRegistry, workingRegistry, now) {
   const oldest = oldestCheckedDay(headRegistry);
-  const heartbeatDue = oldest === null || (now.getTime() - oldest) / DAY_MS >= HEARTBEAT_DAYS;
+  if (oldest === null) return true;
+  const updated = automaticChecks(workingRegistry);
+  const today = now.toISOString().slice(0, 10);
+  return headRegistry.freshness.sources.some((entry) => {
+    if (entry.sync_model !== 'auto_synced') return false;
+    const age = sourceFreshness(entry, now).age_days;
+    if (!workingRegistry) return age !== null && age >= HEARTBEAT_DAYS;
+    const day = updated.get(entry.source_id);
+    if (!day || day > today) return false;
+    return age === null || (age >= HEARTBEAT_DAYS && day > entry.last_checked);
+  });
+}
+
+export function classifyRefresh({ changes, headRegistry, workingRegistry, now = new Date() }) {
+  const material = [];
+  const bookkeeping = [];
+  for (const { path, head, working } of changes) {
+    if (head === working || (head && working && head.equals(working))) continue;
+    if (isMaterialChange(path, head, working)) material.push(path);
+    else bookkeeping.push(path);
+  }
+  const heartbeatDue = dueForUpdate(headRegistry, workingRegistry, now);
   return {
     publish: material.length > 0 || heartbeatDue,
     material_paths: material,
-    bookkeeping_paths: changes.map(({ path }) => path).filter((path) => !material.includes(path)),
+    bookkeeping_paths: bookkeeping,
     heartbeat_due: heartbeatDue,
     reason: material.length ? 'material_source_change' : heartbeatDue ? 'freshness_heartbeat' : 'no_material_change',
   };
 }
 
 const git = (args, options = {}) => execFileSync('git', args, { maxBuffer: 256 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'], ...options });
-const tryGit = (args) => { try { return git(args); } catch { return null; } };
 
 export function collectChanges(root) {
-  const tracked = git(['diff', '--name-only', '-z', 'HEAD', '--', 'data', 'maps'], { cwd: root, encoding: 'utf8' }).split('\0').filter(Boolean);
+  const tracked = git(['diff', '--no-renames', '--name-only', '-z', 'HEAD', '--', 'data', 'maps'], { cwd: root, encoding: 'utf8' }).split('\0').filter(Boolean);
   const untracked = git(['ls-files', '--others', '--exclude-standard', '-z', '--', 'data', 'maps'], { cwd: root, encoding: 'utf8' }).split('\0').filter(Boolean);
+  const committed = new Set(git(['ls-tree', '-r', '--name-only', '-z', 'HEAD', '--', 'data', 'maps'], { cwd: root, encoding: 'utf8' }).split('\0'));
   return [...new Set([...tracked, ...untracked])].filter((path) => !path.startsWith('data/generated/')).map((path) => {
-    let working;
-    try { working = readFileSync(resolve(root, path)); } catch { working = null; }
-    return { path, head: tryGit(['show', `HEAD:${path}`]), working };
+    let working = null;
+    try { working = readFileSync(resolve(root, path)); } catch (error) { if (error.code !== 'ENOENT') throw error; }
+    return { path, head: committed.has(path) ? git(['show', `HEAD:${path}`], { cwd: root }) : null, working };
   });
 }
 
-export function refreshBuildDecision(root) {
+export function refreshBuildDecision(root, changes = collectChanges(root)) {
   const headRegistry = JSON.parse(git(['show', 'HEAD:data/source-registry.json'], { cwd: root, encoding: 'utf8' }));
-  return classifyRefresh({ changes: collectChanges(root), headRegistry });
+  const workingRegistry = JSON.parse(readFileSync(resolve(root, 'data/source-registry.json'), 'utf8'));
+  return classifyRefresh({ changes, headRegistry, workingRegistry });
 }
 
 function main() {
   const root = process.cwd();
   const changes = collectChanges(root);
-  const headRegistry = JSON.parse(git(['show', 'HEAD:data/source-registry.json'], { cwd: root, encoding: 'utf8' }));
-  const outcome = classifyRefresh({ changes, headRegistry });
+  const outcome = refreshBuildDecision(root, changes);
   if (!outcome.publish) {
     // Nothing here is worth a build, a pull request or a deploy. Put the tree back.
     const tracked = changes.filter(({ head }) => head !== null).map(({ path }) => path);

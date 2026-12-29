@@ -35,6 +35,19 @@ test('unchanged validated inputs skip heavy projections and retain an explicit t
   assert.ok(JSON.parse(get('data/ingestion-pipeline-manifest.json')).results[1].reason.includes('unchanged'));
 });
 
+test('a failed projection decision leaves a failed run with the exact task and no source quarantine', async (t) => {
+  const { root, get } = setup(t);
+  await assert.rejects(runRefreshPipeline({ ...gates, root, tasks: [task('build-taxonomy-registry', false)],
+    shouldBuild: () => { throw new Error('Could not read the reviewed baseline'); },
+    executor: () => assert.fail('no projection can be selected'), finalize: () => assert.fail('no acceptance'),
+  }), /Could not read the reviewed baseline/);
+  const report = JSON.parse(get('.local/source-refresh-results.json'));
+  assert.equal(report.status, 'failed');
+  assert.equal(report.failed_task, 'build-taxonomy-registry');
+  assert.deepEqual(report.results, []);
+  assert.match(JSON.parse(get('data/ingestion-pipeline-manifest.json')).results.at(-1).error, /reviewed baseline/);
+});
+
 test('failed subprocess reports the actual source diagnostic and has a finite deadline', () => {
   assert.throws(() => executeRefreshUnit({ script: 'example.mjs', args: [] }, '.', (_exe, _args, options) => {
     assert.equal(options.timeout, 900000);

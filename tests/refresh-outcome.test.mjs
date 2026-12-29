@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
-import { HEARTBEAT_DAYS, classifyRefresh, isMaterialChange, oldestCheckedDay } from '../tools/classify-refresh-outcome.mjs';
+import { HEARTBEAT_DAYS, classifyRefresh, isMaterialChange, oldestCheckedDay, refreshBuildDecision } from '../tools/classify-refresh-outcome.mjs';
 import { refreshSourceRows } from '../scripts/lib/refresh-report.mjs';
 
 const json = (value) => Buffer.from(JSON.stringify(value));
@@ -68,6 +68,66 @@ test('successful receipt timestamps and cache-validation telemetry do not force 
   assert.equal(isMaterialChange('data/source-registry.json', json(before), json({ ...after, hash: 'changed' })), true);
 });
 
+test('a change of evidence survives identical dates, source hashes and record counts', () => {
+  const request = { url: 'https://example.org/catalog', http: 200, validation: 'remote', byte_length: 100, sha256: 'a'.repeat(64) };
+  const receipt = { scope: 'publisher_artifact_retrieval', requests: [request] };
+  const before = { hash: 'same', check_evidence: receipt, retrieval_evidence: { ...receipt, scope: 'pinned_edition_retrieval' } };
+  const changed = (update) => isMaterialChange('data/source-registry.json', json(before), json({ ...before, ...update }));
+  for (const patch of [{ scope: 'publisher_revision_retrieval' }, { requests: [] },
+    ...[{ sha256: 'b'.repeat(64) }, { url: 'https://example.org/archive' }, { byte_length: 99 },
+      { http: 404 }, { validation: 'cached' }].map((values) => ({ requests: [{ ...request, ...values }] }))]) {
+    assert.equal(changed({ check_evidence: { ...receipt, ...patch } }), true, JSON.stringify(patch));
+  }
+  assert.equal(changed({ retrieval_evidence: null }), true);
+  assert.equal(changed({ check_evidence: null }), true);
+  assert.equal(changed({ check_evidence: { ...receipt, requests: [{ ...request, validation: 'revalidated' }] } }), false);
+});
+
+test('a held date cannot manufacture a heartbeat or hide another source due for one', () => {
+  const auto = (source_id, last_checked) => ({ source_id, sync_model: 'auto_synced', last_checked });
+  const rows = (...sources) => ({ freshness: { sources } });
+  const held = auto('held', '2026-08-01');
+  const other = auto('current', '2026-09-02');
+  const unknown = auto('unknown', null);
+  const headRegistry = rows(held, other, unknown);
+  const decide = (workingRegistry, date = now) => classifyRefresh({ changes: [], headRegistry, workingRegistry, now: date });
+  assert.equal(decide(headRegistry).publish, false);
+  assert.equal(decide(rows({ ...held, last_retrieval_checked: '2026-09-23' }, other, unknown)).publish, false);
+  const updated = rows(held, auto('current', '2026-09-23'), unknown);
+  assert.equal(decide(updated).reason, 'freshness_heartbeat');
+  assert.equal(decide(updated, new Date('2026-09-22T23:59:59Z')).publish, false);
+  assert.equal(decide(rows(auto('held', '2026-09-23'), other, unknown)).publish, true);
+  assert.equal(decide(rows(held, auto('current', '2026-09-01'), unknown)).heartbeat_due, false);
+  assert.equal(decide(rows(held, auto('current', '2026-09-31'), unknown)).heartbeat_due, false);
+  const data = { path: 'data/published.json', head: json({ title: 'Old' }), working: json({ title: 'New' }) };
+  assert.equal(classifyRefresh({ changes: [data], headRegistry, workingRegistry: headRegistry, now }).reason, 'material_source_change');
+});
+
+test('a first check, a lost check and a date correction survive other current sources', () => {
+  const withCompanion = (day) => {
+    const current = registry(day);
+    current.freshness.sources.push({ source_id: 'current', sync_model: 'auto_synced', last_checked: '2026-09-20' });
+    return current;
+  };
+  const path = 'data/source-registry.json';
+  const decide = (before, after) => {
+    const headRegistry = withCompanion(before);
+    const workingRegistry = withCompanion(after);
+    const changes = [{ path, head: json(headRegistry), working: json(workingRegistry) }];
+    return classifyRefresh({ changes, headRegistry, workingRegistry, now });
+  };
+  assert.equal(decide(null, '2026-09-23').reason, 'freshness_heartbeat');
+  assert.equal(decide(null, '2026-09-24').heartbeat_due, false);
+  assert.equal(decide(null, null).publish, false);
+  assert.equal(decide('2026-09-16', '2026-09-23').publish, false);
+  for (const next of [undefined, null, '2026-09-31', '2026-09-15']) {
+    const result = decide('2026-09-16', next);
+    assert.equal(result.heartbeat_due, false);
+    assert.equal(result.reason, 'material_source_change');
+    assert.deepEqual(result.material_paths, [path]);
+  }
+});
+
 test('nothing material and fresh dates stops the run; material change or a due heartbeat publishes', () => {
   const noise = [{ path: 'data/a.json', head: json({ generated_at: '1' }), working: json({ generated_at: '2' }) }];
   const quiet = classifyRefresh({ changes: noise, headRegistry: registry('2026-09-16'), now });
@@ -126,6 +186,7 @@ test('${seedCase}', () => {
   const classify = () => spawnSync(process.execPath, [tool], { cwd: repo, encoding: 'utf8' });
 
   writeFileSync(join(repo, 'data/catalog.json'), JSON.stringify({ generated_at: '2', records: [{ id: 'A' }] }));
+  assert.equal(refreshBuildDecision(repo).reason, 'no_material_change', 'read the candidate and HEAD in the same repository');
   const quiet = classify();
   assert.equal(quiet.status, 0, quiet.stderr);
   assert.match(quiet.stdout, /no_material_change/);

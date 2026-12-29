@@ -218,6 +218,14 @@ export function createCandidateGate(root, options = {}) {
   };
   return {
     adoptions,
+    // Finalization records the exact catalog bytes, including a re-stamp
+    // that the content classifier legitimately treats as bookkeeping.
+    // These decisions only select projections. Acceptance still runs last.
+    hasPendingAcceptance(results, bookkeepingPaths) {
+      if (adoptions.size || ids.some((id) => bookkeepingPaths.has(catalogPath(id)))) return true;
+      const registry = JSON.parse(readFileSync(join(root, 'data/source-registry.json'), 'utf8'));
+      return pruneHistoricalQuarantines(registry, results).pruned.length > 0;
+    },
     verifyPublished() {
       if (!readFileSync(join(root, POLICY_PATH)).equals(originalPolicyBytes)) throw new Error('Refresh changed its admission policy');
       assertRegistryTrustUnchanged(originalRegistry, JSON.parse(readFileSync(join(root, 'data/source-registry.json'))));

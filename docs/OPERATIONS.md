@@ -24,6 +24,26 @@ and profile manifest roll back together. `verify:discovery` checks reconciliatio
 the recorded immutable profiles and their imported catalog with the NIST CLI.
 Internal normalized baseline records continue to use the separate AJV gate.
 
+The refresh first compares the retrieved data and publisher evidence with the
+reviewed commit. A revalidated copy of the same bytes and a new receipt time
+alone can stay quiet. A change to the evidence scope, source URL, bytes or
+validation result requires a build. The 21-day publication interval applies
+to each automatically checked source whose published check date can advance.
+The first check is eligible immediately. Losing a date or moving it backwards
+requires validation. A held date alone cannot trigger a release. A pinned
+download date remains separate from a publication check.
+
+Before skipping the generated site, the refresh also checks for pending
+catalog baseline changes, adoption of reviewed data and confirmed historical
+retirements. These can change the final record even on a quiet fetch. The
+normal build and reconciliation checks run before final acceptance in each
+case. A failure to select the build records the failed task in the run report.
+
+Catalog bundle synchronization runs before generated records exist on a
+clean checkout. Use the registered OSCAL aliases and the artifacts admitted
+in this refresh. Keep the reviewed publication and inventory when updating
+references. The 53A PDF is a reconciliation source only.
+
 Each source owns a bounded set of outputs. A failed candidate restores that
 source's previously accepted files and records quarantine; unrelated sources
 continue. Final validation checks the combined candidate before publication.

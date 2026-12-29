@@ -24,6 +24,16 @@ test('refresh safety maps affected contracts without a build and rejects unknown
   assert.equal(createVerificationPlan(unknown, classifyChangedPaths(unknown)).blocked, true);
 });
 
+test('catalog bundle changes always run clean and populated runner reconciliation', () => {
+  for (const paths of [['scripts/sync-catalog-source-bundles.mjs'],
+    ['scripts/sync-catalog-source-bundles.mjs', 'tests/source-refresh-reconciliation.test.mjs', 'docs/OPERATIONS.md']]) {
+    const plan = createVerificationPlan(paths, classifyChangedPaths(paths));
+    assert.equal(plan.blocked, false);
+    const commands = plan.steps.flatMap((step) => step.command);
+    assert.equal(commands.filter((arg) => arg === 'tests/source-refresh-reconciliation.test.mjs').length, 1);
+  }
+});
+
 test('refresh probe and cache changes use offline fixtures and unknown inputs fail closed', () => {
   const paths = ['scripts/check-commons-health.mjs', 'tools/generated-data-cache-key.mjs'];
   const plan = createVerificationPlan(paths, classifyChangedPaths(paths));

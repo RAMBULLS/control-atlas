@@ -413,6 +413,23 @@ test('53A currentness requires its admitted PDF and the matching official editio
 });
 
 
+test('clean and populated runners retain reviewed bundle ownership and inventory across PDF admission changes', () => {
+  const registry = JSON.parse(readFileSync('data/source-registry.json', 'utf8'));
+  const before = registry.catalog_source_bundles;
+  const artifactId = 'artifact-nist-800-53a-procedure-pdf';
+  const aliases = ['nist-800-171', 'nist-800-53a'];
+  for (const discovered of [[], aliases, ['nist-800-53a']]) {
+    const current = structuredClone(registry);
+    assert.deepEqual(syncCatalogSourceBundles(current, discovered).catalog_source_bundles, before);
+    current.artifacts = current.artifacts.filter((item) => item.id !== artifactId);
+    const withoutPdf = structuredClone(before);
+    withoutPdf.find((item) => item.catalog_id === 'nist-800-53a').reconciliation_source_ids = [];
+    assert.deepEqual(syncCatalogSourceBundles(current, discovered).catalog_source_bundles, withoutPdf);
+    current.artifacts = registry.artifacts;
+    assert.deepEqual(syncCatalogSourceBundles(current, discovered).catalog_source_bundles, before);
+  }
+});
+
 test('catalog synchronization keeps the admitted 53A PDF as reference-only reconciliation beside its OSCAL primary', () => {
   const artifactId='artifact-nist-800-53a-procedure-pdf';
   for(const admitted of [false,true]){

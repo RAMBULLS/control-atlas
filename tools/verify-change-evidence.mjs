@@ -55,56 +55,88 @@ const sourceKey = /^(?:endpoint|baseUrl|apiUrl|sourceUrl|sourceUri|sourcePath|or
 const network = /^(?:fetch|strictConditionalFetch|createStrictConditionalFetch|request|WebSocket|XMLHttpRequest|EventSource|sendBeacon|got|axios|posthog|sentry|firebase|supabase|skyscanner|Image|URL|readFile|readFileSync|createReadStream|readJson|readCsv|openSync|importScripts)$/i;
 const shellSource = /\b(?:curl|wget|Invoke-(?:WebRequest|RestMethod)|gh\s+api)\b|https?:\/\//i;
 
+// Resolve lexical bindings in this blob only. Never load the candidate's
+// imports, libraries or configuration, and never execute its modules.
+function bindingKey(tree) {
+  const options = { target: ts.ScriptTarget.Latest, allowJs: true, noResolve: true, noLib: true, types: [], noEmit: true };
+  const host = {
+    getSourceFile: name => name === tree.fileName ? tree : undefined,
+    getDefaultLibFileName: () => '', getCurrentDirectory: () => '',
+    getCanonicalFileName: name => name, useCaseSensitiveFileNames: () => true,
+    getNewLine: () => '\n', fileExists: name => name === tree.fileName,
+    readFile: () => undefined, writeFile: () => { throw new Error('Unexpected compiler output'); },
+  };
+  const checker = ts.createProgram([tree.fileName], options, host).getTypeChecker();
+  return identifier => {
+    if (ts.isShorthandPropertyAssignment(identifier.parent)) {
+      return checker.getShorthandAssignmentValueSymbol(identifier.parent) ?? identifier.text;
+    }
+    return checker.getSymbolAtLocation(identifier) ?? identifier.text;
+  };
+}
+
 function codeInputs(path, source) {
   const tree = ts.createSourceFile(path, source, ts.ScriptTarget.Latest, true);
   if (tree.parseDiagnostics.length) return [source];
+  const keyOf = bindingKey(tree);
   const printer = ts.createPrinter({ removeComments: true, newLine: ts.NewLineKind.LineFeed });
   const inputs = new Set(), bindings = new Map(), clients = new Set(), calls = new Map();
-  const fetchFactories = new Set(['createStrictConditionalFetch']);
+  const fetchFactories = new Set(), selectors = new Map();
+  const print = node => printer.printNode(ts.EmitHint.Unspecified, node, tree);
+  const receiver = expression => {
+    let root = expression;
+    while (ts.isPropertyAccessExpression(root) || ts.isElementAccessExpression(root)
+      || ts.isParenthesizedExpression(root) || ts.isNonNullExpression(root)
+      || ts.isAsExpression(root) || ts.isTypeAssertionExpression(root)) root = root.expression;
+    return ts.isIdentifier(root) ? root : undefined;
+  };
   const walk = (node, fn) => {
     fn(node);
     ts.forEachChild(node, child => { walk(child, fn); });
   };
-  const bind = (name, node) => {
+  const bind = (identifier, node) => {
+    const name = keyOf(identifier);
     if (!bindings.has(name)) bindings.set(name, []);
     bindings.get(name).push(node);
+  };
+  const bindPattern = (name, node) => {
+    if (ts.isIdentifier(name)) bind(name, node);
+    else if (ts.isBindingPattern(name)) {
+      for (const item of name.elements) if (ts.isBindingElement(item)) bindPattern(item.name, item);
+    }
   };
   walk(tree, node => {
     if (ts.isCallExpression(node)) {
       const callee = node.expression;
       if (ts.isIdentifier(callee)) {
-        if (!calls.has(callee.text)) calls.set(callee.text, []);
-        calls.get(callee.text).push(node);
-      } else if (ts.isPropertyAccessExpression(callee) && ts.isIdentifier(callee.expression) &&
-          /^(?:set|append|delete|add)$/.test(callee.name.text)) {
-        bind(callee.expression.text, node);
+        const key = keyOf(callee);
+        if (!calls.has(key)) calls.set(key, []);
+        calls.get(key).push(node);
+      } else if (ts.isPropertyAccessExpression(callee) && /^(?:set|append|delete|add)$/.test(callee.name.text)) {
+        const target = receiver(callee.expression);
+        if (target) bind(target, node);
       }
     }
     if (ts.isImportDeclaration(node) && node.importClause) {
-      const imported = node.importClause.namedBindings;
-      if (imported && ts.isNamedImports(imported)) {
-        for (const item of imported.elements) {
-          const original = (item.propertyName ?? item.name).text;
-          if (network.test(original)) clients.add(item.name.text);
-          if (original === 'createStrictConditionalFetch') fetchFactories.add(item.name.text);
-        }
-      }
-      const names = [];
-      walk(node.importClause, item => { if (ts.isIdentifier(item)) names.push(item.text); });
-      for (const name of names) {
+      const register = (name, original = name.text) => {
         bind(name, node);
-        if (externalModule.test(node.moduleSpecifier.text) || network.test(name)) clients.add(name);
+        const key = keyOf(name);
+        if (network.test(original) || network.test(name.text) || externalModule.test(node.moduleSpecifier.text)) clients.add(key);
+        if (original === 'createStrictConditionalFetch') fetchFactories.add(key);
+      };
+      if (node.importClause.name) register(node.importClause.name);
+      const imported = node.importClause.namedBindings;
+      if (imported && ts.isNamespaceImport(imported)) register(imported.name);
+      if (imported && ts.isNamedImports(imported)) {
+        for (const item of imported.elements) register(item.name, (item.propertyName ?? item.name).text);
       }
     }
     if (ts.isVariableDeclaration(node) || ts.isFunctionDeclaration(node) || ts.isParameter(node)) {
-      if (node.name && ts.isIdentifier(node.name)) bind(node.name.text, node);
-      if (node.name && ts.isObjectBindingPattern(node.name)) {
-        for (const item of node.name.elements) if (ts.isIdentifier(item.name)) bind(item.name.text, node);
-      }
+      if (node.name) bindPattern(node.name, node);
     }
     if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken) {
-      const root = node.left.getText(tree).split(/[.[]/)[0];
-      bind(root, node);
+      const target = receiver(node.left);
+      if (target) bind(target, node);
     }
   });
   // The shared factory returns a fetch function. Its callers can use any
@@ -114,14 +146,15 @@ function codeInputs(path, source) {
       if (!ts.isVariableDeclaration(declaration) || !declaration.initializer || !ts.isCallExpression(declaration.initializer)) continue;
       const callee = declaration.initializer.expression;
       const factory = ts.isPropertyAccessExpression(callee) ? callee.name : callee;
-      if (ts.isIdentifier(factory) && fetchFactories.has(factory.text)) clients.add(name);
+      if (ts.isIdentifier(factory) && (factory.text === 'createStrictConditionalFetch' || fetchFactories.has(keyOf(factory)))) clients.add(name);
     }
   }
   walk(tree, node => {
     if (ts.isCallExpression(node) || ts.isNewExpression(node)) {
       const call = node.expression.getText(tree);
       const parts = call.split(/[.[]/);
-      if (parts.some(name => network.test(name) || clients.has(name)) ||
+      const target = receiver(node.expression);
+      if (parts.some(name => network.test(name)) || (target && clients.has(keyOf(target))) ||
           /^(?:https?|http2|client|sdk|api|page|browser|octokit)\b/i.test(call) ||
           (['import', 'require'].includes(call) && externalModule.test(node.arguments?.[0]?.text || ''))) inputs.add(node);
     }
@@ -142,24 +175,45 @@ function codeInputs(path, source) {
     walk(input, item => {
       if (!ts.isIdentifier(item) || (ts.isPropertyAccessExpression(item.parent) && item.parent.name === item)) return;
       if (ts.isPropertyAssignment(item.parent) && item.parent.name === item) return;
-      for (const definition of bindings.get(item.text) || []) {
+      for (let definition of bindings.get(keyOf(item)) || []) {
+        // A destructuring binding can change the destination while the object
+        // itself stays identical. Follow only this branch and its defaults.
+        while (ts.isBindingElement(definition)) {
+          const pattern = definition.parent;
+          const property = definition.propertyName ?? definition.name;
+          if (ts.isArrayBindingPattern(pattern)) {
+            selectors.set(definition, [definition.dotDotDotToken ? 'slice' : 'index', pattern.elements.indexOf(definition)]);
+          } else if (definition.dotDotDotToken) {
+            const excluded = pattern.elements.filter(part => part !== definition).map(part => part.propertyName ?? part.name);
+            selectors.set(definition, ['rest', ...excluded.map(print)]);
+            for (const key of excluded) if (ts.isComputedPropertyName(key)) inputs.add(key.expression);
+          } else {
+            selectors.set(definition, ['property', print(property)]);
+            if (ts.isComputedPropertyName(property)) inputs.add(property.expression);
+          }
+          if (definition.initializer) inputs.add(definition.initializer);
+          definition = pattern.parent;
+        }
         if (ts.isParameter(definition)) {
           // Follow only arguments actually used at the boundary, including in arrow helpers.
           const fn = definition.parent;
-          const name = fn.name?.text ?? (ts.isVariableDeclaration(fn.parent) ? fn.parent.name.text : null);
+          const name = fn.name ?? (ts.isVariableDeclaration(fn.parent) ? fn.parent.name : undefined);
           const index = fn.parameters.indexOf(definition);
-          for (const call of calls.get(name) || []) {
+          for (const call of (name && ts.isIdentifier(name) && calls.get(keyOf(name))) || []) {
             const argument = call.arguments[index];
             if (argument) inputs.add(argument);
           }
           if (definition.initializer) inputs.add(definition.initializer);
+        } else if (ts.isVariableDeclaration(definition) && ts.isVariableDeclarationList(definition.parent)
+            && (ts.isForOfStatement(definition.parent.parent) || ts.isForInStatement(definition.parent.parent))) {
+          inputs.add(definition.parent.parent.expression);
         } else if (ts.isVariableDeclaration(definition) && definition.initializer) {
           inputs.add(definition.initializer);
         } else inputs.add(definition);
       }
     });
   }
-  return [...inputs].map(node => printer.printNode(ts.EmitHint.Unspecified, node, tree));
+  return [...[...inputs].map(print), ...selectors.values()];
 }
 
 function boundaryInputs(path, source) {

@@ -175,6 +175,104 @@ test('only inputs that feed the integration affect a source comparison', () => {
   assert.equal(methodChanged('config/client.yml', 'endpoint: /a\n', '# updated\nendpoint: /a\n'), false);
 });
 
+test('a publisher locator and an unrelated inventory Set can both be called raw', () => {
+  const path = 'scripts/lib/publisher-inventory.mjs';
+  const before = `
+    function category(entry) {
+      const raw = entry.authority_url;
+      return new URL(raw, entry.detail_url).href;
+    }
+    function inventory() {
+      const raw = new Set();
+      for (const levelId of ['LEVEL-2', 'LEVEL-3']) raw.add(levelId);
+    }`;
+  assert.equal(methodChanged(path, before, before.replace("['LEVEL-2', 'LEVEL-3']", "['LEVEL-1', 'LEVEL-2']")), false);
+  const changed = before.replace('const levelId of', 'const [levelId, dependencies] of');
+  assert.equal(methodChanged(path, before, changed), false);
+  assert.equal(methodChanged(path, before, before.replace('raw.add(levelId)', 'raw.add(levelId.trim())')), false);
+  assert.equal(methodChanged(path, before, before.replace('authority_url', 'replacement_url')), true);
+  assert.equal(methodChanged(path, before, before.replace('entry.detail_url', 'entry.fallback_url')), true);
+});
+
+test('transitive request arguments and mutations follow the binding visible at each use', () => {
+  const path = 'src/read.ts';
+  const code = `
+    function load(input: string) { return fetch(input); }
+    function display() {
+      const headers = new Headers();
+      headers.set("Accept", "unused");
+      function load(input: string) { return input.trim(); }
+      load("label");
+    }
+    const path = "/active";
+    load(path);
+    const headers = new Headers();
+    function setHeaders() { headers.set("Accept", "application/json"); }
+    const options = { headers };
+    options.redirect = "error";
+    fetch("/read", options);`;
+  for (const word of ['label', 'unused']) assert.equal(methodChanged(path, code, code.replace(word, 'updated')), false, word);
+  for (const word of ['/active', 'application/json', 'error']) assert.equal(methodChanged(path, code, code.replace(word, 'changed')), true, word);
+});
+
+test('different callbacks can reuse a parameter name without sharing method evidence', () => {
+  const path = 'scripts/read.mjs';
+  const code = `
+    const read = ({path}) => fetch(path);
+    const label = (path) => path.toUpperCase();
+    read({path: "/published"});
+    label("instructions");`;
+  assert.equal(methodChanged(path, code, code.replace('instructions', 'guidance')), false);
+  assert.equal(methodChanged(path, code, code.replace('/published', '/held')), true);
+});
+
+test('imported workers, HTTP clients and aliases stay in their own scope', () => {
+  for (const [declaration, use] of [
+    ['import { strictConditionalFetch as read } from "./request.mjs";', 'read("/current");'],
+    ['import { createStrictConditionalFetch as make } from "./request.mjs"; const read = make();', 'read("/current");'],
+    ['import read from "@vendor/sdk";', 'read.query("/current");'],
+    ['import * as read from "@vendor/sdk";', 'read.query("/current");'],
+  ]) {
+    const code = `${declaration} ${use} function text(read) { return read("label"); }`;
+    const path = 'src/service.ts';
+    assert.equal(methodChanged(path, code, code.replace('label', 'message')), false, declaration);
+    assert.equal(methodChanged(path, code, code.replace('current', 'next')), true, declaration);
+    assert.equal(methodChanged(path, code, code.replace('./request', './new-request').replace('@vendor', '@other')), true, declaration);
+  }
+});
+
+test('endpoint inputs survive loop bindings, destructuring and nested calls', () => {
+  const examples = [
+    'const urls = ["/current"]; for (const address of urls) fetch(address);',
+    'const [address] = ["/current"]; fetch(address);',
+    'const {links: {current: address}} = {links: {current: "/current"}}; fetch(address);',
+    'const options = {}; options["base"] = "/current"; fetch(options.base);',
+    'function load() { if (ok) { var address = "/current"; } fetch(address); }',
+    'const address = "/current"; function load(){ items.forEach(() => fetch(address)); }',
+  ];
+  for (const example of examples) {
+    const code = example + ' function label() { const address = "help"; return address; }';
+    assert.equal(methodChanged('src/source.mjs', code, code.replace('help', 'other')), false, example);
+    assert.equal(methodChanged('src/source.mjs', code, code.replace('/current', '/next')), true, example);
+  }
+});
+
+test('the selected destructured property, index and default affect a request independently of siblings', () => {
+  const path = 'src/request.ts';
+  for (const [source, from, to] of [
+    ['const {current: addr} = options; fetch(addr)', 'current', 'prior'],
+    ['function read({current: addr}) { fetch(addr) }', 'current', 'prior'],
+    ['const {current: {link: addr}} = options; fetch(addr)', 'current', 'prior'],
+    ['for (const {current: addr} of options) fetch(addr)', 'current', 'prior'],
+    ['const [addr] = options; fetch(addr)', '[addr]', '[,addr]'],
+    ['const fallback = "/a"; const {addr = fallback} = options; fetch(addr)', '"/a"', '"/b"'],
+    ['function read({addr = "/a"}) { fetch(addr) }', '"/a"', '"/b"'],
+    ['const key = "current"; const {[key]: addr} = options; fetch(addr)', 'current', 'prior'],
+  ]) assert.equal(methodChanged(path, source, source.replace(from, to)), true, source);
+  const unused = 'const {current: addr, label = "help"} = options; fetch(addr)';
+  assert.equal(methodChanged(path, unused, unused.replace('help', 'loading')), false);
+});
+
 test('only actual hosted job conclusions enter the receipt for the exact candidate', () => {
   const { map, results } = fixture(['docs/README.md']);
   map.comparisonBase = 'c'.repeat(40);

@@ -95,7 +95,7 @@ export function assertCuratedCatalogSemantics(id, records, evidence) {
           if (sections.get(field)?.[0]?.text !== task[field]) throw new Error(`Lost RMF ${field}: ${task.id}`);
         }
       }
-    } else if (id === 'cmmc-2') {
+  } else if (id === 'cmmc-2') {
     const expected = [...evidence.level_1.requirements.map(record => ({ ...record, expectedLevel: 'LEVEL-1' })),
       ...evidence.level_3.requirements.map(record => ({ ...record, expectedLevel: 'LEVEL-3' }))];
     if (records.length !== expected.length + 3) throw new Error('Incomplete CMMC public requirements');
@@ -103,12 +103,30 @@ export function assertCuratedCatalogSemantics(id, records, evidence) {
       const record = byId.get(requirement.id);
       if (!record || record.description !== requirement.description) throw new Error(`Lost CMMC selected requirement: ${requirement.id}`);
       if (record.metadata?.program_level !== requirement.expectedLevel) throw new Error(`Incorrect CMMC requirement level: ${requirement.id}`);
+      // These two fields also supply the graph's direct citation and rationale.
+      if (record.type !== 'requirement' || record.source?.locator !== requirement.locator) {
+        throw new Error(`Incorrect CMMC citation: ${requirement.id}`);
+      }
+      const context = record.metadata.publisher_context;
+      const citation = requirement.expectedLevel === 'LEVEL-3' ? evidence.level_3.edition : 'FAR 52.204-21(b)(1)';
+      if (!citation || typeof context !== 'string' || !context.includes(citation)) {
+        throw new Error(`Incorrect CMMC publisher context: ${requirement.id}`);
+      }
       if (requirement.selected_requirement && (record.metadata?.selected_requirement !== requirement.selected_requirement
         || !isDeepStrictEqual(record.metadata?.dod_parameters, requirement.dod_parameters))) throw new Error(`Changed CMMC assigned parameters: ${requirement.id}`);
     }
-    for (const levelId of ['LEVEL-2', 'LEVEL-3']) {
+    const rev2 = 'NIST SP 800-171 Rev. 2';
+    for (const [levelId, dependencies] of [
+      ['LEVEL-1', ['FAR 52.204-21']],
+      ['LEVEL-2', [rev2]],
+      ['LEVEL-3', [rev2, 'NIST SP 800-172, February 2021, Table 1 selections only']],
+    ]) {
       const level = byId.get(levelId);
-      if (level?.metadata?.requires_800_171_rev !== 'rev2' || level.metadata.requires_800_172) throw new Error(`Incorrect CMMC ${levelId} dependency`);
+      const revision = levelId === 'LEVEL-1' ? undefined : 'rev2';
+      if (level?.type !== 'cmmc-level' || level.metadata?.requires_800_171_rev !== revision
+        || level.metadata?.requires_800_172 || !isDeepStrictEqual(level.metadata?.dependencies, dependencies)) {
+        throw new Error(`Incorrect CMMC ${levelId} dependency`);
+      }
     }
   } else if (id === 'cui-policy') {
     for (const id of ['CUI-PROGRAM', 'CUI-BASIC', 'CUI-SPECIFIED']) {
@@ -129,6 +147,14 @@ export function assertCuratedCatalogSemantics(id, records, evidence) {
     for (const entry of evidence.results) {
       const record = byId.get(`CATEGORY-${entry.slug.toUpperCase().replace(/[^A-Z0-9]+/g, '-')}`);
       if (!record || record.title !== entry.title || record.description !== (entry.description || entry.title)) throw new Error(`Lost NARA category meaning: ${entry.slug}`);
+      if (record.source?.locator !== entry.detail_url) throw new Error(`Incorrect NARA citation: ${entry.slug}`);
+      if (entry.detail_status === 'UNKNOWN') {
+        const reasons = [entry.detail_unavailable_reason, entry.identity_evidence];
+        if (reasons.some(reason => typeof reason !== 'string' || !reason.trim())
+          || !isDeepStrictEqual(record.metadata?.source_warnings, reasons)) {
+          throw new Error(`Lost NARA source warnings: ${entry.slug}`);
+        }
+      }
       for (const field of ['designation', 'banner_marking', 'banner_marking_context', 'category_marking', 'alternative_banner_markings', 'detail_url', 'last_modified', 'sha256', 'byte_length']) {
         if (!isDeepStrictEqual(record.metadata?.[field] ?? null, entry[field] ?? null)) throw new Error(`Lost NARA ${field}: ${entry.slug}`);
       }
@@ -495,6 +521,13 @@ export function assertPublisherInventory(format, payload, records, options = {})
         if (record.description !== unit.definition || record.title !== (unit.term || record.id)) throw new Error(`Lost publisher definition: ${record.id}`);
         continue;
       }
+      // A class-specific statement must never be promoted into the common reader text.
+      // Compare the primary payload, independent of the digest made from the projection.
+      const commonText = record.type === 'control_context'
+        ? [unit.guidance, ...(unit.parameters || []).map(p => `${p.parameterId}: ${p.value}`)]
+        : [unit.statement];
+      const published = commonText.flat(Infinity).filter(s => typeof s === 'string' && s.trim()).join('\n\n');
+      if (record.description !== published) throw new Error(`Changed FedRAMP publisher text: ${record.id}`);
       const scope = record.metadata?.fedramp_scope;
       if (!scope) throw new Error(`Missing publisher meaning: ${record.id}.fedramp_scope`);
       const ignored = new Set(['name', 'updated', 'varies_by_class', 'assess_yearly_by_class']);

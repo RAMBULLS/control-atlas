@@ -1,6 +1,7 @@
 import { readNativeInventory } from '../scripts/build-catalog-source-inventory.mjs';
 import { runSourceTransaction } from '../scripts/lib/source-transaction.mjs';
-import { semanticContentSha } from '../scripts/lib/publisher-inventory.mjs';
+import { assertCuratedCatalogSemantics, semanticContentSha } from '../scripts/lib/publisher-inventory.mjs';
+import { buildCuiPolicyCatalog } from '../tools/importers/framework-adapters.mjs';
 import { hydrateArtifacts, hydrationResolutions } from '../scripts/hydrate-artifacts.mjs';
 import { validateSourceRegistry } from '../tools/validators/source-registry.mjs';
 import assert from 'node:assert/strict';
@@ -248,6 +249,15 @@ test('real source transactions retain damaged same-count meaning, preserve a hea
   assert.deepEqual(readFileSync(join(root, sourcePaths[1])), accepted);
   assert.deepEqual(readFileSync(join(root, sourcePaths[0])), committed.get(sourcePaths[0]));
   assert.ok(JSON.parse(readFileSync(join(root, 'data/source-registry.json'))).quarantine.some(row => row.refresh_source_id === 'fetch-fedramp-rules'));
+  const invented = JSON.parse(accepted);
+  invented.records.find(record => record.id === 'IVV-CSF-AIA').description = 'Class B annual controls include AC-02-01.';
+  invented.publisher_inventory.semantic_content_sha256 = semanticContentSha(invented.records);
+  const incorrectText = await transact('fetch-fedramp-rules', sourcePaths[1], JSON.stringify(invented));
+  assert.equal(incorrectText.status, 'quarantined');
+  assert.match(incorrectText.error, /FedRAMP publisher text: IVV-CSF-AIA/);
+  assert.deepEqual(readFileSync(join(root, sourcePaths[1])), accepted);
+  assert.deepEqual(readFileSync(join(root, sourcePaths[0])), committed.get(sourcePaths[0]));
+
   const recovered = await transact('fetch-fedramp-rules', sourcePaths[1], accepted);
   assert.equal(recovered.status, 'accepted');
   assert.ok(!JSON.parse(readFileSync(join(root, 'data/source-registry.json'))).quarantine.some(row => row.refresh_source_id === 'fetch-fedramp-rules'));
@@ -316,13 +326,26 @@ test('all nine governed publication inputs pass the real native transaction incl
   assert.equal(gate.verifyPublished(), true);
 });
 
-test('same-count legacy baseline, CMMC level and RMF parent damage is retained then recovered by real transactions', async t => {
+test('same-count publication damage keeps the last good version until a clean retry', async t => {
   const { root, transact, committed } = realGovernedCatalogFixture(t);
   const cases = [
     ['fedramp-rev5', document => { document.records[0].metadata.controls[0] = 'NOT-A-PUBLISHER-CONTROL'; }, /Changed legacy FedRAMP membership/],
     ['cmmc-2', document => { document.records.find(record => record.id === 'AC.L3-3.1.2e').metadata.program_level = 'LEVEL-1'; }, /Incorrect CMMC requirement level/],
     ['cmmc-2', document => { document.records.find(record => record.id === 'LEVEL-2').metadata.requires_800_171_rev = 'rev3'; }, /Incorrect CMMC LEVEL-2 dependency/],
     ['cmmc-2', document => { document.records.find(record => record.id === 'LEVEL-3').metadata.requires_800_171_rev = 'rev3'; }, /Incorrect CMMC LEVEL-3 dependency/],
+    ['cmmc-2', document => { document.records.find(r => r.id === 'LEVEL-1').metadata.requires_800_171_rev = 'rev2'; }, /Incorrect CMMC LEVEL-1 dependency/],
+    ['cmmc-2', document => { document.records.find(r => r.id === 'LEVEL-2').metadata.dependencies[0] = 'NIST SP 800-171 Rev. 3'; }, /Incorrect CMMC LEVEL-2 dependency/],
+    ['cmmc-2', document => {
+      const row = document.records.find(r => r.id === 'AC.L3-3.1.3e');
+      row.metadata.publisher_context = row.metadata.publisher_context.replace('February 2021', 'February 2022');
+    }, /CMMC publisher context/],
+    ['cmmc-2', document => {
+      document.records.find(r => r.id === 'FAR-52.204-21-b-1-i').source.locator = 'FAR 52.204-21(b)(1)(v)';
+    }, /CMMC citation/],
+    ['cui-policy', document => {
+      const [first, second] = document.records.filter(r => r.type === 'cui-category');
+      first.source.locator = second.source.locator;
+    }, /NARA citation/],
     ['nist-800-37', document => { document.records.find(record => record.id === 'A-2').metadata.rmf_step_id = 'RMF-PREPARE'; }, /Incorrect RMF task parent/],
   ];
   for (const [id, mutate, expected] of cases) {
@@ -334,4 +357,29 @@ test('same-count legacy baseline, CMMC level and RMF parent damage is retained t
     assert.deepEqual(readFileSync(join(root, path)), accepted);
     assert.equal((await transact(id, accepted)).status, 'accepted');
   }
+});
+
+test('a NARA marking-only fallback keeps the verified identity and both limits on its evidence', t => {
+  const { root } = fixture(t);
+  const path = join(root, 'markings.json');
+  const entry = {
+    status: 'OK', slug: 'privileged-safety-info', title: 'Privileged Safety Information',
+    designation: 'CUI-BASIC', grouping: 'Defense', category_marking: 'PSI', banner_marking: 'CUI',
+    detail_url: 'https://www.archives.gov/cui/registry/marking-list', authorities: [],
+    detail_status: 'UNKNOWN', detail_unavailable_reason: 'Category unavailable (404)',
+    identity_evidence: 'Only the official marking table identified this category.',
+  };
+  const manifest = { results: [entry] };
+  writeFileSync(path, JSON.stringify(manifest));
+  const { records } = buildCuiPolicyCatalog('2026-12-28', path);
+  const verify = rows => assertCuratedCatalogSemantics('cui-policy', rows, manifest);
+  verify(records);
+  const row = records.find(r => r.type === 'cui-category');
+  const warnings = row.metadata.source_warnings;
+  for (const changed of [undefined, warnings.slice(0, 1), ['No restriction', warnings[1]]]) {
+    row.metadata.source_warnings = changed;
+    assert.throws(() => verify(records), /NARA source warnings/);
+  }
+  row.metadata.source_warnings = warnings;
+  verify(records);
 });

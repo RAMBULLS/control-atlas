@@ -618,6 +618,9 @@ Keep the resolver pin and this command aligned when upgrading npm.
    It can retry a transport failure twice. It leaves the remote URL, Git hooks
    and system DNS settings alone. A rejection or a branch change stops the push.
 4. Require exact-head CI and security checks to pass.
+   `npm run checks:wait` allows 20 minutes without progress. The default clock
+   restarts when more distinct jobs pass on the same push or PR run. An
+   explicit timeout stays fixed. A timeout never counts as a successful check.
 5. Verify fresh-checkout acceptance on GitHub, including the checkout SHA and
    the artifact identities. Do not clone and rebuild locally for this step.
 6. Merge through the repository ship flow; never merge locally around CI.

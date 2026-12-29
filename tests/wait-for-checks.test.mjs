@@ -171,3 +171,48 @@ test('recorded successful PR and standard runs selected identical gates and test
   assert.equal(proof.tree, tree);
   assert.equal(proof.candidate, candidate);
 });
+
+const minute = 60_000;
+
+test('push checks can outlast twenty minutes while jobs finish before the acceptance jobs appear', async () => {
+  const current = { ...run(2), event: 'pull_request' };
+  const prior = run(1);
+  const fixture = harness([current, prior], (id, clock) => {
+    if (id === 1) return details(prior);
+    if (clock >= 30 * minute) return details(current);
+    const jobs = [job('Build'), job('Browser', '', 'in_progress')];
+    if (clock >= 15 * minute) jobs.push(job('Accessibility'));
+    return details(run(2, 'in_progress', ''), jobs);
+  });
+  let verified = 0;
+  const result = await waitForChecks(commitSha, { ...fixture.options, timeoutMs: undefined, pollMs: 5 * minute,
+    verifyPrReuse() { verified += 1; return { tree: 'same' }; } });
+  assert.equal(result.databaseId, 2);
+  assert.equal(verified, 1);
+  assert.ok(!fixture.calls.some(args => args[1] === 'view' && args[2] === '1'));
+});
+
+test('waiting for a push keeps explicit deadlines and times out on a stalled inventory', async () => {
+  const pending = { ...run(2, 'in_progress', ''), event: 'push' };
+  for (const explicit of [true, false]) {
+    const fixture = harness([pending], (id, clock) => {
+      const jobs = [job('Build'), job('Required CI', '', 'queued'), job('checks', '', 'queued')];
+      if (clock >= 10 * minute && clock !== 15 * minute) jobs.push(job('Unit'));
+      if (clock >= 20 * minute) jobs.push(job('Unit'), job('Release', 'skipped'));
+      return details(pending, clock % (10 * minute) ? jobs : jobs.reverse());
+    });
+    const options = { ...fixture.options, timeoutMs: explicit ? 20 * minute : undefined, pollMs: 5 * minute };
+    await assert.rejects(waitForChecks(commitSha, options), /Timed out/);
+    assert.equal(fixture.calls.filter(args => args[1] === 'list').length, explicit ? 4 : 6);
+  }
+});
+
+test('a different run or scheduled diagnostic cannot renew the time available for push checks', async () => {
+  for (const event of ['pull_request', 'schedule']) {
+    const pending = clock => ({ ...run(event === 'schedule' || clock < 10 * minute ? 2 : 3, 'in_progress', ''), event });
+    const fixture = harness(clock => [pending(clock)], (id, clock) =>
+      details(pending(clock), clock >= 10 * minute ? [job('Build'), job('Unit')] : [job('Build')]));
+    await assert.rejects(waitForChecks(commitSha, { ...fixture.options, timeoutMs: undefined, pollMs: 5 * minute }), /Timed out/);
+    assert.equal(fixture.calls.filter(args => args[1] === 'list').length, 4);
+  }
+});

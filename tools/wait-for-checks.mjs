@@ -109,8 +109,25 @@ export async function waitForChecks(commitSha, options = {}) {
   const now = options.now ?? Date.now;
   const log = options.log ?? console.log;
   const started = now();
+  let lastProgress = started;
+  let progressRun;
+  let mostPassed = 0;
+  function observePending(run, details) {
+    // Explicit deadlines are absolute. The default bounds inactivity on
+    // the same push or PR, including work before GitHub lists both gates.
+    if (options.timeoutMs != null || !['push', 'pull_request'].includes(run.event) || details.status !== 'in_progress') return;
+    const passed = new Set((details.jobs ?? []).filter(job => job.status === 'completed' && job.conclusion === 'success')
+      .map(job => job.name)).size;
+    if (progressRun === undefined) {
+      progressRun = run.databaseId;
+      mostPassed = passed;
+    } else if (run.databaseId === progressRun && passed > mostPassed) {
+      mostPassed = passed;
+      lastProgress = now();
+    }
+  }
 
-  while (now() - started < timeoutMs) {
+  while (now() - lastProgress < timeoutMs) {
     const raw = runGh([
       'run',
       'list',
@@ -134,13 +151,19 @@ export async function waitForChecks(commitSha, options = {}) {
       const required = details.jobs?.filter(job => job.name === 'Required CI') ?? [];
       const compatibility = details.jobs?.filter(job => job.name === 'checks') ?? [];
       // A missing/pending inventory cannot justify falling back to an older run.
-      if (required.length !== 1 || compatibility.length !== 1) break;
+      if (required.length !== 1 || compatibility.length !== 1) {
+        observePending(checksRun, details);
+        break;
+      }
       const gates = [required[0], compatibility[0]];
       // Scheduled and diagnostic tasks explicitly skip both acceptance jobs.
       if (gates.every(job => job.status === 'completed' && job.conclusion === 'skipped')) continue;
       const failed = gates.find(job => job.status === 'completed' && !['success', 'skipped'].includes(job.conclusion));
       if (failed) throw new Error(`${CHECK_WORKFLOW_NAME} failed (${failed.name}: ${failed.conclusion}). See ${checksRun.url}`);
-      if (details.status !== 'completed' || gates.some(job => job.status !== 'completed')) break;
+      if (details.status !== 'completed' || gates.some(job => job.status !== 'completed')) {
+        observePending(checksRun, details);
+        break;
+      }
       if (gates.some(job => job.conclusion !== 'success')) {
         throw new Error(`${CHECK_WORKFLOW_NAME} failed (incomplete acceptance). See ${checksRun.url}`);
       }

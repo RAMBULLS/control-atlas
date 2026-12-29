@@ -52,7 +52,7 @@ export function verifyCandidateMap(map, base, head, { root = process.cwd() } = {
 // Use the parser pinned by the comparison base. No candidate module runs here.
 const externalModule = /(?:sdk|client|analytics|posthog|sentry|firebase|supabase|axios|octokit|undici|node-fetch|make-fetch-happen|(?:^|:)(?:got|https?|http2|net|tls)$)/i;
 const sourceKey = /^(?:endpoint|baseUrl|apiUrl|sourceUrl|sourceUri|sourcePath|origin|url|uri|host|headers|method|transport|provider|redirect|credentials|apiVersion)$/i;
-const network = /^(?:fetch|request|WebSocket|XMLHttpRequest|EventSource|sendBeacon|got|axios|posthog|sentry|firebase|supabase|skyscanner|Image|URL|readFile|readFileSync|createReadStream|readJson|readCsv|openSync|importScripts)$/i;
+const network = /^(?:fetch|strictConditionalFetch|createStrictConditionalFetch|request|WebSocket|XMLHttpRequest|EventSource|sendBeacon|got|axios|posthog|sentry|firebase|supabase|skyscanner|Image|URL|readFile|readFileSync|createReadStream|readJson|readCsv|openSync|importScripts)$/i;
 const shellSource = /\b(?:curl|wget|Invoke-(?:WebRequest|RestMethod)|gh\s+api)\b|https?:\/\//i;
 
 function codeInputs(path, source) {
@@ -60,6 +60,7 @@ function codeInputs(path, source) {
   if (tree.parseDiagnostics.length) return [source];
   const printer = ts.createPrinter({ removeComments: true, newLine: ts.NewLineKind.LineFeed });
   const inputs = new Set(), bindings = new Map(), clients = new Set(), calls = new Map();
+  const fetchFactories = new Set(['createStrictConditionalFetch']);
   const walk = (node, fn) => {
     fn(node);
     ts.forEachChild(node, child => { walk(child, fn); });
@@ -80,6 +81,14 @@ function codeInputs(path, source) {
       }
     }
     if (ts.isImportDeclaration(node) && node.importClause) {
+      const imported = node.importClause.namedBindings;
+      if (imported && ts.isNamedImports(imported)) {
+        for (const item of imported.elements) {
+          const original = (item.propertyName ?? item.name).text;
+          if (network.test(original)) clients.add(item.name.text);
+          if (original === 'createStrictConditionalFetch') fetchFactories.add(item.name.text);
+        }
+      }
       const names = [];
       walk(node.importClause, item => { if (ts.isIdentifier(item)) names.push(item.text); });
       for (const name of names) {
@@ -98,6 +107,16 @@ function codeInputs(path, source) {
       bind(root, node);
     }
   });
+  // The shared factory returns a fetch function. Its callers can use any
+  // local name, including when the factory itself was imported with an alias.
+  for (const [name, definitions] of bindings) {
+    for (const declaration of definitions) {
+      if (!ts.isVariableDeclaration(declaration) || !declaration.initializer || !ts.isCallExpression(declaration.initializer)) continue;
+      const callee = declaration.initializer.expression;
+      const factory = ts.isPropertyAccessExpression(callee) ? callee.name : callee;
+      if (ts.isIdentifier(factory) && fetchFactories.has(factory.text)) clients.add(name);
+    }
+  }
   walk(tree, node => {
     if (ts.isCallExpression(node) || ts.isNewExpression(node)) {
       const call = node.expression.getText(tree);

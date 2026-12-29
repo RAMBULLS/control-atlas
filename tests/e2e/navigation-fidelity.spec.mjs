@@ -654,6 +654,39 @@ test('cold enhanced withdrawal resolves native and cited-publication destination
 });
 
 
+test('the first Windows 11 benchmark result accepts keyboard focus as soon as search updates', { tag: '@cross-browser' }, async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await gotoApp(page, '/#/library/publication/disa-stig');
+  await waitForAppReady(page, { allowPartial: true });
+  await dismissOnboarding(page);
+  const search = page.getByRole('searchbox', { name: 'Search DISA STIG benchmarks' });
+  const windows = page.getByRole('link', { name: /Microsoft Windows 11 Security Technical Implementation Guide/i });
+  await search.fill('Windows 11');
+  // The same benchmark is present before and after filtering. A late assertion
+  // can see the right label even if the first focus attempt was lost.
+  await windows.evaluate(link => {
+    const { id } = link;
+    const results = link.closest('[data-catalog-query]');
+    globalThis.benchmarkActivation = new Promise(resolve => {
+      const observer = new globalThis.MutationObserver(() => {
+        observer.disconnect();
+        const match = globalThis.document.getElementById(id);
+        match?.focus();
+        resolve({
+          query: results.getAttribute('data-catalog-query'),
+          focused: Boolean(match && match === globalThis.document.activeElement),
+        });
+      });
+      observer.observe(results, { attributes: true, attributeFilter: ['aria-busy', 'data-catalog-query'] });
+    });
+  });
+  await search.press('Enter');
+  expect(await page.evaluate(() => globalThis.benchmarkActivation)).toEqual({ query: 'Windows 11', focused: true });
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('heading', { name: /Microsoft Windows 11/, level: 1 })).toBeVisible();
+  expect(new URLSearchParams(new URL(page.url()).hash.split('?')[1]).get('benchmarkQ')).toBe('Windows 11');
+});
+
 test('baseline filtered results preserve search, group, page, focus and position on record return without typing history', { tag: '@cross-browser' }, async ({ page }) => {
   for (const { query, nextPage } of [{ query: 'CA-7', nextPage: false }, { query: 'A', nextPage: true }]) {
     await gotoApp(page, '/#/compare/relationships?source=fedramp-rev5:HIGH&target=nist-800-53b:HIGH&intent=baselines&compareRun=true');

@@ -69,6 +69,7 @@ import {
   ROUTE_TRANSITION_END_EVENT,
 } from "../shared/navigation-events";
 import {
+  type RouteHeadingRequest,
   scheduleRouteHeadingFocus,
   getNavigationKey,
   trackRouteScroll,
@@ -249,7 +250,7 @@ function routeTransitionScope(state: ViewState): string {
 export function App() {
   const [location, setLocation] = useState(readHashLocation);
   useEffect(trackRouteScroll, []);
-  const pushNavigationRef = useRef<{ path: string } | null>(null);
+  const pushNavigationRef = useRef<RouteHeadingRequest | null>(null);
   const routerNavigate = useCallback(
     (to: string, options?: { replace?: boolean }) => {
       const hash = `#${to.startsWith("/") ? to : `/${to}`}`;
@@ -662,7 +663,10 @@ export function App() {
       // transition must never veto the underlying route change.
       beginRouteTransition("Opening the selected workspace", nextLocation);
     }
-    pushNavigationRef.current = changesWorkspace ? { path: nextLocation } : null;
+    pushNavigationRef.current = changesWorkspace ? {
+      path: nextLocation,
+      startAtTop: !replace && !(nextState.view === "library-detail" && nextState.recordSection),
+    } : null;
     latestNavStateRef.current = nextState;
     routerNavigate(nextLocation, replace ? { replace: true } : undefined);
     if (changesWorkspace) scrollToTop();

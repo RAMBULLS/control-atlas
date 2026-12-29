@@ -427,10 +427,10 @@ function baseVerificationPlan(paths, changeMap) {
     });
   }
 
-  for (let offset = 0; offset < nodeTests.length; offset += LOCAL_LIMITS.tests) {
-    const files = nodeTests.slice(offset, offset + LOCAL_LIMITS.tests);
+  for (let offset = 0; offset < nodeTests.length; offset += LOCAL_LIMITS.files) {
+    const files = nodeTests.slice(offset, offset + LOCAL_LIMITS.files);
     addStep(steps, {
-      id: offset ? `changed-node-tests-${offset / LOCAL_LIMITS.tests + 1}` : 'changed-node-tests',
+      id: offset ? `changed-node-tests-${offset / LOCAL_LIMITS.files + 1}` : 'changed-node-tests',
       command: ['node', '--test', ...files],
       expectedTests: files.length, workers: 1, budgetSeconds: 10,
     });

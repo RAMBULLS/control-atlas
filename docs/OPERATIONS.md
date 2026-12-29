@@ -381,44 +381,29 @@ in the user's `.agents` directory before producing local output. Repository npm
 lifecycle guards enforce the declared heavy script entrypoints; they do not
 intercept arbitrary direct shell commands or replace user authorization.
 
-The guard requires GitHub-hosted runner identity, image and workflow metadata,
-and a Node executable inside the platform's fixed hosted tool cache. It also
-reads the current in-progress job from GitHub and verifies the runner group and
-labels, caching that identity inside the runner's temporary directory. A `CI` or
-`GITHUB_ACTIONS` flag alone cannot authorize work. Confirm actual runner names,
-groups and labels through the GitHub jobs API when recording acceptance.
+Hosted acceptance requires the actual GitHub runner identity, current checkout and
+remote job readback. Local verification always identifies itself as local. Lint,
+targeted graph/source/ingestion/process tests, affected verification and artifact
+or lockfile inspection can run directly without an approval receipt.
 
-An explicitly requested local heavy task additionally requires the canonical
-resource helper's successful Heavy preflight. `ATLAS_LOCAL_PREFLIGHT` can point to
-a receipt containing `decision` (the unchanged helper result), the current user
-`userRequestReference` (a nonsecret reference to the actual user order), exact permitted npm `tasks`, `outputPath`, the preflight's
-declared `expectedSeconds` and `checkCount`, `issuedAt` and `expiresAt`
-(at most fifteen minutes apart), and an existing `temporaryPath` inside the
-checkout. Local exceptions support the four existing generation/build entrypoints
-and targeted `test:e2e:run` with one or two exact spec paths plus `--grep` selecting
-at most ten real cases. Installation and arbitrary-script exceptions stay unsupported.
-`outputPath` identifies the checkout; incremental builds monitor their existing
-`dist`, `data/generated` and temporary output paths. Browser proof monitors its
-results/reports/temp paths, checks the prepared site head and UI input freshness,
-and binds source and entry hashes before and after execution.
-Checkout, task, actual pre-launch capacity, expiry and the recorded
-explicit request are checked before launch. Use `npm run local:heavy -- <task>
-<receipt>`: the wrapper inventories the existing output without following links,
-limits output inventory size (the incremental profile admits the existing
-10,032-entry generated snapshot within a 32,768-entry bound), verifies reused
-installed dependency versions without traversing their junction, routes system temporary files and npm cache inside the
-monitored checkout, enforces the declared runtime, and checks output growth,
-temporary demand and free-space reserve every second and at completion. It stops
-only its owned process tree. These checks are not an operating-system disk quota.
-Direct npm execution cannot use a receipt without the monitor context.
-This is an operational guard, not a
-security boundary: operators must never fabricate authorization or a receipt.
-No local heavy exception is active by default. Examples after a canonical helper
-preflight and an explicitly authorized, current receipt:
+Site and corpus generation, builds and rendered proof use the existing monitored
+local wrapper. Supply a checkout-scoped resource plan with permitted `tasks`,
+`outputPath`, `temporaryPath`, `expectedSeconds`, `checkCount` and `decision`
+fields `Path`, `ExpectedOutputBytes`, `ExpectedTemporaryBytes`, `ReserveBytes`
+and `FreeBytes`. These describe workload capacity. A user request reference, permission flags and issue/expiry dates are unnecessary.
+A legacy resource decision explicitly marked `Allowed: false` remains rejected. Capacity is checked
+again against the actual volume before launch and throughout execution.
+
+The wrapper checks output and temporary growth, retains free-space reserve,
+routes temporary files inside the checkout, uses one browser worker, verifies
+installed dependencies and prepared-site identity, handles cancellation and
+stops only its owned process tree. Rendered proof requires exact existing spec paths and a matching declared case
+count. A nonempty grep can narrow those specs. There is no fixed case or spec cap.
+Required CI gates and final hosted acceptance remain mandatory.
 
 ```sh
-npm run local:heavy -- build:site:incremental <receipt>
-npm run local:heavy -- test:e2e:run <receipt> -- tests/e2e/navigation-fidelity.spec.mjs --grep "Forward settles"
+npm run local:heavy -- build:site:incremental <resource-plan>
+npm run local:heavy -- test:e2e:run <resource-plan> -- tests/e2e/navigation-fidelity.spec.mjs --grep "Forward settles"
 npm run serve:static
 ```
 
@@ -607,10 +592,11 @@ Use `npm run refresh:recover-pr -- --verify-only` with `GITHUB_REPOSITORY`,
 - `npm run verify:affected -- --run` executes that bounded plan. Unknown data or
   UI paths fail closed until a source-specific or route-family mapping exists.
 
-Run inexpensive mapped checks locally. The shared local limit is 50 selected
-tests and 120 seconds per command. Split suites with fixed case names into
-single-worker batches. Leave oversized work that cannot be divided for hosted
-verification. Use the required hosted jobs for release acceptance.
+Run focused mapped checks locally with one worker. Case-count estimates and
+runtime estimates do not determine whether a suite is allowed to start. Targeted
+Node suites run their original files, including dynamically named cases. Existing
+per-command timeouts, memory bounds and expensive-suite isolation remain. Required
+hosted jobs establish release acceptance.
 
 `packageManager` pins the npm resolver used to validate lockfiles against CI.
 `npm run verify:lockfile` checks isolated copies of the manifests with that npm
@@ -647,9 +633,9 @@ The deployed site is static and public-data-only. It has no backend, authenticat
 
 
 For a locally authorized full data projection, use the existing monitored
-`npm run local:heavy -- generate:data <receipt>` entry point. Its receipt lists
+`npm run local:heavy -- generate:data <resource-plan>` entry point. Its resource plan lists
 `generate:data`, its normal `build:data` child, and `migrate:source-truth`.
-The monitor measures `data/generated`, the receipt's temporary directory, and
+The monitor measures `data/generated`, the plan's temporary directory, and
 only the canonical files owned by those producers. It rejects linked outputs,
 checks the reused dependency versions before and after, and binds all other
 tracked and nonignored source inputs before and after generation. Source

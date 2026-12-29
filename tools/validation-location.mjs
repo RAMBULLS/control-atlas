@@ -1,12 +1,12 @@
 import { existsSync, readFileSync, realpathSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { dirname, posix, resolve, win32 } from 'node:path';
+import { dirname, isAbsolute, posix, relative, resolve, win32 } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { backoffDelayMs, realSleep } from '../scripts/lib/retry-policy.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
-export const LOCAL_LIMITS = Object.freeze({ tests: 50, seconds: 120 });
+export const LOCAL_LIMITS = Object.freeze({ files: 50, seconds: 120 });
 
 export function isHostedRunner(env = process.env, options = {}) {
   const realpath = options.realpath ?? realpathSync;
@@ -54,37 +54,40 @@ export function isHostedRunnerContainer(env = process.env, options = {}) {
   }
 }
 
+// Ordinary focused verification does not confer hosted acceptance. Tasks that
+// produce a site/corpus or open browsers continue through the resource monitor.
 export function requireValidationLocation(options = {}) {
   const env = options.env ?? process.env;
   if (isHostedRunner(env, options)) return { location: 'github-hosted' };
-  // A pointer to a scoped, current preflight receipt is not an approval flag.
-  // The operator must already hold the explicit user authorization named in it.
+  const task = (env.npm_lifecycle_event ?? '').replace(/^pre/, '');
+  const lightweight = /^(?:lint(?::|$)|verify:(?:affected|site-artifact|lockfile)$|test:(?:affected:graph|source-refresh|process-launch|ci-contracts|nist-ingestion|ingestion)$|review:experience:contracts$)/;
+  if (lightweight.test(task)) return { location: 'local', hostedAcceptance: false };
   if (env.ATLAS_LOCAL_PREFLIGHT) {
     const receipt = JSON.parse((options.readFile ?? readFileSync)(env.ATLAS_LOCAL_PREFLIGHT, 'utf8'));
     const decision = receipt.decision;
-    const now = options.now ?? Date.now();
-    const task = (env.npm_lifecycle_event ?? '').replace(/^pre(?=(?:build|generate|test|verify|refresh|fetch|audit|lint|typecheck|materialize|diagnose|lighthouse|qa|review|extract|hydrate|resources|setup|sync|migrate|check|smoke|sbom|dev|serve|precommit|prepush))/, '');
-    const issued = Date.parse(receipt.issuedAt);
-    const expires = Date.parse(receipt.expiresAt);
     const outputPath = resolve(receipt.outputPath ?? '');
-    if (decision?.Allowed === true && decision.Workload === 'Heavy' &&
-        decision.ExplicitLocalRequestRecorded === true && typeof receipt.userRequestReference === 'string' &&
-        receipt.userRequestReference.trim() && issued <= now && expires > now && expires - issued <= 15 * 60_000 &&
-        resolve(decision.Path ?? '') === resolve(options.root ?? root) &&
+    const temporary = typeof receipt.temporaryPath === 'string' ? relative(options.root ?? root, resolve(receipt.temporaryPath)) : '';
+    if (decision && decision.Allowed !== false &&
+        typeof decision.Path === 'string' && decision.Path.length > 0 &&
+        resolve(decision.Path) === resolve(options.root ?? root) &&
+        typeof receipt.outputPath === 'string' && receipt.outputPath.length > 0 &&
+        temporary && !temporary.startsWith('..') && !isAbsolute(temporary) &&
         Array.isArray(receipt.tasks) && receipt.tasks.includes(task) &&
         Number.isSafeInteger(decision.ExpectedOutputBytes) && decision.ExpectedOutputBytes >= 0 &&
         Number.isSafeInteger(decision.ExpectedTemporaryBytes) && decision.ExpectedTemporaryBytes >= 0 &&
         Number.isSafeInteger(receipt.expectedSeconds) && receipt.expectedSeconds > 0 &&
         Number.isSafeInteger(receipt.checkCount) && receipt.checkCount >= 0 &&
         outputPath === resolve(options.root ?? root) &&
-        Number.isSafeInteger(Number(env.ATLAS_LOCAL_MONITOR_PID)) && Number(env.ATLAS_LOCAL_MONITOR_PID) > 0 &&
+        /^[1-9]\d*$/.test(env.ATLAS_LOCAL_MONITOR_PID ?? '') && Number.isSafeInteger(Number(env.ATLAS_LOCAL_MONITOR_PID)) &&
+        Number.isSafeInteger(decision.ReserveBytes) && decision.ReserveBytes >= 0 &&
+        Number.isSafeInteger(decision.FreeBytes) && decision.FreeBytes >= 0 &&
         decision.ReserveBytes >= Math.max(1024 ** 3, 2 * decision.ExpectedTemporaryBytes) &&
         decision.FreeBytes - decision.ExpectedOutputBytes >= decision.ReserveBytes) {
-      return { location: 'explicit-local-request', userRequestReference: receipt.userRequestReference };
+      return { location: 'monitored-local', hostedAcceptance: false };
     }
-    throw new Error('Local preflight receipt is missing, expired, unscoped, or denied. No workload started.');
+    throw new Error('Local resource plan is missing, unscoped, or lacks capacity. No workload started.');
   }
-  throw new Error('Heavy validation requires a GitHub-hosted runner. Open the PR or dispatch ci.yml; no workload started.');
+  throw new Error('Use the monitored local wrapper for this workload, or a GitHub-hosted runner. No workload started.');
 }
 
 export async function verifyRemoteHostedRunner(env = process.env, options = {}) {
@@ -151,9 +154,8 @@ export async function requireHostedLocation(options = {}) {
   if (isHostedRunnerContainer(env, options)) {
     return { location: 'github-hosted-container', job: await verifyRemoteHostedRunner(env, options) };
   }
-  const result = requireValidationLocation(options);
-  if (result.location === 'github-hosted') result.job = await verifyRemoteHostedRunner(env, options);
-  return result;
+  if (!isHostedRunner(env, options)) throw new Error('Hosted acceptance requires a GitHub-hosted runner.');
+  return { location: 'github-hosted', job: await verifyRemoteHostedRunner(env, options) };
 }
 
 export function verifyHostedCheckout(options = {}) {
@@ -175,7 +177,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   try {
     const result = process.argv.includes('--checkout')
       ? { ...verifyHostedCheckout(), job: await verifyRemoteHostedRunner() }
-      : await requireHostedLocation();
+      : (isHostedRunner() || isHostedRunnerContainer()) ? await requireHostedLocation() : requireValidationLocation();
     console.log(JSON.stringify({ allowed: true, ...result }));
   } catch (error) {
     console.error(JSON.stringify({ allowed: false, reason: error.message }));

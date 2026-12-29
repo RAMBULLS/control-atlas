@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFileSync } from 'node:fs';
-import { CHECK_WORKFLOW_FILE, CHECK_WORKFLOW_NAME, waitForChecks, verifyPrGateReuse } from '../tools/wait-for-checks.mjs';
+import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { classifyNameStatus } from '../tools/classify-change-scope.mjs';
+import { CHECK_WORKFLOW_FILE, CHECK_WORKFLOW_NAME, waitForChecks, verifyPrGateReuse, verifyReviewedMap } from '../tools/wait-for-checks.mjs';
 
 const commitSha = '89fc3d55c3a850e89fe184d026fd542b1854b017';
 const run = (databaseId, status = 'completed', conclusion = 'success') => ({
@@ -125,6 +129,27 @@ test('PR reuse requires exact current base, tested merge and identical branch tr
     p => { p.mergeCommit.parents.reverse(); },
     p => { p.pr.base.repo.full_name = 'other/project'; },
   ]) { const invalid = structuredClone(proof); modify(invalid); assert.throws(() => verifyPrGateReuse(invalid), /not equivalent/); }
+});
+
+test('a classifier change uses the reviewed Git object for every field of the hosted change map', (t) => {
+  const root = mkdtempSync(join(tmpdir(), 'atlas-map-test-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const git = (...args) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
+  git('init', '-q');
+  mkdirSync(join(root, 'tools'));
+  const path = 'tools/classify-change-scope.mjs';
+  writeFileSync(join(root, path), readFileSync(path));
+  git('add', path);
+  const base = git('write-tree');
+  writeFileSync(join(root, path), 'throw new Error("Do not run the candidate classifier");\n');
+  git('add', path);
+  const candidate = git('write-tree');
+  const map = { ...classifyNameStatus(`M\0${path}\0`), comparisonBase: base, candidateSha: candidate };
+  verifyReviewedMap(map, base, candidate, root);
+  for (const key of ['reason', 'codeChanged', 'dataRequired', 'changedPaths']) {
+    assert.throws(() => verifyReviewedMap({ ...map, [key]: null }, base, candidate, root), /Contradictory/);
+  }
+  assert.throws(() => verifyReviewedMap(map, candidate, base, root), /provenance/);
 });
 
 test('successful aggregates without the exact fresh checkout audit cannot be reused', async () => {

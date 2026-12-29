@@ -94,7 +94,7 @@ test('generated record routes keep stable history while browser titles distingui
   await expect(page).toHaveURL(/DOMAIN-NON-TECHNICAL-MANUFACTURER-CAPABILITIES-1925D28A4B$/);
 });
 
-test('Back restores the open connection, evidence and originating link on IA-5', async ({ page }) => {
+test('Back restores the open connection, evidence and originating link on IA-5', { tag: "@cross-browser" }, async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
   await gotoApp(page, '/#/library?q=multifactor+authentication');
   await waitForAppReady(page);
@@ -252,7 +252,7 @@ test('Atlas landing renders the territory sheet from its own small index, not th
   expect(requests.some((url) => /RelationshipGraph-|atlas-network|atlas-spine|atlas-research\//.test(url))).toBe(false);
 });
 
-test('Back restores a scrolled Library directory anchor', async ({ page }) => {
+test('Back restores a scrolled Library directory anchor', { tag: "@cross-browser" }, async ({ page }) => {
   await gotoApp(page, '/#/library');
   await waitForAppReady(page);
   await dismissOnboarding(page);
@@ -330,7 +330,7 @@ test('malformed document and record identifiers recover without breaking global 
   }
 });
 
-test('expanded Pulse history preserves permalink Back and Forward and respects interrupted scrolling', async ({page})=>{
+test('expanded Pulse history preserves permalink Back and Forward and respects interrupted scrolling', { tag: '@cross-browser' }, async ({page})=>{
   await page.setViewportSize({width:390,height:844});
   await gotoApp(page,'/#/pulse'); await waitForAppReady(page); await dismissOnboarding(page);
   const earlier=page.getByRole('link',{name:'Show earlier updates',exact:true});
@@ -367,7 +367,7 @@ test('expanded Pulse history preserves permalink Back and Forward and respects i
   await expect(page).toHaveURL(/page=2/);
 });
 
-test('Pulse bundle choices preserve the exact edition and filtered feed return without losing the activated link', async ({ page }) => {
+test('Pulse bundle choices preserve the exact edition and filtered feed return without losing the activated link', { tag: '@cross-browser' }, async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await gotoApp(page, '/#/pulse?category=Networks');
   await waitForAppReady(page);
@@ -615,7 +615,7 @@ test('AC-2 search links announce their control or assessment publication across 
 });
 
 
-test('cold Library withdrawal destinations open their exact native record and Back restores both origins', async ({ page }) => {
+test('cold Library withdrawal destinations open their exact native record and Back restores both origins', { tag: "@cross-browser" }, async ({ page }) => {
   await gotoApp(page, '/#/library?q=03.01.13&filter=nist-800-171');
   await waitForAppReady(page);
   await dismissOnboarding(page);

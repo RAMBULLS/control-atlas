@@ -8,7 +8,7 @@ import {
   ROUTE_TRANSITION_END_EVENT,
   SEARCH_RESULTS_FOCUS_EVENT,
 } from './shared/navigation-events';
-import { beginRouteRestoration, connectRouteRestoration, connectHomeDisclosure, rememberHomeArea, getNavigationKey, nextNavigationKey, saveScrollPosition, rememberActivatedNavigationOrigin } from './ui/lib/homeDisclosure';
+import { beginRouteRestoration, connectRouteRestoration, connectHomeDisclosure, rememberHomeArea, getNavigationKey, nextNavigationKey, saveScrollPosition, rememberActivatedNavigationOrigin, trackStaticHeaderPress } from './ui/lib/homeDisclosure';
 import { waitForStaticRoutePaint } from './shared/route-prefetch.mjs';
 // Orbital Archive No. 01 is the visual authority, not a copied palette. The
 // official release supplies the base recipes, DTCG tokens, and embedded fonts;
@@ -198,8 +198,8 @@ function rememberStaticHome() {
 function navigateFromStaticHome(target: string) {
   if (!beginRouteTransition("Opening Control Atlas", target)) return;
   if (window.location.hash !== target) {
-    rememberStaticHome();
     saveScrollPosition();
+    rememberStaticHome();
     window.history.pushState(
       { controlAtlasInternalNavigation: true, caNavKey: nextNavigationKey() },
       '', target,
@@ -363,6 +363,8 @@ async function connectStaticHome() {
 }
 
 function connectStaticHeader() {
+  const header = rootElement.querySelector<HTMLElement>('[data-static-header]');
+  if (header) trackStaticHeaderPress(header);
   rootElement.querySelector('[data-open-saved]')?.addEventListener('click', () => {
     if (!beginRouteTransition('Opening saved records', 'static:saved')) return;
     rootElement.setAttribute('data-show-saved', '');

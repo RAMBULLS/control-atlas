@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 export const SWEEPS = Object.freeze({
   nightly: {
     label: 'sweep-red-nightly',
-    jobs: [['build', 'Build and contracts'], ['browser', 'Browser tests'], ['accessibility', 'Accessibility tests']],
+    jobs: [['build', 'Build and contracts'], ['browser', 'Browser tests'], ['accessibility', 'Accessibility tests'], ['report', 'Browser report']],
   },
   refresh: {
     label: 'sweep-red-refresh',
@@ -121,7 +121,8 @@ export function runSweepAlert(env = process.env, options = {}) {
   const repository = env.REPO;
   if (!/^[A-Za-z0-9][A-Za-z0-9_.-]*\/[A-Za-z0-9][A-Za-z0-9_.-]*$/.test(repository || '')) throw new Error('Invalid repository');
   const results = {
-    build: env.RESULT_BUILD, browser: env.RESULT_BROWSER, accessibility: env.RESULT_ACCESSIBILITY, refresh: env.RESULT_REFRESH,
+    build: env.RESULT_BUILD, browser: env.RESULT_BROWSER, accessibility: env.RESULT_ACCESSIBILITY,
+    report: env.RESULT_REPORT, refresh: env.RESULT_REFRESH,
     history: env.RESULT_HISTORY,
   };
   const assessment = assessSweep(kind, results);

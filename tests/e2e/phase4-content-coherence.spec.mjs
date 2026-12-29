@@ -432,7 +432,7 @@ async function expectTaskScrollRestored(page, savedScroll) {
   });
 }
 
-test("the authorization task starts with its first step and restores the task after opening its file", async ({ page }) => {
+test("the authorization task starts with its first step and restores the task after opening its file", { tag: "@cross-browser" }, async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto("/#/build");
   await waitForAppReady(page);
@@ -486,7 +486,7 @@ test("the authorization task starts with its first step and restores the task af
   await expect(supportingFiles.getByRole("link", { name: /^Security Plan Starter\b/ })).toHaveCount(0);
 });
 
-test("task pointer navigation keeps its title below the header and restores the working-file link", async ({ page }) => {
+test("task pointer navigation keeps its title below the header and restores the working-file link", { tag: "@cross-browser" }, async ({ page }) => {
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto("/#/build");
   await waitForAppReady(page);

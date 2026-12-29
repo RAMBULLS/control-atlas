@@ -1,9 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { posix, win32, join } from 'node:path';
+import { basename, dirname, posix, win32, join } from 'node:path';
 import { mkdtempSync, mkdirSync, readFileSync, readdirSync, writeFileSync, rmSync, symlinkSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { pathToFileURL } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { isHostedRunner, isHostedRunnerContainer, requireHostedLocation, requireValidationLocation, verifyHostedCheckout, verifyRemoteHostedRunner } from '../tools/validation-location.mjs';
@@ -11,6 +11,7 @@ import { measureOutput, assertRenderedCaseCount, assertCapacity, assertGrowth, a
 import { verifySourceBranch } from '../tools/local-source-hygiene.mjs';
 
 const sha = 'a'.repeat(40);
+const repo = fileURLToPath(new URL('../', import.meta.url));
 const hosted = {
   GITHUB_ACTIONS: 'true', RUNNER_ENVIRONMENT: 'github-hosted', RUNNER_NAME: 'GitHub Actions 123',
   ImageOS: 'ubuntu24', GITHUB_RUN_ID: '123', GITHUB_SHA: sha,
@@ -426,7 +427,7 @@ test('bounded semantic programs retain every input, imported errors and shared g
   assert.deepEqual(semanticInputBatches(files).flat(), files);
   assert.ok(semanticInputBatches(files).every(batch => batch.length <= 12));
   assert.throws(() => semanticInputBatches(files, 0), /Invalid semantic/);
-  const base = join(process.cwd(), '.agent-local');
+  const base = join(repo, '.agent-local');
   mkdirSync(base, { recursive: true });
   const fixture = mkdtempSync(join(base, 'semantic-regression-'));
   const a = join(fixture, 'a.ts'), b = join(fixture, 'b.ts');
@@ -476,16 +477,36 @@ test('full graph contracts retain every original case within the same bounded lo
 
 
 test('scoped diagnostics use the actual checked-JavaScript project for Playwright files', async () => {
-  const folder = join(process.cwd(), 'tests', 'e2e');
-  const file = join(folder, `semantic-scope-fixture-${process.pid}.mjs`);
+  const folder = join(repo, 'tests', 'e2e');
+  const scratch = join(repo, '.agent-local');
+  mkdirSync(scratch, { recursive: true });
+  const fixture = mkdtempSync(join(scratch, 'semantic-import-'));
+  const dependency = join(fixture, 'adapter.mjs');
+  const file = join(folder, basename(fixture) + '.mjs');
+  let created = false;
   try {
-    writeFileSync(file, '/** @param {string} value */\nfunction accept(value) { return value; }\nfor (const [query] of [["CA-7", false], ["A", true]]) accept(query);\nexport {};\n');
+    writeFileSync(file, '/** @param {string} value */\nfunction accept(value) { return value; }\nfor (const [query] of [["CA-7", false], ["A", true]]) accept(query);\nexport {};\n', { flag: 'wx' });
+    created = true;
     await assert.rejects(runLocalSemantic([file]), /TS2345/);
     writeFileSync(file, '/** @param {string} value */\nfunction accept(value) { return value; }\nfor (const {query} of [{query:"CA-7", nextPage:false}, {query:"A", nextPage:true}]) accept(query);\nexport {};\n');
     await runLocalSemantic([file]);
+    // A new import can bring an existing file into checkJs even if it is
+    // outside the tsconfig include list. Check only reachable modules.
+    writeFileSync(dependency, '/** @type {number} */\nexport const count = "wrong";\n');
+    await runLocalSemantic([file]);
+    writeFileSync(file, 'import { count } from "../../.agent-local/' + basename(fixture) + '/adapter.mjs";\nexport const observed = count;\n');
+    await assert.rejects(runLocalSemantic([file]), /adapter\.mjs.*TS2322/);
+    writeFileSync(dependency, 'export const count = 1;\n');
+    // A bundler global (as in src/main.tsx) must stay in its own project.
+    const app = join(fixture, 'app.ts');
+    writeFileSync(join(fixture, 'value.ts'), 'export const value = 1;\n');
+    writeFileSync(app, 'import { value } from "./value";\ndeclare global { interface Window { atlasMixedFixture?: number; } }\nexport const result: number = value;\n');
+    await runLocalSemantic([file, app], { batchSize: 1 });
   } finally {
+    assert.equal(dirname(fixture), scratch);
+    rmSync(fixture, { recursive: true, force: true });
     assert.ok(file.startsWith(folder + '\\') || file.startsWith(folder + '/'), 'Cleanup stays inside the owned Playwright fixture directory');
-    rmSync(file, { force: true });
+    if (created) rmSync(file, { force: true });
   }
 });
 

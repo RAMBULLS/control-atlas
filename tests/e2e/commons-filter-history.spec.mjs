@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test } from "@playwright/test";
 
 import {
@@ -150,9 +151,17 @@ test("Resource maintenance dates are semantic, consistent, and compact", async (
   await expect(
     maintenance.locator("dt", { hasText: "Last repository activity" }),
   ).toHaveCount(0);
-  await expect(maintenance.locator("dt", { hasText: "Last checked" })).toHaveCount(1);
-  await expect(maintenance.locator('time[datetime="2026-08-03"]')).toHaveText("August 3, 2026");
-  await expect(maintenance.locator('time[datetime="2026-11-03"]')).toHaveText("November 3, 2026");
+  const { resources } = JSON.parse(await readFile("data/commons-resource-dataset.json", "utf8"));
+  const matches = resources.filter(entry => entry.id === "training-cdse");
+  expect(matches).toHaveLength(1);
+  const formatter = new Intl.DateTimeFormat("en-US", { dateStyle: "long", timeZone: "UTC" });
+  for (const [label, iso] of [["Last checked", matches[0].lastCheckedAt], ["Next review", matches[0].nextCheckAt]]) {
+    const term = maintenance.locator("dt", { hasText: new RegExp("^" + label + "$") });
+    await expect(term).toHaveCount(1);
+    const time = term.locator("..").locator("dd time");
+    await expect(time).toHaveAttribute("datetime", iso);
+    await expect(time).toHaveText(formatter.format(new Date(iso + "T00:00:00Z")));
+  }
 });
 
 

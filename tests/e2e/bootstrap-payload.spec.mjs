@@ -718,12 +718,8 @@ test("home bootstrap avoids graph JSON artifacts", async ({ page }) => {
   // identity before first paint, the deferred interactive entry, and the
   // shared chunks that entry pulls in.
   //
-  // This asserted exactly two scripts. The bundler now emits its runtime and
-  // the shared header data as their own chunks, so main has been loading four
-  // for some time and this test has been red on main without anyone seeing it
-  // — it is not in test:e2e:smoke, so CI never runs it on a pull request. A
-  // fixed count tracks the bundler's chunking, not the thing worth protecting.
-  // The budget is what protects Home: no route chunk, no page code.
+  // The bundler may split its runtime and shared header data into separate
+  // files. Enforce the Home budget and keep route and page code out.
   const consentScripts = scripts.filter(
     (url) => new URL(url).pathname === "/analytics-consent.js",
   );

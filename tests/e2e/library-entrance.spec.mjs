@@ -247,7 +247,7 @@ async function measureRenderedEntrance(field, milliseconds = 1600) {
   }, milliseconds);
 }
 
-test("Library paints distinct label colors and perceptible two-axis motion without moving its hit targets", async ({ page }) => {
+test("Library paints distinct label colors and perceptible two-axis motion without moving its hit targets", { tag: "@cross-browser" }, async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await gotoApp(page, "/#/library"); await waitForAppReady(page); await dismissOnboarding(page);
@@ -302,7 +302,7 @@ test("a real touch holds the chosen Library term through release and opens its e
   } finally { await context.close(); }
 });
 
-test("Library reduced motion disables drift and idle cycling while keeping native content links available", async ({ page }) => {
+test("Library reduced motion disables drift and idle cycling while keeping native content links available", { tag: "@cross-browser" }, async ({ page }) => {
   const field = await openMotionEntrance(page, "reduce");
   await leaveEntrance(page);
   await expect(field).toHaveAttribute("data-paused", "true");

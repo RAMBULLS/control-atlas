@@ -3,7 +3,7 @@ import test from 'node:test';
 import { applySweepAlert, assessSweep, planSweepAlert, runSweepAlert } from '../tools/report-sweep-alert.mjs';
 
 const run = (id) => `https://github.com/RAMBULLS/control-atlas/actions/runs/${id}`;
-const green = { build: 'success', browser: 'success', accessibility: 'success', refresh: 'skipped' };
+const green = { build: 'success', browser: 'success', accessibility: 'success', report: 'success', refresh: 'skipped' };
 const issue = (over = {}) => ({ number: 245, state: 'open', title: 'Scheduled Control Atlas job is failing: sweep-red-nightly', body: '', ...over });
 
 test('a job the sweep never schedules may be skipped, and one it schedules may not', () => {
@@ -16,6 +16,17 @@ test('a job the sweep never schedules may be skipped, and one it schedules may n
   assert.equal(assessSweep('nightly', { ...green, build: undefined }).red, true);
   assert.equal(assessSweep('nightly', { ...green, accessibility: 'cancelled' }).failing[0].text, 'was cancelled');
   assert.throws(() => assessSweep('weekly', green), /Unknown sweep/);
+});
+
+test('a failed or absent report keeps the incident open until the whole sweep recovers', () => {
+  for (const report of ['failure', 'cancelled', 'skipped', undefined]) {
+    const results = { ...green, report };
+    assert.equal(assessSweep('nightly', results).red, true);
+    const [action] = planSweepAlert({ kind: 'nightly', results, issues: [issue()], runUrl: run(7) });
+    assert.notEqual(action.type, 'comment-close');
+    assert.match(action.payload.body, /Browser report/);
+    assert.equal(assessSweep('refresh', { ...results, refresh: 'success' }).red, false);
+  }
 });
 
 test('red creates exactly one issue that names only what failed', () => {
@@ -82,7 +93,7 @@ function fakeGh(state) {
 }
 const env = (over = {}) => ({
   SWEEP_KIND: 'nightly', REPO: 'RAMBULLS/control-atlas', RUN_URL: run(6),
-  RESULT_BUILD: 'success', RESULT_BROWSER: 'success', RESULT_ACCESSIBILITY: 'success', RESULT_REFRESH: 'skipped', ...over,
+  RESULT_BUILD: 'success', RESULT_BROWSER: 'success', RESULT_ACCESSIBILITY: 'success', RESULT_REPORT: 'success', RESULT_REFRESH: 'skipped', ...over,
 });
 
 test('the command creates on red, is quiet on the same red, and closes on recovery', () => {

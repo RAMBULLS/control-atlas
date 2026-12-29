@@ -9,7 +9,9 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  useSyncExternalStore,
 } from "react";
+import { staticHeaderPressed, subscribeStaticHeaderPress } from "./lib/homeDisclosure";
 import {
   DataPendingNotice,
   LoadErrorPanel,
@@ -64,11 +66,12 @@ import {
   ROUTE_TRANSITION_END_EVENT,
 } from "../shared/navigation-events";
 import {
-  focusRouteHeading,
+  scheduleRouteHeadingFocus,
   getNavigationKey,
   trackRouteScroll,
   restoreSavedRouteFocus,
   restoreReadyRoutePosition,
+  routeRestoration,
   isRouteRestorationPending,
   nextNavigationKey,
   restoreScrollPosition,
@@ -209,6 +212,7 @@ function readHashLocation() {
   const queryIndex = value.indexOf("?");
   return {
     pathname: queryIndex === -1 ? value : value.slice(0, queryIndex),
+    restorationAttempt: routeRestoration.attempt,
     search: queryIndex === -1 ? "" : value.slice(queryIndex),
   };
 }
@@ -242,7 +246,7 @@ function routeTransitionScope(state: ViewState): string {
 export function App() {
   const [location, setLocation] = useState(readHashLocation);
   useEffect(trackRouteScroll, []);
-  const pushNavigationRef = useRef(false);
+  const pushNavigationRef = useRef<{ path: string } | null>(null);
   const routerNavigate = useCallback(
     (to: string, options?: { replace?: boolean }) => {
       const hash = `#${to.startsWith("/") ? to : `/${to}`}`;
@@ -286,7 +290,9 @@ export function App() {
   const [graphRequested, setGraphRequested] = useState(false);
   const [searchRequested, setSearchRequested] = useState(false);
   const [routeRecovery, setRouteRecovery] = useState("");
-  const [chromeReady, setChromeReady] = useState(false);
+  const [firstFrameReady, setFirstFrameReady] = useState(false);
+  const pressingHeader = useSyncExternalStore(subscribeStaticHeaderPress, staticHeaderPressed, () => false);
+  const chromeReady = firstFrameReady && !pressingHeader;
 
   // The territory sheet asks for record search only when the reader reaches for the search box.
   useEffect(() => {
@@ -310,7 +316,7 @@ export function App() {
   }, []);
 
   useEffect(() => {
-    const frame = window.requestAnimationFrame(() => setChromeReady(true));
+    const frame = window.requestAnimationFrame(() => setFirstFrameReady(true));
     return () => window.cancelAnimationFrame(frame);
   }, []);
 
@@ -326,7 +332,7 @@ export function App() {
     const syncLocation = (event: Event) => {
       // Back/Forward can interrupt a push before its heading receives focus.
       if (event.type === "popstate") {
-        pushNavigationRef.current = false;
+        pushNavigationRef.current = null;
         // The persistent lightweight shell owns restoration and interruption.
       }
       const nextLocation = readHashLocation();
@@ -531,7 +537,7 @@ export function App() {
     // superseded before it ever painted, leaving the previous area on screen
     // while the URL had already moved on.
     setViewState(parsed);
-  }, [location.pathname, location.search, routerNavigate]);
+  }, [location.pathname, location.search, location.restorationAttempt, routerNavigate]);
 
   // Per-route document.title (CATL-61): honest browser-history/bookmark labels,
   // with record pages resolving to the official record name once the graph is
@@ -684,7 +690,7 @@ export function App() {
       // transition must never veto the underlying route change.
       beginRouteTransition("Opening the selected workspace", nextLocation);
     }
-    if (changesWorkspace) pushNavigationRef.current = true;
+    pushNavigationRef.current = changesWorkspace ? { path: nextLocation } : null;
     latestNavStateRef.current = nextState;
     routerNavigate(nextLocation, replace ? { replace: true } : undefined);
     if (changesWorkspace) scrollToTop();
@@ -747,28 +753,11 @@ export function App() {
     // paint, rather than leaving a ready-looking page inert for two frames.
     completeRouteTransition();
     if (!pushNavigationRef.current) restoreScrollPosition();
-    // An early input, link activation or scroll owns focus from this point.
-    // Never let queued route-heading focus consume its next key press.
-    const cancelHeadingFocus = () => { pushNavigationRef.current = false; };
-    const focusEvents = ["focusin", "pointerdown", "keydown", "wheel", "touchstart"] as const;
-    for (const event of focusEvents) window.addEventListener(event, cancelHeadingFocus, { capture: true, passive: true });
-    let completionFrame = 0;
-    const frame = window.requestAnimationFrame(() => {
-      completionFrame = window.requestAnimationFrame(() => {
-        for (const event of focusEvents) window.removeEventListener(event, cancelHeadingFocus, true);
-        // Orient the new route after paint unless the reader engaged first.
-        if (pushNavigationRef.current) {
-          pushNavigationRef.current = false;
-          focusRouteHeading();
-        }
-      });
-    });
-    return () => {
-      window.cancelAnimationFrame(frame);
-      window.cancelAnimationFrame(completionFrame);
-      for (const event of focusEvents) window.removeEventListener(event, cancelHeadingFocus, true);
-    };
   }, [viewState]);
+
+  useLayoutEffect(() => scheduleRouteHeadingFocus(
+    pushNavigationRef, serializeHashLocation(viewState), readyState === "true" || readyState === "error",
+  ), [viewState, readyState]);
 
   useEffect(() => {
     if (readyState !== "true") return;
@@ -777,7 +766,7 @@ export function App() {
     const restorationRoute = serializeHashLocation(viewState);
     const ownsRestoration = () => {
       const current = readHashLocation();
-      return isRouteRestorationPending(restorationKey) &&
+      return isRouteRestorationPending(restorationKey, location.restorationAttempt) &&
         serializeHashLocation(parseHashLocation(current.pathname, current.search)) === restorationRoute;
     };
     // A location update can precede viewState's commit. Never let that old
@@ -803,7 +792,7 @@ export function App() {
       window.removeEventListener(ROUTE_TRANSITION_END_EVENT, restoreReadyRoute);
       window.cancelAnimationFrame(frame);
     };
-  }, [readyState, routeScopePending, viewState, bundle]);
+  }, [readyState, routeScopePending, viewState, bundle, location.restorationAttempt]);
 
   return (
     <>

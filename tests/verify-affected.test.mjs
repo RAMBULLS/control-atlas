@@ -4,6 +4,51 @@ import test from 'node:test';
 import { classifyChangedPaths } from '../tools/classify-change-scope.mjs';
 import { createVerificationPlan, mappedSubset } from '../tools/verify-affected.mjs';
 
+test('mixed route changes keep other edited browser specs in their own configurations', () => {
+  const named = 'tests/e2e/compare-pagination.spec.mjs';
+  const additional = [
+    'tests/e2e/compare-zero-trust.spec.mjs', 'tests/e2e/commons-filter-history.spec.mjs',
+    'tests/e2e/comparison-handoffs.spec.ts',
+  ];
+  const accessibility = 'tests/e2e/accessibility.spec.mjs';
+  const visual = 'tests/e2e/visual-regression.spec.mjs';
+  const paths = [named, ...additional, accessibility, visual];
+  const plan = createVerificationPlan(paths, classifyChangedPaths(paths));
+  assert.equal(plan.blocked, false);
+  const scripts = file => plan.steps.filter(step => step.command.includes(file)).map(step => step.command[2]);
+  for (const file of [named, ...additional]) assert.deepEqual(scripts(file), ['test:e2e:run'], file);
+  assert.ok(plan.steps.some(step => step.command.includes(named) && !step.command.includes('--grep')));
+  assert.deepEqual(scripts(accessibility), ['test:a11y:run']);
+  assert.deepEqual(scripts(visual), ['test:visual']);
+  const helper = ['tests/e2e/support.mjs'];
+  const harness = createVerificationPlan(helper, classifyChangedPaths(helper));
+  const selected = harness.steps.find(step => step.command[2] === 'test:e2e:run');
+  assert.ok(selected.command.includes('tests/e2e/navigation-fidelity.spec.mjs'));
+  assert.ok(selected.expectedTests > 0);
+  assert.ok(!harness.steps.some(step => step.command.includes(helper[0])));
+});
+
+test('edited specs run in full even when their title filter selects only one case', () => {
+  const navigation = 'tests/e2e/navigation-fidelity.spec.mjs';
+  const home = 'tests/e2e/home-atlas-pulse.spec.mjs';
+  const paths = ['src/ui/lib/homeDisclosure.ts', navigation, home, 'tests/e2e/support.mjs'];
+  const plan = createVerificationPlan(paths, classifyChangedPaths(paths));
+  for (const file of [navigation, home]) {
+    const selected = plan.steps.filter(step => step.command.includes(file));
+    assert.equal(selected.length, 1, file);
+    assert.ok(!selected[0].command.includes('--grep'), file);
+  }
+  const filtered = plan.steps.find(step => step.id === 'native-navigation-browser');
+  assert.ok(filtered.command.includes('tests/e2e/record-source-fidelity.spec.mjs'));
+  assert.ok(filtered.command.includes('@cross-browser'));
+  const all = [...paths, ...filtered.command.filter(arg => arg.endsWith('.spec.mjs'))];
+  const complete = createVerificationPlan(all, classifyChangedPaths(all));
+  assert.equal(complete.blocked, false);
+  for (const step of complete.steps.filter(step => step.command[2] === 'test:e2e:run')) {
+    assert.ok(step.command.some(arg => arg.endsWith('.spec.mjs')), 'no empty filter can launch the whole suite');
+  }
+});
+
 test('source registry and coverage owners select the cheap actual identity completeness regression', () => {
   for (const path of ['data/source-registry.json', 'data/source-coverage-manifest.json', 'scripts/verify-manifests.mjs']) {
     const plan = createVerificationPlan([path], classifyChangedPaths([path]));
@@ -106,10 +151,13 @@ test('trust and workbench changes select bounded route families and the incremen
     'incremental-site-build',
     'public-copy-browser',
     'compare-workbench-browser',
+    'changed-browser-tests',
   ]);
-    assert.equal(comparePlan.steps.at(-1).expectedTests, 4);
-    assert.equal(comparePlan.steps.at(-1).workers, 2);
-    assert.equal(comparePlan.steps.at(-1).budgetSeconds, 45);
+  const workbench = comparePlan.steps.find(step => step.id === 'compare-workbench-browser');
+  assert.equal(workbench.expectedTests, 4);
+  assert.equal(workbench.workers, 2);
+  assert.equal(workbench.budgetSeconds, 45);
+  assert.deepEqual(comparePlan.steps.at(-1).command, ['npm', 'run', 'test:e2e:run', '--', 'tests/e2e/compare-pagination.spec.mjs']);
 
   const boundedPlan = createVerificationPlan([
     'src/ui/pages/AtlasTerritoryPage.tsx',
@@ -159,6 +207,33 @@ test('dependency changes select bounded supply-chain and product proof', () => {
   assert.equal(plan.steps.find((step) => step.id === 'dependency-browser-smoke').expectedTests, 2);
   assert.equal(plan.steps.every((step) => step.expectedTests <= 50), true);
   assert.equal(plan.steps.every((step) => step.budgetSeconds <= 120), true);
+});
+
+test('route and comparison edits select their own behavior checks in isolation and together', () => {
+  const navigation = ['src/main.tsx', 'src/ui/App.tsx', 'src/ui/components/AppLink.tsx',
+    'src/ui/components/LibraryEntrance.tsx', 'src/ui/pages/PulsePage.tsx', 'src/ui/pages/HomePage.tsx',
+    'src/ui/components/TopNav.tsx', 'src/shared/navigation-events.ts',
+    'src/ui/lib/homeDisclosure.ts', 'src/ui/lib/routeOrientation.ts'];
+  const comparison = ['src/ui/lib/compareInventory.ts', 'src/ui/lib/compareExport.ts', 'src/shared/content-comparison.mjs'];
+  for (const path of [...navigation, ...comparison]) {
+    const plan = createVerificationPlan([path], classifyChangedPaths([path]));
+    assert.equal(plan.blocked, false, path);
+    const required = navigation.includes(path)
+      ? ['tests/graph/uiStateContracts.test.ts', 'tests/e2e/record-source-fidelity.spec.mjs',
+        'tests/e2e/record-acceptance-actions.spec.mjs', 'tests/e2e/navigation-fidelity.spec.mjs',
+        'tests/e2e/home-atlas-pulse.spec.mjs', 'tests/e2e/library-entrance.spec.mjs', '@cross-browser']
+      : ['tests/graph/compareInventory.test.ts', 'tests/graph/compareExport.test.ts', 'tests/e2e/compare-pagination.spec.mjs'];
+    const commands = plan.steps.flatMap(step => step.command);
+    for (const file of required) assert.equal(commands.filter(name => name === file).length, 1, path + ' ' + file);
+  }
+  const paths = [...navigation, ...comparison, 'tests/graph/uiStateContracts.test.ts', 'data/unmapped-public-source.json'];
+  const { local, unmapped } = mappedSubset(createVerificationPlan(paths, classifyChangedPaths(paths)));
+  assert.deepEqual(unmapped, ['data/unmapped-public-source.json']);
+  const commands = local.steps.flatMap(step => step.command);
+  assert.equal(commands.filter(name => name === 'tests/graph/uiStateContracts.test.ts').length, 1);
+  assert.ok(commands.includes('tests/graph/compareInventory.test.ts'));
+  assert.ok(commands.includes('tests/compare-capability.test.mjs'));
+  assert.ok(commands.includes('build:site'));
 });
 
 test('unmapped runtime and data changes fail before an expensive fallback', () => {

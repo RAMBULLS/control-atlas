@@ -4,6 +4,7 @@ import { RecordJumpButton } from "../../src/ui/components/RecordDetailSupport";
 import { PRODUCT_DEFINITION, PRODUCT_HERO } from "../../src/shared/product-identity";
 import { SITE_COPY as productCopy } from "../../src/shared/product-copy.mjs";
 import { connectSignalCover } from '../../src/shared/signal-cover-controller';
+import { staticHeaderPressed, subscribeStaticHeaderPress, trackStaticHeaderPress } from "../../src/ui/lib/homeDisclosure";
 import { renderSignalCover } from '../../src/shared/signal-cover.mjs';
 import assert from "node:assert/strict";
 import test from "node:test";
@@ -16,7 +17,7 @@ import { LibraryEntrance } from "../../src/ui/components/LibraryEntrance";
 import { normalizeViewState } from "../../src/ui/lib/viewState";
 import { JourneyCard } from "../../src/ui/components/atlas-territory/JourneyPanels";
 import { JOURNEYS } from "../../src/ui/lib/atlasJourneys";
-import { isRouteRestorationPending, restoreSavedRouteFocus } from "../../src/ui/lib/routeOrientation";
+import { isRouteRestorationPending, restoreSavedRouteFocus, restoreScrollPosition, scheduleRouteHeadingFocus, trackRouteScroll } from "../../src/ui/lib/routeOrientation";
 import { beginRouteRestoration, getNavigationKey, nextNavigationKey, rememberActivatedNavigationOrigin, routeRestoration, routeReturnFocusTargets, routeScrollPositions, saveScrollPosition } from "../../src/ui/lib/homeDisclosure";
 
 import {
@@ -35,6 +36,53 @@ import {
   SourceProvenanceSummary,
   stepEyebrow,
 } from "../../src/ui/lib/pagePrimitives";
+
+test("static header handoff waits through release and never substitutes for a click", () => {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, "window");
+  const header = new EventTarget();
+  const events = new EventTarget();
+  const frames: Array<() => void> = [];
+  const paint = () => frames.splice(0).forEach(frame => frame());
+  const pointer = (type: string, pointerId = 1, button = 0) =>
+    Object.assign(new Event(type), { pointerId, button, isPrimary: true });
+  const changes: boolean[] = [];
+  let clicks = 0;
+  header.addEventListener("click", () => { clicks++; });
+  Object.defineProperty(globalThis, "window", { configurable: true, value: Object.assign(events, {
+    requestAnimationFrame(fn: () => void) { frames.push(fn); return frames.length; },
+  }) });
+  const unsubscribe = subscribeStaticHeaderPress(() => changes.push(staticHeaderPressed()));
+  try {
+    trackStaticHeaderPress(header as Parameters<typeof trackStaticHeaderPress>[0]);
+    header.dispatchEvent(pointer("pointerdown", 1, 2));
+    assert.equal(staticHeaderPressed(), false);
+    header.dispatchEvent(pointer("pointerdown"));
+    assert.equal(staticHeaderPressed(), true, "a delayed app mount sees the held press");
+    events.dispatchEvent(pointer("pointerup", 2));
+    paint();
+    assert.equal(staticHeaderPressed(), true);
+    events.dispatchEvent(pointer("pointerup"));
+    assert.equal(staticHeaderPressed(), true, "the link still owns native click dispatch");
+    header.dispatchEvent(new Event("click"));
+    paint();
+    assert.deepEqual(changes, [true, false]);
+    header.dispatchEvent(pointer("pointerdown"));
+    events.dispatchEvent(pointer("pointercancel"));
+    header.dispatchEvent(pointer("pointerdown"));
+    paint();
+    assert.equal(staticHeaderPressed(), true, "a canceled press cannot release a later one");
+    events.dispatchEvent(new Event("blur"));
+    paint();
+    assert.equal(staticHeaderPressed(), false);
+    assert.equal(clicks, 1);
+  } finally {
+    unsubscribe();
+    events.dispatchEvent(new Event("blur"));
+    paint();
+    if (descriptor) Object.defineProperty(globalThis, "window", descriptor);
+    else Reflect.deleteProperty(globalThis, "window");
+  }
+});
 
 test("a departing ready observer cannot consume the next history entry restoration", () => {
   const descriptor = Object.getOwnPropertyDescriptor(globalThis, "window");
@@ -59,6 +107,50 @@ test("a departing ready observer cannot consume the next history entry restorati
     assert.equal(isRouteRestorationPending(42), false);
   } finally {
     Object.assign(routeRestoration, previous);
+    if (descriptor) Object.defineProperty(globalThis, "window", descriptor);
+    else Reflect.deleteProperty(globalThis, "window");
+  }
+});
+
+test("a second Back to the same record rejects the first visit's unfinished scroll and observer", () => {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, "window");
+  const previous = { ...routeRestoration };
+  const key = 448;
+  const original = routeScrollPositions.get(key);
+  const moves: number[] = [];
+  const frames: Array<() => void> = [];
+  const listeners = new Map<string, (event: Event) => void>();
+  Object.defineProperty(globalThis, "window", { configurable: true, value: {
+    history: { state: { caNavKey: key } }, scrollY: 0,
+    requestAnimationFrame(callback: () => void) { frames.push(callback); return frames.length; },
+    scrollTo({ top }: { top: number }) { moves.push(top); },
+    addEventListener(type: string, listener: (event: Event) => void) { listeners.set(type, listener); },
+    removeEventListener(type: string) { listeners.delete(type); },
+  } });
+  try {
+    beginRouteRestoration();
+    const first = routeRestoration.attempt;
+    routeScrollPositions.set(key, 125);
+    assert.equal(restoreScrollPosition(), true);
+    // The history key and URL are identical after leaving via a different link.
+    beginRouteRestoration();
+    routeScrollPositions.set(key, 727);
+    assert.equal(restoreScrollPosition(), true);
+    frames.splice(0).forEach(frame => frame());
+    assert.deepEqual(moves, [727]);
+    assert.equal(isRouteRestorationPending(key, first), false);
+    assert.equal(isRouteRestorationPending(key, routeRestoration.attempt), true);
+    assert.equal(restoreScrollPosition(), true);
+    listeners.get("pointerdown")!({ isTrusted: true } as Event);
+    frames.splice(0).forEach(frame => frame());
+    assert.deepEqual(moves, [727]);
+    assert.equal(isRouteRestorationPending(), false);
+    assert.equal(listeners.size, 0);
+  } finally {
+    routeRestoration.removeListeners();
+    Object.assign(routeRestoration, previous);
+    if (original === undefined) routeScrollPositions.delete(key);
+    else routeScrollPositions.set(key, original);
     if (descriptor) Object.defineProperty(globalThis, "window", descriptor);
     else Reflect.deleteProperty(globalThis, "window");
   }
@@ -584,6 +676,122 @@ test("record section actions and shared identity retain their existing reader co
   assert.equal(root.textContent, "Sources");
   assert.equal(PRODUCT_DEFINITION, productCopy.product.definition);
   assert.equal(PRODUCT_HERO, productCopy.home.definition);
+});
+
+test("Back recognizes a repeated hash visit even when the browser dropped the entry key", () => {
+  const globals = ["window", "document", "HTMLElement", "HTMLAnchorElement"] as const;
+  const descriptors = globals.map(name => Object.getOwnPropertyDescriptor(globalThis, name));
+  const previous = { ...routeRestoration };
+  const initial = routeScrollPositions.get(0);
+  const listeners = new Map<string, () => void>();
+  class Anchor {
+    matches() { return false; }
+    closest() { return null; }
+    hasAttribute(name: string) { return name === "href"; }
+    getAttribute() { return "#/record/nist-800-53/IA-5.2"; }
+  }
+  const anchor = new Anchor();
+  const history = {
+    state: { caScrollY: 1036, unrelated: "retain" } as Record<string, unknown>,
+    replaceState(next: Record<string, unknown>) { this.state = next; },
+  };
+  const values = [{
+    history, scrollY: 1036,
+    addEventListener(name: string, listener: () => void) { listeners.set(name, listener); },
+    removeEventListener(name: string) { listeners.delete(name); },
+  }, { activeElement: anchor, querySelectorAll: () => [anchor] }, Anchor, Anchor];
+  globals.forEach((name, index) => Object.defineProperty(globalThis, name, { configurable: true, value: values[index] }));
+  let saved = 0;
+  try {
+    routeRestoration.key = null;
+    routeScrollPositions.set(0, 210);
+    const detach = trackRouteScroll();
+    listeners.get("scroll")!();
+    detach();
+    assert.equal(routeScrollPositions.get(0), 210);
+    saveScrollPosition();
+    saved = getNavigationKey();
+    assert.ok(saved > 0);
+    assert.equal(history.state.unrelated, "retain");
+    const origin = history.state;
+    history.state = { caNavKey: nextNavigationKey() };
+    history.state = origin;
+    beginRouteRestoration(Object.assign(new Event("popstate"), { state: origin }));
+    assert.equal(isRouteRestorationPending(saved), true);
+    assert.equal(routeScrollPositions.get(saved), 1036);
+    assert.deepEqual(routeReturnFocusTargets.get(saved), { href: anchor.getAttribute(), occurrence: 0 });
+  } finally {
+    routeRestoration.removeListeners();
+    Object.assign(routeRestoration, previous);
+    if (saved) { routeReturnFocusTargets.delete(saved); routeScrollPositions.delete(saved); }
+    if (initial === undefined) routeScrollPositions.delete(0);
+    else routeScrollPositions.set(0, initial);
+    globals.forEach((name, i) => {
+      if (descriptors[i]) Object.defineProperty(globalThis, name, descriptors[i]!);
+      else Reflect.deleteProperty(globalThis, name);
+    });
+  }
+});
+
+test("only the committed destination can consume heading focus and reader input wins while loading", () => {
+  const originalWindow = Object.getOwnPropertyDescriptor(globalThis, "window");
+  const originalDocument = Object.getOwnPropertyDescriptor(globalThis, "document");
+  const events = new EventTarget();
+  const frames = new Map<number, () => void>();
+  let sequence = 0, moves = 0;
+  const paint = () => {
+    const callbacks = [...frames.values()];
+    frames.clear();
+    callbacks.forEach(callback => callback());
+  };
+  const target = { getClientRects: () => [1], hasAttribute: () => true, focus: () => { moves++; } };
+  Object.defineProperty(globalThis, "window", { configurable: true, value: Object.assign(events, {
+    requestAnimationFrame(fn: () => void) { frames.set(++sequence, fn); return sequence; },
+    cancelAnimationFrame(id: number) { frames.delete(id); },
+    getComputedStyle() { return { visibility: "visible" }; },
+  }) });
+  Object.defineProperty(globalThis, "document", { configurable: true, value: { querySelectorAll: () => [target] } });
+  const path = "/build/tasks/build-authorization-package";
+  const pending: { current: { path: string } | null } = { current: { path: "/build/tasks" } };
+  try {
+    const old = scheduleRouteHeadingFocus(pending, "/build/tasks", true)!;
+    paint();
+    const next = { path };
+    pending.current = next;
+    events.dispatchEvent(new Event("focusin"));
+    paint();
+    old();
+    assert.equal(pending.current, next);
+    assert.equal(moves, 0);
+    const clean = scheduleRouteHeadingFocus(pending, path, true)!;
+    paint();
+    assert.equal(moves, 0);
+    paint();
+    clean();
+    assert.equal(moves, 1);
+    assert.equal(pending.current, null);
+    for (const name of ["focusin", "pointerdown", "keydown", "wheel", "touchstart"]) {
+      pending.current = { path };
+      const stop = scheduleRouteHeadingFocus(pending, path, false)!;
+      events.dispatchEvent(new Event(name));
+      stop();
+      assert.equal(pending.current, null, name);
+      assert.equal(scheduleRouteHeadingFocus(pending, path, true), undefined);
+    }
+    pending.current = { path };
+    const dispose = scheduleRouteHeadingFocus(pending, path, true)!;
+    paint();
+    dispose();
+    paint();
+    events.dispatchEvent(new Event("keydown"));
+    assert.deepEqual(pending.current, { path });
+    assert.equal(moves, 1);
+  } finally {
+    if (originalWindow) Object.defineProperty(globalThis, "window", originalWindow);
+    else Reflect.deleteProperty(globalThis, "window");
+    if (originalDocument) Object.defineProperty(globalThis, "document", originalDocument);
+    else Reflect.deleteProperty(globalThis, "document");
+  }
 });
 
 test('new native hash entries cannot consume saved Back positions or focus', () => {

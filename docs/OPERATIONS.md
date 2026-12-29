@@ -52,9 +52,10 @@ quarantined sources. `tools/report-refresh-alerts.mjs` creates, updates or reope
 one generated GitHub issue per quarantined source. The eight known DoD CIO
 Zero Trust access-denial/unavailable cases share one publisher follow-up, reusing
 the oldest affected incident; every file keeps its own result, dates and quarantine.
-Other failure types stay individually actionable. Recovery closes only after all
-required sources are explicitly accepted and the combined report completes.
-Missing or untouched source results never imply recovery.
+Other failures keep their own alerts. When the combined report completes,
+an explicitly accepted file can close its own prior alert. The shared publisher
+alert stays open until all eight files have explicit acceptance in the same
+completed report. Missing or untouched results never imply recovery.
 Alert delivery errors fail the job.
 Nightly sweeps and weekly refreshes have separate incident labels, so an
 unrelated successful schedule cannot close a failed refresh's alert. Disabling

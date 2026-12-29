@@ -62,7 +62,9 @@ export function planAlertChanges(results, issues = [], runUrl = null, { disaAcce
     dodResults.every(result => ['accepted', 'accepted_partial'].includes(result.status));
   if (heldAccess.length || completeRecovery) {
     for (const result of dodResults) {
-      if (publisherAccessFailure(result) || ['accepted', 'accepted_partial'].includes(result.status)) sources.delete(result.sourceId);
+      // Group the access failures only. An explicitly accepted file can
+      // resolve its own prior alert even while another file remains held.
+      if (publisherAccessFailure(result)) sources.delete(result.sourceId);
     }
     sources.set(DOD_ACCESS_GROUP, { sourceId: DOD_ACCESS_GROUP,
       status: heldAccess.length ? 'quarantined' : 'accepted', publisherMembers: dodResults,

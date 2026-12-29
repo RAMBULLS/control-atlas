@@ -146,12 +146,17 @@ const dodIds = ['artifact-dod-zt-reference-architecture-v2', 'artifact-dod-zt-st
 const dodFailures = () => dodIds.map(sourceId => ({ sourceId, status: 'quarantined', attempts: 1,
   completed_at: '2026-12-23T07:20:00Z', error: `Hydration ${sourceId} failed: HTTP 403` }));
 
+const fileHolds = () => dodIds.map((id, index) => ({
+  number: 10 + index, state: 'open', title: 'Source hold',
+  body: `<!-- control-atlas-refresh:${id} -->\nReported failure: Hydration ${id} failed: HTTP 403`,
+}));
+const closedNumbers = plans => plans.filter(plan => plan.payload.state === 'closed').map(plan => plan.number).sort((a, b) => a - b);
+
 test('known DoD access holds use one existing publisher incident without changing source results or closing siblings', () => {
   const results = dodFailures();
   results[4].error = `Hydration ${results[4].sourceId} failed: HTTP 404`;
   const before = structuredClone(results);
-  const prior = dodIds.map((id, index) => ({ number: 10 + index, state: 'open', title: 'Source hold',
-    body: `<!-- control-atlas-refresh:${id} -->\nReported failure: Hydration ${id} failed: HTTP 403` }));
+  const prior = fileHolds();
   const plans = planAlertChanges(results, [...prior, issue], run, { canRecover: false });
   assert.equal(plans.length, 1);
   const change = plans[0];
@@ -197,4 +202,37 @@ test('publisher grouping adopts only a prior access incident for the same curren
   const subset = [results[0]];
   const [differentSource] = planAlertChanges(subset, [priorAccess], run);
   assert.equal(differentSource.type, 'create');
+});
+
+test('a complete recovery resolves each outstanding file alert with or without a publisher alert', () => {
+  const accepted = dodIds.map(sourceId => ({ sourceId, status: 'accepted' }));
+  const prior = fileHolds();
+  const [group] = planAlertChanges(dodFailures(), prior, run);
+  const grouped = prior.map(file => file.number === group.number ? { ...file, ...group.payload } : file);
+  for (const issues of [prior, grouped]) {
+    assert.deepEqual(planAlertChanges(accepted, issues, run, { canRecover: false }), []);
+    const plans = planAlertChanges(accepted, [...issues, { ...issue, number: 90 }], run);
+    assert.ok(plans.every(plan => plan.payload.state_reason === 'completed'));
+    assert.deepEqual(closedNumbers(plans), prior.map(file => file.number));
+    const resolved = issues.map(file => ({ ...file, ...plans.find(plan => plan.number === file.number).payload }));
+    assert.deepEqual(planAlertChanges(accepted, resolved, run), []);
+  }
+});
+
+test('access grouping leaves individual recoveries independent of outstanding holds', () => {
+  const results = dodFailures();
+  results[1] = { sourceId: dodIds[1], status: 'accepted' };
+  results[2] = { sourceId: dodIds[2], status: 'accepted_partial', limitations: ['retained'] };
+  results[3].error = 'Publisher schema changed';
+  results.pop();
+  const prior = fileHolds();
+  const plans = planAlertChanges(results, prior, run);
+  assert.deepEqual(closedNumbers(plans), [11, 12]);
+  assert.match(plans.find(plan => plan.number === 12).payload.body, /1 recorded limitation/);
+  assert.equal(plans.find(plan => plan.sourceId === 'dod-zt-publisher-access').number, 10);
+  assert.equal(plans.find(plan => plan.number === 13).payload.state, 'open');
+  assert.deepEqual(closedNumbers(planAlertChanges(results, prior, run, { canRecover: false })), []);
+  assert.ok(!plans.some(plan => plan.number === 17));
+  const updated = prior.map(file => ({ ...file, ...plans.find(plan => plan.number === file.number)?.payload }));
+  assert.deepEqual(planAlertChanges(results.toReversed(), updated, run), []);
 });

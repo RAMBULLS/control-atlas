@@ -131,6 +131,12 @@ test('scheduled sweep alerts come from one tested tool, not inline shell', () =>
   for (const key of ['RESULT_BUILD', 'RESULT_BROWSER', 'RESULT_ACCESSIBILITY', 'RESULT_REFRESH', 'RESULT_REPORT']) assert.ok(env[key], key);
   assert.ok(job.needs.includes('nightly-report'));
   assert.equal(env.RESULT_REPORT, '${{ needs.nightly-report.result }}');
+  assert.equal(env.BROWSER_FAILURES, '${{ needs.nightly-report.outputs.failures }}');
+  const reporting = parse(workflow).jobs['nightly-report'];
+  assert.equal(reporting.outputs.failures, '${{ steps.merge.outputs.failures }}');
+  const merge = reporting.steps.find(step => step.id === 'merge');
+  assert.equal(merge.run, 'npx playwright merge-reports --reporter=html,./tools/report-sweep-alert.mjs all-blob-reports');
+  assert.notEqual(merge['continue-on-error'], true);
 });
 
 test('obsolete Tenable refresh cannot run outside the current registry pipeline', () => {

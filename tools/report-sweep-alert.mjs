@@ -5,7 +5,9 @@
 //   green  -> comment and close the open issue
 // Nothing else is written, so a run that stays red does not add noise.
 import { execFileSync } from 'node:child_process';
-import { resolve } from 'node:path';
+import { createHash } from 'node:crypto';
+import { appendFileSync } from 'node:fs';
+import { relative, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 // A sweep proves something only if the jobs it exists to run actually ran.
@@ -50,12 +52,85 @@ export function assessSweep(kind, results) {
 }
 
 const RUN_LINE = /\n?Run: \S+\n?/;
+const SPEC = /^(?:[\w-]+\/)*[\w-]+(?:\.[\w-]+)*\.spec\.(?:mjs|ts)$/;
+const ENGINES = new Set(['chromium', 'firefox', 'webkit']);
+const DETAILS = /\n\n<!-- sweep-cases:[a-f0-9]{64} -->\n[\s\S]*?\n<!-- \/sweep-cases -->/;
 
-export function sweepIssueBody(assessment, runUrl) {
+// Playwright calls the same reporter once on the merged blobs. Final outcomes
+// distinguish a failed test from a successful retry. Never publish raw titles,
+// error messages, absolute paths, attachments or request data.
+export function summarizeBrowserCases(rootDir, tests) {
+  const failed = new Map();
+  const recovered = new Map();
+  const ids = [];
+  for (const test of tests) {
+    const outcome = test.outcome();
+    if (outcome !== 'unexpected' && outcome !== 'flaky') continue;
+    const spec = relative(rootDir, test.location.file).replaceAll('\\', '/');
+    const engine = test.parent.project()?.name;
+    if (!SPEC.test(spec) || !ENGINES.has(engine) || typeof test.id !== 'string' || !test.id) {
+      throw new Error('Unrecognized test identity');
+    }
+    const group = spec + ' ' + engine;
+    const map = outcome === 'flaky' ? recovered : failed;
+    map.set(group, (map.get(group) || 0) + 1);
+    if (outcome === 'unexpected') ids.push([group, test.id]);
+  }
+  const groups = [...failed].sort();
+  const digest = createHash('sha256').update(JSON.stringify(ids.sort())).digest('hex');
+  const summary = ['### Browser and accessibility results', ''];
+  for (const [label, entries] of [['Failed', groups], ['Passed on retry', [...recovered].sort()]]) {
+    for (const [group, count] of entries) summary.push('- ' + label + ' (' + count + ') ' + group);
+  }
+  if (!failed.size && !recovered.size) summary.push('No unexpected or recovered test results in the merged reports.');
+  return { scope: groups.length ? JSON.stringify({ digest, groups }) : '', summary: summary.join('\n') + '\n' };
+}
+
+export default class SweepReporter {
+  onBegin(config, suite) {
+    this.rootDir = config.rootDir;
+    this.suite = suite;
+  }
+  onEnd() {
+    try {
+      const { scope, summary } = summarizeBrowserCases(this.rootDir, this.suite.allTests());
+      if (process.env.GITHUB_OUTPUT) appendFileSync(process.env.GITHUB_OUTPUT, 'failures=' + scope + '\n');
+      if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary);
+    } catch {
+      // Supplementary detail never changes the merge or test result.
+      console.warn('Browser case details unavailable. Use the merged Playwright report.');
+    }
+  }
+}
+
+// Only machine-readable identifiers can cross from the report to the job
+// with issue permissions. A missing diagnostic cannot prove recovery.
+function failureDetails(scope) {
+  if (!scope) return '';
+  try {
+    const { digest, groups } = JSON.parse(scope);
+    if (typeof digest !== 'string' || !/^[a-f0-9]{64}$/.test(digest) || !Array.isArray(groups) || !groups.length) return '';
+    const lines = [];
+    for (const pair of groups) {
+      if (!Array.isArray(pair) || pair.length !== 2 || typeof pair[0] !== 'string') return '';
+      const [group, count] = pair;
+      const [file, engine] = group.split(' ');
+      if (!SPEC.test(file) || !ENGINES.has(engine) || file + ' ' + engine !== group ||
+          !Number.isSafeInteger(count) || count < 1) return '';
+      lines.push('  - ' + group + ' (' + count + ')');
+    }
+    return '<!-- sweep-cases:' + digest + ' -->\nFailures in the merged report\n\n' + lines.sort().join('\n') + '\n<!-- /sweep-cases -->';
+  } catch {
+    return '';
+  }
+}
+
+export function sweepIssueBody(assessment, runUrl, details = '') {
   return [
     assessment.label.startsWith('release-') ? 'A Control Atlas release check is red.' : 'A scheduled Control Atlas sweep is red.',
     '',
     ...assessment.failing.map((job) => `- ${job.name} ${job.text}.`),
+    ...(details ? ['', details] : []),
     '',
     `Run: ${runUrl}`,
     '',
@@ -67,7 +142,7 @@ export function sweepIssueBody(assessment, runUrl) {
 const stripRun = (body) => String(body || '').replace(RUN_LINE, '\n').trim();
 
 /** @returns {Array<{type: 'create'|'update'|'comment-close', number?: number, payload: object}>} */
-export function planSweepAlert({ kind, results, issues = [], runUrl }) {
+export function planSweepAlert({ kind, results, issues = [], runUrl, browserFailures }) {
   const assessment = assessSweep(kind, results);
   const open = issues.filter((issue) => !issue.pull_request && issue.state === 'open')
     .sort((left, right) => left.number - right.number);
@@ -78,11 +153,14 @@ export function planSweepAlert({ kind, results, issues = [], runUrl }) {
       payload: { comment: `The scheduled jobs passed again. Run: ${runUrl}` },
     }));
   }
-  const body = sweepIssueBody(assessment, runUrl);
+  const details = kind === 'nightly' && results?.report === 'success' &&
+    (results.browser === 'failure' || results.accessibility === 'failure') ? failureDetails(browserFailures) : '';
+  const body = sweepIssueBody(assessment, runUrl, details);
   const [current, ...duplicates] = open;
+  const previous = details ? current?.body : String(current?.body || '').replace(DETAILS, '');
   const plans = [];
   if (!current) plans.push({ type: 'create', payload: { title, body, labels: [assessment.label] } });
-  else if (stripRun(current.body) !== stripRun(body) || current.title !== title) {
+  else if (stripRun(previous) !== stripRun(body) || current.title !== title) {
     // A new run URL alone is not news; a different failing set is.
     plans.push({ type: 'update', number: current.number, payload: { title, body } });
   }
@@ -134,7 +212,7 @@ export function runSweepAlert(env = process.env, options = {}) {
   }
   const issues = JSON.parse(gh(['api', '--paginate', '--slurp',
     `repos/${repository}/issues?state=open&labels=${assessment.label}&per_page=100`], options)).flat();
-  const plans = planSweepAlert({ kind, results, issues, runUrl });
+  const plans = planSweepAlert({ kind, results, issues, runUrl, browserFailures: env.BROWSER_FAILURES });
   applySweepAlert(plans, { repository, execFileImpl: options.execFileImpl, label: assessment.label });
   return { assessment, plans };
 }

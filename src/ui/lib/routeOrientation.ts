@@ -10,19 +10,31 @@
  */
 
 import { getNavigationKey, routeRestoration, routeScrollPositions as scrollPositions, routeReturnFocusTargets as returnFocusTargets } from "./homeDisclosure";
-export { beginRouteRestoration, getNavigationKey, nextNavigationKey, saveScrollPosition } from "./homeDisclosure";
-export function isRouteRestorationPending(expectedKey = getNavigationKey()): boolean {
-  return getNavigationKey() === expectedKey &&
+export { beginRouteRestoration, getNavigationKey, nextNavigationKey, routeRestoration, saveScrollPosition } from "./homeDisclosure";
+export function isRouteRestorationPending(expectedKey = getNavigationKey(), attempt = routeRestoration.attempt): boolean {
+  return getNavigationKey() === expectedKey && routeRestoration.attempt === attempt &&
     routeRestoration.key === expectedKey && !routeRestoration.interrupted;
 }
 
 /** Keep Forward positions as the reader scrolls, without replacing an async Back target. */
 export function trackRouteScroll(): () => void {
   const remember = () => {
-    if (routeRestoration.key === null) scrollPositions.set(getNavigationKey(), window.scrollY);
+    if (routeRestoration.key === null && typeof window.history.state?.caNavKey === "number")
+      scrollPositions.set(getNavigationKey(), window.scrollY);
   };
   window.addEventListener("scroll", remember, { passive: true });
   return () => window.removeEventListener("scroll", remember);
+}
+
+/** A measured layout can finish rendering after the user leaves and returns. */
+export function scheduleSavedRouteFocus(): (() => void) | undefined {
+  const key = getNavigationKey();
+  const attempt = routeRestoration.attempt;
+  if (!isRouteRestorationPending(key, attempt)) return;
+  const frame = window.requestAnimationFrame(() => {
+    if (isRouteRestorationPending(key, attempt)) restoreSavedRouteFocus();
+  });
+  return () => window.cancelAnimationFrame(frame);
 }
 
 export function restoreSavedRouteFocus(): void {
@@ -94,10 +106,11 @@ export function restoreReadyRoutePosition(): void {
 
 export function restoreScrollPosition(): boolean {
   const key = getNavigationKey();
+  const attempt = routeRestoration.attempt;
   const y = scrollPositions.get(key);
-  if (y != null && routeRestoration.key === key && !routeRestoration.interrupted) {
+  if (y != null && isRouteRestorationPending(key, attempt)) {
     window.requestAnimationFrame(() => {
-      if (getNavigationKey() === key && routeRestoration.key === key && !routeRestoration.interrupted)
+      if (isRouteRestorationPending(key, attempt))
         window.scrollTo({ top: y, behavior: "instant" });
     });
     return true;
@@ -107,6 +120,41 @@ export function restoreScrollPosition(): boolean {
 
 export function scrollToTop(): void {
   window.scrollTo({ top: 0, behavior: "instant" });
+}
+
+/** A previous route's frames or listeners can outlive the next push. Only
+ * consume the request that was present when this destination committed. */
+export function scheduleRouteHeadingFocus(
+  pending: { current: { path: string } | null },
+  path: string,
+  ready: boolean,
+): (() => void) | undefined {
+  const request = pending.current;
+  if (!request || request.path !== path) return;
+  const cancel = () => {
+    if (pending.current === request) pending.current = null;
+  };
+  const events = ["focusin", "pointerdown", "keydown", "wheel", "touchstart"] as const;
+  const options = { capture: true, passive: true };
+  const detach = () => {
+    for (const event of events) window.removeEventListener(event, cancel, options);
+  };
+  for (const event of events) window.addEventListener(event, cancel, options);
+  // Input during loading still wins over late content. A ready commit will
+  // schedule the frames if this request is still current.
+  if (!ready) return detach;
+  let frame = window.requestAnimationFrame(() => {
+    frame = window.requestAnimationFrame(() => {
+      detach();
+      if (pending.current !== request) return;
+      pending.current = null;
+      focusRouteHeading();
+    });
+  });
+  return () => {
+    window.cancelAnimationFrame(frame);
+    detach();
+  };
 }
 
 export function focusRouteHeading(): void {

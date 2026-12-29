@@ -69,17 +69,19 @@ test("record actions preserve durable context across features", async ({ page })
   await expect(page).toHaveURL(/#\/compare(?:\/relationships)?\?.*(source=nist-800-53.*items=AC-2|items=AC-2.*source=nist-800-53)/);
 });
 
-test("record types show source-native publisher fields", async ({ page }) => {
+test("record types show source-native publisher fields", { tag: "@cross-browser" }, async ({ page }) => {
   const cases = [
-    ["/#/record/disa-cci/CCI-000001", "Requirement"],
-    ["/#/record/disa-stig/V-222387", "Discussion"],
-    ["/#/record/nist-800-171/3.17.1", "Requirement"],
-    ["/#/record/mitre-attack/T1195.002", "Technique Description"],
+    ["/#/record/disa-cci/CCI-000001", "Requirement", "The organization develops an access control policy"],
+    ["/#/record/disa-stig/V-222387", "Discussion", "Application management includes the ability to control"],
+    ["/#/record/nist-800-171/3.17.1", "Requirement", "Develop a plan for managing supply chain risks"],
+    ["/#/record/mitre-attack/T1195.002", "Technique Description", "Adversaries may manipulate application software"],
   ];
-  for (const [path, section] of cases) {
+  for (const [path, section, text] of cases) {
     await open(page, path);
-    await expect(page.getByRole("heading", { name: section, exact: true })).toBeVisible();
-    await expect(page.locator('[data-source-field="description"] p').first()).not.toBeEmpty();
+    // The publisher can supply paragraphs or a structured list of clauses.
+    const description = page.locator('[data-source-field="description"]');
+    await expect(description.getByRole("heading", { name: section, exact: true })).toBeVisible();
+    await expect(description.getByText(text).first()).toBeVisible();
   }
 });
 

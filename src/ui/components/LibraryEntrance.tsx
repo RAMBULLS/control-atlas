@@ -4,7 +4,7 @@ import { LIBRARY_COLLECTIONS, evolveEntranceLayout, libraryEntranceDestination }
 import { CategoryButtons } from "./CategoryButtons";
 import type { ViewState } from "../lib/viewState";
 import { AppLink, type AppNavigate } from "./AppLink";
-import { getNavigationKey, restoreSavedRouteFocus } from "../lib/routeOrientation";
+import { getNavigationKey, scheduleSavedRouteFocus } from "../lib/routeOrientation";
 import { matchingLibraryReferenceDestinations } from "../lib/searchDestinations.mjs";
 const icons = [IconAdjustments, IconShieldCheck, IconLayersIntersect, IconEye, IconRadar, IconCompass, IconLock, IconBooks];
 const termTones: Record<string, string> = { publication: 'var(--ca-text)', family: 'color-mix(in srgb, var(--ca-text-muted) 40%, var(--lsm-relay))', technology: 'var(--lsm-relay)', topic: 'var(--ca-area-assessment)', item: 'color-mix(in srgb, var(--lsm-orange) 45%, var(--ca-text))' };
@@ -130,10 +130,7 @@ export function LibraryEntrance({ catalogs, projection, category, hidden, state,
   }, [projection, turn, size.width, size.height, navigationKey, inventory, fontsLoaded]);
   // The measured links commit after the directory and route-ready marker.
   // Retry only through the shared cancellation guard, so a late fit cannot steal focus.
-  useEffect(() => {
-    const frame = requestAnimationFrame(restoreSavedRouteFocus);
-    return () => cancelAnimationFrame(frame);
-  }, [terms, navigationKey]);
+  useEffect(scheduleSavedRouteFocus, [terms, navigationKey]);
   const groups = useMemo(() => {
     const known = new Set(LIBRARY_COLLECTIONS.flatMap((g: any) => g.ids));
     return LIBRARY_COLLECTIONS.map((g: any) => ({ ...g, catalogs: [...g.ids.map((id: string) => catalogs.find(c => c.id === id)).filter(Boolean), ...(g.id === 'references' ? catalogs.filter(c => !known.has(c.id) || ['fips-199', 'nist-800-53b'].includes(c.id)) : [])] })).map((g: any) => ({ ...g, catalogs: g.id !== 'references' || !referenceQuery ? g.catalogs : g.catalogs.filter((c: any) => matchingLibraryReferenceDestinations(referenceQuery, [{ name: c.name, href: c.id }]).length > 0 || (/^fisma(?: references?)?$/.test(referenceQuery) && ['fips-199', 'nist-800-53b'].includes(c.id))) })).filter((g: any) => (!category || category === g.id) && (g.catalogs.length || (g.id === 'references' && (references.length || publisherReferences.length))));

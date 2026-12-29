@@ -147,6 +147,9 @@ test("Compare result search preserves matched source rows and narrows target-onl
   assert.equal(targetMatch.length, 1);
   assert.equal(targetMatch[0].from_item_id, "A-2");
   assert.deepEqual(targetMatch[0].targets.map((target) => target.to_item_id), ["B-4"]);
+  const oneSibling = filterCompareRows(rows, "First target");
+  assert.deepEqual(oneSibling[0].targets.map((target) => target.to_item_id), ["B-1"]);
+  assert.equal(countCompareMappings(oneSibling), 1);
 });
 
 test("Compare exports reconcile every filtered mapping exactly once across one and multiple sources", () => {

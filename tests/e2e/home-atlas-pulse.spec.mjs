@@ -126,7 +126,7 @@ test("Home follows the curated map, Pulse and Resources composition from #547", 
   await expect(area).toHaveAttribute("aria-pressed", "false");
 });
 
-test("the topic list is hidden by default and opens, closes and returns focus from the keyboard", async ({ page }) => {
+test("the topic list is hidden by default and opens, closes and returns focus from the keyboard", { tag: "@cross-browser" }, async ({ page }) => {
   await openHome(page);
   const topics = page.locator("#workspace [data-home-topics]");
   const summary = topics.locator("summary");
@@ -331,7 +331,7 @@ test("source changes are publications only: a desktop sidecar of at most two and
   }
 });
 
-test("Home restores each history entry's selected map area and originating link", async ({ page }) => {
+test("Home restores each history entry's selected map area and originating link", { tag: "@cross-browser" }, async ({ page }) => {
   await openHome(page);
   await page.getByRole('button', { name: 'Select Risk', exact: true }).click();
   const risk = page.getByRole('link', { name: 'Open Risk', exact: true });
@@ -353,6 +353,41 @@ test("Home restores each history entry's selected map area and originating link"
   await expect(page.getByRole('button', { name: 'Select Risk', exact: true })).toHaveAttribute('aria-pressed', 'true');
 });
 
+
+test("a Home press started on the static header survives the interactive handoff", { tag: "@cross-browser" }, async ({ page }) => {
+  let release = () => {};
+  const held = new Promise(resolve => { release = () => resolve(undefined); });
+  await page.route(/\/assets\/(?:App|interactive-shell)-[^/]+\.js$/, async route => {
+    await held;
+    await route.continue();
+  });
+  try {
+    await openHome(page);
+    await page.getByRole("button", { name: "Select Risk", exact: true }).click();
+    await page.getByRole("link", { name: "Open Risk", exact: true }).click();
+    await expect(page).toHaveURL(/#\/atlas\?.*atlasLimb=/);
+    const home = page.locator("[data-static-header] .primary-nav").getByRole("link", { name: "Home", exact: true });
+    await home.hover();
+    await page.mouse.down();
+    try {
+      release();
+      await waitForAppReady(page, { allowPartial: true });
+      await expect(page.locator("#workspace .atl")).toBeVisible();
+      await expect(home).toBeVisible();
+      await expect(page).toHaveURL(/#\/atlas\?.*atlasLimb=/);
+    } finally {
+      await page.mouse.up();
+    }
+    await expect(page).toHaveURL(url => url.hash === "#/");
+    await expect(page.locator("#root")).toHaveAttribute("data-react-shell-ready", "true");
+    await expect(page.locator("[data-static-header]")).toHaveCount(0);
+    await expect(page.locator("#workspace .home-entry")).toBeVisible();
+    await page.goBack();
+    await expect(page).toHaveURL(/#\/atlas\?.*atlasLimb=/);
+  } finally {
+    release();
+  }
+});
 
 test("progressive shell route commits reach an already mounted React router", async ({ page }) => {
   await gotoApp(page, '/#/atlas?atlasLimb=risk');

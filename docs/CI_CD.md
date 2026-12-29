@@ -22,6 +22,10 @@ sharing one immutable site artifact.
 
 `Change map` determines which gates are required. Lint, types, unit tests, build, contracts, browser shards, accessibility, visual regression, Lighthouse, and workflow lint report independently. `Required CI` fails if any selected gate fails or is cancelled.
 
+Both browser shards use the same built site. The Chromium jobs split the complete functional suite, including critical navigation and benchmark journeys. New functional specs enter this check automatically. Accessibility and visual comparisons use their own configurations. The shorter `test:e2e:smoke` command remains available for focused work.
+
+Each shard also runs the tests tagged `@cross-browser` in one additional engine, Firefox or WebKit. These cover native Back and focus restoration, Library motion and the publisher contracts that previously failed in the weekly sweep. Keep regressions that depend on engine behavior tagged when moving or renaming a test. The scheduled sweep still runs the full suite in all three engines.
+
 The final `checks` job mirrors `Required CI` for compatibility with the repository's existing protected-branch status context. It does not bypass or duplicate validation.
 
 Issue #531 binds the change-map artifact to its candidate SHA. `Required CI`
@@ -151,7 +155,7 @@ prevents publication; routine successful refreshes require no human approval.
 
 ## Browser policy
 
-- Pull requests use Chromium with two functional shards, axe accessibility checks, and three deliberate visual snapshots.
+- Pull requests use two Chromium shards, focused Firefox and WebKit cases, axe accessibility checks, and three deliberate visual snapshots.
 - Nightly verification runs the complete functional suite in Chromium, Firefox, and WebKit.
 - A manually dispatched nightly first runs `npm run precommit` on the hosted
   runner. Its one site build then feeds all six browser shards and accessibility.
@@ -167,6 +171,9 @@ prevents publication; routine successful refreshes require no human approval.
   release or close a scheduled incident. The default focus remains Compare.
 - Every nightly browser shard and the accessibility suite write a unique blob
   report name and retain GitHub-readable failure output before reports merge.
+- The scheduled incident stays open if the merged report fails. Only a complete
+  pass of the build, six shards, accessibility and report covers the same
+  commit on a later Sunday. A diagnostic run cannot supply missing results.
 - Complete browser shards have a 25-minute Playwright deadline and a 35-minute
   job deadline. A deadline fails the run; it cannot turn incomplete coverage
   into a pass. Per-test progress is logged alongside GitHub annotations and

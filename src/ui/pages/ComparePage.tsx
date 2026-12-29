@@ -24,6 +24,7 @@ import {
   compareExportToXlsx,
   countCompareMappings,
   filterCompareRows,
+  missingReferenceLabel,
 } from "../lib/compareExport";
 import {
   activateCompareMode,
@@ -651,18 +652,27 @@ function MappingComparePage(props: ComparePageProps) {
     () => aggregateRelationshipRows(relationshipRows?.rows || []),
     [relationshipRows],
   );
-  const inventoryRows = useMemo(() => !programContext && mode === "frameworks" && bundle.comparisonStatus === "ready"
-    ? completeCompareInventory(aggregatedRelationshipRows, bundle.runtime.getNodes({ catalog_id: state.source }), state.source)
-    : aggregatedRelationshipRows, [programContext, mode, bundle.comparisonStatus, bundle.runtime, aggregatedRelationshipRows, state.source]);
+  const inventoryRows = useMemo(() => {
+    if (programContext || mode !== "frameworks" || bundle.comparisonStatus !== "ready") return aggregatedRelationshipRows;
+    // A source or relationship filter can hide every reference for a requirement
+    // that does have a documented mapping in the complete pair.
+    const referenced = relationshipRows === pairRelationshipRows ? undefined
+      : new Set<string>((pairRelationshipRows?.rows || []).map((row: { from_id: string }) => row.from_id));
+    return completeCompareInventory(aggregatedRelationshipRows,
+      bundle.runtime.getNodes({ catalog_id: state.source }), state.source, referenced);
+  }, [programContext, mode, bundle.comparisonStatus, bundle.runtime, aggregatedRelationshipRows,
+    state.source, pairRelationshipRows, relationshipRows]);
+  const scopedRows = useMemo(() => filterReferencePresence(inventoryRows, state.referencePresence),
+    [inventoryRows, state.referencePresence]);
   const visibleAggregatedRows = useMemo(
-    () => filterCompareRows(filterReferencePresence(inventoryRows, state.referencePresence), resultQuery),
-    [inventoryRows, resultQuery, state.referencePresence],
+    () => filterCompareRows(scopedRows, resultQuery),
+    [scopedRows, resultQuery],
   );
   const taxonomyComparison = useMemo(
     () => compareTaxonomyTags(aggregatedRelationshipRows),
     [aggregatedRelationshipRows],
   );
-  const filteredMappingCount = countCompareMappings(aggregatedRelationshipRows);
+  const filteredMappingCount = countCompareMappings(scopedRows);
   const visibleMappingCount = countCompareMappings(visibleAggregatedRows);
   const pageWindow = paginateCompareRows(visibleAggregatedRows, state.page);
   const pageRows = pageWindow.rows.map((row: any) => ({ ...row,
@@ -758,6 +768,7 @@ function MappingComparePage(props: ComparePageProps) {
   const narrowed = Boolean(
     resultQuery.trim() ||
       state.relationshipType ||
+      (state.referencePresence && state.referencePresence !== "all") ||
       mappingResolution.status === "filtered",
   );
   const exportScope = `Exports ${visibleAggregatedRows.length.toLocaleString()} source requirement${visibleAggregatedRows.length === 1 ? "" : "s"} and ${visibleMappingCount.toLocaleString()} ${visibleMappingCount === 1 ? "mapping" : "mappings"}${narrowed ? " matching your search and filters" : ""}, not just this page.`;
@@ -1083,7 +1094,7 @@ function MappingComparePage(props: ComparePageProps) {
                 </Field>
                 {mode === "frameworks" ? <SelectField label="References" value={state.referencePresence || "all"}
                   options={[{ value: "all", label: "All requirements" }, { value: "mapped", label: "With references" },
-                    { value: "unmapped", label: "Without references" }, { value: "withdrawn", label: "Withdrawn requirements" }]}
+                    { value: "withdrawn", label: "Withdrawn requirements" }, { value: "unmapped", label: "Without references" }]}
                   onChange={(referencePresence) => patchCompare({ referencePresence })} /> : null}
                 {relationshipTypeOptions.length > 1 ? (
                   <SelectField
@@ -1179,7 +1190,7 @@ function MappingComparePage(props: ComparePageProps) {
                                 onOpenNode={onOpenNode}
                                 row={row}
                                 resolveIdentity={resolveTargetIdentity}
-                              /> : <p>{row.lifecycle_status === "withdrawn" ? "Withdrawn in this edition. Follow the requirement for its published destinations." : "No documented reference in this crosswalk."}</p>}
+                              /> : <p>{row.lifecycle_status === "withdrawn" ? "Withdrawn in this edition. Follow the requirement for its published destinations." : `${missingReferenceLabel(row)}.`}</p>}
                               {row.targets?.length ? <p className="compare-row-source">Source: {[...new Set<string>(
                                 row.targets.flatMap((target: any) => (target.source_refs || []).map((reference: any) => {
                                   const source = bundle.runtime.getSource(reference.source_id || reference.sourceId);

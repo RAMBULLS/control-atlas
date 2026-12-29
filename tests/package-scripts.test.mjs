@@ -19,13 +19,36 @@ const workflows = { ci, security, deploy, refreshMerge };
 
 test('hosted checks include publication trust and journey handoffs', () => {
   const browser = packageJson.scripts['test:e2e:smoke'].split(' ');
-  for (const suite of ['comparison-handoffs.spec.ts', 'commons-filter-history.spec.mjs', 'atlas-journeys.spec.mjs']) {
+  for (const suite of [
+    'comparison-handoffs.spec.ts', 'commons-filter-history.spec.mjs', 'atlas-journeys.spec.mjs',
+    'compare-pagination.spec.mjs', 'epic12-phase4-plain-language.spec.mjs',
+    'context-aware-experience.spec.mjs', 'source-trust-surfaces.spec.mjs',
+  ]) {
     assert.ok(browser.includes('tests/e2e/' + suite), suite);
   }
   const graph = packageJson.scripts['test:graph'].split(' ');
   for (const suite of ['atlasTerritoryResearch', 'publicationIdentity', 'pulseDestinations']) {
     assert.ok(graph.includes('./tests/graph/' + suite + '.test.ts'), suite);
   }
+});
+
+test('both browser shards exercise the cross-browser contracts against the built site', () => {
+  const { strategy, steps } = parse(ci).jobs.browser;
+  const engines = strategy.matrix.include.map(({ shard, engine }) => [shard, engine]);
+  assert.deepEqual(engines, [[1, 'firefox'], [2, 'webkit']]);
+  // A hand-picked file list let failures through until the next weekly run.
+  // Both shards must discover the functional suite without a path or title filter.
+  const chromium = steps.find(({ env, run }) => env?.PLAYWRIGHT_BROWSER === 'chromium' && run?.includes('--shard'));
+  assert.match(chromium.run, /npm run test:e2e:run\b/);
+  assert.match(chromium.run, /--shard[= ]\$\{\{\s*matrix\.shard\s*\}\}\/2\b/);
+  assert.equal(chromium['continue-on-error'], undefined);
+  const functional = packageJson.scripts['test:e2e:run'];
+  assert.match(functional, /--config[= ]playwright\.e2e\.config\.mjs/);
+  assert.doesNotMatch(functional + ' ' + chromium.run, /--grep|--test-list|\.spec\.|\|\|/);
+  const step = steps.find(({ run }) => run?.includes('@cross-browser'));
+  assert.equal(step.env.PLAYWRIGHT_BROWSER, '${{ matrix.engine }}');
+  assert.match(step.run, /test:e2e:run -- --grep @cross-browser/);
+  assert.equal(step['continue-on-error'], undefined);
 });
 
 test('the automation surface contains the four admitted workflows', () => {

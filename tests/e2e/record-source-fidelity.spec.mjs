@@ -313,7 +313,7 @@ test("compact finding identity generalizes to SRGs without changing other record
 });
 
 
-test("CA-04.3 CCI-000185 preserves four edition-specific references and distinguishes assessment from control destinations", async ({ page }) => {
+test("CA-04.3 CCI-000185 preserves four edition-specific references and distinguishes assessment from control destinations", { tag: "@cross-browser" }, async ({ page }) => {
   const catalog = JSON.parse(readFileSync("data/ccis.json", "utf8"));
   const record = catalog.records.find(record => record.id === "CCI-000185");
   expect(record.references.map(reference => [reference.title, reference.version, reference.index])).toEqual([

@@ -69,20 +69,33 @@ export function buildContentRows(a, b, selectedA = '', selectedB = '') {
   });
 }
 
+export function isWithdrawnComparisonRecord(node) {
+  return node.lifecycle_status === 'withdrawn' || node.metadata?.publisher_withdrawal?.status === 'withdrawn';
+}
+
 /** Complete membership is assessed before display filters, across all pair sources. */
 export function buildMappingInventoryRows(a, b, mappings) {
   const left = new Map(a.map((node) => [node.id, node])), right = new Map(b.map((node) => [node.id, node]));
   const mappedA = new Set(), mappedB = new Set();
   const rows = mappings.flatMap((mapping) => {
     const aa = left.get(mapping.from_id), bb = right.get(mapping.to_id);
-    if (!aa || !bb || [aa, bb].some((node) => node.lifecycle_status === 'withdrawn' || node.metadata?.publisher_withdrawal?.status === 'withdrawn')) return [];
+    if (!aa || !bb || isWithdrawnComparisonRecord(aa) || isWithdrawnComparisonRecord(bb)) return [];
     mappedA.add(aa.id); mappedB.add(bb.id);
     return [{ id: mapping.edge_id, a: aa, b: bb, group: 'mapped', changed: [],
       alignment: mapping.relationship_type, source_refs: mapping.source_refs, mapping }];
   });
+  function unmatched(node, side) {
+    const withdrawn = isWithdrawnComparisonRecord(node);
+    return {
+      id: `${side}:${node.id}`, a: side === 'a' ? node : null, b: side === 'b' ? node : null,
+      group: withdrawn ? 'withdrawn' : `only_${side}`, changed: [],
+      alignment: withdrawn ? 'Withdrawn in this edition; no current mapping credit'
+        : 'No published mapping to a public record in the other inventory',
+    };
+  }
   return [...rows,
-    ...a.filter((node) => !mappedA.has(node.id)).map((node) => ({ id: `a:${node.id}`, a: node, b: null, group: node.lifecycle_status === 'withdrawn' ? 'withdrawn' : 'only_a', changed: [], alignment: node.lifecycle_status === 'withdrawn' ? 'Withdrawn in this edition; no current mapping credit' : 'No published mapping to a public record in the other inventory' })),
-    ...b.filter((node) => !mappedB.has(node.id)).map((node) => ({ id: `b:${node.id}`, a: null, b: node, group: node.lifecycle_status === 'withdrawn' ? 'withdrawn' : 'only_b', changed: [], alignment: node.lifecycle_status === 'withdrawn' ? 'Withdrawn in this edition; no current mapping credit' : 'No published mapping to a public record in the other inventory' }))];
+    ...a.filter((node) => !mappedA.has(node.id)).map((node) => unmatched(node, 'a')),
+    ...b.filter((node) => !mappedB.has(node.id)).map((node) => unmatched(node, 'b'))];
 }
 
 export function filterContentRows(rows, group, query) {

@@ -5,6 +5,7 @@ import { runInNewContext } from 'node:vm';
 import { parse } from 'yaml';
 
 import { isAllowedLicenseExpression } from '../tools/check-licenses.mjs';
+import { pushWithRetry } from '../tools/git-push-with-retry.mjs';
 import { retiredSetup } from '../tools/classify-change-scope.mjs';
 import { currentRepository, issueTarget } from '../tools/lib/issue-target.mjs';
 import { parseGitHubRemote } from '../tools/detection.mjs';
@@ -364,6 +365,84 @@ test('browser projects are selected explicitly while accessibility remains separ
   assert.match(visual, /testMatch: '\*\*\/visual-regression\.spec\.mjs'/);
   assert.ok(existsSync('tests/e2e/visual-regression.spec.mjs'));
   assert.ok(packageJson.devDependencies['@axe-core/playwright']);
+});
+
+/** @param {Array<object>} replies @param {string | (() => string | undefined)} [branch] */
+function pushFixture(replies, branch = 'review/example') {
+  const calls = [];
+  const delays = [];
+  const logs = [];
+  const git = args => {
+    calls.push(args);
+    if (args[0] === 'symbolic-ref') {
+      const name = typeof branch === 'function' ? branch() : branch;
+      return name ? { status: 0, stdout: 'refs/heads/' + name + '\n' } : { status: 1, stdout: '' };
+    }
+    assert.equal(args[0], 'push');
+    assert.ok(replies.length, 'unexpected extra push');
+    return replies.shift();
+  };
+  const options = { git, sleep: async ms => { delays.push(ms); }, log: line => logs.push(line) };
+  return { options, calls, delays, logs };
+}
+
+test('push uses the configured origin and the literal checked-out branch on every attempt', async () => {
+  const name = 'review/price$5&tax';
+  const ref = 'refs/heads/' + name;
+  const fixture = pushFixture([
+    { status: 128, stderr: 'fatal: Could not resolve host: private.example' },
+    { status: 128, stderr: 'ssh: connect to host private.example port 22: Connection timed out' },
+    { status: 0 },
+  ], name);
+  await pushWithRetry(name, fixture.options);
+  const identify = ['symbolic-ref', '--quiet', 'HEAD'];
+  const push = ['push', '-u', '--', 'origin', ref + ':' + ref];
+  assert.deepEqual(fixture.calls, [identify, push, identify, push, identify, push]);
+  assert.deepEqual(fixture.delays, [2000, 5000]);
+  assert.doesNotMatch(fixture.logs.join(' '), /private\.example/);
+});
+
+test('push stops on rejection, denied access, a hook failure or a terminated git process', async () => {
+  for (const { failure, message } of [
+    { failure: { status: 1, stderr: 'connection reset\n! [remote rejected] branch -> branch (hook declined)' }, message: /rejected/ },
+    { failure: { status: 128, stderr: 'fatal: Authentication failed for private.example' }, message: /access/ },
+    { failure: { status: 128, stderr: 'Permission denied (publickey).' }, message: /access/ },
+    { failure: { status: 1, stderr: 'local validation failed' }, message: /Push failed/ },
+    { failure: { status: null, signal: 'SIGINT', stderr: 'connection reset' }, message: /could not complete/ },
+  ]) {
+    const fixture = pushFixture([failure]);
+    await assert.rejects(pushWithRetry(undefined, fixture.options), error => {
+      assert.ok(error instanceof Error);
+      assert.match(error.message, message);
+      assert.doesNotMatch(error.message, /private\.example/);
+      return true;
+    });
+    assert.equal(fixture.calls.length, 2);
+    assert.deepEqual(fixture.delays, []);
+  }
+});
+
+test('push bounds transport retries and never follows a switched checkout', async () => {
+  for (const stderr of ['Recv failure: Connection was reset', 'fatal: the remote end hung up unexpectedly',
+    'ssh: connect to host example port 22: Network is unreachable', 'fatal: unable to access origin: Failed to connect to host']) {
+    const recovered = pushFixture([{ status: 128, stderr }, { status: 0 }]);
+    await pushWithRetry(undefined, recovered.options);
+    assert.deepEqual(recovered.delays, [2000]);
+  }
+  const failure = { status: 128, stderr: 'getaddrinfo() thread failed to start' };
+  const exhausted = pushFixture([failure, failure, failure]);
+  await assert.rejects(pushWithRetry(undefined, exhausted.options), /all three attempts/);
+  assert.deepEqual(exhausted.delays, [2000, 5000]);
+  const names = ['review/first', 'review/second'];
+  const switched = pushFixture([failure], () => names.shift());
+  await assert.rejects(pushWithRetry('review/first', switched.options), /checkout changed/);
+  assert.equal(switched.calls.filter(args => args[0] === 'push').length, 1);
+  for (const branch of ['main', '', 'review/other']) {
+    const fixture = pushFixture([], branch);
+    await assert.rejects(pushWithRetry(branch === 'main' ? undefined : 'review/first', fixture.options),
+      /main|checked.out/);
+    assert.equal(fixture.calls.length, 1);
+  }
 });
 
 test('shipping helpers preserve local source hygiene and exact required hosted verification', () => {

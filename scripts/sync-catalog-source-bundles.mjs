@@ -24,15 +24,11 @@ const RETRIEVAL_METHOD_BY_PARSER = Object.freeze({
 });
 
 function catalogIds() {
-  // This directory is produced by build-framework-data.mjs, which is ingestion
-  // task 23; this sync is task 18. On a clean runner data/generated is empty
-  // (it is gitignored), so there are no generated catalog records to reconcile
-  // yet and the correct answer is "none", not a crash. Existing bundles are
-  // unaffected either way: `known` below is seeded from the committed registry,
-  // so an empty list adds nothing and prunes nothing.
+  // The generator runs later in the refresh. A clean runner can still
+  // reconcile known aliases using the registry and admitted artifacts.
   const directory = join(ROOT, 'data', 'generated', 'catalog-records');
   if (!existsSync(directory)) {
-    console.log('No generated catalog records yet; leaving existing bundles untouched.');
+    console.log('No generated catalog records yet. Reconciling registered aliases only.');
     return [];
   }
   return readdirSync(directory, { withFileTypes: true })
@@ -42,7 +38,7 @@ function catalogIds() {
     .sort();
 }
 
-export function syncCatalogSourceBundles(registry) {
+export function syncCatalogSourceBundles(registry, generated = catalogIds()) {
   for (const layer of ['publications', 'sources']) {
     for (const record of registry[layer] || []) {
       const method = RETRIEVAL_METHOD_BY_PARSER[record.metadata?.parser];
@@ -52,12 +48,15 @@ export function syncCatalogSourceBundles(registry) {
   const known = new Map((registry.catalog_source_bundles || []).map((bundle) => [bundle.catalog_id, bundle]));
   const sources = [...(registry.sources || []), ...(registry.publications || [])];
   const artifacts = registry.artifacts || [];
-  for (const catalogId of catalogIds()) {
-    if (known.has(catalogId) && !PRIMARY_ARTIFACT_ALIASES[catalogId]) continue;
+  const registeredAliases = Object.keys(PRIMARY_ARTIFACT_ALIASES).filter((id) => known.has(id));
+  for (const catalogId of new Set([...generated, ...registeredAliases])) {
+    const existing = known.get(catalogId);
+    if (existing && !PRIMARY_ARTIFACT_ALIASES[catalogId]) continue;
     const candidates = sources.filter((source) =>
       source.eligibility_status !== 'excluded' && source.metadata?.frameworks?.includes(catalogId),
     );
-    const source = candidates.find((candidate) => artifacts.some((artifact) => artifact.publication_source_id === candidate.id)) || candidates[0];
+    const source = candidates.find((candidate) => candidate.id === existing?.publication_source_id)
+      || candidates.find((candidate) => artifacts.some((artifact) => artifact.publication_source_id === candidate.id)) || candidates[0];
     if (!source) throw new Error(`catalog ${catalogId} has generated records but no canonical publication/source metadata`);
     const related = artifacts.filter((artifact) => candidates.some((candidate) => candidate.id === artifact.publication_source_id));
     const aliased = PRIMARY_ARTIFACT_ALIASES[catalogId]
@@ -70,13 +69,14 @@ export function syncCatalogSourceBundles(registry) {
     const reconciliation = related.filter((artifact) => artifact.source_role === 'reconciliation');
     const supplemental = related.filter((artifact) => !primary.includes(artifact) && !mapping.includes(artifact) && !reconciliation.includes(artifact));
     known.set(catalogId, {
+      ...existing,
       catalog_id: catalogId,
       publication_source_id: source.id,
       primary_artifact_ids: primary.map((artifact) => artifact.id),
       enrichment_artifact_ids: supplemental.map((artifact) => artifact.id),
       mapping_source_ids: mapping.map((artifact) => artifact.id),
-      assessment_source_ids: [],
-      automation_source_ids: [],
+      assessment_source_ids: existing?.assessment_source_ids ?? [],
+      automation_source_ids: existing?.automation_source_ids ?? [],
       reconciliation_source_ids: reconciliation.map((artifact) => artifact.id),
     });
   }

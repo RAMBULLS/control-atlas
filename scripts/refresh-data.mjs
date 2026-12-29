@@ -86,7 +86,7 @@ export async function executeRefreshUnitInProcess(unit, root, {
 
 export async function runRefreshPipeline({
   root = ROOT, tasks = INGESTION_TASKS, executor = executeRefreshUnitInProcess,
-  validateCandidate, recordResult, finalize, describeSources = sourceUnitsForTask,
+  validateCandidate, recordResult, finalize, hasPendingAcceptance, describeSources = sourceUnitsForTask,
   describeProjection = localProjectionForTask, sleep, backoff = DEFAULT_UNIT_BACKOFF, shouldBuild = () => ({ publish: true }),
 } = {}) {
   if (typeof validateCandidate !== 'function' || typeof finalize !== 'function') {
@@ -124,19 +124,24 @@ export async function runRefreshPipeline({
     });
   }
   save('running');
-  let projectionDecision;
+  let skipProjection = false;
   for (const { task, units, projection } of execution) {
-    if (task.id === 'build-taxonomy-registry') projectionDecision = await shouldBuild();
-    if (projectionDecision?.publish === false) {
-      results.push({ task_id: task.id, script: task.script, stages: task.stages, scope: task.scope,
-        status: 'skipped_unchanged', reason: 'Verified inputs unchanged and freshness heartbeat not due; reuse deployed projection.' });
-      save('running'); continue;
-    }
-    console.log(`\n==> [${task.stages.join(' + ')}] ${task.id}`);
     const taskStarted = Date.now();
     const taskSources = [];
     const taskRecord = { task_id: task.id, script: task.script, args: task.args || [], stages: task.stages, scope: task.scope };
     try {
+      if (task.id === 'build-taxonomy-registry') {
+        const decision = await shouldBuild();
+        skipProjection = decision?.publish === false &&
+          !hasPendingAcceptance?.(sourceResults, new Set(decision.bookkeeping_paths));
+      }
+      if (skipProjection) {
+        results.push({ ...taskRecord, status: 'skipped_unchanged',
+          reason: 'Verified inputs unchanged with no pending acceptance or freshness update.' });
+        save('running');
+        continue;
+      }
+      console.log(`\n==> [${task.stages.join(' + ')}] ${task.id}`);
       if (task.remote_fetch) {
         for (const unit of units) {
           const result = await runSourceTransaction({

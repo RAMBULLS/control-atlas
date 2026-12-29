@@ -15,6 +15,8 @@ import { createStrictConditionalFetch } from '../scripts/lib/strict-conditional-
 import { observeCatalog } from '../scripts/lib/source-baseline.mjs';
 import { runSourceTransaction } from '../scripts/lib/source-transaction.mjs';
 import { runRefreshPipeline } from '../scripts/refresh-data.mjs';
+import { INGESTION_TASKS } from '../scripts/lib/ingestion-pipeline.mjs';
+import { classifyRefresh } from '../tools/classify-refresh-outcome.mjs';
 import { classifyOlirRetention, retainOlirSubmissions } from '../scripts/fetch-olir-catalog.mjs';
 import { applyOlirRetentionHealth, planAlertChanges } from '../tools/report-refresh-alerts.mjs';
 
@@ -211,6 +213,45 @@ test('H: an unreconciled shrink is quarantined too', async (t) => {
   const gate = w.gate();
   assert.equal((await refreshOne(w, gate, NIST, bytesOf(records(60)))).status, 'quarantined');
 });
+
+// Replay the two CI decisions, including writes only made by finalization.
+for (const scenario of ['reviewed adoption', 'catalog timestamp', 'retired hold', 'quiet']) {
+  test(`refresh selects the required producers before finalization for ${scenario}`, async (t) => {
+    const w = world(t);
+    const registry = { freshness: { sources: [{ source_id: 'a', sync_model: 'auto_synced', last_checked: '2026-09-16' }] } };
+    if (scenario === 'retired hold') {
+      registry.artifacts = [{ id: 'old', lifecycle_status: 'historical', metadata: { publisher_retirement: { observed_at: '2026-09-10' } } }];
+      registry.quarantine = [{ id: 'old', refresh_source_id: 'retired', disposition: 'retained_last_good' }];
+    }
+    const registryPath = 'data/source-registry.json';
+    w.committed.set(registryPath, Buffer.from(JSON.stringify(registry)));
+    w.put(registryPath, w.committed.get(registryPath));
+    const catalog = catalogPath(NIST);
+    if (scenario === 'reviewed adoption') {
+      w.committed.set(catalog, bytesOf(records(110)));
+      w.put(catalog, w.committed.get(catalog));
+    }
+    if (scenario === 'catalog timestamp') w.put(catalog, bytesOf(records(100), { snapshot_date: '2026-09-17' }));
+    const decision = () => classifyRefresh({
+      changes: [registryPath, catalog, 'data/source-baselines.json', CHANGE_LOG_PATH].map((path) => ({
+        path, head: w.committed.get(path) ?? null, working: existsSync(join(w.root, path)) ? w.get(path) : null,
+      })),
+      headRegistry: registry, workingRegistry: JSON.parse(w.get(registryPath)), now: new Date('2026-09-17T00:00:00Z'),
+    });
+    assert.equal(decision().publish, false);
+    assert.deepEqual(decision().bookkeeping_paths, scenario === 'catalog timestamp' ? [catalog] : []);
+    const gate = w.gate();
+    const calls = [];
+    const tasks = INGESTION_TASKS.filter((task) => ['build-taxonomy-registry', 'build-framework-data', 'verify-reference-relationships'].includes(task.id));
+    const result = await runRefreshPipeline({ ...gate, root: w.root, tasks, shouldBuild: decision,
+      executor: (task) => calls.push(task.taskId) });
+    const publish = scenario !== 'quiet';
+    assert.equal(result.status, 'complete');
+    assert.equal(decision().publish, publish);
+    assert.deepEqual(calls, publish ? ['build-taxonomy-registry', 'build-framework-data', 'verify-reference-relationships'] : []);
+    assert.equal(gate.verifyPublished(), true);
+  });
+}
 
 // ---- reviewed commits that never went through refresh ---------------------
 test('a reviewed commit that changed data without a baseline is adopted instead of failing every later refresh', async (t) => {

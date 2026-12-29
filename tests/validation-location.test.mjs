@@ -27,7 +27,18 @@ test('equivalent selected checks execute once with their existing widest budget'
   assert.equal(selected.length, 1);
   assert.equal(selected[0].budgetSeconds, 30);
   assert.equal(selected[0].workers, 1);
-  assert.throws(() => boundedLocalCommands({ ...plan, steps: [{ ...step, budgetSeconds: 121 }] }, scripts), /exceeds existing iteration limits/);
+  for (const override of [{ budgetSeconds: 121 }, { expectedTests: 51 }]) {
+    const large = { ...step, id: 'expensive', ...override, command: ['node', '--test', 'tests/large.test.mjs'] };
+    const split = boundedLocalCommands({ ...plan, steps: [step, large] }, scripts);
+    assert.deepEqual(split.pending.map(item => item.id), ['expensive']);
+    assert.ok(split.commands.every(item => !item.args.includes('tests/large.test.mjs')));
+    assert.ok(split.commands.some(item => item.args.includes(file)));
+  }
+  const boundary = { ...step, expectedTests: 50, budgetSeconds: 120 };
+  assert.equal(boundedLocalCommands({ ...plan, steps: [boundary] }, scripts).pending.length, 0);
+  for (const override of [{ budgetSeconds: 0 }, { expectedTests: NaN }, { expectedTests: -1 }]) {
+    assert.throws(() => boundedLocalCommands({ ...plan, steps: [{ ...step, ...override }] }, scripts), /Invalid iteration/);
+  }
 });
 
 test('local wrapper rejects stale capacity, unsupported expansions and exceeded output/temporary limits', () => {
@@ -138,11 +149,25 @@ test('hosted acceptance requires current GitHub job and runner readback', async 
   await assert.rejects(verifyRemoteHostedRunner(hosted, {
     request: async () => ({ ok: false, status: 500 }),
   }), /readback failed/);
-  assert.equal((await verifyRemoteHostedRunner({ ...hosted, GITHUB_SHA: 'b'.repeat(40), ATLAS_RUNNER_HEAD_SHA: sha }, { request })).sha, sha);
+  const merged = { ...hosted, GITHUB_SHA: 'b'.repeat(40), ATLAS_RUNNER_HEAD_SHA: sha };
+  await assert.rejects(verifyRemoteHostedRunner(merged, { request }), /same commit/);
+  const pr = { ...merged, GITHUB_EVENT_NAME: 'pull_request' };
+  const git = args => {
+    assert.deepEqual(args, ['cat-file', 'commit', merged.GITHUB_SHA]);
+    return `tree ${'1'.repeat(40)}\nparent ${'2'.repeat(40)}\nparent ${sha}\n\nfixture`;
+  };
+  assert.equal((await verifyRemoteHostedRunner(pr, { request, git })).sha, sha);
+  await assert.rejects(verifyRemoteHostedRunner(pr, {
+    request, git: () => `parent ${sha}\nparent ${'c'.repeat(40)}\n\nparent ${sha}`,
+  }), /second parent/);
 });
 
 test('fresh checkout is bound to the exact workflow SHA', () => {
-  assert.equal(verifyHostedCheckout({ ...options, env: hosted, git: () => sha }).sha, sha);
+  const clean = args => args[0] === 'rev-parse' ? sha : '';
+  assert.equal(verifyHostedCheckout({ ...options, env: hosted, git: clean }).sha, sha);
+  for (const dirty of [' M package.json', '?? untracked.txt', 'M  tools/verify-affected.mjs']) {
+    assert.throws(() => verifyHostedCheckout({ ...options, env: hosted, git: args => args[0] === 'rev-parse' ? sha : dirty }), /clean checkout/);
+  }
   assert.throws(() => verifyHostedCheckout({ ...options, env: hosted, git: () => 'b'.repeat(40) }), /does not match/);
   assert.throws(() => verifyHostedCheckout({ ...options, env: {} }), /GitHub-hosted/);
 });
@@ -192,7 +217,7 @@ test('source hygiene keeps local main denied and admits ordinary task branches',
 test('source hygiene admits main only with exact hosted checkout and current job proof', async () => {
   const job = { id: 123, runner_name: hosted.RUNNER_NAME, runner_group_name: 'GitHub Actions',
     status: 'in_progress', labels: ['ubuntu-latest'], head_sha: sha };
-  const context = { ...options, env: hosted, git: () => sha,
+  const context = { ...options, env: hosted, git: args => args[0] === 'rev-parse' ? sha : '',
     request: async () => ({ ok: true, json: async () => ({ jobs: [job] }) }), sleep: async () => {} };
   await verifySourceBranch('main', context);
   await assert.rejects(verifySourceBranch('main', { ...context, git: () => 'b'.repeat(40) }), /does not match/);
@@ -247,7 +272,8 @@ test('incremental local proof monitors only producer-owned outputs and rejects e
 });
 
 test('affected local plan is supported without authorizing other heavy lifecycle tasks', () => {
-  assert.equal(requireValidationLocation({ env: { npm_lifecycle_event: 'preverify:affected' } }).location, 'local-affected-plan');
+  assert.throws(() => requireValidationLocation({ env: { npm_lifecycle_event: 'preverify:affected' } }), /GitHub-hosted/);
+  assert.equal(JSON.parse(readFileSync('package.json', 'utf8')).scripts['preverify:affected'], undefined);
   for (const event of ['pretest', 'prebuild:site:incremental', 'precommit'])
     assert.throws(() => requireValidationLocation({ env: { npm_lifecycle_event: event } }), /GitHub-hosted/);
   const script = 'node --test tests/route-style-scope.test.mjs && node --test tests/route-style-scope.test.mjs';
@@ -271,7 +297,8 @@ test('rendered local expansion requires exact existing specs and a bounded grep'
 
 
 test('the existing static loopback server is local without admitting dev compilation or builds', () => {
-  assert.equal(requireValidationLocation({ env: { npm_lifecycle_event: 'preserve:static' } }).location, 'local-loopback-preview');
+  assert.throws(() => requireValidationLocation({ env: { npm_lifecycle_event: 'preserve:static' } }), /GitHub-hosted/);
+  assert.equal(JSON.parse(readFileSync('package.json', 'utf8')).scripts['preserve:static'], undefined);
   for (const event of ['predev:guarded', 'prebuild:site']) assert.throws(() => requireValidationLocation({ env: { npm_lifecycle_event: event } }), /GitHub-hosted/);
 });
 
@@ -493,4 +520,27 @@ test('browser inventory tolerates only a confirmed vanished temporary child', ()
       return readdirSync(path);
     } }), /vanished/);
   } finally { rmSync(fixture, { recursive: true, force: true }); }
+});
+
+test('local limits apply to executable file batches, including underestimated Node tests', () => {
+  const step = { id: 'combined', command: ['node', '--test', 'tests/one.test.mjs', 'tests/two.test.mjs'],
+    expectedTests: 56, budgetSeconds: 30, workers: 2 };
+  const plan = { blocked: false, paths: [], changeMap: {}, steps: [step] };
+  const readSuite = file => Array.from({ length: file.includes('one.') ? 51 : 5 },
+    (_, index) => `test("test ${index} (case)", () => {});`).join('\n');
+  const result = boundedLocalCommands(plan, { 'test:ci-contracts': 'node tools/check-action-pins.mjs' }, { readSuite });
+  const batches = result.commands.filter(item => item.id.startsWith('combined:'));
+  assert.deepEqual(result.pending, []);
+  assert.equal(batches.length, 3);
+  assert.ok(batches.every(item => item.workers === 1 && item.budgetSeconds === 30));
+  for (let index = 0; index < 51; index += 1) {
+    const matching = batches.filter(item => item.args.at(-1) === 'tests/one.test.mjs' &&
+      new RegExp(item.args.at(-2)).test(`test ${index} (case)`));
+    assert.equal(matching.length, 1);
+  }
+  const dynamic = boundedLocalCommands(plan, { 'test:ci-contracts': 'node tools/check-action-pins.mjs' }, {
+    readSuite: () => 'test(variable, () => {});\n'.repeat(51),
+  });
+  assert.equal(dynamic.pending.length, 2);
+  assert.ok(!dynamic.commands.some(item => item.id.startsWith('combined:')));
 });

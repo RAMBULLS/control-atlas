@@ -476,9 +476,13 @@ class SprintEntrypoints(unittest.TestCase):
             self.assertEqual(row["viewports"], ["desktop", "mobile"])
             self.assertIn(row["recoveryContract"], matrix["recoveryContracts"])
 
-    def test_integration_methods_bind_the_actual_artifact_and_native_route_checks(self):
-        document = json.loads(source(".github/external-methods.json"))
-        rows = {row["path"]: row for row in document["integrations"]}
+    def test_production_entrypoints_have_executable_native_route_checks(self):
+        scripts = json.loads(source("package.json"))["scripts"]
+        workflow = source(".github/workflows/ci.yml")
+        self.assertIn("npm run test:graph", scripts["test"])
+        self.assertIn("npm run test:data", scripts["test"])
+        self.assertRegex(workflow, r"(?m)^ +-[ ]run: npm test$")
+        self.assertIn("run: npm run test:e2e:smoke -- --shard=", workflow)
         expected = {
             "src/index.html": "tests/e2e/home-atlas-pulse.spec.mjs",
             "src/main.tsx": "tests/e2e/home-atlas-pulse.spec.mjs",
@@ -486,11 +490,12 @@ class SprintEntrypoints(unittest.TestCase):
             "src/ui/pages/PulsePage.tsx": "tests/graph/pulseRendering.test.ts",
         }
         for path, proof in expected.items():
-            row = rows[path]
-            self.assertEqual(row["owner"], "Rivet")
-            self.assertEqual([key for key in ("directRead", "directCall", "scriptedUi") if row[key]["result"] == "selected"], ["directRead"])
-            self.assertIn(proof, [item["path"] for item in row["directRead"]["evidence"]])
-            self.assertRegex(row["diffSha256"], r"^[a-f0-9]{64}$")
+            with self.subTest(path=path):
+                self.assertTrue(source(path).strip())
+                self.assertTrue(source(proof).strip())
+                suite = "test:graph" if "/graph/" in proof else "test:e2e:smoke"
+                self.assertIn(proof, [item.removeprefix("./") for item in scripts[suite].split()])
+                self.assertNotIn("||", scripts[suite])
         pulse = source("src/ui/pages/PulsePage.tsx")
         self.assertIn('fetch("./data/generated/pulse.json", { signal: controller.signal })', pulse)
         self.assertNotIn("https://", pulse)

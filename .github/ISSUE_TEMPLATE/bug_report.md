@@ -1,31 +1,23 @@
 ---
-name: Bug Report
-about: Report a defect for the agent workflow to fix
+name: Bug report
+about: Report an incorrect result or a problem using Control Atlas.
 title: "[Bug] "
-labels: ["status:plan", "bug"]
+labels: ["bug"]
 assignees: []
 ---
 
-## Summary
-Describe the problem and the expected behavior. Link to the GitHub issue if it already exists.
+## What went wrong?
 
-## Steps to Reproduce
-1. ...
-2. ...
-3. ...
+Which decision or action was affected? Include the page and a public source link when relevant.
 
-## Impact
-- Affected area (UI/API/CI/etc):
-- Severity (Low/Medium/High):
-- Regression? (Yes/No):
+## How to reproduce it
 
-## Evidence
-- Logs, screenshots, or test output:
-- Branch or commit where you observed it:
+List the steps, expected result and actual result. Include your browser and screen size for a display issue.
+Leave out personal information and private records. Report security concerns through the private security channel.
 
-## Definition of Done
-- [ ] Reproduced and acceptance tests updated (Vector + Pixel)
-- [ ] Fix implemented on a branch (`agent/<agent>/<issue>-slug`)
-- [ ] `npm run preflight` and `npm run verify` pass (attach output)
-- [ ] Docs updated if behavior changed (Muse)
-- [ ] Status label moved to `status:done`
+## What would confirm the fix?
+
+Describe the result that would resolve this problem. For a resource correction, use the matching resource form.
+
+<!-- Maintainers can use npm run verify:local and npm run verify:affected -- --run.
+Use npm run resources:health in the hosted resource workflow for a relevant link problem. -->

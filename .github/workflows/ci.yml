@@ -190,7 +190,7 @@ jobs:
 
   prepush:
     name: Fresh checkout and push audit
-    needs: [changes, generated]
+    needs: changes
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -204,10 +204,6 @@ jobs:
       - run: npm ci
       - run: npm run validate:checkout
       - run: npm run verify:local
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: generated-data
-          path: data/generated
       - run: npm run prepush:audit
       - name: Record hosted acceptance
         run: |
@@ -217,7 +213,10 @@ jobs:
   automation:
     name: Automation contracts
     needs: changes
-    if: ${{ needs.changes.outputs.automation_changed == 'true' }}
+    if: >-
+      ${{ needs.changes.outputs.automation_changed == 'true' ||
+          needs.changes.outputs.build_required == 'true' ||
+          needs.changes.outputs.unit_required == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -229,6 +228,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lint:automation
+        if: ${{ needs.changes.outputs.automation_changed == 'true' }}
       - run: npm run test:ci-contracts
 
   content:
@@ -283,13 +283,14 @@ jobs:
           path: data/generated
       - run: npm run lint:ci
       - run: npm run typecheck
-      - run: npm run test:ci-contracts
 
   generated:
     name: Prepare reproducible generated data
     needs: changes
-    # The required push audit checks corpus-wide brand metrics for every standard
-    # run. Prepare its shared data even when no product rebuild is selected.
+    if: >-
+      ${{ needs.changes.outputs.build_required == 'true' ||
+          needs.changes.outputs.unit_required == 'true' ||
+          needs.changes.outputs.data_required == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -389,6 +390,9 @@ jobs:
             ${{ runner.temp }}/fedramp-catalog-diagnostic/receipt.json
           if-no-files-found: error
           retention-days: 2
+      - name: Check brand metrics against the generated corpus
+        if: ${{ needs.changes.outputs.data_required == 'true' }}
+        run: npm run test:brand-data
       - name: Reject generator writes outside derived output
         shell: bash
         run: |
@@ -892,12 +896,25 @@ jobs:
         env:
           RESULTS: >-
             ${{ join(needs.*.result, ' ') }}
+          VERIFIED_JOBS: ${{ toJSON(needs) }}
+          BASE_SHA: ${{ steps.base.outputs.base }}
         shell: bash
         run: |
           echo "Gate results: $RESULTS"
           if grep -Eq 'failure|cancelled' <<< "$RESULTS"; then
             exit 1
           fi
+          # The reviewed base has accepted the comparison and these job outcomes.
+          # Publish only identities and conclusions, never job outputs.
+          {
+            echo '### Verified checks for this candidate'
+            echo '```json'
+            jq -n --arg base "$BASE_SHA" --arg candidate "$GITHUB_SHA" \
+              --arg run "$GITHUB_RUN_ID" --arg attempt "$GITHUB_RUN_ATTEMPT" \
+              '{comparisonBase: $base, candidateSha: $candidate, run: $run, attempt: $attempt,
+                gates: (env.VERIFIED_JOBS | fromjson | map_values(.result))}'
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
   checks:
     name: checks

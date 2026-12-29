@@ -6,6 +6,8 @@ import { backoffDelayMs, realSleep } from '../scripts/lib/retry-policy.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
+export const LOCAL_LIMITS = Object.freeze({ tests: 50, seconds: 120 });
+
 export function isHostedRunner(env = process.env, options = {}) {
   const realpath = options.realpath ?? realpathSync;
   const executable = options.executable ?? process.execPath;
@@ -55,10 +57,6 @@ export function isHostedRunnerContainer(env = process.env, options = {}) {
 export function requireValidationLocation(options = {}) {
   const env = options.env ?? process.env;
   if (isHostedRunner(env, options)) return { location: 'github-hosted' };
-  // This one entrypoint prints a plan or uses the bounded runner; it cannot admit heavy npm tasks.
-  if (env.npm_lifecycle_event === 'preverify:affected') return { location: 'local-affected-plan' };
-  // This existing server binds localhost and serves dist/site only, without building.
-  if (env.npm_lifecycle_event === 'preserve:static') return { location: 'local-loopback-preview' };
   // A pointer to a scoped, current preflight receipt is not an approval flag.
   // The operator must already hold the explicit user authorization named in it.
   if (env.ATLAS_LOCAL_PREFLIGHT) {
@@ -95,6 +93,19 @@ export async function verifyRemoteHostedRunner(env = process.env, options = {}) 
   if (!/^\d+$/.test(attempt ?? '')) throw new Error('Hosted run attempt is missing.');
   const identity = { run: env.GITHUB_RUN_ID, attempt, runner: env.RUNNER_NAME,
     sha: env.ATLAS_RUNNER_HEAD_SHA ?? env.GITHUB_SHA, checkoutSha: env.GITHUB_SHA };
+  if (identity.sha !== identity.checkoutSha) {
+    if (env.GITHUB_EVENT_NAME !== 'pull_request' || !/^[a-f0-9]{40}$/.test(identity.checkoutSha ?? '')) {
+      throw new Error('The runner and checkout must identify the same commit.');
+    }
+    // Pull requests test a merge commit. The raw parent headers are available
+    // even with checkout's one-commit fetch. Never print the commit contents.
+    const git = options.git ?? (args => execFileSync('git', args, { cwd: root, encoding: 'utf8', timeout: 10_000 }));
+    const header = git(['cat-file', 'commit', identity.checkoutSha]).split('\n\n', 1)[0];
+    const parents = [...header.matchAll(/^parent ([0-9a-f]{40})$/gm)].map(match => match[1]);
+    if (parents.length !== 2 || parents[1] !== identity.sha) {
+      throw new Error('The workflow merge does not contain the runner head as its second parent.');
+    }
+  }
   const cachePath = env.RUNNER_TEMP && resolve(env.RUNNER_TEMP, 'atlas-hosted-runner.json');
   if (!options.request && cachePath && existsSync(cachePath)) {
     const saved = JSON.parse(readFileSync(cachePath, 'utf8'));
@@ -148,8 +159,15 @@ export async function requireHostedLocation(options = {}) {
 export function verifyHostedCheckout(options = {}) {
   const env = options.env ?? process.env;
   if (!isHostedRunner(env, options)) throw new Error('Fresh-checkout acceptance requires a GitHub-hosted runner.');
-  const sha = (options.git ?? ((args) => execFileSync('git', args, { encoding: 'utf8' }).trim()))(['rev-parse', 'HEAD']);
+  return verifyCheckoutContents(options);
+}
+
+export function verifyCheckoutContents(options = {}) {
+  const env = options.env ?? process.env;
+  const git = options.git ?? (args => execFileSync('git', args, { encoding: 'utf8', timeout: 10_000 }).trim());
+  const sha = git(['rev-parse', 'HEAD']);
   if (sha !== env.GITHUB_SHA) throw new Error('Hosted checkout does not match the workflow commit.');
+  if (git(['status', '--porcelain', '--untracked-files=normal'])) throw new Error('Hosted checks require a clean checkout.');
   return { sha, run: env.GITHUB_RUN_ID, runner: env.RUNNER_NAME, image: env.ImageOS };
 }
 

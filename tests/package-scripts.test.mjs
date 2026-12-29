@@ -5,6 +5,8 @@ import { runInNewContext } from 'node:vm';
 import { parse } from 'yaml';
 
 import { isAllowedLicenseExpression } from '../tools/check-licenses.mjs';
+import { retiredSetup } from '../tools/classify-change-scope.mjs';
+import { currentRepository, issueTarget } from '../tools/lib/issue-target.mjs';
 import { parseGitHubRemote } from '../tools/detection.mjs';
 
 import packageJson from '../package.json' with { type: 'json' };
@@ -357,14 +359,48 @@ test('shipping helpers preserve local source hygiene and exact required hosted v
   assert.equal(packageJson.scripts['pregit:push'], 'npm run verify:local');
   assert.equal(packageJson.scripts['preprepush:audit'], 'node ./tools/validation-location.mjs');
   assert.match(ci, /prepush:\n\s+name: Fresh checkout and push audit/);
-  assert.match(ci, /prepush:[\s\S]*?needs: \[changes, generated\]/);
-  assert.match(ci, /prepush:[\s\S]*?name: generated-data[\s\S]*?path: data\/generated[\s\S]*?run: npm run prepush:audit/);
-  const generatedJob = ci.slice(ci.indexOf('  generated:'), ci.indexOf('  windows-process:'));
-  assert.doesNotMatch(generatedJob.split('    steps:')[0], /if:/);
+  const jobs = parse(ci).jobs;
+  assert.equal(jobs.prepush.needs, 'changes');
+  assert.ok(jobs.prepush.steps.every(step => step.with?.name !== 'generated-data'));
+  assert.match(jobs.generated.if, /build_required.*unit_required.*data_required/s);
+  assert.equal(jobs.generated.steps.filter(step => step.run === 'npm run test:brand-data').length, 1);
+  assert.match(jobs.generated.steps.find(step => step.run === 'npm run test:brand-data').if, /data_required == 'true'/);
+  assert.doesNotMatch(packageJson.scripts['test:graph'], /brandRotation/);
+  assert.doesNotMatch(packageJson.scripts['prepush:audit'], /brandRotation/);
+  assert.match(packageJson.scripts['test:brand-data'], /brandRotation\.test\.ts/);
   assert.match(ci, /needs: \[changes, prepush, evidence/);
   assert.match(ci, /run: npm run validate:checkout/);
   assert.match(ci, /run: npm run prepush:audit/);
   assert.match(ship, /Direct ship must start from a verified task branch, not main/);
+});
+
+test('CI contracts run once for automation and for runtime, with separate lint checks', () => {
+  const { automation, fast } = parse(ci).jobs;
+  assert.equal((ci.match(/run: npm run test:ci-contracts\b/g) || []).length, 1);
+  assert.equal(automation.steps.filter(s => s.run === 'npm run test:ci-contracts' && !s.if).length, 1);
+  assert.ok(fast.steps.some(s => s.run === 'npm run lint:ci'));
+  assert.ok(fast.steps.some(s => s.run === 'npm run typecheck'));
+  const evaluate = (condition, outputs) => runInNewContext(condition.slice(3, -2).trim(), { needs: { changes: { outputs } } });
+  for (const automation_changed of ['true', 'false']) for (const build_required of ['true', 'false']) {
+    for (const unit_required of ['true', 'false']) {
+      const outputs = { automation_changed, build_required, unit_required };
+      assert.equal(evaluate(automation.if, outputs), Object.values(outputs).includes('true'));
+      const lint = automation.steps.find(s => s.run === 'npm run lint:automation');
+      assert.equal(evaluate(lint.if, outputs), automation_changed === 'true');
+    }
+  }
+});
+
+test('mapped, inexpensive checks are usable locally while release and network work retain admission', () => {
+  for (const task of ['test:copy-contract', 'test:documentation-contracts', 'test:style', 'test:tokens', 'test:browser',
+    'lint:incremental-data', 'test:incremental-data', 'verify:affected', 'serve:static']) {
+    assert.ok(packageJson.scripts[task], task);
+    assert.equal(packageJson.scripts[`pre${task}`], undefined, task);
+  }
+  for (const task of ['resources:health', 'audit:deps', 'test:e2e:live', 'test:brand-data', 'fetch:frameworks',
+    'test:atlas', 'test:operator-ecosystem', 'test:process-launch']) {
+    assert.equal(packageJson.scripts[`pre${task}`], 'node ./tools/validation-location.mjs', task);
+  }
 });
 
 test('heavy npm entrypoints fail before workload launch without admitted execution context', () => {
@@ -424,11 +460,92 @@ test('Python source extraction stays pinned and includes the repaired pypdf rele
   const version = requirements.find(line => line.startsWith('pypdf==')).slice(7).split('.').map(Number);
   assert.ok(version[0] > 7 || version[0] === 7 && version[1] >= 2);
   assert.match(readFileSync('scripts/setup-data-python.mjs', 'utf8'), /requirements-data\.txt/);
-  assert.match(readFileSync('scripts/extract-pdf-fragments.py', 'utf8'), /pdfplumber\.open/);
+  const extractor = readFileSync('scripts/extract-pdf-fragments.py', 'utf8');
+  assert.match(extractor, /pdfplumber\.open/);
+  assert.ok(requirements.some(line => /^pillow==/i.test(line)));
+  // Extraction uses text, coordinates and tables. Keep Pillow expression evaluation
+  // out of the production path while GHSA-rr9w-vmjp-9cg9 lacks a fixed release.
+  assert.doesNotMatch(extractor, /\bImageMath\b|\b(?:from|import)\s+PIL\b/);
 });
 
 
 test('reviewed CSF transition regression runs once in the existing data gate', () => {
   const script = packageJson.scripts['test:data'];
   assert.equal(script.split(/\s+/).filter(value => value.replace(/^\.\//, '') === 'tests/csf-transition.test.mjs').length, 1);
+});
+
+test('checkout inference refuses a different default, multiple remotes and unavailable settings', () => {
+  const execute = (remotes, preference) => (command, args, options) => {
+    if (command === 'git' && args[0] === 'remote') return remotes;
+    if (command === 'gh' && args[1] === 'set-default') {
+      assert.deepEqual(args, ['repo', 'set-default', '--view']);
+      if (preference === null) throw new Error('unavailable');
+      return preference;
+    }
+    assert.equal(command, 'gh');
+    assert.equal(options.env.GH_REPO, undefined);
+    assert.equal(options.env.GH_PROMPT_DISABLED, '1');
+    return 'Current/Atlas';
+  };
+  assert.equal(currentRepository(execute('origin', '')), 'Current/Atlas');
+  for (const args of [['origin\nupstream', ''], ['', ''], ['origin', 'Different/Parent'], ['origin', null]]) {
+    assert.throws(() => currentRepository(execute(...args)), /unique GitHub checkout/);
+  }
+});
+
+test('issue helpers target this checkout, honor an explicit override and reject ambiguous input', () => {
+  const lookup = () => 'Current/Atlas';
+  assert.equal(issueTarget([], { env: { GH_REPO: 'Unrelated/Default' }, lookup }).resolve(), 'Current/Atlas');
+  assert.equal(issueTarget([], { env: { GITHUB_REPO: '' }, lookup }).resolve(), 'Current/Atlas');
+  assert.equal(issueTarget([], { env: { GITHUB_REPO: 'Explicit/Target' }, lookup }).resolve(), 'Explicit/Target');
+  const requested = issueTarget(['bug', '--repo', 'Other/Repo', 'Keep public links', '--show-target'], {
+    env: { GITHUB_REPO: 'Old/Checkout' }, lookup,
+  });
+  assert.equal(requested.resolve(), 'Other/Repo');
+  assert.equal(requested.show, true);
+  assert.deepEqual(requested.args, ['bug', 'Keep public links']);
+  for (const args of [['--repo'], ['--repo='], ['--repo', 'a/..'], ['--repo', 'https://github.com/a/b'],
+    ['--repo', 'a/b/c'], ['--repo', 'a/b', '--repo', 'c/d']]) {
+    assert.throws(() => issueTarget(args, { lookup, env: {} }).resolve());
+  }
+  assert.throws(() => issueTarget([], { lookup: () => '', env: {} }).resolve());
+  for (const file of ['github-issue', 'github-init-issues', 'verify-github-issue']) {
+    const source = readFileSync(`tools/${file}.mjs`, 'utf8');
+    assert.match(source, /if \(target\.show\)/);
+    assert.match(source, /const repo = target\.resolve\(\)/);
+    assert.doesNotMatch(source, /loadEnvFile|GovFrame|remote\.origin\.url/);
+  }
+});
+
+test('one owning issue and real commands replace obsolete setup instructions', () => {
+  const directory = '.github/ISSUE_TEMPLATE/';
+  for (const file of ['0-spec.md', 'bug_report.md', 'maintenance.md', 'research.md', 'sentinel.md',
+    'config.yml', '../pull_request_template.md']) {
+    const text = readFileSync(directory + file, 'utf8');
+    assert.doesNotMatch(text, /docs\/Plan\.md|\/REPO\/discussions|npm run (?:preflight|feature:new|verify\b(?!:))/);
+    for (const [, script] of text.matchAll(/npm run ([\w:-]+)/g)) assert.ok(packageJson.scripts[script], file + ' ' + script);
+  }
+  assert.equal(parse(readFileSync(directory + 'config.yml', 'utf8')).blank_issues_enabled, false);
+  for (const kind of ['claim-ownership', 'correct-metadata', 'report-broken-link', 'report-outdated-resource', 'request-removal', 'submit-resource']) {
+    assert.ok(parse(readFileSync(directory + kind + '.yml', 'utf8')).body.length);
+  }
+  assert.match(readFileSync('.github/pull_request_template.md', 'utf8'), /User-facing changes only/);
+});
+
+test('duplicate evidence, configuration and retired project generators stay out of active use', () => {
+  for (const path of retiredSetup) {
+    assert.equal(existsSync(path), false, path);
+    assert.ok(!Object.values(packageJson.scripts).some(script => script.includes(path)), path);
+  }
+});
+
+test('the entry stylesheet budget runs against the restored site, with no missing-output skip', () => {
+  const workflow = parse(readFileSync('.github/workflows/ci.yml', 'utf8'));
+  const steps = workflow.jobs.contracts.steps;
+  const download = steps.findIndex(step => step.with?.name === 'site-build');
+  assert.ok(download >= 0 && steps.findIndex(step => step.run === 'npm run verify:contracts') > download);
+  assert.match(packageJson.scripts['verify:contracts'], /node --test tests\/route-style-build\.test\.mjs/);
+  const check = readFileSync('tests/route-style-build.test.mjs', 'utf8');
+  assert.match(check, /ENTRY_CSS_BUDGET_BYTES = 410_000/);
+  assert.doesNotMatch(check, /skip:/);
 });

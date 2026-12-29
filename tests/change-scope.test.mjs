@@ -36,7 +36,7 @@ test('styles trigger build, browser, accessibility, and Lighthouse without unit 
 });
 
 test('data and dependency changes select the conservative build and relevant gates', () => {
-  for (const path of ['data/source-registry.json', 'scripts/build-framework-data.mjs', 'package-lock.json']) {
+  for (const path of ['data/source-registry.json', 'scripts/build-framework-data.mjs', 'package-lock.json', 'requirements-data.txt']) {
     const result = classifyChangedPaths([path]);
     assert.equal(result.buildMode, 'full', path);
     assert.equal(result.buildRequired, true, path);
@@ -45,6 +45,10 @@ test('data and dependency changes select the conservative build and relevant gat
   }
   assert.equal(classifyChangedPaths(['data/source-registry.json']).dataRequired, true);
   assert.equal(classifyChangedPaths(['package-lock.json']).securityRequired, true);
+  const python = classifyChangedPaths(['requirements-data.txt']);
+  assert.equal(python.dependenciesChanged, true);
+  assert.equal(python.dataRequired, true);
+  assert.equal(python.securityRequired, true);
 });
 
 test('workflow-only changes run automation contracts and actionlint without product gates', () => {
@@ -112,5 +116,24 @@ test('empty and malformed diffs fail closed', () => {
     assert.equal(result.buildMode, 'full');
     assert.equal(result.buildRequired, true);
     assert.equal(result.securityRequired, true);
+  }
+});
+
+test('brand corpus proof follows generated inputs, dependencies and the actual proof code', () => {
+  for (const file of ['data/source-registry.json', 'src/shared/brand-signals.mjs', 'tools/generated-data-cache-key.mjs',
+    'scripts/build-framework-data.mjs', 'package-lock.json', 'tests/graph/brandRotation.test.ts']) {
+    assert.equal(classifyChangedPaths([file]).dataRequired, true, file);
+  }
+  for (const file of ['docs/PRD.md', 'src/ui/Thing.tsx', 'src/app.css', 'tools/verify-affected.mjs', '.github/ISSUE_TEMPLATE/bug_report.md']) {
+    assert.equal(classifyChangedPaths([file]).dataRequired, false, file);
+  }
+});
+
+test('unit and browser coverage both survive mixed test edits in either order', () => {
+  const paths = ['tests/e2e/navigation-fidelity.spec.mjs', 'tests/graph/pulseRendering.test.ts'];
+  for (const changes of [paths, [...paths].reverse()]) {
+    const result = classifyChangedPaths(changes);
+    assert.equal(result.unitRequired, true);
+    assert.equal(result.browserRequired, true);
   }
 });

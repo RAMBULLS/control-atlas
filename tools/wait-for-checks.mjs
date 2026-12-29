@@ -1,10 +1,10 @@
 #!/usr/bin/env node
 
 import { execFileSync } from 'node:child_process';
-import { mkdtempSync, readFileSync, readdirSync, unlinkSync, rmdirSync } from 'node:fs';
+import { mkdtempSync, readFileSync, readdirSync, unlinkSync, rmdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
-import { verifyCandidateMap } from './verify-change-evidence.mjs';
+import { isDeepStrictEqual } from 'node:util';
 import { pathToFileURL } from 'node:url';
 
 export const CHECK_WORKFLOW_FILE = 'ci.yml';
@@ -51,6 +51,31 @@ export function verifyPrGateReuse({ candidate, map, pr, main, headCommit, mergeC
   return { testedCommit: map.candidateSha, candidate, base: main, tree: headCommit.tree.sha };
 }
 
+// Hosted classification is owned by the reviewed base. A PR can legitimately
+// change its successor. Replaying the candidate classifier would then both
+// reject valid checks and let a candidate judge its own gate selection.
+export function verifyReviewedMap(map, main, candidate, root = process.cwd()) {
+  if (![main, candidate].every((sha) => /^[a-f0-9]{40}$/.test(sha)) ||
+      map?.comparisonBase !== main || map.candidateSha !== candidate) {
+    throw new Error('Missing or stale change-map provenance');
+  }
+  const directory = mkdtempSync(join(tmpdir(), 'atlas-reviewed-map-'));
+  const script = join(directory, 'classify-change-scope.mjs');
+  const output = join(directory, 'expected.json');
+  try {
+    const bytes = execFileSync('git', ['show', `${main}:tools/classify-change-scope.mjs`], { cwd: root });
+    writeFileSync(script, bytes, { flag: 'wx' });
+    execFileSync(process.execPath, [script, '--base', main, '--head', candidate, '--json', output], { cwd: root });
+    const expected = JSON.parse(readFileSync(output, 'utf8'));
+    if (!isDeepStrictEqual(map, expected)) throw new Error('Contradictory change map for the reviewed base');
+  } finally {
+    for (const name of readdirSync(directory)) {
+      if (['classify-change-scope.mjs', 'expected.json'].includes(name)) unlinkSync(join(directory, name));
+    }
+    if (!readdirSync(directory).length) rmdirSync(directory);
+  }
+}
+
 function readPrGateReuse(run, candidate, runGh) {
   const api = path => JSON.parse(runGh(['api', `repos/RAMBULLS/control-atlas/${path}`]));
   const metadata = api(`actions/runs/${run.databaseId}`);
@@ -64,9 +89,8 @@ function readPrGateReuse(run, candidate, runGh) {
     const map = JSON.parse(readFileSync(join(directory, 'ci-change-map.json'), 'utf8'));
     const proof = verifyPrGateReuse({ candidate, map, pr, main,
       headCommit: api(`git/commits/${candidate}`), mergeCommit: api(`git/commits/${map.candidateSha}`) });
-    // Identical trees and the same base imply the same raw change set. Reuse
-    // the existing trusted classifier instead of inventing a second gate map.
-    verifyCandidateMap({ ...map, candidateSha: candidate }, main, candidate);
+    // Only normalize the merge SHA after proving both parents and the tree.
+    verifyReviewedMap({ ...map, candidateSha: candidate }, main, candidate);
     return proof;
   } finally {
     for (const name of readdirSync(directory)) {

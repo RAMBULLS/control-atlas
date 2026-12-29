@@ -1,24 +1,15 @@
 ---
-name: Security Review
-about: Trigger Sentinel to review a change touching auth, secrets, or sensitive data
-title: "[Security] "
-labels: ["status:plan", "agent:sentinel"]
+name: Security review
+about: Request a defensive review of a proposed change. Report vulnerabilities privately.
+title: "[Review] "
+labels: []
 assignees: []
 ---
 
-## Summary
-Describe the feature or change and why it needs security review.
+## Scope
 
-## Areas to Inspect
-- Authentication / Authorization
-- Secret handling
-- Data exposure
-- Dependencies / third-party services
+Link the proposed change and identify data, permissions or trust boundaries it affects. Keep private details out of this issue.
 
-## Checklist
-- [ ] Sentinel notes recorded in `/docs/security/`
-- [ ] Risks labelled (High / Medium / Low) with mitigation plans
-- [ ] Follow-up issues opened if remediation is required
+## Verification
 
-## Notes
-Link relevant plans or research entries for context. Include any logs or traces that informed the review.
+What must be protected? Describe the expected safe failure, the check that demonstrates it and the rollback. Include independent review of the relevant evidence.

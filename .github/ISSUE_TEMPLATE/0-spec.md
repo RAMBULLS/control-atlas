@@ -1,50 +1,20 @@
 ---
-name: "0 - Spec (Feature / Phase Slice)"
-about: Capture the user problem, desired outcome, and Feature DoD for a slice aligned to docs/roadmap.md.
-title: "[SPEC] "
-labels: ["stage:spec", "needs:plan"]
+name: Product change
+about: Describe the problem, the decision it affects and the result to verify.
+title: "[Change] "
+labels: []
 assignees: []
 ---
 
-## Summary
-- **Feature name**:
-- **Roadmap phase** (if GovFrame): Phase N from `docs/roadmap.md`
-- **Target user / persona**:
-- **Pain / opportunity**:
-- **Desired outcome**:
+## What should someone be able to do?
 
-## Feature DoD (Must ship before closing this issue)
-- [ ] 
-- [ ] 
-- [ ] 
+Who has the problem? Give one example. Link an existing issue and continue there if it already covers this outcome.
 
-## Success Metrics
-- 
+## Expected result
 
-## User Clarity Requirement
+State what the user should see and how to tell it worked. Include the affected publication or source when relevant.
 
-What user confusion does this reduce?
+## Delivery and verification
 
-## User Action Requirement
-
-What action does this help the user take?
-
-## Complexity Handling
-
-What complexity is hidden, grouped, translated, or moved behind disclosure?
-
-## Source Trust
-
-How does the user know where the information came from and how much to trust it?
-
-## Not Now (Out of scope for this issue only)
-- 
-
-## Notes
-- Full v1.0 product scope: `docs/PRD.md` and `docs/roadmap.md`
-- Per-issue plans: `docs/plans/Issue-<id>-plan-status-<STATUS>.md`
-- Optional: run `npm run feature:new` to sync `.notes/features` for small slices
-
-```
-Links / Attachments:
-```
+Keep the plan, responsible owner, acceptance check and rollback in this issue.
+Link the pull request. Record which checks ran and what remains unverified.

@@ -1,28 +1,19 @@
-## Pull Request Details
+## Outcome
 
-### UI Surface & Copy Identification
-- **Which UI surface does this change affect?** (e.g., Start Here, Library, Detail Page, Compare, Patterns, Templates, Sources)
-- **Provide a summary of any new user-facing copy introduced:**
+Link the owning issue. Describe the problem, what changed and how to reverse it.
 
----
+## Checks and impact
 
-## Copy QA Checklist
-Please verify the following guidelines before merging:
+Which checks ran on this change? List material security or privacy effects and any gaps.
+Keep skipped checks distinct from passes. Required CI records the actual results.
 
-- [ ] **No Repetition**: Does this copy avoid repeating something already explained elsewhere?
-- [ ] **Conciseness**: Can these sentences be written shorter or more directly?
-- [ ] **Terminology**: Is every technical term defined in the glossary (`src/app/glossary-data.mjs`) or otherwise explained where the user needs it?
-- [ ] **No Developer Jargon**: Does the copy avoid backend/implementation terms (e.g. `API`, `manifest`, `JSON`, `shard`)?
-- [ ] **Visual Hierarchy**: Should this copy be moved to a tooltip or expandable help text instead of being body copy?
-- [ ] **Next Steps**: Does the user know exactly what action to take next based on this copy?
-- [ ] **Copy Reuse**: If using standard terms/status labels, are they imported from `app/content/` instead of hardcoded?
+## Source or method changes only
 
-## Translation-First Review
+Identify the affected publisher or integration, the alternatives considered and the evidence for the selected method. Keep quarantined sources and their last verified dates visible.
 
-- [ ] This change reduces user confusion or improves a clear user action.
-- [ ] Default UI does not expose raw schema, enum, registry, or graph terms.
-- [ ] Technical details are available only when useful and disclosed progressively.
-- [ ] Page or component copy answers what this is, why it matters, and what to do next.
-- [ ] Navigation, labels, and actions use consistent language.
-- [ ] No novice/expert mode or split-personality UX was introduced.
-- [ ] Accessibility and keyboard behavior were checked.
+## User-facing changes only
+
+Remove this section if no interface or public wording changed.
+
+- [ ] Show the affected screen or journey, including keyboard use, small screens and enlarged text.
+- [ ] Check the action and wording in context. Keep publisher evidence separate from interpretation.

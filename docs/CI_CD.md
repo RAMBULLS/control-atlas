@@ -1,8 +1,8 @@
 # Control Atlas CI/CD
 
-- **Owner:** Nexus and Pixel
+- **Owner:** Engineering and Reliability
 - **Status:** Canonical
-- **Last reviewed:** 2026-09-29
+- **Last reviewed:** 2026-12-27
 - **Supersession:** Update this contract and the corresponding workflows or package scripts in the same change.
 
 Control Atlas separates validation, source-refresh merging and deployment while
@@ -35,12 +35,22 @@ A hand-written success claim cannot satisfy this check. This proves
 the selected hosted checks completed. Physical devices, manual accessibility,
 production acceptance, and semantic adequacy of tests retain their existing gates.
 
-Changed fetchers, discovery code, refresh orchestration, importer and relationship
-adapters require `.github/external-methods.json`. Its `version` is `1` and
+Required CI publishes the base, tested commit, run, attempt and named job
+conclusions in the run summary. The reviewed verifier also emits the selected
+methods and required gates together in the job log. A change to the verifier
+takes effect after it becomes part of the comparison base.
+
+Keep a method decision only when a change alters the input source, retrieval
+method, SDK or its options. The verifier compares both Git blobs, including
+deletions and both sides of renames. A log message or comment beside unchanged
+retrieval code needs no new entry. Data refreshes retain their separate
+publisher admission and per-source quarantine, with the last verified date.
+The candidate's `.github/external-methods.json` contains the relevant choices.
+During migration include any additional paths required by the reviewed base.
+Its `version` is `1` and
 `integrations` lists one entry per affected path. Each entry supplies `path`, a named `owner`,
 `diffSha256` (SHA-256 of `git diff --no-ext-diff --raw --no-abbrev --no-renames -z BASE..HEAD -- PATH`),
-and `directRead`, `directCall`, `scriptedUi`. Owners use their existing board
-callsign. Each method supplies a `result` of `selected`, `rejected`, or
+and `directRead`, `directCall`, `scriptedUi`. Use the accountable project owner. Each method supplies a `result` of `selected`, `rejected`, or
 `unavailable`, plus `evidence`, an array of `{path, sha256}` references to regular
 tracked test sources or fixtures under `tests/`. Exactly one method is selected.
 Unknown acceptance fields, stale fixture bytes and evidence symlinks fail.
@@ -56,7 +66,20 @@ Deleted test or assertion coverage needs replacement. These syntactic checks do
 not prove arbitrary assertion changes preserve their meaning. Protected workflow
 review remains necessary against deliberate replacement of the workflow itself.
 The two evidence jobs install only the base-locked runtime dependencies with
-scripts disabled so the existing YAML parser can validate actual step structure.
+scripts disabled. The pinned YAML and TypeScript parsers inspect structure
+without running candidate modules.
+
+### Choosing a method
+
+Read tracked inputs, manifests and the local process table directly when they
+establish identity. A screen cannot establish fixture bytes, the listener's
+start time or the checked-out commit. For GitHub issues and live job conclusions,
+use the supported CLI or API. A local file alone cannot prove a hosted result.
+Use browser checks to prove a rendered outcome. Preserve the existing visual,
+accessibility and performance thresholds. Source tests check route ownership.
+The contracts job checks the 410,000-byte entry stylesheet limit against the
+restored site and fails if that output is missing. The method record references the
+focused tests for each choice. Keep the execution results on the run.
 
 Routine checkout uses depth 1 and fetches only the comparison base SHA. Full history is reserved for the scheduled deep secret scan.
 
@@ -71,9 +94,9 @@ candidate-branch runs cannot close production incidents.
 
 - Runtime, style, data, dependency, and browser-test changes produce a site artifact and exercise the relevant browser gates.
 - Data and dependency changes force a deterministic full build.
-- Automation-only changes run automation lint, CI contracts, and actionlint
-  without generated data, a site build, product tests, browser matrices, or
-  unrelated security jobs.
+- The automation job runs `test:ci-contracts` once for automation, unit or build changes. Automation edits also select lint. Workflow edits add actionlint.
+- Prepare generated data for builds, unit suites or changed corpus inputs. Run the corpus-wide brand check only for changed inputs, dependency locks or the check itself. The fresh-checkout job retains the copy, disclaimer and style checks.
+- Every standard run checks the fresh checkout, source hygiene and the identity of the GitHub job.
 - Documentation-only changes run hygiene and prose-style contracts without a
   product build.
 - Audit evidence changes run the narrow evidence-integrity gate and do not deploy.

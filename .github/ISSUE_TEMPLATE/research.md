@@ -1,22 +1,15 @@
 ---
-name: Research / Spike
-about: Scout an unknown area, library, or integration
+name: Research
+about: Resolve a specific question before choosing an approach.
 title: "[Research] "
-labels: ["status:plan", "agent:scout"]
+labels: []
 assignees: []
 ---
 
-## Question / Decision to Make
-Describe the uncertainty or choice that needs research.
+## Decision
 
-## Success Criteria
-- What deliverable is expected?
-- Which agents will consume the findings?
+What decision does this evidence support? What is unknown?
 
-## Checklist
-- [ ] Scout documented findings in `/docs/research.md`
-- [ ] Citations include URLs and version notes
-- [ ] Recommendation + rollback path shared with Vector
+## Evidence
 
-## Notes
-List tools used (Docfork, Search) and any blockers or follow-up tasks.
+List the authoritative sources, plausible alternatives and a practical test. Record the result, limits and next action in this issue.

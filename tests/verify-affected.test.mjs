@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { classifyChangedPaths } from '../tools/classify-change-scope.mjs';
-import { createVerificationPlan } from '../tools/verify-affected.mjs';
+import { createVerificationPlan, mappedSubset } from '../tools/verify-affected.mjs';
 
 test('source registry and coverage owners select the cheap actual identity completeness regression', () => {
   for (const path of ['data/source-registry.json', 'data/source-coverage-manifest.json', 'scripts/verify-manifests.mjs']) {
@@ -344,4 +344,32 @@ test('existing journey, geography and record-loader owners select their direct g
     const plan = createVerificationPlan([source], classifyChangedPaths([source]));
     assert.ok(plan.steps.some(step => step.id === 'changed-graph-tests' && step.command.includes(regression)), source);
   }
+});
+
+test('mapped work survives an unknown change without silently covering its input', () => {
+  for (const paths of [['docs/PRD.md', 'src/ui/pages/UnknownPage.tsx'], ['package-lock.json', 'data/unmapped-public-source.json']]) {
+    const plan = createVerificationPlan(paths, classifyChangedPaths(paths));
+    const { local, unmapped } = mappedSubset(plan);
+    assert.deepEqual(unmapped, paths.slice(1));
+    assert.deepEqual(local.paths, paths.slice(0, 1));
+    assert.equal(local.blocked, false);
+    assert.ok(local.steps.length > 0);
+    assert.ok(!local.steps.some(step => step.command.includes(paths[1])));
+  }
+  const paths = ['src/ui/pages/UnknownPage.tsx'];
+  const result = mappedSubset(createVerificationPlan(paths, classifyChangedPaths(paths)));
+  assert.equal(result.local, null);
+  assert.deepEqual(result.unmapped, paths);
+});
+
+test('mixed refresh and runtime inputs retain both offline suites without a build', () => {
+  const paths = ['scripts/lib/source-baseline.mjs', 'tools/generated-data-cache-key.mjs'];
+  const plan = createVerificationPlan(paths, classifyChangedPaths(paths));
+  assert.equal(plan.blocked, false);
+  assert.deepEqual(mappedSubset(plan).unmapped, []);
+  const commands = plan.steps.flatMap(step => step.command);
+  assert.ok(commands.includes('tests/source-baseline.test.mjs'));
+  assert.ok(commands.includes('tests/generated-data-cache.test.mjs'));
+  assert.ok(commands.includes('tests/resource-ecosystem-contract.test.mjs'));
+  assert.ok(!commands.some(command => command.startsWith('build:')));
 });

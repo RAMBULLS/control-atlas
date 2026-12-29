@@ -1,8 +1,8 @@
 # Control Atlas Operations, Verification, and Release
 
-- **Owner:** Nexus and Pixel
+- **Owner:** Engineering and Reliability
 - **Status:** Canonical
-- **Last reviewed:** 2026-09-21
+- **Last reviewed:** 2026-12-27
 - **Supersession:** Update this contract and the corresponding package scripts or workflows in the same approved change.
 
 ## Unattended weekly source refresh
@@ -355,22 +355,19 @@ Changes to the FedRAMP catalog normalizer, source/profile migration or their
 canonical inputs also select the exact two producers in a temporary retained-input
 sandbox. They run twice; canonical drift or a non-idempotent second run fails
 before any graph/corpus generation. The checkout is read-only for this proof.
-It includes CI contracts and the authored-color/route-style regressions that
-caught the prior inexpensive failures; it does not replace final hosted gates.
-The full-corpus `framework-data.test.mjs` before-hook remains selected in CI;
-local affected proof reports it as pending instead of regenerating under its
-bounded child heap. The cheap copy contract and source-specific model checks
-still run locally.
-This read-only check has ten-second subprocess deadlines and creates no generated
-data, browser profiles or build output. `npm run git:push` runs it automatically.
-The complete brand, copy, disclaimer and style audit remains `prepush:audit`, now
-in the required **Fresh checkout and push audit** GitHub-hosted job. Required CI
-depends on that job for every standard run, including automation-only changes.
-The read-only hosted audit may check `main` after verifying its exact checkout
-and current GitHub job. Local pushes still require a task branch.
-The brand metrics audit uses the real generated corpus. Its job consumes the
-shared generated-data artifact; the existing preparation job runs for every
-standard check, restoring valid cached data or generating it once on GitHub.
+The local plan runs cheap mapped cases even when an unrelated input lacks
+coverage. An unmapped path remains visible and returns exit code 2. A case
+requiring a generated corpus, a browser matrix or a release environment stays
+pending for the corresponding hosted job. Keep removed paths in the input
+fingerprint and omit them from the compiler and linter.
+
+The fresh-checkout job verifies the checkout, current GitHub job and source
+hygiene on every standard run. For a pull request the tested merge must include
+the job's head as its second parent. The automation job runs the CI contract
+suite once. The fresh-checkout job also runs copy, disclaimer and style checks
+through `prepush:audit` on every standard run. The generated-data job prepares the corpus for consumers
+and runs `test:brand-data` on relevant changes. Unchanged brand data needs
+no second pass through the full corpus.
 
 Full integration, security, accessibility and performance gates remain on the
 existing GitHub-hosted workflows. Run focused local proof first, then open the PR.
@@ -425,7 +422,16 @@ npm run local:heavy -- test:e2e:run <receipt> -- tests/e2e/navigation-fidelity.s
 npm run serve:static
 ```
 
-The static preview binds localhost and serves only `dist/site`; it never builds.
+The static preview serves an existing `dist/site` on localhost. For a managed
+local preview, check `npm run ports:status` and use `npm run dev:guarded`.
+Use its printed PID and port in `npm run ports:free -- --pid <PID> --port <port> --dry-run`.
+Remove `--dry-run` to stop just that verified listener. Other processes stay
+running. The original terminal can stop a preview launched directly.
+
+Use `--show-target` on the issue commands before changing a repository.
+A single checkout remote with no separate GitHub default supplies the target.
+Use `--repo OWNER/REPOSITORY` to choose explicitly. It takes precedence over
+`GITHUB_REPO`. An empty assignment keeps checkout detection active.
 Use `PLAYWRIGHT_BROWSER=firefox` or `webkit` for the same targeted case. The runner
 forces one worker and checks the exact installed Playwright package against the lock.
 On Windows, reuse an existing compatible dependency installation; do not mutate a
@@ -553,6 +559,18 @@ SHA-256 values are enforced by `scripts/security/dependency-patches.mjs`.
 unpatched or changed implementations. Ignoring installation scripts cannot yield
 a passing security gate. No audit exceptions authorize these changes.
 
+The unmodified 4.3.0 policy still failed the revalidation test under
+`make-fetch-happen` 16.0.2. Retire the downstream patch and both byte pins
+together once a supported combination passes the same behavior and security
+checks without modification.
+
+The data extractor uses `pdfplumber` for text, coordinates and tables.
+`pypdf` 7.2.0 is the first repaired version for GHSA-vxwm-8m4v-3m2w.
+Pillow 13.0.0 remains affected by GHSA-rr9w-vmjp-9cg9. Keep image expression
+evaluation out of the extraction path and the alert visible. When a fixed
+release is available, verify the locked environment, extraction of a local
+document and the retained source reconciliation before updating.
+
 Remove the downstream patch only after a verified upstream fix passes the same
 negative and positive cache regressions. For rollback, restore the preceding
 manifest, lockfile and security tooling together and leave release blocked on
@@ -589,10 +607,10 @@ Use `npm run refresh:recover-pr -- --verify-only` with `GITHUB_REPOSITORY`,
 - `npm run verify:affected -- --run` executes that bounded plan. Unknown data or
   UI paths fail closed until a source-specific or route-family mapping exists.
 
-Use the cheapest faithful contract test on a hosted runner during development. No routine
-iteration step may exceed 50 tests or two minutes; the affected runner enforces
-those per-step limits. Run corpus rebuilds and browser matrices only at final
-integration unless a changed input explicitly invalidates their evidence.
+Run inexpensive mapped checks locally. The shared local limit is 50 selected
+tests and 120 seconds per command. Split suites with fixed case names into
+single-worker batches. Leave oversized work that cannot be divided for hosted
+verification. Use the required hosted jobs for release acceptance.
 
 `packageManager` pins the npm resolver used to validate lockfiles against CI.
 `npm run verify:lockfile` checks isolated copies of the manifests with that npm
@@ -615,7 +633,7 @@ Keep the resolver pin and this command aligned when upgrading npm.
 7. Verify the deployed `release.json` commit equals merged `main` and that its separately labeled product-release and source-data timestamps match the rendered footer.
 8. Inspect representative live desktop and mobile routes, keyboard behavior, overflow, and key source records.
 9. Keep release evidence in CI artifacts, the pull request, and the release—not a dated documentation file.
-10. Delete the completed `docs/Plan.md`, remove clean temporary worktrees and merged local branches, and prune worktrees.
+10. Link the verified outcome to the owning issue. Retire a temporary checkout only after confirming the work is preserved.
 
 ## Evidence boundaries
 

@@ -334,10 +334,12 @@ test('FedRAMP hydration cannot replace accepted artifact bytes while the catalog
   const priorArtifact = registry.artifacts.find((row) => row.id === resolution.id);
   const oldBytes = readFileSync('data/fedramp-2026-rules.json');
   const incoming = readFileSync('tests/fixtures/fedramp/cr26-v33.json');
+  const conflicting = oldBytes.equals(incoming) ? readFileSync('tests/fixtures/fedramp/cr26-2026-11-02.json') : incoming;
+  assert.notEqual(checksum(conflicting), checksum(oldBytes));
   put('data/source-registry.json', registry);
   put('data/fedramp-2026-catalog.json', JSON.parse(readFileSync('data/fedramp-2026-catalog.json', 'utf8')));
   const before = get('data/source-registry.json');
-  await assert.rejects(hydrateArtifacts({ root, only: resolution.id, resolutions: [resolution], fetchImpl: async () => ({ buf: incoming, status: 200 }) }), /do not match the admitted catalog input/);
+  await assert.rejects(hydrateArtifacts({ root, only: resolution.id, resolutions: [resolution], fetchImpl: async () => ({ buf: conflicting, status: 200 }) }), /do not match the admitted catalog input/);
   assert.equal(get('data/source-registry.json'), before);
   assert.equal(JSON.parse(before).artifacts.find((row) => row.id === resolution.id).sha256, priorArtifact.sha256);
   await hydrateArtifacts({ root, only: resolution.id, resolutions: [resolution], fetchImpl: async () => ({ buf: oldBytes, status: 200 }) });

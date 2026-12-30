@@ -38,6 +38,15 @@ export function createStrictConditionalFetch(options = {}) {
       } catch (error) {
         failure = error;
       }
+      // A failed network revalidation can look like a cached 200. Ask the
+      // publisher again within this request's budget. Never read the old body.
+      if (response?.headers?.get?.('x-local-cache-status') === 'stale') {
+        if (requestInit.cache !== 'no-cache' || response.status !== 200 ||
+            requestInit.signal?.aborted || attempt >= retry.attempts) return response;
+        await sleep(backoffDelayMs(attempt, retry));
+        if (requestInit.signal?.aborted) return response;
+        continue;
+      }
       // A caller's own deadline has passed; asking again cannot succeed.
       const transient = !requestInit.signal?.aborted &&
         (failure ? classifyFailure(failure) === 'transient' : isTransientStatus(response.status));

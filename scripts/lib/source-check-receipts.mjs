@@ -16,10 +16,11 @@ export function sourceCheckReceiptPath(taskId, sourceId) {
   return `.local/source-check-receipts/${taskId}--${sourceId}.json`;
 }
 
-export function resetSourceCheckReceipt(root, unit) {
+export function resetSourceCheckReceipt(root, unit, inputReuse) {
   writeJsonAtomically(join(root, unit.checkReceiptPath), {
     schema_version: '1.0', task_id: unit.taskId, source_id: unit.sourceId,
     started_at: new Date().toISOString(), requests: [],
+    ...(inputReuse ? { input_reuse: inputReuse } : {}),
   });
 }
 
@@ -56,8 +57,9 @@ export async function observePublisherResponse(response, { path, url, resolvedUr
   const read = response.arrayBuffer.bind(response);
   const consume = async (convert) => {
     const bytes = await read();
+    const sha256 = `sha256:${createHash('sha256').update(Buffer.from(bytes)).digest('hex')}`;
     const value = convert(bytes);
-    append({ scope: 'publisher_artifact_retrieval', sha256: `sha256:${createHash('sha256').update(Buffer.from(bytes)).digest('hex')}`, byte_length: bytes.byteLength });
+    append({ scope: 'publisher_artifact_retrieval', sha256, byte_length: bytes.byteLength });
     return value;
   };
   response.arrayBuffer = () => consume((bytes) => bytes);
@@ -144,7 +146,7 @@ function readOptional(root, path) {
   return existsSync(join(root, path)) ? JSON.parse(readFileSync(join(root, path), 'utf8')) : null;
 }
 
-export function collectSourceChecks({ registry, report, activeStartedAt, readReceipt, hydration = null, baselines = null, disa = null, validateDisaEvidence = () => false, observations = [] }) {
+export function collectSourceChecks({ registry, report, activeStartedAt, readReceipt, hydration = null, baselines = null, nistZeroTrust = null, disa = null, validateDisaEvidence = () => false, observations = [] }) {
   const checks = new Map();
   const start = Date.parse(report?.started_at);
   // Only the currently executing refresh may mint dates. Committed pipeline
@@ -214,7 +216,12 @@ export function collectSourceChecks({ registry, report, activeStartedAt, readRec
 
   const hydrationById = new Map((hydration?.results || []).map((entry) => [entry.id, entry]));
   const byPublication = new Map();
+  const currentBuildPages = nistZeroTrust?.sources?.filter(row => row.artifact_url) || [];
   for (const artifact of registry.artifacts || []) {
+    // A retained historical page is never checked by the new edition. A
+    // marker cannot exclude a page present in the actual admitted manifest.
+    if (artifact.publication_source_id === 'nist-sp-1800-35' && artifact.metadata?.retained_prior_build &&
+        currentBuildPages.length && !currentBuildPages.some(page => page.artifact_url === artifact.artifact_url)) continue;
     const group = byPublication.get(artifact.publication_source_id) || [];
     group.push(artifact);
     byPublication.set(artifact.publication_source_id, group);
@@ -260,7 +267,10 @@ export function collectSourceChecks({ registry, report, activeStartedAt, readRec
 
   const nistZeroTrustRequests = requestsFor('fetch-nist-zero-trust');
   const buildArtifacts = byPublication.get('nist-sp-1800-35') || [];
-  if (buildArtifacts.length) add('nist-sp-1800-35', [
+  const completeBuild = !nistZeroTrust || (currentBuildPages.length === buildArtifacts.length &&
+    currentBuildPages.every(page => buildArtifacts.some(artifact => artifact.artifact_url === page.artifact_url &&
+      artifact.sha256 === page.sha256 && artifact.byte_length === page.byte_length)));
+  if (completeBuild && buildArtifacts.length) add('nist-sp-1800-35', [
     match(nistZeroTrustRequests, 'https://api.github.com/repos/usnistgov/zero-trust-architecture/branches/nist-pages'),
     ...buildArtifacts.map((artifact) => match(nistZeroTrustRequests, artifact.artifact_url, artifact.sha256)),
   ], 'publisher_revision_retrieval');
@@ -305,6 +315,7 @@ export function loadSourceChecks(root, registry) {
     readReceipt: (path) => readOptional(root, path),
     hydration: readOptional(root, 'data/artifact-hydration-manifest.json'),
     baselines: readOptional(root, 'data/nist-800-53b-profile-manifest.json'),
+    nistZeroTrust: readOptional(root, 'data/curated/nist-zt/nist-source-manifest.json'),
     disa: readOptional(root, 'data/disa-artifact-manifest.json'),
     validateDisaEvidence: (manifest, receipt, times) => {
       try { return validateDisaAcceptanceEvidence(root, manifest, receipt, times); } catch { return false; }

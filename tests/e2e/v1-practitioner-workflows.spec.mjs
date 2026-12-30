@@ -190,10 +190,13 @@ test("V1 workflow 08 — inspect a source and how it is used", async ({ page }) 
 
   await open(page, "/#/sources?source=nist-800-53a-assessment-procedures");
   const assessmentDetail = page.getByRole("region", { name: "Source status summary" });
-  await expect(assessmentDetail).toContainText("Revision 5, Release 5.2.0");
+  const assessment = (await readServedArtifact(page, "catalog-bootstrap.json"))
+    .catalog_bootstrap.catalogs.find(row => row.id === "nist-800-53a");
+  expect(assessment.leaf_record_count).toBeGreaterThan(0);
+  await expect(assessmentDetail).toContainText(assessment.source_version);
   // Shape, not a frozen value: this date advances with every source refresh.
   await expect(assessmentDetail).toContainText(/\w{3} \d{1,2}, \d{4}/);
-  await expect(assessmentDetail).toContainText("1,014 records indexed");
+  await expect(assessmentDetail).toContainText(`${assessment.leaf_record_count.toLocaleString("en-US")} records indexed`);
 });
 
 test("source detail routes use specific identity at every governed width", async ({ page, context, browserName }) => {
@@ -320,11 +323,7 @@ test("source detail has one return action and preserves the Sources workspace", 
     await waitForAppReady(page);
     await expect(page.getByRole("heading", { name: "Sources", level: 1 })).toBeVisible();
     await expect(page.locator("#source-search")).toHaveValue("DISA");
-    // Phones filter with one labelled selector; wider screens with the bands.
-    if (width < 768) await expect(page.getByLabel("Publisher", { exact: true })).toHaveValue("DISA");
-    else await expect(
-      page.getByRole("navigation", { name: "Publishers" }).getByRole("button", { name: /^DISA/ }),
-    ).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("combobox", { name: "Publisher", exact: true })).toHaveValue("DISA");
     expect(
       await page.evaluate(() =>
         new URLSearchParams(globalThis.location.hash.split("?")[1]).has("source"),
@@ -388,11 +387,7 @@ test("unknown Source detail links fail closed and preserve recovery state", asyn
     await waitForAppReady(page);
     await expect(page.getByRole("heading", { name: "Sources", level: 1 })).toBeVisible();
     await expect(page.locator("#source-search")).toHaveValue("DISA");
-    // Phones filter with one labelled selector; wider screens with the bands.
-    if (width < 768) await expect(page.getByLabel("Publisher", { exact: true })).toHaveValue("DISA");
-    else await expect(
-      page.getByRole("navigation", { name: "Publishers" }).getByRole("button", { name: /^DISA/ }),
-    ).toHaveAttribute("aria-pressed", "true");
+    await expect(page.getByRole("combobox", { name: "Publisher", exact: true })).toHaveValue("DISA");
 
     await page.goBack();
     await waitForAppReady(page);
@@ -452,11 +447,16 @@ test("source review presents lifecycle and version disposition honestly", async 
   page,
 }) => {
   await open(page, "/#/sources?source=nist-800-171-rev2");
+  const { sources } = await readServedArtifact(page, "sources.json");
+  const revision = sources.find(row => row.id === "nist-800-171-rev2");
+  const assessment = sources.find(row => row.id === "nist-800-53a-assessment-procedures");
+  expect(revision.version).toMatch(/^\d{4}-\d{2}$/);
+  expect(assessment.version).toMatch(/^Revision 5, Release \d+\.\d+\.\d+$/);
   await expect(page.getByRole("region", { name: "Source status summary" })).toContainText(
-    "Version / current through2021-01",
+    `Version / current through${revision.version}`,
   );
   await expect(page.getByRole("region", { name: "Source status summary" })).toContainText(
-    // nist-800-53a-assessment-procedures is auto_synced, so its checked date
+    // nist-800-171-rev2 is auto_synced, so its checked date
     // advances with every refresh. Assert the rendered shape, not a frozen day.
     /Source freshnessChecked\s+\w{3} \d{1,2}, \d{4}/,
   );
@@ -471,7 +471,7 @@ test("source review presents lifecycle and version disposition honestly", async 
       "/#/sources?source=nist-800-53a-assessment-procedures",
     );
     const facts = page.getByRole("region", { name: "Source status summary" });
-    await expect(facts).toContainText("Revision 5, Release 5.2.0");
+    await expect(facts).toContainText(assessment.version);
     await expect(facts).toContainText(/\w{3} \d{1,2}, \d{4}/);
     expect(
       await page.evaluate(

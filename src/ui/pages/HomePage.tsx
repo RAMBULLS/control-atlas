@@ -93,6 +93,7 @@ export function HomePage({ onNavigate, onOpenSearch }: {
         <details className="home-topic-list" data-home-topics ref={topicsRef}><summary>Browse Atlas topics</summary><nav aria-label="Atlas topics">{HOME_SURFACE.topics.map(topic => <AppLink
           key={topic.id}
           id={`home-topic-${topic.id}`}
+          tabIndex={0}
           data-route-return-focus
           onNavigate={onNavigate}
           view="atlas-map"

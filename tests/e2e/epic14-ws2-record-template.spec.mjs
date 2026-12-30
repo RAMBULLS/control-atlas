@@ -41,6 +41,7 @@ test("WS2 record template leads with qualified identity and one source action", 
   await expect(page.locator("[data-canonical-breadcrumb]"))
     .toHaveAttribute("data-canonical-breadcrumb", /3\.1\.1$/);
   await expect(page.locator(".record-official-name")).toHaveCount(0);
+  await page.locator('[data-rail-section="explore-related"] > summary').press("Enter");
   const discoveryTags = page.locator(".record-discovery-tags");
   await expect(discoveryTags).toBeVisible();
   await expect(page.locator(".related-in-atlas")).toHaveCount(0);
@@ -463,6 +464,7 @@ test("WS6 record identities and derived category explanations stay source-truthf
   const acronym = page.locator("h1 abbr", { hasText: "DISA" });
   await acronym.focus();
   await expect(acronym).toHaveAttribute("data-tooltip", "Defense Information Systems Agency");
+  await page.locator('[data-rail-section="explore-related"] > summary').press("Enter");
   const discoveryTags = page.locator(".record-discovery-tags");
   await expect(discoveryTags).toBeVisible();
   await expect(discoveryTags.getByRole("link", { name: "Filter the Library by Access Control", exact: true })).toBeVisible();

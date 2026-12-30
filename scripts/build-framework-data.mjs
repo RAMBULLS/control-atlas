@@ -930,8 +930,8 @@ function attachNodeProvenance(node, sourceId, registry) {
       publication_source_id: sourceId,
       artifact_id: primaryArtifactId,
       source_locator: node.metadata?.source_locator || `${sourceId}#${node.id}`,
-      version: source?.version || "1.0",
-      snapshot_date: source?.retrieved_at || "2026-08-05",
+      version: source?.version || null,
+      snapshot_date: source?.retrieved_at || null,
     },
   ];
   // Phase 1 canonical layer contract (src/shared/data-trust-contracts.mjs):

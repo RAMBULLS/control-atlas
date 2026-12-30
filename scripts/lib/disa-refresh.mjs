@@ -1,4 +1,8 @@
 import assert from 'node:assert/strict';
+import { join } from 'node:path';
+import { hashDisaFile, disaAcceptedOutputPaths } from './disa-source-acceptance.mjs';
+import { disaCanonicalHash } from './disa-public-inventory.mjs';
+import { digest } from './accepted-inputs.mjs';
 import { createHash } from 'node:crypto';
 import { sourceUnitInventory } from '../../tools/importers/native-unit-inventories.mjs';
 import { preserveDisaRecordHistory, preserveDisaConnectionIds } from './disa-publication-reconciliation.mjs';
@@ -55,4 +59,39 @@ export function mergeDisaSnapshot(previous, current, proofs, native, manifest) {
   }
   result.relationships = { ...current.relationships, relationships: preserveDisaConnectionIds(previous.relationships.relationships, current.relationships.relationships) };
   return { result, proofs: nextProofs };
+}
+
+export function disaOutputHash(root) {
+  return disaCanonicalHash(disaAcceptedOutputPaths(root).map(path => ({ path, ...hashDisaFile(join(root, path)) })));
+}
+
+// The current inventory chooses the files. A match on the compilation alone
+// says nothing about separately published packages or a changed CCI catalog.
+export function disaSelection(inventory, archive) {
+  return [inventory.inventory_checksum, inventory.compilation_url, archive.checksum, archive.byte_length];
+}
+
+export function disaProjection(root, manifest, outputHash = disaOutputHash(root)) {
+  return [manifest.publications, manifest.reconciliation, outputHash,
+    hashDisaFile(join(root, 'data/ccis.json')).checksum,
+    hashDisaFile(join(root, 'data/curated/reference-catalogs/publisher-inventories.json')).checksum];
+}
+
+// Native XML traversal is required every run. Ignore only how and when bytes
+// were obtained. The comparison covers native occurrences, files, exclusions,
+// publication URLs, checksums, rule IDs and every CCI citation.
+export function disaNativeIdentity(native) {
+  return ['stig', 'srg'].map(key => {
+    const { source_evidence, ...inventory } = native[key];
+    return digest(JSON.stringify([inventory, source_evidence.map(({ retrieved_at, evidence_kind, ...item }) => item)]));
+  });
+}
+
+export function unchangedDisaPackages(expected, results) {
+  return expected.length === results.length && results.every(({ pkg, evidence, success }, index) => {
+    const old = expected[index];
+    return success && old.filename === pkg.filename && old.kind === pkg.kind &&
+      old.source_url === evidence.source_url && old.checksum === evidence.checksum &&
+      old.byte_length === evidence.byte_length;
+  });
 }

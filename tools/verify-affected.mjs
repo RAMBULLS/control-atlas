@@ -23,6 +23,44 @@ const AUTOMATION_TESTS = new Set([
   'tests/wait-for-checks.test.mjs',
 ]);
 
+// A shared component must select its owning browser checks even when a
+// repair does not also touch the route or the corresponding test file.
+const TEMPLATE_INPUTS = ['data/template-registry.json', 'scripts/generate-template-qa.mjs', 'src/app/template-engine.mjs', 'src/ui/pages/TemplatesPage.tsx'];
+const READER_BROWSER_CHECKS = [
+  { inputs: TEMPLATE_INPUTS, specs: ['template-factory'] },
+  {
+    inputs: ['src/app/atlas-neighborhood.mjs', 'src/ui/components/RecordPublishedText.tsx',
+      'src/shared/runtime-cache-version.mjs', 'vite.config.ts'],
+    specs: ['record-source-fidelity'],
+  },
+  {
+    inputs: ['src/ui/lib/searchDestinations.mjs', 'src/ui/lib/publicationIdentity.ts',
+      'src/ui/components/SearchOverlay.tsx', 'src/ui/pages/ExplorePage.tsx'],
+    specs: ['publication-trust', 'library-search-recovery', 'library-entrance'],
+  },
+  {
+    inputs: ['src/ui/components/RecordDetailSupport.tsx', 'src/ui/lib/canonicalBreadcrumb.ts',
+      'src/ui/lib/recordPrimitives.tsx', 'styles/record-detail.css'],
+    specs: ['record-acceptance-actions', 'epic14-ws2-record-template', 'contextual-commons-handoffs'],
+  },
+  {
+    inputs: ['scripts/build-commons-index.mjs', 'src/ui/lib/commonsTypes.ts', 'src/ui/lib/resourceSearch.mjs', 'src/ui/components/ResourceDetailHeader.tsx',
+      'src/ui/components/CommonsResourceCard.tsx', 'src/ui/components/ContextualCommonsModule.tsx',
+      'src/ui/components/ResourcePurpose.tsx', 'src/ui/components/ToolRegistryDetail.tsx', 'src/ui/components/OrbitalContextBar.tsx',
+      'src/ui/pages/CommonsDetailPage.tsx', 'styles/resources.css'],
+    specs: ['contextual-commons-handoffs', 'commons-filter-history', 'resource-discovery'],
+  },
+  {
+    inputs: ['src/ui/components/atlas-territory/Panels.tsx', 'src/ui/components/atlas-territory/RecordPanels.tsx',
+      'src/ui/components/atlas-territory/TerritoryMap.tsx', 'styles/atlas-territory.css'],
+    specs: ['atlas-map-focused-control', 'atlas-territory', 'atlas-territory-polish'],
+  },
+  { inputs: ['src/ui/pages/ContentComparison.tsx', 'styles/compare.css'], specs: ['compare-results-layout', 'compare-pagination'] },
+  { inputs: ['styles/publication-trust.css', 'src/ui/components/PublicationOverview.tsx'], specs: ['publication-trust', 'publication-identity', 'sources-inspector-state'] },
+  { inputs: ['styles/orbital.css'], specs: ['epic14-ws5-home-guides', 'navigation-fidelity'] },
+  { inputs: ['styles/surfaces.css'], specs: ['layout-guardrails', 'contextual-commons-handoffs', 'epic14-ws5-home-guides'] },
+];
+
 const RECORD_ACCEPTANCE_PATHS = new Set([
   'src/shared/record-acceptance.mjs',
   'src/shared/record-control-context.mjs',
@@ -128,7 +166,37 @@ function baseVerificationPlan(paths, changeMap) {
       ], totalExpectedTests: 25, totalBudgetSeconds: 60,
     };
   }
+  // Match exact owners. A similarly named new adapter must still declare its own coverage.
+  const sourceSuites = new Map([
+    ['data/artifact-hydration-manifest.json', ['source-unit-selection', 'publisher-inventory-integration']],
+    ['scripts/acquire-reference-inventory-evidence.mjs', ['nist-baseline-evidence', 'publisher-native-inventories']],
+    ['scripts/build-catalog-source-inventory.mjs', ['catalog-source-inventory', 'publisher-inventory-integration']],
+    ['scripts/export-reference-compact.mjs', ['reference-compact']],
+    ['scripts/export-reference.mjs', ['reference-export']],
+    ['scripts/fetch-disa-stigs.mjs', ['disa-refresh', 'disa-public-inventory-receipts']],
+    ['scripts/fetch-olir-mappings.mjs', ['olir-discovery', 'olir-retrieval']],
+    ['scripts/lib/accepted-inputs.mjs', ['refresh-isolation', 'refresh-candidate-gate']],
+    ['scripts/lib/compact-reference.mjs', ['reference-compact']],
+    ['scripts/lib/disa-refresh.mjs', ['disa-refresh', 'disa-record-history']],
+    ['scripts/lib/nist-baseline-profiles.mjs', ['nist-baseline-evidence', 'catalog-baseline-fetch']],
+    ['scripts/lib/nist-build-pages.mjs', ['nist-zero-trust-adapter', 'refresh-candidate-gate']],
+    ['scripts/lib/normalized-artifact-evidence.mjs', ['publisher-inventory-integration', 'source-unit-selection']],
+    ['scripts/lib/publisher-native-proof.mjs', ['publisher-native-inventories', 'publisher-inventory-integration']],
+    ['scripts/lib/source-check-receipts.mjs', ['source-refresh-reconciliation', 'source-freshness-ownership']],
+    ['scripts/lib/source-recovery.mjs', ['source-recovery']],
+    ['scripts/reconcile-cui-publisher-inventory.mjs', ['reference-compact', 'reference-dispositions']],
+    ['scripts/reconcile-source-freshness.mjs', ['source-refresh-reconciliation', 'source-freshness-ownership']],
+    ['scripts/sync-catalog-inventory-contracts.mjs', ['catalog-source-inventory', 'publisher-native-inventories']],
+    ['scripts/sync-reference-contracts.mjs', ['reference-catalogs', 'source-refresh-contract']],
+    ['scripts/sync-reference-source-recovery.mjs', ['source-recovery', 'reference-compact']],
+    ['scripts/sync-zero-trust-source-registry.mjs', ['nist-zero-trust-adapter', 'source-refresh-reconciliation']],
+    ['tools/importers/csf-reference-tool-adapter.mjs', ['catalog-baseline-fetch', 'publisher-inventory-integration']],
+    ['tools/importers/dod-zt-extract.mjs', ['dod-zt-extract']],
+    ['tools/importers/native-unit-inventories.mjs', ['publisher-native-inventories']],
+    ['tools/importers/nist-zero-trust-adapter.mjs', ['nist-zero-trust-adapter']],
+  ]);
   const refreshSafetyPaths = new Set([
+    ...sourceSuites.keys(),
     'scripts/sync-catalog-source-bundles.mjs', 'tests/source-refresh-reconciliation.test.mjs',
     'scripts/lib/catalog-refresh-profiles.mjs', 'scripts/lib/publisher-inventory.mjs', 'scripts/lib/cci-inventory.mjs',
     'scripts/lib/refresh-candidate-gate.mjs', 'scripts/lib/refresh-source-outputs.mjs',
@@ -171,7 +239,9 @@ function baseVerificationPlan(paths, changeMap) {
       'publisher-volume': ['publisher-volume'],
     };
     for (const path of paths) {
-      if (path.endsWith('.test.mjs')) suites.add(path);
+      if (sourceSuites.has(path)) {
+        for (const suite of sourceSuites.get(path)) suites.add(`tests/${suite}.test.mjs`);
+      } else if (path.endsWith('.test.mjs')) suites.add(path);
       else if (path.startsWith('data/')) {
         for (const name of ['source-baseline', 'refresh-candidate-gate', 'catalog-source-inventory']) suites.add(`tests/${name}.test.mjs`);
       } else {
@@ -230,6 +300,11 @@ function baseVerificationPlan(paths, changeMap) {
     };
   }
   const e2ePaths = paths.filter(path => path.startsWith('tests/e2e/') && /\.(?:mjs|ts)$/.test(path));
+  for (const { inputs, specs } of READER_BROWSER_CHECKS) {
+    if (inputs.some(input => paths.includes(input))) {
+      for (const spec of specs) e2ePaths.push('tests/e2e/' + spec + '.spec.mjs');
+    }
+  }
   const nodeTests = paths.filter((path) =>
     path.startsWith('tests/') && path.endsWith('.test.mjs') &&
     !AUTOMATION_TESTS.has(path) &&
@@ -239,6 +314,25 @@ function baseVerificationPlan(paths, changeMap) {
     path !== 'tests/strict-conditional-fetch.test.mjs' &&
     path !== 'tests/write-json-atomically.test.mjs');
   const graphTests = paths.filter((path) => path.startsWith('tests/graph/') && path.endsWith('.test.ts'));
+  if (paths.some(path => TEMPLATE_INPUTS.includes(path))) {
+    for (const file of ['tests/template-professionalism.test.mjs', 'tests/template-registry.test.mjs', 'tests/artifact-nexus-registry.test.mjs']) {
+      if (!nodeTests.includes(file)) nodeTests.push(file);
+    }
+  }
+  const recordCohortChanged = paths.some(path => [
+    'src/app/atlas-neighborhood.mjs', 'src/shared/runtime-cache-version.mjs', 'vite.config.ts',
+  ].includes(path));
+  if (recordCohortChanged && !nodeTests.includes('tests/record-delivery.test.mjs')) {
+    nodeTests.push('tests/record-delivery.test.mjs');
+  }
+  const resourceProjectionChanged = paths.includes('scripts/build-commons-index.mjs');
+  const resourceChecks = resourceProjectionChanged
+    ? ['commons-quality', 'resource-membership', 'resources-directory', 'resource-search']
+    : paths.includes('src/ui/lib/resourceSearch.mjs') ? ['resource-search', 'resources-directory'] : [];
+  for (const name of resourceChecks) {
+    const file = 'tests/' + name + '.test.mjs';
+    if (!nodeTests.includes(file)) nodeTests.push(file);
+  }
   const navigationSources = ['src/main.tsx', 'src/ui/App.tsx', 'src/ui/components/AppLink.tsx',
     'src/ui/components/LibraryEntrance.tsx', 'src/ui/pages/PulsePage.tsx', 'src/ui/pages/HomePage.tsx',
     'src/ui/components/TopNav.tsx', 'src/shared/navigation-events.ts',
@@ -256,7 +350,7 @@ function baseVerificationPlan(paths, changeMap) {
     { sources: comparisonSources, test: 'tests/graph/compareExport.test.ts' },
     { sources: ['src/ui/lib/atlasJourneys.ts', 'data/commons-resource-dataset.json', 'data/compliance-workflows.json', 'data/template-registry.json'], test: 'tests/graph/atlasJourneys.test.ts' },
     { sources: ['src/ui/lib/atlasTerritoryGeography.ts', 'data/curated/atlas-territory-geography.json', 'data/curated/tree-spine.json'], test: 'tests/graph/atlasTerritoryGeography.test.ts' },
-    { sources: ['src/ui/lib/runtimeLoader.ts', 'src/ui/lib/recordRouteModule.ts', 'src/ui/lib/runtimeDelivery.ts'], test: 'tests/graph/runtimeLoader.test.ts' },
+    { sources: ['src/shared/runtime-cache-version.mjs', 'src/ui/lib/runtimeLoader.ts', 'src/ui/lib/recordRouteModule.ts', 'src/ui/lib/runtimeDelivery.ts'], test: 'tests/graph/runtimeLoader.test.ts' },
   ];
   for (const entry of graphDependencies) {
     if (entry.sources.some(source => paths.includes(source)) && !graphTests.includes(entry.test)) graphTests.push(entry.test);
@@ -321,7 +415,7 @@ function baseVerificationPlan(paths, changeMap) {
     path === 'scripts/apply-commons-operator-ecosystem.mjs' ||
     path === 'scripts/lib/url-classification.mjs' ||
     path === 'tests/commons-operator-ecosystem.test.mjs');
-  const phase4DataChanged = paths.some((path) => path === 'data/template-registry.json');
+  const phase4DataChanged = paths.some((path) => path === 'data/template-registry.json' || path === 'scripts/generate-template-qa.mjs');
   // The record acceptance gate (issue #279): registry, labels, dispositions and
   // the generator. Deterministic contract tests need no publisher requests.
   const recordAcceptanceChanged = paths.some((path) => RECORD_ACCEPTANCE_PATHS.has(path));
@@ -335,7 +429,7 @@ function baseVerificationPlan(paths, changeMap) {
     'data/official-artifact-registry.json'].includes(path));
   // The build classifies all of src/shared as data. The navigation event
   // module is exercised by the shell and history tests and has no publisher.
-  const mappedData = paths.includes('src/shared/navigation-events.ts') || comparisonProjectionChanged || publicProjectionChanged || sourceSemanticChanged || canonicalProjectionMapped || stigObservationChanged || incrementalDataChanged || sourceRefreshChanged || operatorEcosystemChanged || phase4DataChanged || recordAcceptanceChanged;
+  const mappedData = recordCohortChanged || resourceProjectionChanged || paths.includes('src/shared/navigation-events.ts') || comparisonProjectionChanged || publicProjectionChanged || sourceSemanticChanged || canonicalProjectionMapped || stigObservationChanged || incrementalDataChanged || sourceRefreshChanged || operatorEcosystemChanged || phase4DataChanged || recordAcceptanceChanged;
   const staticServer = paths.includes('tools/serve-static-site.mjs') || paths.includes('tests/route-style-build.test.mjs');
   if (staticServer) addStep(steps, {
     id: 'static-server-contracts', command: ['node', '--test', 'tests/build-layout-contract.test.mjs', 'tests/port-cleanup.test.mjs', 'tests/route-style-scope.test.mjs'],

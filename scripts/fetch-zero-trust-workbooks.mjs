@@ -2,6 +2,8 @@
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { mkdirSync, readFileSync } from 'node:fs';
+import { nativeFiles, publishedBytes, saveNativeInventory, saveZeroTrustUnits } from './lib/publisher-native-proof.mjs';
+import { fileProjection } from './lib/accepted-inputs.mjs';
 import { writeJsonAtomically } from './lib/write-json-atomically.mjs';
 import { strictConditionalFetch } from './lib/strict-conditional-fetch.mjs';
 import {
@@ -45,14 +47,25 @@ function priorRetrievedAt(sourceKey, sha256) {
   }
 }
 
+const OWNER = 'fetch-zero-trust-workbooks';
 async function main() {
   mkdirSync(OUTPUT, { recursive: true });
-  const mappings = [];
-  const sources = [];
+  const inputs = [];
   for (const source of SOURCES) {
     const bytes = await fetchWorkbook(source);
+    inputs.push({ source, bytes, sha256: workbookSha256(bytes) });
+  }
+  const microsoftBytes = await fetchWorkbook(MICROSOFT);
+  const microsoftSha = workbookSha256(microsoftBytes);
+  const projection = fileProjection('zt-workbooks', [
+    ...inputs.map(({ source, sha256 }) => [source, sha256]), [MICROSOFT, microsoftSha],
+  ], [MANIFEST_PATH, join(OUTPUT, 'mappings.json'), join(OUTPUT, 'microsoft-questionnaire.json'),
+    ...nativeFiles(OWNER).map(file => join(ROOT, file))]);
+  if (projection.reused) return;
+  const mappings = [];
+  const sources = [];
+  for (const { source, bytes, sha256 } of inputs) {
     const parsed = await parseNistZeroTrustMappingWorkbook(bytes, source);
-    const sha256 = workbookSha256(bytes);
     mappings.push(...parsed.mappings);
     sources.push({
       ...source,
@@ -63,9 +76,7 @@ async function main() {
       parsed_records: parsed.mappings.length,
     });
   }
-  const microsoftBytes = await fetchWorkbook(MICROSOFT);
   const questionnaire = await parseMicrosoftZeroTrustQuestionnaire(microsoftBytes, MICROSOFT);
-  const microsoftSha = workbookSha256(microsoftBytes);
   sources.push({
     ...MICROSOFT,
     sha256: microsoftSha,
@@ -75,6 +86,13 @@ async function main() {
     parsed_records: questionnaire.questions.length,
   });
 
+  if (projection.active) {
+    const { microsoftInventory, nistZeroTrustMappingUnits } = await import('../tools/importers/native-unit-inventories.mjs');
+    const evidence = sources.map(row => publishedBytes(row.source_key, row.url, row.sha256, row.byte_length, row.retrieved_at));
+    saveNativeInventory(ROOT, OWNER, 'microsoft-zt-maturity', await microsoftInventory(microsoftBytes), evidence.slice(-1));
+    const units = await nistZeroTrustMappingUnits(inputs.map(({ source, bytes }) => ({ id: source.source_key, bytes })));
+    saveZeroTrustUnits(ROOT, OWNER, units, evidence.slice(0, -1));
+  }
   writeJsonAtomically(join(OUTPUT, 'mappings.json'), { schema_version: '1.0', records: mappings });
   writeJsonAtomically(join(OUTPUT, 'microsoft-questionnaire.json'), { schema_version: '1.0', records: questionnaire.questions });
   writeJsonAtomically(MANIFEST_PATH, {
@@ -89,6 +107,7 @@ async function main() {
       synthetic_records: 0,
     },
   });
+  projection.commit();
   console.log(JSON.stringify({ mappings: mappings.length, questions: questionnaire.questions.length, workbooks: sources.length }, null, 2));
 }
 

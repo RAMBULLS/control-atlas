@@ -55,7 +55,11 @@
   grid-column: 2;
   grid-row: 1 / span 2;
   display: grid;
-  gap: var(--ca-space-3);
+  gap: 0;
+  grid-template-columns: minmax(0, 1fr);
+  border: 1px solid var(--ca-border);
+  border-radius: var(--ca-radius-md);
+  background: var(--ca-surface-subtle);
   position: static;
   top: auto;
   max-height: none;
@@ -129,12 +133,11 @@
 .ca-record-section-nav__item:focus-visible { outline: 2px solid var(--ca-focus); outline-offset: -2px; }
 .ca-record-page [id^="section-"] { scroll-margin-top: var(--ca-header-safe-offset); }
 
-/* Four utility cards, with one semantic disclosure and one copy of the content. */
+/* Keep one continuous reading rail. Give supporting facts and filters one
+   keyboard stop each until the reader asks for them. */
+.ca-record-layout .record-template-sidebar > * + * { border-top: 1px solid var(--ca-border); }
 .ca-record-rail {
   min-width: 0;
-  border: 1px solid var(--ca-border);
-  border-radius: var(--ca-radius-md);
-  background: var(--ca-surface-raised);
   color: var(--ca-text);
 }
 .ca-record-rail__heading {
@@ -142,7 +145,7 @@
   align-items: center;
   gap: var(--ca-space-2);
   min-height: 48px;
-  padding: var(--ca-space-3);
+  padding: var(--ca-space-2) var(--ca-space-4);
   cursor: pointer;
   list-style: none;
 }
@@ -151,7 +154,7 @@
   flex: 1;
   margin: 0;
   color: var(--ca-text);
-  font: 600 var(--ca-text-lg) / 1.2 var(--ca-font-display);
+  font: 600 var(--ca-text-base) / 1.3 var(--ca-font-body);
   text-transform: none;
   letter-spacing: normal;
 }
@@ -159,7 +162,7 @@
 .ca-record-rail__chevron { flex: 0 0 auto; transition: transform 120ms ease; }
 .ca-record-rail[open] > summary .ca-record-rail__chevron { transform: rotate(90deg); }
 .ca-record-rail__heading:focus-visible { outline: 2px solid var(--ca-focus); outline-offset: -3px; border-radius: inherit; }
-.ca-record-rail__body { display: grid; gap: var(--ca-space-2); padding: 0 var(--ca-space-3) var(--ca-space-3); }
+.ca-record-rail__body { display: grid; gap: var(--ca-space-1); padding: 0 var(--ca-space-4) var(--ca-space-1); }
 .ca-record-rail:not([open]) > .ca-record-rail__body { display: none; }
 .ca-record-rail__body > p { margin: 0; font-size: var(--ca-text-xs); line-height: 1.5; }
 .ca-record-rail .record-source-facts,
@@ -167,10 +170,9 @@
 .ca-record-rail .record-source-facts > div,
 .ca-record-rail .record-source-detail-facts > div {
   display: grid;
-  grid-template-columns: 76px minmax(0, 1fr);
+  grid-template-columns: 34% minmax(0, 1fr);
   gap: var(--ca-space-2);
-  padding: var(--ca-space-2) 0;
-  border-bottom: 1px solid var(--ca-border-subtle);
+  padding: var(--ca-space-1) 0;
 }
 .ca-record-rail .record-source-facts dt,
 .ca-record-rail .record-source-facts dd,
@@ -194,6 +196,7 @@
 .ca-record-rail .record-rail-nav-list a,
 .ca-record-rail .record-rail-nav-list button,
 .ca-record-rail__body > a,
+.ca-record-rail-link,
 .ca-record-source-details__link {
   display: flex;
   align-items: center;
@@ -225,42 +228,60 @@
 .ca-record-rail .record-rail-nav-list :is(a, button):hover,
 .ca-record-rail__body > a:hover { color: var(--ca-secondary); }
 .ca-record-rail .record-rail-nav-list :is(a, button):focus-visible { outline: 2px solid var(--ca-focus); outline-offset: 2px; }
-.ca-record-rail--actions { border-color: var(--ca-action-primary); }
-.ca-record-rail--actions .ca-record-rail__icon { color: var(--ca-action-primary); }
-/* Heading text is 17px regular. The orange accent is 2.8:1 on the dark rail, so it stays on the border and icon. */
-.ca-record-rail--actions .ca-record-rail__heading h2 { color: var(--ca-text); }
+.ca-record-layout .ca-record-rail-link {
+  padding-inline: var(--ca-space-4);
+  color: var(--ca-secondary);
+}
+.ca-record-layout .ca-record-report { color: var(--ca-text-muted); }
+.ca-record-rail-link:hover { text-decoration: underline; }
+.ca-record-rail-link:focus-visible { outline: 2px solid var(--ca-focus); outline-offset: -3px; }
+.ca-record-layout .contextual-resources { padding: var(--ca-space-4); }
+.ca-record-layout .contextual-resources:has(> a) { padding-bottom: 0; }
 
 .ca-record-page[data-dod-capability="true"] .source-text-blocks > p {
   white-space: normal;
 }
 
-/* Keep the STIG overview about the finding, not the publication. */
-.ca-record-page #section-overview .record-source-facts,
-.ca-record-page #section-overview dl {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--ca-space-3);
+/* Use the same compact label and value rows for DISA findings. */
+.ca-record-layout #section-overview .record-native-facts {
+  background: none;
+  border: 0;
+  gap: var(--ca-space-2);
+  padding: var(--ca-space-3) var(--ca-space-4);
 }
-
-.ca-record-page #section-overview .record-source-facts > div {
-  align-content: start;
+.ca-record-layout #section-overview h2 { margin: 0; font: 600 var(--ca-text-base) / 1.3 var(--ca-font-body); }
+.ca-record-layout .record-template-sidebar #section-overview .record-source-facts {
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--ca-space-1);
+  margin: 0;
+}
+.ca-record-layout #section-overview .record-source-facts > div {
+  display: grid;
+  grid-template-columns: 38% minmax(0, 1fr);
+  align-items: baseline;
+  gap: var(--ca-space-2);
   padding: 0;
   border: 0;
   overflow-wrap: anywhere;
 }
+.ca-record-layout #section-overview :is(dt, dd) {
+  margin: 0;
+  font: 400 var(--ca-text-sm) / 1.45 var(--ca-font-body);
+  text-transform: none;
+  letter-spacing: normal;
+}
+.ca-record-layout #section-overview dt { color: var(--ca-text-muted); }
 .ca-record-page .record-connections .section-header { display: flex; flex-direction: row; align-items: flex-start; }
 .ca-record-page .record-connections .section-header > .badge { flex: 0 0 auto; width: fit-content; }
 
-@media (min-width: 1200px) {
-  .ca-record-page #section-overview .record-source-facts,
-  .ca-record-page #section-overview dl { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-}
 @media (max-width: 900px) {
   .ca-record-page > .ca-record-layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
   .ca-record-layout > .record-title-block,
   .ca-record-layout > .record-template-main,
   .ca-record-layout > .record-template-sidebar { grid-column: 1; grid-row: auto; }
-  .ca-record-layout > .record-title-block { grid-template-columns: minmax(0, 1fr); }
+  .ca-record-page .canonical-breadcrumb { margin-bottom: 0; }
+  .ca-record-layout > .record-title-block { grid-template-columns: minmax(0, 1fr); padding-bottom: 0; }
+  .ca-record-section-nav { margin-bottom: 0; }
   .ca-record-heading,
   .ca-record-layout .record-title-block > .ca-record-tags { grid-column: 1; }
   .ca-record-layout .record-title-actions {
@@ -269,7 +290,10 @@
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
-  .ca-record-layout .record-title-actions > .ca-button-primary { grid-column: 1 / -1; }
+  .ca-record-layout .record-title-actions > .ca-button-primary,
+  .ca-record-layout .record-title-actions > .ca-button-primary + :nth-last-child(2),
+  .ca-record-layout .record-title-actions > [aria-live] { grid-column: 1 / -1; }
+  .ca-record-section-nav__item { padding-inline: var(--ca-space-2); }
   .ca-record-layout > .record-template-sidebar,
   .ca-record-layout > .record-template-sidebar[data-sticky-fit="true"] {
     grid-template-columns: minmax(0, 1fr);
@@ -298,5 +322,3 @@
 #app .ca-record-layout > * {
   min-width: 0;
 }
-
-.ca-record-layout .record-template-sidebar #section-overview .record-source-facts{grid-template-columns:minmax(0,1fr)}

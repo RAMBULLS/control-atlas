@@ -58,8 +58,15 @@ export function searchResourceDocuments(documents, query, limit = Infinity) {
       String(document[field] || "").trim().toLocaleLowerCase() === exactQuery);
     return evidence.length ? [{ document, evidence }] : [];
   });
-  // A complete resource name is an identity lookup, not a prefix token query.
-  if (exact.length) return exact.slice(0, limit);
+  // Keep exact identities first. A short name can also name a family, such
+  // as STIG Manager and STIG Manager Client Modules. Only include actual
+  // name continuations, never fuzzy matches or mentions in other summaries.
+  if (exact.length) {
+    const matched = new Set(exact.map(row => row.document.id));
+    const family = documents.filter(document => !matched.has(document.id)
+      && String(document.name || "").trim().toLocaleLowerCase().startsWith(exactQuery + " "));
+    return [...exact, ...family.map(document => ({ document, evidence: ["name"] }))].slice(0, limit);
+  }
   const byId = new Map(documents.map((document) => [document.id, document]));
   return indexFor(documents)
     .search(normalized)

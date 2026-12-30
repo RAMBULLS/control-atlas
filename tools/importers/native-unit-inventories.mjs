@@ -165,7 +165,7 @@ export async function iotInventory(workbooks) {
 }
 
 export async function nistZeroTrustInventory(inputs) {
-  const units = []; const exclusions = []; const pdf = inputs.coreText; const html = parse(inputs.overviewHtml);
+  const units = []; const pdf = inputs.coreText;
   for (const id of ['SP800-207', 'SP800-207A', 'SP1800-35']) units.push({ id, locator: 'defining publication' });
   const tenetStart = pdf.search(/^1\.\s+All data sources/m);
   const tenetEnd = pdf.slice(tenetStart).search(/^2\.2\b/m);
@@ -179,17 +179,39 @@ export async function nistZeroTrustInventory(inputs) {
     units.push({ id: `SP800207-COMPONENT-${slug}`, title, locator: 'SP800207#logical-components' });
   }
   for (const id of unique([...inputs.cloudText.matchAll(/^\s*•\s*([A-Z][A-Z-]+-\d+):/gm)].map((match) => match[1]))) units.push({ id: `SP800207A-${id}`, locator: `SP800207A#${id}` });
+  const pages = nistZeroTrustPageUnits(inputs);
+  const mappings = await nistZeroTrustMappingUnits(inputs.mappingWorkbooks);
+  return sourceUnitInventory([...units, ...pages.units, ...mappings.units],
+    'All retained NIST SP800-207 tenets/logical components, SP800-207A native requirement codes, SP1800-35 publications/builds/collaborators and every native component context in the mapping workbooks, including unmapped component contexts.',
+    [...mappings.exclusions, ...pages.exclusions]);
+}
+
+export function nistZeroTrustPageUnits(inputs) {
+  const units = [];
+  const html = parse(inputs.overviewHtml);
   const builds = unique(html.querySelectorAll('a').map((link) => (link.getAttribute('href') || '').match(/VolumeB\/appendices\/Appendix-(E\d+B\d+)\.html/)?.[1]).filter(Boolean));
   for (const code of builds) {
     if (!inputs.htmlSources.some((entry) => entry.id === `SP180035-${code}-architecture`) || !inputs.htmlSources.some((entry) => entry.id === `SP180035-${code}-implementation_guide`)) throw new Error(`Build ${code} lacks acquired architecture or implementation source`);
     units.push({ id: `SP180035-${code}`, locator: `VolumeB/appendices/Appendix-${code}.html` });
   }
-  const roster = html.querySelectorAll('table').find((table) => /Technology Partners\/Collaborators/.test(table.querySelector('caption')?.text || ''));
-  if (!roster) throw new Error('Native technology collaborator table missing');
-  for (const cell of roster.querySelectorAll('td')) { const title = cell.text.trim(); if (title) units.push({ id: referenceUnitId('COLLABORATOR', title), title, locator: 'Technology Partners/Collaborators' }); }
+  const tables = html.querySelectorAll('table').filter(table => {
+    const caption = table.querySelector('caption');
+    const title = caption?.querySelector('.caption-text') || caption;
+    return /^Technology Partners\s*\/\s*Collaborators$/i.test(title?.text.trim());
+  });
+  if (tables.length !== 1) throw new Error('Native technology collaborator table missing or ambiguous');
+  const names = tables[0].querySelectorAll('td').map(cell => cell.text.trim()).filter(Boolean);
+  if (!names.length || new Set(names).size !== names.length) throw new Error('Native collaborator list empty or duplicated');
+  for (const title of names) units.push({ id: referenceUnitId('COLLABORATOR', title), title, locator: 'Technology Partners/Collaborators' });
+  if (!builds.length) throw new Error('No NIST build identities in the publisher overview');
+  return { units, exclusions: [{ reason: 'Build guide sections, code/configuration blocks and media are supporting captured content within build records, not separate control items.' }] };
+}
+
+export async function nistZeroTrustMappingUnits(mappingWorkbooks) {
+  const units = [], exclusions = [];
   const literal = (cell) => cell == null ? '' : typeof cell === 'object' ? (cell.richText ? cell.richText.map((part) => part.text).join('') : literal(cell.text ?? cell.result)) : String(cell).replace(/\r/g, '').trim();
   const components = new Map(); const contributors = new Set();
-  for (const input of inputs.mappingWorkbooks) {
+  for (const input of mappingWorkbooks) {
     units.push({ id: referenceUnitId('MAPPING-DOCUMENT', input.id), locator: input.id });
     for (const sheet of (await workbook(input.bytes)).worksheets) {
       let columns; let component = ''; let product = ''; let fn = '';
@@ -222,7 +244,8 @@ export async function nistZeroTrustInventory(inputs) {
   }
   for (const title of contributors) units.push({ id: referenceUnitId('MAPPING-CONTRIBUTOR', title), title, locator: 'native workbook worksheet title' });
   units.push(...components.values());
-  return sourceUnitInventory(units, 'All retained NIST SP800-207 tenets/logical components, SP800-207A native requirement codes, SP1800-35 publications/builds/collaborators and every native component context in all four mapping workbooks, including unmapped component contexts.', [...exclusions, { reason: 'Build guide sections, code/configuration blocks and media are supporting captured content within build records, not separate control items.' }]);
+  if (!components.size) throw new Error('No native NIST mapping components');
+  return { units, exclusions };
 }
 
 export function dodZeroTrustInventory(captures, documents) {
@@ -236,7 +259,7 @@ export function dodZeroTrustInventory(captures, documents) {
     evidence.push({ source_id: document.source_key, url: recovery?.accepted_url || document.source_url, sha256: document.checksum, byte_length: document.byte_length,
       retrieved_at: recovery?.retrieved_at || document.retrieved_at,
       ...(recovery?.status === 'verified_relocation' ? { evidence_kind: 'downloaded_publisher_bytes', acquisition_method: 'native_browser_download_from_observed_official_library_link' }
-        : { evidence_kind: 'complete_retained_publisher_page_capture', binary_reverification: 'UNKNOWN: original official binary is unavailable at its old and migrated endpoints (browser404). The public archive has different bytes but all383page texts independently match the retained capture.', ...(recovery?.archival_corroboration ? { archival_corroboration: recovery.archival_corroboration } : {}) }) });
+        : { evidence_kind: 'complete_retained_publisher_page_capture', binary_reverification: 'UNKNOWN: retained text is separate from independent verification of current publisher bytes.', ...(recovery?.archival_corroboration ? { archival_corroboration: recovery.archival_corroboration } : {}) }) });
     if (document.atlas_role === 'supporting_resource') excludedSources.push({ source_id: document.source_key, reason: 'Registered supporting reference resource; no canonical catalog item is manufactured.' });
   }
   const ra = captures.find((entry) => entry.document_key === 'dod-zt-reference-architecture-v2').pages.map((page) => page.text).join('\n');
@@ -261,5 +284,5 @@ export function dodZeroTrustInventory(captures, documents) {
       }
     }
   }
-  return { ...sourceUnitInventory(units, 'All native DoD ZT RA tenets/pillars, six registered primary documents, capability/activity rows and OT activity rows in complete retained official-source page captures. Seven source PDFs are freshly byte-identical at the current official CIO library. Overlay content has independent383-page archival corroboration; its current official hosting/replacement/lifecycle remains UNKNOWN.', excludedSources), source_evidence: evidence };
+  return { ...sourceUnitInventory(units, 'DoD Zero Trust tenets, pillars, registered primary documents, capabilities and activities in retained page captures. Each document has separate retrieval and recovery evidence.', excludedSources), source_evidence: evidence };
 }

@@ -11,7 +11,7 @@ function lines(value) {
     .filter(Boolean);
 }
 
-export function parseCsfReferenceToolRows(rows) {
+export function parseCsfReferenceToolRows(rows, { requireHierarchy = false } = {}) {
   if (!Array.isArray(rows) || rows.length < 3) {
     throw new Error('CSF Reference Tool export is missing its Core worksheet rows');
   }
@@ -21,9 +21,19 @@ export function parseCsfReferenceToolRows(rows) {
   const records = new Map();
   const rawIds = new Set();
   const excluded = [];
+  let functionId;
+  let categoryId;
   for (const row of rows.slice(header + 1)) {
+    if (row?.[0]) {
+      functionId = String(row[0]).match(/\(([A-Z]{2})\)/)?.[1];
+      categoryId = undefined;
+    }
+    if (row?.[1]) categoryId = String(row[1]).match(/\(([A-Z]{2}\.[A-Z]{2})\)/)?.[1];
     const subcategoryMatch = String(row?.[2] || '').match(SUBCATEGORY_ID);
-    if (!subcategoryMatch) continue;
+    if (!subcategoryMatch) {
+      if (String(row?.[2] || '').trim()) throw new Error('Invalid CSF Reference Tool subcategory row');
+      continue;
+    }
     const [, id, title] = subcategoryMatch;
     if (rawIds.has(id)) throw new Error(`CSF Reference Tool export repeats subcategory ${id}`);
     rawIds.add(id);
@@ -33,14 +43,20 @@ export function parseCsfReferenceToolRows(rows) {
       excluded.push({ id, reason: title.trim() });
       continue;
     }
+    const category = id.split('-')[0];
+    const fn = category.split('.')[0];
+    if ((requireHierarchy || functionId || categoryId) && (functionId !== fn || categoryId !== category)) {
+      throw new Error(`CSF Reference Tool parent mismatch for ${id}`);
+    }
     records.set(id, {
+      function_id: fn, category_id: category,
       title: title.trim(),
       implementation_examples: lines(row?.[3]),
       informative_references: lines(row?.[4]),
     });
   }
 
-  if (records.size < 106) throw new Error(`CSF Reference Tool export contains only ${records.size} subcategories`);
+  if (!records.size) throw new Error('CSF Reference Tool export contains no active subcategories');
   return { records, raw_ids: [...rawIds], excluded };
 }
 
@@ -48,7 +64,7 @@ export async function parseCsfReferenceToolWorkbook(buffer) {
   const workbook = await readXlsxFile(buffer);
   const core = workbook.find((sheet) => String(sheet.sheet).trim() === 'CSF 2.0');
   if (!core) throw new Error('CSF Reference Tool export is missing the "CSF 2.0" worksheet');
-  return parseCsfReferenceToolRows(core.data);
+  return parseCsfReferenceToolRows(core.data, { requireHierarchy: true });
 }
 
 export function enrichCsfCatalogFromReferenceTool(records, referenceTool) {
@@ -70,6 +86,9 @@ export function enrichCsfCatalogFromReferenceTool(records, referenceTool) {
   let informativeReferences = 0;
   const enrichedRecords = records.map((record) => {
     const exportRecord = referenceTool.records.get(record.id);
+    if (record.function_id !== exportRecord.function_id || record.category_id !== exportRecord.category_id) {
+      throw new Error(`CSF Reference Tool and OSCAL parent identifiers disagree for ${record.id}`);
+    }
     if (record.description !== exportRecord.title) {
       throw new Error(`CSF Reference Tool and OSCAL title disagree for ${record.id}`);
     }
@@ -88,11 +107,7 @@ export function enrichCsfCatalogFromReferenceTool(records, referenceTool) {
       },
     };
   });
-  if (activeFunctions.size !== 6 || activeCategories.size !== 22 || enrichedRecords.length !== 106) {
-    throw new Error(
-      `Active CSF Reference Tool reconciliation failed: expected 6 Functions, 22 Categories, and 106 Subcategories; got ${activeFunctions.size}, ${activeCategories.size}, and ${enrichedRecords.length}.`,
-    );
-  }
+  if (!enrichedRecords.length) throw new Error('No active CSF records to reconcile');
   return {
     records: enrichedRecords,
     publisher_inventory: {

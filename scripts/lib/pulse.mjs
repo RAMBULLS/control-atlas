@@ -407,12 +407,19 @@ export function pulseBriefing(events, disaManifest = null, benchmarks = [], limi
     // Older revised counters include formatting, file hashes and presence flags.
     // They cannot establish a reader-facing amendment or a publisher retirement.
     if (!product && !['publication_updated', 'records_added'].includes(event.type)) continue;
-    const title = product ? event.title : event.type === 'records_added'
-      ? `${event.subject.name} additions are available in Atlas`
-      : event.type === 'publication_updated'
-        ? `${event.subject.name} ${event.identity.publisher_version} is available in Atlas`
-        : `${event.subject.name} connections updated in Atlas`;
-    found.set(event.id, { ...event, title, summary: product ? event.summary : '', category: product ? 'Control Atlas' : event.subject.publisher, topic: pulseTopicFor([], { product }) });
+    // Acceptance is a dated fact. These URLs always resolve to the edition
+    // in Atlas now, even when a reader opens an older announcement.
+    const edition = !product && event.type === 'publication_updated';
+    const title = product ? event.title : edition
+      ? `Atlas added ${event.subject.name}, version ${event.identity.publisher_version}`
+      : `Atlas added records to ${event.subject.name}`;
+    found.set(event.id, {
+      ...event, title,
+      destination: edition ? { ...event.destination, label: 'Open current Atlas edition' } : event.destination,
+      summary: product ? event.summary : '',
+      category: product ? 'Control Atlas' : event.subject.publisher,
+      topic: pulseTopicFor([], { product }),
+    });
   }
   const ordered = [...found.values()].sort(byRecency);
   // Retain a route into each kind of news even during a large STIG posting batch.

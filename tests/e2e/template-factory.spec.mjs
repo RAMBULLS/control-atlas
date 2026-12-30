@@ -129,6 +129,48 @@ test("a chosen template shows its purpose and every setup field with no reveal c
   await expect(page.locator(".template-setup .label")).toHaveText("02 / Set up");
 });
 
+test("DCSA status and access survive actual reciprocity and inventory workbook downloads", async ({ page }) => {
+  const artifacts = JSON.parse(readFileSync("data/official-artifact-registry.json", "utf8")).artifacts;
+  for (const [name, id] of [
+    ["reciprocity_checklist", "dcsa-daag-access"],
+    ["hardware_baseline", "dcsa-hardware-list-2020"],
+    ["software_baseline", "dcsa-software-list-2020"],
+  ]) {
+    const artifact = artifacts.find(row => row.artifact_id === id);
+    const current = id === "dcsa-daag-access";
+    const query = current ? "?framework=nist-800-53&baseline=MODERATE&format=xlsx" : "?format=xlsx";
+    await page.setViewportSize(current ? { width: 1440, height: 900 } : { width: 390, height: 844 });
+    await page.goto("/#/build/documents/" + name + query);
+    await waitForAppReady(page);
+    await dismissOnboarding(page);
+    const sources = page.locator(".template-sources-panel");
+    await sources.locator(":scope > summary").click();
+    const card = sources.locator("article.nexus-card").filter({ hasText: artifact.title });
+    await expect(card).toContainText(artifact.summary);
+    const action = current ? "Open DCSA office page" : "Download document";
+    await expect(card.getByRole("link", { name: action, exact: true })).toHaveAttribute("href", artifact.download_url || artifact.landing_url);
+    if (!current) await expect(card).toContainText("Historical example");
+    const ready = page.waitForEvent("download");
+    await page.getByRole("button", { name: /^Download .*\(Excel\)$/ }).click();
+    const download = await ready;
+    expect(await download.failure()).toBeNull();
+    const sheets = await readXlsxFile(await download.path());
+    const rows = sheets.find(sheet => sheet.sheet === "Read Me").data;
+    const source = rows.find(row => row[0] === "Source")[1];
+    if (current) {
+      expect(source).toContain(artifact.summary);
+      expect(source).toContain(artifact.landing_url);
+      expect(source).not.toContain("DAAPM v2.2");
+    } else {
+      expect(source).toContain(artifact.title);
+      expect(source).toContain(artifact.version);
+      expect(source).toMatch(/historical example/i);
+      expect(rows.find(row => row[0] === "Interoperability")[1]).toMatch(/historical example/i);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - globalThis.innerWidth)).toBeLessThanOrEqual(1);
+  }
+});
+
 test("Moderate Evidence Matrix opens in an independent spreadsheet reader with every admitted baseline control", async ({ page }) => {
   const manifest = JSON.parse(readFileSync('data/nist-800-53b-profile-manifest.json', 'utf8'));
   const moderate = manifest.profiles.find(profile => /_MODERATE-baseline_profile\.json$/.test(profile.url));

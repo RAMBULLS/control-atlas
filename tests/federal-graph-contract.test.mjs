@@ -13,6 +13,7 @@ import {
 } from '../src/shared/catalog-structure.mjs';
 import { createGeneratedFixtureReader } from './helpers/generated-fixture-cache.mjs';
 import { readGeneratedCollection } from '../scripts/lib/generated-graph-artifacts.mjs';
+import { PROFILES, readNativeInventory } from '../scripts/build-catalog-source-inventory.mjs';
 import { assertPublisherVolume } from './helpers/publisher-volume.mjs';
 import {
   RELATIONSHIP_CLASSES,
@@ -386,11 +387,11 @@ test('every catalog with a declared parent tier has all of its records parented'
   }
 });
 
-test('all 30 publication-native structure profiles reconcile with valid containment paths', () => {
+test('all publication-native structure profiles reconcile with valid containment paths', () => {
   const nodes = generated('nodes').nodes;
   const edges = generated('edges').edges;
 
-  assert.equal(CATALOG_STRUCTURE_IDS.length, 31);
+  assert.deepEqual([...CATALOG_STRUCTURE_IDS].sort(), Object.keys(PROFILES).sort());
   assert.deepEqual(validatePublisherNativeContainment(nodes, edges), []);
   assert.deepEqual(
     catalogStructureProfile('disa-stig').paths,
@@ -585,8 +586,10 @@ test('CSF 2.0 subcategories chain up through Category to Function', () => {
 
   const functions = nodes.filter((node) => node.node_type === 'function' && node.metadata?.catalog_id === 'csf-2');
   const categories = nodes.filter((node) => node.node_type === 'category' && node.metadata?.catalog_id === 'csf-2');
-  assert.equal(functions.length, 6, 'CSF 2.0 has 6 Functions');
-  assert.equal(categories.length, 22, 'CSF 2.0 has 22 Categories');
+  const { records } = JSON.parse(readFileSync('data/csf-subcategories.json', 'utf8'));
+  const expected = (kind, field) => [...new Set(records.map(row => `csf-2:${kind}-${row[field]}`))].sort();
+  assert.deepEqual(functions.map(node => node.id).sort(), expected('FUNCTION', 'function_id'));
+  assert.deepEqual(categories.map(node => node.id).sort(), expected('CATEGORY', 'category_id'));
 
   for (const fn of functions) {
     const children = childrenOf.get(fn.id) || [];
@@ -790,7 +793,8 @@ test('assessment procedures belong to their 800-53A families and only correlate 
   const edges = generated('edges').edges;
   const procedures = nodes.filter((node) => node.node_type === 'assessment_procedure');
   const nativeStructure = structuralEdges(nodes, edges);
-  assert.equal(procedures.length, 1014, 'assessment procedure count');
+  const inventory = readNativeInventory(process.cwd(), 'nist-800-53a');
+  assert.deepEqual(procedures.map(node => node.id).sort(), inventory.record_ids.map(id => `nist-800-53a:${id}`).sort());
   for (const node of procedures) {
     const parentEdges = nativeStructure.filter((edge) => edge.target_node_id === node.id);
     assert.equal(parentEdges.length, 1, `${node.id} must have one containment parent`);

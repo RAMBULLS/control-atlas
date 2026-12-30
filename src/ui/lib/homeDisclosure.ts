@@ -116,10 +116,10 @@ export function saveScrollPosition(): void {
   const key = getNavigationKey();
   activeEntryKey = key;
   routeScrollPositions.set(key, window.scrollY);
-  persistEntryScrollPosition();
   const active = activatedNavigationOrigin?.isConnected ? activatedNavigationOrigin : document.activeElement;
   activatedNavigationOrigin = null;
   rememberEntryFocus(key, active);
+  persistEntryScrollPosition(true);
 }
 
 function rememberEntryFocus(key: number, active: Element | null): void {
@@ -173,6 +173,18 @@ export function beginRouteRestoration(event?: Event): void {
     routeScrollPositions.set(activeEntryKey, window.scrollY);
   }
   activeEntryKey = nextKey;
+  // A reload discards the in-memory maps. Back still supplies the exact
+  // origin entry, including its own scroll and the record that was followed.
+  const state = window.history.state;
+  const saved = state?.caScrollY;
+  if (!routeScrollPositions.has(nextKey) && Number.isFinite(saved) && saved >= 0) {
+    routeScrollPositions.set(nextKey, saved);
+  }
+  const record = state?.caRecordOrigin;
+  if (!routeReturnFocusTargets.has(nextKey) && isRecordLink(record?.href) &&
+    Number.isSafeInteger(record.occurrence) && record.occurrence >= 0) {
+    routeReturnFocusTargets.set(nextKey, { href: record.href, occurrence: record.occurrence });
+  }
   routeRestoration.removeListeners();
   routeRestoration.key = nextKey;
   routeRestoration.interrupted = false;
@@ -225,14 +237,26 @@ export function connectRouteRestoration(): void {
   window.addEventListener("pagehide", saveScrollPosition);
 }
 
-function persistEntryScrollPosition(): void {
+function isRecordLink(value: unknown): value is string {
+  return typeof value === "string" && /^#\/record\/[^/?#]+\/[^?#]+$/.test(value);
+}
+
+function persistEntryScrollPosition(leaving = false): void {
   // A temporarily clamped loading shell must never replace the saved reader position.
   if (routeRestoration.key !== null) return;
   const y = window.scrollY;
   const state = window.history.state;
-  if (state?.caScrollY === y) return;
+  if (!leaving && state?.caScrollY === y) return;
+  const next = { ...(state && typeof state === "object" ? state : {}), caScrollY: y };
+  if (leaving) {
+    // Only retain a canonical internal record destination and its occurrence.
+    // Never copy query strings, external URLs or page text into history state.
+    const target = routeReturnFocusTargets.get(getNavigationKey());
+    if (isRecordLink(target?.href)) next.caRecordOrigin = { href: target.href, occurrence: target.occurrence };
+    else delete next.caRecordOrigin;
+  }
   try {
-    window.history.replaceState({ ...(state && typeof state === "object" ? state : {}), caScrollY: window.scrollY }, "");
+    window.history.replaceState(next, "");
   } catch {
     // In-memory restoration still works when entry persistence is denied.
   }

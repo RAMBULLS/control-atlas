@@ -1,6 +1,7 @@
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { nistCollaborators } from './nist-zero-trust-adapter.mjs';
 import { relationDetails } from './zero-trust-workbook-adapter.mjs';
 import { mobileBibliographicReferences, mobilePublishedExample } from './nist-structured-catalog-adapter.mjs';
 
@@ -944,21 +945,7 @@ export function buildNistZeroTrustCatalog(snapshotDate, curatedRoot) {
     });
   }
 
-  const collaboratorContext = overview.sections
-    .flatMap((section) => section.source_fragments)
-    .find((fragment) => /Technology Collaborators who participated in this project/.test(fragment.text || ''));
-  if (!collaboratorContext) throw new Error('NIST SP 1800-35 technology collaborator context is missing');
-  const collaboratorRoster = overview.sections.flatMap((section) => section.source_fragments)
-    .filter((fragment) => {
-      const match = /:block-(\d+)$/.exec(fragment.locator || '');
-      return fragment.source_key === NIST_ZT_IMPLEMENTATION_SOURCE
-        && match
-        && Number(match[1]) >= 189
-        && Number(match[1]) <= 212;
-    });
-  if (collaboratorRoster.length !== 24) {
-    throw new Error(`Expected 24 NIST SP 1800-35 technology collaborators, found ${collaboratorRoster.length}`);
-  }
+  const { context: collaboratorContext, roster: collaboratorRoster } = nistCollaborators(overview);
   for (const collaborator of collaboratorRoster) {
     records.push({
       id: stableId('COLLABORATOR', collaborator.text),

@@ -14,12 +14,12 @@ export type AnyHit = Hit | RecordHit | JourneyHit;
 const relation = (type: string) => displayNameFor("relationship_type", type) || type.replace(/_/g, " ");
 const plural = (n: number, one: string, many = `${one}s`) => `${n.toLocaleString()} ${n === 1 ? one : many}`;
 
-export function Breadcrumb(props: { model: TerritoryModel; areaId: string | null; publicationId: string | null; label?: string }) {
+export function Breadcrumb(props: { onOverview?: () => void; model: TerritoryModel; areaId: string | null; publicationId: string | null; label?: string }) {
   const { model, areaId, publicationId, label } = props;
   if (!areaId && !label) return null;
   return (
     <nav aria-label="Where you are" className="atl-crumb">
-      <span>Atlas</span>
+      {props.onOverview ? <button className="atl-crumb__home" onClick={props.onOverview} type="button">Atlas overview</button> : <span>Atlas</span>}
       {areaId ? <><i aria-hidden="true">›</i>{" "}<span>{model.areaById.get(areaId)?.label}</span></> : null}
       {publicationId ? <><i aria-hidden="true">›</i>{" "}<span>{model.alias(publicationId)}</span></> : null}
       {label ? <><i aria-hidden="true">›</i>{" "}<b>{label}</b></> : null}

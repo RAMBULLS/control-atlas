@@ -90,9 +90,7 @@ test("Sources preserves useful search and publisher state without legacy layers"
   await expect(page.getByRole("searchbox", { name: "Search publications" })).toHaveValue(
     "DISA",
   );
-  await expect(
-    page.getByRole("navigation", { name: "Publishers" }).getByRole("button", { name: /^DISA/ }),
-  ).toHaveAttribute("aria-pressed", "true");
+  await expect(page.getByRole("combobox", { name: "Publisher" })).toHaveValue("DISA");
   await expect(
     page.getByRole("table", { name: "Control Atlas publication register" }),
   ).toBeVisible();

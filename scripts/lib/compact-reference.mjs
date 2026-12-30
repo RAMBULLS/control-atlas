@@ -87,8 +87,38 @@ export function sourceRecoveryColumns(source, sources) {
   const recovery = source.metadata?.source_recovery || [...sources.values()].find((entry) => entry.publication_source_id === source.id && entry.metadata?.source_recovery)?.metadata.source_recovery;
   if (!recovery) return ['', '', '', ''];
   if (recovery.status === 'verified_relocation') return ['Verified official relocation', recovery.prior_url || '', '', 'Recovered official bytes exactly match the retained checksum and length.'];
-  if (recovery.status === 'archive_content_verified') return ['Archive content verified; publisher location unconfirmed', source.artifact_url || '', recovery.archival_corroboration?.url || '', 'Official URLs return 404; all 383 page texts match the retained official capture. Publisher retirement or replacement is unconfirmed.'];
+  if (recovery.status === 'archive_content_verified') {
+    const archive = recovery.archival_corroboration;
+    const comparison = Number.isSafeInteger(archive?.pages) && archive.pages > 0 &&
+      Number.isSafeInteger(archive.exact_page_text_matches) && archive.exact_page_text_matches >= 0 &&
+      archive.exact_page_text_matches <= archive.pages
+      ? `${archive.exact_page_text_matches} of ${archive.pages} page texts match the retained official capture. ` : '';
+    return ['Archive content verified; publisher location unconfirmed', source.artifact_url || '',
+      archive?.url || '', `${comparison}Publisher retirement or replacement is unconfirmed.`];
+  }
   return [readableTerm(recovery.status), recovery.prior_url || '', '', recovery.next_action || ''];
+}
+
+export function compactEvidenceNotes(sources, reconciliation, profiles) {
+  const referenceRows = Object.values(reconciliation.zero_trust_workbooks).reduce((sum, row) => sum + row.reference_rows, 0);
+  const recoveries = [...sources.values()].filter(source => source.publication_source_id && source.metadata?.source_recovery)
+    .sort((a, b) => ordinal(a.id, b.id));
+  const labels = profiles.map(profile => {
+    const titleVersion = /\bRevision\s+(\d+\.\d+\.\d+)\b/i.exec(profile.label)?.[1];
+    const conflict = titleVersion && profile.publisher_version && titleVersion !== profile.publisher_version;
+    const label = profile.label.replace(/[\r\n]+/g, ' ').replace(/([\\`*_[\]<>])/g, '\\$1');
+    return `- ${label} (metadata version ${profile.publisher_version || 'unknown'})${conflict ? '. The title and metadata give different versions.' : ''}`;
+  });
+  const notes = recoveries.map(source => {
+    const [status, , , detail] = sourceRecoveryColumns(source, sources);
+    return `- ${source.id} — ${status}. ${detail}`;
+  });
+  return [
+    'DISA records retain earlier editions and their citations. Absence alone does not establish retirement. Each source has its own evidence date. Creating the export does not contact publishers.',
+    `SP 800-53B profile titles and editions\n\n${labels.join('\n')}`,
+    `The Zero Trust workbooks contain ${referenceRows} references to earlier assertions. The IoT mapping workbooks contain ${reconciliation.iot_workbooks.rejected_assertions} rejected assertions. ItemDetails retains the publisher notes and dispositions. Mapping coverage does not establish primary catalog coverage.`,
+    ...(notes.length ? [`Recorded source recovery\n\n${notes.join('\n')}`] : []),
+  ].join('\n\n') + '\n\n';
 }
 
 /** Scalar rows rather than JSON; long values split losslessly below Excel's cell limit. */

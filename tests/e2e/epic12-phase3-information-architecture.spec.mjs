@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { revealRecordActions, attachPageDiagnostics, clickAtlasPublication, dismissOnboarding, gotoApp, waitForAppReady, expectVisibleWithDiagnostics } from "./support.mjs";
+import { readServedArtifact, revealRecordActions, attachPageDiagnostics, clickAtlasPublication, dismissOnboarding, gotoApp, waitForAppReady, expectVisibleWithDiagnostics } from "./support.mjs";
 
 const NAV = [
   { label: "Home", path: "/", placement: "primary" },
@@ -219,7 +219,7 @@ test("DISA STIG publication entry points preserve the benchmark layer above V-ID
   await expect(page.locator(".research-pane")).toHaveCount(0);
   await expect(publication.getByRole("heading", { name: "DISA STIG", level: 1 })).toBeVisible();
   await expect(publication.locator(".catalog-official-title")).toHaveText("Official title DISA Public STIG Library");
-  await publication.getByRole("button", { name: "Details for this publication" }).click();
+  await publication.getByRole("button", { name: "About this publication" }).click();
   await expect(page.locator(".research-pane .catalog-publisher")).toHaveText("Published by Defense Information Systems Agency (DISA)");
   await page.keyboard.press("Escape");
   await expect(publication.getByRole("link", { name: /^Open official publication for DISA Public STIG Library/ })).toBeVisible();
@@ -379,7 +379,10 @@ test("Phase 3 Atlas shows honest integer counts and no obsolete work-surface lab
   await expect(page.getByRole("button", { name: /^Other publications · \d+$/ })).toBeVisible();
   await clickAtlasPublication(page, "nist-800-53");
   await expect(page.locator(".atl-inspector")).toContainText(/\d[\d,]* other publications? share published connections/);
-  await expect(page.locator(".atl-inspector")).toContainText(/Records\s*1,196/);
+  const catalog = (await readServedArtifact(page, "catalog-bootstrap.json"))
+    .catalog_bootstrap.catalogs.find(row => row.id === "nist-800-53");
+  expect(catalog.leaf_record_count).toBeGreaterThan(0);
+  await expect(page.locator(".atl-inspector")).toContainText(new RegExp(`Records\\s*${catalog.leaf_record_count.toLocaleString("en-US")}`));
 });
 
 async function revealLibraryControls(page) {

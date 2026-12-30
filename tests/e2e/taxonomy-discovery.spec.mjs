@@ -273,11 +273,13 @@ test("clear-all preserves text search and zero-result recovery remains available
 
 test("record and Resource governed tags hand off to the filtered Library", async ({ page }) => {
   await open(page, "/#/record/nist-mobile-threats/CEL-1");
+  await page.locator('[data-rail-section="explore-related"] > summary').press("Enter");
   await page.getByRole("link", { name: "Filter the Library by Mobile", exact: true }).click();
   await expect(page).toHaveURL(/#\/library\?tag=asset\.mobile/);
   await expect(page.getByRole("button", { name: /Mobile/ })).toBeVisible();
 
   await open(page, "/#/record/disa-cci/CCI-000366");
+  await page.locator('[data-rail-section="explore-related"] > summary').press("Enter");
   await page.getByRole("link", { name: "Filter the Library by Configuration Management" }).click();
   await expect(page).toHaveURL(/#\/library\?tag=domain\.configuration-management/);
   await expect(page.getByRole("button", { name: /Configuration Management/ })).toBeVisible();

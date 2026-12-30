@@ -4736,7 +4736,7 @@
       "metadata": {
         "checksum_basis": "raw_bytes",
         "immutable_capture_path": "data/d3fend-countermeasures.json",
-        "version_binding": "The committed, checksummed ontology capture identifies publisher version 1.5.0."
+        "version_binding": "The committed, checksummed ontology capture identifies publisher version 1.6.0."
       }
     },
     {
@@ -5006,7 +5006,7 @@
       "entity_kind": "artifact",
       "profile_id": "artifact.json",
       "origin": "publisher_normalized",
-      "upstream_reference_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/v1.5.0/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_MODERATE-baseline_profile.json"
+      "upstream_reference_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/f0de6d8d8c059d374f15e0ae07508d82e370fc1d/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_MODERATE-baseline_profile.json"
     },
     {
       "id": "artifact-nist-800-53b-high-profile",

@@ -6,6 +6,10 @@ import test, { after } from 'node:test';
 import { runRefreshPipeline, executeRefreshUnit, executeRefreshUnitInProcess } from '../scripts/refresh-data.mjs';
 import { INGESTION_TASKS, validateIngestionPipelineDefinition } from '../scripts/lib/ingestion-pipeline.mjs';
 import { sourceUnitsForTask, localProjectionForTask } from '../scripts/lib/refresh-source-outputs.mjs';
+import { pageExtraction, collectStructuredAssets } from '../scripts/discover-nist-structured-assets.mjs';
+import { retrieveOlirEntry } from '../scripts/fetch-olir-catalog.mjs';
+import { reusePlan, fileProjection, inputLedger } from '../scripts/lib/accepted-inputs.mjs';
+import { observePublisherResponse } from '../scripts/lib/source-check-receipts.mjs';
 import { fetchFrameworkCatalogs } from '../scripts/fetch-framework-catalogs.mjs';
 
 const fixtures = join(dirname(fileURLToPath(import.meta.url)), '..', '.local', 'refresh-isolation-tests');
@@ -161,7 +165,11 @@ test('quarantined NIST baseline refresh restores catalog and profile evidence to
   const { root, put, get } = setup(t);
   const framework = INGESTION_TASKS.find((entry) => entry.id === 'fetch-framework-catalogs');
   const unit = sourceUnitsForTask(framework).find((entry) => entry.sourceId === 'nist-800-53-rev5');
-  assert.deepEqual(unit.paths, ['data/controls-800-53.json', 'data/nist-800-53b-profile-manifest.json']);
+  assert.deepEqual(unit.paths, [
+    'data/controls-800-53.json', 'data/nist-800-53b-profile-manifest.json',
+    'data/curated/reference-catalogs/publisher-units/nist-800-53a.json',
+    'data/curated/reference-catalogs/publisher-units/nist-800-53b.json',
+  ]);
   for (const path of unit.paths) put(path, `accepted ${path}`);
   const result = await runRefreshPipeline({ ...gates, root, tasks: [framework], describeSources: () => [unit],
     executor: () => { for (const path of unit.paths) put(path, 'rejected partial update'); throw new Error('offline'); },
@@ -314,4 +322,206 @@ test('in-process unit execution scopes receipt env for hydration and commons enr
   assert.equal(seen[1].kind, 'enrich');
   assert.deepEqual(seen[1].opts, { refresh: true, id: 'tool-demo', validateMedia: false });
   assert.ok(seen[1].receipt.endsWith(join('.local', 'r2.json')));
+});
+
+test('hash before parse across refreshes, including five removals and a same-size correction', async (t) => {
+  const { root, get, put } = setup(t);
+  const source = INGESTION_TASKS.find(entry => entry.id === 'fetch-framework-catalogs');
+  const unit = sourceUnitsForTask(source).find(entry => entry.sourceId === 'nist-ai-rmf-playbook');
+  const file = unit.paths[0];
+  const rows = Array.from({ length: 7 }, (_, index) => ({ title: `GOVERN ${index + 1}`, description: 'Original' }));
+  let accepted;
+  let raw;
+  let parses = 0;
+  const parse = JSON.parse;
+  t.mock.method(JSON, 'parse', (text, ...rest) => {
+    if (text === raw) parses++;
+    return parse(text, ...rest);
+  });
+  const run = async (payload, processor = 'current', reject = false) => {
+    raw = JSON.stringify(payload);
+    const before = parses;
+    const result = await runRefreshPipeline({
+      ...gates, root, tasks: [source], describeSources: () => [unit],
+      reuse: reusePlan(processor, accepted),
+      executor: async ({ checkReceiptPath }) => {
+        const receiptPath = join(root, checkReceiptPath);
+        await fetchFrameworkCatalogs({ root, only: [unit.sourceId], receiptPath,
+          fetchImpl: url => observePublisherResponse(new Response(raw), { path: receiptPath, url }) });
+        const receipt = JSON.parse(get(checkReceiptPath));
+        assert.equal(receipt.requests.length, 1);
+        assert.equal(receipt.requests[0].byte_length, Buffer.byteLength(raw));
+      },
+      validateCandidate: () => !reject,
+    });
+    accepted = JSON.parse(get('data/ingestion-pipeline-manifest.json'));
+    const outcome = result.results[0].source_results[0];
+    assert.equal(outcome.status, reject ? 'quarantined' : 'accepted');
+    if (reject) assert.equal(outcome.input_proofs, undefined);
+    else assert.equal(outcome.reused_inputs, parses === before ? 1 : 0);
+    return parses - before;
+  };
+  assert.equal(await run(rows), 1);
+  const original = get(file);
+  assert.equal(await run(rows), 0);
+  assert.equal(get(file), original);
+  const corrected = rows.map(row => ({ ...row, description: 'Repaired' }));
+  assert.equal(JSON.stringify(rows).length, JSON.stringify(corrected).length);
+  assert.equal(await run(corrected), 1);
+  assert.equal(JSON.parse(get(file)).records[0].description, 'Repaired');
+  const fewer = corrected.slice(5);
+  assert.equal(await run(fewer), 1);
+  assert.deepEqual(JSON.parse(get(file)).records.map(row => row.id), fewer.map(row => row.title));
+  assert.equal(await run(fewer), 0);
+  put(file, 'corrupt');
+  assert.equal(await run(fewer), 1);
+  assert.equal(await run(fewer, 'updated'), 1);
+  const good = get(file);
+  assert.equal(await run(rows, 'updated', true), 1);
+  assert.equal(get(file), good);
+  assert.equal(await run(rows, 'updated'), 1);
+  assert.equal(await run(rows, 'updated'), 0);
+  accepted.status = 'failed';
+  assert.equal(await run(rows, 'updated'), 1);
+});
+
+test('reuse binds every upstream file and every output, including the companion manifest', t => {
+  const { root, put } = setup(t);
+  const receiptPath = join(root, 'receipt.json');
+  const prior = [];
+  const gate = () => {
+    put('receipt.json', JSON.stringify({ input_reuse: { context: 'a'.repeat(64), prior } }));
+    return fileProjection('one', ['live'], [join(root, 'output'), join(root, 'manifest')],
+      { receiptPath, dependencies: [join(root, 'correction')] });
+  };
+  for (const file of ['correction', 'manifest', 'output']) put(file, file);
+  gate().commit();
+  prior.push(...JSON.parse(readFileSync(receiptPath)).input_proofs);
+  assert.equal(gate().reused, true);
+  put('correction', 'changed');
+  assert.equal(gate().reused, false);
+  put('correction', 'correction');
+  put('manifest', 'stale');
+  assert.equal(gate().reused, false);
+});
+
+test('an unchanged page supplies its own labels while a changed child removes one link', t => {
+  const { root, put, get } = setup(t);
+  const project = { repo_name: 'p', disposition: 'candidate' };
+  const url = 'https://pages.nist.gov/p/';
+  const child = url + 'data/';
+  let prior = [];
+  const previous = new Map();
+  const run = suffix => {
+    put('receipt', JSON.stringify({ input_reuse: { context: 'b'.repeat(64), prior } }));
+    const ledger = inputLedger(join(root, 'receipt'));
+    const page = (finalUrl, depth, html) => pageExtraction(project, finalUrl, depth,
+      { bytes: Buffer.from(html), finalUrl }, previous, ledger);
+    const parent = page(url, 0, '<a href="data/">Data</a><a href="one.csv">First</a>');
+    assert.deepEqual(parent.children, [child]);
+    const pages = [parent, page(child, 1, `<a href="../one.csv">Same file</a>${suffix}`)];
+    const { pageEvidence, assets } = collectStructuredAssets([{ project, pages }]);
+    for (const row of pageEvidence) previous.set(`p|${row.depth}|${row.url}`, row);
+    ledger.save();
+    const receipt = JSON.parse(get('receipt'));
+    prior = receipt.input_proofs;
+    return { assets, hits: receipt.reused_inputs };
+  };
+  const extra = '<a href="two.csv">Second</a>';
+  const original = run(extra);
+  assert.equal(original.assets.length, 2);
+  assert.deepEqual(run(extra), { ...original, hits: 2 });
+  const changed = run('');
+  assert.equal(changed.hits, 1);
+  assert.deepEqual(changed.assets.map(row => row.labels), [['First', 'Same file']]);
+});
+
+test('OLIR reuses a verified workbook and invalidates it for changed scope or a damaged map', async t => {
+  const { root, put, get } = setup(t);
+  const bytes = readFileSync(new URL('./fixtures/olir/infoblox-csf-2026.xlsx', import.meta.url));
+  const url = 'https://www.infoblox.com/wp-content/uploads/Cybersecurity_Framework_v2_0_Concept_Crosswalk_SP800-81r3.xlsx';
+  const entry = { informativeReferenceFrameworkVersionId: 123, focusDocName: 'NIST Cybersecurity Framework',
+    frameworkVersionIdentifier: 'scope-a', version: '2.0' };
+  let prior;
+  let proofs = [];
+  const run = async () => {
+    put('receipt', JSON.stringify({ input_reuse: { context: 'b'.repeat(64), prior: proofs } }));
+    const ledger = inputLedger(join(root, 'receipt'));
+    const result = await retrieveOlirEntry(entry, { root, ledger, prior,
+      retrieveDetail: async () => ({ status: 200, submission_url: url }),
+      fetchImpl: async () => new Response(bytes, { headers: { 'content-type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' } }),
+    });
+    assert.ok(result.mapping, result.unavailable_reason);
+    if (result.document) {
+      put(result.mapping.map_file, JSON.stringify(result.document));
+      result.commit(result.mapping);
+    }
+    ledger.save();
+    proofs = JSON.parse(get('receipt')).input_proofs;
+    prior = { artifact: result.mapping };
+    return Boolean(result.reused);
+  };
+  assert.equal(await run(), false);
+  assert.equal(await run(), true);
+  entry.frameworkVersionIdentifier = 'scope-b';
+  assert.equal(await run(), false);
+  put(prior.artifact.map_file, 'bad copy');
+  assert.equal(await run(), false);
+  assert.equal(await run(), true);
+});
+
+test('local output reuse is separate from publisher freshness and invalidates on changed inputs', async t => {
+  const { root, put, get } = setup(t);
+  put('local.json', 'edition A');
+  let prior;
+  let builds = 0;
+  const run = async () => {
+    const result = await runRefreshPipeline({ ...gates, root, tasks: [task('extract-dod-zero-trust', false)],
+      reuse: reusePlan('processor', prior), describeProjection: localProjectionForTask,
+      executor: unit => {
+        if (!unit.checkReceiptPath) return;
+        const projection = fileProjection('catalog', [], [join(root, 'data/dod-zt.json')],
+          { receiptPath: join(root, unit.checkReceiptPath), dependencies: [join(root, 'local.json')] });
+        if (projection.reused) return;
+        builds++;
+        put('data/dod-zt.json', get('local.json'));
+        projection.commit();
+      },
+    });
+    assert.deepEqual(result.sourceResults, []);
+    prior = JSON.parse(get('data/ingestion-pipeline-manifest.json'));
+    assert.equal(prior.results[0].source_results, undefined);
+    return prior.results[0].projection.reused_inputs;
+  };
+  assert.equal(await run(), 0);
+  assert.equal(await run(), 1);
+  assert.equal(builds, 1);
+  put('local.json', 'edition B');
+  assert.equal(await run(), 0);
+  assert.equal(get('data/dod-zt.json'), 'edition B');
+});
+
+test('unchanged discovery bypasses local classification and a modified projection is repaired', async t => {
+  const { root, put, get } = setup(t);
+  const source = 'data/nist-structured-asset-discovery.json';
+  const result = 'data/nist-structured-asset-triage.json';
+  const tasks = [task('triage-nist-structured-assets', false)];
+  let prior;
+  let parses = 0;
+  const run = async () => {
+    await runRefreshPipeline({ ...gates, root, tasks, reuse: reusePlan('classifier', prior),
+      executor: () => { parses++; put(result, get(source).toUpperCase()); },
+    });
+    prior = JSON.parse(get('data/ingestion-pipeline-manifest.json'));
+    return get(result);
+  };
+  put(source, 'index A');
+  assert.equal(await run(), 'INDEX A');
+  assert.equal(await run(), 'INDEX A');
+  assert.equal(parses, 1);
+  put(source, 'index B');
+  assert.equal(await run(), 'INDEX B');
+  put(result, 'damaged');
+  assert.equal(await run(), 'INDEX B');
+  assert.equal(parses, 3);
 });

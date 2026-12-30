@@ -61,11 +61,18 @@ export function parse800171OscalMappings(catalogJson) {
   return relationships;
 }
 
+export const OSCAL_171_URL = 'https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-171/rev3/json/NIST_SP800-171_rev3_catalog.json';
+
 export async function build80053To800171Map(options = {}) {
-  const artifact = options.artifact
-    || 'https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-171/rev3/json/NIST_SP800-171_rev3_catalog.json';
-  const json = options.catalogJson || await (await strictConditionalFetch(artifact)).json();
-  const body = JSON.stringify(json);
+  const artifact = options.artifact || OSCAL_171_URL;
+  let bytes = options.buffer;
+  if (!bytes && !options.catalogJson) {
+    const response = await strictConditionalFetch(artifact);
+    if (!response.ok) throw new Error(`OSCAL mapping retrieval failed: HTTP ${response.status}`);
+    bytes = Buffer.from(await response.arrayBuffer());
+  }
+  const json = bytes ? JSON.parse(bytes.toString('utf8')) : options.catalogJson;
+  const body = bytes ?? JSON.stringify(json);
   const relationships = parse800171OscalMappings(json);
 
   return {

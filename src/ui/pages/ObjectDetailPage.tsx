@@ -1,7 +1,7 @@
 import { isRouteRestorationPending } from "../lib/routeOrientation";
 import { ROUTE_COMMITTED_EVENT } from "../../shared/navigation-events";
 import { Fragment, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import { IconBolt, IconBook2, IconCompass, IconExternalLink, IconInfoCircle } from "@tabler/icons-react";
+import { IconBook2, IconCompass, IconExternalLink, IconInfoCircle } from "@tabler/icons-react";
 
 import { displayNameFor } from "../../app/display-names.mjs";
 import {
@@ -20,9 +20,9 @@ import { AppLink, shouldInterceptAppLink } from "../components/AppLink";
 import { ContextualCommonsModule } from "../components/ContextualCommonsModule";
 import { CanonicalBreadcrumb } from "../components/CanonicalBreadcrumb";
 import { Button, ButtonLink } from "../components/lsm";
-import { publishedSectionsWithContent, RecordNativeFacts, RecordPublishedText, SourceSectionContent } from "../components/RecordPublishedText";
+import { fromDraftIotWorkbooks, publishedSectionsWithContent, RecordNativeFacts, RecordPublishedText, SourceSectionContent } from "../components/RecordPublishedText";
 import { RecordJumpButton, RecordRailSection, RecordSectionNavigation, rememberRelatedRecord, restoreRelatedRecord } from "../components/RecordDetailSupport";
-import { TagExplanations, TaxonomyContext } from "../components/TaxonomyContext";
+import { TaxonomyContext } from "../components/TaxonomyContext";
 import { catalogDisplayNameFor, catalogProfileFor } from "../lib/catalogProfiles";
 import { curatedAuthorityTraceEvidence, extendCuratedAuthorityTrace, type AuthorityTraceEvidence, type AtlasTraceHop } from "../lib/atlasTreeModel";
 import { serializeHashUrl } from "../lib/hashRoutes";
@@ -35,7 +35,7 @@ import {
   recordDisplayTitle,
   recordPublisherName,
 } from "../lib/recordTitle";
-import { extractGovernedRecordTaxonomy, buildExploreRelatedPivots } from "../lib/taxonomyContext";
+import { extractGovernedRecordTaxonomy, extractOrderedRecordDiscoveryTags, buildExploreRelatedPivots } from "../lib/taxonomyContext";
 import type { RuntimeBundle } from "../lib/runtimeLoader";
 import { runtimeRecordIdentityFor } from "../lib/runtimeRecordIdentity";
 import { normalizeViewState, type ViewState } from "../lib/viewState";
@@ -49,6 +49,34 @@ const authorityTrace = typeof __CONTROL_ATLAS_AUTHORITY_TRACE_COMPILED__ !== "un
 
 function sentenceCaseKind(kind: string): string {
   return /[A-Z]/.test(kind.slice(1)) ? kind : kind.toLocaleLowerCase();
+}
+
+type WorkbookFragment = { source_key: string; sheet: string; cell: string; field: string };
+
+function DraftWorkbookSources({ fragments, runtime }: { fragments: WorkbookFragment[]; runtime: RuntimeBundle["runtime"] }) {
+  // A heading can span hundreds of rows. Cite its first occurrence in each
+  // source sheet without presenting every repeated heading as new evidence.
+  const firstBySource = new Map<string, WorkbookFragment>();
+  for (const fragment of fragments) {
+    if (fragment.field !== "mapping" && !firstBySource.has(fragment.source_key)) {
+      firstBySource.set(fragment.source_key, fragment);
+    }
+  }
+  return <>{Array.from(firstBySource, ([id, { sheet, cell }]) => {
+    const workbook = runtime.getSource(id);
+    const file = officialSourceFor(workbook);
+    return (
+      <div key={id}>
+        <dt>Draft workbook</dt>
+        <dd>
+          {file.isDownload && file.url ? (
+            <a tabIndex={0} href={file.url} rel="noopener noreferrer" target="_blank">{workbook?.name} ({file.formatLabel})</a>
+          ) : workbook?.name}
+          <div>First entry · {sheet.trim()} · {cell}</div>
+        </dd>
+      </div>
+    );
+  })}</>;
 }
 
 function RecordNotFound(props: {
@@ -246,6 +274,7 @@ export function ObjectDetailPage(props: {
   const sourceIdentityLabel = claimOrigin === "atlas_editorial" ? "Control Atlas context"
     : "Source";
   const lifecycleStatus = String(node.lifecycle_status || "active");
+  const fromDraftWorkbooks = fromDraftIotWorkbooks(node.metadata);
   const edges = bundle.runtime.getEdgesForNode(node.id, { publication_status: "published" });
   const isFedrampContextEdge = (edge: any) => {
     const origin = bundle.runtime.getNode(edge.source_node_id);
@@ -357,9 +386,10 @@ export function ObjectDetailPage(props: {
   const isTechnicalRule = ["stig_rule", "srg_requirement"].includes(presentation.record_type);
   const isDoDCapability = document.catalog_id === "dod-zt" && presentation.record_type === "zt_capability";
   const stigBenchmarkFamily = document.catalog_id === "disa-stig" && node.node_type === "benchmark" ? family : "";
-  // The benchmark and publisher already frame a finding. Keep its H1 to the
-  // native identifier without changing qualified identities in search/Atlas.
-  const recordHeading = isTechnicalRule && !identityPresentation.stableIdIsGenerated
+  // The breadcrumb already identifies the benchmark or full objective.
+  // Keep publisher IDs intact without repeating the parent in the heading.
+  const isMeasure = document.catalog_id === "nist-critical-software" && node.node_type === "requirement";
+  const recordHeading = (isTechnicalRule || isMeasure) && !identityPresentation.stableIdIsGenerated
     ? String(node.metadata?.publisher_item_id || itemId).trim() || recordIdentity
     : isDoDCapability && publishedName ? `${itemId} — ${publishedName}` : recordIdentity;
   // Publication metadata belongs to the rail. Keep the publisher fields intact in the data.
@@ -367,7 +397,14 @@ export function ObjectDetailPage(props: {
   const sectionNavItems: Array<{ id: string; label: string }> = [];
 
   if (source && !missingSourceFields.length) {
-    for (const section of publishedSections) sectionNavItems.push({ id: `section-${section.field}`, label: section.heading });
+    const measureJumps: Record<string, string> = {
+      description: "Measure", category: "Objective", publisher_clarifications: "Clarifications",
+      informative_references: "Federal references",
+    };
+    for (const section of publishedSections) {
+      const label = isMeasure ? measureJumps[section.field] || section.heading : section.heading;
+      sectionNavItems.push({ id: `section-${section.field}`, label });
+    }
   }
   if (isTechnicalRule && overviewFields.length) sectionNavItems.push({ id: "section-overview", label: "Overview" });
   if (rmfParentSteps.length) sectionNavItems.push({ id: "section-rmf-step", label: "RMF step" });
@@ -465,6 +502,9 @@ export function ObjectDetailPage(props: {
             <h1><AcronymText>{recordHeading}</AcronymText></h1>
             {publishedName && !isDoDCapability && document.catalog_id !== "nist-critical-software" ? <p className="record-official-name"><AcronymText>{publishedName}</AcronymText></p> : null}
             {identityPresentation.stableIdIsGenerated ? <p className="record-identity-context"><AcronymText>{identityPresentation.context}</AcronymText></p> : null}
+            {fromDraftWorkbooks ? <p className="record-identity-context">
+              <Badge tone="warning">Draft NIST workbooks</Badge>
+            </p> : null}
             {lifecycleStatus !== "active" ? <p className="record-identity-context" data-record-lifecycle={lifecycleStatus}>
               <Badge tone="warning">{displayNameFor("lifecycle_status", lifecycleStatus)}</Badge>
             </p> : null}
@@ -508,7 +548,7 @@ export function ObjectDetailPage(props: {
             <h2>Unable to load published text</h2><p>The published text for this record did not load.</p>
           </section> : <RecordPublishedText claimOrigin={claimOrigin} metadata={sourceMetadata} onNavigate={onNavigate} sections={presentation.sections} hasRecord={id => Boolean(bundle.runtime.getNode(id))} />}
           {!missingSourceFields.length && !hasPublishedSectionContent ? <section className="record-source-absence" data-record-section="publisher-absence">
-            <h2>Publisher description</h2><p>The publisher did not publish a separate description for this {sentenceCaseKind(kind)}.</p>
+            <p>No separate description is available for this {sentenceCaseKind(kind)}.</p>
           </section> : null}
           {rmfParentSteps.length ? <section data-record-section="rmf-step" id="section-rmf-step">
             <h2>RMF step</h2><p>This task belongs to {rmfParentSteps.map((step: any) => <AppLink key={step.id} view="library-detail" patch={{ node: step.id }} onNavigate={onNavigate}>{recordDisplayTitle(step)}</AppLink>)}.</p>
@@ -618,9 +658,8 @@ export function ObjectDetailPage(props: {
           ref={sidebarRef}
         >
           {isTechnicalRule && overviewFields.length ? <div id="section-overview"><RecordNativeFacts fields={overviewFields} metadata={sourceMetadata} title="Overview" /></div> : null}
-          <TaxonomyContext onNavigate={onNavigate} showProvenance={false} tags={governedTaxonomyTags} />
-          <ContextualCommonsModule bundle={bundle} contextId={node.id} contextType={isTechnicalRule ? "stig" : "control"} onNavigate={onNavigate} />
-          <RecordRailSection icon={<IconBook2 size={20} />} id="in-this-publication" key={`${node.id}:publication`} title="In this publication">
+          {/* Explicit tab stops keep links in the disclosure order in WebKit, which can skip ordinary anchors. */}
+          <RecordRailSection expandedOnDesktop icon={<IconBook2 size={20} />} id="in-this-publication" key={`${node.id}:publication`} title="In this publication">
             <p className="record-rail-publication-name">{catalog ? publicationLabel : sourcePublicationName}</p>
             <dl className="record-source-detail-facts">
               {showsBenchmarkFacts && node.metadata?.benchmark_version
@@ -630,22 +669,11 @@ export function ObjectDetailPage(props: {
             </dl>
             {catalog ? (
               <ul className="record-rail-nav-list">
-                {benchmarkParent ? <li><AppLink onNavigate={onNavigate} {...publicationDestination}>View publication</AppLink></li> : null}
-                {benchmarkRules ? null : <li><AppLink onNavigate={onNavigate} patch={{ ...publicationScope, browseAll: "true" }} view="catalog-detail">Browse all {catalogProfile.recordLabel || "records"}</AppLink></li>}
+                {benchmarkParent ? <li><AppLink tabIndex={0} onNavigate={onNavigate} {...publicationDestination}>View publication</AppLink></li> : null}
+                {benchmarkRules ? null : <li><AppLink tabIndex={0} onNavigate={onNavigate} patch={{ ...publicationScope, browseAll: "true" }} view="catalog-detail">Browse all {catalogProfile.recordLabel || "records"}</AppLink></li>}
               </ul>
             ) : null}
           </RecordRailSection>
-          {actions.atlas.rail ? <RecordRailSection accent icon={<IconBolt size={20} />} id="do-more" key={`${node.id}:actions`} title="Do more">
-            <ul className="record-rail-nav-list">
-              <li><AppLink onNavigate={onNavigate} {...atlasDestination}>View in Atlas</AppLink></li>
-            </ul>
-          </RecordRailSection> : null}
-          {exploreRelatedItems.length ? <RecordRailSection icon={<IconCompass size={20} />} id="explore-related" key={`${node.id}:explore`} title="Explore related">
-            <ul className="record-rail-nav-list">{exploreRelatedItems.map((item) => <li key={item.key}>
-              {item.href ? <RecordJumpButton targetId={item.href.slice(1)}>{item.label}</RecordJumpButton>
-                : <AppLink onNavigate={onNavigate} patch={item.patch} view="search">{item.label}</AppLink>}
-            </li>)}</ul>
-          </RecordRailSection> : null}
           <RecordRailSection icon={<IconInfoCircle size={20} />} id="about-this-record" key={`${node.id}:about`} title="About this record">
             <dl className="record-source-facts">
               <div><dt>Record type</dt><dd>{kind}</dd></div>
@@ -654,6 +682,7 @@ export function ObjectDetailPage(props: {
               {showsBenchmarkFacts && !deferPublicationFacts && node.metadata?.benchmark_status_date ? <div><dt>Benchmark date</dt><dd>{formatSourceDate(node.metadata.benchmark_status_date)}</dd></div> : null}
               {!deferPublicationFacts ? <div><dt>Publication</dt><dd>{sourcePublicationName}</dd></div> : null}
               <div><dt>{sourceFreshness.label}</dt><dd>{sourceFreshness.dateTime ? <time dateTime={sourceFreshness.dateTime}>{sourceFreshness.value}</time> : sourceFreshness.value}</dd></div>
+              {fromDraftWorkbooks ? <DraftWorkbookSources fragments={node.metadata?.source_fragments ?? []} runtime={bundle.runtime} /> : null}
             </dl>
             {deferPublicationFacts ? (
               <details className="ca-tag-explanations ca-record-source-details" key={`${node.id}:source-details`} data-record-source-details>
@@ -662,21 +691,24 @@ export function ObjectDetailPage(props: {
                   {node.metadata?.benchmark_status_date ? <div><dt>Benchmark date</dt><dd>{formatSourceDate(node.metadata.benchmark_status_date)}</dd></div> : null}
                   <div><dt>Publication</dt><dd>{sourcePublicationName}{source?.version ? ` · ${source.version}` : ""}</dd></div>
                 </dl>
-                {source?.id ? <AppLink className="ca-record-source-details__link" onNavigate={onNavigate} patch={{ source: source.id }} view="sources">Open source record</AppLink> : null}
+                {source?.id ? <AppLink tabIndex={0} className="ca-record-source-details__link" onNavigate={onNavigate} patch={{ source: source.id }} view="sources">Open source record</AppLink> : null}
               </details>
-            ) : source?.id ? <AppLink onNavigate={onNavigate} patch={{ source: source.id }} view="sources">View source details</AppLink> : null}
-            <TagExplanations tags={governedTaxonomyTags} />
-            {actions.atlas.rail ? (
-              <ul className="record-rail-nav-list">
-                <li><a href="https://github.com/rambulls/control-atlas/issues/new?template=report-broken-link.yml" rel="noopener noreferrer" target="_blank">Report an issue <IconExternalLink aria-hidden="true" size={13} /></a></li>
-              </ul>
-            ) : null}
+            ) : source?.id ? <AppLink tabIndex={0} onNavigate={onNavigate} patch={{ source: source.id }} view="sources">View source details</AppLink> : null}
           </RecordRailSection>
-          {!actions.atlas.rail ? <RecordRailSection accent icon={<IconBolt size={20} />} id="do-more" key={`${node.id}:maintenance`} title="Do more">
-            <ul className="record-rail-nav-list">
-              <li><a href="https://github.com/rambulls/control-atlas/issues/new?template=report-broken-link.yml" rel="noopener noreferrer" target="_blank">Report an issue <IconExternalLink aria-hidden="true" size={13} /></a></li>
-            </ul>
-          </RecordRailSection> : null}
+          {exploreRelatedItems.length || extractOrderedRecordDiscoveryTags(governedTaxonomyTags).length ? (
+            <RecordRailSection icon={<IconCompass size={20} />} id="explore-related" key={`${node.id}:explore`} title="Explore related">
+              <TaxonomyContext onNavigate={onNavigate} tags={governedTaxonomyTags} />
+              {exploreRelatedItems.length ? <ul className="record-rail-nav-list">{exploreRelatedItems.map((item) => <li key={item.key}>
+                {item.href ? <RecordJumpButton targetId={item.href.slice(1)}>{item.label}</RecordJumpButton>
+                  : <AppLink tabIndex={0} onNavigate={onNavigate} patch={item.patch} view="search">{item.label}</AppLink>}
+              </li>)}</ul> : null}
+            </RecordRailSection>
+          ) : null}
+          {actions.atlas.rail ? <AppLink tabIndex={0} className="ca-record-rail-link" onNavigate={onNavigate} {...atlasDestination}>View in Atlas</AppLink> : null}
+          <ContextualCommonsModule bundle={bundle} contextId={node.id} contextType={isTechnicalRule ? "stig" : "control"} onNavigate={onNavigate} />
+          <a tabIndex={0} className="ca-record-rail-link ca-record-report" href="https://github.com/rambulls/control-atlas/issues/new?template=report-broken-link.yml" rel="noopener noreferrer" target="_blank">
+            Report an issue <IconExternalLink aria-hidden="true" size={15} />
+          </a>
         </aside>
       </div>
     </section>

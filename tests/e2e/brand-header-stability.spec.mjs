@@ -82,7 +82,7 @@ for (const panel of ['Library preview', 'publication details', 'Saved records'])
     } else {
       const family = 'A10 Networks ADC ALG Security Technical Implementation Guide';
       await gotoApp(page, '/#/library/publication/disa-stig?' + new URLSearchParams({ family, browseAll: 'true' }));
-      await page.getByRole('button', { name: 'Details for this publication' }).click();
+      await page.getByRole('button', { name: 'About this publication' }).click();
     }
     await expect(page.locator('.research-pane')).toBeVisible();
     await page.keyboard.press(panel === 'Library preview' ? 'Control+k' : 'Meta+k');
@@ -113,12 +113,12 @@ test('A10 keeps eight full rules in view and the complete citation one click awa
   const sourceDetails = page.locator('.catalog-source-actions').getByRole('link', { name: 'Source details', exact: true });
   await expect(sourceDetails).toBeVisible();
   await expect(sourceDetails).toHaveAttribute('href', '#/sources?source=disa-stig-library');
-  await page.getByRole('button', { name: 'Details for this publication' }).click();
+  await page.getByRole('button', { name: 'About this publication' }).click();
   const details = page.getByRole('dialog');
   await expect(details.getByRole('heading', { name: title, exact: true })).toBeVisible();
   await expect(details.locator('.catalog-official-title')).toContainText('DISA Public STIG Library');
   await page.keyboard.press('Escape');
-  await expect(page.getByRole('button', { name: 'Details for this publication' })).toBeFocused();
+  await expect(page.getByRole('button', { name: 'About this publication' })).toBeFocused();
   await page.locator('.catalog-records input[type=search]').fill('V-237032');
   await page.keyboard.press('Enter');
   await expect(rows).toHaveCount(1);

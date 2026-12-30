@@ -14,6 +14,7 @@ import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse as parseHtml } from 'node-html-parser';
+import { inputLedger } from './lib/accepted-inputs.mjs';
 import { writeJsonAtomically } from './lib/write-json-atomically.mjs';
 import { strictConditionalFetch } from './lib/strict-conditional-fetch.mjs';
 import { cuiPublisherInventory } from '../tools/importers/cui-inventory.mjs';
@@ -31,7 +32,7 @@ async function fetchText(url) {
   const response = await strictConditionalFetch(url);
   if (!response.ok) throw new Error(`fetch failed (${response.status}): ${url}`);
   const buffer = Buffer.from(await response.arrayBuffer());
-  return { text: buffer.toString('utf8'), buffer, retrieved_at: new Date().toISOString() };
+  return { get text() { return buffer.toString('utf8'); }, buffer, retrieved_at: new Date().toISOString() };
 }
 
 function cellText(cell) {
@@ -182,8 +183,15 @@ export function validateNaraCandidate(manifest, previous = { results: [] }) {
 }
 
 export async function fetchNaraCuiRegistry({ concurrency = 8 } = {}) {
-  const { text: listHtml, buffer: listBuffer } = await fetchText(LIST_URL);
-  const categories = parseCategoryList(listHtml);
+  const ledger = inputLedger();
+  const previous = JSON.parse(readFileSync(join(ROOT, 'data', 'nara-cui-registry-manifest.json'), 'utf8'));
+  const bySlug = new Map(previous.results.map(entry => [entry.slug, entry]));
+  const list = await fetchText(LIST_URL);
+  const listBuffer = list.buffer;
+  const listHash = sha256(listBuffer);
+  const categories = ledger.matches('categories', listHash, () => [previous.category_index])
+    ? previous.category_index : parseCategoryList(list.text);
+  ledger.record('categories', listHash, () => [categories]);
   if (categories.length === 0) throw new Error('NARA CUI category-list parse found 0 categories — page structure may have changed');
 
   const results = new Array(categories.length);
@@ -194,18 +202,27 @@ export async function fetchNaraCuiRegistry({ concurrency = 8 } = {}) {
       cursor += 1;
       const entry = categories[index];
       try {
-        const { text, buffer, retrieved_at } = await fetchText(entry.detail_url);
-        const detail = parseCategoryDetail(text, entry.slug);
+        const response = await fetchText(entry.detail_url);
+        const { buffer, retrieved_at } = response;
+        const checksum = sha256(buffer);
+        const inputs = [entry, checksum];
+        const prior = bySlug.get(entry.slug);
+        if (ledger.matches('detail', inputs, () => [prior])) {
+          results[index] = prior;
+          continue;
+        }
+        const detail = parseCategoryDetail(response.text, entry.slug);
         results[index] = {
           ...entry,
           ...detail,
           title: detail.title || entry.title,
           detail_url: entry.detail_url,
           byte_length: buffer.length,
-          sha256: sha256(buffer),
-          retrieved_at,
+          sha256: checksum,
+          retrieved_at: prior?.sha256 === checksum && prior.retrieved_at || retrieved_at,
           status: 'OK',
         };
+        ledger.record('detail', inputs, () => [results[index]]);
       } catch (error) {
         if (/\(404\)/.test(error.message)) {
           try {
@@ -247,16 +264,16 @@ export async function fetchNaraCuiRegistry({ concurrency = 8 } = {}) {
     list_page: {
       url: LIST_URL,
       byte_length: listBuffer.length,
-      sha256: sha256(listBuffer),
+      sha256: listHash,
     },
     change_log: changeLog,
+    category_index: categories,
     total_entries: categories.length,
     ok_count: okCount,
     failed_count: results.length - okCount,
     results,
   };
 
-  const previous = JSON.parse(readFileSync(join(ROOT, 'data', 'nara-cui-registry-manifest.json'), 'utf8'));
   validateNaraCandidate(manifest, previous);
   const registryPath = join(ROOT, 'data', 'source-registry.json');
   const registry = JSON.parse(readFileSync(registryPath, 'utf8'));
@@ -264,17 +281,27 @@ export async function fetchNaraCuiRegistry({ concurrency = 8 } = {}) {
   if (!regulation) throw new Error('Missing official CUI regulation artifact.');
   const regulationEvidence = await fetchText(regulation.artifact_url);
   if (`sha256:${sha256(regulationEvidence.buffer)}` !== regulation.sha256 || regulationEvidence.buffer.length !== regulation.byte_length) throw new Error('CUI regulation byte evidence changed; refresh its registered source before accepting the inventory.');
-  manifest.publisher_inventory = cuiPublisherInventory(listHtml, regulationEvidence.text, regulation.artifact_url);
+  const inputs = [listHash, regulation.artifact_url, regulation.sha256];
+  manifest.publisher_inventory = ledger.matches('inventory', inputs, () => [previous.publisher_inventory])
+    ? previous.publisher_inventory : cuiPublisherInventory(list.text, regulationEvidence.text, regulation.artifact_url);
+  ledger.record('inventory', inputs, () => [manifest.publisher_inventory]);
   const artifact = registry.artifacts?.find(
     (entry) => entry.id === 'artifact-nara-cui-registry',
   );
   if (!artifact) throw new Error('Missing artifact-nara-cui-registry in source registry.');
+  // A successful recheck is recorded in the receipt. Do not invent a new
+  // registry edition on every run, or force a downstream catalog rebuild.
+  if (artifact.sha256 !== `sha256:${listHash}`) {
+    artifact.version = new Date().toISOString().slice(0, 10);
+    artifact.retrieved_at = artifact.version;
+  }
   artifact.byte_length = listBuffer.length;
-  artifact.sha256 = `sha256:${manifest.list_page.sha256}`;
-  artifact.version = new Date().toISOString().slice(0, 10);
-  artifact.retrieved_at = artifact.version;
-  writeJsonAtomically(join(ROOT, 'data', 'nara-cui-registry-manifest.json'), manifest);
+  artifact.sha256 = `sha256:${listHash}`;
+  if (isDeepStrictEqual({ ...manifest, generated_at: previous.generated_at }, previous)) {
+    manifest.generated_at = previous.generated_at;
+  } else writeJsonAtomically(join(ROOT, 'data', 'nara-cui-registry-manifest.json'), manifest);
   writeJsonAtomically(registryPath, registry);
+  ledger.save();
 
   return manifest;
 }

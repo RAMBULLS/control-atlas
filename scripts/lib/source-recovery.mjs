@@ -77,3 +77,14 @@ export function evaluateSourceRecovery(previous, observation) {
     next_action: same ? 'reuse_existing_ids_and_captured_content' : 'parse_and_reconcile_edition_identity_and_assertions_before_acceptance',
     byte_evidence: { sha256: observation.sha256, bytes: observation.bytes }, inventory_url: observation.discovery.inventory_url };
 }
+
+// A page comparison is evidence about the text, never a fresh request to either
+// official endpoint. Keep official observations separate from archive evidence.
+export function archiveComparisonSummary(archive, capture, retainedBytes) {
+  const pages = capture.pages.length;
+  if (!pages || pages !== archive.pages || archive.exact_page_text_matches !== pages ||
+      archive.different_pages?.length !== 0 || new Set(capture.pages.map(page => page.page)).size !== pages ||
+      capture.source.byte_length !== retainedBytes || !Number.isSafeInteger(archive.source.byte_length) ||
+      archive.source.byte_length < 1) throw new Error('Archive comparison does not cover the retained capture');
+  return `All ${pages} page texts match the retained official capture. The archive has ${archive.source.byte_length} bytes and the retained PDF has ${retainedBytes} bytes. Publisher currentness remains unknown.`;
+}

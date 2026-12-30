@@ -1,3 +1,4 @@
+import { gunzipSync } from 'node:zlib';
 import { expect } from '@playwright/test';
 
 // Firefox DOMRects can report 44px as 43.999969482421875. Keep millipixel
@@ -87,8 +88,12 @@ export function appUrl(path = '/') {
 
 export async function readServedArtifact(page, filename) {
   const response = await page.request.get(appUrl(`/data/generated/${filename}`));
-  expect(response.ok()).toBe(true);
-  return response.json();
+  expect(response.ok(), `${filename} returned HTTP ${response.status()}`).toBe(true);
+  if (!filename.endsWith('.gz')) return response.json();
+  const bytes = await response.body();
+  // Some static hosts send the file with a Content-Encoding header.
+  const raw = bytes[0] === 0x1f && bytes[1] === 0x8b ? gunzipSync(bytes) : bytes;
+  return JSON.parse(raw.toString('utf8'));
 }
 
 export async function gotoApp(page, path = '/', options = undefined) {

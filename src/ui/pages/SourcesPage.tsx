@@ -16,10 +16,10 @@ import {
   EmptyState,
   MissionPage,
   PageHeader,
-  copyText,
   scrollElementBelowHeader,
   sourceUsageSummary,
 } from "../lib/pagePrimitives";
+import { useCopyFeedback } from "../lib/recordPrimitives";
 import type { RuntimeBundle } from "../lib/runtimeLoader";
 import {
   buildPublicationRegister,
@@ -67,13 +67,8 @@ function SourceFieldText(props: {
   );
 }
 
-/** Enough to show the register's shape without becoming a second filter list. */
-const PUBLISHER_BAND_LIMIT = 16;
-/** A chip for two rows is not navigation; the dropdown already covers the tail. */
-const PUBLISHER_BAND_MINIMUM = 1;
-
 function CopyStableSourceId(props: { id: string }) {
-  const [copied, setCopied] = useState(false);
+  const { copy, copied, failed } = useCopyFeedback(props.id);
   return (
     <span className="ca-copy-wrap ca-source-id">
       <code>{props.id}</code>
@@ -82,18 +77,13 @@ function CopyStableSourceId(props: { id: string }) {
         className={`ca-copy-btn ca-source-id__copy${
           copied ? " ca-copy-btn--copied" : ""
         }`}
-        onClick={() => {
-          void copyText(props.id).then(() => {
-            setCopied(true);
-            window.setTimeout(() => setCopied(false), 1800);
-          });
-        }}
+        onClick={() => void copy(props.id)}
         type="button"
       >
         {copied ? "Copied" : "Copy ID"}
       </button>
-      <span aria-live="polite" className="visually-hidden">
-        {copied ? `Source ID ${props.id} copied` : ""}
+      <span aria-live="polite" className={failed ? "support-meta" : "visually-hidden"}>
+        {failed ? "Could not copy. Select the source ID to copy it manually." : copied ? `Source ID ${props.id} copied` : ""}
       </span>
     </span>
   );
@@ -663,19 +653,7 @@ export function SourcesPage(props: {
     };
   }, [allPublicationRows, allSupportingRows]);
 
-  /**
-   * The one publisher control. It used to sit beside a select that set the
-   * same state, which is two visible controls for one choice; the bands won
-   * because they show who publishes what and how much without being opened.
-   *
-   * They cover every publisher in the current view — ten in Publications,
-   * seven in Policy & directives — so nothing hides behind a "long tail" the
-   * way it did when this was a shortcut past a dropdown. PUBLISHER_BAND_MINIMUM
-   * is 1 for that reason; the limit is a guard against a future corpus, not a
-   * design choice.
-   */
-  // Every publisher (or issuer) in this view, most sources first. The bands
-  // show the top of this list; the phone selector shows all of it.
+  // Include every publisher or issuer in the current register, most sources first.
   const publisherCounts = useMemo(() => {
     const counts = new Map<string, number>();
     for (const row of allPublicationRows) {
@@ -685,11 +663,7 @@ export function SourcesPage(props: {
     return [...counts.entries()]
       .map(([value, count]) => ({ count, value }))
       .sort((left, right) => right.count - left.count || left.value.localeCompare(right.value));
-  }, [allPublicationRows, allSupportingRows]);
-  const publisherBands = useMemo(
-    () => publisherCounts.filter((band) => band.count >= PUBLISHER_BAND_MINIMUM).slice(0, PUBLISHER_BAND_LIMIT),
-    [publisherCounts],
-  );
+  }, [allPublicationRows]);
   const publisherNoun = registerView === "policy" ? "Issuer" : "Publisher";
   const statusOptions = options.lifecycleStatuses
     .map((value) => ({
@@ -935,10 +909,7 @@ export function SourcesPage(props: {
               </select>
             ) : null}
 
-            {/* Phone: one labelled selector instead of the bands, which wrapped
-                into a wall of pills above the register. CSS shows exactly one
-                of the two; both write the same `publisher` route state. */}
-            {publisherBands.length > 1 ? (
+            {publisherCounts.length > 1 ? (
               <div className="source-publisher-select">
                 <label htmlFor="source-publisher-filter">{publisherNoun}</label>
                 <select
@@ -948,8 +919,8 @@ export function SourcesPage(props: {
                   value={state.publisher || ""}
                 >
                   <option value="">{registerView === "policy" ? "All issuers" : "All publishers"} ({allPublicationRows.length.toLocaleString()})</option>
-                  {publisherCounts.map((band) => (
-                    <option key={band.value} value={band.value}>{band.value} ({band.count.toLocaleString()})</option>
+                  {publisherCounts.map(({ value, count }) => (
+                    <option key={value} value={value}>{value} ({count.toLocaleString()})</option>
                   ))}
                 </select>
               </div>
@@ -966,33 +937,6 @@ export function SourcesPage(props: {
             ) : null}
 
           </div>
-
-          {publisherBands.length > 1 ? (
-            <nav aria-label={registerView === "policy" ? "Issuers" : "Publishers"} className="workspace-result-groups" data-group-count={publisherBands.length}>
-              <button
-                aria-pressed={!state.publisher}
-                className="workspace-result-group"
-                onClick={() => onNavigate("sources", { ...state, publisher: "" })}
-                type="button"
-              >
-                {registerView === "policy" ? "All issuers" : "All publishers"}<small>{allPublicationRows.length.toLocaleString()}</small>
-              </button>
-              {publisherBands.map((band) => (
-                <button
-                  aria-pressed={state.publisher === band.value}
-                  className="workspace-result-group"
-                  key={band.value}
-                  onClick={() => onNavigate("sources", {
-                    ...state,
-                    publisher: state.publisher === band.value ? "" : band.value,
-                  })}
-                  type="button"
-                >
-                  {band.value}<small>{band.count.toLocaleString()}</small>
-                </button>
-              ))}
-            </nav>
-          ) : null}
 
           {/* S3 Measurement rail */}
           <div aria-live="polite" className="calibration-rail">
@@ -1078,7 +1022,6 @@ export function SourcesPage(props: {
                             ) : null}
                             <div className="source-mobile-meta">
                               <span>{row.trust.version.label}</span>
-                              <span> · </span>
                               <LifecycleStatus lifecycle={row.trust.lifecycle} />
                             </div>
                             {materialCount > 0 || mappingCount > 0 ? (

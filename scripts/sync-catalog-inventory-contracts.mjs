@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writeJsonAtomically } from './lib/write-json-atomically.mjs';
-import { NATIVE_INVENTORIES, PUBLISHER_INVENTORY_CATALOGS, readNativeInventory } from './build-catalog-source-inventory.mjs';
+import { NATIVE_INVENTORIES, PUBLISHER_INVENTORY_CATALOGS, createNativeInventoryReader } from './build-catalog-source-inventory.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const path = join(ROOT, 'data/source-registry.json');
@@ -75,7 +75,8 @@ export function synchronizeCatalogInventoryContracts(input, nativeInventories = 
 
 if (process.argv[1]?.includes('sync-catalog-inventory-contracts.mjs')) {
   const current = JSON.parse(readFileSync(path, 'utf8'));
-  const nativeInventories = Object.fromEntries(current.catalog_source_bundles.map((bundle) => [bundle.catalog_id, readNativeInventory(ROOT, bundle.catalog_id)]));
+  const readNative = createNativeInventoryReader(ROOT, { snapshot: true });
+  const nativeInventories = Object.fromEntries(current.catalog_source_bundles.map((bundle) => [bundle.catalog_id, readNative(bundle.catalog_id)]));
   const registry = synchronizeCatalogInventoryContracts(current, nativeInventories);
   writeJsonAtomically(path, registry);
   console.log(`Synchronized inventory contracts for ${registry.catalog_source_bundles.length} catalogs.`);

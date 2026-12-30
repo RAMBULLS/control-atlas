@@ -1171,16 +1171,54 @@ li {
    screens. */
 
 .contextual-resources {
-  display: grid;
-  gap: var(--ca-space-3);
-}
-
-.contextual-resources-label {
-  margin: 0;
-  color: var(--ca-text-muted);
-  font-size: var(--ca-text-xs);
+  min-width: 0;
+  font-size: var(--ca-text-sm);
   line-height: 1.45;
+  overflow-wrap: anywhere;
 }
+.contextual-resources h3 {
+  margin: 0;
+  font: 600 var(--ca-text-base) / 1.3 var(--ca-font-body);
+}
+.contextual-resources ul {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.contextual-resources li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--ca-touch-target);
+  align-items: center;
+  column-gap: var(--ca-space-1);
+  padding-block: var(--ca-space-1) var(--ca-space-3);
+}
+.contextual-resources li + li, .contextual-resources > a { border-top: 1px solid var(--ca-border-subtle); }
+.contextual-resources li p {
+  margin: 0;
+  grid-column: 1 / -1;
+  font-size: inherit;
+  line-height: inherit;
+}
+.contextual-resources li .contextual-resources-label {
+  margin-top: var(--ca-space-1);
+  color: var(--ca-text-muted);
+}
+.contextual-resources a {
+  display: flex;
+  align-items: center;
+  min-height: var(--ca-touch-target);
+  padding-block: var(--ca-space-1);
+  color: var(--ca-seafoam);
+  font-weight: 600;
+}
+.contextual-resources .contextual-resource-external {
+  justify-content: center;
+  width: var(--ca-touch-target);
+}
+.contextual-resources a:hover { text-decoration: underline; }
+.contextual-resources a:focus-visible { outline: 2px solid var(--ca-focus); outline-offset: 1px; }
 
 /* "Clear task" was wrapping into a cramped two-line pill. */
 .nexus-section-header button {
@@ -3750,7 +3788,7 @@ a:focus-visible {
 
 .learn-article-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 22rem), 1fr));
   gap: var(--ca-space-6);
 }
 
@@ -4740,7 +4778,7 @@ a:focus-visible {
 
 .source-code-snippet__header > button {
   flex: 0 0 auto;
-  min-height: 32px;
+  min-height: var(--ca-touch-target);
   white-space: nowrap;
   word-break: normal;
 }

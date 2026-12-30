@@ -34,6 +34,7 @@ const outArg = process.argv.find((arg) => arg.startsWith('--out='));
 const outputDirectory = resolve(outArg ? outArg.slice('--out='.length) : 'artifacts/template-qa');
 
 const registry = readJson('data/template-registry.json');
+const artifacts = readJson('data/official-artifact-registry.json').artifacts;
 const dataset = {
   nodes: readCollection('data/generated/nodes.json', 'nodes'),
   edges: readCollection('data/generated/edges.json', 'edges'),
@@ -58,6 +59,7 @@ for (const template of registry.templates) {
       includeSourceFootnotes: true,
       includeStigReferences: true,
       sourceRefs: template.source_refs || [],
+      officialArtifacts: artifacts.filter(item => template.official_resource_ids?.includes(item.artifact_id)),
       sources: dataset.sources,
     };
     const { doc, frameworkResolutionError } = buildTemplateDocument(options, dataset);

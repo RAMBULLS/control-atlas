@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from '@playwright/test';
 import {
+  readServedArtifact,
   attachPageDiagnostics,
   dismissOnboarding,
   gotoApp,
@@ -244,7 +246,7 @@ test('Atlas landing renders the territory sheet from its own small index, not th
   const sheet = page.locator('.terr');
   await expect(sheet).toBeVisible();
   await expect(sheet.locator('.district')).toHaveCount(9);
-  await expect(sheet.locator('.lm')).toHaveCount(31);
+  await expect(sheet.locator('.lm')).toHaveCount((await readServedArtifact(page, "catalog-bootstrap.json")).catalog_bootstrap.catalogs.length);
   // Orientation is SVG and DOM only: no canvas renderer and no flow graph is loaded
   // before the visitor asks for one.
   await expect(page.locator('canvas')).toHaveCount(0);
@@ -783,3 +785,113 @@ test('template source disclosures distinguish a supported model release and use 
   await expect(page.locator('.template-sources-panel a[href*="User_Guide_V1R8.pdf"]')).toHaveCount(1);
   await expect(page.locator('.template-sources-panel a[href*="User_Guide_V1R7.pdf"]')).toHaveCount(0);
 });
+
+// Exercise the browser renderer with the same ordered source references
+// as the retained publication, including cold entry and client transitions.
+test('all critical software measures keep their named references in the reader', async ({ page }) => {
+  test.setTimeout(120_000);
+  const publication = JSON.parse(readFileSync(new URL('../../data/critical-software.json', import.meta.url), 'utf8'));
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  let references = 0;
+  let clarifications = 0;
+  const orderedCitations = field => field.locator(':scope > ul > li').evaluateAll(rows => rows.map(row => ({
+    text: row.querySelector(':scope > p')?.textContent,
+    links: Array.from(row.querySelectorAll(':scope > ul a'), link => ({
+      title: link.textContent, url: link.getAttribute('href'),
+    })),
+  })));
+  for (const record of publication.records) {
+    await gotoApp(page, '/#/record/nist-critical-software/' + record.id);
+    await waitForAppReady(page);
+    await dismissOnboarding(page);
+    const field = page.locator('[data-source-field="informative_references"]');
+    await expect(page.locator('h1')).toHaveText(record.metadata.publisher_item_id);
+    await expect(page.locator('.canonical-breadcrumb')).toContainText(record.family);
+    await expect(field).toBeVisible();
+    const observed = await orderedCitations(field);
+    expect(observed, record.id).toEqual(record.metadata.informative_references);
+    const faq = page.locator('[data-source-field="publisher_clarifications"]');
+    const notes = record.metadata.publisher_clarifications || [];
+    expect(await orderedCitations(faq), record.id).toEqual(notes);
+    if (notes.length) {
+      await expect(faq).toBeVisible();
+      const target = record.id === 'SM-1.1' ? '#Ref_FAQ7' : '#Ref_FAQ6';
+      expect(notes[0].links[0].url.endsWith(target)).toBe(true);
+      clarifications += notes.length;
+    }
+    references += observed.length;
+    await expect(page.locator('main')).not.toContainText('[object Object]');
+  }
+  expect(publication.records).toHaveLength(20);
+  expect(references).toBe(148);
+  expect(clarifications).toBe(6);
+  expect(errors).toEqual([]);
+});
+
+for (const width of [390, 1366]) {
+  test('Library to preview, published citations, reload and Back at ' + width + 'px', async ({ page }) => {
+    test.setTimeout(120_000);
+    await page.setViewportSize({ width, height: width < 900 ? 844 : 768 });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    const errors = [];
+    page.on('pageerror', error => errors.push(error.message));
+    await gotoApp(page, '/#/library?q=SM-1.1');
+    await waitForAppReady(page);
+    await dismissOnboarding(page);
+    for (const code of ['SM-1.1', 'SM-1.2', 'SM-5.3', 'APP-7']) {
+      const mobile = code === 'APP-7';
+      const catalog = mobile ? 'nist-mobile-threats' : 'nist-critical-software';
+      const input = page.getByRole('searchbox', { name: 'Search by ID, title or technology' });
+      const displayId = mobile ? code : code.replace('SM-', 'SM ');
+      const query = code === 'SM-5.3' ? displayId : code;
+      await input.fill(query);
+      await input.press('Enter');
+      const row = page.locator('[data-record-id="' + catalog + ':' + code + '"]');
+      const link = row.locator('a.workspace-result-row__link');
+      await expect(link).toBeVisible();
+      await link.scrollIntoViewIfNeeded();
+      const origin = page.url();
+      const preview = row.getByRole('button', { name: /^Preview/ });
+      await preview.press('Enter');
+      const dialog = page.getByRole('dialog');
+      await expect(dialog).toContainText(code);
+      await dialog.getByRole('button', { name: 'Close preview' }).press('Enter');
+      await expect(preview).toBeFocused();
+      await link.focus();
+      const top = (await link.boundingBox()).y;
+      await link.press('Enter');
+      const field = page.locator(mobile ? '[data-source-field="exploit_examples"]' : '[data-source-field="informative_references"]');
+      await expect(field).toBeVisible();
+      await expect(page.locator('h1')).toContainText(displayId);
+      if (code === 'SM-1.1') {
+        const jumps = page.getByRole('navigation', { name: 'Record sections' });
+        await expect(page.locator('[data-source-field="description"]')).toBeInViewport();
+        await page.screenshot({ path: test.info().outputPath('measure-' + width + '.png') });
+        await jumps.getByRole('button', { name: 'Federal references' }).press('Enter');
+        await expect(field).toBeFocused();
+      }
+      if (mobile) {
+        await expect(field).toContainText('50 Ways to Leak Your Data');
+        await expect(field).toContainText('[75]');
+        await expect(page.locator('main')).not.toContainText('[object Object]');
+      } else {
+        const firstCitation = field.locator('a').first();
+        await firstCitation.focus();
+        await expect(firstCitation).toBeFocused();
+        await expect(firstCitation).toHaveAttribute('href', /^https?:/);
+      }
+      await page.reload();
+      await waitForAppReady(page);
+      await expect(field).toBeVisible();
+      await expect(page.locator('h1')).toContainText(displayId);
+      await page.goBack();
+      await waitForAppReady(page);
+      await expect(page).toHaveURL(origin);
+      await expect(input).toHaveValue(query);
+      await expect(link).toBeFocused();
+      await expect.poll(async () => Math.abs((await link.boundingBox()).y - top)).toBeLessThanOrEqual(4);
+    }
+    expect(errors).toEqual([]);
+  });
+}

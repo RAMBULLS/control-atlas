@@ -1,3 +1,4 @@
+import { disaSelection, unchangedDisaPackages, disaNativeIdentity } from '../scripts/lib/disa-refresh.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -128,4 +129,26 @@ test('accepted DISA archive retrieval advances publication and source dates, and
     attestDisaProjections(root, manifest);
     assert.deepEqual(dates(), accepted);
   } finally { rmSync(root, { recursive: true, force: true }); }
+});
+
+test('reuse requires the live selection, every archive and exact native meaning', () => {
+  const publication = { source_url: 'https://example.invalid/one.zip', checksum: 'a', byte_length: 100,
+    filename: 'one.zip', kind: 'stig' };
+  const item = { success: true, pkg: { filename: 'one.zip', kind: 'stig' }, evidence: { ...publication } };
+  const current = { inventory_checksum: 'inventory-a', compilation_url: 'https://example.invalid/all.zip' };
+  assert.notDeepEqual(disaSelection(current, publication), disaSelection({ ...current, inventory_checksum: 'inventory-b' }, publication));
+  assert.notDeepEqual(disaSelection(current, publication), disaSelection(current, { ...publication, checksum: 'b' }));
+  assert.equal(unchangedDisaPackages([publication], [item]), true);
+  assert.equal(unchangedDisaPackages([publication], []), false);
+  assert.equal(unchangedDisaPackages([publication], [{ ...item, success: false }]), false);
+  for (const change of [{ checksum: 'b' }, { byte_length: 101 }, { source_url: 'https://example.invalid/two.zip' }]) {
+    assert.equal(unchangedDisaPackages([publication], [{ ...item, evidence: { ...publication, ...change } }]), false);
+  }
+  const build = (date, target) => ({
+    stig: { native_units: [{ id: 'V-1', cci_ids: [target] }], source_evidence: [{ ...publication, retrieved_at: date }] },
+    srg: { native_units: [], source_evidence: [] },
+  });
+  const before = disaNativeIdentity(build('day-one', 'CCI-1'));
+  assert.deepEqual(before, disaNativeIdentity(build('day-two', 'CCI-1')));
+  assert.notDeepEqual(before, disaNativeIdentity(build('day-one', 'CCI-2')));
 });

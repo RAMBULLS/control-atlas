@@ -110,6 +110,7 @@ test("Library waits for its own index instead of announcing a previous route's r
     await route.continue();
   });
   try {
+    await page.locator('[data-rail-section="explore-related"] > summary').press("Enter");
     await page.getByRole("link", { name: "Filter the Library by RMF", exact: true }).click();
     await expect.poll(() => held).toBe(true);
     await expect(page.locator("#app")).toHaveAttribute("data-app-ready", "false");

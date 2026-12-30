@@ -227,7 +227,9 @@ function OfficialArtifactCard(props: {
   );
   const isLegacyArchive =
     artifact.artifact_id === "fedramp-legacy-assets-2026-transition";
-  const status = artifact.status?.replaceAll("_", " ").replace(/^./, (first) => first.toUpperCase());
+  const isHistoricalForm = artifact.classification === "official_legacy" &&
+    artifact.status === "legacy_transition_reference" && /^dcsa-.*-2020$/.test(artifact.artifact_id);
+  const status = isHistoricalForm ? undefined : artifact.status?.replaceAll("_", " ").replace(/^./, (first) => first.toUpperCase());
   return (
     <article className="nexus-card">
       <div className="nexus-card-heading">
@@ -236,7 +238,7 @@ function OfficialArtifactCard(props: {
           <h3>{artifact.title}</h3>
         </div>
         <Badge tone={compatibilityTone(artifact.classification)}>
-          {compatibilityLabel(artifact.classification)}
+          {isHistoricalForm ? "Historical example" : compatibilityLabel(artifact.classification)}
         </Badge>
       </div>
       {artifact.summary ? <p>{artifact.summary}</p> : null}
@@ -331,7 +333,7 @@ function OfficialArtifactCard(props: {
             rel="noopener noreferrer"
             target="_blank"
           >
-            {/github\.com\/usnistgov\/OSCAL\/releases\/tag\//.test(primaryUrl) ? "Open supported OSCAL release" : /github\.com\/mitre\/emass_client\/tree\/main\/docs/.test(primaryUrl) ? "Open client documentation" : artifact.download_url ? "Download document" : "View official source"}
+            {artifact.artifact_id === "dcsa-daag-access" ? "Open DCSA office page" : /github\.com\/usnistgov\/OSCAL\/releases\/tag\//.test(primaryUrl) ? "Open supported OSCAL release" : /github\.com\/mitre\/emass_client\/tree\/main\/docs/.test(primaryUrl) ? "Open client documentation" : artifact.download_url ? "Download document" : "View official source"}
             <IconExternalLink aria-hidden="true" size={15} stroke={1.8} />
           </ButtonLink>
         ) : null}
@@ -535,8 +537,10 @@ export function TemplatesPage(props: {
     "trust",
   );
   const templates = (bundle.templateRegistry.templates || []) as TemplateRecord[];
-  const officialArtifacts = (bundle.officialArtifactRegistry?.artifacts ||
-    []) as OfficialArtifact[];
+  const officialArtifacts = useMemo(
+    () => (bundle.officialArtifactRegistry?.artifacts || []) as OfficialArtifact[],
+    [bundle.officialArtifactRegistry],
+  );
   const workflows = (bundle.complianceWorkflowRegistry?.workflows ||
     []) as ComplianceWorkflow[];
   const fedrampTransition =
@@ -759,11 +763,13 @@ export function TemplatesPage(props: {
       includeReciprocityPrompts: true,
       includeSourceFootnotes: true,
       sourceRefs,
+      officialArtifacts: officialArtifacts.filter(item => selectedTemplate.official_resource_ids?.includes(item.artifact_id)),
       sources: bundle.runtime.dataset?.sources || [],
     };
   }, [
     bundle.runtime.dataset?.sources,
     generationSnapshot,
+    officialArtifacts,
     selectedFrameworkSourceId,
     selectedTemplate,
   ]);

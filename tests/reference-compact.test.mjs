@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
-import { COLUMNS, compactNode, selectScope, relationshipType, flattenDetails, citationRow, generatedRecords, validateCompactTables, itemLabel, sourceRecoveryColumns } from '../scripts/lib/compact-reference.mjs';
+import { COLUMNS, compactNode, selectScope, relationshipType, flattenDetails, citationRow, generatedRecords, validateCompactTables, itemLabel, sourceRecoveryColumns, compactEvidenceNotes } from '../scripts/lib/compact-reference.mjs';
 import { csvRow } from '../src/shared/csv.mjs';
 import { csvRows } from '../scripts/lib/publisher-inventory.mjs';
 import { csvRecords } from '../scripts/lib/csv-records.mjs';
@@ -125,10 +125,33 @@ test('connection labels show readable controls/titles while long generated keys 
 test('CUI identity proof comes from native registry links and regulation definitions, not normalized counts', () => {
   const html = '<a href="/cui/registry/category-detail/cui/registry/category-detail/privileged-safety-info">PSI</a><a href="/cui/registry/category-detail/other">Other</a>';
   const xml = '(CUI) Program <I>CUI Basic</I><I>CUI Specified</I>';
-  const inventory = cuiPublisherInventory(html, xml);
+  const regulation = 'https://www.ecfr.gov/api/versioner/v1/full/2026-10-01/title-32.xml?part=2002';
+  const inventory = cuiPublisherInventory(html, xml, regulation);
+  assert.equal(inventory.source_evidence[1].url, regulation);
+  assert.throws(() => cuiPublisherInventory(html, xml), /retrieval URL/);
+  assert.throws(() => cuiPublisherInventory(html, xml, regulation.replace('part=2002', 'part=170')), /retrieval URL/);
   assert.deepEqual(inventory.record_ids, ['CATEGORY-OTHER', 'CATEGORY-PRIVILEGED-SAFETY-INFO', 'CUI-BASIC', 'CUI-PROGRAM', 'CUI-SPECIFIED']);
   assert.equal(inventory.source_evidence[0].byte_length, Buffer.byteLength(html));
   assert.match(inventory.source_evidence[0].sha256, /^sha256:[a-f0-9]{64}$/);
   assert.throws(() => cuiPublisherInventory(html + html, xml), /duplicate/);
   assert.throws(() => cuiPublisherInventory(html, 'Missing definitions'), /definitions missing/);
+});
+
+test('compact export explains only the editions, dispositions and recovery captured for this build', () => {
+  const artifact = { id: 'new-pdf', publication_source_id: 'publisher', metadata: { source_recovery: {
+    status: 'archive_content_verified', archival_corroboration: { pages: 12, exact_page_text_matches: 12 },
+  } } };
+  const sources = new Map([[artifact.id, artifact]]);
+  const counts = { zero_trust_workbooks: { first: { reference_rows: 1 }, second: { reference_rows: 2 } },
+    iot_workbooks: { rejected_assertions: 0 } };
+  const profile = { label: 'HIGH Revision 5.3.1', publisher_version: '5.3.2' };
+  const first = compactEvidenceNotes(sources, counts, [profile]);
+  assert.match(first, /3 references to earlier/);
+  assert.match(first, /0 rejected/);
+  assert.match(first, /HIGH Revision 5.3.1 .*5.3.2.*different versions/);
+  assert.match(first, /12 of 12 page texts/);
+  assert.doesNotMatch(first, /404|383|freshly/);
+  profile.publisher_version = '5.3.1';
+  sources.clear();
+  assert.doesNotMatch(compactEvidenceNotes(sources, counts, [profile]), /different versions|source recovery/);
 });

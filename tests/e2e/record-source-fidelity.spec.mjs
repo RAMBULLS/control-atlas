@@ -11,6 +11,140 @@ async function openRecord(page, route) {
   await expect(page.locator("[data-record-source-error]")).toHaveCount(0);
 }
 
+// #541 bookmarks and the admitted CISA goal. A working route alone cannot
+// establish that the cited condition, marking or successor survived delivery.
+const publicationBookmarks = [
+  ["cmmc-2/LEVEL-3", "24 requirements", "February 2021"],
+  ["csf-2/DE.AE-02", "Potentially adverse events"],
+  ["cui-policy/CATEGORY-AMMONIUM-NITRATE", "CUI//SP-CRITAN", "6 USC 488a(h)"],
+  ["disa-cci/CCI-000001", "develops an access control policy"],
+  ["disa-srg/V-204636", "SRG-APP-000023-AAA-000030", "Enterprise environments"],
+  ["disa-stig/V-237032", "AADC-AG-000018", "SP 800-52"],
+  ["dod-rai/SHIELD-SET", "Set Foundations", "statements of concern"],
+  ["dod-zt/ACT-1-1-1", "Inventory User", "authoritative source"],
+  ["fedramp-2026/AFC-CSO-ACK", "Acknowledge Receipt", "automatically acknowledge"],
+  ["fedramp-rev5/HIGH", "High Baseline", "AC-2"],
+  ["fips-199/FIPS-199-HIGH", "High Impact", "confidentiality"],
+  ["fips-200/AC", "transactions and functions that authorized users are permitted to exercise"],
+  ["microsoft-zt-maturity/MSZT-1-1", "Azure AD", "Synchronizing identities"],
+  ["mitre-attack/T1001", "Data Obfuscation", "obfuscate command and control traffic"],
+  ["mitre-attack-ics/T0800", "Activate Firmware Update Mode", "prevent expected response"],
+  ["mitre-d3fend/D3-AA", "Agent Authentication", "identities of agents"],
+  ["nist-800-171/3.1.13", "Withdrawn", "03.13.08"],
+  ["nist-800-171-rev2/3.1.1", "Limit system access to authorized users"],
+  ["nist-800-172/3.1.3E", "Withdrawn", "03.01.09E", "03.01.10E"],
+  ["nist-800-37/RMF-ASSESS", "Assess", "implemented controls"],
+  ["nist-800-53/AC-2", "Account Management", "Define and document"],
+  ["nist-800-53a/AC-2", "Assessment Procedure", "account types allowed"],
+  ["nist-800-53b/HIGH", "High Impact Baseline", "AC-2"],
+  ["nist-ai-rmf/GOVERN%201.1", "regulatory requirements involving AI"],
+  ["nist-critical-software/SM-1.1", "verifier impersonation-resistant", "Federal references"],
+  ["nist-csf-1.1/DE.AE-1", "baseline of network operations"],
+  ["nist-iot-cybersecurity/CAPABILITY-NON-TECHNICAL-MANUFACTURER-CAPABILITIES-A-DOCUMENTATIO-25CA234639", "Documentation from the Manufacturer", "Draft NIST workbooks"],
+  ["nist-mobile-threats/APP-0", "Eavesdropping on Unencrypted App Traffic"],
+  ["nist-ssdf/PO.1.1", "Identify and document all security requirements"],
+  ["nist-zt/PRODUCT-COMPONENT-AWS-AMAZON-VPC-LATTICE-PDP-DECIDES-WHETHER-TO-GRANT-DE-F04A4DB87E", "Amazon VPC Lattice", "grant, deny, or revoke"],
+  ["cisa-cpg/3.F", "Implement Multi-factor Authentication", "critical, additional layer"],
+  ["nist-800-171-rev2/3.1.13", "protect the confidentiality of remote access sessions"],
+  ["cui-policy/CATEGORY-CHEMICAL-TERRORISM-VULNERABILITY-INFORMATION", "CUI//SP-CVI", "CUI//CVI", "6 USC 121 note", "6 CFR 27"],
+  ["nist-iot-cybersecurity/ELEMENT-TECHNICAL-CAPABILITIES-DEVICE-IDENTITY-IDENTIFIER-MANA-C6B5404EB0", "Draft NIST workbooks", "NIST SP 800-53", "IA-3", "NIST CSF 1.1", "PR.AC-1"],
+];
+
+const successors = {
+  "nist-800-171/3.1.13": [["03.13.08", "3.13.8"]],
+  "nist-800-172/3.1.3E": [["03.01.09E", "3.1.9E"], ["03.01.10E", "3.1.10E"]],
+};
+
+// Check a real destination in each supported publication. These are navigation
+// aids. The relationship graph and the publication remain independent.
+const scopedResources = {
+  "cmmc-2": "portal-dod-cmmc-documentation",
+  "cui-policy": "official-cui-registry",
+  "disa-srg": "portal-dod-stig-srg",
+  "disa-stig": "tool-disa-stig-viewer",
+  "fedramp-2026": "official-fedramp-20x",
+  "fedramp-rev5": "official-fedramp-marketplace",
+  "mitre-attack": "dataset-mitre-attack-json",
+  "mitre-d3fend": "dataset-mitre-d3fend-json",
+  "nist-800-171": "community-reddit-nistcontrols",
+  "nist-800-171-rev2": "community-reddit-nistcontrols",
+  "nist-800-37": "service-dod-rmf-knowledge-service",
+  "nist-800-53": "tool-compliance-as-code",
+  "nist-800-53a": "tool-mitre-heimdall",
+};
+const directory = JSON.parse(readFileSync("data/commons-resource-dataset.json", "utf8")).resources;
+
+for (const [index, [path, ...answers]] of publicationBookmarks.entries()) {
+  test(`published answer survives the shared bookmark for ${path}`, async ({ page }) => {
+    const errors = [];
+    page.on("pageerror", error => errors.push(error.message));
+    await page.setViewportSize(index % 2 ? { width: 1440, height: 930 } : { width: 390, height: 844 });
+    await openRecord(page, "/#/record/" + path);
+    const reader = page.locator(".record-template");
+    await expect(reader).toBeVisible();
+    await expect(reader).toHaveAttribute("data-record-content", decodeURIComponent(path).replace("/", ":"));
+    const heading = reader.locator("h1");
+    await expect(heading).toHaveCount(1);
+    const subject = (await heading.innerText()).trim();
+    expect(subject).not.toBe("");
+    const breadcrumb = reader.locator(".canonical-breadcrumb");
+    await expect(breadcrumb).toBeVisible();
+    await expect(breadcrumb).not.toContainText("› Other ›");
+    const catalog = path.split("/")[0];
+    const resource = scopedResources[catalog];
+    if (resource) {
+      const target = directory.find(item => item.id === resource);
+      const entry = reader.locator(`[data-context-resource-id="${resource}"]`);
+      await expect(entry).toBeVisible();
+      await expect(entry.locator('a[target="_blank"]')).toHaveAttribute("href", target.canonicalUrl);
+      await expect(entry.locator('a[href^="#/resources/"]')).toHaveAttribute("href", new RegExp("^#/resources/" + resource + "[?]"));
+      if (resource.startsWith("community-")) await expect(entry).toContainText("Independent community");
+      if (resource === "service-dod-rmf-knowledge-service") await expect(entry).toContainText("CAC or other authorized DoD credentials");
+    } else if (catalog === "mitre-attack-ics" || catalog === "fips-199") {
+      await expect(reader.locator("[data-context-resource-id]")).toHaveCount(0);
+    }
+    const text = (await reader.innerText()).replace(/\s+/g, " ").toLowerCase();
+    for (const answer of answers) expect(text.includes(answer.toLowerCase()), path + " should include " + answer).toBe(true);
+    expect(text).not.toContain("[object object]");
+    for (const [published, id] of successors[path] ?? []) {
+      const notice = reader.locator('[data-source-field="publisher_withdrawal"]');
+      await expect(notice.getByRole("link", { name: published, exact: true })).toHaveAttribute("href", `#/record/${catalog}/${id}`);
+    }
+    if (catalog === "nist-iot-cybersecurity") {
+      const element = path.includes("/ELEMENT-");
+      if (element) {
+        const mappings = reader.locator('[data-source-field="publisher_mappings"]');
+        await expect(mappings).not.toContainText(/nist-800-53|nist-csf-1.1/);
+        await expect(mappings).toContainText("Maps to NIST SP 800-53 · IA-3");
+        await expect(mappings).toContainText("Maps to NIST CSF 1.1 · PR.AC-1");
+      }
+      const about = reader.locator('[data-rail-section="about-this-record"]');
+      await about.locator("summary").first().click();
+      const prefix = "https://pages.nist.gov/IoT-Device-Cybersecurity-Requirement-Catalogs/InformativeReferences/files/DRAFT_NIST_IoT_Device_Cybersecurity_Requirements_Catalog_to_";
+      const files = about.locator('a[href$=".xlsx"]');
+      await expect(files).toHaveCount(2);
+      await expect(files.filter({ hasText: "SP 800-53" })).toHaveAttribute("href", prefix + "800-53.xlsx");
+      await expect(files.filter({ hasText: "CSF 1.1" })).toHaveAttribute("href", prefix + "Cybersecurity_Framework.xlsx");
+      await expect(about).toContainText(element ? "Technical Capabilities 800-53 · D2" : "Non Technical Manufacturers · A2");
+    }
+    expect(await reader.locator(".record-official-name").allInnerTexts()).not.toContain(subject);
+    expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth - globalThis.innerWidth)).toBeLessThanOrEqual(1);
+    expect(errors).toEqual([]);
+  });
+}
+
+test("an unmatched draft IoT citation does not become a CSF mapping", async ({ page }) => {
+  await openRecord(page, "/#/record/nist-iot-cybersecurity/SUBELEMENT-NON-TECHNICAL-MANUFACTURER-CAPABILITIES-A-DOCUMENTATIO-27A12EEA46");
+  const mappings = page.locator('[data-source-field="publisher_mappings"]');
+  await expect(mappings).toContainText("Maps to NIST SP 800-53 · SI-12");
+  await expect(mappings).toContainText("Maps to NIST CSF 1.1 · PR.DS-1");
+  const unmatched = mappings.getByRole("listitem").filter({ hasText: "PT.PT-1" });
+  await expect(unmatched).toContainText("Unmatched citation");
+  await expect(unmatched).toContainText("NIST CSF 1.1 · PT.PT-1");
+  await expect(unmatched).not.toContainText(/Maps to|PR\.PT-1/);
+  await expect(unmatched.locator("a")).toHaveCount(0);
+});
+
 const roleRecords = [
   ["atomic_record", "/#/record/csf-2/PR.AA-01"],
   ["container", "/#/record/csf-2/CATEGORY-PR.AA"],
@@ -173,6 +307,7 @@ test("DISA rule and benchmark expose native identity, release, and inventory fac
   const version = publication.locator("dl > div").filter({ has: page.getByText("Version", { exact: true }) });
   await expect(version.locator("dt")).toBeVisible();
   await expect(version.locator("dd")).not.toBeEmpty();
+  await about.locator(":scope > summary").press("Enter");
   const sourceDetails = about.locator("[data-record-source-details]");
   await expect(sourceDetails).not.toHaveAttribute("open", "");
   await sourceDetails.locator("summary").click();
@@ -270,13 +405,12 @@ test("finding cleanup trims repetition without removing tags, source facts, or t
     await expect(page.locator("[data-record-source-identity]")).toHaveCount(0);
     await expect(page.locator('[data-record-section="official-text"] > section > h2')).toHaveText(["Discussion", "Check", "Fix"]);
     await expect(page.locator('[data-record-section="related-records"]')).toContainText("CCI-000185");
-    await expect(page.locator(".record-template-sidebar > details[data-rail-section]")).toHaveCount(4);
+    await expect(page.locator(".record-template-sidebar > details[data-rail-section]")).toHaveCount(3);
+    await expect(page.locator(".ca-record-report")).toBeVisible();
 
     const about = page.locator('[data-rail-section="about-this-record"]');
-    if (width <= 768) {
-      await expect(about).not.toHaveAttribute("open", "");
-      await about.locator(":scope > summary").click();
-    }
+    await expect(about).not.toHaveAttribute("open", "");
+    await about.locator(":scope > summary").click();
     await expect(about.locator(".record-source-facts dt")).toHaveText([
       "Record type", "Publisher", "Source last checked",
     ]);

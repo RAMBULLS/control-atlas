@@ -1,4 +1,4 @@
-import React, { type ReactNode } from "react";
+import React, { useEffect, useRef, useState, type ReactNode } from "react";
 import { displayNameFor } from "../../app/display-names.mjs";
 
 function copyTextWithSelection(value: string) {
@@ -12,22 +12,43 @@ function copyTextWithSelection(value: string) {
   try {
     area.select();
     return document.execCommand("copy");
+  } catch {
+    return false;
   } finally {
     area.remove();
-    if (previousFocus instanceof HTMLElement && document.activeElement !== previousFocus) previousFocus.focus();
+    if (previousFocus instanceof HTMLElement && document.activeElement !== previousFocus) previousFocus.focus({ preventScroll: true });
   }
 }
 
 export async function copyText(value: string) {
-  if (navigator.clipboard?.writeText) {
-    try {
+  try {
+    if (navigator.clipboard?.writeText) {
       await navigator.clipboard.writeText(value);
       return true;
-    } catch {
-      // Clipboard permissions can be denied in otherwise supported browsers.
     }
+  } catch {
+    // A browser may block the async API while allowing a user-initiated copy.
   }
   return copyTextWithSelection(value);
+}
+
+/** Keep a blocked copy visible until the reader retries or leaves this item. */
+export function useCopyFeedback(identity: string) {
+  const [result, setResult] = useState<{ identity: string; copied: boolean } | null>(null);
+  const latest = useRef(0);
+  useEffect(() => {
+    if (!result?.copied) return;
+    const timer = window.setTimeout(() => setResult(null), 1800);
+    return () => window.clearTimeout(timer);
+  }, [result]);
+
+  async function copy(value: string) {
+    const request = ++latest.current;
+    const copied = await copyText(value);
+    if (request === latest.current) setResult({ identity, copied });
+  }
+  const current = result?.identity === identity ? result : null;
+  return { copy, copied: current?.copied === true, failed: current?.copied === false };
 }
 
 export function formatRelationshipLabel(edge: any) {

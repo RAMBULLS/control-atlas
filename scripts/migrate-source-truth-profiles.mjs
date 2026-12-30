@@ -418,7 +418,12 @@ export function migrateSourceRegistryDocument(registry, fedramp2026, mitreCatalo
     }
     if (artifact.id === "artifact-fedramp-2026-rules") {
       artifact.source_role = "primary_data";
-      artifact.record_count = fedramp2026.record_count;
+      const inventory = fedramp2026.publisher_inventory;
+      if (inventory && artifact.sha256 === inventory.source_sha256 &&
+          artifact.byte_length === inventory.source_byte_length && Number.isSafeInteger(inventory.imported_count)) {
+        // The current publisher file excludes retained historical destinations.
+        artifact.record_count = inventory.imported_count;
+      }
     }
     if (artifact.id === "artifact-nist-iot-requirements-80053-mapping-draft") {
       artifact.publication_source_id = "nist-iot-requirements-80053-mapping-draft";
@@ -433,7 +438,7 @@ export function migrateSourceRegistryDocument(registry, fedramp2026, mitreCatalo
       artifact.metadata = {
         ...(artifact.metadata || {}),
         immutable_capture_path: "data/d3fend-countermeasures.json",
-        version_binding: "The committed, checksummed ontology capture identifies publisher version 1.5.0.",
+        version_binding: `The committed, checksummed ontology capture identifies publisher version ${artifact.version}.`,
       };
     }
     if (artifact.id === "artifact-dod-rai-toolkit") {

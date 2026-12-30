@@ -146,6 +146,44 @@ and pull-request write permissions. The refresh job uses its separate Actions
 token for source requests and issue alerts; it obtains the App token only after
 validation. Required branch protections remain binding.
 
+### Following a change through the refresh
+
+The first run without an accepted proof collects the inputs and processes them.
+Later runs start from the completed ingestion manifest on the reviewed commit.
+`scripts/lib/accepted-inputs.mjs` binds an individual result to the processor,
+its inputs and its outputs. `input_proofs` stores digests only. The refresh log
+reports reuse, and `reused_inputs` identifies the source or local projection
+that skipped work. These are units of processing. A single publication can
+supply several. A quiet run can discard its telemetry. Until a normal data
+publication carries a new proof, a miss safely repeats the affected work.
+
+For a publisher response, first enforce the existing destination and retrieval
+rules, then fingerprint the bytes. Reuse an accepted projection only on a full
+match. A publisher check still needs its own successful receipt. Independent
+discovery, archive completeness guards, expiry and recovery run on their own
+evidence. A failed attempt loses its provisional results. The next refresh
+tries the source again while the site retains the last accepted version.
+
+For a change to a refresh adapter, exercise the following cases offline using
+the same entry point as the scheduled run.
+
+- Revalidate identical bytes. Verify the decoder stays idle and the prior
+  import date stays put. A changed child must still be picked up.
+- Correct a value without changing the number of records. Verify the changed
+  input updates the affected projection.
+- Add and remove publisher identities. Compare actual sets, including changes
+  that leave the total unchanged. Exercise the source's retention policy.
+- Break a response, keep the accepted data and check date, and then recover
+  from a valid response without editing a baseline.
+- Change a processor dependency or damage an output. Verify the old proof
+  cannot skip the required work.
+
+SP 1800-35 can add build pages within its admitted publication. Each build
+needs both the architecture and guide at their exact NIST locations, pinned
+to the observed publisher commit and matched to the independent inventory.
+Removed pairs remain historical evidence. A new host or publication requires
+a separate admission decision.
+
 ## Refresh decisions and health
 
 A large count change is not proof of corruption, and a small one is not proof of

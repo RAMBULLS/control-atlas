@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { existsSync, readFileSync } from 'node:fs';
+import { digest, inputLedger } from './lib/accepted-inputs.mjs';
 import { writeJsonAtomically } from './lib/write-json-atomically.mjs';
 import { strictConditionalFetch } from './lib/strict-conditional-fetch.mjs';
 
@@ -45,7 +47,7 @@ async function fetchHtml(url, fetchImpl) {
     throw new Error(`fetch failed ${response.status} for ${url}`);
   }
   return {
-    html: await response.text(),
+    bytes: response.arrayBuffer ? Buffer.from(await response.arrayBuffer()) : Buffer.from(await response.text()),
     cacheStatus: response.headers?.get?.('x-local-cache-status') || null,
   };
 }
@@ -54,17 +56,23 @@ export async function fetchStigSourceObservations(options = {}) {
   const fetchImpl = options.fetchImpl || strictConditionalFetch;
   const observedAt = options.observedAt || new Date().toISOString();
   const observations = [];
+  const ledger = inputLedger(options.receiptPath);
+  const previous = ledger.active && existsSync(OUTPUT_PATH)
+    ? JSON.parse(readFileSync(OUTPUT_PATH, 'utf8')).observations : [];
 
   for (const target of TARGETS) {
     try {
-      const { html, cacheStatus } = await fetchHtml(target.url, fetchImpl);
+      const { bytes, cacheStatus } = await fetchHtml(target.url, fetchImpl);
+      const inputs = [target.id, target.url, digest(bytes)];
+      const prior = previous.find(entry => entry.source_id === target.id && entry.available);
+      const priorOutput = prior && (({ observed_at, retrieval_status, ...rest }) => rest)(prior);
+      const current = ledger.matches('observation', inputs, () => [priorOutput])
+        ? priorOutput : { source_id: target.id, required: target.required, available: true,
+          ...target.parser(bytes.toString('utf8'), target.url) };
+      ledger.record('observation', inputs, () => [current]);
       observations.push({
-        source_id: target.id,
-        observed_at: observedAt,
-        required: target.required,
-        available: true,
+        ...current, observed_at: observedAt,
         ...(cacheStatus ? { retrieval_status: cacheStatus } : {}),
-        ...target.parser(html, target.url),
       });
     } catch (error) {
       if (target.required) {
@@ -82,6 +90,7 @@ export async function fetchStigSourceObservations(options = {}) {
     }
   }
 
+  ledger.save();
   return {
     schema_version: '1.0',
     generated_at: observedAt,

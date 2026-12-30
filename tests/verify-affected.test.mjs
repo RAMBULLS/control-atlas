@@ -4,6 +4,61 @@ import test from 'node:test';
 import { classifyChangedPaths } from '../tools/classify-change-scope.mjs';
 import { createVerificationPlan, mappedSubset } from '../tools/verify-affected.mjs';
 
+test('reader components and shared styles select complete, deduplicated route checks on their own', () => {
+  for (const [input, spec] of [
+    ['src/ui/lib/searchDestinations.mjs', 'publication-trust'],
+    ['src/ui/lib/publicationIdentity.ts', 'library-entrance'],
+    ['src/ui/pages/ExplorePage.tsx', 'library-search-recovery'],
+    ['src/ui/components/SearchOverlay.tsx', 'publication-trust'],
+    ['src/ui/components/OrbitalContextBar.tsx', 'commons-filter-history'],
+    ['src/ui/lib/canonicalBreadcrumb.ts', 'record-acceptance-actions'],
+    ['src/ui/components/RecordDetailSupport.tsx', 'epic14-ws2-record-template'],
+    ['src/ui/components/ResourcePurpose.tsx', 'contextual-commons-handoffs'],
+    ['src/ui/components/ToolRegistryDetail.tsx', 'resource-discovery'],
+    ['src/ui/components/atlas-territory/TerritoryMap.tsx', 'atlas-map-focused-control'],
+    ['styles/atlas-territory.css', 'atlas-territory-polish'],
+    ['styles/resources.css', 'commons-filter-history'],
+    ['styles/record-detail.css', 'record-acceptance-actions'],
+    ['styles/surfaces.css', 'layout-guardrails'],
+    ['styles/publication-trust.css', 'sources-inspector-state'],
+    ['src/ui/components/PublicationOverview.tsx', 'publication-identity'],
+    ['styles/orbital.css', 'epic14-ws5-home-guides'],
+    ['styles/compare.css', 'compare-results-layout'],
+    ['src/ui/pages/ContentComparison.tsx', 'compare-results-layout'],
+    ['src/ui/pages/TemplatesPage.tsx', 'template-factory'],
+    ['scripts/generate-template-qa.mjs', 'template-factory'],
+    ['src/app/template-engine.mjs', 'template-factory'],
+    ['data/template-registry.json', 'template-factory'],
+    ['src/ui/components/ResourceDetailHeader.tsx', 'commons-filter-history'],
+    ['src/ui/lib/resourceSearch.mjs', 'resource-discovery'],
+    ['src/ui/lib/commonsTypes.ts', 'commons-filter-history'],
+    ['scripts/build-commons-index.mjs', 'commons-filter-history'],
+    ['src/app/atlas-neighborhood.mjs', 'record-source-fidelity'],
+    ['src/ui/components/RecordPublishedText.tsx', 'record-source-fidelity'],
+  ]) {
+    const file = 'tests/e2e/' + spec + '.spec.mjs';
+    for (const paths of [[input], [input, file]]) {
+      const plan = createVerificationPlan(paths, classifyChangedPaths(paths));
+      assert.equal(plan.blocked, false, input);
+      const selected = plan.steps.filter(step => step.command.includes(file));
+      assert.equal(selected.length, 1, input);
+      assert.equal(selected[0].command[2], 'test:e2e:run');
+      assert.ok(!selected[0].command.includes('--grep'));
+    }
+  }
+  const cohort = ['src/app/atlas-neighborhood.mjs'];
+  const record = createVerificationPlan(cohort, classifyChangedPaths(cohort));
+  assert.ok(record.steps.some(step => step.command.includes('tests/record-delivery.test.mjs')));
+  const producer = ['scripts/build-commons-index.mjs'];
+  const checks = createVerificationPlan(producer, classifyChangedPaths(producer));
+  assert.ok(checks.steps.some(step => step.id === 'full-site-build'));
+  for (const name of ['commons-quality', 'resource-membership', 'resources-directory', 'resource-search']) {
+    assert.ok(checks.steps.some(step => step.command.includes('tests/' + name + '.test.mjs')));
+  }
+  const unknown = ['src/ui/components/UnmappedReader.tsx'];
+  assert.equal(createVerificationPlan(unknown, classifyChangedPaths(unknown)).blocked, true);
+});
+
 test('mixed route changes keep other edited browser specs in their own configurations', () => {
   const named = 'tests/e2e/compare-pagination.spec.mjs';
   const additional = [
@@ -458,4 +513,21 @@ test('mixed refresh and runtime inputs retain both offline suites without a buil
   assert.ok(commands.includes('tests/generated-data-cache.test.mjs'));
   assert.ok(commands.includes('tests/resource-ecosystem-contract.test.mjs'));
   assert.ok(!commands.some(command => command.startsWith('build:')));
+});
+
+test('accepted-input reuse, acquisition and delivery select their own tests even in isolation', () => {
+  for (const [path, suite] of [
+    ['scripts/lib/accepted-inputs.mjs', 'tests/refresh-isolation.test.mjs'],
+    ['data/artifact-hydration-manifest.json', 'tests/source-unit-selection.test.mjs'],
+    ['scripts/lib/nist-build-pages.mjs', 'tests/nist-zero-trust-adapter.test.mjs'],
+    ['scripts/lib/disa-refresh.mjs', 'tests/disa-record-history.test.mjs'],
+    ['scripts/sync-catalog-inventory-contracts.mjs', 'tests/catalog-source-inventory.test.mjs'],
+    ['scripts/reconcile-source-freshness.mjs', 'tests/source-refresh-reconciliation.test.mjs'],
+    ['vite.config.ts', 'tests/record-delivery.test.mjs'],
+    ['src/shared/runtime-cache-version.mjs', 'tests/graph/runtimeLoader.test.ts'],
+  ]) {
+    const plan = createVerificationPlan([path], classifyChangedPaths([path]));
+    assert.deepEqual(mappedSubset(plan).unmapped, [], path);
+    assert.ok(plan.steps.some(step => step.command.includes(suite)), path);
+  }
 });

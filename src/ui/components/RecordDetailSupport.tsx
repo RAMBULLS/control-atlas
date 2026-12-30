@@ -56,7 +56,7 @@ export function RecordRailSection(props: {
   title: string;
   icon: ReactNode;
   children: ReactNode;
-  accent?: boolean;
+  expandedOnDesktop?: boolean;
 }) {
   const headingId = useId();
   const element = useRef<HTMLDetailsElement>(null);
@@ -66,7 +66,7 @@ export function RecordRailSection(props: {
     const sync = () => {
       const details = element.current;
       if (!details) return;
-      const shouldOpen = Boolean(props.accent) || !media.matches;
+      const shouldOpen = Boolean(props.expandedOnDesktop) && !media.matches;
       if (!shouldOpen && details.contains(document.activeElement)) {
         details.querySelector<HTMLElement>("summary")?.focus();
       }
@@ -77,14 +77,14 @@ export function RecordRailSection(props: {
     sync();
     media.addEventListener("change", sync);
     return () => media.removeEventListener("change", sync);
-  }, [props.accent]);
+  }, [props.expandedOnDesktop]);
 
   return (
     <details
       aria-labelledby={headingId}
-      className={`ca-record-rail${props.accent ? " ca-record-rail--actions" : ""}`}
+      className="ca-record-rail"
       data-rail-section={props.id}
-      open
+      open={props.expandedOnDesktop}
       ref={element}
     >
       <summary className="ca-record-rail__heading">
@@ -136,7 +136,10 @@ export function RecordSectionNavigation(props: {
     const ids = key.split("|").filter(Boolean);
     setActive(ids[0] || "");
     const observer = new IntersectionObserver((entries) => {
-      const visible = entries.filter((entry) => entry.isIntersecting);
+      // The desktop overview sits beside the text and may remain sticky.
+      // It is a jump destination, not the current reading position.
+      const visible = entries.filter((entry) => entry.isIntersecting &&
+        (entry.target.id !== "section-overview" || window.matchMedia("(max-width: 900px)").matches));
       if (visible.length) setActive(visible[0].target.id);
     }, { rootMargin: "-10% 0px -65% 0px", threshold: 0 });
     for (const id of ids) {

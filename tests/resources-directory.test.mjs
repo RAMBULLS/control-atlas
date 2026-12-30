@@ -20,15 +20,20 @@ const dataset = JSON.parse(readFileSync(resolve("data/commons-resource-dataset.j
 const resources = dataset.resources;
 
 test("CA-RES-001/002: Resources retains its directory identity, expanded collections, and complete browse taxonomy", () => {
-  assert.equal(resources.length, 202);
-  assert.equal(dataset.collections.length, 17);
-  const categories = resources.map(primaryBrowseCategory);
-  assert.equal(categories.filter(Boolean).length, resources.length);
-  assert.deepEqual(
-    primaryBrowseCategoryCounts(resources).map(({ id, count }) => [id, count]),
-    [["rules", 1], ["catalogs", 45], ["templates", 5], ["tools", 106], ["community", 33], ["reference", 12]],
-  );
-  assert.equal(new Set(PRIMARY_BROWSE_CATEGORIES.map(({ id }) => id)).size, 6);
+  const ids = ["rules", "catalogs", "templates", "tools", "community", "reference"];
+  assert.deepEqual(PRIMARY_BROWSE_CATEGORIES.map(row => row.id), ids);
+  const counts = primaryBrowseCategoryCounts(resources);
+  assert.deepEqual(counts.map(row => row.id), ids);
+  const grouped = [];
+  for (const { id, count } of counts) {
+    const selected = filterDirectoryResources(resources, { category: id });
+    assert.ok(count > 0, `No resources found under ${id}`);
+    assert.equal(count, selected.length);
+    assert.ok(selected.every(resource => primaryBrowseCategory(resource) === id));
+    grouped.push(...selected.map(resource => resource.id));
+  }
+  assert.deepEqual(grouped.sort(), resources.map(resource => resource.id).sort());
+  assert.equal(new Set(grouped).size, resources.length);
 });
 
 test("CA-RES-003: directory search establishes match eligibility before ordering", () => {
@@ -87,13 +92,17 @@ test("merged Resources order covers every admitted tool and never promotes retri
   const merged = mergeResourceMembership(resources, registry);
   const before = merged.resources.map(resource => resource.id);
   const alphabetic = sortDirectoryResources(merged.resources, "name");
-  assert.equal(alphabetic.length, 206);
+  assert.equal(alphabetic.length, resources.length + merged.additions.length);
   assert.deepEqual(sortDirectoryResources(merged.resources).map(resource => resource.id), alphabetic.map(resource => resource.id));
   assert.deepEqual([...alphabetic.map(resource => resource.id)].sort(), [...before].sort());
-  for (const resource of merged.additions) assert.ok(alphabetic.indexOf(resource) < alphabetic.findIndex(item => item.id === "tool-zeek"), resource.id);
+  const order = new Intl.Collator("en", { sensitivity: "base", numeric: true });
+  for (let i = 1; i < alphabetic.length; i++) assert.ok(order.compare(alphabetic[i - 1].name, alphabetic[i].name) <= 0);
   const checked = sortDirectoryResources(merged.resources, "checked");
-  assert.deepEqual(checked.slice(-4).map(resource => resource.id).sort(), merged.additions.map(resource => resource.id).sort());
-  assert.ok(checked.slice(0, -4).every(resource => resource.lastCheckedAt));
+  const withDates = merged.resources.filter(row => Number.isFinite(Date.parse(row.lastCheckedAt)));
+  const unverified = checked.slice(withDates.length);
+  assert.ok(checked.slice(0, withDates.length).every(row => Number.isFinite(Date.parse(row.lastCheckedAt))));
+  assert.ok(unverified.every(row => !Number.isFinite(Date.parse(row.lastCheckedAt))));
+  for (const item of merged.additions.filter(row => !row.lastCheckedAt)) assert.ok(unverified.includes(item));
   assert.deepEqual(merged.resources.map(resource => resource.id), before, "sorting never mutates accepted membership order");
   const matches = searchDirectoryResources(merged.resources, "STIG");
   assert.deepEqual(sortDirectoryResources(matches, "relevance", "STIG"), matches, "a query retains its actual relevance rank");

@@ -468,7 +468,8 @@ function walkCsf(nodes, functionCtx, categoryCtx, records) {
       node.class === 'category' ? { id: node.id, title: node.title } : categoryCtx;
     if (node.controls) walkCsf(node.controls, nextFunctionCtx, nextCategoryCtx, records);
     if (node.groups) walkCsf(node.groups, nextFunctionCtx, nextCategoryCtx, records);
-    if (node.class === 'subcategory' && node.id) {
+    if (node.class === 'subcategory') {
+      if (!node.id) throw new Error('CSF OSCAL subcategory has no identity');
       const desc = descriptionFromControl(node);
       records.push({
         id: node.id,
@@ -490,14 +491,15 @@ export function parseCsfCatalog(catalogJson, sourceKey) {
   const records = [];
   walkCsf(catalogJson.catalog?.groups, null, null, records);
 
-  const functions = new Set(records.map((r) => r.function_id).filter(Boolean));
-  const categories = new Set(records.map((r) => r.category_id).filter(Boolean));
-  if (records.length > 50) {
-    if (functions.size !== 6 || categories.size !== 22 || records.length !== 106) {
-      throw new Error(
-        `CSF 2.0 catalog validation failed: expected 6 functions, 22 categories, and 106 subcategories. Got ${functions.size} functions, ${categories.size} categories, and ${records.length} subcategories.`,
-      );
+  const seen = new Set();
+  if (!records.length) throw new Error('CSF OSCAL catalog contains no active subcategories');
+  for (const row of records) {
+    const parsed = /^([A-Z]{2})\.([A-Z]{2})-\d{2}$/.exec(row.id);
+    if (!parsed || row.function_id !== parsed[1] || row.category_id !== `${parsed[1]}.${parsed[2]}`) {
+      throw new Error(`CSF OSCAL hierarchy disagrees with subcategory ${row.id}`);
     }
+    if (seen.has(row.id)) throw new Error(`Duplicate CSF OSCAL subcategory ${row.id}`);
+    seen.add(row.id);
   }
 
   return validatedNormalizedOutput({

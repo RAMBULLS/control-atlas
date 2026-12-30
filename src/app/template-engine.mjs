@@ -140,13 +140,13 @@ export const INTEROPERABILITY = {
   hardware_baseline: {
     level: "Field-aligned",
     summary: "Uses MITRE eMASS API v3.22 hardware-baseline field names and values. Import into eMASS is not verified.",
-    basis: "Public MITRE eMASS REST API v3.22 (5 Dec 2024) hardware baseline fields, DCSA hardware-list guidance, plus local inventory fields.",
+    basis: "Public MITRE eMASS REST API v3.22 (5 Dec 2024) hardware baseline fields, the February 2020 DCSA Hardware List (historical example), plus local inventory fields.",
     limit: "Not an eMASS-generated import template and not directly importable.",
   },
   software_baseline: {
     level: "Field-aligned",
     summary: "Uses MITRE eMASS API v3.22 software-baseline field names. Import into eMASS is not verified.",
-    basis: "Public MITRE eMASS REST API v3.22 (5 Dec 2024) software baseline fields, DCSA software-list guidance, plus local inventory fields.",
+    basis: "Public MITRE eMASS REST API v3.22 (5 Dec 2024) software baseline fields, the February 2020 DCSA Software List (historical example), plus local inventory fields.",
     limit: "Not an eMASS-generated import template and not directly importable.",
   },
 };
@@ -257,7 +257,11 @@ function resolveSourceLines(sourceRefs, sources) {
           : identityKind === "publication"
             ? "publication"
             : "source";
-      lines.push(`${name} (${role}; version ${version})`);
+      if (id === "dcsa-hardware-list" || id === "dcsa-software-list") {
+        lines.push(`${name} (${version}, historical example)`);
+      } else {
+        lines.push(`${name} (${role}; version ${version})`);
+      }
     } else if (id) {
       lines.push(id);
     }
@@ -293,6 +297,14 @@ export function buildSourceMetadata(options) {
   }
   lines.push(`Environment archetype: ${options.environment || "Not selected"}`);
   const refLines = resolveSourceLines(options.sourceRefs, options.sources);
+  // Reuse the guide's admitted access notice. The restricted text is not
+  // a template input, and the old manual cannot substitute for the guide.
+  if (options.templateType === "reciprocity_checklist") {
+    const guide = options.officialArtifacts?.find((item) => item.artifact_id === "dcsa-daag-access");
+    if (guide?.status === "current_source_of_truth" && guide.summary && guide.landing_url) {
+      refLines.push(`${guide.summary} ${guide.landing_url}`);
+    }
+  }
   if (refLines.length) {
     lines.push("Reference sources:");
     for (const line of refLines) {

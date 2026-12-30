@@ -294,6 +294,12 @@ for (const width of [320, 375, 390]) {
     expect(m.maxRowHeight, "no giant row (baseline 3,856)").toBeLessThanOrEqual(PHONE_ROW_MAX);
     const labels = await page.evaluate(() => getComputedStyle(document.querySelector(".compare-results-table td"), "::before").display);
     expect(labels, "no repeated From / Maps to label in every row").toBe("none");
+    const row = page.locator(".compare-results-table tbody tr").filter({ has: page.locator(".target-mapping-line") }).first();
+    const origin = await row.locator("td:first-child a").first().boundingBox();
+    const target = await row.locator(".target-mapping-line a").first().boundingBox();
+    expect(target.y, "the origin is above its references").toBeGreaterThan(origin.y + origin.height);
+    expect(target.x - origin.x, "stacked references are inset from the origin").toBeGreaterThanOrEqual(10);
+    if (width === 390) await page.screenshot({ path: "test-results/comparison-390.png" });
     const spill = await page.evaluate(() => {
       const panel = document.querySelector("#compare-results").getBoundingClientRect();
       return [...document.querySelectorAll("#compare-results .compare-answer *, #compare-results .compare-results-toolbar *")]
@@ -593,6 +599,35 @@ test("content comparison retains resolved ATT&CK publisher citation links", asyn
   await expect(page.locator("[data-content-result]")).toHaveCount(1);
   await page.getByText("Compared fields and sources", { exact: true }).click();
   await expect(page.getByRole("link", { name: /Publisher reference:/ }).first()).toHaveAttribute("href", /^https?:\/\//);
+});
+
+test("draft IoT comparison retains the unmatched citation and disposition in the CSV", async ({ page }) => {
+  const id = "SUBELEMENT-NON-TECHNICAL-MANUFACTURER-CAPABILITIES-A-DOCUMENTATIO-27A12EEA46";
+  await gotoApp(page, "/#/compare/relationships?intent=content&source=nist-iot-cybersecurity&target=nist-iot-cybersecurity&compareRun=true");
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  await expect(page.locator("[data-content-result]").first()).toBeVisible();
+  await page.getByText("Compare two specific records", { exact: true }).click();
+  await page.getByLabel("Exact record A (optional)").fill(id);
+  await page.getByLabel("Exact record B (optional)").fill(id);
+  const result = page.locator("[data-content-result]");
+  await expect(result).toHaveCount(1);
+  await result.getByText("Compared fields and sources", { exact: true }).click();
+  await expect(result.getByText("Draft NIST workbooks", { exact: true })).toHaveCount(2);
+  const items = result.getByRole("listitem").filter({ hasText: "PT.PT-1" });
+  await expect(items).toHaveCount(2);
+  for (const item of await items.all()) {
+    await expect(item).toContainText("Unmatched citation");
+    await expect(item).not.toContainText(/Maps to|PR\.PT-1/);
+  }
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Download CSV" }).click();
+  const csv = await readFile(await (await download).path(), "utf8");
+  expect(csv).toContain("PR.DS-1");
+  expect(csv).toContain("PT.PT-1");
+  expect(csv).toContain("rejected_invalid_publisher_identifier");
+  expect(csv).toContain("draft");
+  expect(csv).not.toContain("PR.PT-1");
 });
 
 test("FedRAMP content comparison renders and exports exact publisher lists and notes", async ({ page }) => {

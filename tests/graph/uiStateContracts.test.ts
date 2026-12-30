@@ -714,8 +714,12 @@ test("Back recognizes a repeated hash visit even when the browser dropped the en
     saved = getNavigationKey();
     assert.ok(saved > 0);
     assert.equal(history.state.unrelated, "retain");
-    const origin = history.state;
+    const origin = structuredClone(history.state);
+    assert.deepEqual(origin.caRecordOrigin, { href: anchor.getAttribute(), occurrence: 0 });
     history.state = { caNavKey: nextNavigationKey() };
+    // A full reload forgets the originating document's in-memory maps.
+    routeReturnFocusTargets.delete(saved);
+    routeScrollPositions.delete(saved);
     history.state = origin;
     beginRouteRestoration(Object.assign(new Event("popstate"), { state: origin }));
     assert.equal(isRouteRestorationPending(saved), true);

@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writeJsonAtomically } from './lib/write-json-atomically.mjs';
+import { nistPageId, labelRetainedPages } from './lib/nist-build-pages.mjs';
 import { verifiedDodRelocationUrl } from './lib/source-url-policy.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -93,12 +94,15 @@ function dodDocumentUrl(entry) {
   }
   return recovered || entry.url || entry.document.source_url;
 }
+const { tenets, pillars, capabilities, enterprise_activities, operational_technology_activities } = dodManifest.reconciliation;
+if (![tenets, pillars, capabilities, enterprise_activities, operational_technology_activities]
+  .every(value => Number.isSafeInteger(value) && value > 0)) throw new Error('Incomplete DoD Zero Trust source inventory');
 const DOD_LICENSE = 'Official DoD CIO public release';
 const dodSources = [
   {
     key: 'dod-zt-reference-architecture-v2', name: 'DoD Zero Trust Reference Architecture Version 2.0',
     displayName: 'DoD Zero Trust Reference Architecture', version: '2.0 (July 2022)', role: 'primary_data',
-    records: 13, relationships: 0,
+    records: 1 + tenets + pillars, relationships: 0,
   },
   {
     key: 'dod-zt-strategy', name: 'DoD Zero Trust Strategy', displayName: 'DoD Zero Trust Strategy',
@@ -109,7 +113,7 @@ const dodSources = [
     displayName: 'DoD Zero Trust Capabilities and Activities', version: null,
     versionUnknownReason: 'The publisher PDF does not state a release version.',
     url: 'https://dodcio.defense.gov/Portals/0/Documents/Library/ZT-CapabilitiesActivities.pdf',
-    role: 'primary_data', records: 198, relationships: 0,
+    role: 'primary_data', records: 1 + capabilities + enterprise_activities, relationships: 0,
   },
   {
     key: 'dod-zt-execution-roadmap', name: 'DoD Zero Trust Capability Execution Roadmap v1.1',
@@ -128,7 +132,7 @@ const dodSources = [
   {
     key: 'dod-zt-operational-technology', name: 'Zero Trust for Operational Technology Activities and Outcomes',
     displayName: 'DoD Zero Trust for Operational Technology', version: 'Version 2',
-    role: 'primary_data', records: 106, relationships: 0,
+    role: 'primary_data', records: 1 + operational_technology_activities, relationships: 0,
   },
   {
     key: 'dod-zt-newsletter-2024-11', name: 'DoD Zero Trust PfMO Newsletter — November 2024',
@@ -142,13 +146,6 @@ const dodSources = [
     role: 'enrichment', records: 0, relationships: 0,
   },
 ].map((entry) => ({ ...entry, document: dodDocument(entry.key) }));
-
-function sp180035PageArtifactId(entry) {
-  const match = entry.source_key.match(/^SP180035-(.+)-(architecture|implementation_guide)$/);
-  if (!match) throw new Error(`Unexpected SP 1800-35 source key: ${entry.source_key}`);
-  const [, buildCode, role] = match;
-  return `artifact-nist-sp-1800-35-${buildCode.toLowerCase()}-${role === 'implementation_guide' ? 'guide' : role}`;
-}
 
 const publications = [
   publication({ id: 'nist-sp-800-207', name: 'NIST SP 800-207 Zero Trust Architecture', displayName: 'NIST Zero Trust Architecture', group: 'NIST', owner: 'NIST', version: 'August 2020', retrievedAt: sp800207.retrieved_at.slice(0, 10), method: 'extracted_from_official_publication', url: sp800207.url, frameworks: ['nist-zt'], parser: 'pdfplumber-located-lines' }),
@@ -182,11 +179,11 @@ const publications = [
 for (const record of publications) upsert(registry.publications, record);
 
 const artifacts = [
-  artifact({ id: 'artifact-nist-sp-800-207', publicationSourceId: 'nist-sp-800-207', name: 'NIST SP 800-207 PDF', role: 'primary_data', format: 'pdf', version: 'August 2020', retrievedAt: sp800207.retrieved_at.slice(0, 10), method: 'extracted_from_official_publication', url: sp800207.url, bytes: sp800207.byte_length, sha256: sp800207.sha256, parser: 'pdfplumber-located-lines', count: 19 }),
-  artifact({ id: 'artifact-nist-sp-800-207a', publicationSourceId: 'nist-sp-800-207a', name: 'NIST SP 800-207A PDF', role: 'primary_data', format: 'pdf', version: 'September 2023', retrievedAt: sp800207A.retrieved_at.slice(0, 10), method: 'extracted_from_official_publication', url: sp800207A.url, bytes: sp800207A.byte_length, sha256: sp800207A.sha256, parser: 'pdfplumber-located-lines', count: 12 }),
+  artifact({ id: 'artifact-nist-sp-800-207', publicationSourceId: 'nist-sp-800-207', name: 'NIST SP 800-207 PDF', role: 'primary_data', format: 'pdf', version: 'August 2020', retrievedAt: sp800207.retrieved_at.slice(0, 10), method: 'extracted_from_official_publication', url: sp800207.url, bytes: sp800207.byte_length, sha256: sp800207.sha256, parser: 'pdfplumber-located-lines', count: 1 + sp800207.parsed_tenets + sp800207.parsed_components }),
+  artifact({ id: 'artifact-nist-sp-800-207a', publicationSourceId: 'nist-sp-800-207a', name: 'NIST SP 800-207A PDF', role: 'primary_data', format: 'pdf', version: 'September 2023', retrievedAt: sp800207A.retrieved_at.slice(0, 10), method: 'extracted_from_official_publication', url: sp800207A.url, bytes: sp800207A.byte_length, sha256: sp800207A.sha256, parser: 'pdfplumber-located-lines', count: 1 + sp800207A.parsed_requirements }),
   artifact({ id: 'artifact-nist-sp-1800-35', publicationSourceId: 'nist-sp-1800-35', name: 'NIST SP 1800-35 Root Page', role: 'primary_data', format: 'html', version: 'June 2025', retrievedAt: sp180035.retrieved_at.slice(0, 10), method: 'repository_snapshot', url: sp180035.artifact_url || sp180035.url, bytes: sp180035.byte_length, sha256: sp180035.sha256, parser: 'explicit-html-markup', count: 1 }),
   ...sp180035Pages.map((entry) => artifact({
-    id: sp180035PageArtifactId(entry),
+    id: nistPageId(entry),
     publicationSourceId: 'nist-sp-1800-35',
     name: `NIST SP 1800-35 ${entry.source_key.replace(/^SP180035-/, '').replace(/-/g, ' ')}`,
     role: 'enrichment',
@@ -231,7 +228,7 @@ for (const record of artifacts) upsert(registry.artifacts, record);
 upsert(registry.catalog_source_bundles, {
   catalog_id: 'nist-zt', publication_source_id: 'nist-sp-800-207',
   primary_artifact_ids: ['artifact-nist-sp-800-207', 'artifact-nist-sp-800-207a', 'artifact-nist-sp-1800-35'],
-  enrichment_artifact_ids: sp180035Pages.map(sp180035PageArtifactId), mapping_source_ids: mappingWorkbooks.map((entry) => `artifact-${entry.source_key}`),
+  enrichment_artifact_ids: sp180035Pages.map(nistPageId), mapping_source_ids: mappingWorkbooks.map((entry) => `artifact-${entry.source_key}`),
   assessment_source_ids: [], automation_source_ids: [], reconciliation_source_ids: [],
 }, 'catalog_id');
 upsert(registry.catalog_source_bundles, {
@@ -263,7 +260,7 @@ upsert(registry.catalog_source_bundles, {
   primary_artifact_ids: [`artifact-${microsoft.source_key}`], enrichment_artifact_ids: [], mapping_source_ids: [],
   assessment_source_ids: [], automation_source_ids: [], reconciliation_source_ids: [],
   expected_inventory: {
-    basis: 'Questions parsed from the six numbered worksheets in the publisher workbook.',
+    basis: 'Questions parsed from the numbered worksheets in the publisher workbook.',
     evidence_locator: 'data/curated/nist-zt/structured-source-manifest.json#reconciliation.questionnaire_records',
     imported_evidence_locator: 'data/curated/nist-zt/structured-source-manifest.json#reconciliation.questionnaire_records',
     exclusions: [],
@@ -277,14 +274,16 @@ upsert(registry.catalog_source_bundles, {
   mapping_source_ids: dodSources.filter((entry) => entry.role === 'mapping').map((entry) => `artifact-${entry.key}`),
   assessment_source_ids: [], automation_source_ids: [], reconciliation_source_ids: [],
   expected_inventory: {
-    basis: 'Six official DoD Zero Trust publications produce Atlas records; the newsletter and placemats are supporting Resources. All eight PDFs and 636 pages are extraction-accounted.',
+    basis: 'The extraction manifest distinguishes primary DoD Zero Trust publications from supporting resources and accounts for the captured PDF pages.',
     evidence_locator: 'data/curated/dod-zt/source-manifest.json#reconciliation.atlas_records_expected',
     imported_evidence_locator: 'data/dod-zt.json#record_count',
     exclusions: [],
   },
 }, 'catalog_id');
 
-registry.quarantine = (registry.quarantine || []).filter((entry) => entry.id !== 'artifact-dod-zt-overlays-2024');
+// Quarantine belongs to the acquisition transaction. Rebuilding registry
+// descriptions cannot clear a failed publisher request.
+labelRetainedPages(registry.artifacts, sp180035Pages.map(nistPageId));
 
 registry.publications.sort((a, b) => a.id.localeCompare(b.id));
 registry.artifacts.sort((a, b) => a.id.localeCompare(b.id));

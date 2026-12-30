@@ -62,7 +62,8 @@ test('a parser failure is recorded without losing assets from the next page', ()
   });
   assert.deepEqual(pageEvidence, [
     { requested_url: first, url: first, project: 'p', depth: 0, status: 'parse_failed', reason: 'parser limit', structured_assets: 0 },
-    { requested_url: next, url: next, project: 'p', depth: 1, status: 'fetched', structured_assets: 1 },
+    { requested_url: next, url: next, project: 'p', depth: 1, status: 'fetched', structured_assets: 1,
+      extracted: [{ url: next + 'x.csv', format: 'csv', label: 'CSV', source_page: next }] },
   ]);
   assert.deepEqual(assets, [
     { url: next + 'x.csv', format: 'csv', labels: ['CSV'], projects: ['p'], source_pages: [next] },

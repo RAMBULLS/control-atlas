@@ -13,6 +13,7 @@ import { diffCatalogRecords } from '../scripts/lib/source-change-evidence.mjs';
 import { isComparisonRecord } from '../src/shared/content-comparison.mjs';
 import { buildNodes, buildLibrarySearch, validateRecordPresentation } from '../scripts/build-framework-data.mjs';
 import { loadSourceRegistry } from '../tools/validators/source-registry.mjs';
+import { migrateSourceRegistryDocument } from '../scripts/migrate-source-truth-profiles.mjs';
 import { recordPublisherSource } from '../src/shared/record-acceptance.mjs';
 
 const history = JSON.parse(readFileSync('data/curated/fedramp-transition-mappings.json')).historical_rules;
@@ -100,7 +101,7 @@ test('historical reader sources keep exact prior edition and bytes while active 
 
 test('the existing fetch transaction validates the real v33 schema and preserves historical routes before writes', async () => {
   const schema=readFileSync('tests/fixtures/fedramp/cr26-v33.schema.json');
-  const legacy=Array.from({length:26},(_,i)=>`<a href="assets/fixture-${i}.pdf">file</a>`).join('');
+  const legacy=Array.from({length:27},(_,i)=>`<a href="assets/fixture-${i}.pdf">file</a>`).join('');
   const writes=[];
   await fetchFedramp2026Rules('2026-12-23',{fetchImpl:async url=>new Response(url.includes('/schemas/')?schema:url.includes('/legacy/')?legacy:bytes),writeFile:(...args)=>writes.push(args)});
   const output=JSON.parse(writes.find(([path])=>path.endsWith('fedramp-2026-catalog.json'))[1]);
@@ -145,4 +146,26 @@ test('native graph projection keeps all historical readers but removes them from
     const compared = [...content.files.values()].flatMap(file => { const value = JSON.parse(file); return value.records || []; });
     for (const id of ids)
         assert.ok(!compared.some(record => record.item_id === id || record.id === 'fedramp-2026:' + id));
+});
+
+
+test('profile migration keeps retained readers out of publisher coverage and preserves unrelated held bytes', () => {
+  const catalog = current();
+  const registry = JSON.parse(readFileSync('data/source-registry.json', 'utf8'));
+  const find = registry => registry.artifacts.find(row => row.id === 'artifact-fedramp-2026-rules');
+  registry.freshness.sources = [];
+  Object.assign(find(registry), { sha256: publisherEvidence.source_sha256, byte_length: bytes.length, record_count: catalog.record_count });
+  const result = migrateSourceRegistryDocument(registry, catalog, new Map());
+  assert.equal(find(result).record_count, fedrampRecordPartition(catalog).current.length);
+  Object.assign(find(registry), { sha256: 'sha256:' + 'b'.repeat(64), record_count: 23 });
+  assert.equal(find(migrateSourceRegistryDocument(registry, catalog, new Map())).record_count, 23);
+});
+
+test('a legacy listing below the published floor fails inside the FedRAMP transaction before writes', async () => {
+  const schema = readFileSync('tests/fixtures/fedramp/cr26-v33.schema.json');
+  const legacy = Array.from({ length: 26 }, (_, i) => `<a href="assets/fixture-${i}.pdf">file</a>`).join('');
+  await assert.rejects(fetchFedramp2026Rules('2026-12-23', {
+    fetchImpl: async url => new Response(url.includes('/schemas/') ? schema : url.includes('/legacy/') ? legacy : bytes),
+    writeFile: () => assert.fail('partial publisher inventory must roll back'),
+  }), /official FedRAMP legacy downloads/);
 });

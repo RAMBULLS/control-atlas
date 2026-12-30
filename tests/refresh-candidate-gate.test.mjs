@@ -9,6 +9,8 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync, readFileSync } from 'nod
 import { resolve, join } from 'node:path';
 import test from 'node:test';
 import { CATALOG_REFRESH_PROFILES, catalogPath } from '../scripts/lib/catalog-refresh-profiles.mjs';
+import { reusePlan, recordedInputs } from '../scripts/lib/accepted-inputs.mjs';
+import { resetSourceCheckReceipt } from '../scripts/lib/source-check-receipts.mjs';
 import { observeCatalog } from '../scripts/lib/source-baseline.mjs';
 import { assertRegistryTrustUnchanged, createCandidateGate, pruneHistoricalQuarantines } from '../scripts/lib/refresh-candidate-gate.mjs';
 import { agingHoldWarnings } from '../scripts/lib/refresh-report.mjs';
@@ -110,6 +112,55 @@ test('unproven reviewed count changes and native count mismatches quarantine bef
     readNativeInventory: () => ({ expected_count: 3, excluded_count: 0 }),
   });
   assert.throws(() => nativeGate.validateCandidate({ paths: ['data/ccis.json'] }), /native source inventory/);
+});
+
+test('unchanged admitted catalog bytes bypass decoding until evidence or identity resolution changes', t => {
+  const { root, committed } = fixture(t);
+  const unit = { sourceId: 'sample', taskId: 'ingest', paths: ['data/cui-policy.json'], checkReceiptPath: 'receipt.json' };
+  const companion = join(root, 'data/nara-cui-registry-manifest.json');
+  const writeEvidence = ids => writeFileSync(companion, JSON.stringify({ publisher_inventory: { record_count: ids.length, record_ids: ids } }));
+  writeEvidence(['A', 'B']);
+  let validations = 0;
+  const gate = createCandidateGate(root, {
+    readCommitted: path => committed.get(path), validateRecords: () => { validations++; },
+  });
+  let prior;
+  const run = () => {
+    resetSourceCheckReceipt(root, unit, reusePlan('rules', prior)(unit));
+    gate.validateCandidate(unit);
+    const recorded = recordedInputs(join(root, unit.checkReceiptPath));
+    prior = { status: 'complete', results: [{ task_id: unit.taskId, source_results: [
+      { source_id: unit.sourceId, status: 'accepted', ...recorded },
+    ] }] };
+    return recorded.reused_inputs;
+  };
+  assert.equal(run(), 0);
+  assert.equal(run(), 1);
+  assert.equal(validations, 1);
+  writeEvidence(['B', 'A']);
+  assert.equal(run(), 0);
+  writeFileSync(join(root, 'data/source-registry.json'), JSON.stringify({ catalog_source_bundles: [{ catalog_id: 'cui-policy', primary_artifact_ids: ['alternate'] }] }));
+  assert.equal(run(), 0);
+  assert.equal(validations, 3);
+  writeEvidence(['A', 'C']);
+  assert.throws(run, /identities differ/);
+  writeEvidence(['A', 'B']);
+  writeFileSync(join(root, 'data/cui-policy.json'), JSON.stringify({ records: [{ id: 'B' }, { id: 'C' }] }));
+  assert.throws(run, /identities differ/, 'equal counts do not admit the wrong identities');
+});
+
+test('verified native growth can advance a baseline outside the prior count band', t => {
+  const { root, committed } = fixture(t);
+  const path = 'data/cui-policy.json';
+  const record_ids = ['A', 'B', 'C', 'D'];
+  committed.set(path, readFileSync(join(root, path)));
+  const gate = createCandidateGate(root, {
+    readCommitted: file => committed.get(file), validateRecords: () => {},
+  });
+  writeFileSync(join(root, path), JSON.stringify({ records: record_ids.map(id => ({ id })) }));
+  writeFileSync(join(root, 'data/nara-cui-registry-manifest.json'), JSON.stringify({ publisher_inventory: { record_count: record_ids.length, record_ids } }));
+  gate.validateCandidate({ paths: [path] });
+  assert.equal(gate.finalize([]).catalogs['cui-policy'].accepted.record_count, record_ids.length);
 });
 
 test('a later failed writer does not erase earlier accepted shared-file progress', (t) => {

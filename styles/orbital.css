@@ -588,6 +588,8 @@ body {
 }
 
 .orbital-context-return {
+  grid-column: -2 / -1;
+  justify-self: end;
   display: inline-flex;
   align-items: center;
   justify-content: center;

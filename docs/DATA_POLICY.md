@@ -60,6 +60,29 @@ Format-specific behavior stays inside adapters. Prefer structured official input
 
 The catalog ledger covers acquired artifacts and publisher catalogs. The Resource ledger covers every Commons entry, including source-backed overview text, an explicit compatibility disposition, and attributable media or an explicit unavailable reason. `npm run verify:ingestion` must pass both ledgers.
 
+### Change detection and acceptance
+
+Compare the exact publisher bytes with the last accepted input before decoding
+a document. A listing, a workbook and each linked file are distinct inputs.
+Revalidate independently mutable children even when the listing is identical.
+An accepted result can be reused only with the same processor, dependencies,
+source identity and intact output. A cache miss or missing evidence requires
+normal processing. An access error cannot establish that data is unchanged.
+
+The digest answers whether the input changed. On a change, reconcile publisher
+identifiers, relationships and citations against the current source. A removal
+changes the input just as a correction or addition does. The same total can hide
+replacements. Expose missing or historical records according to the publication's
+lifecycle rules. Never infer withdrawal from an absent identifier alone.
+
+Use observed counts for reporting and independent completeness checks. Keep
+approved release floors, shrinkage limits, required document roles, reviewed
+editions and explicit exclusions. A previous run's observed total or date must
+never become an acceptance condition for a changing source. Exact counts belong
+in fixed fixtures or in comparisons with independently acquired evidence for
+the same snapshot. Keep the review date, retrieval date, latest successful
+check and latest changed import separate.
+
 ## Containment versus relationships
 
 Each publication has one `CatalogStructureProfile` in `src/shared/catalog-structure.mjs`. Every record has one or more acyclic containment paths rooted in its own publication. Multiple paths are allowed only when the publisher explicitly assigns the same record to multiple structural parents, such as an ATT&CK technique used by more than one tactic. Examples:

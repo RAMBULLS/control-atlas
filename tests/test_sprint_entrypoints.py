@@ -128,7 +128,9 @@ class SprintEntrypoints(unittest.TestCase):
         history_owner = source("src/ui/lib/homeDisclosure.ts")
         self.assertIn('window.history.scrollRestoration = "manual"', history_owner)
         self.assertIn('window.addEventListener("pagehide"', history_owner)
-        self.assertIn("caScrollY: window.scrollY", history_owner)
+        persisted = history_owner[history_owner.index("function persistEntryScrollPosition("):]
+        self.assertRegex(persisted, r"(?s)const (\w+) = window\.scrollY;.*?caScrollY: \1\b.*?window\.history\.replaceState\(next,")
+        self.assertIn('if (routeRestoration.key !== null) return;', persisted)
         anchors = source("styles/orbital.css")
         self.assertIn('#root:has(.catalog-detail-page[data-records-loading="true"])', anchors)
         self.assertIn('#root[data-route-transition="pending"]', anchors)
@@ -408,7 +410,7 @@ class SprintEntrypoints(unittest.TestCase):
 
     def test_record_overview_stays_navigable_in_the_visible_single_column_rail(self):
         styles = source("styles/record-detail.css")
-        self.assertRegex(styles, r"record-template-sidebar #section-overview \.record-source-facts\s*\{grid-template-columns:minmax\(0,1fr\)")
+        self.assertRegex(styles, r"record-template-sidebar #section-overview \.record-source-facts\s*\{\s*grid-template-columns:\s*minmax\(0,\s*1fr\)")
         detail = source("src/ui/pages/ObjectDetailPage.tsx")
         self.assertIn('id: "section-overview", label: "Overview"', detail)
         self.assertIn('<div id="section-overview">', detail)
@@ -579,7 +581,7 @@ class FullSweepReaderIntegration(unittest.TestCase):
         styles = source("styles/atlas-territory.css")
         self.assertIn('listOpen ? " atl--connections" : ""', page)
         self.assertIn('!listOpen && <div className="atlas-sidebar">', page)
-        self.assertIn('!listOpen && (zoomed || clear.path || clear.layer)', page)
+        self.assertIn('!listOpen && !inlineOverview && (zoomed || clear.path || clear.layer)', page)
         self.assertIn('!dockControls && !listOpen ? " atl--rail" : ""', page)
         self.assertNotIn('.atl--connections > :is(.atlas-sidebar', styles)
         self.assertIn('.atl--connections .atl-map { flex: 1; min-height: 0; }', styles)

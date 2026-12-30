@@ -77,9 +77,18 @@ test('mobile native evidence accounts for excluded blank rows and preserves its 
   assert.deepEqual(synchronizeCatalogInventoryContracts(synced), synced);
 });
 
-test('curated DoD Zero Trust retains its reviewed 320-record expectation', () => {
-  assert.equal(resolveNativeInventory('dod-zt', { reconciliation: { atlas_records_expected: 320 } }).expected_count, 320);
-  assert.throws(() => resolveNativeInventory('dod-zt', { reconciliation: { atlas_records_expected: 321 } }), /reviewed 320/);
+test('DoD Zero Trust manifest reconciles publication groups and permits balanced inventory changes', () => {
+  const manifest = JSON.parse(readFileSync('data/curated/dod-zt/source-manifest.json', 'utf8'));
+  const resolve = () => resolveNativeInventory('dod-zt', manifest).expected_count;
+  const original = resolve();
+  manifest.reconciliation.atlas_records_expected += 1;
+  assert.throws(resolve, /publication groups/);
+  manifest.reconciliation.enterprise_activities += 1;
+  assert.throws(resolve, /publication groups/);
+  manifest.reconciliation.total_activities += 1;
+  assert.equal(resolve(), original + 1);
+  manifest.documents.pop();
+  assert.throws(resolve, /publication groups/);
 });
 
 test('IoT count synchronization preserves disclosed mapping evidence attribution', () => {

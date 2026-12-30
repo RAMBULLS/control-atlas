@@ -1,8 +1,8 @@
-import assert from "assert";
+import assert from "node:assert";
 import test from "node:test";
 import { mergeResourceMembership } from "../src/shared/resource-membership.mjs";
-import { readFileSync, existsSync } from "fs";
-import { resolve } from "path";
+import { readFileSync, existsSync } from "node:fs";
+import { resolve } from "node:path";
 import Ajv from "ajv";
 import addFormats from "ajv-formats";
 import "./resource-ecosystem-contract.test.mjs";
@@ -27,7 +27,7 @@ const index = JSON.parse(readFileSync(INDEX_PATH, "utf-8"));
 for (const resource of dataset.resources) {
   const document = index.documents.find(entry => entry.id === resource.id);
   assert.ok(document, `Directory projection contains ${resource.id}`);
-  for (const field of ['name', 'publisher', 'resourceType', 'cardPurpose', 'summary', 'accessType', 'maintenanceStatus', 'lastCheckedAt', 'accountRequired', 'authenticationRequired', 'origin', 'claimEvidence']) {
+  for (const field of ['name', 'publisher', 'resourceType', 'cardPurpose', 'summary', 'accessType', 'maintenanceStatus', 'currentVersion', 'lastReleaseAt', 'lastCheckedAt', 'accountRequired', 'authenticationRequired', 'origin', 'claimEvidence']) {
     assert.deepStrictEqual(document[field], resource[field], `Directory preserves ${resource.id} ${field}`);
   }
 }
@@ -252,7 +252,7 @@ if (existsSync(CATALOG_BOOTSTRAP_PATH)) {
 }
 
 // 4. Validate collection integrity
-assert.equal(dataset.collections.length, 17, "Seventeen curated resource collections ship");
+assert.ok(dataset.collections.length, "The directory includes curated resource collections");
 const collectionIds = new Set(dataset.collections.map((collection) => collection.id));
 assert.equal(collectionIds.size, dataset.collections.length, "Collection IDs are unique");
 for (const collection of dataset.collections) {

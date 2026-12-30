@@ -5,6 +5,7 @@ import { displayNameFor } from "../../app/display-names.mjs";
 import { catalogProfileFor } from "./catalogProfiles";
 import { officialSourceFor, type OfficialSourceResolution } from "./officialSource";
 import { publisherDisplayName } from "./publisherName";
+import type { RuntimeBundle } from "./runtimeLoader";
 
 export { publisherDisplayName };
 
@@ -220,6 +221,21 @@ function reviewFor(review: CatalogReviewInput): PublicationTrust["review"] {
     blocked: "Review not completed",
   };
   return { reviewedAt, currentness, label: labels[currentness] || "Not recorded" };
+}
+
+/** Directory links and both search surfaces must use the same publication names. */
+export function publicationDirectoryFor(runtime: RuntimeBundle["runtime"]) {
+  return runtime.getCatalogs().map((catalog: any) => {
+    const source = catalog.source_id ? runtime.getSource(catalog.source_id) : null;
+    const trust = source ? publicationTrustFor({ source, catalogId: catalog.id }) : null;
+    return {
+      ...catalog,
+      catalogName: catalog.name,
+      name: trust?.practitionerName || catalog.name,
+      officialTitle: trust?.showsOfficialTitle ? trust.officialTitle : "",
+      publisher: trust?.publisher || "",
+    };
+  });
 }
 
 /**

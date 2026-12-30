@@ -62,16 +62,23 @@ const PUBLICATION_QUERIES = [
 
 /**
  * @param {string} query
- * @param {ReadonlyArray<{id: string, name?: string, source_id?: string, record_count?: number, leaf_record_count?: number}>} catalogs
+ * @param {ReadonlyArray<{id: string, name?: string, catalogName?: string, officialTitle?: string, source_id?: string, record_count?: number, leaf_record_count?: number}>} catalogs
  * @param {(id: string) => {id?: string, title?: string} | null | undefined} [getRecord]
  * @returns {{id: string, name: string, family: string, query: string, recordId?: string}[]}
  */
 export function searchPublicationDestinations(query, catalogs, getRecord) {
   const normalized = normalizeQuery(query);
+  if (!normalized) return [];
+  // Keep scoped tasks and ambiguous edition choices. Otherwise match only
+  // complete, published names from the active directory, never a topic mention.
   const choice = PUBLICATION_QUERIES.find(([pattern]) => pattern.test(normalized));
-  if (!choice) return [];
+  /** @type {Array<[string, string?, string?, string?]>} */
+  const targets = choice ? choice[1] : catalogs
+    .filter((catalog) => [catalog.name, catalog.catalogName, catalog.officialTitle]
+      .some((name) => name && normalizeQuery(name) === normalized))
+    .map((catalog) => [catalog.id]);
   const destinations = [];
-  for (const [id, family = "", term = "", itemId] of choice[1]) {
+  for (const [id, family = "", term = "", itemId] of targets) {
     const catalog = catalogs.find((item) => item.id === id);
     if (!catalog) continue;
     if (id === 'cisa-cpg' && (catalog.source_id !== 'cisa-cpg' || !((catalog.leaf_record_count ?? catalog.record_count) > 0))) continue;

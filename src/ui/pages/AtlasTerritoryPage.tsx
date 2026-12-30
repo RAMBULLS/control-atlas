@@ -398,9 +398,9 @@ function TerritorySheet(props: { state: AtlasState; bundle: RuntimeBundle; index
           {retiresIntoAtlas(String(bundle.runtime.getNode(focusRecord)?.node_type || "")) ? null : <AppLink onNavigate={onNavigate} patch={{ node: focusRecord }} view="library-detail">Open the full record</AppLink>}
           {selectBaselineComparison ? <AppLink onNavigate={onNavigate} patch={selectBaselineComparison.patch} view="matrix">{selectBaselineComparison.label}</AppLink> : null}
         </>}
-        notice={<>{research.failed ? <ResearchNotice research={research} what="Connection data" /> : null}
-          {focusInfo && !recordMissing ? <ContextualCommonsModule bundle={bundle} contextType={focusInfo.catalogId === "disa-stig" ? "stig" : "control"}
-            contextId={focusRecord} framework={focusInfo.publication} onNavigate={onNavigate} /> : null}</>}
+        notice={research.failed ? <ResearchNotice research={research} what="Connection data" /> : null}
+        resources={focusInfo && !recordMissing ? <ContextualCommonsModule bundle={bundle} contextType={focusInfo.catalogId === "disa-stig" ? "stig" : "control"}
+            contextId={focusRecord} framework={focusInfo.publication} onNavigate={onNavigate} /> : null}
         fullList={<AppLink data-atlas-list-trigger onNavigate={onNavigate} patch={territoryPatch({ ...target, list: true, listType: "" })} view="atlas-map">Full connection list</AppLink>}
         label={focusInfo?.label || recordLabel(research.records, focusRecord)} loading={!focusInfo && !recordMissing} missing={recordMissing} onTrace={() => go({ node: focusRecord, pins, publisher, mode: "upstream", from: focusRecord })}
         pin={pinControl(focusRecord)} publication={focusInfo?.publication || ""} title={focusInfo?.title || ""} tracing={false} />
@@ -449,7 +449,8 @@ function TerritorySheet(props: { state: AtlasState; bundle: RuntimeBundle; index
   );
   const crumbLabel = evidenceEdge ? "Why connected" : selectedRoute ? "Published connection" : sharing || recordShared ? "Shared ground" : tracing ? "Research path" : focusRecord ? label(focusRecord) : undefined;
   const crumbPublication = focusPublication || (focusRecord && isPublication(focusPublicationOfRecord) ? focusPublicationOfRecord : null);
-  const crumb = <Breadcrumb areaId={contextAreaId} label={crumbLabel} model={model} publicationId={crumbPublication} />;
+  const inlineOverview = !narrow && zoomed && !!focusRecord && !clear.path && !clear.layer;
+  const crumb = <Breadcrumb areaId={contextAreaId} label={crumbLabel} model={model} onOverview={inlineOverview ? overview : undefined} publicationId={crumbPublication} />;
   const search = <SearchBox placeholder={narrow ? "Search, e.g. V-205646" : "Find on map"} hits={hits} noMatch={noMatch} onClose={() => { setQuery(""); setNoMatch(""); }} onNavigate={onNavigate} onPick={pick} onQuery={(value) => { setNoMatch(""); setQuery(value); }} onSubmit={() => submitSearch()} open={query.trim().length >= 2} query={query} ready={libraryReady} />;
 
   const backToJourney = journey && !showJourneyCard ? <button className="atl-back" onClick={() => openJourney(journey.id)} type="button">‹ Back to {journey.label}</button> : null;
@@ -522,7 +523,7 @@ function TerritorySheet(props: { state: AtlasState; bundle: RuntimeBundle; index
       {journeyBar}
       </div>}
       {!listOpen ? contextBar : null}
-      {!listOpen && (zoomed || clear.path || clear.layer) ? (
+      {!listOpen && !inlineOverview && (zoomed || clear.path || clear.layer) ? (
         <div className="atl-map__actions">
           {zoomed ? <button className="atl-pill" onClick={overview} type="button">◂ Atlas overview</button> : null}
           {clear.path ? <button className="atl-pill" onClick={clearPath} type="button">Clear path</button> : null}

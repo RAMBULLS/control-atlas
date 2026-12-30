@@ -233,9 +233,9 @@
         "claim": "Uses selected field names and values from MITRE’s public eMASS API v3.22 representation, with additional Atlas planning fields.",
         "limitations": "This workbook is not an eMASS import template; import and API submission are unverified. Selected planning values are not the complete API vocabulary; the target instance may differ."
       },
-      "provenance": { "basis": "DCSA hardware list and MITRE emass_client OpenAPI v3.22 hardware schemas", "verified_interchange": false },
+      "provenance": { "basis": "February 2020 DCSA hardware list (historical example) and MITRE emass_client OpenAPI v3.22 hardware schemas", "verified_interchange": false },
       "official_alternative": {
-        "label": "DCSA Hardware List",
+        "label": "DCSA Hardware List (2020 historical example)",
         "url": "https://www.dcsa.mil/Portals/91/Documents/CTP/tools/Hardware_List_%28February2020%29.pdf"
       },
       "usage": {
@@ -260,9 +260,9 @@
         "claim": "Uses MITRE eMASS API v3.22 software-baseline field names. Import into eMASS is not verified.",
         "limitations": "This workbook is not an eMASS import template; import and API submission are unverified. Selected planning values are not the complete API vocabulary; the target instance may differ."
       },
-      "provenance": { "basis": "DCSA software list and MITRE emass_client OpenAPI v3.22 software schemas", "verified_interchange": false },
+      "provenance": { "basis": "February 2020 DCSA software list (historical example) and MITRE emass_client OpenAPI v3.22 software schemas", "verified_interchange": false },
       "official_alternative": {
-        "label": "DCSA Software List",
+        "label": "DCSA Software List (2020 historical example)",
         "url": "https://www.dcsa.mil/Portals/91/Documents/CTP/tools/Software_List_%28February2020%29.pdf"
       },
       "usage": {

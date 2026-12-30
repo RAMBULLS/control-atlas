@@ -57,19 +57,31 @@ export function parseBaselineProfile(document, url) {
   };
 }
 
-export async function fetchBaselineProfiles(fetchImpl, urls = baselineUrls) {
-  const profiles = [];
-  const labels = new Set();
+export async function retrieveBaselineProfiles(fetchImpl, urls = baselineUrls) {
+  const inputs = [];
   for (const url of urls) {
     const response = await fetchImpl(url);
     if (!response.ok) throw new Error(`NIST 800-53B baseline fetch returned status ${response.status} for ${url}`);
     const bytes = Buffer.from(await response.arrayBuffer());
+    inputs.push({ url, bytes, ...byteEvidence(bytes), git_blob_sha: gitBlobSha(bytes) });
+  }
+  return inputs;
+}
+
+export function normalizeBaselineProfiles(inputs) {
+  const profiles = [];
+  const labels = new Set();
+  for (const { bytes, url, ...evidence } of inputs) {
     const parsed = parseBaselineProfile(JSON.parse(bytes.toString('utf8')), url);
     if (labels.has(parsed.label)) throw new Error(`Duplicate NIST 800-53B baseline label: ${parsed.label}`);
     labels.add(parsed.label);
-    profiles.push({ url, ...byteEvidence(bytes), git_blob_sha: gitBlobSha(bytes), ...parsed });
+    profiles.push({ url, ...evidence, ...parsed });
   }
   return { profiles, membership: Object.fromEntries(profiles.map((profile) => [profile.label, profile.control_ids])) };
+}
+
+export async function fetchBaselineProfiles(fetchImpl, urls = baselineUrls) {
+  return normalizeBaselineProfiles(await retrieveBaselineProfiles(fetchImpl, urls));
 }
 
 export async function discoverBaselineProfiles(fetchImpl) {

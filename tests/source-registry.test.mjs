@@ -2,9 +2,31 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import { loadSourceRegistry, sourceCheckFreshness, validateSourceRegistry } from '../tools/validators/source-registry.mjs';
+import { migrateSourceRegistryDocument } from '../scripts/migrate-source-truth-profiles.mjs';
 import { assertPublisherVolume } from './helpers/publisher-volume.mjs';
 
 const registry = JSON.parse(readFileSync('data/source-registry.json', 'utf8'));
+const ontology = JSON.parse(readFileSync('data/d3fend-countermeasures.json', 'utf8'));
+
+test('a changed D3FEND capture updates the version note without changing check dates or the mappings', () => {
+  const sourceId = 'mitre-d3fend-ontology';
+  const fedramp = JSON.parse(readFileSync('data/fedramp-2026-catalog.json', 'utf8'));
+  const original = structuredClone(registry);
+  const artifact = (document, id) => document.artifacts.find(row => row.id === 'artifact-' + id);
+  const before = structuredClone(artifact(original, 'mitre-d3fend-mappings'));
+  const checks = structuredClone(original.freshness);
+  for (const version of ['1.6.0', '1.7.0']) {
+    const input = { ...ontology, source_version: version };
+    const result = migrateSourceRegistryDocument(original, fedramp, new Map([[sourceId, input]]));
+    const capture = artifact(result, sourceId);
+    assert.equal(capture.version, version);
+    assert.equal(capture.metadata.version_binding, 'The committed, checksummed ontology capture identifies publisher version ' + version + '.');
+    assert.equal(capture.sha256, input.checksum);
+    assert.equal(capture.byte_length, input.source_artifact_byte_length);
+    assert.deepEqual(artifact(result, 'mitre-d3fend-mappings'), before);
+    assert.deepEqual(result.freshness, checks);
+  }
+});
 
 test('statutory publication names retain the section sign without an encoding artifact', () => {
   assert.doesNotMatch(JSON.stringify(registry), /\u00c2\u00a7|\u00e2\u20ac/,
@@ -215,12 +237,17 @@ test('reviewed publication identity stays distinct from parser artifacts', () =>
   assert.equal(byId.get('artifact-dod-rai-toolkit').source_role, 'reference_only');
 
   const d3fend = byId.get('mitre-d3fend-ontology');
-  assert.equal(d3fend.version, '1.6.0');
+  assert.equal(d3fend.version, ontology.source_version);
+  assert.equal(d3fend.retrieved_at, ontology.snapshot_date);
+  assert.match(ontology.source_version, /^\d+\.\d+\.\d+$/);
   assert.equal(d3fend.catalog_browse_url, 'https://d3fend.mitre.org/');
   assert.equal(d3fend.artifact_url, 'https://d3fend.mitre.org/ontologies/d3fend.json');
 
   const assessment = byId.get('nist-800-53a-assessment-procedures');
-  assert.equal(assessment.version, 'Revision 5, Release 5.2.0');
+  // SP 800-53A is a separate edition from the control catalog supplying the projection.
+  const publication = registry.publications.find(entry => entry.id === assessment.id);
+  assert.match(publication.version, /^Revision 5, Release \d+\.\d+\.\d+$/);
+  assert.equal(assessment.version, publication.version);
   assert.equal(assessment.catalog_browse_url, 'https://csrc.nist.gov/pubs/sp/800/53/a/r5/final');
   assert.match(assessment.artifact_url, /NIST_SP-800-53_rev5_catalog\.json$/);
 
@@ -234,7 +261,12 @@ test('reviewed publication identity stays distinct from parser artifacts', () =>
     byId.get('nist-800-53b-baselines').artifact_url,
     'https://github.com/usnistgov/oscal-content/tree/main/nist.gov/SP800-53/rev5',
   );
-  assert.equal(byId.get('nist-800-53b-baselines').version, 'Revision 5, Release 5.2.0');
+  const baselines = JSON.parse(readFileSync('data/800-53b-baselines.json', 'utf8'));
+  const versions = new Set(baselines.records.map(entry => entry.source.version));
+  assert.equal(versions.size, 1);
+  const [version] = versions;
+  assert.match(version, /^\d+\.\d+\.\d+$/);
+  assert.equal(byId.get('nist-800-53b-baselines').version, `Revision 5, Release ${version}`);
 });
 
 test('SP 800-171 and SP 800-172 publication identities stay distinct from source artifacts', () => {
@@ -489,7 +521,14 @@ test('current, historical, mapping, and immutable source roles remain explicit',
   assert.equal(iot.mapping_source_ids.length, 2);
   assert.equal(iot.expected_inventory.primary_extraction_status, 'not_performed');
   const d3fend = registry.artifacts.find((entry) => entry.id === 'artifact-mitre-d3fend-ontology');
-  assert.equal(d3fend.version, '1.6.0');
+  assert.equal(d3fend.version, ontology.source_version);
+  assert.equal(d3fend.retrieved_at, ontology.snapshot_date);
   assert.match(d3fend.sha256, /^sha256:[a-f0-9]{64}$/);
+  assert.equal(d3fend.artifact_url, ontology.source_artifact);
+  assert.equal(d3fend.sha256, ontology.checksum);
+  assert.equal(d3fend.byte_length, ontology.source_artifact_byte_length);
+  assert.ok(d3fend.byte_length > 0);
+  assert.equal(d3fend.record_count, ontology.records.length);
+  assert.equal(d3fend.metadata.version_binding, `The committed, checksummed ontology capture identifies publisher version ${ontology.source_version}.`);
   assert.equal(d3fend.metadata.immutable_capture_path, 'data/d3fend-countermeasures.json');
 });

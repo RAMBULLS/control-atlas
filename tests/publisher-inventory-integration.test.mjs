@@ -80,7 +80,7 @@ test('MITRE rejects zero and missing publisher external IDs instead of returning
 test('CSF workbook reconciliation compares both directions of independent publisher IDs', () => {
   const records = Array.from({ length: 106 }, (_, index) => ({
     id: `GV.A${String.fromCharCode(65 + Math.floor(index / 99))}-${String(index % 99 + 1).padStart(2, '0')}`,
-    description: `Outcome ${index}`, function_id: `F${index % 6}`, category_id: `C${index % 22}`,
+    description: `Outcome ${index}`, function_id: 'GV', category_id: `GV.A${String.fromCharCode(65 + Math.floor(index / 99))}`,
   }));
   const rows = [['Publisher export'], ['Function', 'Category', 'Subcategory'], ...records.map((record) => ['', '', `${record.id}: ${record.description}`])];
   const publisher = parseCsfReferenceToolRows(rows);
@@ -96,7 +96,7 @@ test('CSF workbook reconciliation compares both directions of independent publis
 // official CSF 2.0 all-in-one worksheet on 2026-09-09.
 const csfActive = Array.from({ length: 106 }, (_, index) => ({
   id: `GV.A${String.fromCharCode(65 + Math.floor(index / 99))}-${String(index % 99 + 1).padStart(2, '0')}`,
-  description: `Active outcome ${index}`, function_id: `F${index % 6}`, category_id: `C${index % 22}`,
+  description: `Active outcome ${index}`, function_id: 'GV', category_id: `GV.A${String.fromCharCode(65 + Math.floor(index / 99))}`,
 }));
 const csfWithdrawn = [
   ['', '', 'ID.BE-01: [Withdrawn: Incorporated into GV.OC-05]'],
@@ -123,10 +123,26 @@ test('CSF publisher withdrawal markers independently exclude legacy IDs from the
 });
 
 test('CSF withdrawn rows cannot hide a missing active publisher or imported ID', () => {
-  assert.throws(() => parseCsfReferenceToolRows(csfRows(csfActive.slice(1))), /only 105 subcategories/);
+  const fewer = parseCsfReferenceToolRows(csfRows(csfActive.slice(1)));
+  assert.throws(() => enrichCsfCatalogFromReferenceTool(csfActive, fewer), /missing active OSCAL identifiers/);
   const source = parseCsfReferenceToolRows(csfRows());
   assert.throws(() => enrichCsfCatalogFromReferenceTool(csfActive.slice(1), source), /missing publisher subcategories/);
   assert.throws(() => enrichCsfCatalogFromReferenceTool([...csfActive, { id: 'ID.BE-01' }], source), /missing active OSCAL identifiers/);
+});
+
+test('CSF accepts changed inventories only when publisher IDs, parents and titles agree', () => {
+  for (const records of [csfActive.slice(5), [...csfActive,
+    { id: 'PR.ZZ-01', description: 'New outcome', function_id: 'PR', category_id: 'PR.ZZ' }]]) {
+    const source = parseCsfReferenceToolRows(csfRows(records));
+    const candidate = enrichCsfCatalogFromReferenceTool(records, source);
+    assert.deepEqual(candidate.records.map(row => row.id), records.map(row => row.id));
+    assert.throws(() => enrichCsfCatalogFromReferenceTool([{ ...records[0], function_id: 'ID' }, ...records.slice(1)], source), /parent identifiers/);
+    assert.throws(() => enrichCsfCatalogFromReferenceTool([{ ...records[0], description: 'Incorrect' }, ...records.slice(1)], source), /title disagree/);
+  }
+  assert.throws(() => parseCsfReferenceToolRows(csfRows([])), /no active/);
+  assert.throws(() => parseCsfReferenceToolRows([...csfRows(), ['', '', 'GV.AA-01 malformed']]), /Invalid CSF/);
+  assert.throws(() => parseCsfReferenceToolRows([['Function', 'Category', 'Subcategory'],
+    ['GOVERN (GV)'], ['', 'Context (GV.OC)'], ['', '', 'GV.ZZ-01: Wrong category']]), /parent mismatch/);
 });
 
 test('CSF duplicates and unmarked extra publisher IDs remain failures', () => {
@@ -206,7 +222,7 @@ test('FedRAMP standalone preserves source evidence only for byte-identical downl
 test('FedRAMP fetch output is byte-stable under the standalone builder', async () => {
   const bytes = readFileSync('data/fedramp-2026-rules.json');
   const schemaBytes = readFileSync('data/fedramp-2026-rules.schema.json');
-  const legacy = Array.from({ length: 26 }, (_, index) => (
+  const legacy = Array.from({ length: 27 }, (_, index) => (
     `<a href="assets/LEGACY_File_${index}.pdf">File ${index}</a>`
   )).join('');
   const writes = [];

@@ -66,6 +66,12 @@ export function atlasNeighborhoodSourceIds(records) {
   const add = id => { if (typeof id === "string" && id) ids.add(id); };
   for (const record of Object.values(records)) {
     add(record.center_node?.source_id);
+    // Parent capabilities can cite draft workbook rows without a mapping
+    // edge. The direct record must carry those citations on its own.
+    const metadata = record.center_node?.metadata;
+    if (metadata?.catalog_id === "nist-iot-cybersecurity") {
+      for (const fragment of metadata.source_fragments || []) add(fragment.source_key);
+    }
     for (const node of record.nodes || []) {
       add(node[5]);
     }

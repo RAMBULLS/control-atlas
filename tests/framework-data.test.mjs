@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:f
 import { dirname, join, resolve } from "node:path";
 import test, { after, before } from "node:test";
 import { gzipSync } from "node:zlib";
+import { fedrampRecordPartition } from "../scripts/build-fedramp-2026-catalog.mjs";
 import { RETIRED_RECORD_TYPES } from "../src/shared/record-acceptance.mjs";
 import { parseCciXml } from "../tools/importers/cci-adapter.mjs";
 import {
@@ -53,14 +54,24 @@ test("dated regulation checks require the correct publication and accepted file 
       return source.metadata?.regulation_file_check;
     };
     assert.equal(project(artifact, null), undefined);
-    if (receipt?.scope !== "pinned_edition_retrieval" || !artifact.artifact_url.includes("/full/")) continue;
-    const expected = { edition: artifact.artifact_url.split("/full/")[1].split("/")[0], checked_on: entry.last_retrieval_checked };
-    assert.deepEqual(project(artifact, receipt), expected);
-    assert.deepEqual(sources.find((source) => source.id === id).metadata.regulation_file_check, expected);
-    assert.equal(project({ ...artifact, publication_source_id: "other" }, receipt), undefined);
-    assert.equal(project({ ...artifact, byte_length: artifact.byte_length + 1 }, receipt), undefined);
-    assert.equal(project({ ...artifact, sha256: null }, receipt), undefined);
-    assert.equal(project(artifact, { ...receipt, requests: [{ ...receipt.requests[0], http: 404 }] }), undefined);
+    // The accepted XML may change while the old, dated retrieval remains
+    // in history. Check that the display follows the bytes, even then.
+    assert.equal(receipt.scope, "pinned_edition_retrieval");
+    assert.equal(receipt.requests.length, 1);
+    const [request] = receipt.requests;
+    const part = id === "isoo-cui-regulation" ? "2002" : "170";
+    assert.equal(new URL(request.url).searchParams.get("part"), part);
+    const matching = { ...artifact, artifact_url: request.url, byte_length: request.byte_length, sha256: request.sha256 };
+    const expected = { edition: request.url.split("/full/")[1].split("/")[0], checked_on: entry.last_retrieval_checked };
+    assert.deepEqual(project(matching, receipt), expected);
+    assert.equal(project({ ...matching, publication_source_id: "other" }, receipt), undefined);
+    assert.equal(project({ ...matching, byte_length: request.byte_length + 1 }, receipt), undefined);
+    assert.equal(project({ ...matching, sha256: "sha256:" + (request.sha256.endsWith("a") ? "b" : "a").repeat(64) }, receipt), undefined);
+    assert.equal(project({ ...matching, artifact_url: request.url + "0" }, receipt), undefined);
+    assert.equal(project(matching, { ...receipt, requests: [{ ...request, http: 404 }] }), undefined);
+    const unchanged = artifact.artifact_url === request.url && artifact.byte_length === request.byte_length && artifact.sha256 === request.sha256;
+    assert.deepEqual(project(artifact, receipt), unchanged ? expected : undefined);
+    assert.deepEqual(sources.find(source => source.id === id).metadata.regulation_file_check, unchanged ? expected : undefined);
   }
 });
 
@@ -660,10 +671,19 @@ test("epic 2 graph build emits a complete bounded library search artifact", () =
   ]);
   // Retired record types (issue 279) stay in the graph but are not search records.
   const isSearchable = (type) => !structuralTypes.has(type) && !RETIRED_RECORD_TYPES.has(type);
-  const publicRecordCount = nodes.filter((node) => isSearchable(node.node_type)).length;
+  // The approved transition preserves the old URLs in the graph. Use
+  // independently checked publisher identities to exclude only that history.
+  const fedramp = JSON.parse(readFileSync("data/fedramp-2026-catalog.json", "utf8"));
+  const history = new Set(fedrampRecordPartition(fedramp).historical.map(row => "fedramp-2026:" + row.id));
+  const records = nodes.filter(node => isSearchable(node.node_type));
+  const historical = records.filter(node => node.metadata?.catalog_id === "fedramp-2026" && node.lifecycle_status === "historical");
+  assert.deepEqual(historical.map(node => node.id).sort(), [...history].sort());
+  const publicRecordIds = records.filter(node => !history.has(node.id)).map(node => node.id).sort();
+  const publicRecordCount = publicRecordIds.length;
 
   assert.equal(artifact.schema_version, "1.0");
   assert.equal(artifact.library_search.document_count, publicRecordCount);
+  assert.deepEqual(artifact.library_search.documents.map(row => row.id).sort(), publicRecordIds);
   assert.ok(Array.isArray(artifact.library_search.documents));
   assert.ok(
     artifact.library_search.documents.every(

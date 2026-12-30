@@ -4,6 +4,9 @@ import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { markdownToPlainText } from "./lib/markdown-to-text.mjs";
+import { isDeepStrictEqual } from "node:util";
+import { inputLedger } from "./lib/accepted-inputs.mjs";
+import { classifyFailure } from "./lib/retry-policy.mjs";
 import { strictConditionalFetch } from "./lib/strict-conditional-fetch.mjs";
 import { writeJsonAtomically } from "./lib/write-json-atomically.mjs";
 
@@ -113,11 +116,30 @@ function githubHeaders(accept = "application/vnd.github+json") {
   };
 }
 
-async function githubJson(url, options = {}) {
-  const response = await strictConditionalFetch(url, { ...options, headers: githubHeaders() });
-  if (options.allowNotFound && response.status === 404) return null;
-  if (!response.ok) throw new Error(`${url} returned ${response.status}`);
-  return response.json();
+// Keep stages and retry decisions across the transaction boundary. A
+// publisher response, request URL or arbitrary exception text is never a
+// public diagnostic.
+function repositoryFailure(stage, cause) {
+  const transient = !(cause instanceof SyntaxError) && classifyFailure(cause) === "transient";
+  const reason = Number.isInteger(cause.status) && cause.status >= 100 && cause.status < 600
+    ? `HTTP ${cause.status}`
+    : cause.code === "SOURCE_URL_POLICY_DENIED" ? "publisher destination not admitted"
+    : transient ? "interrupted retrieval" : "invalid or unavailable publisher evidence";
+  const error = new Error(`Repository ${stage} failed (${reason})`, { cause });
+  error.transient = transient;
+  error.repositoryStage = stage;
+  return error;
+}
+
+async function githubJson(fetchImpl, stage, url, allowNotFound = false) {
+  try {
+    const response = await fetchImpl(url, { headers: githubHeaders() });
+    if (allowNotFound && response.status === 404) return null;
+    if (!response.ok) throw Object.assign(new Error("GitHub request failed"), { status: response.status });
+    return await response.json();
+  } catch (error) {
+    throw repositoryFailure(stage, error);
+  }
 }
 
 function imageDimensions(bytes, contentType) {
@@ -180,12 +202,12 @@ function readmeMedia(readme, identity, commitSha, readmeUrl) {
   return candidates;
 }
 
-async function validatedMediaItems(items, provenance) {
+async function validatedMediaItems(items, provenance, fetchImpl = strictConditionalFetch) {
   if (!provenance.license || provenance.license === "NOASSERTION") return [];
   const valid = [];
   for (const item of items || []) {
     try {
-      const response = await strictConditionalFetch(item.url, {
+      const response = await fetchImpl(item.url, {
         headers: { "User-Agent": "control-atlas-resource-ingestion" },
         redirect: "follow",
       });
@@ -215,21 +237,20 @@ async function validatedMediaItems(items, provenance) {
   return valid;
 }
 
-async function fetchRepositoryEvidence(identity) {
+function readmeOutput(evidence) {
+  if (!evidence?.readmeSha256) return [];
+  const { release, facts, capturedAt, ...readme } = evidence;
+  return [readme];
+}
+
+async function fetchRepositoryEvidence(identity, { prior, ledger, fetchImpl, validateMedia }) {
   const apiUrl = `https://api.github.com/repos/${identity.owner}/${identity.repo}`;
-  const repository = await githubJson(apiUrl);
+  const repository = await githubJson(fetchImpl, "metadata", apiUrl);
   const branch = repository.default_branch || "main";
-  const commit = await githubJson(`${apiUrl}/commits/${encodeURIComponent(branch)}`);
+  const commit = await githubJson(fetchImpl, "default branch", `${apiUrl}/commits/${encodeURIComponent(branch)}`);
   const commitSha = commit.sha;
-  if (!/^[a-f0-9]{40}$/i.test(commitSha || "")) throw new Error(`${apiUrl} did not return a valid default-branch commit`);
-  const readmeDocument = await githubJson(`${apiUrl}/readme?ref=${commitSha}`);
-  const readmeBytes = Buffer.from(String(readmeDocument.content || "").replace(/\s/g, ""), "base64");
-  if (!readmeBytes.length) throw new Error(`${apiUrl} README content was empty`);
-  const readme = readmeBytes.toString("utf8");
-  const readmePath = readmeDocument.path || "README.md";
-  const readmeUrl = `https://github.com/${identity.owner}/${identity.repo}/blob/${commitSha}/${readmePath}`;
-  const sections = markdownSections(readme);
-  const latestRelease = await githubJson(`${apiUrl}/releases/latest`, { allowNotFound: true });
+  if (!/^[a-f0-9]{40}$/i.test(commitSha || "")) throw repositoryFailure("default branch", new Error("Missing commit"));
+  const latestRelease = await githubJson(fetchImpl, "latest release", `${apiUrl}/releases/latest`, true);
   const release = latestRelease
     ? {
         status: "published",
@@ -248,9 +269,33 @@ async function fetchRepositoryEvidence(identity) {
         prerelease: false,
       };
   const license = repository.license?.spdx_id || null;
+  const facts = {
+    defaultBranch: branch,
+    primaryLanguage: repository.language || null,
+    topics: repository.topics || [],
+    archived: Boolean(repository.archived),
+    lastPushedAt: repository.pushed_at || null,
+    latestRepositoryUpdateAt: repository.updated_at || null,
+    license,
+    description: repository.description || null,
+  };
+  // A Git commit pins the README, but does not pin releases, license,
+  // archival or mutable external media. Consult live metadata every time.
+  const inputs = [identity, commitSha, license];
+  if (!validateMedia && ledger.matches("readme", inputs, () => readmeOutput(prior))) {
+    if (isDeepStrictEqual(prior.release, release) && isDeepStrictEqual(prior.facts, facts)) return prior;
+    return { ...prior, release, facts, capturedAt: CAPTURED_AT };
+  }
+  const readmeDocument = await githubJson(fetchImpl, "README", `${apiUrl}/readme?ref=${commitSha}`);
+  const readmeBytes = Buffer.from(String(readmeDocument.content || "").replace(/\s/g, ""), "base64");
+  if (!readmeBytes.length) throw repositoryFailure("README", new Error("Empty"));
+  const readme = readmeBytes.toString("utf8");
+  const readmePath = readmeDocument.path || "README.md";
+  const readmeUrl = `https://github.com/${identity.owner}/${identity.repo}/blob/${commitSha}/${readmePath}`;
+  const sections = markdownSections(readme);
   const mediaCandidates = readmeMedia(readme, identity, commitSha, readmeUrl);
-  const media = await validatedMediaItems(mediaCandidates, { license, commitSha });
-  return {
+  const media = await validatedMediaItems(mediaCandidates, { license, commitSha }, fetchImpl);
+  const evidence = {
     capturedAt: CAPTURED_AT,
     repositoryScope: identity.scope,
     repositoryApiUrl: apiUrl,
@@ -273,17 +318,15 @@ async function fetchRepositoryEvidence(identity) {
     },
     media,
     release,
-    facts: {
-      defaultBranch: branch,
-      primaryLanguage: repository.language || null,
-      topics: repository.topics || [],
-      archived: Boolean(repository.archived),
-      lastPushedAt: repository.pushed_at || null,
-      latestRepositoryUpdateAt: repository.updated_at || null,
-      license,
-      description: repository.description || null,
-    },
+    facts,
   };
+  // A missing screenshot may be temporary. Leave incomplete or externally
+  // hosted sets eligible for retrieval on the next pass.
+  const prefix = `https://raw.githubusercontent.com/${identity.owner}/${identity.repo}/${commitSha}/`;
+  if (mediaCandidates.length === media.length && media.every(item => item.url.startsWith(prefix))) {
+    ledger.record("readme", inputs, () => readmeOutput(evidence));
+  }
+  return evidence;
 }
 
 function documentedCompatibility(evidence) {
@@ -373,33 +416,47 @@ export function repositoryResourceIds(dataset) {
 
 export async function enrichCommonsDataset(dataset, {
   refresh: REFRESH = false, id: REFRESH_ID = '', validateMedia: VALIDATE_MEDIA = false,
-  fetchEvidence = fetchRepositoryEvidence,
+  fetchEvidence = fetchRepositoryEvidence, fetchImpl = strictConditionalFetch, receiptPath,
 } = {}) {
+const ledger = inputLedger(receiptPath);
 if (REFRESH_ID && !dataset.resources.some((resource) => resource.id === REFRESH_ID && repositoryIdentity(resource))) {
   throw new Error(`Unknown repository resource ID: ${REFRESH_ID}`);
 }
 let repositoryCount = 0;
 let mediaCount = 0;
-let failureCount = 0;
+const failures = [];
 for (const resource of dataset.resources) {
   if (REFRESH_ID && resource.id !== REFRESH_ID) continue;
   const identity = repositoryIdentity(resource);
   if (identity?.scope === "repository" && !resource.repositoryUrl) resource.repositoryUrl = resource.canonicalUrl;
-  let repositoryEvidence = resource.repositoryEvidence || null;
+  const prior = resource.repositoryEvidence || null;
+  let repositoryEvidence = prior;
+  const profileInputs = [identity, resource.resourceType, resource.summary, resource.sourceEvidence,
+    resource.platforms, resource.audiences, resource.legacyReason, resource.warnings];
+  const output = () => [resource.repositoryEvidence, {
+    version: resource.currentVersion, released: resource.lastReleaseAt, updated: resource.publisherUpdatedAt,
+    commit: resource.lastCommitAt, status: resource.maintenanceStatus, license: resource.license,
+    compatibility: resource.compatibility, media: resource.media,
+  }];
   if (REFRESH && identity && (!REFRESH_ID || REFRESH_ID === resource.id)) {
     try {
-      repositoryEvidence = await fetchEvidence(identity);
+      repositoryEvidence = await fetchEvidence(identity, { prior, ledger, fetchImpl, validateMedia: VALIDATE_MEDIA });
       repositoryCount += 1;
+      if (REFRESH_ID && !VALIDATE_MEDIA && prior && repositoryEvidence === prior &&
+          ledger.matches("profile", profileInputs, output)) {
+        ledger.save();
+        return { dataset, repositoryCount, mediaCount: prior.media?.length || 0, unchanged: true };
+      }
     } catch (error) {
-      failureCount += 1;
-      console.warn(`${resource.id}: ${error.message}`);
+      failures.push(error.repositoryStage ? error : repositoryFailure("evidence", error));
+      continue;
     }
   }
   if (VALIDATE_MEDIA && repositoryEvidence?.media?.length) {
     repositoryEvidence.media = await validatedMediaItems(repositoryEvidence.media, {
       license: repositoryEvidence.facts?.license,
       commitSha: repositoryEvidence.commitSha,
-    });
+    }, fetchImpl);
   }
   const compatibility = baseCompatibility(resource);
   if (repositoryEvidence?.sections) {
@@ -434,27 +491,32 @@ for (const resource of dataset.resources) {
       };
   resource.repositoryEvidence = repositoryEvidence;
   resource.presentationProfile = presentationProfile(resource, overview);
-  if (resource.resourceType === "tool") resource.toolProfile = toolProfile(resource, repositoryEvidence);
-  else delete resource.toolProfile;
-
   if (resource.currentVersion === "Current") resource.currentVersion = null;
   if (repositoryEvidence?.release?.status === "published") {
     resource.currentVersion = repositoryEvidence.release.version;
     resource.lastReleaseAt = repositoryEvidence.release.publishedAt;
+  } else if (prior?.release?.status === "published" && repositoryEvidence?.release?.status === "not_published") {
+    if (resource.currentVersion === prior.release.version) delete resource.currentVersion;
+    if (resource.lastReleaseAt === prior.release.publishedAt) delete resource.lastReleaseAt;
   }
   if (repositoryEvidence?.facts) {
     resource.publisherUpdatedAt = repositoryEvidence.facts.latestRepositoryUpdateAt?.slice(0, 10) || resource.publisherUpdatedAt;
     resource.lastCommitAt = repositoryEvidence.facts.lastPushedAt;
-    resource.maintenanceStatus = repositoryEvidence.facts.archived ? "archived" : resource.maintenanceStatus;
+    if (repositoryEvidence.facts.archived) resource.maintenanceStatus = "archived";
+    else if (prior?.facts?.archived && resource.maintenanceStatus === "archived") delete resource.maintenanceStatus;
     if (repositoryEvidence.facts.license && repositoryEvidence.facts.license !== "NOASSERTION") {
       resource.license = repositoryEvidence.facts.license;
+    } else if (prior?.facts?.license && resource.license === prior.facts.license) {
+      delete resource.license;
     }
   }
+  if (resource.resourceType === "tool") resource.toolProfile = toolProfile(resource, repositoryEvidence);
+  else delete resource.toolProfile;
+  if (REFRESH_ID && REFRESH) ledger.record("profile", profileInputs, output);
 }
 
-if (failureCount) {
-  throw new Error(`Resource enrichment failed closed with ${failureCount} repository error(s); the dataset was not rewritten.`);
-}
+if (failures.length) throw failures[0];
+ledger.save();
 if (REFRESH) dataset.lastUpdated = CAPTURED_AT;
 return { dataset, repositoryCount, mediaCount };
 }
@@ -464,8 +526,8 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
   if (process.argv.includes('--id=')) throw new Error('--id requires a repository resource ID');
   enrichCommonsDataset(JSON.parse(readFileSync(DATASET_PATH, 'utf8')), {
     refresh: process.argv.includes('--refresh'), id, validateMedia: process.argv.includes('--validate-media'),
-  }).then(({ dataset, repositoryCount, mediaCount }) => {
-    writeJsonAtomically(DATASET_PATH, dataset, { recordArrays: ["collections", "resources", "evidenceCatalog"] });
+  }).then(({ dataset, repositoryCount, mediaCount, unchanged }) => {
+    if (!unchanged) writeJsonAtomically(DATASET_PATH, dataset, { recordArrays: ["collections", "resources", "evidenceCatalog"] });
     console.log(`Resource enrichment: ${repositoryCount} repositories refreshed, ${mediaCount} attributable media item(s).`);
   }).catch((error) => { console.error(error.message); process.exitCode = 1; });
 }

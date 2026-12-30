@@ -542,45 +542,37 @@
   justify-self: end;
 }
 
-/* Publisher / issuer filter. Wide screens show the bands; a phone shows one
-   labelled selector, because the bands wrapped into several rows of pills
-   and pushed the register off the first screen. Exactly one is displayed at
-   any width, and both drive the same `publisher` route state. The chip text
-   is centred: baseline alignment left it at the top of a 44px target. */
-.sources-page .workspace-result-group {
-  align-items: center;
-  max-width: 100%;
-  white-space: normal;
-  text-align: left;
-}
-
+/* One publisher filter keeps the first source within reach at every width. */
 .sources-page .source-publisher-select {
-  display: none;
+  display: flex;
+  align-items: center;
+  gap: var(--ca-space-2);
+  min-width: 0;
+  max-width: 100%;
 }
 
-@media (width < 48rem) {
-  .sources-page .workspace-result-groups {
-    display: none;
-  }
+.sources-page .source-publisher-select > label {
+  color: var(--ca-text-muted);
+  font: 600 var(--ca-text-xs) / 1.4 var(--ca-font-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
 
+.sources-page .source-publisher-select select {
+  width: 18rem;
+  min-width: 0;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 799px) {
   .sources-page .source-publisher-select {
     display: grid;
     flex: 1 1 100%;
     gap: var(--ca-space-1);
-    min-width: 0;
-  }
-
-  .sources-page .source-publisher-select > label {
-    color: var(--ca-text-muted);
-    font: 600 var(--ca-text-xs) / 1.4 var(--ca-font-mono);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
   }
 
   .sources-page .source-publisher-select select {
     width: 100%;
-    min-width: 0;
-    min-height: 44px;
   }
 }
 
@@ -619,6 +611,8 @@
     opacity: 1;
   }
 }
+.ca-source-id { flex-wrap: wrap; }
+
 .ca-source-id code {
   overflow-wrap: anywhere;
 }
@@ -803,7 +797,7 @@
   }
 
   .sources-page .source-mobile-meta {
-    gap: 0;
+    gap: var(--ca-space-1) var(--ca-space-3);
     margin-top: 0;
   }
 
@@ -814,6 +808,14 @@
   .sources-page .source-attachment-count--mobile {
     display: inline;
   }
+}
+@media (min-width: 600px) and (max-width: 799px) {
+  .sources-page .source-admin-tools > select.source-filter-select { flex: 0 1 auto; }
+  .sources-page .source-publisher-select {
+    display: flex;
+    flex: 1 1 14rem;
+  }
+  .sources-page .source-publisher-select select { flex: 1 1 0; }
 }
 @media (max-width: 767px) {
   .sources-page .source-register-control-surface {
@@ -1375,10 +1377,11 @@ body #app .catalog-detail-page {
     min-height: 44px;
   }
   #app .catalog-detail-page .catalog-source-actions {
-    gap: 12px;
+    gap: 4px 12px;
   }
   #app .catalog-detail-page .catalog-source-actions .publication-info {
     min-height: 44px;
+    padding-inline: 8px;
   }
   #app .catalog-detail-page .catalog-record-list .stig-rule-row {
     padding-block: 11px;

@@ -4,6 +4,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { fileHashes, inputLedger } from './lib/accepted-inputs.mjs';
 import { writeJsonAtomically } from './lib/write-json-atomically.mjs';
 import { strictConditionalFetch } from './lib/strict-conditional-fetch.mjs';
 import { assertPublisherInventory } from './lib/publisher-inventory.mjs';
@@ -134,7 +135,7 @@ export function d3fendMappingsUrl(version) {
   return `https://d3fend.mitre.org/ontologies/d3fend/${version}/d3fend-full-mappings.json`;
 }
 
-export async function fetchJson(url, fetchImpl = strictConditionalFetch) {
+async function retrieveBounded(url, fetchImpl) {
   const response = await fetchImpl(url);
   if (!response.ok) {
     throw new Error(`Fetch failed (${response.status}) for ${url}`);
@@ -161,9 +162,46 @@ export async function fetchJson(url, fetchImpl = strictConditionalFetch) {
     chunks.push(value);
   }
   const bytes = Buffer.concat(chunks);
-  const payload = JSON.parse(bytes.toString('utf8'));
-  if (response.body?.getReader) attestConsumedPublisherStream(response, bytes);
-  return { payload, bytes };
+  const sha256 = checksum(bytes);
+  const attest = () => {
+    if (response.body?.getReader) attestConsumedPublisherStream(response, bytes);
+  };
+  return { bytes, sha256, attest, parse() {
+    const value = JSON.parse(bytes.toString('utf8'));
+    attest();
+    return value;
+  } };
+}
+
+export async function fetchJson(url, fetchImpl = strictConditionalFetch) {
+  const input = await retrieveBounded(url, fetchImpl);
+  return { payload: input.parse(), bytes: input.bytes };
+}
+
+// The two STIX domains and the ontology are independently reusable. The
+// relationship map depends on all three, including their publisher editions.
+function mitreProjections(inputs, receiptPath) {
+  const ledger = inputLedger(receiptPath);
+  const pending = [];
+  const select = (name, files, artifact, binding) => {
+    const outputs = () => [
+      ...fileHashes(files.map(file => COMMITTED[file])),
+      readJson(HYDRATION_MANIFEST).results.find(row => row.id === 'artifact-mitre-' + artifact),
+    ];
+    const reused = ledger.matches(name, binding, outputs);
+    if (!reused) pending.push(() => ledger.record(name, binding, outputs));
+    return reused;
+  };
+  return {
+    enterprise: select('enterprise', ['enterprise'], 'attack-enterprise', inputs.enterprise),
+    ics: select('ics', ['ics'], 'attack-ics', inputs.ics),
+    d3fend: select('d3fend', ['d3fend', 'nistMap'], 'd3fend-ontology', inputs.d3fend),
+    attackMap: Boolean(inputs.mapping) && select('attackMap', ['attackMap'], 'd3fend-mappings', inputs),
+    commit() {
+      for (const record of pending) record();
+      ledger.save();
+    },
+  };
 }
 
 export async function resolveAttackRelease(fetchImpl = strictConditionalFetch) {
@@ -247,109 +285,137 @@ export async function fetchMitreData(options = {}) {
       icsResponse,
       d3fendResponse,
     ] = await Promise.all([
-      fetchJson(remote.enterpriseAttack, fetchImpl),
-      fetchJson(remote.icsAttack, fetchImpl),
-      fetchJson(REMOTE.d3fendOntology, fetchImpl),
+      retrieveBounded(remote.enterpriseAttack, fetchImpl),
+      retrieveBounded(remote.icsAttack, fetchImpl),
+      retrieveBounded(REMOTE.d3fendOntology, fetchImpl),
     ]);
-    const enterpriseStix = enterpriseResponse.payload;
-    const icsStix = icsResponse.payload;
-    const d3fendOntology = d3fendResponse.payload;
-    assertAttackCollectionVersion(enterpriseStix, attackRelease.version);
-    assertAttackCollectionVersion(icsStix, attackRelease.version);
-    if (resolveD3fendVersion((await fetchJson(REMOTE.d3fendVersion, fetchImpl)).payload) !== d3fendVersion) {
-      throw new Error('D3FEND publisher version changed during retrieval');
-    }
-
-    // The ATT&CK-to-D3FEND inference endpoint is the least reliable upstream
-    // here, and it has been 404 in the field. It only feeds one of the five
-    // artifacts, so failing it separately keeps an outage on MITRE's inference
-    // API from freezing the other four at their committed snapshot. Each
-    // artifact is still all-or-nothing: this never mixes a fresh parse with
-    // stale provenance inside one document.
-    let d3fendMappings = null;
-    let mappingsBytes = null;
-    let mappingsFallback = "";
+    const mappingsUrl = d3fendMappingsUrl(d3fendVersion);
+    let mappingResponse;
+    let mappingsFallback = '';
     try {
-      const mappingResponse = await fetchJson(d3fendMappingsUrl(d3fendVersion), fetchImpl);
-      if (!Array.isArray(mappingResponse.payload?.results?.bindings) || !mappingResponse.payload.results.bindings.length ||
-          mappingResponse.payload.results.bindings.some(row => ['off_tech_id', 'def_tech', 'def_tech_label'].some(field => typeof row?.[field]?.value !== 'string' || !row[field].value.trim()))) throw new Error('D3FEND mappings missing or malformed publisher bindings');
-      d3fendMappings = mappingResponse.payload;
-      mappingsBytes = mappingResponse.bytes;
+      mappingResponse = await retrieveBounded(mappingsUrl, fetchImpl);
     } catch (error) {
       if (!committedArtifactsPresent()) throw error;
       mappingsFallback = `attack-map:${error.message}`;
     }
+    if (resolveD3fendVersion((await fetchJson(REMOTE.d3fendVersion, fetchImpl)).payload) !== d3fendVersion) {
+      throw new Error('D3FEND publisher version changed during retrieval');
+    }
+    const reuse = mitreProjections({
+      enterprise: [remote.enterpriseAttack, enterpriseResponse.sha256],
+      ics: [remote.icsAttack, icsResponse.sha256],
+      d3fend: [d3fendVersion, d3fendResponse.sha256],
+      mapping: mappingResponse && [mappingsUrl, mappingResponse.sha256],
+    }, options.receiptPath);
+    if (reuse.enterprise) enterpriseResponse.attest();
+    if (reuse.ics) icsResponse.attest();
+    if (reuse.d3fend) d3fendResponse.attest();
+    if (reuse.enterprise && reuse.ics && reuse.d3fend && reuse.attackMap) {
+      mappingResponse.attest();
+      reuse.commit();
+      return { reused: true };
+    }
+    let d3fendMappings = null;
+    let mappingsBytes = null;
+    if (mappingResponse) {
+      try {
+        const payload = mappingResponse.parse();
+        if (!Array.isArray(payload?.results?.bindings) || !payload.results.bindings.length ||
+            payload.results.bindings.some(row => ['off_tech_id', 'def_tech', 'def_tech_label'].some(field => typeof row?.[field]?.value !== 'string' || !row[field].value.trim()))) throw new Error('D3FEND mappings missing or malformed publisher bindings');
+        d3fendMappings = payload;
+        mappingsBytes = mappingResponse.bytes;
+      } catch (error) {
+        if (!committedArtifactsPresent()) throw error;
+        mappingsFallback = `attack-map:${error.message}`;
+      }
+    }
 
     const snapshotDate = new Date().toISOString().slice(0, 10);
-    const enterpriseVersion = attackRelease.version;
-    const icsVersion = attackRelease.version;
-
-    const enterpriseChecksum = checksum(enterpriseResponse.bytes);
-    const icsChecksum = checksum(icsResponse.bytes);
-    const d3fendChecksum = checksum(d3fendResponse.bytes);
-    const mappingsChecksum = mappingsBytes ? checksum(mappingsBytes) : '';
-
-    const enterprise = parseEnterpriseAttackStix(enterpriseStix, {
-      artifactUrl: remote.enterpriseAttack,
-      version: enterpriseVersion,
-      snapshotDate,
-      checksum: enterpriseChecksum,
-      byteLength: enterpriseResponse.bytes.length,
-      locatorPrefix: 'enterprise-attack.json',
-    });
-    const ics = parseIcsAttackStix(icsStix, {
-      artifactUrl: remote.icsAttack,
-      version: icsVersion,
-      snapshotDate,
-      checksum: icsChecksum,
-      byteLength: icsResponse.bytes.length,
-      locatorPrefix: 'ics-attack.json',
-    });
-
-    const inventory = (format, raw, records, url, bytes, publisherVersion = null) => ({
+    const d3fendChecksum = d3fendResponse.sha256;
+    const mappingsChecksum = mappingsBytes ? mappingResponse.sha256 : '';
+    const inventory = (format, raw, records, url, input, publisherVersion = null) => ({
       ...assertPublisherInventory(format, raw, records),
       source_url: url,
-      source_sha256: checksum(bytes),
-      source_byte_length: bytes.length,
+      source_sha256: input.sha256,
+      source_byte_length: input.bytes.length,
       publisher_version: publisherVersion,
       ...(publisherVersion ? {} : { publisher_version_reason: 'Publisher payload does not declare a release version' }),
     });
-    const stixVersion = (raw) => raw.objects?.find((entry) => entry.type === 'x-mitre-collection')?.x_mitre_version || null;
-    enterprise.publisher_inventory = inventory('attack-enterprise', enterpriseStix, enterprise.records, remote.enterpriseAttack, enterpriseResponse.bytes, stixVersion(enterpriseStix));
-    ics.publisher_inventory = inventory('attack-ics', icsStix, ics.records, remote.icsAttack, icsResponse.bytes, stixVersion(icsStix));
-    // Builders default to canonical JSON; these fetches attest the actual response bytes.
-    enterprise.checksum_basis = 'raw_bytes';
-    ics.checksum_basis = 'raw_bytes';
+    const projectAttack = (domain, response, url, parse) => {
+      if (reuse[domain]) return readJson(COMMITTED[domain]);
+      const stix = response.parse();
+      assertAttackCollectionVersion(stix, attackRelease.version);
+      const doc = parse(stix, {
+        artifactUrl: url, version: attackRelease.version, snapshotDate,
+        checksum: response.sha256, byteLength: response.bytes.length, locatorPrefix: `${domain}-attack.json`,
+      });
+      const version = stix.objects?.find(entry => entry.type === 'x-mitre-collection')?.x_mitre_version || null;
+      doc.publisher_inventory = inventory('attack-' + domain, stix, doc.records, url, response, version);
+      doc.checksum_basis = 'raw_bytes';
+      return doc;
+    };
+    const enterprise = projectAttack('enterprise', enterpriseResponse, remote.enterpriseAttack, parseEnterpriseAttackStix);
+    const ics = projectAttack('ics', icsResponse, remote.icsAttack, parseIcsAttackStix);
 
-    const d3fendTactics = resolveD3fendTactics(d3fendOntology);
-    const d3fendRecords = parseD3fendTechniques(d3fendOntology)
-      .filter((record) => d3fendTactics.has(record.id));
-    const d3fendDefinitions = resolveD3fendDefinitions(d3fendOntology);
-    for (const record of d3fendRecords) {
-      record.source.snapshot_date = snapshotDate;
-      record.source.version = String(d3fendVersion);
-      const tactic = d3fendTactics.get(record.id);
-      record.family = tactic?.title || '';
-      record.metadata.tactic_id = tactic?.id || null;
-      record.metadata.tactic_title = tactic?.title || null;
-      // Keep the defensive-technique projection sourced from the versioned
-      // ontology graph. Empty definitions remain absent rather than receiving
-      // adapter-authored prose.
-      if (!record.description) {
-        record.description = d3fendDefinitions.get(record.id) || '';
+    let d3fend, nistMap;
+    if (reuse.d3fend) {
+      d3fend = readJson(COMMITTED.d3fend);
+      nistMap = readJson(COMMITTED.nistMap);
+    } else {
+      const d3fendOntology = d3fendResponse.parse();
+      const d3fendTactics = resolveD3fendTactics(d3fendOntology);
+      const d3fendRecords = parseD3fendTechniques(d3fendOntology)
+        .filter((record) => d3fendTactics.has(record.id));
+      const d3fendDefinitions = resolveD3fendDefinitions(d3fendOntology);
+      for (const record of d3fendRecords) {
+        record.source.snapshot_date = snapshotDate;
+        record.source.version = String(d3fendVersion);
+        const tactic = d3fendTactics.get(record.id);
+        record.family = tactic?.title || '';
+        record.metadata.tactic_id = tactic?.id || null;
+        record.metadata.tactic_title = tactic?.title || null;
+        // Keep the defensive-technique projection sourced from the versioned
+        // ontology graph. Empty definitions remain absent rather than receiving
+        // adapter-authored prose.
+        if (!record.description) {
+          record.description = d3fendDefinitions.get(record.id) || '';
+        }
       }
-    }
-    const d3fend = buildD3fendCatalogDocument(d3fendRecords, {
-      artifactUrl: REMOTE.d3fendOntology,
-      version: String(d3fendVersion),
-      snapshotDate,
-      checksum: d3fendChecksum,
-      byteLength: d3fendResponse.bytes.length,
-    });
-    d3fend.checksum_basis = 'raw_bytes';
-    d3fend.publisher_inventory = inventory('d3fend', d3fendOntology, d3fend.records, REMOTE.d3fendOntology, d3fendResponse.bytes, d3fendVersion);
+      d3fend = buildD3fendCatalogDocument(d3fendRecords, {
+        artifactUrl: REMOTE.d3fendOntology,
+        version: String(d3fendVersion),
+        snapshotDate,
+        checksum: d3fendChecksum,
+        byteLength: d3fendResponse.bytes.length,
+      });
+      d3fend.checksum_basis = 'raw_bytes';
+      d3fend.publisher_inventory = inventory('d3fend', d3fendOntology, d3fend.records, REMOTE.d3fendOntology, d3fendResponse, d3fendVersion);
 
-    const slugToD3fendId = buildSlugToD3fendIdMap(d3fendRecords);
+      const slugToD3fendId = buildSlugToD3fendIdMap(d3fendRecords);
+      const nistRelationships = buildD3fendToNistRelationships(
+        d3fendOntology,
+        slugToD3fendId,
+        {
+          artifactUrl: REMOTE.d3fendOntology,
+          version: String(d3fendVersion),
+          snapshotDate,
+          checksum: d3fendChecksum,
+          byteLength: d3fendResponse.bytes.length,
+        },
+      );
+
+      nistMap = buildMappingDocument(nistRelationships, {
+        artifactUrl: REMOTE.d3fendOntology,
+        version: String(d3fendVersion),
+        snapshotDate,
+        checksum: d3fendChecksum,
+        byteLength: d3fendResponse.bytes.length,
+        provenance: 'MITRE D3FEND NIST SP 800-53 Rev. 5 control to defensive technique mappings',
+      });
+      nistMap.checksum_basis = 'raw_bytes';
+    }
+
+    const slugToD3fendId = buildSlugToD3fendIdMap(d3fend.records);
     const attackCatalogLookup = buildAttackCatalogLookup(
       enterprise.records,
       ics.records,
@@ -368,18 +434,6 @@ export async function fetchMitreData(options = {}) {
       },
     );
     if (d3fendMappings && !attackRelationships.length) throw new Error('Empty publisher D3FEND mapping inventory');
-    const nistRelationships = buildD3fendToNistRelationships(
-      d3fendOntology,
-      slugToD3fendId,
-      {
-        artifactUrl: REMOTE.d3fendOntology,
-        version: String(d3fendVersion),
-        snapshotDate,
-        checksum: d3fendChecksum,
-        byteLength: d3fendResponse.bytes.length,
-      },
-    );
-
     // Keep the committed mapping document verbatim when the inference endpoint
     // is unavailable, rather than publishing an empty one that would read as
     // "MITRE stopped mapping these".
@@ -393,16 +447,7 @@ export async function fetchMitreData(options = {}) {
           provenance: 'MITRE D3FEND inferred ATT&CK technique to defensive technique mappings',
         })
       : readJson(COMMITTED.attackMap);
-    const nistMap = buildMappingDocument(nistRelationships, {
-      artifactUrl: REMOTE.d3fendOntology,
-      version: String(d3fendVersion),
-      snapshotDate,
-      checksum: d3fendChecksum,
-      byteLength: d3fendResponse.bytes.length,
-      provenance: 'MITRE D3FEND NIST SP 800-53 Rev. 5 control to defensive technique mappings',
-    });
     if (d3fendMappings) attackMap.checksum_basis = 'raw_bytes';
-    nistMap.checksum_basis = 'raw_bytes';
 
     return {
       enterprise,
@@ -410,6 +455,7 @@ export async function fetchMitreData(options = {}) {
       d3fend,
       attackMap,
       nistMap,
+      ...(mappingsFallback ? {} : { commit: reuse.commit }),
       fallbackMode: mappingsFallback || null,
       // A dead mapping endpoint does not make the other four artifacts stale.
       // Flagging it as partial lets the hydration manifest record the fresh
@@ -433,6 +479,7 @@ export async function fetchMitreData(options = {}) {
 
 async function main() {
   const result = await fetchMitreData();
+  if (result.reused) return;
   // A *partial* fallback is the anticipated case documented above: MITRE's
   // inference API is 404 and only the ATT&CK-to-D3FEND map falls back to its
   // committed snapshot, while the other four artifacts were fetched fresh.
@@ -453,6 +500,7 @@ async function main() {
   // disagreement between the artifact on disk and the manifest describing it.
   if (!result.fallbackMode || result.partialFallback) {
     updateHydrationManifest(result);
+    result.commit?.();
   }
 
   if (result.fallbackMode) {

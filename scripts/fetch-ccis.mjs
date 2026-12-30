@@ -7,6 +7,7 @@ import { parseCciXml } from '../tools/importers/cci-adapter.mjs';
 import { writeCciDiffReport } from '../tools/importers/cci-diff-report.mjs';
 import { strictConditionalFetch } from './lib/strict-conditional-fetch.mjs';
 import { writeJsonAtomically } from './lib/write-json-atomically.mjs';
+import { fileProjection } from './lib/accepted-inputs.mjs';
 import { assertCciInventory } from './lib/cci-inventory.mjs';
 
 const CCI_URL = 'https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/CCI_List.zip';
@@ -15,20 +16,24 @@ function checksum(value) {
   return `sha256:${createHash('sha256').update(value).digest('hex')}`;
 }
 
-async function fetchOfficialXml() {
-  const response = await strictConditionalFetch(CCI_URL);
+async function fetchArchive(fetchImpl = strictConditionalFetch) {
+  const response = await fetchImpl(CCI_URL);
   if (!response.ok) throw new Error(`CCI download failed: ${response.status} ${response.statusText}`);
   const buffer = new Uint8Array(await response.arrayBuffer());
+  return { buffer, archiveChecksum: checksum(buffer) };
+}
+
+function extractXml({ buffer, archiveChecksum }) {
   const archive = unzipSync(buffer);
   if (!archive['U_CCI_List.xml']) throw new Error('CCI archive did not contain U_CCI_List.xml');
   const xml = strFromU8(archive['U_CCI_List.xml']);
-  return { xml, archiveChecksum: checksum(buffer), archiveByteLength: buffer.length };
+  return { xml, archiveChecksum, archiveByteLength: buffer.length };
 }
 
 export async function fetchCcis(options = {}) {
   const { xml, archiveChecksum, archiveByteLength } = options.xml
     ? { xml: options.xml, archiveChecksum: checksum(options.xml) }
-    : await fetchOfficialXml();
+    : extractXml(options.archive ?? await fetchArchive(options.fetchImpl));
   const parsed = parseCciXml(xml);
   const sourceChecksum = archiveChecksum;
   const records = parsed.records.map((record) => ({
@@ -72,10 +77,16 @@ export async function fetchCcis(options = {}) {
 
 async function main() {
   const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-  const result = await fetchCcis();
+  const archive = await fetchArchive();
+  const projection = fileProjection('cci', [CCI_URL, archive.archiveChecksum],
+    [join(root, 'data/ccis.json'), join(root, 'maps/cci-to-800-53.json')]);
+  if (projection.reused) return;
+  const result = await fetchCcis({ archive });
+  // The diff must read the previous catalog before the new file replaces it.
+  const diff = writeCciDiffReport(result.catalog);
   writeJsonAtomically(join(root, 'data', 'ccis.json'), result.catalog);
   writeJsonAtomically(join(root, 'maps', 'cci-to-800-53.json'), result.mappings);
-  const diff = writeCciDiffReport(result.catalog);
+  projection.commit();
   console.log(`Wrote ${result.catalog.records.length} official CCI records and ${result.mappings.relationships.length} CCI-to-control references`);
   if (diff) {
     console.log(`CCI diff: +${diff.added_count} / -${diff.removed_count}`);

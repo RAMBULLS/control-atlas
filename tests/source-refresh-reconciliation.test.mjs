@@ -1,13 +1,14 @@
 import { createHash } from 'node:crypto';
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { readFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 
 import { INGESTION_TASKS } from '../scripts/lib/ingestion-pipeline.mjs';
 import { syncCatalogSourceBundles } from '../scripts/sync-catalog-source-bundles.mjs';
 import { fetchCatalogWithFallback } from '../scripts/fetch-framework-catalogs.mjs';
 
-import { artifactHash, reconcileFreshness } from '../scripts/reconcile-source-freshness.mjs';
+import { join, resolve } from 'node:path';
+import { artifactHash, freshnessDocuments, reconcileFreshness } from '../scripts/reconcile-source-freshness.mjs';
 import { collectSourceChecks, ecfrEditionDiscovery, ecfrPinnedUnits, retrievalScope, sourceCheckReceiptPath } from '../scripts/lib/source-check-receipts.mjs';
 
 test('normal reconciliation persists the unsupported 53A proxy date once without fabricating another check', () => {
@@ -462,4 +463,65 @@ test('accepted eCFR part-rooted publisher bytes retain exact scope and complete 
         for (const wrong of [xml.toString().replaceAll('title-32', 'title-31'), xml.toString().replaceAll('32 CFR Part', '31 CFR Part'), xml.toString().replace(/<\/DIV5>\s*$/, ''), xml.toString().replace(`N="${part}.1"`, 'N="999.1"')])
             assert.throws(() => ecfrPinnedUnits(Buffer.from(wrong), part), /requested part|wrong-part/);
     }
+});
+
+test('fresh receipts advance without decoding stable imports and a changed supporting shard cannot be missed', t => {
+  mkdirSync('.local', { recursive: true });
+  const root = mkdtempSync(resolve('.local', 'freshness-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const shards = join(root, 'data/curated/disa/stig-srg-to-cci-citations');
+  mkdirSync(shards, { recursive: true });
+  mkdirSync(join(root, 'maps'));
+  const path = join(root, 'maps/stig-srg-to-cci.json');
+  const shard = join(shards, 'older.json');
+  const receipt = join(root, 'receipt.json');
+  const id = 'disa-stig-srg-cci-references';
+  const row = { source_id: id, sync_model: 'auto_synced', hash: null, last_checked: null };
+  const registry = { publications: [{ id }], artifacts: [], freshness: { sources: [row] } };
+  writeFileSync(path, JSON.stringify({ relationships: [{ source_id: 'A', target_id: 'B' }] }));
+  writeFileSync(shard, 'prior');
+  let reads = 0;
+  let prior = [];
+  const run = day => {
+    writeFileSync(receipt, JSON.stringify({ input_reuse: { context: 'a'.repeat(64), prior } }));
+    const documents = freshnessDocuments(root, receipt);
+    const get = documents.get;
+    documents.get = id => { reads++; return get(id); };
+    const check = { checked_at: day + 'T12:00:00Z', scope: 'publisher_artifact_retrieval',
+      requests: [request('https://www.cyber.mil/edition', { checked_at: day + 'T12:00:00Z' })] };
+    reconcileFreshness(registry, documents, day, new Map([[id, check]]));
+    prior = JSON.parse(readFileSync(receipt)).input_proofs;
+  };
+  run('2026-10-08');
+  run('2026-10-09');
+  assert.equal(reads, 1);
+  assert.equal(row.last_imported, '2026-10-08');
+  assert.equal(row.last_checked, '2026-10-09');
+  writeFileSync(shard, 'other');
+  run('2026-10-10');
+  assert.equal(reads, 2);
+  assert.equal(row.last_imported, '2026-10-08');
+  writeFileSync(path, JSON.stringify({ relationships: [{ source_id: 'A', target_id: 'C' }] }));
+  run('2026-10-11');
+  assert.equal(reads, 3);
+  assert.equal(row.last_imported, '2026-10-11');
+});
+
+test('only the current NIST build page inventory can earn a revision receipt', () => {
+  const id = 'nist-sp-1800-35';
+  const fixture = checkFixture([id]);
+  const urls = ['index.html', 'VolumeC/HowTo-E1B1.html'].map(path =>
+    `https://raw.githubusercontent.com/usnistgov/zero-trust-architecture/${'a'.repeat(40)}/${path}`);
+  fixture.registry.artifacts = urls.map((url, index) => ({
+    id: 'page-' + index, publication_source_id: id, artifact_url: url, sha256: checkSha, byte_length: 20,
+  }));
+  fixture.nistZeroTrust = { sources: structuredClone(fixture.registry.artifacts) };
+  fixture.registry.artifacts.push({ id: 'absent', artifact_url: 'https://pages.nist.gov/old.html',
+    publication_source_id: id, metadata: { retained_prior_build: true } });
+  const branch = request('https://api.github.com/repos/usnistgov/zero-trust-architecture/branches/nist-pages');
+  const receipt = fixture.unit('fetch-nist-zero-trust', 'fetch-nist-zero-trust', [branch, ...urls.map(url => request(url))]);
+  assert.equal(collectSourceChecks(fixture).get(id).scope, 'publisher_revision_retrieval');
+  receipt.requests.pop();
+  fixture.registry.artifacts[1].metadata = { retained_prior_build: true };
+  assert.equal(collectSourceChecks(fixture).has(id), false);
 });

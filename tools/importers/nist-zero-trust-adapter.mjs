@@ -360,21 +360,52 @@ export function parseNistBuildPage(html, sourceKey, url) {
   };
 }
 
+// The roster is an identified table. Paragraph numbers and the number of
+// participants are properties of an edition, not the definition of the roster.
+export function nistCollaborators(overview) {
+  const matches = overview.sections.flatMap(section => section.structured_content
+    .filter(block => block.type === 'table' && /^Technology Partners\s*\/\s*Collaborators$/i.test(block.caption?.trim()))
+    .map(table => ({ table, section })));
+  if (matches.length !== 1) throw new Error('Missing or ambiguous SP 1800-35 technology collaborator table');
+  const { table, section } = matches[0];
+  const fragments = section.source_fragments.filter(row => row.source_key === 'nist-sp-1800-35');
+  const contexts = fragments.filter(row => /technology collaborators who participated in this project/i.test(row.text));
+  if (contexts.length !== 1) throw new Error('Missing or ambiguous SP 1800-35 technology collaborator context');
+  const cells = table.rows.slice(table.header_row_count || 0).flat().map(cell => normalizedText(cell.text)).filter(Boolean);
+  if (!cells.length || new Set(cells).size !== cells.length) throw new Error('Empty or duplicate SP 1800-35 collaborator names');
+  const roster = cells.map((name, index) => {
+    const exact = fragments.filter(fragment => fragment.text === name);
+    // Preserve an existing citation when there is exactly one matching
+    // paragraph. Plain table cells can also have no paragraph at all.
+    if (exact.length === 1) return exact[0];
+    if (!section.locator) throw new Error('Missing SP 1800-35 collaborator table locator');
+    return sourceFragment('nist-sp-1800-35', `${section.locator}:collaborator-${index + 1}`, name, 'explicit-html-markup');
+  });
+  return { context: contexts[0], roster };
+}
+
 export function discoverNistBuilds(html, rootUrl) {
   const root = parse(html);
   const architecture = new Map();
   const guides = new Map();
+  const base = new URL(rootUrl);
   for (const anchor of root.querySelectorAll('a')) {
+    const href = anchor.getAttribute('href') || '';
+    const match = href.match(/(?:^|\/)(VolumeB\/appendices\/Appendix-|VolumeC\/HowTo-)(E\d+B\d+)\.html(?:#.*)?$/);
+    if (!match) continue;
+    const [, prefix, code] = match;
+    const url = new URL(href, base);
+    url.hash = '';
+    if (url.href !== new URL(`${prefix}${code}.html`, base).href) throw new Error(`Untrusted SP 1800-35 build location for ${code}`);
     const title = normalizedText(anchor.text).replace(/ Product Guides$/, '');
-    const code = title.match(/\((E\d+B\d+)\)/)?.[1];
-    if (!code) continue;
-    const href = anchor.getAttribute('href');
-    if (/VolumeB\/appendices\/Appendix-/.test(href || '')) architecture.set(code, { title, url: new URL(href, rootUrl).href });
-    if (/VolumeC\/HowTo-/.test(href || '')) guides.set(code, new URL(href, rootUrl).href);
+    const label = title.match(/\((E\d+B\d+)\)/)?.[1];
+    if (label && label !== code) throw new Error(`Inconsistent SP 1800-35 build identity for ${code}`);
+    const target = prefix.startsWith('VolumeB/') ? architecture : guides;
+    if (!target.has(code) || label) target.set(code, { title, url: url.href });
   }
-  const builds = [...architecture.entries()].map(([code, entry]) => ({ code, ...entry, guide_url: guides.get(code) || null }));
-  if (builds.length !== 19 || builds.some((build) => !build.guide_url)) {
-    throw new Error(`SP 1800-35 build discovery expected 19 architecture and guide pairs; found ${builds.length}`);
+  const builds = [...architecture.entries()].map(([code, entry]) => ({ code, ...entry, guide_url: guides.get(code)?.url }));
+  if (!builds.length || builds.length !== guides.size || builds.some(build => !build.guide_url || !build.title)) {
+    throw new Error('SP 1800-35 needs an architecture and implementation guide for every discovered build');
   }
   return builds;
 }

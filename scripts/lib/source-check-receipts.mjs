@@ -1,4 +1,4 @@
-import { parseDisaPublicInventory } from './disa-public-inventory.mjs';
+import { approvedDisaArchive, parseDisaPublicInventory } from './disa-public-inventory.mjs';
 import { disaInventoryReceipt, hasDisaNativeAcceptance, validateDisaAcceptanceEvidence } from './disa-source-acceptance.mjs';
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
@@ -16,10 +16,11 @@ export function sourceCheckReceiptPath(taskId, sourceId) {
   return `.local/source-check-receipts/${taskId}--${sourceId}.json`;
 }
 
-export function resetSourceCheckReceipt(root, unit) {
+export function resetSourceCheckReceipt(root, unit, inputReuse) {
   writeJsonAtomically(join(root, unit.checkReceiptPath), {
     schema_version: '1.0', task_id: unit.taskId, source_id: unit.sourceId,
     started_at: new Date().toISOString(), requests: [],
+    ...(inputReuse ? { input_reuse: inputReuse } : {}),
   });
 }
 
@@ -56,8 +57,9 @@ export async function observePublisherResponse(response, { path, url, resolvedUr
   const read = response.arrayBuffer.bind(response);
   const consume = async (convert) => {
     const bytes = await read();
+    const sha256 = `sha256:${createHash('sha256').update(Buffer.from(bytes)).digest('hex')}`;
     const value = convert(bytes);
-    append({ scope: 'publisher_artifact_retrieval', sha256: `sha256:${createHash('sha256').update(Buffer.from(bytes)).digest('hex')}`, byte_length: bytes.byteLength });
+    append({ scope: 'publisher_artifact_retrieval', sha256, byte_length: bytes.byteLength });
     return value;
   };
   response.arrayBuffer = () => consume((bytes) => bytes);
@@ -127,7 +129,6 @@ export function ecfrEditionDiscovery(bytes, part, pinnedDate, pinnedXml) {
 }
 
 const OSCAL = 'https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/';
-const CCI = 'https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/CCI_List.zip';
 const D3FEND = 'https://d3fend.mitre.org/ontologies/d3fend.json';
 const D3FEND_MAP = 'https://d3fend.mitre.org/api/ontology/inference/d3fend-full-mappings.json';
 const FRAMEWORK_CHECKS = [
@@ -144,7 +145,7 @@ function readOptional(root, path) {
   return existsSync(join(root, path)) ? JSON.parse(readFileSync(join(root, path), 'utf8')) : null;
 }
 
-export function collectSourceChecks({ registry, report, activeStartedAt, readReceipt, hydration = null, baselines = null, disa = null, validateDisaEvidence = () => false, observations = [] }) {
+export function collectSourceChecks({ registry, report, activeStartedAt, readReceipt, hydration = null, baselines = null, nistZeroTrust = null, disa = null, cci = null, validateDisaEvidence = () => false, observations = [] }) {
   const checks = new Map();
   const start = Date.parse(report?.started_at);
   // Only the currently executing refresh may mint dates. Committed pipeline
@@ -195,7 +196,17 @@ export function collectSourceChecks({ registry, report, activeStartedAt, readRec
     const evidence = ['nist-800-53', 'nist-800-171', 'nist-csf-2'].flatMap((id) => checks.get(id).requests);
     add('nist-oscal', evidence);
   }
-  requireUrls(['disa-cci-list', 'disa-cci-nist-references'], 'fetch-ccis', 'fetch-ccis', [CCI]);
+  const cciRequests = requestsFor('fetch-ccis');
+  if (cciRequests.length && cci) {
+    const catalog = cci();
+    const evidence = catalog?.publisher_inventory;
+    if (catalog?.source_key === 'disa-cci-list' && evidence?.source_sha256 && evidence.source_sha256 === catalog.checksum) {
+      const archive = match(cciRequests, approvedDisaArchive(catalog.source_artifact), catalog.checksum);
+      if (archive && archive.byte_length === evidence.source_byte_length) {
+        for (const id of ['disa-cci-list', 'disa-cci-nist-references']) add(id, [archive]);
+      }
+    }
+  }
   requireUrls(['nist-800-171-oscal-mappings'], 'fetch-olir-mappings', 'fetch-olir-mappings', [`${OSCAL}SP800-171/rev3/json/NIST_SP800-171_rev3_catalog.json`]);
   requireUrls(['nist-olir-csf2-to-sp800-53'], 'fetch-olir-mappings', 'fetch-olir-mappings', ['https://csrc.nist.gov/csrc/media/projects/olir/documents/submissions/Cybersecurity_Framework_v2-0_Concept_Crosswalk_800-53_5_2_0_draft.xlsx']);
   requireUrls(['fedramp-2026-rules'], 'fetch-fedramp-rules', 'fetch-fedramp-rules', [
@@ -214,7 +225,12 @@ export function collectSourceChecks({ registry, report, activeStartedAt, readRec
 
   const hydrationById = new Map((hydration?.results || []).map((entry) => [entry.id, entry]));
   const byPublication = new Map();
+  const currentBuildPages = nistZeroTrust?.sources?.filter(row => row.artifact_url) || [];
   for (const artifact of registry.artifacts || []) {
+    // A retained historical page is never checked by the new edition. A
+    // marker cannot exclude a page present in the actual admitted manifest.
+    if (artifact.publication_source_id === 'nist-sp-1800-35' && artifact.metadata?.retained_prior_build &&
+        currentBuildPages.length && !currentBuildPages.some(page => page.artifact_url === artifact.artifact_url)) continue;
     const group = byPublication.get(artifact.publication_source_id) || [];
     group.push(artifact);
     byPublication.set(artifact.publication_source_id, group);
@@ -230,7 +246,9 @@ export function collectSourceChecks({ registry, report, activeStartedAt, readRec
     const requests = artifacts.map(hydrationCheck);
     if (requests.every(Boolean)) {
       const scope = requests.some((entry) => retrievalScope(entry.url) === 'pinned_edition_retrieval') ? 'pinned_edition_retrieval' : 'publisher_artifact_retrieval';
-      // FedRAMP's full three-file contract above must not be reduced to one JSON.
+      // A re-download of an old URL cannot replace current list discovery.
+      // FedRAMP also requires the complete three-file contract above.
+      if (['disa-cci-list', 'disa-cci-nist-references', 'fedramp-2026-rules'].includes(sourceId)) continue;
       if (sourceId === 'nist-800-53a-assessment-procedures') {
         const procedure = hydrationById.get('artifact-nist-800-53a-procedure-pdf');
         const identity = procedure?.publisher_identity;
@@ -238,7 +256,7 @@ export function collectSourceChecks({ registry, report, activeStartedAt, readRec
         const page = match(requestsFor('hydrate-artifacts', procedure.id), identity.url, identity.sha256);
         requests.push(page?.byte_length === identity.byte_length ? page : null);
       }
-      if (sourceId !== 'fedramp-2026-rules') add(sourceId, requests, scope);
+      add(sourceId, requests, scope);
     }
   }
 
@@ -260,7 +278,10 @@ export function collectSourceChecks({ registry, report, activeStartedAt, readRec
 
   const nistZeroTrustRequests = requestsFor('fetch-nist-zero-trust');
   const buildArtifacts = byPublication.get('nist-sp-1800-35') || [];
-  if (buildArtifacts.length) add('nist-sp-1800-35', [
+  const completeBuild = !nistZeroTrust || (currentBuildPages.length === buildArtifacts.length &&
+    currentBuildPages.every(page => buildArtifacts.some(artifact => artifact.artifact_url === page.artifact_url &&
+      artifact.sha256 === page.sha256 && artifact.byte_length === page.byte_length)));
+  if (completeBuild && buildArtifacts.length) add('nist-sp-1800-35', [
     match(nistZeroTrustRequests, 'https://api.github.com/repos/usnistgov/zero-trust-architecture/branches/nist-pages'),
     ...buildArtifacts.map((artifact) => match(nistZeroTrustRequests, artifact.artifact_url, artifact.sha256)),
   ], 'publisher_revision_retrieval');
@@ -305,7 +326,9 @@ export function loadSourceChecks(root, registry) {
     readReceipt: (path) => readOptional(root, path),
     hydration: readOptional(root, 'data/artifact-hydration-manifest.json'),
     baselines: readOptional(root, 'data/nist-800-53b-profile-manifest.json'),
+    nistZeroTrust: readOptional(root, 'data/curated/nist-zt/nist-source-manifest.json'),
     disa: readOptional(root, 'data/disa-artifact-manifest.json'),
+    cci: () => readOptional(root, 'data/ccis.json'),
     validateDisaEvidence: (manifest, receipt, times) => {
       try { return validateDisaAcceptanceEvidence(root, manifest, receipt, times); } catch { return false; }
     },

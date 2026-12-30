@@ -7,7 +7,6 @@ import {
   gotoApp,
   waitForAppReady,
 } from "./support.mjs";
-import { RUNTIME_CACHE_VERSION } from "../../src/shared/runtime-cache-version.mjs";
 
 test.beforeEach(async ({ page }) => {
   attachPageDiagnostics(page);
@@ -151,7 +150,12 @@ test("live smoke: deployed runtime cache version matches source", async ({
   const deployedVersion = html.match(
     /<meta name="control-atlas-runtime-cache-version" content="([^"]+)">/,
   )?.[1];
-  expect(deployedVersion).toBe(RUNTIME_CACHE_VERSION);
+  const release = await request.get(new URL("release.json", process.env.PLAYWRIGHT_BASE_URL).href);
+  expect(release.ok()).toBeTruthy();
+  const { commit_sha: commit } = await release.json();
+  expect(commit).toMatch(/^[a-f0-9]{40}$/i);
+  expect(deployedVersion).toBe(commit);
+  if (process.env.EXPECTED_DEPLOY_SHA) expect(deployedVersion).toBe(process.env.EXPECTED_DEPLOY_SHA);
 });
 
 test("live smoke: deployed artifact matches the expected commit", async ({

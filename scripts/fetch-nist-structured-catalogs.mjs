@@ -2,6 +2,8 @@
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { mkdirSync, readFileSync } from 'node:fs';
+import { nativeFiles, publishedBytes, saveNativeInventory } from './lib/publisher-native-proof.mjs';
+import { fileProjection } from './lib/accepted-inputs.mjs';
 import { writeJsonAtomically } from './lib/write-json-atomically.mjs';
 import { strictConditionalFetch } from './lib/strict-conditional-fetch.mjs';
 import {
@@ -56,6 +58,7 @@ function priorRetrievedAt(sourceKey, checksum) {
   }
 }
 
+const OWNER = 'fetch-nist-structured-catalogs';
 async function main() {
   mkdirSync(OUTPUT, { recursive: true });
   const downloaded = {};
@@ -68,8 +71,14 @@ async function main() {
       ...source,
       sha256: checksum,
       byte_length: bytes.length,
-      retrieved_at: priorRetrievedAt(source.source_key, checksum) || new Date().toISOString(),
     });
+  }
+  const projection = fileProjection('structured-catalogs', manifestSources,
+    [MANIFEST, join(OUTPUT, 'iot-requirements.json'), join(OUTPUT, 'mobile-threats.json'),
+      ...nativeFiles(OWNER).map(file => join(ROOT, file))]);
+  if (projection.reused) return;
+  for (const source of manifestSources) {
+    source.retrieved_at = priorRetrievedAt(source.source_key, source.sha256) || new Date().toISOString();
   }
   const iot = await parseNistIoTRequirementWorkbooks(
     downloaded.iot_sp80053,
@@ -81,6 +90,18 @@ async function main() {
     downloaded.mtc_csv,
     { json: SOURCES.mtc_json, csv: SOURCES.mtc_csv },
   );
+  if (projection.active) {
+    const { mobileInventory, iotInventory } = await import('../tools/importers/native-unit-inventories.mjs');
+    const evidence = key => {
+      const row = manifestSources.find(item => item.source_key === SOURCES[key].source_key);
+      return publishedBytes(row.source_key, row.url, row.sha256, row.byte_length, row.retrieved_at);
+    };
+    const workbooks = ['iot_sp80053', 'iot_csf'];
+    const units = await iotInventory(workbooks.map(key => ({ id: SOURCES[key].source_key, bytes: downloaded[key] })));
+    saveNativeInventory(ROOT, OWNER, 'nist-iot-cybersecurity', units, workbooks.map(evidence));
+    saveNativeInventory(ROOT, OWNER, 'nist-mobile-threats', mobileInventory(JSON.parse(downloaded.mtc_json)),
+      [evidence('mtc_json'), evidence('mtc_csv')]);
+  }
   writeJsonAtomically(join(OUTPUT, 'iot-requirements.json'), { schema_version: '1.0', records: iot.records });
   writeJsonAtomically(join(OUTPUT, 'mobile-threats.json'), { schema_version: '1.0', records: mobile.records });
   writeJsonAtomically(MANIFEST, {
@@ -88,6 +109,7 @@ async function main() {
     sources: manifestSources,
     reconciliation: { iot: iot.reconciliation, mobile_threats: mobile.reconciliation },
   });
+  projection.commit();
   console.log(JSON.stringify({ iot: iot.reconciliation, mobile_threats: mobile.reconciliation }, null, 2));
 }
 

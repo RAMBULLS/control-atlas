@@ -40,7 +40,7 @@ export function orbitalRouteContext(state: ViewState, entityName = ""): RouteCon
         depth: 2,
         mode: "operational",
         label: routeIdentityFor("commons-detail").contextLabel,
-        scope: entityName || "Resource detail",
+        scope: "",
         back: {
           label: "Back to resources",
           view: "commons",

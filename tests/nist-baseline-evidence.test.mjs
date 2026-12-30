@@ -2,10 +2,11 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 import test from 'node:test';
 import { fetchFrameworkCatalogs } from '../scripts/fetch-framework-catalogs.mjs';
 import { checkUpstreamOscal } from '../scripts/check-oscal.mjs';
-import { BASELINE_DIRECTORY, BASELINE_NAMES, BASELINE_REVISION_URL, gitBlobSha, parseBaselineProfile, verifyBaselineManifest, verifyBaselineProfileBytes } from '../scripts/lib/nist-baseline-profiles.mjs';
+import { BASELINE_DIRECTORY, BASELINE_NAMES, BASELINE_REVISION_URL, discoverBaselineProfiles, gitBlobSha, parseBaselineProfile, verifyBaselineManifest, verifyBaselineProfileBytes } from '../scripts/lib/nist-baseline-profiles.mjs';
 
 // Computed synthetic fixtures exercise failure handling, never publisher evidence.
 const revision = createHash('sha1').update('baseline test publisher snapshot').digest('hex');
@@ -65,6 +66,55 @@ test('ingestion binds all four explicit profiles to one immutable publisher cata
   }
   const changedBytes = Buffer.from(JSON.stringify(makeProfile('HIGH', ['ac-2'])));
   assert.throws(() => verifyBaselineProfileBytes(manifest.profiles[0], changedBytes), /bytes differ/);
+});
+
+test('an unchanged NIST commit and directory still get requested but skip both publisher decoders', async t => {
+  const root = mkdtempSync(join(tmpdir(), 'baseline-discovery-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  const receiptPath = join(root, 'receipt.json');
+  const manifestPath = join(root, 'manifest.json');
+  const fixture = scenario();
+  const parse = JSON.parse;
+  const context = createHash('sha256').update('baseline metadata test').digest('hex');
+  let prior = [];
+  async function check(fetchImpl = fixture.options.fetchImpl) {
+    writeFileSync(receiptPath, JSON.stringify({ input_reuse: { context, prior } }));
+    const observed = new Map();
+    const decoded = [];
+    const request = async url => {
+      const response = await fetchImpl(url);
+      observed.set(await response.clone().text(), url === BASELINE_REVISION_URL ? 'commit' : 'directory');
+      return response;
+    };
+    JSON.parse = (text, ...args) => {
+      if (observed.has(String(text))) decoded.push(observed.get(String(text)));
+      return parse(text, ...args);
+    };
+    try {
+      const discovery = await discoverBaselineProfiles(request, { receiptPath, manifestPath });
+      assert.deepEqual([...observed.values()], ['commit', 'directory']);
+      assert.equal(discovery.publisher_commit, revision);
+      writeFileSync(manifestPath, JSON.stringify({ discovery }));
+      prior = parse(readFileSync(receiptPath)).input_proofs;
+      return decoded;
+    } finally {
+      JSON.parse = parse;
+    }
+  }
+  assert.deepEqual(await check(), ['commit', 'directory']);
+  assert.deepEqual(await check(), []);
+  const saved = readFileSync(manifestPath);
+  await assert.rejects(check(scenario({ extraDiscovery: true }).options.fetchImpl), /inventory differs/);
+  assert.deepEqual(readFileSync(manifestPath), saved);
+  assert.deepEqual(await check(), []);
+  const damaged = parse(saved);
+  damaged.discovery.profiles[0].url = 'https://example.invalid/wrong';
+  writeFileSync(manifestPath, JSON.stringify(damaged));
+  assert.deepEqual(await check(), ['directory']);
+  assert.deepEqual(readFileSync(manifestPath), saved);
+  writeFileSync(manifestPath, '{');
+  assert.deepEqual(await check(), ['commit', 'directory']);
+  assert.deepEqual(await check(), []);
 });
 
 test('fourth profile failure, unknown selections, discovery changes and catalog mismatch publish no partial outputs', async () => {

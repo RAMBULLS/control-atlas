@@ -832,7 +832,7 @@
       "local_path": "data/800-53b-baselines.json",
       "format": "json",
       "relationship_count": 0,
-      "upstream_reference_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/v1.5.0/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_MODERATE-baseline_profile.json"
+      "upstream_reference_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/f0de6d8d8c059d374f15e0ae07508d82e370fc1d/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_MODERATE-baseline_profile.json"
     },
     {
       "id": "artifact-control-atlas-structure",

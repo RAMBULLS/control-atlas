@@ -196,6 +196,35 @@ test("Home search behaves as before: a query opens the Library", async ({ page }
   await expect(page).toHaveURL(/#\/library\?q=AC-2/);
 });
 
+test("Pulse distinguishes an older FedRAMP announcement from the edition the reader will open", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await gotoApp(page, "/#/pulse");
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  await expect(page.locator(".pulse-date > ul > li").first()).toBeVisible();
+  const announcement = page.locator(".pulse-date > ul > li").filter({
+    has: page.getByRole("heading", { name: /Atlas added FedRAMP .*version 2026\.09\.13\.02$/ }),
+  });
+  const earlier = page.getByRole("link", { name: "Show earlier updates" });
+  while (await announcement.count() === 0 && await earlier.isVisible()) {
+    const before = await page.locator(".pulse-date > ul > li").count();
+    await earlier.press("Enter");
+    await expect.poll(() => page.locator(".pulse-date > ul > li").count()).toBeGreaterThan(before);
+  }
+  await expect(announcement).toBeVisible();
+  const edition = announcement.getByRole("link", { name: "Open current Atlas edition" });
+  await expect(edition).toHaveAttribute("href", "#/library/publication/fedramp-2026");
+  const origin = page.url();
+  await edition.press("Enter");
+  const header = page.locator('[data-publication-identity="fedramp-2026"]');
+  await expect(header).toBeVisible();
+  await expect(header.locator(".catalog-trust-facts")).not.toContainText("2026.09.13.02");
+  await page.goBack();
+  await expect(page).toHaveURL(origin);
+  await expect(edition).toBeFocused();
+  await expect(edition).toBeInViewport();
+});
+
 test("the same compact Pulse briefing remains readable on desktop and phone", async ({ page }) => {
   await openHome(page);
   const changes = page.locator("#workspace .home-briefing li");

@@ -7,6 +7,154 @@ import {
   waitForAppReady,
 } from "./support.mjs";
 
+import { mergeResourceMembership } from "../../src/shared/resource-membership.mjs";
+
+async function toolDirectory() {
+  const directory = JSON.parse(await readFile(new URL("../../data/commons-resource-dataset.json", import.meta.url), "utf8"));
+  const registry = JSON.parse(await readFile(new URL("../../data/compliance-tool-registry.json", import.meta.url), "utf8"));
+  return mergeResourceMembership(directory.resources, registry).resources;
+}
+
+test("all directory actions and publisher destinations match the admitted entries", async ({ page }) => {
+  const resources = await toolDirectory();
+  await gotoApp(page, "/#/resources");
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  const cards = page.locator(".resource-catalog-grid [data-resource-id]");
+  await expect(cards).toHaveCount(resources.length);
+  const links = await cards.evaluateAll(rows => rows.map(row => ({
+    id: row.getAttribute("data-resource-id"),
+    local: row.querySelector('a[href^="#/resources/"]')?.getAttribute("href")?.split("?")[0],
+    outbound: row.querySelector("a.resource-open-link")?.getAttribute("href"),
+  })));
+  const sortById = (a, b) => a.id.localeCompare(b.id);
+  expect(links.sort(sortById)).toEqual(resources.map(resource => ({
+    id: resource.id, local: "#/resources/" + resource.id, outbound: resource.canonicalUrl,
+  })).sort(sortById));
+});
+
+test("each of the eleven tools opens from filtered search and returns to its place", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  const tools = (await toolDirectory()).filter(resource => resource.toolRegistry);
+  const searches = new Map([
+    ["disa-stig-viewer", "STIG Viewer"], ["disa-evaluate-stig", "Evaluate-STIG"],
+    ["mitre-emass-client", "eMASS"], ["mitre-emasser", "eMASSer"],
+    ["mitre-saf-cli", "SAF"], ["mitre-heimdall", "Heimdall"],
+    ["stig-manager-client-modules", "STIG Manager"], ["vulnerator", "Vulnerator"],
+    ["openscap", "OpenSCAP"], ["microsoft-powerstig", "PowerSTIG"],
+    ["complianceascode-content", "ComplianceAsCode"],
+  ]);
+  expect(tools.map(resource => resource.toolRegistry.toolId).sort()).toEqual([...searches.keys()].sort());
+  for (const resource of tools) {
+    const tool = resource.toolRegistry;
+    const query = searches.get(tool.toolId);
+    await gotoApp(page, "/#/resources?resourceType=tool&q=" + encodeURIComponent(query));
+    await waitForAppReady(page);
+    await dismissOnboarding(page);
+    const origin = page.url();
+    const detail = page.locator('[data-resource-id="' + resource.id + '"] a[href^="#/resources/"]');
+    await expect(detail, query).toBeVisible();
+    await detail.focus();
+    // Return to a deliberate reading position, clear of the sticky header
+    // and the eight-pixel focus margin at the bottom of the viewport.
+    await detail.evaluate(element => element.scrollIntoView({ block: "center", behavior: "instant" }));
+    const position = await page.evaluate(() => globalThis.scrollY);
+    await detail.press("Enter");
+    await waitForAppReady(page);
+    await expect(page.getByRole("heading", { level: 1, name: resource.name, exact: true }), query).toBeVisible();
+    await expect(page.locator('main a[href="' + resource.canonicalUrl + '"]').first(), query).toBeVisible();
+    const actions = page.locator(".resource-detail-actions a");
+    const utilities = page.getByRole("navigation", { name: "Resource detail actions" });
+    await expect(utilities.getByRole("button", { name: "Copy link" })).toBeVisible();
+    await expect(utilities.getByRole("link", { name: "Report a problem" })).toBeVisible();
+    expect((await utilities.boundingBox()).y).toBeGreaterThan((await actions.first().boundingBox()).y);
+    const urls = await actions.evaluateAll(links => links.map(a => a.getAttribute("href")));
+    expect(new Set(urls).size, resource.id).toBe(urls.length);
+    if (tool.status === "access_restricted") {
+      const access = page.locator("#resource-access-summary");
+      await expect(access).toContainText(tool.accessRequirements[0]);
+      expect((await access.boundingBox()).y).toBeLessThan((await actions.first().boundingBox()).y);
+    }
+    for (const fact of [...tool.supportedInputs, ...tool.supportedOutputs, ...tool.limitations, ...tool.accessRequirements]) {
+      await expect(page.locator("main"), query).toContainText(fact);
+    }
+    expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth - globalThis.innerWidth), query).toBeLessThanOrEqual(1);
+    if (tool.toolId === "disa-evaluate-stig" || tool.toolId === "mitre-saf-cli") {
+      await page.screenshot({ path: test.info().outputPath(tool.toolId + "-390.png") });
+    }
+    await page.goBack();
+    await expect(page).toHaveURL(origin);
+    await expect(page.getByRole("searchbox", { name: "Find resources" })).toHaveValue(query);
+    await expect(detail, query).toBeFocused();
+    await expect.poll(() => page.evaluate(y => Math.abs(globalThis.scrollY - y), position), { message: query }).toBeLessThanOrEqual(3);
+  }
+});
+
+test("data feeds open the right Atlas edition before the publisher file, and legacy templates name their formats", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  const resources = await toolDirectory();
+  for (const [id, catalog] of [
+    ["dataset-mitre-attack-json", "mitre-attack"], ["dataset-mitre-d3fend-json", "mitre-d3fend"],
+    ["tool-disa-stig-viewer", "disa-stig"], ["tool-disa-scap-compliance-checker", "disa-stig"],
+  ]) {
+    await gotoApp(page, "/#/resources/" + id);
+    await waitForAppReady(page);
+    await dismissOnboarding(page);
+    const links = page.locator(".resource-detail-actions a");
+    await expect(links.first()).toHaveAttribute("href", "#/library/publication/" + catalog);
+    await expect(links.nth(1)).toHaveAttribute("href", resources.find(row => row.id === id).canonicalUrl);
+    if (id.startsWith("dataset-")) {
+      await expect(links.nth(1)).toHaveAccessibleName("Open publisher JSON");
+      await expect(page.locator(".resource-detail-hero")).toContainText("indexed edition");
+    } else {
+      await expect(links.nth(1)).toHaveAccessibleName(id === "tool-disa-stig-viewer" ? "Open DISA tools" : "Open DISA SCAP page");
+    }
+    await links.first().press("Enter");
+    await waitForAppReady(page);
+    await expect(page).toHaveURL(new RegExp("#/library/publication/" + catalog + "$"));
+    await page.goBack();
+    await expect(links.first()).toBeFocused();
+  }
+  for (const [id, format] of [["template-fedramp-ssp-rev5", "DOCX"], ["template-fedramp-poam-rev5", "XLSX"]]) {
+    await gotoApp(page, "/#/resources/" + id);
+    await waitForAppReady(page);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("Legacy");
+    await expect(page.getByRole("link", { name: "Download " + format, exact: true })).toHaveAttribute("href", resources.find(row => row.id === id).canonicalUrl);
+  }
+});
+
+test("tool comparisons keep recorded releases apart from inputs, outputs and access", async ({ page }) => {
+  const tools = (await toolDirectory()).filter(resource => ["tool-mitre-saf-cli", "tool-mitre-heimdall"].includes(resource.id));
+  expect(tools).toHaveLength(2);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await gotoApp(page, "/#/resources?compareResources=true&selectedResources=" + tools.map(resource => resource.id).join(","));
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  const table = page.locator(".resource-comparison table");
+  await expect(table).toBeVisible();
+  await table.evaluate(element => element.scrollIntoView({ block: "start", behavior: "instant" }));
+  await page.evaluate(() => globalThis.scrollBy(0, -140));
+  await page.screenshot({ path: test.info().outputPath("tool-comparison-390.png") });
+  for (const [column, resource] of tools.entries()) {
+    const cell = name => table.getByRole("rowheader", { name, exact: true }).locator("..").getByRole("cell").nth(column);
+    await expect(table.getByRole("columnheader").nth(column + 1)).toHaveText(resource.name);
+    await expect(cell("Recorded release")).toContainText(resource.currentVersion);
+    await expect(cell("Recorded release").locator("time")).toHaveAttribute("datetime", resource.lastReleaseAt);
+    await expect(cell("Tool information retrieved").locator("time")).toHaveAttribute("datetime", resource.toolRegistry.retrievedOn);
+    for (const [name, values] of [["Inputs", resource.toolRegistry.supportedInputs], ["Outputs", resource.toolRegistry.supportedOutputs],
+      ["Tool limitations", resource.toolRegistry.limitations], ["Access", resource.toolRegistry.accessRequirements]]) {
+      for (const value of values) await expect(cell(name)).toContainText(value);
+    }
+  }
+  for (const width of [320, 390, 768, 1440]) {
+    await page.setViewportSize({ width, height: 844 });
+    expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth - globalThis.innerWidth)).toBeLessThanOrEqual(1);
+    const frame = page.locator(".resource-comparison__scroll");
+    expect(await frame.evaluate(element => element.scrollWidth - element.clientWidth), String(width)).toBeLessThanOrEqual(1);
+  }
+});
+
 test("resource selection instructions track the visible comparison and preserve filters", async ({ page }) => {
   await gotoApp(page, "/#/resources?q=STIG&collection=dod-cybersecurity-portals&showAll=true");
   await waitForAppReady(page);
@@ -78,6 +226,7 @@ test("Resource detail has one return action and preserves the Resources workspac
 
     const returnLink = page.getByRole("link", { name: "Back to resources", exact: true });
     await expect(returnLink).toHaveCount(1);
+    await expect(page.locator(".orbital-context-scope")).toHaveCount(0);
     await expect(
       page.getByRole("navigation", { name: "Resource detail actions" })
         .getByRole("link", { name: /back/i }),

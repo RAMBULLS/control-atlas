@@ -13,7 +13,8 @@ import {
   IconWorld,
 } from "@tabler/icons-react";
 
-import type { CommonsResource } from "../lib/commonsTypes";
+import { resourcePurpose } from "./ResourcePurpose";
+import type { CommonsResource, ResourceIdentity } from "../lib/commonsTypes";
 import type { ViewState } from "../lib/viewState";
 import { AppLink } from "./AppLink";
 import { AtlasTag } from "./AtlasTag";
@@ -60,7 +61,7 @@ const IDENTITY_ACCENT: Record<string, string> = {
   "organization.mitre": "research",
 };
 
-function typeGlyphKey(resource: CommonsResource) {
+function typeGlyphKey(resource: ResourceIdentity) {
   const type = (resource.resourceType || "").toLowerCase();
   if (type === "community_forum" || type === "community") return "community";
   if (type === "tool") return "tool";
@@ -71,11 +72,11 @@ function typeGlyphKey(resource: CommonsResource) {
   if (type === "marketplace") return "marketplace";
   if (type === "restricted_service") return "restricted";
   if (type === "repository") return "repository";
-  if (type === "portal" || (resource as CommonsResource & { resourceLane?: string }).resourceLane === "official") return "government";
+  if (type === "portal" || resource.resourceLane === "official") return "government";
   return "resource";
 }
 
-function resolveResourceMark(resource: CommonsResource) {
+function resolveResourceMark(resource: ResourceIdentity) {
   const tags = taxonomyTagsForResource(resource);
   const orgTag = tags.find((t: { kind?: string }) => t.kind === "organization");
   if (orgTag) {
@@ -87,7 +88,7 @@ function resolveResourceMark(resource: CommonsResource) {
   return null;
 }
 
-export function ResourceIdentityMark({ resource }: { resource: CommonsResource }) {
+export function ResourceIdentityMark({ resource }: { resource: ResourceIdentity }) {
   const mark = resolveResourceMark(resource);
 
   if (mark) {
@@ -171,7 +172,7 @@ export function CommonsResourceCard({
 
         <div className="resource-summary-copy">
           <span className="resource-summary-copy__label">{summary.label}</span>
-          <p className="resource-card-purpose">{summary.text}</p>
+          <p className="resource-card-purpose">{resourcePurpose(summary.text)}</p>
         </div>
       </div>
 

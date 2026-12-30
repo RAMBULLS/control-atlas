@@ -185,6 +185,26 @@
 }
 
 @media (max-width: 720px) {
+  /* Once the columns stack, keep the origin distinct from its references
+     without repeating the table headings above every link. */
+  .compare-table-scroll .compare-results-table tr {
+    padding-top: 0;
+  }
+
+  .compare-table-scroll .compare-results-table td:first-child {
+    padding-block: var(--ca-space-1) var(--ca-space-2);
+    background: color-mix(in srgb, var(--ca-accent) 8%, transparent);
+    border-inline-start: 3px solid var(--ca-accent);
+  }
+
+  .compare-table-scroll .compare-results-table td + td {
+    padding-inline-start: calc(var(--ca-space-3) * 2 + 3px);
+  }
+
+  .compare-table-scroll .compare-record-title {
+    margin-top: 0;
+  }
+
   .compare-answer {
     flex-direction: column;
   }

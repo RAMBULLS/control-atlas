@@ -6,7 +6,9 @@ import { fileURLToPath } from 'node:url';
 import { writeJsonAtomically } from './lib/write-json-atomically.mjs';
 import { INGESTION_STAGES, INGESTION_TASKS, validateIngestionPipelineDefinition } from './lib/ingestion-pipeline.mjs';
 import { loadSourceRefreshContract, validateSourceRefreshContract } from './lib/source-refresh-contract.mjs';
-import { sourceUnitsForTask, localProjectionForTask, loadSourceUnitInventory } from './lib/refresh-source-outputs.mjs';
+import { sourceUnitsForTask, localProjectionForTask, localExtraction, loadSourceUnitInventory } from './lib/refresh-source-outputs.mjs';
+import { loadHydrationResolutions } from './hydrate-artifacts.mjs';
+import { acceptedInputs, fileProjection, recordedInputs } from './lib/accepted-inputs.mjs';
 import { runSourceTransaction } from './lib/source-transaction.mjs';
 import { refreshBuildDecision } from '../tools/classify-refresh-outcome.mjs';
 import { resetSourceCheckReceipt, sourceCheckReceiptPath } from './lib/source-check-receipts.mjs';
@@ -62,7 +64,7 @@ export async function executeRefreshUnitInProcess(unit, root, {
   const args = unit.args || [];
   if (unit.script === 'hydrate-artifacts.mjs' && args.length === 2 && args[0] === '--only' && args[1]) {
     const hydrate = hydrateImpl || (await import('./hydrate-artifacts.mjs')).hydrateArtifacts;
-    return withRefreshEnv(unit, root, () => hydrate({ root, only: args[1] }));
+    return withRefreshEnv(unit, root, () => hydrate({ root, only: args[1], ...(unit.resolutions ? { resolutions: unit.resolutions } : {}) }));
   }
   if (unit.script === 'enrich-commons-resources.mjs') {
     const idArg = args.find((arg) => arg.startsWith('--id='));
@@ -72,12 +74,12 @@ export async function executeRefreshUnitInProcess(unit, root, {
       return withRefreshEnv(unit, root, async () => {
         const datasetPath = join(root, 'data', 'commons-resource-dataset.json');
         const current = JSON.parse(readFileSync(datasetPath, 'utf8'));
-        const { dataset } = await enrich(current, {
+        const { dataset, unchanged } = await enrich(current, {
           refresh: args.includes('--refresh'),
           id,
           validateMedia: args.includes('--validate-media'),
         });
-        writeJsonAtomically(datasetPath, dataset, { recordArrays: ['collections', 'resources', 'evidenceCatalog'] });
+        if (!unchanged) writeJsonAtomically(datasetPath, dataset, { recordArrays: ['collections', 'resources', 'evidenceCatalog'] });
       });
     }
   }
@@ -86,7 +88,7 @@ export async function executeRefreshUnitInProcess(unit, root, {
 
 export async function runRefreshPipeline({
   root = ROOT, tasks = INGESTION_TASKS, executor = executeRefreshUnitInProcess,
-  validateCandidate, recordResult, finalize, hasPendingAcceptance, describeSources = sourceUnitsForTask,
+  validateCandidate, recordResult, finalize, hasPendingAcceptance, describeSources = sourceUnitsForTask, reuse,
   describeProjection = localProjectionForTask, sleep, backoff = DEFAULT_UNIT_BACKOFF, shouldBuild = () => ({ publish: true }),
 } = {}) {
   if (typeof validateCandidate !== 'function' || typeof finalize !== 'function') {
@@ -94,10 +96,7 @@ export async function runRefreshPipeline({
   }
   // Resolve all ownership before any fetch or mutation.
   const inventory = loadSourceUnitInventory(root, tasks);
-  const execution = tasks.map((task) => {
-    if (task.isolation !== (task.remote_fetch === true ? 'quarantinable' : 'fail_fast')) {
-      throw new Error(`Invalid isolation for ${task.id}`);
-    }
+  const describeUnits = (task, inventory) => {
     const units = task.remote_fetch ? describeSources(task, inventory).map((unit) => {
       const checkReceiptPath = sourceCheckReceiptPath(unit.taskId, unit.sourceId);
       return { ...unit, checkReceiptPath, paths: [...(unit.paths || []), checkReceiptPath] };
@@ -105,6 +104,13 @@ export async function runRefreshPipeline({
     if (task.remote_fetch && (!units.length || units.some((unit) => unit.paths.length < 2))) {
       throw new Error(`Missing output ownership for ${task.id}`);
     }
+    return units;
+  };
+  const execution = tasks.map((task) => {
+    if (task.isolation !== (task.remote_fetch === true ? 'quarantinable' : 'fail_fast')) {
+      throw new Error(`Invalid isolation for ${task.id}`);
+    }
+    const units = describeUnits(task, inventory);
     return { task, units, projection: describeProjection(task) };
   });
   console.log(`Refresh plan: ${execution.length} tasks; ${execution.reduce((sum, entry) => sum + entry.units.length, 0)} remote source units; sequential execution; retries declared per unit.`);
@@ -142,41 +148,65 @@ export async function runRefreshPipeline({
         continue;
       }
       console.log(`\n==> [${task.stages.join(' + ')}] ${task.id}`);
+      const extraction = localExtraction(task.id);
+      const reconcile = task.id === 'reconcile-freshness';
+      const local = reuse && (projection || extraction || reconcile) ? {
+        taskId: task.id, sourceId: projection?.sourceId || task.id, isolation: 'fail_fast',
+        checkReceiptPath: sourceCheckReceiptPath(task.id, projection?.sourceId || task.id),
+      } : null;
+      if (local) resetSourceCheckReceipt(root, local, reuse(local));
       if (task.remote_fetch) {
-        for (const unit of units) {
+        // Resolve the just-admitted editions once, after acquisition. Re-reading
+        // all the catalogs for every artifact is both expensive and inconsistent.
+        const resolutions = task.id === 'hydrate-artifacts' ? loadHydrationResolutions(root, reuse) : null;
+        // A newly admitted build can add or remove child pages. Use the
+        // post-acquisition inventory while preserving the preflight checks.
+        const planned = resolutions ? describeUnits(task, { ...inventory, hydration: resolutions }) : units;
+        for (const unit of planned) {
           const result = await runSourceTransaction({
             root, sourceId: unit.sourceId, paths: unit.paths, attempts: unit.retries || 1,
             backoff, ...(sleep ? { sleep } : {}),
             operation: async () => {
               // A failed partial attempt cannot lend checks to a later retry.
-              resetSourceCheckReceipt(root, unit);
-              await executor({ ...unit, refreshStartedAt: startedAt }, root);
+              resetSourceCheckReceipt(root, unit, reuse?.(unit));
+              await executor({ ...unit, ...(resolutions ? { resolutions } : {}), refreshStartedAt: startedAt }, root);
               if (unit.followUp) await executor({ ...unit, ...unit.followUp, followUp: undefined, refreshStartedAt: startedAt }, root);
             },
             validate: () => validateCandidate(unit),
           });
+          const reuseEvidence = result.status === 'accepted' && reuse
+            ? recordedInputs(join(root, unit.checkReceiptPath)) : {};
           const entry = {
-            ...unit, status: result.status, attempts: result.attempts, completed_at: new Date().toISOString(),
+            ...unit, ...(reuseEvidence.input_proofs ? { reused_inputs: reuseEvidence.reused_inputs } : {}), status: result.status, attempts: result.attempts, completed_at: new Date().toISOString(),
             ...(result.error ? { error: result.error, failure_class: result.failure_class } : {}),
             successfulPaths: result.status === 'accepted' ? [...unit.paths] : [],
             quarantinedPaths: result.status === 'quarantined' ? [...unit.paths] : [],
           };
           sourceResults.push(entry);
-          taskSources.push(entry);
+          taskSources.push({ source_id: entry.sourceId, status: entry.status, attempts: entry.attempts, ...reuseEvidence });
           await recordResult?.(entry);
           if (entry.status === 'quarantined') save('running');
         }
       } else {
-        await executor({ ...task, taskId: task.id, sourceId: task.id, args: task.args || [], refreshStartedAt: startedAt }, root);
+        const files = paths => paths.map(path => join(root, path));
+        const derived = extraction && local && fileProjection(task.id, task.args || [], files(extraction.outputs),
+          { receiptPath: join(root, local.checkReceiptPath), dependencies: files(extraction.inputs) });
+        if (!derived?.reused) {
+          await executor({ ...task, taskId: task.id, sourceId: task.id, ...(reconcile ? local : {}), args: task.args || [], refreshStartedAt: startedAt }, root);
+          derived?.commit();
+        }
       }
-      if (projection) await executor({ ...projection, refreshStartedAt: startedAt }, root);
+      // These local derivations have no publisher requests. Keep their proofs
+      // apart from remote checks and recovery results.
+      if (projection) await executor({ ...projection, ...local, refreshStartedAt: startedAt }, root);
+      if (local) taskRecord.projection = { source_id: local.sourceId, ...recordedInputs(join(root, local.checkReceiptPath)) };
       const quarantined = taskSources.filter((entry) => entry.status === 'quarantined').length;
       results.push({
         ...taskRecord,
         status: quarantined ? (quarantined === taskSources.length ? 'quarantined' : 'partial') : 'complete',
         attempts: Math.max(1, ...taskSources.map((entry) => entry.attempts)),
         duration_ms: Date.now() - taskStarted,
-        ...(taskSources.length ? { source_results: taskSources.map(({ sourceId, status, attempts }) => ({ source_id: sourceId, status, attempts })) } : {}),
+        ...(taskSources.length ? { source_results: taskSources } : {}),
       });
       save('running');
     } catch (error) {
@@ -193,6 +223,12 @@ export async function runRefreshPipeline({
   }
   const status = sourceResults.some((entry) => entry.status === 'quarantined') ? 'complete_with_quarantine' : 'complete';
   save(status);
+  if (reuse) {
+    const entries = results.flatMap(row => [...(row.source_results || []), ...(row.projection ? [row.projection] : [])]);
+    const reused = entries.reduce((total, entry) => total + (entry.reused_inputs || 0), 0);
+    const recorded = entries.reduce((total, entry) => total + (entry.input_proofs?.length || 0), 0);
+    console.log('Input reuse: ' + reused + ' unchanged projections reused, ' + recorded + ' bound to accepted results.');
+  }
   return { status, results, sourceResults };
 }
 
@@ -207,7 +243,7 @@ async function main() {
   if (contractErrors.length) throw new Error(`Invalid source refresh contract: ${contractErrors.join('; ')}`);
   const { createCandidateGate } = await import('./lib/refresh-candidate-gate.mjs');
   const gate = await createCandidateGate(ROOT);
-  const result = await runRefreshPipeline({ ...gate, root: ROOT, shouldBuild: () => refreshBuildDecision(ROOT) });
+  const result = await runRefreshPipeline({ ...gate, root: ROOT, reuse: acceptedInputs(ROOT), shouldBuild: () => refreshBuildDecision(ROOT) });
   console.log(`\nrefresh:data ${result.status}; source outcomes: .local/source-refresh-results.json`);
 }
 

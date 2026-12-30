@@ -173,7 +173,7 @@ test("record rendering acknowledgment binds visible runtime identity and bounds 
 });
 
 // Synthetic publisher fixtures exercise staging without network or generated data.
-function recordStageFixture(compact = false, atomic = false, scoped = false) {
+function recordStageFixture(compact = false, atomic = false, scoped = false, previews?: Record<string, unknown>) {
   const id = "nist-800-53:AC-2";
   const source = { id: "fixture-source", owner: "Fixture publisher", title: "Fixture publication" };
   const nodes = [
@@ -202,6 +202,7 @@ function recordStageFixture(compact = false, atomic = false, scoped = false) {
       body = { atlas_neighborhood_shard: { ...shard, ...(scoped ? { source_ids: atlasNeighborhoodSourceIds(shard.records), sources: [source] } : {}) } };
     }
     else if (url.includes("catalog-bootstrap")) body = { catalog_bootstrap: {
+      record_resources: previews,
       catalogs: [{ id: "nist-800-53", name: "Fixture publication", source_id: source.id }],
       ...(compact ? { source_records: { [source.id]: "source-records/000.json" }, atlas_neighborhood: { shard_count: 8, hash_algorithm: "fnv1a-32" } } : {}),
       ...(atomic ? { sources: [source], source_ids: [source.id], source_records: undefined } : {}),
@@ -608,6 +609,30 @@ test("record first delivery preserves publisher content and edges through render
   } finally {
     releaseContext({});
     globalThis.fetch = originalFetch;
+    clearRuntimeArtifactCache();
+  }
+});
+
+test("scoped record cards avoid a directory request and incompatible cards use the scoped fallback", async () => {
+  const previous = globalThis.fetch;
+  const card = { id: "tool", name: "Example", purpose: "Read the instructions", label: "Official publisher", canonicalUrl: "https://example.org/" };
+  const preview = { context: "nist-800-53", items: [card], totalCount: 3 };
+  try {
+    for (const delivered of [preview, { ...preview, context: "disa-stig" }]) {
+      clearRuntimeArtifactCache();
+      const fixture = recordStageFixture(true, true, true, { "nist-800-53": delivered });
+      globalThis.fetch = fixture.fetchFixture;
+      const ready: RuntimeBundle[] = [];
+      await loadRuntimeDatasetStaged({ state: fixture.state, onSearchReady: () => {},
+        onRecordRendered: async () => {}, onFullReady: bundle => ready.push(bundle),
+        onError: error => { throw error; } });
+      assert.equal(ready.length, 1);
+      assert.deepEqual(ready[0].recordResourcePreview, delivered === preview ? preview : undefined);
+      assert.equal(fixture.requests.some(url => url.includes("resource-context/")), delivered !== preview);
+      assert.ok(!fixture.requests.some(url => url.includes("commons-search-index")));
+    }
+  } finally {
+    globalThis.fetch = previous;
     clearRuntimeArtifactCache();
   }
 });

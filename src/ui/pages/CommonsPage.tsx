@@ -10,7 +10,8 @@ import {
   IconX,
 } from "@tabler/icons-react";
 import { SITE_COPY } from "../../shared/site-copy.mjs";
-import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { type ReactNode, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { resourcePurpose } from "../components/ResourcePurpose";
 
 import "../../../styles/library-workspace.css";
 import "../../../styles/resources.css";
@@ -28,7 +29,7 @@ import {
 import { Button } from "../components/lsm";
 import type { CommonsCollection, CommonsResource } from "../lib/commonsTypes";
 import { resourceAccessLabel, resourceFieldLabel, resourceOriginLabel, resourceTypeLabel } from "../lib/resourceBrands.mjs";
-import { resourceSummaryPresentation } from "../lib/commonsPresentation.mjs";
+import { resourceDateLabel, resourceSummaryPresentation } from "../lib/commonsPresentation.mjs";
 import {
   RESOURCE_CATEGORIES, resourceCategoryFor,
   filterDirectoryResources,
@@ -63,19 +64,6 @@ const EMPTY_STATE: CommonsState = {
   viewMode: "list",
 };
 
-// Only matched inline-code delimiters are presentation syntax; source text stays intact.
-function resourcePurpose(text: string) {
-  const parts: ReactNode[] = [];
-  let offset = 0;
-  for (const match of text.matchAll(/`([^`\n]+)`/g)) {
-    parts.push(text.slice(offset, match.index));
-    parts.push(<code key={match.index}>{match[1]}</code>);
-    offset = match.index! + match[0].length;
-  }
-  parts.push(text.slice(offset));
-  return parts;
-}
-
 function resourceAccessNote(resource: CommonsResource) {
   const text = resource.resourceType === "restricted_service" ? resource.publicAccessNotes?.trim() || "" : "";
   const suffix = resource.id === "service-dcsa-nisp-emass" ? "; this is a government workflow, not a paid product."
@@ -85,6 +73,61 @@ function resourceAccessNote(resource: CommonsResource) {
 
 function unique(values: string[]) {
   return [...new Set(values.filter(Boolean))].sort((left, right) => left.localeCompare(right));
+}
+
+function comparisonList(items: string[] = []) {
+  const values = [...new Set(items.filter(Boolean))];
+  if (values.length < 2) return values[0] || null;
+  return <ul>{values.map(value => <li key={value}>{value}</li>)}</ul>;
+}
+
+function recordedRelease(resource: CommonsResource) {
+  if (resource.currentVersion) {
+    const date = resourceDateLabel(resource.lastReleaseAt);
+    return <>{resource.currentVersion}{date && resource.lastReleaseAt
+      ? <time dateTime={resource.lastReleaseAt}>{date}</time> : null}</>;
+  }
+  const note = resource.toolRegistry?.versionOrRelease;
+  // Repository activity alone does not establish a release number.
+  return note && !/^(?:Repository current on|Source last pushed)/.test(note) ? note : null;
+}
+
+function ResourceComparison({ resources }: { resources: CommonsResource[] }) {
+  const fields: Array<[string, (resource: CommonsResource) => ReactNode]> = [
+    ["Purpose", resource => resourcePurpose(resource.cardPurpose || resource.summary)],
+    ["Type", resource => resourceTypeLabel(resource.resourceType)],
+    ["Owner", resource => resource.publisher],
+    ["Recorded release", recordedRelease],
+    ["Inputs", resource => comparisonList(resource.toolRegistry?.supportedInputs)],
+    ["Outputs", resource => comparisonList(resource.toolRegistry?.supportedOutputs)],
+    ["Access", resource => comparisonList([resourceAccessLabel(resource), ...(resource.toolRegistry?.accessRequirements || [])])],
+    ["Tool limitations", resource => comparisonList(resource.toolRegistry?.limitations)],
+    ["Maintenance", resource => resource.maintenanceStatus ? resourceFieldLabel(resource.maintenanceStatus) : resource.toolRegistry?.statusLabel],
+    ["Tool information retrieved", resource => {
+      const date = resource.toolRegistry?.retrievedOn;
+      return date ? <time dateTime={date}>{resourceDateLabel(date) || date}</time> : null;
+    }],
+  ];
+  const pair = resources.length === 2;
+  return <div className="resource-comparison__scroll" data-pair={pair || undefined}
+    role={pair ? undefined : "region"} tabIndex={pair ? undefined : 0}
+    aria-label={pair ? undefined : "Compare resources. Scroll horizontally for more columns."}>
+    <table aria-label="Resource details">
+      <thead><tr>
+        <th scope="col">Field</th>
+        {resources.map(resource => <th key={resource.id} scope="col">{resource.name}</th>)}
+      </tr></thead>
+      <tbody>
+        {fields.map(([label, present]) => {
+          const values = resources.map(present);
+          return values.some(Boolean) ? <tr key={label}>
+            <th scope="row">{label}</th>
+            {values.map((value, index) => <td key={resources[index].id}>{value || "Not recorded"}</td>)}
+          </tr> : null;
+        })}
+      </tbody>
+    </table>
+  </div>;
 }
 
 export function CommonsPage(props: {
@@ -306,23 +349,7 @@ export function CommonsPage(props: {
       {compareMode && selectedResources.length >= 2 ? (
         <section aria-labelledby="resource-comparison-heading" className="resource-comparison">
           <h2 id="resource-comparison-heading" ref={comparisonHeading} tabIndex={-1}>Selected resources</h2>
-          <div className="resource-comparison__scroll">
-            <table>
-              <thead><tr><th scope="col">Field</th>{selectedResources.map((resource) => <th key={resource.id} scope="col">{resource.name}</th>)}</tr></thead>
-              <tbody>
-                <tr><th scope="row">Purpose</th>{selectedResources.map((resource) => <td key={resource.id}>{resource.cardPurpose || resource.summary}</td>)}</tr>
-                <tr><th scope="row">Type</th>{selectedResources.map((resource) => <td key={resource.id}>{resourceTypeLabel(resource.resourceType)}</td>)}</tr>
-                <tr><th scope="row">Owner</th>{selectedResources.map((resource) => <td key={resource.id}>{resource.publisher}</td>)}</tr>
-                {selectedResources.some(resource => resource.toolRegistry) ? <>
-                  <tr><th scope="row">Recorded release</th>{selectedResources.map(resource => <td key={resource.id}>{resource.toolRegistry?.versionOrRelease || "Not recorded"}</td>)}</tr>
-                  <tr><th scope="row">Inputs / outputs</th>{selectedResources.map(resource => <td key={resource.id}>{[...(resource.toolRegistry?.supportedInputs || []), ...(resource.toolRegistry?.supportedOutputs || [])].join("; ") || "Not recorded"}</td>)}</tr>
-                  <tr><th scope="row">Tool limitations</th>{selectedResources.map(resource => <td key={resource.id}>{resource.toolRegistry?.limitations.join("; ") || "Not recorded"}</td>)}</tr>
-                </> : null}
-                {selectedResources.some((resource) => resourceAccessLabel(resource)) ? <tr><th scope="row">Access</th>{selectedResources.map((resource) => <td key={resource.id}>{resourceAccessLabel(resource)}</td>)}</tr> : null}
-                {selectedResources.some((resource) => resource.maintenanceStatus) ? <tr><th scope="row">Maintenance</th>{selectedResources.map((resource) => <td key={resource.id}>{resourceFieldLabel(resource.maintenanceStatus)}</td>)}</tr> : null}
-              </tbody>
-            </table>
-          </div>
+          <ResourceComparison resources={selectedResources} />
         </section>
       ) : null}
       {!resultsVisible ? (

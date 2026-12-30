@@ -33,6 +33,14 @@
 .atl-crumb { flex: 1 1 200px; min-width: 0; font-size: 0.85rem; color: var(--atl-muted); }
 .atl-crumb i { font-style: normal; margin: 0 6px; opacity: 0.55; }
 .atl-crumb b { color: var(--atl-text); }
+.atl .atl-crumb__home {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ca-seafoam);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
 
 .atl-search { position: relative; width: min(400px, 100%); }
 .atl-search input { width: 100%; box-sizing: border-box; height: 44px; padding: 0 14px; border: 1px solid var(--atl-border-strong); border-radius: 22px; background: color-mix(in srgb, var(--atl-sea) 70%, transparent); transition: border-color 0.12s, box-shadow 0.12s; }
@@ -70,6 +78,14 @@
 .atl-card dd { margin: 0; font-size: 0.88rem; overflow-wrap: anywhere; }
 .atl-wrap { overflow-wrap: anywhere; }
 .atl-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 12px; }
+.atl-actions > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ca-touch-target);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.atl-actions:has([data-atlas-list-trigger]) { column-gap: var(--ca-space-4); row-gap: 0; }
 .atl-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; padding: 0; list-style: none; }
 .atl-types { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 8px; }
 .atl-list { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 8px; }
@@ -354,6 +370,9 @@
     letter-spacing: -0.04em;
     margin: 0 0 13px 3px;
   }
+  #app .atl--rail .atl-search {
+    width: calc(100% - 52px);
+  }
   #app .atl--rail .atl-search input {
     font-size: 14px;
     border-radius: 7px;
@@ -387,8 +406,8 @@
   }
   #app .atl--rail .atl-top__right .atl-icon {
     position: absolute;
-    right: 10px;
-    top: 4px;
+    right: 12px;
+    top: 16px;
     width: 44px;
     height: 44px;
   }

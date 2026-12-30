@@ -4,7 +4,7 @@ import { recordPresentationContract } from "../../shared/record-presentation.mjs
 import { Button } from "../components/lsm";
 import { ListPagination } from "../components/ListPagination";
 import { RecordLink } from "../components/RecordLink";
-import { PublisherCitationProvider, SourceSectionContent } from "../components/RecordPublishedText";
+import { fromDraftIotWorkbooks, PublisherCitationProvider, SourceSectionContent } from "../components/RecordPublishedText";
 import { SourceRefList } from "../lib/compareHelpers";
 import { activateCompareMode } from "../lib/compareModeState";
 import { CompareModeTabs } from "../components/CompareModeTabs";
@@ -34,13 +34,17 @@ function ContentDetails({ row, bundle, onOpenNode }: { row: any; bundle: Runtime
         <h3>{side.toUpperCase()}: <RecordLink nodeId={node.id} onOpenNode={onOpenNode}>{identifier(node)}</RecordLink></h3>
         <p>{source?.display_name || source?.name} · {source?.version || "Version not stated"} · {source?.lifecycle_status || "Status not stated"}</p>
         {official.url ? <p><a href={official.url} target="_blank" rel="noreferrer">{officialSourceActionLabel(official)} (opens in a new tab)</a></p> : <p>Official source URL unavailable.</p>}
+        {fromDraftIotWorkbooks(node.metadata) ? <p>Draft NIST workbooks</p> : null}
         {node.metadata.source_locator ? <p>Locator: {node.metadata.source_locator}</p> : null}
         {comparisonFields(node).map((field: string) => {
           const section = contract.sections.find((entry: any) => entry.field === field);
           const value = node.metadata[field];
           return <div key={field}><h4>{fieldHeading(node, field)}{row.changed.includes(field) ? " · differs" : ""}</h4>
             {!hasComparisonValue(value) ? <p>Not available in the imported source.</p> : section
-              ? <PublisherCitationProvider citations={node.metadata.citations || {}}><SourceSectionContent kind={section.kind} value={value} presentation={node.metadata.source_text_presentation?.[field]} /></PublisherCitationProvider>
+              ? <PublisherCitationProvider citations={node.metadata.citations || {}}><SourceSectionContent
+                  kind={section.kind} value={value} presentation={node.metadata.source_text_presentation?.[field]}
+                  unresolvedMappings={node.metadata.unresolved_mappings}
+                /></PublisherCitationProvider>
               : <p style={{ whiteSpace: "pre-wrap" }}>{typeof value === "string" ? value : JSON.stringify(value)}</p>}</div>;
         })}
       </section>;

@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 // Acquire official evidence for the existing reference-inventory boundaries.
 // This command does not normalize records or change the canonical graph.
+import { baselineProfileUrl } from './lib/normalized-artifact-evidence.mjs';
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
@@ -42,8 +43,9 @@ for (const entry of read('data/curated/dod-zt/source-manifest.json').documents) 
 }
 add({ id: 'nara-category-list', url: 'https://www.archives.gov/cui/registry/category-list', catalog_ids: ['cui-policy'] });
 add({ id: 'nara-category-markings', url: 'https://www.archives.gov/cui/registry/category-marking-list', catalog_ids: ['cui-policy'] });
+const baselines = read('data/800-53b-baselines.json');
 for (const baseline of ['LOW', 'MODERATE', 'HIGH', 'PRIVACY']) {
-  add({ id: `nist-80053b-${baseline.toLowerCase()}-profile`, url: `https://raw.githubusercontent.com/usnistgov/oscal-content/v1.5.0/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_${baseline}-baseline_profile.json`, catalog_ids: ['nist-800-53b'] });
+  add({ id: `nist-80053b-${baseline.toLowerCase()}-profile`, url: baselineProfileUrl(baselines, baseline), catalog_ids: ['nist-800-53b'] });
 }
 const disa = read('data/disa-artifact-manifest.json');
 add({ id: 'disa-current-download-directory', url: disa.discovery_source, catalog_ids: ['disa-discovery'] });

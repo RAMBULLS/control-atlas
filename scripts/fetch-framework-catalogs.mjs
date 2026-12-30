@@ -1,12 +1,14 @@
 #!/usr/bin/env node
-import { createHash } from 'node:crypto';
+import { deepStrictEqual } from 'node:assert';
+import { nativeFiles, publishedBytes, saveNativeInventory } from './lib/publisher-native-proof.mjs';
+import { fileProjection } from './lib/accepted-inputs.mjs';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writeJsonAtomically } from './lib/write-json-atomically.mjs';
 import { strictConditionalFetch } from './lib/strict-conditional-fetch.mjs';
 import { assertPublisherInventory } from './lib/publisher-inventory.mjs';
-import { baselineUrls, byteEvidence, discoverBaselineProfiles, fetchBaselineProfiles, gitBlobSha, verifyBaselineManifest, verifyBaselineReconciliation } from './lib/nist-baseline-profiles.mjs';
+import { BASELINE_NAMES, baselineUrls, byteEvidence, discoverBaselineProfiles, retrieveBaselineProfiles, normalizeBaselineProfiles, gitBlobSha, verifyBaselineManifest, verifyBaselineReconciliation } from './lib/nist-baseline-profiles.mjs';
 import {
   buildCmmcPublicCatalog,
   buildCisaCpgCatalog,
@@ -28,6 +30,7 @@ import {
 import {
   enrichCatalogMetadata,
   fetchFedrampBaselineMembership,
+  retrieveFedrampBaselineWorkbook, FEDRAMP_BASELINE_WORKBOOK_URL,
 } from '../tools/importers/catalog-adapters-ext.mjs';
 import {
   parse800171CsvCatalog,
@@ -42,7 +45,10 @@ import {
 } from '../tools/importers/csf-reference-tool-adapter.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const SNAPSHOT = new Date().toISOString();
+// Coupled projections may be visited by two owners within one transaction
+// sequence. A single run clock prevents either owner from invalidating the
+// other solely because a second process started later.
+const SNAPSHOT = process.env.CONTROL_ATLAS_REFRESH_STARTED_AT || new Date().toISOString();
 const CSF_REFERENCE_TOOL_EXPORT_URL = 'https://csrc.nist.gov/extensions/nudp/services/json/csf/download?olirids=all';
 
 // NIST publishes its OSCAL catalogs from usnistgov/oscal-content. The primary
@@ -69,12 +75,22 @@ const REMOTE_CATALOGS = [
     backupUrls: [oscalBackup('SP800-53/rev5/json/NIST_SP-800-53_rev5_catalog.json')],
     outfile: 'controls-800-53.json',
     parse: parse80053Catalog,
-    enrich: async (records, context) => {
-      const discovery = await discoverBaselineProfiles(context.fetchImpl);
+    manifest: 'nist-800-53b-profile-manifest.json',
+    acquire: async (context) => {
+      const discovery = await discoverBaselineProfiles(context.fetchImpl, {
+        receiptPath: context.receiptPath, manifestPath: context.manifestPath,
+      });
       if (context.catalogEvidence.git_blob_sha !== discovery.catalog.git_blob_sha) throw new Error('Fetched NIST catalog differs from discovered publisher edition');
-      const profileUrls = baselineUrls.map((url) => url.replace('/main/', `/${discovery.publisher_commit}/`));
-      const { membership: baselines, profiles } = await fetchBaselineProfiles(context.fetchImpl, profileUrls);
-      const fedramp = await context.fetchFedrampMembership();
+      const urls = baselineUrls.map(url => url.replace('/main/', `/${discovery.publisher_commit}/`));
+      const profiles = await retrieveBaselineProfiles(context.fetchImpl, urls);
+      const workbook = await context.fedramp();
+      context.baselines = { discovery, profiles, workbook };
+      return [discovery, profiles.map(({ url, sha256 }) => [url, sha256]), workbook.identity];
+    },
+    enrich: async (records, context) => {
+      const { discovery, profiles: inputs, workbook } = context.baselines;
+      const { membership: baselines, profiles } = normalizeBaselineProfiles(inputs);
+      const fedramp = await workbook.read();
       const enrichment = {};
       for (const record of records) {
         const fedrampBaselines = Object.entries(fedramp)
@@ -101,7 +117,7 @@ const REMOTE_CATALOGS = [
         } })),
       };
       verifyBaselineReconciliation(manifest, enriched);
-      context.pendingWrites.push([join(ROOT, 'data/nist-800-53b-profile-manifest.json'), manifest]);
+      context.pendingWrites.push(['nist-800-53b-profile-manifest.json', manifest]);
       return enriched;
     },
   },
@@ -112,17 +128,23 @@ const REMOTE_CATALOGS = [
     backupUrls: [oscalBackup('CSF/v2.0/json/NIST_CSF_v2.0_catalog.json')],
     outfile: 'csf-subcategories.json',
     parse: parseCsfCatalog,
-    enrich: async (records, context) => {
+    manifest: 'csf-reference-tool-manifest.json',
+    acquire: async (context) => {
       const response = await context.fetchImpl(CSF_REFERENCE_TOOL_EXPORT_URL);
       if (!response.ok) {
         throw new Error(`CSF Reference Tool export fetch failed: ${response.status} ${CSF_REFERENCE_TOOL_EXPORT_URL}`);
       }
       const bytes = Buffer.from(await response.arrayBuffer());
+      context.reference = { bytes, ...byteEvidence(bytes) };
+      return [CSF_REFERENCE_TOOL_EXPORT_URL, context.reference.sha256];
+    },
+    enrich: async (records, context) => {
+      const { bytes, sha256 } = context.reference;
       const referenceTool = await parseCsfReferenceToolWorkbook(bytes);
       const enriched = enrichCsfCatalogFromReferenceTool(records, referenceTool);
-      context.pendingWrites.push([join(ROOT, 'data', 'csf-reference-tool-manifest.json'), {
+      context.pendingWrites.push(['csf-reference-tool-manifest.json', {
         source: CSF_REFERENCE_TOOL_EXPORT_URL,
-        sha256: `sha256:${createHash('sha256').update(bytes).digest('hex')}`,
+        sha256,
         byte_length: bytes.length,
         retrieved_at: SNAPSHOT,
         reconciliation: {
@@ -132,7 +154,7 @@ const REMOTE_CATALOGS = [
       context.publisherInventory = {
         ...enriched.publisher_inventory,
         source_url: CSF_REFERENCE_TOOL_EXPORT_URL,
-        source_sha256: `sha256:${createHash('sha256').update(bytes).digest('hex')}`,
+        source_sha256: sha256,
         source_byte_length: bytes.length,
         publisher_version: '2.0',
         context_artifacts: [{
@@ -200,8 +222,28 @@ const PUBLIC_CATALOGS = [
   ['nist-mobile-threats.json', (snapshotDate) => buildNistMobileThreatCatalog(snapshotDate, join(ROOT, 'data', 'curated', 'nist-structured-catalogs'))],
 ];
 
-function writeCatalog(filename, document, writeJson = writeJsonAtomically) {
-  writeJson(join(ROOT, 'data', filename), document, filename === 'nist-mobile-threats.json' ? { recordArrays: ['records'] } : undefined);
+// The public projections may depend on a different unit's data. Bind those
+// files too, particularly the two independently refreshed zero trust sources.
+const projectionInputs = {
+  'cisa-cpg': ['curated/cisa-cpg-goals.json'],
+  'cmmc-practices': ['curated/cmmc-selected-requirements.json'],
+  'fips-199': ['curated/fips-199-impact.json'],
+  'fips-200': ['curated/fips-200-requirements.json'],
+  'fedramp-baselines': ['curated/fedramp-legacy-tailoring.json'],
+  '800-53b-baselines': ['nist-800-53b-profile-manifest.json', 'controls-800-53.json'],
+  'tasks-800-37': ['curated/rmf-tasks.json'],
+  'cui-policy': ['nara-cui-registry-manifest.json', 'curated/cui-regulation-context.json'],
+  'dod-rai': ['curated/dod-rai-guidance.json'],
+  'dod-zt': ['taxonomy', 'capabilities', 'activities'].map(key => `curated/dod-zt/${key}.json`),
+  'nist-zt': ['sp800-207-core', 'sp800-207a-core', 'sp1800-35-overview', 'sp1800-35-builds',
+    'mappings', 'structured-source-manifest'].map(key => `curated/nist-zt/${key}.json`),
+  'microsoft-zt-maturity': ['curated/nist-zt/microsoft-questionnaire.json'],
+  'nist-iot-cybersecurity': ['curated/nist-structured-catalogs/iot-requirements.json'],
+  'nist-mobile-threats': ['curated/nist-structured-catalogs/mobile-threats.json'],
+};
+
+function writeCatalog(filename, document, writeJson = writeJsonAtomically, root = ROOT) {
+  writeJson(join(root, 'data', filename), document, filename === 'nist-mobile-threats.json' ? { recordArrays: ['records'] } : undefined);
   return { filename, records: document.records.length };
 }
 
@@ -230,6 +272,41 @@ export async function fetchCatalogWithFallback(target, fetchImpl = strictConditi
   );
 }
 
+// Cross-check the projections using independent traversals of the exact
+// retrieved edition. Never take the normalized row count as publisher truth.
+async function saveOscalInventories(root, payload, document, context) {
+  const { assessmentInventory, baselineProfileInventory } = await import('../tools/importers/native-unit-inventories.mjs');
+  const owner = 'nist-800-53-rev5';
+  const assessments = assessmentInventory(payload);
+  const assessed = document.records.filter(record => record.metadata?.assessment).map(record => record.id).sort();
+  deepStrictEqual(assessed, assessments.record_ids, 'SP 800-53A procedure identities differ from native assessment objectives');
+  const source = context.catalogEvidence;
+  const nativeProfiles = context.baselines.profiles.map(({ bytes, url }, i) =>
+    ({ id: BASELINE_NAMES[i], payload: JSON.parse(bytes.toString('utf8')), url }));
+  const baselines = baselineProfileInventory(nativeProfiles);
+  const normalized = context.pendingWrites[0][1].profiles;
+  for (const [i, name] of BASELINE_NAMES.entries()) {
+    deepStrictEqual(normalized[i].control_ids, baselines.memberships[name], `${name} baseline members differ from publisher selection`);
+  }
+  saveNativeInventory(root, owner, 'nist-800-53a', assessments, [
+    publishedBytes('artifact-nist-800-53', source.url, source.sha256, source.byte_length),
+  ]);
+  saveNativeInventory(root, owner, 'nist-800-53b', baselines, context.baselines.profiles.map((input, i) =>
+    publishedBytes(`nist-80053b-${BASELINE_NAMES[i].toLowerCase()}-profile`, input.url, input.sha256, input.byte_length)));
+}
+
+async function saveFedrampInventory(root, document, workbook) {
+  const { fedrampInventory } = await import('../tools/importers/native-unit-inventories.mjs');
+  const native = await fedrampInventory(workbook.bytes);
+  deepStrictEqual(document.records.map(record => record.id).sort(), native.record_ids, 'FedRAMP baseline worksheets differ');
+  for (const row of document.records) {
+    deepStrictEqual([...row.metadata.controls].sort(), native.memberships[row.id], `${row.id} FedRAMP selection differs`);
+  }
+  saveNativeInventory(root, 'fedramp-baselines', 'fedramp-rev5', native, [
+    publishedBytes('artifact-fedramp-rev5', FEDRAMP_BASELINE_WORKBOOK_URL, workbook.identity.sha256, workbook.bytes.length),
+  ]);
+}
+
 export async function fetchFrameworkCatalogs(options = {}) {
   const fetchImpl = options.fetchImpl || strictConditionalFetch;
   const writeJson = options.writeJson || writeJsonAtomically;
@@ -250,11 +327,16 @@ export async function fetchFrameworkCatalogs(options = {}) {
     ? PUBLIC_CATALOGS.filter(([filename]) => onlyPublic.has(filename.replace(/\.json$/, '')))
     : only ? [] : PUBLIC_CATALOGS;
   const results = [];
-  let fedrampMembership = null;
-  if (publicTargets.some(([, build]) => build === buildFedrampPublicCatalog)) {
-    fedrampMembership = await (options.fetchFedrampMembership || (() => fetchFedrampBaselineMembership({ includeDetails: true })))();
-  }
-
+  const root = options.root || ROOT;
+  const pathFor = name => join(root, 'data', name);
+  const fedramp = async (includeDetails = false) => {
+    if (options.fetchFedrampMembership) {
+      const supplied = await options.fetchFedrampMembership();
+      return { identity: supplied, read: () => supplied };
+    }
+    const workbook = await retrieveFedrampBaselineWorkbook(fetchImpl);
+    return { bytes: workbook, identity: byteEvidence(workbook), read: () => fetchFedrampBaselineMembership({ includeDetails, bytes: workbook }) };
+  };
   const fallbacks = [];
   for (const target of remoteTargets) {
     const { response, url: servedUrl, usedBackup, failures } = await fetchCatalogWithFallback(target, fetchImpl);
@@ -265,12 +347,21 @@ export async function fetchFrameworkCatalogs(options = {}) {
       );
     }
     const bytes = Buffer.from(await response.arrayBuffer());
-    const payload = target.responseType === 'text' ? bytes.toString('utf8') : JSON.parse(bytes.toString('utf8'));
-    let document = target.parse(payload, target.sourceKey || target.id);
-    const context = { fetchImpl, pendingWrites: [],
-      fetchFedrampMembership: options.fetchFedrampMembership || fetchFedrampBaselineMembership,
-      catalogEvidence: { url: servedUrl, ...byteEvidence(bytes), git_blob_sha: gitBlobSha(bytes), publisher_version: payload?.catalog?.metadata?.version ?? null },
+    const context = { fetchImpl, pendingWrites: [], fedramp,
+      receiptPath: options.receiptPath, manifestPath: target.manifest && pathFor(target.manifest),
+      catalogEvidence: { url: servedUrl, ...byteEvidence(bytes), git_blob_sha: gitBlobSha(bytes) },
     };
+    const extra = await target.acquire?.(context);
+    const projection = fileProjection(target.id, [servedUrl, context.catalogEvidence.sha256, extra],
+      [...[target.outfile, target.manifest].filter(Boolean).map(pathFor),
+        ...nativeFiles(target.id).map(file => join(root, file))], { receiptPath: options.receiptPath });
+    if (projection.reused) {
+      results.push({ filename: target.outfile, reused: true });
+      continue;
+    }
+    const payload = target.responseType === 'text' ? bytes.toString('utf8') : JSON.parse(bytes.toString('utf8'));
+    context.catalogEvidence.publisher_version = payload?.catalog?.metadata?.version ?? null;
+    let document = target.parse(payload, target.sourceKey || target.id);
     if (target.enrich) {
       document = { ...document, records: await target.enrich(document.records, context) };
     }
@@ -297,17 +388,27 @@ export async function fetchFrameworkCatalogs(options = {}) {
         ...publisherInventory,
         ...(inventoryFormat ? {
           source_url: servedUrl,
-          source_sha256: `sha256:${createHash('sha256').update(bytes).digest('hex')}`,
+          source_sha256: context.catalogEvidence.sha256,
           source_byte_length: bytes.length,
           publisher_version: payload?.catalog?.metadata?.version || null,
           ...(!payload?.catalog?.metadata?.version ? { publisher_version_reason: 'Publisher payload does not declare a version field' } : {}),
         } : {}),
       },
     };
-    for (const [path, manifest] of context.pendingWrites) writeJson(path, manifest);
-    results.push(writeCatalog(target.outfile, document, writeJson));
+    if (projection.active && context.baselines) await saveOscalInventories(root, payload, document, context);
+    for (const [file, manifest] of context.pendingWrites) writeJson(pathFor(file), manifest);
+    results.push(writeCatalog(target.outfile, document, writeJson, root));
+    projection.commit();
   }
   for (const [filename, build] of publicTargets) {
+    const id = filename.replace(/\.json$/, '');
+    const workbook = build === buildFedrampPublicCatalog ? await fedramp(true) : null;
+    const projection = fileProjection(filename, [workbook?.identity], [pathFor(filename), ...nativeFiles(id).map(file => join(root, file))],
+      { receiptPath: options.receiptPath, dependencies: projectionInputs[id].map(pathFor) });
+    if (projection.reused) {
+      results.push({ filename, reused: true });
+      continue;
+    }
     let doc;
     if (build === buildNist80053BBaselineCatalog) {
       const readJson = options.readJson || ((path) => JSON.parse(readFileSync(path, 'utf8')));
@@ -315,11 +416,13 @@ export async function fetchFrameworkCatalogs(options = {}) {
       verifyBaselineManifest(manifest, readJson(join(ROOT, 'data/controls-800-53.json')));
       doc = build(SNAPSHOT, manifest.profiles);
     } else doc = build === buildFedrampPublicCatalog
-      ? build(SNAPSHOT, fedrampMembership)
+      ? build(SNAPSHOT, await workbook.read())
       : build === buildCuiPolicyCatalog
         ? build(SNAPSHOT, join(ROOT, 'data', 'nara-cui-registry-manifest.json'))
         : build(SNAPSHOT);
-    results.push(writeCatalog(filename, doc, writeJson));
+    if (projection.active && workbook?.bytes) await saveFedrampInventory(root, doc, workbook);
+    results.push(writeCatalog(filename, doc, writeJson, root));
+    projection.commit();
   }
   if (fallbacks.length) {
     console.warn(
@@ -341,7 +444,7 @@ export function frameworkCatalogOptions(args) {
 
 if (process.argv[1]?.includes('fetch-framework-catalogs.mjs')) {
   Promise.resolve().then(() => fetchFrameworkCatalogs(frameworkCatalogOptions(process.argv.slice(2))))
-    .then((results) => results.forEach((result) => console.log(`Wrote ${result.filename}: ${result.records} records`)))
+    .then((results) => results.forEach((result) => console.log(result.reused ? `Reused ${result.filename}` : `Wrote ${result.filename}: ${result.records} records`)))
     .catch((error) => {
       console.error(error.message);
       process.exit(1);

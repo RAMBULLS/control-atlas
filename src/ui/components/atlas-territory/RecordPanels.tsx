@@ -20,7 +20,7 @@ export function ResearchNotice(props: { research: TerritoryResearch; what: strin
 
 export function RecordCard(props: {
   label: string; title: string; publication: string; areaLabel: string; degree: number | null; canTrace: boolean; tracing: boolean;
-  onTrace: () => void; pin: ReactNode; fullList: ReactNode; openRecord: ReactNode; loading: boolean; missing?: boolean; notice?: ReactNode;
+  onTrace: () => void; pin: ReactNode; fullList: ReactNode; openRecord: ReactNode; loading: boolean; missing?: boolean; notice?: ReactNode; resources?: ReactNode;
 }) {
   if (props.missing) {
     return (
@@ -48,6 +48,7 @@ export function RecordCard(props: {
         <dt>Where it sits</dt><dd>{props.areaLabel ? `${props.areaLabel} › ` : ""}{props.publication}</dd>
         {props.degree !== null ? <><dt>Map connections</dt><dd>{plural(props.degree, "cited publisher link")}. The full list can include other published relationships.</dd></> : null}
       </dl>
+      {props.resources}
     </div>
   );
 }

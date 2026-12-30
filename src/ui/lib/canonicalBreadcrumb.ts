@@ -1,5 +1,6 @@
 import type { RuntimeBundle } from "./runtimeLoader";
 import { catalogDisplayNameFor } from "./catalogProfiles";
+import { recordPublisherName } from "./recordTitle";
 
 const SECTION_TYPES = new Set([
   "benchmark",
@@ -40,12 +41,12 @@ export function canonicalBreadcrumbForNode(
   const section = [...path]
     .reverse()
     .find((entry) => SECTION_TYPES.has(clean(entry.node_type)));
-  const publisher =
-    clean(document.publisher_name) ||
-    clean(catalog?.display_group) ||
-    clean(source?.publisher) ||
-    clean(source?.owner) ||
-    "Publisher unavailable";
+  const publisher = recordPublisherName(
+    document.publisher_name,
+    source?.owner,
+    source?.publisher,
+    catalog?.display_group,
+  ) || "Publisher unavailable";
   const publication = catalogDisplayNameFor(
     clean(document.catalog_id),
     clean(catalog?.name) || clean(document.catalog_name),

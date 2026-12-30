@@ -346,7 +346,8 @@ test("CommonsDetailPage renders an existing Commons source without replacing it 
     commonsSearchIndex: { documents: membership.resources } } as any,
     viewState: normalizeViewState("commons-detail", { id: resource.id }) as any, onNavigate: navigate }));
   assert.equal(root.querySelector("h1")!.textContent, resource.name);
-  assert.equal(root.querySelector("a.resource-primary-link")!.getAttribute("href"), resource.canonicalUrl);
+  assert.equal(root.querySelector("a.resource-primary-link")!.getAttribute("href"), "#/library/publication/disa-stig");
+  assert.ok(root.querySelectorAll(".resource-detail-actions a").some(link => link.getAttribute("href") === resource.canonicalUrl));
   assert.match(root.textContent, /Tool information retrieved/);
   const facts = membership.resources.find((item: any) => item.id === resource.id).toolRegistry;
   for (const value of [...facts.supportedInputs, ...facts.supportedOutputs, ...facts.limitations]) assert.ok(root.textContent.includes(value));
@@ -675,7 +676,7 @@ test("PublicationOverview keeps the exact source destination visible before open
   assert.equal(new URLSearchParams(direct.getAttribute("href")!.split("?")[1]).get("source"), source.id);
   assert.equal(root.querySelectorAll(".catalog-source-details").length, 1);
   assert.equal(root.querySelectorAll("[role=dialog]").length, 0);
-  assert.ok(root.querySelector('button[aria-label="Details for this publication"]'));
+  assert.equal(root.querySelector('button[aria-label="About this publication"]')?.textContent, 'About');
   assert.equal(root.querySelector('header')!.hasAttribute('data-publication-composite'), false);
   const compositeCatalog = bundle.catalogSummaries.find((item: any) => item.id === 'nist-zt')!;
   const compositeRecords = readDestinationNodes(node => node.metadata?.catalog_id === 'nist-zt'
@@ -1773,6 +1774,8 @@ test("all accepted and v33 FedRAMP contexts survive compact target delivery with
       const native = buildNodes(registry, { catalogs: [['fedramp-2026-catalog.json', 'fedramp-2026', 'fedramp-2026-rules', 'rule']], readCatalog: () => document });
       const contexts = native.nodes.filter((node: any) => node.node_type === 'control_context');
       assert.equal(contexts.length, expectedCount);
+      const expectedIds = document.records.filter((record: any) => record.type === 'control_context').map((record: any) => record.id).sort();
+      assert.deepEqual(contexts.map((node: any) => node.metadata.item_id).sort(), expectedIds);
       const targetIds = new Set(contexts.map((node: any) => controlContextTargetId(node.metadata.item_id)));
       const targets = readDestinationNodes(node => targetIds.has(node.id));
       assert.equal(targets.length, targetIds.size);

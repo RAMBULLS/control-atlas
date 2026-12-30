@@ -10,6 +10,7 @@ import { hydrateArtifacts, hydrationResolutions, loadHydrationResolutions, fetch
 import { enrichCommonsDataset, repositoryResourceIds, repositoryIdentity } from '../scripts/enrich-commons-resources.mjs';
 import { sourceUnitsForTask, loadSourceUnitInventory } from '../scripts/lib/refresh-source-outputs.mjs';
 import { verifyNormalizedArtifactEvidence } from '../scripts/lib/normalized-artifact-evidence.mjs';
+import { runSourceTransaction } from '../scripts/lib/source-transaction.mjs';
 import { createStrictConditionalFetch } from '../scripts/lib/strict-conditional-fetch.mjs';
 import { artifactOrigin } from '../scripts/migrate-source-truth-profiles.mjs';
 
@@ -28,7 +29,8 @@ const checksum = (bytes) => `sha256:${createHash('sha256').update(bytes).digest(
 test('baseline hydration separates local payload evidence from its upstream reference', async (t) => {
   const { root, put, get } = setup(t);
   const resolution = hydrationResolutions().find((entry) => entry.id === 'artifact-nist-800-53b-baselines');
-  const payload = { schema_version: '1.0', source_key: 'baselines', records: ['LOW', 'MODERATE', 'HIGH', 'PRIVACY'].map((id) => ({ id, type: 'baseline', framework: 'nist', title: id, description: '' })) };
+  const payload = { schema_version: '1.0', source_key: 'baselines', records: ['LOW', 'MODERATE', 'HIGH', 'PRIVACY'].map((id) => ({ id, type: 'baseline', framework: 'nist', title: id, description: '',
+    source: { locator: `https://raw.githubusercontent.com/usnistgov/oscal-content/${'f'.repeat(40)}/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_${id}-baseline_profile.json` } })) };
   put(resolution.local, payload);
   put('data/source-registry.json', { artifacts: [{ id: resolution.id, authority_class: 'publisher', record_count: 5, relationship_count: 902 }], catalog_source_bundles: [] });
   await hydrateArtifacts({ root, only: resolution.id, resolutions: [resolution], fetchImpl: () => { throw new Error('local hydration must not fetch'); } });
@@ -42,6 +44,7 @@ test('baseline hydration separates local payload evidence from its upstream refe
   assert.equal(artifact.byte_length, Buffer.byteLength(get(resolution.local)));
   assert.equal(artifact.artifact_url, resolution.url);
   assert.notEqual(artifact.artifact_url, artifact.upstream_reference_url);
+  assert.equal(artifact.upstream_reference_url, payload.records.find(r => r.id === 'MODERATE').source.locator);
   verifyNormalizedArtifactEvidence(artifact, evidence, root);
   assert.throws(() => verifyNormalizedArtifactEvidence({ ...artifact, artifact_url: artifact.upstream_reference_url }, { ...evidence, url: artifact.upstream_reference_url }, root), /locator or scope mismatch/);
   assert.throws(() => verifyNormalizedArtifactEvidence({ ...artifact, upstream_reference_url: undefined }, { ...evidence, upstream_reference_url: undefined }, root), /locator or scope mismatch/);
@@ -249,11 +252,14 @@ test('artifact hydration delegates retries to the strict client without multiply
   assert.equal(response.buf.toString(), 'retained bytes');
 });
 
-test('all seven reviewed DoD relocations bind exact source, original URL and accepted extraction bytes', (t) => {
+test('reviewed DoD relocations bind exact source, original URL and accepted extraction bytes', (t) => {
   const f = setup(t);
   const registry = JSON.parse(readFileSync('data/source-registry.json', 'utf8'));
-  const artifacts = registry.artifacts.filter(row => row.metadata?.source_recovery?.status === 'verified_relocation');
-  assert.equal(artifacts.length, 7);
+  const recovered = row => row.metadata?.source_recovery?.status === 'verified_relocation';
+  const artifacts = registry.artifacts.filter(row => row.publication_source_id?.startsWith('dod-zt-') && recovered(row));
+  const relocated = registry.publications.filter(row => row.id.startsWith('dod-zt-') && recovered(row));
+  assert.ok(relocated.length);
+  assert.deepEqual(artifacts.map(row => row.publication_source_id).sort(), relocated.map(row => row.id).sort());
   f.put('data/source-registry.json', { artifacts });
   for (const resolution of hydrationResolutions().filter(row => row.fragmentManifest)) {
     f.put(resolution.fragmentManifest, JSON.parse(readFileSync(resolution.fragmentManifest, 'utf8')));
@@ -283,10 +289,11 @@ test('all seven reviewed DoD relocations bind exact source, original URL and acc
 });
 
 
-test('native Zero Trust registry sync preserves all seven reviewed locators on repeat', (t) => {
+test('native Zero Trust registry sync preserves the reviewed locators on repeat', (t) => {
   const f = setup(t);
   const files = ['scripts/sync-zero-trust-source-registry.mjs', 'scripts/lib/source-url-policy.mjs',
-    'scripts/lib/write-json-atomically.mjs', 'data/source-registry.json',
+    'scripts/lib/write-json-atomically.mjs', 'scripts/lib/nist-build-pages.mjs',
+    'scripts/lib/publisher-native-proof.mjs', 'data/source-registry.json',
     'data/curated/nist-zt/nist-source-manifest.json', 'data/curated/nist-zt/structured-source-manifest.json',
     'data/curated/nist-structured-catalogs/source-manifest.json', 'data/curated/dod-zt/source-manifest.json',
     'maps/800-53-to-dod-zt-overlays.json'];
@@ -394,4 +401,169 @@ test('OSCAL hydration follows the admitted source identity and refuses older pin
   const damaged = Buffer.from(incoming); damaged[damaged.length - 2] ^= 1;
   await assert.rejects(hydrateArtifacts({ root, only: id, fetchImpl: async () => ({ buf: damaged, status: 200 }) }));
   assert.equal(get('data/source-registry.json'), acceptedBytes);
+});
+
+test('an unchanged commit skips README retrieval but still tracks releases, license and archival', async t => {
+  const { root, put, get } = setup(t);
+  const dataset = resources();
+  let readmes = 0;
+  const parse = JSON.parse;
+  let metadataReads = 0;
+  t.mock.method(JSON, 'parse', (text, ...args) => {
+    if (/^\{"(?:sha|default_branch|tag_name)":/.test(text)) metadataReads++;
+    return parse(text, ...args);
+  });
+  let sha = 'a'.repeat(40);
+  let archived = false;
+  let release = 'v1';
+  let license = 'MIT';
+  const fetchImpl = async url => {
+    if (url.includes('/commits/')) return Response.json({ sha });
+    if (url.includes('/readme?')) {
+      readmes++;
+      return Response.json({ content: Buffer.from('# Project\nA useful tool').toString('base64') });
+    }
+    if (url.endsWith('/releases/latest')) return release ? Response.json({ tag_name: release,
+      html_url: 'https://github.com/example/a/releases/' + release }) : new Response('', { status: 404 });
+    return Response.json({ default_branch: 'trunk', license: { spdx_id: license }, archived });
+  };
+  let prior = [];
+  const refresh = async () => {
+    put('receipt', { input_reuse: { context: 'a'.repeat(64), prior } });
+    const result = await enrichCommonsDataset(dataset, { id: 'a', refresh: true, fetchImpl, receiptPath: join(root, 'receipt') });
+    prior = JSON.parse(get('receipt')).input_proofs;
+    return result;
+  };
+  const resource = dataset.resources[0];
+  await refresh();
+  assert.equal(resource.currentVersion, 'v1');
+  assert.equal(metadataReads, 3);
+  assert.equal((await refresh()).unchanged, true);
+  assert.equal(metadataReads, 3, 'identical repository, commit and release responses skip parsing');
+  assert.equal(readmes, 1);
+  release = 'v2';
+  archived = true;
+  await refresh();
+  assert.equal(readmes, 1);
+  assert.equal(resource.currentVersion, 'v2');
+  assert.equal(metadataReads, 5, 'only the updated release and repository changed');
+  assert.equal(resource.maintenanceStatus, 'archived');
+  release = null;
+  archived = false;
+  license = 'NOASSERTION';
+  await refresh();
+  assert.equal(resource.currentVersion, undefined);
+  assert.equal(resource.maintenanceStatus, undefined);
+  assert.equal(resource.license, undefined);
+  assert.equal(resource.toolProfile.license, undefined);
+  assert.equal(readmes, 2);
+  sha = 'b'.repeat(40);
+  await refresh();
+  assert.equal(readmes, 3);
+  resource.repositoryEvidence.overviewExcerpt = 'bad local copy';
+  await refresh();
+  assert.equal(readmes, 4);
+  assert.notEqual(resource.repositoryEvidence.overviewExcerpt, 'bad local copy');
+});
+
+test('repository stage survives quarantine and only a transient failure retries the source', async t => {
+  const { root, put, get } = setup(t);
+  put('data/resource.json', resources());
+  for (const [status, attempts] of [[404, 1], [403, 1], [503, 2]]) {
+    let calls = 0;
+    const outcome = await runSourceTransaction({ root, sourceId: 'example', paths: ['data/resource.json'], attempts: 2,
+      operation: () => enrichCommonsDataset(JSON.parse(get('data/resource.json')), { id: 'a', refresh: true,
+        fetchImpl: async () => {
+          calls++;
+          return new Response('private publisher error', { status });
+        } }),
+    });
+    assert.equal(calls, attempts);
+    assert.equal(outcome.status, 'quarantined');
+    assert.equal(outcome.error, `Repository metadata failed (HTTP ${status})`);
+    assert.deepEqual(JSON.parse(get('data/resource.json')), resources());
+  }
+  let calls = 0;
+  const recovered = await runSourceTransaction({ root, sourceId: 'example', paths: ['data/resource.json'], attempts: 2,
+    operation: () => enrichCommonsDataset(JSON.parse(get('data/resource.json')), { id: 'a', refresh: true,
+      fetchEvidence: () => {
+        if (++calls === 1) throw Object.assign(new Error('private details'), { code: 'ECONNRESET' });
+        return { sections: {}, facts: {}, media: [] };
+      } }),
+  });
+  assert.equal(recovered.status, 'accepted');
+  assert.equal(recovered.attempts, 2);
+});
+
+test('hydration follows each reviewed eCFR date and never guesses a missing or unrelated edition', async t => {
+  const { root, put } = setup(t);
+  const id = 'artifact-dod-cmmc-rule';
+  const url = 'https://www.ecfr.gov/api/versioner/v1/full/2026-12-02/title-32.xml?part=170';
+  const resolve = artifact_url => {
+    put('data/source-registry.json', { artifacts: [{ id, artifact_url }], catalog_source_bundles: [] });
+    return loadHydrationResolutions(root).find(row => row.id === id);
+  };
+  assert.equal(resolve(url).url, url);
+  for (const rejected of [undefined, url.replace('170', '2002'), url.replace('12-02', '02-31'), url.replace('www.', 'other.')]) {
+    const entry = resolve(rejected);
+    assert.equal(entry.url, undefined);
+    let calls = 0;
+    await assert.rejects(hydrateArtifacts({ root, only: id, resolutions: [entry], fetchImpl: () => { calls++; } }), /reviewed Title 32 edition/);
+    assert.equal(calls, 0);
+  }
+});
+
+test('retained PDF revalidation reuses only matching output and still checks the publisher each time', async t => {
+  const { root, put, get } = setup(t);
+  const target = hydrationResolutions().find(row => row.id === 'artifact-dod-zt-capabilities');
+  const bytes = Buffer.from('%PDF synthetic retained input');
+  const publication = 'dod-zt-capabilities';
+  const url = target.url.replace('dodcio.defense.gov', 'dowcio.war.gov');
+  const digest = checksum(bytes);
+  const recovery = { source_id: publication, status: 'verified_relocation', prior_url: target.url,
+    accepted_url: url, inventory_url: 'https://dowcio.war.gov/Library/',
+    byte_evidence: { sha256: digest, bytes: bytes.length } };
+  const artifact = { id: target.id, publication_source_id: publication, artifact_url: url,
+    sha256: digest, byte_length: bytes.length, record_count: 2, metadata: { source_recovery: recovery } };
+  put('data/source-registry.json', { artifacts: [artifact], catalog_source_bundles: [] });
+  const capture = { document_key: publication,
+    source: { url: target.url, sha256: digest, byte_length: bytes.length, retrieved_at: '2026-06-15', pages: 1 },
+    reconciliation: { pages_discovered: 1, pages_extracted: 1 } };
+  put(target.fragmentManifest, capture);
+  let calls = 0;
+  let plan = { context: 'a'.repeat(64), prior: [] };
+  const run = async (body = bytes) => {
+    const resolutions = loadHydrationResolutions(root, () => plan);
+    put('receipt', { input_reuse: plan });
+    await hydrateArtifacts({ root, only: target.id, resolutions, receiptPath: join(root, 'receipt'),
+      verifyPublisherBytes: true, fetchImpl: async requested => {
+        calls++;
+        assert.equal(requested, url);
+        return { status: 200, buf: body };
+      } });
+    const receipt = JSON.parse(get('receipt'));
+    plan = { ...plan, prior: receipt.input_proofs };
+    return receipt.reused_inputs;
+  };
+  assert.equal(await run(), 0);
+  assert.equal(await run(), 1);
+  assert.equal(calls, 2);
+  const manifestPath = 'data/artifact-hydration-manifest.json';
+  const saved = get(manifestPath);
+  await assert.rejects(run(Buffer.alloc(bytes.length, 1)), /differs/);
+  assert.equal(get(manifestPath), saved);
+  const damaged = JSON.parse(saved);
+  damaged.results[0].pages_discovered = 4;
+  put(manifestPath, damaged);
+  assert.equal(await run(), 0);
+  const corrected = JSON.parse(get(manifestPath)).results[0];
+  assert.equal(corrected.retrieved_at, '2026-06-15');
+  assert.equal(corrected.pages_discovered, 1);
+  assert.equal(await run(), 1);
+  capture.reconciliation.pages_extracted = 0;
+  put(target.fragmentManifest, capture);
+  await assert.rejects(run(), /reconciliation mismatch/);
+  capture.source.url = 'https://unrelated.example/';
+  put(target.fragmentManifest, capture);
+  assert.equal(loadHydrationResolutions(root, () => plan).find(row => row.id === target.id).url, target.url);
 });

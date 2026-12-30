@@ -1,12 +1,12 @@
 import { expect, test } from "@playwright/test";
-import { dismissOnboarding, gotoApp, waitForAppReady } from "./support.mjs";
+import { readServedArtifact, dismissOnboarding, gotoApp, waitForAppReady } from "./support.mjs";
 test("Resources paginates the full directory with native actions and restores page, focus and scopes on Back", async ({ page }) => {
   await gotoApp(page, "/#/resources?sort=name");
   await waitForAppReady(page);
   await dismissOnboarding(page);
   const rows = page.locator(".resource-catalog-grid [data-resource-id]");
-  await expect(rows).toHaveCount(206);
-  const first = rows.first();
+  await expect(rows).toHaveCount((await readServedArtifact(page, "commons-search-index.json")).documents.length);
+  const first = rows.filter({ has: page.getByRole("link", { name: "Open abuse.ch", exact: true }) });
   await expect(first.locator(".resource-summary-copy__label")).toHaveCount(0);
   const outbound = first.getByRole("link", { name: "Open abuse.ch", exact: true });
   await expect(outbound).toHaveAttribute("href", /^https?:\/\//);
@@ -49,7 +49,7 @@ test("Resource search considers items beyond the current page and list purposes 
   await gotoApp(page, "/#/resources?sort=name&page=9");
   await waitForAppReady(page);
   await dismissOnboarding(page);
-  await expect(page.locator(".resource-catalog-grid [data-resource-id]")).toHaveCount(206);
+  await expect(page.locator(".resource-catalog-grid [data-resource-id]")).toHaveCount((await readServedArtifact(page, "commons-search-index.json")).documents.length);
   const search = page.getByRole("searchbox", { name: "Find resources" });
   await search.fill("abuse.ch");
   await search.press("Enter");
@@ -58,6 +58,6 @@ test("Resource search considers items beyond the current page and list purposes 
   await expect(rows).toHaveCount(1);
   await expect(rows).toHaveAttribute("data-resource-id", "ecosystem-abuse-ch");
   await expect(rows.first().getByRole("heading", { name: "abuse.ch", exact: true })).toBeVisible();
-  expect(await rows.first().locator(".workspace-result-row__snippet").evaluate(el => ({ overflow: getComputedStyle(el).overflow, visible: el.scrollHeight <= el.clientHeight + 1 }))).toEqual({ overflow: "visible", visible: true });
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
+  expect(await rows.first().locator(".workspace-result-row__snippet").evaluate(el => ({ overflow: globalThis.getComputedStyle(el).overflow, visible: el.scrollHeight <= el.clientHeight + 1 }))).toEqual({ overflow: "visible", visible: true });
+  expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth - globalThis.document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
 });

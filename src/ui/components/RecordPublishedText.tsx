@@ -5,10 +5,11 @@ import { RECORD_FACT_LABELS } from "../../shared/record-fact-labels.mjs";
 import { translateMicrosoftZtCategory } from "../../shared/microsoft-zt-category-labels.mjs";
 import { parseControlContext } from "../../shared/record-control-context.mjs";
 import { buildSourceTextPresentation, readableSourceParagraphs, isValidSourceTextPresentation, type PublisherClause } from "../../shared/source-text-presentation.mjs";
+import { catalogDisplayNameFor } from "../lib/catalogProfiles";
 import { formatSourceDate } from "../lib/sourcePresentation";
 import { AppLink, type AppNavigate } from "./AppLink";
 import { Button } from "./lsm";
-import { copyText, formatRelationshipLabel } from "../lib/recordPrimitives";
+import { formatRelationshipLabel, useCopyFeedback } from "../lib/recordPrimitives";
 
 /**
  * Publisher-text rendering, shared by every surface that shows what a record
@@ -156,27 +157,21 @@ function renderPublisherInlineText(text: string): ReactNode {
 }
 
 function CopyableCodeSnippet(props: { value: string }) {
-
-  const [copied, setCopied] = useState(false);
+  const { copy, copied, failed } = useCopyFeedback(props.value);
   return (
     <div className="source-code-snippet" data-source-code-snippet>
       <div className="source-code-snippet__header">
         <span>Command or configuration</span>
         <Button
-          onClick={() => {
-            void copyText(props.value).then(() => {
-              setCopied(true);
-              window.setTimeout(() => setCopied(false), 1800);
-            });
-          }}
+          onClick={() => void copy(props.value)}
           type="button"
           variant="secondary"
         >
           {copied ? "Copied" : "Copy"}
         </Button>
-        <span aria-live="polite" className="visually-hidden">
-          {copied ? "Snippet copied to clipboard" : ""}
-        </span>
+      </div>
+      <div aria-live="polite" className={failed ? "support-meta" : "visually-hidden"}>
+        {failed ? "Could not copy. Select the text below to copy it manually." : copied ? "Snippet copied to clipboard" : ""}
       </div>
       <pre><code>{props.value}</code></pre>
     </div>
@@ -601,7 +596,25 @@ function TechnologyCollaborators({ value }: { value: { context: string; url: str
   </>;
 }
 
-export function SourceSectionContent(props: { kind: string; value: any; presentation?: any; repeatedIntroduction?: string }) {
+type WorkbookMapping = {
+  source_id: string;
+  source_locator: string;
+  target_catalog: string;
+  target_id: string;
+  relationship_type: string;
+};
+
+export function fromDraftIotWorkbooks(metadata: Record<string, unknown> | undefined) {
+  return metadata?.catalog_id === "nist-iot-cybersecurity" && metadata.publisher_status === "draft";
+}
+
+export function SourceSectionContent(props: {
+  kind: string;
+  value: any;
+  presentation?: any;
+  repeatedIntroduction?: string;
+  unresolvedMappings?: WorkbookMapping[];
+}) {
 
   if (props.kind === "participation") return <TechnologyCollaborators value={props.value} />;
   if (props.kind === 'csf_transition') return <>
@@ -661,12 +674,20 @@ export function SourceSectionContent(props: { kind: string; value: any; presenta
   if (props.kind === "publisher_mappings") {
     return (
       <ul className="source-structured-list">
-        {props.value.map((mapping: any, index: number) => (
-          <li key={`${mapping.target_catalog}:${mapping.target_id}:${index}`}>
-            <strong>{mapping.target_catalog}</strong>{mapping.target_id ? ` · ${mapping.target_id}` : ""}
-            {mapping.relationship_type ? ` · ${formatRelationshipLabel({ relationship_type: mapping.relationship_type })}` : ""}
-          </li>
-        ))}
+        {props.value.map((mapping: WorkbookMapping, index: number) => {
+          const unmatched = props.unresolvedMappings?.some(entry =>
+            entry.source_id === mapping.source_id && entry.source_locator === mapping.source_locator &&
+            entry.target_catalog === mapping.target_catalog && entry.target_id === mapping.target_id &&
+            entry.relationship_type === mapping.relationship_type);
+          const target = mapping.target_catalog === "nist-800-53" ? "NIST SP 800-53" : catalogDisplayNameFor(mapping.target_catalog);
+          return (
+            <li key={`${mapping.target_catalog}:${mapping.target_id}:${index}`}>
+              {unmatched ? "Unmatched citation · " : mapping.relationship_type ? `${formatRelationshipLabel(mapping)} ` : ""}
+              <strong>{target}</strong>{mapping.target_id ? ` · ${mapping.target_id}` : ""}
+              {unmatched ? <p>The workbook lists this identifier, but it has no matching entry in the cited publication.</p> : null}
+            </li>
+          );
+        })}
       </ul>
     );
   }
@@ -865,6 +886,7 @@ export function RecordPublishedText(props: {
               ? shown.filter((entry) => ["description", "discussion"].includes(entry.field)).map((entry) => props.metadata[entry.field] || "").join("\n\n")
               : section.field === "architecture_sections" ? shownIntroduction : undefined}
             value={props.metadata[section.field]}
+            unresolvedMappings={props.metadata.unresolved_mappings}
           />
         </section>
       ))}

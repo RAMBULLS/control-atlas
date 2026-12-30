@@ -83,3 +83,23 @@ test('reviewed committed data that diverged from the baseline is adopted only if
   assert.equal(adoptCommittedBaseline(original, measure(140), { ...policy, require_independent_inventory: true }, at).rejected, true);
   assert.equal(adoptCommittedBaseline(original, measure(140), policy, null).rejected, true, 'no honest timestamp, no adoption');
 });
+
+test('a previously accepted catalog is identified by bytes before parsing, including on replay', () => {
+  const input = Buffer.from(JSON.stringify({ records: [{ id: 'A', label: 'alpha' }, { id: 'B' }] }));
+  const accepted = observeCatalog(input);
+  const repeat = Buffer.from(input);
+  repeat.toString = () => assert.fail('the unchanged catalog was decoded again');
+  assert.equal(observeCatalog(repeat, accepted), accepted);
+  for (const change of [['alpha', 'bravo'], ['"B"', '"C"']]) {
+    const changed = Buffer.from(input.toString().replace(...change));
+    assert.equal(changed.length, input.length);
+    const measured = observeCatalog(changed, accepted);
+    assert.notEqual(measured.normalized_sha256, accepted.normalized_sha256);
+    assert.equal(measured.record_count, accepted.record_count);
+    assert.equal(measured.identity_sha256 === accepted.identity_sha256, change[0] === 'alpha');
+  }
+  const lost = observeCatalog(Buffer.from('{"records":[{"id":"A"}]}'), accepted);
+  assert.notEqual(lost.identity_sha256, accepted.identity_sha256);
+  assert.throws(() => observeCatalog(Buffer.from(input.toString().replace('"B"', '"A"')), accepted), /unique/);
+  assert.notEqual(observeCatalog(input, { ...accepted, normalized_byte_length: 1 }).normalized_byte_length, 1);
+});

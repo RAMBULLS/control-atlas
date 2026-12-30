@@ -24,7 +24,9 @@ export function comparisonFields(node) {
 export function projectComparisonRecord(node) {
   const metadata = node.metadata;
   const fields = [...comparisonFields(node), 'catalog_id', 'item_id', 'publisher_item_id', 'family',
-    'source_locator', 'field_absence_reasons', 'publisher_status', 'citations', 'source_text_presentation'];
+    // An invalid workbook identifier stays visible with the disposition
+    // attached to it. The disposition itself is not a publisher claim.
+    'source_locator', 'field_absence_reasons', 'publisher_status', 'unresolved_mappings', 'citations', 'source_text_presentation'];
   return { id: node.id, node_type: node.node_type, label: node.label, source_id: node.source_id,
     lifecycle_status: node.lifecycle_status,
     publication_source_id: node.publication_source_id, artifact_ids: node.artifact_ids,

@@ -32,6 +32,11 @@ const query = (page) => new URLSearchParams(new URL(page.url()).hash.split("?")[
 test("overview names only reviewed major landmarks and mutes empty territories", async ({ page }) => {
   await open(page);
   await expect(page.locator(".terr")).toBeVisible();
+  const rail = page.locator(".atl--rail .atl-top");
+  await expect(rail).toBeVisible();
+  const input = await rail.locator(".atl-search input").boundingBox();
+  const help = await rail.getByRole("button", { name: "About this map" }).boundingBox();
+  expect(input.x + input.width).toBeLessThanOrEqual(help.x);
   const named = await page.locator(".lm .lm__name").allTextContents();
   expect(named).toEqual(expect.arrayContaining(["SP 800-53 Rev. 5", "CSF 2.0", "CMMC 2.0", "DISA STIG", "ATT&CK Enterprise"]));
   expect(named).not.toContain("DISA CCI");

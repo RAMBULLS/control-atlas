@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 
 import { assertCommonsHealthUrl, assertOfficialSourceUrl, verifiedDodRelocationUrl } from '../scripts/lib/source-url-policy.mjs';
+import { repositoryIdentity } from '../scripts/enrich-commons-resources.mjs';
 import { fetchRangeWithCurl } from '../scripts/fetch-disa-stigs.mjs';
 import { check, summarizeHealth } from '../scripts/check-commons-health.mjs';
 
@@ -178,5 +179,18 @@ test('reviewed DoD relocation requires exact source identity, accepted bytes and
   ]) {
     const invalid = structuredClone(artifact); mutate(invalid);
     assert.equal(verifiedDodRelocationUrl(invalid), null);
+  }
+});
+
+test('every reviewed resource can reach its own repository without granting access to sibling projects', () => {
+  const data = JSON.parse(readFileSync(new URL('../data/commons-resource-dataset.json', import.meta.url)));
+  for (const resource of data.resources) {
+    const target = repositoryIdentity(resource);
+    if (!target) continue;
+    const repository = `https://api.github.com/repos/${target.owner}/${target.repo}`;
+    for (const path of ['', '/commits/main', '/readme?ref=' + 'a'.repeat(40), '/releases/latest']) {
+      assert.equal(assertOfficialSourceUrl(repository + path).href, repository + path, resource.id);
+    }
+    assert.throws(() => assertOfficialSourceUrl(`${repository}-unapproved`), /source URL policy/);
   }
 });

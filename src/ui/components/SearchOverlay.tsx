@@ -8,6 +8,7 @@ import { requestSearchResultsFocus } from "../../shared/navigation-events";
 import { GLOBAL_SEARCH_PLACEHOLDER } from "../../shared/product-identity";
 import { TAXONOMY_TAGS, taxonomyTagMatchesQuery } from "../../shared/taxonomy-contract.mjs";
 import { AtlasTag } from "./AtlasTag";
+import { publicationDirectoryFor } from "../lib/publicationIdentity";
 import { catalogDisplayNameFor } from "../lib/catalogProfiles";
 import {
   recordIdentityPresentationFor,
@@ -50,6 +51,10 @@ export function SearchOverlay(props: SearchOverlayProps) {
     }
   }, [open]);
 
+  const directoryCatalogs = useMemo(
+    () => open && bundle ? publicationDirectoryFor(bundle.runtime) : [],
+    [open, bundle],
+  );
   const results = useMemo(() => {
     if (!bundle || !query.trim()) {
       return {
@@ -66,7 +71,7 @@ export function SearchOverlay(props: SearchOverlayProps) {
       };
     }
     const directRecord = bundle.librarySearchReady ? bundle.runtime.findUniqueLibraryIdentifier(query) : null;
-    const publicationResults = searchPublicationDestinations(query, bundle.runtime.getCatalogs(), bundle.runtime.getLibraryDocument);
+    const publicationResults = searchPublicationDestinations(query, directoryCatalogs, bundle.runtime.getLibraryDocument);
     const linkedRecords = new Set(publicationResults.map((publication) => publication.recordId));
     const libraryResults = bundle.runtime.searchLibrary(query.trim())
       .filter((document: any) => !linkedRecords.has(document.id))
@@ -122,7 +127,7 @@ export function SearchOverlay(props: SearchOverlayProps) {
       workResource,
       matchingTags,
     };
-  }, [bundle, query]);
+  }, [bundle, directoryCatalogs, query]);
 
   const suggestions = useMemo(() => [
     ...(results.workTemplate ? [{ id: results.workTemplate.id, kind: "template" }] : []),
@@ -240,6 +245,10 @@ export function SearchOverlay(props: SearchOverlayProps) {
               return;
             }
             event.preventDefault();
+            // The dialog restores focus after unmount. A reader may already
+            // have returned to the Library input before that callback runs.
+            const active = document.activeElement;
+            if (active && active !== document.body && !active.closest(".search-overlay")) return;
             const trigger = document.querySelector<HTMLElement>(".header-search-trigger");
             trigger?.focus();
           }}

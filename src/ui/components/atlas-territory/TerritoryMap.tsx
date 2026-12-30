@@ -88,6 +88,9 @@ export function TerritoryMap(props: MapProps & { actions: MapActions }) {
   const u = view.w / Math.max(1, size.w);
   // Text is screen-constant, so on a narrow map it is scaled down to keep names inside their territories.
   const ut = u * Math.min(1, Math.max(0.72, size.w / 1100));
+  // When the full map shares a short window with the inspector, bound
+  // territory names in map units so neighbouring names still fit.
+  const nameUnit = hasFocusedRecord ? Math.min(ut, Math.max(1.55, 0.6 * u)) : ut;
   const fontPx = 14 * ut;
   const viewRect: Rect = { x0: target.x, y0: target.y, x1: target.x + target.w, y1: target.y + target.h };
   const hoverPublication = hover?.kind === "publication" ? hover.id : null;
@@ -112,18 +115,19 @@ export function TerritoryMap(props: MapProps & { actions: MapActions }) {
   };
   // With a publication open and little free map beside the inspector, name only what the view is about; the inspector lists the rest.
   const tight = (!!focusPublication || records.length > 0) && inspectorInset > 0 && size.w - inspectorInset < 720;
-  const showName = (id: string) => (context ? context.has(id) : !tight && model.isMajor(id)) || (!tight && focusAreaId === model.areaOf(id).id) || hoverPublication === id || focusPublication === id
+  const showName = (id: string) => (context ? context.has(id) : !tight && model.isMajor(id)) || (!tight && !hasFocusedRecord && focusAreaId === model.areaOf(id).id) || hoverPublication === id || focusPublication === id
     || pinned.has(id) || active.has(id) || connected.has(id) || recordCatalogs.has(id);
   const labelRect = (id: string, lines = 1): Rect => {
     const p = pos(id); const side = labelSide(id);
     const w = model.alias(id).length * 0.6 * fontPx + 10 * u; const h = fontPx * (1.25 + (lines - 1) * 1.15);
-    const x0 = side === 1 ? p[0] + 8 * u : p[0] - 8 * u - w;
+    const inset = (recordCatalogs.has(id) ? 15 : 8) * u;
+    const x0 = side === 1 ? p[0] + inset : p[0] - inset - w;
     return { x0, y0: p[1] - fontPx * 0.75, x1: x0 + w, y1: p[1] - fontPx * 0.75 + h };
   };
   const nameRects: Rect[] = model.areas.map((a) => {
-    const chars = Math.max(...a.name.lines.map((l) => l.length)); const focused = focusAreaId === a.id;
-    const blurbW = a.blurb.length * 12.5 * 0.56 * ut;
-    return { x0: a.name.x - 4 * u, y0: a.name.y - 26 * ut, x1: a.name.x + Math.max(chars * 19.5 * ut, focused ? blurbW : 0), y1: a.name.y + (a.name.lines.length - 1) * 27 * ut + (focused ? 26 * ut : 8 * ut) };
+    const chars = Math.max(...a.name.lines.map((l) => l.length)); const focused = !hasFocusedRecord && focusAreaId === a.id;
+    const blurbW = a.blurb.length * 12.5 * 0.56 * nameUnit;
+    return { x0: a.name.x - 4 * u, y0: a.name.y - 26 * nameUnit, x1: a.name.x + Math.max(chars * 19.5 * nameUnit, focused ? blurbW : 0), y1: a.name.y + (a.name.lines.length - 1) * 27 * nameUnit + (focused ? 26 * nameUnit : 8 * nameUnit) };
   });
   const landmarks = model.publications.map((publication) => {
     const { id, area, publisher: owner, kind } = publication;
@@ -138,16 +142,30 @@ export function TerritoryMap(props: MapProps & { actions: MapActions }) {
     const showCount = matched && !recordCatalogs.has(id);
     const detail = showCount
       ? `${matched.records.toLocaleString()} matching ${matched.records === 1 ? "record" : "records"}`
-      : (!recordCatalogs.has(id) && !tight && (lift || (focusAreaId === area && !isActive))) ? kind : "";
+      : (!recordCatalogs.has(id) && !tight && (lift || (!hasFocusedRecord && focusAreaId === area && !isActive))) ? kind : "";
     return { publication, isActive, major, matched, isPinned, selected, hov, lift, dim, showCount, detail, label: showName(id) && (!dim || hov) };
   });
 
   // Leave room for the open inspector without moving the landmarks themselves.
-  const placeLabels = !!focusPublication && inspectorInset > 0;
+  const placeLabels = (!!focusPublication || hasFocusedRecord) && inspectorInset > 0;
   const placements = new Map<string, NonNullable<ReturnType<typeof placeLandmarkLabel>>>();
   if (placeLabels) {
     const viewport = { ...viewRect, x1: viewRect.x1 - inspectorInset * target.w / Math.max(1, size.w) };
-    const occupied = [...nameRects, ...[...recordCatalogs].map((id) => labelRect(id, 2))];
+    // A record sits below its publication. Reserve both lines, including the
+    // actual code width, before placing any neighbouring publication labels.
+    const occupied = [...nameRects, ...records.map(({ catalogId, code }) => {
+      const bounds = labelRect(catalogId, 2);
+      const width = Math.max(bounds.x1 - bounds.x0, code.length * 0.65 * fontPx + 10 * u);
+      const x0 = labelSide(catalogId) === 1 ? bounds.x0 : bounds.x1 - width;
+      return { ...bounds, x0, x1: x0 + width, y1: pos(catalogId)[1] + 37 * u };
+    })];
+    if (hasFocusedRecord) {
+      for (const { publication } of landmarks) {
+        const [x, y] = pos(publication.id);
+        const r = 7 * u;
+        occupied.push({ x0: x - r, y0: y - r, x1: x + r, y1: y + r });
+      }
+    }
     const priority = (entry: (typeof landmarks)[number]) =>
       entry.selected ? 4 : entry.hov ? 3 : entry.isPinned ? 2 : entry.publication.area === focusAreaId || entry.isActive ? 1 : 0;
     const visible = landmarks.filter((entry) => entry.label && !recordCatalogs.has(entry.publication.id))
@@ -220,10 +238,10 @@ export function TerritoryMap(props: MapProps & { actions: MapActions }) {
           const rest = a.empty && !shown;
           return (
             <g className={`dname${shown ? " is-shown" : ""}${a.empty ? " is-empty" : ""}`} key={a.id} style={styleFor(a.id)}>
-              <text aria-hidden="true" className="dname__text" fontSize={25 * ut} strokeWidth={4 * ut} x={a.name.x} y={a.name.y}>
-                {a.name.lines.map((l, i) => <tspan dy={i ? 27 * ut : 0} key={l} x={a.name.x}>{l}</tspan>)}
+              <text aria-hidden="true" className="dname__text" fontSize={25 * nameUnit} strokeWidth={4 * nameUnit} x={a.name.x} y={a.name.y}>
+                {a.name.lines.map((l, i) => <tspan dy={i ? 27 * nameUnit : 0} key={l} x={a.name.x}>{l}</tspan>)}
               </text>
-              <text aria-hidden="true" className="dname__blurb" fontSize={12.5 * ut} strokeWidth={4 * ut} x={a.name.x} y={a.name.y + (a.name.lines.length - 1) * 27 * ut + 21 * ut}>{rest ? "No publications placed yet" : a.blurb}</text>
+              {!hasFocusedRecord ? <text aria-hidden="true" className="dname__blurb" fontSize={12.5 * nameUnit} strokeWidth={4 * nameUnit} x={a.name.x} y={a.name.y + (a.name.lines.length - 1) * 27 * nameUnit + 21 * nameUnit}>{rest ? "No publications placed yet" : a.blurb}</text> : null}
             </g>
           );
         })}
@@ -276,8 +294,10 @@ export function TerritoryMap(props: MapProps & { actions: MapActions }) {
           const placement = placements.get(l.id);
           const side = labelSide(l.id);
           const anchor = placement?.anchor ?? (side === 1 ? "start" : "end");
-          const labelX = placement?.x ?? p[0] + side * 12 * u;
-          const offsetY = placement?.offsetY ?? 0;
+          const labelX = placement?.x ?? p[0] + side * (recordCatalogs.has(l.id) ? 19 : 12) * u;
+          // Center a two-line record label just below its marker, leaving
+          // room for the landmarks in the row immediately above it.
+          const offsetY = placement?.offsetY ?? (recordCatalogs.has(l.id) ? 3 * u : 0);
           const renderLabel = label && (!placeLabels || placement || recordCatalogs.has(l.id) || lift);
           return (
             <g
@@ -318,7 +338,7 @@ export function TerritoryMap(props: MapProps & { actions: MapActions }) {
               <circle className="lm__hit" cx={p[0]} cy={p[1]} r={24 * u} />
               {r.focused ? <circle className="rec__pulse" cx={p[0]} cy={p[1]} r={17 * u} /> : null}
               <rect className="rec__mark" height={15 * u} transform={`rotate(45 ${p[0]} ${p[1]})`} width={15 * u} x={p[0] - 7.5 * u} y={p[1] - 7.5 * u} />
-              <text className="rec__code" fontSize={14.5 * ut} strokeWidth={4 * ut} textAnchor={side === 1 ? "start" : "end"} x={p[0] + side * 12 * u} y={p[1] + 26 * u}>{r.code}</text>
+              <text className="rec__code" fontSize={14.5 * ut} strokeWidth={4 * ut} textAnchor={side === 1 ? "start" : "end"} x={p[0] + side * 19 * u} y={p[1] + 29 * u}>{r.code}</text>
               {r.pinned ? <g className="pin-anim"><path className="pin" d={PIN} transform={`translate(${p[0]} ${p[1] - 12 * u}) scale(${u * 0.95})`} /></g> : null}
             </g>
           );

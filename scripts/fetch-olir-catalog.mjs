@@ -3,12 +3,13 @@
 // NIST detail, then download and parse every deterministically reachable
 // structured submission. Entries without an obtainable structured artifact
 // remain quarantined with their exact retrieval evidence.
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, rmSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createRegisteredOlirFetch, olirAvailability, parseOlirStructuredArtifact, retrieveStructuredOlirArtifact } from '../tools/relationship-builders/olir-retrieval.mjs';
 import { classifyFailure, isTransientStatus } from './lib/retry-policy.mjs';
 import { strictConditionalFetch } from './lib/strict-conditional-fetch.mjs';
+import { fileHashes, inputLedger, projectJson, registryIdentity } from './lib/accepted-inputs.mjs';
 import { writeJsonAtomically } from './lib/write-json-atomically.mjs';
 import { CATALOGS, buildNodes } from './build-framework-data.mjs';
 import { loadSourceRegistry } from '../tools/validators/source-registry.mjs';
@@ -76,25 +77,55 @@ async function mapWithConcurrency(items, limit, work) {
   return output;
 }
 
-async function retrieveDetail(id) {
+// These publisher fields completely describe a submission before retrieval.
+// The corresponding stored values may differ after a partial failure. In
+// that case their proof will miss and the live catalog wins on the next run.
+const entryFields = Object.entries({
+  informativeReferenceFrameworkVersionId: 'id', frameworkVersionIdentifier: 'framework_version_identifier',
+  referenceName: 'name', focusDocName: 'focal_document', shortName: 'reference_document_version',
+  version: 'version', statusDescription: 'status', authorityDescription: 'authority_description',
+  submissionCategoryDescription: 'submission_category', developer: 'developer', posted_date: 'posted_date',
+  referenceDate: 'reference_date', referenceUrl: 'submission_artifact_url',
+});
+
+export async function catalogEntries(response, previousItems, ledger) {
+  const previous = previousItems.map(item =>
+    Object.fromEntries(entryFields.map(([field, key]) => [field, item[key]])));
+  return projectJson(response, CATALOG_URL, {
+    ledger, name: 'olir-inventory', previous,
+    select(body) {
+      const entries = body?.response?.searchResults;
+      if (!Array.isArray(entries) || entries.length === 0) throw new Error('OLIR catalog API returned no entries');
+      return entries.map(entry => Object.fromEntries(entryFields.map(([field]) => [field, entry[field]])));
+    },
+  });
+}
+
+async function retrieveDetail(id, { ledger, prior, detailFetch = strictConditionalFetch }) {
   const url = `${OLIR_API_ROOT}/informative-reference-catalog/details/${id}`;
   try {
-    const response = await strictConditionalFetch(url, { signal: AbortSignal.timeout(15_000) });
-    const body = response.ok ? await response.json() : null;
-    const detail = body?.response?.[0] || null;
-    if (!detail) throw new Error(`OLIR detail ${id} missing (${response.status})`);
-    return {
-      kind: 'NIST catalog detail endpoint',
-      url,
-      status: response.status,
-      final_url: response.url,
-      json_file_url: detail?.jsonFileUrl || null,
-      publisher_sha256: detail?.jsonSha256 ? `sha256:${String(detail.jsonSha256).toLowerCase()}` : null,
-      submission_url: detail?.webSite || null,
-      reference_url: detail?.referenceUrl || null,
-      mapping_summary: detail?.summary || null,
-      mapping_comment: detail?.comment || null,
-    };
+    const response = await detailFetch(url, { signal: AbortSignal.timeout(15_000) });
+    if (!response.ok) throw new Error(`OLIR detail ${id} missing (${response.status})`);
+    return await projectJson(response, url, {
+      ledger, name: 'olir-detail',
+      previous: (prior?.latest_retrieval_attempts || prior?.retrieval_attempts)?.[0],
+      select(body) {
+        const detail = body?.response?.[0];
+        if (!detail) throw new Error(`OLIR detail ${id} missing (${response.status})`);
+        return {
+          kind: 'NIST catalog detail endpoint',
+          url,
+          status: response.status,
+          final_url: response.url,
+          json_file_url: detail.jsonFileUrl || null,
+          publisher_sha256: detail.jsonSha256 ? `sha256:${String(detail.jsonSha256).toLowerCase()}` : null,
+          submission_url: detail.webSite || null,
+          reference_url: detail.referenceUrl || null,
+          mapping_summary: detail.summary || null,
+          mapping_comment: detail.comment || null,
+        };
+      },
+    });
   } catch (error) {
     return { kind: 'NIST catalog detail endpoint', url, error: error instanceof Error ? error.message : String(error) };
   }
@@ -102,7 +133,8 @@ async function retrieveDetail(id) {
 
 export async function retrieveOlirEntry(entry, options = {}) {
   const id = entry.informativeReferenceFrameworkVersionId;
-  const detail = await (options.retrieveDetail || retrieveDetail)(id);
+  if (!Number.isSafeInteger(id) || id < 1) throw new Error('Invalid OLIR submission identity');
+  const detail = options.retrieveDetail ? await options.retrieveDetail(id) : await retrieveDetail(id, options);
   // Reference URLs describe the publication being mapped. They are not
   // submission artifacts, even when that publication offers other workbooks.
   const candidates = [detail.json_file_url, detail.submission_url];
@@ -117,12 +149,19 @@ export async function retrieveOlirEntry(entry, options = {}) {
     unsupported: !detail.json_file_url && attempts.every((attempt) => !attempt.error && attempt.status >= 200 && attempt.status < 300),
     unavailable_reason: 'no public relationship mapping could be downloaded from the registered NIST submission locations',
   };
+  const mapFile = `maps/olir/${id}.json`;
+  const inputs = [id, entry.focusDocName, entry.frameworkVersionIdentifier, entry.shortName, entry.version,
+    detail.publisher_sha256, retrieved.artifact.url, retrieved.artifact.content_type, retrieved.artifact.sha256];
+  const output = mapping => [mapping, ...fileHashes([join(options.root || ROOT, mapFile)])];
+  const prior = options.prior?.artifact;
+  if (prior?.map_file === mapFile && options.ledger?.matches('submission', inputs, () => output(prior))) {
+    return { attempts, mapping: prior, reused: true, unavailable_reason: null };
+  }
   try {
     const parsed = await parseOlirStructuredArtifact(retrieved.artifact, { focalCatalogId: FOCAL_CATALOG_MAP.get(entry.focusDocName) });
     if (!parsed.relationships.length) {
       return { attempts, mapping: null, parse_failed: true, unavailable_reason: `downloaded structured artifact contains no parseable OLIR relationships (${parsed.parser})` };
     }
-    const mapFile = `maps/olir/${id}.json`;
     const document = {
       schema_version: '1.0',
       olir_id: id,
@@ -136,6 +175,7 @@ export async function retrieveOlirEntry(entry, options = {}) {
     return {
       attempts,
       document,
+      commit: mapping => options.ledger?.record('submission', inputs, () => output(mapping)),
       mapping: {
         map_file: mapFile,
         artifact_url: retrieved.artifact.url,
@@ -208,25 +248,25 @@ export function retainOlirSubmissions(retrievalById, previousItems, readMap) {
 export async function fetchOlirCatalog() {
   const response = await strictConditionalFetch(CATALOG_URL);
   if (!response.ok) throw new Error(`OLIR catalog fetch failed (${response.status})`);
-  const body = await response.json();
-  const entries = body?.response?.searchResults;
-  if (!Array.isArray(entries) || entries.length === 0) {
-    throw new Error('OLIR catalog API returned no entries');
-  }
-
+  const manifestPath = join(ROOT, 'data', 'olir-catalog-manifest.json');
+  const previousItems = existsSync(manifestPath)
+    ? JSON.parse(readFileSync(manifestPath, 'utf8')).processed_items || [] : [];
+  const ledger = inputLedger();
+  const entries = await catalogEntries(response, previousItems, ledger);
   const applicableFinalEntries = entries.filter(
     (entry) =>
       entry.statusDescription === 'Final' &&
       FOCAL_CATALOG_MAP.has(entry.focusDocName),
   );
   const generatedAt = new Date().toISOString();
-  const manifestPath = join(ROOT, 'data', 'olir-catalog-manifest.json');
-  const previousItems = existsSync(manifestPath)
-    ? JSON.parse(readFileSync(manifestPath, 'utf8')).processed_items || [] : [];
+  const priorById = new Map(previousItems.map(item => [item.id, item]));
+  if (new Set(entries.map(entry => entry.informativeReferenceFrameworkVersionId)).size !== entries.length) {
+    throw new Error('Duplicate OLIR submission identity');
+  }
   const retrievedById = new Map(
     (await mapWithConcurrency(applicableFinalEntries, 6, async (entry) => [
       entry.informativeReferenceFrameworkVersionId,
-      await retrieveOlirEntry(entry),
+      await retrieveOlirEntry(entry, { ledger, prior: priorById.get(entry.informativeReferenceFrameworkVersionId) }),
     ])).map(([id, retrieval]) => [id, retrieval]),
   );
   const retrievalById = retainOlirSubmissions(retrievedById, previousItems,
@@ -261,20 +301,8 @@ export async function fetchOlirCatalog() {
     }
 
     return {
-      id,
-      framework_version_identifier: entry.frameworkVersionIdentifier,
-      name: entry.referenceName,
-      focal_document: entry.focusDocName,
+      ...Object.fromEntries(entryFields.map(([field, key]) => [key, entry[field]])),
       resolved_catalog_id: catalogId,
-      reference_document_version: entry.shortName,
-      version: entry.version,
-      status: entry.statusDescription,
-      authority_description: entry.authorityDescription,
-      submission_category: entry.submissionCategoryDescription,
-      developer: entry.developer,
-      posted_date: entry.posted_date,
-      reference_date: entry.referenceDate,
-      submission_artifact_url: entry.referenceUrl,
       authority_tier: authority.tier,
       authority_tier_label: authority.label,
       mapping_model: ingested?.relationship_semantics?.join(', ') || null,
@@ -314,19 +342,41 @@ export async function fetchOlirCatalog() {
   // The outer source transaction owns rollback if a filesystem write fails.
   const focalCatalogs = new Set(processed_items.filter((item) => item.ingested).map((item) => item.resolved_catalog_id));
   if (focalCatalogs.has('nist-800-171')) focalCatalogs.add('nist-800-171-rev2');
-  const registry = loadSourceRegistry(JSON.parse(readFileSync(join(ROOT, 'data/source-registry.json'), 'utf8')));
-  const projected = buildNodes(registry, { catalogs: CATALOGS.filter(([, id]) => focalCatalogs.has(id)) });
-  const maps = new Map([...retrievalById.values()].filter((retrieval) => retrieval.mapping)
-    .map((retrieval) => [retrieval.mapping.map_file, retrieval.retainedBytes ? JSON.parse(retrieval.retainedBytes) : retrieval.document]));
-  const scoped = buildOlirNativeContext(projected.nodes, manifest, (path) => maps.get(path));
-  if (scoped.unresolved.length) throw new Error(`OLIR focal edition or location is unresolved: ${JSON.stringify(scoped.unresolved.slice(0,5))}`);
-  rmSync(join(ROOT, 'maps', 'olir'), { recursive: true, force: true });
-  mkdirSync(join(ROOT, 'maps', 'olir'), { recursive: true });
-  for (const retrieval of retrievalById.values()) {
-    if (retrieval.retainedBytes) writeFileSync(join(ROOT, retrieval.mapping.map_file), retrieval.retainedBytes);
-    else if (retrieval.mapping) writeJsonAtomically(join(ROOT, retrieval.mapping.map_file), retrieval.document);
+  const catalogs = CATALOGS.filter(([, id]) => focalCatalogs.has(id));
+  const accepted = [...retrievalById.values()].filter(retrieval => retrieval.mapping);
+  const manifestInputs = processed_items.filter(item => item.ingested)
+    .map(({ retrieval_attempts, latest_retrieval_attempts, retention, refresh_error, ...item }) => item);
+  const registryDocument = JSON.parse(readFileSync(join(ROOT, 'data/source-registry.json'), 'utf8'));
+  const focalOutputs = () => fileHashes([
+    ...catalogs.map(([file]) => join(ROOT, 'data', file)),
+    ...accepted.map(row => join(ROOT, row.mapping.map_file)),
+  ]).concat(registryIdentity(registryDocument));
+  // The workbook can be identical while its target catalog has changed.
+  // Skip focal resolution only if all the previously resolved inputs match.
+  if (!accepted.every(row => row.reused) || !ledger.matches('focal', manifestInputs, focalOutputs)) {
+    const registry = loadSourceRegistry(registryDocument);
+    const projected = buildNodes(registry, { catalogs });
+    const maps = new Map(accepted.map(row => [row.mapping.map_file, row.document ||
+      JSON.parse(row.retainedBytes || readFileSync(join(ROOT, row.mapping.map_file)))]));
+    const scoped = buildOlirNativeContext(projected.nodes, manifest, path => maps.get(path));
+    if (scoped.unresolved.length) throw new Error(`OLIR focal edition or location is unresolved: ${JSON.stringify(scoped.unresolved.slice(0,5))}`);
   }
+  mkdirSync(join(ROOT, 'maps', 'olir'), { recursive: true });
+  for (const row of accepted) {
+    if (!row.document) continue;
+    writeJsonAtomically(join(ROOT, row.mapping.map_file), row.document);
+    row.commit(row.mapping);
+  }
+  // Remove only previously owned files absent from the new inventory.
+  const paths = new Set(accepted.map(row => row.mapping.map_file));
+  for (const item of previousItems.filter(row => row.ingested)) {
+    if (Number.isSafeInteger(item.id) && item.map_file === `maps/olir/${item.id}.json` && !paths.has(item.map_file)) {
+      rmSync(join(ROOT, item.map_file), { force: true });
+    }
+  }
+  ledger.record('focal', manifestInputs, focalOutputs);
   writeJsonAtomically(manifestPath, manifest);
+  ledger.save();
 
   return manifest;
 }

@@ -158,6 +158,7 @@ runNodeSync([join(ROOT, "node_modules/vite/bin/vite.js"), "build", ...(process.e
   cwd: ROOT,
   env: {
     ...process.env,
+    VITE_CONTROL_ATLAS_BUILD_SHA: commitSha,
     VITE_CONTROL_ATLAS_RELEASE_DATE: releaseDate,
     VITE_CONTROL_ATLAS_SOURCE_DATA_DATE: sourceDataGeneratedAt,
     CONTROL_ATLAS_REUSE_STAGED_DATA: reuseStagedData ? "1" : "0",

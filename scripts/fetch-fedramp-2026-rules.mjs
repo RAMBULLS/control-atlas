@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
 import { strictConditionalFetch } from './lib/strict-conditional-fetch.mjs';
-import { createHash } from 'node:crypto';
+import { fileProjection, digest } from './lib/accepted-inputs.mjs';
 import { normalizeFedramp2026, retainFedrampHistory } from './build-fedramp-2026-catalog.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -16,15 +16,18 @@ const MAPPINGS_PATH = join(ROOT, 'data', 'curated', 'fedramp-transition-mappings
 const RULES_PATH = join(ROOT, 'data', 'fedramp-2026-rules.json');
 const SCHEMA_PATH = join(ROOT, 'data', 'fedramp-2026-rules.schema.json');
 const INDEX_PATH = join(ROOT, 'data', 'fedramp-transition-index.json');
-const MIN_REVIEWED_RULE_DISCUSSIONS = 108;
+// Apply the same reviewed floors before committing the source transaction
+// that the delivered-data contract enforces after it.
+export const MIN_REVIEWED_RULE_DISCUSSIONS = 108;
+export const MIN_REVIEWED_LEGACY_FILES = 27;
 
-async function fetchRequired(url, responseType = 'json', fetchImpl = strictConditionalFetch) {
+async function fetchRequired(url, fetchImpl = strictConditionalFetch) {
   const response = await fetchImpl(url, {
     headers: { 'User-Agent': 'Control-Atlas-FedRAMP-refresh' },
   });
   if (!response.ok) throw new Error(`FedRAMP fetch failed: ${response.status} ${url}`);
   const bytes = Buffer.from(await response.arrayBuffer());
-  return { payload: responseType === 'text' ? bytes.toString('utf8') : JSON.parse(bytes.toString('utf8')), bytes };
+  return { bytes, sha256: `sha256:${digest(bytes)}` };
 }
 
 function walkRules(dataset) {
@@ -123,20 +126,24 @@ export async function fetchFedramp2026Rules(runDate = new Date().toISOString().s
   const fetchImpl = options.fetchImpl || strictConditionalFetch;
   const writeFile = options.writeFile || writeFileSync;
   const [rulesResponse, schemaResponse, legacyResponse] = await Promise.all([
-    fetchRequired(RULES_URL, 'json', fetchImpl),
-    fetchRequired(SCHEMA_URL, 'json', fetchImpl),
-    fetchRequired(LEGACY_URL, 'text', fetchImpl),
+    fetchRequired(RULES_URL, fetchImpl),
+    fetchRequired(SCHEMA_URL, fetchImpl),
+    fetchRequired(LEGACY_URL, fetchImpl),
   ]);
-  const dataset = rulesResponse.payload;
-  const schema = schemaResponse.payload;
-  const legacyHtml = legacyResponse.payload;
+  const catalogPath = join(ROOT, 'data/fedramp-2026-catalog.json');
+  const projection = fileProjection('fedramp', [rulesResponse.sha256, schemaResponse.sha256, legacyResponse.sha256],
+    [RULES_PATH, SCHEMA_PATH, INDEX_PATH, catalogPath], { receiptPath: options.receiptPath, dependencies: [MAPPINGS_PATH] });
+  if (projection.reused) return { reused: true };
+  const dataset = JSON.parse(rulesResponse.bytes.toString('utf8'));
+  const schema = JSON.parse(schemaResponse.bytes.toString('utf8'));
+  const legacyHtml = legacyResponse.bytes.toString('utf8');
   validateRules(dataset, schema);
   // Reconcile the same final projection before publishing any refreshed artifact.
   let normalized = normalizeFedramp2026(dataset, {
     source_url: RULES_URL,
-    source_sha256: `sha256:${createHash('sha256').update(rulesResponse.bytes).digest('hex')}`,
+    source_sha256: rulesResponse.sha256,
     source_byte_length: rulesResponse.bytes.length,
-    input_sha256: `sha256:${createHash('sha256').update(rulesResponse.bytes).digest('hex')}`,
+    input_sha256: rulesResponse.sha256,
     input_byte_length: rulesResponse.bytes.length,
   });
   const discussionCount = normalized.records.filter((record) => record.type === 'rule' && record.discussion).length;
@@ -150,8 +157,8 @@ export async function fetchFedramp2026Rules(runDate = new Date().toISOString().s
   const rules = walkRules(dataset);
   const resolvedRules = resolveMappings(config, rules);
   const legacyAssets = parseLegacyAssets(legacyHtml);
-  if (legacyAssets.length < 26) {
-    throw new Error(`Expected at least 26 official FedRAMP legacy downloads; found ${legacyAssets.length}`);
+  if (legacyAssets.length < MIN_REVIEWED_LEGACY_FILES) {
+    throw new Error(`Expected at least ${MIN_REVIEWED_LEGACY_FILES} official FedRAMP legacy downloads; found ${legacyAssets.length}`);
   }
   const processes = Object.entries(dataset.FRR || {})
     .map(([processId, process]) => ({
@@ -186,6 +193,7 @@ export async function fetchFedramp2026Rules(runDate = new Date().toISOString().s
   writeFile(SCHEMA_PATH, schemaResponse.bytes);
   writeFile(INDEX_PATH, `${JSON.stringify(index)}\n`, 'utf8');
   writeFile(join(ROOT, 'data', 'fedramp-2026-catalog.json'), `${JSON.stringify(normalized, null, 2)}\n`, 'utf8');
+  projection.commit();
   return {
     version: index.source.version,
     lastUpdated: index.source.last_updated,
@@ -198,6 +206,7 @@ export async function fetchFedramp2026Rules(runDate = new Date().toISOString().s
 if (process.argv[1]?.includes('fetch-fedramp-2026-rules.mjs')) {
   fetchFedramp2026Rules()
     .then((result) => {
+      if (result.reused) return console.log('FedRAMP publisher inputs unchanged.');
       console.log(
         `FedRAMP ${result.version}: ${result.ruleCount} rules, ${result.mappedRuleCount} mapped rules, ${result.legacyAssetCount} legacy downloads`,
       );

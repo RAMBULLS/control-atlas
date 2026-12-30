@@ -445,6 +445,25 @@ test("Microsoft Zero Trust assessment categories show in English, never French",
   await expect(page.locator("main")).not.toContainText("SSO et accès conditionnel");
 });
 
+test("record breadcrumbs and source details name the same publisher", async ({ page }) => {
+  for (const [route, publisher] of [
+    ["/#/record/cmmc-2/LEVEL-3", "DoD"],
+    ["/#/record/cui-policy/CATEGORY-ACCIDENT-INVESTIGATION", "NARA"],
+    ["/#/record/fedramp-rev5/HIGH", "FedRAMP"],
+    ["/#/record/fedramp-2026/AFC-CSO-ACK", "FedRAMP"],
+    // A context bookmark opens the underlying NIST control with separate program guidance.
+    ["/#/record/fedramp-2026/CTL-AC-06-01", "NIST"],
+  ]) {
+    await openRecord(page, route);
+    const breadcrumb = page.locator(".canonical-breadcrumb");
+    await expect(breadcrumb.getByText(publisher, { exact: true }), route).toBeVisible();
+    await expect(breadcrumb.getByText("Other", { exact: true }), route).toHaveCount(0);
+    const about = page.locator('aside.record-template-sidebar [data-rail-section="about-this-record"]');
+    await about.locator(":scope > summary").click();
+    await expect(about.locator("dt").filter({ hasText: /^Publisher$/ }).locator("+ dd"), route).toHaveText(publisher);
+  }
+});
+
 test("a baseline distinguishes publication context from provenance and does not invent a benchmark date", async ({ page }) => {
   await openRecord(page, "/#/record/fedramp-rev5/HIGH");
   const rail = page.locator("aside.record-template-sidebar");

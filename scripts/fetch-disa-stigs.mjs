@@ -20,11 +20,13 @@ import { createStrictConditionalFetch, fetchDisaPublicInventoryBytes } from './l
 import { assertOfficialSourceUrl } from './lib/source-url-policy.mjs';
 import { readDisaCatalog, writeDisaCatalog, attestDisaProjections } from './lib/disa-record-history.mjs';
 import { readDisaMap, writeDisaMap } from './lib/disa-map-citations.mjs';
-import { verifyDisaSnapshot, mergeDisaSnapshot } from './lib/disa-refresh.mjs';
+import { inputLedger } from './lib/accepted-inputs.mjs';
+import { verifyDisaSnapshot, mergeDisaSnapshot, disaOutputHash, disaSelection, disaProjection,
+  disaNativeIdentity, unchangedDisaPackages } from './lib/disa-refresh.mjs';
 import { disaNativeInventories } from '../tools/importers/disa-native-inventory.mjs';
 
-import { DISA_INITIAL_INVENTORY_BASELINE, DISA_PUBLIC_INVENTORY_URL, parseDisaPublicInventory, reconcileDisaPublicInventory, disaCanonicalHash } from './lib/disa-public-inventory.mjs';
-import { DISA_EVIDENCE_DIRECTORY, disaAcceptedOutputPaths, hashDisaFile, verifyRetainedDisaFile } from './lib/disa-source-acceptance.mjs';
+import { DISA_INITIAL_INVENTORY_BASELINE, DISA_PUBLIC_INVENTORY_URL, parseDisaPublicInventory, reconcileDisaPublicInventory } from './lib/disa-public-inventory.mjs';
+import { DISA_EVIDENCE_DIRECTORY, hashDisaFile, verifyRetainedDisaFile } from './lib/disa-source-acceptance.mjs';
 import { recordDisaInventoryReceipt, recordDisaNativeAcceptance } from './lib/source-check-receipts.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -100,7 +102,7 @@ async function mapConcurrent(items, limit, fn) {
 
 // Reuse requires actual accepted hashes and dates. Size/HEAD equality is not
 // byte proof. The source transaction owns the whole cache, including history.
-async function fetchAndParseCompilation(compilationUrl, fetchImpl, options = {}) {
+async function retrieveCompilation(compilationUrl, fetchImpl, options = {}) {
   const cacheDir = join(ROOT, 'tmp', 'disa-cache'); mkdirSync(cacheDir, { recursive: true });
   const archivePath = join(cacheDir, 'compilation.zip');
   let evidence;
@@ -122,27 +124,25 @@ async function fetchAndParseCompilation(compilationUrl, fetchImpl, options = {})
         verified_at: new Date().toISOString(), acquisition: 'downloaded_publisher_bytes' };
     } finally { rmSync(tmpPath, { force: true }); }
   }
+  return { archivePath, evidence };
+}
+
+async function parseCompilation({ archivePath, evidence }, compilationUrl, selectedPublicationFilenames) {
   const parsed = await parseDisaCompilationStream(archivePath, {
     artifactUrl: compilationUrl, sourceKeys: { stig: 'disa-stig-library', srg: 'disa-srg-library' },
-    selectedPublicationFilenames: options.selectedPublicationFilenames,
+    selectedPublicationFilenames,
   });
   if (parsed.checksum !== evidence.checksum) throw new Error('DISA compilation changed during parsing');
   return { ...parsed, sourceArtifact: compilationUrl, checksum: evidence.checksum,
     byteLength: evidence.byte_length, retrievalTimestamp: evidence.retrieval_timestamp, archiveEvidence: evidence, fallbackMode: null };
 }
 
-async function fetchAndParseStandalonePackages(standaloneNeeded, fetchImpl, options = {}) {
+async function retrieveStandalonePackages(standaloneNeeded, fetchImpl, options = {}) {
   const cacheDir = join(ROOT, 'tmp', 'disa-cache', 'standalone');
   mkdirSync(cacheDir, { recursive: true });
 
   const limit = options.concurrency || 6;
-  const successes = [];
-  const failures = [];
-  const stigs = [];
-  const srgs = [];
-  const relationshipSeeds = [];
-
-  const results = await mapConcurrent(standaloneNeeded, limit, async (pkg) => {
+  return mapConcurrent(standaloneNeeded, limit, async (pkg) => {
     const url = pkg.url;
     if (!url || new URL(url).href !== url) throw new Error('Missing exact public inventory package URL');
     const cachedFile = join(cacheDir, pkg.filename);
@@ -151,30 +151,50 @@ async function fetchAndParseStandalonePackages(standaloneNeeded, fetchImpl, opti
       if (existsSync(cachedFile) && !options.requireFresh) {
         const prior = options.accepted?.reconciliation?.standalone_packages?.find((entry) => entry.filename === pkg.filename);
         evidence = verifyRetainedDisaFile(cachedFile, prior, url);
-        buffer = readFileSync(cachedFile);
       } else {
         const response = await fetchImpl(url);
         if (!response.ok) {
           throw new Error(`HTTP ${response.status} fetching ${url}`);
         }
         buffer = Buffer.from(await response.arrayBuffer());
-        if (existsSync(cachedFile) && checksum(readFileSync(cachedFile)) !== checksum(buffer)) {
+        const nextHash = checksum(buffer);
+        const previousHash = existsSync(cachedFile) ? hashDisaFile(cachedFile).checksum : null;
+        if (previousHash && previousHash !== nextHash) {
           const history = join(cacheDir, 'history'); mkdirSync(history, { recursive: true });
-          const priorHash = checksum(readFileSync(cachedFile)).slice(7);
+          const priorHash = previousHash.slice(7);
           const snapshot = join(history, `${priorHash}.zip`);
           if (!existsSync(snapshot)) copyFileSync(cachedFile, snapshot);
         }
         writeFileSync(cachedFile, buffer);
-        evidence = { source_url: url, checksum: checksum(buffer), byte_length: buffer.length,
+        evidence = { source_url: url, checksum: nextHash, byte_length: buffer.length,
           retrieval_timestamp: new Date().toISOString(), verified_at: new Date().toISOString(), acquisition: 'downloaded_publisher_bytes' };
       }
 
+      return { success: true, pkg, cachedFile, evidence };
+    } catch (err) {
+      return { success: false, pkg, error: err.message };
+    }
+  });
+}
+
+function parseStandalonePackages(downloads) {
+  const successes = [];
+  const failures = [];
+  const stigs = [];
+  const srgs = [];
+  const relationshipSeeds = [];
+  const results = downloads.map(result => {
+    if (!result.success) return result;
+    const { pkg, evidence, cachedFile } = result;
+    try {
+      const buffer = readFileSync(cachedFile);
       const parsed = parseDisaStandalonePackage(buffer, {
-        artifactUrl: url,
+        artifactUrl: pkg.url,
         hintKind: pkg.kind,
         publicationFilename: pkg.filename,
       });
 
+      if (parsed.checksum !== evidence.checksum) throw new Error('DISA package changed during parsing');
       if (parsed.failed.length > 0 || parsed.stigRecords.length + parsed.srgRecords.length === 0) {
         throw new Error(`Failed to parse benchmark XML: ${parsed.failed.map((f) => f.reason).join('; ')}`);
       }
@@ -357,8 +377,12 @@ async function discoverAndFetchAll(fetchImpl, options = {}) {
   if (options.inventoryCheck) throw new Error('DISA complete inventory observed; metadata-only outcome retains source quarantine pending archive byte and native acceptance');
   const currentPublications = observation.dispositions.filter((entry) => entry.disposition === 'active_manual_candidate');
   const compilationUrl = observation.compilation_url;
-  const compilationResult = await fetchAndParseCompilation(compilationUrl, fetchImpl, { ...options, accepted,
-    selectedPublicationFilenames: currentPublications.map((entry) => entry.filename) });
+  const archive = await retrieveCompilation(compilationUrl, fetchImpl, { ...options, accepted });
+  const selection = disaSelection(observation, archive.evidence);
+  const priorMatches = options.ledger && !options.skipStandalone && accepted?.native_acceptance &&
+    options.ledger.known('disa-selection', selection, () => disaProjection(ROOT, accepted));
+  const readCompilation = () => parseCompilation(archive, compilationUrl, currentPublications.map(entry => entry.filename));
+  let compilationResult = priorMatches ? { inventory: accepted.reconciliation.inventory_details } : await readCompilation();
   const compilationInnerZips = new Set(
     (compilationResult.inventory || [])
       .map((e) => e.entryPath.match(/^([^/]+\.zip)/i)?.[1])
@@ -377,14 +401,30 @@ async function discoverAndFetchAll(fetchImpl, options = {}) {
     }
   }
 
-  let standaloneResult = { successes: [], failures: [], stigs: [], srgs: [], relationshipSeeds: [] };
-  if (reconciliation.standaloneNeeded.length > 0 && !options.skipStandalone) {
-    standaloneResult = await fetchAndParseStandalonePackages(
-      reconciliation.standaloneNeeded.map((entry) => ({ ...entry, url: currentPublications.find((candidate) => candidate.filename === entry.filename).url })),
-      fetchImpl,
-      { ...options, accepted },
-    );
+  const downloads = options.skipStandalone ? [] : await retrieveStandalonePackages(
+    reconciliation.standaloneNeeded.map(entry => ({
+      ...entry, url: currentPublications.find(candidate => candidate.filename === entry.filename).url,
+    })), fetchImpl, { ...options, accepted });
+  if (priorMatches) {
+    const packages = accepted.reconciliation.standalone_packages;
+    if (unchangedDisaPackages(packages, downloads)) {
+      const updated = downloads.map(({ evidence }, i) => ({ ...packages[i], ...evidence }));
+      const manifest = { ...accepted,
+        public_inventory: { receipt: inventoryReceipt, reconciliation: observation },
+        retrieval_timestamp: archive.evidence.retrieval_timestamp,
+        reconciliation: { ...accepted.reconciliation, standalone_packages: updated },
+      };
+      delete manifest.native_acceptance;
+      const native = await disaNativeInventories(ROOT, manifest);
+      if (options.ledger.matches('disa-native', selection, () => disaNativeIdentity(native))) {
+        return { reused: true, manifest, native, archiveEvidence: archive.evidence };
+      }
+    }
+    // A single changed package requires the full normalized inventory. Parse
+    // the same bytes that were just retrieved. No second request is needed.
+    compilationResult = await readCompilation();
   }
+  const standaloneResult = parseStandalonePackages(downloads);
 
   const allStigs = dedupeDisaRecords([...compilationResult.stig.records, ...standaloneResult.stigs]);
   const allSrgs = dedupeDisaRecords([...compilationResult.srg.records, ...standaloneResult.srgs]);
@@ -499,12 +539,42 @@ export async function fetchDisaStigs(options = {}) {
   return discoverAndFetchAll(fetchImpl, { ...options, requireFresh });
 }
 
+function finishAcceptance(manifest, archiveEvidence, native, ledger) {
+  const path = join(ROOT, 'data/disa-artifact-manifest.json');
+  const receipt = manifest.public_inventory.receipt;
+  writeJsonAtomically(join(ROOT, DISA_EVIDENCE_DIRECTORY, 'native.json'), native);
+  const outputHash = disaOutputHash(ROOT);
+  manifest.native_acceptance = {
+    scope: 'publisher_bytes_and_native_content', code_commit: receipt.code_commit, verified_at: new Date().toISOString(),
+    inventory_checksum: receipt.inventory_checksum, response_checksum: receipt.sha256,
+    native_checksum: hashDisaFile(join(ROOT, DISA_EVIDENCE_DIRECTORY, 'native.json')).checksum,
+    output_checksum: outputHash,
+    archives: [archiveEvidence, ...manifest.reconciliation.standalone_packages.map(
+      ({ source_url, checksum, byte_length, retrieval_timestamp, verified_at, acquisition }) =>
+        ({ source_url, checksum, byte_length, retrieval_timestamp, verified_at, acquisition }))],
+  };
+  recordDisaNativeAcceptance(process.env.CONTROL_ATLAS_SOURCE_CHECK_RECEIPT, manifest);
+  writeJsonAtomically(path, manifest);
+  attestDisaProjections(ROOT, manifest);
+  const selection = disaSelection(manifest.public_inventory.reconciliation, archiveEvidence);
+  ledger.record('disa-selection', selection, () => disaProjection(ROOT, manifest, outputHash));
+  ledger.record('disa-native', selection, () => disaNativeIdentity(native));
+  ledger.save();
+}
+
 async function main() {
   const requireFresh = process.argv.includes('--require-fresh') || process.env.CONTROL_ATLAS_REQUIRE_FRESH_FETCH === '1';
   const requestedOutput = process.argv.find((arg) => arg.startsWith('--output='))?.slice(9);
   const outputRoot = requestedOutput ? resolve(ROOT, requestedOutput) : ROOT;
   if (requestedOutput && !outputRoot.startsWith(`${resolve(ROOT, '.local-agent/reference-export')}${sep}`)) throw new Error('Candidate output must remain in the existing local reference-export task area');
-  let result = await fetchDisaStigs({ requireFresh, inventoryCheck: process.argv.includes('--inventory-check') && !process.argv.includes('--require-fresh') });
+  const ledger = inputLedger();
+  let result = await fetchDisaStigs({ ledger: requestedOutput ? null : ledger, requireFresh, inventoryCheck: process.argv.includes('--inventory-check') && !process.argv.includes('--require-fresh') });
+  if (result.reused) {
+    finishAcceptance(result.manifest, result.archiveEvidence, result.native, ledger);
+    console.log('DISA publisher selection, archive hashes, native XML and accepted output files match.');
+    return;
+  }
+  let manifest, native;
   if (requestedOutput) writeJsonAtomically(join(outputRoot, 'retrieval-diagnostics.json'), { fallback_mode: result.fallbackMode || null,
     publications: result.publications || null, failed_publications: result.failedPublications || [], failed_files: result.failed || [] });
   if (result.fallbackMode && requireFresh) {
@@ -515,13 +585,11 @@ async function main() {
   }
   if (!requestedOutput && !result.fallbackMode) {
     const previous = { stig: readDisaCatalog(ROOT, 'stig'), srg: readDisaCatalog(ROOT, 'srg'), relationships: readDisaMap(ROOT) };
-    const manifest = writeDisaArtifactManifest(result, outputRoot);
-    const native = await disaNativeInventories(ROOT, manifest);
+    manifest = writeDisaArtifactManifest(result, outputRoot);
+    native = await disaNativeInventories(ROOT, manifest);
     verifyDisaSnapshot(result, native, new Set(JSON.parse(readFileSync(join(ROOT, 'data/ccis.json'))).records.map((row) => row.id)));
     const merged = mergeDisaSnapshot(previous, result, JSON.parse(readFileSync(join(ROOT, 'data/curated/reference-catalogs/publisher-inventories.json'))), native, manifest);
     result = merged.result;
-    writeJsonAtomically(join(ROOT, DISA_EVIDENCE_DIRECTORY, 'native.json'), native);
-    result.nativeVerifiedAt = new Date().toISOString();
     writeJsonAtomically(join(ROOT, 'data/curated/reference-catalogs/publisher-inventories.json'), merged.proofs);
     writeDisaCatalog(ROOT, 'stig', result.stig); writeDisaCatalog(ROOT, 'srg', result.srg);
   } else {
@@ -531,18 +599,7 @@ async function main() {
   // Compact main map plus checksummed prior-edition citation shards, each under GitHub's file limit.
   writeDisaMap(outputRoot, result.relationships);
   if (!result.fallbackMode && requestedOutput) writeDisaArtifactManifest(result, outputRoot);
-  if (!result.fallbackMode && !requestedOutput) {
-    const path = join(ROOT, 'data/disa-artifact-manifest.json'); const manifest = readJson(path);
-    manifest.native_acceptance = { scope: 'publisher_bytes_and_native_content', code_commit: result.publicInventory.receipt.code_commit, verified_at: result.nativeVerifiedAt,
-      inventory_checksum: result.publicInventory.receipt.inventory_checksum, response_checksum: result.publicInventory.receipt.sha256,
-      native_checksum: hashDisaFile(join(ROOT, DISA_EVIDENCE_DIRECTORY, 'native.json')).checksum,
-      output_checksum: disaCanonicalHash(disaAcceptedOutputPaths(ROOT).map((entry) => ({ path: entry, ...hashDisaFile(join(ROOT, entry)) }))),
-      archives: [result.archiveEvidence, ...(result.standaloneSuccesses || []).map(({ source_url, checksum, byte_length, retrieval_timestamp, verified_at, acquisition }) =>
-        ({ source_url, checksum, byte_length, retrieval_timestamp, verified_at, acquisition }))],
-    };
-    recordDisaNativeAcceptance(process.env.CONTROL_ATLAS_SOURCE_CHECK_RECEIPT, manifest);
-    writeJsonAtomically(path, manifest); attestDisaProjections(ROOT, manifest);
-  }
+  if (!result.fallbackMode && !requestedOutput) finishAcceptance(manifest, result.archiveEvidence, native, ledger);
   if (result.fallbackMode) {
     console.log(`DISA fetch fallback: ${result.fallbackMode}`);
   }

@@ -11,7 +11,7 @@ import { recordBootstrapSources } from '../src/shared/record-source-bootstrap.mj
 import { decompressArtifactResponse } from '../src/shared/gzip-response.mjs';
 import { buildRouteChoices } from '../src/shared/build-route-choices.mjs';
 import * as acceptance from '../src/shared/record-acceptance.mjs';
-import { atlasNeighborhoodShardId, ATLAS_NEIGHBORHOOD_SHARD_COUNT } from '../src/app/atlas-neighborhood.mjs';
+import { atlasNeighborhoodShardId, atlasNeighborhoodSourceIds, ATLAS_NEIGHBORHOOD_SHARD_COUNT } from '../src/app/atlas-neighborhood.mjs';
 import { compactInlineScript, externalizeOrbitalFonts, inlineArrivalDelivery, inlineAnalyticsConsent, inlineAnalyticsStyles, inlineOrbitalFontStyles, HOME_SHELL_MODULES, ORBITAL_FONT_HASHES, planInteractiveDelivery, recordChunkGroups, RECORD_UI_MODULES, verifyRecordDelivery } from '../tools/record-delivery.mjs';
 
 const require = createRequire(import.meta.url);
@@ -557,6 +557,24 @@ test('early responses retain the consuming loader deadline after their headers r
   const already = Object.assign(Promise.resolve(new Response('fixture')), { abort: () => { expiredAborts += 1; } });
   takeRouteResponse(new Map([['fixture', already]]), 'fixture', expired.signal);
   assert.equal(expiredAborts, 1);
+});
+
+test('a direct IoT heading carries its draft workbooks even without a mapping edge', () => {
+  const source = 'nist-iot-device-cybersecurity-requirement-catalogs';
+  const ids = ['nist-iot-requirements-80053-mapping-draft', 'nist-iot-requirements-csf11-mapping-draft'];
+  const records = { heading: { center_node: { source_id: source, metadata: {
+    catalog_id: 'nist-iot-cybersecurity',
+    source_fragments: [...ids, ids[0]].map(source_key => ({ source_key, field: 'capability' })),
+  } }, edges: [] } };
+  const expected = atlasNeighborhoodSourceIds(records);
+  assert.deepEqual(expected, [source, ...ids]);
+  const bootstrap = { record_bootstrap: 'catalog-bootstrap-record.json', record_source_delivery: 'neighborhood-v1', source_ids: expected };
+  const cohort = { source_ids: expected, expected_source_ids: expected, sources: expected.map(id => ({ id })) };
+  assert.deepEqual(recordBootstrapSources(bootstrap, source, cohort), cohort.sources);
+  const changed = [source, ids[0], 'unrelated'];
+  assert.throws(() => recordBootstrapSources(bootstrap, source, {
+    ...cohort, source_ids: changed, sources: changed.map(id => ({ id })),
+  }), /scope/);
 });
 
 test('cohort source registration requires all actual references and exact global admission', () => {

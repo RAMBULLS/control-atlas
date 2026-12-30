@@ -1,29 +1,25 @@
 import {
   IconAlertTriangle,
   IconBook2,
-  IconCheck,
-  IconCopy,
   IconExternalLink,
-  IconFlag,
 } from "@tabler/icons-react";
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
+import { ResourceDetailHeader, resourcePublications } from "../components/ResourceDetailHeader";
 
 import "../../../styles/resources.css";
 import { applyResourceAccessObservations } from "../../shared/resource-membership.mjs";
 import { ToolRegistryDetail, ToolRegistryFacts } from "../components/ToolRegistryDetail";
-import { ResourceIdentityMark } from "../components/CommonsResourceCard";
 import { AppLink } from "../components/AppLink";
 import type { CommonsResource } from "../lib/commonsTypes";
 import { resourceDateLabel, resourceSummaryPresentation } from "../lib/commonsPresentation.mjs";
-import { serializeHashLocation } from "../lib/hashRoutes";
 import { PageJumpNav } from "../lib/pagePrimitives";
-import { resourceAccessLabel, resourceFieldLabel, resourceOriginLabel, resourceTypeLabel } from "../lib/resourceBrands.mjs";
+import { resourceAccessLabel, resourceFieldLabel, resourceTypeLabel } from "../lib/resourceBrands.mjs";
 
 import { taxonomyTagsForResource, deriveTags } from "../../shared/record-taxonomy.mjs";
 import { effectiveProfile } from "../../shared/entity-profiles.mjs";
 import { TaxonomyContext } from "../components/TaxonomyContext";
 import type { RuntimeBundle } from "../lib/runtimeLoader";
-import { normalizeViewState, type ViewState } from "../lib/viewState";
+import type { ViewState } from "../lib/viewState";
 
 type Props = {
   bundle: RuntimeBundle | null;
@@ -48,7 +44,6 @@ function ResourceDate({ value, fallback }: { value?: string | null; fallback: st
 
 export function CommonsDetailPage({ bundle, viewState, onNavigate }: Props) {
   const id = viewState.id;
-  const [copied, setCopied] = useState(false);
   const dataset = bundle?.commonsDataset;
   const resource = useMemo(() => {
     const original = dataset?.resources.find((entry) => entry.id === id);
@@ -114,7 +109,6 @@ export function CommonsDetailPage({ bundle, viewState, onNavigate }: Props) {
   const hasAudience = profileSections.has("who_for") && (resource.presentationProfile?.whoItIsFor?.status === "documented"
     || usefulFor.length > 0);
   const hasLimitations = profileSections.has("limitations") && resource.presentationProfile?.limitations?.status === "documented";
-  const lifecycleStatus = resource.lifecycle?.status || "unknown";
   const documentedToolSections = resource.toolProfile
     ? ["installation", "usage", "inputs", "outputs", "formats", "integrations"].filter((field) => {
         const section = resource.toolProfile?.[field as keyof typeof resource.toolProfile];
@@ -149,44 +143,10 @@ export function CommonsDetailPage({ bundle, viewState, onNavigate }: Props) {
     || resource.verificationMethod
   );
 
-  const copyLink = async () => {
-    await navigator.clipboard.writeText(`${window.location.origin}${window.location.pathname}#${serializeHashLocation(normalizeViewState("commons-detail", { id }))}`);
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1800);
-  };
   return (
     <div className="resource-detail-page">
       <div className="ca-content-container resource-detail-shell">
-        <nav aria-label="Resource detail actions" className="resource-detail-nav">
-          <div>
-            <button onClick={copyLink} type="button">{copied ? <IconCheck aria-hidden="true" size={15} /> : <IconCopy aria-hidden="true" size={15} />}{copied ? "Link copied" : "Copy link"}</button>
-            <a href="https://github.com/rambulls/control-atlas/issues/new?template=report-broken-link.yml" rel="noopener noreferrer" target="_blank"><IconFlag aria-hidden="true" size={15} />Report a problem</a>
-          </div>
-        </nav>
-
-        <header className="resource-detail-hero">
-          <ResourceIdentityMark resource={resource} />
-          <div>
-            <p className="eyebrow">{resourceOriginLabel(resource.resourceLane)}</p>
-            {!["active", "unknown"].includes(lifecycleStatus) ? <span className="badge tone-warning">{resourceFieldLabel(lifecycleStatus)}</span> : null}
-            <h1>{resource.name}</h1>
-            <p className="resource-detail-owner">Publisher <strong>{resource.publisher}</strong></p>
-            <div className="resource-summary-copy resource-summary-copy--hero">
-              <span className="resource-summary-copy__label">{summary.label}</span>
-              <p className="resource-detail-summary">{heroSummary}</p>
-            </div>
-            {restrictedAccess && (accessLabel || resource.publicAccessNotes) ? (
-              <div id="resource-access-summary">
-                <dl className="resource-detail-brief"><div><dt>Access</dt><dd>{accessLabel || resource.publicAccessNotes}</dd></div></dl>
-                {accessLabel && resource.publicAccessNotes ? <p>{resource.publicAccessNotes}</p> : null}
-              </div>
-            ) : null}
-            <div className="resource-detail-actions">
-              <a aria-describedby={restrictedAccess && (accessLabel || resource.publicAccessNotes) ? "resource-access-summary" : undefined} className="resource-primary-link" href={resource.canonicalUrl} rel="noopener noreferrer" target="_blank">Open resource <IconExternalLink aria-hidden="true" size={16} /></a>
-              {resource.repositoryUrl ? <a href={resource.repositoryUrl} rel="noopener noreferrer" target="_blank">Source repository <IconExternalLink aria-hidden="true" size={15} /></a> : null}
-            </div>
-          </div>
-        </header>
+        <ResourceDetailHeader onNavigate={onNavigate} resource={resource} />
 
         {warning ? <aside className="resource-detail-warning"><IconAlertTriangle aria-hidden="true" size={20} /><p>{warning}</p></aside> : null}
 
@@ -230,13 +190,14 @@ export function CommonsDetailPage({ bundle, viewState, onNavigate }: Props) {
               {relatedResources.map((related) => <AppLink className="resource-context-link" key={related.id} onNavigate={onNavigate} patch={{ ...viewState, id: related.id }} view="commons-detail"><span>Companion</span><strong>{related.name}</strong></AppLink>)}
             </DetailSection> : null}
             {collections.length ? <DetailSection id="filed-under" title="Filed under">{collections.map((collection) => <AppLink className="resource-context-link" key={collection.id} onNavigate={onNavigate} patch={{ collection: collection.id, showAll: "true" }} view="commons"><span>Collection</span><strong>{collection.title}</strong></AppLink>)}</DetailSection> : null}
-            {(resource.frameworks[0] || resource.programs?.[0] || resource.shortName) ? <AppLink className="resource-library-search" onNavigate={onNavigate} patch={{ query: resource.frameworks[0] || resource.programs?.[0] || resource.shortName }} view="search"><IconBook2 aria-hidden="true" size={16} />Find related publications</AppLink> : null}
+            {!resourcePublications.has(id) && (resource.frameworks[0] || resource.programs?.[0] || resource.shortName) ? <AppLink className="resource-library-search" onNavigate={onNavigate} patch={{ query: resource.frameworks[0] || resource.programs?.[0] || resource.shortName }} view="search"><IconBook2 aria-hidden="true" size={16} />Find related publications</AppLink> : null}
           </article>
 
           <aside className="resource-detail-side">
             <div className="resource-detail-toc">
               <strong>On this page</strong>
               <PageJumpNav sections={[
+                ...(registryResource?.toolRegistry ? [{ id: "tool-compatibility", label: "Tool compatibility" }] : []),
                 ...(hasOverview ? [{ id: "what-it-is", label: "What it is" }] : []),
                 ...(hasAudience ? [{ id: "who-it-is-for", label: "Who it's for" }] : []),
                 ...(hasAccess ? [{ id: "access", label: "How to use or access" }] : []),

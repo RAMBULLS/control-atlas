@@ -1,5 +1,5 @@
 import { RESOURCE_CONTEXT_IDS, resourceContextFile, contextualResourceProjection } from "../src/ui/lib/contextualResourceRecommendations.mjs";
-import { mergeResourceMembership, applyResourceAccessObservations } from "../src/shared/resource-membership.mjs";
+import { mergeResourceMembership, applyResourceAccessObservations, reviewedAccessNotes } from "../src/shared/resource-membership.mjs";
 import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -129,12 +129,11 @@ const indexDocuments = applyResourceAccessObservations(membership.resources, acc
     artifactTypes: res.artifactTypes || [],
     technologyScopes: res.technologyScopes || [],
     accessType: res.accessType,
-    publicAccessNotes: res.resourceType === "restricted_service" && res.claimEvidence?.some((claim) =>
-      claim.fieldPath === "/publicAccessNotes" && claim.reviewStatus === "reviewed" && claim.evidenceRefs?.length)
-      ? res.publicAccessNotes
-      : undefined,
+    publicAccessNotes: reviewedAccessNotes(res),
     costType: res.costType,
     maintenanceStatus: res.maintenanceStatus,
+    currentVersion: res.currentVersion,
+    lastReleaseAt: res.lastReleaseAt,
     lastCheckedAt: res.lastCheckedAt,
     accountRequired: res.accountRequired,
     authenticationRequired: res.authenticationRequired,

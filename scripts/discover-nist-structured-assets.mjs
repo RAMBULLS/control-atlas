@@ -4,6 +4,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { extractStructuredAssets, selectStructuredAssetCandidatePages } from './lib/nist-pages-discovery.mjs';
 import { strictConditionalFetch } from './lib/strict-conditional-fetch.mjs';
+import { digest, inputLedger } from './lib/accepted-inputs.mjs';
 import { writeJsonAtomically } from './lib/write-json-atomically.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -18,7 +19,25 @@ async function fetchPage(url) {
     signal: AbortSignal.timeout(20_000),
   });
   if (!response.ok) throw new Error(`HTTP ${response.status}`);
-  return { html: await response.text(), finalUrl: response.url };
+  const bytes = Buffer.from(await response.arrayBuffer());
+  return { bytes, finalUrl: response.url || url };
+}
+
+// Keep the exact extraction per page. A merged asset can have several
+// different labels and source pages, so it cannot stand in for one input.
+export function pageExtraction(project, url, depth, fetched, previous, ledger) {
+  const { bytes, finalUrl } = fetched;
+  const inputs = [project.repo_name, project.disposition, depth, url, finalUrl, digest(bytes)];
+  const key = `${project.repo_name}|${depth}|${url}`;
+  const prior = previous.get(key);
+  const page = { requested_url: url, url: finalUrl, status: 'fetched', depth };
+  if (prior?.status === 'fetched' && ledger.matches('page', inputs, () => [prior])) {
+    return { ...page, extracted: prior.extracted || [], children: prior.children || [] };
+  }
+  const html = bytes.toString('utf8');
+  const children = depth === 0 && project.disposition === 'candidate'
+    ? selectStructuredAssetCandidatePages(html, finalUrl) : [];
+  return { ...page, html, children, accept: evidence => ledger.record('page', inputs, () => [evidence]) };
 }
 
 async function mapBounded(values, worker) {
@@ -60,13 +79,17 @@ export function collectStructuredAssets(pageResults, extract = extractStructured
         // already isolates failures the same way.
         let assets;
         try {
-          assets = extract(page.html, page.url);
+          assets = page.extracted ?? extract(page.html, page.url);
         } catch (error) {
           pageEvidence.push({ requested_url: page.requested_url, url: page.url, project: result.project.repo_name, depth: page.depth, status: 'parse_failed', reason: error.message, structured_assets: 0 });
           continue;
         }
         for (const asset of assets) mergeAsset(assetIndex, asset, result.project.repo_name);
-        pageEvidence.push({ requested_url: page.requested_url, url: page.url, project: result.project.repo_name, depth: page.depth, status: page.status, structured_assets: assets.length });
+        const evidence = { requested_url: page.requested_url, url: page.url, project: result.project.repo_name,
+          depth: page.depth, status: page.status, structured_assets: assets.length,
+          ...(assets.length ? { extracted: assets } : {}), ...(page.children?.length ? { children: page.children } : {}) };
+        page.accept?.(evidence);
+        pageEvidence.push(evidence);
       } else {
         pageEvidence.push({ requested_url: page.requested_url, url: page.url, project: result.project.repo_name, depth: page.depth, status: page.status, reason: page.reason, structured_assets: 0 });
       }
@@ -85,17 +108,19 @@ export function collectStructuredAssets(pageResults, extract = extractStructured
 async function main() {
   if (!existsSync(PROJECTS_PATH)) throw new Error('Run npm run discover:nist-pages first');
   const discovery = JSON.parse(readFileSync(PROJECTS_PATH, 'utf8'));
+  const previous = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : { assets: [] };
+  const ledger = inputLedger();
+  const pagesByRequest = new Map((previous.pages || []).map(page =>
+    [`${page.project}|${page.depth}|${page.requested_url}`, page]));
   const pageResults = await mapBounded(discovery.entries, async (project) => {
     const pages = [];
     try {
-      const landing = await fetchPage(project.url);
-      pages.push({ requested_url: project.url, url: landing.finalUrl, status: 'fetched', depth: 0, html: landing.html });
+      const landing = pageExtraction(project, project.url, 0, await fetchPage(project.url), pagesByRequest, ledger);
+      pages.push(landing);
       if (project.disposition === 'candidate') {
-        const childUrls = selectStructuredAssetCandidatePages(landing.html, landing.finalUrl);
-        const children = await mapBounded(childUrls, async (url) => {
+        const children = await mapBounded(landing.children, async (url) => {
           try {
-            const child = await fetchPage(url);
-            return { requested_url: url, url: child.finalUrl, status: 'fetched', depth: 1, html: child.html };
+            return pageExtraction(project, url, 1, await fetchPage(url), pagesByRequest, ledger);
           } catch (error) {
             return { requested_url: url, url, status: 'failed', depth: 1, reason: error.message };
           }
@@ -126,10 +151,10 @@ async function main() {
     pages: pageEvidence,
     assets,
   };
-  const previous = existsSync(OUT) ? JSON.parse(readFileSync(OUT, 'utf8')) : { assets: [] };
   retainUnavailableDiscovery(output, previous);
   validateStructuredAssetCandidate(output, previous);
   writeJsonAtomically(OUT, output);
+  ledger.save();
   console.log(`Discovered ${assets.length} structured assets across ${pageEvidence.length} NIST Pages pages.`);
 }
 

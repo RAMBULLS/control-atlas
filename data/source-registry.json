@@ -3811,7 +3811,7 @@
       "display_name": "DISA CCI Artifact",
       "source_role": "primary_data",
       "authority_class": "publisher",
-      "format": "oscal_xml",
+      "format": "xml",
       "version": "2026-12-14",
       "lifecycle_status": "active",
       "retrieval_method": "direct_file_import",
@@ -3822,10 +3822,10 @@
       "parser": "cci-xml",
       "parser_version": "1.0.0",
       "record_count": 5149,
-      "relationship_count": 3838,
+      "relationship_count": 3849,
       "license_or_use": "DISA STIG / CCI Terms of Use",
       "entity_kind": "artifact",
-      "profile_id": "artifact.oscal_xml",
+      "profile_id": "artifact.xml",
       "origin": "publisher_exact"
     },
     {
@@ -4736,7 +4736,7 @@
       "metadata": {
         "checksum_basis": "raw_bytes",
         "immutable_capture_path": "data/d3fend-countermeasures.json",
-        "version_binding": "The committed, checksummed ontology capture identifies publisher version 1.5.0."
+        "version_binding": "The committed, checksummed ontology capture identifies publisher version 1.6.0."
       }
     },
     {
@@ -5006,7 +5006,7 @@
       "entity_kind": "artifact",
       "profile_id": "artifact.json",
       "origin": "publisher_normalized",
-      "upstream_reference_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/v1.5.0/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_MODERATE-baseline_profile.json"
+      "upstream_reference_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/f0de6d8d8c059d374f15e0ae07508d82e370fc1d/nist.gov/SP800-53/rev5/json/NIST_SP-800-53_rev5_MODERATE-baseline_profile.json"
     },
     {
       "id": "artifact-nist-800-53b-high-profile",
@@ -7918,9 +7918,9 @@
       "version": "2026-12-14",
       "retrieved_at": "2026-12-19",
       "retrieval_method": "download",
-      "artifact_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_CCI_List.zip",
-      "artifact_type": "oscal_xml",
-      "checksum": "sha256:84c9906ca3c8c135a2d60f650e3dd839942d1434bdfecb188f640bb1d2e9851b",
+      "artifact_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/CCI_List.zip",
+      "artifact_type": "xml",
+      "checksum": "sha256:452d85548039826f43b814bf8d08e48ab312c48ff0bd468af770b8cd76e8cb94",
       "access_status": "public",
       "license_or_use": "DISA STIG / CCI Terms of Use",
       "lifecycle_status": "active",
@@ -7934,7 +7934,7 @@
         "parser": "cci-xml"
       },
       "entity_kind": "artifact",
-      "profile_id": "artifact.oscal_xml",
+      "profile_id": "artifact.xml",
       "origin": "publisher_normalized"
     },
     {
@@ -8932,9 +8932,9 @@
       "version": "2026-12-14",
       "retrieved_at": "2026-12-19",
       "retrieval_method": "download",
-      "artifact_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_CCI_List.zip",
-      "artifact_type": "oscal_xml",
-      "checksum": "sha256:84c9906ca3c8c135a2d60f650e3dd839942d1434bdfecb188f640bb1d2e9851b",
+      "artifact_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/CCI_List.zip",
+      "artifact_type": "xml",
+      "checksum": "sha256:452d85548039826f43b814bf8d08e48ab312c48ff0bd468af770b8cd76e8cb94",
       "access_status": "public",
       "license_or_use": "DISA Terms of Use",
       "lifecycle_status": "active",
@@ -8949,7 +8949,7 @@
         "parser": "cci-xml"
       },
       "entity_kind": "artifact",
-      "profile_id": "artifact.oscal_xml",
+      "profile_id": "artifact.xml",
       "origin": "publisher_normalized"
     },
     {

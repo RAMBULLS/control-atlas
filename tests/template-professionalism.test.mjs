@@ -5,6 +5,7 @@ import test from 'node:test';
 import { buildTemplateDocument } from '../src/app/template-engine.mjs';
 
 const registry = JSON.parse(readFileSync('data/template-registry.json', 'utf8'));
+const artifacts = JSON.parse(readFileSync('data/official-artifact-registry.json', 'utf8')).artifacts;
 const dataset = {
   nodes: [
     {
@@ -36,6 +37,7 @@ const dataset = {
 };
 
 function build(templateType, framework = 'nist-800-53') {
+  const template = registry.templates.find(item => item.name === templateType);
   return buildTemplateDocument(
     {
       templateType,
@@ -43,7 +45,8 @@ function build(templateType, framework = 'nist-800-53') {
         ? ''
         : framework,
       environment: 'Cloud SaaS',
-      sourceRefs: registry.templates.find((item) => item.name === templateType)?.source_refs || [],
+      sourceRefs: template?.source_refs || [],
+      officialArtifacts: artifacts.filter(row => template?.official_resource_ids?.includes(row.artifact_id)),
     },
     dataset,
   ).doc;
@@ -78,6 +81,33 @@ test('professionalized artifacts retain the operational fields needed to do the 
       assert.ok(actual.includes(field), `${templateType} missing operational field: ${field}`);
     }
   }
+});
+
+test('DCSA guide access stays separate from the two historical inventory examples', () => {
+  const guide = artifacts.find(row => row.artifact_id === 'dcsa-daag-access');
+  const source = name => build(name).sections.find(section => section.role === 'source').content;
+  const reciprocity = source('reciprocity_checklist');
+  assert.ok(reciprocity.includes(guide.summary));
+  assert.ok(reciprocity.includes(guide.landing_url));
+  assert.doesNotMatch(reciprocity, /DAAPM v2|DAAPM.*\.pdf/);
+  for (const kind of ['hardware', 'software']) {
+    const name = kind + '_baseline';
+    const text = source(name);
+    const example = artifacts.find(row => row.artifact_id === 'dcsa-' + kind + '-list-2020');
+    assert.match(text, /historical example/i);
+    assert.ok(text.includes(example.title) && text.includes(example.version));
+    assert.ok(!text.includes(guide.landing_url));
+    const usage = build(name).sections.find(section => section.role === 'interop').content;
+    assert.match(usage, /historical example/i);
+    assert.doesNotMatch(usage, /list guidance/);
+    const alternative = registry.templates.find(t => t.name === name).official_alternative;
+    assert.ok(alternative.label.includes(example.title));
+    assert.match(alternative.label, /historical example/i);
+    assert.equal(alternative.url, example.download_url);
+  }
+  const absent = buildTemplateDocument({ templateType: 'reciprocity_checklist',
+    officialArtifacts: [{ ...guide, status: 'legacy_transition_reference' }] }, dataset).doc;
+  assert.ok(!JSON.stringify(absent).includes(guide.landing_url));
 });
 
 test('all ten artifacts include compatibility limitations and source metadata', () => {

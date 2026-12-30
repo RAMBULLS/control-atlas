@@ -404,12 +404,14 @@ function documentSummary(fragmentRoot, document) {
   };
 }
 
+export const DOD_ZERO_TRUST_FRAGMENT_FILES = Object.freeze(DOCUMENTS.map(document => document.fragmentFile));
+
 export async function extractDodZeroTrust(options = {}) {
   const curatedRoot = options.curatedRoot || CURATED;
   const fragmentRoot = options.fragmentRoot || join(curatedRoot, 'source-fragments');
   mkdirSync(curatedRoot, { recursive: true });
   mkdirSync(MAPS, { recursive: true });
-  for (const filename of ['ra.json', 'capabilities.json', 'ot.json', 'strategy.json', 'roadmap.json', 'overlays.json', 'newsletter.json', 'placemats.json']) {
+  for (const filename of DOD_ZERO_TRUST_FRAGMENT_FILES) {
     if (!existsSync(join(fragmentRoot, filename))) throw new Error(`Missing required DoD ZT source fragments: ${filename}`);
   }
 

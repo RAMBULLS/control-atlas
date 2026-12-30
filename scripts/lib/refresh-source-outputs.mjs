@@ -2,13 +2,15 @@
 // reviewed snapshot boundary. HTTP caches are not downstream data inputs.
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { loadHydrationResolutions } from '../hydrate-artifacts.mjs';
+import { DOD_ZERO_TRUST_FRAGMENT_FILES } from '../../tools/importers/dod-zt-extract.mjs';
+import { hydrationTargets } from '../hydrate-artifacts.mjs';
+import { nativeFiles } from './publisher-native-proof.mjs';
 import { repositoryResourceIds } from '../enrich-commons-resources.mjs';
 
 export function loadSourceUnitInventory(root, tasks) {
   const ids = new Set(tasks.map((task) => task.id));
   return {
-    hydration: ids.has('hydrate-artifacts') ? loadHydrationResolutions(root) : [],
+    hydration: ids.has('hydrate-artifacts') ? hydrationTargets(root) : [],
     resourceIds: ids.has('enrich-commons-resources')
       ? repositoryResourceIds(JSON.parse(readFileSync(join(root, 'data', 'commons-resource-dataset.json'), 'utf8'))) : [],
   };
@@ -64,8 +66,8 @@ export function sourceUnitsForTask(task, inventory = {}) {
   };
   if (task.id === 'fetch-framework-catalogs') {
     return [
-      ...Object.entries(frameworkOutputs).map(([sourceId, paths]) => ({ ...base, sourceId, paths: [...paths], args: ['--only', sourceId] })),
-      { ...base, sourceId: 'fedramp-baselines', paths: ['data/fedramp-baselines.json'], args: ['--public', 'fedramp-baselines'] },
+      ...Object.entries(frameworkOutputs).map(([sourceId, paths]) => ({ ...base, sourceId, paths: [...paths, ...nativeFiles(sourceId)], args: ['--only', sourceId] })),
+      { ...base, sourceId: 'fedramp-baselines', paths: ['data/fedramp-baselines.json', ...nativeFiles('fedramp-baselines')], args: ['--public', 'fedramp-baselines'] },
     ];
   }
   if (task.id === 'hydrate-artifacts' || task.id === 'enrich-commons-resources') {
@@ -81,7 +83,7 @@ export function sourceUnitsForTask(task, inventory = {}) {
   const derived = derivedCatalogs[task.id] || [];
   return [{
     ...base, sourceId: task.id,
-    paths: [...outputs[task.id], ...derived.map((id) => `data/${id}.json`)],
+    paths: [...outputs[task.id], ...nativeFiles(task.id), ...derived.map((id) => `data/${id}.json`)],
     ...(derived.length ? { followUp: { script: 'fetch-framework-catalogs.mjs', args: ['--public', ...derived] } } : {}),
   }];
 }
@@ -98,4 +100,23 @@ export function localProjectionForTask(task) {
     paths: publicCatalogIds.map((id) => `data/${id}.json`),
     isolation: 'fail_fast', stages: task.stages, scope: task.scope,
   } : null;
+}
+
+// The two local extractions before publication are pure functions of these
+// files and the processor. Attestation, freshness and recovery always run.
+export function localExtraction(taskId) {
+  if (taskId === 'triage-nist-structured-assets') return {
+    inputs: ['data/nist-structured-asset-discovery.json'],
+    outputs: ['data/nist-structured-asset-triage.json'],
+  };
+  if (taskId === 'extract-dod-zero-trust') {
+    const base = 'data/curated/dod-zt/';
+    return {
+      inputs: ['data/controls-800-53.json',
+        ...DOD_ZERO_TRUST_FRAGMENT_FILES.map(name => base + 'source-fragments/' + name)],
+      outputs: ['maps/800-53-to-dod-zt-overlays.json',
+        ...['taxonomy', 'capabilities', 'activities', 'source-manifest'].map(name => base + name + '.json')],
+    };
+  }
+  return null;
 }

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { classifyAcquiredSource, discoverOfficialRelocations, evaluateSourceRecovery, rediscoverSourceLocation } from '../scripts/lib/source-recovery.mjs';
+import { archiveComparisonSummary, classifyAcquiredSource, discoverOfficialRelocations, evaluateSourceRecovery, rediscoverSourceLocation } from '../scripts/lib/source-recovery.mjs';
 import { assertOfficialSourceUrl } from '../scripts/lib/source-url-policy.mjs';
 import { recordPresentationContract, undeclaredCapturedRecordFields } from '../src/shared/record-presentation.mjs';
 
@@ -122,4 +122,16 @@ test('DISA snapshot presence and full prior editions have explicit source-metada
     assert.equal(profile.field_dispositions.previous_editions.disposition, 'source_metadata');
     assert.deepEqual(undeclaredCapturedRecordFields(profile, { current_snapshot_presence: false, previous_editions: [{ source: { version: 'V1R1' } }] }), []);
   }
+});
+
+test('archive comparison uses the retained publication length and never asserts an endpoint check', () => {
+  const archive = { pages: 2, exact_page_text_matches: 2, different_pages: [], source: { byte_length: 140 } };
+  const source = { pages: [{ page: 1 }, { page: 2 }], source: { byte_length: 130 } };
+  const summary = archiveComparisonSummary(archive, source, 130);
+  assert.match(summary, /All 2 page texts.*140 bytes.*130 bytes.*unknown/);
+  assert.doesNotMatch(summary, /404|relocation/);
+  assert.throws(() => archiveComparisonSummary(archive, source, 140), /retained/);
+  archive.pages = 1;
+  archive.exact_page_text_matches = 1;
+  assert.throws(() => archiveComparisonSummary(archive, source, 130), /retained/);
 });

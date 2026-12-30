@@ -57,6 +57,56 @@ async function heroFacts(page) {
 
 test.beforeEach(async ({ page }) => attachPageDiagnostics(page));
 
+// Use the shipped directory as a reader would, with motion disabled and no IDs typed.
+const directoryIds = [...publicationSourceByCatalog.keys()];
+// Bound each browser journey without reducing directory or viewport coverage.
+for (let start = 0; start < directoryIds.length; start += 2) {
+  const ids = directoryIds.slice(start, start + 2);
+  const width = start % 8 < 4 ? 390 : 1440;
+  test(`directory names find the same publication in Library and global search from ${ids[0]} at ${width}px`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await open(page, "/#/library", width);
+    const directory = page.getByRole("navigation", { name: "Publications", exact: true });
+    const query = page.locator(".workspace-search input[type=search]");
+    const matching = page.getByRole("navigation", { name: "Matching publications" });
+    const dialog = page.getByRole("dialog", { name: "Search Control Atlas" });
+    for (const id of ids) {
+      const { alias, official } = expected(id);
+      const href = `#/library/publication/${id}`;
+      const card = directory.locator(`[data-publication-card="${id}"]`).first();
+      await expect(card).toHaveAccessibleName(alias);
+      await expect(card).toHaveAttribute("href", href);
+      const link = matching.locator(`a[href="${href}"]`);
+      for (const name of new Set([official, alias])) {
+        await query.fill(name);
+        await query.press("Enter");
+        await expect.poll(() => new URLSearchParams(page.url().split("?")[1]).get("q")).toBe(name);
+        await expect(link, name).toBeVisible();
+        await expect(link).toHaveAccessibleName(alias);
+      }
+      await link.press("Enter");
+      await expect(page.locator(`[data-publication-identity="${id}"]`)).toBeVisible();
+      await page.goBack();
+      await expect(query).toHaveValue(alias);
+      await expect(link).toBeFocused();
+      await expect(link).toBeInViewport();
+      await page.getByRole("button", { name: "Open search" }).click();
+      const global = dialog.getByRole("searchbox", { name: "Search Control Atlas" });
+      for (const name of new Set([alias, official])) {
+        await global.fill(name);
+        await expect(dialog.locator(`a[href="${href}"]`), name).toHaveAccessibleName(alias);
+      }
+      // Go directly back to editing. Delayed dialog focus restoration used
+      // to redirect the first Delete to the header search button in WebKit.
+      await page.keyboard.press("Escape");
+      await query.fill("");
+      await expect(query).toHaveValue("");
+      await query.press("Enter");
+      await expect(directory).toBeVisible();
+    }
+  });
+}
+
 for (const catalogId of REPRESENTATIVE) {
   test(`publication identity, search and source details: ${catalogId}`, async ({ page }) => {
     const { alias, official, sourceId } = expected(catalogId);
@@ -103,7 +153,7 @@ for (const catalogId of REPRESENTATIVE) {
     const heroBox = await hero.boundingBox();
     const recordsBox = await page.locator(".catalog-records").boundingBox();
     expect(heroBox.y).toBeLessThan(recordsBox.y);
-    await hero.getByRole("button", { name: "Details for this publication" }).click();
+    await hero.getByRole("button", { name: "About this publication" }).click();
     if (composite) await expect(background.getByRole('region', { name: 'About NIST zero trust architecture and implementations', exact: true })).toBeVisible();
     await expect(background.locator(".catalog-publisher")).toContainText(/^Published by .+/);
     await expect(background).toContainText("What Control Atlas indexes");
@@ -174,7 +224,7 @@ test("Atlas, the Library and the publication page show one identity for DISA STI
 
   await open(page, "/#/library/publication/disa-stig");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("DISA STIG");
-  await page.getByRole("button", { name: "Details for this publication" }).click();
+  await page.getByRole("button", { name: "About this publication" }).click();
   await expect(page.locator(".catalog-publisher")).toContainText("(DISA)");
 });
 
@@ -243,7 +293,7 @@ test("historical and superseded editions are stated, never inferred", async ({ p
   // A retrieval date is not presented as the publisher's version.
   await open(page, "/#/library/publication/cmmc-2");
   await expect(page.locator(".catalog-trust-facts [data-version-state]")).toHaveText("Not stated by the publisher");
-  await page.getByRole("button", { name: "Details for this publication" }).click();
+  await page.getByRole("button", { name: "About this publication" }).click();
   await expect(page.locator('[data-limitation="retrieval_dated_version"]')).toBeVisible();
   // Said once, as a fact about the publisher, never as how the page labels it.
   const cmmcText = await page.locator("body").innerText();
@@ -253,7 +303,7 @@ test("historical and superseded editions are stated, never inferred", async ({ p
 
 test("Compare, templates and journeys appear only where governed data supports them", async ({ page }) => {
   await open(page, "/#/library/publication/disa-stig");
-  await page.getByRole("button", { name: "Details for this publication" }).click();
+  await page.getByRole("button", { name: "About this publication" }).click();
   const next = page.locator(".catalog-about").getByRole("region", { name: "Work with it" });
   await expect(next.getByRole("link", { name: "Compare with DISA CCI" })).toHaveAttribute("href", /compare\/relationships\?.*source=disa-stig.*target=disa-cci/);
   await expect(next.getByRole("link", { name: "Evidence Expectation Matrix" })).toBeVisible();
@@ -261,7 +311,7 @@ test("Compare, templates and journeys appear only where governed data supports t
 
   // A publication with no published crosswalk, journey or citing template offers none.
   await open(page, "/#/library/publication/nist-ai-rmf");
-  await page.getByRole("button", { name: "Details for this publication" }).press("Enter");
+  await page.getByRole("button", { name: "About this publication" }).press("Enter");
   await expect(page.locator('[data-publication-about="nist-ai-rmf"]')).toBeVisible();
   await expect(page.getByRole("region", { name: "Work with it" })).toHaveCount(0);
   // Its authority record states no basis document, only the recorded note.
@@ -278,8 +328,9 @@ test("Policy & directives is a first-class Sources view with recorded basis only
   await expect(table.getByRole("columnheader")).toHaveText(["Document", "Issued by", "Version / current through", "Source freshness", "Status"]);
   for (const id of POLICY) await expect(page.locator(`#source-trigger-${id}`)).toBeVisible();
   await expect(page.locator(".source-register-boundary")).toContainText("does not decide legal precedence");
-  // Policy documents have issuers, not publishers, and the band says so.
-  await expect(page.getByRole("navigation", { name: "Issuers" }).getByRole("button", { name: /^All issuers/ })).toBeVisible();
+  const issuer = page.getByRole("combobox", { name: "Issuer", exact: true });
+  await expect(issuer).toBeVisible();
+  await expect(issuer.locator("option:checked")).toHaveText(/^All issuers/);
   await expect(page.getByText(/^All publishers/)).toHaveCount(0);
 
   await page.locator("#source-trigger-authority-dodi-8500-01").click();
@@ -358,7 +409,7 @@ for (const [label, path] of [
 test("390px Edition facts stack instead of squeezing the value into a sliver", async ({ page }) => {
   for (const id of ["nist-800-53", "cmmc-2", "fips-199"]) {
     await open(page, `/#/library/publication/${id}`, 390);
-    await page.getByRole("button", { name: "Details for this publication" }).press("Enter");
+    await page.getByRole("button", { name: "About this publication" }).press("Enter");
     await expect(page.locator(`[data-publication-about="${id}"]`)).toBeVisible();
     const rows = page.locator(".catalog-about .publication-dates > div");
     await expect(rows.first()).toBeVisible();

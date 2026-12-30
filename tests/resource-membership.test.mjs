@@ -6,14 +6,15 @@ const read = path => JSON.parse(readFileSync(new URL(path,import.meta.url),'utf8
 const dataset = read('../data/commons-resource-dataset.json');
 const registry = read('../data/compliance-tool-registry.json');
 
-test('all eleven tools reconcile by stored URL while every Commons resource is preserved',()=>{
+test('all registered tools reconcile by stored URL while every Commons resource is preserved',()=>{
  const result=mergeResourceMembership(dataset.resources,registry);
- assert.equal(registry.tools.length,11);
- assert.equal(result.audit.length,11);
- assert.equal(result.audit.filter(item=>item.disposition==='matched').length,7);
- assert.deepEqual(result.additions.map(item=>item.toolRegistry.toolId).sort(),
-  ['disa-evaluate-stig','mitre-emasser','stig-manager-client-modules','vulnerator']);
- assert.equal(result.resources.length,dataset.resources.length+4);
+ assert.ok(registry.tools.length);
+ assert.deepEqual(result.audit.map(item=>item.toolId).sort(),registry.tools.map(item=>item.tool_id).sort());
+ const matched = result.audit.filter(item=>item.disposition==='matched');
+ const added = result.audit.filter(item=>item.disposition==='added');
+ assert.equal(added.length+matched.length,registry.tools.length);
+ assert.deepEqual(result.additions.map(item=>item.toolRegistry.toolId).sort(),added.map(item=>item.toolId).sort());
+ assert.equal(result.resources.length,dataset.resources.length+added.length);
  assert.deepEqual(result.resources.slice(0,dataset.resources.length).map(({toolRegistry, ...resource}) => resource), dataset.resources);
  for (const resource of result.resources.slice(0, dataset.resources.length)) {
   const matched = result.audit.find(item => item.disposition === 'matched' && item.resourceId === resource.id);

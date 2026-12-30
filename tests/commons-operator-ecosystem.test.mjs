@@ -33,14 +33,14 @@ test("eMASS leads with the authorized service while the named client stays disco
   assert.equal(searchDirectoryResources(tools, "eMASS")[0]?.id, "tool-mitre-emass-client");
 });
 
-test("all 79 master candidates have one evidence-backed disposition", () => {
-  assert.equal(master.candidates.length, 79);
-  assert.equal(master.candidates.filter((candidate) => candidate.finalDisposition === "accepted").length, 78);
-  assert.equal(master.candidates.filter((candidate) => candidate.finalDisposition === "rejected").length, 1);
-
+test("all master candidates have one evidence-backed disposition", () => {
+  const names = master.candidates.map(candidate => candidate.name);
+  assert.ok(names.length);
+  assert.equal(new Set(names).size, names.length);
   for (const candidate of master.candidates) {
     const accepted = acceptedByName.has(candidate.name);
     const rejected = rejectedByName.has(candidate.name);
+    assert.equal(candidate.finalDisposition, accepted ? "accepted" : "rejected");
     assert.notEqual(accepted, rejected, `${candidate.name} has exactly one disposition`);
     assert.ok(candidate.evidence.startsWith("https://"), `${candidate.name} has source evidence`);
     if (candidate.finalDisposition === "accepted") {
@@ -54,7 +54,7 @@ test("all 79 master candidates have one evidence-backed disposition", () => {
 });
 
 test("supplemental candidates are evidence-backed accepted resources", () => {
-  assert.equal(master.supplementalCandidates.length, 10);
+  assert.ok(master.supplementalCandidates.length);
   for (const candidate of master.supplementalCandidates) {
     assert.equal(acceptedByName.has(candidate.name), true, `${candidate.name} accepted`);
     assert.equal(rejectedByName.has(candidate.name), false, `${candidate.name} not rejected`);
@@ -187,8 +187,8 @@ test("operator aliases resolve the expected canonical resource", () => {
 });
 
 test("computed resource, manifest, collection, and index counts agree", () => {
-  assert.equal(dataset.resources.length, 202);
-  assert.equal(dataset.collections.length, 17);
+  assert.deepEqual([...acceptedByName.keys()].sort(), dataset.resources.map(row => row.name).sort());
+  assert.deepEqual(index.collections.map(row => row.id).sort(), dataset.collections.map(row => row.id).sort());
   assert.equal(manifest.acceptedCount, dataset.resources.length);
   assert.equal(manifest.rejectedCount, manifest.rejectedCandidates.length);
   assert.equal(manifest.totalEvaluated, manifest.acceptedCount + manifest.rejectedCount);

@@ -132,6 +132,32 @@ test('accepted source changes become typed, dated, plain-language events with a 
   }
 });
 
+test('dated additions name the accepted edition while the link opens the current Atlas reader', () => {
+  const source = 'fedramp-2026';
+  const addition = (from, to, versions, at) => entry({
+    id: source, from, to, versions, at, diff: diffCatalogRecords([], []),
+  });
+  const changeLog = mergeChangeLog(null, [
+    addition(10, 11, ['2026.07.14.01', '2026.09.13.02'], '2026-09-21T15:16:41.811Z'),
+    addition(11, 12, ['2026.09.13.02', '2026.10.05.01'], '2026-10-08T15:16:41.811Z'),
+    addition(12, 13, ['2026.10.05.01', 'pending'], '2026-10-10T15:16:41.811Z'),
+  ]);
+  const pulse = build({ changeLog, baselines: { catalogs: { [source]: baselineFor(10, 11, 12) } } });
+  assert.deepEqual(pulse.briefing.map(row => [row.date, row.title]), [
+    ['2026-10-08', 'Atlas added FedRAMP Rules, version 2026.10.05.01'],
+    ['2026-09-21', 'Atlas added FedRAMP Rules, version 2026.09.13.02'],
+  ]);
+  for (const row of pulse.briefing) {
+    assert.equal(row.date_kind, 'accepted');
+    assert.equal(row.destination.label, 'Open current Atlas edition');
+    assert.equal(row.destination.view, 'catalog-detail');
+    assert.equal(row.destination.patch.catalog, source);
+    const history = pulse.events.find(event => event.id === row.id);
+    assert.equal(history.destination.label, 'Open FedRAMP Rules');
+    assert.equal(history.identity.accepted_sha256, row.identity.accepted_sha256);
+  }
+});
+
 test('a reviewed snapshot adoption says what was verified and admits what was not itemized', () => {
   const changeLog = mergeChangeLog(null, [entry({ decision: 'adopted_committed_state', fromCount: 17021, toCount: 26957 })]);
   const [event] = build({ changeLog, baselines: { catalogs: { 'disa-stig': baselineFor(1, 2) } } }).events;

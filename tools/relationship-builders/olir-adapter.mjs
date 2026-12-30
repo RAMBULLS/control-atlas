@@ -117,8 +117,10 @@ export async function fetchBuffer(url, fetchImpl = strictConditionalFetch) {
   return Buffer.from(await response.arrayBuffer());
 }
 
+export const CSF_53_URL = 'https://csrc.nist.gov/csrc/media/projects/olir/documents/submissions/Cybersecurity_Framework_v2-0_Concept_Crosswalk_800-53_5_2_0_draft.xlsx';
+
 export async function build80053ToCsf20Map(options = {}) {
-  const url = options.url || 'https://csrc.nist.gov/csrc/media/projects/olir/documents/submissions/Cybersecurity_Framework_v2-0_Concept_Crosswalk_800-53_5_2_0_draft.xlsx';
+  const url = options.url || CSF_53_URL;
   const buffer = options.buffer || await fetchBuffer(url);
   const checksumValue = checksum(buffer);
 
@@ -149,8 +151,10 @@ export async function build80053ToCsf20Map(options = {}) {
 // NIST OLIR catalog entry #179 ("CSF 2.0 to SP 800-171 Rev 3"): NIST owner
 // authority, status Final (see data/olir-catalog-manifest.json). Focal =
 // CSF 2.0 element, Reference = SP 800-171 Rev 3 requirement ID (NN.NN.NN).
+export const CSF_171_URL = 'https://csrc.nist.gov/csrc/media/Projects/olir/documents/submissions/CSFv2.0_Concept_Crosswalk_SP171r3_OLIR.xlsx';
+
 export async function build800171ToCsf20Map(options = {}) {
-  const url = options.url || 'https://csrc.nist.gov/csrc/media/Projects/olir/documents/submissions/CSFv2.0_Concept_Crosswalk_SP171r3_OLIR.xlsx';
+  const url = options.url || CSF_171_URL;
   const buffer = options.buffer || await fetchBuffer(url);
   const checksumValue = checksum(buffer);
 

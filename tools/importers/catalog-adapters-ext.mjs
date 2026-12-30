@@ -3,7 +3,7 @@ import readXlsxFile from 'read-excel-file/node';
 import { strictConditionalFetch } from '../../scripts/lib/strict-conditional-fetch.mjs';
 import { fetchBaselineProfiles } from '../../scripts/lib/nist-baseline-profiles.mjs';
 
-const FEDRAMP_BASELINE_WORKBOOK_URL = 'https://www.fedramp.gov/legacy/assets/LEGACY%20FedRAMP_Security_Controls_Baseline.xlsx';
+export const FEDRAMP_BASELINE_WORKBOOK_URL = 'https://www.fedramp.gov/legacy/assets/LEGACY%20FedRAMP_Security_Controls_Baseline.xlsx';
 const FEDRAMP_BASELINE_SHEETS = {
   LOW: 'Low Baseline',
   MODERATE: 'Moderate Baseline',
@@ -58,12 +58,16 @@ export function parseFedrampBaselineWorkbookDetails(sheets) {
   return details;
 }
 
-export async function fetchFedrampBaselineMembership({ includeDetails = false } = {}) {
-  const response = await strictConditionalFetch(FEDRAMP_BASELINE_WORKBOOK_URL);
+export async function retrieveFedrampBaselineWorkbook(fetchImpl = strictConditionalFetch) {
+  const response = await fetchImpl(FEDRAMP_BASELINE_WORKBOOK_URL);
   if (!response.ok) {
     throw new Error(`FedRAMP baseline fetch returned status ${response.status} for ${FEDRAMP_BASELINE_WORKBOOK_URL}`);
   }
-  const workbook = Buffer.from(await response.arrayBuffer());
+  return Buffer.from(await response.arrayBuffer());
+}
+
+export async function fetchFedrampBaselineMembership({ includeDetails = false, bytes } = {}) {
+  const workbook = bytes ?? await retrieveFedrampBaselineWorkbook();
   const sheets = await readXlsxFile(workbook, { getSheets: true });
   const membership = parseFedrampBaselineWorkbookSheets(sheets);
   return includeDetails ? { membership, details: parseFedrampBaselineWorkbookDetails(sheets) } : membership;

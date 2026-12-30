@@ -32,7 +32,7 @@ import {
 } from "../lib/areaVisualLanguage";
 import { buildCatalogCoverageList, catalogCoverageForId, isLowCatalogCoverage } from "../lib/catalogCoverage";
 import { catalogDisplayNameFor } from "../lib/catalogProfiles";
-import { publicationTrustFor } from "../lib/publicationIdentity";
+import { publicationDirectoryFor } from "../lib/publicationIdentity";
 import { LIBRARY_KINDS, libraryKindForRawType, libraryKindLabel, rawTypesForKind } from "../lib/informationArchitecture";
 import { selectLibraryResultTags } from "../lib/libraryResultTags";
 import { queryDiscoveryIndex } from "../../shared/discovery-index.mjs";
@@ -221,9 +221,11 @@ export function ExplorePage(props: {
     .filter((entry: any) => ["specification", "documentation", "historical_reference"].includes(entry.resourceType))
     .filter((entry: any) => !queryDraft.trim() || `${entry.name} ${entry.summary || ""}`.toLowerCase().includes(queryDraft.trim().toLowerCase())),
     [bundle.commonsSearchIndex, queryDraft]);
+  const directoryCatalogs = useMemo(() => publicationDirectoryFor(bundle.runtime)
+    .sort((left: any, right: any) => right.leaf_record_count - left.leaf_record_count || left.name.localeCompare(right.name)), [bundle.runtime]);
   const publicationDestinations = useMemo(
-    () => state.collection === "references" ? [] : searchPublicationDestinations(state.query, runtimeCatalogs, bundle.runtime.getLibraryDocument),
-    [bundle.runtime, runtimeCatalogs, state.query, state.collection],
+    () => state.collection === "references" ? [] : searchPublicationDestinations(state.query, directoryCatalogs, bundle.runtime.getLibraryDocument),
+    [bundle.runtime, directoryCatalogs, state.query, state.collection],
   );
 
   const documents = useMemo(() => {
@@ -334,20 +336,6 @@ export function ExplorePage(props: {
     libraryEntranceDocuments(bundle.runtime.dataset.librarySearch), runtimeCatalogs, TAXONOMY_TAG_BY_ID),
     [bundle.runtime, runtimeCatalogs, searchStarted]);
   const publishers = libraryFacets.publishers || [];
-  const directoryCatalogs = useMemo(() => runtimeCatalogs
-    .map((catalog: any) => {
-      // The governed identity every surface shares (issue 284): practitioner name,
-      // exact official title, and the register's publisher.
-      const source = catalog.source_id ? bundle.runtime.getSource(catalog.source_id) : null;
-      const trust = source ? publicationTrustFor({ source, catalogId: catalog.id }) : null;
-      return {
-        ...catalog,
-        name: trust?.practitionerName || catalog.name,
-        officialTitle: trust?.showsOfficialTitle ? trust.officialTitle : "",
-        publisher: trust?.publisher || "",
-      };
-    })
-    .sort((left: any, right: any) => right.leaf_record_count - left.leaf_record_count || left.name.localeCompare(right.name)), [bundle.runtime, runtimeCatalogs]);
   const areaCounts = useMemo(() => AREA_PRESENTATIONS.map((area) => ({
     ...area,
     count: runtimeCatalogs
@@ -781,6 +769,7 @@ export function ExplorePage(props: {
         <nav aria-label="Matching publications" className="workspace-result-groups">
           {publicationDestinations.map((publication) => (
             <AppLink className="workspace-result-group" key={publication.id} onNavigate={onNavigate}
+              id={`library-publication-result-${publication.id}`} data-route-return-focus
               {...publicationSearchDestination(publication)}>
               {publication.recordId ? publication.name : catalogDisplayNameFor(publication.id, publication.name)}
               {!publication.recordId && (publication.family || publication.query) ? <small>{publication.family || publication.query}</small> : null}

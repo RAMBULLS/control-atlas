@@ -136,3 +136,10 @@ export function applyResourceAccessObservations(resources, observations = []) {
       accessObservation: observation } : resource;
   });
 }
+
+/** Restricted access notes are public only when the claim has reviewed evidence. */
+export function reviewedAccessNotes(resource) {
+  return resource.resourceType === "restricted_service" && resource.claimEvidence?.some(claim =>
+    claim.fieldPath === "/publicAccessNotes" && claim.reviewStatus === "reviewed" && claim.evidenceRefs?.length)
+    ? resource.publicAccessNotes : undefined;
+}

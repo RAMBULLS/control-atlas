@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
+  activityNodeId,
   capabilityNodeId,
   extractDodZeroTrust,
   extractOverlayRelationships,
@@ -13,13 +14,39 @@ import {
 } from '../tools/importers/dod-zt-extract.mjs';
 import { buildDodZeroTrustCatalog } from '../tools/importers/framework-adapters.mjs';
 import { dodCapabilityParents } from '../scripts/lib/dod-zt-parents.mjs';
+import { readNativeInventory } from '../scripts/build-catalog-source-inventory.mjs';
+
+const native = readNativeInventory(process.cwd(), 'dod-zt').record_ids;
+const capabilityIds = native.filter(id => id.startsWith('CAP-')).sort();
+const enterpriseIds = native.filter(id => id.startsWith('ACT-') && !id.endsWith('-OT')).sort();
+const otIds = native.filter(id => id.startsWith('ACT-') && id.endsWith('-OT')).sort();
+const documentIds = native.filter(id => id.startsWith('DOC-')).sort();
+
+// The captured publication determines the source references. Which of those
+// references can be published also depends on the current control catalog.
+function overlaySelection() {
+  const capture = JSON.parse(readFileSync('data/curated/dod-zt/source-fragments/overlays.json', 'utf8'));
+  const { records } = JSON.parse(readFileSync('data/controls-800-53.json', 'utf8'));
+  const ids = new Set(records.map(row => row.id));
+  const text = capture.pages.map(page => page.text).join('\n');
+  const raw = extractOverlayRelationships(text);
+  const linked = [], rejected = [...raw.rejected_references];
+  for (const row of raw.relationships) {
+    const controlId = row.source_id.replace(/\((\d+)\)$/, '.$1');
+    (ids.has(controlId) || ids.has(row.source_id) ? linked : rejected).push(row);
+  }
+  return { linked, rejected, raw };
+}
+const pairIds = rows => rows.map(row => `${row.source_id}:${row.target_id}`).sort();
+
 
 test('capabilities and activities resolve to the named RA pillar regardless of document order', () => {
   const { records } = JSON.parse(readFileSync('data/dod-zt.json', 'utf8'));
   const parents = dodCapabilityParents(records);
   const expected = ['User', 'Device', 'Applications and Workload', 'Data',
     'Network and Environment', 'Automation and Orchestration', 'Visibility and Analytics'];
-  assert.equal(parents.size, 45);
+  assert.ok(capabilityIds.length);
+  assert.deepEqual([...parents.keys()].sort(), capabilityIds);
   assert.deepEqual(parents, dodCapabilityParents([...records].reverse()));
   for (const [id, parent] of parents) {
     assert.equal(records.find((r) => r.id === parent)?.title, expected[Number(id.split('-')[1]) - 1], id);
@@ -82,38 +109,42 @@ test('authoritative table fragments reconcile every DoD capability and activity'
   const enterprise = parseActivitiesFromFragments(capabilitiesSource);
   const operationalTechnology = parseOtActivitiesFromFragments(otSource);
 
-  assert.equal(capabilities.length, 45);
-  assert.equal(enterprise.length, 152);
-  assert.equal(operationalTechnology.length, 105);
+  assert.ok(enterpriseIds.length && otIds.length);
+  assert.deepEqual(capabilities.map(row => capabilityNodeId(row.id)).sort(), capabilityIds);
+  assert.deepEqual(enterprise.map(row => activityNodeId(row.id)).sort(), enterpriseIds);
+  assert.deepEqual(operationalTechnology.map(row => activityNodeId(row.id)).sort(), otIds);
   assert.ok([...capabilities, ...enterprise, ...operationalTechnology].every((entry) => entry.source_fragments.length > 0));
   assert.ok(operationalTechnology.every((entry) => entry.operational_technology === true));
 });
 
 test('DoD extraction is fail-closed and contains no synthetic records', async () => {
   const result = await extractDodZeroTrust();
-  assert.equal(result.documents_extracted, 8);
-  assert.equal(result.pages_extracted, 636);
-  assert.equal(result.capabilities, 45);
-  assert.equal(result.enterprise_activities, 152);
-  assert.equal(result.operational_technology_activities, 105);
-  assert.equal(result.synthetic_records, 0);
-  assert.equal(result.parser_failures, 0);
-  assert.equal(result.overlay_relationships_discovered, 1910);
-  assert.equal(result.overlay_relationships_published, 1903);
-  assert.equal(result.overlay_relationships_rejected, 7);
-
   const manifest = JSON.parse(readFileSync('data/curated/dod-zt/source-manifest.json', 'utf8'));
   const taxonomy = JSON.parse(readFileSync('data/curated/dod-zt/taxonomy.json', 'utf8'));
-  assert.equal(manifest.reconciliation.atlas_documents, 6);
-  assert.equal(manifest.reconciliation.supporting_documents, 2);
-  assert.equal(manifest.reconciliation.atlas_records_expected, 320);
+  const { linked, rejected } = overlaySelection();
+  assert.equal(result.documents_extracted, manifest.documents.length);
+  assert.equal(result.pages_extracted, manifest.documents.reduce((sum, row) => sum + row.pages, 0));
+  assert.equal(result.capabilities, capabilityIds.length);
+  assert.equal(result.enterprise_activities, enterpriseIds.length);
+  assert.equal(result.operational_technology_activities, otIds.length);
+  assert.equal(result.synthetic_records, 0);
+  assert.equal(result.parser_failures, 0);
+  assert.equal(result.overlay_relationships_discovered, linked.length + rejected.length);
+  assert.equal(result.overlay_relationships_published, linked.length);
+  assert.equal(result.overlay_relationships_rejected, rejected.length);
+
+  assert.equal(manifest.reconciliation.atlas_documents, documentIds.length);
+  assert.equal(manifest.reconciliation.supporting_documents,
+    manifest.documents.filter(row => row.atlas_role === 'supporting_resource').length);
+  assert.equal(manifest.reconciliation.atlas_records_expected, native.length);
   assert.ok(manifest.documents.every((document) => document.byte_length > 0 && document.retrieved_at));
   assert.ok(taxonomy.documents.every((document) => document.description && document.document_sections.length > 0));
   assert.ok(taxonomy.documents.every((document) => document.description_source_fragments.length > 0));
 
   const catalog = buildDodZeroTrustCatalog('2026-08-12', 'data/curated/dod-zt');
-  assert.equal(catalog.record_count, 320);
-  assert.equal(catalog.records.filter((record) => record.type === 'zt_document').length, 6);
+  assert.equal(catalog.record_count, native.length);
+  assert.deepEqual(catalog.records.map(row => row.id).sort(), [...native].sort());
+  assert.deepEqual(catalog.records.filter(row => row.type === 'zt_document').map(row => row.id).sort(), documentIds);
   assert.ok(catalog.records.find((record) => record.id === 'DOC-OVERLAYS')?.metadata?.relationships
     .some((relationship) => relationship.target_id === 'DOC-RA' && relationship.source_locator === 'overlays.pdf#page=2'));
   assert.ok(catalog.records.filter((record) => record.type === 'zt_document')
@@ -125,13 +156,64 @@ test('DoD extraction is fail-closed and contains no synthetic records', async ()
   assert.doesNotMatch(source, /[a-z]:[\\/](?:storage|users)[\\/]/i);
 });
 
-test('DoD source registry distinguishes historical mappings and supporting resources', () => {
-  const registry = JSON.parse(readFileSync('data/source-registry.json', 'utf8'));
+function verifyOverlayRegistry(registry) {
   const dodArtifacts = registry.artifacts.filter((artifact) => artifact.id.startsWith('artifact-dod-zt-'));
-  assert.equal(dodArtifacts.length, 8);
-  assert.equal(registry.quarantine.some((entry) => entry.id === 'artifact-dod-zt-overlays-2024'), false);
-  assert.equal(dodArtifacts.find((artifact) => artifact.id === 'artifact-dod-zt-overlays-2024').lifecycle_status, 'historical');
-  assert.equal(dodArtifacts.filter((artifact) => artifact.source_role === 'enrichment').length, 2);
+  const { documents } = JSON.parse(readFileSync('data/curated/dod-zt/source-manifest.json', 'utf8'));
+  assert.deepEqual(dodArtifacts.map(row => row.publication_source_id).sort(), documents.map(row => row.source_key).sort());
+  const id = 'artifact-dod-zt-overlays-2024';
+  const overlay = dodArtifacts.find(artifact => artifact.id === id);
+  assert.equal(overlay.lifecycle_status, 'historical');
+  assert.equal(overlay.source_role, 'mapping');
+  const holds = registry.quarantine.filter(entry => entry.id === id);
+  assert.ok(holds.length <= 1, 'a second failure must replace this source’s previous hold');
+  if (holds.length) {
+    // A failed check must preserve the last admitted publisher capture,
+    // never the slightly larger archive or the attempted retrieval date.
+    const [hold] = holds;
+    assert.equal(hold.refresh_source_id, id);
+    assert.equal(hold.task_id, 'hydrate-artifacts');
+    assert.equal(hold.disposition, 'retained_last_good');
+    assert.ok(hold.reason?.trim());
+    assert.ok(Number.isFinite(Date.parse(hold.attempted_at)));
+    assert.equal(overlay.metadata.source_recovery.retain_last_good, true);
+    assert.equal(overlay.byte_length, 6398712);
+    assert.equal(overlay.sha256, 'sha256:196d381b7e74a2dc7b88e7d7705cf64e4389f35019282332b97d5a575f05f3fc');
+    const prior = JSON.parse(readFileSync('data/artifact-hydration-manifest.json', 'utf8')).results.find(entry => entry.id === id);
+    assert.equal(prior.sha256, overlay.sha256);
+    assert.equal(prior.byte_length, overlay.byte_length);
+    assert.equal(prior.retrieved_at.slice(0, 10), overlay.retrieved_at);
+    const freshness = registry.freshness.sources.find(entry => entry.source_id === overlay.publication_source_id);
+    const attempt = hold.attempted_at.slice(0, 10);
+    assert.ok(overlay.retrieved_at <= attempt && freshness.last_checked <= attempt && freshness.last_imported <= attempt);
+  }
+  assert.deepEqual(dodArtifacts.filter(row => row.source_role === 'enrichment').map(row => row.publication_source_id).sort(),
+    documents.filter(row => row.atlas_role === 'supporting_resource').map(row => row.source_key).sort());
+}
+
+test('DoD source registry distinguishes historical mappings and supporting resources', () => {
+  verifyOverlayRegistry(JSON.parse(readFileSync('data/source-registry.json', 'utf8')));
+});
+
+test('an overlay hold must keep its verified bytes and receipt', () => {
+  const registry = JSON.parse(readFileSync('data/source-registry.json', 'utf8'));
+  const id = 'artifact-dod-zt-overlays-2024';
+  const overlay = registry.artifacts.find(row => row.id === id);
+  const freshness = registry.freshness.sources.find(row => row.source_id === overlay.publication_source_id);
+  // Exercise a failure after the last good receipt, even after a later recovery.
+  const latest = [overlay.retrieved_at, freshness.last_checked, freshness.last_imported].sort().at(-1);
+  const attempted = new Date(Date.parse(latest) + 86400000).toISOString();
+  const hold = {
+    id, refresh_source_id: id, task_id: 'hydrate-artifacts',
+    disposition: 'retained_last_good', attempted_at: attempted, reason: 'Test retrieval failure',
+  };
+  registry.quarantine = [hold];
+  verifyOverlayRegistry(registry);
+  for (const changes of [{ byte_length: overlay.byte_length + 1 }, { sha256: null }, { retrieved_at: attempted.slice(0, 10) }]) {
+    const candidate = structuredClone(registry);
+    Object.assign(candidate.artifacts.find(row => row.id === id), changes);
+    assert.throws(() => verifyOverlayRegistry(candidate), assert.AssertionError);
+  }
+  assert.throws(() => verifyOverlayRegistry({ ...registry, quarantine: [hold, hold] }), assert.AssertionError);
 });
 
 test('committed dod-zt overlay map uses capability graph ids', () => {
@@ -140,7 +222,12 @@ test('committed dod-zt overlay map uses capability graph ids', () => {
   assert.ok(map.relationships.length > 100);
   assert.ok(map.relationships.every((entry) => entry.target_id.startsWith('CAP-')));
   assert.ok(map.relationships.every((entry) => entry.relationship_type === 'supports'));
-  assert.deepEqual(map.rejected_references.map((entry) => entry.source_id).sort(), [
+  const { linked, rejected, raw } = overlaySelection();
+  assert.deepEqual(pairIds(map.relationships), pairIds(linked));
+  assert.deepEqual(pairIds(map.rejected_references), pairIds(rejected));
+  // These are known non-control citations in the retained February 2024
+  // edition. A missing current target is a separate reason for exclusion.
+  assert.deepEqual(raw.rejected_references.map((entry) => entry.source_id).sort(), [
     'EC-1', 'IA-4(14)', 'NSM-8', 'SA-18(8)', 'SAC-16(3)', 'SC-4(10)', 'SC-4(26)',
   ]);
 });

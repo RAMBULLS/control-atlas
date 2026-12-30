@@ -5,6 +5,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { extractNistPagesInventory } from './lib/nist-pages-discovery.mjs';
 import { strictConditionalFetch } from './lib/strict-conditional-fetch.mjs';
+import { fileProjection } from './lib/accepted-inputs.mjs';
 import { writeJsonAtomically } from './lib/write-json-atomically.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -17,9 +18,10 @@ async function main() {
   });
   if (!response.ok) throw new Error(`NIST Pages discovery failed: HTTP ${response.status}`);
   const bytes = Buffer.from(await response.arrayBuffer());
-  const html = bytes.toString('utf8');
   const checksum = `sha256:${createHash('sha256').update(bytes).digest('hex')}`;
-  const entries = extractNistPagesInventory(html, SOURCE_URL);
+  const projection = fileProjection('nist-pages', [SOURCE_URL, checksum], [OUT]);
+  if (projection.reused) return;
+  const entries = extractNistPagesInventory(bytes.toString('utf8'), SOURCE_URL);
   if (entries.length < 200) throw new Error(`NIST Pages discovery unexpectedly returned only ${entries.length} projects`);
 
   let retrievedAt = new Date().toISOString();
@@ -45,6 +47,7 @@ async function main() {
     entries,
   };
   writeJsonAtomically(OUT, output);
+  projection.commit();
   console.log(`Discovered ${entries.length} NIST Pages projects (${candidates} cybersecurity/governance candidates).`);
 }
 

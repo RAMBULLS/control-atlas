@@ -5,7 +5,12 @@ const sha256 = (bytes) => `sha256:${createHash('sha256').update(bytes).digest('h
 const hashPattern = /^sha256:[a-f0-9]{64}$/;
 
 /** Measure normalized bytes separately from evidence about downloaded publisher bytes. */
-export function observeCatalog(bytes) {
+export function observeCatalog(bytes, accepted = null) {
+  // Only an observation from the reviewed base may be reused. This shortcut
+  // avoids decoding and sorting an unchanged catalog, never source admission.
+  const digest = sha256(bytes);
+  if (validObservation(accepted) && accepted.normalized_byte_length === bytes.length &&
+      accepted.normalized_sha256 === digest) return accepted;
   const document = JSON.parse(bytes.toString('utf8'));
   if (!Array.isArray(document.records)) throw new Error('Catalog requires records');
   const ids = document.records.map((record) => record.id);
@@ -25,7 +30,7 @@ export function observeCatalog(bytes) {
   return {
     record_count: ids.length,
     normalized_byte_length: bytes.length,
-    normalized_sha256: sha256(bytes),
+    normalized_sha256: digest,
     identity_sha256: sha256(JSON.stringify([...ids].sort())),
     publisher_version: inventory?.publisher_version || document.source_version || document.source?.version || null,
     publisher_sha256: inventory?.source_sha256 || null,

@@ -76,7 +76,7 @@ test('production acceptance: STIG benchmark reaches finding, CCI and current Vie
   const title = page.getByRole('heading', { name: 'Microsoft Windows 11 STIG', level: 1, exact: true });
   await expect(title).toBeVisible();
   await expect(title).toHaveAttribute('title', benchmarkTitle);
-  const details = page.getByRole('button', { name: 'Details for this publication', exact: true });
+  const details = page.getByRole('button', { name: 'About this publication', exact: true });
   await details.click();
   const dialog = page.getByRole('dialog', { name: benchmarkTitle, exact: true });
   await expect(dialog.getByRole('heading', { name: benchmarkTitle, exact: true })).toBeVisible();
@@ -92,7 +92,7 @@ test('production acceptance: STIG benchmark reaches finding, CCI and current Vie
   await gotoApp(page, '/#/resources/tool-disa-stig-viewer');
   await expect(page.locator('main')).toContainText('.cklb');
   await expect(page.locator('main')).not.toContainText('Java GUI');
-  await expect(page.getByRole('link', { name: 'Open resource', exact: true })).toHaveAttribute('href', 'https://www.cyber.mil/stigs/srg-stig-tools/');
+  await expect(page.getByRole('link', { name: 'Open DISA tools', exact: true })).toHaveAttribute('href', 'https://www.cyber.mil/stigs/srg-stig-tools/');
 });
 
 test('production acceptance: Zero Trust reaches a concrete NIST implementation', async ({ page }) => {
@@ -114,7 +114,7 @@ test('production acceptance: CUI requirements connect to controls and remediatio
 
 test('production acceptance: current FedRAMP mappings export with source evidence', async ({ page }) => {
   await open(page, '/#/library/publication/fedramp-2026');
-  await page.getByRole('button', { name: 'Details for this publication' }).click();
+  await page.getByRole('button', { name: 'About this publication' }).click();
   await page.getByRole('link', { name: 'Compare with SP 800-53 Rev. 5', exact: true }).click();
   const region = page.getByRole('region', { name: 'FedRAMP Consolidated Rules for 2026 compared with SP 800-53 Rev. 5', exact: true });
   await expect(region).toBeVisible();

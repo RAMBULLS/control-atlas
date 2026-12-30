@@ -78,6 +78,20 @@ function packageUrl(row) {
   return url.href;
 }
 
+// The same category includes a specification, a process and a readme.
+// Match the publisher's list, never a row number or a ZIP filename.
+export function selectDisaCciArchive(snapshot) {
+  const matches = snapshot.records.filter(row => tokens(row.RawDownloadType).includes('Control Correlation Identifier (CCI)') &&
+    /^(?:CCI|Control Correlation Identifier(?: \(CCI\))?) List$/i.test(row.FileName.trim()));
+  if (matches.length !== 1) throw new Error('Expected one unambiguous DISA CCI list');
+  return packageUrl(matches[0]);
+}
+
+export function approvedDisaArchive(url) {
+  if (typeof url !== 'string') throw new Error('Missing DISA archive URL');
+  return packageUrl({ DownloadLink: url });
+}
+
 // Completeness without recurring human review (owner decision, 2026-09-09):
 // the response must stay within a band around the last accepted row count.
 // A truncated or swollen catalog quarantines the source, keeps last-good data

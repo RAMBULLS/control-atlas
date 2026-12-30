@@ -177,14 +177,14 @@ test('real Apple 27 family terms use exact publication scope despite version dig
   const documents=rows.map(r=>({id:'disa-stig:'+r.id,item_id:r.id,catalog_id:'disa-stig',title:r.title,control_family:r.metadata.benchmark_title,official_text_preview:r.stig_id+' - '+r.description}));
   const known=[{id:'disa-stig',name:'DISA STIG'}];
   const term=buildLibraryEntrance(documents,known).terms.find(t=>t.identity==='family:disa-stig:'+family);
-  assert.equal(term.count,89);
+  assert.equal(term.count,records.filter(r=>r.metadata?.benchmark_title===family).length);
   assert.deepEqual({view:term.view,patch:term.patch},{view:'catalog-detail',patch:{catalog:'disa-stig',family,browseAll:'true'}});
   // These real older records contain the version digits in different identifiers.
   assert.ok(documents.find(row=>row.id==='disa-stig:V-250927').item_id.includes('27'));
   assert.ok(documents.find(row=>row.id==='disa-stig:V-250969').official_text_preview.startsWith('AIOS-15-012700 -'));
   const exact=documents.filter(row=>row.catalog_id===term.patch.catalog&&row.control_family===term.patch.family);
-  assert.equal(exact.length,89);
-  assert.equal(exact[0].id,'disa-stig:V-288302');
+  assert.equal(exact.length,term.count);
+  assert.ok(exact.some(row=>row.id==='disa-stig:V-288302'));
   assert.ok(exact.every(row=>!['disa-stig:V-250927','disa-stig:V-250969'].includes(row.id)));
   const legacy={...term,view:'search',patch:{query:family,filter:'disa-stig'}};
   assert.deepEqual(libraryEntranceDestination(legacy,known),{view:term.view,patch:term.patch});

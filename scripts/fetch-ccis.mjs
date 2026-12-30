@@ -1,34 +1,57 @@
 #!/usr/bin/env node
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { strFromU8, unzipSync } from 'fflate';
 import { parseCciXml } from '../tools/importers/cci-adapter.mjs';
 import { writeCciDiffReport } from '../tools/importers/cci-diff-report.mjs';
-import { strictConditionalFetch } from './lib/strict-conditional-fetch.mjs';
+import { fetchDisaPublicInventoryBytes, strictConditionalFetch } from './lib/strict-conditional-fetch.mjs';
 import { writeJsonAtomically } from './lib/write-json-atomically.mjs';
+import { fileProjection, inputLedger, projectInput } from './lib/accepted-inputs.mjs';
 import { assertCciInventory } from './lib/cci-inventory.mjs';
+import { approvedDisaArchive, DISA_INITIAL_INVENTORY_BASELINE, parseDisaPublicInventory,
+  selectDisaCciArchive } from './lib/disa-public-inventory.mjs';
 
-const CCI_URL = 'https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/CCI_List.zip';
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
+const retainedUrl = (root = ROOT) => JSON.parse(readFileSync(join(root, 'data/source-registry.json')))
+  .artifacts.find(row => row.id === 'artifact-disa-cci-list')?.artifact_url;
 
 function checksum(value) {
   return `sha256:${createHash('sha256').update(value).digest('hex')}`;
 }
 
-async function fetchOfficialXml() {
-  const response = await strictConditionalFetch(CCI_URL);
-  if (!response.ok) throw new Error(`CCI download failed: ${response.status} ${response.statusText}`);
-  const buffer = new Uint8Array(await response.arrayBuffer());
-  const archive = unzipSync(buffer);
-  if (!archive['U_CCI_List.xml']) throw new Error('CCI archive did not contain U_CCI_List.xml');
-  const xml = strFromU8(archive['U_CCI_List.xml']);
-  return { xml, archiveChecksum: checksum(buffer), archiveByteLength: buffer.length };
+async function fetchArchive({ fetchImpl, inventoryFetchImpl, ledger, root = ROOT } = {}) {
+  const transport = inventoryFetchImpl || fetchImpl;
+  const response = await fetchDisaPublicInventoryBytes(transport ? { fetchImpl: transport } : {});
+  const prior = JSON.parse(readFileSync(join(root, 'data/disa-artifact-manifest.json')));
+  const baselineCount = prior.public_inventory?.reconciliation?.record_count ?? DISA_INITIAL_INVENTORY_BASELINE;
+  const binding = [response.requestFingerprint, response.resolvedUrl, baselineCount, checksum(response.bytes)];
+  const url = approvedDisaArchive(projectInput(ledger, 'cci-discovery', binding, ledger?.active ? retainedUrl(root) : null,
+    () => selectDisaCciArchive(parseDisaPublicInventory(response.bytes, { ...response, baselineCount }))));
+  const download = await (fetchImpl || strictConditionalFetch)(url);
+  if (download.status !== 200) throw new Error(`CCI download failed: ${download.status} ${download.statusText}`);
+  const buffer = new Uint8Array(await download.arrayBuffer());
+  return { buffer, archiveChecksum: checksum(buffer), url };
+}
+
+function extractXml({ buffer, archiveChecksum, url }) {
+  const members = [];
+  const archive = unzipSync(buffer, { filter: ({ name }) => {
+    if (!/\.xml$/i.test(name)) return false;
+    members.push(name);
+    return true;
+  } });
+  if (members.length !== 1) throw new Error('CCI archive must contain one XML list');
+  // The XML root and its complete set of native IDs are checked separately.
+  const xml = strFromU8(archive[members[0]]);
+  return { xml, archiveChecksum, archiveByteLength: buffer.length, url };
 }
 
 export async function fetchCcis(options = {}) {
-  const { xml, archiveChecksum, archiveByteLength } = options.xml
-    ? { xml: options.xml, archiveChecksum: checksum(options.xml) }
-    : await fetchOfficialXml();
+  const { xml, archiveChecksum, archiveByteLength, url } = options.xml
+    ? { xml: options.xml, archiveChecksum: checksum(options.xml), url: retainedUrl() }
+    : extractXml(options.archive ?? await fetchArchive(options));
   const parsed = parseCciXml(xml);
   const sourceChecksum = archiveChecksum;
   const records = parsed.records.map((record) => ({
@@ -39,7 +62,7 @@ export async function fetchCcis(options = {}) {
   const catalog = {
     schema_version: '2.0',
     source_key: 'disa-cci-list',
-    source_artifact: CCI_URL,
+    source_artifact: url,
     source_version: parsed.version,
     snapshot_date: parsed.publish_date,
     checksum: sourceChecksum,
@@ -55,7 +78,7 @@ export async function fetchCcis(options = {}) {
   const mappings = {
     schema_version: '2.0',
     source_key: 'disa-cci-nist-references',
-    source_artifact: CCI_URL,
+    source_artifact: url,
     source_version: parsed.version,
     snapshot_date: parsed.publish_date,
     checksum: sourceChecksum,
@@ -71,11 +94,19 @@ export async function fetchCcis(options = {}) {
 }
 
 async function main() {
-  const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-  const result = await fetchCcis();
+  const root = ROOT;
+  const ledger = inputLedger();
+  const archive = await fetchArchive({ ledger });
+  ledger.save();
+  const projection = fileProjection('cci', [archive.url, archive.archiveChecksum],
+    [join(root, 'data/ccis.json'), join(root, 'maps/cci-to-800-53.json')]);
+  if (projection.reused) return;
+  const result = await fetchCcis({ archive });
+  // The diff must read the previous catalog before the new file replaces it.
+  const diff = writeCciDiffReport(result.catalog);
   writeJsonAtomically(join(root, 'data', 'ccis.json'), result.catalog);
   writeJsonAtomically(join(root, 'maps', 'cci-to-800-53.json'), result.mappings);
-  const diff = writeCciDiffReport(result.catalog);
+  projection.commit();
   console.log(`Wrote ${result.catalog.records.length} official CCI records and ${result.mappings.relationships.length} CCI-to-control references`);
   if (diff) {
     console.log(`CCI diff: +${diff.added_count} / -${diff.removed_count}`);

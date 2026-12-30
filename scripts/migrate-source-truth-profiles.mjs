@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from 'node:util';
 import { writeJsonAtomically } from "./lib/write-json-atomically.mjs";
 import { verifiedDodRelocationUrl } from "./lib/source-url-policy.mjs";
-import { admittedOscalArtifactInputs } from './lib/catalog-refresh-profiles.mjs';
+import { admittedOscalArtifactInputs, CCI_DOCUMENT } from './lib/catalog-refresh-profiles.mjs';
 import csfTransition from '../data/curated/reference-catalogs/csf-transition.json' with { type: 'json' };
 import {
   artifactProfileId,
@@ -283,9 +283,11 @@ function migrateSourceRegistry() {
   ]);
   const oscalInputs = admittedOscalArtifactInputs(registry, (path) => JSON.parse(readFileSync(join(ROOT, path), 'utf8')));
   const migrated = migrateSourceRegistryDocument(registry, fedramp2026, mitreCatalogs, requirementCatalogs, oscalInputs);
-  writeJsonAtomically(sourcePath, migrated);
   const hydrationPath = join(ROOT, 'data/artifact-hydration-manifest.json');
-  writeJsonAtomically(hydrationPath, reconcileRetainedHydrationEvidence(JSON.parse(readFileSync(hydrationPath, 'utf8')), migrated));
+  const hydration = reconcileRetainedHydrationEvidence(JSON.parse(readFileSync(hydrationPath, 'utf8')), migrated);
+  syncCciIdentity(migrated, hydration);
+  writeJsonAtomically(sourcePath, migrated);
+  writeJsonAtomically(hydrationPath, hydration);
 }
 
 export function migrateSourceRegistryDocument(registry, fedramp2026, mitreCatalogs, requirementCatalogs = new Map(), oscalInputs = new Map()) {
@@ -418,7 +420,12 @@ export function migrateSourceRegistryDocument(registry, fedramp2026, mitreCatalo
     }
     if (artifact.id === "artifact-fedramp-2026-rules") {
       artifact.source_role = "primary_data";
-      artifact.record_count = fedramp2026.record_count;
+      const inventory = fedramp2026.publisher_inventory;
+      if (inventory && artifact.sha256 === inventory.source_sha256 &&
+          artifact.byte_length === inventory.source_byte_length && Number.isSafeInteger(inventory.imported_count)) {
+        // The current publisher file excludes retained historical destinations.
+        artifact.record_count = inventory.imported_count;
+      }
     }
     if (artifact.id === "artifact-nist-iot-requirements-80053-mapping-draft") {
       artifact.publication_source_id = "nist-iot-requirements-80053-mapping-draft";
@@ -433,7 +440,7 @@ export function migrateSourceRegistryDocument(registry, fedramp2026, mitreCatalo
       artifact.metadata = {
         ...(artifact.metadata || {}),
         immutable_capture_path: "data/d3fend-countermeasures.json",
-        version_binding: "The committed, checksummed ontology capture identifies publisher version 1.5.0.",
+        version_binding: `The committed, checksummed ontology capture identifies publisher version ${artifact.version}.`,
       };
     }
     if (artifact.id === "artifact-dod-rai-toolkit") {
@@ -631,6 +638,36 @@ export function migrateSourceRegistryDocument(registry, fedramp2026, mitreCatalo
   // Reconciliation owns freshness hashes and check/import dates. Publisher
   // checksums and snapshot dates above describe identity, not refresh execution.
   return registry;
+}
+
+// Hydration has already matched the admitted CCI records and mappings to
+// these bytes. Carry that identity to both aliases without reopening the ZIP
+// or reading the two large projections again on every profile pass.
+export function syncCciIdentity(registry, manifest) {
+  const artifact = registry.artifacts.find(row => row.id === 'artifact-disa-cci-list');
+  const receipt = manifest.results.find(row => row.id === artifact?.id);
+  if (artifact?.publication_source_id !== 'disa-cci-list' || artifact.parser !== CCI_DOCUMENT.parser || !artifact.version ||
+      receipt?.status !== 'OK' || !/^sha256:[a-f0-9]{64}$/.test(receipt.sha256 || '') ||
+      !Number.isSafeInteger(receipt.byte_length) || receipt.byte_length <= 0 ||
+      !/^https:\/\/dl\.dod\.cyber\.mil\//.test(receipt.url || '') ||
+      artifact.sha256 !== receipt.sha256 || artifact.artifact_url !== receipt.url ||
+      artifact.byte_length !== receipt.byte_length || artifact.record_count !== receipt.record_count ||
+      !receipt.retrieved_at || artifact.retrieved_at !== receipt.retrieved_at) return false;
+  artifact.format = CCI_DOCUMENT.format;
+  artifact.profile_id = artifactProfileId(artifact.format);
+  for (const row of [...(registry.publications || []), ...(registry.sources || [])]) {
+    if (!['disa-cci-list', 'disa-cci-nist-references'].includes(row.id)) continue;
+    row.artifact_url = receipt.url;
+    if ('catalog_browse_url' in row) row.catalog_browse_url = receipt.url;
+    if ('checksum' in row) row.checksum = receipt.sha256;
+    if ('artifact_type' in row) {
+      row.artifact_type = artifact.format;
+      row.profile_id = artifact.profile_id;
+    }
+    row.version = artifact.version;
+    row.retrieved_at = receipt.retrieved_at;
+  }
+  return true;
 }
 
 export function reconcileRetainedHydrationEvidence(manifest, registry) {

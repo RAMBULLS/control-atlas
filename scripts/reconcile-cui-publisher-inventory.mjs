@@ -16,7 +16,9 @@ function verified(id) {
   assert.equal(bytes.length, entry.bytes); assert.equal(`sha256:${createHash('sha256').update(bytes).digest('hex')}`, entry.sha256);
   return bytes.toString('utf8');
 }
-const proof = cuiPublisherInventory(verified('nara-category-list'), verified('artifact-isoo-cui-regulation'));
+const regulationId = 'artifact-isoo-cui-regulation';
+const proof = cuiPublisherInventory(verified('nara-category-list'), verified(regulationId),
+  acquisitions.sources.find(source => source.id === regulationId)?.url);
 const document = read('data/cui-policy.json');
 assert.deepEqual(document.records.map((record) => record.id).sort(), proof.record_ids, 'Source identity reconciliation failed');
 const manifest = read('data/nara-cui-registry-manifest.json');

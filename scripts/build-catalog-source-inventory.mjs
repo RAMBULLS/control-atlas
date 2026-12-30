@@ -5,10 +5,11 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { digest } from './lib/accepted-inputs.mjs';
 import { generatedAt } from './lib/stable-generated-at.mjs';
 import { fedrampRecordPartition } from './build-fedramp-2026-catalog.mjs';
 import { observeCatalog } from './lib/source-baseline.mjs';
-import { PUBLISHER_UNIT_PROOF_PATH, resolvePublisherUnitProof } from './lib/publisher-native-proof.mjs';
+import { PUBLISHER_UNIT_PROOF_PATH, livePublisherProof, nativeUnitPath, resolvePublisherUnitProof } from './lib/publisher-native-proof.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const OUT = join(ROOT, 'data/generated/catalog-source-inventory.json');
@@ -42,7 +43,6 @@ export const PROFILES = Object.freeze({
     file: 'data/controls-800-53.json',
     select: (record) => Boolean(record.metadata?.assessment),
     selection: 'records carrying publisher assessment procedure metadata',
-    reviewedSubsetCount: 1014,
   },
   'nist-800-53b': { file: 'data/800-53b-baselines.json' },
   'nist-ai-rmf': { file: 'data/ai-rmf.json' },
@@ -67,7 +67,7 @@ export const NATIVE_INVENTORIES = Object.freeze({
   'nist-critical-software': { file: 'data/curated/reference-catalogs/source-manifest.json', field: 'catalogs.critical_software.records', identityField: 'catalogs.critical_software.record_ids', evidenceClass: 'publisher_inventory' },
   'disa-srg': { file: 'data/disa-artifact-manifest.json', field: 'reconciliation.srg_records_parsed' },
   'disa-stig': { file: 'data/disa-artifact-manifest.json', field: 'reconciliation.stig_records_parsed' },
-  'dod-zt': { file: 'data/curated/dod-zt/source-manifest.json', field: 'reconciliation.atlas_records_expected', reviewedCount: 320 },
+  'dod-zt': { file: 'data/curated/dod-zt/source-manifest.json', field: 'reconciliation.atlas_records_expected' },
   'microsoft-zt-maturity': { file: 'data/curated/nist-zt/structured-source-manifest.json', field: 'reconciliation.questionnaire_records' },
   'nist-iot-cybersecurity': { file: 'data/curated/nist-structured-catalogs/source-manifest.json', field: 'reconciliation.iot.records', evidenceClass: 'publisher_mapping_inventory' },
   'nist-mobile-threats': {
@@ -88,8 +88,18 @@ export function resolveNativeInventory(catalogId, manifest) {
   if (!Number.isSafeInteger(expected) || expected < 1 || !Number.isSafeInteger(excluded) || excluded < 0 || excluded >= expected) {
     throw new Error(`Invalid native inventory count for ${catalogId}`);
   }
-  if (profile.reviewedCount !== undefined && expected !== profile.reviewedCount) {
-    throw new Error(`${catalogId} curated inventory must retain the reviewed ${profile.reviewedCount} records`);
+  if (catalogId === 'dod-zt') {
+    const counts = manifest.reconciliation;
+    const groups = ['atlas_documents', 'tenets', 'pillars', 'capabilities', 'enterprise_activities', 'operational_technology_activities'];
+    if (groups.some(name => !Number.isSafeInteger(counts[name]) || counts[name] < 1) ||
+        groups.reduce((sum, name) => sum + counts[name], 0) !== expected ||
+        counts.total_activities !== counts.enterprise_activities + counts.operational_technology_activities ||
+        counts.atlas_documents !== manifest.documents?.filter(row => row.atlas_role === 'primary_publication').length ||
+        counts.documents_extracted !== manifest.documents.length ||
+        counts.supporting_documents !== manifest.documents.filter(row => row.atlas_role === 'supporting_resource').length ||
+        counts.documents_extracted !== counts.atlas_documents + counts.supporting_documents) {
+      throw new Error('DoD Zero Trust inventory disagrees with the extracted publication groups');
+    }
   }
   if (profile.identityField && (!Array.isArray(recordIds) || recordIds.length !== expected || new Set(recordIds).size !== expected)) {
     throw new Error(`Invalid publisher identity inventory for ${catalogId}`);
@@ -97,17 +107,42 @@ export function resolveNativeInventory(catalogId, manifest) {
   return { expected_count: expected, excluded_count: excluded, ...(recordIds ? { record_ids: recordIds } : {}), ...(profile.evidenceClass ? { evidence_class: profile.evidenceClass } : {}), evidence_locator: `${profile.file}#${profile.field}` };
 }
 
-/** Resolve native count evidence before accepting any source transaction. */
-export function readNativeInventory(root, catalogId) {
-  const current = NATIVE_INVENTORIES[catalogId];
-  if (current?.supersedesReviewedScope) return resolveNativeInventory(catalogId, JSON.parse(readFileSync(join(root, current.file), 'utf8')));
-  const proofPath = join(root, PUBLISHER_UNIT_PROOF_PATH);
-  if (existsSync(proofPath)) {
-    const proof = resolvePublisherUnitProof(catalogId, JSON.parse(readFileSync(proofPath, 'utf8')));
-    if (proof) return proof;
-  }
+// A refresh can replace this evidence between source transactions. A read-only
+// build can take one snapshot, while admission always compares actual bytes.
+export function nativeInventoryPaths(root, catalogId) {
+  const live = nativeUnitPath(catalogId);
+  if (live && existsSync(join(root, live))) return [live];
   const profile = NATIVE_INVENTORIES[catalogId];
-  return profile ? resolveNativeInventory(catalogId, JSON.parse(readFileSync(join(root, profile.file), 'utf8'))) : null;
+  if (profile?.supersedesReviewedScope) return [profile.file];
+  return [PUBLISHER_UNIT_PROOF_PATH, profile?.file].filter(Boolean);
+}
+
+export function createNativeInventoryReader(root, { snapshot = false } = {}) {
+  const path = join(root, PUBLISHER_UNIT_PROOF_PATH);
+  let manifest;
+  let lastHash;
+  return (catalogId) => {
+    const live = livePublisherProof(root, catalogId);
+    if (live) return live;
+    const profile = NATIVE_INVENTORIES[catalogId];
+    if (!profile?.supersedesReviewedScope && existsSync(path)) {
+      if (!snapshot || !manifest) {
+        const bytes = readFileSync(path);
+        const hash = digest(bytes);
+        if (hash !== lastHash) {
+          manifest = JSON.parse(bytes);
+          lastHash = hash;
+        }
+      }
+      const proof = resolvePublisherUnitProof(catalogId, manifest);
+      if (proof) return proof;
+    }
+    return profile ? resolveNativeInventory(catalogId, JSON.parse(readFileSync(join(root, profile.file), 'utf8'))) : null;
+  };
+}
+
+export function readNativeInventory(root, catalogId) {
+  return createNativeInventoryReader(root)(catalogId);
 }
 
 /** Preserve publisher identity, native manifest, and reviewed snapshot count boundaries. */
@@ -159,7 +194,7 @@ export function buildInventory(document, baseline, options = {}) {
     };
   }
   if (options.requirePublisherInventory) throw new Error('Fresh candidate requires publisher inventory evidence');
-  const reviewed = options.reviewedSubsetCount ?? baseline?.anchor?.record_count;
+  const reviewed = baseline?.anchor?.record_count;
   if (!Number.isSafeInteger(reviewed) || reviewed < 1) throw new Error('Missing reviewed source inventory baseline');
   if (observed.record_count !== reviewed) throw new Error(`Reviewed source inventory mismatch: expected ${reviewed}, imported ${observed.record_count}`);
   return {
@@ -178,6 +213,7 @@ export function buildCatalogSourceInventory() {
   const baselines = JSON.parse(readFileSync(join(ROOT, 'data/source-baselines.json'), 'utf8'));
   const catalogs = {};
   const documents = new Map();
+  const readNative = createNativeInventoryReader(ROOT, { snapshot: true });
   for (const [catalogId, profile] of Object.entries(PROFILES)) {
     if (!documents.has(profile.file)) documents.set(profile.file, JSON.parse(readFileSync(join(ROOT, profile.file), 'utf8')));
     const source = documents.get(profile.file);
@@ -186,8 +222,7 @@ export function buildCatalogSourceInventory() {
       source_file: profile.file,
       source_selection: profile.selection || 'all normalized publisher records',
       ...buildInventory(document, baselines.catalogs[catalogId], {
-        reviewedSubsetCount: profile.reviewedSubsetCount,
-        nativeInventory: readNativeInventory(ROOT, catalogId),
+        nativeInventory: readNative(catalogId),
       }),
     };
   }

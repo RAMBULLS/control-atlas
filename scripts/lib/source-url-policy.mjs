@@ -23,7 +23,7 @@ const PUBLISHER_REPOSITORIES = new Set([
   'gsa/oscal-ssp-to-word', 'ibm/compliance-trestle', 'kubescape/kubescape',
   'maester365/maester', 'microsoft/powerstig', 'microsoft/stigrepo',
   'microsoft365dsc/microsoft365dsc', 'misp/misp', 'mitre-attack/attack-navigator',
-  'mitre/caldera', 'mitre/emass_client', 'mitre/heimdall2', 'mitre/saf', 'mitre/vulcan',
+  'mitre-attack/attack-workbench-frontend', 'mitre/caldera', 'mitre/emass_client', 'mitre/heimdall2', 'mitre/saf', 'mitre/vulcan',
   'nccgroup/scoutsuite', 'nswc-crane/c-pat', 'nuwcdivnpt/stig-manager',
   'open-policy-agent/opa', 'opencontrol/compliance-masonry', 'opencti-platform/opencti',
   'openscap/openscap', 'oscal-club/awesome-oscal', 'osquery/osquery', 'ossf/scorecard',

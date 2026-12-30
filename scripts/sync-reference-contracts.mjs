@@ -33,26 +33,11 @@ for (const source of REFERENCE_CATALOG_SOURCES) {
     source_refs: [{ source_id: source.id, ref_type: 'primary', locator: source.landing }] });
 }
 writeJsonAtomically(join(root, 'data/curated/authority-spine.json'), authority);
-const reviews = read('data/source-review-manifest.json');
-reviews.review_policy.statement = 'Automated source comparison and AI-assisted engineering review are accepted without a human-review prerequisite. Dispositions require source-linked evidence, separate currentness checks and explicit limits; parser or count reconciliation alone is not whole-corpus semantic proof.';
-for (const source of REFERENCE_CATALOG_SOURCES) {
-  reviews.catalogs = reviews.catalogs.filter((entry) => entry.catalog_id !== source.id);
-  const records = read(`data/${source.file}`).records;
-  reviews.catalogs.push({
-    catalog_id: source.id, reviewed_at: '2026-10-18', semantic_content_review: 'reviewed_no_known_mismatch',
-    locator_only_review: 'none', upstream_currentness_review: source.lifecycle === 'superseded' ? 'superseded' : 'current_as_checked',
-    representative_samples: [records[0], records[Math.floor(records.length / 2)], records.at(-1)].map((record) => ({ record_id: record.id,
-      review_note: `AI-assisted comparison with official publisher content and automated source-text, identifier and hierarchy reconciliation. Source: ${record.locator}` })),
-    official_sources: [{ url: source.landing, supports: 'Official publication identity and catalog download or security-measure table.' }],
-    rationale: 'Official source bytes and source-linked content are compared with the normalized identifiers, captured text and publisher hierarchy. Automated regression checks retain the full inventory; the stated semantic samples do not establish unrelated catalog coverage.',
-    follow_up: null,
-  });
-}
-reviews.catalogs.sort((a, b) => a.catalog_id.localeCompare(b.catalog_id));
-writeJsonAtomically(join(root, 'data/source-review-manifest.json'), reviews);
+// A contract sync has no publication comparison or semantic review evidence.
+// Leave dates, dispositions and representative samples with the review owner.
 const contract = read('data/source-refresh-contract.json');
 if (!contract.other_remote_adapters.some((entry) => entry.script === 'fetch-reference-catalogs.mjs')) {
   contract.other_remote_adapters.push({ script: 'fetch-reference-catalogs.mjs', source_ids: REFERENCE_CATALOG_SOURCES.map((source) => source.id), cadence: 'on_demand', conditional_policy: 'strict' });
 }
 writeJsonAtomically(join(root, 'data/source-refresh-contract.json'), contract);
-console.log('Reference catalog source, editorial navigation and evidence-based automated review contracts synchronized.');
+console.log('Reference catalog sources and editorial navigation synchronized. Review history preserved.');

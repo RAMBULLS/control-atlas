@@ -47,7 +47,7 @@ test("publication pages lead with the practitioner name, keep the official ident
     await expect(page.locator(".research-pane")).toHaveCount(0);
     await expect(publication.getByRole("heading", { name, level: 1, exact: true })).toBeVisible();
     await expect(publication.locator(".catalog-official-title")).toContainText(official);
-    await publication.getByRole("button", { name: "Details for this publication" }).click();
+    await publication.getByRole("button", { name: "About this publication" }).click();
     await expect(page.locator(".research-pane .catalog-publisher")).toHaveText(`Published by ${publisher}`);
     await page.keyboard.press("Escape");
     await expect(
@@ -76,6 +76,7 @@ test("OSCAL-fed records display exact publication identity, not ingestion identi
     // The exact source identity now has one home in About, not a repeated
     // publisher line above the source text. Keep the identity distinction strict.
     const about = page.locator('[data-rail-section="about-this-record"]');
+    await about.locator(":scope > summary").press("Enter");
     const sourceIdentity = about.locator(".record-source-facts > div").filter({
       has: page.locator("dt", { hasText: /^Publication$/ }),
     }).locator("dd");

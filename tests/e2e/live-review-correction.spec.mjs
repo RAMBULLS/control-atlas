@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { clickAtlasPublication } from "./support.mjs";
+import { readServedArtifact, clickAtlasPublication } from "./support.mjs";
 
 async function waitForReady(page) {
   await expect(page.locator('#app[data-app-ready="true"], #app[data-app-ready="partial"]')).toBeVisible({ timeout: 30000 });
@@ -129,7 +129,7 @@ test("Atlas first paint is a semantic map with drill-down and history", async ({
   await expect(atlas).toBeVisible();
   // Every territory and landmark is on screen at first paint, labelled.
   await expect(atlas.locator(".district")).toHaveCount(9);
-  await expect(atlas.locator(".lm")).toHaveCount(31);
+  await expect(atlas.locator(".lm")).toHaveCount((await readServedArtifact(page, "catalog-bootstrap.json")).catalog_bootstrap.catalogs.length);
 
   // The map paints before its handlers are attached; WebKit on a shared runner can click in that gap. Retry the click, not the assertion.
   await expect(async () => {

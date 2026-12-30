@@ -25,6 +25,10 @@ test("focused Atlas opens straight to the record, not a structural page", async 
   await expect(details).toContainText("AC-2", { timeout: 20000 });
   await expect(details).toContainText("SP 800-53 Rev. 5");
   await expect(details.getByRole("link", { name: "Full connection list" })).toBeVisible();
+  await expect(details.getByRole("link", { name: "Open the full record" })).toBeInViewport();
+  await expect(details.locator(".contextual-resources")).toBeVisible();
+  expect(await details.evaluate(panel => panel.querySelector(".atl-actions").getBoundingClientRect().bottom <=
+    panel.querySelector(".contextual-resources").getBoundingClientRect().top)).toBe(true);
   await expect(details.getByRole("link", { name: "Open the full record" })).toHaveAttribute("href", /#\/record\/nist-800-53\/AC-2/);
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(page.locator("#atl-focus")).toContainText("AC-2");
@@ -45,14 +49,32 @@ test("focused record map keeps its labels clear of the tools and inspector when 
       const bounds = element.getBoundingClientRect();
       const panel = element.querySelector(".atl-inspector")?.getBoundingClientRect();
       const labels = Array.from(element.querySelectorAll("svg.terr text"));
-      return ["RISK", "ARCHITECTURE", "DISA STIG"].every((name) => {
+      const named = labels.filter(label => label.matches(".lm__name, .lm__type, .rec__code, .dname__text") ||
+        (label.matches(".dname__blurb") && Number(globalThis.getComputedStyle(label).opacity) > 0));
+      const markers = Array.from(element.querySelectorAll(".lm__dot"));
+      const problems = [];
+      for (const [index, label] of named.entries()) {
+        const a = label.getBoundingClientRect();
+        for (const other of [...named.slice(index + 1), ...markers]) {
+          const b = other.getBoundingClientRect();
+          if (Math.min(a.right, b.right) > Math.max(a.left, b.left) + 1 &&
+            Math.min(a.bottom, b.bottom) > Math.max(a.top, b.top) + 1) {
+            problems.push([element.clientWidth, label.textContent, other.textContent || other.closest("[data-landmark]")?.getAttribute("data-landmark"), a.toJSON(), b.toJSON()]);
+          }
+        }
+      }
+      for (const name of ["AC-2", "SP 800-53 Rev. 5", "RISK", "ARCHITECTURE", "DISA STIG"]) {
         const label = labels.find((candidate) => candidate.textContent === name);
         const position = label?.getBoundingClientRect();
-        return Boolean(position && panel && position.top >= bounds.top && position.bottom <= bounds.bottom
-          && position.left >= bounds.left && position.right <= panel.left);
-      });
-    })).toBe(true);
+        if (!position || !panel || position.top < bounds.top || position.bottom > bounds.bottom ||
+          position.left < bounds.left || position.right > panel.left) problems.push(name);
+      }
+      return problems;
+    })).toEqual([]);
   };
+  await expect(details).toContainText("AC-2");
+  await page.evaluate(() => globalThis.document.fonts.ready);
+  await atlas.screenshot({ path: test.info().outputPath("focused-map.png") });
   await checkLabels();
   await page.setViewportSize({ width: 1280, height: 800 });
   await checkLabels();

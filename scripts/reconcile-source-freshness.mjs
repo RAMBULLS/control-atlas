@@ -1,14 +1,14 @@
 #!/usr/bin/env node
 import { createHash } from 'node:crypto';
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadSourceChecks } from './lib/source-check-receipts.mjs';
-import { DISA_MAP_PATH, readDisaMap } from './lib/disa-map-citations.mjs';
+import { fileHashes, inputLedger } from './lib/accepted-inputs.mjs';
+import { DISA_MAP_PATH, DISA_MAP_CITATION_DIRECTORY, readDisaMap } from './lib/disa-map-citations.mjs';
 import { sourceCheckFreshness } from '../tools/validators/source-registry.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const REGISTRY_PATH = join(ROOT, 'data', 'source-registry.json');
 const VOLATILE_KEYS = new Set(['generated_at', 'observed_at', 'retrieved_at', 'snapshot_date', 'checked_at']);
 
 const ARTIFACTS = new Map([
@@ -55,6 +55,47 @@ function artifactVersion(document) {
     return document.map(artifactVersion).find(Boolean) || null;
   }
   return document.source_version || document.version || document.info?.version || document.source?.version || document.records?.[0]?.source?.version || null;
+}
+
+// Keep receipt handling live even when the import did not change. Compare
+// actual files first. The old semantic hash is reusable only with an accepted
+// binding to all contributing bytes, the processor and the resulting versions.
+export function freshnessDocuments(root, receiptPath) {
+  const ledger = inputLedger(receiptPath);
+  const hashes = new Map();
+  const filesFor = id => {
+    const entry = ARTIFACTS.get(id);
+    if (!entry) throw new Error(`Missing refreshed artifact for ${id}`);
+    return Array.isArray(entry) ? entry : [entry];
+  };
+  return {
+    get(id) {
+      return filesFor(id).map(path => path === DISA_MAP_PATH
+        ? readDisaMap(root) : JSON.parse(readFileSync(join(root, path), 'utf8')));
+    },
+    reuse(freshness, sources, artifacts, quarantined) {
+      if (!ledger.active) return null;
+      const id = freshness.source_id;
+      const paths = [...filesFor(id)];
+      if (paths.includes(DISA_MAP_PATH)) {
+        const directory = join(root, DISA_MAP_CITATION_DIRECTORY);
+        // Enumerate the owned directory, including newly added or missing
+        // shards, without decoding the large relationship map.
+        if (existsSync(directory)) paths.push(...readdirSync(directory).filter(file => file.endsWith('.json'))
+          .sort().map(file => `${DISA_MAP_CITATION_DIRECTORY}/${file}`));
+      }
+      const inputs = paths.map(path => {
+        if (!hashes.has(path)) hashes.set(path, fileHashes([join(root, path)])[0]);
+        if (!hashes.get(path)) throw new Error(`Missing freshness input ${path}`);
+        return [path, hashes.get(path)];
+      });
+      const owned = artifacts.filter(artifact => artifact.publication_source_id === id);
+      const outputs = () => [freshness.hash, quarantined,
+        sources.map(item => item.version), owned.map(item => [item.id, item.version])];
+      return { reused: ledger.matches(id, inputs, outputs), commit: () => ledger.record(id, inputs, outputs) };
+    },
+    save: () => ledger.save(),
+  };
 }
 
 export function reconcileFreshness(registry, artifactDocuments, runDate, sourceChecks = new Map()) {
@@ -106,6 +147,9 @@ export function reconcileFreshness(registry, artifactDocuments, runDate, sourceC
     }
     Object.assign(freshness, sourceCheckFreshness(freshness, registry.artifacts));
     if (freshness.sync_model !== 'auto_synced') continue;
+    const binding = artifactDocuments.reuse?.(freshness, sourceRecordsById.get(freshness.source_id) || [],
+      registry.artifacts || [], quarantined);
+    if (binding?.reused) continue;
     const document = artifactDocuments.get(freshness.source_id);
     if (!document) throw new Error(`Missing refreshed artifact for ${freshness.source_id}`);
     const nextHash = artifactHash(document);
@@ -114,7 +158,10 @@ export function reconcileFreshness(registry, artifactDocuments, runDate, sourceC
     freshness.hash = nextHash;
     // This document is an SP 800-53 control-catalog proxy, not evidence for
     // the assessment publication's own edition or retrieval date.
-    if (freshness.source_id === 'nist-800-53a-assessment-procedures') continue;
+    if (freshness.source_id === 'nist-800-53a-assessment-procedures' || quarantined) {
+      binding?.commit();
+      continue;
+    }
     // DISA byte attestation owns acquisition dates. A normalized projection,
     // new public metadata selection or retained-archive reparse is not another
     // publisher retrieval. Keep import/check dates above independently scoped.
@@ -134,22 +181,17 @@ export function reconcileFreshness(registry, artifactDocuments, runDate, sourceC
         }
       }
     }
+    binding?.commit();
   }
+  artifactDocuments.save?.();
   return registry;
 }
 
-export function reconcileSourceFreshness(runDate = new Date().toISOString().slice(0, 10)) {
+export function reconcileSourceFreshness(runDate = new Date().toISOString().slice(0, 10), root = ROOT) {
+  const REGISTRY_PATH = join(root, 'data', 'source-registry.json');
   const registry = JSON.parse(readFileSync(REGISTRY_PATH, 'utf8'));
-  const documents = new Map(
-    [...ARTIFACTS].map(([sourceId, relativePaths]) => [
-      sourceId,
-      (Array.isArray(relativePaths) ? relativePaths : [relativePaths]).map((relativePath) =>
-        // Hash the restored map so storage layout never reads as a content change.
-        relativePath === DISA_MAP_PATH ? readDisaMap(ROOT) : JSON.parse(readFileSync(join(ROOT, relativePath), 'utf8')),
-      ),
-    ]),
-  );
-  const updated = reconcileFreshness(registry, documents, runDate, loadSourceChecks(ROOT, registry));
+  const documents = freshnessDocuments(root);
+  const updated = reconcileFreshness(registry, documents, runDate, loadSourceChecks(root, registry));
   writeFileSync(REGISTRY_PATH, `${JSON.stringify(updated, null, 2)}\n`, 'utf8');
   return updated.freshness.sources;
 }

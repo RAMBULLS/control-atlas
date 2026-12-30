@@ -43,3 +43,18 @@ test("exact resource names retain their identity instead of expanding domain tok
   assert.deepEqual(searchResourceDocuments(resources, "STIG tools").map(row => row.document.id), ["stig"]);
   assert.ok(searchResourceDocuments(resources, "Check").some(row => row.document.id === "check"));
 });
+
+
+test("a named tool family keeps the exact match first and distinct titles available", () => {
+  const family = [
+    { id: "modules", name: "STIG Manager Client Modules" },
+    { id: "mentions", name: "Unrelated client", summary: "Imports STIG Manager data" },
+    { id: "manager", name: "STIG Manager Orchestration System", shortName: "STIG Manager" },
+    { id: "near", name: "STIG Managers Forum" },
+  ];
+  const results = searchResourceDocuments(family, "  stig manager ");
+  assert.deepEqual(results.map(row => row.document.id), ["manager", "modules"]);
+  assert.deepEqual(results.map(row => row.evidence), [["shortName"], ["name"]]);
+  assert.deepEqual(searchResourceDocuments(family, "STIG Manager", 1), [results[0]]);
+  assert.deepEqual(searchResourceDocuments(family, "STIG Manager Client Modules"), [results[1]]);
+});

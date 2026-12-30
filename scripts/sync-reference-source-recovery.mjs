@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { discoverOfficialRelocations, evaluateSourceRecovery } from './lib/source-recovery.mjs';
+import { archiveComparisonSummary, discoverOfficialRelocations, evaluateSourceRecovery } from './lib/source-recovery.mjs';
 import { writeJsonAtomically } from './lib/write-json-atomically.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -33,16 +33,23 @@ for (const entry of receipt.documents) {
   if (attestation) Object.assign(attestation, { url: entry.url, retrieved_at: entry.retrieved_at.slice(0, 10), sha256: sha(bytes), byte_length: bytes.length });
 }
 const archive = read('.local-agent/reference-export/overlays-archive-comparison.json');
-assert.equal(archive.pages, 383); assert.equal(archive.exact_page_text_matches, archive.pages); assert.deepEqual(archive.different_pages, []);
+const capture = read('data/curated/dod-zt/source-fragments/overlays.json');
 const bytes = readFileSync(join(root, '.local-agent/reference-export/raw/inventories/dod-zt-overlays-2024-current.bin'));
 assert.equal(sha(bytes), archive.source.sha256); assert.equal(bytes.length, archive.source.byte_length);
 const overlays = manifest.documents.find((row) => row.source_key === 'dod-zt-overlays-2024');
+assert.equal(capture.document_key, overlays.source_key);
+assert.equal(capture.source.sha256, overlays.checksum);
+assert.equal(capture.pages.length, overlays.pages);
+const reason = archiveComparisonSummary(archive, capture, overlays.byte_length);
+const artifact = registry.artifacts.find((row) => row.id === `artifact-${overlays.source_key}`);
+const earlier = artifact.metadata?.source_recovery;
+assert.ok(!receipt.documents.some(entry => entry.id === overlays.source_key), 'An official relocation supersedes archive recovery');
 overlays.source_recovery = { status: 'archive_content_verified', retain_last_good: true, lifecycle_currentness: 'UNKNOWN',
-  official_access_observations: [{ url: overlays.source_url, status: 404 }, { url: 'https://dowcio.war.gov/Portals/0/Documents/Library/ZeroTrustOverlays-2024Feb.pdf', status: 404 }],
+  ...(earlier?.official_access_observations ? { official_access_observations: earlier.official_access_observations } : {}),
   archival_corroboration: { url: archive.source.url, sha256: sha(bytes), byte_length: bytes.length, pages: archive.pages, exact_page_text_matches: archive.exact_page_text_matches,
-    retained_capture_sha256: sha(readFileSync(join(root, 'data/curated/dod-zt/source-fragments/overlays.json'))), acquisition_kind: 'public_archival_mirror', publisher_currentness: 'UNKNOWN', reason: 'All383extractedpage texts match the retained official capture exactly. Archive PDF is6byteslonger with a different checksum; original official byte identity is preserved separately. No deprecation or replacement is inferred.' } };
-const artifact = registry.artifacts.find((row) => row.id === 'artifact-dod-zt-overlays-2024'); artifact.metadata = { ...artifact.metadata, source_recovery: overlays.source_recovery };
+    retained_capture_sha256: sha(readFileSync(join(root, 'data/curated/dod-zt/source-fragments/overlays.json'))), acquisition_kind: 'public_archival_mirror', publisher_currentness: 'UNKNOWN', reason } };
+artifact.metadata = { ...artifact.metadata, source_recovery: overlays.source_recovery };
 const review = read('data/source-review-manifest.json'); const profile = review.catalogs.find((row) => row.catalog_id === 'dod-zt');
-if (profile) { profile.upstream_currentness_review = 'blocked'; profile.follow_up = 'Seven official PDFs freshly byte-verified from the current CIO library. Overlay original and migrated URLs return browser404; a383-page public archive exactly corroborates retained text, but publisher replacement/withdrawal/currentness remains UNKNOWN.'; }
+if (profile) { profile.upstream_currentness_review = 'blocked'; profile.follow_up = `Verified official relocations in the retained receipt: ${receipt.documents.length}. ${reason}`; }
 for (const [path, value] of [['data/curated/dod-zt/source-manifest.json', manifest], ['data/source-registry.json', registry], ['data/artifact-hydration-manifest.json', hydration], ['data/source-review-manifest.json', review], ['.local-agent/reference-export/inventory-acquisition.json', acquisition]]) writeJsonAtomically(join(root, path), value);
 console.log(JSON.stringify({ verified_official_relocations: receipt.documents.length, archive_pages_exactly_corroborated: archive.exact_page_text_matches, canonical_items_changed: 0, canonical_relationships_changed: 0, official_overlay_lifecycle: 'UNKNOWN' }));

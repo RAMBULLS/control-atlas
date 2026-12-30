@@ -120,7 +120,7 @@ export function PublicationOverview(props: {
           <AppLink className="catalog-source-details" onNavigate={onNavigate} patch={{ source: trust.sourceId } as Partial<ViewState>} view="sources">
             {composite ? "SP 800-207 source details" : "Source details"}
           </AppLink>
-          <Dialog.Trigger className="publication-info" aria-label="Details for this publication">Details</Dialog.Trigger>
+          <Dialog.Trigger className="publication-info" aria-label="About this publication">About</Dialog.Trigger>
         </div>
       </header>
 

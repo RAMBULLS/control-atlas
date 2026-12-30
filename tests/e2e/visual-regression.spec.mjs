@@ -2,7 +2,7 @@ import { mkdir } from 'node:fs/promises';
 import { readdirSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { expect, test } from '@playwright/test';
-import { dismissOnboarding, waitForAppReady } from './support.mjs';
+import { readServedArtifact, dismissOnboarding, waitForAppReady } from './support.mjs';
 
 async function openStableWorkspace(page, route, viewport) {
   await page.setViewportSize(viewport);
@@ -37,8 +37,10 @@ test('resource directory desktop composition', async ({ page }) => {
   const right = Math.ceil(Math.max(masthead.x + masthead.width, workspace.x + workspace.width));
   const bottom = Math.ceil(Math.max(masthead.y + masthead.height, workspace.y + workspace.height));
   const rows = page.locator('.resource-catalog-grid [data-resource-id]');
-  await expect(rows).toHaveCount(206);
-  expect(new Set(await rows.evaluateAll(elements => elements.map(element => element.getAttribute('data-resource-id')))).size).toBe(206);
+  const index = await readServedArtifact(page, 'commons-search-index.json');
+  await expect(rows).toHaveCount(index.documents.length);
+  const rowIds = await rows.evaluateAll(elements => elements.map(element => element.getAttribute('data-resource-id')));
+  expect(rowIds.sort()).toEqual(index.documents.map(item => item.id).sort());
   // Keep the complete composition at its native scale. Very tall Chromium captures
   // can fail before returning pixels; adjoining tiles keep every pixel under review.
   const samplePath = test.info().snapshotPath('resources-desktop-01.png');
@@ -143,8 +145,8 @@ for (const [name, route] of records) {
       if (name === 'stig') {
         const rail = page.locator('.record-template-sidebar');
         if (width === 375) {
-          await expect(rail.locator('[data-rail-section="do-more"]')).toHaveAttribute('open', '');
-          await expect(rail.locator('details:not([data-rail-section="do-more"])[open]')).toHaveCount(0);
+          await expect(rail.getByRole("link", { name: "Report an issue" })).toBeVisible();
+          await expect(rail.locator("details[open]")).toHaveCount(0);
           await captureReviewImage(rail, 'record-stig-mobile-utilities.png');
           await rail.locator('[data-rail-section="about-this-record"] > summary').click();
           await captureReviewImage(rail, 'record-stig-mobile-utilities-expanded.png');

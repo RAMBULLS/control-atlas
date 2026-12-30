@@ -1,27 +1,23 @@
 #!/usr/bin/env node
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { dirname, join } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { nativeFiles, publishedBytes, saveZeroTrustUnits } from './lib/publisher-native-proof.mjs';
+import { fileProjection, fileHashes, digest, inputLedger } from './lib/accepted-inputs.mjs';
 import { writeJsonAtomically } from './lib/write-json-atomically.mjs';
 import { strictConditionalFetch } from './lib/strict-conditional-fetch.mjs';
 import { discoverNistBuilds, parseNistBuildPage, parseSp800207A, parseSp800207Core } from '../tools/importers/nist-zero-trust-adapter.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const OUTPUT = join(ROOT, 'data', 'curated', 'nist-zt');
 const ROOT_URL = 'https://pages.nist.gov/zero-trust-architecture/';
 const REPOSITORY = 'usnistgov/zero-trust-architecture';
 const REPOSITORY_BRANCH = 'nist-pages';
 const BRANCH_API_URL = `https://api.github.com/repos/${REPOSITORY}/branches/${REPOSITORY_BRANCH}`;
-const MANIFEST_PATH = join(OUTPUT, 'nist-source-manifest.json');
 
-function readPreviousSources() {
-  try {
-    const manifest = JSON.parse(readFileSync(MANIFEST_PATH, 'utf8'));
-    return new Map((manifest.sources || []).map((source) => [source.source_key, source]));
-  } catch {
-    return new Map();
-  }
+function readPreviousManifest(path) {
+  try { return JSON.parse(readFileSync(path, 'utf8')); }
+  catch { return {}; }
 }
 
 function retrievedAtFor(previousSources, sourceKey, sha256, fetchedAt) {
@@ -31,27 +27,30 @@ function retrievedAtFor(previousSources, sourceKey, sha256, fetchedAt) {
     : fetchedAt;
 }
 
-async function fetchDocument(url) {
-  const response = await strictConditionalFetch(url, { headers: { 'User-Agent': 'Control-Atlas-source-integrity' }, signal: AbortSignal.timeout(45_000) });
+async function fetchDocument(url, fetchImpl) {
+  const response = await fetchImpl(url, { headers: { 'User-Agent': 'Control-Atlas-source-integrity' }, signal: AbortSignal.timeout(45_000) });
   if (!response.ok) throw new Error(`NIST ZT page fetch failed: ${response.status} ${url}`);
   const bytes = Buffer.from(await response.arrayBuffer());
   return {
-    text: bytes.toString('utf8'),
+    get text() { return bytes.toString('utf8'); },
     sha256: `sha256:${createHash('sha256').update(bytes).digest('hex')}`,
     byte_length: bytes.length,
   };
 }
 
-async function resolveOfficialSnapshot() {
-  const response = await strictConditionalFetch(BRANCH_API_URL, {
+async function resolveOfficialSnapshot(ledger, manifestHash, manifestPath, fetchImpl) {
+  const response = await fetchImpl(BRANCH_API_URL, {
     headers: { 'User-Agent': 'Control-Atlas-source-integrity', Accept: 'application/vnd.github+json' },
     signal: AbortSignal.timeout(45_000),
   });
   if (!response.ok) throw new Error(`NIST ZT repository discovery failed: ${response.status}`);
-  const branch = await response.json();
-  const commit = branch?.commit?.sha;
+  const bytes = Buffer.from(await response.arrayBuffer());
+  const hash = digest(bytes);
+  const previous = readPreviousManifest(manifestPath);
+  const commit = ledger.known('nist-branch', hash, manifestHash)
+    ? previous.repository?.commit : JSON.parse(bytes).commit?.sha;
   if (!/^[a-f0-9]{40}$/i.test(commit || '')) throw new Error('NIST ZT repository branch did not return a valid commit SHA');
-  return commit;
+  return { commit, hash, previous };
 }
 
 function stableArtifactUrl(pagesUrl, commit) {
@@ -60,31 +59,69 @@ function stableArtifactUrl(pagesUrl, commit) {
   return `https://raw.githubusercontent.com/${REPOSITORY}/${commit}/${path}`;
 }
 
-async function main() {
+const OWNER = 'fetch-nist-zero-trust';
+export async function fetchNistZeroTrustPages({ root = ROOT, fetchImpl = strictConditionalFetch, receiptPath } = {}) {
+  const output = join(root, 'data', 'curated', 'nist-zt');
+  const manifestPath = join(output, 'nist-source-manifest.json');
   const fetchedAt = new Date().toISOString();
-  const previousSources = readPreviousSources();
-  const repositoryCommit = await resolveOfficialSnapshot();
-  const sp800207Fragments = JSON.parse(readFileSync(join(OUTPUT, 'source-fragments', 'sp800-207.json'), 'utf8'));
-  const sp800207AFragments = JSON.parse(readFileSync(join(OUTPUT, 'source-fragments', 'sp800-207a.json'), 'utf8'));
+  const ledger = inputLedger(receiptPath);
+  const manifestHash = () => fileHashes([manifestPath]);
+  const { commit: repositoryCommit, hash, previous } = await resolveOfficialSnapshot(ledger, manifestHash, manifestPath, fetchImpl);
+  const previousSources = new Map((previous.sources || []).map(row => [row.source_key, row]));
+  const rootArtifactUrl = stableArtifactUrl(ROOT_URL, repositoryCommit);
+  const rootDocument = await fetchDocument(rootArtifactUrl, fetchImpl);
+  // A reviewed index yields the child list before any HTML is decoded.
+  // Every child still supplies its own fresh bytes and request receipt.
+  const index = [ROOT_URL, rootDocument.sha256];
+  const reuseLinks = ledger.known('nist-build-links', index, manifestHash);
+  const discovered = reuseLinks ? previous.sources.filter(row => row.role === 'architecture').map(row => {
+    const code = /^SP180035-(E\d+B\d+)-architecture$/.exec(row.source_key)?.[1];
+    const guide = previousSources.get(`SP180035-${code}-implementation_guide`);
+    if (!code || row.url !== `${ROOT_URL}VolumeB/appendices/Appendix-${code}.html` ||
+        guide?.url !== `${ROOT_URL}VolumeC/HowTo-${code}.html`) throw new Error('Invalid previously admitted NIST build links');
+    return { code, url: row.url, guide_url: guide.url };
+  }) : discoverNistBuilds(rootDocument.text, ROOT_URL);
+  if (!discovered.length) throw new Error('No previously admitted NIST builds');
+  const recordIndex = () => {
+    ledger.record('nist-branch', hash, manifestHash);
+    ledger.record('nist-build-links', index, manifestHash);
+    ledger.save();
+  };
+  const pages = [];
+  for (const build of discovered) {
+    const architectureArtifactUrl = stableArtifactUrl(build.url, repositoryCommit);
+    const guideArtifactUrl = stableArtifactUrl(build.guide_url, repositoryCommit);
+    const [architectureDocument, guideDocument] = await Promise.all([
+      fetchDocument(architectureArtifactUrl, fetchImpl),
+      fetchDocument(guideArtifactUrl, fetchImpl),
+    ]);
+    pages.push({ build, architectureArtifactUrl, guideArtifactUrl, architectureDocument, guideDocument });
+  }
+  // Still collect the complete evidence for the current revision, including
+  // each child page. A stable contents page alone cannot prove its children.
+  const projection = fileProjection('zt-pages',
+    [repositoryCommit, rootDocument.sha256, pages.map(({ architectureDocument, guideDocument }) =>
+      [architectureDocument.sha256, guideDocument.sha256])],
+    [manifestPath, ...['sp800-207-core', 'sp800-207a-core', 'sp1800-35-overview', 'sp1800-35-builds']
+      .map(name => join(output, name + '.json')), ...nativeFiles(OWNER).map(file => join(root, file))],
+    { receiptPath, dependencies: ['sp800-207', 'sp800-207a'].map(name => join(output, 'source-fragments', name + '.json')) });
+  if (projection.reused) { recordIndex(); return { reused: true }; }
+  if (reuseLinks) {
+    const titles = new Map(discoverNistBuilds(rootDocument.text, ROOT_URL).map(row => [row.code, row.title]));
+    for (const { build } of pages) build.title = titles.get(build.code);
+  }
+  const sp800207Fragments = JSON.parse(readFileSync(join(output, 'source-fragments', 'sp800-207.json'), 'utf8'));
+  const sp800207AFragments = JSON.parse(readFileSync(join(output, 'source-fragments', 'sp800-207a.json'), 'utf8'));
   const core = parseSp800207Core(sp800207Fragments);
   const cloudNative = parseSp800207A(sp800207AFragments);
-  const rootArtifactUrl = stableArtifactUrl(ROOT_URL, repositoryCommit);
-  const rootDocument = await fetchDocument(rootArtifactUrl);
   const sp180035Overview = {
     ...parseNistBuildPage(rootDocument.text, 'nist-sp-1800-35', ROOT_URL),
     sha256: rootDocument.sha256,
     byte_length: rootDocument.byte_length,
     artifact_url: rootArtifactUrl,
   };
-  const discovered = discoverNistBuilds(rootDocument.text, ROOT_URL);
   const builds = [];
-  for (const build of discovered) {
-    const architectureArtifactUrl = stableArtifactUrl(build.url, repositoryCommit);
-    const guideArtifactUrl = stableArtifactUrl(build.guide_url, repositoryCommit);
-    const [architectureDocument, guideDocument] = await Promise.all([
-      fetchDocument(architectureArtifactUrl),
-      fetchDocument(guideArtifactUrl),
-    ]);
+  for (const { build, architectureArtifactUrl, guideArtifactUrl, architectureDocument, guideDocument } of pages) {
     const architecture = parseNistBuildPage(architectureDocument.text, `nist-sp-1800-35-${build.code.toLowerCase()}-architecture`, build.url);
     const guide = parseNistBuildPage(guideDocument.text, `nist-sp-1800-35-${build.code.toLowerCase()}-guide`, build.guide_url);
     builds.push({
@@ -104,10 +141,10 @@ async function main() {
       ],
     });
   }
-  writeJsonAtomically(join(OUTPUT, 'sp800-207-core.json'), { schema_version: '1.0', ...core });
-  writeJsonAtomically(join(OUTPUT, 'sp800-207a-core.json'), { schema_version: '1.0', ...cloudNative });
-  writeJsonAtomically(join(OUTPUT, 'sp1800-35-overview.json'), { schema_version: '1.0', ...sp180035Overview });
-  writeJsonAtomically(join(OUTPUT, 'sp1800-35-builds.json'), { schema_version: '1.0', records: builds });
+  writeJsonAtomically(join(output, 'sp800-207-core.json'), { schema_version: '1.0', ...core });
+  writeJsonAtomically(join(output, 'sp800-207a-core.json'), { schema_version: '1.0', ...cloudNative });
+  writeJsonAtomically(join(output, 'sp1800-35-overview.json'), { schema_version: '1.0', ...sp180035Overview });
+  writeJsonAtomically(join(output, 'sp1800-35-builds.json'), { schema_version: '1.0', records: builds });
   const sources = [
     {
       source_key: sp800207Fragments.document_key,
@@ -140,7 +177,15 @@ async function main() {
     retrieved_at: retrievedAtFor(previousSources, source.source_key, source.sha256, fetchedAt),
   }));
 
-  writeJsonAtomically(MANIFEST_PATH, {
+  if (projection.active) {
+    const { nistZeroTrustPageUnits } = await import('../tools/importers/native-unit-inventories.mjs');
+    const evidence = sources.filter(row => row.artifact_url)
+      .map(row => publishedBytes(row.source_key, row.artifact_url, row.sha256, row.byte_length, row.retrieved_at));
+    const units = nistZeroTrustPageUnits({ overviewHtml: rootDocument.text,
+      htmlSources: evidence.map(row => ({ id: row.source_id })) });
+    saveZeroTrustUnits(root, OWNER, units, evidence, [sp800207Fragments, sp800207AFragments]);
+  }
+  writeJsonAtomically(manifestPath, {
     schema_version: '1.0',
     repository: {
       url: `https://github.com/${REPOSITORY}`,
@@ -162,10 +207,12 @@ async function main() {
       synthetic_records: 0,
     },
   });
+  projection.commit();
+  recordIndex();
   console.log(JSON.stringify({ tenets: core.tenets.length, components: core.components.length, cloud_native_requirements: cloudNative.requirements.length, builds: builds.length, sections: builds.reduce((total, build) => total + build.architecture_sections.length + build.implementation_sections.length, 0) }, null, 2));
 }
 
-main().catch((error) => {
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) fetchNistZeroTrustPages().catch((error) => {
   console.error(error);
   process.exit(1);
 });

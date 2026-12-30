@@ -475,6 +475,7 @@ export function buildContentExportData(input: {
     return [node.id, node.node_type, node.metadata.publisher_item_id || node.metadata.item_id, node.metadata.title || "", sourceName(node.source_id, source),
       sourceVersion(source), sourceStatus(source), officialUrl(source),
       JSON.stringify({ fields: Object.fromEntries(comparisonFields(node).map((field: string) => [field, node.metadata[field] ?? null])),
+        publisher_status: node.metadata.publisher_status, unresolved_mappings: node.metadata.unresolved_mappings,
         locator: node.metadata.source_locator || "", source_refs: node.source_refs || [] })];
   };
   return { about: [], sources: [], mappingCount: input.rows.length,

@@ -14,6 +14,10 @@ export const CATALOG_REFRESH_PROFILES = Object.freeze({
   'nist-mobile-threats': 'nist-mobile-threats', 'nist-ssdf': 'ssdf', 'nist-zt': 'nist-zt',
 });
 
+// The archive contains a DISA cci_list document. Its XML vocabulary
+// determines the profile for both the items and the control references.
+export const CCI_DOCUMENT = Object.freeze({ format: 'xml', parser: 'cci-xml', parser_version: '1.0.0' });
+
 /** Resolve OSCAL evidence from the native input that actually produced a catalog. */
 export function admittedOscalArtifactInputs(registry, readJson) {
   const result = new Map();

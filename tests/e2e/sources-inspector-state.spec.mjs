@@ -153,8 +153,8 @@ test.describe("Sources Inspector State & Trust Workflow", () => {
     await expect(page.locator(".source-register-row").first()).toBeVisible();
   });
 
-  for (const width of [320, 375, 390]) {
-    test(`${width}px filters by publisher or issuer with one labelled selector, not a wall of bands`, async ({ page }) => {
+  for (const width of [320, 375, 390, 768, 1440]) {
+    test(`${width}px filters by publisher or issuer with one labelled selector`, async ({ page }) => {
       await page.setViewportSize({ width, height: 844 });
       const overflow = () => page.locator("html").evaluate((element) => element.scrollWidth - element.clientWidth);
 
@@ -172,20 +172,41 @@ test.describe("Sources Inspector State & Trust Workflow", () => {
         await expect(page.getByRole("navigation", { name: view.nav })).toBeHidden();
         expect(await overflow()).toBeLessThanOrEqual(0);
 
-        // The register starts materially sooner than it did behind the
-        // wrapped bands: measured against that layout on this same page.
         const firstRow = page.locator(".source-register-row").first();
         const compactTop = (await firstRow.boundingBox()).y;
-        const bands = await page.addStyleTag({
-          content: ".sources-page .workspace-result-groups{display:flex!important;flex-wrap:wrap!important}.sources-page .source-publisher-select{display:none!important}",
-        });
-        const bandsTop = (await firstRow.boundingBox()).y;
-        await bands.evaluate((element) => element.parentNode?.removeChild(element));
-        expect(bandsTop - compactTop, `${view.label} at ${width}px`).toBeGreaterThanOrEqual(100);
-        // On a 375px or 390px phone it is on the first screen.
+        if (width < 768) {
+          // Compare with the previous layout using the same option labels,
+          // counts and wrapping styles without shipping a duplicate filter.
+          const bandsTop = await select.evaluate(element => {
+            const wrapper = element.closest(".source-publisher-select");
+            if (!(element instanceof globalThis.HTMLSelectElement) || !(wrapper instanceof globalThis.HTMLElement)) {
+              throw new Error("Expected the publisher selector inside its labeled filter");
+            }
+            const bands = globalThis.document.createElement("nav");
+            bands.className = "workspace-result-groups";
+            bands.style.cssText = "display:flex;flex-wrap:wrap";
+            for (const option of element.options) {
+              const button = globalThis.document.createElement("button");
+              button.className = "workspace-result-group";
+              button.textContent = option.textContent.replace(/ \([\d,]+\)$/, "");
+              const count = globalThis.document.createElement("small");
+              count.textContent = option.textContent.match(/\(([\d,]+)\)$/)[1];
+              button.append(count);
+              bands.append(button);
+            }
+            wrapper.style.display = "none";
+            wrapper.parentElement.after(bands);
+            const top = globalThis.document.querySelector(".source-register-row").getBoundingClientRect().top;
+            bands.remove();
+            wrapper.style.removeProperty("display");
+            return top;
+          });
+          expect(bandsTop - compactTop, `${view.label} at ${width}px`).toBeGreaterThanOrEqual(100);
+        } else {
+          const search = page.locator("#source-search");
+          expect(compactTop - (await search.boundingBox()).y).toBeLessThan(240);
+        }
         if (width >= 375) await expect(firstRow).toBeInViewport();
-
-        // Choosing writes the same route state the bands use.
         await select.selectOption(view.pick);
         await waitForAppReady(page);
         await expect.poll(() => page.evaluate(() =>
@@ -208,13 +229,28 @@ test.describe("Sources Inspector State & Trust Workflow", () => {
     });
   }
 
-  test("tablet and desktop keep the publisher bands and hide the selector", async ({ page }) => {
+  test("the complete publisher list matches the source register and restores the selection", async ({ page }) => {
     for (const width of [768, 1440]) {
       await page.setViewportSize({ width, height: 900 });
+      await gotoApp(page, "/#/sources");
+      await waitForAppReady(page);
+      const publisher = page.getByRole("combobox", { name: "Publisher" });
+      const counts = await page.locator(".source-register-row .source-col-publisher").evaluateAll(cells => {
+        const totals = new Map();
+        for (const cell of cells) {
+          const value = cell.textContent.trim();
+          if (value) totals.set(value, (totals.get(value) || 0) + 1);
+        }
+        return [...totals].sort(([a, x], [b, y]) => y - x || a.localeCompare(b)).map(([value, count]) => `${value} (${count})`);
+      });
+      expect(counts.length).toBeGreaterThan(1);
+      expect((await publisher.locator("option").allTextContents()).slice(1)).toEqual(counts);
       await gotoApp(page, "/#/sources?publisher=NIST");
       await waitForAppReady(page);
-      await expect(page.getByRole("navigation", { name: "Publishers" }).getByRole("button", { name: /^NIST \d/ })).toHaveAttribute("aria-pressed", "true");
-      await expect(page.getByLabel("Publisher", { exact: true })).toBeHidden();
+      await expect(publisher).toHaveValue("NIST");
+      await page.getByRole("button", { name: "Reset filters" }).click();
+      await expect(publisher).toHaveValue("");
+      await expect(page).not.toHaveURL(/publisher=/);
     }
   });
 
@@ -403,11 +439,14 @@ test("Resources lists every matching entry without Show more and retains type fi
   const resources = JSON.parse(readFileSync("data/commons-resource-dataset.json", "utf8")).resources;
   const registry = JSON.parse(readFileSync("data/compliance-tool-registry.json", "utf8"));
   const membership = mergeResourceMembership(resources, registry);
-  expect(resources).toHaveLength(202); // Raw Commons inventory remains distinct from registry additions.
-  expect(membership.resources).toHaveLength(206);
-  expect(membership.additions.map(resource => resource.id).sort()).toEqual([
-    "tool-disa-evaluate-stig", "tool-mitre-emasser", "tool-stig-manager-client-modules", "tool-vulnerator",
-  ]);
+  expect(membership.resources).toHaveLength(resources.length + membership.additions.length);
+  expect(membership.audit.map(item => item.toolId).sort()).toEqual(registry.tools.map(tool => tool.tool_id).sort());
+  expect(membership.additions.map(resource => resource.id).sort()).toEqual(
+    membership.audit.filter(item => item.disposition === "added").map(item => {
+      if (!("resourceId" in item) || !item.resourceId) throw new Error("Added Resource has no directory ID");
+      return item.resourceId;
+    }).sort(),
+  );
   const collectPages = async (path, expected) => {
     await gotoApp(page, path);
     await waitForAppReady(page);

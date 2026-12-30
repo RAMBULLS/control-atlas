@@ -6,7 +6,9 @@ import Ajv from 'ajv';
 import {
   CATALOG_REFRESH_PROFILES, INDEPENDENT_REFRESH_CATALOGS, PUBLISHER_RECONCILIATION, REFRESHED_RELATIONSHIP_SETS, catalogPath, publisherReconciled,
 } from './catalog-refresh-profiles.mjs';
-import { readNativeInventory } from '../build-catalog-source-inventory.mjs';
+import { admittedBuildPages } from './nist-build-pages.mjs';
+import { digest, fileHashes, inputLedger, registryIdentity } from './accepted-inputs.mjs';
+import { createNativeInventoryReader, nativeInventoryPaths } from '../build-catalog-source-inventory.mjs';
 import {
   adoptCommittedBaseline, advanceBaseline, evaluateBaseline, isCountBandRejection, observeCatalog,
 } from './source-baseline.mjs';
@@ -21,6 +23,21 @@ export const POLICY_PATH = 'data/source-refresh-policy.json';
 export const CHANGE_LOG_PATH = 'data/source-change-log.json';
 const immutableFields = ['owner', 'authority_class', 'provenance_class', 'mandate_basis',
   'identity_kind', 'entity_kind', 'profile_id', 'origin', 'graph_eligible'];
+
+const curatedEvidence = {
+  'cmmc-2': 'data/curated/cmmc-selected-requirements.json',
+  'cisa-cpg': 'data/curated/cisa-cpg-goals.json',
+  'fips-200': 'data/curated/fips-200-requirements.json',
+  'fips-199': 'data/curated/fips-199-impact.json',
+  'dod-rai': 'data/curated/dod-rai-guidance.json',
+  'fedramp-rev5': 'data/curated/fedramp-legacy-tailoring.json',
+  'nist-800-37': 'data/curated/rmf-tasks.json',
+  'dod-zt': 'data/curated/dod-zt/activities.json',
+  'cui-policy': 'data/nara-cui-registry-manifest.json',
+};
+
+const reconcilesIdentities = (native, candidate) => Boolean(native?.record_ids &&
+  candidate.identity_sha256 === `sha256:${digest(JSON.stringify([...native.record_ids].sort()))}`);
 
 export function assertRegistryTrustUnchanged(previous, current) {
   for (const collection of ['sources', 'publications', 'artifacts']) {
@@ -79,12 +96,41 @@ export function createCandidateGate(root, options = {}) {
     if (!ajv.validate(schema, document)) throw new Error(`${name}: ${ajv.errorsText()}`);
   }
   const originalRegistry = JSON.parse(committed('data/source-registry.json'));
+  const originalArtifacts = new Set((originalRegistry.artifacts || []).map(item => item.id));
+  const registryPath = join(root, 'data/source-registry.json');
+  let current;
+  const readRegistry = () => {
+    const bytes = readFileSync(registryPath);
+    const hash = digest(bytes);
+    if (hash !== current?.hash) {
+      const registry = JSON.parse(bytes);
+      const additions = (registry.artifacts || []).filter(item => !originalArtifacts.has(item.id));
+      const admitted = additions.length ? { ...originalRegistry,
+        artifacts: [...originalRegistry.artifacts, ...admittedBuildPages(root, originalRegistry, additions)],
+      } : originalRegistry;
+      assertRegistryTrustUnchanged(admitted, registry);
+      current = { hash, registry };
+    }
+    return current;
+  };
+  const sourceRegistry = () => {
+    const snapshot = readRegistry();
+    return snapshot.index ??= loadSourceRegistry(snapshot.registry);
+  };
+  // Record identity resolution uses registry membership. Freshness timestamps,
+  // acquisition receipts and unrelated quarantine entries don't change it.
+  const admissionRegistry = () => {
+    const snapshot = readRegistry();
+    return snapshot.identity ??= registryIdentity(snapshot.registry);
+  };
+  const readNative = options.readNativeInventory
+    ? id => options.readNativeInventory(root, id) : createNativeInventoryReader(root);
   if (policy.schema_version !== '1.0' || previous.schema_version !== '1.0') throw new Error('Unsupported baseline schema');
   const ids = Object.keys(CATALOG_REFRESH_PROFILES);
   const acceptedCatalogHashes = new Map();
   if (!isDeepStrictEqual(Object.keys(previous.catalogs).sort(), [...ids].sort()) ||
       !isDeepStrictEqual(Object.keys(policy.catalogs).sort(), [...ids].sort())) throw new Error('Incomplete catalog baseline ownership');
-  const measure = (id) => observeCatalog(readFileSync(join(root, catalogPath(id))));
+  const measure = (id) => observeCatalog(readFileSync(join(root, catalogPath(id))), previous.catalogs[id].accepted);
   const validateRecords = options.validateRecords || ((id) => {
     const document = JSON.parse(readFileSync(join(root, catalogPath(id)), 'utf8'));
     const current = id === 'fedramp-rev5' ? (document.records || [])
@@ -94,23 +140,13 @@ export function createCandidateGate(root, options = {}) {
       throw new Error(`Missing source semantic validation: ${id}`);
     }
     if (recorded && semanticContentSha(current) !== recorded) throw new Error(`Source meaning changed after validation: ${id}`);
-    const publicEvidence = {
-      'cmmc-2': 'data/curated/cmmc-selected-requirements.json',
-      'cisa-cpg': 'data/curated/cisa-cpg-goals.json',
-      'fips-200': 'data/curated/fips-200-requirements.json',
-      'fips-199': 'data/curated/fips-199-impact.json',
-      'dod-rai': 'data/curated/dod-rai-guidance.json',
-      'fedramp-rev5': 'data/curated/fedramp-legacy-tailoring.json',
-      'nist-800-37': 'data/curated/rmf-tasks.json',
-      'dod-zt': 'data/curated/dod-zt/activities.json',
-      'cui-policy': 'data/nara-cui-registry-manifest.json',
-    }[id];
+    const publicEvidence = curatedEvidence[id];
     if (publicEvidence) assertCuratedCatalogSemantics(id, current, JSON.parse(readFileSync(join(root, publicEvidence), 'utf8')));
     if (id === 'fedramp-2026') {
       const raw = JSON.parse(readFileSync(join(root, 'data/fedramp-2026-rules.json'), 'utf8'));
       assertPublisherInventory('fedramp-2026', raw, current);
     }
-    const registry = loadSourceRegistry(JSON.parse(readFileSync(join(root, 'data/source-registry.json'), 'utf8')));
+    const registry = sourceRegistry();
     const catalogs = CATALOGS.filter(([, catalog]) => catalog === id);
     const projected = buildNodes(registry, { catalogs, readCatalog: () => document });
     if (projected.findings.some((finding) => finding.severity === 'error')) throw new Error(`Source record identity validation failed: ${id}`);
@@ -124,7 +160,8 @@ export function createCandidateGate(root, options = {}) {
     const bytes = readCommittedOptional(catalogPath(id));
     if (!bytes) continue;
     let observed;
-    try { observed = observeCatalog(bytes); } catch { continue; }
+    try { observed = observeCatalog(bytes, previous.catalogs[id].accepted); } catch { continue; }
+    if (observed === previous.catalogs[id].accepted) continue;
     const result = adoptCommittedBaseline(previous.catalogs[id], observed, policy.catalogs[id], commitTimestamp());
     if (!result.adopted) continue;
     adoptions.set(id, {
@@ -140,7 +177,7 @@ export function createCandidateGate(root, options = {}) {
     const bytes = readCommittedOptional(catalogPath(id));
     if (!bytes) return null;
     try {
-      return observeCatalog(bytes).normalized_sha256 === previous.catalogs[id].accepted.normalized_sha256
+      return observeCatalog(bytes, previous.catalogs[id].accepted) === previous.catalogs[id].accepted
         ? JSON.parse(bytes).records : null;
     } catch { return null; }
   };
@@ -151,7 +188,7 @@ export function createCandidateGate(root, options = {}) {
   const inventoryReconciled = (id, candidate) => {
     if (candidate.independent_inventory) return true;
     const rule = PUBLISHER_RECONCILIATION[id];
-    if (!rule) return false;
+    if (!rule) return reconcilesIdentities(readNative(id), candidate);
     try { return publisherReconciled(rule, JSON.parse(readFileSync(join(root, rule.file), 'utf8'))); } catch { return false; }
   };
   const assess = (id, candidate) => {
@@ -172,12 +209,15 @@ export function createCandidateGate(root, options = {}) {
       const detail = diff ? ` (${diff.added_count} added, ${diff.removed_count} removed, ${diff.changed_count} changed of ${diff.previous_count})` : '';
       throw new Error(`${id}: ${decision.reason}${detail}`);
     }
-    const native = (options.readNativeInventory || readNativeInventory)(root, id);
+    const native = readNative(id);
     if (native && candidate.record_count !== native.expected_count - native.excluded_count) {
       throw new Error(`${id}: native source inventory does not match imported records`);
     }
+    if (native?.record_ids && !reconcilesIdentities(native, candidate)) {
+      throw new Error(`${id}: imported identities differ from the native source inventory`);
+    }
     if (!native && !INDEPENDENT_REFRESH_CATALOGS.has(id) && !candidate.independent_inventory &&
-        candidate.record_count !== previous.catalogs[id].anchor.record_count) {
+        candidate.identity_sha256 !== previous.catalogs[id].anchor.identity_sha256) {
       throw new Error(`${id}: changed reviewed inventory requires publisher completeness evidence`);
     }
     return { decision, evidence };
@@ -206,9 +246,11 @@ export function createCandidateGate(root, options = {}) {
     const file = join(root, setPath);
     if (!existsSync(file)) return [];
     const bytes = readCommittedOptional(setPath);
+    const currentBytes = readFileSync(file);
+    if (bytes?.equals(currentBytes)) return [];
     let previousDocument;
     let currentDocument;
-    try { previousDocument = bytes ? JSON.parse(bytes) : null; currentDocument = JSON.parse(readFileSync(file, 'utf8')); } catch { return []; }
+    try { previousDocument = bytes ? JSON.parse(bytes) : null; currentDocument = JSON.parse(currentBytes); } catch { return []; }
     const entry = buildRelationshipChangeEntry({ setPath, previousDocument, currentDocument, acceptedAt: acceptedAtFor(setPath) });
     return entry ? [entry] : [];
   });
@@ -223,12 +265,11 @@ export function createCandidateGate(root, options = {}) {
     // These decisions only select projections. Acceptance still runs last.
     hasPendingAcceptance(results, bookkeepingPaths) {
       if (adoptions.size || ids.some((id) => bookkeepingPaths.has(catalogPath(id)))) return true;
-      const registry = JSON.parse(readFileSync(join(root, 'data/source-registry.json'), 'utf8'));
-      return pruneHistoricalQuarantines(registry, results).pruned.length > 0;
+      return pruneHistoricalQuarantines(readRegistry().registry, results).pruned.length > 0;
     },
     verifyPublished() {
       if (!readFileSync(join(root, POLICY_PATH)).equals(originalPolicyBytes)) throw new Error('Refresh changed its admission policy');
-      assertRegistryTrustUnchanged(originalRegistry, JSON.parse(readFileSync(join(root, 'data/source-registry.json'))));
+      readRegistry();
       const current = JSON.parse(readFileSync(join(root, BASELINE_PATH)));
       const expectedDocument = structuredClone(previous);
       if (!isDeepStrictEqual(Object.keys(current.catalogs).sort(), [...ids].sort())) throw new Error('Refresh changed baseline ownership');
@@ -264,9 +305,10 @@ export function createCandidateGate(root, options = {}) {
           acceptedCatalogHashes.set(id, measure(id).normalized_sha256);
         }
       }
-      const registryPath = join(root, 'data/source-registry.json');
-      const registry = JSON.parse(readFileSync(registryPath));
-      registry.quarantine = (registry.quarantine || []).filter((entry) => entry.refresh_source_id !== result.sourceId);
+      const prior = readRegistry().registry;
+      const quarantine = (prior.quarantine || []).filter(entry => entry.refresh_source_id !== result.sourceId);
+      if (result.status !== 'quarantined' && quarantine.length === (prior.quarantine || []).length) return;
+      const registry = { ...prior, quarantine };
       if (result.status === 'quarantined') {
         const catalogIds = ids.filter((id) => result.paths.some((path) => catalogPath(id) === path || catalogPath(id).startsWith(`${path}/`)));
         const artifactIds = (registry.catalog_source_bundles || [])
@@ -283,24 +325,35 @@ export function createCandidateGate(root, options = {}) {
     },
     validateCandidate(unit) {
       untouched();
+      readRegistry();
+      const ledger = unit.checkReceiptPath && inputLedger(join(root, unit.checkReceiptPath));
       for (const id of ids) {
         const file = catalogPath(id);
-        if (unit.paths.some((path) => file === path || file.startsWith(`${path}/`))) {
-          check(id, measure(id));
-          validateRecords(id);
-        }
+        if (!unit.paths.some(path => file === path || file.startsWith(`${path}/`))) continue;
+        const candidate = measure(id);
+        if (!options.validateRecords && ledger?.active) sourceRegistry();
+        const evidence = ledger?.active ? [...new Set([
+          ...nativeInventoryPaths(root, id), curatedEvidence[id],
+          id === 'fedramp-2026' && 'data/fedramp-2026-rules.json',
+          PUBLISHER_RECONCILIATION[id]?.file,
+        ].filter(Boolean))] : [];
+        const inputs = ledger?.active && [admissionRegistry(), evidence,
+          fileHashes(evidence.map(path => join(root, path))), policy.catalogs[id]];
+        const outputs = () => [candidate.normalized_sha256, candidate.identity_sha256];
+        const name = `admission/${id}`;
+        if (candidate === previous.catalogs[id].accepted && ledger?.matches(name, inputs, outputs)) continue;
+        check(id, candidate);
+        validateRecords(id);
+        ledger?.record(name, inputs, outputs);
       }
-      assertRegistryTrustUnchanged(originalRegistry, JSON.parse(readFileSync(join(root, 'data/source-registry.json'))));
+      ledger?.save();
     },
     finalize(results) {
       untouched();
-      const registryPath = join(root, 'data/source-registry.json');
-      const currentRegistry = JSON.parse(readFileSync(registryPath, 'utf8'));
-      assertRegistryTrustUnchanged(originalRegistry, currentRegistry);
+      const currentRegistry = readRegistry().registry;
       const { pruned, remaining } = pruneHistoricalQuarantines(currentRegistry, results);
       if (pruned.length) {
-        currentRegistry.quarantine = remaining;
-        writeJsonAtomically(registryPath, currentRegistry);
+        writeJsonAtomically(registryPath, { ...currentRegistry, quarantine: remaining });
       }
       const proposed = structuredClone(previous);
       const now = new Date().toISOString();

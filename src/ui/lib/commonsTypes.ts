@@ -73,6 +73,12 @@ export type ToolRegistryFacts = {
   limitations: string[];
 };
 
+/** Fields shared with a tool-only entry. Its retrieval is not a directory check. */
+export type ResourceIdentity = Pick<CommonsResource,
+  "id" | "name" | "publisher" | "summary" | "resourceType" | "canonicalUrl" |
+  "repositoryUrl" | "license" | "licenseUrl" | "publicAccessNotes" | "currentVersion" | "lastReleaseAt"
+> & { resourceLane: string; lifecycle?: CommonsResource["lifecycle"] };
+
 export type CommonsResource = {
   toolRegistry?: ToolRegistryFacts;
   id: string;

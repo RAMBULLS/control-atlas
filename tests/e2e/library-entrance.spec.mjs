@@ -1,6 +1,6 @@
 import { buildLibraryEntrance } from "../../src/shared/library-entrance.mjs";
 import { expect, test } from "@playwright/test";
-import { dismissOnboarding, gotoApp, waitForAppReady } from "./support.mjs";
+import { readServedArtifact, dismissOnboarding, gotoApp, waitForAppReady } from "./support.mjs";
 
 for (const width of [320, 390, 930, 1440]) test(`Library entrance stays usable at ${width}px`, async ({ page }) => {
   await page.setViewportSize({ width, height: 844 });
@@ -330,7 +330,11 @@ for (const width of [390, 1440]) test(`Apple 27 family destination excludes olde
   const search = page.getByRole("searchbox", { name: "Search DISA STIG benchmarks" });
   await search.fill("Apple iOS/iPadOS 27"); await search.press("Enter");
   await expect(page.locator("[data-catalog-query]")).toHaveAttribute("data-catalog-query", "Apple iOS/iPadOS 27");
-  const origin = page.getByRole("link", { name: /Apple iOS\/iPadOS 27.*V1R1/ });
+  const directory = await readServedArtifact(page, "catalog-records/disa-stig.json.gz");
+  const group = directory.catalog_records.published_groups.find(row => row.name === family);
+  const records = (await readServedArtifact(page, `catalog-records/${group.path}.gz`)).catalog_records.nodes;
+  expect(records).toHaveLength(group.record_count);
+  const origin = page.getByRole("link", { name: /Apple iOS\/iPadOS 27.*V\d+R\d+/ });
   const href = await origin.getAttribute("href");
   const linkScope = new URLSearchParams(href.split("?")[1]);
   expect(linkScope.get("family")).toBe(term.patch.family);
@@ -343,13 +347,14 @@ for (const width of [390, 1440]) test(`Apple 27 family destination excludes olde
   expect(scope.has("q")).toBe(false);
   const rows = page.locator("article.catalog-record-row");
   const links = rows.locator("a.catalog-record-title");
-  await expect(rows).toHaveCount(89);
-  await expect(links).toHaveCount(89);
-  await expect(links.first()).toHaveAttribute("href", /record\/disa-stig\/V-288302/);
+  await expect(rows).toHaveCount(records.length);
+  await expect(links).toHaveCount(records.length);
   const hrefs = await links.evaluateAll(elements => elements.map(element => element.getAttribute("href")));
+  const ids = hrefs.map(href => href.match(/record\/disa-stig\/([^?#]+)/)?.[1]);
+  expect([...ids].sort()).toEqual(records.map(row => row.id.slice("disa-stig:".length)).sort());
   expect(hrefs.some(value => value.includes("V-250927") || value.includes("V-250969"))).toBe(false);
   await links.first().click(); await waitForAppReady(page);
-  await expect(page).toHaveURL(/record\/disa-stig\/V-288302/);
+  await expect(page).toHaveURL(new RegExp(`record/disa-stig/${ids[0]}(?:[?#]|$)`));
   await page.goBack(); await waitForAppReady(page);
   await expect(links.first()).toBeFocused();
   await page.goBack(); await waitForAppReady(page);

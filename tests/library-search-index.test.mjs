@@ -6,6 +6,25 @@ import { createFederalGraphRuntime } from "../src/app/runtime.mjs";
 import { buildLibrarySearch } from "../scripts/build-framework-data.mjs";
 import { matchingLibraryReferenceDestinations, publicationSearchDestination, recordSearchPatch, searchPublicationDestinations } from "../src/ui/lib/searchDestinations.mjs";
 
+test("every admitted directory name and official title lead to their publication without substring guesses", () => {
+  const registry = JSON.parse(readFileSync("data/source-registry.json", "utf8"));
+  const { presentation } = JSON.parse(readFileSync("data/curated/atlas-territory-geography.json", "utf8"));
+  const catalogs = registry.catalog_source_bundles.map(({ catalog_id: id, publication_source_id: source_id }) => ({
+    id, source_id, name: presentation[id].alias, leaf_record_count: 1,
+    officialTitle: registry.publications.find((item) => item.id === source_id).name,
+  }));
+  for (const catalog of catalogs) {
+    for (const phrase of [catalog.name, catalog.officialTitle]) {
+      const hits = searchPublicationDestinations(phrase.toUpperCase(), catalogs);
+      assert.equal(hits.filter((row) => row.id === catalog.id).length, 1, phrase);
+      assert.deepEqual(searchPublicationDestinations(phrase + " implementation note", catalogs), []);
+    }
+  }
+  const cpg = catalogs.find(({ id }) => id === "cisa-cpg");
+  assert.deepEqual(searchPublicationDestinations(cpg.officialTitle, [{ ...cpg, leaf_record_count: 0 }]), []);
+  assert.deepEqual(searchPublicationDestinations("", catalogs), []);
+});
+
 function indexedRuntime() {
   const search = JSON.parse(readFileSync("data/generated/library-search.json", "utf8")).library_search;
   const indexArtifact = JSON.parse(readFileSync("data/generated/library-search-index.json", "utf8"));

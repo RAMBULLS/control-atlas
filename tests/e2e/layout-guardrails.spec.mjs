@@ -236,12 +236,18 @@ test("the record sidebar uses governed tracks on both sides of its layout breakp
 });
 
 test("long record sidebar scrolls with the document when taller than the viewport below the header", async ({ page }) => {
-  const laptop = { width: 1366, height: 768 };
+  const laptop = { width: 1366, height: 640 };
   await open(page, "/#/record/nist-zt/SP180035-E3B1", laptop);
 
   const sidebar = page.locator(".record-template-sidebar");
   await expect(sidebar).toBeVisible();
 
+  // Exercise a genuinely long rail with the secondary facts and tags open.
+  for (const section of await sidebar.locator(":scope > details").all()) {
+    if (await section.getAttribute("open") === null) await section.locator(":scope > summary").press("Enter");
+    await expect(section).toHaveAttribute("open", "");
+  }
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
   const initial = await page.evaluate(() => {
     const rail = document.querySelector(".record-template-sidebar");
     const header = document.querySelector(".site-header");

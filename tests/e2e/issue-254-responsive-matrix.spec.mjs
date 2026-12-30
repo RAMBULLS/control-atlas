@@ -52,21 +52,18 @@ for (const sample of REPRESENTATIVES) {
       await expect(record.locator(".taxonomy-dimension-row")).toHaveCount(0);
       await expect(record.locator(".record-discovery-tag__hash")).toHaveCount(0);
       expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth - globalThis.document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
-      await checkTagTargets(page);
 
       const rail = record.locator(".record-template-sidebar");
       const cards = rail.locator(":scope > details[data-rail-section]");
       expect(await cards.count()).toBeGreaterThanOrEqual(2);
       const ids = await cards.evaluateAll((nodes) => nodes.map((node) => node.getAttribute("data-rail-section")));
-      const hasAtlasRailAction = await rail.getByRole("link", { name: "View in Atlas", exact: true }).count() > 0;
-      const order = hasAtlasRailAction
-        ? ["in-this-publication", "do-more", "explore-related", "about-this-record"]
-        : ["in-this-publication", "explore-related", "about-this-record", "do-more"];
+      const order = ["in-this-publication", "about-this-record", "explore-related"];
       expect(ids).toEqual(order.filter((id) => ids.includes(id)));
+      await expect(rail.getByRole("link", { name: "Report an issue", exact: true })).toBeVisible();
       for (const card of await cards.all()) {
         const summary = card.locator(":scope > summary");
         await expect(summary).toBeVisible();
-        if (width <= 768 && (await card.getAttribute("data-rail-section")) !== "do-more") {
+        if (width <= 900 || (await card.getAttribute("data-rail-section")) !== "in-this-publication") {
           await expect(card).not.toHaveAttribute("open", "");
           await expect(card.locator(".ca-record-rail__body")).toBeHidden();
         } else {
@@ -74,7 +71,11 @@ for (const sample of REPRESENTATIVES) {
           await expect(card.locator(".ca-record-rail__body")).toBeVisible();
         }
       }
-      if (width <= 768) {
+      const explore = rail.locator('[data-rail-section="explore-related"] > summary');
+      if (await explore.count()) await explore.press("Enter");
+      await checkTagTargets(page);
+      if (await explore.count()) await explore.press("Space");
+      if (width <= 900) {
         const mainBox = await record.locator(".record-template-main").boundingBox();
         const railBox = await rail.boundingBox();
         expect(railBox.y).toBeGreaterThanOrEqual(mainBox.y + mainBox.height - 1);
@@ -99,8 +100,8 @@ test("STIG desktop composition aligns the action cluster and utility rail beside
   expect(Math.abs(rail.y - identity.y)).toBeLessThanOrEqual(8);
   await expect(page.locator(".record-title-block [data-discovery-tags]")).toHaveCount(0);
   await expect(page.locator(".record-template-sidebar [data-discovery-tags]")).toHaveCount(1);
-  await expect(page.locator(".record-template-sidebar > details[data-rail-section]")).toHaveCount(4);
-  await expect(page.locator('[data-rail-section="do-more"]')).toHaveClass(/ca-record-rail--actions/);
+  await expect(page.locator(".record-template-sidebar > details[data-rail-section]")).toHaveCount(3);
+  await expect(page.locator(".ca-record-report")).toBeVisible();
   await expect(page.locator('#section-overview dt').filter({ hasText: "Benchmark" })).toHaveCount(0);
   await expect(page.locator('[data-rail-section="in-this-publication"] .record-rail-publication-name')).toHaveText(BENCHMARK);
   await expect(page.getByRole("link", { name: "Open in DISA", exact: true })).toHaveCount(0);
@@ -109,18 +110,57 @@ test("STIG desktop composition aligns the action cluster and utility rail beside
   expect(count.width).toBeLessThan(header.width / 2);
 });
 
+test("at 200 percent desktop zoom a reader can reach and close publication details", async ({ page }) => {
+  // 1440 by 900 at 200% exposes 720 by 450 CSS pixels.
+  await page.setViewportSize({ width: 720, height: 450 });
+  for (const route of [STIG, "/#/record/nist-800-53/AC-2"]) {
+    await page.goto(route);
+    await waitForAppReady(page);
+    await dismissOnboarding(page);
+    const rail = page.locator(".record-template-sidebar");
+    const about = rail.locator('[data-rail-section="about-this-record"]');
+    const summary = about.locator(":scope > summary");
+    await summary.focus();
+    await page.keyboard.press("Enter");
+    await expect(about).toHaveAttribute("open", "");
+    const source = about.getByRole("link", { name: "View source details" });
+    await page.keyboard.press("Tab");
+    if (await about.locator("details").count()) {
+      await expect(about.locator("details > summary")).toBeFocused();
+      await page.keyboard.press("Enter");
+      await page.keyboard.press("Tab");
+      await expect(about.getByRole("link", { name: "Open source record" })).toBeFocused();
+    } else {
+      await expect(source).toBeFocused();
+    }
+    await expect(rail.locator("a:focus")).toBeInViewport();
+    expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth)).toBeLessThanOrEqual(721);
+    await summary.focus();
+    await page.keyboard.press("Space");
+    await expect(about).not.toHaveAttribute("open", "");
+    await expect(summary).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(rail.locator('[data-rail-section="explore-related"] > summary')).toBeFocused();
+    // Resource matches load independently of the published record.
+    const utilities = rail.getByRole("link");
+    await expect(rail.locator("[data-context-resource-id]")).toHaveCount(2);
+    await expect(utilities).toHaveCount(6);
+    const count = await utilities.count();
+    for (let i = 0; i < count; i += 1) {
+      await page.keyboard.press("Tab");
+      await expect(utilities.nth(i)).toBeFocused();
+      await expect(utilities.nth(i)).toBeInViewport();
+    }
+    await expect(rail.getByRole("link", { name: "Report an issue" })).toBeFocused();
+  }
+});
+
 test("mobile disclosures expand with keyboard and reset correctly across breakpoints", async ({ page }) => {
   await open(page, STIG, 375);
   const cards = page.locator(".record-template-sidebar > details[data-rail-section]");
-  await expect(cards).toHaveCount(4);
+  await expect(cards).toHaveCount(3);
+  await expect(page.locator(".ca-record-report")).toBeVisible();
   for (const card of await cards.all()) {
-    const isAction = (await card.getAttribute("data-rail-section")) === "do-more";
-    if (isAction) {
-      await expect(card).toHaveAttribute("open", "");
-      await expect(card.locator(".ca-record-rail__body")).toBeVisible();
-      await card.locator(":scope > summary").focus();
-      await page.keyboard.press("Enter");
-    }
     await expect(card).not.toHaveAttribute("open", "");
     await card.locator(":scope > summary").focus();
     await page.keyboard.press("Enter");
@@ -130,14 +170,14 @@ test("mobile disclosures expand with keyboard and reset correctly across breakpo
     await expect(card).not.toHaveAttribute("open", "");
   }
   await page.setViewportSize({ width: 1440, height: 1000 });
-  for (const card of await cards.all()) await expect(card).toHaveAttribute("open", "");
+  const publication = page.locator('[data-rail-section="in-this-publication"]');
+  await expect(publication).toHaveAttribute("open", "");
+  await expect(page.locator(".record-template-sidebar > details[open]")).toHaveCount(1);
+  await publication.getByRole("link", { name: "View publication" }).focus();
   await page.setViewportSize({ width: 390, height: 844 });
-  for (const card of await cards.all()) {
-    if ((await card.getAttribute("data-rail-section")) === "do-more") {
-      await expect(card).toHaveAttribute("open", "");
-      await expect(card.locator(".ca-record-rail__body")).toBeVisible();
-    } else await expect(card).not.toHaveAttribute("open", "");
-  }
+  await expect(publication.locator(":scope > summary")).toBeFocused();
+  for (const card of await cards.all()) await expect(card).not.toHaveAttribute("open", "");
+  await expect(page.locator(".ca-record-report")).toBeVisible();
 });
 
 test("section jumps and related-CCI jumps do not destroy the record route", async ({ page }) => {
@@ -161,7 +201,7 @@ test("the Windows PAW rule offers each tag destination once", async ({ page }) =
   await open(page, "/#/record/disa-stig/V-243447");
   const record = page.locator('[data-template="E"]');
   const tags = await record.locator("[data-discovery-tags] a").evaluateAll((links) => links.map((link) => link.getAttribute("href")));
-  const rail = await record.locator('[data-rail-section="explore-related"] a').evaluateAll((links) => links.map((link) => link.getAttribute("href")));
+  const rail = await record.locator('[data-rail-section="explore-related"] .record-rail-nav-list a').evaluateAll((links) => links.map((link) => link.getAttribute("href")));
   expect(tags.length).toBeGreaterThanOrEqual(4);
   expect(rail.filter((href) => tags.includes(href))).toEqual([]);
 });

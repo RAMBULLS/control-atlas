@@ -143,6 +143,18 @@ const registry = read("../../data/compliance-tool-registry.json");
 const dataset = read("../../data/commons-resource-dataset.json");
 const geometry = read("../../data/curated/atlas-territory-geography.json");
 
+// Read the generated shards once per test process. Keep only the groups these
+// readers use, and give each reader independent copies of the matching nodes.
+const nativePublicationIds = ['nist-800-171-rev2', 'nist-800-53a'];
+let destinationNodes: any[] | undefined;
+function readDestinationNodes(matches: (node: any) => boolean) {
+  const groups = new Set(['nist-zt', ...nativePublicationIds]);
+  destinationNodes ??= readGeneratedCollection('.', 'nodes', { project: (node: any) =>
+    groups.has(node.metadata?.catalog_id) || node.id.startsWith('nist-800-53:') || node.id === 'disa-stig:V-237032' ? node : null,
+  }).nodes.filter(Boolean);
+  return structuredClone(destinationNodes!.filter(matches));
+}
+
 test("HomePage renders the actual Atlas geography with native discovery links and a search form", () => {
   const previous = { ...HOME_SURFACE };
   try {
@@ -666,8 +678,9 @@ test("PublicationOverview keeps the exact source destination visible before open
   assert.ok(root.querySelector('button[aria-label="Details for this publication"]'));
   assert.equal(root.querySelector('header')!.hasAttribute('data-publication-composite'), false);
   const compositeCatalog = bundle.catalogSummaries.find((item: any) => item.id === 'nist-zt')!;
-  const compositeRecords = readGeneratedCollection('.', 'nodes', { project: (node: any) => node.metadata?.catalog_id === 'nist-zt'
-    && !PUBLICATION_NON_LEAF_NODE_TYPES.has(node.node_type) && !RETIRED_RECORD_TYPES.has(node.node_type) ? { source_id: node.source_id } : null }).nodes.filter(Boolean);
+  const compositeRecords = readDestinationNodes(node => node.metadata?.catalog_id === 'nist-zt'
+    && !PUBLICATION_NON_LEAF_NODE_TYPES.has(node.node_type) && !RETIRED_RECORD_TYPES.has(node.node_type))
+    .map(node => ({ source_id: node.source_id }));
   const compositeTrust = publicationTrustFor({ source: bundle.runtime.getSource(compositeCatalog.source_id), catalogId: compositeCatalog.id });
   const composite = render(React.createElement(PublicationOverview, { bundle, catalog: compositeCatalog, trust: compositeTrust,
     records: compositeRecords, recordLabel: 'principles, components, and builds', tierCount: 0, tierLabelPlural: 'sections', catalogAtlasTagIds: [], onNavigate: navigate }));
@@ -1697,9 +1710,8 @@ test("typed CISA CPG searches retain the whole native publication in References"
 
 
 test("native publication rows render evidenced concise requirements and bounded assessment previews", () => {
-  const ids = ['nist-800-171-rev2', 'nist-800-53a'];
-  const nodes = readGeneratedCollection('.', 'nodes', { project: (node: any) => ids.includes(node.metadata?.catalog_id) ? node : null }).nodes.filter(Boolean);
-  for (const id of ids) {
+  const nodes = readDestinationNodes(node => nativePublicationIds.includes(node.metadata?.catalog_id));
+  for (const id of nativePublicationIds) {
     const bundle = sourceBootstrapFixture();
     bundle.runtime = createFederalGraphRuntime({ catalogs: bundle.catalogSummaries, sources: bundle.runtime.dataset.sources,
       nodes: nodes.filter((node: any) => node.metadata.catalog_id === id), edges: [], evidence: [], findings: [] });
@@ -1721,7 +1733,7 @@ test("native publication rows render evidenced concise requirements and bounded 
 
 test("STIG publication rows keep the compact rule layout and the full reader destination", () => {
   const bundle = sourceBootstrapFixture();
-  const record = readGeneratedCollection('.', 'nodes', { project: (node: any) => node.id === 'disa-stig:V-237032' ? node : null }).nodes.find(Boolean);
+  const [record] = readDestinationNodes(node => node.id === 'disa-stig:V-237032');
   assert.ok(record);
   bundle.runtime = createFederalGraphRuntime({ catalogs: bundle.catalogSummaries, sources: bundle.runtime.dataset.sources,
     nodes: [record], edges: [], evidence: [], findings: [] });
@@ -1741,18 +1753,28 @@ test("all accepted and v33 FedRAMP contexts survive compact target delivery with
   const registry = loadSourceRegistry(read('../../data/source-registry.json'));
   const bytes = readFileSync('tests/fixtures/fedramp/cr26-v33.json');
   const history = read('../../data/curated/fedramp-transition-mappings.json').historical_rules;
+  const prior = buildFedramp2026FromBytes(readFileSync('tests/fixtures/fedramp/cr26-2026-11-02.json'), { publisher_inventory: {
+    source_sha256: history.prior.sha256, source_byte_length: history.prior.byte_length,
+  } });
   const next = buildFedramp2026FromBytes(bytes, { publisher_inventory: {
     source_sha256: history.current.sha256, source_byte_length: history.current.byte_length,
   } });
+  assert.equal(prior.publisher_inventory.source_sha256, history.prior.sha256);
+  assert.equal(next.publisher_inventory.source_sha256, history.current.sha256);
+  const active = retainedFedrampCatalog.publisher_inventory.source_sha256;
+  const editions = [
+    [active === history.prior.sha256 ? retainedFedrampCatalog : prior, 79],
+    [active === history.current.sha256 ? retainedFedrampCatalog : next, 409],
+  ] as const;
   const catalogs = read('../../data/generated/catalog-bootstrap.json').catalog_bootstrap.catalogs;
   const originalFetch = globalThis.fetch;
   try {
-    for (const [document, expectedCount] of [[retainedFedrampCatalog, 79], [next, 409]] as const) {
+    for (const [document, expectedCount] of editions) {
       const native = buildNodes(registry, { catalogs: [['fedramp-2026-catalog.json', 'fedramp-2026', 'fedramp-2026-rules', 'rule']], readCatalog: () => document });
       const contexts = native.nodes.filter((node: any) => node.node_type === 'control_context');
       assert.equal(contexts.length, expectedCount);
       const targetIds = new Set(contexts.map((node: any) => controlContextTargetId(node.metadata.item_id)));
-      const targets = readGeneratedCollection('.', 'nodes', { project: (node: any) => targetIds.has(node.id) ? node : null }).nodes.filter(Boolean);
+      const targets = readDestinationNodes(node => targetIds.has(node.id));
       assert.equal(targets.length, targetIds.size);
       const nodes = [...contexts, ...targets];
       const state = { edges: [], evidence: [], findings: [] } as any;

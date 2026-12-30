@@ -128,6 +128,9 @@ test('accepted catalog wire receipts repair held artifact drift without advancin
   const artifact = registry.artifacts.find((entry) => entry.id === 'artifact-fedramp-2026-rules');
   artifact.sha256 = `sha256:${createHash('sha256').update(readFileSync('tests/fixtures/fedramp/cr26-v33.json')).digest('hex')}`;
   artifact.byte_length = 740136;
+  // The held tuple pairs v33 bytes with the previous edition's version.
+  artifact.version = read('data/curated/fedramp-transition-mappings.json').historical_rules.prior.version;
+  assert.ok(artifact.sha256 !== catalog.publisher_inventory.source_sha256 || artifact.version !== catalog.publisher_inventory.publisher_version);
   artifact.retrieved_at = '2026-12-06';
   const oldTuple = structuredClone(artifact);
   const checks = structuredClone(registry.freshness);
@@ -152,8 +155,11 @@ test('accepted catalog wire receipts repair held artifact drift without advancin
   const held = missing.artifacts.find((entry) => entry.id === artifact.id);
   held.sha256 = oldTuple.sha256;
   held.byte_length = oldTuple.byte_length;
+  held.version = oldTuple.version;
   missing.freshness.sources.find((entry) => entry.source_id === 'fedramp-2026-rules').check_evidence.requests = [];
-  assert.equal(migrateSourceRegistryDocument(missing, catalog, new Map(), requirements).artifacts.find((entry) => entry.id === artifact.id).sha256, oldTuple.sha256);
+  const unchanged = migrateSourceRegistryDocument(missing, catalog, new Map(), requirements).artifacts.find((entry) => entry.id === artifact.id);
+  assert.equal(unchanged.sha256, oldTuple.sha256);
+  assert.equal(unchanged.version, oldTuple.version);
 });
 
 test('control-catalog proxy versions cannot overwrite reviewed assessment publication identity', () => {

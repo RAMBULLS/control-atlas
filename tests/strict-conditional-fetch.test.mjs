@@ -241,13 +241,71 @@ test('strict refresh revalidates unchanged bytes with ETag instead of downloadin
   }
 });
 
+test('a dropped conditional request retries the publisher without accepting the stale fallback', async () => {
+  const cachePath = mkdtempSync(join(tmpdir(), 'control-atlas-http-cache-'));
+  const validators = [];
+  const waits = [];
+  const fixture = await startServer((request, response) => {
+    validators.push(request.headers['if-none-match']);
+    if (validators.length === 2) return request.socket.destroy();
+    const first = validators.length === 1;
+    response.writeHead(200, { 'cache-control': 'max-age=0', etag: first ? '"old"' : '"new"' });
+    response.end(first ? 'previous' : 'current');
+  });
+  const fetchSource = createStrictConditionalFetch({ cachePath, urlPolicy: fixturePolicy, sleep: async ms => waits.push(ms) });
+  try {
+    const request = () => fetchSource(fixture.url, { noProxy: '127.0.0.1' });
+    assert.equal(await (await request()).text(), 'previous');
+    assert.equal(await (await request()).text(), 'current');
+    assert.deepEqual(validators, [undefined, '"old"', '"old"']);
+    assert.deepEqual(waits, [1000]);
+  } finally {
+    await fixture.close();
+    rmSync(cachePath, { recursive: true, force: true });
+  }
+});
+
+test('stale fallback shares the transient budget and cannot supply a body or retry delay', async () => {
+  const waits = [];
+  let calls = 0;
+  let reads = 0;
+  const fetchSource = createStrictConditionalFetch({
+    sleep: async ms => waits.push(ms),
+    fetchImpl: async () => {
+      if (++calls === 2) return new Response(null, { status: 503 });
+      return { status: 200, headers: new Headers({ 'x-local-cache-status': 'stale', 'retry-after': '14' }),
+        arrayBuffer: async () => { reads += 1; } };
+    },
+  });
+  await assert.rejects(fetchSource('https://d3fend.mitre.org/api/version.json'), /strict refresh rejected stale cached bytes/);
+  assert.equal(calls, 3);
+  assert.deepEqual(waits, [1000, 2000]);
+  assert.equal(reads, 0);
+});
+
+test('a cancelled stale revalidation does not spend another attempt', async () => {
+  const controller = new AbortController();
+  let calls = 0;
+  const fetchSource = createStrictConditionalFetch({
+    sleep: async () => controller.abort(),
+    fetchImpl: async () => {
+      calls += 1;
+      return new Response('old', { headers: { 'x-local-cache-status': 'stale' } });
+    },
+  });
+  await assert.rejects(fetchSource('https://d3fend.mitre.org/api/version.json', { signal: controller.signal }), /strict refresh rejected stale cached bytes/);
+  assert.equal(controller.signal.aborted, true);
+  assert.equal(calls, 1);
+});
+
 test('strict refresh rejects automatic stale-cache fallback when the publisher is unavailable', async () => {
   const cachePath = mkdtempSync(join(tmpdir(), 'control-atlas-http-cache-'));
   const fixture = await startServer((_request, response) => {
     response.writeHead(200, { 'cache-control': 'max-age=0', etag: '"source-v1"' });
     response.end('publisher bytes');
   });
-  const fetchSource = createStrictConditionalFetch({ cachePath, urlPolicy: fixturePolicy });
+  const waits = [];
+  const fetchSource = createStrictConditionalFetch({ cachePath, urlPolicy: fixturePolicy, sleep: async ms => waits.push(ms) });
 
   try {
     await (await fetchSource(fixture.url, { noProxy: '127.0.0.1' })).text();
@@ -256,6 +314,7 @@ test('strict refresh rejects automatic stale-cache fallback when the publisher i
       fetchSource(fixture.url, { noProxy: '127.0.0.1' }),
       /strict refresh rejected stale cached bytes/,
     );
+    assert.deepEqual(waits, [1000, 2000]);
   } finally {
     if (fixture.server.listening) await fixture.close();
     rmSync(cachePath, { recursive: true, force: true });

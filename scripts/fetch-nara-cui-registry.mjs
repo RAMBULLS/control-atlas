@@ -5,7 +5,7 @@
 // Organizational Index Groupings each linking to a category-detail page, and
 // every detail page carries two real, well-formed HTML tables — a
 // description/marking key-value table and a Safeguarding-Authority /
-// Basic-or-Specified / Banner-Marking / Sanctions table. This script parses
+// Basic-or-Specified / optional Banner-Marking / Sanctions table. This script parses
 // both with a real HTML parser (node-html-parser) — no hand-authored
 // category list, no regex-over-flattened-text guessing.
 import { createHash } from 'node:crypto';
@@ -97,27 +97,31 @@ export function parseCategoryDetail(html, slug) {
     }
   }
 
-  const authorityTable = tables.find((table) => {
-    const headerCells = (table.querySelectorAll('tr')[0]?.querySelectorAll('th') || []).map(cellText);
-    return headerCells.length >= 3 && /Authority/i.test(headerCells[0])
-      && /Basic.*Specified/i.test(headerCells[1]) && /Banner.*Marking/i.test(headerCells[2]);
-  });
   const authorities = [];
-  if (authorityTable) {
-    const rows = authorityTable.querySelectorAll('tr').slice(1);
-    for (const row of rows) {
+  for (const table of tables) {
+    const rows = table.querySelectorAll('tr');
+    const headers = (rows[0]?.querySelectorAll('th') || []).map(cellText);
+    const hasBanner = headers.length >= 3 && /Authority/i.test(headers[0])
+      && /Basic.*Specified/i.test(headers[1]) && /Banner.*Marking/i.test(headers[2]);
+    // The two NATO tables omit the banner column. Their third field is sanctions.
+    if (!hasBanner && !isDeepStrictEqual(headers, [
+      'Safeguarding and/or Dissemination Authority', 'Basic or Specified', 'Sanctions',
+    ])) continue;
+    for (const row of rows.slice(1)) {
       const cells = row.querySelectorAll('td');
-      if (cells.length < 3) continue;
+      if (cells.length < 3 || (!hasBanner && cells.length !== 3)) continue;
+      const sanctions = cells[hasBanner ? 3 : 2];
       const authorityCell = cells[0];
       const link = authorityCell.querySelector('a');
       authorities.push({
         authority_citation: cellText(authorityCell),
         authority_url: link ? link.getAttribute('href') : null,
         basic_or_specified: cellText(cells[1]),
-        banner_marking: cellText(cells[2]) || null,
-        sanctions: cells[3] ? cellText(cells[3]) || null : null,
+        banner_marking: hasBanner ? cellText(cells[2]) || null : null,
+        sanctions: sanctions ? cellText(sanctions) || null : null,
       });
     }
+    break;
   }
 
   const modifiedMatch = html.match(/<meta property="article:modified_time" content="([^"]*)"/);

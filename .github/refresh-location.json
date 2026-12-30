@@ -1,0 +1,15 @@
+{
+  "problemMatcher": [
+    {
+      "owner": "atlas-refresh-location",
+      "pattern": [
+        {
+          "regexp": "^(?:\\s*(?:test at |location: ['\"]?)(?:(?:file://)?/(?:[\\w-]+/){1,8}control-atlas/control-atlas/|\\./)?|\\s*\\d+\\) (?:\\[[a-zA-Z0-9._ -]+\\] › )?|file:///(?:[\\w-]+/){1,8}control-atlas/control-atlas/)(((?:tests|scripts|tools)/(?:[\\w-]+/)*[\\w-]+(?:\\.[\\w-]+)*\\.[cm]?[jt]sx?):([1-9]\\d*))(?::\\d+)?(?:['\"]|\\s|$)",
+          "file": 2,
+          "line": 3,
+          "message": 1
+        }
+      ]
+    }
+  ]
+}

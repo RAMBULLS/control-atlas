@@ -1263,7 +1263,11 @@ jobs:
         if: ${{ steps.outcome.outputs.publish == 'true' }}
         env:
           PLAYWRIGHT_WORKERS: '2'
-        run: npm run precommit:incremental
+          npm_config_script_shell: ${{ github.workspace }}/.github/refresh-check-shell.sh
+        run: |
+          echo "::add-matcher::.github/refresh-location.json"
+          trap 'echo "::remove-matcher owner=atlas-refresh-location::"' EXIT
+          npm run precommit:incremental
       - run: npm run sbom:generate
         if: ${{ steps.outcome.outputs.publish == 'true' }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

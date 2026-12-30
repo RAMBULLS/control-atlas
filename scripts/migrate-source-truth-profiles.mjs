@@ -5,7 +5,7 @@ import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from 'node:util';
 import { writeJsonAtomically } from "./lib/write-json-atomically.mjs";
 import { verifiedDodRelocationUrl } from "./lib/source-url-policy.mjs";
-import { admittedOscalArtifactInputs } from './lib/catalog-refresh-profiles.mjs';
+import { admittedOscalArtifactInputs, CCI_DOCUMENT } from './lib/catalog-refresh-profiles.mjs';
 import csfTransition from '../data/curated/reference-catalogs/csf-transition.json' with { type: 'json' };
 import {
   artifactProfileId,
@@ -646,18 +646,24 @@ export function migrateSourceRegistryDocument(registry, fedramp2026, mitreCatalo
 export function syncCciIdentity(registry, manifest) {
   const artifact = registry.artifacts.find(row => row.id === 'artifact-disa-cci-list');
   const receipt = manifest.results.find(row => row.id === artifact?.id);
-  if (artifact?.publication_source_id !== 'disa-cci-list' || !artifact.version ||
+  if (artifact?.publication_source_id !== 'disa-cci-list' || artifact.parser !== CCI_DOCUMENT.parser || !artifact.version ||
       receipt?.status !== 'OK' || !/^sha256:[a-f0-9]{64}$/.test(receipt.sha256 || '') ||
       !Number.isSafeInteger(receipt.byte_length) || receipt.byte_length <= 0 ||
       !/^https:\/\/dl\.dod\.cyber\.mil\//.test(receipt.url || '') ||
       artifact.sha256 !== receipt.sha256 || artifact.artifact_url !== receipt.url ||
       artifact.byte_length !== receipt.byte_length || artifact.record_count !== receipt.record_count ||
       !receipt.retrieved_at || artifact.retrieved_at !== receipt.retrieved_at) return false;
+  artifact.format = CCI_DOCUMENT.format;
+  artifact.profile_id = artifactProfileId(artifact.format);
   for (const row of [...(registry.publications || []), ...(registry.sources || [])]) {
     if (!['disa-cci-list', 'disa-cci-nist-references'].includes(row.id)) continue;
     row.artifact_url = receipt.url;
     if ('catalog_browse_url' in row) row.catalog_browse_url = receipt.url;
     if ('checksum' in row) row.checksum = receipt.sha256;
+    if ('artifact_type' in row) {
+      row.artifact_type = artifact.format;
+      row.profile_id = artifact.profile_id;
+    }
     row.version = artifact.version;
     row.retrieved_at = receipt.retrieved_at;
   }

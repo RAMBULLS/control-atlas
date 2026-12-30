@@ -325,6 +325,8 @@ test('CCI producer and hydration use the current exact DISA File-1853 URL', asyn
   const mappings = JSON.parse(readFileSync('maps/cci-to-800-53.json', 'utf8'));
   const artifact = loadHydrationResolutions().find(row => row.id === 'artifact-disa-cci-list');
   assert.equal(artifact.url, catalog.source_artifact);
+  assert.equal(artifact.format, 'xml', 'the cci_list document uses DISA XML');
+  assert.equal(artifact.parser, 'cci-xml');
   assert.equal(artifact.url, mappings.source_artifact);
   assert.equal(catalog.publisher_inventory.source_sha256, mappings.checksum);
   const result = await fetchCcis({ xml: readFileSync('tests/fixtures/cci/sample.xml', 'utf8') });
@@ -340,6 +342,11 @@ test('both CCI source identities, version and relationship totals reflect the sa
   const mappings = JSON.parse(readFileSync('maps/cci-to-800-53.json'));
   const source = registry.sources.find(item => item.id === mappings.source_key);
   const artifact = registry.artifacts.find(row => row.id === 'artifact-disa-cci-list');
+  const aliases = registry.sources.filter(row => [catalog.source_key, mappings.source_key].includes(row.id));
+  assert.deepEqual(aliases.map(row => row.id).sort(), [catalog.source_key, mappings.source_key].sort());
+  assert.equal(artifact.format, 'xml');
+  assert.equal(artifact.profile_id, 'artifact.xml');
+  assert.ok(aliases.every(row => row.artifact_type === artifact.format && row.profile_id === artifact.profile_id));
   const before = structuredClone(registry);
   assert.ok(syncCciIdentity(registry, hydration));
   assert.deepEqual(registry, before);
@@ -351,11 +358,16 @@ test('both CCI source identities, version and relationship totals reflect the sa
   source.artifact_url = 'https://example.com/prior.zip';
   source.checksum = 'sha256:' + 'b'.repeat(64);
   source.version = 'older';
+  artifact.format = 'oscal_xml';
+  artifact.profile_id = 'artifact.oscal_xml';
+  source.artifact_type = artifact.format;
+  source.profile_id = artifact.profile_id;
   const proof = hydration.results.find(row => row.id === artifact.id);
   const original = proof.sha256;
   proof.sha256 = 'sha256:' + 'a'.repeat(64);
   assert.equal(syncCciIdentity(registry, hydration), false);
   assert.equal(source.version, 'older');
+  assert.equal(source.artifact_type, 'oscal_xml');
   proof.sha256 = original;
   assert.ok(syncCciIdentity(registry, hydration));
   assert.deepEqual(registry, before);
@@ -422,6 +434,8 @@ test('CCI discovers the list by publisher meaning and binds the archive, both ou
   await hydrate();
   const art = JSON.parse(readFileSync(resolve(root, 'data/source-registry.json'))).artifacts[0];
   assert.equal(art.sha256, catalog.checksum);
+  assert.equal(art.format, 'xml');
+  assert.equal(art.parser, 'cci-xml');
   assert.equal(art.version, catalog.source_version);
   assert.equal(art.record_count, catalog.records.length);
   assert.equal(art.relationship_count, mappings.relationships.length);

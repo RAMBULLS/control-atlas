@@ -21,7 +21,7 @@ import { admittedCciInput } from './lib/cci-inventory.mjs';
 import { strictConditionalFetch } from './lib/strict-conditional-fetch.mjs';
 import { verifiedDodRelocationUrl } from './lib/source-url-policy.mjs';
 import { baselineProfileUrl } from './lib/normalized-artifact-evidence.mjs';
-import { admittedOscalArtifactInputs } from './lib/catalog-refresh-profiles.mjs';
+import { admittedOscalArtifactInputs, CCI_DOCUMENT } from './lib/catalog-refresh-profiles.mjs';
 import { writeJsonAtomically } from './lib/write-json-atomically.mjs';
 import { retrievalScope, ecfrEditionDiscovery, ecfrPinnedUnits } from './lib/source-check-receipts.mjs';
 import readXlsxFile from 'read-excel-file/node';
@@ -92,7 +92,7 @@ export const BASE_RESOLUTIONS = Object.freeze([
   // /api/technique/all.json versus /ontologies/d3fend.json -- so the registry
   // and the execution manifest recorded checksums of genuinely different bytes
   // and verify-manifests rejected all three. One artifact, one hydrator.
-  { id: 'artifact-disa-cci-list', format: 'oscal_xml', parser: 'cci-xml', parser_version: '1.0.0' },
+  { id: 'artifact-disa-cci-list', ...CCI_DOCUMENT },
   // The loader binds OSCAL URLs to the admitted native inputs.
   // These target the graph-cited
   // artifact ids (artifact-<catalogId>) so node/edge provenance resolves to

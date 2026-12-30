@@ -8,7 +8,6 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import { resolve } from 'node:path';
-import { RUNTIME_CACHE_VERSION } from './src/shared/runtime-cache-version.mjs';
 import { ATLAS_NEIGHBORHOOD_SHARD_COUNT } from './src/app/atlas-neighborhood.mjs';
 import { buildRouteChoices } from './src/shared/build-route-choices.mjs';
 import { inlineAnalyticsStyles, inlineAnalyticsConsent, inlineArrivalDelivery, inlineOrbitalFontStyles, materializeOrbitalFonts, planInteractiveDelivery, recordChunkGroups, verifyRecordDelivery } from './tools/record-delivery.mjs';
@@ -138,6 +137,8 @@ function getBuildSha(): string {
   }
 }
 
+const RUNTIME_CACHE_VERSION = getBuildSha();
+
 const interactiveDelivery = {
   interactive: new Set<string>(), warmup: new Set<string>(),
   renderer: new Set<string>(),
@@ -149,6 +150,7 @@ export default defineConfig(({ command }) => ({
   base: './',
   root: resolve(rootDir, 'src'),
   define: {
+    "globalThis.__CONTROL_ATLAS_DATA_REVISION__": JSON.stringify(RUNTIME_CACHE_VERSION),
     "globalThis.__CONTROL_ATLAS_RECORD_DECISIONS_COMPILED__": "true",
     "globalThis.__CONTROL_ATLAS_RECORD_DECISIONS__": JSON.stringify(runtimeRecordTypeDispositions()),
     __CONTROL_ATLAS_AUTHORITY_TRACE_COMPILED__: 'true',
@@ -170,7 +172,7 @@ export default defineConfig(({ command }) => ({
     {
       name: 'control-atlas-runtime-cache-version',
       transformIndexHtml(html) {
-        const buildSha = getBuildSha();
+        const buildSha = RUNTIME_CACHE_VERSION;
         return {
           html: html
             .replace('<!-- CONTROL_ATLAS_HOME -->', renderStaticHome())

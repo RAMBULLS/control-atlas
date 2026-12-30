@@ -87,6 +87,23 @@ test('canonical framework checks use exact accepted requests and CSF requires bo
   assert.equal(checks.has('nist-800-53a-assessment-procedures'), false, 'controls are not assessment procedures');
 });
 
+test('CCI check receipts follow the admitted URL and digest across a DISA rename', () => {
+  const ids = ['disa-cci-list', 'disa-cci-nist-references'];
+  const fixture = checkFixture(ids);
+  const url = 'https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/renamed-list.zip';
+  const archive = request(url);
+  fixture.cci = () => ({ source_key: ids[0], source_artifact: url, checksum: checkSha,
+    publisher_inventory: { source_sha256: checkSha, source_byte_length: 20 } });
+  fixture.artifact(ids[0], 'artifact-disa-cci-list', url);
+  assert.equal(collectSourceChecks(fixture).size, 0, 'a previous ZIP can still respond after its listing is removed');
+  const receipt = fixture.unit('fetch-ccis', 'fetch-ccis', [archive]);
+  for (const id of ids) assert.equal(collectSourceChecks(fixture).get(id).requests[0].url, url);
+  for (const change of [{ url: url.replace('renamed', 'stale') }, { byte_length: 19 }, { sha256: 'sha256:' + 'b'.repeat(64) }]) {
+    receipt.requests = [{ ...archive, ...change }];
+    assert.equal(collectSourceChecks(fixture).size, 0);
+  }
+});
+
 test('all owned artifacts need successful current-run receipts, with no backfill from manifest generated_at', () => {
   const fixture = checkFixture(['publication']);
   fixture.artifact('publication', 'first', 'https://csrc.nist.gov/first');

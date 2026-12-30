@@ -502,10 +502,10 @@ export function ObjectDetailPage(props: {
             <h1><AcronymText>{recordHeading}</AcronymText></h1>
             {publishedName && !isDoDCapability && document.catalog_id !== "nist-critical-software" ? <p className="record-official-name"><AcronymText>{publishedName}</AcronymText></p> : null}
             {identityPresentation.stableIdIsGenerated ? <p className="record-identity-context"><AcronymText>{identityPresentation.context}</AcronymText></p> : null}
-            {fromDraftWorkbooks ? <p className="record-identity-context">
+            {fromDraftWorkbooks ? <p className="record-publication-status">
               <Badge tone="warning">Draft NIST workbooks</Badge>
             </p> : null}
-            {lifecycleStatus !== "active" ? <p className="record-identity-context" data-record-lifecycle={lifecycleStatus}>
+            {lifecycleStatus !== "active" ? <p className="record-publication-status" data-record-lifecycle={lifecycleStatus}>
               <Badge tone="warning">{displayNameFor("lifecycle_status", lifecycleStatus)}</Badge>
             </p> : null}
           </div>

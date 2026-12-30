@@ -1,3 +1,4 @@
+import { resourceAccessLabel, resourceOriginLabel } from "./resourceLabels.mjs";
 import { resourceTaskContext } from "../../shared/practitioner-resource-context.mjs";
 
 function textMatch(value, query) {
@@ -136,4 +137,74 @@ export function contextualResourceProjection(resources, context) {
   const searchOnly = new Set(["searchableText", "claimEvidence", "searchAliases", "searchKeywords", "whyIncluded"]);
   return eligibleContextualResources(resources, context).map(resource =>
     Object.fromEntries(Object.entries(resource).filter(([key]) => !searchOnly.has(key))));
+}
+
+// The reader and static generator use the same ordering and public labels.
+export function sidebarMatches(resources, contextId, maxItems) {
+  if (!contextualScopeLabel(contextId)) return [];
+  const eligible = contextualResourceSet(resources, contextId);
+  // Use the cross-platform content before a vendor guide on a short list.
+  // This changes only the order of existing metadata-qualified matches.
+  const catalog = contextId.split(":")[0];
+  if (catalog === "nist-800-53" && maxItems < eligible.length) {
+    const index = eligible.findIndex(entry => entry.resource.id === "tool-compliance-as-code");
+    if (index > 0 && eligible[0].resource.resourceLane !== "official") eligible.unshift(...eligible.splice(index, 1));
+  }
+  // Prefer the two primary program destinations over discussion for CMMC.
+  const community = catalog !== "cmmc-2" && eligible.find((entry) => entry.resource.resourceType === "community_forum");
+  const selected = eligible.slice(0, maxItems);
+  if (community && maxItems > (catalog === "disa-stig" ? 2 : 1) && !selected.some((entry) => entry.resource.id === community.resource.id))
+    selected[selected.length - 1] = community;
+  return selected;
+}
+
+// Short task labels for the sidebar only. Full descriptions, attribution,
+// access instructions and tool history stay on the linked resource page.
+// These labels never qualify a resource for a publication or record.
+const resourceActions = new Map([
+  ["tool-disa-stig-viewer", "Review findings and manage checklists manually."],
+  ["tool-disa-scap-compliance-checker", "Run automated checks on supported platforms with SCAP content."],
+  ["portal-dod-stig-srg", "Find DISA guidance and downloads."],
+  ["tool-mitre-vulcan", "Develop STIG guidance from SRGs."],
+  ["portal-dod-cmmc", "Check program status and scope."],
+  ["portal-dod-cmmc-documentation", "Find scoping and assessment guides."],
+  ["official-cui-registry", "Check category markings and authorities."],
+  ["official-fedramp-20x", "Explore cloud authorization under 20x."],
+  ["official-fedramp-marketplace", "Look up cloud offerings and assessors."],
+  ["community-reddit-fedramp", "Discuss FedRAMP authorizations."],
+  ["community-reddit-nistcontrols", "Discuss SP 800-53 and SP 800-171."],
+  ["community-reddit-cmmc", "Discuss CMMC with other practitioners."],
+  ["tool-compliance-as-code", "Find SCAP profiles and Ansible automation for Linux."],
+  ["commercial-aws-govcloud-docs", "Read AWS guidance for FedRAMP and DoD workloads."],
+  ["dataset-mitre-attack-json", "Download Enterprise techniques in STIX format."],
+  ["dataset-mitre-d3fend-json", "Download the countermeasure graph."],
+  ["tool-mitre-heimdall", "Visualize security assessment results."],
+  ["tool-mitre-saf-cli", "Convert STIGs and process scan results."],
+]);
+
+export function sidebarCard(resource) {
+  const name = resource.id === "tool-disa-scap-compliance-checker" ? "DISA SCAP Compliance Checker" : resource.shortName || resource.name;
+  const origin = resource.resourceType === "community_forum" && resource.resourceLane === "practitioner"
+    ? "Independent community" : resourceOriginLabel(resource.resourceLane);
+  const access = resource.resourceType === "restricted_service"
+    ? resource.publicAccessNotes || "Restricted access"
+    : resource.toolRegistry?.statusLabel === "Restricted access"
+      ? resource.toolRegistry.accessRequirements?.join(" ") || "Restricted access"
+      : resourceAccessLabel(resource);
+  const maintenance = [resource.maintenanceStatus, resource.lifecycle?.status]
+    .filter(status => status && !["active", "maintained", "unknown"].includes(status));
+  return {
+    id: resource.id, name, canonicalUrl: resource.canonicalUrl,
+    purpose: resourceActions.get(resource.id) || resource.cardPurpose || resource.summary,
+    label: [origin, ...new Set(maintenance), access !== "Public" && access].filter(Boolean).join(" · "),
+  };
+}
+
+export function recordResourcePreviews(resources) {
+  return Object.fromEntries([...new Set(RESOURCE_CONTEXT_IDS.map(resourceContextId))].map(context => {
+    const limit = resourceTaskContext(context)?.resources.length ?? 2;
+    const matches = sidebarMatches(resources, context, limit);
+    const items = matches.map(({ resource }) => sidebarCard(resource));
+    return [context, { context, items, totalCount: eligibleContextualResources(resources, context).length }];
+  }));
 }

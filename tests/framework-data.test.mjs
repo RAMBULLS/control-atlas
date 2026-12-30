@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { recordResourcePreviews } from "../src/ui/lib/contextualResourceRecommendations.mjs";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import test, { after, before } from "node:test";
@@ -108,7 +109,9 @@ test("record source files are complete exact projections and share the admitted 
   const manifest = JSON.parse(readFileSync(join(generatedDirectory, "atlas-neighborhood-manifest.json"), "utf8")).atlas_neighborhood_manifest;
   const { sources } = generated("sources");
   const recordBootstrap = generated("catalog-bootstrap-record").catalog_bootstrap;
-  const expected = { ...bootstrap, source_ids: Object.keys(bootstrap.source_records), record_source_delivery: "neighborhood-v1" };
+  const directory = JSON.parse(readFileSync("data/generated/commons-search-index.json", "utf8"));
+  const expected = { ...bootstrap, source_ids: Object.keys(bootstrap.source_records), record_source_delivery: "neighborhood-v1",
+    record_resources: recordResourcePreviews(directory.documents) };
   delete expected.source_records;
   for (const key of ["comparison_pairs", "comparison_items", "comparison_baselines", "comparison_content", "mapping_sources"]) delete expected[key];
   assert.deepEqual(recordBootstrap, expected);

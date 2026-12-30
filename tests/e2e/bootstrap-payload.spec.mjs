@@ -246,6 +246,15 @@ test("record arrival data starts before selected-page hints and overlaps the she
   } finally {
     releaseLoader();
   }
+  await expect(page.getByRole("complementary", { name: "Related resources" }).getByRole("link", { name: /More resources/ })).toBeVisible();
+  expect(requested.some(url => /resource-context\/|commons-search-index|commons-resource-dataset/.test(url))).toBe(false);
+  const release = await page.request.get("/release.json");
+  expect(release.ok()).toBeTruthy();
+  const { commit_sha: revision } = await release.json();
+  expect(revision).toMatch(/^[a-f0-9]{40}$/i);
+  const arrivals = requested.filter(url => /catalog-bootstrap-record|atlas-neighborhood\//.test(url));
+  expect(arrivals.length).toBeGreaterThanOrEqual(2);
+  for (const url of arrivals) expect(new URL(url).searchParams.get("v")).toBe(revision);
 });
 
 test("returning Home during the initial loader wait never commits the stale record", async ({ page }) => {

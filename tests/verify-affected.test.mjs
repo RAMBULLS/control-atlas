@@ -59,6 +59,20 @@ test('reader components and shared styles select complete, deduplicated route ch
   assert.equal(createVerificationPlan(unknown, classifyChangedPaths(unknown)).blocked, true);
 });
 
+test('delivery and resource preview changes select their production and browser cases in isolation', () => {
+  for (const [path, suite] of [
+    ['src/shared/resource-membership.mjs', 'resource-membership'],
+    ['src/ui/lib/contextualResourceRecommendations.mjs', 'contextual-resource-eligibility'],
+    ['src/ui/lib/runtimeLoader.ts', 'record-delivery'],
+    ['tools/build-static-site.mjs', 'record-delivery'],
+  ]) {
+    const plan = createVerificationPlan([path], classifyChangedPaths([path]));
+    assert.deepEqual(mappedSubset(plan).unmapped, [], path);
+    assert.ok(plan.steps.some(step => step.command.includes('tests/' + suite + '.test.mjs')), path);
+    assert.ok(plan.steps.some(step => step.command.includes('tests/e2e/bootstrap-payload.spec.mjs')), path);
+  }
+});
+
 test('mixed route changes keep other edited browser specs in their own configurations', () => {
   const named = 'tests/e2e/compare-pagination.spec.mjs';
   const additional = [

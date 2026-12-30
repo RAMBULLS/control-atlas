@@ -322,3 +322,9 @@
 #app .ca-record-layout > * {
   min-width: 0;
 }
+
+.record-publication-status {
+  margin: 0;
+  color: var(--ca-text-muted);
+  font-weight: 700;
+}

@@ -26,11 +26,17 @@ const AUTOMATION_TESTS = new Set([
 // A shared component must select its owning browser checks even when a
 // repair does not also touch the route or the corresponding test file.
 const TEMPLATE_INPUTS = ['data/template-registry.json', 'scripts/generate-template-qa.mjs', 'src/app/template-engine.mjs', 'src/ui/pages/TemplatesPage.tsx'];
+const RECORD_DELIVERY_INPUTS = [
+  'src/shared/runtime-cache-version.mjs', 'src/ui/lib/runtimeLoader.ts',
+  'tools/build-static-site.mjs', 'vite.config.ts',
+];
+const RESOURCE_PREVIEW_INPUTS = ['src/shared/resource-membership.mjs', 'src/ui/lib/contextualResourceRecommendations.mjs'];
 const READER_BROWSER_CHECKS = [
+  { inputs: RECORD_DELIVERY_INPUTS, specs: ['bootstrap-payload', 'record-source-fidelity'] },
+  { inputs: RESOURCE_PREVIEW_INPUTS, specs: ['bootstrap-payload', 'contextual-commons-handoffs'] },
   { inputs: TEMPLATE_INPUTS, specs: ['template-factory'] },
   {
-    inputs: ['src/app/atlas-neighborhood.mjs', 'src/ui/components/RecordPublishedText.tsx',
-      'src/shared/runtime-cache-version.mjs', 'vite.config.ts'],
+    inputs: ['src/app/atlas-neighborhood.mjs', 'src/ui/components/RecordPublishedText.tsx'],
     specs: ['record-source-fidelity'],
   },
   {
@@ -173,6 +179,7 @@ function baseVerificationPlan(paths, changeMap) {
     ['scripts/build-catalog-source-inventory.mjs', ['catalog-source-inventory', 'publisher-inventory-integration']],
     ['scripts/export-reference-compact.mjs', ['reference-compact']],
     ['scripts/export-reference.mjs', ['reference-export']],
+    ['scripts/lib/disa-public-inventory.mjs', ['disa-public-inventory', 'disa-public-inventory-receipts', 'publisher-inventory-integration']],
     ['scripts/fetch-disa-stigs.mjs', ['disa-refresh', 'disa-public-inventory-receipts']],
     ['scripts/fetch-olir-mappings.mjs', ['olir-discovery', 'olir-retrieval']],
     ['scripts/lib/accepted-inputs.mjs', ['refresh-isolation', 'refresh-candidate-gate']],
@@ -218,7 +225,7 @@ function baseVerificationPlan(paths, changeMap) {
     const suites = new Set();
     const byModule = {
       'publisher-inventory': ['publisher-inventory', 'publisher-inventory-integration'],
-      'cci-inventory': ['cci-inventory'],
+      'cci-inventory': ['cci-inventory', 'publisher-inventory-integration'],
       'catalog-refresh-profiles': ['refresh-candidate-gate', 'catalog-source-inventory', 'pulse'],
       'refresh-candidate-gate': ['refresh-candidate-gate', 'source-health-harness'],
       'retry-policy': ['retry-policy', 'source-transaction', 'source-health-harness'],
@@ -319,13 +326,15 @@ function baseVerificationPlan(paths, changeMap) {
       if (!nodeTests.includes(file)) nodeTests.push(file);
     }
   }
-  const recordCohortChanged = paths.some(path => [
-    'src/app/atlas-neighborhood.mjs', 'src/shared/runtime-cache-version.mjs', 'vite.config.ts',
-  ].includes(path));
+  const recordCohortChanged = paths.some(path => path === 'src/app/atlas-neighborhood.mjs' || RECORD_DELIVERY_INPUTS.includes(path));
   if (recordCohortChanged && !nodeTests.includes('tests/record-delivery.test.mjs')) {
     nodeTests.push('tests/record-delivery.test.mjs');
   }
-  const resourceProjectionChanged = paths.includes('scripts/build-commons-index.mjs');
+  const previewChanged = paths.some(path => RESOURCE_PREVIEW_INPUTS.includes(path));
+  const resourceProjectionChanged = paths.includes('scripts/build-commons-index.mjs') || previewChanged;
+  if (previewChanged && !nodeTests.includes('tests/contextual-resource-eligibility.test.mjs')) {
+    nodeTests.push('tests/contextual-resource-eligibility.test.mjs');
+  }
   const resourceChecks = resourceProjectionChanged
     ? ['commons-quality', 'resource-membership', 'resources-directory', 'resource-search']
     : paths.includes('src/ui/lib/resourceSearch.mjs') ? ['resource-search', 'resources-directory'] : [];

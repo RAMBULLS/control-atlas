@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { gunzipSync, gzipSync } from "node:zlib";
 import { expect, test } from '@playwright/test';
 import {
   readServedArtifact,
@@ -397,7 +398,26 @@ test('Pulse bundle choices preserve the exact edition and filtered feed return w
   await expect.poll(() => page.evaluate(() => globalThis.scrollY)).toBeCloseTo(position, 0);
 });
 
+// The previous delivery format still streams the supporting panel. Preserve
+// the real record, neighborhood and source register and exercise that fallback
+// separately from the current embedded-card journey in bootstrap-payload.
+async function useSeparateResourceDelivery(page) {
+  await page.route(/\/catalog-bootstrap-record\.json(?:\.gz)?(?:\?|$)/, async route => {
+    const response = await route.fetch();
+    const original = await response.body();
+    const compressed = original[0] === 0x1f && original[1] === 0x8b;
+    const artifact = JSON.parse(compressed ? gunzipSync(original) : original);
+    expect(artifact.catalog_bootstrap.record_resources["nist-800-53"].items.length).toBeGreaterThan(0);
+    delete artifact.catalog_bootstrap.record_resources;
+    const bytes = Buffer.from(JSON.stringify(artifact));
+    const body = compressed ? gzipSync(bytes) : bytes;
+    const headers = { ...response.headers(), "content-length": String(body.length) };
+    await route.fulfill({ response, body, headers });
+  });
+}
+
 test('a native record action opened while supporting context is loading survives its arrival',async({page})=>{
+  await useSeparateResourceDelivery(page);
   let release=()=>{}; let held=false;
   const released=new Promise(resolve=>{release=()=>resolve(undefined);});
   await page.route(/\/data\/generated\/resource-context\/nist-800-53\.json(?:\.gz)?(?:\?|$)/,async route=>{
@@ -510,6 +530,7 @@ test('Library refinements preserve only the filter panel and same-workspace sear
 });
 
 test('ordinary reader content keeps its visible position when related resources arrive', async ({ page }) => {
+  await useSeparateResourceDelivery(page);
   await page.setViewportSize({ width: 390, height: 844 });
   let release = () => {};
   let held = false;

@@ -7,7 +7,7 @@ import {
   CATALOG_REFRESH_PROFILES, INDEPENDENT_REFRESH_CATALOGS, PUBLISHER_RECONCILIATION, REFRESHED_RELATIONSHIP_SETS, catalogPath, publisherReconciled,
 } from './catalog-refresh-profiles.mjs';
 import { admittedBuildPages } from './nist-build-pages.mjs';
-import { digest, fileHashes, inputLedger } from './accepted-inputs.mjs';
+import { digest, fileHashes, inputLedger, registryIdentity } from './accepted-inputs.mjs';
 import { createNativeInventoryReader, nativeInventoryPaths } from '../build-catalog-source-inventory.mjs';
 import {
   adoptCommittedBaseline, advanceBaseline, evaluateBaseline, isCountBandRejection, observeCatalog,
@@ -121,13 +121,7 @@ export function createCandidateGate(root, options = {}) {
   // acquisition receipts and unrelated quarantine entries don't change it.
   const admissionRegistry = () => {
     const snapshot = readRegistry();
-    const { publications, artifacts, sources, catalog_source_bundles } = snapshot.registry;
-    return snapshot.identity ??= digest(JSON.stringify([
-      ...[publications, artifacts, sources].map(list => (list || []).map(item =>
-        [item.id, item.publication_source_id, item.graph_eligible, item.authority_class, item.provenance_class])),
-      (catalog_source_bundles || []).map(b => [b.catalog_id, b.publication_source_id, b.primary_artifact_ids,
-        b.enrichment_artifact_ids, b.mapping_source_ids]),
-    ]));
+    return snapshot.identity ??= registryIdentity(snapshot.registry);
   };
   const readNative = options.readNativeInventory
     ? id => options.readNativeInventory(root, id) : createNativeInventoryReader(root);

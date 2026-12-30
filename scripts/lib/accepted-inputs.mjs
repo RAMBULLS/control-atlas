@@ -13,6 +13,17 @@ export function fileHashes(paths) {
   return paths.map(file => existsSync(file) ? digest(readFileSync(file)) : null);
 }
 
+// Graph endpoint membership depends on identity and eligibility. Routine
+// check dates, fetch receipts and unrelated source holds cannot change it.
+export function registryIdentity({ publications, artifacts, sources, catalog_source_bundles }) {
+  return fingerprint([
+    ...[publications, artifacts, sources].map(list => (list || []).map(item =>
+      [item.id, item.publication_source_id, item.graph_eligible, item.authority_class, item.provenance_class])),
+    (catalog_source_bundles || []).map(b => [b.catalog_id, b.publication_source_id, b.primary_artifact_ids,
+      b.enrichment_artifact_ids, b.mapping_source_ids]),
+  ]);
+}
+
 // A publisher digest alone cannot authorize reuse after a change to a parser,
 // its dependencies or the admission rules. Compute this once per refresh.
 // Source-specific local inputs are bound at the adapter, beside the raw bytes.
@@ -117,6 +128,25 @@ export function recordedInputs(path) {
   if (!Array.isArray(proofs) || !proofs.length || proofs.length > MAX_PARTS ||
       !proofs.every(value => typeof value === 'string' && hash.test(value))) return {};
   return { input_proofs: proofs, reused_inputs: receipt.reused_inputs || 0 };
+}
+
+// Reuse the small, derived fields needed to discover a publisher's next
+// requests. They come from the accepted local output, never from the ledger.
+// Always make the request first. A reused parent cannot vouch for a child.
+export function projectInput(ledger, name, inputs, previous, project) {
+  if (!ledger?.active) return project();
+  if (previous != null && ledger.matches(name, inputs, () => [previous])) return previous;
+  const current = project();
+  ledger.record(name, inputs, () => [current]);
+  return current;
+}
+
+export async function projectJson(response, url, { ledger, name, previous, select }) {
+  if (!response.ok) throw new Error(`Publisher metadata unavailable (${response.status})`);
+  const bytes = Buffer.from(await response.arrayBuffer());
+  const inputs = [url, response.url || url, response.status, digest(bytes)];
+  return projectInput(ledger, name, inputs, previous,
+    () => select(JSON.parse(new TextDecoder().decode(bytes))));
 }
 
 // Use for a complete projection whose outputs are owned files. The check is

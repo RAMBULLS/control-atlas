@@ -1,4 +1,6 @@
 #!/usr/bin/env node
+import { mergeResourceMembership, applyResourceAccessObservations, reviewedAccessNotes } from "../src/shared/resource-membership.mjs";
+import { recordResourcePreviews } from "../src/ui/lib/contextualResourceRecommendations.mjs";
 import { projectNativeCatalogRecord } from '../tools/importers/framework-adapters.mjs';
 import { buildTemplateDataset } from "../src/app/template-engine.mjs";
 import { buildComparisonArtifacts } from "./lib/compare-artifacts.mjs";
@@ -4496,7 +4498,14 @@ const catalogRecords = new Map();
   );
   // Keep global source admission here; each complete neighborhood carries all
   // of its exact referenced source objects. Other pages retain the full index.
-  const recordBootstrap = { ...catalogBootstrap };
+  // Ship only the visible sidebar cards. Use the directory's current
+  // membership and access evidence. The full list remains independently searchable.
+  const membership = mergeResourceMembership(readJson(join(ROOT, "data", "commons-resource-dataset.json")).resources,
+    readJson(join(ROOT, "data", "compliance-tool-registry.json")));
+  const observations = readJson(join(ROOT, "data", "resource-ecosystem-disposition.json")).accessObservations || [];
+  const entries = applyResourceAccessObservations(membership.resources, observations)
+    .map(resource => ({ ...resource, publicAccessNotes: reviewedAccessNotes(resource) }));
+  const recordBootstrap = { ...catalogBootstrap, record_resources: recordResourcePreviews(entries) };
   delete recordBootstrap.source_records;
   for (const key of ['comparison_pairs', 'comparison_items', 'comparison_baselines', 'comparison_content', 'mapping_sources']) delete recordBootstrap[key];
   writeFileSync(join(GENERATED, "catalog-bootstrap-record.json"),

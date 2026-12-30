@@ -407,6 +407,12 @@ test('an unchanged commit skips README retrieval but still tracks releases, lice
   const { root, put, get } = setup(t);
   const dataset = resources();
   let readmes = 0;
+  const parse = JSON.parse;
+  let metadataReads = 0;
+  t.mock.method(JSON, 'parse', (text, ...args) => {
+    if (/^\{"(?:sha|default_branch|tag_name)":/.test(text)) metadataReads++;
+    return parse(text, ...args);
+  });
   let sha = 'a'.repeat(40);
   let archived = false;
   let release = 'v1';
@@ -431,13 +437,16 @@ test('an unchanged commit skips README retrieval but still tracks releases, lice
   const resource = dataset.resources[0];
   await refresh();
   assert.equal(resource.currentVersion, 'v1');
+  assert.equal(metadataReads, 3);
   assert.equal((await refresh()).unchanged, true);
+  assert.equal(metadataReads, 3, 'identical repository, commit and release responses skip parsing');
   assert.equal(readmes, 1);
   release = 'v2';
   archived = true;
   await refresh();
   assert.equal(readmes, 1);
   assert.equal(resource.currentVersion, 'v2');
+  assert.equal(metadataReads, 5, 'only the updated release and repository changed');
   assert.equal(resource.maintenanceStatus, 'archived');
   release = null;
   archived = false;

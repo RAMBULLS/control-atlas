@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { fileHashes, inputLedger } from './lib/accepted-inputs.mjs';
+import { fileHashes, inputLedger, projectInput } from './lib/accepted-inputs.mjs';
 import { writeJsonAtomically } from './lib/write-json-atomically.mjs';
 import { strictConditionalFetch } from './lib/strict-conditional-fetch.mjs';
 import { assertPublisherInventory } from './lib/publisher-inventory.mjs';
@@ -88,6 +88,10 @@ function updateHydrationManifest(result) {
       result.attackMap.relationships.length,
     )],
   ]);
+  if (result.unchanged?.attackMap) replacements.delete('artifact-mitre-d3fend-mappings');
+  if (result.unchanged?.enterprise) replacements.delete('artifact-mitre-attack-enterprise');
+  if (result.unchanged?.ics) replacements.delete('artifact-mitre-attack-ics');
+  if (result.unchanged?.d3fend) replacements.delete('artifact-mitre-d3fend-ontology');
   const seen = new Set();
   const results = (manifest.results || []).map((entry) => {
     const replacement = replacements.get(entry.id);
@@ -180,16 +184,15 @@ export async function fetchJson(url, fetchImpl = strictConditionalFetch) {
 
 // The two STIX domains and the ontology are independently reusable. The
 // relationship map depends on all three, including their publisher editions.
-function mitreProjections(inputs, receiptPath) {
-  const ledger = inputLedger(receiptPath);
-  const pending = [];
+function mitreProjections(inputs, ledger) {
+  const pending = new Map();
   const select = (name, files, artifact, binding) => {
     const outputs = () => [
       ...fileHashes(files.map(file => COMMITTED[file])),
       readJson(HYDRATION_MANIFEST).results.find(row => row.id === 'artifact-mitre-' + artifact),
     ];
     const reused = ledger.matches(name, binding, outputs);
-    if (!reused) pending.push(() => ledger.record(name, binding, outputs));
+    if (!reused) pending.set(name, () => ledger.record(name, binding, outputs));
     return reused;
   };
   return {
@@ -197,26 +200,43 @@ function mitreProjections(inputs, receiptPath) {
     ics: select('ics', ['ics'], 'attack-ics', inputs.ics),
     d3fend: select('d3fend', ['d3fend', 'nistMap'], 'd3fend-ontology', inputs.d3fend),
     attackMap: Boolean(inputs.mapping) && select('attackMap', ['attackMap'], 'd3fend-mappings', inputs),
-    commit() {
-      for (const record of pending) record();
+    commit(retainMapping = false) {
+      // Failed or malformed bindings never certify the retained map. The
+      // successful STIX domains and ontology still carry their own proof.
+      if (retainMapping) pending.delete('attackMap');
+      for (const record of pending.values()) record();
       ledger.save();
     },
   };
 }
 
-export async function resolveAttackRelease(fetchImpl = strictConditionalFetch) {
-  const release = (await fetchJson(`${ATTACK_API}/releases/latest`, fetchImpl)).payload;
-  const tag = release?.tag_name;
-  if (!/^v\d+\.\d+(?:\.\d+)?$/.test(tag || '') || release.draft !== false || release.prerelease !== false ||
-      release.html_url !== `https://github.com/mitre-attack/attack-stix-data/releases/tag/${tag}`) {
-    throw new Error('Invalid official ATT&CK publisher release metadata');
-  }
-  const commit = (await fetchJson(`${ATTACK_API}/commits/${tag}`, fetchImpl)).payload;
-  if (!/^[a-f0-9]{40}$/.test(commit?.sha || '') ||
-      commit.url !== `${ATTACK_API}/commits/${commit.sha}`) throw new Error('Invalid official ATT&CK publisher commit metadata');
-  const version = tag.slice(1);
-  const raw = `https://raw.githubusercontent.com/mitre-attack/attack-stix-data/${commit.sha}`;
-  return { version, commit: commit.sha,
+async function releaseField(url, fetchImpl, ledger, name, previous, select) {
+  const input = await retrieveBounded(url, fetchImpl);
+  const value = projectInput(ledger, name, [url, input.sha256], previous,
+    () => select(JSON.parse(input.bytes.toString('utf8'))));
+  input.attest();
+  return value;
+}
+
+export async function resolveAttackRelease(fetchImpl = strictConditionalFetch, ledger, prior) {
+  const version = await releaseField(`${ATTACK_API}/releases/latest`, fetchImpl, ledger, 'attack-release',
+    prior?.version, release => {
+      const tag = release?.tag_name;
+      if (!/^v\d+\.\d+(?:\.\d+)?$/.test(tag || '') || release.draft !== false || release.prerelease !== false ||
+          release.html_url !== `https://github.com/mitre-attack/attack-stix-data/releases/tag/${tag}`) {
+        throw new Error('Invalid official ATT&CK publisher release metadata');
+      }
+      return tag.slice(1);
+    });
+  const previous = prior?.artifact_url?.match(/\/([a-f0-9]{40})\/enterprise-attack\//)?.[1];
+  const sha = await releaseField(`${ATTACK_API}/commits/v${version}`, fetchImpl, ledger, 'attack-commit',
+    previous, commit => {
+      if (!/^[a-f0-9]{40}$/.test(commit?.sha || '') ||
+          commit.url !== `${ATTACK_API}/commits/${commit.sha}`) throw new Error('Invalid official ATT&CK publisher commit metadata');
+      return commit.sha;
+    });
+  const raw = `https://raw.githubusercontent.com/mitre-attack/attack-stix-data/${sha}`;
+  return { version, commit: sha,
     enterpriseAttack: `${raw}/enterprise-attack/enterprise-attack-${version}.json`,
     icsAttack: `${raw}/ics-attack/ics-attack-${version}.json`,
   };
@@ -277,9 +297,14 @@ export async function fetchMitreData(options = {}) {
   }
 
   try {
-    const attackRelease = await resolveAttackRelease(fetchImpl);
+    const ledger = inputLedger(options.receiptPath);
+    const registry = ledger.active ? readJson(join(ROOT, 'data', 'source-registry.json')).artifacts : [];
+    const attackRelease = await resolveAttackRelease(fetchImpl, ledger,
+      registry.find(artifact => artifact.id === 'artifact-mitre-attack-enterprise'));
     const remote = { ...REMOTE, ...attackRelease };
-    const d3fendVersion = resolveD3fendVersion((await fetchJson(REMOTE.d3fendVersion, fetchImpl)).payload);
+    const readVersion = () => releaseField(REMOTE.d3fendVersion, fetchImpl, ledger, 'd3fend-version',
+      registry.find(artifact => artifact.id === 'artifact-mitre-d3fend-ontology')?.version, resolveD3fendVersion);
+    const d3fendVersion = await readVersion();
     const [
       enterpriseResponse,
       icsResponse,
@@ -298,7 +323,7 @@ export async function fetchMitreData(options = {}) {
       if (!committedArtifactsPresent()) throw error;
       mappingsFallback = `attack-map:${error.message}`;
     }
-    if (resolveD3fendVersion((await fetchJson(REMOTE.d3fendVersion, fetchImpl)).payload) !== d3fendVersion) {
+    if (await readVersion() !== d3fendVersion) {
       throw new Error('D3FEND publisher version changed during retrieval');
     }
     const reuse = mitreProjections({
@@ -306,18 +331,14 @@ export async function fetchMitreData(options = {}) {
       ics: [remote.icsAttack, icsResponse.sha256],
       d3fend: [d3fendVersion, d3fendResponse.sha256],
       mapping: mappingResponse && [mappingsUrl, mappingResponse.sha256],
-    }, options.receiptPath);
+    }, ledger);
     if (reuse.enterprise) enterpriseResponse.attest();
     if (reuse.ics) icsResponse.attest();
     if (reuse.d3fend) d3fendResponse.attest();
-    if (reuse.enterprise && reuse.ics && reuse.d3fend && reuse.attackMap) {
-      mappingResponse.attest();
-      reuse.commit();
-      return { reused: true };
-    }
+    if (reuse.attackMap) mappingResponse.attest();
     let d3fendMappings = null;
     let mappingsBytes = null;
-    if (mappingResponse) {
+    if (mappingResponse && !reuse.attackMap) {
       try {
         const payload = mappingResponse.parse();
         if (!Array.isArray(payload?.results?.bindings) || !payload.results.bindings.length ||
@@ -330,6 +351,10 @@ export async function fetchMitreData(options = {}) {
       }
     }
 
+    if (reuse.enterprise && reuse.ics && reuse.d3fend && (reuse.attackMap || mappingsFallback)) {
+      reuse.commit(Boolean(mappingsFallback));
+      return { reused: true, partialFallback: Boolean(mappingsFallback), fallbackMode: mappingsFallback || null };
+    }
     const snapshotDate = new Date().toISOString().slice(0, 10);
     const d3fendChecksum = d3fendResponse.sha256;
     const mappingsChecksum = mappingsBytes ? mappingResponse.sha256 : '';
@@ -415,25 +440,28 @@ export async function fetchMitreData(options = {}) {
       nistMap.checksum_basis = 'raw_bytes';
     }
 
-    const slugToD3fendId = buildSlugToD3fendIdMap(d3fend.records);
-    const attackCatalogLookup = buildAttackCatalogLookup(
-      enterprise.records,
-      ics.records,
-    );
-    const bindings = d3fendMappings?.results?.bindings || [];
-    const attackRelationships = buildAttackToD3fendRelationships(
-      bindings,
-      slugToD3fendId,
-      attackCatalogLookup,
-      {
-        artifactUrl: d3fendMappingsUrl(d3fendVersion),
-        version: d3fendVersion,
-        snapshotDate,
-        checksum: mappingsChecksum,
-        byteLength: mappingsBytes?.length || 0,
-      },
-    );
-    if (d3fendMappings && !attackRelationships.length) throw new Error('Empty publisher D3FEND mapping inventory');
+    let attackRelationships;
+    if (d3fendMappings) {
+      const slugToD3fendId = buildSlugToD3fendIdMap(d3fend.records);
+      const attackCatalogLookup = buildAttackCatalogLookup(
+        enterprise.records,
+        ics.records,
+      );
+      const bindings = d3fendMappings?.results?.bindings || [];
+      attackRelationships = buildAttackToD3fendRelationships(
+        bindings,
+        slugToD3fendId,
+        attackCatalogLookup,
+        {
+          artifactUrl: d3fendMappingsUrl(d3fendVersion),
+          version: d3fendVersion,
+          snapshotDate,
+          checksum: mappingsChecksum,
+          byteLength: mappingsBytes?.length || 0,
+        },
+      );
+      if (!attackRelationships.length) throw new Error('Empty publisher D3FEND mapping inventory');
+    }
     // Keep the committed mapping document verbatim when the inference endpoint
     // is unavailable, rather than publishing an empty one that would read as
     // "MITRE stopped mapping these".
@@ -455,7 +483,9 @@ export async function fetchMitreData(options = {}) {
       d3fend,
       attackMap,
       nistMap,
-      ...(mappingsFallback ? {} : { commit: reuse.commit }),
+      unchanged: { enterprise: reuse.enterprise, ics: reuse.ics, d3fend: reuse.d3fend,
+        nistMap: reuse.d3fend, attackMap: reuse.attackMap || Boolean(mappingsFallback) },
+      commit: () => reuse.commit(Boolean(mappingsFallback)),
       fallbackMode: mappingsFallback || null,
       // A dead mapping endpoint does not make the other four artifacts stale.
       // Flagging it as partial lets the hydration manifest record the fresh
@@ -479,7 +509,10 @@ export async function fetchMitreData(options = {}) {
 
 async function main() {
   const result = await fetchMitreData();
-  if (result.reused) return;
+  if (result.reused) {
+    if (result.fallbackMode) console.log(`MITRE fetch fallback: ${result.fallbackMode}`);
+    return;
+  }
   // A *partial* fallback is the anticipated case documented above: MITRE's
   // inference API is 404 and only the ATT&CK-to-D3FEND map falls back to its
   // committed snapshot, while the other four artifacts were fetched fresh.
@@ -489,11 +522,9 @@ async function main() {
   if (result.fallbackMode && !result.partialFallback && process.env.CONTROL_ATLAS_REQUIRE_FRESH_FETCH === '1') {
     throw new Error(`MITRE refresh required a live upstream fetch but used ${result.fallbackMode}`);
   }
-  writeJsonAtomically(COMMITTED.enterprise, result.enterprise);
-  writeJsonAtomically(COMMITTED.ics, result.ics);
-  writeJsonAtomically(COMMITTED.d3fend, result.d3fend);
-  writeJsonAtomically(COMMITTED.attackMap, result.attackMap);
-  writeJsonAtomically(COMMITTED.nistMap, result.nistMap);
+  for (const [name, file] of Object.entries(COMMITTED)) {
+    if (!result.unchanged?.[name]) writeJsonAtomically(file, result[name]);
+  }
   // Record the retrieval evidence whenever something was actually retrieved.
   // Skipping this on a partial fallback left the freshly fetched D3FEND
   // ontology's checksum unrecorded, and verify:manifests rightly rejected the

@@ -7,8 +7,8 @@ import { runRefreshPipeline, executeRefreshUnit, executeRefreshUnitInProcess } f
 import { INGESTION_TASKS, validateIngestionPipelineDefinition } from '../scripts/lib/ingestion-pipeline.mjs';
 import { sourceUnitsForTask, localProjectionForTask } from '../scripts/lib/refresh-source-outputs.mjs';
 import { pageExtraction, collectStructuredAssets } from '../scripts/discover-nist-structured-assets.mjs';
-import { retrieveOlirEntry } from '../scripts/fetch-olir-catalog.mjs';
-import { reusePlan, fileProjection, inputLedger } from '../scripts/lib/accepted-inputs.mjs';
+import { catalogEntries, retrieveOlirEntry } from '../scripts/fetch-olir-catalog.mjs';
+import { reusePlan, fileProjection, inputLedger, registryIdentity } from '../scripts/lib/accepted-inputs.mjs';
 import { observePublisherResponse } from '../scripts/lib/source-check-receipts.mjs';
 import { fetchFrameworkCatalogs } from '../scripts/fetch-framework-catalogs.mjs';
 
@@ -434,6 +434,71 @@ test('an unchanged page supplies its own labels while a changed child removes on
   const changed = run('');
   assert.equal(changed.hits, 1);
   assert.deepEqual(changed.assets.map(row => row.labels), [['First', 'Same file']]);
+});
+
+test('a recheck leaves graph endpoints reusable while an eligibility or ownership change invalidates them', () => {
+  const registry = { sources: [{ id: 'source-a', graph_eligible: true, publication_source_id: 'pub-a' }] };
+  const original = registryIdentity(registry);
+  registry.sources[0].last_checked_at = '2026-01-02';
+  assert.equal(registryIdentity(registry), original);
+  registry.sources[0].graph_eligible = false;
+  assert.notEqual(registryIdentity(registry), original);
+  registry.sources[0].graph_eligible = true;
+  registry.sources[0].publication_source_id = 'pub-b';
+  assert.notEqual(registryIdentity(registry), original);
+});
+
+test('OLIR checks every child while unchanged inventory and detail JSON skip decoding', async t => {
+  const { root, put, get } = setup(t);
+  const url = 'https://www.infoblox.com/wp-content/uploads/Cybersecurity_Framework_v2_0_Concept_Crosswalk_SP800-81r3.xlsx';
+  const original = readFileSync(new URL('./fixtures/olir/infoblox-csf-2026.xlsx', import.meta.url));
+  const entry = { informativeReferenceFrameworkVersionId: 123, focusDocName: 'NIST Cybersecurity Framework',
+    frameworkVersionIdentifier: 'scope-a', version: '2.0' };
+  const catalog = JSON.stringify({ response: { searchResults: [entry] } });
+  const detail = JSON.stringify({ response: [{ webSite: url }] });
+  const parse = JSON.parse;
+  let decoded = 0, details = 0, downloads = 0;
+  t.mock.method(JSON, 'parse', (text, ...args) => {
+    if (text === catalog || text === detail) decoded++;
+    return parse(text, ...args);
+  });
+  let previous = [], proofs = [];
+  async function run(bytes) {
+    put('receipt', JSON.stringify({ input_reuse: { context: 'a'.repeat(64), prior: proofs } }));
+    const ledger = inputLedger(join(root, 'receipt'));
+    const [row] = await catalogEntries(new Response(catalog), previous, ledger);
+    const result = await retrieveOlirEntry(row, { root, ledger, prior: previous[0],
+      detailFetch: async () => { details++; return new Response(detail); },
+      fetchImpl: async () => {
+        downloads++;
+        return new Response(bytes, { headers: { 'content-type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' } });
+      },
+    });
+    assert.ok(result.mapping, result.unavailable_reason);
+    if (result.document) {
+      put(result.mapping.map_file, JSON.stringify(result.document));
+      result.commit(result.mapping);
+    }
+    ledger.save();
+    proofs = parse(get('receipt')).input_proofs;
+    previous = [{ id: row.informativeReferenceFrameworkVersionId, focal_document: row.focusDocName,
+      framework_version_identifier: row.frameworkVersionIdentifier, version: row.version,
+      retrieval_attempts: result.attempts, artifact: result.mapping }];
+    return Boolean(result.reused);
+  }
+  assert.equal(await run(original), false);
+  assert.equal(decoded, 2);
+  assert.equal(await run(original), true);
+  // Add a valid ZIP comment without changing either parent or the worksheet.
+  const changed = Buffer.concat([original, Buffer.from('revision')]);
+  changed.writeUInt16LE(8, original.length - 2);
+  assert.equal(await run(changed), false);
+  assert.equal(await run(changed), true);
+  assert.deepEqual({ decoded, details, downloads }, { decoded: 2, details: 4, downloads: 4 });
+  previous[0].version = 'inconsistent local value';
+  assert.equal(await run(changed), true);
+  assert.equal(decoded, 3);
+  assert.equal(previous[0].version, '2.0');
 });
 
 test('OLIR reuses a verified workbook and invalidates it for changed scope or a damaged map', async t => {

@@ -5,8 +5,14 @@ import fs, { readFileSync } from 'node:fs';
 import { syncBuiltinESMExports } from 'node:module';
 import { resolve } from 'node:path';
 import { fetchFrameworkCatalogs, frameworkCatalogOptions } from '../scripts/fetch-framework-catalogs.mjs';
+import { syncCciIdentity } from '../scripts/migrate-source-truth-profiles.mjs';
+import { admittedCciInput } from '../scripts/lib/cci-inventory.mjs';
 import { fetchCcis } from '../scripts/fetch-ccis.mjs';
-import { BASE_RESOLUTIONS } from '../scripts/hydrate-artifacts.mjs';
+import { loadHydrationResolutions, hydrateArtifacts } from '../scripts/hydrate-artifacts.mjs';
+import { DISA_PUBLIC_INVENTORY_URL } from '../scripts/lib/disa-public-inventory.mjs';
+import { zipSync } from 'fflate';
+import { tmpdir } from 'node:os';
+import { inputLedger, recordedInputs } from '../scripts/lib/accepted-inputs.mjs';
 import { fetchMitreData, d3fendMappingsUrl, fetchJson } from '../scripts/fetch-mitre-data.mjs';
 import { fetchFedramp2026Rules } from '../scripts/fetch-fedramp-2026-rules.mjs';
 import { normalizeFedramp2026, buildFedramp2026FromBytes } from '../scripts/build-fedramp-2026-catalog.mjs';
@@ -69,6 +75,76 @@ test('MITRE fetch attaches inventory and byte evidence without canonical reseria
   assert.equal(result.d3fend.publisher_inventory.eligible_count, 1);
   assert.equal(result.d3fend.publisher_inventory.publisher_version, '1.6.0');
 });
+test('MITRE retries failed mappings without decoding the accepted STIX, ontology or release responses again', async t => {
+  fs.mkdirSync('.local', { recursive: true });
+  const root = fs.mkdtempSync(resolve('.local/mitre-transaction-'));
+  const receiptPath = resolve(root, 'receipt.json');
+  const bindings = [{ off_tech_id: { value: 'T1' }, def_tech: { value: 'http://d3fend.mitre.org/ontologies/d3fend.owl#Alpha' },
+    def_tech_label: { value: 'Alpha' } }];
+  const files = {
+    enterprise: 'data/attack-techniques-enterprise.json', ics: 'data/attack-techniques-ics.json',
+    d3fend: 'data/d3fend-countermeasures.json', attackMap: 'maps/attack-to-d3fend.json',
+    nistMap: 'maps/d3fend-to-800-53.json',
+  };
+  // Isolate committed fixtures and the publisher inventory from the working tree.
+  const stored = new Map();
+  const store = (name, value) => stored.set(resolve(name), JSON.stringify(value));
+  const original = fs.readFileSync;
+  const read = t.mock.method(fs, 'readFileSync', (file, ...args) => {
+    const text = stored.get(resolve(String(file)));
+    return text ? args[0] === 'utf8' ? text : Buffer.from(text) : original(file, ...args);
+  });
+  syncBuiltinESMExports();
+  t.after(() => {
+    read.mock.restore();
+    syncBuiltinESMExports();
+    fs.rmSync(root, { recursive: true, force: true });
+  });
+  const parse = JSON.parse;
+  let decoded = 0, requested = 0, prior = [];
+  t.mock.method(JSON, 'parse', (text, ...args) => {
+    if (/^\{\n {2}"(?:objects|@graph|tag_name|sha|ontology_version)":/.test(text)) decoded++;
+    return parse(text, ...args);
+  });
+  async function run(mode) {
+    fs.writeFileSync(receiptPath, JSON.stringify({ input_reuse: { context: 'f'.repeat(64), prior } }));
+    const transport = mitreFetch(stix(), mode === 'malformed' ? [{}] : bindings);
+    const result = await fetchMitreData({ requireFresh: true, receiptPath, fetchImpl: async url => {
+      if (url.includes('mappings')) {
+        requested++;
+        if (mode === 'offline') return new Response('', { status: 503 });
+      }
+      return transport(url);
+    } });
+    if (!result.reused) {
+      for (const [key, path] of Object.entries(files)) store(path, result[key]);
+      store('data/source-registry.json', { artifacts: [
+        { id: 'artifact-mitre-attack-enterprise', version: '19.2', artifact_url: result.enterprise.source_artifact },
+        { id: 'artifact-mitre-d3fend-ontology', version: '1.6.0' },
+      ] });
+      store('data/artifact-hydration-manifest.json', { results: [
+        ['attack-enterprise', 'enterprise'], ['attack-ics', 'ics'], ['d3fend-ontology', 'd3fend'], ['d3fend-mappings', 'attackMap'],
+      ].map(([id, key]) => ({ id: 'artifact-mitre-' + id, sha256: result[key].checksum })) });
+      result.commit();
+    }
+    prior = parse(original(receiptPath, 'utf8')).input_proofs;
+    assert.ok(prior?.length);
+    return result;
+  }
+  assert.equal((await run('malformed')).partialFallback, true);
+  const initial = decoded;
+  assert.ok(initial > 0);
+  assert.equal((await run('malformed')).partialFallback, true, 'malformed mapping bytes are never accepted for reuse');
+  assert.equal((await run('offline')).partialFallback, true);
+  const recovered = await run('valid');
+  assert.equal(recovered.partialFallback, false);
+  assert.equal(recovered.attackMap.relationships.length, 1);
+  assert.equal((await run('valid')).reused, true);
+  assert.equal((await run('valid')).reused, true);
+  assert.equal(decoded, initial);
+  assert.equal(requested, 6);
+});
+
 test('MITRE rejects zero and missing publisher external IDs instead of returning committed fallback', async () => {
   const noTechniques = { objects: stix().objects.filter((entry) => entry.type === 'x-mitre-collection') };
   await assert.rejects(fetchMitreData({ fetchImpl: mitreFetch(noTechniques) }), /Empty eligible/);
@@ -243,17 +319,126 @@ test('FedRAMP fetch output is byte-stable under the standalone builder', async (
 
 
 test('CCI producer and hydration use the current exact DISA File-1853 URL', async () => {
-  const manifest = JSON.parse(readFileSync('data/disa-artifact-manifest.json', 'utf8'));
-  const rows = [];
-  const visit = value => { if (Array.isArray(value)) value.forEach(visit); else if (value && typeof value === 'object') { if (value.publisher_id === 'File-1853') rows.push(value); Object.values(value).forEach(visit); } };
-  visit(manifest);
-  assert.ok(rows.length > 0);
-  assert.ok(rows.every(row => row.literal_url === 'https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/CCI_List.zip'));
+  // The case name identifies the original incident. The approved list can move
+  // or get a new publisher id independently of the subscriber's last import.
+  const catalog = JSON.parse(readFileSync('data/ccis.json', 'utf8'));
+  const mappings = JSON.parse(readFileSync('maps/cci-to-800-53.json', 'utf8'));
+  const artifact = loadHydrationResolutions().find(row => row.id === 'artifact-disa-cci-list');
+  assert.equal(artifact.url, catalog.source_artifact);
+  assert.equal(artifact.url, mappings.source_artifact);
+  assert.equal(catalog.publisher_inventory.source_sha256, mappings.checksum);
   const result = await fetchCcis({ xml: readFileSync('tests/fixtures/cci/sample.xml', 'utf8') });
-  assert.equal(result.catalog.source_artifact, rows[0].literal_url);
-  assert.equal(result.mappings.source_artifact, rows[0].literal_url);
-  assert.equal(BASE_RESOLUTIONS.find(row => row.id === 'artifact-disa-cci-list').url, rows[0].literal_url);
+  assert.equal(result.catalog.source_artifact, catalog.source_artifact);
+  assert.equal(result.mappings.source_artifact, mappings.source_artifact);
   assert.equal(result.catalog.publisher_inventory.source_sha256, null, 'injected XML cannot attest downloaded archive bytes');
+});
+
+test('both CCI source identities, version and relationship totals reflect the same retained bytes', () => {
+  const registry = JSON.parse(readFileSync('data/source-registry.json'));
+  const hydration = JSON.parse(readFileSync('data/artifact-hydration-manifest.json'));
+  const catalog = JSON.parse(readFileSync('data/ccis.json'));
+  const mappings = JSON.parse(readFileSync('maps/cci-to-800-53.json'));
+  const source = registry.sources.find(item => item.id === mappings.source_key);
+  const artifact = registry.artifacts.find(row => row.id === 'artifact-disa-cci-list');
+  const before = structuredClone(registry);
+  assert.ok(syncCciIdentity(registry, hydration));
+  assert.deepEqual(registry, before);
+  const input = admittedCciInput(catalog, mappings);
+  assert.equal(artifact.relationship_count, input.relationship_count);
+  assert.equal(artifact.record_count, input.record_count);
+  assert.equal(source.checksum, input.sha256);
+  assert.equal(source.artifact_url, input.url);
+  source.artifact_url = 'https://example.com/prior.zip';
+  source.checksum = 'sha256:' + 'b'.repeat(64);
+  source.version = 'older';
+  const proof = hydration.results.find(row => row.id === artifact.id);
+  const original = proof.sha256;
+  proof.sha256 = 'sha256:' + 'a'.repeat(64);
+  assert.equal(syncCciIdentity(registry, hydration), false);
+  assert.equal(source.version, 'older');
+  proof.sha256 = original;
+  assert.ok(syncCciIdentity(registry, hydration));
+  assert.deepEqual(registry, before);
+  assert.throws(() => admittedCciInput(catalog, { ...mappings, checksum: 'wrong' }), /disagree/);
+});
+
+test('CCI discovers the list by publisher meaning and binds the archive, both outputs and hydration', async t => {
+  const fixture = JSON.parse(readFileSync('tests/fixtures/disa-public-inventory/response.json'));
+  const xml = readFileSync('tests/fixtures/cci/sample.xml');
+  const folder = 'https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/';
+  const entry = fixture.returnValue.find(row => row.FileName === 'CCI List');
+  const url = folder + 'Control_Correlation_Identifiers_2027.zip';
+  entry.Name = 'File-99999';
+  entry.DownloadLink = url;
+  let archive = zipSync({ 'CCI_List.xml': xml, 'readme.txt': Buffer.from('Notes') });
+  const requested = [];
+  const root = fs.mkdtempSync(resolve(tmpdir(), 'atlas-cci-proof-'));
+  t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+  const put = (p, data) => fs.writeFileSync(resolve(root, p), JSON.stringify(data));
+  fs.mkdirSync(resolve(root, 'data'));
+  fs.mkdirSync(resolve(root, 'maps'));
+  put('data/disa-artifact-manifest.json', { public_inventory: { reconciliation: { record_count: fixture.returnValue.length } } });
+  const only = 'artifact-disa-cci-list';
+  put('data/source-registry.json', { artifacts: [{ id: only, publication_source_id: 'disa-cci-list', artifact_url: url }] });
+  const receiptPath = resolve(root, 'check.json');
+  put('check.json', { input_reuse: { context: 'a'.repeat(64), prior: [] } });
+  const first = inputLedger(receiptPath);
+  const run = ledger => fetchCcis({
+    root, ledger,
+    inventoryFetchImpl: async endpoint => {
+      assert.equal(endpoint, DISA_PUBLIC_INVENTORY_URL);
+      return Object.defineProperty(Response.json(fixture), 'url', { value: endpoint });
+    },
+    fetchImpl: async endpoint => {
+      requested.push(endpoint);
+      assert.equal(endpoint, url);
+      return new Response(archive);
+    },
+  });
+  const { catalog, mappings } = await run(first);
+  first.save();
+  const prior = recordedInputs(receiptPath).input_proofs;
+  put('check.json', { input_reuse: { context: 'a'.repeat(64), prior } });
+  const repeat = inputLedger(receiptPath);
+  const parse = JSON.parse;
+  const inventory = JSON.stringify(fixture);
+  const check = t.mock.method(JSON, 'parse', (text, ...args) => {
+    if (String(text) === inventory) throw new Error('Repeated inventory decode');
+    return parse(text, ...args);
+  });
+  try { assert.deepEqual(await run(repeat), { catalog, mappings }); } finally { check.mock.restore(); }
+  repeat.save();
+  assert.equal(recordedInputs(receiptPath).reused_inputs, 1);
+  assert.deepEqual(requested, [url, url]);
+  assert.equal(catalog.source_artifact, url);
+  assert.equal(mappings.source_artifact, url);
+  assert.equal(mappings.checksum, 'sha256:' + createHash('sha256').update(archive).digest('hex'));
+  put('data/ccis.json', catalog);
+  put('maps/cci-to-800-53.json', mappings);
+  const hydrate = () => hydrateArtifacts({ root, only, fetchImpl: async endpoint => {
+    assert.equal(endpoint, url);
+    return { status: 200, buf: Buffer.from(archive) };
+  } });
+  await hydrate();
+  const art = JSON.parse(readFileSync(resolve(root, 'data/source-registry.json'))).artifacts[0];
+  assert.equal(art.sha256, catalog.checksum);
+  assert.equal(art.version, catalog.source_version);
+  assert.equal(art.record_count, catalog.records.length);
+  assert.equal(art.relationship_count, mappings.relationships.length);
+  archive = zipSync({ 'CCI_List.xml': Buffer.from(xml.toString().replace(/CCI-\d{6}/, 'CCI-123456')) });
+  assert.notEqual('sha256:' + createHash('sha256').update(archive).digest('hex'), catalog.checksum);
+  await assert.rejects(hydrate(), /CCI|Hydration/);
+  assert.deepEqual(JSON.parse(readFileSync(resolve(root, 'data/source-registry.json'))).artifacts[0], art);
+  archive = zipSync({ 'CCI_List.xml': xml, 'second.xml': xml });
+  await assert.rejects(run(), /CCI.*XML/);
+  entry.DownloadLink = 'https://example.com/list.zip';
+  await assert.rejects(run(), /approved public archive|CCI/);
+  entry.DownloadLink = url;
+  fixture.returnValue.push({ ...entry, Name: 'File-99001', DownloadLink: folder + 'another.zip' });
+  await assert.rejects(run(), /CCI/);
+  fixture.returnValue = fixture.returnValue.filter(row => row.FileName !== 'CCI List');
+  await assert.rejects(run(), /CCI/);
+  assert.deepEqual(requested, [url, url, url]);
 });
 
 test('D3FEND mappings derive their exact official versioned path and bound response bytes', async () => {

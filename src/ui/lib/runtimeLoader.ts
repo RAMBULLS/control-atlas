@@ -1,4 +1,4 @@
-import { resourceContextFile } from "./contextualResourceRecommendations.mjs";
+import { resourceContextFile, resourceContextId } from "./contextualResourceRecommendations.mjs";
 import { isComparisonRecord } from "../../shared/content-comparison.mjs";
 import { comparisonPairKey, comparisonScopeAllowed } from "../../shared/compare-scope.mjs";
 import { isBaselineSelection, isComparisonCapableEdge, mappingSourceIdsForEdge } from "../../shared/compare-capability.mjs";
@@ -205,6 +205,7 @@ export type RuntimeBundle = {
   pulsePointers?: unknown;
   runtime: ReturnType<typeof createFederalGraphRuntime>;
   recordContextReady?: boolean;
+  recordResourcePreview?: RecordResourcePreview;
   sourceFilesStatus?: "ready" | "unavailable";
   templateRegistry: TemplateRegistry;
   atlasSpine?: AtlasSpine;
@@ -1156,7 +1157,14 @@ export async function loadRuntimeDataset(): Promise<RuntimeBundle> {
   );
 }
 
+type RecordResourcePreview = {
+  context: string;
+  totalCount: number;
+  items: Array<{ id: string; name: string; canonicalUrl: string; purpose: string; label: string }>;
+};
+
 type CatalogBootstrap = {
+  record_resources?: Record<string, RecordResourcePreview>;
   record_source_delivery?: "neighborhood-v1";
   record_bootstrap?: string;
   sources?: Array<Record<string, unknown>>;
@@ -1325,6 +1333,8 @@ async function loadRouteScopedPhase(
         | { catalog_bootstrap?: CatalogBootstrap }
         | null
     )?.catalog_bootstrap || {};
+  const context = plan.recordNodeId && resourceContextId(plan.recordNodeId);
+  const preview = context ? catalogBootstrap.record_resources?.[context] : undefined;
   let completeSources = Boolean(sourcesArtifact);
   if (plan.recordNodeId && !sourcesArtifact) {
     const recordSources = await loadRecordSources(record?.center_node.source_id || "", catalogBootstrap, record);
@@ -1414,6 +1424,9 @@ async function loadRouteScopedPhase(
       catalogRecordsReady: plan.catalogId ? true : undefined,
       sourcesReady: Boolean(sourcesArtifact) || (completeSources && catalogBootstrap.record_source_delivery !== "neighborhood-v1"),
       recordContextReady: plan.recordNodeId ? completeSources : undefined,
+      recordResourcePreview: preview?.context === context && Array.isArray(preview?.items)
+        && Number.isSafeInteger(preview.totalCount) && preview.totalCount >= preview.items.length
+        && preview.items.every(item => item?.id && item.name && /^https?:\/\//i.test(item.canonicalUrl)) ? preview : undefined,
       librarySearchReady: plan.librarySearch,
       routeReady: true,
       graphReady: false,
@@ -1517,7 +1530,9 @@ export async function loadRuntimeDatasetStaged(handlers: {
       if (handlers.signal?.aborted) return;
       const [spineArtifact, commonsIndex, commonsDataset, supportingPhase] = await Promise.all([
         plan.atlasSpine ? fetchArtifact(artifactPath("atlas-spine.json")) : Promise.resolve(null),
-        plan.commons && (handlers.searchOverlayOpen || resourceContextFile(plan.recordNodeId))
+        // Older releases have no embedded cards. Retain the scoped fallback
+        // and always load the full search index when requested.
+        plan.commons && (handlers.searchOverlayOpen || (!officialPhase.bundle.recordResourcePreview && resourceContextFile(plan.recordNodeId)))
           ? optionalArtifact<CommonsSearchIndex | null>(handlers.searchOverlayOpen
             ? "./data/generated/commons-search-index.json"
             : artifactPath(resourceContextFile(plan.recordNodeId)), null)

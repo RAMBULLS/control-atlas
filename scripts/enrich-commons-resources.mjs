@@ -5,7 +5,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { markdownToPlainText } from "./lib/markdown-to-text.mjs";
 import { isDeepStrictEqual } from "node:util";
-import { inputLedger } from "./lib/accepted-inputs.mjs";
+import { inputLedger, projectJson } from "./lib/accepted-inputs.mjs";
 import { classifyFailure } from "./lib/retry-policy.mjs";
 import { strictConditionalFetch } from "./lib/strict-conditional-fetch.mjs";
 import { writeJsonAtomically } from "./lib/write-json-atomically.mjs";
@@ -131,11 +131,12 @@ function repositoryFailure(stage, cause) {
   return error;
 }
 
-async function githubJson(fetchImpl, stage, url, allowNotFound = false) {
+async function githubJson(fetchImpl, stage, url, projection = null) {
   try {
     const response = await fetchImpl(url, { headers: githubHeaders() });
-    if (allowNotFound && response.status === 404) return null;
+    if (projection?.allowNotFound && response.status === 404) return null;
     if (!response.ok) throw Object.assign(new Error("GitHub request failed"), { status: response.status });
+    if (projection) return await projectJson(response, url, { name: stage, ...projection });
     return await response.json();
   } catch (error) {
     throw repositoryFailure(stage, error);
@@ -245,39 +246,41 @@ function readmeOutput(evidence) {
 
 async function fetchRepositoryEvidence(identity, { prior, ledger, fetchImpl, validateMedia }) {
   const apiUrl = `https://api.github.com/repos/${identity.owner}/${identity.repo}`;
-  const repository = await githubJson(fetchImpl, "metadata", apiUrl);
-  const branch = repository.default_branch || "main";
-  const commit = await githubJson(fetchImpl, "default branch", `${apiUrl}/commits/${encodeURIComponent(branch)}`);
-  const commitSha = commit.sha;
+  const facts = await githubJson(fetchImpl, "metadata", apiUrl, {
+    ledger, previous: prior?.facts,
+    select: repository => ({
+      defaultBranch: repository.default_branch || "main",
+      primaryLanguage: repository.language || null,
+      topics: repository.topics || [],
+      archived: Boolean(repository.archived),
+      lastPushedAt: repository.pushed_at || null,
+      latestRepositoryUpdateAt: repository.updated_at || null,
+      license: repository.license?.spdx_id || null,
+      description: repository.description || null,
+    }),
+  });
+  const { defaultBranch: branch, license } = facts;
+  const commitSha = await githubJson(fetchImpl, "default branch", `${apiUrl}/commits/${encodeURIComponent(branch)}`, {
+    ledger, previous: prior?.commitSha, select: commit => commit.sha,
+  });
   if (!/^[a-f0-9]{40}$/i.test(commitSha || "")) throw repositoryFailure("default branch", new Error("Missing commit"));
-  const latestRelease = await githubJson(fetchImpl, "latest release", `${apiUrl}/releases/latest`, true);
-  const release = latestRelease
-    ? {
-        status: "published",
-        version: latestRelease.tag_name || latestRelease.name,
-        name: latestRelease.name || latestRelease.tag_name,
-        url: latestRelease.html_url,
-        publishedAt: latestRelease.published_at || null,
-        prerelease: Boolean(latestRelease.prerelease),
-      }
-    : {
-        status: "not_published",
-        version: null,
-        name: null,
-        url: `https://github.com/${identity.owner}/${identity.repo}/releases`,
-        publishedAt: null,
-        prerelease: false,
-      };
-  const license = repository.license?.spdx_id || null;
-  const facts = {
-    defaultBranch: branch,
-    primaryLanguage: repository.language || null,
-    topics: repository.topics || [],
-    archived: Boolean(repository.archived),
-    lastPushedAt: repository.pushed_at || null,
-    latestRepositoryUpdateAt: repository.updated_at || null,
-    license,
-    description: repository.description || null,
+  const release = await githubJson(fetchImpl, "latest release", `${apiUrl}/releases/latest`, {
+    ledger, previous: prior?.release, allowNotFound: true,
+    select: latest => ({
+      status: "published",
+      version: latest.tag_name || latest.name,
+      name: latest.name || latest.tag_name,
+      url: latest.html_url,
+      publishedAt: latest.published_at || null,
+      prerelease: Boolean(latest.prerelease),
+    }),
+  }) || {
+    status: "not_published",
+    version: null,
+    name: null,
+    url: `https://github.com/${identity.owner}/${identity.repo}/releases`,
+    publishedAt: null,
+    prerelease: false,
   };
   // A Git commit pins the README, but does not pin releases, license,
   // archival or mutable external media. Consult live metadata every time.

@@ -17,7 +17,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync, mkdtempSync, rmSync
 import { createHash } from 'node:crypto';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { unzipSync } from 'fflate';
+import { admittedCciInput } from './lib/cci-inventory.mjs';
 import { strictConditionalFetch } from './lib/strict-conditional-fetch.mjs';
 import { verifiedDodRelocationUrl } from './lib/source-url-policy.mjs';
 import { baselineProfileUrl } from './lib/normalized-artifact-evidence.mjs';
@@ -74,14 +74,6 @@ function countJsonLdEntries(json) {
 function countCsvRows(text) {
   return text.split(/\r?\n/).filter((l) => l.trim().length > 0).length - 1; // minus header
 }
-function countCciItems(buf) {
-  const files = unzipSync(new Uint8Array(buf));
-  const xmlName = Object.keys(files).find((f) => /\.xml$/i.test(f));
-  if (!xmlName) throw new Error('no XML in CCI zip');
-  const xml = Buffer.from(files[xmlName]).toString('utf8');
-  const m = xml.match(/<cci_item\b/g);
-  return m ? m.length : 0;
-}
 
 // Resolve moving editions from the file or manifest actually admitted. Never
 // silently download a fallback edition when that binding is absent.
@@ -100,7 +92,7 @@ export const BASE_RESOLUTIONS = Object.freeze([
   // /api/technique/all.json versus /ontologies/d3fend.json -- so the registry
   // and the execution manifest recorded checksums of genuinely different bytes
   // and verify-manifests rejected all three. One artifact, one hydrator.
-  { id: 'artifact-disa-cci-list', url: 'https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/CCI_List.zip', format: 'oscal_xml', parser: 'cci-xml', parser_version: '1.0.0', count: 'cci' },
+  { id: 'artifact-disa-cci-list', format: 'oscal_xml', parser: 'cci-xml', parser_version: '1.0.0' },
   // The loader binds OSCAL URLs to the admitted native inputs.
   // These target the graph-cited
   // artifact ids (artifact-<catalogId>) so node/edge provenance resolves to
@@ -237,6 +229,16 @@ function extractionInfo(resolution, bytes, hash) {
 
 export function loadHydrationResolutions(root = ROOT, reuse) {
   const resolutions = hydrationTargets(root);
+  const list = resolutions.find(entry => entry.id === 'artifact-disa-cci-list');
+  // A new download cannot attest an older set of records. Keep this check
+  // local to CCI so a damaged pair does not stop unrelated source units.
+  try {
+    list.cci_input = admittedCciInput(JSON.parse(readFileSync(join(root, 'data/ccis.json'))),
+      JSON.parse(readFileSync(join(root, 'maps/cci-to-800-53.json'))));
+    list.url = list.cci_input.url;
+  } catch {
+    // Rejected below in the artifact's own transaction.
+  }
   const disaPath = join(root, 'data/disa-artifact-manifest.json');
   if (existsSync(disaPath)) {
     const manifest = JSON.parse(readFileSync(disaPath));
@@ -314,7 +316,6 @@ const COUNTERS = {
   stix: (bytes) => countStixTechniques(JSON.parse(Buffer.from(bytes).toString('utf8'))),
   jsonld: (bytes) => countJsonLdEntries(JSON.parse(Buffer.from(bytes).toString('utf8'))),
   csv: (bytes) => countCsvRows(Buffer.from(bytes).toString('utf8')),
-  cci: (bytes) => countCciItems(bytes),
   json_records: (bytes) => JSON.parse(Buffer.from(bytes).toString('utf8')).records?.length || 0,
 };
 
@@ -427,6 +428,7 @@ export async function hydrateArtifacts({ root = ROOT, receiptPath, only = null, 
       log.push({ id: r.id, status: 'ERROR', reason: 'artifact id not in registry' }); continue;
     }
     try {
+      if (r.id === 'artifact-disa-cci-list' && !r.cci_input) throw new Error('CCI has no matching admitted archive and projections');
       if (r.cfrPart && !r.url) throw new Error(`Missing reviewed Title 32 edition for part ${r.cfrPart}`);
       if (r.compilation && !r.url) throw new Error('Missing admitted DISA compilation URL');
       if (r.format === 'oscal_json' && !r.admitted_input) {
@@ -577,6 +579,14 @@ export async function hydrateArtifacts({ root = ROOT, receiptPath, only = null, 
       }
       let admittedInputCount = null;
       let admittedInputVersion = null;
+      if (r.cci_input) {
+        if (r.url !== r.cci_input.url || sha256 !== r.cci_input.sha256 || byteLength !== r.cci_input.byte_length) {
+          throw new Error('CCI publisher bytes differ from the admitted catalog and mapping input');
+        }
+        admittedInputCount = r.cci_input.record_count;
+        admittedInputVersion = r.cci_input.publisher_version;
+        art.relationship_count = r.cci_input.relationship_count;
+      }
       if (r.admitted_input) {
         const input = JSON.parse(buf.toString('utf8'));
         const version = input.catalog?.metadata?.version || input.profile?.metadata?.version;

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { spawnSync } from 'node:child_process';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 import { parse } from 'yaml';
@@ -21,6 +22,48 @@ test('the current refresh passes fixed failure stages to its existing incident',
   assert.match(refresh.outputs.failure_stage, /steps\.verify_repository\.outcome == 'failure' && 'verification'/);
   assert.equal(alert.env.REFRESH_FAILURE, '${{ needs.refresh.outputs.failure_stage }}');
   assert.equal(alert.env.RESULT_REFRESH, '${{ needs.refresh.result }}');
+});
+
+test('refresh reports only the failing script and repository source locations', () => {
+  const job = parse(workflow).jobs.refresh;
+  const step = job.steps.find((item) => item.id === 'verify_repository');
+  assert.equal(job['runs-on'], 'ubuntu-latest');
+  assert.equal(step.env.npm_config_script_shell, '${{ github.workspace }}/.github/refresh-check-shell.sh');
+  assert.deepEqual(job.steps.filter(item => item.env?.npm_config_script_shell), [step]);
+  const script = '.github/refresh-check-shell.sh';
+  assert.ok(existsSync(script));
+  if (process.platform === 'linux') {
+    const run = event => spawnSync('./' + script, ['-c', 'exit 17'], {
+      encoding: 'utf8',
+      env: { GITHUB_WORKSPACE: '/repo', npm_package_json: '/repo/package.json', npm_lifecycle_event: event },
+    });
+    const failed = run('test:graph');
+    assert.equal(failed.status, 17);
+    assert.equal(failed.stdout.trim(), '::error file=package.json,title=Refresh check::npm run test:graph failed (exit 17)');
+    assert.equal(run('invalid\n::notice').stdout, '');
+  }
+  const matcher = JSON.parse(readFileSync('.github/refresh-location.json', 'utf8')).problemMatcher[0];
+  assert.ok(step.run.includes('::add-matcher::.github/refresh-location.json'));
+  assert.ok(step.run.includes(`::remove-matcher owner=${matcher.owner}::`));
+  assert.deepEqual(step.run.match(/^npm run .*$/gm), ['npm run precommit:incremental']);
+  const [pattern] = matcher.pattern;
+  const re = new RegExp(pattern.regexp);
+  for (const [line, path] of [
+    ['test at tests/sample.test.mjs:17:3', 'tests/sample.test.mjs'],
+    ["  location: '/workspace/control-atlas/control-atlas/tests/graph/page.test.ts:17:1'", 'tests/graph/page.test.ts'],
+    ['  1) [chromium] › tests/e2e/check.spec.ts:17:3 › private assertion', 'tests/e2e/check.spec.ts'],
+    ['file:///workspace/control-atlas/control-atlas/scripts/verify.mjs:17', 'scripts/verify.mjs'],
+  ]) {
+    const match = re.exec(line);
+    assert.ok(match);
+    assert.equal(match[pattern.file], path);
+    assert.equal(match[pattern.line], '17');
+    assert.equal(match[pattern.message], `${path}:17`);
+  }
+  for (const line of ['test at tests/../outside.mjs:17:1', 'test at /tmp/x.mjs:17:1',
+    'test at data/private.json:17:1', '✔ tests/example.test.mjs:17:1', 'test at tests/test.mjs:17extra']) {
+    assert.equal(re.test(line), false);
+  }
 });
 
 test('FedRAMP diagnostic preserves only the fixed catalog without relaxing generated-data failures', () => {

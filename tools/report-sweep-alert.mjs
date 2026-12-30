@@ -48,6 +48,10 @@ export function assessSweep(kind, results) {
   const failing = sweep.jobs
     .filter(([key]) => results?.[key] !== 'success')
     .map(([key, name]) => ({ key, name, result: results?.[key], text: DESCRIPTIONS[results?.[key]] || `ended as ${results?.[key]}` }));
+  if (kind === 'refresh' && results?.refresh === 'failure') {
+    if (results.refreshFailure === 'data') failing[0].text = 'failed while refreshing build-time data';
+    if (results.refreshFailure === 'verification') failing[0].text = 'failed during repository verification';
+  }
   return { label: sweep.label, red: failing.length > 0, failing };
 }
 
@@ -200,7 +204,7 @@ export function runSweepAlert(env = process.env, options = {}) {
   if (!/^[A-Za-z0-9][A-Za-z0-9_.-]*\/[A-Za-z0-9][A-Za-z0-9_.-]*$/.test(repository || '')) throw new Error('Invalid repository');
   const results = {
     build: env.RESULT_BUILD, browser: env.RESULT_BROWSER, accessibility: env.RESULT_ACCESSIBILITY,
-    report: env.RESULT_REPORT, refresh: env.RESULT_REFRESH,
+    report: env.RESULT_REPORT, refresh: env.RESULT_REFRESH, refreshFailure: env.REFRESH_FAILURE,
     history: env.RESULT_HISTORY,
   };
   const assessment = assessSweep(kind, results);

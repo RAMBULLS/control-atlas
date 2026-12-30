@@ -11,6 +11,18 @@ const trackedWorkflows = readdirSync('.github/workflows')
   .filter((name) => /\.ya?ml$/.test(name))
   .map((name) => `.github/workflows/${name}`);
 
+test('the current refresh passes fixed failure stages to its existing incident', () => {
+  const { jobs } = parse(workflow);
+  const refresh = jobs.refresh;
+  const alert = jobs['sweep-alert'].steps.find((step) => step.run === 'node tools/report-sweep-alert.mjs');
+  assert.equal(refresh.steps.find((step) => step.id === 'refresh_data').name, 'Refresh validated build-time data');
+  assert.equal(refresh.steps.find((step) => step.id === 'verify_repository').name, 'Verify refreshed repository');
+  assert.match(refresh.outputs.failure_stage, /steps\.refresh_data\.outcome == 'failure' && 'data'/);
+  assert.match(refresh.outputs.failure_stage, /steps\.verify_repository\.outcome == 'failure' && 'verification'/);
+  assert.equal(alert.env.REFRESH_FAILURE, '${{ needs.refresh.outputs.failure_stage }}');
+  assert.equal(alert.env.RESULT_REFRESH, '${{ needs.refresh.result }}');
+});
+
 test('FedRAMP diagnostic preserves only the fixed catalog without relaxing generated-data failures', () => {
   const steps = parse(workflow).jobs.generated.steps;
   const reproduce = steps.findIndex((step) => step.id === 'reproduce-data');

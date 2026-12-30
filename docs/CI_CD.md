@@ -144,6 +144,10 @@ independent publisher inventories, baseline limits and final candidate checks
 govern admission. Supplemental observations can record an explicit unavailable
 state. A source cannot grant itself new authority or revise its acceptance policy.
 
+The existing refresh issue distinguishes a failure to refresh build-time
+data from a failure to verify the resulting repository. A change of step
+updates the run link. Repeated failures at the same step stay quiet.
+
 An always-run alert step reads the source results when a report exists. It
 deduplicates quarantine issues by source, reopens recurring failures and closes
 only explicit accepted recoveries. After validation, a repository-scoped App

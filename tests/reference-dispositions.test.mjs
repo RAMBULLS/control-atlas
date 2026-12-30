@@ -139,7 +139,23 @@ test('NARA authority extraction follows table structure, publisher paths and con
   const substances = detail('controlled-substances');
   assert.equal(substances.banner_marking, 'CUI//SP-SUB');
   assert.ok(substances.authorities.some((row) => row.banner_marking === 'CU//SP-SUB'));
-  for (const slug of ['nato-restricted', 'nato-unclassified']) assert.equal(detail(slug).banner_marking, null);
+  for (const [slug, count] of [['nato-restricted', 1], ['nato-unclassified', 2]]) {
+    const nato = detail(slug);
+    assert.equal(nato.banner_marking, null);
+    assert.equal(nato.designation, 'CUI-SPECIFIED');
+    assert.equal(nato.authorities.length, count);
+    assert.equal(nato.authorities[0].authority_citation, 'United States Security Authority for NATO, Instruction 1-07');
+    assert.ok(nato.authorities.every((row) => row.banner_marking === null && row.sanctions === null));
+  }
+  const withoutBanner = (heading, extra = '') => parseCategoryDetail(
+    '<table><tr><th>Safeguarding and/or Dissemination Authority</th><th>Basic or Specified</th>' +
+    `<th>${heading}</th></tr><tr><td>Source</td><td>Specified</td><td>Penalty</td>${extra}</tr></table>`, 'example',
+  );
+  const [authority] = withoutBanner('Sanctions').authorities;
+  assert.equal(authority.sanctions, 'Penalty');
+  assert.equal(authority.banner_marking, null);
+  assert.deepEqual(withoutBanner('Other').authorities, []);
+  assert.deepEqual(withoutBanner('Sanctions', '<td>Unexpected</td>').authorities, []);
   const unknown = parseCategoryDetail('<h1>CUI Category: Example</h1><h2>Banner Marking: CUI</h2>', 'example');
   assert.equal(unknown.designation, 'UNKNOWN');
   assert.deepEqual(unknown.authorities, []);

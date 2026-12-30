@@ -77,7 +77,9 @@ const REMOTE_CATALOGS = [
     parse: parse80053Catalog,
     manifest: 'nist-800-53b-profile-manifest.json',
     acquire: async (context) => {
-      const discovery = await discoverBaselineProfiles(context.fetchImpl);
+      const discovery = await discoverBaselineProfiles(context.fetchImpl, {
+        receiptPath: context.receiptPath, manifestPath: context.manifestPath,
+      });
       if (context.catalogEvidence.git_blob_sha !== discovery.catalog.git_blob_sha) throw new Error('Fetched NIST catalog differs from discovered publisher edition');
       const urls = baselineUrls.map(url => url.replace('/main/', `/${discovery.publisher_commit}/`));
       const profiles = await retrieveBaselineProfiles(context.fetchImpl, urls);
@@ -346,6 +348,7 @@ export async function fetchFrameworkCatalogs(options = {}) {
     }
     const bytes = Buffer.from(await response.arrayBuffer());
     const context = { fetchImpl, pendingWrites: [], fedramp,
+      receiptPath: options.receiptPath, manifestPath: target.manifest && pathFor(target.manifest),
       catalogEvidence: { url: servedUrl, ...byteEvidence(bytes), git_blob_sha: gitBlobSha(bytes) },
     };
     const extra = await target.acquire?.(context);

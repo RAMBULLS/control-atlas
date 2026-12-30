@@ -1,4 +1,6 @@
 import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { inputLedger, projectInput } from './accepted-inputs.mjs';
 import { normalize80053Id } from '../../tools/normalizers/oscal-normalize.mjs';
 
 export const BASELINE_NAMES = ['LOW', 'MODERATE', 'HIGH', 'PRIVACY'];
@@ -84,18 +86,41 @@ export async function fetchBaselineProfiles(fetchImpl, urls = baselineUrls) {
   return normalizeBaselineProfiles(await retrieveBaselineProfiles(fetchImpl, urls));
 }
 
-export async function discoverBaselineProfiles(fetchImpl) {
+function priorDiscovery(path) {
+  if (!path) return null;
+  try { return JSON.parse(readFileSync(path, 'utf8'))?.discovery; }
+  catch (error) {
+    if (error.code === 'ENOENT' || error instanceof SyntaxError) return null;
+    throw error;
+  }
+}
+
+export async function discoverBaselineProfiles(fetchImpl, { receiptPath, manifestPath } = {}) {
+  const ledger = inputLedger(receiptPath);
+  const previous = ledger.active ? priorDiscovery(manifestPath) : null;
   // Resolve a publisher commit first so later CLI checks inspect these exact bytes.
   const revisionResponse = await fetchImpl(BASELINE_REVISION_URL);
   if (!revisionResponse.ok) throw new Error(`NIST baseline revision discovery returned HTTP ${revisionResponse.status}`);
   const revisionBytes = Buffer.from(await revisionResponse.arrayBuffer());
-  const revision = JSON.parse(revisionBytes.toString('utf8')).sha;
+  const lookup = { url: BASELINE_REVISION_URL, ...byteEvidence(revisionBytes) };
+  const revision = projectInput(ledger, 'nist-baseline-revision', [lookup, revisionResponse.status, revisionResponse.url],
+    previous?.publisher_commit, () => JSON.parse(revisionBytes.toString('utf8')).sha);
   if (!/^[a-f0-9]{40}$/.test(revision)) throw new Error('Invalid NIST publisher commit');
   const inventoryUrl = BASELINE_INVENTORY_URL.replace('ref=main', `ref=${revision}`);
   const response = await fetchImpl(inventoryUrl);
   if (!response.ok) throw new Error(`NIST baseline discovery returned HTTP ${response.status}`);
   const bytes = Buffer.from(await response.arrayBuffer());
-  const inventory = JSON.parse(bytes.toString('utf8'));
+  // Observe the directory even on an unchanged commit. Only a byte match and
+  // the exact admitted selection can replace a fresh decode of this response.
+  const evidence = { url: inventoryUrl, ...byteEvidence(bytes) };
+  const selected = projectInput(ledger, 'nist-baseline-directory', [evidence, response.status, response.url],
+    previous && { catalog: previous.catalog, profiles: previous.profiles },
+    () => selectBaselineInventory(JSON.parse(bytes.toString('utf8')), revision));
+  ledger.save();
+  return { ...evidence, publisher_commit: revision, revision_discovery: lookup, ...selected };
+}
+
+function selectBaselineInventory(inventory, revision) {
   if (!Array.isArray(inventory)) throw new Error('Invalid NIST baseline discovery inventory');
   const entries = inventory.filter((entry) => /^NIST_SP-800-53_rev5_.*-baseline_profile\.json$/.test(entry.name));
   const expected = BASELINE_NAMES.map(filename).sort();
@@ -110,8 +135,7 @@ export async function discoverBaselineProfiles(fetchImpl) {
   const catalogs = inventory.filter((entry) => entry.name === 'NIST_SP-800-53_rev5_catalog.json');
   if (catalogs.length !== 1 || catalogs[0].type !== 'file' || !/^[a-f0-9]{40}$/.test(catalogs[0].sha)
     || catalogs[0].download_url !== `${BASELINE_DIRECTORY.replace('/main/', `/${revision}/`)}${catalogs[0].name}`) throw new Error('Missing or invalid NIST catalog inventory');
-  return { url: inventoryUrl, ...byteEvidence(bytes), publisher_commit: revision,
-    revision_discovery: { url: BASELINE_REVISION_URL, ...byteEvidence(revisionBytes) },
+  return {
     catalog: { url: catalogs[0].download_url, git_blob_sha: catalogs[0].sha },
     profiles: entries.map((entry) => ({ name: entry.name, url: entry.download_url, git_blob_sha: entry.sha })).sort((a, b) => a.name.localeCompare(b.name)) };
 }

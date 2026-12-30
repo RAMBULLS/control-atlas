@@ -1140,6 +1140,7 @@ jobs:
           RESULT_REPORT: ${{ needs.nightly-report.result }}
           BROWSER_FAILURES: ${{ needs.nightly-report.outputs.failures }}
           RESULT_REFRESH: ${{ needs.refresh.result }}
+          REFRESH_FAILURE: ${{ needs.refresh.outputs.failure_stage }}
         run: node tools/report-sweep-alert.mjs
 
   nightly-report:
@@ -1198,6 +1199,8 @@ jobs:
 
   refresh:
     name: Weekly validated data refresh
+    outputs:
+      failure_stage: ${{ steps.refresh_data.outcome == 'failure' && 'data' || steps.verify_repository.outcome == 'failure' && 'verification' || '' }}
     if: >-
       ${{ github.event.schedule == '17 7 * * 3' ||
           (github.event_name == 'workflow_dispatch' && inputs.task == 'refresh' && github.ref == 'refs/heads/main') }}
@@ -1227,6 +1230,7 @@ jobs:
           restore-keys: |
             source-http-v1-${{ runner.os }}-
       - name: Refresh validated build-time data
+        id: refresh_data
         run: npm run refresh:data
         env:
           GITHUB_TOKEN: ${{ github.token }}
@@ -1255,6 +1259,7 @@ jobs:
           done
           exit 1
       - name: Verify refreshed repository
+        id: verify_repository
         if: ${{ steps.outcome.outputs.publish == 'true' }}
         env:
           PLAYWRIGHT_WORKERS: '2'

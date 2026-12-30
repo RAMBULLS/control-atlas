@@ -269,8 +269,9 @@ Three alert states exist on purpose and must not be merged into one health state
   limitation recorded. Failed or running reports retain its incident even if
   an individual source transaction was accepted.
 - **Aggregate refresh alert** (`sweep-red-refresh`): closes only when the whole
-  refresh job, including repository verification, succeeds. A source can recover
-  while this alert stays open.
+  refresh job, including repository verification, succeeds. Check the linked
+  run when the failure moves between data retrieval and verification.
+  A source can recover while this alert stays open.
 - **Nightly product alert** (`sweep-red-nightly`): closes only when the Sunday
   sweep passes the build, all six browser shards, accessibility and the merged
   report in the same attempt.

@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
-import retainedHydration from '../data/artifact-hydration-manifest.json' with { type: 'json' };
+import hydration from '../data/artifact-hydration-manifest.json' with { type: 'json' };
 import csfCatalog from '../data/csf-subcategories.json' with { type: 'json' };
 
 import { migrateSourceRegistryDocument, reconcileRetainedHydrationEvidence } from '../scripts/migrate-source-truth-profiles.mjs';
@@ -18,13 +18,46 @@ const sourceIds = [
 const runDate = '2026-09-09';
 const previousImportDate = '2026-09-01';
 
-test('retained hydration evidence uses the accepted receipt without fabricating a new download or erasing prior attempts', () => {
+test('current OSCAL receipts match the registry after either a fresh download or retained reconciliation', () => {
   const registry = JSON.parse(readFileSync('data/source-registry.json', 'utf8'));
-  const manifest = structuredClone(retainedHydration);
-  const current = manifest.results.find((entry) => entry.id === 'artifact-nist-800-172-rev3');
-  const previous = structuredClone(current.prior_attestation);
-  assert.ok(previous);
-  const original = { generated_at: manifest.generated_at, results: [previous] };
+  const id = 'artifact-nist-800-172-rev3';
+  assert.ok(admittedOscalArtifacts(registry, hydration).some((row) => row.id === id));
+  const current = hydration.results.find((entry) => entry.id === id);
+  if (current.http === 'retained-hash-native-verified') assert.ok(current.prior_attestation);
+});
+
+test('retained hydration evidence uses the accepted receipt without fabricating a new download or erasing prior attempts', () => {
+  // The Dec 19 pinned and accepted editions were different. A later successful
+  // download has no previous receipt, so keep that historical pair together here.
+  const id = 'artifact-nist-800-172-rev3';
+  const source = 'nist-800-172-rev3';
+  const scope = 'publisher_artifact_retrieval';
+  const url = 'https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-172/rev3/json/NIST_SP800-172_rev3_catalog.json';
+  const previous = {
+    id, status: 'OK', http: 200, url: url.replace('/main/', '/v1.5.0/'),
+    sha256: 'sha256:21c6df17c7ff1c8330f16334fdddd488ffc10f71051078dd73c18595a33da5ab',
+    byte_length: 980722, record_count: 115, retrieved_at: '2026-08-07',
+    checked_at: '2026-12-19T08:55:31.022Z', check_scope: 'pinned_edition_retrieval',
+  };
+  const request = {
+    url, resolved_url: url, checked_at: '2026-12-19T08:54:07.492Z', http: 200, validation: 'revalidated',
+    sha256: 'sha256:694a5a3ea7bf1f78af112f5634af33fca9c22f6044c2bc824565876e5126e893', byte_length: 993703,
+  };
+  const registry = {
+    freshness: { sources: [{ source_id: source, check_evidence: { scope, requests: [request] } }] },
+    artifacts: [{
+      id, format: 'oscal_json', origin: 'publisher_exact', artifact_url: url,
+      sha256: request.sha256, byte_length: request.byte_length, record_count: 115,
+      retrieved_at: request.checked_at.slice(0, 10),
+      metadata: { retained_source_reconciliation: { accepted_receipt: { source_id: source, scope, request: structuredClone(request) } } },
+    }],
+  };
+  const original = { generated_at: previous.checked_at, results: [previous] };
+  const downloaded = { ...previous, url, sha256: request.sha256, byte_length: request.byte_length, checked_at: request.checked_at };
+  const fresh = { generated_at: request.checked_at, results: [downloaded] };
+  assert.deepEqual(reconcileRetainedHydrationEvidence(structuredClone(fresh), registry), fresh);
+  assert.doesNotThrow(() => admittedOscalArtifacts(registry, fresh));
+  assert.throws(() => admittedOscalArtifacts(registry, original), /evidence mismatch/);
   const beforeChecks = structuredClone(registry.freshness);
   const projected = reconcileRetainedHydrationEvidence(structuredClone(original), registry);
   const entry = projected.results[0];

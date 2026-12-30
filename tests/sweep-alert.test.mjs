@@ -169,6 +169,26 @@ test('the command passes merged evidence to the existing issue planner without a
   assert.ok(same.calls.every(call => call.args[0] === 'api' && !call.args.includes('--method')));
 });
 
+test('the refresh incident follows a change of failed step without duplicating a repeat', () => {
+  const failed = { SWEEP_KIND: 'refresh', RESULT_REFRESH: 'failure' };
+  const [previous] = runSweepAlert(env({ ...failed, REFRESH_FAILURE: 'data', RUN_URL: run(51361603825) }), fakeGh({ issues: [] })).plans;
+  assert.match(previous.payload.body, /build-time data/);
+  const open = issue({ ...previous.payload, number: 595 });
+  const verify = { ...failed, REFRESH_FAILURE: 'verification', RUN_URL: run(52778174579) };
+  const [change] = runSweepAlert(env(verify), fakeGh({ issues: [open] })).plans;
+  assert.equal(change.type, 'update');
+  assert.equal(change.number, 595);
+  assert.match(change.payload.body, /repository verification/);
+  assert.ok(change.payload.body.includes(verify.RUN_URL));
+  const updated = fakeGh({ issues: [{ ...open, ...change.payload }] });
+  assert.deepEqual(runSweepAlert(env({ ...verify, RUN_URL: run(7) }), updated).plans, []);
+  const unknown = runSweepAlert(env({ ...failed, REFRESH_FAILURE: 'unexpected text' }), fakeGh({ issues: [] }));
+  assert.doesNotMatch(unknown.plans[0].payload.body, /unexpected text/);
+  assert.equal(unknown.assessment.red, true);
+  const recovered = runSweepAlert(env({ ...verify, RESULT_REFRESH: 'success' }), updated);
+  assert.equal(recovered.plans[0].type, 'comment-close');
+});
+
 test('the command creates on red, is quiet on the same red, and closes on recovery', () => {
   const opened = fakeGh({ issues: [] });
   runSweepAlert(env({ RESULT_BROWSER: 'failure' }), opened);

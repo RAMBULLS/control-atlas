@@ -1,7 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import { fedrampRuleExamples } from "./fedramp-evidence.mjs";
+import { stigEditions } from "./stig-evidence.mjs";
 
-import { attachPageDiagnostics, dismissOnboarding, OFFICIAL_SOURCE_ACTION, waitForAppReady } from "./support.mjs";
+import { attachPageDiagnostics, dismissOnboarding, OFFICIAL_SOURCE_ACTION, revealRecordSourceFacts, waitForAppReady } from "./support.mjs";
 
 async function openRecord(page, route) {
   attachPageDiagnostics(page);
@@ -178,7 +180,7 @@ test("DoD capability text reflows while retaining paragraph text and publisher i
     const paragraph = page.locator('#section-description .source-text-blocks > p').first();
     await expect(paragraph).toHaveCSS("white-space", "normal");
     expect(await paragraph.textContent()).toContain("resources.");
-    await expect(page.locator(".record-template-sidebar .record-source-facts").first()).toContainText("Department of Defense Chief Information Officer");
+    await expect(await revealRecordSourceFacts(page, "dod-zt:CAP-1-3")).toContainText("Department of Defense Chief Information Officer");
     expect(await page.locator("html").evaluate((root) => root.scrollWidth)).toBeLessThanOrEqual(viewport.width);
   }
 });
@@ -204,28 +206,30 @@ test("AC-2 assessment preserves the published objective boundaries and assessmen
   await expect(page.getByRole("heading", { name: "Assessment Procedure", exact: true })).toHaveCount(0);
 });
 
-test("FedRAMP records render the exact publisher bullet lists and incident note", async ({ page }) => {
-  const catalog = JSON.parse(readFileSync("data/fedramp-2026-catalog.json", "utf8"));
+test("FedRAMP records render the exact publisher bullet lists and notes", async ({ page }) => {
+  const examples = fedrampRuleExamples();
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 1000 });
-    for (const id of ["VER-EVA-EPA", "IEC-CSO-EFI"]) {
-      const record = catalog.records.find((entry) => entry.id === id);
-      await openRecord(page, `/#/record/fedramp-2026/${id}`);
+    for (const record of examples) {
+      await openRecord(page, `/#/record/fedramp-2026/${record.id}`);
       const list = page.locator('[data-source-field="following_information_bullets"]');
-      await expect(list.locator("ul > li")).toHaveText(record.metadata.following_information_bullets.map((bullet) => bullet.replaceAll("**", "")));
-      await expect(list.locator("li strong")).toHaveText(id === "VER-EVA-EPA"
-        ? ["N0", "N1", "N2", "N3", "N4", "N5"] : ["N1", "N2", "N3", "N4", "N5"]);
-      if (id === "IEC-CSO-EFI") {
-        await expect(page.locator('[data-source-field="discussion"] p')).toHaveText(record.discussion);
-        await expect(list).not.toContainText("N0");
+      const bullets = record.metadata?.following_information_bullets || [];
+      if (bullets.length) {
+        await expect(list.locator("ul > li")).toHaveText(bullets.map(bullet => bullet.replaceAll("**", "")));
+        const labels = bullets.flatMap(bullet => Array.from(bullet.matchAll(/\*\*([^*]+)\*\*/g), match => match[1]));
+        await expect(list.locator("li strong")).toHaveText(labels);
       } else {
-        await expect(page.locator('[data-source-field="discussion"]')).toHaveCount(0);
+        await expect(list).toHaveCount(0);
+      }
+      const discussion = page.locator('[data-source-field="discussion"]');
+      if (record.discussion) {
+        await expect(discussion.locator("p")).toHaveText(record.discussion.split(/\n\n+/));
+      } else {
+        await expect(discussion).toHaveCount(0);
       }
       expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth - globalThis.document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
     }
   }
-  await openRecord(page, "/#/record/fedramp-2026/AFC-CSO-ACK");
-  await expect(page.locator('[data-source-field="following_information_bullets"]')).toHaveCount(0);
 });
 
 test("every public semantic role uses the governed universal record shell", async ({ page }) => {
@@ -384,13 +388,25 @@ test("a publication's raw catalog record redirects to its publication page", asy
 
 test("finding cleanup trims repetition without removing tags, source facts, or the utility rail", async ({ page }) => {
   test.setTimeout(180_000);
+  const rule = stigEditions("Windows_Server_2019_STIG").flatMap(edition => edition.rules).find(row => row.id === "V-205646");
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/#/library?q=V-205646");
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  const result = page.locator('[data-record-id="disa-stig:V-205646"]');
+  await expect(result).toBeVisible();
+  if (rule.retained) await expect(result).toContainText("Retained edition. Current status unknown.");
+  else await expect(result).not.toContainText("Retained edition.");
   for (const width of [320, 375, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: width < 900 ? 844 : 1000 });
     // A new document resets disclosure state even for repeated same-hash URLs.
     await page.goto("about:blank");
     await openRecord(page, "/#/record/disa-stig/V-205646");
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("V-205646");
-    await expect(page.locator(".record-official-name")).toHaveText("Windows Server 2019 domain controller PKI certificates must be issued by the DOD PKI or an approved External Certificate Authority (ECA).");
+    await expect(page.locator(".record-official-name")).toHaveText(rule.title);
+    const retained = page.locator("[data-retained-edition]");
+    await expect(retained).toHaveCount(rule.retained ? 1 : 0);
+    if (rule.retained) await expect(retained).toContainText("Its current status is unknown.");
     const crumbs = (await page.locator('[data-canonical-breadcrumb] > :not([aria-hidden="true"]):not(.visually-hidden)').allTextContents()).map(text => text.trim());
     expect(crumbs).toHaveLength(3);
     expect((await page.locator("[data-canonical-breadcrumb]").getAttribute("data-canonical-breadcrumb")).split(" › ")).toHaveLength(4);
@@ -417,7 +433,9 @@ test("finding cleanup trims repetition without removing tags, source facts, or t
     const publication = page.locator('[data-rail-section="in-this-publication"]');
     if (width <= 768) await publication.locator(":scope > summary").press("Enter");
     await expect(publication.locator(".record-rail-publication-name"))
-      .toHaveText("Microsoft Windows Server 2019 Security Technical Implementation Guide");
+      .toHaveText(rule.name);
+    await expect(publication.locator("dd").first()).toHaveText(rule.version);
+    if (rule.retained) await expect(publication.locator("dd").last()).toHaveText("Unknown");
     await expect(publication.locator("dt")).toHaveText(["Version", "Status"]);
     const details = about.locator("[data-record-source-details]");
     await expect(details).not.toHaveAttribute("open", "");

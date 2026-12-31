@@ -248,7 +248,7 @@ test('FedRAMP fetch validates raw-versus-final inventory before any artifact wri
 });
 
 test('FedRAMP fetch rejects a smaller discussion inventory before any artifact write', async () => {
-  const payload = JSON.parse(readFileSync('data/fedramp-2026-rules.json', 'utf8'));
+  const payload = JSON.parse(readFileSync('tests/fixtures/fedramp/cr26-v33.json', 'utf8'));
   // Include nested discussions now correctly retained by the class-aware parser.
   const discussionIds = new Set(normalizeFedramp2026(payload).records.filter(record => record.type === 'rule' && record.discussion).map(record => record.id));
   let toRemove = discussionIds.size - 107;
@@ -260,7 +260,7 @@ test('FedRAMP fetch rejects a smaller discussion inventory before any artifact w
       toRemove -= 1;
     }
   assert.equal(normalizeFedramp2026(payload).records.filter(record => record.type === 'rule' && record.discussion).length, 107);
-  const schema = readFileSync('data/fedramp-2026-rules.schema.json');
+  const schema = readFileSync('tests/fixtures/fedramp/cr26-v33.schema.json');
   const writes = [];
   await assert.rejects(fetchFedramp2026Rules('2026-01-01', {
     fetchImpl: async (url) => new Response(url.includes('/schemas/') ? schema : JSON.stringify(payload)),

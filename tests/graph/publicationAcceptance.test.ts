@@ -72,6 +72,28 @@ test("missing source facts are classified, not filled", () => {
   assert.match(markdown, /Source-fact classification/);
 });
 
+test("the register can open a supporting reference only with matching source evidence", () => {
+  const toolkit = inputs.sources.find(row => row.id === "dod-rai-toolkit");
+  const reference = toolkit.metadata.readable_reference;
+  assert.notEqual(reference.url, toolkit.artifact_url);
+  const sources = inputs.sources.map(row => row.id === reference.artifact_id
+    ? { ...row, sha256: "sha256:" + "0".repeat(64) } : row);
+  const result = buildPublicationAcceptanceMatrix({ ...inputs, sources });
+  const changed = result.rows.find(row => row.id === toolkit.id)!;
+  assert.equal(changed.status, "BLOCKED");
+  assert.equal(changed.surfaces.sources, "MISMATCH");
+  assert.match(changed.issues.join(" "), /reference checksum/);
+});
+
+test("the publication inventory must match the records a reader can actually browse", () => {
+  const catalogs = inputs.catalogs.map(row => row.id === "fedramp-2026"
+    ? { ...row, leaf_record_count: row.leaf_record_count + 1 } : row);
+  const result = buildPublicationAcceptanceMatrix({ ...inputs, catalogs });
+  const changed = result.rows.find(row => row.catalogId === "fedramp-2026")!;
+  assert.equal(changed.status, "BLOCKED");
+  assert.equal(changed.surfaces.library, "MISMATCH");
+});
+
 test("a contradiction between surfaces blocks the publication", () => {
   // Rebuild with an Atlas publisher that disagrees with Sources for one publication.
   const territory = {

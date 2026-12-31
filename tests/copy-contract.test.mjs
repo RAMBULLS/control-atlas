@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { buildLibrarySearch } from "../scripts/build-framework-data.mjs";
+import { RETIRED_RECORD_TYPES } from "../src/shared/record-acceptance.mjs";
+import { NON_RECORD_NODE_TYPES } from "../src/shared/record-presentation.mjs";
 
 import {
   SITE_COPY,
@@ -170,10 +173,13 @@ test("record page is contract-driven and contains no generic source or advice fa
 });
 
 test("generation excludes structural scaffolding from public records", () => {
-  const generator = read("scripts/build-framework-data.mjs");
-  // Structural types are never public records. Retired record types (issue 279)
-  // are excluded from search documents by the same filter.
-  assert.match(generator, /filter\(\(node\) => !NON_RECORD_NODE_TYPES\.has\(node\.node_type\) && !RETIRED_RECORD_TYPES\.has\(node\.node_type\)\)/);
+  const types = [...new Set([...NON_RECORD_NODE_TYPES, ...RETIRED_RECORD_TYPES])];
+  const nodes = types.map(node_type => ({ id: "sample:" + node_type, node_type, metadata: { catalog_id: "sample" } }));
+  nodes.push({ id: "sample:AC-2", node_type: "control", metadata: { catalog_id: "sample" } });
+  const search = buildLibrarySearch({ nodes, edges: [], sources: [] });
+  assert.deepEqual(search.documents.map(document => document.id), ["sample:AC-2"]);
+  assert.deepEqual(search.facets.objectTypes, ["control"]);
+  assert.deepEqual(search.browse_counts.object_types, { control: 1 });
 });
 
 test("Home has one centralized React and first-paint copy source", () => {

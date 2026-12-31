@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-import { dismissOnboarding, gotoApp, readServedArtifact, waitForAppReady } from "./support.mjs";
+import { dismissOnboarding, gotoApp, readServedArtifact, revealRecordSourceFacts, waitForAppReady } from "./support.mjs";
 
 async function open(page, route) {
   await gotoApp(page, route);
@@ -51,7 +51,7 @@ test("V1 workflow 04 — verify official record identity and source", async ({ p
   ).toBeVisible();
   await expect(page.locator(".record-official-name")).toHaveText("Account Management");
   await expect(page.getByRole("heading", { name: "Control Statement", exact: true })).toBeVisible();
-  const facts = page.locator(".record-source-facts");
+  const facts = await revealRecordSourceFacts(page, "nist-800-53:AC-2");
   await expect(facts).toContainText("Publisher");
   await expect(facts).toContainText("NIST");
   await expect(facts).toContainText("Publication");
@@ -62,7 +62,7 @@ test("V1 workflow 04 — verify official record identity and source", async ({ p
   await expect(facts).not.toContainText("Publication currentness review");
 
   await open(page, "/#/record/nist-mobile-threats/CEL-1");
-  const retrievedOnlyFacts = page.locator(".record-source-facts");
+  const retrievedOnlyFacts = await revealRecordSourceFacts(page, "nist-mobile-threats:CEL-1");
   await expect(retrievedOnlyFacts).toContainText("Publisher");
   await expect(retrievedOnlyFacts).not.toContainText("Publication currentness review");
 });
@@ -428,7 +428,7 @@ test("source and record provenance stay distinct at every governed width", async
     // it is. Detailed field-by-field provenance stays on the Sources page
     // (asserted above), not repeated on every record.
     await open(page, "/#/record/nist-800-53/AC-2");
-    const recordFacts = page.locator(".record-source-facts");
+    const recordFacts = await revealRecordSourceFacts(page, "nist-800-53:AC-2");
     await expect(recordFacts).toContainText("Publisher");
     await expect(recordFacts).toContainText(/Source last checked|Source retrieved/);
     await expect(recordFacts).not.toContainText("Publication currentness review");
@@ -462,7 +462,7 @@ test("source review presents lifecycle and version disposition honestly", async 
   );
 
   await open(page, "/#/record/nist-800-171-rev2/3.1.1");
-  await expect(page.locator(".record-source-facts")).toContainText("Source last checked");
+  await expect(await revealRecordSourceFacts(page, "nist-800-171-rev2:3.1.1")).toContainText("Source last checked");
 
   for (const width of [320, 1440]) {
     await page.setViewportSize({ width, height: width === 320 ? 844 : 1024 });

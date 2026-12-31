@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { SITE_COPY, FIRST_PAINT_ROUTE_COPY } from '../../src/shared/site-copy.mjs';
-import { gotoApp, waitForAppReady, dismissOnboarding } from './support.mjs';
+import { gotoApp, waitForAppReady, dismissOnboarding, readServedArtifact } from './support.mjs';
 
 const destinations = [
   ['atlas', '/atlas'], ['library', '/library'], ['compare', '/compare'],
@@ -45,12 +45,23 @@ for (const width of [320, 390, 768, 1058, 1280, 1440]) test(`primary destination
 test('Pulse category and benchmark destination survive a return visit', async ({ page }) => {
   await gotoApp(page, '/#/pulse?category=Databases');
   await waitForAppReady(page);
-  await expect(page.getByRole('heading', { name: /DISA posted MySQL 9.x STIG V1R1/ })).toBeVisible();
-  const open = page.locator('.pulse-date > ul > li').filter({ hasText: 'MySQL 9.x' }).getByRole('link', { name: 'Read in Atlas', exact: true });
+  const { briefing } = await readServedArtifact(page, 'pulse.json');
+  const event = briefing.find(row => row.topic === 'Databases' &&
+    row.destination?.patch?.catalog === 'disa-stig' && row.destination.patch.edition);
+  const heading = page.getByRole('heading', { name: event.title, exact: true });
+  await expect(heading).toBeVisible();
+  const open = page.locator('.pulse-date > ul > li').filter({ has: heading })
+    .getByRole('link', { name: 'Read in Atlas', exact: true });
   await expect(open).toHaveAttribute('href', /library\/publication\/disa-stig.*family=/);
+  await expect(open).toHaveAttribute('href', event.destination.href);
   await open.click();
   await waitForAppReady(page);
-  await expect(page.locator('#workspace')).toContainText('MySQL');
+  await expect(page).toHaveURL(url => url.hash === event.destination.href);
+  const { family, edition } = event.destination.patch;
+  const title = page.getByRole('heading', { level: 1 });
+  await expect(title).toBeVisible();
+  expect((await title.getAttribute('title')) || await title.innerText()).toBe(family);
+  await expect(page.locator('.catalog-benchmark-scope')).toContainText(edition);
   await page.goBack();
   await waitForAppReady(page);
   await expect(page).toHaveURL(/pulse\?category=Databases/);

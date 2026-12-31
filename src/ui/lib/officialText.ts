@@ -13,6 +13,22 @@ export function officialDescriptionOrStatus(record: {
   return "";
 }
 
+/** Compare only visible wording. A compact search excerpt may repeat the start of a long title. */
+export function repeatsDisplayedText(
+  text: string,
+  displayed: readonly (string | undefined)[],
+  compact = false,
+): boolean {
+  const normalize = (value: string) => value.replace(/\s+/g, " ").trim();
+  const value = normalize(text);
+  const prefix = compact && value.endsWith("…") ? value.slice(0, -1).trimEnd() : "";
+  return displayed.some((label) => {
+    if (!label) return false;
+    const shown = normalize(label);
+    return value === shown || (prefix.length > 0 && shown.startsWith(prefix));
+  });
+}
+
 export function officialTextPreview(
   text: string,
   limit: number = OFFICIAL_TEXT_PREVIEW_LIMIT,

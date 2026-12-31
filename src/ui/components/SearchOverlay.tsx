@@ -437,6 +437,7 @@ export function SearchOverlay(props: SearchOverlayProps) {
                       });
                       const title = identity.primary;
                       const publishedName = identity.secondary;
+                      const previewText = searchPreviewText(document, title, publishedName);
                       return (
                         <li key={document.id}>
                           <AppLink
@@ -457,8 +458,8 @@ export function SearchOverlay(props: SearchOverlayProps) {
                                 ? identity.context
                                 : [publishedName, publication, displayNameFor("object_type", document.object_type)].filter(Boolean).join(" · ")}
                             </span>
-                            {searchPreviewText(document) ? <span className="search-overlay-result-summary">
-                              <MarkedSearchText query={query} text={searchPreviewText(document)} />
+                            {previewText ? <span className="search-overlay-result-summary">
+                              <MarkedSearchText query={query} text={previewText} />
                             </span> : null}
                           </AppLink>
                         </li>

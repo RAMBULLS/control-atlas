@@ -1,5 +1,6 @@
 import { useMemo, useState } from "react";
 import { buildContentRows, buildMappingInventoryRows, comparisonFields, filterContentRows, hasComparisonValue } from "../../shared/content-comparison.mjs";
+import { isRetainedDisaEntry } from "../../shared/record-acceptance.mjs";
 import { recordPresentationContract } from "../../shared/record-presentation.mjs";
 import { Button } from "../components/lsm";
 import { ListPagination } from "../components/ListPagination";
@@ -23,6 +24,13 @@ const fieldHeading = (node: any, field: string) => recordPresentationContract(no
 
 function ContentDetails({ row, bundle, onOpenNode }: { row: any; bundle: RuntimeBundle; onOpenNode: (id: string) => void }) {
   const [open, setOpen] = useState(false);
+  // Name a shared absence once. A one-sided absence stays next to the
+  // corresponding field so the difference remains explicit.
+  const unavailable = open && row.a && row.b && row.a.node_type === row.b.node_type &&
+    row.a.metadata.catalog_id === row.b.metadata.catalog_id
+    ? comparisonFields(row.a).filter((field: string) => !row.changed.includes(field) &&
+        !hasComparisonValue(row.a.metadata[field]) && !hasComparisonValue(row.b.metadata[field]))
+    : [];
   return <details onToggle={(event) => setOpen(event.currentTarget.open)}><summary>Compared fields and sources</summary>
     {open ? <><div className="compare-step-fields">{(["a", "b"] as const).map((side) => {
       const node = row[side];
@@ -32,11 +40,11 @@ function ContentDetails({ row, bundle, onOpenNode }: { row: any; bundle: Runtime
       const contract = recordPresentationContract(node.metadata.catalog_id, node.node_type);
       return <section key={side} style={{ minWidth: 0, overflowWrap: "anywhere" }}>
         <h3>{side.toUpperCase()}: <RecordLink nodeId={node.id} onOpenNode={onOpenNode}>{identifier(node)}</RecordLink></h3>
-        <p>{source?.display_name || source?.name} · {source?.version || "Version not stated"} · {source?.lifecycle_status || "Status not stated"}</p>
+        <p>{source?.display_name || source?.name} · {source?.version || "Version not stated"} · {isRetainedDisaEntry(node) ? "Retained edition · current status unknown" : source?.lifecycle_status || "Status not stated"}</p>
         {official.url ? <p><a href={official.url} target="_blank" rel="noreferrer">{officialSourceActionLabel(official)} (opens in a new tab)</a></p> : <p>Official source URL unavailable.</p>}
         {fromDraftIotWorkbooks(node.metadata) ? <p>Draft NIST workbooks</p> : null}
         {node.metadata.source_locator ? <p>Locator: {node.metadata.source_locator}</p> : null}
-        {comparisonFields(node).map((field: string) => {
+        {comparisonFields(node).filter((field: string) => !unavailable.includes(field)).map((field: string) => {
           const section = contract.sections.find((entry: any) => entry.field === field);
           const value = node.metadata[field];
           return <div key={field}><h4>{fieldHeading(node, field)}{row.changed.includes(field) ? " · differs" : ""}</h4>
@@ -48,7 +56,12 @@ function ContentDetails({ row, bundle, onOpenNode }: { row: any; bundle: Runtime
               : <p style={{ whiteSpace: "pre-wrap" }}>{typeof value === "string" ? value : JSON.stringify(value)}</p>}</div>;
         })}
       </section>;
-    })}</div>{row.mapping ? <section><h3>Publisher mapping</h3>
+    })}</div>
+    {unavailable.length ? <p data-unavailable-in-both>
+      <strong>Unavailable in both records</strong>{" · "}
+      {unavailable.map((field: string) => fieldHeading(row.a, field)).join(", ")}
+    </p> : null}
+    {row.mapping ? <section><h3>Publisher mapping</h3>
       <p>{row.mapping.published_source_id} · {row.mapping.published_relationship_type} · {row.mapping.published_target_id}</p>
       {(row.mapping.publisher_assertions || []).map((assertion: any, index: number) => <p key={index}>{assertion.relationship}{assertion.property ? ` · ${assertion.property}` : ""}{assertion.locator ? ` (${assertion.locator})` : ""}</p>)}
       {row.mapping.raw_relationship_type ? <p>{row.mapping.raw_relationship_type}</p> : null}

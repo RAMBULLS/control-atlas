@@ -1,3 +1,11 @@
+/** Current publisher evidence wins over retained evidence, even when a retained date is newer. */
+export function compareBenchmarkEditions(left, right) {
+  return Number(left.retained) - Number(right.retained) ||
+    Number(!left.version) - Number(!right.version) ||
+    (right.date || "").localeCompare(left.date || "") ||
+    (right.version || "").localeCompare(left.version || "", "en", { numeric: true });
+}
+
 /** Summarize the editions actually represented in a benchmark's indexed rules. */
 export function benchmarkEditionsFor(nodes) {
   const editions = new Map();
@@ -11,20 +19,11 @@ export function benchmarkEditionsFor(nodes) {
     const date = typeof metadata.benchmark_status_date === "string"
       ? metadata.benchmark_status_date.trim() || null
       : null;
-    const edition = editions.get(version) || {
-      version,
-      date,
-      record_count: 0,
-      retained: true,
-    };
-    edition.record_count += 1;
-    edition.retained = edition.retained && metadata.current_snapshot_presence === false;
-    if (date && (!edition.date || date > edition.date)) edition.date = date;
+    const candidate = { version, date, retained: metadata.current_snapshot_presence === false };
+    const prior = editions.get(version);
+    const edition = prior && compareBenchmarkEditions(prior, candidate) <= 0 ? prior : candidate;
+    edition.record_count = (prior?.record_count || 0) + 1;
     editions.set(version, edition);
   }
-  return [...editions.values()].sort((left, right) =>
-    Number(left.retained) - Number(right.retained) ||
-    (right.date || "").localeCompare(left.date || "") ||
-    right.version.localeCompare(left.version, "en", { numeric: true }),
-  );
+  return [...editions.values()].sort(compareBenchmarkEditions);
 }

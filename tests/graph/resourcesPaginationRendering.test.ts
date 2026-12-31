@@ -20,16 +20,21 @@ const navigate = () => { };
 const renderResources = (patch = {}) => parse(renderToStaticMarkup(React.createElement(CommonsPage, {
   bundle, viewState: normalizeViewState("commons", patch), onNavigate: navigate,
 })));
-test("Resources bounds each list page while every merged resource remains reachable through URL pagination", () => {
-  assert.equal(membership.resources.length, 206);
-  // Historical test identifier retained: pagination is now intentionally absent.
+test("Resources keeps the complete admitted directory reachable on legacy paginated URLs", () => {
+  const additions = membership.audit.filter(entry => entry.disposition === "added").map(entry => {
+    assert.ok("resourceId" in entry && entry.resourceId, "added tools must identify their directory entry");
+    return entry.resourceId;
+  });
+  const expected = [...dataset.resources.map((row: any) => row.id), ...additions].sort();
+  assert.deepEqual(membership.audit.map(entry => entry.toolId).sort(), tools.tools.map((row: any) => row.tool_id).sort());
+  assert.deepEqual(membership.resources.map((row: any) => row.id).sort(), expected);
   for (const page of ["1", "3", "9"]) {
     const root = renderResources({ page, sort: "name" });
     const rows = root.querySelectorAll("[data-resource-id]");
-    assert.equal(rows.length, 206);
+    assert.equal(rows.length, expected.length);
     const ids = rows.map(row => row.getAttribute("data-resource-id")!);
-    assert.equal(new Set(ids).size, 206);
-    assert.deepEqual(ids.sort(), membership.resources.map((resource: any) => resource.id).sort());
+    assert.equal(new Set(ids).size, expected.length);
+    assert.deepEqual(ids.sort(), expected);
     assert.equal(root.querySelector('[aria-label="Resource pages"]'), null);
     assert.ok(rows.every(row => row.querySelector("a.workspace-result-row__link")));
     assert.ok(root.querySelector('a.resource-sources-link'));
@@ -105,19 +110,21 @@ test("Resources sorts the complete merged directory and every registry addition 
   for (const patch of [{}, { sort: "name" }]) {
     const root = renderResources(patch);
     const rows = root.querySelectorAll("[data-resource-id]");
-    assert.equal(rows.length, 206);
+    assert.equal(rows.length, expected.length);
     assert.deepEqual(rows.map(row => row.getAttribute("data-resource-id")), expected);
     const select = root.querySelector('select[aria-label="Sort Resource results"]') || root.querySelectorAll('select').find(select => select.querySelector('option[value="checked"]'));
     assert.ok(select);
     assert.equal(select!.querySelector('option[selected]')?.getAttribute("value"), "name");
     for (const addition of membership.additions) {
-      assert.ok(expected.indexOf(addition.id) < expected.indexOf("tool-zeek"), addition.id);
+      const position = expected.indexOf(addition.id);
+      assert.ok(position >= 0, addition.id);
+      assert.equal(rows[position].getAttribute("data-resource-id"), addition.id);
     }
   }
   const checked = renderResources({ sort: "checked" }).querySelectorAll("[data-resource-id]").map(row => row.getAttribute("data-resource-id"));
-  assert.equal(checked.length, 206);
+  assert.equal(checked.length, expected.length);
   assert.deepEqual([...checked].sort(), [...expected].sort());
-  assert.deepEqual(checked.slice(-4).sort(), membership.additions.map((resource: any) => resource.id).sort());
+  assert.deepEqual(checked.slice(checked.length - membership.additions.length).sort(), membership.additions.map((resource: any) => resource.id).sort());
 });
 
 test("Resources formats inline checklist names and all four registry-only tool identities without changing authority", () => {

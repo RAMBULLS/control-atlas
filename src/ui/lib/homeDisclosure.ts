@@ -163,6 +163,9 @@ export function beginRouteRestoration(event?: Event): void {
     } catch {
       // A denied history write must not turn a new hash into a saved Back entry.
     }
+    // Entering an Atlas address in this tab keeps the outgoing viewport.
+    // Reset it once, after saving the origin and before the new reader loads.
+    if (window.location.hash.startsWith("#/")) window.scrollTo({ top: 0, behavior: "instant" });
     return;
   }
   const nextKey = getNavigationKey();

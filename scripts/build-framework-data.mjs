@@ -30,7 +30,7 @@ import {
 import { attachNistControlReferences, attachWithdrawalDestinations } from "../src/shared/nist-control-references.mjs";
 import { writeJsonAtomically } from "./lib/write-json-atomically.mjs";
 import { restoreDisaHistory } from "./lib/disa-record-history.mjs";
-import { benchmarkEditionsFor } from "./lib/benchmark-editions.mjs";
+import { benchmarkEditionsFor, compareBenchmarkEditions } from "./lib/benchmark-editions.mjs";
 import { restoreDisaMapCitations } from "./lib/disa-map-citations.mjs";
 import { generatedAt as reproducibleGeneratedAt } from "./lib/stable-generated-at.mjs";
 import { validateGraphArtifacts } from "../tools/validators/federal-graph.mjs";
@@ -66,10 +66,11 @@ import { validateAuthoritySpine } from "../src/app/authority-spine.mjs";
 import { referencedNistFamilies } from "../src/shared/nist-families.mjs";
 import { sourceNativeIdentityCategory } from "../src/shared/record-identity.mjs";
 import { isComparisonCapableEdge } from "../src/shared/compare-capability.mjs";
-import { RETIRED_RECORD_TYPES } from "../src/shared/record-acceptance.mjs";
+import { isBrowsableRecord, isRetainedDisaEntry } from "../src/shared/record-acceptance.mjs";
 import { controlContextLabel, CONTROL_CONTEXT_RELATIONSHIP_TYPE } from "../src/shared/record-control-context.mjs";
 import {
   missingRequiredRecordFields,
+  NON_RECORD_NODE_TYPES,
   recordPresentationContract,
   SUPPORTED_RECORD_TYPES,
   undeclaredCapturedRecordFields,
@@ -160,20 +161,6 @@ const GOVERNANCE_FILES = [
   "publication-audit-report.json",
 ];
 
-const NON_RECORD_NODE_TYPES = new Set([
-  "benchmark",
-  "catalog",
-  "category",
-  "family",
-  "function",
-  "group",
-  "limb",
-  "policy_directive",
-  "regulation",
-  "statute",
-  "tactic",
-  "trunk",
-]);
 const SUPPORTED_RECORD_TYPE_SET = new Set(SUPPORTED_RECORD_TYPES);
 const PUBLISHER_DERIVED_CATALOGS = new Set([
   'cisa-cpg',
@@ -1146,20 +1133,24 @@ function registerTierNode(
   if (!resolved) return;
   const { tier, key, title, nodeId: tierNodeId, itemId, publisherItemId } = resolved;
   const existing = tierNodes.get(tierNodeId);
-  if (existing) {
-    existing.metadata.child_count = (existing.metadata.child_count || 0) + 1;
-    const severity = nodeSeverity(record);
+  // A stable benchmark ID may span renamed releases. Pick the same edition as
+  // the release selector, but keep the membership and severity of every rule.
+  const edition = tier.nodeType === "benchmark" ? {
+    version: record.source?.version || null,
+    date: record.source?.snapshot_date || null,
+    retained: record.metadata?.current_snapshot_presence === false,
+  } : null;
+  const severity = nodeSeverity(record);
+  const counts = existing?.node.metadata;
+  if (counts) {
+    counts.child_count = (counts.child_count || 0) + 1;
     if (severity) {
-      existing.metadata.severity_distribution ||= {};
-      existing.metadata.severity_distribution[severity] =
-        (existing.metadata.severity_distribution[severity] || 0) + 1;
+      counts.severity_distribution ||= {};
+      counts.severity_distribution[severity] = (counts.severity_distribution[severity] || 0) + 1;
     }
-    return;
+    if (!edition || compareBenchmarkEditions(edition, existing.edition) >= 0) return;
   }
-  const initialSeverity = nodeSeverity(record);
-  const benchmarkVersion = record.source?.version || null;
-  const benchmarkStatusDate = record.source?.snapshot_date || null;
-  tierNodes.set(tierNodeId, {
+  const node = {
     id: tierNodeId,
     node_type: tier.nodeType,
     label: tier.label ? tier.label(key, title) : title,
@@ -1175,14 +1166,15 @@ function registerTierNode(
       ...(tier.descriptionProvenance ? { description_provenance: tier.descriptionProvenance } : {}),
       ...(tier.nodeType === "benchmark"
         ? {
-            benchmark_version: benchmarkVersion,
-            benchmark_status_date: benchmarkStatusDate,
+            benchmark_version: edition.version,
+            benchmark_status_date: edition.date,
+            ...(edition.retained ? { current_snapshot_presence: false } : {}),
             field_absence_reasons: {
-              ...(benchmarkVersion ? {} : { benchmark_version: "The publisher source did not provide a benchmark version or release." }),
-              ...(benchmarkStatusDate ? {} : { benchmark_status_date: "The publisher source did not provide a benchmark status date." }),
+              ...(edition.version ? {} : { benchmark_version: "The publisher source did not provide a benchmark version or release." }),
+              ...(edition.date ? {} : { benchmark_status_date: "The publisher source did not provide a benchmark status date." }),
             },
-            child_count: 1,
-            severity_distribution: initialSeverity ? { [initialSeverity]: 1 } : {},
+            child_count: counts?.child_count ?? 1,
+            severity_distribution: counts?.severity_distribution ?? (severity ? { [severity]: 1 } : {}),
           }
         : {}),
       family: title,
@@ -1193,7 +1185,8 @@ function registerTierNode(
       type: tier.nodeType === "family" ? "control_family" : tier.nodeType,
       references: null,
     },
-  });
+  };
+  tierNodes.set(tierNodeId, { node, edition });
 }
 
 export function buildNodes(registry, { catalogs = CATALOGS, readCatalog = readJson } = {}) {
@@ -1547,7 +1540,7 @@ export function buildNodes(registry, { catalogs = CATALOGS, readCatalog = readJs
     }
   }
 
-  for (const tierNode of tierNodes.values()) {
+  for (const { node: tierNode } of tierNodes.values()) {
     pushEligibleNode(state, registry, tierNode, tierNode.source_id);
   }
 
@@ -3091,10 +3084,7 @@ function buildLibraryDocuments(graph) {
       publishedConnectionCatalogs.set(nodeId, catalogs);
     }
   }
-  // Retired record types keep their nodes, edges and evidence in the graph; they
-  // are only left out of the Library search documents (issue 279).
-  return graph.nodes.filter((node) => !NON_RECORD_NODE_TYPES.has(node.node_type) && !RETIRED_RECORD_TYPES.has(node.node_type))
-    .filter((node) => !(node.metadata?.catalog_id === "fedramp-2026" && node.lifecycle_status === "historical")).map((node) => {
+  return graph.nodes.filter(isBrowsableRecord).map((node) => {
     const source = sourceById.get(node.source_id);
     const itemId = node.metadata?.item_id || node.id;
     const title = node.metadata?.title || node.label;
@@ -3127,7 +3117,8 @@ function buildLibraryDocuments(graph) {
       title,
       lifecycle_status: node.lifecycle_status || 'active',
       lifecycle_summary: node.lifecycle_status === 'withdrawn'
-        ? `Withdrawn. ${node.metadata?.publisher_withdrawal?.published_notice || 'Open this record for the cited NIST references.'}` : '',
+        ? `Withdrawn. ${node.metadata?.publisher_withdrawal?.published_notice || 'Open this record for the cited NIST references.'}`
+        : isRetainedDisaEntry(node) ? 'Retained edition. Current status unknown.' : '',
       description_available: Boolean(node.metadata?.description?.trim()),
       official_text_preview: compactOfficialText(previewSource),
       object_type: node.node_type,
@@ -3375,15 +3366,6 @@ function attachAuthorityPublicationMetadata(nodes, authoritySpine) {
   }
 }
 
-const ATLAS_SUMMARY_NODE_TYPES = new Set([
-  "family",
-  "benchmark",
-  "category",
-  "tactic",
-  "group",
-  "function",
-]);
-
 export function buildAtlasSpine(graph, authoritySpine, treeSpine) {
   const nodeById = new Map(graph.nodes.map((node) => [node.id, node]));
   const ancestorGraph = buildAncestorGraph(graph.nodes, graph.edges);
@@ -3410,13 +3392,7 @@ export function buildAtlasSpine(graph, authoritySpine, treeSpine) {
   }
 
   const isLeafRecord = (node) =>
-    node &&
-    node.node_type !== "catalog" &&
-    node.node_type !== "trunk" &&
-    node.node_type !== "limb" &&
-    !ATLAS_SUMMARY_NODE_TYPES.has(node.node_type) &&
-    !RETIRED_RECORD_TYPES.has(node.node_type) &&
-    !node.id.startsWith("authority:");
+    node && isBrowsableRecord(node) && !node.id.startsWith("authority:");
   const descendantRecordCount = (rootId) => {
     let count = 0;
     const stack = [...(canonicalChildrenByParent.get(rootId) || [])];
@@ -3534,8 +3510,7 @@ export function buildAtlasSpine(graph, authoritySpine, treeSpine) {
       if (summaryIds.length === 0) {
         for (const node of graph.nodes.filter(
           (entry) =>
-            entry.node_type !== "catalog" &&
-            entry.metadata?.catalog_id === catalogId,
+            entry.metadata?.catalog_id === catalogId && isLeafRecord(entry),
         )) {
           const family = node.metadata?.family || "All records";
           const members = membershipGroups.get(family) || [];

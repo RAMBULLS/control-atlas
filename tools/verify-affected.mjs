@@ -31,7 +31,16 @@ const RECORD_DELIVERY_INPUTS = [
   'tools/build-static-site.mjs', 'vite.config.ts',
 ];
 const RESOURCE_PREVIEW_INPUTS = ['src/shared/resource-membership.mjs', 'src/ui/lib/contextualResourceRecommendations.mjs'];
+const BENCHMARK_EDITIONS = 'scripts/lib/benchmark-editions.mjs';
 const READER_BROWSER_CHECKS = [
+  { inputs: [BENCHMARK_EDITIONS, 'tests/e2e/stig-evidence.mjs'],
+    specs: ['publication-trust', 'record-acceptance-actions', 'record-source-fidelity'] },
+  { inputs: ['tests/e2e/fedramp-evidence.mjs'],
+    specs: ['bootstrap-payload', 'record-source-fidelity', 'compare-results-layout'] },
+  { inputs: ['src/ui/components/RecordPreview.tsx', 'src/ui/lib/officialText.ts'],
+    specs: ['navigation-fidelity', 'epic12-phase2-search-answers'] },
+  { inputs: ['src/ui/lib/catalogInventory.ts', 'src/ui/lib/publicationAcceptance.ts', 'src/ui/lib/publicationActions.ts', 'tools/publication-acceptance-matrix.mjs'],
+    specs: ['publication-identity', 'publication-trust'] },
   { inputs: RECORD_DELIVERY_INPUTS, specs: ['bootstrap-payload', 'record-source-fidelity'] },
   { inputs: RESOURCE_PREVIEW_INPUTS, specs: ['bootstrap-payload', 'contextual-commons-handoffs'] },
   { inputs: TEMPLATE_INPUTS, specs: ['template-factory'] },
@@ -353,7 +362,13 @@ function baseVerificationPlan(paths, changeMap) {
   if (comparisonProjectionChanged && !nodeTests.includes('tests/compare-capability.test.mjs')) {
     nodeTests.push('tests/compare-capability.test.mjs');
   }
+  if (paths.includes(BENCHMARK_EDITIONS) && !nodeTests.includes('tests/benchmark-editions.test.mjs')) {
+    nodeTests.push('tests/benchmark-editions.test.mjs');
+  }
   const graphDependencies = [
+    { sources: ['src/ui/lib/officialText.ts'], test: 'tests/graph/destinationRendering.test.ts' },
+    { sources: ['src/ui/lib/catalogInventory.ts'], test: 'tests/graph/catalogInventory.test.ts' },
+    { sources: ['src/ui/lib/publicationAcceptance.ts', 'src/ui/lib/publicationActions.ts', 'tools/publication-acceptance-matrix.mjs'], test: 'tests/graph/publicationAcceptance.test.ts' },
     { sources: navigationSources, test: 'tests/graph/uiStateContracts.test.ts' },
     { sources: comparisonSources, test: 'tests/graph/compareInventory.test.ts' },
     { sources: comparisonSources, test: 'tests/graph/compareExport.test.ts' },
@@ -432,7 +447,7 @@ function baseVerificationPlan(paths, changeMap) {
   const recordPageChanged = paths.some((path) => RECORD_PAGE_PATHS.has(path));
   const canonicalProjectionMapped = paths.some(path => CANONICAL_PROJECTION_OWNERS.has(path))
     && paths.filter(path => /^(?:data|maps)\//.test(path)).every(path => ['data/fedramp-2026-catalog.json', 'data/commons-resource-dataset.json'].includes(path));
-  const publicProjectionChanged = paths.some(path => ['scripts/build-framework-data.mjs', 'src/app/runtime.mjs',
+  const publicProjectionChanged = paths.some(path => [BENCHMARK_EDITIONS, 'scripts/build-framework-data.mjs', 'src/app/runtime.mjs',
     'src/shared/record-presentation.mjs', 'src/ui/lib/searchPresentation.tsx',
     'data/curated/identity-registry.json', 'data/curated/taxonomy-terms.json',
     'data/official-artifact-registry.json'].includes(path));

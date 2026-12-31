@@ -121,6 +121,11 @@ export function recordIdentityFor(input: {
   family: string;
   metadata?: TitledNode["metadata"];
 }): string {
+  // A full objective is a paragraph of context. SM identifiers already
+  // contain the objective number and remain legible in compact results.
+  if (input.catalogId === "nist-critical-software" && /^SM[ -]\d/.test(input.itemId)) {
+    return formatRecordIdentity(input.publisher, "", input.itemId);
+  }
   const category = input.metadata?.identity_category || sourceNativeIdentityCategory({
     catalogId: input.catalogId,
     family: input.family,

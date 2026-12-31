@@ -545,3 +545,23 @@ test('accepted-input reuse, acquisition and delivery select their own tests even
     assert.ok(plan.steps.some(step => step.command.includes(suite)), path);
   }
 });
+
+test('an edition, reader or evidence helper change selects the consuming journey on its own', () => {
+  for (const [path, suite] of [
+    ['scripts/lib/benchmark-editions.mjs', 'tests/benchmark-editions.test.mjs'],
+    ['scripts/lib/benchmark-editions.mjs', 'tests/e2e/publication-trust.spec.mjs'],
+    ['src/ui/components/RecordPreview.tsx', 'tests/e2e/navigation-fidelity.spec.mjs'],
+    ['src/ui/lib/officialText.ts', 'tests/graph/destinationRendering.test.ts'],
+    ['src/ui/lib/catalogInventory.ts', 'tests/graph/catalogInventory.test.ts'],
+    ['src/ui/lib/publicationAcceptance.ts', 'tests/graph/publicationAcceptance.test.ts'],
+    ['tools/publication-acceptance-matrix.mjs', 'tests/graph/publicationAcceptance.test.ts'],
+    ['tools/publication-acceptance-matrix.mjs', 'tests/e2e/publication-trust.spec.mjs'],
+    ['src/ui/lib/publicationActions.ts', 'tests/e2e/publication-identity.spec.mjs'],
+    ['tests/e2e/stig-evidence.mjs', 'tests/e2e/record-acceptance-actions.spec.mjs'],
+    ['tests/e2e/fedramp-evidence.mjs', 'tests/e2e/compare-results-layout.spec.mjs'],
+  ]) {
+    const plan = createVerificationPlan([path], classifyChangedPaths([path]));
+    assert.deepEqual(mappedSubset(plan).unmapped, [], path);
+    assert.ok(plan.steps.some(step => step.command.includes(suite)), path);
+  }
+});

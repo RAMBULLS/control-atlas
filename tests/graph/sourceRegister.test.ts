@@ -24,6 +24,10 @@ const publicationIdentityIndex = JSON.parse(
   readFileSync("data/generated/publication-identity-index.json", "utf8"),
 );
 const catalogs = catalogBootstrap.catalog_bootstrap.catalogs;
+const registry = JSON.parse(readFileSync("data/source-registry.json", "utf8"));
+const rowIds = (rows: Array<{ id: string }>) => rows.map(row => row.id).sort();
+const identities = registry.publications.filter((row: any) => row.metadata?.identity_kind === "publication");
+const policies = identities.filter((row: any) => row.metadata?.authority_node_id);
 
 test("source detail identity separates a specific name from shared family context", () => {
   assert.deepEqual(
@@ -82,10 +86,18 @@ test("source presentation keeps official identity, freshness claims, and display
 
 test("source layers preserve truthful nullable fields and exact layer counts", () => {
   const layers = buildSourceLayers(sources.sources, catalogs);
-  assert.deepEqual(
-    Object.fromEntries(Object.entries(layers).map(([layer, rows]) => [layer, rows.length])),
-    { organization: 2, publication: 52, connection: 28, ingestion: 122 },
-  );
+  const admitted = [...registry.publications, ...registry.artifacts];
+  const expected = {
+    organization: admitted.filter(row => row.provenance_class === "control_atlas_derived" || row.source_role === "editorial"),
+    publication: identities,
+    connection: admitted.filter(row => row.source_role === "mapping" || row.metadata?.identity_kind === "mapping"),
+  };
+  const classified = new Set(rowIds(Object.values(expected).flat()));
+  for (const name of ["organization", "publication", "connection"] as const) {
+    assert.deepEqual(rowIds(layers[name]), rowIds(expected[name]), name);
+  }
+  assert.deepEqual(rowIds(layers.ingestion), rowIds(admitted.filter(row => !classified.has(row.id))));
+  assert.deepEqual(rowIds(Object.values(layers).flat()), rowIds(admitted));
 
   const sp800171Mappings = layers.connection.find(
     (row) => row.id === "nist-800-171-oscal-mappings",
@@ -142,7 +154,10 @@ test("artifact publishers resolve from their parent publications without fabrica
   const derived = [...layers.connection, ...layers.ingestion].filter(
     (row) => row.publicationSourceId,
   );
-  assert.equal(derived.length, 99);
+  const linked = registry.artifacts.filter((row: any) =>
+    row.publication_source_id && row.source_role !== "editorial" && row.provenance_class !== "control_atlas_derived");
+  assert.deepEqual(derived.map(row => [row.id, row.publicationSourceId]).sort(),
+    linked.map((row: any) => [row.id, row.publication_source_id]).sort());
   for (const id of ['artifact-cisa-cpg', 'artifact-nist-800-53a-procedure-pdf']) {
     assert.ok(derived.some(row => row.id === id), `${id} retains its admitted publication parent`);
   }
@@ -309,7 +324,7 @@ test("generated layer completeness accounts for every field state and fails requ
 
 test("all governed publication reviews resolve without replacing source check dates", () => {
   const reviewedCatalogs = catalogs.filter((catalog) => catalog.source_review);
-  assert.equal(reviewedCatalogs.length, 31);
+  assert.deepEqual(rowIds(reviewedCatalogs), registry.catalog_source_bundles.map((bundle: any) => bundle.catalog_id).sort());
 
   for (const catalog of reviewedCatalogs) {
     const reviews = publicationReviewsForSource(
@@ -465,19 +480,9 @@ function assertRoleGroupedPublicationRows(publications: ReturnType<typeof buildP
   assert.equal(cmmc?.publisher.value, "Department of Defense");
 }
 
-test("canonical publication register builds exactly 51 publication rows with role-grouped source materials", () => {
-  // The original 51-publication cohort remains complete after admission of
-  // the separate CISA publication. Check every original role below and the
-  // full current inventory in the adjacent case.
-  const publications = buildPublicationRegister(sources.sources, catalogs).filter(row => row.id !== 'cisa-cpg');
-  assert.equal(publications.length, 51);
-  assert.ok(!publications.some(row => row.id === 'cisa-cpg'));
-  assertRoleGroupedPublicationRows(publications);
-});
-
 test("canonical publication register builds exact publication rows with role-grouped source materials", () => {
   const publications = buildPublicationRegister(sources.sources, catalogs);
-  assert.equal(publications.length, 52);
+  assert.deepEqual(rowIds(publications), rowIds(identities));
   assert.ok(publications.some(row => row.id === 'cisa-cpg'), 'The admitted CISA goals have their own publication identity');
   assertRoleGroupedPublicationRows(publications);
 });
@@ -602,9 +607,9 @@ test("canonical and supporting inventories cover every source without promoting 
   const canonical = buildPublicationRegister(sources.sources, catalogs);
   const supporting = buildSupportingSourceInventory(sources.sources, catalogs);
   const canonicalIds = new Set(canonical.map((row) => row.id));
-  assert.equal(canonical.length, publicationIdentityIndex.identities.length);
-  assert.equal(canonical.length, 52);
-  assert.equal(canonical.filter((row) => row.kind === "policy").length, 19);
+  assert.deepEqual(rowIds(canonical), rowIds(publicationIdentityIndex.identities));
+  assert.deepEqual(rowIds(canonical), rowIds(identities));
+  assert.deepEqual(rowIds(canonical.filter(row => row.kind === "policy")), rowIds(policies));
   assert.ok(supporting.every((row) => !canonicalIds.has(row.id)));
   assert.deepEqual(
     [...new Set([...canonical, ...supporting].map((row) => row.id))].sort(),

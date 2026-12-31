@@ -180,6 +180,20 @@ export async function waitForAppReady(page, options = {}) {
  */
 export const OFFICIAL_SOURCE_ACTION = /^(?:View|Download) official source(?: \([A-Z0-9]+\))?$/;
 
+/** Publisher tables can occur many times in the text. Read this record's own disclosure. */
+export async function revealRecordSourceFacts(page, recordId) {
+  // The preceding record can still be open while the new hash settles.
+  const reader = page.locator('.record-template');
+  await expect(reader).toHaveAttribute('data-record-content', recordId);
+  await waitForAppReady(page, { allowPartial: true });
+  const about = reader.locator('aside.record-template-sidebar [data-rail-section="about-this-record"]');
+  await expect(about).toHaveCount(1);
+  if (await about.getAttribute('open') === null) await about.locator(':scope > summary').press('Enter');
+  const facts = about.locator('.record-source-facts');
+  await expect(facts).toBeVisible();
+  return facts;
+}
+
 /** Secondary record actions are native disclosures; wait for the route to accept input. */
 export async function revealRecordActions(page) {
   await waitForAppReady(page, {allowPartial:true});

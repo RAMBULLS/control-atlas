@@ -4,6 +4,7 @@ import { join, resolve, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { atlasNeighborhoodShardId } from "../../src/app/atlas-neighborhood.mjs";
+import { controlContextTargetId } from "../../src/shared/record-control-context.mjs";
 
 import { catalogProfileFor } from "../../src/ui/lib/catalogProfiles";
 import {
@@ -449,11 +450,23 @@ test("AC-2 neighborhood preserves accepted canonical relationship semantics and 
   const neighborhood = requireAc2Neighborhood();
   const decoded = decodeNeighborhood(neighborhood);
   const canonicalEdges = loadFullEdgesForNode(AC2_ID);
+  // A publisher can add or remove parameters for this control. Require the
+  // exact incoming context and citation whenever the accepted source has one.
+  const fedramp = JSON.parse(readFileSync(join(ROOT, "data", "fedramp-2026-catalog.json"), "utf8"));
+  const contexts = fedramp.records.filter((record: any) =>
+    record.type === "control_context" && record.status !== "historical" && controlContextTargetId(record.id) === AC2_ID);
+  assert.deepEqual(
+    canonicalEdges.filter(edge => catalogId(counterpartId(edge, AC2_ID)) === "fedramp-2026")
+      .map(edge => [edge.source_node_id, edge.target_node_id, edge.source_refs]).sort(),
+    contexts.map((record: any) => [`fedramp-2026:${record.id}`, AC2_ID,
+      [{ source_id: record.source.key, ref_type: "primary", locator: record.source.locator }]]).sort(),
+  );
   const allowedSignatures = new Set([
     "csf-2|requirement|concept_crosswalk|correlation|outgoing|correlation|federal_published|direct|nist-olir-csf2-to-sp800-53|active|published",
     "disa-cci|requirement|maps_to|correlation|incoming|correlation|federal_published|derived|nist-800-53-rev4-rev5-crosswalk|active|published",
     "disa-cci|requirement|maps_to|correlation|incoming|correlation|federal_published|direct|disa-cci-nist-references|active|published",
     "dod-zt|zt_capability|supports|correlation|outgoing|correlation|federal_published|direct|dod-zt-overlays-2024|active|published",
+    "fedramp-2026|control_context|describes|correlation|incoming|correlation|federal_program|direct|fedramp-2026-rules|active|published",
     "fedramp-rev5|baseline|selects|applicability|incoming|applicability|federal_program|direct|fedramp-rev5|active|published",
     "nist-800-171|requirement|maps_to|correlation|incoming|correlation|federal_published|direct|nist-800-171-oscal-mappings|active|published",
     "nist-800-53a|assessment_procedure|assesses|correlation|incoming|correlation|federal_published|direct|nist-800-53a-assessment-procedures|active|published",

@@ -78,8 +78,14 @@ test('registered reference reconciliation fails the refresh before finalization'
 test('every production remote task has explicit outputs and local isolation cannot quarantine', () => {
   assert.deepEqual(validateIngestionPipelineDefinition(), []);
   const remote = INGESTION_TASKS.filter((entry) => entry.remote_fetch);
-  assert.equal(remote.length, 16);
-  for (const entry of remote) assert.ok(sourceUnitsForTask(entry, { hydration: [{ id: 'artifact-example' }], resourceIds: ['repo-example'] }).every((unit) => unit.paths.length));
+  const contract = JSON.parse(readFileSync('data/source-refresh-contract.json', 'utf8'));
+  assert.deepEqual(remote.map(entry => [entry.id, entry.script]).sort(),
+    contract.tasks.map(task => [task.task_id, task.script]).sort());
+  for (const entry of remote) {
+    const units = sourceUnitsForTask(entry, { hydration: [{ id: 'artifact-example' }], resourceIds: ['repo-example'] });
+    assert.ok(units.length > 0 && units.every(unit => unit.paths.length > 0), entry.id);
+    assert.equal(new Set(units.map(unit => unit.sourceId)).size, units.length, entry.id);
+  }
   const invalid = INGESTION_TASKS.map((entry) => entry.remote_fetch ? entry : { ...entry, isolation: 'quarantinable' });
   assert.match(validateIngestionPipelineDefinition(invalid).join(' '), /invalid isolation/);
   assert.throws(() => sourceUnitsForTask(task('unowned')), /no declared output/);

@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { gunzipSync } from "node:zlib";
 import { atlasNeighborhoodShardId } from "../../src/app/atlas-neighborhood.mjs";
 
-import { revealRecordActions, attachPageDiagnostics, dismissOnboarding, OFFICIAL_SOURCE_ACTION, waitForAppReady } from "./support.mjs";
+import { revealRecordActions, revealRecordSourceFacts, attachPageDiagnostics, dismissOnboarding, OFFICIAL_SOURCE_ACTION, waitForAppReady } from "./support.mjs";
 
 async function openRecord(page, route) {
   attachPageDiagnostics(page);
@@ -366,13 +366,15 @@ test("WS2 exposes governed publication names, not raw catalog identifiers", asyn
   await page.setViewportSize({ width: 390, height: 844 });
   await openRecord(page, "/#/record/nist-mobile-threats/APP-0");
   await waitForAppReady(page);
-  await expect(page.locator(".record-source-facts")).toContainText("NIST Mobile Threat Catalogue");
-  await expect(page.locator(".record-source-facts")).not.toContainText("nist-mobile-threats");
+  const mobile = await revealRecordSourceFacts(page, "nist-mobile-threats:APP-0");
+  await expect(mobile).toContainText("NIST Mobile Threat Catalogue");
+  await expect(mobile).not.toContainText("nist-mobile-threats");
   await expect(page.locator("[data-canonical-breadcrumb]")).toContainText("NIST Mobile Threat Catalogue");
   await expect(page.locator("[data-canonical-breadcrumb]")).not.toContainText("nist-mobile-threats");
   await openRecord(page, "/#/record/nist-zt/SP800-207");
-  await expect(page.locator(".record-source-facts")).toContainText("NIST SP 800-207 Zero Trust Architecture");
-  await expect(page.locator(".record-source-facts")).not.toContainText("nist-zt");
+  const architecture = await revealRecordSourceFacts(page, "nist-zt:SP800-207");
+  await expect(architecture).toContainText("NIST SP 800-207 Zero Trust Architecture");
+  await expect(architecture).not.toContainText("nist-zt");
   await expect(page.locator("[data-canonical-breadcrumb]")).toContainText("NIST Zero Trust");
   await expect(page.locator("[data-canonical-breadcrumb]")).not.toContainText("nist-zt");
 });

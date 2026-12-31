@@ -798,6 +798,7 @@ export function ExplorePage(props: {
           {connectedOnly && !graphReady ? <li className="notice-inline" role="status">Loading connection data for this filter…</li> : null}
           {rows.slice(0, visibleCount).map((row: any) => {
             const recordType = displayNameFor("object_type", row.document.object_type);
+            const previewText = searchPreviewText(row.document, row.identity, row.title);
             const selected = selectedRecords.some((entry) => entry.id === row.document.id);
             return (
               <li key={row.document.id}>
@@ -817,7 +818,7 @@ export function ExplorePage(props: {
                   <div className="workspace-result-row__body">
                     {!compareMode ? <RecordPreview
                       id={row.document.id} name={row.identity} title={row.title} publication={row.publication}
-                      summary={searchPreviewText(row.document)} connections={connectionSummary(row.crossFrameworkCount, row.crossFrameworkCatalogCount)}
+                      summary={previewText} connections={connectionSummary(row.crossFrameworkCount, row.crossFrameworkCatalogCount)}
                       onNavigate={onNavigate}
                       recordSection={recordSearchPatch(row.document, state.query).recordSection}
                     /> : null}
@@ -834,7 +835,7 @@ export function ExplorePage(props: {
                       </div>
                       <h3><MarkedSearchText query={state.query} text={row.identity} /></h3>
                       {row.title ? <p className="workspace-result-row__official-name"><MarkedSearchText query={state.query} text={row.title} /></p> : null}
-                      {detailsReady && searchPreviewText(row.document) ? <p className="workspace-result-row__snippet"><MarkedSearchText query={state.query} text={searchPreviewText(row.document)} /></p> : null}
+                      {detailsReady && previewText ? <p className="workspace-result-row__snippet"><MarkedSearchText query={state.query} text={previewText} /></p> : null}
                     </AppLink>
                     {detailsReady ? (
                       <div className="workspace-result-row__signals">

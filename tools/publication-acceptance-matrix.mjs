@@ -22,7 +22,18 @@ export function loadPublicationAcceptanceInputs(root = ROOT) {
   if (!existsSync(join(root, "data/generated/publication-identity-index.json"))) {
     throw new Error('Generated data is missing. Run "npm run build:data" first.');
   }
-  const nodes = readGeneratedCollection(root, "nodes").nodes;
+  // Project each shard before opening the next. Keep all node IDs, eligibility
+  // fields and territory tags without retaining every record body and citation.
+  const nodes = readGeneratedCollection(root, "nodes", {
+    project: ({ id, node_type, source_id, source, status, lifecycle_status, metadata }) => ({
+      id, node_type, source_id, status, lifecycle_status,
+      source: { key: source?.key },
+      metadata: {
+        catalog_id: metadata?.catalog_id,
+        taxonomy_tags: metadata?.taxonomy_tags?.map(tag => typeof tag === "string" ? tag : tag?.id),
+      },
+    }),
+  }).nodes;
   const edges = readGeneratedCollection(root, "edges").edges;
   const registry = read("data/source-registry.json");
   const spine = read("data/curated/tree-spine.json");

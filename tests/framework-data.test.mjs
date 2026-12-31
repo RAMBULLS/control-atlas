@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { MIN_REVIEWED_RULE_DISCUSSIONS } from "../scripts/fetch-fedramp-2026-rules.mjs";
 import { recordResourcePreviews } from "../src/ui/lib/contextualResourceRecommendations.mjs";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
@@ -186,8 +187,9 @@ test("every public record has an approved presentation profile and required sour
 test("FedRAMP runtime preserves every rule discussion and optional publisher list", () => {
   const catalog = JSON.parse(readFileSync("data/fedramp-2026-catalog.json", "utf8"));
   const byId = new Map(generated("nodes").nodes.map((node) => [node.id, node]));
-  const discussions = catalog.records.filter((record) => record.type === "rule" && record.discussion);
-  assert.ok(discussions.length >= 108, "retain the reviewed discussion inventory");
+  const { current } = fedrampRecordPartition(catalog);
+  const discussions = current.filter(record => record.type === "rule" && record.discussion);
+  assert.ok(discussions.length >= MIN_REVIEWED_RULE_DISCUSSIONS, "retain the reviewed discussion inventory");
   for (const record of catalog.records.filter((entry) => entry.type === "rule")) {
     const node = byId.get(`fedramp-2026:${record.id}`);
     assert.ok(node, record.id);
@@ -258,11 +260,18 @@ test("authority nodes and issued-under relationships emit outside canonical orga
   const authorityNodes = nodes.filter((node) =>
     ["statute", "regulation", "policy_directive"].includes(node.node_type),
   );
-  assert.equal(authorityNodes.length, 18);
+  const authority = JSON.parse(readFileSync("data/curated/authority-spine.json", "utf8"));
+  assert.deepEqual(authorityNodes.map(node => [node.id, node.node_type, node.source_id]).sort(),
+    authority.instruments.map(item => [item.id, item.node_type, item.source_id]).sort());
   const issuedUnder = edges.filter(
     (edge) => edge.relationship_type === "issued_under",
   );
-  assert.equal(issuedUnder.length, 37);
+  const requiredPairs = [
+    ...authority.instruments.filter(item => item.parent).map(item => [item.id, item.parent]),
+    ...authority.publications.flatMap(item =>
+      [item.primary_authority, ...item.also_required_by].filter(Boolean).map(id => [`${item.catalog_id}:CATALOG`, id])),
+  ];
+  assert.deepEqual(issuedUnder.map(edge => [edge.source_node_id, edge.target_node_id]).sort(), requiredPairs.sort());
   assert.ok(
     issuedUnder.every(
       (edge) =>
@@ -310,7 +319,11 @@ test("runtime Atlas spine carries full L0-L3 structure and L4 summaries", () => 
     }
   }
   const catalogEntries = entries.filter((entry) => entry.node_type === "catalog");
-  assert.equal(catalogEntries.length, 31);
+  const tree = JSON.parse(readFileSync("data/curated/tree-spine.json", "utf8"));
+  const areas = new Map([...Object.entries(tree.catalogLimbs), ...tree.syntheticCatalogs.map(row => [row.catalog_id, row.limb])]);
+  const registered = sourceRegistry.catalog_source_bundles.map(bundle => bundle.catalog_id).sort();
+  assert.deepEqual(catalogEntries.map(entry => entry.id).sort(), registered.map(id => `${id}:CATALOG`).sort());
+  for (const entry of catalogEntries) assert.equal(entry.area_id, areas.get(entry.id.split(":")[0]), entry.id);
   const publicationsByArea = new Map();
   for (const entry of catalogEntries) {
     publicationsByArea.set(
@@ -323,10 +336,10 @@ test("runtime Atlas spine carries full L0-L3 structure and L4 summaries", () => 
     assert.ok(entry.publication_type);
     assert.ok(entry.mandate_note);
   }
-  assert.equal(publicationsByArea.get("atlas:LIMB-COMPLIANCE"), 14);
+  assert.ok(publicationsByArea.has("atlas:LIMB-COMPLIANCE"));
   assert.ok(catalogEntries.some(entry => entry.id === "cisa-cpg:CATALOG"), "The admitted CISA goals remain an actual publication");
-  assert.equal(publicationsByArea.get("atlas:LIMB-GOVERNANCE"), 3);
-  assert.equal(publicationsByArea.get("atlas:LIMB-IMPLEMENTATION"), 4);
+  assert.ok(publicationsByArea.has("atlas:LIMB-GOVERNANCE"));
+  assert.ok(publicationsByArea.has("atlas:LIMB-IMPLEMENTATION"));
   assert.ok((publicationsByArea.get("atlas:LIMB-RISK") || 0) > 0);
   assert.ok((publicationsByArea.get("atlas:LIMB-ASSESSMENT") || 0) > 0);
   const assessmentCatalog = catalogEntries.find(

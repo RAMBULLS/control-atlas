@@ -6,7 +6,7 @@ import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
 
 import { recordPresentationContract, missingRequiredRecordFields, undeclaredCapturedRecordFields } from '../src/shared/record-presentation.mjs';
-import { assertFedrampRecordContinuity } from '../scripts/fetch-fedramp-2026-rules.mjs';
+import { assertFedrampRecordContinuity, MIN_REVIEWED_RULE_DISCUSSIONS, MIN_REVIEWED_LEGACY_FILES } from '../scripts/fetch-fedramp-2026-rules.mjs';
 import { parseFedrampBaselineWorkbookSheets, parseFedrampBaselineWorkbookDetails } from '../tools/importers/catalog-adapters-ext.mjs';
 import { buildFedrampPublicCatalog } from '../tools/importers/framework-adapters.mjs';
 import legacyTailoring from '../data/curated/fedramp-legacy-tailoring.json' with { type: 'json' };
@@ -37,7 +37,7 @@ function rawRuleEntries(document) {
 test('every FedRAMP following-information bullet survives normalization literally', () => {
   const normalized = normalizeFedramp2026(rules);
   const byId = new Map(normalized.records.map((record) => [record.id, record]));
-  const committed = new Map(catalog.records.map((record) => [record.id, record]));
+  const committed = new Map(currentRecords.map((record) => [record.id, record]));
   const bulletIds = [];
   for (const { id, rule, locator } of rawRuleEntries(rules)) {
     const expected = rule.following_information_bullets?.length ? rule.following_information_bullets : undefined;
@@ -54,10 +54,10 @@ test('every FedRAMP following-information bullet survives normalization literall
       assert.equal(record.source.snapshot_date, rules.info.last_updated, id);
     }
   }
-  assert.deepEqual(bulletIds.sort(), ['IEC-CSO-EFI', 'VER-EVA-EPA']);
-  const labels = (id) => byId.get(id).metadata.following_information_bullets.map((bullet) => bullet.match(/^\*\*(N\d)\*\*/)?.[1]);
-  assert.deepEqual(labels('VER-EVA-EPA'), ['N0', 'N1', 'N2', 'N3', 'N4', 'N5']);
-  assert.deepEqual(labels('IEC-CSO-EFI'), ['N1', 'N2', 'N3', 'N4', 'N5']);
+  for (const rows of [normalized.records, currentRecords]) {
+    assert.deepEqual(rows.filter(row => row.metadata?.following_information_bullets?.length)
+      .map(row => row.id).sort(), [...bulletIds].sort());
+  }
   assert.deepEqual(retainedInventory(normalized.source_inventory), catalog.source_inventory);
   assert.equal(normalized.record_count, currentRecords.length);
   assert.equal(catalog.record_count, currentRecords.length + historicalRecords.length);
@@ -66,7 +66,7 @@ test('every FedRAMP following-information bullet survives normalization literall
 });
 
 test('every published FedRAMP following-information paragraph and note survives normalization', () => {
-  const byId = new Map(catalog.records.map((record) => [record.id, record]));
+  const byId = new Map(currentRecords.map((record) => [record.id, record]));
   let discussions = 0;
   for (const { id, rule } of rawRuleEntries(rules)) {
     const record = byId.get(id);
@@ -82,12 +82,18 @@ test('every published FedRAMP following-information paragraph and note survives 
     if (expected) discussions += 1;
   }
   assert.equal(currentRecords.filter((record) => record.discussion).length, discussions);
-  assert.ok(discussions >= 108, 'retain the reviewed publisher discussion inventory');
+  assert.ok(discussions >= MIN_REVIEWED_RULE_DISCUSSIONS, 'retain the reviewed publisher discussion inventory');
 });
 
 test('FedRAMP lists retain whitespace and punctuation and stay absent on sparse rules', () => {
-  const input = structuredClone(rules);
+  const input = JSON.parse(readFileSync('tests/fixtures/fedramp/cr26-v33.json', 'utf8'));
   const entries = rawRuleEntries(input);
+  const byId = new Map(normalizeFedramp2026(input).records.map(record => [record.id, record]));
+  const bulletIds = entries.filter(entry => entry.rule.following_information_bullets?.length).map(entry => entry.id);
+  assert.deepEqual(bulletIds.sort(), ['IEC-CSO-EFI', 'VER-EVA-EPA']);
+  const labels = (id) => byId.get(id).metadata.following_information_bullets.map((bullet) => bullet.match(/^\*\*(N\d)\*\*/)?.[1]);
+  assert.deepEqual(labels('VER-EVA-EPA'), ['N0', 'N1', 'N2', 'N3', 'N4', 'N5']);
+  assert.deepEqual(labels('IEC-CSO-EFI'), ['N1', 'N2', 'N3', 'N4', 'N5']);
   const ver = entries.find((entry) => entry.id === 'VER-EVA-EPA').rule;
   const iec = entries.find((entry) => entry.id === 'IEC-CSO-EFI').rule;
   ver.following_information_bullets = ['  **N1**: Exact, "quoted" text.  ', '**N2**: Second; unchanged.'];
@@ -118,8 +124,14 @@ test('process status labels match the publisher and do not label the whole rules
 
 test('every curated legacy transition resolves to current rules and an action', () => {
   const resolvedRules = new Map(transitions.resolved_rules.map((rule) => [rule.rule_id, rule]));
-  assert.equal(transitions.legacy_mappings.length, 10);
-  assert.equal(resolvedRules.size, 28);
+  const curated = JSON.parse(readFileSync('data/curated/fedramp-transition-mappings.json', 'utf8'));
+  assert.deepEqual(transitions.legacy_mappings, curated.legacy_mappings);
+  assert.deepEqual(transitions.current_artifact_rules, curated.current_artifact_rules);
+  const ids = new Set([
+    ...Object.values(curated.current_artifact_rules).flat(),
+    ...curated.legacy_mappings.flatMap(mapping => mapping.rule_ids),
+  ]);
+  assert.deepEqual(transitions.resolved_rules.map(rule => rule.rule_id).sort(), [...ids].sort());
   for (const mapping of transitions.legacy_mappings) {
     assert.ok(mapping.summary.trim(), `${mapping.legacy_artifact_id} needs a summary`);
     assert.ok(mapping.action.trim(), `${mapping.legacy_artifact_id} needs a next action`);
@@ -148,7 +160,7 @@ test('legacy package semantics are tied to the current FedRAMP model', () => {
 });
 
 test('all official legacy files and current schema rule connections are available', () => {
-  assert.ok(transitions.legacy_assets.length >= 27, 'retain the reviewed minimum official legacy inventory');
+  assert.ok(transitions.legacy_assets.length >= MIN_REVIEWED_LEGACY_FILES, 'retain the reviewed minimum official legacy inventory');
   assert.equal(new Set(transitions.legacy_assets.map((asset) => asset.url)).size, transitions.legacy_assets.length);
   for (const asset of transitions.legacy_assets) {
     assert.match(asset.url, /^https:\/\/www\.fedramp\.gov\/legacy\/assets\//);
@@ -299,9 +311,10 @@ test('CR26.v33 stays held until all five removed retained destinations have hist
   const fixture = JSON.parse(readFileSync('tests/fixtures/fedramp/cr26-v33.json', 'utf8'));
   const candidate = normalizeFedramp2026(fixture);
   const incoming = new Set(candidate.records.map((record) => record.id));
-  const removed = catalog.records.filter(record => !incoming.has(record.id)).map(record => record.id).sort();
+  const prior = normalizeFedramp2026(JSON.parse(readFileSync('tests/fixtures/fedramp/cr26-2026-11-02.json', 'utf8')));
+  const removed = prior.records.filter(record => !incoming.has(record.id)).map(record => record.id).sort();
   assert.deepEqual(removed, ['CDS-UTC-AAD', 'FRC-CLA-IVV', 'FRC-CLA-MFR', 'FRC-CLA-OFR', 'FRC-CLA-RFR']);
-  assert.throws(() => assertFedrampRecordContinuity(candidate, catalog), /retaining the accepted edition until each historical destination/);
+  assert.throws(() => assertFedrampRecordContinuity(candidate, prior), /retaining the accepted edition until each historical destination/);
   assert.doesNotThrow(() => assertFedrampRecordContinuity(catalog, catalog));
 });
 
@@ -325,7 +338,7 @@ test('published FedRAMP text must match the raw publisher even when the structur
     const verify = records => assertPublisherInventory('fedramp-2026', publisher, records);
     verify(rows);
     const edits = [
-      ['IVV-CSF-AIA', 'Class B annual controls include AC-02-01.'],
+      ...(publisher === v33 ? [['IVV-CSF-AIA', 'Class B annual controls include AC-02-01.']] : []),
       ...['control_context', 'rule', 'key_security_indicator'].map(type => [
         rows.find(r => r.type === type && r.description)?.id, 'A different obligation.',
       ]),

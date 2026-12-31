@@ -272,6 +272,35 @@ test('Back restores a scrolled Library directory anchor', { tag: "@cross-browser
   await expect.poll(() => page.evaluate(() => globalThis.window.scrollY)).toBeCloseTo(before, -1);
 });
 
+test('a shared address starts at the new record and preserves both reading positions', { tag: '@cross-browser' }, async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await gotoApp(page, '/#/record/nist-800-53/AC-2');
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  const first = page.locator('[data-record-content="nist-800-53:AC-2"] h1');
+  const next = page.locator('[data-record-content="disa-stig:V-205646"] h1');
+  const position = () => page.evaluate(() => globalThis.scrollY);
+  await expect(first).toBeVisible();
+  await page.getByRole('contentinfo').first().scrollIntoViewIfNeeded();
+  const origin = await position();
+  await expect(first).not.toBeInViewport();
+
+  // Enter a different shared URL in this tab, without an in-app link click.
+  await gotoApp(page, '/#/record/disa-stig/V-205646');
+  await waitForAppReady(page);
+  await expect(next).toBeInViewport();
+  await expect.poll(position).toBe(0);
+  await page.evaluate(() => globalThis.scrollTo({ top: 760, behavior: 'instant' }));
+  const reading = await position();
+  expect(reading).toBeGreaterThan(0);
+  await page.goBack();
+  await expect(first).toBeVisible();
+  await expect.poll(position).toBeCloseTo(origin, -1);
+  await page.goForward();
+  await expect(next).toBeVisible();
+  await expect.poll(position).toBeCloseTo(reading, -1);
+});
+
 test('Forward retains the reader scroll position after returning to a directory', async ({ page }) => {
   await gotoApp(page, '/#/library');
   await waitForAppReady(page);
@@ -375,21 +404,30 @@ test('Pulse bundle choices preserve the exact edition and filtered feed return w
   await gotoApp(page, '/#/pulse?category=Networks');
   await waitForAppReady(page);
   await dismissOnboarding(page);
-  const notice = page.locator('.pulse-date > ul > li').filter({ has: page.getByRole('heading', { name: /DISA posted Citrix NetScaler STIG package/ }) });
+  const { briefing } = await readServedArtifact(page, 'pulse.json');
+  const event = briefing.find(row => row.topic === 'Networks' && row.benchmark_targets?.length > 1 &&
+    row.benchmark_targets.every(target => target.patch.catalog === 'disa-stig' && target.patch.edition));
+  const notice = page.locator('.pulse-date > ul > li').filter({
+    has: page.getByRole('heading', { name: event.title, exact: true }),
+  });
   const action = notice.getByRole('link', { name: 'Open included STIGs', exact: true });
+  await expect(action).toHaveAttribute('href', event.destination.href);
   await action.scrollIntoViewIfNeeded();
   const position = await page.evaluate(() => globalThis.scrollY);
   const feedUrl = page.url();
   await action.click();
   const choices = page.getByRole('region', { name: 'Included guides' }).getByRole('link');
-  await expect(choices).toHaveCount(2);
-  const original = choices.filter({ hasText: 'Citrix NetScaler ALG' });
+  await expect(choices).toHaveText(event.benchmark_targets.map(target => target.label));
+  const original = choices.first();
   const href = await original.getAttribute('href');
-  expect(new URLSearchParams(href.split('?')[1]).get('edition')).toBe('V1R1');
+  const { family, edition } = event.benchmark_targets[0].patch;
+  const query = new URLSearchParams(href.split('?')[1]);
+  expect(query.get('family')).toBe(family);
+  expect(query.get('edition')).toBe(edition);
   await original.click();
   await waitForAppReady(page);
-  await expect(page).toHaveURL(/family=Citrix\+NetScaler\+ALG/);
-  await expect(page).toHaveURL(/edition=V1R1/);
+  await expect(page).toHaveURL(url => url.hash === href);
+  await expect(page.locator('.catalog-benchmark-scope')).toContainText(edition);
   await page.goBack();
   await expect(original).toBeFocused();
   await page.goBack();
@@ -837,16 +875,16 @@ test('all critical software measures keep their named references in the reader',
     expect(await orderedCitations(faq), record.id).toEqual(notes);
     if (notes.length) {
       await expect(faq).toBeVisible();
-      const target = record.id === 'SM-1.1' ? '#Ref_FAQ7' : '#Ref_FAQ6';
-      expect(notes[0].links[0].url.endsWith(target)).toBe(true);
+      for (const note of notes) expect(note.links[0].url).toMatch(/#Ref_FAQ\d+$/);
       clarifications += notes.length;
     }
     references += observed.length;
     await expect(page.locator('main')).not.toContainText('[object Object]');
   }
-  expect(publication.records).toHaveLength(20);
-  expect(references).toBe(148);
-  expect(clarifications).toBe(6);
+  const manifest = JSON.parse(readFileSync("data/curated/reference-catalogs/source-manifest.json", "utf8"));
+  expect(publication.records.map(record => record.id).sort()).toEqual([...manifest.catalogs.critical_software.record_ids].sort());
+  expect(references).toBe(publication.records.flatMap(record => record.metadata.informative_references).length);
+  expect(clarifications).toBe(publication.records.flatMap(record => record.metadata.publisher_clarifications || []).length);
   expect(errors).toEqual([]);
 });
 
@@ -857,6 +895,7 @@ for (const width of [390, 1366]) {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
+    const measures = JSON.parse(readFileSync(new URL('../../data/critical-software.json', import.meta.url), 'utf8')).records;
     await gotoApp(page, '/#/library?q=SM-1.1');
     await waitForAppReady(page);
     await dismissOnboarding(page);
@@ -877,6 +916,12 @@ for (const width of [390, 1366]) {
       await preview.press('Enter');
       const dialog = page.getByRole('dialog');
       await expect(dialog).toContainText(code);
+      const measure = measures.find(record => record.id === code);
+      if (measure && measure.title === measure.description) {
+        await expect(link.locator('.workspace-result-row__official-name')).toHaveText(measure.title);
+        await expect(link.locator('.workspace-result-row__snippet')).toHaveCount(0);
+        await expect(dialog.locator('p').filter({ hasText: measure.title.slice(0, 50) })).toHaveText([measure.title]);
+      }
       await dialog.getByRole('button', { name: 'Close preview' }).press('Enter');
       await expect(preview).toBeFocused();
       await link.focus();

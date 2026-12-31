@@ -187,7 +187,8 @@ test("Atlas return restores its saved inspector scrollport without moving the do
     isConnected = true;
     matches(selector?: string) { return selector === '[data-route-return-focus][id]'; }
     closest() { return null; }
-    getBoundingClientRect() { return { top: 120, bottom: 164 }; }
+    top = 120;
+    getBoundingClientRect() { return { top: this.top, bottom: this.top + 44 }; }
     focus() { doc.activeElement = this; }
   }
   const anchor = new Anchor();
@@ -198,10 +199,14 @@ test("Atlas return restores its saved inspector scrollport without moving the do
     querySelectorAll: (selector: string) => selector === "a[href]" ? [anchor] : [{ getBoundingClientRect: () => ({ bottom: 80, height: 80 }) }],
   };
   const outerMoves: number[] = [];
+  const adjustments: number[] = [];
   const values = [
     { history: { state: { caNavKey: key, caScrollY: 0 } }, scrollY: 0, innerHeight: 844,
       scrollTo: ({ top }: { top: number }) => { outerMoves.push(top); },
-      scrollBy: () => assert.fail("A clipped inspector link must not scroll the document") },
+      scrollBy: ({ top }: { top: number }) => {
+        assert.equal(doc.activeElement, button, "A clipped inspector link must not scroll the document");
+        adjustments.push(top);
+      } },
     doc, Element, Anchor, class Details extends Element {},
   ];
   names.forEach((name, index) => Object.defineProperty(globalThis, name, { configurable: true, value: values[index] }));
@@ -251,6 +256,18 @@ test("Atlas return restores its saved inspector scrollport without moving the do
     routeRestoration.key = key;
     restoreSavedRouteFocus();
     assert.equal(doc.activeElement, button, 'A preview returns to its persistent trigger after its portal is gone.');
+    for (const top of [800.25, 79.75, 120]) {
+      button.top = top;
+      routeRestoration.key = key;
+      restoreSavedRouteFocus();
+    }
+    assert.deepEqual(adjustments, [], "Subpixel rounding must preserve the saved return position");
+    for (const top of [810, 70]) {
+      button.top = top;
+      routeRestoration.key = key;
+      restoreSavedRouteFocus();
+    }
+    assert.deepEqual(adjustments, [18, -18], "Reveal a clipped trigger below the header or above the lower edge");
     // A real input cancellation must continue to win over delayed restoration.
     routeRestoration.key = key;
     routeRestoration.interrupted = true;
@@ -979,8 +996,11 @@ test('new native hash entries cannot consume saved Back positions or focus', () 
   const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'window');
   const previous = { ...routeRestoration };
   let state: any = { caNavKey: 400 };
+  const location = { hash: '#/record/disa-stig/V-205646' };
+  const scrolls: unknown[] = [];
   const listeners = new Map<string, (event: Event) => void>();
   Object.defineProperty(globalThis, 'window', { configurable: true, value: {
+    location, scrollTo(options: unknown) { scrolls.push(options); },
     scrollY: 3172, history: { get state() { return state; }, replaceState(next: unknown) { state = next; } },
     addEventListener(name: string, listener: (event: Event) => void) { listeners.set(name, listener); },
     removeEventListener(name: string) { listeners.delete(name); },
@@ -995,6 +1015,7 @@ test('new native hash entries cannot consume saved Back positions or focus', () 
     beginRouteRestoration(Object.assign(new Event('popstate'), { state: null }));
     const fresh = getNavigationKey();
     assert.ok(fresh > 400);
+    assert.deepEqual(scrolls, [{ top: 0, behavior: 'instant' }], 'A new address cannot inherit the previous viewport.');
     assert.equal(isRouteRestorationPending(), false);
     assert.equal(routeRestoration.key, null);
     assert.equal(routeScrollPositions.get(400), 900, 'A clamped outgoing layout cannot overwrite pending Back intent.');
@@ -1002,11 +1023,16 @@ test('new native hash entries cannot consume saved Back positions or focus', () 
     beginRouteRestoration(Object.assign(new Event('popstate'), { state }));
     assert.equal(isRouteRestorationPending(), true);
     assert.equal(routeRestoration.key, 400);
+    assert.equal(scrolls.length, 1, 'Back must retain its saved destination.');
     const pointer = listeners.get('pointerdown');
     assert.ok(pointer);
     pointer({ isTrusted: true } as Event);
     assert.equal(isRouteRestorationPending(), false);
     assert.equal(routeRestoration.interrupted, true);
+    location.hash = '#section-discussion';
+    state = null;
+    beginRouteRestoration(Object.assign(new Event('popstate'), { state }));
+    assert.equal(scrolls.length, 1, 'Native document anchors keep browser positioning.');
   } finally {
     routeRestoration.removeListeners();
     Object.assign(routeRestoration, previous);

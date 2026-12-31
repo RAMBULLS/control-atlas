@@ -1,6 +1,7 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import { stigEditions } from "./stig-evidence.mjs";
 
 import { revealRecordActions, attachPageDiagnostics, dismissOnboarding, readServedArtifact, waitForAppReady } from "./support.mjs";
 
@@ -480,33 +481,42 @@ test("a real STIG benchmark still shows its publisher status date, formatted as 
   await openRecord(page, "/#/record/disa-stig/BENCHMARK-A10-NETWORKS-ADC-ALG-STIG");
   const facts = page.locator(".record-native-facts");
   await expect(facts).toContainText("Published status date");
-  await expect(facts).toContainText("Jun 4, 2024");
-  await expect(facts).not.toContainText("2024-06-04");
+  const [{ date, retained }] = stigEditions("A10_Networks_ADC_ALG_STIG");
+  expect(date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  const formatted = new Intl.DateTimeFormat("en-US", {
+    month: "short", year: "numeric", day: "numeric", timeZone: "UTC",
+  }).format(new Date(date));
+  await expect(facts).toContainText(formatted);
+  await expect(facts).not.toContainText(date);
+  await expect(page.locator("[data-retained-edition]")).toHaveCount(retained ? 1 : 0);
 });
 
 test("a STIG benchmark leads directly to its searchable rules", async ({ page }) => {
-  const benchmarkTitle = "Microsoft Windows 11 Security Technical Implementation Guide";
-  await openRecord(page, "/#/record/disa-stig/V-253254");
+  const [edition] = stigEditions("Microsoft_Windows_11_STIG");
+  const { name: benchmarkTitle, version, rules } = edition;
+  const rule = rules.find(row => row.id === "V-253254" && !row.retained) || rules.find(row => !row.retained);
+  await openRecord(page, `/#/record/disa-stig/${rule.id}`);
+  await expect(page.locator("[data-retained-edition]")).toHaveCount(0);
   await page.getByRole("link", { name: "View publication", exact: true }).press("Enter");
   await expect(page.getByRole("heading", { name: benchmarkTitle, level: 1 })).toBeVisible();
   await expect(page.locator("aside.record-template-sidebar")).toContainText("Microsoft_Windows_11_STIG");
   await page.locator("#workspace:not([inert])").getByRole("link", { name: "Search benchmark rules", exact: true }).press("Enter");
   await expect(page.getByRole("heading", { name: "Microsoft Windows 11 STIG", level: 1 })).toHaveAttribute("title", benchmarkTitle);
-  await expect(page.getByRole("combobox", { name: "Benchmark release" })).toHaveValue("V2R11");
+  await expect(page.getByRole("combobox", { name: "Benchmark release" })).toHaveValue(version);
   const search = page.getByRole("searchbox", { name: "Search DISA STIG", exact: true });
-  await search.fill("V-253254");
-  await expect(search).toHaveValue("V-253254");
+  await search.fill(rule.id);
+  await expect(search).toHaveValue(rule.id);
   await search.press("Enter");
-  await expect(page).toHaveURL(/q=V-253254/);
+  await expect(page).toHaveURL(url => new URLSearchParams(url.hash.split("?")[1]).get("q") === rule.id);
   const rows = page.locator(".catalog-record-row");
   await expect(rows).toHaveCount(1);
-  await expect(rows).toContainText("Medium severity");
-  await rows.getByRole("link", { name: /V-253254/ }).press("Enter");
+  await expect(rows).toContainText(`${rule.severity[0].toUpperCase()}${rule.severity.slice(1)} severity`);
+  await rows.getByRole("link", { name: new RegExp(rule.id) }).press("Enter");
   await expect(page.getByRole("heading", { name: "Check", exact: true })).toBeVisible();
   await page.goBack();
-  await expect(search).toHaveValue("V-253254");
+  await expect(search).toHaveValue(rule.id);
   await expect(page.getByRole("heading", { name: "Microsoft Windows 11 STIG", level: 1 })).toHaveAttribute("title", benchmarkTitle);
-  await expect(page.getByRole("combobox", { name: "Benchmark release" })).toHaveValue("V2R11");
+  await expect(page.getByRole("combobox", { name: "Benchmark release" })).toHaveValue(version);
 });
 
 test("a selection list item with no distinct title shows a snippet of its own text", async ({ page }) => {

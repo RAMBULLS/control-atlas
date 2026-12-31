@@ -6,7 +6,7 @@ import Ajv2020 from 'ajv/dist/2020.js';
 import addFormats from 'ajv-formats';
 import { strictConditionalFetch } from './lib/strict-conditional-fetch.mjs';
 import { fileProjection, digest } from './lib/accepted-inputs.mjs';
-import { normalizeFedramp2026, retainFedrampHistory } from './build-fedramp-2026-catalog.mjs';
+import { normalizeFedramp2026, retainFedrampHistory, writeFedrampCatalog } from './build-fedramp-2026-catalog.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const RULES_URL = 'https://raw.githubusercontent.com/FedRAMP/rules/main/fedramp-consolidated-rules.json';
@@ -150,7 +150,7 @@ export async function fetchFedramp2026Rules(runDate = new Date().toISOString().s
   if (discussionCount < MIN_REVIEWED_RULE_DISCUSSIONS) {
     throw new Error(`FedRAMP ${dataset.info?.version} has ${discussionCount} rule discussions; retaining the reviewed inventory of at least ${MIN_REVIEWED_RULE_DISCUSSIONS} pending publisher change review`);
   }
-  const accepted = JSON.parse(readFileSync(join(ROOT, 'data/fedramp-2026-catalog.json'), 'utf8'));
+  const accepted = JSON.parse(readFileSync(catalogPath, 'utf8'));
   normalized = retainFedrampHistory(normalized, accepted);
   assertFedrampRecordContinuity(normalized, accepted);
   const config = JSON.parse(readFileSync(MAPPINGS_PATH, 'utf8'));
@@ -192,7 +192,7 @@ export async function fetchFedramp2026Rules(runDate = new Date().toISOString().s
   writeFile(RULES_PATH, rulesResponse.bytes);
   writeFile(SCHEMA_PATH, schemaResponse.bytes);
   writeFile(INDEX_PATH, `${JSON.stringify(index)}\n`, 'utf8');
-  writeFile(join(ROOT, 'data', 'fedramp-2026-catalog.json'), `${JSON.stringify(normalized, null, 2)}\n`, 'utf8');
+  writeFedrampCatalog(catalogPath, normalized, options.writeFile);
   projection.commit();
   return {
     version: index.source.version,

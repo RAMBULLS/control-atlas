@@ -2,8 +2,9 @@ import { Readable } from 'node:stream';
 import { setTimeout as wait } from 'node:timers/promises';
 import { createHash } from 'node:crypto';
 import ExcelJS from 'exceljs';
-import { discoverOlirLinks, olirHtmlTables } from './olir-html.mjs';
+import { discoverOlirLinks, INFOBLOX_CSF, olirHtmlTables } from './olir-html.mjs';
 import { createStrictConditionalFetch, strictConditionalFetch } from '../../scripts/lib/strict-conditional-fetch.mjs';
+import { projectInput, projectJson } from '../../scripts/lib/accepted-inputs.mjs';
 import { assertOfficialSourceUrl } from '../../scripts/lib/source-url-policy.mjs';
 
 const STRUCTURED_EXTENSIONS = /\.(xlsx|csv|json|xml)$/i;
@@ -31,6 +32,7 @@ export function createRegisteredOlirFetch(registeredUrls, options = {}) {
     if (url.protocol !== 'https:' || url.username || url.password || url.port || !OLIR_HOSTS.has(url.hostname)) return false;
     if (/[\\\s]/.test(input) || /%(?:2e|2f|5c|25)/i.test(url.pathname)) return false;
     exact.add(url.href);
+    if (url.href === INFOBLOX_CSF.download && exact.has(INFOBLOX_CSF.page)) exact.add(INFOBLOX_CSF.workbook);
     if (url.href === PSSCRM_WORKBOOK.original) exact.add(PSSCRM_WORKBOOK.url);
     const zenodoId = url.pathname.match(/^\/10\.5281\/zenodo\.(\d+)$/)?.[1];
     if (url.hostname === 'doi.org' && zenodoId) {
@@ -62,7 +64,10 @@ export function createRegisteredOlirFetch(registeredUrls, options = {}) {
   const scoped = createStrictConditionalFetch({ ...options, urlPolicy(input) {
     try { return assertOfficialSourceUrl(input); } catch { /* Check the per-submission grant. */ }
     const raw = String(input);
-    const reject = () => { throw new Error('OLIR source URL policy rejected destination outside registered submission'); };
+    const reject = () => {
+      throw Object.assign(new Error('OLIR source URL policy rejected destination outside registered submission'),
+        { code: 'ERR_OLIR_OUTSIDE_SUBMISSION' });
+    };
     if (/[\\\s]/.test(raw) || /%(?:2e|2f|5c|25)/i.test(raw.split(/[?#]/)[0])) reject();
     let url;
     try { url = new URL(raw); } catch { reject(); }
@@ -143,7 +148,7 @@ async function requestBytes(url, fetchImpl) {
   };
 }
 
-async function githubCandidates(url, fetchImpl) {
+async function githubCandidates(url, fetchImpl, options) {
   const target = urlForGitHubContents(url);
   if (!target) return [];
   const endpoint = githubContentsEndpoint(target);
@@ -152,17 +157,44 @@ async function githubCandidates(url, fetchImpl) {
     signal: AbortSignal.timeout(TIMEOUT_MS),
   });
   if (!response.ok) return [];
-  const body = await response.json();
-  const entries = Array.isArray(body) ? body : [body];
-  return entries
-    .filter((entry) => entry.type === 'file' && STRUCTURED_EXTENSIONS.test(entry.name || ''))
-    .sort((a, b) => Number(/olir|crosswalk|mapping/i.test(b.name || '')) - Number(/olir|crosswalk|mapping/i.test(a.name || '')) || String(a.name).localeCompare(String(b.name)))
-    .map((entry) => entry.download_url || `https://raw.githubusercontent.com/${target.owner}/${target.repo}/${target.ref}/${entry.path}`)
-    .filter(Boolean);
+  const previous = options.previousAttempts?.find(attempt => attempt.kind === 'GitHub Contents API' && attempt.url === url);
+  return projectJson(response, endpoint, {
+    ledger: options.ledger, name: 'olir-repository', previous: previous?.resolved_urls,
+    select(body) {
+      const entries = Array.isArray(body) ? body : [body];
+      return entries
+        .filter((entry) => entry.type === 'file' && STRUCTURED_EXTENSIONS.test(entry.name || ''))
+        .sort((a, b) => Number(/olir|crosswalk|mapping/i.test(b.name || '')) - Number(/olir|crosswalk|mapping/i.test(a.name || '')) || String(a.name).localeCompare(String(b.name)))
+        .map((entry) => entry.download_url || `https://raw.githubusercontent.com/${target.owner}/${target.repo}/${target.ref}/${entry.path}`)
+        .filter(Boolean);
+    },
+  });
 }
 
 function githubContentsEndpoint(target) {
   return `https://api.github.com/repos/${target.owner}/${target.repo}/contents/${target.path}${target.ref && target.ref !== 'HEAD' ? `?ref=${encodeURIComponent(target.ref)}` : ''}`;
+}
+
+// A parent proof can save discovery work only. Its children still pass the
+// registration policy and must answer again before a map can be reused.
+function selectHtmlSource(result, options, attempt) {
+  const { url, final_url: location, status, bytes, content_type: type } = result;
+  const checksum = sha256(bytes);
+  const prior = options.previousAttempts?.find(row => row.kind === attempt.kind && row.url === url);
+  const inputs = [url, location, status, type, checksum, options.focalCatalogId, options.sourceIdentifier];
+  const selection = projectInput(options.ledger, 'olir-html', inputs, prior?.html_selection, () => {
+    const html = bytes.toString('utf8');
+    if (location !== INFOBLOX_CSF.page && olirHtmlTables(html, location, options.focalCatalogId).length) return { table: true };
+    return { links: discoverOlirLinks(html, location, options) };
+  });
+  // Keep only bounded public discovery results in the attempt evidence.
+  if (selection.table || (selection.links.length <= 24 && selection.links.every(link => {
+    const target = new URL(link);
+    return link.length <= 2048 && target.protocol === 'https:' && OLIR_HOSTS.has(target.hostname)
+      && !target.username && !target.password && !target.search && !target.hash;
+  }))) attempt.html_selection = selection;
+  if (selection.table) return { artifact: { url: location, content_type: type, bytes, sha256: checksum } };
+  return selection;
 }
 
 export async function retrieveStructuredOlirArtifact(candidates, options = {}) {
@@ -184,8 +216,9 @@ export async function retrieveStructuredOlirArtifact(candidates, options = {}) {
     const candidate = queue[index];
     if (visited.has(candidate)) continue;
     visited.add(candidate);
+    const hasReviewedCopy = candidate === PSSCRM_WORKBOOK.original && options.sourceIdentifier === 'P-SSCRM-v2.0-to-SSDF-v1.1';
     try {
-      const github = await githubCandidates(candidate, fetchImpl);
+      const github = await githubCandidates(candidate, fetchImpl, options);
       if (github.length) {
         queue.splice(index + 1, 0, ...github.filter((url) => !queue.includes(url)));
         attempted.push({ kind: 'GitHub Contents API', url: candidate, status: 200, resolved_urls: github });
@@ -199,11 +232,11 @@ export async function retrieveStructuredOlirArtifact(candidates, options = {}) {
       }
       const result = await requestBytes(candidate, fetchImpl);
       attempted.push({ kind: 'artifact download', url: candidate, status: result.status, final_url: result.final_url, content_type: result.content_type, byte_length: result.bytes.length });
-      if ([404, 410].includes(result.status) && candidate === PSSCRM_WORKBOOK.original
-        && options.sourceIdentifier === 'P-SSCRM-v2.0-to-SSDF-v1.1') {
+      if (hasReviewedCopy && [404, 410].includes(result.status)) {
         queue.splice(index + 1, 0, PSSCRM_WORKBOOK.url);
         continue;
       }
+      if (candidate === INFOBLOX_CSF.download && result.final_url !== INFOBLOX_CSF.workbook) continue;
       if (candidate === PSSCRM_WORKBOOK.url && queue.includes(PSSCRM_WORKBOOK.original)
         && (result.final_url !== candidate || result.bytes.length !== PSSCRM_WORKBOOK.byte_length
           || sha256(result.bytes) !== PSSCRM_WORKBOOK.sha256)) {
@@ -223,9 +256,9 @@ export async function retrieveStructuredOlirArtifact(candidates, options = {}) {
           if (sameArtifactPath) await retryCandidate(candidate, index);
           continue;
         }
-        const tables = olirHtmlTables(result.bytes.toString('utf8'), result.final_url, options.focalCatalogId);
-        if (tables.length) return { artifact: { url: result.final_url, content_type: result.content_type, bytes: result.bytes, sha256: sha256(result.bytes) }, attempted };
-        for (const link of discoverOlirLinks(result.bytes.toString('utf8'), result.final_url, options)) {
+        const choice = selectHtmlSource(result, options, attempted.at(-1));
+        if (choice.artifact) return { artifact: choice.artifact, attempted };
+        for (const link of choice.links) {
           fetchImpl.admitArtifactLink?.(link);
           if (!visited.has(link) && !queue.includes(link)) queue.push(link);
         }
@@ -238,6 +271,12 @@ export async function retrieveStructuredOlirArtifact(candidates, options = {}) {
       }
     } catch (error) {
       attempted.push({ kind: 'artifact download', url: candidate, error: error instanceof Error ? error.message : String(error) });
+      // A blocked redirect is still blocked. Recheck only the registered exact
+      // copy, subject to the same path, length and digest as a 404 recovery.
+      if (hasReviewedCopy && error?.code === 'ERR_OLIR_OUTSIDE_SUBMISSION') {
+        queue.splice(index + 1, 0, PSSCRM_WORKBOOK.url);
+        continue;
+      }
       if (['ECONNRESET', 'ECONNREFUSED', 'ETIMEDOUT', 'EAI_AGAIN'].includes(error?.code) ||
           error?.name === 'TimeoutError' || /stale cached bytes|timed?\s*out|socket hang up|fetch failed/i.test(error?.message || '')) {
         await retryCandidate(candidate, index);
@@ -280,7 +319,7 @@ function relationshipType(raw) {
   return value;
 }
 
-function parseRows(rows, sourceLocator, rowNumbers = []) {
+function parseRows(rows, sourceLocator, rowNumbers = [], unpaired) {
   if (!rows.length) return [];
   const headerRow = rows.findIndex((row) => {
     const headers = row.map((value) => textCell(value).replace(/\s+/g, ' ').toLowerCase());
@@ -301,6 +340,8 @@ function parseRows(rows, sourceLocator, rowNumbers = []) {
   return rows.slice(headerRow + 1).flatMap((row, rowIndex) => {
     const focalId = textCell(row[focal]);
     const referenceIds = textCell(row[reference]).split(/[,;\n]/).map((value) => value.trim()).filter(Boolean);
+    const locator = `${sourceLocator}#row-${rowNumbers[headerRow + rowIndex + 1] || headerRow + rowIndex + 2}`;
+    if (focalId && !referenceIds.length) unpaired?.push({ focal_id: focalId, source_locator: locator });
     const raw = textCell(row[relation]);
     const why = textCell(row[comment]);
     return referenceIds.flatMap((referenceId) => {
@@ -310,7 +351,7 @@ function parseRows(rows, sourceLocator, rowNumbers = []) {
       return [{ focal_id: focalId, reference_id: referenceId, relationship_type: relationshipType(raw), raw_relationship_type: raw || 'Concept Crosswalk', relationship_strength: textCell(row[strength]) || null, relationship_explanation: textCell(row[explanation]) || null, rationale: why || null,
         ...(property >= 0 ? { relationship_property: textCell(row[property]) || null } : {}),
         ...(direction >= 0 ? { relationship_direction: textCell(row[direction]) || null } : {}),
-        source_locator: `${sourceLocator}#row-${rowNumbers[headerRow + rowIndex + 1] || headerRow + rowIndex + 2}` }];
+        source_locator: locator }];
     });
   });
 }
@@ -338,7 +379,9 @@ export async function parseOlirStructuredArtifact(artifact, options = {}) {
     const matching = sheets.filter((sheet) => /relationships|olir|mapping|crosswalk/i.test(sheet.sheet) ||
       sheet.data.some(isRelationshipHeader));
     const selected = matching.length ? matching : sheets.slice(0, 1);
-    return { parser: 'olir-xlsx', relationships: selected.flatMap((sheet) => parseRows(sheet.data || [], sheet.sheet || 'workbook')) };
+    const unpaired = artifact.url === INFOBLOX_CSF.workbook ? [] : undefined;
+    const relationships = selected.flatMap(sheet => parseRows(sheet.data, sheet.sheet || 'workbook', [], unpaired));
+    return { parser: 'olir-xlsx', relationships, ...(unpaired?.length ? { unpaired_focal_rows: unpaired } : {}) };
   }
   if (extension === 'csv' || /csv/i.test(artifact.content_type || '')) {
     const workbook = new ExcelJS.Workbook();

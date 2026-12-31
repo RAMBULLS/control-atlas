@@ -141,6 +141,8 @@ export async function retrieveOlirEntry(entry, options = {}) {
   const retrieved = await retrieveStructuredOlirArtifact(candidates, {
     focalCatalogId: FOCAL_CATALOG_MAP.get(entry.focusDocName),
     sourceIdentifier: entry.frameworkVersionIdentifier,
+    ledger: options.ledger,
+    previousAttempts: options.prior?.ingested && !options.prior.refresh_status ? options.prior.retrieval_attempts : undefined,
     fetchImpl: options.fetchImpl || createRegisteredOlirFetch(candidates),
   });
   const attempts = [detail, ...retrieved.attempted];
@@ -171,6 +173,7 @@ export async function retrieveOlirEntry(entry, options = {}) {
       parser: parsed.parser,
       extraction_scope: parsed.parser === 'olir-html' ? 'published_html_relationships' : 'structured_artifact',
       relationships: parsed.relationships,
+      ...(parsed.unpaired_focal_rows ? { unpaired_focal_rows: parsed.unpaired_focal_rows } : {}),
     };
     return {
       attempts,

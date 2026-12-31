@@ -4,6 +4,7 @@ import test from 'node:test';
 import { readFileSync } from 'node:fs';
 import { createRegisteredOlirFetch, parseOlirStructuredArtifact } from '../tools/relationship-builders/olir-retrieval.mjs';
 import { retrieveStructuredOlirArtifact } from '../tools/relationship-builders/olir-retrieval.mjs';
+import { retrieveOlirEntry } from '../scripts/fetch-olir-catalog.mjs';
 
 test('Five Laws submissions preserve supporting direction, example property and every law row', async () => {
   for (const [id, scope, path, count] of [[238, 'csf-2', 'csf-2-0', 6], [239, 'nist-800-53', 'sp-800-53', 11], [240, 'nist-ai-rmf', 'ai-rmf', 7]]) {
@@ -25,17 +26,54 @@ test('Five Laws submissions preserve supporting direction, example property and 
   }
 });
 
-test('Infoblox submitted workbook keeps its 60 pairs and does not invent blank counterparts', async () => {
+test('Infoblox reaches the submitted file only via its linked CSF download and keeps blank counterparts out of claims', async () => {
   const bytes = readFileSync('tests/fixtures/olir/infoblox-csf-2026.xlsx');
-  const url = 'https://www.infoblox.com/wp-content/uploads/Cybersecurity_Framework_v2_0_Concept_Crosswalk_SP800-81r3.xlsx';
-  const result = await retrieveStructuredOlirArtifact(['https://www.infoblox.com/infoblox-datasheet-nist-csf-20-mapping-to-nist-sp-800-81r3/'], {
-    fetchImpl: async () => ({ status: 200, url, headers: new Headers({ 'content-type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), arrayBuffer: async () => bytes }),
-  });
-  assert.equal(result.artifact.url, url);
-  assert.equal(result.artifact.sha256, 'sha256:7170fc2f6458231e5e7452c3f7e1e52975eeac3dd5784331172eae1c60d64e0c');
-  const parsed = await parseOlirStructuredArtifact(result.artifact, { focalCatalogId: 'csf-2' });
-  assert.equal(parsed.relationships.length, 60);
-  assert.ok(parsed.relationships.every((row) => row.reference_id && row.focal_id));
+  const page = 'https://www.infoblox.com/solutions/compliance/';
+  const download = 'https://www.infoblox.com/infoblox-datasheet-nist-csf-20-mapping-to-nist-sp-800-81r3/';
+  const workbook = 'https://www.infoblox.com/wp-content/uploads/Cybersecurity_Framework_v2_0_Concept_Crosswalk_SP800-81r3.xlsx';
+  const entry = {
+    informativeReferenceFrameworkVersionId: 205, frameworkVersionIdentifier: 'SP-800-81-r3-to-Cybersecurity-Framework-v2.0',
+    focusDocName: 'NIST Cybersecurity Framework', shortName: 'Cybersecurity Framework v2.0', version: '1.0.0',
+    authorityDescription: 'Non-Owner',
+  };
+  const run = async ({ link = download, target = workbook, submission = entry } = {}) => {
+    const calls = [];
+    const transport = async url => {
+      calls.push(String(url));
+      if (url === page) return new Response(`<a href="/another.xlsx">Other</a><a href="${link}">Learn more</a>`, { headers: { 'content-type': 'text/html' } });
+      if (url === download) return new Response(null, { status: 301, headers: { location: target } });
+      if (url !== workbook) throw new Error('Unregistered workbook');
+      const response = new Response(bytes, { headers: { 'content-type': 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' } });
+      Object.defineProperty(response, 'url', { value: url });
+      return response;
+    };
+    const result = await retrieveOlirEntry(submission, {
+      retrieveDetail: async () => ({ submission_url: page, status: 200 }),
+      fetchImpl: createRegisteredOlirFetch([page], { fetchImpl: transport }),
+    });
+    return { calls, ...result };
+  };
+  const offered = await run();
+  assert.deepEqual(offered.calls, [page, download, workbook]);
+  assert.equal(offered.mapping.artifact_url, workbook);
+  assert.equal(offered.mapping.checksum, 'sha256:7170fc2f6458231e5e7452c3f7e1e52975eeac3dd5784331172eae1c60d64e0c');
+  const { relationships, unpaired_focal_rows: unpaired } = offered.document;
+  assert.equal(relationships.length, 60);
+  assert.equal(new Set(relationships.map(row => row.focal_id)).size, 23);
+  assert.ok(relationships.every(row => row.reference_id && row.focal_id));
+  assert.equal(unpaired.length, 111);
+  assert.deepEqual(unpaired[0], { focal_id: 'GV', source_locator: 'Relationships#row-2' });
+  assert.equal(new Set([...unpaired, ...relationships].map(row => row.source_locator)).size, 171);
+  for (const [request, calls] of [
+    [{ link: '/unrelated' }, [page]],
+    [{ submission: { ...entry, frameworkVersionIdentifier: 'other' } }, [page]],
+    [{ target: workbook.replace('81r3', '81r2') }, [page, download]],
+    [{ target: workbook.replace('www.', 'elsewhere.') }, [page, download]],
+  ]) {
+    const held = await run(request);
+    assert.deepEqual(held.calls, calls);
+    assert.equal(held.mapping, null);
+  }
 });
 
 test('the moved P-SSCRM submission recovers only its exact original workbook and 43 published relationships', async () => {
@@ -59,6 +97,28 @@ test('the moved P-SSCRM submission recovers only its exact original workbook and
   assert.ok(parsed.relationships.some((row) => row.focal_id === 'PO.1.1' && row.reference_id === 'G.1.1'
     && row.rationale === 'Organizational security requirements, such as those imposed by standards and regulations, are included in the SDLC.'));
   assert.ok(parsed.relationships.every((row) => row.source_locator.startsWith('Sheet1#row-')));
+  // A move to another host rejects the redirect before it can return a 404.
+  // Only the already reviewed, byte-identical repository copy may substitute.
+  const move = async (sourceIdentifier) => {
+    const calls = [];
+    const result = await retrieveStructuredOlirArtifact([original], {
+      sourceIdentifier,
+      fetchImpl: createRegisteredOlirFetch([original], { fetchImpl: async url => {
+        calls.push(String(url));
+        return url === original
+          ? new Response(null, { status: 301, headers: { location: original.replace('.github.io/', '.org/') } })
+          : transport(bytes)(url);
+      } }),
+    });
+    return { calls, ...result };
+  };
+  const moved = await move('P-SSCRM-v2.0-to-SSDF-v1.1');
+  assert.deepEqual(moved.calls, [original, current]);
+  assert.equal(moved.artifact.sha256, result.artifact.sha256);
+  assert.match(moved.attempted[0].error, /source URL policy/);
+  const other = await move('Other');
+  assert.deepEqual(other.calls, [original]);
+  assert.equal(other.artifact, null);
   const changed = await run(Buffer.concat([bytes, Buffer.from('changed')]));
   assert.equal(changed.artifact, null);
   assert.ok(changed.attempted.some((attempt) => attempt.availability === 'reviewed_relocation_bytes_changed'));

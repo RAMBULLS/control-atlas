@@ -83,6 +83,13 @@ in fixed fixtures or in comparisons with independently acquired evidence for
 the same snapshot. Keep the review date, retrieval date, latest successful
 check and latest changed import separate.
 
+Finish all publisher requests and reconcile their receipts before the final
+registry migration. A repeat build from the same inputs must preserve the
+accepted artifact, receipt and dates. Compare an archived fixture with its
+own recorded evidence. Compare the new release with its own accepted files.
+For CSV inputs, parse complete records before counting them. A quoted field
+can span lines.
+
 ## Containment versus relationships
 
 Each publication has one `CatalogStructureProfile` in `src/shared/catalog-structure.mjs`. Every record has one or more acyclic containment paths rooted in its own publication. Multiple paths are allowed only when the publisher explicitly assigns the same record to multiple structural parents, such as an ATT&CK technique used by more than one tactic. Examples:
@@ -124,6 +131,8 @@ The disposition vocabulary is intentionally bounded:
 - Semantic: `reviewed_no_known_mismatch`, `remediation_required`, or `blocked`.
 - Locator-only: `none`, `justified`, `remediation_required`, or `blocked`.
 - Currentness: `current_as_checked`, `refresh_required`, `superseded`, or `blocked`.
+
+A supersession applies to the reviewed edition. Record its `reviewed_version` and cite the publisher’s page or file in `official_sources`. Registry migration follows the catalog bundle to its publication and single primary file. Their version, artifact URL and publication identity must agree before a matching publisher decision can change an active edition to superseded. Keep withdrawals and replacements on the individual record. A different edition cannot inherit that review. Keep archived requirements readable for contracts that name them.
 
 Known remediation remains in the generated audit and must not be converted to a passing state merely to satisfy a gate. Publisher landing pages establish publication identity; direct structured artifacts establish parser input. When those are different, both are retained and labeled.
 

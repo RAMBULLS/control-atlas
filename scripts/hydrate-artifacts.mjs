@@ -17,6 +17,7 @@ import { readFileSync, writeFileSync, existsSync, mkdirSync, mkdtempSync, rmSync
 import { createHash } from 'node:crypto';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { csvDataRows } from './lib/csv-records.mjs';
 import { admittedCciInput } from './lib/cci-inventory.mjs';
 import { strictConditionalFetch } from './lib/strict-conditional-fetch.mjs';
 import { verifiedDodRelocationUrl } from './lib/source-url-policy.mjs';
@@ -71,14 +72,10 @@ function countJsonLdEntries(json) {
   if (json.results && json.results.bindings) return json.results.bindings.length;
   return Object.keys(json).length;
 }
-function countCsvRows(text) {
-  return text.split(/\r?\n/).filter((l) => l.trim().length > 0).length - 1; // minus header
-}
-
 // Resolve moving editions from the file or manifest actually admitted. Never
 // silently download a fallback edition when that binding is absent.
 export const BASE_RESOLUTIONS = Object.freeze([
-  { id: 'artifact-nist-800-171-rev2', url: 'https://csrc.nist.gov/files/pubs/sp/800/171/r2/upd1/final/docs/sp800-171r2-security-reqs.csv', format: 'csv', parser: 'csv', parser_version: '1.0.0', count: 'csv' },
+  { id: 'artifact-nist-800-171-rev2', url: 'https://csrc.nist.gov/files/pubs/sp/800/171/r2/upd1/final/docs/sp800-171r2-security-reqs.csv', format: 'csv', parser: 'csv', parser_version: '1.1.0', count: 'csv' },
   { id: 'artifact-nist-ai-rmf-playbook', url: 'https://airc.nist.gov/docs/playbook.json', format: 'json', parser: 'ai-rmf-playbook-json', parser_version: '1.0.0', count: 'jsonld' },
   { id: 'artifact-fedramp-2026-rules', url: 'https://raw.githubusercontent.com/FedRAMP/rules/main/fedramp-consolidated-rules.json', format: 'json', parser: 'fedramp-consolidated-rules-json', parser_version: '1.0.0', count: 'jsonld' },
   // The four MITRE artifacts are deliberately absent. fetch-mitre-data.mjs owns
@@ -127,7 +124,7 @@ export const BASE_RESOLUTIONS = Object.freeze([
   { id: 'artifact-nist-iot-requirements-80053-mapping-draft', url: 'https://pages.nist.gov/IoT-Device-Cybersecurity-Requirement-Catalogs/InformativeReferences/files/DRAFT_NIST_IoT_Device_Cybersecurity_Requirements_Catalog_to_800-53.xlsx', format: 'spreadsheet', parser: 'nist-iot-requirement-xlsx', parser_version: '1.0.0' },
   { id: 'artifact-nist-iot-requirements-csf11-mapping-draft', url: 'https://pages.nist.gov/IoT-Device-Cybersecurity-Requirement-Catalogs/InformativeReferences/files/DRAFT_NIST_IoT_Device_Cybersecurity_Requirements_Catalog_to_Cybersecurity_Framework.xlsx', format: 'spreadsheet', parser: 'nist-iot-requirement-xlsx', parser_version: '1.0.0' },
   { id: 'artifact-nist-mobile-threat-catalogue', url: 'https://pages.nist.gov/mobile-threat-catalogue/mtc-data.json', format: 'json', parser: 'nist-mobile-threat-json', parser_version: '1.0.0' },
-  { id: 'artifact-nist-mobile-threat-catalogue-cve-list', url: 'https://pages.nist.gov/mobile-threat-catalogue/mtc-cve-list.csv', format: 'csv', parser: 'nist-mobile-threat-cve-csv', parser_version: '1.0.0', count: 'csv' },
+  { id: 'artifact-nist-mobile-threat-catalogue-cve-list', url: 'https://pages.nist.gov/mobile-threat-catalogue/mtc-cve-list.csv', format: 'csv', parser: 'nist-mobile-threat-cve-csv', parser_version: '1.1.0', count: 'csv' },
   // DoD Zero Trust source PDFs. dodcio.defense.gov's Akamai WAF blocks the
   // identifying ingestion User-Agent (403) but not an unlabeled request
   // (200) for the same path — same pattern as ai.mil (see dod-rai-toolkit
@@ -315,7 +312,7 @@ const COUNTERS = {
   oscal_profile: (bytes) => countOscalProfileImports(JSON.parse(Buffer.from(bytes).toString('utf8'))),
   stix: (bytes) => countStixTechniques(JSON.parse(Buffer.from(bytes).toString('utf8'))),
   jsonld: (bytes) => countJsonLdEntries(JSON.parse(Buffer.from(bytes).toString('utf8'))),
-  csv: (bytes) => countCsvRows(Buffer.from(bytes).toString('utf8')),
+  csv: (bytes) => csvDataRows(Buffer.from(bytes).toString('utf8')).length,
   json_records: (bytes) => JSON.parse(Buffer.from(bytes).toString('utf8')).records?.length || 0,
 };
 

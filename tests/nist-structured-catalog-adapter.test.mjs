@@ -187,3 +187,14 @@ test('native Mobile projection preserves source fragments and resolves cached ob
   cached.metadata.source_fragments.find(fragment => fragment.field === 'ExploitExample').text += ' ';
   assert.throws(() => projectNativeCatalogRecord(cached, 'nist-mobile-threats'), /Invalid Mobile source fragment/);
 });
+
+test('publisher CSV identity is preserved with quoted identifiers and empty physical lines', () => {
+  const source = { json: { source_key: 'mobile-json', url: 'https://example.invalid/mobile.json' } };
+  const rows = Buffer.from(JSON.stringify([{ ThreatID: 'APP-0', Threat: 'Fixture', CVEExample: ['CVE-2000-0000'] }]));
+  const load = csv => parseNistMobileThreatCatalogue(rows, Buffer.from(csv), source);
+  const result = load('\uFEFF"CVE"\r\n\r\n"CVE-2000-0000"\r\n');
+  assert.equal(result.reconciliation.csv_rows_discovered, 1);
+  assert.equal(result.reconciliation.unique_cves_reconciled, 1);
+  assert.throws(() => load('CVE\nCVE-2000-0000\nextra\n'), /Invalid Mobile Threat Catalogue CSV/);
+  assert.throws(() => load('CVE\nCVE-2000-0001\n'), /do not reconcile/);
+});

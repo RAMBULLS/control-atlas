@@ -6,7 +6,7 @@ import { readGeneratedCollection } from "../scripts/lib/generated-graph-artifact
 import { projectNativeCatalogRecord } from "../tools/importers/framework-adapters.mjs";
 import { loadRecordAcceptanceMatrix } from "../tools/record-acceptance-matrix.mjs";
 import { RECORD_FACT_LABELS } from "../src/shared/record-fact-labels.mjs";
-import {  CONTENT_SHAPES,  createRecordMatrixAccumulator,  dispositionFor,  isBrowsableRecord,  isRetiredRecordPair,  RECORD_DISPOSITIONS,  RECORD_TYPE_DISPOSITIONS,  recordActionPolicy,  recordRetirement,  RETIRED_RECORD_TYPES,  recordShowsChildInventory,  registeredRecordPairs,  REVIEW_STATUS,  shapeDispositionIssue,  TEMPLATE_HANDOFF_FRAMEWORKS,  unlabeledPublishedFacts, } from "../src/shared/record-acceptance.mjs";
+import {  CONTENT_SHAPES,  createRecordMatrixAccumulator,  dispositionFor,  isBrowsableRecord,  isRetiredRecordPair,  RECORD_DISPOSITIONS,  RECORD_TYPE_DISPOSITIONS,  recordActionPolicy,  recordStatusSummary,  recordRetirement,  RETIRED_RECORD_TYPES,  recordShowsChildInventory,  registeredRecordPairs,  REVIEW_STATUS,  shapeDispositionIssue,  TEMPLATE_HANDOFF_FRAMEWORKS,  unlabeledPublishedFacts, } from "../src/shared/record-acceptance.mjs";
 import {
   CATALOG_RECORD_TYPES,
   NON_RECORD_NODE_TYPES,
@@ -19,6 +19,25 @@ const PRESENTATION_SCOPE = { limb: "atlas-organizing-spine", trunk: "atlas-organ
 // The pair list is derived from the registry. Nothing below hard-codes how many
 // pairs, catalogs or types exist, so a new publication cannot silently bypass
 // review and a corpus refresh cannot break the suite.
+
+test("reader status separates a replaced publication from a withdrawn or deprecated record", () => {
+  const superseded = { lifecycle_status: "superseded" };
+  const active = { lifecycle_status: "active" };
+  const withdrawn = { lifecycle_status: "withdrawn" };
+  const historical = { lifecycle_status: "historical" };
+  assert.equal(recordStatusSummary(active, superseded), "Superseded edition.");
+  assert.equal(recordStatusSummary(active, historical), "Historical edition.");
+  assert.equal(recordStatusSummary(active, active), "");
+  assert.equal(recordStatusSummary(active, null), "");
+  assert.equal(recordStatusSummary(withdrawn, superseded), "Withdrawn.");
+  assert.equal(recordStatusSummary({ lifecycle_status: "deprecated" }, active), "Deprecated.");
+  assert.equal(recordStatusSummary({ ...withdrawn, metadata: {
+    publisher_withdrawal: { references: [{ href: "#new" }] },
+  } }, active), "Withdrawn. See the cited references.");
+  assert.equal(recordStatusSummary({ ...withdrawn, metadata: {
+    publisher_withdrawal: { published_notice: "Addressed by 03.13.08." },
+  } }, active), "Withdrawn. Addressed by 03.13.08.");
+});
 
 test("every registered catalog x type pair has a recorded disposition", () => {
   const missing = registeredRecordPairs()

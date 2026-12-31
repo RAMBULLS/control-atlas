@@ -6,6 +6,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { writeJsonAtomically } from "./lib/write-json-atomically.mjs";
 import { verifiedDodRelocationUrl } from "./lib/source-url-policy.mjs";
 import { admittedOscalArtifactInputs, CCI_DOCUMENT } from './lib/catalog-refresh-profiles.mjs';
+import sourceReviews from '../data/source-review-manifest.json' with { type: 'json' };
 import csfTransition from '../data/curated/reference-catalogs/csf-transition.json' with { type: 'json' };
 import {
   artifactProfileId,
@@ -292,6 +293,28 @@ function migrateSourceRegistry() {
   syncCciIdentity(migrated, hydration);
   writeJsonAtomically(sourcePath, migrated);
   writeJsonAtomically(hydrationPath, hydration);
+}
+
+// A publisher can supersede an edition without withdrawing individual clauses.
+// Only the reviewed edition and its own primary file inherit the decision.
+export function reconcileReviewedEditions(registry, reviews) {
+  for (const review of reviews) {
+    if (review.upstream_currentness_review !== "superseded" || !review.reviewed_version) continue;
+    const bundle = registry.catalog_source_bundles?.find(row => row.catalog_id === review.catalog_id);
+    if (bundle?.primary_artifact_ids?.length !== 1) continue;
+    const publication = registry.publications?.find(row => row.id === bundle.publication_source_id);
+    const artifact = registry.artifacts?.find(row => row.id === bundle.primary_artifact_ids[0]);
+    if (!publication?.artifact_url || publication.version !== review.reviewed_version ||
+        artifact?.publication_source_id !== publication.id || artifact.source_role !== "primary_data" ||
+        artifact.artifact_url !== publication.artifact_url || artifact.version !== publication.version ||
+        !review.official_sources?.some(({ url }) => url && (url === publication.catalog_browse_url || url === artifact.artifact_url))) continue;
+    const aliases = (registry.sources || []).filter(row => row.id === publication.id &&
+      row.version === publication.version && row.artifact_url === artifact.artifact_url);
+    const entries = [publication, artifact, ...aliases];
+    if (entries.every(row => ["active", "superseded"].includes(row.lifecycle_status))) {
+      for (const row of entries) row.lifecycle_status = "superseded";
+    }
+  }
 }
 
 export function migrateSourceRegistryDocument(registry, fedramp2026, mitreCatalogs, requirementCatalogs = new Map(), oscalInputs = new Map()) {
@@ -639,6 +662,7 @@ export function migrateSourceRegistryDocument(registry, fedramp2026, mitreCatalo
   if (fedrampBundleIndex >= 0) registry.catalog_source_bundles[fedrampBundleIndex] = fedrampBundle;
   else registry.catalog_source_bundles.push(fedrampBundle);
   registry.catalog_source_bundles.sort((left, right) => left.catalog_id.localeCompare(right.catalog_id));
+  reconcileReviewedEditions(registry, sourceReviews.catalogs);
   // Reconciliation owns freshness hashes and check/import dates. Publisher
   // checksums and snapshot dates above describe identity, not refresh execution.
   return registry;

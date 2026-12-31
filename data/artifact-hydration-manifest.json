@@ -82,7 +82,7 @@
       "url": "https://csrc.nist.gov/files/pubs/sp/800/171/r2/upd1/final/docs/sp800-171r2-security-reqs.csv",
       "sha256": "sha256:0f4d59413bbcc9998da80495ce46ebfe0475e392803c4d2ed38d9941d83f138d",
       "byte_length": 113309,
-      "record_count": 117,
+      "record_count": 110,
       "retrieved_at": "2026-08-07",
       "checked_at": "2026-12-19T08:55:28.523Z",
       "check_scope": "publisher_artifact_retrieval"

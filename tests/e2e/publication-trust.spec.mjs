@@ -378,15 +378,49 @@ for (const width of [1440, 390]) {
   });
 }
 
+test("search and the record separate a superseded edition from a withdrawn requirement", async ({ page }) => {
+  await open(page, "/#/library?q=3.1.13", 390);
+  const link = (href) => page.locator(`#library-results a[href="#/record/${href}"]`).first();
+  const prior = link("nist-800-171-rev2/3.1.13");
+  await expect(prior).toHaveAccessibleName(/Superseded edition/);
+  await expect(prior).not.toHaveAccessibleName(/Withdrawn/);
+  await expect(prior.locator("xpath=ancestor::*[contains(@class,'workspace-result-row')][1]")).toContainText("Superseded edition");
+  await expect(link("nist-800-171/3.1.13")).toHaveAccessibleName(/Withdrawn/);
+  await prior.click();
+  await expect(page.locator("[data-edition-status]")).toContainText("contracts that name it");
+  await expect(page.locator("[data-record-lifecycle=withdrawn]")).toHaveCount(0);
+  await expect(page.locator("main")).toContainText("confidentiality of remote access sessions");
+  await page.goBack();
+  await expect(prior).toBeVisible();
+  await link("nist-800-171/3.1.13").click();
+  await expect(page.locator("[data-record-lifecycle=withdrawn]")).toHaveText("Withdrawn");
+  await expect(page.locator("main")).toContainText("03.13.08");
+});
+
 test("historical and superseded editions are stated, never inferred", async ({ page }) => {
   await open(page, "/#/library/publication/fedramp-rev5");
   await expect(page.locator(".catalog-trust-facts [data-lifecycle]")).toHaveText("Historical");
   await expect(page.locator(".catalog-detail-hero")).toContainText("Use the Consolidated Rules for 2026");
 
-  // 800-171 Rev. 2 is active in the register; the recorded source review says the publisher superseded it.
   await open(page, "/#/library/publication/nist-800-171-rev2");
-  await expect(page.locator(".catalog-trust-facts [data-lifecycle]")).toHaveText("Active");
-  await expect(page.locator('[data-limitation="superseded_upstream"]')).toContainText("The publisher has superseded this edition");
+  await expect(page.locator(".catalog-trust-facts [data-lifecycle]")).toHaveText("Superseded");
+  await expect(page.locator(".catalog-detail-hero")).toContainText("contracts that name it");
+  await expect(page.locator('[data-limitation="superseded_upstream"]')).toHaveCount(0);
+  await page.getByRole("link", { name: /^Family Access Control / }).click();
+  await expect(page.locator(".catalog-record-title").first()).toHaveAccessibleName(/Superseded edition/);
+
+  await open(page, "/#/sources?source=nist-800-171-rev2");
+  const inspector = page.locator(".sources-inspector-pane .source-inspector--inline");
+  await expect(inspector.locator(".source-status-overview [data-lifecycle]")).toHaveText("Superseded");
+  await expect(inspector).toContainText("May 14, 2024");
+  const publication = sourceById.get("nist-800-171-rev2");
+  const file = registry.artifacts.find(row => row.id === "artifact-nist-800-171-rev2");
+  const landing = inspector.getByRole("link", { name: /^Open official publication/ });
+  await expect(landing).toHaveAttribute("href", publication.catalog_browse_url);
+  expect(publication.catalog_browse_url).not.toEqual(file.artifact_url);
+  const download = inspector.getByRole("link", { name: /^Download source file \(CSV\)/ });
+  await expect(download).toHaveAttribute("href", file.artifact_url);
+  await expect(download.locator("xpath=ancestor::li[1]")).toContainText(`${file.record_count.toLocaleString("en-US")} records`);
 
   // A retrieval date is not presented as the publisher's version.
   await open(page, "/#/library/publication/cmmc-2");

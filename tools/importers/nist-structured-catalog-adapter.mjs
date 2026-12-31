@@ -3,6 +3,7 @@ import readXlsxFile from 'read-excel-file/node';
 import csf11 from '../../data/csf-1.1.json' with { type: 'json' };
 import referenceManifest from '../../data/curated/reference-catalogs/source-manifest.json' with { type: 'json' };
 import mobileBibliography from '../../data/curated/nist-structured-catalogs/mobile-bibliography.json' with { type: 'json' };
+import { csvDataRows } from '../../scripts/lib/csv-records.mjs';
 import { rejectInvalidPublisherIdentifier } from './reference-dispositions.mjs';
 
 const csf11Ids = new Set(csf11.records.map((record) => record.id));
@@ -302,7 +303,11 @@ export function parseNistMobileThreatCatalogue(jsonBytes, csvBytes, sources) {
       })),
     });
   }
-  const csvCves = csvBytes.toString('utf8').split(/\r?\n/).map(text).filter((value) => /^CVE-\d{4}-\d+$/.test(value));
+  const csvCves = csvDataRows(csvBytes.toString('utf8')).map(row => {
+    const id = text(row[0]);
+    if (row.length !== 1 || !/^CVE-\d{4}-\d+$/.test(id)) throw new Error('Invalid Mobile Threat Catalogue CSV entry');
+    return id;
+  });
   const jsonCves = [...new Set(threats.flatMap((threat) => threat.cve_examples))].sort();
   const uniqueCsvCves = [...new Set(csvCves)].sort();
   if (JSON.stringify(jsonCves) !== JSON.stringify(uniqueCsvCves)) {
@@ -317,7 +322,7 @@ export function parseNistMobileThreatCatalogue(jsonBytes, csvBytes, sources) {
       categories_ingested: categories.size,
       total_records: categories.size + threats.length,
       expected_records: raw.length + categories.size,
-      csv_rows_discovered: csvBytes.toString('utf8').trim().split(/\r?\n/).length - 1,
+      csv_rows_discovered: csvCves.length,
       unique_cves_reconciled: jsonCves.length,
       synthetic_records: 0,
     },

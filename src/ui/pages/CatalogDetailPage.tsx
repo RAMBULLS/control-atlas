@@ -2,7 +2,7 @@ import { PulsePointerLink } from "../components/PulsePointerLink";
 import { ContextualCommonsModule, contextualCommonsMatches } from "../components/ContextualCommonsModule";
 import { IconArrowLeft, IconSearch } from "@tabler/icons-react";
 import { useLayoutEffect, useMemo, useState } from "react";
-import { disaHistorySummary, isBrowsableRecord, isRetainedDisaEntry } from "../../shared/record-acceptance.mjs";
+import { isBrowsableRecord, isRetainedDisaEntry, recordStatusSummary } from "../../shared/record-acceptance.mjs";
 import "../../../styles/publication-trust.css";
 
 import { Button } from "../components/lsm/Button";
@@ -475,6 +475,12 @@ export function CatalogDetailPage(props: {
               <ul className="catalog-record-list">
                 {pageRecords.map((record: any) => {
                   const itemId = record.metadata?.item_id || record.id;
+                  const publisherSource = record.source_id ? bundle.runtime.getSource(record.source_id) : source;
+                  const status = recordStatusSummary(record, publisherSource);
+                  const preview = isBenchmarkCatalog ? "" : catalogRecordPreview(record);
+                  const showStatus = !isBenchmarkCatalog && status &&
+                    (publisherSource?.id !== source?.id ||
+                      (record.lifecycle_status !== "active" && record.lifecycle_status !== source?.lifecycle_status));
                   const title = record.metadata?.title || itemId;
                   const identity = recordIdentityPresentationFor({
                     publisher: publisherName,
@@ -499,7 +505,7 @@ export function CatalogDetailPage(props: {
                       <h3><AppLink
                         aria-label={recordLinkLabel(identity.accessibleName,
                           record.metadata?.publisher_withdrawal?.status === "withdrawn" ? "withdrawn" : record.lifecycle_status,
-                          disaHistorySummary(record))}
+                          status)}
                         className="catalog-record-title"
                         data-route-return-focus=""
                         id={`catalog-record-${encodeURIComponent(record.id)}`}
@@ -510,7 +516,7 @@ export function CatalogDetailPage(props: {
                         <strong>{primaryText}</strong>
                         {supportingText ? <span>{supportingText}</span> : null}
                       </AppLink></h3>
-                      {!isBenchmarkCatalog && catalogRecordPreview(record) ? <p>{catalogRecordPreview(record)}</p> : null}
+                      {showStatus || preview ? <p>{[showStatus ? status : "", preview].filter(Boolean).join(" ")}</p> : null}
                       {!benchmark && record.metadata?.family ? (
                         <small>{record.metadata.family}</small>
                       ) : null}

@@ -312,7 +312,7 @@ export function publicationTrustFor(input: PublicationTrustInput): PublicationTr
   }
   if (version.state === "retrieval_dated") limitations.push({ code: "retrieval_dated_version", text: version.detail });
   if (version.state === "not_stated") limitations.push({ code: "version_not_stated", text: version.detail });
-  if (review?.currentness === "superseded") {
+  if (review?.currentness === "superseded" && lifecycle.value !== "superseded") {
     limitations.push({ code: "superseded_upstream", text: `The publisher has superseded this edition. Control Atlas recorded that on ${formatPublicationDate(review.reviewedAt)}.` });
   } else if (review?.currentness === "refresh_required") {
     limitations.push({ code: "update_pending", text: `The publisher has changed this material since ${formatPublicationDate(review.reviewedAt)}. That change is not indexed here yet.` });

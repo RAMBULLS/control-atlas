@@ -2,6 +2,7 @@
 import { readFile } from "node:fs/promises";
 import { fedrampRuleExamples } from "./fedramp-evidence.mjs";
 import { gunzipSync } from "node:zlib";
+import { csvRows } from "../../scripts/lib/publisher-inventory.mjs";
 
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
@@ -526,6 +527,8 @@ test("content revisions compare complete inventories, source fields and CSV with
   await waitForAppReady(page); await dismissOnboarding(page);
   const rows = page.locator("[data-content-result]");
   await expect(rows.first()).toBeVisible({ timeout: 90_000 });
+  await expect(page.getByLabel("Publication A", { exact: true }).locator("option:checked")).toContainText(/superseded/i);
+  await expect(page.getByLabel("Publication B", { exact: true }).locator("option:checked")).toContainText(/active/i);
   await expect(page.locator("#compare-workspace")).toContainText("do not prove they describe the same requirement");
   await expect(page.locator("[data-content-totals]")).toContainText("different content");
   expect(await rows.count()).toBeLessThanOrEqual(25);
@@ -537,6 +540,11 @@ test("content revisions compare complete inventories, source fields and CSV with
   expect(csv).toContain("Complete A records"); expect(csv).toContain("semantic equivalence");
   expect(csv).toContain("https://");
   expect(csv.split("\r\n").length).toBeGreaterThan(26);
+  const [head, ...entries] = csvRows(csv.replace(/^\uFEFF/, ""));
+  const status = (side, id) => entries.find((row) => row[head.indexOf(`${side} canonical record ID`)] === id)?.[head.indexOf(`${side} lifecycle`)];
+  expect(status("A", "nist-800-171-rev2:3.1.13")).toBe("superseded");
+  expect(status("B", "nist-800-171:3.1.13")).toBe("withdrawn");
+  expect(status("B", "nist-800-171:3.13.8")).toBe("active");
   await openTools(page);
   await page.getByLabel("Search results by ID or title").fill("no-such-record-zzzz");
   await expect(rows).toHaveCount(0); await expect(page.getByRole("button", { name: "Download CSV" })).toBeDisabled();

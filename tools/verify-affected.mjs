@@ -144,7 +144,7 @@ function addStep(steps, step) {
 const CANONICAL_PROJECTION_OWNERS = new Set([
   'scripts/build-fedramp-2026-catalog.mjs', 'scripts/migrate-source-truth-profiles.mjs',
   'scripts/lib/write-json-atomically.mjs', 'data/fedramp-2026-rules.json', 'data/fedramp-2026-catalog.json',
-  'data/commons-resource-dataset.json', 'tests/canonical-normalizers.test.mjs',
+  'data/commons-resource-dataset.json', 'data/source-review-manifest.json', 'tests/canonical-normalizers.test.mjs',
 ]);
 const COVERAGE_PROJECTION_OWNERS = new Set([
   'data/source-registry.json', 'data/source-coverage-manifest.json',
@@ -187,6 +187,10 @@ function baseVerificationPlan(paths, changeMap) {
   }
   // Match exact owners. A similarly named new adapter must still declare its own coverage.
   const sourceSuites = new Map([
+    ['data/source-review-manifest.json', ['source-freshness-ownership']],
+    ['data/schemas/source-review-manifest.schema.json', ['source-freshness-ownership']],
+    ['scripts/lib/csv-records.mjs', ['source-unit-selection', 'nist-structured-catalog-adapter', 'publisher-inventory']],
+    ['tools/importers/nist-structured-catalog-adapter.mjs', ['nist-structured-catalog-adapter']],
     ['data/artifact-hydration-manifest.json', ['source-unit-selection', 'publisher-inventory-integration']],
     ['scripts/acquire-reference-inventory-evidence.mjs', ['nist-baseline-evidence', 'publisher-native-inventories']],
     ['scripts/build-catalog-source-inventory.mjs', ['catalog-source-inventory', 'publisher-inventory-integration']],

@@ -3,6 +3,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DOD_ZERO_TRUST_FRAGMENT_FILES } from '../../tools/importers/dod-zt-extract.mjs';
+import { CSF_TRANSITION, TRANSITION_FILE } from './artifact-workbooks.mjs';
 import { hydrationTargets } from '../hydrate-artifacts.mjs';
 import { nativeFiles } from './publisher-native-proof.mjs';
 import { repositoryResourceIds } from '../enrich-commons-resources.mjs';
@@ -75,7 +76,8 @@ export function sourceUnitsForTask(task, inventory = {}) {
     const ids = hydration ? inventory.hydration?.map((entry) => entry.id) : inventory.resourceIds;
     if (!ids?.length || new Set(ids).size !== ids.length) throw new Error(`Missing or duplicate source units for ${task.id}`);
     return ids.map((sourceId) => ({
-      ...base, sourceId, paths: [...outputs[task.id]],
+      ...base, sourceId, paths: [...outputs[task.id],
+        ...(hydration && sourceId === CSF_TRANSITION ? [TRANSITION_FILE] : [])],
       args: hydration ? ['--only', sourceId] : ['--refresh', `--id=${sourceId}`],
     }));
   }

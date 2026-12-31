@@ -49,7 +49,7 @@ const READER_BROWSER_CHECKS = [
   { inputs: RESOURCE_PREVIEW_INPUTS, specs: ['bootstrap-payload', 'contextual-commons-handoffs'] },
   { inputs: TEMPLATE_INPUTS, specs: ['template-factory'] },
   {
-    inputs: ['src/app/atlas-neighborhood.mjs', 'src/ui/components/RecordPublishedText.tsx'],
+    inputs: ['src/app/atlas-neighborhood.mjs', 'src/ui/components/RecordPublishedText.tsx', 'src/shared/published-reference-destinations.mjs'],
     specs: ['record-source-fidelity'],
   },
   {
@@ -84,6 +84,7 @@ const RECORD_ACCEPTANCE_PATHS = new Set([
   'src/shared/record-acceptance.mjs',
   'src/shared/record-control-context.mjs',
   'src/shared/record-fact-labels.mjs',
+  'src/shared/published-reference-destinations.mjs',
   'src/shared/record-presentation.mjs',
   'src/shared/microsoft-zt-category-labels.mjs',
   'src/ui/lib/sourcePresentation.ts',
@@ -100,6 +101,7 @@ const RECORD_ACCEPTANCE_PATHS = new Set([
 const RECORD_PAGE_PATHS = new Set([
   'src/ui/pages/ObjectDetailPage.tsx',
   'src/ui/components/RecordPublishedText.tsx',
+  'src/shared/published-reference-destinations.mjs',
   'src/ui/lib/recordTitle.ts',
   'src/ui/App.tsx',
   'src/shared/record-acceptance.mjs',
@@ -113,7 +115,7 @@ const SOURCE_REFRESH_PATHS = new Set([
   'data/source-refresh-contract.json',
   'scripts/discover-nist-pages.mjs',
   'scripts/discover-nist-structured-assets.mjs',
-  'scripts/enrich-commons-resources.mjs',
+  'scripts/enrich-commons-resources.mjs', 'scripts/lib/resource-profiles.mjs',
   'scripts/fetch-800-53-rev4-rev5-crosswalk.mjs',
   'scripts/fetch-ccis.mjs',
   'scripts/fetch-fedramp-2026-rules.mjs',
@@ -142,6 +144,7 @@ function addStep(steps, step) {
 }
 
 const CANONICAL_PROJECTION_OWNERS = new Set([
+  'scripts/lib/resource-profiles.mjs', 'data/commons-candidate-manifest.json',
   'scripts/build-fedramp-2026-catalog.mjs', 'scripts/migrate-source-truth-profiles.mjs',
   'scripts/lib/write-json-atomically.mjs', 'data/fedramp-2026-rules.json', 'data/fedramp-2026-catalog.json',
   'data/commons-resource-dataset.json', 'data/source-review-manifest.json', 'tests/canonical-normalizers.test.mjs',
@@ -189,6 +192,8 @@ function baseVerificationPlan(paths, changeMap) {
   const sourceSuites = new Map([
     ['data/source-review-manifest.json', ['source-freshness-ownership']],
     ['data/schemas/source-review-manifest.schema.json', ['source-freshness-ownership']],
+    ['scripts/lib/artifact-workbooks.mjs', ['source-unit-selection', 'csf-transition']],
+    ['scripts/lib/disa-record-history.mjs', ['disa-refresh', 'disa-record-history']],
     ['scripts/lib/csv-records.mjs', ['source-unit-selection', 'nist-structured-catalog-adapter', 'publisher-inventory']],
     ['tools/importers/nist-structured-catalog-adapter.mjs', ['nist-structured-catalog-adapter']],
     ['data/artifact-hydration-manifest.json', ['source-unit-selection', 'publisher-inventory-integration']],
@@ -326,6 +331,10 @@ function baseVerificationPlan(paths, changeMap) {
     };
   }
   const e2ePaths = paths.filter(path => path.startsWith('tests/e2e/') && /\.(?:mjs|ts)$/.test(path));
+  // A reviewed tile can be replaced or removed without changing the spec.
+  // Keep the actual file in the receipt and select the suite that reads it.
+  const baseline = /^tests\/e2e\/visual-regression\.spec\.mjs-snapshots\/resources-(?:desktop-\d{2,}|mobile)-chromium-linux\.png$/;
+  if (paths.some(path => baseline.test(path))) e2ePaths.push('tests/e2e/visual-regression.spec.mjs');
   for (const { inputs, specs } of READER_BROWSER_CHECKS) {
     if (inputs.some(input => paths.includes(input))) {
       for (const spec of specs) e2ePaths.push('tests/e2e/' + spec + '.spec.mjs');
@@ -343,6 +352,11 @@ function baseVerificationPlan(paths, changeMap) {
   if (paths.some(path => TEMPLATE_INPUTS.includes(path))) {
     for (const file of ['tests/template-professionalism.test.mjs', 'tests/template-registry.test.mjs', 'tests/artifact-nexus-registry.test.mjs']) {
       if (!nodeTests.includes(file)) nodeTests.push(file);
+    }
+  }
+  if (paths.includes('src/shared/published-reference-destinations.mjs')) {
+    for (const test of ['tests/source-text-presentation.test.mjs', 'tests/olir-retrieval.test.mjs']) {
+      if (!nodeTests.includes(test)) nodeTests.push(test);
     }
   }
   const recordCohortChanged = paths.some(path => path === 'src/app/atlas-neighborhood.mjs' || RECORD_DELIVERY_INPUTS.includes(path));
@@ -386,7 +400,7 @@ function baseVerificationPlan(paths, changeMap) {
   const graphDependencies = [
     ...['atlasResearch', 'atlasResearchIndex', 'atlasTerritoryContext', 'atlasTerritoryIndex', 'atlasTerritoryResearch']
       .map(name => ({ sources: ATLAS_RESEARCH_INPUTS, test: `tests/graph/${name}.test.ts` })),
-    { sources: ['src/ui/lib/officialText.ts'], test: 'tests/graph/destinationRendering.test.ts' },
+    { sources: ['src/ui/lib/officialText.ts', 'src/shared/published-reference-destinations.mjs'], test: 'tests/graph/destinationRendering.test.ts' },
     { sources: ['src/ui/lib/catalogInventory.ts'], test: 'tests/graph/catalogInventory.test.ts' },
     { sources: ['src/ui/lib/publicationAcceptance.ts', 'src/ui/lib/publicationActions.ts', 'tools/publication-acceptance-matrix.mjs'], test: 'tests/graph/publicationAcceptance.test.ts' },
     { sources: navigationSources, test: 'tests/graph/uiStateContracts.test.ts' },
@@ -457,6 +471,7 @@ function baseVerificationPlan(paths, changeMap) {
   const eolPolicyChanged = paths.includes('.gitattributes');
   const operatorEcosystemChanged = paths.some((path) =>
     path === 'scripts/apply-commons-operator-ecosystem.mjs' ||
+    path === 'scripts/verify-resource-ingestion.mjs' ||
     path === 'scripts/lib/url-classification.mjs' ||
     path === 'tests/commons-operator-ecosystem.test.mjs');
   const phase4DataChanged = paths.some((path) => path === 'data/template-registry.json' || path === 'scripts/generate-template-qa.mjs');
@@ -466,7 +481,7 @@ function baseVerificationPlan(paths, changeMap) {
   const sourceSemanticChanged = paths.some((path) => PUBLISHER_SEMANTIC_PATHS.has(path));
   const recordPageChanged = paths.some((path) => RECORD_PAGE_PATHS.has(path));
   const canonicalProjectionMapped = paths.some(path => CANONICAL_PROJECTION_OWNERS.has(path))
-    && paths.filter(path => /^(?:data|maps)\//.test(path)).every(path => ['data/fedramp-2026-catalog.json', 'data/commons-resource-dataset.json'].includes(path));
+    && paths.filter(path => /^(?:data|maps)\//.test(path)).every(path => ['data/fedramp-2026-catalog.json', 'data/commons-resource-dataset.json', 'data/commons-candidate-manifest.json'].includes(path));
   const publicProjectionChanged = paths.some(path => [BENCHMARK_EDITIONS, 'scripts/build-framework-data.mjs', 'src/app/runtime.mjs',
     'src/shared/record-presentation.mjs', 'src/ui/lib/searchPresentation.tsx',
     'data/curated/identity-registry.json', 'data/curated/taxonomy-terms.json',

@@ -97,11 +97,16 @@ test('CCI citations resolve only retained control editions and never substitute 
 
 test('submitted workbook access binds the exact retained publisher file without changing its citation', () => {
   const source = { id: 194, artifact_url: PSSCRM_WORKBOOK.original, sha256: PSSCRM_WORKBOOK.sha256 };
-  const before = structuredClone(source);
-  assert.equal(submittedReferenceDestination(source).url, PSSCRM_WORKBOOK.url);
-  assert.match(submittedReferenceDestination(source).label, /publisher repository/);
-  assert.deepEqual(source, before);
-  assert.equal(submittedReferenceDestination({ ...source, sha256: 'sha256:' + '0'.repeat(64) }), null);
+  for (const artifact_url of [PSSCRM_WORKBOOK.original, PSSCRM_WORKBOOK.url]) {
+    const citation = { ...source, artifact_url };
+    const before = structuredClone(citation);
+    assert.equal(submittedReferenceDestination(citation).url, PSSCRM_WORKBOOK.url);
+    assert.match(submittedReferenceDestination(citation).label, /publisher repository/);
+    assert.deepEqual(citation, before);
+    assert.equal(submittedReferenceDestination({ ...citation, sha256: 'sha256:' + '0'.repeat(64) }), null);
+  }
+  const next = 'https://example.org/next-edition.xlsx';
+  assert.equal(submittedReferenceDestination({ ...source, artifact_url: next }).url, next);
   assert.equal(submittedReferenceDestination({ ...source, id: 195 }).url, source.artifact_url);
   assert.equal(submittedReferenceDestination({ id: 194, artifact_url: 'javascript:invalid' }), null);
 });

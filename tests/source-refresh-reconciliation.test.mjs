@@ -361,6 +361,20 @@ test('a catalog falls back to its backup source only when the primary is unavail
 });
 
 
+test('remapping the same publisher bytes advances the import and preserves artifact acquisition', () => {
+  const id = 'nist-800-171-oscal-mappings';
+  const artifact = { id: 'artifact-' + id, publication_source_id: id, retrieved_at: '2026-10-28',
+    artifact_url: 'https://example.org/approved.json', sha256: checkSha };
+  const state = { source_id: id, sync_model: 'auto_synced', hash: checkSha, last_checked: '2026-10-28', last_imported: '2026-10-28' };
+  const registry = { publications: [{ id }], artifacts: [artifact], freshness: { sources: [state] } };
+  const input = { source_version: 'Edition 3', source_artifact: artifact.artifact_url, checksum: checkSha, relationships: [{ id: 'reconciled' }] };
+  reconcileFreshness(registry, new Map([[id, [input]]]), '2026-11-11');
+  assert.equal(state.last_imported, '2026-11-11');
+  assert.equal(state.last_checked, '2026-10-28');
+  assert.equal(artifact.retrieved_at, '2026-10-28');
+  assert.equal(artifact.version, input.source_version);
+});
+
 test('downstream DISA reconciliation cannot turn a changed projection or retained archive into new retrieval dates', () => {
   const ids = ['disa-stig-library', 'disa-srg-library', 'disa-stig-srg-cci-references', 'non-disa-fixture'];
   const registry = { publications: ids.map((id) => ({ id, retrieved_at: '2026-10-28' })),

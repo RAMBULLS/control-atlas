@@ -22,6 +22,7 @@ import { assertCategoryProjection } from '../helpers/cui-evidence.mjs';
 import naraManifest from '../../data/nara-cui-registry-manifest.json' with { type: 'json' };
 import fips200Selection from '../../data/curated/fips-200-requirements.json' with { type: 'json' };
 import rmfPublication from '../../data/curated/rmf-tasks.json' with { type: 'json' };
+import { PSSCRM_WORKBOOK } from '../../src/shared/published-reference-destinations.mjs';
 import { buildOlirNativeContext } from '../../tools/relationship-builders/olir-native-context.mjs';
 import { CATALOGS } from '../../scripts/build-framework-data.mjs';
 import { validateGraphArtifacts } from '../../tools/validators/federal-graph.mjs';
@@ -1045,13 +1046,15 @@ test('OLIR source context renders each submission with its cited edition and pre
       const root = parse(renderToStaticMarkup(React.createElement(RecordPublishedText, { sections: contract.sections, metadata: { ...node.metadata, olir_references: [group] } })));
       assert.ok(root.textContent.includes(group.source.developer));
       assert.ok(root.textContent.includes(group.source.cited_edition));
-      const accessUrl = group.source.id === 194
-        ? 'https://raw.githubusercontent.com/p-sscrm/p-sscrm.github.io/main/static/data/P-SSCRM_to_SSDF_CROSSWALK_20260219.xlsx'
-        : group.source.artifact_url;
+      const citation = manifest.processed_items.find((item: any) => item.id === group.source.id).artifact;
+      assert.equal(group.source.artifact_url, citation.artifact_url);
+      assert.equal(group.source.sha256, citation.checksum);
+      const reviewedCopy = group.source.id === PSSCRM_WORKBOOK.submission &&
+        [PSSCRM_WORKBOOK.original, PSSCRM_WORKBOOK.url].includes(citation.artifact_url);
+      const accessUrl = reviewedCopy ? PSSCRM_WORKBOOK.url : citation.artifact_url;
       assert.ok(root.querySelectorAll('a').some((anchor) => anchor.getAttribute('href') === accessUrl));
-      if (group.source.id === 194) {
+      if (reviewedCopy) {
         assert.match(root.textContent, /publisher repository/);
-        assert.equal(group.source.artifact_url, manifest.processed_items.find((item: any) => item.id === 194).artifact.artifact_url);
         const damaged = { ...group, source: { ...group.source, sha256: 'sha256:' + '0'.repeat(64) } };
         const rejected = parse(renderToStaticMarkup(React.createElement(RecordPublishedText, { sections: contract.sections, metadata: { ...node.metadata, olir_references: [damaged] } })));
         assert.ok(!rejected.querySelectorAll('a').some((anchor) => anchor.getAttribute('href') === accessUrl));

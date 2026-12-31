@@ -4,6 +4,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isDeepStrictEqual } from 'node:util';
 import { writeJsonAtomically } from "./lib/write-json-atomically.mjs";
+import { applyRepositoryActivity, ARCHIVE_WARNING, genericAbsence, normalized, normalizeResourceProfile } from "./lib/resource-profiles.mjs";
 import { verifiedDodRelocationUrl } from "./lib/source-url-policy.mjs";
 import { admittedOscalArtifactInputs, CCI_DOCUMENT } from './lib/catalog-refresh-profiles.mjs';
 import sourceReviews from '../data/source-review-manifest.json' with { type: 'json' };
@@ -32,7 +33,6 @@ const duplicateDescriptionPaths = [
   join(ROOT, "data", "requirements-800-171.json"),
   join(ROOT, "data", "requirements-800-172.json"),
 ];
-const genericAbsence = /(?:not documented|not stated|not available|no additional limitations|didn't state)/i;
 const genericInclusion = /^Provides a current, source-backed destination to\b/i;
 const atlasGeneratedDescriptions = new Set([
   "device cybersecurity capabilities published for iot devices.",
@@ -66,9 +66,6 @@ const sourceBackedAccessNotes = new Map([
 const sourceBackedLifecycle = new Map([
   ["legacy-diacap-transition", { status: "archived", replacedBy: "authority-dodi-8510-01" }],
   ["directory-dodin-apl", { status: "deprecated" }],
-  ["reference-microsoft-stigrepo", { status: "archived" }],
-  ["legacy-opencontrol-compliance-masonry", { status: "archived", replacedBy: "official-nist-oscal" }],
-  ["tool-terrascan", { status: "archived" }],
 ]);
 const sourceIdentityCorrections = new Map([
   ["nist-800-171-rev2", {
@@ -96,10 +93,6 @@ const optionalUnknownFields = [
   "editorialNotes",
   "legacyReason",
 ];
-
-function normalized(value) {
-  return String(value || "").trim().toLowerCase().replace(/\s+/g, " ");
-}
 
 function evidenceLocator(resource, id, locatorType = "canonical_url", locator = null) {
   return {
@@ -130,10 +123,34 @@ function claim(fieldPath, origin, evidenceRefs, transformation = null) {
 
 function migrateResources() {
   const dataset = JSON.parse(readFileSync(resourcePath, "utf8"));
+  const candidates = JSON.parse(readFileSync(join(ROOT, "data", "commons-candidate-manifest.json"), "utf8"));
+  migrateResourceDataset(dataset, candidates.acceptedCandidates);
+  writeJsonAtomically(resourcePath, dataset, { recordArrays: ["collections", "resources", "evidenceCatalog"] });
+}
+
+export function migrateResourceDataset(dataset, candidates) {
+  const reviewedLanes = new Map(candidates.map(candidate => [candidate.url, candidate.lane]));
   dataset.schemaVersion = "4.0";
   dataset.evidenceCatalog = [];
   for (const resource of dataset.resources) {
     const sourceUrl = resource.sourceEvidence || resource.canonicalUrl;
+    const archived = applyRepositoryActivity(resource);
+    if (resource.repositoryEvidence?.repositoryScope === "repository") {
+      // Returning from an archive restores the reviewed lane. A deliberately
+      // historical entry remains historical even when its host is writable.
+      const lane = reviewedLanes.get(resource.canonicalUrl);
+      if (archived) {
+        resource.resourceLane = "legacy";
+        if (!resource.officialStatus) resource.officialStatus = "publisher archived";
+        if (!resource.warnings?.includes(ARCHIVE_WARNING)) resource.warnings = [ARCHIVE_WARNING, ...(resource.warnings || [])];
+      } else {
+        if (resource.resourceLane === "legacy" && lane && (resource.lifecycle?.status === "archived" || resource.warnings?.includes(ARCHIVE_WARNING))) {
+          resource.resourceLane = lane;
+        }
+        if (resource.officialStatus === "publisher archived") delete resource.officialStatus;
+        if (resource.warnings) resource.warnings = resource.warnings.filter(note => note !== ARCHIVE_WARNING);
+      }
+    }
     const lifecycleClaim = sourceBackedLifecycle.get(resource.id);
     const declaredMaintenanceStatus = lifecycleClaim?.status || resource.maintenanceStatus;
     const declaredSupersededBy = lifecycleClaim?.replacedBy || resource.supersededBy;
@@ -170,7 +187,17 @@ function migrateResources() {
     const historical = resource.resourceLane === "legacy"
       || ["archived", "deprecated", "retired", "sunset", "superseded"].includes(declaredMaintenanceStatus);
     const lifecycleEvidenceId = `resource:${resource.id}:lifecycle-notice`;
-    if (historical) {
+    if (archived) {
+      // A commit pins the README. Archival is a separate mutable host fact.
+      dataset.evidenceCatalog.push({
+        id: lifecycleEvidenceId,
+        sourceUrl: resource.repositoryEvidence.repositoryApiUrl,
+        locatorType: "publisher_lifecycle_notice",
+        locator: "archived",
+        retrievedAt: resource.repositoryEvidence.capturedAt,
+        reviewStatus: "reviewed",
+      });
+    } else if (historical) {
       dataset.evidenceCatalog.push(evidenceLocator(
         resource,
         lifecycleEvidenceId,
@@ -212,34 +239,8 @@ function migrateResources() {
     }
     if (resource.maintenanceStatus === "unknown") delete resource.maintenanceStatus;
     if (normalized(resource.cardPurpose) === normalized(resource.summary)) delete resource.cardPurpose;
-    if (resource.overview && normalized(resource.overview.text) === normalized(resource.summary)) delete resource.overview;
-    if (resource.presentationProfile?.whatItDoes
-      && normalized(resource.presentationProfile.whatItDoes.text) === normalized(resource.summary)) {
-      delete resource.presentationProfile.whatItDoes;
-    }
     if (genericInclusion.test(resource.whyIncluded || "")) delete resource.whyIncluded;
-
-    // The PDISP product page is public, while service ordering and connection
-    // actions require authorization. A blanket "CAC required" label wrongly
-    // described the page and the service as the same access boundary.
-    for (const key of ["whoItIsFor", "limitations"]) {
-      if (resource.presentationProfile?.[key]?.status !== "documented"
-        || genericAbsence.test(resource.presentationProfile?.[key]?.text || "")) {
-        delete resource.presentationProfile?.[key];
-      }
-    }
-    if (resource.toolProfile) {
-      for (const key of ["inputs", "outputs", "formats", "integrations", "installation", "usage", "license"]) {
-        if (resource.toolProfile[key]?.status !== "documented"
-          || genericAbsence.test(resource.toolProfile[key]?.text || "")) {
-          delete resource.toolProfile[key];
-        }
-      }
-      if (genericAbsence.test(resource.toolProfile.maintenance?.text || "")) delete resource.toolProfile.maintenance;
-    }
-    if (resource.compatibility?.status !== "documented") delete resource.compatibility;
-    if (resource.media?.status !== "available") delete resource.media;
-    if (resource.toolProfile?.release?.status !== "published") delete resource.toolProfile?.release;
+    normalizeResourceProfile(resource);
     if (!resource.accessType) {
       if (resource.accountRequired === false) delete resource.accountRequired;
       if (resource.authenticationRequired === false) delete resource.authenticationRequired;
@@ -276,7 +277,7 @@ function migrateResources() {
     ];
   }
   dataset.evidenceCatalog.sort((left, right) => left.id.localeCompare(right.id));
-  writeJsonAtomically(resourcePath, dataset, { recordArrays: ["collections", "resources", "evidenceCatalog"] });
+  return dataset;
 }
 
 function migrateSourceRegistry() {

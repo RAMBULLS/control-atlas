@@ -128,6 +128,27 @@ test("data feeds open the right Atlas edition before the publisher file, and leg
   }
 });
 
+test("OpenSCAP and Workbench compare their own repository facts", async ({ page }) => {
+  const resources = await toolDirectory();
+  const pair = ["tool-openscap", "tool-openscap-workbench"].map(id => resources.find(entry => entry.id === id));
+  await page.setViewportSize({ width: 390, height: 844 });
+  await gotoApp(page, "/#/resources?compareResources=true&selectedResources=" + pair.map(entry => entry.id).join(","));
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  const table = page.locator(".resource-comparison table");
+  await expect(table).toBeVisible();
+  for (const [column, resource] of pair.entries()) {
+    const cell = name => table.getByRole("rowheader", { name, exact: true }).locator("..").getByRole("cell").nth(column);
+    const evidence = resource.repositoryEvidence;
+    await expect(table.getByRole("columnheader").nth(column + 1)).toHaveText(resource.name);
+    if (evidence.release.status === "published") await expect(cell("Recorded release")).toContainText(evidence.release.version);
+    if (evidence.facts.license && evidence.facts.license !== "NOASSERTION") await expect(cell("License")).toHaveText(evidence.facts.license);
+    if (evidence.facts.archived) await expect(cell("Maintenance")).toHaveText("Archived");
+    else if (evidence.facts.lastPushedAt) await expect(cell("Maintenance").locator("time")).toHaveAttribute("datetime", evidence.facts.lastPushedAt);
+  }
+  await expect.poll(() => page.locator("html").evaluate(element => element.scrollWidth <= element.clientWidth + 1)).toBe(true);
+});
+
 test("tool comparisons keep recorded releases apart from inputs, outputs and access", async ({ page }) => {
   const tools = (await toolDirectory()).filter(resource => ["tool-mitre-saf-cli", "tool-mitre-heimdall"].includes(resource.id));
   expect(tools).toHaveLength(2);
@@ -143,8 +164,14 @@ test("tool comparisons keep recorded releases apart from inputs, outputs and acc
   for (const [column, resource] of tools.entries()) {
     const cell = name => table.getByRole("rowheader", { name, exact: true }).locator("..").getByRole("cell").nth(column);
     await expect(table.getByRole("columnheader").nth(column + 1)).toHaveText(resource.name);
-    await expect(cell("Recorded release")).toContainText(resource.currentVersion);
-    await expect(cell("Recorded release").locator("time")).toHaveAttribute("datetime", resource.lastReleaseAt);
+    if (resource.currentVersion) {
+      await expect(cell("Recorded release")).toContainText(resource.currentVersion);
+      if (resource.lastReleaseAt) await expect(cell("Recorded release").locator("time")).toHaveAttribute("datetime", resource.lastReleaseAt);
+      else await expect(cell("Recorded release").locator("time")).toHaveCount(0);
+    } else {
+      await expect(cell("Recorded release").locator("time")).toHaveCount(0);
+      await expect(table).not.toContainText("Repository current on");
+    }
     await expect(cell("Tool information retrieved").locator("time")).toHaveAttribute("datetime", resource.toolRegistry.retrievedOn);
     for (const [name, values] of [["Inputs", resource.toolRegistry.supportedInputs], ["Outputs", resource.toolRegistry.supportedOutputs],
       ["Tool limitations", resource.toolRegistry.limitations], ["Access", resource.toolRegistry.accessRequirements]]) {
@@ -302,7 +329,7 @@ test("Resource maintenance dates are semantic, consistent, and compact", async (
   // omits absent facts rather than printing a placeholder for each one. The
   // viewport loop above already exercises opening this disclosure.
   await expect(
-    maintenance.locator("dt", { hasText: "Last repository activity" }),
+    maintenance.locator("dt", { hasText: "Last repository push" }),
   ).toHaveCount(0);
   const { resources } = JSON.parse(await readFile("data/commons-resource-dataset.json", "utf8"));
   const matches = resources.filter(entry => entry.id === "training-cdse");

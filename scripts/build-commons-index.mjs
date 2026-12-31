@@ -134,6 +134,7 @@ const indexDocuments = applyResourceAccessObservations(membership.resources, acc
     maintenanceStatus: res.maintenanceStatus,
     currentVersion: res.currentVersion,
     lastReleaseAt: res.lastReleaseAt,
+    lastCommitAt: res.lastCommitAt,
     lastCheckedAt: res.lastCheckedAt,
     accountRequired: res.accountRequired,
     authenticationRequired: res.authenticationRequired,

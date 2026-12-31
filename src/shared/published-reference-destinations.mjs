@@ -27,6 +27,7 @@ export function publishedReferenceDestination(reference, hasRecord = () => false
 // Same publisher workbook and admitted digest; its submitted location is
 // retained as provenance, while access uses the publisher's public repository.
 export const PSSCRM_WORKBOOK = Object.freeze({
+  submission: 194,
   original: 'https://p-sscrm.github.io/assets/data/P-SSCRM_to_SSDF_CROSSWALK_20260219.xlsx',
   url: 'https://raw.githubusercontent.com/p-sscrm/p-sscrm.github.io/main/static/data/P-SSCRM_to_SSDF_CROSSWALK_20260219.xlsx',
   sha256: 'sha256:6cf6178d0e19c782c35bcf03ffae8cc41a06362a8c9ae5aef15ae94b473db898',
@@ -35,7 +36,10 @@ export const PSSCRM_WORKBOOK = Object.freeze({
 
 /** Access navigation never changes the submitted citation or its receipt. */
 export function submittedReferenceDestination(source) {
-  if (source.id === 194 && source.artifact_url === PSSCRM_WORKBOOK.original) {
+  // A retained submission cites the original address. A successful recovery
+  // records the verified repository URL. Both require the same exact bytes.
+  if (source.id === PSSCRM_WORKBOOK.submission &&
+    [PSSCRM_WORKBOOK.original, PSSCRM_WORKBOOK.url].includes(source.artifact_url)) {
     return source.sha256 === PSSCRM_WORKBOOK.sha256
       ? { url: PSSCRM_WORKBOOK.url, label: 'Open the submitted workbook in the publisher repository' } : null;
   }

@@ -3,10 +3,12 @@ import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { applyRepositoryActivity, ARCHIVE_WARNING, normalizeResourceProfile } from "./lib/resource-profiles.mjs";
 import { markdownToPlainText } from "./lib/markdown-to-text.mjs";
 import { isDeepStrictEqual } from "node:util";
 import { inputLedger, projectJson } from "./lib/accepted-inputs.mjs";
 import { classifyFailure } from "./lib/retry-policy.mjs";
+import { assertOfficialSourceUrl } from "./lib/source-url-policy.mjs";
 import { strictConditionalFetch } from "./lib/strict-conditional-fetch.mjs";
 import { writeJsonAtomically } from "./lib/write-json-atomically.mjs";
 
@@ -203,8 +205,22 @@ function readmeMedia(readme, identity, commitSha, readmeUrl) {
   return candidates;
 }
 
+function permitsMedia(license) {
+  return Boolean(license && license !== "NOASSERTION");
+}
+
+function approvedMediaCandidate(item) {
+  try {
+    assertOfficialSourceUrl(item.url);
+    return true;
+  } catch (error) {
+    if (error.code === "SOURCE_URL_POLICY_DENIED") return false;
+    throw error;
+  }
+}
+
 async function validatedMediaItems(items, provenance, fetchImpl = strictConditionalFetch) {
-  if (!provenance.license || provenance.license === "NOASSERTION") return [];
+  if (!permitsMedia(provenance.license)) return [];
   const valid = [];
   for (const item of items || []) {
     try {
@@ -248,16 +264,24 @@ async function fetchRepositoryEvidence(identity, { prior, ledger, fetchImpl, val
   const apiUrl = `https://api.github.com/repos/${identity.owner}/${identity.repo}`;
   const facts = await githubJson(fetchImpl, "metadata", apiUrl, {
     ledger, previous: prior?.facts,
-    select: repository => ({
-      defaultBranch: repository.default_branch || "main",
-      primaryLanguage: repository.language || null,
-      topics: repository.topics || [],
-      archived: Boolean(repository.archived),
-      lastPushedAt: repository.pushed_at || null,
-      latestRepositoryUpdateAt: repository.updated_at || null,
-      license: repository.license?.spdx_id || null,
-      description: repository.description || null,
-    }),
+    select: repository => {
+      const project = `${identity.owner}/${identity.repo}`;
+      if (typeof repository.full_name !== "string" || repository.full_name.toLowerCase() !== project.toLowerCase()
+        || typeof repository.archived !== "boolean"
+        || typeof repository.default_branch !== "string" || !repository.default_branch.trim()) {
+        throw new Error("Missing or mismatched repository identity, archive state or branch");
+      }
+      return {
+        defaultBranch: repository.default_branch,
+        primaryLanguage: repository.language || null,
+        topics: repository.topics || [],
+        archived: repository.archived,
+        lastPushedAt: repository.pushed_at || null,
+        latestRepositoryUpdateAt: repository.updated_at || null,
+        license: repository.license?.spdx_id || null,
+        description: repository.description || null,
+      };
+    },
   });
   const { defaultBranch: branch, license } = facts;
   const commitSha = await githubJson(fetchImpl, "default branch", `${apiUrl}/commits/${encodeURIComponent(branch)}`, {
@@ -296,7 +320,11 @@ async function fetchRepositoryEvidence(identity, { prior, ledger, fetchImpl, val
   const readmePath = readmeDocument.path || "README.md";
   const readmeUrl = `https://github.com/${identity.owner}/${identity.repo}/blob/${commitSha}/${readmePath}`;
   const sections = markdownSections(readme);
-  const mediaCandidates = readmeMedia(readme, identity, commitSha, readmeUrl);
+  // A change in license, URL policy or README commit invalidates this proof.
+  // An ineligible image cannot recover until one of those inputs changes.
+  const mediaCandidates = permitsMedia(license)
+    ? readmeMedia(readme, identity, commitSha, readmeUrl).filter(approvedMediaCandidate)
+    : [];
   const media = await validatedMediaItems(mediaCandidates, { license, commitSha }, fetchImpl);
   const evidence = {
     capturedAt: CAPTURED_AT,
@@ -374,7 +402,7 @@ function presentationSection(status, text, sourceUrl, values = []) {
 
 function presentationProfile(resource, overview) {
   const audienceValues = resource.audiences || [];
-  const limitations = [resource.legacyReason, ...(resource.warnings || [])].filter(Boolean);
+  const limitations = [resource.legacyReason, ...(resource.warnings || [])].filter(note => note && note !== ARCHIVE_WARNING);
   return {
     profileType: resource.resourceType,
     template: PROFILE_TEMPLATES[resource.resourceType] || "reference",
@@ -391,15 +419,6 @@ function presentationProfile(resource, overview) {
 function toolProfile(resource, evidence) {
   const readmeUrl = evidence?.readmeUrl || resource.sourceEvidence;
   const section = (name) => documentedSection(evidence?.sections?.[name], readmeUrl);
-  const maintenance = evidence?.facts
-    ? {
-        status: evidence.facts.archived ? "archived" : "active",
-        text: evidence.facts.archived
-          ? "The repository is archived."
-          : `Latest repository push: ${evidence.facts.lastPushedAt}.`,
-        sourceUrl: evidence.repositoryApiUrl,
-      }
-    : null;
   return {
     ...(section("inputs") ? { inputs: section("inputs") } : {}),
     ...(section("outputs") ? { outputs: section("outputs") } : {}),
@@ -408,7 +427,6 @@ function toolProfile(resource, evidence) {
     ...(section("installation") ? { installation: section("installation") } : {}),
     ...(section("usage") ? { usage: section("usage") } : {}),
     ...(resource.license ? { license: { status: "documented", text: resource.license, sourceUrl: evidence?.repositoryApiUrl || resource.sourceEvidence } } : {}),
-    ...(maintenance ? { maintenance } : {}),
     ...(evidence?.release ? { release: evidence.release } : {}),
   };
 }
@@ -431,14 +449,15 @@ const failures = [];
 for (const resource of dataset.resources) {
   if (REFRESH_ID && resource.id !== REFRESH_ID) continue;
   const identity = repositoryIdentity(resource);
-  if (identity?.scope === "repository" && !resource.repositoryUrl) resource.repositoryUrl = resource.canonicalUrl;
   const prior = resource.repositoryEvidence || null;
   let repositoryEvidence = prior;
   const profileInputs = [identity, resource.resourceType, resource.summary, resource.sourceEvidence,
-    resource.platforms, resource.audiences, resource.legacyReason, resource.warnings];
+    resource.platforms, resource.audiences, resource.legacyReason, (resource.warnings || []).filter(note => note !== ARCHIVE_WARNING)];
   const output = () => [resource.repositoryEvidence, {
-    version: resource.currentVersion, released: resource.lastReleaseAt, updated: resource.publisherUpdatedAt,
-    commit: resource.lastCommitAt, status: resource.maintenanceStatus, license: resource.license,
+    repository: resource.repositoryUrl, version: resource.currentVersion ?? undefined, released: resource.lastReleaseAt ?? undefined,
+    updated: resource.publisherUpdatedAt ?? undefined, commit: resource.lastCommitAt ?? undefined,
+    status: resource.maintenanceStatus, license: resource.license ?? undefined,
+    overview: resource.overview, presentation: resource.presentationProfile, tool: resource.toolProfile,
     compatibility: resource.compatibility, media: resource.media,
   }];
   if (REFRESH && identity && (!REFRESH_ID || REFRESH_ID === resource.id)) {
@@ -455,6 +474,7 @@ for (const resource of dataset.resources) {
       continue;
     }
   }
+  if (identity?.scope === "repository" && !resource.repositoryUrl) resource.repositoryUrl = resource.canonicalUrl;
   if (VALIDATE_MEDIA && repositoryEvidence?.media?.length) {
     repositoryEvidence.media = await validatedMediaItems(repositoryEvidence.media, {
       license: repositoryEvidence.facts?.license,
@@ -505,8 +525,6 @@ for (const resource of dataset.resources) {
   if (repositoryEvidence?.facts) {
     resource.publisherUpdatedAt = repositoryEvidence.facts.latestRepositoryUpdateAt?.slice(0, 10) || resource.publisherUpdatedAt;
     resource.lastCommitAt = repositoryEvidence.facts.lastPushedAt;
-    if (repositoryEvidence.facts.archived) resource.maintenanceStatus = "archived";
-    else if (prior?.facts?.archived && resource.maintenanceStatus === "archived") delete resource.maintenanceStatus;
     if (repositoryEvidence.facts.license && repositoryEvidence.facts.license !== "NOASSERTION") {
       resource.license = repositoryEvidence.facts.license;
     } else if (prior?.facts?.license && resource.license === prior.facts.license) {
@@ -515,6 +533,8 @@ for (const resource of dataset.resources) {
   }
   if (resource.resourceType === "tool") resource.toolProfile = toolProfile(resource, repositoryEvidence);
   else delete resource.toolProfile;
+  applyRepositoryActivity(resource);
+  normalizeResourceProfile(resource);
   if (REFRESH_ID && REFRESH) ledger.record("profile", profileInputs, output);
 }
 

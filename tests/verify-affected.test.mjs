@@ -5,6 +5,21 @@ import { classifyChangedPaths } from '../tools/classify-change-scope.mjs';
 import { boundedLocalCommands } from '../tools/run-local-validation.mjs';
 import { createVerificationPlan, mappedSubset } from '../tools/verify-affected.mjs';
 
+test('a reviewed Resources tile selects the owning visual suite even when removed', () => {
+  const spec = 'tests/e2e/visual-regression.spec.mjs';
+  const tile = name => `${spec}-snapshots/resources-${name}-chromium-linux.png`;
+  for (const paths of [[tile('desktop-01')], [tile('mobile')], [tile('desktop-105'), tile('desktop-04'), spec]]) {
+    const plan = createVerificationPlan(paths, classifyChangedPaths(paths));
+    assert.equal(plan.blocked, false);
+    assert.deepEqual(plan.paths, paths);
+    assert.deepEqual(plan.steps.filter(step => step.command.includes(spec)).map(step => step.command),
+      [['npm', 'run', 'test:visual', '--', spec]]);
+  }
+  const unknown = tile('unregistered');
+  const paths = [tile('desktop-02'), unknown];
+  assert.deepEqual(mappedSubset(createVerificationPlan(paths, classifyChangedPaths(paths))).unmapped, [unknown]);
+});
+
 test('reader components and shared styles select complete, deduplicated route checks on their own', () => {
   for (const [input, spec] of [
     ['src/ui/lib/searchDestinations.mjs', 'publication-trust'],
@@ -36,6 +51,7 @@ test('reader components and shared styles select complete, deduplicated route ch
     ['scripts/build-commons-index.mjs', 'commons-filter-history'],
     ['src/app/atlas-neighborhood.mjs', 'record-source-fidelity'],
     ['src/ui/components/RecordPublishedText.tsx', 'record-source-fidelity'],
+    ['src/shared/published-reference-destinations.mjs', 'record-source-fidelity'],
   ]) {
     const file = 'tests/e2e/' + spec + '.spec.mjs';
     for (const paths of [[input], [input, file]]) {

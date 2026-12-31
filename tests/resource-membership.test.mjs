@@ -32,7 +32,14 @@ test('verified aliases and shared repository references do not erase distinct to
  assert.ok(viewer.matchingUrls.some(ref=>ref.kind==='alternate_url'));
  const openscap=result.audit.find(item=>item.toolId==='openscap');
  assert.equal(openscap.resourceId,'tool-openscap');
- assert.ok(openscap.relatedResourceIds.includes('tool-openscap-workbench'));
+ const workbench=result.resources.find(resource=>resource.id==='tool-openscap-workbench');
+ assert.equal(workbench.repositoryUrl,'https://github.com/OpenSCAP/scap-workbench');
+ assert.ok(!openscap.relatedResourceIds.includes(workbench.id));
+ const shared=structuredClone(dataset.resources);
+ shared.find(resource=>resource.id===workbench.id).repositoryUrl='https://github.com/OpenSCAP/openscap';
+ const sharedMatch=mergeResourceMembership(shared,registry).audit.find(item=>item.toolId==='openscap');
+ assert.equal(sharedMatch.resourceId,openscap.resourceId);
+ assert.ok(sharedMatch.relatedResourceIds.includes(workbench.id));
  const emass=result.audit.find(item=>item.toolId==='mitre-emass-client');
  assert.equal(emass.resourceId,'tool-mitre-emass-client');
  assert.deepEqual(emass.conflicts, [], 'Nonexclusive language lists do not prove a conflict.');
@@ -44,7 +51,8 @@ test('retrieval dates and registry claims never become check, access, cost or of
  const result=mergeResourceMembership(dataset.resources,registry);
  for(const resource of result.additions){
   assert.equal(resource.membershipKind,'tool_registry_projection');
-  assert.equal(resource.toolRegistry.retrievedOn,'2026-07-16');
+  const record=registry.tools.find(tool=>tool.tool_id===resource.toolRegistry.toolId);
+  assert.equal(resource.toolRegistry.retrievedOn,record.retrieved_on || registry.retrieved_on || null);
   assert.equal(resource.lastCheckedAt, null, 'registration does not establish a publisher check');
   assert.ok(resource.publisherType && resource.resourceLane);
   for(const field of ['claimEvidence','costType','officialStatus','openSource','accessType','accountRequired','authenticationRequired'])

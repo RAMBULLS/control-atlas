@@ -381,6 +381,7 @@ export const CANONICAL_NORMALIZER_INPUTS = [
   'tools/normalizers/nist-publication-reconciliation.mjs', 'data/curated/nist-final-publications.json',
   'scripts/lib/catalog-refresh-profiles.mjs', 'data/controls-800-53.json', 'data/ssdf.json', 'data/csf-subcategories.json', 'data/nist-800-53b-profile-manifest.json', 'data/800-53b-baselines.json',
   'scripts/build-fedramp-2026-catalog.mjs', 'scripts/migrate-source-truth-profiles.mjs',
+  'scripts/lib/resource-profiles.mjs', 'data/commons-candidate-manifest.json',
   'scripts/lib/write-json-atomically.mjs', 'scripts/lib/publisher-inventory.mjs', 'scripts/lib/source-url-policy.mjs', 'src/shared/entity-profiles.mjs',
   'data/fedramp-2026-rules.json', 'data/fedramp-2026-catalog.json', 'data/curated/fedramp-transition-mappings.json', 'data/commons-resource-dataset.json',
   'data/source-review-manifest.json',

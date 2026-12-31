@@ -63,7 +63,7 @@ test("supplemental candidates are evidence-backed accepted resources", () => {
   }
 });
 
-test("Evaluate-STIG stays rejected while archived StigRepo remains discoverable", () => {
+test("Evaluate-STIG stays rejected while historical StigRepo remains discoverable", () => {
   assert.equal(acceptedByName.has("Evaluate-STIG"), false);
   assert.equal(dataset.resources.some((resource) => /evaluate-stig/i.test(`${resource.id} ${resource.name}`)), false);
   assert.match(rejectedByName.get("Evaluate-STIG")?.reason || "", /No current canonical NAVSEA distribution/);
@@ -73,7 +73,7 @@ test("Evaluate-STIG stays rejected while archived StigRepo remains discoverable"
   assert.equal(acceptedByName.has("Microsoft StigRepo"), true);
   assert.equal(rejectedByName.has("Microsoft StigRepo"), false);
   assert.equal(stigRepo.resourceLane, "legacy");
-  assert.equal(stigRepo.maintenanceStatus, "archived");
+  assert.equal(stigRepo.lifecycle.status, stigRepo.repositoryEvidence.facts.archived ? "archived" : "historical");
   assert.match(stigRepo.legacyReason, /archived/);
   assert.equal(stigRepo.supersededBy, undefined);
   assert.ok(stigRepo.companionResources.includes("tool-powerstig"));
@@ -187,7 +187,13 @@ test("operator aliases resolve the expected canonical resource", () => {
 });
 
 test("computed resource, manifest, collection, and index counts agree", () => {
-  assert.deepEqual([...acceptedByName.keys()].sort(), dataset.resources.map(row => row.name).sort());
+  const byUrl = new Map(dataset.resources.map(row => [row.canonicalUrl, row]));
+  assert.equal(byUrl.size, dataset.resources.length);
+  assert.deepEqual(manifest.acceptedCandidates.map(row => row.url).sort(), [...byUrl.keys()].sort());
+  for (const { url, candidateName } of manifest.acceptedCandidates) {
+    const row = byUrl.get(url);
+    assert.ok(row.name === candidateName || row.searchAliases?.includes(candidateName), candidateName);
+  }
   assert.deepEqual(index.collections.map(row => row.id).sort(), dataset.collections.map(row => row.id).sort());
   assert.equal(manifest.acceptedCount, dataset.resources.length);
   assert.equal(manifest.rejectedCount, manifest.rejectedCandidates.length);
@@ -199,9 +205,10 @@ test("computed resource, manifest, collection, and index counts agree", () => {
   assert.deepEqual(index.documents.map(resource => resource.id), membership.resources.map(resource => resource.id));
   assert.deepEqual(index.membershipAudit, membership.audit);
   assert.equal(index.membershipAudit.length, tools.tools.length);
-  assert.equal(membership.additions.length, 4);
+  assert.deepEqual(index.membershipAudit.map(row => row.toolId).sort(), tools.tools.map(tool => tool.tool_id).sort());
+  assert.ok(index.membershipAudit.every(row => ["matched", "added"].includes(row.disposition)));
   assert.deepEqual(membership.additions.map(resource => resource.toolRegistry.toolId).sort(),
-    ["disa-evaluate-stig", "mitre-emasser", "stig-manager-client-modules", "vulnerator"]);
+    index.membershipAudit.filter(row => row.disposition === "added").map(row => row.toolId).sort());
   assert.equal(new Set(index.documents.map(resource => resource.id)).size, index.totalCount);
   for (const addition of membership.additions) {
     const generated = index.documents.find(resource => resource.id === addition.id);

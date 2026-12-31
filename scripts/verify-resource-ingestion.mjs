@@ -2,6 +2,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { reconcilesCandidate } from './lib/resource-profiles.mjs';
 import { INGESTION_STAGES } from './lib/ingestion-pipeline.mjs';
 import { preserveGeneratedAt } from './lib/stable-generated-at.mjs';
 
@@ -13,6 +14,7 @@ const searchIndex = readJson('data/generated/commons-search-index.json');
 const outputPath = join(ROOT, 'data/generated/resource-ingestion-ledger.json');
 const errors = [];
 
+const evidenceById = new Map((dataset.evidenceCatalog || []).map(entry => [entry.id, entry]));
 const acceptedByUrl = new Map((candidates.acceptedCandidates || []).map((entry) => [entry.url, entry]));
 const publishedIds = new Set((searchIndex.documents || []).map((entry) => entry.id));
 const collectionIds = new Set((dataset.collections || []).map((entry) => entry.id));
@@ -98,10 +100,8 @@ const resources = (dataset.resources || []).map((resource) => {
       ? complete(`${relationshipCount} explicit ecosystem or companion relationship(s)`)
       : notApplicable('publisher resource declares no directory relationships'),
     presentation,
-    reconcile: accepted
-      && accepted.candidateName === resource.name
-      && accepted.lane === resource.resourceLane
-      ? complete('accepted candidate name, URL, and lane reconcile to the published resource')
+    reconcile: reconcilesCandidate(resource, accepted, evidenceById)
+      ? complete('accepted URL, current or prior name and evidence for the published lane reconcile')
       : failed('accepted candidate disposition does not reconcile to the published resource'),
     publish: publishedIds.has(resource.id)
       ? complete('resource is present in the generated Commons search index')

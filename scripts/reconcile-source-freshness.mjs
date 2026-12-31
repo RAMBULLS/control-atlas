@@ -166,6 +166,7 @@ export function reconcileFreshness(registry, artifactDocuments, runDate, sourceC
     // new public metadata selection or retained-archive reparse is not another
     // publisher retrieval. Keep import/check dates above independently scoped.
     const disaOwnedDates = ['disa-stig-library', 'disa-srg-library', 'disa-stig-srg-cci-references'].includes(freshness.source_id);
+    const inputs = Array.isArray(document) ? document : [document];
     const nextVersion = artifactVersion(document);
     if (nextVersion) {
       for (const source of sourceRecordsById.get(freshness.source_id) || []) {
@@ -177,7 +178,11 @@ export function reconcileFreshness(registry, artifactDocuments, runDate, sourceC
       for (const artifact of registry.artifacts || []) {
         if (artifact.publication_source_id === freshness.source_id) {
           artifact.version = String(nextVersion);
-          if (contentChanged && !disaOwnedDates) artifact.retrieved_at = runDate;
+          // A remapped relationship can change the import without changing
+          // publisher bytes. Hydration owns the date for that exact artifact.
+          const attested = artifact.sha256 && artifact.artifact_url &&
+            inputs.some(input => input.checksum === artifact.sha256 && input.source_artifact === artifact.artifact_url);
+          if (contentChanged && !disaOwnedDates && !attested) artifact.retrieved_at = runDate;
         }
       }
     }

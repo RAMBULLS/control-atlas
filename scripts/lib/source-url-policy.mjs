@@ -26,7 +26,7 @@ const PUBLISHER_REPOSITORIES = new Set([
   'mitre-attack/attack-workbench-frontend', 'mitre/caldera', 'mitre/emass_client', 'mitre/heimdall2', 'mitre/saf', 'mitre/vulcan',
   'nccgroup/scoutsuite', 'nswc-crane/c-pat', 'nuwcdivnpt/stig-manager',
   'open-policy-agent/opa', 'opencontrol/compliance-masonry', 'opencti-platform/opencti',
-  'openscap/openscap', 'oscal-club/awesome-oscal', 'osquery/osquery', 'ossf/scorecard',
+  'openscap/openscap', 'openscap/scap-workbench', 'oscal-club/awesome-oscal', 'osquery/osquery', 'ossf/scorecard',
   'projectdiscovery/nuclei', 'prowler-cloud/prowler', 'redcanaryco/atomic-red-team',
   'scipag/hardeningkitty', 'semgrep/semgrep', 'sigmahq/sigma', 'sigstore/cosign',
   'specterops/bloodhound', 'tenable/terrascan', 'turbot/steampipe', 'usnistgov/macos_security',

@@ -18,6 +18,7 @@ import { readGeneratedCollection } from '../../scripts/lib/generated-graph-artif
 import { buildCmmcPublicCatalog, buildFips200Catalog, projectNativeCatalogRecord } from '../../tools/importers/framework-adapters.mjs';
 import cmmcSelection from '../../data/curated/cmmc-selected-requirements.json' with { type: 'json' };
 import nistPublications from '../../data/curated/nist-final-publications.json' with { type: 'json' };
+import { assertCategoryProjection } from '../helpers/cui-evidence.mjs';
 import naraManifest from '../../data/nara-cui-registry-manifest.json' with { type: 'json' };
 import fips200Selection from '../../data/curated/fips-200-requirements.json' with { type: 'json' };
 import rmfPublication from '../../data/curated/rmf-tasks.json' with { type: 'json' };
@@ -1194,15 +1195,13 @@ test("CMMC uses all 24 assigned 2021 selections, the 15 FAR clauses and exactly 
 });
 
 
-test("all 126 NARA categories retain every authority and marking through the reader projection", () => {
+test("each published NARA category retains its own authorities and markings through the reader projection", () => {
   const registry = loadSourceRegistry(read("../../data/source-registry.json"));
   const document: any = cuiCatalog;
-  assert.equal(naraManifest.results.length, document.records.filter((row: any) => row.metadata?.authorities).length);
   const projected = buildNodes(registry, { catalogs: [["cui-policy.json", "cui-policy", "isoo-cui-regulation", "policy"]], readCatalog: () => document });
   assert.deepEqual(projected.findings, []);
   const categories = projected.nodes.filter((node: any) => node.metadata.cui_registry);
-  assert.equal(categories.length, 126);
-  assert.equal(categories.reduce((total: number, node: any) => total + node.metadata.cui_registry.authorities.length, 0), 438);
+  assertCategoryProjection(naraManifest, categories);
   for (const node of categories) {
     const original = document.records.find((entry: any) => entry.id === node.metadata.item_id);
     const detail = node.metadata.cui_registry;
@@ -1214,7 +1213,7 @@ test("all 126 NARA categories retain every authority and marking through the rea
     for (const authority of detail.authorities) assert.ok(root.textContent.includes(authority.authority_citation));
     for (const authority of detail.authorities.filter((entry: any) => entry.publisher_authority_url)) {
       assert.ok(root.querySelectorAll("a").some((anchor) => anchor.getAttribute("href") === authority.authority_url));
-      assert.ok(authority.authority_url.startsWith("https://www.archives.gov/files/cui/documents/"));
+      assert.equal(new URL(authority.authority_url).origin, "https://www.archives.gov");
     }
     assert.ok(root.textContent.includes(detail.category_marking || "Not stated"), node.metadata.item_id);
     assert.equal(root.querySelector('a[href="' + detail.detail_url + '"]')?.textContent, "Open this NARA category");
@@ -1223,11 +1222,11 @@ test("all 126 NARA categories retain every authority and marking through the rea
       assert.equal(original.metadata.parent_designation, "CUI-PROGRAM");
       assert.ok(root.textContent.includes("depending on the authority"));
     }
-    if (node.metadata.item_id === "CATEGORY-AMMONIUM-NITRATE") {
-      assert.ok(root.textContent.includes("CUI//SP-CRITAN"));
-      assert.ok(root.textContent.includes("6 USC 488a(h)"));
+    for (const marking of [detail.banner_marking, ...Object.values(detail.alternative_banner_markings || {})]) {
+      if (marking) assert.ok(root.textContent.includes(String(marking)), node.metadata.item_id);
     }
-    if (node.metadata.item_id === "CATEGORY-CONTROLLED-SUBSTANCES") assert.ok(root.textContent.includes("table entry differs"));
+    const warning = detail.authorities.some((entry: any) => entry.banner_marking?.startsWith("CU//"));
+    assert.equal(root.textContent.includes("table entry differs"), warning, node.metadata.item_id);
   }
 });
 

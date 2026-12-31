@@ -13603,7 +13603,7 @@
     },
     "disa-stig": {
       "scope": "Union of independently verified publisher snapshots. Current identities are listed separately; prior native editions and citations remain retained without inferred retirement.",
-      "record_count": 27861,
+      "record_count": 27983,
       "record_ids": [
         "V-1010",
         "V-1011",
@@ -40605,6 +40605,128 @@
         "V-289548",
         "V-289549",
         "V-290253",
+        "V-290415",
+        "V-290416",
+        "V-290418",
+        "V-290419",
+        "V-290430",
+        "V-290431",
+        "V-290432",
+        "V-290447",
+        "V-290452",
+        "V-290458",
+        "V-290461",
+        "V-290462",
+        "V-290465",
+        "V-290466",
+        "V-290467",
+        "V-290468",
+        "V-290469",
+        "V-290470",
+        "V-290480",
+        "V-290481",
+        "V-290497",
+        "V-290502",
+        "V-290504",
+        "V-290505",
+        "V-290513",
+        "V-290518",
+        "V-290527",
+        "V-290528",
+        "V-290544",
+        "V-290551",
+        "V-290552",
+        "V-290553",
+        "V-291584",
+        "V-291607",
+        "V-291608",
+        "V-291609",
+        "V-291610",
+        "V-291611",
+        "V-291612",
+        "V-291613",
+        "V-291614",
+        "V-291615",
+        "V-291619",
+        "V-291621",
+        "V-291624",
+        "V-291625",
+        "V-291629",
+        "V-291630",
+        "V-291631",
+        "V-291632",
+        "V-291634",
+        "V-291638",
+        "V-291639",
+        "V-291641",
+        "V-291642",
+        "V-291643",
+        "V-291644",
+        "V-291645",
+        "V-291646",
+        "V-291647",
+        "V-291648",
+        "V-291650",
+        "V-291651",
+        "V-291652",
+        "V-291653",
+        "V-291654",
+        "V-291655",
+        "V-291656",
+        "V-291657",
+        "V-291658",
+        "V-291659",
+        "V-291660",
+        "V-291661",
+        "V-291662",
+        "V-291663",
+        "V-291687",
+        "V-291712",
+        "V-291713",
+        "V-291714",
+        "V-291715",
+        "V-291716",
+        "V-291717",
+        "V-291718",
+        "V-291719",
+        "V-291720",
+        "V-291724",
+        "V-291726",
+        "V-291729",
+        "V-291730",
+        "V-291734",
+        "V-291735",
+        "V-291736",
+        "V-291737",
+        "V-291739",
+        "V-291740",
+        "V-291744",
+        "V-291745",
+        "V-291747",
+        "V-291748",
+        "V-291749",
+        "V-291750",
+        "V-291751",
+        "V-291752",
+        "V-291753",
+        "V-291754",
+        "V-291755",
+        "V-291756",
+        "V-291758",
+        "V-291759",
+        "V-291760",
+        "V-291761",
+        "V-291762",
+        "V-291763",
+        "V-291764",
+        "V-291765",
+        "V-291766",
+        "V-291767",
+        "V-291768",
+        "V-291769",
+        "V-291770",
+        "V-291771",
+        "V-292035",
         "V-29236",
         "V-29237",
         "V-29238",
@@ -897757,6 +897879,1600 @@
           ],
           "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
           "source_checksum": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b"
+        },
+        {
+          "id": "V-291584",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COBO_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291584r1328086_rule",
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml#V-291584",
+          "cci_ids": [
+            "CCI-000154"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291607",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COBO_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291607r1328155_rule",
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml#V-291607",
+          "cci_ids": [
+            "CCI-004066"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291608",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COBO_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291608r1328158_rule",
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml#V-291608",
+          "cci_ids": [
+            "CCI-004066"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291609",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COBO_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291609r1328161_rule",
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml#V-291609",
+          "cci_ids": [
+            "CCI-000057"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291610",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COBO_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291610r1328164_rule",
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml#V-291610",
+          "cci_ids": [
+            "CCI-000044"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291611",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COBO_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291611r1328167_rule",
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml#V-291611",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291612",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COBO_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291612r1328170_rule",
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml#V-291612",
+          "cci_ids": [
+            "CCI-001764"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291613",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COBO_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291613r1328173_rule",
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml#V-291613",
+          "cci_ids": [
+            "CCI-000803"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291614",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COBO_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291614r1330196_rule",
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml#V-291614",
+          "cci_ids": [
+            "CCI-000803"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291615",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COBO_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291615r1328179_rule",
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml#V-291615",
+          "cci_ids": [
+            "CCI-000060"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291619",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COBO_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291619r1328191_rule",
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml#V-291619",
+          "cci_ids": [
+            "CCI-000767"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291621",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COBO_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291621r1328197_rule",
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml#V-291621",
+          "cci_ids": [
+            "CCI-000381"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291624",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COBO_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291624r1328206_rule",
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml#V-291624",
+          "cci_ids": [
+            "CCI-000048"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291625",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COBO_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291625r1328209_rule",
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml#V-291625",
+          "cci_ids": [
+            "CCI-000169"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291629",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COBO_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291629r1328221_rule",
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml#V-291629",
+          "cci_ids": [
+            "CCI-002546"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291630",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COBO_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291630r1328224_rule",
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml#V-291630",
+          "cci_ids": [
+            "CCI-001090"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291631",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COBO_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291631r1328227_rule",
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml#V-291631",
+          "cci_ids": [
+            "CCI-001090"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291632",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COBO_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291632r1328230_rule",
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml#V-291632",
+          "cci_ids": [
+            "CCI-001443",
+            "CCI-002314"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291634",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COBO_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291634r1328236_rule",
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml#V-291634",
+          "cci_ids": [
+            "CCI-002110"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291638",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COBO_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291638r1328768_rule",
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml#V-291638",
+          "cci_ids": [
+            "CCI-000381",
+            "CCI-001761"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291639",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COBO_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291639r1328251_rule",
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml#V-291639",
+          "cci_ids": [
+            "CCI-002536"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291641",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COBO_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291641r1328765_rule",
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml#V-291641",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291642",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COBO_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291642r1328260_rule",
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml#V-291642",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291643",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COBO_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291643r1328263_rule",
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml#V-291643",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291644",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COBO_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291644r1328266_rule",
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml#V-291644",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291645",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COBO_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291645r1328269_rule",
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml#V-291645",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291646",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COBO_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291646r1328272_rule",
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml#V-291646",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291647",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COBO_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291647r1328275_rule",
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml#V-291647",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291648",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COBO_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291648r1328278_rule",
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml#V-291648",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291650",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COBO_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291650r1328284_rule",
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml#V-291650",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291651",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COBO_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291651r1328287_rule",
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml#V-291651",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291652",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COBO_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291652r1328290_rule",
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml#V-291652",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291653",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COBO_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291653r1328770_rule",
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml#V-291653",
+          "cci_ids": [
+            "CCI-002235"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291654",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COBO_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291654r1328296_rule",
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml#V-291654",
+          "cci_ids": [
+            "CCI-000370"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291655",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COBO_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291655r1328759_rule",
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml#V-291655",
+          "cci_ids": [
+            "CCI-001090"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291656",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COBO_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291656r1328763_rule",
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml#V-291656",
+          "cci_ids": [
+            "CCI-000370"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291657",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COBO_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291657r1328305_rule",
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml#V-291657",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291658",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COBO_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291658r1328308_rule",
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml#V-291658",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291659",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COBO_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291659r1328311_rule",
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml#V-291659",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291660",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COBO_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291660r1328314_rule",
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml#V-291660",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291661",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COBO_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291661r1328317_rule",
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml#V-291661",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291662",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COBO_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291662r1328772_rule",
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml#V-291662",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291663",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COBO_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291663r1328323_rule",
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml#V-291663",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291687",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291687r1328504_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291687",
+          "cci_ids": [
+            "CCI-000154"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291712",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291712r1328579_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291712",
+          "cci_ids": [
+            "CCI-004066"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291713",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291713r1328582_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291713",
+          "cci_ids": [
+            "CCI-004066"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291714",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291714r1328585_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291714",
+          "cci_ids": [
+            "CCI-000057"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291715",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291715r1328588_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291715",
+          "cci_ids": [
+            "CCI-000044"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291716",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291716r1328591_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291716",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291717",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291717r1328594_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291717",
+          "cci_ids": [
+            "CCI-001764"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291718",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291718r1328597_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291718",
+          "cci_ids": [
+            "CCI-000803"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291719",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291719r1330199_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291719",
+          "cci_ids": [
+            "CCI-000803"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291720",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291720r1328603_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291720",
+          "cci_ids": [
+            "CCI-000060"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291724",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291724r1328615_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291724",
+          "cci_ids": [
+            "CCI-000767"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291726",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291726r1328621_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291726",
+          "cci_ids": [
+            "CCI-000381"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291729",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291729r1328630_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291729",
+          "cci_ids": [
+            "CCI-000048"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291730",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291730r1328633_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291730",
+          "cci_ids": [
+            "CCI-000169"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291734",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291734r1328645_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291734",
+          "cci_ids": [
+            "CCI-002546"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291735",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291735r1328648_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291735",
+          "cci_ids": [
+            "CCI-001090"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291736",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291736r1328651_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291736",
+          "cci_ids": [
+            "CCI-001090"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291737",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291737r1328654_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291737",
+          "cci_ids": [
+            "CCI-001443",
+            "CCI-002314"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291739",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291739r1328660_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291739",
+          "cci_ids": [
+            "CCI-002233",
+            "CCI-002530"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291740",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291740r1328663_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291740",
+          "cci_ids": [
+            "CCI-002110"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291744",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291744r1328774_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291744",
+          "cci_ids": [
+            "CCI-000381",
+            "CCI-001761"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291745",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291745r1328678_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291745",
+          "cci_ids": [
+            "CCI-002536"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291747",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291747r1328766_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291747",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291748",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291748r1328687_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291748",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291749",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291749r1328690_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291749",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291750",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291750r1328693_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291750",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291751",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291751r1328696_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291751",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291752",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291752r1328699_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291752",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291753",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291753r1328702_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291753",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291754",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291754r1328705_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291754",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291755",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291755r1328708_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291755",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291756",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291756r1328711_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291756",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291758",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291758r1328717_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291758",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291759",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291759r1328720_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291759",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291760",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291760r1328723_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291760",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291761",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291761r1328776_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291761",
+          "cci_ids": [
+            "CCI-002235"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291762",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291762r1328729_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291762",
+          "cci_ids": [
+            "CCI-000370"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291763",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291763r1328762_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291763",
+          "cci_ids": [
+            "CCI-001090"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291764",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291764r1328764_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291764",
+          "cci_ids": [
+            "CCI-000370"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291765",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291765r1328738_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291765",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291766",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291766r1328741_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291766",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291767",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291767r1328744_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291767",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291768",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291768r1328747_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291768",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291769",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291769r1328750_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291769",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291770",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291770r1328778_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291770",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-291771",
+          "kind": "stig",
+          "benchmark_id": "Zebra_Android_15_COPE_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-291771r1328756_rule",
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml#V-291771",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "source_checksum": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68"
+        },
+        {
+          "id": "V-290415",
+          "kind": "stig",
+          "benchmark_id": "Ivanti_EPMM_Server_12_Server_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-290415r1333646_rule",
+          "locator": "U_Ivanti_EPMM_ServSys12_V1R1_Manual_STIG/U_Ivanti_EPMM_ServSys12_UEM_STIG_V1R1_Manual-xccdf.xml#V-290415",
+          "cci_ids": [
+            "CCI-000054"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Ivanti_EPMM_ServSys12_V1R1_STIG.zip",
+          "source_checksum": "sha256:ae242627c3ad25b712e6e077ce550fe849809910cfdf1af4a87fde33115a953d"
+        },
+        {
+          "id": "V-290416",
+          "kind": "stig",
+          "benchmark_id": "Ivanti_EPMM_Server_12_Server_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-290416r1333647_rule",
+          "locator": "U_Ivanti_EPMM_ServSys12_V1R1_Manual_STIG/U_Ivanti_EPMM_ServSys12_UEM_STIG_V1R1_Manual-xccdf.xml#V-290416",
+          "cci_ids": [
+            "CCI-000054"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Ivanti_EPMM_ServSys12_V1R1_STIG.zip",
+          "source_checksum": "sha256:ae242627c3ad25b712e6e077ce550fe849809910cfdf1af4a87fde33115a953d"
+        },
+        {
+          "id": "V-290418",
+          "kind": "stig",
+          "benchmark_id": "Ivanti_EPMM_Server_12_Server_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-290418r1333070_rule",
+          "locator": "U_Ivanti_EPMM_ServSys12_V1R1_Manual_STIG/U_Ivanti_EPMM_ServSys12_UEM_STIG_V1R1_Manual-xccdf.xml#V-290418",
+          "cci_ids": [
+            "CCI-000057"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Ivanti_EPMM_ServSys12_V1R1_STIG.zip",
+          "source_checksum": "sha256:ae242627c3ad25b712e6e077ce550fe849809910cfdf1af4a87fde33115a953d"
+        },
+        {
+          "id": "V-290419",
+          "kind": "stig",
+          "benchmark_id": "Ivanti_EPMM_Server_12_Server_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-290419r1333073_rule",
+          "locator": "U_Ivanti_EPMM_ServSys12_V1R1_Manual_STIG/U_Ivanti_EPMM_ServSys12_UEM_STIG_V1R1_Manual-xccdf.xml#V-290419",
+          "cci_ids": [
+            "CCI-000057"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Ivanti_EPMM_ServSys12_V1R1_STIG.zip",
+          "source_checksum": "sha256:ae242627c3ad25b712e6e077ce550fe849809910cfdf1af4a87fde33115a953d"
+        },
+        {
+          "id": "V-290430",
+          "kind": "stig",
+          "benchmark_id": "Ivanti_EPMM_Server_12_Server_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-290430r1333648_rule",
+          "locator": "U_Ivanti_EPMM_ServSys12_V1R1_Manual_STIG/U_Ivanti_EPMM_ServSys12_UEM_STIG_V1R1_Manual-xccdf.xml#V-290430",
+          "cci_ids": [
+            "CCI-000044"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Ivanti_EPMM_ServSys12_V1R1_STIG.zip",
+          "source_checksum": "sha256:ae242627c3ad25b712e6e077ce550fe849809910cfdf1af4a87fde33115a953d"
+        },
+        {
+          "id": "V-290431",
+          "kind": "stig",
+          "benchmark_id": "Ivanti_EPMM_Server_12_Server_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-290431r1333649_rule",
+          "locator": "U_Ivanti_EPMM_ServSys12_V1R1_Manual_STIG/U_Ivanti_EPMM_ServSys12_UEM_STIG_V1R1_Manual-xccdf.xml#V-290431",
+          "cci_ids": [
+            "CCI-000044"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Ivanti_EPMM_ServSys12_V1R1_STIG.zip",
+          "source_checksum": "sha256:ae242627c3ad25b712e6e077ce550fe849809910cfdf1af4a87fde33115a953d"
+        },
+        {
+          "id": "V-290432",
+          "kind": "stig",
+          "benchmark_id": "Ivanti_EPMM_Server_12_Server_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-290432r1333652_rule",
+          "locator": "U_Ivanti_EPMM_ServSys12_V1R1_Manual_STIG/U_Ivanti_EPMM_ServSys12_UEM_STIG_V1R1_Manual-xccdf.xml#V-290432",
+          "cci_ids": [
+            "CCI-000048"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Ivanti_EPMM_ServSys12_V1R1_STIG.zip",
+          "source_checksum": "sha256:ae242627c3ad25b712e6e077ce550fe849809910cfdf1af4a87fde33115a953d"
+        },
+        {
+          "id": "V-290447",
+          "kind": "stig",
+          "benchmark_id": "Ivanti_EPMM_Server_12_Server_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-290447r1333655_rule",
+          "locator": "U_Ivanti_EPMM_ServSys12_V1R1_Manual_STIG/U_Ivanti_EPMM_ServSys12_UEM_STIG_V1R1_Manual-xccdf.xml#V-290447",
+          "cci_ids": [
+            "CCI-000139"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Ivanti_EPMM_ServSys12_V1R1_STIG.zip",
+          "source_checksum": "sha256:ae242627c3ad25b712e6e077ce550fe849809910cfdf1af4a87fde33115a953d"
+        },
+        {
+          "id": "V-290452",
+          "kind": "stig",
+          "benchmark_id": "Ivanti_EPMM_Server_12_Server_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-290452r1333658_rule",
+          "locator": "U_Ivanti_EPMM_ServSys12_V1R1_Manual_STIG/U_Ivanti_EPMM_ServSys12_UEM_STIG_V1R1_Manual-xccdf.xml#V-290452",
+          "cci_ids": [
+            "CCI-001348"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Ivanti_EPMM_ServSys12_V1R1_STIG.zip",
+          "source_checksum": "sha256:ae242627c3ad25b712e6e077ce550fe849809910cfdf1af4a87fde33115a953d"
+        },
+        {
+          "id": "V-290458",
+          "kind": "stig",
+          "benchmark_id": "Ivanti_EPMM_Server_12_Server_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-290458r1333661_rule",
+          "locator": "U_Ivanti_EPMM_ServSys12_V1R1_Manual_STIG/U_Ivanti_EPMM_ServSys12_UEM_STIG_V1R1_Manual-xccdf.xml#V-290458",
+          "cci_ids": [
+            "CCI-000765",
+            "CCI-001358"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Ivanti_EPMM_ServSys12_V1R1_STIG.zip",
+          "source_checksum": "sha256:ae242627c3ad25b712e6e077ce550fe849809910cfdf1af4a87fde33115a953d"
+        },
+        {
+          "id": "V-290461",
+          "kind": "stig",
+          "benchmark_id": "Ivanti_EPMM_Server_12_Server_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-290461r1333664_rule",
+          "locator": "U_Ivanti_EPMM_ServSys12_V1R1_Manual_STIG/U_Ivanti_EPMM_ServSys12_UEM_STIG_V1R1_Manual-xccdf.xml#V-290461",
+          "cci_ids": [
+            "CCI-004046"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Ivanti_EPMM_ServSys12_V1R1_STIG.zip",
+          "source_checksum": "sha256:ae242627c3ad25b712e6e077ce550fe849809910cfdf1af4a87fde33115a953d"
+        },
+        {
+          "id": "V-290462",
+          "kind": "stig",
+          "benchmark_id": "Ivanti_EPMM_Server_12_Server_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-290462r1333480_rule",
+          "locator": "U_Ivanti_EPMM_ServSys12_V1R1_Manual_STIG/U_Ivanti_EPMM_ServSys12_UEM_STIG_V1R1_Manual-xccdf.xml#V-290462",
+          "cci_ids": [
+            "CCI-004046"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Ivanti_EPMM_ServSys12_V1R1_STIG.zip",
+          "source_checksum": "sha256:ae242627c3ad25b712e6e077ce550fe849809910cfdf1af4a87fde33115a953d"
+        },
+        {
+          "id": "V-290465",
+          "kind": "stig",
+          "benchmark_id": "Ivanti_EPMM_Server_12_Server_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-290465r1333667_rule",
+          "locator": "U_Ivanti_EPMM_ServSys12_V1R1_Manual_STIG/U_Ivanti_EPMM_ServSys12_UEM_STIG_V1R1_Manual-xccdf.xml#V-290465",
+          "cci_ids": [
+            "CCI-004066"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Ivanti_EPMM_ServSys12_V1R1_STIG.zip",
+          "source_checksum": "sha256:ae242627c3ad25b712e6e077ce550fe849809910cfdf1af4a87fde33115a953d"
+        },
+        {
+          "id": "V-290466",
+          "kind": "stig",
+          "benchmark_id": "Ivanti_EPMM_Server_12_Server_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-290466r1333668_rule",
+          "locator": "U_Ivanti_EPMM_ServSys12_V1R1_Manual_STIG/U_Ivanti_EPMM_ServSys12_UEM_STIG_V1R1_Manual-xccdf.xml#V-290466",
+          "cci_ids": [
+            "CCI-004061"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Ivanti_EPMM_ServSys12_V1R1_STIG.zip",
+          "source_checksum": "sha256:ae242627c3ad25b712e6e077ce550fe849809910cfdf1af4a87fde33115a953d"
+        },
+        {
+          "id": "V-290467",
+          "kind": "stig",
+          "benchmark_id": "Ivanti_EPMM_Server_12_Server_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-290467r1333669_rule",
+          "locator": "U_Ivanti_EPMM_ServSys12_V1R1_Manual_STIG/U_Ivanti_EPMM_ServSys12_UEM_STIG_V1R1_Manual-xccdf.xml#V-290467",
+          "cci_ids": [
+            "CCI-004066"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Ivanti_EPMM_ServSys12_V1R1_STIG.zip",
+          "source_checksum": "sha256:ae242627c3ad25b712e6e077ce550fe849809910cfdf1af4a87fde33115a953d"
+        },
+        {
+          "id": "V-290468",
+          "kind": "stig",
+          "benchmark_id": "Ivanti_EPMM_Server_12_Server_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-290468r1333671_rule",
+          "locator": "U_Ivanti_EPMM_ServSys12_V1R1_Manual_STIG/U_Ivanti_EPMM_ServSys12_UEM_STIG_V1R1_Manual-xccdf.xml#V-290468",
+          "cci_ids": [
+            "CCI-004066"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Ivanti_EPMM_ServSys12_V1R1_STIG.zip",
+          "source_checksum": "sha256:ae242627c3ad25b712e6e077ce550fe849809910cfdf1af4a87fde33115a953d"
+        },
+        {
+          "id": "V-290469",
+          "kind": "stig",
+          "benchmark_id": "Ivanti_EPMM_Server_12_Server_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-290469r1333672_rule",
+          "locator": "U_Ivanti_EPMM_ServSys12_V1R1_Manual_STIG/U_Ivanti_EPMM_ServSys12_UEM_STIG_V1R1_Manual-xccdf.xml#V-290469",
+          "cci_ids": [
+            "CCI-004066"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Ivanti_EPMM_ServSys12_V1R1_STIG.zip",
+          "source_checksum": "sha256:ae242627c3ad25b712e6e077ce550fe849809910cfdf1af4a87fde33115a953d"
+        },
+        {
+          "id": "V-290470",
+          "kind": "stig",
+          "benchmark_id": "Ivanti_EPMM_Server_12_Server_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-290470r1333673_rule",
+          "locator": "U_Ivanti_EPMM_ServSys12_V1R1_Manual_STIG/U_Ivanti_EPMM_ServSys12_UEM_STIG_V1R1_Manual-xccdf.xml#V-290470",
+          "cci_ids": [
+            "CCI-004066"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Ivanti_EPMM_ServSys12_V1R1_STIG.zip",
+          "source_checksum": "sha256:ae242627c3ad25b712e6e077ce550fe849809910cfdf1af4a87fde33115a953d"
+        },
+        {
+          "id": "V-290480",
+          "kind": "stig",
+          "benchmark_id": "Ivanti_EPMM_Server_12_Server_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-290480r1333676_rule",
+          "locator": "U_Ivanti_EPMM_ServSys12_V1R1_Manual_STIG/U_Ivanti_EPMM_ServSys12_UEM_STIG_V1R1_Manual-xccdf.xml#V-290480",
+          "cci_ids": [
+            "CCI-000803",
+            "CCI-001188",
+            "CCI-002450"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Ivanti_EPMM_ServSys12_V1R1_STIG.zip",
+          "source_checksum": "sha256:ae242627c3ad25b712e6e077ce550fe849809910cfdf1af4a87fde33115a953d"
+        },
+        {
+          "id": "V-290481",
+          "kind": "stig",
+          "benchmark_id": "Ivanti_EPMM_Server_12_Server_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-290481r1333678_rule",
+          "locator": "U_Ivanti_EPMM_ServSys12_V1R1_Manual_STIG/U_Ivanti_EPMM_ServSys12_UEM_STIG_V1R1_Manual-xccdf.xml#V-290481",
+          "cci_ids": [
+            "CCI-004750"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Ivanti_EPMM_ServSys12_V1R1_STIG.zip",
+          "source_checksum": "sha256:ae242627c3ad25b712e6e077ce550fe849809910cfdf1af4a87fde33115a953d"
+        },
+        {
+          "id": "V-290497",
+          "kind": "stig",
+          "benchmark_id": "Ivanti_EPMM_Server_12_Server_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-290497r1333681_rule",
+          "locator": "U_Ivanti_EPMM_ServSys12_V1R1_Manual_STIG/U_Ivanti_EPMM_ServSys12_UEM_STIG_V1R1_Manual-xccdf.xml#V-290497",
+          "cci_ids": [
+            "CCI-002361"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Ivanti_EPMM_ServSys12_V1R1_STIG.zip",
+          "source_checksum": "sha256:ae242627c3ad25b712e6e077ce550fe849809910cfdf1af4a87fde33115a953d"
+        },
+        {
+          "id": "V-290502",
+          "kind": "stig",
+          "benchmark_id": "Ivanti_EPMM_Server_12_Server_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-290502r1333684_rule",
+          "locator": "U_Ivanti_EPMM_ServSys12_V1R1_Manual_STIG/U_Ivanti_EPMM_ServSys12_UEM_STIG_V1R1_Manual-xccdf.xml#V-290502",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Ivanti_EPMM_ServSys12_V1R1_STIG.zip",
+          "source_checksum": "sha256:ae242627c3ad25b712e6e077ce550fe849809910cfdf1af4a87fde33115a953d"
+        },
+        {
+          "id": "V-290504",
+          "kind": "stig",
+          "benchmark_id": "Ivanti_EPMM_Server_12_Server_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-290504r1333685_rule",
+          "locator": "U_Ivanti_EPMM_ServSys12_V1R1_Manual_STIG/U_Ivanti_EPMM_ServSys12_UEM_STIG_V1R1_Manual-xccdf.xml#V-290504",
+          "cci_ids": [
+            "CCI-002238"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Ivanti_EPMM_ServSys12_V1R1_STIG.zip",
+          "source_checksum": "sha256:ae242627c3ad25b712e6e077ce550fe849809910cfdf1af4a87fde33115a953d"
+        },
+        {
+          "id": "V-290505",
+          "kind": "stig",
+          "benchmark_id": "Ivanti_EPMM_Server_12_Server_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-290505r1333688_rule",
+          "locator": "U_Ivanti_EPMM_ServSys12_V1R1_Manual_STIG/U_Ivanti_EPMM_ServSys12_UEM_STIG_V1R1_Manual-xccdf.xml#V-290505",
+          "cci_ids": [
+            "CCI-001851"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Ivanti_EPMM_ServSys12_V1R1_STIG.zip",
+          "source_checksum": "sha256:ae242627c3ad25b712e6e077ce550fe849809910cfdf1af4a87fde33115a953d"
+        },
+        {
+          "id": "V-290513",
+          "kind": "stig",
+          "benchmark_id": "Ivanti_EPMM_Server_12_Server_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-290513r1333689_rule",
+          "locator": "U_Ivanti_EPMM_ServSys12_V1R1_Manual_STIG/U_Ivanti_EPMM_ServSys12_UEM_STIG_V1R1_Manual-xccdf.xml#V-290513",
+          "cci_ids": [
+            "CCI-001967"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Ivanti_EPMM_ServSys12_V1R1_STIG.zip",
+          "source_checksum": "sha256:ae242627c3ad25b712e6e077ce550fe849809910cfdf1af4a87fde33115a953d"
+        },
+        {
+          "id": "V-290518",
+          "kind": "stig",
+          "benchmark_id": "Ivanti_EPMM_Server_12_Server_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-290518r1333370_rule",
+          "locator": "U_Ivanti_EPMM_ServSys12_V1R1_Manual_STIG/U_Ivanti_EPMM_ServSys12_UEM_STIG_V1R1_Manual-xccdf.xml#V-290518",
+          "cci_ids": [
+            "CCI-002470"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Ivanti_EPMM_ServSys12_V1R1_STIG.zip",
+          "source_checksum": "sha256:ae242627c3ad25b712e6e077ce550fe849809910cfdf1af4a87fde33115a953d"
+        },
+        {
+          "id": "V-290527",
+          "kind": "stig",
+          "benchmark_id": "Ivanti_EPMM_Server_12_Server_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-290527r1333717_rule",
+          "locator": "U_Ivanti_EPMM_ServSys12_V1R1_Manual_STIG/U_Ivanti_EPMM_ServSys12_UEM_STIG_V1R1_Manual-xccdf.xml#V-290527",
+          "cci_ids": [
+            "CCI-002605"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Ivanti_EPMM_ServSys12_V1R1_STIG.zip",
+          "source_checksum": "sha256:ae242627c3ad25b712e6e077ce550fe849809910cfdf1af4a87fde33115a953d"
+        },
+        {
+          "id": "V-290528",
+          "kind": "stig",
+          "benchmark_id": "Ivanti_EPMM_Server_12_Server_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-290528r1333692_rule",
+          "locator": "U_Ivanti_EPMM_ServSys12_V1R1_Manual_STIG/U_Ivanti_EPMM_ServSys12_UEM_STIG_V1R1_Manual-xccdf.xml#V-290528",
+          "cci_ids": [
+            "CCI-002696"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Ivanti_EPMM_ServSys12_V1R1_STIG.zip",
+          "source_checksum": "sha256:ae242627c3ad25b712e6e077ce550fe849809910cfdf1af4a87fde33115a953d"
+        },
+        {
+          "id": "V-290544",
+          "kind": "stig",
+          "benchmark_id": "Ivanti_EPMM_Server_12_Server_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-290544r1333695_rule",
+          "locator": "U_Ivanti_EPMM_ServSys12_V1R1_Manual_STIG/U_Ivanti_EPMM_ServSys12_UEM_STIG_V1R1_Manual-xccdf.xml#V-290544",
+          "cci_ids": [
+            "CCI-001851"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Ivanti_EPMM_ServSys12_V1R1_STIG.zip",
+          "source_checksum": "sha256:ae242627c3ad25b712e6e077ce550fe849809910cfdf1af4a87fde33115a953d"
+        },
+        {
+          "id": "V-290551",
+          "kind": "stig",
+          "benchmark_id": "Ivanti_EPMM_Server_12_Server_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-290551r1333698_rule",
+          "locator": "U_Ivanti_EPMM_ServSys12_V1R1_Manual_STIG/U_Ivanti_EPMM_ServSys12_UEM_STIG_V1R1_Manual-xccdf.xml#V-290551",
+          "cci_ids": [
+            "CCI-003376"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Ivanti_EPMM_ServSys12_V1R1_STIG.zip",
+          "source_checksum": "sha256:ae242627c3ad25b712e6e077ce550fe849809910cfdf1af4a87fde33115a953d"
+        },
+        {
+          "id": "V-290552",
+          "kind": "stig",
+          "benchmark_id": "Ivanti_EPMM_Server_12_Server_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-290552r1333699_rule",
+          "locator": "U_Ivanti_EPMM_ServSys12_V1R1_Manual_STIG/U_Ivanti_EPMM_ServSys12_UEM_STIG_V1R1_Manual-xccdf.xml#V-290552",
+          "cci_ids": [
+            "CCI-001358"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Ivanti_EPMM_ServSys12_V1R1_STIG.zip",
+          "source_checksum": "sha256:ae242627c3ad25b712e6e077ce550fe849809910cfdf1af4a87fde33115a953d"
+        },
+        {
+          "id": "V-290553",
+          "kind": "stig",
+          "benchmark_id": "Ivanti_EPMM_Server_12_Server_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-290553r1333475_rule",
+          "locator": "U_Ivanti_EPMM_ServSys12_V1R1_Manual_STIG/U_Ivanti_EPMM_ServSys12_UEM_STIG_V1R1_Manual-xccdf.xml#V-290553",
+          "cci_ids": [
+            "CCI-000054"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Ivanti_EPMM_ServSys12_V1R1_STIG.zip",
+          "source_checksum": "sha256:ae242627c3ad25b712e6e077ce550fe849809910cfdf1af4a87fde33115a953d"
+        },
+        {
+          "id": "V-292035",
+          "kind": "stig",
+          "benchmark_id": "Ivanti_EPMM_Server_12_Server_STIG",
+          "edition": "V1R1",
+          "rule_id": "SV-292035r1333721_rule",
+          "locator": "U_Ivanti_EPMM_ServSys12_V1R1_Manual_STIG/U_Ivanti_EPMM_ServSys12_UEM_STIG_V1R1_Manual-xccdf.xml#V-292035",
+          "cci_ids": [
+            "CCI-000366"
+          ],
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Ivanti_EPMM_ServSys12_V1R1_STIG.zip",
+          "source_checksum": "sha256:ae242627c3ad25b712e6e077ce550fe849809910cfdf1af4a87fde33115a953d"
         }
       ],
       "exclusions": [
@@ -904093,6 +905809,150 @@
           "byte_length": 2054430,
           "evidence_kind": "downloaded_publisher_bytes",
           "retrieved_at": "2026-12-19T08:54:45.605Z"
+        },
+        {
+          "source_id": "artifact-disa-compilation-zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_SRG-STIG_Library_October_2026.zip",
+          "sha256": "sha256:ea581eb2d5c4a210440852b67ea4dd9564fffdf57c8c94aec971047fe0c01d1d",
+          "byte_length": 375827141,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-31T15:30:27.150Z"
+        },
+        {
+          "source_id": "disa-package:U_Microsoft_Project_2016_V1R1_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Microsoft_Project_2016_V1R1_STIG.zip",
+          "sha256": "sha256:3c0080642e359b704a7c20035c6f00a760f6a0d2b76986f289571dadf9e40499",
+          "byte_length": 364625,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-31T15:30:33.941Z"
+        },
+        {
+          "source_id": "disa-package:U_MOT_Solutions_Android_13_Y25M03_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_MOT_Solutions_Android_13_Y25M03_STIG.zip",
+          "sha256": "sha256:497720d0953aef9308cc6bc41738487eb18eda5ce8cbdab921bdd69345891f4a",
+          "byte_length": 2257014,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-31T15:30:33.952Z"
+        },
+        {
+          "source_id": "disa-package:U_Oracle_Database_12c_V3R5_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_Database_12c_V3R5_STIG.zip",
+          "sha256": "sha256:75398ae44f48578c74cb566ede9347b9af432ef642cf41a237c3dba377d5e8bc",
+          "byte_length": 1683866,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-31T15:30:33.773Z"
+        },
+        {
+          "source_id": "disa-package:U_SLES_V11_for_System_z_V1R12_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_SLES_V11_for_System_z_V1R12_STIG.zip",
+          "sha256": "sha256:4a849e95ae5c5186500b20f145717aa69e7b5b3a74ec6d6b2eea25a0c71e7689",
+          "byte_length": 582292,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-31T15:30:33.776Z"
+        },
+        {
+          "source_id": "disa-package:U_VMware_NSX_Distributed_Logical_Router_V1R1_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_VMware_NSX_Distributed_Logical_Router_V1R1_STIG.zip",
+          "sha256": "sha256:cc641aa051b2a375cde80c2f35aa85bda7b8f72b58a0d9a31156b575ac8edc79",
+          "byte_length": 256563,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-31T15:30:33.943Z"
+        },
+        {
+          "source_id": "disa-package:U_VMware_NSX_Manager_V1R1_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_VMware_NSX_Manager_V1R1_STIG.zip",
+          "sha256": "sha256:54b8ccaa5e9031192833bce674faaf6c35e0c4fe0754fd98035ddfcd640a7d78",
+          "byte_length": 267808,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-31T15:30:34.131Z"
+        },
+        {
+          "source_id": "disa-package:U_Apple_iOS-iPadOS_27_V1R1_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_iOS-iPadOS_27_V1R1_STIG.zip",
+          "sha256": "sha256:db83ad391f6545abce7b3c8b50c13fe7b0d9041710e77e24627c1f7ca62de6ce",
+          "byte_length": 2501445,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-31T15:30:33.920Z"
+        },
+        {
+          "source_id": "disa-package:U_Omnissa_Horizon_Y26M09_STIG.zip",
+          "url": "https://dl.dod.cyber.mil//wp-content/uploads/stigs/zip/U_Omnissa_Horizon_Y26M09_STIG.zip",
+          "sha256": "sha256:a93d2fc2ee3795567e51751c036d40cecbf04b491a207f484690041ab37907e6",
+          "byte_length": 2145645,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-31T15:30:33.868Z"
+        },
+        {
+          "source_id": "disa-package:U_MariaDB_Enterprise_Server_V1R1_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_MariaDB_Enterprise_Server_V1R1_STIG.zip",
+          "sha256": "sha256:74fe9de236eaa1d02b2190837c0e2197655dbe78eef430f94d02d4c5aa247201",
+          "byte_length": 1804041,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-31T15:30:33.998Z"
+        },
+        {
+          "source_id": "disa-package:U_GAPP_V1R1_SRG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_GAPP_V1R1_SRG.zip",
+          "sha256": "sha256:809c9eb1b4f2781e301d34a25915505d788813495f5cf6cffde787d53c81bf49",
+          "byte_length": 1915340,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-31T15:30:34.367Z"
+        },
+        {
+          "source_id": "disa-package:U_Apple_macOS_27_V1R1_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_macOS_27_V1R1_STIG.zip",
+          "sha256": "sha256:f65940624f97891d450560682831f8e3029e8fdcebf5827cf3e13aec7757b6db",
+          "byte_length": 2576846,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-31T15:30:34.049Z"
+        },
+        {
+          "source_id": "disa-package:U_PAN_Idira_PAM_Self-Hosted_V1R1_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_PAN_Idira_PAM_Self-Hosted_V1R1_STIG.zip",
+          "sha256": "sha256:677cf1ee9120f269a7a88d532d325da768bc666cfcc4ba11fe24619fb12bd6fc",
+          "byte_length": 1712484,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-31T15:30:34.373Z"
+        },
+        {
+          "source_id": "disa-package:U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "sha256": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610",
+          "byte_length": 2315700,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-31T15:30:34.071Z"
+        },
+        {
+          "source_id": "disa-package:U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "sha256": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1",
+          "byte_length": 2120417,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-31T15:30:34.152Z"
+        },
+        {
+          "source_id": "disa-package:U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "sha256": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b",
+          "byte_length": 2054430,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-31T15:30:34.187Z"
+        },
+        {
+          "source_id": "disa-package:U_Zebra_Android_15_Y26M12_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "sha256": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68",
+          "byte_length": 1750339,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-31T15:30:34.171Z"
+        },
+        {
+          "source_id": "disa-package:U_Ivanti_EPMM_ServSys12_V1R1_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Ivanti_EPMM_ServSys12_V1R1_STIG.zip",
+          "sha256": "sha256:ae242627c3ad25b712e6e077ce550fe849809910cfdf1af4a87fde33115a953d",
+          "byte_length": 1768816,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-31T15:30:34.236Z"
         }
       ],
       "native_files": [
@@ -910878,12 +912738,33 @@
           "sha256": "sha256:2ebb2085050c35ac2d5483b705b310d489d6cc8ae8770f2ae29e0c56de953179",
           "byte_length": 180288,
           "native_rules": 37
+        },
+        {
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml",
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "sha256": "sha256:f82c8bd0ead2deec43598cd56432d00416b54dfb0125a749fe1fea2fb6d4303e",
+          "byte_length": 157940,
+          "native_rules": 43
+        },
+        {
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml",
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "sha256": "sha256:f30c6866ddf52c1a48f5bfae7ac0b807da74d4ea79f52827d85fd945dd4855c4",
+          "byte_length": 167087,
+          "native_rules": 46
+        },
+        {
+          "locator": "U_Ivanti_EPMM_ServSys12_V1R1_Manual_STIG/U_Ivanti_EPMM_ServSys12_UEM_STIG_V1R1_Manual-xccdf.xml",
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Ivanti_EPMM_ServSys12_V1R1_STIG.zip",
+          "sha256": "sha256:76dae3119998141d2aba3219918e04a63a68fa0f2c3cd605c5926a0c09bd5974",
+          "byte_length": 128852,
+          "native_rules": 33
         }
       ],
       "current_snapshot": {
         "compilation_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_SRG-STIG_Library_October_2026.zip",
         "checksum": "sha256:ea581eb2d5c4a210440852b67ea4dd9564fffdf57c8c94aec971047fe0c01d1d",
-        "record_count": 18307,
+        "record_count": 18473,
         "record_ids": [
           "V-1010",
           "V-1011",
@@ -920086,6 +921967,50 @@
           "V-256890",
           "V-256891",
           "V-256893",
+          "V-256896",
+          "V-256897",
+          "V-256898",
+          "V-256899",
+          "V-256900",
+          "V-256901",
+          "V-256902",
+          "V-256903",
+          "V-256904",
+          "V-256905",
+          "V-256906",
+          "V-256907",
+          "V-256908",
+          "V-256909",
+          "V-256910",
+          "V-256911",
+          "V-256940",
+          "V-256941",
+          "V-256942",
+          "V-256943",
+          "V-256944",
+          "V-256945",
+          "V-256946",
+          "V-256947",
+          "V-256948",
+          "V-256949",
+          "V-256950",
+          "V-256951",
+          "V-256952",
+          "V-256953",
+          "V-256954",
+          "V-256955",
+          "V-256956",
+          "V-256957",
+          "V-256958",
+          "V-256959",
+          "V-256960",
+          "V-256961",
+          "V-256962",
+          "V-256963",
+          "V-256964",
+          "V-256965",
+          "V-256966",
+          "V-256967",
           "V-256978",
           "V-256979",
           "V-256983",
@@ -928617,6 +930542,128 @@
           "V-289548",
           "V-289549",
           "V-290253",
+          "V-290415",
+          "V-290416",
+          "V-290418",
+          "V-290419",
+          "V-290430",
+          "V-290431",
+          "V-290432",
+          "V-290447",
+          "V-290452",
+          "V-290458",
+          "V-290461",
+          "V-290462",
+          "V-290465",
+          "V-290466",
+          "V-290467",
+          "V-290468",
+          "V-290469",
+          "V-290470",
+          "V-290480",
+          "V-290481",
+          "V-290497",
+          "V-290502",
+          "V-290504",
+          "V-290505",
+          "V-290513",
+          "V-290518",
+          "V-290527",
+          "V-290528",
+          "V-290544",
+          "V-290551",
+          "V-290552",
+          "V-290553",
+          "V-291584",
+          "V-291607",
+          "V-291608",
+          "V-291609",
+          "V-291610",
+          "V-291611",
+          "V-291612",
+          "V-291613",
+          "V-291614",
+          "V-291615",
+          "V-291619",
+          "V-291621",
+          "V-291624",
+          "V-291625",
+          "V-291629",
+          "V-291630",
+          "V-291631",
+          "V-291632",
+          "V-291634",
+          "V-291638",
+          "V-291639",
+          "V-291641",
+          "V-291642",
+          "V-291643",
+          "V-291644",
+          "V-291645",
+          "V-291646",
+          "V-291647",
+          "V-291648",
+          "V-291650",
+          "V-291651",
+          "V-291652",
+          "V-291653",
+          "V-291654",
+          "V-291655",
+          "V-291656",
+          "V-291657",
+          "V-291658",
+          "V-291659",
+          "V-291660",
+          "V-291661",
+          "V-291662",
+          "V-291663",
+          "V-291687",
+          "V-291712",
+          "V-291713",
+          "V-291714",
+          "V-291715",
+          "V-291716",
+          "V-291717",
+          "V-291718",
+          "V-291719",
+          "V-291720",
+          "V-291724",
+          "V-291726",
+          "V-291729",
+          "V-291730",
+          "V-291734",
+          "V-291735",
+          "V-291736",
+          "V-291737",
+          "V-291739",
+          "V-291740",
+          "V-291744",
+          "V-291745",
+          "V-291747",
+          "V-291748",
+          "V-291749",
+          "V-291750",
+          "V-291751",
+          "V-291752",
+          "V-291753",
+          "V-291754",
+          "V-291755",
+          "V-291756",
+          "V-291758",
+          "V-291759",
+          "V-291760",
+          "V-291761",
+          "V-291762",
+          "V-291763",
+          "V-291764",
+          "V-291765",
+          "V-291766",
+          "V-291767",
+          "V-291768",
+          "V-291769",
+          "V-291770",
+          "V-291771",
+          "V-292035",
           "V-29236",
           "V-29237",
           "V-29238",
@@ -929194,7 +931241,7 @@
           "V-995"
         ]
       },
-      "native_occurrences": 63510
+      "native_occurrences": 63632
     },
     "disa-srg": {
       "scope": "Union of independently verified publisher snapshots. Current identities are listed separately; prior native editions and citations remain retained without inferred retirement.",
@@ -1039266,6 +1041313,150 @@
           "byte_length": 2054430,
           "evidence_kind": "downloaded_publisher_bytes",
           "retrieved_at": "2026-12-19T08:54:45.605Z"
+        },
+        {
+          "source_id": "artifact-disa-compilation-zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_SRG-STIG_Library_October_2026.zip",
+          "sha256": "sha256:ea581eb2d5c4a210440852b67ea4dd9564fffdf57c8c94aec971047fe0c01d1d",
+          "byte_length": 375827141,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-31T15:30:27.150Z"
+        },
+        {
+          "source_id": "disa-package:U_Microsoft_Project_2016_V1R1_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Microsoft_Project_2016_V1R1_STIG.zip",
+          "sha256": "sha256:3c0080642e359b704a7c20035c6f00a760f6a0d2b76986f289571dadf9e40499",
+          "byte_length": 364625,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-31T15:30:33.941Z"
+        },
+        {
+          "source_id": "disa-package:U_MOT_Solutions_Android_13_Y25M03_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_MOT_Solutions_Android_13_Y25M03_STIG.zip",
+          "sha256": "sha256:497720d0953aef9308cc6bc41738487eb18eda5ce8cbdab921bdd69345891f4a",
+          "byte_length": 2257014,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-31T15:30:33.952Z"
+        },
+        {
+          "source_id": "disa-package:U_Oracle_Database_12c_V3R5_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_Database_12c_V3R5_STIG.zip",
+          "sha256": "sha256:75398ae44f48578c74cb566ede9347b9af432ef642cf41a237c3dba377d5e8bc",
+          "byte_length": 1683866,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-31T15:30:33.773Z"
+        },
+        {
+          "source_id": "disa-package:U_SLES_V11_for_System_z_V1R12_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_SLES_V11_for_System_z_V1R12_STIG.zip",
+          "sha256": "sha256:4a849e95ae5c5186500b20f145717aa69e7b5b3a74ec6d6b2eea25a0c71e7689",
+          "byte_length": 582292,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-31T15:30:33.776Z"
+        },
+        {
+          "source_id": "disa-package:U_VMware_NSX_Distributed_Logical_Router_V1R1_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_VMware_NSX_Distributed_Logical_Router_V1R1_STIG.zip",
+          "sha256": "sha256:cc641aa051b2a375cde80c2f35aa85bda7b8f72b58a0d9a31156b575ac8edc79",
+          "byte_length": 256563,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-31T15:30:33.943Z"
+        },
+        {
+          "source_id": "disa-package:U_VMware_NSX_Manager_V1R1_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_VMware_NSX_Manager_V1R1_STIG.zip",
+          "sha256": "sha256:54b8ccaa5e9031192833bce674faaf6c35e0c4fe0754fd98035ddfcd640a7d78",
+          "byte_length": 267808,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-31T15:30:34.131Z"
+        },
+        {
+          "source_id": "disa-package:U_Apple_iOS-iPadOS_27_V1R1_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_iOS-iPadOS_27_V1R1_STIG.zip",
+          "sha256": "sha256:db83ad391f6545abce7b3c8b50c13fe7b0d9041710e77e24627c1f7ca62de6ce",
+          "byte_length": 2501445,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-31T15:30:33.920Z"
+        },
+        {
+          "source_id": "disa-package:U_Omnissa_Horizon_Y26M09_STIG.zip",
+          "url": "https://dl.dod.cyber.mil//wp-content/uploads/stigs/zip/U_Omnissa_Horizon_Y26M09_STIG.zip",
+          "sha256": "sha256:a93d2fc2ee3795567e51751c036d40cecbf04b491a207f484690041ab37907e6",
+          "byte_length": 2145645,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-31T15:30:33.868Z"
+        },
+        {
+          "source_id": "disa-package:U_MariaDB_Enterprise_Server_V1R1_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_MariaDB_Enterprise_Server_V1R1_STIG.zip",
+          "sha256": "sha256:74fe9de236eaa1d02b2190837c0e2197655dbe78eef430f94d02d4c5aa247201",
+          "byte_length": 1804041,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-31T15:30:33.998Z"
+        },
+        {
+          "source_id": "disa-package:U_GAPP_V1R1_SRG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_GAPP_V1R1_SRG.zip",
+          "sha256": "sha256:809c9eb1b4f2781e301d34a25915505d788813495f5cf6cffde787d53c81bf49",
+          "byte_length": 1915340,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-31T15:30:34.367Z"
+        },
+        {
+          "source_id": "disa-package:U_Apple_macOS_27_V1R1_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_macOS_27_V1R1_STIG.zip",
+          "sha256": "sha256:f65940624f97891d450560682831f8e3029e8fdcebf5827cf3e13aec7757b6db",
+          "byte_length": 2576846,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-31T15:30:34.049Z"
+        },
+        {
+          "source_id": "disa-package:U_PAN_Idira_PAM_Self-Hosted_V1R1_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_PAN_Idira_PAM_Self-Hosted_V1R1_STIG.zip",
+          "sha256": "sha256:677cf1ee9120f269a7a88d532d325da768bc666cfcc4ba11fe24619fb12bd6fc",
+          "byte_length": 1712484,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-31T15:30:34.373Z"
+        },
+        {
+          "source_id": "disa-package:U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Apple_visionOS_27_Y26M11_STIG.zip",
+          "sha256": "sha256:83d6f3f10b257be5e7fe41ff42fc42c78c40aae5e2045b00dec085bc7ff5c610",
+          "byte_length": 2315700,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-31T15:30:34.071Z"
+        },
+        {
+          "source_id": "disa-package:U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Oracle_MySQL_9-x_V1R1_STIG.zip",
+          "sha256": "sha256:edefbdab63763239531b30dec82c92f5d72668b71f72967a2ecaa005c8a1ada1",
+          "byte_length": 2120417,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-31T15:30:34.152Z"
+        },
+        {
+          "source_id": "disa-package:U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Citrix_NetScaler_Y26M11_STIG.zip",
+          "sha256": "sha256:ae26d64003b03044c4eeee136444b9fef3998ba43691e3e9997eeacc0499795b",
+          "byte_length": 2054430,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-31T15:30:34.187Z"
+        },
+        {
+          "source_id": "disa-package:U_Zebra_Android_15_Y26M12_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "sha256": "sha256:9eac14603d4e4a466b7490123af73c2bb6228db0a27b3eb9b3d13b1a5c718a68",
+          "byte_length": 1750339,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-31T15:30:34.171Z"
+        },
+        {
+          "source_id": "disa-package:U_Ivanti_EPMM_ServSys12_V1R1_STIG.zip",
+          "url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Ivanti_EPMM_ServSys12_V1R1_STIG.zip",
+          "sha256": "sha256:ae242627c3ad25b712e6e077ce550fe849809910cfdf1af4a87fde33115a953d",
+          "byte_length": 1768816,
+          "evidence_kind": "downloaded_publisher_bytes",
+          "retrieved_at": "2026-12-31T15:30:34.236Z"
         }
       ],
       "native_files": [
@@ -1046051,6 +1048242,27 @@
           "sha256": "sha256:2ebb2085050c35ac2d5483b705b310d489d6cc8ae8770f2ae29e0c56de953179",
           "byte_length": 180288,
           "native_rules": 37
+        },
+        {
+          "locator": "U_Zebra_Android_15_COBO_V1R1_Manual_STIG/U_Zebra_Android_15_COBO_STIG_V1R1_Manual-xccdf.xml",
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "sha256": "sha256:f82c8bd0ead2deec43598cd56432d00416b54dfb0125a749fe1fea2fb6d4303e",
+          "byte_length": 157940,
+          "native_rules": 43
+        },
+        {
+          "locator": "U_Zebra_Android_15_COPE_V1R1_Manual_STIG/U_Zebra_Android_15_COPE_STIG_V1R1_Manual-xccdf.xml",
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Zebra_Android_15_Y26M12_STIG.zip",
+          "sha256": "sha256:f30c6866ddf52c1a48f5bfae7ac0b807da74d4ea79f52827d85fd945dd4855c4",
+          "byte_length": 167087,
+          "native_rules": 46
+        },
+        {
+          "locator": "U_Ivanti_EPMM_ServSys12_V1R1_Manual_STIG/U_Ivanti_EPMM_ServSys12_UEM_STIG_V1R1_Manual-xccdf.xml",
+          "source_url": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_Ivanti_EPMM_ServSys12_V1R1_STIG.zip",
+          "sha256": "sha256:76dae3119998141d2aba3219918e04a63a68fa0f2c3cd605c5926a0c09bd5974",
+          "byte_length": 128852,
+          "native_rules": 33
         }
       ],
       "current_snapshot": {

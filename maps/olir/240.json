@@ -1,0 +1,95 @@
+{
+  "schema_version": "1.0",
+  "olir_id": 240,
+  "source_artifact": "https://aamcyber.com/standard/five-laws/ai-rmf/",
+  "sha256": "sha256:ff29ebd2ca644bd0ba0eb3e6225c4c398d29433542c0608c05839bef3299b74d",
+  "byte_length": 89126,
+  "parser": "olir-html",
+  "extraction_scope": "published_html_relationships",
+  "relationships": [
+    {
+      "focal_id": "GOVERN 1.7",
+      "reference_id": "Law V — Revocable Authority",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": null,
+      "relationship_explanation": null,
+      "rationale": null,
+      "relationship_property": "example of",
+      "relationship_direction": "reference_to_focal",
+      "source_locator": "table-1#row-2"
+    },
+    {
+      "focal_id": "GOVERN 1.7",
+      "reference_id": "Law III — External Witness",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": null,
+      "relationship_explanation": null,
+      "rationale": null,
+      "relationship_property": "example of",
+      "relationship_direction": "reference_to_focal",
+      "source_locator": "table-1#row-3"
+    },
+    {
+      "focal_id": "MANAGE 1.1",
+      "reference_id": "Law II — Binding at Dispatch",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": null,
+      "relationship_explanation": null,
+      "rationale": null,
+      "relationship_property": "example of",
+      "relationship_direction": "reference_to_focal",
+      "source_locator": "table-1#row-4"
+    },
+    {
+      "focal_id": "MANAGE 2.4",
+      "reference_id": "Law V — Revocable Authority",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": null,
+      "relationship_explanation": null,
+      "rationale": null,
+      "relationship_property": "example of",
+      "relationship_direction": "reference_to_focal",
+      "source_locator": "table-1#row-5"
+    },
+    {
+      "focal_id": "MEASURE 1.1",
+      "reference_id": "Law I — Independent Measure",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": null,
+      "relationship_explanation": null,
+      "rationale": null,
+      "relationship_property": "example of",
+      "relationship_direction": "reference_to_focal",
+      "source_locator": "table-1#row-6"
+    },
+    {
+      "focal_id": "MEASURE 1.3",
+      "reference_id": "Law IV — Separated Authority",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": null,
+      "relationship_explanation": null,
+      "rationale": null,
+      "relationship_property": "example of",
+      "relationship_direction": "reference_to_focal",
+      "source_locator": "table-1#row-7"
+    },
+    {
+      "focal_id": "MEASURE 2.6",
+      "reference_id": "Law II — Binding at Dispatch",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": null,
+      "relationship_explanation": null,
+      "rationale": null,
+      "relationship_property": "example of",
+      "relationship_direction": "reference_to_focal",
+      "source_locator": "table-1#row-8"
+    }
+  ]
+}

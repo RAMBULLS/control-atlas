@@ -2,8 +2,8 @@
   "schema_version": "1.0",
   "olir_id": 220,
   "source_artifact": "https://aamcyber.com/sdos/reference/v1/",
-  "sha256": "sha256:9437851f201cdcd545de2b8380be3544f24cafb89c1332946995130c50c859dd",
-  "byte_length": 138359,
+  "sha256": "sha256:44ce026d9c147cda777f3daaca184ff0e32b7e41c7931efe52cb360e38ff1b39",
+  "byte_length": 138357,
   "parser": "olir-html",
   "extraction_scope": "published_html_relationships",
   "relationships": [
@@ -15,6 +15,8 @@
       "relationship_strength": null,
       "relationship_explanation": null,
       "rationale": null,
+      "relationship_property": null,
+      "relationship_direction": null,
       "source_locator": "table-3#row-2"
     },
     {
@@ -25,6 +27,8 @@
       "relationship_strength": null,
       "relationship_explanation": null,
       "rationale": null,
+      "relationship_property": null,
+      "relationship_direction": null,
       "source_locator": "table-3#row-2"
     },
     {
@@ -35,6 +39,8 @@
       "relationship_strength": null,
       "relationship_explanation": null,
       "rationale": null,
+      "relationship_property": null,
+      "relationship_direction": null,
       "source_locator": "table-3#row-2"
     },
     {
@@ -45,6 +51,8 @@
       "relationship_strength": null,
       "relationship_explanation": null,
       "rationale": null,
+      "relationship_property": null,
+      "relationship_direction": null,
       "source_locator": "table-3#row-3"
     },
     {
@@ -55,6 +63,8 @@
       "relationship_strength": null,
       "relationship_explanation": null,
       "rationale": null,
+      "relationship_property": null,
+      "relationship_direction": null,
       "source_locator": "table-3#row-3"
     },
     {
@@ -65,6 +75,8 @@
       "relationship_strength": null,
       "relationship_explanation": null,
       "rationale": null,
+      "relationship_property": null,
+      "relationship_direction": null,
       "source_locator": "table-3#row-3"
     },
     {
@@ -75,6 +87,8 @@
       "relationship_strength": null,
       "relationship_explanation": null,
       "rationale": null,
+      "relationship_property": null,
+      "relationship_direction": null,
       "source_locator": "table-3#row-4"
     },
     {
@@ -85,6 +99,8 @@
       "relationship_strength": null,
       "relationship_explanation": null,
       "rationale": null,
+      "relationship_property": null,
+      "relationship_direction": null,
       "source_locator": "table-3#row-4"
     },
     {
@@ -95,6 +111,8 @@
       "relationship_strength": null,
       "relationship_explanation": null,
       "rationale": null,
+      "relationship_property": null,
+      "relationship_direction": null,
       "source_locator": "table-3#row-4"
     },
     {
@@ -105,6 +123,8 @@
       "relationship_strength": null,
       "relationship_explanation": null,
       "rationale": null,
+      "relationship_property": null,
+      "relationship_direction": null,
       "source_locator": "table-3#row-4"
     },
     {
@@ -115,6 +135,8 @@
       "relationship_strength": null,
       "relationship_explanation": null,
       "rationale": null,
+      "relationship_property": null,
+      "relationship_direction": null,
       "source_locator": "table-3#row-5"
     },
     {
@@ -125,6 +147,8 @@
       "relationship_strength": null,
       "relationship_explanation": null,
       "rationale": null,
+      "relationship_property": null,
+      "relationship_direction": null,
       "source_locator": "table-3#row-5"
     },
     {
@@ -135,6 +159,8 @@
       "relationship_strength": null,
       "relationship_explanation": null,
       "rationale": null,
+      "relationship_property": null,
+      "relationship_direction": null,
       "source_locator": "table-3#row-5"
     },
     {
@@ -145,6 +171,8 @@
       "relationship_strength": null,
       "relationship_explanation": null,
       "rationale": null,
+      "relationship_property": null,
+      "relationship_direction": null,
       "source_locator": "table-3#row-6"
     },
     {
@@ -155,6 +183,8 @@
       "relationship_strength": null,
       "relationship_explanation": null,
       "rationale": null,
+      "relationship_property": null,
+      "relationship_direction": null,
       "source_locator": "table-3#row-6"
     },
     {
@@ -165,6 +195,8 @@
       "relationship_strength": null,
       "relationship_explanation": null,
       "rationale": null,
+      "relationship_property": null,
+      "relationship_direction": null,
       "source_locator": "table-3#row-6"
     },
     {
@@ -175,6 +207,8 @@
       "relationship_strength": null,
       "relationship_explanation": null,
       "rationale": null,
+      "relationship_property": null,
+      "relationship_direction": null,
       "source_locator": "table-3#row-6"
     },
     {
@@ -185,6 +219,8 @@
       "relationship_strength": null,
       "relationship_explanation": null,
       "rationale": null,
+      "relationship_property": null,
+      "relationship_direction": null,
       "source_locator": "table-3#row-6"
     },
     {
@@ -195,6 +231,8 @@
       "relationship_strength": null,
       "relationship_explanation": null,
       "rationale": null,
+      "relationship_property": null,
+      "relationship_direction": null,
       "source_locator": "table-3#row-7"
     },
     {
@@ -205,6 +243,8 @@
       "relationship_strength": null,
       "relationship_explanation": null,
       "rationale": null,
+      "relationship_property": null,
+      "relationship_direction": null,
       "source_locator": "table-3#row-7"
     },
     {
@@ -215,6 +255,8 @@
       "relationship_strength": null,
       "relationship_explanation": null,
       "rationale": null,
+      "relationship_property": null,
+      "relationship_direction": null,
       "source_locator": "table-3#row-7"
     },
     {
@@ -225,6 +267,8 @@
       "relationship_strength": null,
       "relationship_explanation": null,
       "rationale": null,
+      "relationship_property": null,
+      "relationship_direction": null,
       "source_locator": "table-3#row-8"
     },
     {
@@ -235,6 +279,8 @@
       "relationship_strength": null,
       "relationship_explanation": null,
       "rationale": null,
+      "relationship_property": null,
+      "relationship_direction": null,
       "source_locator": "table-3#row-8"
     },
     {
@@ -245,6 +291,8 @@
       "relationship_strength": null,
       "relationship_explanation": null,
       "rationale": null,
+      "relationship_property": null,
+      "relationship_direction": null,
       "source_locator": "table-3#row-8"
     },
     {
@@ -255,6 +303,8 @@
       "relationship_strength": null,
       "relationship_explanation": null,
       "rationale": null,
+      "relationship_property": null,
+      "relationship_direction": null,
       "source_locator": "table-3#row-9"
     },
     {
@@ -265,6 +315,8 @@
       "relationship_strength": null,
       "relationship_explanation": null,
       "rationale": null,
+      "relationship_property": null,
+      "relationship_direction": null,
       "source_locator": "table-3#row-9"
     },
     {
@@ -275,6 +327,8 @@
       "relationship_strength": null,
       "relationship_explanation": null,
       "rationale": null,
+      "relationship_property": null,
+      "relationship_direction": null,
       "source_locator": "table-3#row-9"
     },
     {
@@ -285,6 +339,8 @@
       "relationship_strength": null,
       "relationship_explanation": null,
       "rationale": null,
+      "relationship_property": null,
+      "relationship_direction": null,
       "source_locator": "table-3#row-9"
     },
     {
@@ -295,6 +351,8 @@
       "relationship_strength": null,
       "relationship_explanation": null,
       "rationale": null,
+      "relationship_property": null,
+      "relationship_direction": null,
       "source_locator": "table-3#row-10"
     },
     {
@@ -305,6 +363,8 @@
       "relationship_strength": null,
       "relationship_explanation": null,
       "rationale": null,
+      "relationship_property": null,
+      "relationship_direction": null,
       "source_locator": "table-3#row-10"
     },
     {
@@ -315,6 +375,8 @@
       "relationship_strength": null,
       "relationship_explanation": null,
       "rationale": null,
+      "relationship_property": null,
+      "relationship_direction": null,
       "source_locator": "table-3#row-10"
     },
     {
@@ -325,6 +387,8 @@
       "relationship_strength": null,
       "relationship_explanation": null,
       "rationale": null,
+      "relationship_property": null,
+      "relationship_direction": null,
       "source_locator": "table-3#row-11"
     },
     {
@@ -335,6 +399,8 @@
       "relationship_strength": null,
       "relationship_explanation": null,
       "rationale": null,
+      "relationship_property": null,
+      "relationship_direction": null,
       "source_locator": "table-3#row-11"
     },
     {
@@ -345,6 +411,8 @@
       "relationship_strength": null,
       "relationship_explanation": null,
       "rationale": null,
+      "relationship_property": null,
+      "relationship_direction": null,
       "source_locator": "table-3#row-11"
     },
     {
@@ -355,6 +423,8 @@
       "relationship_strength": null,
       "relationship_explanation": null,
       "rationale": null,
+      "relationship_property": null,
+      "relationship_direction": null,
       "source_locator": "table-3#row-11"
     },
     {
@@ -365,6 +435,8 @@
       "relationship_strength": null,
       "relationship_explanation": null,
       "rationale": null,
+      "relationship_property": null,
+      "relationship_direction": null,
       "source_locator": "table-3#row-12"
     },
     {
@@ -375,6 +447,8 @@
       "relationship_strength": null,
       "relationship_explanation": null,
       "rationale": null,
+      "relationship_property": null,
+      "relationship_direction": null,
       "source_locator": "table-3#row-12"
     },
     {
@@ -385,6 +459,8 @@
       "relationship_strength": null,
       "relationship_explanation": null,
       "rationale": null,
+      "relationship_property": null,
+      "relationship_direction": null,
       "source_locator": "table-3#row-12"
     },
     {
@@ -395,6 +471,8 @@
       "relationship_strength": null,
       "relationship_explanation": null,
       "rationale": null,
+      "relationship_property": null,
+      "relationship_direction": null,
       "source_locator": "table-3#row-13"
     },
     {
@@ -405,6 +483,8 @@
       "relationship_strength": null,
       "relationship_explanation": null,
       "rationale": null,
+      "relationship_property": null,
+      "relationship_direction": null,
       "source_locator": "table-3#row-13"
     },
     {
@@ -415,6 +495,8 @@
       "relationship_strength": null,
       "relationship_explanation": null,
       "rationale": null,
+      "relationship_property": null,
+      "relationship_direction": null,
       "source_locator": "table-3#row-13"
     },
     {
@@ -425,6 +507,8 @@
       "relationship_strength": null,
       "relationship_explanation": null,
       "rationale": null,
+      "relationship_property": null,
+      "relationship_direction": null,
       "source_locator": "table-3#row-14"
     },
     {
@@ -435,6 +519,8 @@
       "relationship_strength": null,
       "relationship_explanation": null,
       "rationale": null,
+      "relationship_property": null,
+      "relationship_direction": null,
       "source_locator": "table-3#row-14"
     },
     {
@@ -445,6 +531,8 @@
       "relationship_strength": null,
       "relationship_explanation": null,
       "rationale": null,
+      "relationship_property": null,
+      "relationship_direction": null,
       "source_locator": "table-3#row-14"
     }
   ]

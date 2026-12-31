@@ -134,7 +134,7 @@
       },
       "source": {
         "key": "nist-fips-199",
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "fips-199#low-impact"
       }
     },
@@ -270,7 +270,7 @@
       },
       "source": {
         "key": "nist-fips-199",
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "fips-199#moderate-impact"
       }
     },
@@ -406,7 +406,7 @@
       },
       "source": {
         "key": "nist-fips-199",
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "fips-199#high-impact"
       }
     }

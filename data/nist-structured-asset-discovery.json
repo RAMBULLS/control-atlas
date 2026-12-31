@@ -1,12 +1,12 @@
 {
   "schema_version": "1.0",
   "source_inventory": "data/nist-pages-discovery.json",
-  "source_inventory_sha256": "sha256:c362c02d6194a3b254fa417f2581b1463881cdaeced494b23d823c4778002485",
+  "source_inventory_sha256": "sha256:3983ad7fe7a273e35e2a8578dfc2f2088a1bf4aaa394106d8f99839d997b7970",
   "reconciliation": {
     "projects_discovered": 258,
     "project_landing_pages_attempted": 258,
-    "pages_attempted": 345,
-    "pages_fetched": 340,
+    "pages_attempted": 347,
+    "pages_fetched": 343,
     "pages_failed": 4,
     "structured_assets_discovered": 28,
     "spreadsheets_discovered": 8,
@@ -20,7 +20,15 @@
       "project": "2015-07-23-nist",
       "depth": 0,
       "status": "fetched",
-      "structured_assets": 1
+      "structured_assets": 1,
+      "extracted": [
+        {
+          "url": "http://software-carpentry.org/feed.xml",
+          "format": "xml",
+          "label": "Blog",
+          "source_page": "https://pages.nist.gov/2015-07-23-nist/"
+        }
+      ]
     },
     {
       "requested_url": "https://pages.nist.gov/2015-09-23-nist/",
@@ -28,7 +36,15 @@
       "project": "2015-09-23-nist",
       "depth": 0,
       "status": "fetched",
-      "structured_assets": 1
+      "structured_assets": 1,
+      "extracted": [
+        {
+          "url": "http://software-carpentry.org/feed.xml",
+          "format": "xml",
+          "label": "Blog",
+          "source_page": "https://pages.nist.gov/2015-09-23-nist/"
+        }
+      ]
     },
     {
       "requested_url": "https://pages.nist.gov/2016-05-23-nist/",
@@ -36,7 +52,15 @@
       "project": "2016-05-23-nist",
       "depth": 0,
       "status": "fetched",
-      "structured_assets": 1
+      "structured_assets": 1,
+      "extracted": [
+        {
+          "url": "http://software-carpentry.org/feed.xml",
+          "format": "xml",
+          "label": "Blog",
+          "source_page": "https://pages.nist.gov/2016-05-23-nist/"
+        }
+      ]
     },
     {
       "requested_url": "https://pages.nist.gov/2016-05-26-nist/",
@@ -44,7 +68,15 @@
       "project": "2016-05-26-nist",
       "depth": 0,
       "status": "fetched",
-      "structured_assets": 1
+      "structured_assets": 1,
+      "extracted": [
+        {
+          "url": "http://software-carpentry.org/feed.xml",
+          "format": "xml",
+          "label": "Blog",
+          "source_page": "https://pages.nist.gov/2016-05-26-nist/"
+        }
+      ]
     },
     {
       "requested_url": "https://pages.nist.gov/2017-04-04-commerce-library/",
@@ -164,7 +196,15 @@
       "project": "2019-08-21-nist",
       "depth": 0,
       "status": "fetched",
-      "structured_assets": 1
+      "structured_assets": 1,
+      "extracted": [
+        {
+          "url": "https://www.sqlite.org/2019/sqlite-tools-win32-x86-3270200.zip",
+          "format": "zip",
+          "label": "sqlite3",
+          "source_page": "https://pages.nist.gov/2019-08-21-nist/"
+        }
+      ]
     },
     {
       "requested_url": "https://pages.nist.gov/2020-02-05-nist/",
@@ -180,7 +220,15 @@
       "project": "2020-04-10-nist",
       "depth": 0,
       "status": "fetched",
-      "structured_assets": 1
+      "structured_assets": 1,
+      "extracted": [
+        {
+          "url": "https://www.sqlite.org/2019/sqlite-tools-win32-x86-3270200.zip",
+          "format": "zip",
+          "label": "sqlite3",
+          "source_page": "https://pages.nist.gov/2020-04-10-nist/"
+        }
+      ]
     },
     {
       "requested_url": "https://pages.nist.gov/2020-04-10-nist-git/",
@@ -220,7 +268,15 @@
       "project": "2020-04-10-nist-sql",
       "depth": 0,
       "status": "fetched",
-      "structured_assets": 1
+      "structured_assets": 1,
+      "extracted": [
+        {
+          "url": "https://www.sqlite.org/2019/sqlite-tools-win32-x86-3270200.zip",
+          "format": "zip",
+          "label": "sqlite3",
+          "source_page": "https://pages.nist.gov/2020-04-10-nist-sql/"
+        }
+      ]
     },
     {
       "requested_url": "https://pages.nist.gov/2020-05-29-nist/",
@@ -364,7 +420,12 @@
       "project": "800-63-3-Implementation-Resources",
       "depth": 0,
       "status": "fetched",
-      "structured_assets": 0
+      "structured_assets": 0,
+      "children": [
+        "https://pages.nist.gov/800-63-3-Implementation-Resources/63A/",
+        "https://pages.nist.gov/800-63-3-Implementation-Resources/63B/",
+        "https://pages.nist.gov/800-63-3-Implementation-Resources/63C/"
+      ]
     },
     {
       "requested_url": "https://pages.nist.gov/800-63-3-Implementation-Resources/63A/",
@@ -404,7 +465,12 @@
       "project": "800-63-4-Implementation-Resources",
       "depth": 0,
       "status": "fetched",
-      "structured_assets": 0
+      "structured_assets": 0,
+      "children": [
+        "https://pages.nist.gov/800-63-4-Implementation-Resources/",
+        "https://pages.nist.gov/800-63-4-Implementation-Resources/authenticator/index.html",
+        "https://pages.nist.gov/800-63-4-Implementation-Resources/scw/index.html"
+      ]
     },
     {
       "requested_url": "https://pages.nist.gov/800-63-4-Implementation-Resources/",
@@ -436,7 +502,10 @@
       "project": "800-63-FAQ",
       "depth": 0,
       "status": "fetched",
-      "structured_assets": 0
+      "structured_assets": 0,
+      "children": [
+        "https://pages.nist.gov/800-63-FAQ/"
+      ]
     },
     {
       "requested_url": "https://pages.nist.gov/800-63-FAQ/",
@@ -460,7 +529,11 @@
       "project": "ACMVPDocs",
       "depth": 0,
       "status": "fetched",
-      "structured_assets": 0
+      "structured_assets": 0,
+      "children": [
+        "https://pages.nist.gov/ACMVPDocs/appendix-e/MappingtoNIST800Series.html",
+        "https://pages.nist.gov/ACMVPDocs/te-tables/te-table9.html"
+      ]
     },
     {
       "requested_url": "https://pages.nist.gov/ACMVPDocs/appendix-e/MappingtoNIST800Series.html",
@@ -516,7 +589,27 @@
       "project": "AGA8",
       "depth": 0,
       "status": "fetched",
-      "structured_assets": 3
+      "structured_assets": 3,
+      "extracted": [
+        {
+          "url": "https://pages.nist.gov/AGA8/downloads/AGA8.XLS",
+          "format": "xls",
+          "label": "Link to Excel spreadsheet",
+          "source_page": "https://pages.nist.gov/AGA8/"
+        },
+        {
+          "url": "https://pages.nist.gov/AGA8/downloads/AGA8CODE.ZIP",
+          "format": "zip",
+          "label": "Link to AGA8 sample code",
+          "source_page": "https://pages.nist.gov/AGA8/"
+        },
+        {
+          "url": "https://trc.nist.gov/refprop/AGA/SUPPMATR.ZIP",
+          "format": "zip",
+          "label": "Link to test data",
+          "source_page": "https://pages.nist.gov/AGA8/"
+        }
+      ]
     },
     {
       "requested_url": "https://pages.nist.gov/Agentic-SI-in-AM/",
@@ -596,15 +689,6 @@
       "project": "BF",
       "depth": 0,
       "status": "fetched",
-      "structured_assets": 0
-    },
-    {
-      "requested_url": "https://pages.nist.gov/biometrics-edu/",
-      "url": "https://pages.nist.gov/biometrics-edu/",
-      "project": "biometrics-edu",
-      "depth": 0,
-      "status": "parse_failed",
-      "reason": "Maximum call stack size exceeded",
       "structured_assets": 0
     },
     {
@@ -742,7 +826,10 @@
       "project": "cpspwg",
       "depth": 0,
       "status": "fetched",
-      "structured_assets": 0
+      "structured_assets": 0,
+      "children": [
+        "https://pages.nist.gov/cpspwg/library"
+      ]
     },
     {
       "requested_url": "https://pages.nist.gov/cpspwg/library",
@@ -1063,7 +1150,15 @@
       "project": "HTGS",
       "depth": 0,
       "status": "fetched",
-      "structured_assets": 1
+      "structured_assets": 1,
+      "extracted": [
+        {
+          "url": "https://github.com/usnistgov/HTGS/archive/master.zip",
+          "format": "zip",
+          "label": "Download",
+          "source_page": "https://pages.nist.gov/HTGS/"
+        }
+      ]
     },
     {
       "requested_url": "https://pages.nist.gov/hugo-uswds-docs/",
@@ -1079,7 +1174,15 @@
       "project": "hyperspy_tutorial",
       "depth": 0,
       "status": "fetched",
-      "structured_assets": 1
+      "structured_assets": 1,
+      "extracted": [
+        {
+          "url": "https://github.com/usnistgov/hyperspy_tutorial/releases/download/2022-07-31_MandM_short_course/hyperspy_tutorial.zip",
+          "format": "zip",
+          "label": "this",
+          "source_page": "https://pages.nist.gov/hyperspy_tutorial/"
+        }
+      ]
     },
     {
       "requested_url": "https://pages.nist.gov/IARPA-N2N/",
@@ -1119,7 +1222,28 @@
       "project": "IoT-Device-Cybersecurity-Requirement-Catalogs",
       "depth": 0,
       "status": "fetched",
-      "structured_assets": 0
+      "structured_assets": 0,
+      "children": [
+        "https://pages.nist.gov/IoT-Device-Cybersecurity-Requirement-Catalogs/",
+        "https://pages.nist.gov/IoT-Device-Cybersecurity-Requirement-Catalogs/background/",
+        "https://pages.nist.gov/IoT-Device-Cybersecurity-Requirement-Catalogs/catalog.md",
+        "https://pages.nist.gov/IoT-Device-Cybersecurity-Requirement-Catalogs/FAQs/",
+        "https://pages.nist.gov/IoT-Device-Cybersecurity-Requirement-Catalogs/feedback/",
+        "https://pages.nist.gov/IoT-Device-Cybersecurity-Requirement-Catalogs/informative_references/",
+        "https://pages.nist.gov/IoT-Device-Cybersecurity-Requirement-Catalogs/nontechnical/",
+        "https://pages.nist.gov/IoT-Device-Cybersecurity-Requirement-Catalogs/nontechnical/manufacturer/documentation/",
+        "https://pages.nist.gov/IoT-Device-Cybersecurity-Requirement-Catalogs/nontechnical/manufacturer/education/",
+        "https://pages.nist.gov/IoT-Device-Cybersecurity-Requirement-Catalogs/nontechnical/manufacturer/information/",
+        "https://pages.nist.gov/IoT-Device-Cybersecurity-Requirement-Catalogs/nontechnical/manufacturer/query/",
+        "https://pages.nist.gov/IoT-Device-Cybersecurity-Requirement-Catalogs/technical/",
+        "https://pages.nist.gov/IoT-Device-Cybersecurity-Requirement-Catalogs/technical/configuration/",
+        "https://pages.nist.gov/IoT-Device-Cybersecurity-Requirement-Catalogs/technical/identity/",
+        "https://pages.nist.gov/IoT-Device-Cybersecurity-Requirement-Catalogs/technical/logical/",
+        "https://pages.nist.gov/IoT-Device-Cybersecurity-Requirement-Catalogs/technical/protection/",
+        "https://pages.nist.gov/IoT-Device-Cybersecurity-Requirement-Catalogs/technical/security/",
+        "https://pages.nist.gov/IoT-Device-Cybersecurity-Requirement-Catalogs/technical/state/",
+        "https://pages.nist.gov/IoT-Device-Cybersecurity-Requirement-Catalogs/technical/update/"
+      ]
     },
     {
       "requested_url": "https://pages.nist.gov/IoT-Device-Cybersecurity-Requirement-Catalogs/",
@@ -1168,7 +1292,21 @@
       "project": "IoT-Device-Cybersecurity-Requirement-Catalogs",
       "depth": 1,
       "status": "fetched",
-      "structured_assets": 2
+      "structured_assets": 2,
+      "extracted": [
+        {
+          "url": "https://pages.nist.gov/IoT-Device-Cybersecurity-Requirement-Catalogs/InformativeReferences/files/DRAFT_NIST_IoT_Device_Cybersecurity_Requirements_Catalog_to_800-53.xlsx",
+          "format": "xlsx",
+          "label": "NIST Device Cybersecurity Catalog to NIST SP 800-53 Rev 5",
+          "source_page": "https://pages.nist.gov/IoT-Device-Cybersecurity-Requirement-Catalogs/informative_references/"
+        },
+        {
+          "url": "https://pages.nist.gov/IoT-Device-Cybersecurity-Requirement-Catalogs/InformativeReferences/files/DRAFT_NIST_IoT_Device_Cybersecurity_Requirements_Catalog_to_Cybersecurity_Framework.xlsx",
+          "format": "xlsx",
+          "label": "NIST Device Cybersecurity Catalog to Cybersecurity Framework",
+          "source_page": "https://pages.nist.gov/IoT-Device-Cybersecurity-Requirement-Catalogs/informative_references/"
+        }
+      ]
     },
     {
       "requested_url": "https://pages.nist.gov/IoT-Device-Cybersecurity-Requirement-Catalogs/nontechnical/",
@@ -1336,7 +1474,15 @@
       "project": "Lineage-Mapper",
       "depth": 0,
       "status": "fetched",
-      "structured_assets": 1
+      "structured_assets": 1,
+      "extracted": [
+        {
+          "url": "https://github.com/usnistgov/Lineage-Mapper/archive/master.zip",
+          "format": "zip",
+          "label": "Download",
+          "source_page": "https://pages.nist.gov/Lineage-Mapper/"
+        }
+      ]
     },
     {
       "requested_url": "https://pages.nist.gov/los_simulation/",
@@ -1352,7 +1498,10 @@
       "project": "macos_security",
       "depth": 0,
       "status": "fetched",
-      "structured_assets": 0
+      "structured_assets": 0,
+      "children": [
+        "https://pages.nist.gov/macos_security/more-information/resources/"
+      ]
     },
     {
       "requested_url": "https://pages.nist.gov/macos_security/more-information/resources/",
@@ -1464,7 +1613,27 @@
       "project": "minex",
       "depth": 0,
       "status": "fetched",
-      "structured_assets": 3
+      "structured_assets": 3,
+      "extracted": [
+        {
+          "url": "https://pages.nist.gov/minex/results/csvs/minexiii_timing.csv",
+          "format": "csv",
+          "label": "MINEX III Timing",
+          "source_page": "https://pages.nist.gov/minex/"
+        },
+        {
+          "url": "https://pages.nist.gov/minex/results/csvs/minexiii_two_finger_fnmr_fmr_0001.csv",
+          "format": "csv",
+          "label": "MINEX III Compliant Two Finger FNMR@FMR = 0.0001",
+          "source_page": "https://pages.nist.gov/minex/"
+        },
+        {
+          "url": "https://pages.nist.gov/minex/results/csvs/minexiii_two_finger_fnmr_fmr_01.csv",
+          "format": "csv",
+          "label": "MINEX III Compliant Two Finger FNMR@FMR = 0.01",
+          "source_page": "https://pages.nist.gov/minex/"
+        }
+      ]
     },
     {
       "requested_url": "https://pages.nist.gov/MIST/",
@@ -1472,7 +1641,15 @@
       "project": "MIST",
       "depth": 0,
       "status": "fetched",
-      "structured_assets": 1
+      "structured_assets": 1,
+      "extracted": [
+        {
+          "url": "https://github.com/usnistgov/MIST/archive/master.zip",
+          "format": "zip",
+          "label": "Download",
+          "source_page": "https://pages.nist.gov/MIST/"
+        }
+      ]
     },
     {
       "requested_url": "https://pages.nist.gov/ml_uncertainty_py/",
@@ -1504,7 +1681,34 @@
       "project": "mobile-threat-catalogue",
       "depth": 0,
       "status": "fetched",
-      "structured_assets": 0
+      "structured_assets": 0,
+      "children": [
+        "https://pages.nist.gov/mobile-threat-catalogue/",
+        "https://pages.nist.gov/mobile-threat-catalogue/acronyms.html",
+        "https://pages.nist.gov/mobile-threat-catalogue/application.html",
+        "https://pages.nist.gov/mobile-threat-catalogue/authentication.html",
+        "https://pages.nist.gov/mobile-threat-catalogue/background",
+        "https://pages.nist.gov/mobile-threat-catalogue/background/",
+        "https://pages.nist.gov/mobile-threat-catalogue/background/mobile-attack-surface/",
+        "https://pages.nist.gov/mobile-threat-catalogue/background/mobile-attack-surface/communication-mechanisms.html",
+        "https://pages.nist.gov/mobile-threat-catalogue/background/mobile-attack-surface/mobile-ecosystem.html",
+        "https://pages.nist.gov/mobile-threat-catalogue/background/mobile-attack-surface/supply-chain.html",
+        "https://pages.nist.gov/mobile-threat-catalogue/background/mobile-attack-surface/tech-stack.html",
+        "https://pages.nist.gov/mobile-threat-catalogue/background/mtc-overview/",
+        "https://pages.nist.gov/mobile-threat-catalogue/categories.html",
+        "https://pages.nist.gov/mobile-threat-catalogue/cellular.html",
+        "https://pages.nist.gov/mobile-threat-catalogue/contributing.html",
+        "https://pages.nist.gov/mobile-threat-catalogue/cve-list.html",
+        "https://pages.nist.gov/mobile-threat-catalogue/downloads.html",
+        "https://pages.nist.gov/mobile-threat-catalogue/ecosystem.html",
+        "https://pages.nist.gov/mobile-threat-catalogue/emm.html",
+        "https://pages.nist.gov/mobile-threat-catalogue/gps.html",
+        "https://pages.nist.gov/mobile-threat-catalogue/lan-pan.html",
+        "https://pages.nist.gov/mobile-threat-catalogue/payment.html",
+        "https://pages.nist.gov/mobile-threat-catalogue/physical.html",
+        "https://pages.nist.gov/mobile-threat-catalogue/privacy.html",
+        "https://pages.nist.gov/mobile-threat-catalogue/stack.html"
+      ]
     },
     {
       "requested_url": "https://pages.nist.gov/mobile-threat-catalogue/",
@@ -1632,7 +1836,15 @@
       "project": "mobile-threat-catalogue",
       "depth": 1,
       "status": "fetched",
-      "structured_assets": 1
+      "structured_assets": 1,
+      "extracted": [
+        {
+          "url": "https://pages.nist.gov/mobile-threat-catalogue/mtc-cve-list.csv",
+          "format": "csv",
+          "label": "Click here to download as a CSV",
+          "source_page": "https://pages.nist.gov/mobile-threat-catalogue/cve-list.html"
+        }
+      ]
     },
     {
       "requested_url": "https://pages.nist.gov/mobile-threat-catalogue/downloads.html",
@@ -1640,7 +1852,27 @@
       "project": "mobile-threat-catalogue",
       "depth": 1,
       "status": "fetched",
-      "structured_assets": 3
+      "structured_assets": 3,
+      "extracted": [
+        {
+          "url": "https://pages.nist.gov/mobile-threat-catalogue/mtc-cve-list.csv",
+          "format": "csv",
+          "label": "CSV",
+          "source_page": "https://pages.nist.gov/mobile-threat-catalogue/downloads.html"
+        },
+        {
+          "url": "https://pages.nist.gov/mobile-threat-catalogue/mtc-data.json",
+          "format": "json",
+          "label": "JSON",
+          "source_page": "https://pages.nist.gov/mobile-threat-catalogue/downloads.html"
+        },
+        {
+          "url": "https://pages.nist.gov/mobile-threat-catalogue/mtc-data.xml",
+          "format": "xml",
+          "label": "XML",
+          "source_page": "https://pages.nist.gov/mobile-threat-catalogue/downloads.html"
+        }
+      ]
     },
     {
       "requested_url": "https://pages.nist.gov/mobile-threat-catalogue/ecosystem.html",
@@ -1744,7 +1976,10 @@
       "project": "nccoe-ai-identity",
       "depth": 0,
       "status": "fetched",
-      "structured_assets": 0
+      "structured_assets": 0,
+      "children": [
+        "https://pages.nist.gov/nccoe-ai-identity/"
+      ]
     },
     {
       "requested_url": "https://pages.nist.gov/nccoe-ai-identity/",
@@ -1760,7 +1995,11 @@
       "project": "nccoe-devsecops",
       "depth": 0,
       "status": "fetched",
-      "structured_assets": 0
+      "structured_assets": 0,
+      "children": [
+        "https://pages.nist.gov/nccoe-devsecops/example-implementation-1-2/appendix-d.html",
+        "https://pages.nist.gov/nccoe-devsecops/example-implementation-1-2/mapping-ssdf.html"
+      ]
     },
     {
       "requested_url": "https://pages.nist.gov/nccoe-devsecops/example-implementation-1-2/appendix-d.html",
@@ -1784,7 +2023,12 @@
       "project": "nccoe-genomic-data-threat-modeling",
       "depth": 0,
       "status": "fetched",
-      "structured_assets": 0
+      "structured_assets": 0,
+      "children": [
+        "https://pages.nist.gov/nccoe-genomic-data-threat-modeling/",
+        "https://pages.nist.gov/nccoe-genomic-data-threat-modeling/Vol_C/index.html",
+        "https://pages.nist.gov/nccoe-genomic-data-threat-modeling/Vol_C/PTM/index.html"
+      ]
     },
     {
       "requested_url": "https://pages.nist.gov/nccoe-genomic-data-threat-modeling/",
@@ -1832,7 +2076,11 @@
       "project": "nccoe-tls-visibility",
       "depth": 0,
       "status": "fetched",
-      "structured_assets": 0
+      "structured_assets": 0,
+      "children": [
+        "https://pages.nist.gov/nccoe-tls-visibility/AppCScenarios/ds-10.html",
+        "https://pages.nist.gov/nccoe-tls-visibility/P_AppendixG.html"
+      ]
     },
     {
       "requested_url": "https://pages.nist.gov/nccoe-tls-visibility/AppCScenarios/ds-10.html",
@@ -2040,7 +2288,11 @@
       "project": "OSCAL",
       "depth": 0,
       "status": "fetched",
-      "structured_assets": 0
+      "structured_assets": 0,
+      "children": [
+        "https://pages.nist.gov/OSCAL/",
+        "https://pages.nist.gov/OSCAL/resources/"
+      ]
     },
     {
       "requested_url": "https://pages.nist.gov/OSCAL/",
@@ -2089,7 +2341,10 @@
       "project": "oscal-tools",
       "depth": 0,
       "status": "fetched",
-      "structured_assets": 0
+      "structured_assets": 0,
+      "children": [
+        "https://pages.nist.gov/oscal-tools/"
+      ]
     },
     {
       "requested_url": "https://pages.nist.gov/oscal-tools/",
@@ -2177,6 +2432,36 @@
       "project": "piv-standards",
       "depth": 0,
       "status": "fetched",
+      "structured_assets": 0,
+      "children": [
+        "https://pages.nist.gov/piv-standards/Draft-SP.800-73pt1-6.pdf",
+        "https://pages.nist.gov/piv-standards/Draft-SP.800-73pt2-6.pdf",
+        "https://pages.nist.gov/piv-standards/Draft-SP.800-78-6.pdf",
+        "https://pages.nist.gov/piv-standards/sp800-73pt1"
+      ]
+    },
+    {
+      "requested_url": "https://pages.nist.gov/piv-standards/Draft-SP.800-73pt1-6.pdf",
+      "url": "https://pages.nist.gov/piv-standards/Draft-SP.800-73pt1-6.pdf",
+      "project": "piv-standards",
+      "depth": 1,
+      "status": "fetched",
+      "structured_assets": 0
+    },
+    {
+      "requested_url": "https://pages.nist.gov/piv-standards/Draft-SP.800-73pt2-6.pdf",
+      "url": "https://pages.nist.gov/piv-standards/Draft-SP.800-73pt2-6.pdf",
+      "project": "piv-standards",
+      "depth": 1,
+      "status": "fetched",
+      "structured_assets": 0
+    },
+    {
+      "requested_url": "https://pages.nist.gov/piv-standards/Draft-SP.800-78-6.pdf",
+      "url": "https://pages.nist.gov/piv-standards/Draft-SP.800-78-6.pdf",
+      "project": "piv-standards",
+      "depth": 1,
+      "status": "fetched",
       "structured_assets": 0
     },
     {
@@ -2209,7 +2494,15 @@
       "project": "Public_Safety_Analytics_Resources",
       "depth": 0,
       "status": "fetched",
-      "structured_assets": 1
+      "structured_assets": 1,
+      "extracted": [
+        {
+          "url": "https://github.com/usnistgov/Public_Safety_Analytics_Resources/raw/main/Compendium%20of%20Open%20Resources%20for%20Multimodal%20Emergency%20Awareness%20AI%20Analytics.xlsx",
+          "format": "xlsx",
+          "label": "Access the compendium as an MS Excel workbook here.",
+          "source_page": "https://pages.nist.gov/Public_Safety_Analytics_Resources/"
+        }
+      ]
     },
     {
       "requested_url": "https://pages.nist.gov/PublicSafetyUseCases/",
@@ -2289,7 +2582,27 @@
       "project": "REFPROP-docs",
       "depth": 0,
       "status": "fetched",
-      "structured_assets": 3
+      "structured_assets": 3,
+      "extracted": [
+        {
+          "url": "https://pages.nist.gov/REFPROP-docs/RefrigerantHMX_2024_10_22.zip",
+          "format": "zip",
+          "label": "revision 2024-10-22",
+          "source_page": "https://pages.nist.gov/REFPROP-docs/"
+        },
+        {
+          "url": "https://pages.nist.gov/REFPROP-docs/RefrigerantHMX_2024_11_13.zip",
+          "format": "zip",
+          "label": "revision 2024-11-13",
+          "source_page": "https://pages.nist.gov/REFPROP-docs/"
+        },
+        {
+          "url": "https://trc.nist.gov/refprop/FAQ/NEWMIX.ZIP",
+          "format": "zip",
+          "label": "NEWMIX.ZIP",
+          "source_page": "https://pages.nist.gov/REFPROP-docs/"
+        }
+      ]
     },
     {
       "requested_url": "https://pages.nist.gov/remi/",
@@ -2361,7 +2674,35 @@
       "project": "sctools",
       "depth": 0,
       "status": "fetched",
-      "structured_assets": 3
+      "structured_assets": 3,
+      "extracted": [
+        {
+          "url": "https://pages.nist.gov/sctools/bt-model/core.xml",
+          "format": "xml",
+          "label": "core.xml",
+          "source_page": "https://pages.nist.gov/sctools/"
+        },
+        {
+          "url": "https://pages.nist.gov/sctools/bt.xml",
+          "format": "xml",
+          "label": "Baseline Tailor",
+          "source_page": "https://pages.nist.gov/sctools/"
+        },
+        {
+          "url": "https://pages.nist.gov/sctools/schemas/tailored-schematron.xml",
+          "format": "xml",
+          "label": "tailored-schematron.xml",
+          "source_page": "https://pages.nist.gov/sctools/"
+        }
+      ],
+      "children": [
+        "https://pages.nist.gov/sctools/schemas/core.rnc",
+        "https://pages.nist.gov/sctools/schemas/core.xsd",
+        "https://pages.nist.gov/sctools/schemas/profile.rnc",
+        "https://pages.nist.gov/sctools/schemas/profile.xsd",
+        "https://pages.nist.gov/sctools/schemas/tailored.rnc",
+        "https://pages.nist.gov/sctools/schemas/tailored.xsd"
+      ]
     },
     {
       "requested_url": "https://pages.nist.gov/sctools/schemas/core.rnc",
@@ -2641,7 +2982,10 @@
       "project": "vulntology",
       "depth": 0,
       "status": "fetched",
-      "structured_assets": 0
+      "structured_assets": 0,
+      "children": [
+        "https://pages.nist.gov/vulntology/"
+      ]
     },
     {
       "requested_url": "https://pages.nist.gov/vulntology/",
@@ -2681,7 +3025,21 @@
       "project": "zero-trust-architecture",
       "depth": 0,
       "status": "fetched",
-      "structured_assets": 0
+      "structured_assets": 0,
+      "children": [
+        "https://pages.nist.gov/zero-trust-architecture/VolumeB/appendices/Appendix-E1B4.html",
+        "https://pages.nist.gov/zero-trust-architecture/VolumeB/appendices/Appendix-E3B2.html",
+        "https://pages.nist.gov/zero-trust-architecture/VolumeB/appendices/Appendix-E3B3.html",
+        "https://pages.nist.gov/zero-trust-architecture/VolumeB/appendices/Appendix-E3B4.html",
+        "https://pages.nist.gov/zero-trust-architecture/VolumeC/HowTo-E1B4.html",
+        "https://pages.nist.gov/zero-trust-architecture/VolumeC/HowTo-E3B2.html",
+        "https://pages.nist.gov/zero-trust-architecture/VolumeC/HowTo-E3B3.html",
+        "https://pages.nist.gov/zero-trust-architecture/VolumeC/HowTo-E3B4.html",
+        "https://pages.nist.gov/zero-trust-architecture/VolumeD/UseCaseA.html",
+        "https://pages.nist.gov/zero-trust-architecture/VolumeD/UseCaseH.html",
+        "https://pages.nist.gov/zero-trust-architecture/VolumeE/ArchitectureSecurityMappings.html",
+        "https://pages.nist.gov/zero-trust-architecture/VolumeE/Mappings.html"
+      ]
     },
     {
       "requested_url": "https://pages.nist.gov/zero-trust-architecture/VolumeB/appendices/Appendix-E1B4.html",
@@ -2777,7 +3135,33 @@
       "project": "zero-trust-architecture",
       "depth": 1,
       "status": "fetched",
-      "structured_assets": 4
+      "structured_assets": 4,
+      "extracted": [
+        {
+          "url": "https://pages.nist.gov/zero-trust-architecture/_downloads/01dfaff2b25f0a61f127f06906bc37cc/CSF2.0Mapping.xlsx",
+          "format": "xlsx",
+          "label": "Download Spreadsheet",
+          "source_page": "https://pages.nist.gov/zero-trust-architecture/VolumeE/Mappings.html"
+        },
+        {
+          "url": "https://pages.nist.gov/zero-trust-architecture/_downloads/641f02c11e6f71752bb8bc96d96c5f38/NISTCSSMMapping.xlsx",
+          "format": "xlsx",
+          "label": "Download Spreadsheet",
+          "source_page": "https://pages.nist.gov/zero-trust-architecture/VolumeE/Mappings.html"
+        },
+        {
+          "url": "https://pages.nist.gov/zero-trust-architecture/_downloads/993f56b28d4d113836cb1f1a34146cb3/CSF1.1Mapping.xlsx",
+          "format": "xlsx",
+          "label": "Download Spreadsheet",
+          "source_page": "https://pages.nist.gov/zero-trust-architecture/VolumeE/Mappings.html"
+        },
+        {
+          "url": "https://pages.nist.gov/zero-trust-architecture/_downloads/eba81c1a0ca458474b0e9bbdfc888eb5/SP800-53Mapping.xlsx",
+          "format": "xlsx",
+          "label": "Download Spreadsheet",
+          "source_page": "https://pages.nist.gov/zero-trust-architecture/VolumeE/Mappings.html"
+        }
+      ]
     }
   ],
   "assets": [

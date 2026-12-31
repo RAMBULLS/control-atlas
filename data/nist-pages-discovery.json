@@ -2,9 +2,9 @@
   "schema_version": "1.0",
   "source": {
     "url": "https://pages.nist.gov/pages-root/",
-    "retrieved_at": "2026-12-19T08:53:48.859Z",
-    "byte_length": 32888,
-    "sha256": "sha256:c362c02d6194a3b254fa417f2581b1463881cdaeced494b23d823c4778002485"
+    "retrieved_at": "2026-12-31T15:29:34.546Z",
+    "byte_length": 32925,
+    "sha256": "sha256:3983ad7fe7a273e35e2a8578dfc2f2088a1bf4aaa394106d8f99839d997b7970"
   },
   "reconciliation": {
     "discovered_projects": 258,
@@ -642,7 +642,7 @@
     {
       "repo_name": "cmomy",
       "url": "https://pages.nist.gov/cmomy/",
-      "description": "cmomy — cmomy 1.2.1 documentation",
+      "description": "cmomy — cmomy 1.2.2 documentation",
       "disposition": "excluded",
       "topics": [],
       "reason": "no-cybersecurity-or-governance-title-signal"
@@ -666,7 +666,7 @@
     {
       "repo_name": "cookiecutter-nist-python",
       "url": "https://pages.nist.gov/cookiecutter-nist-python/",
-      "description": "cookiecutter-nist-python — cookiecutter-nist-python 0.15.2 documentation",
+      "description": "cookiecutter-nist-python — cookiecutter-nist-python 0.16.2 documentation",
       "disposition": "excluded",
       "topics": [],
       "reason": "no-cybersecurity-or-governance-title-signal"
@@ -2042,7 +2042,7 @@
     {
       "repo_name": "tls-web-portal",
       "url": "https://pages.nist.gov/tls-web-portal/",
-      "description": "NIST Pages Template",
+      "description": "Terrestrial Laser Scanner Interim Performance Assessment",
       "disposition": "candidate",
       "topics": [
         "cryptography"

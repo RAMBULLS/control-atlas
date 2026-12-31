@@ -377,7 +377,7 @@
       },
       "source": {
         "key": "fedramp-rev5",
-        "snapshot_date": "2026-12-19T08:54:09.531Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "rev5/documents-templates/#LI-SaaS"
       }
     },
@@ -879,7 +879,7 @@
       },
       "source": {
         "key": "fedramp-rev5",
-        "snapshot_date": "2026-12-19T08:54:09.531Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "rev5/documents-templates/#Low"
       }
     },
@@ -1712,7 +1712,7 @@
       },
       "source": {
         "key": "fedramp-rev5",
-        "snapshot_date": "2026-12-19T08:54:09.531Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "rev5/documents-templates/#Moderate"
       }
     },
@@ -2710,7 +2710,7 @@
       },
       "source": {
         "key": "fedramp-rev5",
-        "snapshot_date": "2026-12-19T08:54:09.531Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "rev5/documents-templates/#High"
       }
     }

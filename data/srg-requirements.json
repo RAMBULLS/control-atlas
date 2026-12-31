@@ -2,8 +2,8 @@
   "schema_version": "2.0",
   "source_key": "disa-srg-library",
   "source_artifact": "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_SRG-STIG_Library_October_2026.zip",
-  "source_version": "V2R3",
-  "snapshot_date": "2026-09-01",
+  "source_version": "October 2026 compilation",
+  "snapshot_date": "2026-10-26",
   "checksum": "sha256:ea581eb2d5c4a210440852b67ea4dd9564fffdf57c8c94aec971047fe0c01d1d",
   "records": [
     {
@@ -3893,7 +3893,7 @@
         "relationships": [],
         "current_snapshot_presence": false,
         "source_warnings": [
-          "Absent from the latest selected publisher snapshot; retained from its verified prior edition. Current applicability/lifecycle is UNKNOWN; no retirement is inferred."
+          "Historical copy. This ID is absent from the selected DISA library. Absence does not establish retirement."
         ]
       }
     },
@@ -31571,7 +31571,7 @@
         "relationships": [],
         "current_snapshot_presence": false,
         "source_warnings": [
-          "Absent from the latest selected publisher snapshot; retained from its verified prior edition. Current applicability/lifecycle is UNKNOWN; no retirement is inferred."
+          "Historical copy. This ID is absent from the selected DISA library. Absence does not establish retirement."
         ]
       }
     },
@@ -31601,7 +31601,7 @@
         "relationships": [],
         "current_snapshot_presence": false,
         "source_warnings": [
-          "Absent from the latest selected publisher snapshot; retained from its verified prior edition. Current applicability/lifecycle is UNKNOWN; no retirement is inferred."
+          "Historical copy. This ID is absent from the selected DISA library. Absence does not establish retirement."
         ]
       }
     },
@@ -31631,7 +31631,7 @@
         "relationships": [],
         "current_snapshot_presence": false,
         "source_warnings": [
-          "Absent from the latest selected publisher snapshot; retained from its verified prior edition. Current applicability/lifecycle is UNKNOWN; no retirement is inferred."
+          "Historical copy. This ID is absent from the selected DISA library. Absence does not establish retirement."
         ]
       }
     },
@@ -31661,7 +31661,7 @@
         "relationships": [],
         "current_snapshot_presence": false,
         "source_warnings": [
-          "Absent from the latest selected publisher snapshot; retained from its verified prior edition. Current applicability/lifecycle is UNKNOWN; no retirement is inferred."
+          "Historical copy. This ID is absent from the selected DISA library. Absence does not establish retirement."
         ]
       }
     },
@@ -31691,7 +31691,7 @@
         "relationships": [],
         "current_snapshot_presence": false,
         "source_warnings": [
-          "Absent from the latest selected publisher snapshot; retained from its verified prior edition. Current applicability/lifecycle is UNKNOWN; no retirement is inferred."
+          "Historical copy. This ID is absent from the selected DISA library. Absence does not establish retirement."
         ]
       }
     },
@@ -31721,7 +31721,7 @@
         "relationships": [],
         "current_snapshot_presence": false,
         "source_warnings": [
-          "Absent from the latest selected publisher snapshot; retained from its verified prior edition. Current applicability/lifecycle is UNKNOWN; no retirement is inferred."
+          "Historical copy. This ID is absent from the selected DISA library. Absence does not establish retirement."
         ]
       }
     },
@@ -31751,7 +31751,7 @@
         "relationships": [],
         "current_snapshot_presence": false,
         "source_warnings": [
-          "Absent from the latest selected publisher snapshot; retained from its verified prior edition. Current applicability/lifecycle is UNKNOWN; no retirement is inferred."
+          "Historical copy. This ID is absent from the selected DISA library. Absence does not establish retirement."
         ]
       }
     },
@@ -31781,7 +31781,7 @@
         "relationships": [],
         "current_snapshot_presence": false,
         "source_warnings": [
-          "Absent from the latest selected publisher snapshot; retained from its verified prior edition. Current applicability/lifecycle is UNKNOWN; no retirement is inferred."
+          "Historical copy. This ID is absent from the selected DISA library. Absence does not establish retirement."
         ]
       }
     },
@@ -31811,7 +31811,7 @@
         "relationships": [],
         "current_snapshot_presence": false,
         "source_warnings": [
-          "Absent from the latest selected publisher snapshot; retained from its verified prior edition. Current applicability/lifecycle is UNKNOWN; no retirement is inferred."
+          "Historical copy. This ID is absent from the selected DISA library. Absence does not establish retirement."
         ]
       }
     },
@@ -31841,7 +31841,7 @@
         "relationships": [],
         "current_snapshot_presence": false,
         "source_warnings": [
-          "Absent from the latest selected publisher snapshot; retained from its verified prior edition. Current applicability/lifecycle is UNKNOWN; no retirement is inferred."
+          "Historical copy. This ID is absent from the selected DISA library. Absence does not establish retirement."
         ]
       }
     },
@@ -31871,7 +31871,7 @@
         "relationships": [],
         "current_snapshot_presence": false,
         "source_warnings": [
-          "Absent from the latest selected publisher snapshot; retained from its verified prior edition. Current applicability/lifecycle is UNKNOWN; no retirement is inferred."
+          "Historical copy. This ID is absent from the selected DISA library. Absence does not establish retirement."
         ]
       }
     },
@@ -31901,7 +31901,7 @@
         "relationships": [],
         "current_snapshot_presence": false,
         "source_warnings": [
-          "Absent from the latest selected publisher snapshot; retained from its verified prior edition. Current applicability/lifecycle is UNKNOWN; no retirement is inferred."
+          "Historical copy. This ID is absent from the selected DISA library. Absence does not establish retirement."
         ]
       }
     },
@@ -31931,7 +31931,7 @@
         "relationships": [],
         "current_snapshot_presence": false,
         "source_warnings": [
-          "Absent from the latest selected publisher snapshot; retained from its verified prior edition. Current applicability/lifecycle is UNKNOWN; no retirement is inferred."
+          "Historical copy. This ID is absent from the selected DISA library. Absence does not establish retirement."
         ]
       }
     },
@@ -31961,7 +31961,7 @@
         "relationships": [],
         "current_snapshot_presence": false,
         "source_warnings": [
-          "Absent from the latest selected publisher snapshot; retained from its verified prior edition. Current applicability/lifecycle is UNKNOWN; no retirement is inferred."
+          "Historical copy. This ID is absent from the selected DISA library. Absence does not establish retirement."
         ]
       }
     },
@@ -31991,7 +31991,7 @@
         "relationships": [],
         "current_snapshot_presence": false,
         "source_warnings": [
-          "Absent from the latest selected publisher snapshot; retained from its verified prior edition. Current applicability/lifecycle is UNKNOWN; no retirement is inferred."
+          "Historical copy. This ID is absent from the selected DISA library. Absence does not establish retirement."
         ]
       }
     },
@@ -32021,7 +32021,7 @@
         "relationships": [],
         "current_snapshot_presence": false,
         "source_warnings": [
-          "Absent from the latest selected publisher snapshot; retained from its verified prior edition. Current applicability/lifecycle is UNKNOWN; no retirement is inferred."
+          "Historical copy. This ID is absent from the selected DISA library. Absence does not establish retirement."
         ]
       }
     },
@@ -32051,7 +32051,7 @@
         "relationships": [],
         "current_snapshot_presence": false,
         "source_warnings": [
-          "Absent from the latest selected publisher snapshot; retained from its verified prior edition. Current applicability/lifecycle is UNKNOWN; no retirement is inferred."
+          "Historical copy. This ID is absent from the selected DISA library. Absence does not establish retirement."
         ]
       }
     },
@@ -32081,7 +32081,7 @@
         "relationships": [],
         "current_snapshot_presence": false,
         "source_warnings": [
-          "Absent from the latest selected publisher snapshot; retained from its verified prior edition. Current applicability/lifecycle is UNKNOWN; no retirement is inferred."
+          "Historical copy. This ID is absent from the selected DISA library. Absence does not establish retirement."
         ]
       }
     },
@@ -32111,7 +32111,7 @@
         "relationships": [],
         "current_snapshot_presence": false,
         "source_warnings": [
-          "Absent from the latest selected publisher snapshot; retained from its verified prior edition. Current applicability/lifecycle is UNKNOWN; no retirement is inferred."
+          "Historical copy. This ID is absent from the selected DISA library. Absence does not establish retirement."
         ]
       }
     },
@@ -32141,7 +32141,7 @@
         "relationships": [],
         "current_snapshot_presence": false,
         "source_warnings": [
-          "Absent from the latest selected publisher snapshot; retained from its verified prior edition. Current applicability/lifecycle is UNKNOWN; no retirement is inferred."
+          "Historical copy. This ID is absent from the selected DISA library. Absence does not establish retirement."
         ]
       }
     },
@@ -32171,7 +32171,7 @@
         "relationships": [],
         "current_snapshot_presence": false,
         "source_warnings": [
-          "Absent from the latest selected publisher snapshot; retained from its verified prior edition. Current applicability/lifecycle is UNKNOWN; no retirement is inferred."
+          "Historical copy. This ID is absent from the selected DISA library. Absence does not establish retirement."
         ]
       }
     },
@@ -32201,7 +32201,7 @@
         "relationships": [],
         "current_snapshot_presence": false,
         "source_warnings": [
-          "Absent from the latest selected publisher snapshot; retained from its verified prior edition. Current applicability/lifecycle is UNKNOWN; no retirement is inferred."
+          "Historical copy. This ID is absent from the selected DISA library. Absence does not establish retirement."
         ]
       }
     },
@@ -32231,7 +32231,7 @@
         "relationships": [],
         "current_snapshot_presence": false,
         "source_warnings": [
-          "Absent from the latest selected publisher snapshot; retained from its verified prior edition. Current applicability/lifecycle is UNKNOWN; no retirement is inferred."
+          "Historical copy. This ID is absent from the selected DISA library. Absence does not establish retirement."
         ]
       }
     },
@@ -32261,7 +32261,7 @@
         "relationships": [],
         "current_snapshot_presence": false,
         "source_warnings": [
-          "Absent from the latest selected publisher snapshot; retained from its verified prior edition. Current applicability/lifecycle is UNKNOWN; no retirement is inferred."
+          "Historical copy. This ID is absent from the selected DISA library. Absence does not establish retirement."
         ]
       }
     },
@@ -32291,7 +32291,7 @@
         "relationships": [],
         "current_snapshot_presence": false,
         "source_warnings": [
-          "Absent from the latest selected publisher snapshot; retained from its verified prior edition. Current applicability/lifecycle is UNKNOWN; no retirement is inferred."
+          "Historical copy. This ID is absent from the selected DISA library. Absence does not establish retirement."
         ]
       }
     },
@@ -32321,7 +32321,7 @@
         "relationships": [],
         "current_snapshot_presence": false,
         "source_warnings": [
-          "Absent from the latest selected publisher snapshot; retained from its verified prior edition. Current applicability/lifecycle is UNKNOWN; no retirement is inferred."
+          "Historical copy. This ID is absent from the selected DISA library. Absence does not establish retirement."
         ]
       }
     },
@@ -32351,7 +32351,7 @@
         "relationships": [],
         "current_snapshot_presence": false,
         "source_warnings": [
-          "Absent from the latest selected publisher snapshot; retained from its verified prior edition. Current applicability/lifecycle is UNKNOWN; no retirement is inferred."
+          "Historical copy. This ID is absent from the selected DISA library. Absence does not establish retirement."
         ]
       }
     },
@@ -32381,7 +32381,7 @@
         "relationships": [],
         "current_snapshot_presence": false,
         "source_warnings": [
-          "Absent from the latest selected publisher snapshot; retained from its verified prior edition. Current applicability/lifecycle is UNKNOWN; no retirement is inferred."
+          "Historical copy. This ID is absent from the selected DISA library. Absence does not establish retirement."
         ]
       }
     },
@@ -32411,7 +32411,7 @@
         "relationships": [],
         "current_snapshot_presence": false,
         "source_warnings": [
-          "Absent from the latest selected publisher snapshot; retained from its verified prior edition. Current applicability/lifecycle is UNKNOWN; no retirement is inferred."
+          "Historical copy. This ID is absent from the selected DISA library. Absence does not establish retirement."
         ]
       }
     },
@@ -32441,7 +32441,7 @@
         "relationships": [],
         "current_snapshot_presence": false,
         "source_warnings": [
-          "Absent from the latest selected publisher snapshot; retained from its verified prior edition. Current applicability/lifecycle is UNKNOWN; no retirement is inferred."
+          "Historical copy. This ID is absent from the selected DISA library. Absence does not establish retirement."
         ]
       }
     },
@@ -43217,7 +43217,7 @@
         "relationships": [],
         "current_snapshot_presence": false,
         "source_warnings": [
-          "Absent from the latest selected publisher snapshot; retained from its verified prior edition. Current applicability/lifecycle is UNKNOWN; no retirement is inferred."
+          "Historical copy. This ID is absent from the selected DISA library. Absence does not establish retirement."
         ]
       }
     },
@@ -63173,7 +63173,7 @@
         "relationships": [],
         "current_snapshot_presence": false,
         "source_warnings": [
-          "Absent from the latest selected publisher snapshot; retained from its verified prior edition. Current applicability/lifecycle is UNKNOWN; no retirement is inferred."
+          "Historical copy. This ID is absent from the selected DISA library. Absence does not establish retirement."
         ]
       }
     },
@@ -63203,7 +63203,7 @@
         "relationships": [],
         "current_snapshot_presence": false,
         "source_warnings": [
-          "Absent from the latest selected publisher snapshot; retained from its verified prior edition. Current applicability/lifecycle is UNKNOWN; no retirement is inferred."
+          "Historical copy. This ID is absent from the selected DISA library. Absence does not establish retirement."
         ]
       }
     },
@@ -63233,7 +63233,7 @@
         "relationships": [],
         "current_snapshot_presence": false,
         "source_warnings": [
-          "Absent from the latest selected publisher snapshot; retained from its verified prior edition. Current applicability/lifecycle is UNKNOWN; no retirement is inferred."
+          "Historical copy. This ID is absent from the selected DISA library. Absence does not establish retirement."
         ]
       }
     },
@@ -67151,7 +67151,7 @@
         "relationships": [],
         "current_snapshot_presence": false,
         "source_warnings": [
-          "Absent from the latest selected publisher snapshot; retained from its verified prior edition. Current applicability/lifecycle is UNKNOWN; no retirement is inferred."
+          "Historical copy. This ID is absent from the selected DISA library. Absence does not establish retirement."
         ]
       }
     },

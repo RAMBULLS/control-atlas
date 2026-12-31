@@ -1,21 +1,20 @@
 {
-  "generated_at": "2026-12-19T08:54:18.223Z",
+  "generated_at": "2026-12-31T15:30:03.741Z",
   "source": "https://csrc.nist.gov/projects/olir/informative-reference-catalog",
   "api_endpoint": "https://csrc.nist.gov/extensions/nudp/services/json/olir/informative-reference-catalog",
   "total_entries": 108,
   "final_count": 97,
   "applicable_final_count": 56,
-  "ingested_count": 43,
-  "quarantined_count": 65,
-  "unresolved_count": 13,
-  "retained_count": 3,
+  "ingested_count": 47,
+  "quarantined_count": 61,
+  "unresolved_count": 9,
+  "retained_count": 2,
   "processed_items": [
     {
       "id": 242,
       "framework_version_identifier": "OWASP-AISVS-v1.01-to-CSF-v2.0",
       "name": "Artificial Intelligence Security Verification Standard (AISVS)",
       "focal_document": "NIST Cybersecurity Framework",
-      "resolved_catalog_id": "csf-2",
       "reference_document_version": "Cybersecurity Framework v2.0",
       "version": "1.0.0",
       "status": "Final",
@@ -25,6 +24,7 @@
       "posted_date": "2026-12-07",
       "reference_date": "2026-12-07",
       "submission_artifact_url": "https://github.com/OWASP/AISVS/tree/main/1.01",
+      "resolved_catalog_id": "csf-2",
       "authority_tier": 7,
       "authority_tier_label": "Community candidate Final",
       "mapping_model": "Supportive",
@@ -64,7 +64,7 @@
           "status": 200,
           "final_url": "https://zenodo.org/records/23777315",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 99382
+          "byte_length": 99740
         },
         {
           "kind": "artifact download",
@@ -72,7 +72,7 @@
           "status": 200,
           "final_url": "https://github.com/jannisg0/aisvs-csf2-olir",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 224776
+          "byte_length": 224272
         },
         {
           "kind": "artifact download",
@@ -80,7 +80,7 @@
           "status": 200,
           "final_url": "https://github.com/OWASP/AISVS/issues/1205",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 236580
+          "byte_length": 236546
         },
         {
           "kind": "artifact download",
@@ -97,7 +97,6 @@
       "framework_version_identifier": "AISVS-v1.01-to-AI-RMF-1.0",
       "name": "Artificial Intelligence Security Verification Standard (AISVS) Version 1.01",
       "focal_document": "Artificial Intelligence Risk Management Framework (AI RMF 1.0)",
-      "resolved_catalog_id": "nist-ai-rmf",
       "reference_document_version": "AI RMF 1.0",
       "version": "1.0.0",
       "status": "Draft",
@@ -107,6 +106,7 @@
       "posted_date": "2026-11-30",
       "reference_date": "2026-11-30",
       "submission_artifact_url": "https://github.com/OWASP/AISVS/tree/main/1.01/en",
+      "resolved_catalog_id": "nist-ai-rmf",
       "authority_tier": 5,
       "authority_tier_label": "Draft",
       "mapping_model": null,
@@ -123,7 +123,6 @@
       "framework_version_identifier": "AISVS-v1.01-to-sp800-53-r5.2.0",
       "name": "Artificial Intelligence Security Verification Standard (AISVS) Version 1.01",
       "focal_document": "Security and Privacy Controls for Information Systems and Organizations",
-      "resolved_catalog_id": "nist-800-53",
       "reference_document_version": "SP 800-53 Rev 5.2.0",
       "version": "1.0.0",
       "status": "Draft",
@@ -133,6 +132,7 @@
       "posted_date": "2026-11-30",
       "reference_date": "2026-11-30",
       "submission_artifact_url": "https://github.com/OWASP/AISVS/tree/main/1.01/en",
+      "resolved_catalog_id": "nist-800-53",
       "authority_tier": 5,
       "authority_tier_label": "Draft",
       "mapping_model": null,
@@ -149,7 +149,6 @@
       "framework_version_identifier": "FiveLaws-AIGov-to-CSF-v2.0",
       "name": "The Five Laws of AI Governance",
       "focal_document": "NIST Cybersecurity Framework",
-      "resolved_catalog_id": "csf-2",
       "reference_document_version": "Cybersecurity Framework v2.0",
       "version": "1.0.0",
       "status": "Final",
@@ -159,15 +158,27 @@
       "posted_date": "2026-11-05",
       "reference_date": "2026-11-05",
       "submission_artifact_url": "https://doi.org/10.5281/zenodo.21271750",
+      "resolved_catalog_id": "csf-2",
       "authority_tier": 4,
       "authority_tier_label": "Validated third-party Final",
-      "mapping_model": null,
-      "ingested": false,
-      "availability": "retrieval_failed",
-      "map_file": null,
+      "mapping_model": "Supportive",
+      "ingested": true,
+      "availability": "published_html_relationships",
+      "map_file": "maps/olir/238.json",
       "artifact_id": null,
-      "artifact": null,
-      "quarantine_reason": "no public relationship mapping could be downloaded from the registered NIST submission locations; retrieval evidence: NIST catalog detail endpoint 200; artifact download 200; artifact download 200; artifact download OLIR source URL policy rejected destination outside registered submission; artifact download 200; artifact download 200; artifact download 200; artifact download 200; artifact download 200; artifact download 200; artifact download 200; artifact download 200; artifact download 200; artifact download 200; artifact download 200; artifact download 400; artifact download 200; artifact download 200; artifact download 200; artifact download 200; artifact download 200; artifact download 200; artifact download 200; artifact download 200; artifact download 200",
+      "artifact": {
+        "map_file": "maps/olir/238.json",
+        "artifact_url": "https://aamcyber.com/standard/five-laws/csf-2-0/",
+        "checksum": "sha256:3d1d2416fbcbb801d2e22c0de392db04fcb0ce39fc26ffe68f46ef2d3ee0e76c",
+        "byte_length": 86765,
+        "parser": "olir-html",
+        "extraction_scope": "published_html_relationships",
+        "relationship_count": 6,
+        "relationship_semantics": [
+          "Supportive"
+        ]
+      },
+      "quarantine_reason": null,
       "retrieval_attempts": [
         {
           "kind": "NIST catalog detail endpoint",
@@ -187,188 +198,10 @@
           "status": 200,
           "final_url": "https://aamcyber.com/standard/five-laws/csf-2-0/",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 86767
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/Pharns",
-          "status": 200,
-          "final_url": "https://github.com/Pharns",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 197431
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/Pharns#start-of-content",
-          "error": "OLIR source URL policy rejected destination outside registered submission"
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/",
-          "status": 200,
-          "final_url": "https://github.com/",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 533247
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/login?return_to=https%3A%2F%2Fgithub.com%2FPharns",
-          "status": 200,
-          "final_url": "https://github.com/login?return_to=https%3A%2F%2Fgithub.com%2FPharns",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 46011
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/platform",
-          "status": 200,
-          "final_url": "https://github.com/platform",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 336741
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/features/copilot",
-          "status": 200,
-          "final_url": "https://github.com/features/copilot",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 872817
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/features/actions",
-          "status": 200,
-          "final_url": "https://github.com/features/actions",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 251966
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/features/code-quality",
-          "status": 200,
-          "final_url": "https://github.com/features/code-quality",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 270511
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/features/codespaces",
-          "status": 200,
-          "final_url": "https://github.com/features/codespaces",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 271969
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/security/advanced-security/code-security",
-          "status": 200,
-          "final_url": "https://github.com/security/advanced-security/code-security",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 298968
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/security/advanced-security/secret-protection",
-          "status": 200,
-          "final_url": "https://github.com/security/advanced-security/secret-protection",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 298304
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/features",
-          "status": 200,
-          "final_url": "https://github.com/features",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 366284
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/features/ai",
-          "status": 200,
-          "final_url": "https://github.com/features/ai",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 247219
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/marketplace",
-          "status": 400,
-          "final_url": "https://github.com/marketplace",
-          "content_type": "application/json; charset=utf-8",
-          "byte_length": 0
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/trending",
-          "status": 200,
-          "final_url": "https://github.com/trending",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 573466
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/open-source/sponsors",
-          "status": 200,
-          "final_url": "https://github.com/open-source/sponsors",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 262431
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/resources/articles",
-          "status": 200,
-          "final_url": "https://github.com/resources/articles",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 230327
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/enterprise",
-          "status": 200,
-          "final_url": "https://github.com/enterprise",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 1327542
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/team",
-          "status": 200,
-          "final_url": "https://github.com/team",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 332353
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/enterprise/startups",
-          "status": 200,
-          "final_url": "https://github.com/enterprise/startups",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 380518
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/solutions/industry/nonprofits",
-          "status": 200,
-          "final_url": "https://github.com/solutions/industry/nonprofits",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 208967
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/solutions/industry/healthcare",
-          "status": 200,
-          "final_url": "https://github.com/solutions/industry/healthcare",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 1083113
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/solutions/industry/financial-services",
-          "status": 200,
-          "final_url": "https://github.com/solutions/industry/financial-services",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 236454
+          "byte_length": 86765,
+          "html_selection": {
+            "table": true
+          }
         }
       ]
     },
@@ -377,7 +210,6 @@
       "framework_version_identifier": "FiveLaws-AIGov-to-SP800-53r5",
       "name": "The Five Laws of AI Governance",
       "focal_document": "Security and Privacy Controls for Information Systems and Organizations",
-      "resolved_catalog_id": "nist-800-53",
       "reference_document_version": "SP 800-53 Rev 5.2.0",
       "version": "1.0.0",
       "status": "Final",
@@ -387,15 +219,27 @@
       "posted_date": "2026-11-05",
       "reference_date": "2026-11-05",
       "submission_artifact_url": "https://doi.org/10.5281/zenodo.21271750",
+      "resolved_catalog_id": "nist-800-53",
       "authority_tier": 4,
       "authority_tier_label": "Validated third-party Final",
-      "mapping_model": null,
-      "ingested": false,
-      "availability": "retrieval_failed",
-      "map_file": null,
+      "mapping_model": "Supportive",
+      "ingested": true,
+      "availability": "published_html_relationships",
+      "map_file": "maps/olir/239.json",
       "artifact_id": null,
-      "artifact": null,
-      "quarantine_reason": "no public relationship mapping could be downloaded from the registered NIST submission locations; retrieval evidence: NIST catalog detail endpoint 200; artifact download 200; artifact download 200; artifact download OLIR source URL policy rejected destination outside registered submission; artifact download 200; artifact download 200; artifact download 200; artifact download 200; artifact download 200; artifact download 200; artifact download 200; artifact download 200; artifact download 200; artifact download 200; artifact download 200; artifact download 400; artifact download 200; artifact download 200; artifact download 200; artifact download 200; artifact download 200; artifact download 200; artifact download 200; artifact download 200; artifact download 200",
+      "artifact": {
+        "map_file": "maps/olir/239.json",
+        "artifact_url": "https://aamcyber.com/standard/five-laws/sp-800-53/",
+        "checksum": "sha256:be1768179265f735120501431e6f39eeacb8aaaae4b875c5274e6505efb935be",
+        "byte_length": 95870,
+        "parser": "olir-html",
+        "extraction_scope": "published_html_relationships",
+        "relationship_count": 11,
+        "relationship_semantics": [
+          "Supportive"
+        ]
+      },
+      "quarantine_reason": null,
       "retrieval_attempts": [
         {
           "kind": "NIST catalog detail endpoint",
@@ -415,188 +259,10 @@
           "status": 200,
           "final_url": "https://aamcyber.com/standard/five-laws/sp-800-53/",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 95872
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/Pharns",
-          "status": 200,
-          "final_url": "https://github.com/Pharns",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 197431
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/Pharns#start-of-content",
-          "error": "OLIR source URL policy rejected destination outside registered submission"
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/",
-          "status": 200,
-          "final_url": "https://github.com/",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 533242
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/login?return_to=https%3A%2F%2Fgithub.com%2FPharns",
-          "status": 200,
-          "final_url": "https://github.com/login?return_to=https%3A%2F%2Fgithub.com%2FPharns",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 46006
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/platform",
-          "status": 200,
-          "final_url": "https://github.com/platform",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 336736
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/features/copilot",
-          "status": 200,
-          "final_url": "https://github.com/features/copilot",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 872812
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/features/actions",
-          "status": 200,
-          "final_url": "https://github.com/features/actions",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 251971
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/features/code-quality",
-          "status": 200,
-          "final_url": "https://github.com/features/code-quality",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 270512
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/features/codespaces",
-          "status": 200,
-          "final_url": "https://github.com/features/codespaces",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 271964
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/security/advanced-security/code-security",
-          "status": 200,
-          "final_url": "https://github.com/security/advanced-security/code-security",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 298964
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/security/advanced-security/secret-protection",
-          "status": 200,
-          "final_url": "https://github.com/security/advanced-security/secret-protection",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 298304
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/features",
-          "status": 200,
-          "final_url": "https://github.com/features",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 366284
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/features/ai",
-          "status": 200,
-          "final_url": "https://github.com/features/ai",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 247220
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/marketplace",
-          "status": 400,
-          "final_url": "https://github.com/marketplace",
-          "content_type": "application/json; charset=utf-8",
-          "byte_length": 0
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/trending",
-          "status": 200,
-          "final_url": "https://github.com/trending",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 573466
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/open-source/sponsors",
-          "status": 200,
-          "final_url": "https://github.com/open-source/sponsors",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 262431
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/resources/articles",
-          "status": 200,
-          "final_url": "https://github.com/resources/articles",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 230322
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/enterprise",
-          "status": 200,
-          "final_url": "https://github.com/enterprise",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 1327537
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/team",
-          "status": 200,
-          "final_url": "https://github.com/team",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 332352
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/enterprise/startups",
-          "status": 200,
-          "final_url": "https://github.com/enterprise/startups",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 380523
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/solutions/industry/nonprofits",
-          "status": 200,
-          "final_url": "https://github.com/solutions/industry/nonprofits",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 208967
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/solutions/industry/healthcare",
-          "status": 200,
-          "final_url": "https://github.com/solutions/industry/healthcare",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 1083113
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/solutions/industry/financial-services",
-          "status": 200,
-          "final_url": "https://github.com/solutions/industry/financial-services",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 236454
+          "byte_length": 95870,
+          "html_selection": {
+            "table": true
+          }
         }
       ]
     },
@@ -605,7 +271,6 @@
       "framework_version_identifier": "FiveLaws-AIGov-to-AI-RMF-v1.0",
       "name": "The Five Laws of AI Governance",
       "focal_document": "Artificial Intelligence Risk Management Framework (AI RMF 1.0)",
-      "resolved_catalog_id": "nist-ai-rmf",
       "reference_document_version": "AI RMF 1.0",
       "version": "1.0.0",
       "status": "Final",
@@ -615,15 +280,27 @@
       "posted_date": "2026-11-05",
       "reference_date": "2026-11-05",
       "submission_artifact_url": "https://doi.org/10.5281/zenodo.21271750",
+      "resolved_catalog_id": "nist-ai-rmf",
       "authority_tier": 4,
       "authority_tier_label": "Validated third-party Final",
-      "mapping_model": null,
-      "ingested": false,
-      "availability": "retrieval_failed",
-      "map_file": null,
+      "mapping_model": "Supportive",
+      "ingested": true,
+      "availability": "published_html_relationships",
+      "map_file": "maps/olir/240.json",
       "artifact_id": null,
-      "artifact": null,
-      "quarantine_reason": "no public relationship mapping could be downloaded from the registered NIST submission locations; retrieval evidence: NIST catalog detail endpoint 200; artifact download 200; artifact download 200; artifact download OLIR source URL policy rejected destination outside registered submission; artifact download 200; artifact download 200; artifact download 200; artifact download 200; artifact download 200; artifact download 200; artifact download 200; artifact download 200; artifact download 200; artifact download 200; artifact download 200; artifact download 400; artifact download 200; artifact download 200; artifact download 200; artifact download 200; artifact download 200; artifact download 200; artifact download 200; artifact download 200; artifact download 200",
+      "artifact": {
+        "map_file": "maps/olir/240.json",
+        "artifact_url": "https://aamcyber.com/standard/five-laws/ai-rmf/",
+        "checksum": "sha256:ff29ebd2ca644bd0ba0eb3e6225c4c398d29433542c0608c05839bef3299b74d",
+        "byte_length": 89126,
+        "parser": "olir-html",
+        "extraction_scope": "published_html_relationships",
+        "relationship_count": 7,
+        "relationship_semantics": [
+          "Supportive"
+        ]
+      },
+      "quarantine_reason": null,
       "retrieval_attempts": [
         {
           "kind": "NIST catalog detail endpoint",
@@ -643,188 +320,10 @@
           "status": 200,
           "final_url": "https://aamcyber.com/standard/five-laws/ai-rmf/",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 89128
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/Pharns",
-          "status": 200,
-          "final_url": "https://github.com/Pharns",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 197431
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/Pharns#start-of-content",
-          "error": "OLIR source URL policy rejected destination outside registered submission"
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/",
-          "status": 200,
-          "final_url": "https://github.com/",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 533247
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/login?return_to=https%3A%2F%2Fgithub.com%2FPharns",
-          "status": 200,
-          "final_url": "https://github.com/login?return_to=https%3A%2F%2Fgithub.com%2FPharns",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 46011
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/platform",
-          "status": 200,
-          "final_url": "https://github.com/platform",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 336741
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/features/copilot",
-          "status": 200,
-          "final_url": "https://github.com/features/copilot",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 872817
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/features/actions",
-          "status": 200,
-          "final_url": "https://github.com/features/actions",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 251971
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/features/code-quality",
-          "status": 200,
-          "final_url": "https://github.com/features/code-quality",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 270512
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/features/codespaces",
-          "status": 200,
-          "final_url": "https://github.com/features/codespaces",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 271969
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/security/advanced-security/code-security",
-          "status": 200,
-          "final_url": "https://github.com/security/advanced-security/code-security",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 298968
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/security/advanced-security/secret-protection",
-          "status": 200,
-          "final_url": "https://github.com/security/advanced-security/secret-protection",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 298299
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/features",
-          "status": 200,
-          "final_url": "https://github.com/features",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 366280
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/features/ai",
-          "status": 200,
-          "final_url": "https://github.com/features/ai",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 247224
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/marketplace",
-          "status": 400,
-          "final_url": "https://github.com/marketplace",
-          "content_type": "application/json; charset=utf-8",
-          "byte_length": 0
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/trending",
-          "status": 200,
-          "final_url": "https://github.com/trending",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 573466
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/open-source/sponsors",
-          "status": 200,
-          "final_url": "https://github.com/open-source/sponsors",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 262431
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/resources/articles",
-          "status": 200,
-          "final_url": "https://github.com/resources/articles",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 230327
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/enterprise",
-          "status": 200,
-          "final_url": "https://github.com/enterprise",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 1327542
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/team",
-          "status": 200,
-          "final_url": "https://github.com/team",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 332357
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/enterprise/startups",
-          "status": 200,
-          "final_url": "https://github.com/enterprise/startups",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 380523
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/solutions/industry/nonprofits",
-          "status": 200,
-          "final_url": "https://github.com/solutions/industry/nonprofits",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 208967
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/solutions/industry/healthcare",
-          "status": 200,
-          "final_url": "https://github.com/solutions/industry/healthcare",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 1083113
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://github.com/solutions/industry/financial-services",
-          "status": 200,
-          "final_url": "https://github.com/solutions/industry/financial-services",
-          "content_type": "text/html; charset=utf-8",
-          "byte_length": 236454
+          "byte_length": 89126,
+          "html_selection": {
+            "table": true
+          }
         }
       ]
     },
@@ -833,7 +332,6 @@
       "framework_version_identifier": "Evidence Continuity-AI-RMF-1.0",
       "name": "Evidence Continuity for AI Governance: Normative Concept Specification",
       "focal_document": "Artificial Intelligence Risk Management Framework (AI RMF 1.0)",
-      "resolved_catalog_id": "nist-ai-rmf",
       "reference_document_version": "AI RMF 1.0",
       "version": "1.0.0",
       "status": "Final",
@@ -843,6 +341,7 @@
       "posted_date": "2026-09-28",
       "reference_date": "2026-09-28",
       "submission_artifact_url": "https://drive.google.com/drive/folders/11qgNa4EavIN5YFh0gfTl9D-4VJISBe-p?usp=sharing",
+      "resolved_catalog_id": "nist-ai-rmf",
       "authority_tier": 4,
       "authority_tier_label": "Validated third-party Final",
       "mapping_model": "Supportive",
@@ -882,7 +381,7 @@
           "status": 200,
           "final_url": "https://drive.google.com/drive/folders/11qgNa4EavIN5YFh0gfTl9D-4VJISBe-p?usp=sharing",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 348364
+          "byte_length": 348551
         },
         {
           "kind": "artifact download",
@@ -899,7 +398,6 @@
       "framework_version_identifier": "NIST-SP800-53r5.2-to-NERC-CIP-OLIR-Mapping",
       "name": "NERC Critical Infrastructure Protection (CIP) Reliability Standards.",
       "focal_document": "Security and Privacy Controls for Information Systems and Organizations",
-      "resolved_catalog_id": "nist-800-53",
       "reference_document_version": "SP 800-53 Rev 5.2.0",
       "version": "1.0.0",
       "status": "Final",
@@ -909,6 +407,7 @@
       "posted_date": "2026-09-08",
       "reference_date": "2026-09-08",
       "submission_artifact_url": "https://www.nerc.com/standards/reliability-standards/cip",
+      "resolved_catalog_id": "nist-800-53",
       "authority_tier": 1,
       "authority_tier_label": "NIST owner-authority Final",
       "mapping_model": "Concept Crosswalk",
@@ -957,7 +456,6 @@
       "framework_version_identifier": "NICE-Framework-DCWF-v1.0.0",
       "name": "Department of Defense Cyber Workforce Framework",
       "focal_document": "Workforce Framework for Cybersecurity (NICE Framework) (NIST SP 800-181 Rev 1)",
-      "resolved_catalog_id": null,
       "reference_document_version": "NICE Components v2.2.0",
       "version": "1.0.0",
       "status": "Final",
@@ -967,6 +465,7 @@
       "posted_date": "2026-09-08",
       "reference_date": "2026-09-08",
       "submission_artifact_url": "https://www.cyber.mil/dod-workforce-innovation-directorate/dod-cyber-workforce-framework",
+      "resolved_catalog_id": null,
       "authority_tier": 3,
       "authority_tier_label": "Other government Final",
       "mapping_model": null,
@@ -983,7 +482,6 @@
       "framework_version_identifier": "GuardianSDK-to-800-53-r5.2.0 ",
       "name": "Ethicore Engine™ — Guardian SDK",
       "focal_document": "Security and Privacy Controls for Information Systems and Organizations",
-      "resolved_catalog_id": "nist-800-53",
       "reference_document_version": "SP 800-53 Rev 5.2.0",
       "version": "1.0.0",
       "status": "Final",
@@ -993,6 +491,7 @@
       "posted_date": "2026-09-03",
       "reference_date": "2026-09-03",
       "submission_artifact_url": "https://github.com/OraclesTech/guardian-sdk",
+      "resolved_catalog_id": "nist-800-53",
       "authority_tier": 4,
       "authority_tier_label": "Validated third-party Final",
       "mapping_model": "intersects with",
@@ -1049,7 +548,6 @@
       "framework_version_identifier": "AISVS-v1.0-to-SP-800-53-R5.2.0",
       "name": "Artificial Intelligence Security Verification Standard (AISVS)",
       "focal_document": "Security and Privacy Controls for Information Systems and Organizations",
-      "resolved_catalog_id": "nist-800-53",
       "reference_document_version": "SP 800-53 Rev 5.2.0",
       "version": "1.0.0",
       "status": "Final",
@@ -1059,6 +557,7 @@
       "posted_date": "2026-08-14",
       "reference_date": "2026-08-14",
       "submission_artifact_url": "https://github.com/OWASP/AISVS/tree/main/1.0/en",
+      "resolved_catalog_id": "nist-800-53",
       "authority_tier": 7,
       "authority_tier_label": "Community candidate Final",
       "mapping_model": "Set Theory: Subset, intersects with",
@@ -1108,7 +607,6 @@
       "framework_version_identifier": "IPACS-AI-to-AI-RMF-1.0",
       "name": "Identity-Proofed Access Control System for AI (IPACS-AI) — Zero-Trust Middleware Framework for AI-Assisted Development",
       "focal_document": "Artificial Intelligence Risk Management Framework (AI RMF 1.0)",
-      "resolved_catalog_id": "nist-ai-rmf",
       "reference_document_version": "AI RMF 1.0",
       "version": "1.0.0",
       "status": "Final",
@@ -1118,6 +616,7 @@
       "posted_date": "2026-08-06",
       "reference_date": "2026-08-06",
       "submission_artifact_url": "https://github.com/greerfam2020-rgb/IPAC-AI-Framework-Review/blob/main/IPACS_AI_NIST_Submission_Final-1.pdf",
+      "resolved_catalog_id": "nist-ai-rmf",
       "authority_tier": 4,
       "authority_tier_label": "Validated third-party Final",
       "mapping_model": "Concept Crosswalk",
@@ -1174,7 +673,6 @@
       "framework_version_identifier": "MOEM-to-AI-RMF-1.0",
       "name": "Demonstrating AI Governance Through Operational Evidence",
       "focal_document": "Artificial Intelligence Risk Management Framework (AI RMF 1.0)",
-      "resolved_catalog_id": "nist-ai-rmf",
       "reference_document_version": "AI RMF 1.0",
       "version": "1.0.0",
       "status": "Final",
@@ -1184,6 +682,7 @@
       "posted_date": "2026-08-06",
       "reference_date": "2026-08-06",
       "submission_artifact_url": "https://drive.google.com/drive/folders/1uqUpwlj7NeP-TDSPR2sHaVXHOQlabCCG?usp=sharing",
+      "resolved_catalog_id": "nist-ai-rmf",
       "authority_tier": 4,
       "authority_tier_label": "Validated third-party Final",
       "mapping_model": "Supportive",
@@ -1223,7 +722,7 @@
           "status": 200,
           "final_url": "https://drive.google.com/drive/folders/1uqUpwlj7NeP-TDSPR2sHaVXHOQlabCCG?usp=sharing",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 335630
+          "byte_length": 335362
         },
         {
           "kind": "artifact download",
@@ -1240,7 +739,6 @@
       "framework_version_identifier": "ISO/IEC-27001:2022-to-CSFv2.0",
       "name": "Information security, cybersecurity and privacy protection -- Information security management systems -- Requirements",
       "focal_document": "NIST Cybersecurity Framework",
-      "resolved_catalog_id": "csf-2",
       "reference_document_version": "Cybersecurity Framework v2.0",
       "version": "1.0.0",
       "status": "Final",
@@ -1250,6 +748,7 @@
       "posted_date": "2026-07-09",
       "reference_date": "2026-07-09",
       "submission_artifact_url": "https://www.iso.org/obp/ui/#iso:std:iso-iec:27001:ed-3:v1:en",
+      "resolved_catalog_id": "csf-2",
       "authority_tier": 7,
       "authority_tier_label": "Community candidate Final",
       "mapping_model": "Concept Crosswalk",
@@ -1306,7 +805,6 @@
       "framework_version_identifier": "SDOS-RuntimeGov-to-CSF-2.0-v1.0",
       "name": "SDOS Runtime Governance Framework — Control Catalog and Reference Document",
       "focal_document": "NIST Cybersecurity Framework",
-      "resolved_catalog_id": "csf-2",
       "reference_document_version": "Cybersecurity Framework v2.0",
       "version": "1.0.0",
       "status": "Final",
@@ -1316,6 +814,7 @@
       "posted_date": "2026-06-22",
       "reference_date": "2026-06-22",
       "submission_artifact_url": "https://aamcyber.com/sdos/reference/v1/",
+      "resolved_catalog_id": "csf-2",
       "authority_tier": 4,
       "authority_tier_label": "Validated third-party Final",
       "mapping_model": "Concept Crosswalk",
@@ -1326,8 +825,8 @@
       "artifact": {
         "map_file": "maps/olir/215.json",
         "artifact_url": "https://aamcyber.com/sdos/reference/csf-2-0/",
-        "checksum": "sha256:06581103f807ecca5fbc868610c0c3c5b4bbabf70f8b6aafa6f9c9f187be82bd",
-        "byte_length": 126322,
+        "checksum": "sha256:cb79d4fca01dba382d4d87b57ceefd6a05b7a19938d5e184260d1e0ca96d3c88",
+        "byte_length": 126320,
         "parser": "olir-html",
         "extraction_scope": "published_html_relationships",
         "relationship_count": 183,
@@ -1355,7 +854,10 @@
           "status": 200,
           "final_url": "https://aamcyber.com/sdos/reference/csf-2-0/",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 126322
+          "byte_length": 126320,
+          "html_selection": {
+            "table": true
+          }
         }
       ]
     },
@@ -1364,7 +866,6 @@
       "framework_version_identifier": "SDOS-RuntimeGov-to-SP-800-53-Rev-5.2.0-v1.0",
       "name": "SDOS Runtime Governance Framework — Control Catalog and Reference Document",
       "focal_document": "Security and Privacy Controls for Information Systems and Organizations",
-      "resolved_catalog_id": "nist-800-53",
       "reference_document_version": "SP 800-53 Rev 5.2.0",
       "version": "1.0.0",
       "status": "Final",
@@ -1374,6 +875,7 @@
       "posted_date": "2026-06-22",
       "reference_date": "2026-06-22",
       "submission_artifact_url": "https://aamcyber.com/sdos/reference/v1/",
+      "resolved_catalog_id": "nist-800-53",
       "authority_tier": 4,
       "authority_tier_label": "Validated third-party Final",
       "mapping_model": "Concept Crosswalk",
@@ -1384,8 +886,8 @@
       "artifact": {
         "map_file": "maps/olir/217.json",
         "artifact_url": "https://aamcyber.com/sdos/reference/sp-800-53/",
-        "checksum": "sha256:a6934a8974ef4a2972f810157b7366df09110aefa884afe6b554253e96197bf4",
-        "byte_length": 130726,
+        "checksum": "sha256:d7e99509c3eef903437fbba130a544f54d7da6bb6449f5e75f77893f3f94b259",
+        "byte_length": 130724,
         "parser": "olir-html",
         "extraction_scope": "published_html_relationships",
         "relationship_count": 27,
@@ -1413,7 +915,10 @@
           "status": 200,
           "final_url": "https://aamcyber.com/sdos/reference/sp-800-53/",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 130726
+          "byte_length": 130724,
+          "html_selection": {
+            "table": true
+          }
         }
       ]
     },
@@ -1422,7 +927,6 @@
       "framework_version_identifier": "GuardianSDK-to-CSF2.0",
       "name": "Ethicore Engine™ — Guardian SDK",
       "focal_document": "NIST Cybersecurity Framework",
-      "resolved_catalog_id": "csf-2",
       "reference_document_version": "Cybersecurity Framework v2.0",
       "version": "1.0.0",
       "status": "Final",
@@ -1432,6 +936,7 @@
       "posted_date": "2026-06-15",
       "reference_date": "2026-06-15",
       "submission_artifact_url": "https://github.com/OraclesTech/guardian-sdk",
+      "resolved_catalog_id": "csf-2",
       "authority_tier": 4,
       "authority_tier_label": "Validated third-party Final",
       "mapping_model": "Intersects with, Set Theory: Subset, Set Theory: Superset",
@@ -1490,7 +995,6 @@
       "framework_version_identifier": "AI-SOC-v1.0-to-CSF-v2.0",
       "name": "AI-Driven Threat Detection and Autonomous SOC Controls Catalog",
       "focal_document": "NIST Cybersecurity Framework",
-      "resolved_catalog_id": "csf-2",
       "reference_document_version": "Cybersecurity Framework v2.0",
       "version": "1.0.0",
       "status": "Final",
@@ -1500,6 +1004,7 @@
       "posted_date": "2026-06-15",
       "reference_date": "2026-06-15",
       "submission_artifact_url": "https://github.com/cyberoon/ai-soc-nist-csf-mapping/blob/main/docs/AI_SOC_Controls_Catalog_v1_0.pdf",
+      "resolved_catalog_id": "csf-2",
       "authority_tier": 4,
       "authority_tier_label": "Validated third-party Final",
       "mapping_model": "Set Theory: Equal, Set Theory: Subset, intersects with",
@@ -1541,7 +1046,21 @@
           "status": 200,
           "final_url": "https://cyberoon.com/research/ai-soc-v10-to-nist-csf-20-informative-reference-mapping",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 2092861
+          "byte_length": 2092946,
+          "html_selection": {
+            "links": [
+              "https://github.com/cyberoon/ai-soc-nist-csf-mapping",
+              "https://github.com/cyberoon/ai-soc-nist-csf-mapping/releases/tag/v1.0.0",
+              "https://github.com/cyberoon/ai-soc-nist-csf-mapping/blob/main/docs/AI_SOC_Controls_Catalog_v1_0.pdf",
+              "https://github.com/cyberoon/ai-soc-nist-csf-mapping/tree/main/mappings",
+              "https://github.com/cyberoon/ai-soc-nist-csf-mapping/tree/main/metadata",
+              "https://github.com/cyberoon/ai-soc-nist-csf-mapping/u003c/p/u003e/r/n/u003cp/u003eVersion",
+              "https://github.com/cyberoon/ai-soc-nist-csf-mapping/releases/tag/v1.0.0/u003c/p/u003e/r/n/u003cp/u003eReference",
+              "https://github.com/cyberoon/ai-soc-nist-csf-mapping/blob/main/docs/AI_SOC_Controls_Catalog_v1_0.pdf/u003c/p/u003e/r/n/u003cp/u003eOLIR",
+              "https://github.com/cyberoon/ai-soc-nist-csf-mapping/tree/main/mappings/u003c/p/u003e/r/n/u003cp/u003eSubmission",
+              "https://github.com/cyberoon/ai-soc-nist-csf-mapping/tree/main/metadata/u003c/p/u003e/r/n/u003cp/u003eMethodology/u003c/p/u003e/r/n/u003cp/u003eThe"
+            ]
+          }
         },
         {
           "kind": "artifact download",
@@ -1549,7 +1068,7 @@
           "status": 200,
           "final_url": "https://github.com/cyberoon/ai-soc-nist-csf-mapping",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 248383
+          "byte_length": 247875
         },
         {
           "kind": "artifact download",
@@ -1557,7 +1076,7 @@
           "status": 200,
           "final_url": "https://github.com/cyberoon/ai-soc-nist-csf-mapping/releases/tag/v1.0.0",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 151397
+          "byte_length": 151145
         },
         {
           "kind": "artifact download",
@@ -1565,7 +1084,7 @@
           "status": 200,
           "final_url": "https://github.com/cyberoon/ai-soc-nist-csf-mapping/blob/main/docs/AI_SOC_Controls_Catalog_v1_0.pdf",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 167474
+          "byte_length": 166959
         },
         {
           "kind": "GitHub Contents API",
@@ -1591,7 +1110,6 @@
       "framework_version_identifier": "SDOS-Runtime-Gov-to-AI-RMF-v1.0",
       "name": "SDOS Runtime Governance Framework — Control Catalog and Reference Document",
       "focal_document": "Artificial Intelligence Risk Management Framework (AI RMF 1.0)",
-      "resolved_catalog_id": "nist-ai-rmf",
       "reference_document_version": "AI RMF 1.0",
       "version": "1.0.0",
       "status": "Final",
@@ -1601,6 +1119,7 @@
       "posted_date": "2026-06-15",
       "reference_date": "2026-06-15",
       "submission_artifact_url": "https://aamcyber.com/sdos/reference/v1/",
+      "resolved_catalog_id": "nist-ai-rmf",
       "authority_tier": 4,
       "authority_tier_label": "Validated third-party Final",
       "mapping_model": "Concept Crosswalk",
@@ -1611,8 +1130,8 @@
       "artifact": {
         "map_file": "maps/olir/220.json",
         "artifact_url": "https://aamcyber.com/sdos/reference/v1/",
-        "checksum": "sha256:9437851f201cdcd545de2b8380be3544f24cafb89c1332946995130c50c859dd",
-        "byte_length": 138359,
+        "checksum": "sha256:44ce026d9c147cda777f3daaca184ff0e32b7e41c7931efe52cb360e38ff1b39",
+        "byte_length": 138357,
         "parser": "olir-html",
         "extraction_scope": "published_html_relationships",
         "relationship_count": 44,
@@ -1640,7 +1159,10 @@
           "status": 200,
           "final_url": "https://aamcyber.com/sdos/reference/v1/",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 138359
+          "byte_length": 138357,
+          "html_selection": {
+            "table": true
+          }
         }
       ]
     },
@@ -1649,7 +1171,6 @@
       "framework_version_identifier": "GuardianSDK-to-AIRMF1.0 ",
       "name": "Ethicore Engine™ — Guardian SDK",
       "focal_document": "Artificial Intelligence Risk Management Framework (AI RMF 1.0)",
-      "resolved_catalog_id": "nist-ai-rmf",
       "reference_document_version": "AI RMF 1.0",
       "version": "1.0.0",
       "status": "Final",
@@ -1659,6 +1180,7 @@
       "posted_date": "2026-06-15",
       "reference_date": "2026-06-15",
       "submission_artifact_url": "https://github.com/OraclesTech/guardian-sdk",
+      "resolved_catalog_id": "nist-ai-rmf",
       "authority_tier": 4,
       "authority_tier_label": "Validated third-party Final",
       "mapping_model": "Intersects with, Set Theory: Superset",
@@ -1716,7 +1238,6 @@
       "framework_version_identifier": "GATE-Operational-Control-Model-to-AI-RMF-1.0 ",
       "name": "GATE (Governance, Accountability, Traceability, Execution) Operational Control Model ",
       "focal_document": "Artificial Intelligence Risk Management Framework (AI RMF 1.0)",
-      "resolved_catalog_id": "nist-ai-rmf",
       "reference_document_version": "AI RMF 1.0",
       "version": "1.0.0",
       "status": "Final",
@@ -1726,6 +1247,7 @@
       "posted_date": "2026-05-26",
       "reference_date": "2026-05-26",
       "submission_artifact_url": "https://drive.google.com/file/d/1tak27m9Un8RdwSkzqBqSyXhMcp2LnVJG/view",
+      "resolved_catalog_id": "nist-ai-rmf",
       "authority_tier": 4,
       "authority_tier_label": "Validated third-party Final",
       "mapping_model": "Concept Crosswalk",
@@ -1771,7 +1293,7 @@
           "kind": "artifact download",
           "url": "https://docs.google.com/spreadsheets/d/1HnbzkMSaUVcqj4hqaDFxTTfcyc5RyOeP/export?format=xlsx",
           "status": 200,
-          "final_url": "https://doc-0c-98-sheets.googleusercontent.com/export/2plit517she982ovllbgk7mlc8/vgk257v8csu8hct440ltsr5dkk/1797670460000/100790643046296837536/*/1HnbzkMSaUVcqj4hqaDFxTTfcyc5RyOeP?format=xlsx",
+          "final_url": "https://doc-0c-98-sheets.googleusercontent.com/export/2plit517she982ovllbgk7mlc8/pcq41qgvs7un8gcuu0htltns28/1798731005000/100790643046296837536/*/1HnbzkMSaUVcqj4hqaDFxTTfcyc5RyOeP?format=xlsx",
           "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
           "byte_length": 21218
         }
@@ -1856,13 +1378,16 @@
           "status": 200,
           "final_url": "https://bxaios.com/nist-alignment/",
           "content_type": "text/html; charset=UTF-8",
-          "byte_length": 214910
+          "byte_length": 214513,
+          "html_selection": {
+            "links": []
+          }
         }
       ],
       "retention": {
         "cause": "publisher_unavailable",
         "first_retained_at": "2026-11-25T17:59:45.431Z",
-        "consecutive_refreshes": 5
+        "consecutive_refreshes": 6
       }
     },
     {
@@ -1944,13 +1469,16 @@
           "status": 200,
           "final_url": "https://bxaios.com/nist-alignment/",
           "content_type": "text/html; charset=UTF-8",
-          "byte_length": 214910
+          "byte_length": 214513,
+          "html_selection": {
+            "links": []
+          }
         }
       ],
       "retention": {
         "cause": "publisher_unavailable",
         "first_retained_at": "2026-11-25T17:59:45.431Z",
-        "consecutive_refreshes": 5
+        "consecutive_refreshes": 6
       }
     },
     {
@@ -1958,7 +1486,6 @@
       "framework_version_identifier": "SP-800-81-r3-to-Cybersecurity-Framework-v2.0",
       "name": "Secure Domain Name System (DNS) Deployment Guide",
       "focal_document": "NIST Cybersecurity Framework",
-      "resolved_catalog_id": "csf-2",
       "reference_document_version": "Cybersecurity Framework v2.0",
       "version": "1.0.0",
       "status": "Final",
@@ -1968,15 +1495,27 @@
       "posted_date": "2026-05-26",
       "reference_date": "2026-05-26",
       "submission_artifact_url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-81r3.pdf",
+      "resolved_catalog_id": "csf-2",
       "authority_tier": 7,
       "authority_tier_label": "Community candidate Final",
-      "mapping_model": null,
-      "ingested": false,
-      "availability": "retrieval_failed",
-      "map_file": null,
+      "mapping_model": "Concept Crosswalk",
+      "ingested": true,
+      "availability": "structured_artifact",
+      "map_file": "maps/olir/205.json",
       "artifact_id": null,
-      "artifact": null,
-      "quarantine_reason": "no public relationship mapping could be downloaded from the registered NIST submission locations; retrieval evidence: NIST catalog detail endpoint 200; artifact download strict refresh rejected stale cached bytes for https://www.infoblox.com/solutions/compliance/; artifact download 200",
+      "artifact": {
+        "map_file": "maps/olir/205.json",
+        "artifact_url": "https://www.infoblox.com/wp-content/uploads/Cybersecurity_Framework_v2_0_Concept_Crosswalk_SP800-81r3.xlsx",
+        "checksum": "sha256:7170fc2f6458231e5e7452c3f7e1e52975eeac3dd5784331172eae1c60d64e0c",
+        "byte_length": 28892,
+        "parser": "olir-xlsx",
+        "extraction_scope": "structured_artifact",
+        "relationship_count": 60,
+        "relationship_semantics": [
+          "Concept Crosswalk"
+        ]
+      },
+      "quarantine_reason": null,
       "retrieval_attempts": [
         {
           "kind": "NIST catalog detail endpoint",
@@ -1993,15 +1532,23 @@
         {
           "kind": "artifact download",
           "url": "https://www.infoblox.com/solutions/compliance/",
-          "error": "strict refresh rejected stale cached bytes for https://www.infoblox.com/solutions/compliance/"
-        },
-        {
-          "kind": "artifact download",
-          "url": "https://www.infoblox.com/solutions/compliance/",
           "status": 200,
           "final_url": "https://www.infoblox.com/solutions/compliance/",
           "content_type": "text/html; charset=UTF-8",
-          "byte_length": 534952
+          "byte_length": 534943,
+          "html_selection": {
+            "links": [
+              "https://www.infoblox.com/infoblox-datasheet-nist-csf-20-mapping-to-nist-sp-800-81r3/"
+            ]
+          }
+        },
+        {
+          "kind": "artifact download",
+          "url": "https://www.infoblox.com/infoblox-datasheet-nist-csf-20-mapping-to-nist-sp-800-81r3/",
+          "status": 200,
+          "final_url": "https://www.infoblox.com/wp-content/uploads/Cybersecurity_Framework_v2_0_Concept_Crosswalk_SP800-81r3.xlsx",
+          "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+          "byte_length": 28892
         }
       ]
     },
@@ -2010,7 +1557,6 @@
       "framework_version_identifier": "OWASP-LLM-Top10v2.0-to-CSFv2.0",
       "name": "OWASP Top 10 for Large Language Model Applications",
       "focal_document": "NIST Cybersecurity Framework",
-      "resolved_catalog_id": "csf-2",
       "reference_document_version": "Cybersecurity Framework v2.0",
       "version": "1.0.0",
       "status": "Final",
@@ -2020,6 +1566,7 @@
       "posted_date": "2026-05-08",
       "reference_date": "2026-05-08",
       "submission_artifact_url": "https://genai.owasp.org",
+      "resolved_catalog_id": "csf-2",
       "authority_tier": 7,
       "authority_tier_label": "Community candidate Final",
       "mapping_model": "Set Theory: Superset, intersects with",
@@ -2077,7 +1624,6 @@
       "framework_version_identifier": "P-SSCRM-v2.0-to-SSDF-v1.1",
       "name": "Proactive Software Supply Chain Risk Management Framework",
       "focal_document": "Secure Software Development Framework (SSDF): Recommendations for Mitigating the Risk of Software Vulnerabilities",
-      "resolved_catalog_id": "nist-ssdf",
       "reference_document_version": "SSDF",
       "version": "1.0.0",
       "status": "Final",
@@ -2087,16 +1633,17 @@
       "posted_date": "2026-03-26",
       "reference_date": "2026-03-26",
       "submission_artifact_url": "https://p-sscrm.github.io/",
+      "resolved_catalog_id": "nist-ssdf",
       "authority_tier": 4,
       "authority_tier_label": "Validated third-party Final",
       "mapping_model": "Concept Crosswalk",
       "ingested": true,
-      "availability": "retrieval_failed",
+      "availability": "structured_artifact",
       "map_file": "maps/olir/194.json",
       "artifact_id": null,
       "artifact": {
         "map_file": "maps/olir/194.json",
-        "artifact_url": "https://p-sscrm.github.io/assets/data/P-SSCRM_to_SSDF_CROSSWALK_20260219.xlsx",
+        "artifact_url": "https://raw.githubusercontent.com/p-sscrm/p-sscrm.github.io/main/static/data/P-SSCRM_to_SSDF_CROSSWALK_20260219.xlsx",
         "checksum": "sha256:6cf6178d0e19c782c35bcf03ffae8cc41a06362a8c9ae5aef15ae94b473db898",
         "byte_length": 16571,
         "parser": "olir-xlsx",
@@ -2123,45 +1670,23 @@
         {
           "kind": "artifact download",
           "url": "https://p-sscrm.github.io/assets/data/P-SSCRM_to_SSDF_CROSSWALK_20260219.xlsx",
-          "status": 200,
-          "final_url": "https://p-sscrm.github.io/assets/data/P-SSCRM_to_SSDF_CROSSWALK_20260219.xlsx",
-          "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
-          "byte_length": 16571
-        }
-      ],
-      "refresh_status": "retained_last_good",
-      "refresh_error": "no public relationship mapping could be downloaded from the registered NIST submission locations",
-      "latest_retrieval_attempts": [
-        {
-          "kind": "NIST catalog detail endpoint",
-          "url": "https://csrc.nist.gov/extensions/nudp/services/json/olir/informative-reference-catalog/details/194",
-          "status": 200,
-          "final_url": "https://csrc.nist.gov/extensions/nudp/services/json/olir/informative-reference-catalog/details/194",
-          "json_file_url": null,
-          "publisher_sha256": null,
-          "submission_url": "https://p-sscrm.github.io/assets/data/P-SSCRM_to_SSDF_CROSSWALK_20260219.xlsx",
-          "reference_url": "https://p-sscrm.github.io/",
-          "mapping_summary": "<p>Crosswalk between P-SSCRM v2.0 and SSDF v1.1</p>",
-          "mapping_comment": "<p>N/A</p>"
+          "error": "OLIR source URL policy rejected destination outside registered submission"
         },
         {
           "kind": "artifact download",
-          "url": "https://p-sscrm.github.io/assets/data/P-SSCRM_to_SSDF_CROSSWALK_20260219.xlsx",
-          "error": "OLIR source URL policy rejected destination outside registered submission"
+          "url": "https://raw.githubusercontent.com/p-sscrm/p-sscrm.github.io/main/static/data/P-SSCRM_to_SSDF_CROSSWALK_20260219.xlsx",
+          "status": 200,
+          "final_url": "https://raw.githubusercontent.com/p-sscrm/p-sscrm.github.io/main/static/data/P-SSCRM_to_SSDF_CROSSWALK_20260219.xlsx",
+          "content_type": "application/octet-stream",
+          "byte_length": 16571
         }
-      ],
-      "retention": {
-        "cause": "publisher_unavailable",
-        "first_retained_at": "2026-09-21T15:12:54.460Z",
-        "consecutive_refreshes": 18
-      }
+      ]
     },
     {
       "id": 189,
       "framework_version_identifier": "Invariant-Reality-Prism-Framework-to-CSF-v2.0",
       "name": "Invariant Reality Prism Framework",
       "focal_document": "NIST Cybersecurity Framework",
-      "resolved_catalog_id": "csf-2",
       "reference_document_version": "Cybersecurity Framework v2.0",
       "version": "1.0.0",
       "status": "Final",
@@ -2171,6 +1696,7 @@
       "posted_date": "2026-03-09",
       "reference_date": "2026-03-09",
       "submission_artifact_url": "https://zenodo.org/records/18363217",
+      "resolved_catalog_id": "csf-2",
       "authority_tier": 4,
       "authority_tier_label": "Validated third-party Final",
       "mapping_model": "Set Theory: Superset",
@@ -2210,7 +1736,7 @@
           "status": 200,
           "final_url": "https://zenodo.org/records/18498447",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 93041
+          "byte_length": 93399
         },
         {
           "kind": "artifact download",
@@ -2227,7 +1753,6 @@
       "framework_version_identifier": "NIST SP 800-171 R2 to NIST SP 800-53 R5",
       "name": "Security and Privacy Controls for Information Systems and Organizations",
       "focal_document": "Protecting Controlled Unclassified Information in Nonfederal Systems and Organizations",
-      "resolved_catalog_id": "nist-800-171",
       "reference_document_version": "SP 800-171 Rev 2",
       "version": "1.0.0",
       "status": "Final",
@@ -2237,6 +1762,7 @@
       "posted_date": "2025-12-23",
       "reference_date": "2025-12-23",
       "submission_artifact_url": "https://csrc.nist.gov/publications/detail/sp/800-53/rev-5/final",
+      "resolved_catalog_id": "nist-800-171",
       "authority_tier": 7,
       "authority_tier_label": "Community candidate Final",
       "mapping_model": null,
@@ -2265,7 +1791,10 @@
           "status": 200,
           "final_url": "https://43828014.hs-sites.com/171r2-to-53r5-mapping-download",
           "content_type": "text/html; charset=UTF-8",
-          "byte_length": 37796
+          "byte_length": 37796,
+          "html_selection": {
+            "links": []
+          }
         }
       ]
     },
@@ -2274,7 +1803,6 @@
       "framework_version_identifier": "PCI-DSS-4.0.1-to-CSF-v2.0",
       "name": "Payment Card Industry Data Security Standards (PCI DSS)",
       "focal_document": "NIST Cybersecurity Framework",
-      "resolved_catalog_id": "csf-2",
       "reference_document_version": "Cybersecurity Framework v2.0",
       "version": "1.0.0",
       "status": "Final",
@@ -2284,6 +1812,7 @@
       "posted_date": "2025-12-23",
       "reference_date": "2025-12-23",
       "submission_artifact_url": "https://www.pcisecuritystandards.org/document_library/",
+      "resolved_catalog_id": "csf-2",
       "authority_tier": 7,
       "authority_tier_label": "Community candidate Final",
       "mapping_model": "Supportive",
@@ -2340,7 +1869,6 @@
       "framework_version_identifier": "CIS-Controls-8.1-to-CSF-v2.0",
       "name": "CIS Controls",
       "focal_document": "NIST Cybersecurity Framework",
-      "resolved_catalog_id": "csf-2",
       "reference_document_version": "Cybersecurity Framework v2.0",
       "version": "1.0.0",
       "status": "Final",
@@ -2350,6 +1878,7 @@
       "posted_date": "2025-12-23",
       "reference_date": "2025-12-23",
       "submission_artifact_url": "https://www.cisecurity.org/controls/v8-1",
+      "resolved_catalog_id": "csf-2",
       "authority_tier": 4,
       "authority_tier_label": "Validated third-party Final",
       "mapping_model": null,
@@ -2378,7 +1907,10 @@
           "status": 200,
           "final_url": "https://www.cisecurity.org/insights/white-papers/cis-controls-v8-1-mapping-to-nist-csf-2-0",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 158590
+          "byte_length": 158574,
+          "html_selection": {
+            "links": []
+          }
         }
       ]
     },
@@ -2387,7 +1919,6 @@
       "framework_version_identifier": "SP-800-53-Rev-5-to-Cybersecurity-Framework-v2.0",
       "name": "Security and Privacy Controls for Information Systems and Organizations",
       "focal_document": "NIST Cybersecurity Framework",
-      "resolved_catalog_id": "csf-2",
       "reference_document_version": "Cybersecurity Framework v2.0",
       "version": "1.0.0",
       "status": "Archive",
@@ -2397,6 +1928,7 @@
       "posted_date": "2025-12-12",
       "reference_date": "2025-12-12",
       "submission_artifact_url": "https://csrc.nist.gov/publications/detail/sp/800-53/rev-5/final",
+      "resolved_catalog_id": "csf-2",
       "authority_tier": 7,
       "authority_tier_label": "Community candidate (Archive)",
       "mapping_model": null,
@@ -2413,7 +1945,6 @@
       "framework_version_identifier": "CSFv2.0-to-SP-800-53-Rev-5-2-0",
       "name": "Security and Privacy Controls for Information Systems and Organizations",
       "focal_document": "NIST Cybersecurity Framework",
-      "resolved_catalog_id": "csf-2",
       "reference_document_version": "Cybersecurity Framework v2.0",
       "version": "1.0.0",
       "status": "Final",
@@ -2423,6 +1954,7 @@
       "posted_date": "2025-11-17",
       "reference_date": "2025-11-17",
       "submission_artifact_url": "https://csrc.nist.gov/publications/detail/sp/800-53/rev-5/final",
+      "resolved_catalog_id": "csf-2",
       "authority_tier": 1,
       "authority_tier_label": "NIST owner-authority Final",
       "mapping_model": "Concept Crosswalk",
@@ -2471,7 +2003,6 @@
       "framework_version_identifier": "NICE-v2.0.0-to-CSF-v2.0",
       "name": "NICE Framework Components, Version 2.0.0, Workforce Framework for Cybersecurity (NICE Framework)",
       "focal_document": "NIST Cybersecurity Framework",
-      "resolved_catalog_id": "csf-2",
       "reference_document_version": "Cybersecurity Framework v2.0",
       "version": "1.0.0",
       "status": "Final",
@@ -2481,6 +2012,7 @@
       "posted_date": "2025-11-17",
       "reference_date": "2025-11-17",
       "submission_artifact_url": "https://www.nist.gov/itl/applied-cybersecurity/nice/nice-framework-resource-center/nice-framework-current-versions",
+      "resolved_catalog_id": "csf-2",
       "authority_tier": 1,
       "authority_tier_label": "NIST owner-authority Final",
       "mapping_model": "Concept Crosswalk",
@@ -2529,7 +2061,6 @@
       "framework_version_identifier": "SP 800-82r3 Control Overlay",
       "name": "Guide to Operational Technology (OT) Security",
       "focal_document": "Security and Privacy Controls for Information Systems and Organizations",
-      "resolved_catalog_id": "nist-800-53",
       "reference_document_version": "SP 800-53 Rev 5.2.0",
       "version": "1.0.0",
       "status": "Final",
@@ -2539,6 +2070,7 @@
       "posted_date": "2025-11-17",
       "reference_date": "2025-11-17",
       "submission_artifact_url": "https://doi.org/10.6028/NIST.SP.800-82r3",
+      "resolved_catalog_id": "nist-800-53",
       "authority_tier": 1,
       "authority_tier_label": "NIST owner-authority Final",
       "mapping_model": "Concept Crosswalk",
@@ -2587,7 +2119,6 @@
       "framework_version_identifier": "Cyber-Governance-Code-of-Practice-to-CSF-v2.0",
       "name": "Cyber Governance Code of Practice ",
       "focal_document": "NIST Cybersecurity Framework",
-      "resolved_catalog_id": "csf-2",
       "reference_document_version": "Cybersecurity Framework v2.0",
       "version": "1.0.0",
       "status": "Final",
@@ -2597,6 +2128,7 @@
       "posted_date": "2025-11-17",
       "reference_date": "2025-11-17",
       "submission_artifact_url": "https://www.gov.uk/government/publications/cyber-governance-code-of-practice",
+      "resolved_catalog_id": "csf-2",
       "authority_tier": 2,
       "authority_tier_label": "Other government owner-authority Final",
       "mapping_model": "Concept Crosswalk",
@@ -2607,7 +2139,7 @@
       "artifact": {
         "map_file": "maps/olir/176.json",
         "artifact_url": "https://www.gov.uk/government/publications/cyber-governance-mapping/mapping-cyber-governance-code-to-nist-cyber-security-framework",
-        "checksum": "sha256:d6cc18ed28a6eb82a1450315d2f474880dbf4eabbe4208d36a195a56f3ae9bb7",
+        "checksum": "sha256:1885f6cf6e9c27ccc9297802b235d382dc202e88840ab106894f11a0ecb9f507",
         "byte_length": 88370,
         "parser": "olir-html",
         "extraction_scope": "published_html_relationships",
@@ -2636,7 +2168,10 @@
           "status": 200,
           "final_url": "https://www.gov.uk/government/publications/cyber-governance-mapping/mapping-cyber-governance-code-to-nist-cyber-security-framework",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 88370
+          "byte_length": 88370,
+          "html_selection": {
+            "table": true
+          }
         }
       ]
     },
@@ -2645,7 +2180,6 @@
       "framework_version_identifier": "NIST SP 800-171 r2 to CMMC L1",
       "name": "Cybersecurity Maturity Model Certification (CMMC) Model Overview (Level 1)",
       "focal_document": "Protecting Controlled Unclassified Information in Nonfederal Systems and Organizations",
-      "resolved_catalog_id": "nist-800-171",
       "reference_document_version": "SP 800-171 Rev 2",
       "version": "1.0.0",
       "status": "Final",
@@ -2655,6 +2189,7 @@
       "posted_date": "2025-09-02",
       "reference_date": "2025-09-02",
       "submission_artifact_url": "https://dodcio.defense.gov/Portals/0/Documents/CMMC/ModelOverviewv2.pdf",
+      "resolved_catalog_id": "nist-800-171",
       "authority_tier": 7,
       "authority_tier_label": "Community candidate Final",
       "mapping_model": null,
@@ -2683,7 +2218,10 @@
           "status": 200,
           "final_url": "https://43828014.hs-sites.com/171r2-cmmc-mapping",
           "content_type": "text/html; charset=UTF-8",
-          "byte_length": 37900
+          "byte_length": 37900,
+          "html_selection": {
+            "links": []
+          }
         }
       ]
     },
@@ -2692,7 +2230,6 @@
       "framework_version_identifier": "NIST SP 800-171 r2 to CMMC L2",
       "name": "Cybersecurity Maturity Model Certification (CMMC) Model Overview (Level 2)",
       "focal_document": "Protecting Controlled Unclassified Information in Nonfederal Systems and Organizations",
-      "resolved_catalog_id": "nist-800-171",
       "reference_document_version": "SP 800-171 Rev 2",
       "version": "1.0.0",
       "status": "Final",
@@ -2702,6 +2239,7 @@
       "posted_date": "2025-09-02",
       "reference_date": "2025-09-02",
       "submission_artifact_url": "https://dodcio.defense.gov/Portals/0/Documents/CMMC/ModelOverviewv2.pdf",
+      "resolved_catalog_id": "nist-800-171",
       "authority_tier": 7,
       "authority_tier_label": "Community candidate Final",
       "mapping_model": null,
@@ -2730,7 +2268,10 @@
           "status": 200,
           "final_url": "https://43828014.hs-sites.com/171r2-cmmc-mapping",
           "content_type": "text/html; charset=UTF-8",
-          "byte_length": 37900
+          "byte_length": 37900,
+          "html_selection": {
+            "links": []
+          }
         }
       ]
     },
@@ -2739,7 +2280,6 @@
       "framework_version_identifier": "CSF 2.0 to SP 800-171 Rev 3",
       "name": "Protecting Controlled Unclassified Information in Nonfederal Systems and Organizations",
       "focal_document": "NIST Cybersecurity Framework",
-      "resolved_catalog_id": "csf-2",
       "reference_document_version": "Cybersecurity Framework v2.0",
       "version": "1.0.0",
       "status": "Final",
@@ -2749,6 +2289,7 @@
       "posted_date": "2025-08-18",
       "reference_date": "2025-08-18",
       "submission_artifact_url": "https://csrc.nist.gov/pubs/sp/800/171/r3/final",
+      "resolved_catalog_id": "csf-2",
       "authority_tier": 1,
       "authority_tier_label": "NIST owner-authority Final",
       "mapping_model": "Concept Crosswalk",
@@ -2797,7 +2338,6 @@
       "framework_version_identifier": "CRI-Profile-Version-2.1-to-SP-800-53-Rev-5.1.1",
       "name": "CRI Profile Version 2.1",
       "focal_document": "Security and Privacy Controls for Information Systems and Organizations",
-      "resolved_catalog_id": "nist-800-53",
       "reference_document_version": "SP 800-53 Rev 5.1.1",
       "version": "1.0.0",
       "status": "Final",
@@ -2807,6 +2347,7 @@
       "posted_date": "2025-07-21",
       "reference_date": "2025-07-21",
       "submission_artifact_url": "https://CyberRiskInstitute.org/The-Profile/",
+      "resolved_catalog_id": "nist-800-53",
       "authority_tier": 4,
       "authority_tier_label": "Validated third-party Final",
       "mapping_model": null,
@@ -2835,7 +2376,10 @@
           "status": 200,
           "final_url": "https://cyberriskinstitute.org/the-profile/",
           "content_type": "text/html; charset=UTF-8",
-          "byte_length": 89525
+          "byte_length": 89525,
+          "html_selection": {
+            "links": []
+          }
         }
       ]
     },
@@ -2844,7 +2388,6 @@
       "framework_version_identifier": "ISO/IEC-27001:2022-to-CSF-v2.0",
       "name": "Information security, cybersecurity and privacy protection -- Information security management systems -- Requirements",
       "focal_document": "NIST Cybersecurity Framework",
-      "resolved_catalog_id": "csf-2",
       "reference_document_version": "Cybersecurity Framework v2.0",
       "version": "1.0.0",
       "status": "Final",
@@ -2854,6 +2397,7 @@
       "posted_date": "2025-07-18",
       "reference_date": "2025-07-18",
       "submission_artifact_url": "https://www.iso.org/obp/ui/#iso:std:iso-iec:27001:ed-3:v1:en",
+      "resolved_catalog_id": "csf-2",
       "authority_tier": 7,
       "authority_tier_label": "Community candidate Final",
       "mapping_model": "Concept Crosswalk",
@@ -2893,7 +2437,12 @@
           "status": 200,
           "final_url": "https://www.razil.io/post/nist-csf-2-0-to-iso-27001-2022-annexure-a-mapping",
           "content_type": "text/html;charset=utf-8",
-          "byte_length": 88907
+          "byte_length": 88907,
+          "html_selection": {
+            "links": [
+              "https://irp.cdn-website.com/0bfa7e96/files/uploaded/Cybersecurity_Framework_v2.0_Concept_Crosswalk_Template_v1.0.xlsx"
+            ]
+          }
         },
         {
           "kind": "artifact download",
@@ -2910,7 +2459,6 @@
       "framework_version_identifier": "Secure-Controls-Framework-(SCF)-to-800-171-R3",
       "name": "Secure Controls Framework (SCF)",
       "focal_document": "Protecting Controlled Unclassified Information in Nonfederal Systems and Organizations",
-      "resolved_catalog_id": "nist-800-171",
       "reference_document_version": "SP 800-171 Rev 3",
       "version": "1.0.0",
       "status": "Final",
@@ -2920,6 +2468,7 @@
       "posted_date": "2025-04-07",
       "reference_date": "2025-04-07",
       "submission_artifact_url": "https://securecontrolsframework.com/scf-download/",
+      "resolved_catalog_id": "nist-800-171",
       "authority_tier": 4,
       "authority_tier_label": "Validated third-party Final",
       "mapping_model": "Set Theory: Equal, Set Theory: Subset, intersects with, not related to",
@@ -2971,7 +2520,6 @@
       "framework_version_identifier": "Secure-Controls-Framework-(SCF)-to-CSF-2.0",
       "name": "Secure Controls Framework (SCF)",
       "focal_document": "NIST Cybersecurity Framework",
-      "resolved_catalog_id": "csf-2",
       "reference_document_version": "Cybersecurity Framework v2.0",
       "version": "1.0.0",
       "status": "Final",
@@ -2981,6 +2529,7 @@
       "posted_date": "2025-04-07",
       "reference_date": "2025-04-07",
       "submission_artifact_url": "https://securecontrolsframework.com/scf-download/",
+      "resolved_catalog_id": "csf-2",
       "authority_tier": 4,
       "authority_tier_label": "Validated third-party Final",
       "mapping_model": "Set Theory: Equal, Set Theory: Subset, Set Theory: Superset, intersects with",
@@ -3032,7 +2581,6 @@
       "framework_version_identifier": "SESIPv1.2-to-NISTIR-8425",
       "name": "Security Evaluation Standard for IoT Platform (SESIP), Ref. GP_FST_070",
       "focal_document": "Profile of the IoT Core Baseline for Consumer IoT Products",
-      "resolved_catalog_id": null,
       "reference_document_version": "NISTIR 8425",
       "version": "1.0.0",
       "status": "Final",
@@ -3042,6 +2590,7 @@
       "posted_date": "2025-04-01",
       "reference_date": "2025-04-01",
       "submission_artifact_url": "https://globalplatform.org/specs-library/SESIP-Methodology/",
+      "resolved_catalog_id": null,
       "authority_tier": 4,
       "authority_tier_label": "Validated third-party Final",
       "mapping_model": null,
@@ -3058,7 +2607,6 @@
       "framework_version_identifier": "SP-800-37-Rev 2-to-CSF-v2.0",
       "name": "Risk Management Framework for Information Systems and Organizations",
       "focal_document": "NIST Cybersecurity Framework",
-      "resolved_catalog_id": "csf-2",
       "reference_document_version": "Cybersecurity Framework v2.0",
       "version": "1.0.0",
       "status": "Final",
@@ -3068,6 +2616,7 @@
       "posted_date": "2025-04-01",
       "reference_date": "2025-04-01",
       "submission_artifact_url": "https://csrc.nist.gov/pubs/sp/800/37/r2/final",
+      "resolved_catalog_id": "csf-2",
       "authority_tier": 1,
       "authority_tier_label": "NIST owner-authority Final",
       "mapping_model": "Concept Crosswalk",
@@ -3116,7 +2665,6 @@
       "framework_version_identifier": "FRAMEWORK_V1.1-TO-SP800_221A (1.0.0)",
       "name": "Framework for Improving Critical Infrastructure Cybersecurity",
       "focal_document": "Information and Communications Technology (ICT) Risk Outcomes",
-      "resolved_catalog_id": null,
       "reference_document_version": "SP 800-221A",
       "version": "1.0.0",
       "status": "Final",
@@ -3126,6 +2674,7 @@
       "posted_date": "2025-01-21",
       "reference_date": "2025-01-21",
       "submission_artifact_url": "https://csrc.nist.gov/publications/detail/white-paper/2018/04/16/cybersecurity-framework-v11/final",
+      "resolved_catalog_id": null,
       "authority_tier": 1,
       "authority_tier_label": "NIST owner-authority Final",
       "mapping_model": null,
@@ -3142,7 +2691,6 @@
       "framework_version_identifier": "SP800_221A-TO-FRAMEWORK_V1.1 (1.0.0)",
       "name": "Information and Communications Technology (ICT) Risk Outcomes",
       "focal_document": "Framework for Improving Critical Infrastructure Cybersecurity",
-      "resolved_catalog_id": null,
       "reference_document_version": "CSF v1.1",
       "version": "1.0.0",
       "status": "Final",
@@ -3152,6 +2700,7 @@
       "posted_date": "2025-01-21",
       "reference_date": "2025-01-21",
       "submission_artifact_url": "https://csrc.nist.gov/pubs/sp/800/221/a/final",
+      "resolved_catalog_id": null,
       "authority_tier": 1,
       "authority_tier_label": "NIST owner-authority Final",
       "mapping_model": null,
@@ -3168,7 +2717,6 @@
       "framework_version_identifier": "Secure-Controls-Framework-(SCF)-to-800-53-5.1.1",
       "name": "Secure Controls Framework (SCF)",
       "focal_document": "Security and Privacy Controls for Information Systems and Organizations",
-      "resolved_catalog_id": "nist-800-53",
       "reference_document_version": "SP 800-53 Rev 5.1.1",
       "version": "1.0.0",
       "status": "Final",
@@ -3178,6 +2726,7 @@
       "posted_date": "2024-12-02",
       "reference_date": "2024-12-02",
       "submission_artifact_url": "https://securecontrolsframework.com/scf-download/",
+      "resolved_catalog_id": "nist-800-53",
       "authority_tier": 4,
       "authority_tier_label": "Validated third-party Final",
       "mapping_model": "Intersects With, Set Theory: Equal, Set Theory: Subset, not related to",
@@ -3229,7 +2778,6 @@
       "framework_version_identifier": "Secure-Controls-Framework-(SCF)-to-800-171-R2",
       "name": "Secure Controls Framework (SCF)",
       "focal_document": "Protecting Controlled Unclassified Information in Nonfederal Systems and Organizations",
-      "resolved_catalog_id": "nist-800-171",
       "reference_document_version": "SP 800-171 Rev 2",
       "version": "1.0.0",
       "status": "Final",
@@ -3239,6 +2787,7 @@
       "posted_date": "2024-12-02",
       "reference_date": "2024-12-02",
       "submission_artifact_url": "https://securecontrolsframework.com/scf-download/",
+      "resolved_catalog_id": "nist-800-171",
       "authority_tier": 4,
       "authority_tier_label": "Validated third-party Final",
       "mapping_model": "Set Theory: Equal, Set Theory: Subset, intersects with",
@@ -3289,7 +2838,6 @@
       "framework_version_identifier": "CCMv4.0-CSF2.0",
       "name": "Cloud Controls Matrix (CCM) Version 4.0",
       "focal_document": "NIST Cybersecurity Framework",
-      "resolved_catalog_id": "csf-2",
       "reference_document_version": "Cybersecurity Framework v2.0",
       "version": "1.0.0",
       "status": "Final",
@@ -3299,6 +2847,7 @@
       "posted_date": "2024-09-30",
       "reference_date": "2024-09-30",
       "submission_artifact_url": "https://cloudsecurityalliance.org/research/cloud-controls-matrix",
+      "resolved_catalog_id": "csf-2",
       "authority_tier": 4,
       "authority_tier_label": "Validated third-party Final",
       "mapping_model": null,
@@ -3344,7 +2893,6 @@
       "framework_version_identifier": "IIC SMM 1.2-to-Framework-v1.1",
       "name": "IoT Security Maturity Model: Practitioner’s Guide v1.2",
       "focal_document": "Framework for Improving Critical Infrastructure Cybersecurity",
-      "resolved_catalog_id": null,
       "reference_document_version": "CSF v1.1",
       "version": "1.0.0",
       "status": "Final",
@@ -3354,6 +2902,7 @@
       "posted_date": "2024-09-30",
       "reference_date": "2024-09-30",
       "submission_artifact_url": "https://www.iiconsortium.org/pdf/IoT_SMM_Practitioner_Guide_2020-05-05.pdf",
+      "resolved_catalog_id": null,
       "authority_tier": 4,
       "authority_tier_label": "Validated third-party Final",
       "mapping_model": null,
@@ -3370,7 +2919,6 @@
       "framework_version_identifier": "ISA-62443-3-3-2013-to-CSF-v1.1_2",
       "name": "ISA 62443-3-3:2013",
       "focal_document": "Framework for Improving Critical Infrastructure Cybersecurity",
-      "resolved_catalog_id": null,
       "reference_document_version": "CSF v1.1",
       "version": "1.0.0",
       "status": "Final",
@@ -3380,6 +2928,7 @@
       "posted_date": "2024-08-22",
       "reference_date": "2024-08-22",
       "submission_artifact_url": "https://www.isa.org/products/ansi-isa-62443-3-3-2013-security-for-industrial-au",
+      "resolved_catalog_id": null,
       "authority_tier": 7,
       "authority_tier_label": "Community candidate Final",
       "mapping_model": null,
@@ -3396,7 +2945,6 @@
       "framework_version_identifier": "ISA-62443-2-1-2009-to-CSF-v1.1",
       "name": "ISA 62443-2-1:2009",
       "focal_document": "Framework for Improving Critical Infrastructure Cybersecurity",
-      "resolved_catalog_id": null,
       "reference_document_version": "CSF v1.1",
       "version": "1.0.0",
       "status": "Final",
@@ -3406,6 +2954,7 @@
       "posted_date": "2024-08-22",
       "reference_date": "2024-08-22",
       "submission_artifact_url": "https://www.isa.org/products/isa-62443-2-1-2009-security-for-industrial-automat",
+      "resolved_catalog_id": null,
       "authority_tier": 7,
       "authority_tier_label": "Community candidate Final",
       "mapping_model": null,
@@ -3422,7 +2971,6 @@
       "framework_version_identifier": "SP-800-171-Rev-2-to-SP-800-171-Rev-3",
       "name": "Protecting Controlled Unclassified Information in Nonfederal Systems and Organizations",
       "focal_document": "Protecting Controlled Unclassified Information in Nonfederal Systems and Organizations",
-      "resolved_catalog_id": "nist-800-171",
       "reference_document_version": "SP 800-171 Rev 3",
       "version": "1.0.0",
       "status": "Final",
@@ -3432,6 +2980,7 @@
       "posted_date": "2024-08-22",
       "reference_date": "2024-08-22",
       "submission_artifact_url": "https://csrc.nist.gov/publications/detail/sp/800-171/rev-2/final",
+      "resolved_catalog_id": "nist-800-171",
       "authority_tier": 1,
       "authority_tier_label": "NIST owner-authority Final",
       "mapping_model": "Concept Crosswalk",
@@ -3480,7 +3029,6 @@
       "framework_version_identifier": "NIST-SP-800-181-to-SSDF",
       "name": "National Initiative for Cybersecurity Education (NICE) Cybersecurity Workforce Framework",
       "focal_document": "Secure Software Development Framework (SSDF): Recommendations for Mitigating the Risk of Software Vulnerabilities",
-      "resolved_catalog_id": "nist-ssdf",
       "reference_document_version": "SSDF",
       "version": "1.0.0",
       "status": "Final",
@@ -3490,6 +3038,7 @@
       "posted_date": "2024-05-14",
       "reference_date": "2024-05-14",
       "submission_artifact_url": "https://csrc.nist.gov/publications/detail/sp/800-181/final",
+      "resolved_catalog_id": "nist-ssdf",
       "authority_tier": 7,
       "authority_tier_label": "Community candidate Final",
       "mapping_model": "Concept Crosswalk",
@@ -3546,7 +3095,6 @@
       "framework_version_identifier": "CSF-v1.1-to-SSDF",
       "name": "Framework for Improving Critical Infrastructure Cybersecurity",
       "focal_document": "Secure Software Development Framework (SSDF): Recommendations for Mitigating the Risk of Software Vulnerabilities",
-      "resolved_catalog_id": "nist-ssdf",
       "reference_document_version": "SSDF",
       "version": "1.0.0",
       "status": "Final",
@@ -3556,6 +3104,7 @@
       "posted_date": "2024-05-14",
       "reference_date": "2024-05-14",
       "submission_artifact_url": "https://csrc.nist.gov/publications/detail/white-paper/2018/04/16/cybersecurity-framework-v11/final",
+      "resolved_catalog_id": "nist-ssdf",
       "authority_tier": 7,
       "authority_tier_label": "Community candidate Final",
       "mapping_model": "Concept Crosswalk",
@@ -3612,7 +3161,6 @@
       "framework_version_identifier": "CRI-Profile-v2.0-to-CSF-v2.0 ",
       "name": "CRI Profile Version 2.0",
       "focal_document": "NIST Cybersecurity Framework",
-      "resolved_catalog_id": "csf-2",
       "reference_document_version": "Cybersecurity Framework v2.0",
       "version": "1.0.0",
       "status": "Final",
@@ -3622,6 +3170,7 @@
       "posted_date": "2024-03-28",
       "reference_date": "2024-03-28",
       "submission_artifact_url": "https://CyberRiskInstitute.org/The-Profile/",
+      "resolved_catalog_id": "csf-2",
       "authority_tier": 4,
       "authority_tier_label": "Validated third-party Final",
       "mapping_model": null,
@@ -3650,7 +3199,10 @@
           "status": 200,
           "final_url": "https://cyberriskinstitute.org/The-Profile/",
           "content_type": "text/html; charset=UTF-8",
-          "byte_length": 89525
+          "byte_length": 89525,
+          "html_selection": {
+            "links": []
+          }
         }
       ]
     },
@@ -3659,7 +3211,6 @@
       "framework_version_identifier": "CISv8.0-CSFv2.0",
       "name": "CIS Controls",
       "focal_document": "NIST Cybersecurity Framework",
-      "resolved_catalog_id": "csf-2",
       "reference_document_version": "Cybersecurity Framework v2.0",
       "version": "1.0.0",
       "status": "Final",
@@ -3669,6 +3220,7 @@
       "posted_date": "2024-03-28",
       "reference_date": "2024-03-28",
       "submission_artifact_url": "https://learn.cisecurity.org/cis-controls-download",
+      "resolved_catalog_id": "csf-2",
       "authority_tier": 4,
       "authority_tier_label": "Validated third-party Final",
       "mapping_model": null,
@@ -3697,7 +3249,10 @@
           "status": 200,
           "final_url": "https://www.cisecurity.org/controls",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 319088
+          "byte_length": 320200,
+          "html_selection": {
+            "links": []
+          }
         }
       ]
     },
@@ -3706,7 +3261,6 @@
       "framework_version_identifier": "800-221A-CSFv2.0",
       "name": "Information and Communications Technology (ICT) Risk Outcomes",
       "focal_document": "NIST Cybersecurity Framework",
-      "resolved_catalog_id": "csf-2",
       "reference_document_version": "Cybersecurity Framework v2.0",
       "version": "1.0.0",
       "status": "Final",
@@ -3716,6 +3270,7 @@
       "posted_date": "2024-03-28",
       "reference_date": "2024-03-28",
       "submission_artifact_url": "https://csrc.nist.gov/pubs/sp/800/221/a/final",
+      "resolved_catalog_id": "csf-2",
       "authority_tier": 1,
       "authority_tier_label": "NIST owner-authority Final",
       "mapping_model": "Concept Crosswalk",
@@ -3764,7 +3319,6 @@
       "framework_version_identifier": "CSFv1.1-to-CSFv2.0",
       "name": "Framework for Improving Critical Infrastructure Cybersecurity",
       "focal_document": "NIST Cybersecurity Framework",
-      "resolved_catalog_id": "csf-2",
       "reference_document_version": "Cybersecurity Framework v2.0",
       "version": "1.0.0",
       "status": "Final",
@@ -3774,6 +3328,7 @@
       "posted_date": "2024-03-28",
       "reference_date": "2024-03-28",
       "submission_artifact_url": "https://csrc.nist.gov/publications/detail/white-paper/2018/04/16/cybersecurity-framework-v11/final",
+      "resolved_catalog_id": "csf-2",
       "authority_tier": 1,
       "authority_tier_label": "NIST owner-authority Final",
       "mapping_model": "Concept Crosswalk",
@@ -3822,7 +3377,6 @@
       "framework_version_identifier": "SSDFv1.1-CSFv2.0",
       "name": "Secure Software Development Framework (SSDF): Recommendations for Mitigating the Risk of Software Vulnerabilities",
       "focal_document": "NIST Cybersecurity Framework",
-      "resolved_catalog_id": "csf-2",
       "reference_document_version": "Cybersecurity Framework v2.0",
       "version": "1.0.0",
       "status": "Final",
@@ -3832,6 +3386,7 @@
       "posted_date": "2024-03-28",
       "reference_date": "2024-03-28",
       "submission_artifact_url": "https://csrc.nist.gov/publications/detail/sp/800-218/final",
+      "resolved_catalog_id": "csf-2",
       "authority_tier": 1,
       "authority_tier_label": "NIST owner-authority Final",
       "mapping_model": "Concept Crosswalk",
@@ -3880,7 +3435,6 @@
       "framework_version_identifier": "SP800-66R2-CSFv1.1",
       "name": "Implementing the Health Insurance Portability and Accountability Act (HIPAA) Security Rule: A Cybersecurity Resource Guide",
       "focal_document": "Framework for Improving Critical Infrastructure Cybersecurity",
-      "resolved_catalog_id": null,
       "reference_document_version": "CSF v1.1",
       "version": "1.0.0",
       "status": "Final",
@@ -3890,6 +3444,7 @@
       "posted_date": "2024-03-20",
       "reference_date": "2024-03-20",
       "submission_artifact_url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-66r2.pdf",
+      "resolved_catalog_id": null,
       "authority_tier": 1,
       "authority_tier_label": "NIST owner-authority Final",
       "mapping_model": null,
@@ -3906,7 +3461,6 @@
       "framework_version_identifier": "SP800-66R2-800-53R5.1.1",
       "name": "Implementing the Health Insurance Portability and Accountability Act (HIPAA) Security Rule: A Cybersecurity Resource Guide",
       "focal_document": "Security and Privacy Controls for Information Systems and Organizations",
-      "resolved_catalog_id": "nist-800-53",
       "reference_document_version": "SP 800-53 Rev 5.1.1",
       "version": "1.0.0",
       "status": "Final",
@@ -3916,6 +3470,7 @@
       "posted_date": "2024-03-20",
       "reference_date": "2024-03-20",
       "submission_artifact_url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-66r2.pdf",
+      "resolved_catalog_id": "nist-800-53",
       "authority_tier": 1,
       "authority_tier_label": "NIST owner-authority Final",
       "mapping_model": "Concept Crosswalk",
@@ -3964,7 +3519,6 @@
       "framework_version_identifier": "HIPAA-Sec-Rule-CSFv1.1",
       "name": "Health Insurance Portability and Accountability Act (HIPAA) ",
       "focal_document": "Framework for Improving Critical Infrastructure Cybersecurity",
-      "resolved_catalog_id": null,
       "reference_document_version": "CSF v1.1",
       "version": "1.0.0",
       "status": "Final",
@@ -3974,6 +3528,7 @@
       "posted_date": "2024-03-20",
       "reference_date": "2024-03-20",
       "submission_artifact_url": "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164",
+      "resolved_catalog_id": null,
       "authority_tier": 1,
       "authority_tier_label": "NIST owner-authority Final",
       "mapping_model": null,
@@ -3990,7 +3545,6 @@
       "framework_version_identifier": "HIPAA-Sec-Rule-800-53-5.1.1",
       "name": "Health Insurance Portability and Accountability Act (HIPAA) ",
       "focal_document": "Security and Privacy Controls for Information Systems and Organizations",
-      "resolved_catalog_id": "nist-800-53",
       "reference_document_version": "SP 800-53 Rev 5.1.1",
       "version": "1.0.0",
       "status": "Final",
@@ -4000,6 +3554,7 @@
       "posted_date": "2024-03-20",
       "reference_date": "2024-03-20",
       "submission_artifact_url": "https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164",
+      "resolved_catalog_id": "nist-800-53",
       "authority_tier": 1,
       "authority_tier_label": "NIST owner-authority Final",
       "mapping_model": "Concept Crosswalk",
@@ -4048,7 +3603,6 @@
       "framework_version_identifier": "NICEv1.0.0_OLIR",
       "name": "National Initiative for Cybersecurity Education (NICE) Cybersecurity Workforce Framework",
       "focal_document": "Workforce Framework for Cybersecurity (NICE Framework) (NIST SP 800-181 Rev 1)",
-      "resolved_catalog_id": null,
       "reference_document_version": "NICE Components v1.0.0",
       "version": "1.0.0",
       "status": "Draft",
@@ -4058,6 +3612,7 @@
       "posted_date": "2024-03-20",
       "reference_date": "2024-03-20",
       "submission_artifact_url": "https://csrc.nist.gov/publications/detail/sp/800-181/final",
+      "resolved_catalog_id": null,
       "authority_tier": 5,
       "authority_tier_label": "Draft",
       "mapping_model": null,
@@ -4074,7 +3629,6 @@
       "framework_version_identifier": "ISA-62443-3-3-2013-to-CSF-v1.1",
       "name": "ANSI/ISA 62443 3 3 (99.03.03)-2013 Security for industrial automation and control systems  Part 3-3: System security requirements and security levels",
       "focal_document": "Framework for Improving Critical Infrastructure Cybersecurity",
-      "resolved_catalog_id": null,
       "reference_document_version": "CSF v1.1",
       "version": "1.0.2",
       "status": "Final",
@@ -4084,6 +3638,7 @@
       "posted_date": "2024-02-20",
       "reference_date": "2024-02-20",
       "submission_artifact_url": "https://www.isa.org/products/ansi-isa-62443-3-3-99-03-03-2013-security-for-indu",
+      "resolved_catalog_id": null,
       "authority_tier": 7,
       "authority_tier_label": "Community candidate Final",
       "mapping_model": null,
@@ -4100,7 +3655,6 @@
       "framework_version_identifier": "800-53-Rev5-to-ISO 27001-2022",
       "name": "Information security, cybersecurity and privacy protection -- Information security management systems -- Requirements",
       "focal_document": "Security and Privacy Controls for Information Systems and Organizations",
-      "resolved_catalog_id": "nist-800-53",
       "reference_document_version": "SP 800-53 Rev 5.1.1",
       "version": "1.0.0",
       "status": "Final",
@@ -4110,6 +3664,7 @@
       "posted_date": "2023-11-13",
       "reference_date": "2023-11-13",
       "submission_artifact_url": "https://www.iso.org/obp/ui/#iso:std:iso-iec:27001:ed-3:v1:en",
+      "resolved_catalog_id": "nist-800-53",
       "authority_tier": 7,
       "authority_tier_label": "Community candidate Final",
       "mapping_model": "Concept Crosswalk",
@@ -4158,7 +3713,6 @@
       "framework_version_identifier": "SECURE-CONTROLS-FRAMEWORK-SCFV2023.2-TO-CSF-V1.1",
       "name": "Secure-Controls-Framework-SCFv2023.2",
       "focal_document": "Framework for Improving Critical Infrastructure Cybersecurity",
-      "resolved_catalog_id": null,
       "reference_document_version": "CSF v1.1",
       "version": "1.0.0",
       "status": "Final",
@@ -4168,6 +3722,7 @@
       "posted_date": "2023-07-17",
       "reference_date": "2023-07-17",
       "submission_artifact_url": "https://securecontrolsframework.com/scf-download/",
+      "resolved_catalog_id": null,
       "authority_tier": 4,
       "authority_tier_label": "Validated third-party Final",
       "mapping_model": null,
@@ -4184,7 +3739,6 @@
       "framework_version_identifier": "SECURE-CONTROLS-FRAMEWORK-SCFV2023.2-TO-NIST-800-1",
       "name": "Secure-Controls-Framework-SCFv2023.2",
       "focal_document": "Protecting Controlled Unclassified Information in Nonfederal Systems and Organizations",
-      "resolved_catalog_id": "nist-800-171",
       "reference_document_version": "SP 800-171 Rev 2",
       "version": "1.0.0",
       "status": "Final",
@@ -4194,6 +3748,7 @@
       "posted_date": "2023-07-17",
       "reference_date": "2023-07-17",
       "submission_artifact_url": "https://securecontrolsframework.com/scf-download/",
+      "resolved_catalog_id": "nist-800-171",
       "authority_tier": 4,
       "authority_tier_label": "Validated third-party Final",
       "mapping_model": null,
@@ -4222,7 +3777,7 @@
           "status": 200,
           "final_url": "https://securecontrolsframework.com/free-content/scf-download",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 76940,
+          "byte_length": 86350,
           "availability": "artifact_replaced_by_html"
         }
       ]
@@ -4232,7 +3787,6 @@
       "framework_version_identifier": "NIST-CSF-TO-NERC-CIP-OLIR-MAPPING",
       "name": "United States Mandatory Standards Subject to Enforcement",
       "focal_document": "Framework for Improving Critical Infrastructure Cybersecurity",
-      "resolved_catalog_id": null,
       "reference_document_version": "CSF v1.1",
       "version": "1.0.0",
       "status": "Final",
@@ -4242,6 +3796,7 @@
       "posted_date": "2023-07-17",
       "reference_date": "2023-07-17",
       "submission_artifact_url": "https://www.nerc.com/pa/Stand/Pages/ReliabilityStandards.aspx",
+      "resolved_catalog_id": null,
       "authority_tier": 1,
       "authority_tier_label": "NIST owner-authority Final",
       "mapping_model": null,
@@ -4258,7 +3813,6 @@
       "framework_version_identifier": "TUVSUD-TESTING_GUIDELINES-TO-NISTIR-8425",
       "name": "Testing Guidelines for NIST IR 8425",
       "focal_document": "Profile of the IoT Core Baseline for Consumer IoT Products",
-      "resolved_catalog_id": null,
       "reference_document_version": "NISTIR 8425",
       "version": "1.0.0",
       "status": "Final",
@@ -4268,6 +3822,7 @@
       "posted_date": "2023-07-17",
       "reference_date": "2023-07-17",
       "submission_artifact_url": "https://www.tuvsud.com/de-de/-/media/de/product-service/pdf/broschueren-und-flyer/cps/testing-guidelines-for-nist-ir-8425.pdf",
+      "resolved_catalog_id": null,
       "authority_tier": 4,
       "authority_tier_label": "Validated third-party Final",
       "mapping_model": null,
@@ -4284,7 +3839,6 @@
       "framework_version_identifier": "C2M2-V2.1-TO-CSF-FRAMEWORK-V1.1",
       "name": "Department of Energy - C2M2",
       "focal_document": "Framework for Improving Critical Infrastructure Cybersecurity",
-      "resolved_catalog_id": null,
       "reference_document_version": "CSF v1.1",
       "version": "1.0.0",
       "status": "Final",
@@ -4294,6 +3848,7 @@
       "posted_date": "2023-04-20",
       "reference_date": "2023-04-20",
       "submission_artifact_url": "https://energy.gov/c2m2",
+      "resolved_catalog_id": null,
       "authority_tier": 2,
       "authority_tier_label": "Other government owner-authority Final",
       "mapping_model": null,
@@ -4310,7 +3865,6 @@
       "framework_version_identifier": "NISTIR-8286B-TO-CSF-V1-1",
       "name": "Prioritizing Cybersecurity Risk for Enterprise Risk Management",
       "focal_document": "Framework for Improving Critical Infrastructure Cybersecurity",
-      "resolved_catalog_id": null,
       "reference_document_version": "CSF v1.1",
       "version": "1.0.0",
       "status": "Final",
@@ -4320,6 +3874,7 @@
       "posted_date": "2023-02-14",
       "reference_date": "2023-02-14",
       "submission_artifact_url": "https://csrc.nist.gov/publications/detail/nistir/8286b/final",
+      "resolved_catalog_id": null,
       "authority_tier": 1,
       "authority_tier_label": "NIST owner-authority Final",
       "mapping_model": null,
@@ -4336,7 +3891,6 @@
       "framework_version_identifier": "C2M2-V2.0-TO-CSF-FRAMEWORK-V1.1",
       "name": "Department of Energy - C2M2",
       "focal_document": "Framework for Improving Critical Infrastructure Cybersecurity",
-      "resolved_catalog_id": null,
       "reference_document_version": "CSF v1.1",
       "version": "1.0.0",
       "status": "Final",
@@ -4346,6 +3900,7 @@
       "posted_date": "2023-01-27",
       "reference_date": "2023-01-27",
       "submission_artifact_url": "https://c2m2.doe.gov/c2m2-legacy-assessment",
+      "resolved_catalog_id": null,
       "authority_tier": 2,
       "authority_tier_label": "Other government owner-authority Final",
       "mapping_model": null,
@@ -4362,7 +3917,6 @@
       "framework_version_identifier": "IR-800-171 Rev. 2",
       "name": "Protecting Controlled Unclassified Information in Nonfederal Systems and Organizations",
       "focal_document": "Framework for Improving Critical Infrastructure Cybersecurity",
-      "resolved_catalog_id": null,
       "reference_document_version": "CSF v1.1",
       "version": "1.0.0",
       "status": "Final",
@@ -4372,6 +3926,7 @@
       "posted_date": "2022-10-24",
       "reference_date": "2022-10-24",
       "submission_artifact_url": "https://csrc.nist.gov/publications/detail/sp/800-171/rev-2/final",
+      "resolved_catalog_id": null,
       "authority_tier": 1,
       "authority_tier_label": "NIST owner-authority Final",
       "mapping_model": null,
@@ -4388,7 +3943,6 @@
       "framework_version_identifier": "800-53-V5-TO-FRAMEWORK-V1.1",
       "name": "Security and Privacy Controls for Information Systems and Organizations",
       "focal_document": "Framework for Improving Critical Infrastructure Cybersecurity",
-      "resolved_catalog_id": null,
       "reference_document_version": "CSF v1.1",
       "version": "1.0.0",
       "status": "Final",
@@ -4398,6 +3952,7 @@
       "posted_date": "2022-10-03",
       "reference_date": "2022-10-03",
       "submission_artifact_url": "https://csrc.nist.gov/publications/detail/sp/800-53/rev-5/final",
+      "resolved_catalog_id": null,
       "authority_tier": 1,
       "authority_tier_label": "NIST owner-authority Final",
       "mapping_model": null,
@@ -4414,7 +3969,6 @@
       "framework_version_identifier": "ISO/IEC 27001(2013) TO CSF 1.1",
       "name": "ISO/IEC 27001(2013)",
       "focal_document": "Framework for Improving Critical Infrastructure Cybersecurity",
-      "resolved_catalog_id": null,
       "reference_document_version": "CSF v1.1",
       "version": "1.0.0",
       "status": "Final",
@@ -4424,6 +3978,7 @@
       "posted_date": "2022-09-07",
       "reference_date": "2022-09-07",
       "submission_artifact_url": "https://www.iso.org/standard/54534.html",
+      "resolved_catalog_id": null,
       "authority_tier": 7,
       "authority_tier_label": "Community candidate Final",
       "mapping_model": null,
@@ -4440,7 +3995,6 @@
       "framework_version_identifier": "NIST_IOT_LABELLING_EUROFINS_SCD_LOGO_OLIR",
       "name": "EIOTS-2011 Secure Connected Devices Logo Requirements 01.001",
       "focal_document": "Recommended Criteria for Cybersecurity Labeling for Consumer Internet of Things (IoT) Products",
-      "resolved_catalog_id": null,
       "reference_document_version": "CSWP-24",
       "version": "1.0.0",
       "status": "Final",
@@ -4450,6 +4004,7 @@
       "posted_date": "2022-06-06",
       "reference_date": "2022-06-06",
       "submission_artifact_url": "https://www.eurofins-cybersecurity.com/secure-connected-device-logo/downloads/",
+      "resolved_catalog_id": null,
       "authority_tier": 4,
       "authority_tier_label": "Validated third-party Final",
       "mapping_model": null,
@@ -4466,7 +4021,6 @@
       "framework_version_identifier": "HITRUST-CSF-V9-6-0-TO-NIST-CSF-V1-1",
       "name": "HITRUST CSF v9.6x",
       "focal_document": "Framework for Improving Critical Infrastructure Cybersecurity",
-      "resolved_catalog_id": null,
       "reference_document_version": "CSF v1.1",
       "version": "1.0.0",
       "status": "Final",
@@ -4476,6 +4030,7 @@
       "posted_date": "2022-04-19",
       "reference_date": "2022-04-19",
       "submission_artifact_url": "https://hitrustalliance.org/csf-license-agreement",
+      "resolved_catalog_id": null,
       "authority_tier": 4,
       "authority_tier_label": "Validated third-party Final",
       "mapping_model": null,
@@ -4492,7 +4047,6 @@
       "framework_version_identifier": "NISTIR-8374-RANSOMWARE-PROFILE-TO-CSF-V1.1",
       "name": "NISTIR 8374 Ransomware Risk Management: A Cybersecurity Framework Profile",
       "focal_document": "Framework for Improving Critical Infrastructure Cybersecurity",
-      "resolved_catalog_id": null,
       "reference_document_version": "CSF v1.1",
       "version": "1.0.0",
       "status": "Work-in-progress Draft",
@@ -4502,6 +4056,7 @@
       "posted_date": "2022-02-28",
       "reference_date": "2022-02-28",
       "submission_artifact_url": "https://csrc.nist.gov/ransomware",
+      "resolved_catalog_id": null,
       "authority_tier": 6,
       "authority_tier_label": "Derived non-authoritative (work-in-progress)",
       "mapping_model": null,
@@ -4518,7 +4073,6 @@
       "framework_version_identifier": "FRAMEWORK-V1.1-TO-800-53-REV5",
       "name": "Framework for Improving Critical Infrastructure Cybersecurity",
       "focal_document": "Security and Privacy Controls for Information Systems and Organizations",
-      "resolved_catalog_id": "nist-800-53",
       "reference_document_version": "SP 800-53 Rev 5.1.0",
       "version": "1.0.0",
       "status": "Final",
@@ -4528,6 +4082,7 @@
       "posted_date": "2022-02-02",
       "reference_date": "2022-02-02",
       "submission_artifact_url": "https://csrc.nist.gov/publications/detail/white-paper/2018/04/16/cybersecurity-framework-v11/final",
+      "resolved_catalog_id": "nist-800-53",
       "authority_tier": 1,
       "authority_tier_label": "NIST owner-authority Final",
       "mapping_model": "Concept Crosswalk",
@@ -4576,7 +4131,6 @@
       "framework_version_identifier": "NISTIR-8286A-TO-CSF-V1-1",
       "name": "Identifying and Estimating Cybersecurity Risk for Enterprise Risk Management",
       "focal_document": "Framework for Improving Critical Infrastructure Cybersecurity",
-      "resolved_catalog_id": null,
       "reference_document_version": "CSF v1.1",
       "version": "1.0.0",
       "status": "Final",
@@ -4586,6 +4140,7 @@
       "posted_date": "2022-01-13",
       "reference_date": "2022-01-13",
       "submission_artifact_url": "https://csrc.nist.gov/publications/detail/nistir/8286a/final",
+      "resolved_catalog_id": null,
       "authority_tier": 1,
       "authority_tier_label": "NIST owner-authority Final",
       "mapping_model": null,
@@ -4602,7 +4157,6 @@
       "framework_version_identifier": "SP-800-213A-V1.0-TO-CYBERSECURITY-FRAMEWORK-V1.1",
       "name": "IoT Device Cybersecurity Guidance for the Federal Government: IoT Device Cybersecurity Requirement Catalog",
       "focal_document": "Framework for Improving Critical Infrastructure Cybersecurity",
-      "resolved_catalog_id": null,
       "reference_document_version": "CSF v1.1",
       "version": "1.0.0",
       "status": "Final",
@@ -4612,6 +4166,7 @@
       "posted_date": "2022-01-10",
       "reference_date": "2022-01-10",
       "submission_artifact_url": "https://doi.org/10.6028/NIST.SP.800-213A",
+      "resolved_catalog_id": null,
       "authority_tier": 1,
       "authority_tier_label": "NIST owner-authority Final",
       "mapping_model": null,
@@ -4628,7 +4183,6 @@
       "framework_version_identifier": "SP-800-213A-V1.0-TO-SP-800-53R5",
       "name": "IoT Device Cybersecurity Guidance for the Federal Government: IoT Device Cybersecurity Requirement Catalog",
       "focal_document": "Security and Privacy Controls for Information Systems and Organizations",
-      "resolved_catalog_id": "nist-800-53",
       "reference_document_version": "SP 800-53 Rev 5.1.0",
       "version": "1.0.0",
       "status": "Final",
@@ -4638,6 +4192,7 @@
       "posted_date": "2022-01-10",
       "reference_date": "2022-01-10",
       "submission_artifact_url": "https://doi.org/10.6028/NIST.SP.800-213A",
+      "resolved_catalog_id": "nist-800-53",
       "authority_tier": 1,
       "authority_tier_label": "NIST owner-authority Final",
       "mapping_model": "Set Theory: Subset, Set Theory: Superset, intersects with",
@@ -4688,7 +4243,6 @@
       "framework_version_identifier": "SP800-37-REV-2-TO-FRAMEWORK-V1.1",
       "name": "NIST Special Publication 800-37 Revision 2",
       "focal_document": "Framework for Improving Critical Infrastructure Cybersecurity",
-      "resolved_catalog_id": null,
       "reference_document_version": "CSF v1.1",
       "version": "1.0.0",
       "status": "Final",
@@ -4698,6 +4252,7 @@
       "posted_date": "2021-11-23",
       "reference_date": "2021-11-23",
       "submission_artifact_url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf",
+      "resolved_catalog_id": null,
       "authority_tier": 1,
       "authority_tier_label": "NIST owner-authority Final",
       "mapping_model": null,
@@ -4714,7 +4269,6 @@
       "framework_version_identifier": "NISTIR_8259A_EUROFINS_SCD_LOGO_OLIR",
       "name": "EIOTS-2011 Secure Connected Devices Logo Requirements 01.001",
       "focal_document": "IoT Device Cybersecurity Capability Core Baseline",
-      "resolved_catalog_id": null,
       "reference_document_version": "NISTIR 8259A",
       "version": "1.1.0",
       "status": "Final",
@@ -4724,6 +4278,7 @@
       "posted_date": "2021-11-10",
       "reference_date": "2021-11-10",
       "submission_artifact_url": "https://www.eurofins-cybersecurity.com/secure-connected-device-logo/downloads/",
+      "resolved_catalog_id": null,
       "authority_tier": 4,
       "authority_tier_label": "Validated third-party Final",
       "mapping_model": null,
@@ -4740,7 +4295,6 @@
       "framework_version_identifier": "IOTSF-FRAMEWORK-TO-IR8259A (1.0.0)",
       "name": "IoTSF IoT Security Compliance Framework v2.1",
       "focal_document": "IoT Device Cybersecurity Capability Core Baseline",
-      "resolved_catalog_id": null,
       "reference_document_version": "NISTIR 8259A",
       "version": "1.0.0",
       "status": "Final",
@@ -4750,6 +4304,7 @@
       "posted_date": "2021-11-10",
       "reference_date": "2021-11-10",
       "submission_artifact_url": "https://www.iotsecurityfoundation.org/wp-content/uploads/2020/05/IoTSF-IoT-Security-Compliance-Framework-Questionnaire-Release-2.1.zip ",
+      "resolved_catalog_id": null,
       "authority_tier": 4,
       "authority_tier_label": "Validated third-party Final",
       "mapping_model": null,
@@ -4766,7 +4321,6 @@
       "framework_version_identifier": "NIST-8259A-TO-SESIP-V1.2 (1.0.0)",
       "name": "Security Evaluation Standard for IoT Platform (SESIP), Version 1.0, Ref. GP_FST_070",
       "focal_document": "IoT Device Cybersecurity Capability Core Baseline",
-      "resolved_catalog_id": null,
       "reference_document_version": "NISTIR 8259A",
       "version": "1.0.0",
       "status": "Final",
@@ -4776,6 +4330,7 @@
       "posted_date": "2021-08-17",
       "reference_date": "2021-08-17",
       "submission_artifact_url": "https://globalplatform.org/specs-library/security-evaluation-standard-for-iot-platforms-sesip-v1-0-gp_fst_070/",
+      "resolved_catalog_id": null,
       "authority_tier": 4,
       "authority_tier_label": "Validated third-party Final",
       "mapping_model": null,
@@ -4792,7 +4347,6 @@
       "framework_version_identifier": "SP800-177-REV-1-TO-SP800-53-REV-4",
       "name": "SP 800-177 Rev. 1",
       "focal_document": "Security and Privacy Controls for Federal Information Systems and Organizations",
-      "resolved_catalog_id": null,
       "reference_document_version": "SP 800-53 Rev 4",
       "version": "1.0.0",
       "status": "Work-in-progress Draft",
@@ -4802,6 +4356,7 @@
       "posted_date": "2021-08-17",
       "reference_date": "2021-08-17",
       "submission_artifact_url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-177r1.pdf",
+      "resolved_catalog_id": null,
       "authority_tier": 6,
       "authority_tier_label": "Derived non-authoritative (work-in-progress)",
       "mapping_model": null,
@@ -4818,7 +4373,6 @@
       "framework_version_identifier": "SP800-161-TO-SP800-53-REV-4",
       "name": "SP 800-161",
       "focal_document": "Security and Privacy Controls for Federal Information Systems and Organizations",
-      "resolved_catalog_id": null,
       "reference_document_version": "SP 800-53 Rev 4",
       "version": "1.0.0",
       "status": "Work-in-progress Draft",
@@ -4828,6 +4382,7 @@
       "posted_date": "2021-08-17",
       "reference_date": "2021-08-17",
       "submission_artifact_url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-161.pdf",
+      "resolved_catalog_id": null,
       "authority_tier": 6,
       "authority_tier_label": "Derived non-authoritative (work-in-progress)",
       "mapping_model": null,
@@ -4844,7 +4399,6 @@
       "framework_version_identifier": "SP800-82-REV-2-TO-SP800-53-REV-4",
       "name": "SP 800-82 Rev. 2",
       "focal_document": "Security and Privacy Controls for Federal Information Systems and Organizations",
-      "resolved_catalog_id": null,
       "reference_document_version": "SP 800-53 Rev 4",
       "version": "1.0.0",
       "status": "Work-in-progress Draft",
@@ -4854,6 +4408,7 @@
       "posted_date": "2021-08-17",
       "reference_date": "2021-08-17",
       "submission_artifact_url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-82r2.pdf",
+      "resolved_catalog_id": null,
       "authority_tier": 6,
       "authority_tier_label": "Derived non-authoritative (work-in-progress)",
       "mapping_model": null,
@@ -4870,7 +4425,6 @@
       "framework_version_identifier": "TUVSUD-17003-TO-NISTIR-8259A",
       "name": "TÜV SÜD Testing Guidelines for NISTIR 8259",
       "focal_document": "IoT Device Cybersecurity Capability Core Baseline",
-      "resolved_catalog_id": null,
       "reference_document_version": "NISTIR 8259A",
       "version": "1.0.0",
       "status": "Final",
@@ -4880,6 +4434,7 @@
       "posted_date": "2021-07-29",
       "reference_date": "2021-07-29",
       "submission_artifact_url": "https://www.tuvsud.com/de-de/dienstleistungen/produktpruefung-und-produktzertifizierung/informationssicherheit-fuer-iot-geraete ",
+      "resolved_catalog_id": null,
       "authority_tier": 4,
       "authority_tier_label": "Validated third-party Final",
       "mapping_model": null,
@@ -4896,7 +4451,6 @@
       "framework_version_identifier": "800-53-V4-TO-FRAMEWORK-V1.1",
       "name": "Security and Privacy Controls for Federal Information Systems and Organizations",
       "focal_document": "Framework for Improving Critical Infrastructure Cybersecurity",
-      "resolved_catalog_id": null,
       "reference_document_version": "CSF v1.1",
       "version": "1.0.0",
       "status": "Work-in-progress Draft",
@@ -4906,6 +4460,7 @@
       "posted_date": "2021-07-13",
       "reference_date": "2021-07-13",
       "submission_artifact_url": "https://csrc.nist.gov/publications/detail/sp/800-53/rev-4/final",
+      "resolved_catalog_id": null,
       "authority_tier": 6,
       "authority_tier_label": "Derived non-authoritative (work-in-progress)",
       "mapping_model": null,
@@ -4922,7 +4477,6 @@
       "framework_version_identifier": "CTA-2088-TO-NISTIR-8259A",
       "name": "CTA-2088 Baseline Cybersecurity Standard for Devices and Device Systems (November 2020)",
       "focal_document": "IoT Device Cybersecurity Capability Core Baseline",
-      "resolved_catalog_id": null,
       "reference_document_version": "NISTIR 8259A",
       "version": "1.0.0",
       "status": "Final",
@@ -4932,6 +4486,7 @@
       "posted_date": "2021-01-21",
       "reference_date": "2021-01-21",
       "submission_artifact_url": "https://shop.cta.tech/collections/standards/products/baseline-cybersecurity-standard-for-devices-and-device-systems-cta-2088",
+      "resolved_catalog_id": null,
       "authority_tier": 4,
       "authority_tier_label": "Validated third-party Final",
       "mapping_model": null,
@@ -4948,7 +4503,6 @@
       "framework_version_identifier": "NIST-SP-800-181-TO-FRAMEWORK-V1.1",
       "name": "National Initiative for Cybersecurity Education (NICE) Cybersecurity Workforce Framework",
       "focal_document": "Framework for Improving Critical Infrastructure Cybersecurity",
-      "resolved_catalog_id": null,
       "reference_document_version": "CSF v1.1",
       "version": "1.0.0",
       "status": "Final",
@@ -4958,6 +4512,7 @@
       "posted_date": "2021-01-21",
       "reference_date": "2021-01-21",
       "submission_artifact_url": "https://csrc.nist.gov/publications/detail/sp/800-181/final",
+      "resolved_catalog_id": null,
       "authority_tier": 1,
       "authority_tier_label": "NIST owner-authority Final",
       "mapping_model": null,
@@ -4974,7 +4529,6 @@
       "framework_version_identifier": "FRAMEWORK-V1.1-TO-800-53-REV4",
       "name": "Framework for Improving Critical Infrastructure Cybersecurity",
       "focal_document": "Security and Privacy Controls for Federal Information Systems and Organizations",
-      "resolved_catalog_id": null,
       "reference_document_version": "SP 800-53 Rev 4",
       "version": "1.0.0",
       "status": "Work-in-progress Draft",
@@ -4984,6 +4538,7 @@
       "posted_date": "2020-12-17",
       "reference_date": "2020-12-17",
       "submission_artifact_url": "https://csrc.nist.gov/publications/detail/white-paper/2018/04/16/cybersecurity-framework-v11/final",
+      "resolved_catalog_id": null,
       "authority_tier": 6,
       "authority_tier_label": "Derived non-authoritative (work-in-progress)",
       "mapping_model": null,
@@ -5000,7 +4555,6 @@
       "framework_version_identifier": "FRAMEWORK-V1.1-TO-PRIVACY-FRAMEWORK-V1.0",
       "name": "Framework for Improving Critical Infrastructure Cybersecurity",
       "focal_document": "NIST Privacy Framework: A Tool for Improving Privacy Through Enterprise Risk Management",
-      "resolved_catalog_id": null,
       "reference_document_version": "Privacy Framework",
       "version": "1.0.0",
       "status": "Final",
@@ -5010,6 +4564,7 @@
       "posted_date": "2020-11-30",
       "reference_date": "2020-11-30",
       "submission_artifact_url": "https://csrc.nist.gov/publications/detail/white-paper/2018/04/16/cybersecurity-framework-v11/final",
+      "resolved_catalog_id": null,
       "authority_tier": 1,
       "authority_tier_label": "NIST owner-authority Final",
       "mapping_model": null,
@@ -5026,7 +4581,6 @@
       "framework_version_identifier": "NISTIR-8286-TO-CSF-V1-1",
       "name": "Integrating Cybersecurity and Enterprise Risk Management (ERM)",
       "focal_document": "Framework for Improving Critical Infrastructure Cybersecurity",
-      "resolved_catalog_id": null,
       "reference_document_version": "CSF v1.1",
       "version": "1.0.0",
       "status": "Draft",
@@ -5036,6 +4590,7 @@
       "posted_date": "2020-10-20",
       "reference_date": "2020-10-20",
       "submission_artifact_url": "https://csrc.nist.gov/publications/detail/nistir/8286/final",
+      "resolved_catalog_id": null,
       "authority_tier": 5,
       "authority_tier_label": "Draft",
       "mapping_model": null,
@@ -5052,7 +4607,6 @@
       "framework_version_identifier": "COBIT 2019 OLIR",
       "name": "COBIT 2019 ",
       "focal_document": "Framework for Improving Critical Infrastructure Cybersecurity",
-      "resolved_catalog_id": null,
       "reference_document_version": "CSF v1.1",
       "version": "1.0.0",
       "status": "Final",
@@ -5062,6 +4616,7 @@
       "posted_date": "2020-08-26",
       "reference_date": "2020-08-26",
       "submission_artifact_url": "https://www.isaca.org/bookstore/bookstore-cobit_19-digital/wcb19nist",
+      "resolved_catalog_id": null,
       "authority_tier": 4,
       "authority_tier_label": "Validated third-party Final",
       "mapping_model": null,
@@ -5078,7 +4633,6 @@
       "framework_version_identifier": "NIST-PRIVACY-FRAMEWORK-V1-TO-NIST-CSF-V1-1",
       "name": "NIST Privacy Framework: A Tool for Improving Privacy Through Enterprise Risk Management",
       "focal_document": "Framework for Improving Critical Infrastructure Cybersecurity",
-      "resolved_catalog_id": null,
       "reference_document_version": "CSF v1.1",
       "version": "1.0.0",
       "status": "Final",
@@ -5088,6 +4642,7 @@
       "posted_date": "2020-05-19",
       "reference_date": "2020-05-19",
       "submission_artifact_url": "https://csrc.nist.gov/publications/detail/white-paper/2020/01/16/nist-privacy-framework-version-10/final",
+      "resolved_catalog_id": null,
       "authority_tier": 1,
       "authority_tier_label": "NIST owner-authority Final",
       "mapping_model": null,
@@ -5104,7 +4659,6 @@
       "framework_version_identifier": "TS MITIGATION™ -OPEN",
       "name": "ts mitigation™ - open v1.1",
       "focal_document": "Framework for Improving Critical Infrastructure Cybersecurity",
-      "resolved_catalog_id": null,
       "reference_document_version": "CSF v1.1",
       "version": "1.0.0",
       "status": "Final",
@@ -5114,6 +4668,7 @@
       "posted_date": "2020-05-11",
       "reference_date": "2020-05-11",
       "submission_artifact_url": "https://threatsketch.com/ts-mitigation/",
+      "resolved_catalog_id": null,
       "authority_tier": 4,
       "authority_tier_label": "Validated third-party Final",
       "mapping_model": null,
@@ -5130,7 +4685,6 @@
       "framework_version_identifier": "HITRUST-CSF-V9-3-1-TO-NIST-CSF-V1-1",
       "name": "HITRUST CSF v9.3.1",
       "focal_document": "Framework for Improving Critical Infrastructure Cybersecurity",
-      "resolved_catalog_id": null,
       "reference_document_version": "CSF v1.1",
       "version": "1.0.0",
       "status": "Final",
@@ -5140,6 +4694,7 @@
       "posted_date": "2020-03-10",
       "reference_date": "2020-03-10",
       "submission_artifact_url": "https://hitrustalliance.org/csf-license-agreement",
+      "resolved_catalog_id": null,
       "authority_tier": 4,
       "authority_tier_label": "Validated third-party Final",
       "mapping_model": null,
@@ -5156,7 +4711,6 @@
       "framework_version_identifier": "CIS CRITICAL SECURITY CONTROLS ",
       "name": "CIS Controls",
       "focal_document": "Framework for Improving Critical Infrastructure Cybersecurity",
-      "resolved_catalog_id": null,
       "reference_document_version": "CSF v1.1",
       "version": "1.0.0",
       "status": "Final",
@@ -5166,6 +4720,7 @@
       "posted_date": "2019-11-21",
       "reference_date": "2019-11-21",
       "submission_artifact_url": "https://www.cisecurity.org/controls/",
+      "resolved_catalog_id": null,
       "authority_tier": 4,
       "authority_tier_label": "Validated third-party Final",
       "mapping_model": null,
@@ -5182,7 +4737,6 @@
       "framework_version_identifier": "FAIR - Risk Analysis Mapping",
       "name": "C13G - OpenFAIR Risk Analysis",
       "focal_document": "Framework for Improving Critical Infrastructure Cybersecurity",
-      "resolved_catalog_id": null,
       "reference_document_version": "CSF v1.1",
       "version": "1.0.0",
       "status": "Final",
@@ -5192,6 +4746,7 @@
       "posted_date": "2019-11-20",
       "reference_date": "2019-11-20",
       "submission_artifact_url": "https://publications.opengroup.org/c13g ",
+      "resolved_catalog_id": null,
       "authority_tier": 7,
       "authority_tier_label": "Community candidate Final",
       "mapping_model": null,
@@ -5208,7 +4763,6 @@
       "framework_version_identifier": "FAIR - Risk Taxonomy Mapping",
       "name": "C13K - OpenFAIR Risk Taxonomy",
       "focal_document": "Framework for Improving Critical Infrastructure Cybersecurity",
-      "resolved_catalog_id": null,
       "reference_document_version": "CSF v1.1",
       "version": "1.0.0",
       "status": "Final",
@@ -5218,6 +4772,7 @@
       "posted_date": "2019-11-20",
       "reference_date": "2019-11-20",
       "submission_artifact_url": "https://publications.opengroup.org/c13k ",
+      "resolved_catalog_id": null,
       "authority_tier": 7,
       "authority_tier_label": "Community candidate Final",
       "mapping_model": null,
@@ -5234,7 +4789,6 @@
       "framework_version_identifier": "HITRUST-CSF-V9-2-TO-NIST-CSF-V1-1",
       "name": "HITRUST CSF v9.2",
       "focal_document": "Framework for Improving Critical Infrastructure Cybersecurity",
-      "resolved_catalog_id": null,
       "reference_document_version": "CSF v1.1",
       "version": "1.0.0",
       "status": "Final",
@@ -5244,6 +4798,7 @@
       "posted_date": "2019-11-19",
       "reference_date": "2019-11-19",
       "submission_artifact_url": "https://hitrustalliance.org/csf-license-agreement",
+      "resolved_catalog_id": null,
       "authority_tier": 4,
       "authority_tier_label": "Validated third-party Final",
       "mapping_model": null,
@@ -5260,7 +4815,6 @@
       "framework_version_identifier": "ISF STANDARD OF GOOD PRACTICE FOR INFORMATION SECU",
       "name": "ISF Standard of Good Practice for Information Security 2018",
       "focal_document": "Framework for Improving Critical Infrastructure Cybersecurity",
-      "resolved_catalog_id": null,
       "reference_document_version": "CSF v1.1",
       "version": "1.0.0",
       "status": "Final",
@@ -5270,6 +4824,7 @@
       "posted_date": "2019-11-14",
       "reference_date": "2019-11-14",
       "submission_artifact_url": "https://www.securityforum.org/tool/the-isf-standard-good-practice-information-security-2018/ ",
+      "resolved_catalog_id": null,
       "authority_tier": 4,
       "authority_tier_label": "Validated third-party Final",
       "mapping_model": null,
@@ -5286,7 +4841,6 @@
       "framework_version_identifier": "IR-800-171 Rev. 1",
       "name": "Protecting Controlled Unclassified Information in Nonfederal Systems and Organizations",
       "focal_document": "Framework for Improving Critical Infrastructure Cybersecurity",
-      "resolved_catalog_id": null,
       "reference_document_version": "CSF v1.1",
       "version": "1.0.0",
       "status": "Final",
@@ -5296,6 +4850,7 @@
       "posted_date": "2019-11-13",
       "reference_date": "2019-11-13",
       "submission_artifact_url": "https://csrc.nist.gov/publications/detail/sp/800-171/rev-1/final",
+      "resolved_catalog_id": null,
       "authority_tier": 1,
       "authority_tier_label": "NIST owner-authority Final",
       "mapping_model": null,

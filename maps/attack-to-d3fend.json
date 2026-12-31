@@ -1,12 +1,12 @@
 {
   "schema_version": "2.0",
   "source_key": "mitre-d3fend-mappings",
-  "source_artifact": "https://d3fend.mitre.org/ontologies/d3fend/1.6.0/d3fend-full-mappings.json",
-  "source_version": "1.6.0",
-  "snapshot_date": "2026-12-19",
-  "checksum": "sha256:098e48e2c6de532ac37be6ecdd532da6bb78e85906927c2bcc78b53c45cfe04f",
+  "source_artifact": "https://d3fend.mitre.org/ontologies/d3fend/1.7.0/d3fend-full-mappings.json",
+  "source_version": "1.7.0",
+  "snapshot_date": "2026-12-31",
+  "checksum": "sha256:b37f968f4ab60e9bd86caefc31601a2a3628d71c8fd54945c70209da7204f2f8",
   "checksum_basis": "raw_bytes",
-  "source_artifact_byte_length": 60304720,
+  "source_artifact_byte_length": 63784698,
   "provenance": "MITRE D3FEND inferred ATT&CK technique to defensive technique mappings",
   "relationships": [
     {
@@ -3253,6 +3253,26 @@
       "source_catalog": "mitre-attack-ics",
       "source_id": "T0852",
       "target_catalog": "mitre-d3fend",
+      "target_id": "D3-AVE",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T0852 to defensive technique D3-AVE (Asset Vulnerability Enumeration).",
+      "source_locator": "d3fend-full-mappings.json#T0852:D3-AVE",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack-ics",
+      "source_id": "T0852",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-RS",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T0852 to defensive technique D3-RS (Restore Software).",
+      "source_locator": "d3fend-full-mappings.json#T0852:D3-RS",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack-ics",
+      "source_id": "T0852",
+      "target_catalog": "mitre-d3fend",
       "target_id": "D3-SCA",
       "relationship_type": "mitigates",
       "why": "MITRE D3FEND maps ATT&CK technique T0852 to defensive technique D3-SCA (System Call Analysis).",
@@ -3267,6 +3287,26 @@
       "relationship_type": "mitigates",
       "why": "MITRE D3FEND maps ATT&CK technique T0852 to defensive technique D3-SCF (System Call Filtering).",
       "source_locator": "d3fend-full-mappings.json#T0852:D3-SCF",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack-ics",
+      "source_id": "T0852",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-SU",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T0852 to defensive technique D3-SU (Software Update).",
+      "source_locator": "d3fend-full-mappings.json#T0852:D3-SU",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack-ics",
+      "source_id": "T0852",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-SWI",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T0852 to defensive technique D3-SWI (Software Inventory).",
+      "source_locator": "d3fend-full-mappings.json#T0852:D3-SWI",
       "evidence_source": "mitre-d3fend-mappings"
     },
     {
@@ -12041,6 +12081,216 @@
     },
     {
       "source_catalog": "mitre-attack",
+      "source_id": "T1046",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-ABPI",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1046 to defensive technique D3-ABPI (Application-based Process Isolation).",
+      "source_locator": "d3fend-full-mappings.json#T1046:D3-ABPI",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1046",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-APCA",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1046 to defensive technique D3-APCA (Application Protocol Command Analysis).",
+      "source_locator": "d3fend-full-mappings.json#T1046:D3-APCA",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1046",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-CSPP",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1046 to defensive technique D3-CSPP (Client-server Payload Profiling).",
+      "source_locator": "d3fend-full-mappings.json#T1046:D3-CSPP",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1046",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-HBPI",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1046 to defensive technique D3-HBPI (Hardware-based Process Isolation).",
+      "source_locator": "d3fend-full-mappings.json#T1046:D3-HBPI",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1046",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-HR",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1046 to defensive technique D3-HR (Host Reboot).",
+      "source_locator": "d3fend-full-mappings.json#T1046:D3-HR",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1046",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-HS",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1046 to defensive technique D3-HS (Host Shutdown).",
+      "source_locator": "d3fend-full-mappings.json#T1046:D3-HS",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1046",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-KBPI",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1046 to defensive technique D3-KBPI (Kernel-based Process Isolation).",
+      "source_locator": "d3fend-full-mappings.json#T1046:D3-KBPI",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1046",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-NTCD",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1046 to defensive technique D3-NTCD (Network Traffic Community Deviation).",
+      "source_locator": "d3fend-full-mappings.json#T1046:D3-NTCD",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1046",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-NTF",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1046 to defensive technique D3-NTF (Network Traffic Filtering).",
+      "source_locator": "d3fend-full-mappings.json#T1046:D3-NTF",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1046",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-NTSA",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1046 to defensive technique D3-NTSA (Network Traffic Signature Analysis).",
+      "source_locator": "d3fend-full-mappings.json#T1046:D3-NTSA",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1046",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-PHDURA",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1046 to defensive technique D3-PHDURA (Per Host Download-Upload Ratio Analysis).",
+      "source_locator": "d3fend-full-mappings.json#T1046:D3-PHDURA",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1046",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-PLA",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1046 to defensive technique D3-PLA (Process Lineage Analysis).",
+      "source_locator": "d3fend-full-mappings.json#T1046:D3-PLA",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1046",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-PMAD",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1046 to defensive technique D3-PMAD (Protocol Metadata Anomaly Detection).",
+      "source_locator": "d3fend-full-mappings.json#T1046:D3-PMAD",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1046",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-PS",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1046 to defensive technique D3-PS (Process Suspension).",
+      "source_locator": "d3fend-full-mappings.json#T1046:D3-PS",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1046",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-PSA",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1046 to defensive technique D3-PSA (Process Spawn Analysis).",
+      "source_locator": "d3fend-full-mappings.json#T1046:D3-PSA",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1046",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-PSMD",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1046 to defensive technique D3-PSMD (Process Self-Modification Detection).",
+      "source_locator": "d3fend-full-mappings.json#T1046:D3-PSMD",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1046",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-PT",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1046 to defensive technique D3-PT (Process Termination).",
+      "source_locator": "d3fend-full-mappings.json#T1046:D3-PT",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1046",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-RTSD",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1046 to defensive technique D3-RTSD (Remote Terminal Session Detection).",
+      "source_locator": "d3fend-full-mappings.json#T1046:D3-RTSD",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1046",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-SCF",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1046 to defensive technique D3-SCF (System Call Filtering).",
+      "source_locator": "d3fend-full-mappings.json#T1046:D3-SCF",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1046",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-UGLPA",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1046 to defensive technique D3-UGLPA (User Geolocation Logon Pattern Analysis).",
+      "source_locator": "d3fend-full-mappings.json#T1046:D3-UGLPA",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1046",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-WSAM",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1046 to defensive technique D3-WSAM (Web Session Access Mediation).",
+      "source_locator": "d3fend-full-mappings.json#T1046:D3-WSAM",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
       "source_id": "T1047",
       "target_catalog": "mitre-d3fend",
       "target_id": "D3-ANAA",
@@ -12663,6 +12913,46 @@
       "source_catalog": "mitre-attack",
       "source_id": "T1048.003",
       "target_catalog": "mitre-d3fend",
+      "target_id": "D3-DNSAL",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1048.003 to defensive technique D3-DNSAL (DNS Allowlisting).",
+      "source_locator": "d3fend-full-mappings.json#T1048.003:D3-DNSAL",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1048.003",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-DNSDL",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1048.003 to defensive technique D3-DNSDL (DNS Denylisting).",
+      "source_locator": "d3fend-full-mappings.json#T1048.003:D3-DNSDL",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1048.003",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-DNSTA",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1048.003 to defensive technique D3-DNSTA (DNS Traffic Analysis).",
+      "source_locator": "d3fend-full-mappings.json#T1048.003:D3-DNSTA",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1048.003",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-FRDDL",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1048.003 to defensive technique D3-FRDDL (Forward Resolution Domain Denylisting).",
+      "source_locator": "d3fend-full-mappings.json#T1048.003:D3-FRDDL",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1048.003",
+      "target_catalog": "mitre-d3fend",
       "target_id": "D3-NTCD",
       "relationship_type": "mitigates",
       "why": "MITRE D3FEND maps ATT&CK technique T1048.003 to defensive technique D3-NTCD (Network Traffic Community Deviation).",
@@ -12727,6 +13017,16 @@
       "relationship_type": "mitigates",
       "why": "MITRE D3FEND maps ATT&CK technique T1048.003 to defensive technique D3-RPA (Relay Pattern Analysis).",
       "source_locator": "d3fend-full-mappings.json#T1048.003:D3-RPA",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1048.003",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-RRID",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1048.003 to defensive technique D3-RRID (Reverse Resolution IP Denylisting).",
+      "source_locator": "d3fend-full-mappings.json#T1048.003:D3-RRID",
       "evidence_source": "mitre-d3fend-mappings"
     },
     {
@@ -14447,6 +14747,56 @@
       "relationship_type": "mitigates",
       "why": "MITRE D3FEND maps ATT&CK technique T1068 to defensive technique D3-SSC (Shadow Stack Comparisons).",
       "source_locator": "d3fend-full-mappings.json#T1068:D3-SSC",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1069",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-AM",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1069 to defensive technique D3-AM (Access Modeling).",
+      "source_locator": "d3fend-full-mappings.json#T1069:D3-AM",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1069",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-CI",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1069 to defensive technique D3-CI (Configuration Inventory).",
+      "source_locator": "d3fend-full-mappings.json#T1069:D3-CI",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1069",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-NTPM",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1069 to defensive technique D3-NTPM (Network Traffic Policy Mapping).",
+      "source_locator": "d3fend-full-mappings.json#T1069:D3-NTPM",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1069",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-RC",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1069 to defensive technique D3-RC (Restore Configuration).",
+      "source_locator": "d3fend-full-mappings.json#T1069:D3-RC",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1069",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-UGPH",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1069 to defensive technique D3-UGPH (User Group Permissions).",
+      "source_locator": "d3fend-full-mappings.json#T1069:D3-UGPH",
       "evidence_source": "mitre-d3fend-mappings"
     },
     {
@@ -18843,6 +19193,26 @@
       "source_catalog": "mitre-attack",
       "source_id": "T1113",
       "target_catalog": "mitre-d3fend",
+      "target_id": "D3-AVE",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1113 to defensive technique D3-AVE (Asset Vulnerability Enumeration).",
+      "source_locator": "d3fend-full-mappings.json#T1113:D3-AVE",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1113",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-RS",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1113 to defensive technique D3-RS (Restore Software).",
+      "source_locator": "d3fend-full-mappings.json#T1113:D3-RS",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1113",
+      "target_catalog": "mitre-d3fend",
       "target_id": "D3-SCA",
       "relationship_type": "mitigates",
       "why": "MITRE D3FEND maps ATT&CK technique T1113 to defensive technique D3-SCA (System Call Analysis).",
@@ -18857,6 +19227,26 @@
       "relationship_type": "mitigates",
       "why": "MITRE D3FEND maps ATT&CK technique T1113 to defensive technique D3-SCF (System Call Filtering).",
       "source_locator": "d3fend-full-mappings.json#T1113:D3-SCF",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1113",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-SU",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1113 to defensive technique D3-SU (Software Update).",
+      "source_locator": "d3fend-full-mappings.json#T1113:D3-SU",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1113",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-SWI",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1113 to defensive technique D3-SWI (Software Inventory).",
+      "source_locator": "d3fend-full-mappings.json#T1113:D3-SWI",
       "evidence_source": "mitre-d3fend-mappings"
     },
     {
@@ -19571,6 +19961,116 @@
     },
     {
       "source_catalog": "mitre-attack",
+      "source_id": "T1129",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-CF",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1129 to defensive technique D3-CF (Content Filtering).",
+      "source_locator": "d3fend-full-mappings.json#T1129:D3-CF",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1129",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-CM",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1129 to defensive technique D3-CM (Content Modification).",
+      "source_locator": "d3fend-full-mappings.json#T1129:D3-CM",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1129",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-CQ",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1129 to defensive technique D3-CQ (Content Quarantine).",
+      "source_locator": "d3fend-full-mappings.json#T1129:D3-CQ",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1129",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-DF",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1129 to defensive technique D3-DF (Decoy File).",
+      "source_locator": "d3fend-full-mappings.json#T1129:D3-DF",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1129",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-FA",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1129 to defensive technique D3-FA (File Analysis).",
+      "source_locator": "d3fend-full-mappings.json#T1129:D3-FA",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1129",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-FE",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1129 to defensive technique D3-FE (File Encryption).",
+      "source_locator": "d3fend-full-mappings.json#T1129:D3-FE",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1129",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-FEV",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1129 to defensive technique D3-FEV (File Eviction).",
+      "source_locator": "d3fend-full-mappings.json#T1129:D3-FEV",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1129",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-FIM",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1129 to defensive technique D3-FIM (File Integrity Monitoring).",
+      "source_locator": "d3fend-full-mappings.json#T1129:D3-FIM",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1129",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-LFP",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1129 to defensive technique D3-LFP (Local File Permissions).",
+      "source_locator": "d3fend-full-mappings.json#T1129:D3-LFP",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1129",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-RF",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1129 to defensive technique D3-RF (Restore File).",
+      "source_locator": "d3fend-full-mappings.json#T1129:D3-RF",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1129",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-RFAM",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1129 to defensive technique D3-RFAM (Remote File Access Mediation).",
+      "source_locator": "d3fend-full-mappings.json#T1129:D3-RFAM",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
       "source_id": "T1132",
       "target_catalog": "mitre-d3fend",
       "target_id": "D3-APCA",
@@ -20167,6 +20667,116 @@
       "relationship_type": "mitigates",
       "why": "MITRE D3FEND maps ATT&CK technique T1134.005 to defensive technique D3-RC (Restore Configuration).",
       "source_locator": "d3fend-full-mappings.json#T1134.005:D3-RC",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1135",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-APCA",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1135 to defensive technique D3-APCA (Application Protocol Command Analysis).",
+      "source_locator": "d3fend-full-mappings.json#T1135:D3-APCA",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1135",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-CSPP",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1135 to defensive technique D3-CSPP (Client-server Payload Profiling).",
+      "source_locator": "d3fend-full-mappings.json#T1135:D3-CSPP",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1135",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-DNR",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1135 to defensive technique D3-DNR (Decoy Network Resource).",
+      "source_locator": "d3fend-full-mappings.json#T1135:D3-DNR",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1135",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-NRAM",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1135 to defensive technique D3-NRAM (Network Resource Access Mediation).",
+      "source_locator": "d3fend-full-mappings.json#T1135:D3-NRAM",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1135",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-NTCD",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1135 to defensive technique D3-NTCD (Network Traffic Community Deviation).",
+      "source_locator": "d3fend-full-mappings.json#T1135:D3-NTCD",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1135",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-NTF",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1135 to defensive technique D3-NTF (Network Traffic Filtering).",
+      "source_locator": "d3fend-full-mappings.json#T1135:D3-NTF",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1135",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-NTSA",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1135 to defensive technique D3-NTSA (Network Traffic Signature Analysis).",
+      "source_locator": "d3fend-full-mappings.json#T1135:D3-NTSA",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1135",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-PHDURA",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1135 to defensive technique D3-PHDURA (Per Host Download-Upload Ratio Analysis).",
+      "source_locator": "d3fend-full-mappings.json#T1135:D3-PHDURA",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1135",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-PMAD",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1135 to defensive technique D3-PMAD (Protocol Metadata Anomaly Detection).",
+      "source_locator": "d3fend-full-mappings.json#T1135:D3-PMAD",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1135",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-RTSD",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1135 to defensive technique D3-RTSD (Remote Terminal Session Detection).",
+      "source_locator": "d3fend-full-mappings.json#T1135:D3-RTSD",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1135",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-UGLPA",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1135 to defensive technique D3-UGLPA (User Geolocation Logon Pattern Analysis).",
+      "source_locator": "d3fend-full-mappings.json#T1135:D3-UGLPA",
       "evidence_source": "mitre-d3fend-mappings"
     },
     {
@@ -24727,6 +25337,76 @@
       "relationship_type": "mitigates",
       "why": "MITRE D3FEND maps ATT&CK technique T1491.002 to defensive technique D3-NRAM (Network Resource Access Mediation).",
       "source_locator": "d3fend-full-mappings.json#T1491.002:D3-NRAM",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1495",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-AVE",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1495 to defensive technique D3-AVE (Asset Vulnerability Enumeration).",
+      "source_locator": "d3fend-full-mappings.json#T1495:D3-AVE",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1495",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-FBA",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1495 to defensive technique D3-FBA (Firmware Behavior Analysis).",
+      "source_locator": "d3fend-full-mappings.json#T1495:D3-FBA",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1495",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-FEMC",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1495 to defensive technique D3-FEMC (Firmware Embedded Monitoring Code).",
+      "source_locator": "d3fend-full-mappings.json#T1495:D3-FEMC",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1495",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-FV",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1495 to defensive technique D3-FV (Firmware Verification).",
+      "source_locator": "d3fend-full-mappings.json#T1495:D3-FV",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1495",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-RS",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1495 to defensive technique D3-RS (Restore Software).",
+      "source_locator": "d3fend-full-mappings.json#T1495:D3-RS",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1495",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-SU",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1495 to defensive technique D3-SU (Software Update).",
+      "source_locator": "d3fend-full-mappings.json#T1495:D3-SU",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1495",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-SWI",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1495 to defensive technique D3-SWI (Software Inventory).",
+      "source_locator": "d3fend-full-mappings.json#T1495:D3-SWI",
       "evidence_source": "mitre-d3fend-mappings"
     },
     {
@@ -30191,6 +30871,346 @@
     },
     {
       "source_catalog": "mitre-attack",
+      "source_id": "T1547.012",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-AVE",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1547.012 to defensive technique D3-AVE (Asset Vulnerability Enumeration).",
+      "source_locator": "d3fend-full-mappings.json#T1547.012:D3-AVE",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1547.012",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-CF",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1547.012 to defensive technique D3-CF (Content Filtering).",
+      "source_locator": "d3fend-full-mappings.json#T1547.012:D3-CF",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1547.012",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-CI",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1547.012 to defensive technique D3-CI (Configuration Inventory).",
+      "source_locator": "d3fend-full-mappings.json#T1547.012:D3-CI",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1547.012",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-CM",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1547.012 to defensive technique D3-CM (Content Modification).",
+      "source_locator": "d3fend-full-mappings.json#T1547.012:D3-CM",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1547.012",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-CQ",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1547.012 to defensive technique D3-CQ (Content Quarantine).",
+      "source_locator": "d3fend-full-mappings.json#T1547.012:D3-CQ",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1547.012",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-DF",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1547.012 to defensive technique D3-DF (Decoy File).",
+      "source_locator": "d3fend-full-mappings.json#T1547.012:D3-DF",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1547.012",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-FA",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1547.012 to defensive technique D3-FA (File Analysis).",
+      "source_locator": "d3fend-full-mappings.json#T1547.012:D3-FA",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1547.012",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-FE",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1547.012 to defensive technique D3-FE (File Encryption).",
+      "source_locator": "d3fend-full-mappings.json#T1547.012:D3-FE",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1547.012",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-FEV",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1547.012 to defensive technique D3-FEV (File Eviction).",
+      "source_locator": "d3fend-full-mappings.json#T1547.012:D3-FEV",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1547.012",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-FIM",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1547.012 to defensive technique D3-FIM (File Integrity Monitoring).",
+      "source_locator": "d3fend-full-mappings.json#T1547.012:D3-FIM",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1547.012",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-LFP",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1547.012 to defensive technique D3-LFP (Local File Permissions).",
+      "source_locator": "d3fend-full-mappings.json#T1547.012:D3-LFP",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1547.012",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-RC",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1547.012 to defensive technique D3-RC (Restore Configuration).",
+      "source_locator": "d3fend-full-mappings.json#T1547.012:D3-RC",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1547.012",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-RF",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1547.012 to defensive technique D3-RF (Restore File).",
+      "source_locator": "d3fend-full-mappings.json#T1547.012:D3-RF",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1547.012",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-RFAM",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1547.012 to defensive technique D3-RFAM (Remote File Access Mediation).",
+      "source_locator": "d3fend-full-mappings.json#T1547.012:D3-RFAM",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1547.012",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-RKD",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1547.012 to defensive technique D3-RKD (Registry Key Deletion).",
+      "source_locator": "d3fend-full-mappings.json#T1547.012:D3-RKD",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1547.012",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-RS",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1547.012 to defensive technique D3-RS (Restore Software).",
+      "source_locator": "d3fend-full-mappings.json#T1547.012:D3-RS",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1547.012",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-SU",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1547.012 to defensive technique D3-SU (Software Update).",
+      "source_locator": "d3fend-full-mappings.json#T1547.012:D3-SU",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1547.012",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-SWI",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1547.012 to defensive technique D3-SWI (Software Inventory).",
+      "source_locator": "d3fend-full-mappings.json#T1547.012:D3-SWI",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1547.013",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-CF",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1547.013 to defensive technique D3-CF (Content Filtering).",
+      "source_locator": "d3fend-full-mappings.json#T1547.013:D3-CF",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1547.013",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-CM",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1547.013 to defensive technique D3-CM (Content Modification).",
+      "source_locator": "d3fend-full-mappings.json#T1547.013:D3-CM",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1547.013",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-CQ",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1547.013 to defensive technique D3-CQ (Content Quarantine).",
+      "source_locator": "d3fend-full-mappings.json#T1547.013:D3-CQ",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1547.013",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-DF",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1547.013 to defensive technique D3-DF (Decoy File).",
+      "source_locator": "d3fend-full-mappings.json#T1547.013:D3-DF",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1547.013",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-FA",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1547.013 to defensive technique D3-FA (File Analysis).",
+      "source_locator": "d3fend-full-mappings.json#T1547.013:D3-FA",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1547.013",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-FE",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1547.013 to defensive technique D3-FE (File Encryption).",
+      "source_locator": "d3fend-full-mappings.json#T1547.013:D3-FE",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1547.013",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-FEV",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1547.013 to defensive technique D3-FEV (File Eviction).",
+      "source_locator": "d3fend-full-mappings.json#T1547.013:D3-FEV",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1547.013",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-FIM",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1547.013 to defensive technique D3-FIM (File Integrity Monitoring).",
+      "source_locator": "d3fend-full-mappings.json#T1547.013:D3-FIM",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1547.013",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-LFP",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1547.013 to defensive technique D3-LFP (Local File Permissions).",
+      "source_locator": "d3fend-full-mappings.json#T1547.013:D3-LFP",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1547.013",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-RF",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1547.013 to defensive technique D3-RF (Restore File).",
+      "source_locator": "d3fend-full-mappings.json#T1547.013:D3-RF",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1547.013",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-RFAM",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1547.013 to defensive technique D3-RFAM (Remote File Access Mediation).",
+      "source_locator": "d3fend-full-mappings.json#T1547.013:D3-RFAM",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1547.013",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-USICA",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1547.013 to defensive technique D3-USICA (User Session Init Config Analysis).",
+      "source_locator": "d3fend-full-mappings.json#T1547.013:D3-USICA",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1547.014",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-CI",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1547.014 to defensive technique D3-CI (Configuration Inventory).",
+      "source_locator": "d3fend-full-mappings.json#T1547.014:D3-CI",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1547.014",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-CQ",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1547.014 to defensive technique D3-CQ (Content Quarantine).",
+      "source_locator": "d3fend-full-mappings.json#T1547.014:D3-CQ",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1547.014",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-RC",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1547.014 to defensive technique D3-RC (Restore Configuration).",
+      "source_locator": "d3fend-full-mappings.json#T1547.014:D3-RC",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1547.014",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-RKD",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1547.014 to defensive technique D3-RKD (Registry Key Deletion).",
+      "source_locator": "d3fend-full-mappings.json#T1547.014:D3-RKD",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
       "source_id": "T1548.001",
       "target_catalog": "mitre-d3fend",
       "target_id": "D3-AM",
@@ -31657,6 +32677,276 @@
       "relationship_type": "mitigates",
       "why": "MITRE D3FEND maps ATT&CK technique T1553.003 to defensive technique D3-RC (Restore Configuration).",
       "source_locator": "d3fend-full-mappings.json#T1553.003:D3-RC",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1553.005",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-CF",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1553.005 to defensive technique D3-CF (Content Filtering).",
+      "source_locator": "d3fend-full-mappings.json#T1553.005:D3-CF",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1553.005",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-CM",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1553.005 to defensive technique D3-CM (Content Modification).",
+      "source_locator": "d3fend-full-mappings.json#T1553.005:D3-CM",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1553.005",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-CQ",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1553.005 to defensive technique D3-CQ (Content Quarantine).",
+      "source_locator": "d3fend-full-mappings.json#T1553.005:D3-CQ",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1553.005",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-DF",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1553.005 to defensive technique D3-DF (Decoy File).",
+      "source_locator": "d3fend-full-mappings.json#T1553.005:D3-DF",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1553.005",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-FA",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1553.005 to defensive technique D3-FA (File Analysis).",
+      "source_locator": "d3fend-full-mappings.json#T1553.005:D3-FA",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1553.005",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-FE",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1553.005 to defensive technique D3-FE (File Encryption).",
+      "source_locator": "d3fend-full-mappings.json#T1553.005:D3-FE",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1553.005",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-FEV",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1553.005 to defensive technique D3-FEV (File Eviction).",
+      "source_locator": "d3fend-full-mappings.json#T1553.005:D3-FEV",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1553.005",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-FIM",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1553.005 to defensive technique D3-FIM (File Integrity Monitoring).",
+      "source_locator": "d3fend-full-mappings.json#T1553.005:D3-FIM",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1553.005",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-LFP",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1553.005 to defensive technique D3-LFP (Local File Permissions).",
+      "source_locator": "d3fend-full-mappings.json#T1553.005:D3-LFP",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1553.005",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-RF",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1553.005 to defensive technique D3-RF (Restore File).",
+      "source_locator": "d3fend-full-mappings.json#T1553.005:D3-RF",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1553.005",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-RFAM",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1553.005 to defensive technique D3-RFAM (Remote File Access Mediation).",
+      "source_locator": "d3fend-full-mappings.json#T1553.005:D3-RFAM",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1553.006",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-ABPI",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1553.006 to defensive technique D3-ABPI (Application-based Process Isolation).",
+      "source_locator": "d3fend-full-mappings.json#T1553.006:D3-ABPI",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1553.006",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-CI",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1553.006 to defensive technique D3-CI (Configuration Inventory).",
+      "source_locator": "d3fend-full-mappings.json#T1553.006:D3-CI",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1553.006",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-DI",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1553.006 to defensive technique D3-DI (Data Inventory).",
+      "source_locator": "d3fend-full-mappings.json#T1553.006:D3-DI",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1553.006",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-HBPI",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1553.006 to defensive technique D3-HBPI (Hardware-based Process Isolation).",
+      "source_locator": "d3fend-full-mappings.json#T1553.006:D3-HBPI",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1553.006",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-HR",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1553.006 to defensive technique D3-HR (Host Reboot).",
+      "source_locator": "d3fend-full-mappings.json#T1553.006:D3-HR",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1553.006",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-HS",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1553.006 to defensive technique D3-HS (Host Shutdown).",
+      "source_locator": "d3fend-full-mappings.json#T1553.006:D3-HS",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1553.006",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-KBPI",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1553.006 to defensive technique D3-KBPI (Kernel-based Process Isolation).",
+      "source_locator": "d3fend-full-mappings.json#T1553.006:D3-KBPI",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1553.006",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-PLA",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1553.006 to defensive technique D3-PLA (Process Lineage Analysis).",
+      "source_locator": "d3fend-full-mappings.json#T1553.006:D3-PLA",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1553.006",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-PS",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1553.006 to defensive technique D3-PS (Process Suspension).",
+      "source_locator": "d3fend-full-mappings.json#T1553.006:D3-PS",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1553.006",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-PSA",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1553.006 to defensive technique D3-PSA (Process Spawn Analysis).",
+      "source_locator": "d3fend-full-mappings.json#T1553.006:D3-PSA",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1553.006",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-PSMD",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1553.006 to defensive technique D3-PSMD (Process Self-Modification Detection).",
+      "source_locator": "d3fend-full-mappings.json#T1553.006:D3-PSMD",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1553.006",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-PT",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1553.006 to defensive technique D3-PT (Process Termination).",
+      "source_locator": "d3fend-full-mappings.json#T1553.006:D3-PT",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1553.006",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-RC",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1553.006 to defensive technique D3-RC (Restore Configuration).",
+      "source_locator": "d3fend-full-mappings.json#T1553.006:D3-RC",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1553.006",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-RD",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1553.006 to defensive technique D3-RD (Restore Database).",
+      "source_locator": "d3fend-full-mappings.json#T1553.006:D3-RD",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1553.006",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-SCF",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1553.006 to defensive technique D3-SCF (System Call Filtering).",
+      "source_locator": "d3fend-full-mappings.json#T1553.006:D3-SCF",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1553.006",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-SCP",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1553.006 to defensive technique D3-SCP (System Configuration Permissions).",
+      "source_locator": "d3fend-full-mappings.json#T1553.006:D3-SCP",
       "evidence_source": "mitre-d3fend-mappings"
     },
     {
@@ -34771,6 +36061,286 @@
     },
     {
       "source_catalog": "mitre-attack",
+      "source_id": "T1564.010",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-AVE",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1564.010 to defensive technique D3-AVE (Asset Vulnerability Enumeration).",
+      "source_locator": "d3fend-full-mappings.json#T1564.010:D3-AVE",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1564.010",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-PSEP",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1564.010 to defensive technique D3-PSEP (Process Segment Execution Prevention).",
+      "source_locator": "d3fend-full-mappings.json#T1564.010:D3-PSEP",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1564.010",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-RS",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1564.010 to defensive technique D3-RS (Restore Software).",
+      "source_locator": "d3fend-full-mappings.json#T1564.010:D3-RS",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1564.010",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-SAOR",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1564.010 to defensive technique D3-SAOR (Segment Address Offset Randomization).",
+      "source_locator": "d3fend-full-mappings.json#T1564.010:D3-SAOR",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1564.010",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-SU",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1564.010 to defensive technique D3-SU (Software Update).",
+      "source_locator": "d3fend-full-mappings.json#T1564.010:D3-SU",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1564.010",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-SWI",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1564.010 to defensive technique D3-SWI (Software Inventory).",
+      "source_locator": "d3fend-full-mappings.json#T1564.010:D3-SWI",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1564.011",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-ABPI",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1564.011 to defensive technique D3-ABPI (Application-based Process Isolation).",
+      "source_locator": "d3fend-full-mappings.json#T1564.011:D3-ABPI",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1564.011",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-HBPI",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1564.011 to defensive technique D3-HBPI (Hardware-based Process Isolation).",
+      "source_locator": "d3fend-full-mappings.json#T1564.011:D3-HBPI",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1564.011",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-HR",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1564.011 to defensive technique D3-HR (Host Reboot).",
+      "source_locator": "d3fend-full-mappings.json#T1564.011:D3-HR",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1564.011",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-HS",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1564.011 to defensive technique D3-HS (Host Shutdown).",
+      "source_locator": "d3fend-full-mappings.json#T1564.011:D3-HS",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1564.011",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-KBPI",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1564.011 to defensive technique D3-KBPI (Kernel-based Process Isolation).",
+      "source_locator": "d3fend-full-mappings.json#T1564.011:D3-KBPI",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1564.011",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-PLA",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1564.011 to defensive technique D3-PLA (Process Lineage Analysis).",
+      "source_locator": "d3fend-full-mappings.json#T1564.011:D3-PLA",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1564.011",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-PS",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1564.011 to defensive technique D3-PS (Process Suspension).",
+      "source_locator": "d3fend-full-mappings.json#T1564.011:D3-PS",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1564.011",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-PSA",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1564.011 to defensive technique D3-PSA (Process Spawn Analysis).",
+      "source_locator": "d3fend-full-mappings.json#T1564.011:D3-PSA",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1564.011",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-PSMD",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1564.011 to defensive technique D3-PSMD (Process Self-Modification Detection).",
+      "source_locator": "d3fend-full-mappings.json#T1564.011:D3-PSMD",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1564.011",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-PT",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1564.011 to defensive technique D3-PT (Process Termination).",
+      "source_locator": "d3fend-full-mappings.json#T1564.011:D3-PT",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1564.011",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-SCF",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1564.011 to defensive technique D3-SCF (System Call Filtering).",
+      "source_locator": "d3fend-full-mappings.json#T1564.011:D3-SCF",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1564.012",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-CF",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1564.012 to defensive technique D3-CF (Content Filtering).",
+      "source_locator": "d3fend-full-mappings.json#T1564.012:D3-CF",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1564.012",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-CM",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1564.012 to defensive technique D3-CM (Content Modification).",
+      "source_locator": "d3fend-full-mappings.json#T1564.012:D3-CM",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1564.012",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-CQ",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1564.012 to defensive technique D3-CQ (Content Quarantine).",
+      "source_locator": "d3fend-full-mappings.json#T1564.012:D3-CQ",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1564.012",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-DF",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1564.012 to defensive technique D3-DF (Decoy File).",
+      "source_locator": "d3fend-full-mappings.json#T1564.012:D3-DF",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1564.012",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-FA",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1564.012 to defensive technique D3-FA (File Analysis).",
+      "source_locator": "d3fend-full-mappings.json#T1564.012:D3-FA",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1564.012",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-FE",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1564.012 to defensive technique D3-FE (File Encryption).",
+      "source_locator": "d3fend-full-mappings.json#T1564.012:D3-FE",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1564.012",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-FEV",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1564.012 to defensive technique D3-FEV (File Eviction).",
+      "source_locator": "d3fend-full-mappings.json#T1564.012:D3-FEV",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1564.012",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-FIM",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1564.012 to defensive technique D3-FIM (File Integrity Monitoring).",
+      "source_locator": "d3fend-full-mappings.json#T1564.012:D3-FIM",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1564.012",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-LFP",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1564.012 to defensive technique D3-LFP (Local File Permissions).",
+      "source_locator": "d3fend-full-mappings.json#T1564.012:D3-LFP",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1564.012",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-RF",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1564.012 to defensive technique D3-RF (Restore File).",
+      "source_locator": "d3fend-full-mappings.json#T1564.012:D3-RF",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1564.012",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-RFAM",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1564.012 to defensive technique D3-RFAM (Remote File Access Mediation).",
+      "source_locator": "d3fend-full-mappings.json#T1564.012:D3-RFAM",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
       "source_id": "T1565.001",
       "target_catalog": "mitre-d3fend",
       "target_id": "D3-CF",
@@ -36653,6 +38223,46 @@
       "source_catalog": "mitre-attack",
       "source_id": "T1572",
       "target_catalog": "mitre-d3fend",
+      "target_id": "D3-DNSAL",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1572 to defensive technique D3-DNSAL (DNS Allowlisting).",
+      "source_locator": "d3fend-full-mappings.json#T1572:D3-DNSAL",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1572",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-DNSDL",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1572 to defensive technique D3-DNSDL (DNS Denylisting).",
+      "source_locator": "d3fend-full-mappings.json#T1572:D3-DNSDL",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1572",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-DNSTA",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1572 to defensive technique D3-DNSTA (DNS Traffic Analysis).",
+      "source_locator": "d3fend-full-mappings.json#T1572:D3-DNSTA",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1572",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-FRDDL",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1572 to defensive technique D3-FRDDL (Forward Resolution Domain Denylisting).",
+      "source_locator": "d3fend-full-mappings.json#T1572:D3-FRDDL",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1572",
+      "target_catalog": "mitre-d3fend",
       "target_id": "D3-NTCD",
       "relationship_type": "mitigates",
       "why": "MITRE D3FEND maps ATT&CK technique T1572 to defensive technique D3-NTCD (Network Traffic Community Deviation).",
@@ -36717,6 +38327,16 @@
       "relationship_type": "mitigates",
       "why": "MITRE D3FEND maps ATT&CK technique T1572 to defensive technique D3-RPA (Relay Pattern Analysis).",
       "source_locator": "d3fend-full-mappings.json#T1572:D3-RPA",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1572",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-RRID",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1572 to defensive technique D3-RRID (Reverse Resolution IP Denylisting).",
+      "source_locator": "d3fend-full-mappings.json#T1572:D3-RRID",
       "evidence_source": "mitre-d3fend-mappings"
     },
     {
@@ -38771,6 +40391,16 @@
     },
     {
       "source_catalog": "mitre-attack",
+      "source_id": "T1612",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-CIA",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1612 to defensive technique D3-CIA (Container Image Analysis).",
+      "source_locator": "d3fend-full-mappings.json#T1612:D3-CIA",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
       "source_id": "T1614",
       "target_catalog": "mitre-d3fend",
       "target_id": "D3-CI",
@@ -39061,6 +40691,116 @@
     },
     {
       "source_catalog": "mitre-attack",
+      "source_id": "T1647",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-CF",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1647 to defensive technique D3-CF (Content Filtering).",
+      "source_locator": "d3fend-full-mappings.json#T1647:D3-CF",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1647",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-CM",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1647 to defensive technique D3-CM (Content Modification).",
+      "source_locator": "d3fend-full-mappings.json#T1647:D3-CM",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1647",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-CQ",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1647 to defensive technique D3-CQ (Content Quarantine).",
+      "source_locator": "d3fend-full-mappings.json#T1647:D3-CQ",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1647",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-DF",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1647 to defensive technique D3-DF (Decoy File).",
+      "source_locator": "d3fend-full-mappings.json#T1647:D3-DF",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1647",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-FA",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1647 to defensive technique D3-FA (File Analysis).",
+      "source_locator": "d3fend-full-mappings.json#T1647:D3-FA",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1647",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-FE",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1647 to defensive technique D3-FE (File Encryption).",
+      "source_locator": "d3fend-full-mappings.json#T1647:D3-FE",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1647",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-FEV",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1647 to defensive technique D3-FEV (File Eviction).",
+      "source_locator": "d3fend-full-mappings.json#T1647:D3-FEV",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1647",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-FIM",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1647 to defensive technique D3-FIM (File Integrity Monitoring).",
+      "source_locator": "d3fend-full-mappings.json#T1647:D3-FIM",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1647",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-LFP",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1647 to defensive technique D3-LFP (Local File Permissions).",
+      "source_locator": "d3fend-full-mappings.json#T1647:D3-LFP",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1647",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-RF",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1647 to defensive technique D3-RF (Restore File).",
+      "source_locator": "d3fend-full-mappings.json#T1647:D3-RF",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1647",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-RFAM",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1647 to defensive technique D3-RFAM (Remote File Access Mediation).",
+      "source_locator": "d3fend-full-mappings.json#T1647:D3-RFAM",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
       "source_id": "T1649",
       "target_catalog": "mitre-d3fend",
       "target_id": "D3-AVE",
@@ -39261,6 +41001,306 @@
     },
     {
       "source_catalog": "mitre-attack",
+      "source_id": "T1652",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-AVE",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1652 to defensive technique D3-AVE (Asset Vulnerability Enumeration).",
+      "source_locator": "d3fend-full-mappings.json#T1652:D3-AVE",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1652",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-CF",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1652 to defensive technique D3-CF (Content Filtering).",
+      "source_locator": "d3fend-full-mappings.json#T1652:D3-CF",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1652",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-CM",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1652 to defensive technique D3-CM (Content Modification).",
+      "source_locator": "d3fend-full-mappings.json#T1652:D3-CM",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1652",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-CQ",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1652 to defensive technique D3-CQ (Content Quarantine).",
+      "source_locator": "d3fend-full-mappings.json#T1652:D3-CQ",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1652",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-DF",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1652 to defensive technique D3-DF (Decoy File).",
+      "source_locator": "d3fend-full-mappings.json#T1652:D3-DF",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1652",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-DLIC",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1652 to defensive technique D3-DLIC (Driver Load Integrity Checking).",
+      "source_locator": "d3fend-full-mappings.json#T1652:D3-DLIC",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1652",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-FA",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1652 to defensive technique D3-FA (File Analysis).",
+      "source_locator": "d3fend-full-mappings.json#T1652:D3-FA",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1652",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-FE",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1652 to defensive technique D3-FE (File Encryption).",
+      "source_locator": "d3fend-full-mappings.json#T1652:D3-FE",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1652",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-FEV",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1652 to defensive technique D3-FEV (File Eviction).",
+      "source_locator": "d3fend-full-mappings.json#T1652:D3-FEV",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1652",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-FIM",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1652 to defensive technique D3-FIM (File Integrity Monitoring).",
+      "source_locator": "d3fend-full-mappings.json#T1652:D3-FIM",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1652",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-LFP",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1652 to defensive technique D3-LFP (Local File Permissions).",
+      "source_locator": "d3fend-full-mappings.json#T1652:D3-LFP",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1652",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-RF",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1652 to defensive technique D3-RF (Restore File).",
+      "source_locator": "d3fend-full-mappings.json#T1652:D3-RF",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1652",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-RFAM",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1652 to defensive technique D3-RFAM (Remote File Access Mediation).",
+      "source_locator": "d3fend-full-mappings.json#T1652:D3-RFAM",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1652",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-RS",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1652 to defensive technique D3-RS (Restore Software).",
+      "source_locator": "d3fend-full-mappings.json#T1652:D3-RS",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1652",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-SFA",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1652 to defensive technique D3-SFA (System File Analysis).",
+      "source_locator": "d3fend-full-mappings.json#T1652:D3-SFA",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1652",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-SU",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1652 to defensive technique D3-SU (Software Update).",
+      "source_locator": "d3fend-full-mappings.json#T1652:D3-SU",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1652",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-SWI",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1652 to defensive technique D3-SWI (Software Inventory).",
+      "source_locator": "d3fend-full-mappings.json#T1652:D3-SWI",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1654",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-AEM",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1654 to defensive technique D3-AEM (Application Exception Monitoring).",
+      "source_locator": "d3fend-full-mappings.json#T1654:D3-AEM",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1654",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-CF",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1654 to defensive technique D3-CF (Content Filtering).",
+      "source_locator": "d3fend-full-mappings.json#T1654:D3-CF",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1654",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-CM",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1654 to defensive technique D3-CM (Content Modification).",
+      "source_locator": "d3fend-full-mappings.json#T1654:D3-CM",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1654",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-CQ",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1654 to defensive technique D3-CQ (Content Quarantine).",
+      "source_locator": "d3fend-full-mappings.json#T1654:D3-CQ",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1654",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-DF",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1654 to defensive technique D3-DF (Decoy File).",
+      "source_locator": "d3fend-full-mappings.json#T1654:D3-DF",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1654",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-FA",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1654 to defensive technique D3-FA (File Analysis).",
+      "source_locator": "d3fend-full-mappings.json#T1654:D3-FA",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1654",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-FE",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1654 to defensive technique D3-FE (File Encryption).",
+      "source_locator": "d3fend-full-mappings.json#T1654:D3-FE",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1654",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-FEV",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1654 to defensive technique D3-FEV (File Eviction).",
+      "source_locator": "d3fend-full-mappings.json#T1654:D3-FEV",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1654",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-FIM",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1654 to defensive technique D3-FIM (File Integrity Monitoring).",
+      "source_locator": "d3fend-full-mappings.json#T1654:D3-FIM",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1654",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-LFP",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1654 to defensive technique D3-LFP (Local File Permissions).",
+      "source_locator": "d3fend-full-mappings.json#T1654:D3-LFP",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1654",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-OPM",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1654 to defensive technique D3-OPM (Operational Process Monitoring).",
+      "source_locator": "d3fend-full-mappings.json#T1654:D3-OPM",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1654",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-RF",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1654 to defensive technique D3-RF (Restore File).",
+      "source_locator": "d3fend-full-mappings.json#T1654:D3-RF",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1654",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-RFAM",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1654 to defensive technique D3-RFAM (Remote File Access Mediation).",
+      "source_locator": "d3fend-full-mappings.json#T1654:D3-RFAM",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
       "source_id": "T1666",
       "target_catalog": "mitre-d3fend",
       "target_id": "D3-CI",
@@ -39277,6 +41317,206 @@
       "relationship_type": "mitigates",
       "why": "MITRE D3FEND maps ATT&CK technique T1666 to defensive technique D3-RC (Restore Configuration).",
       "source_locator": "d3fend-full-mappings.json#T1666:D3-RC",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1667",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-CF",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1667 to defensive technique D3-CF (Content Filtering).",
+      "source_locator": "d3fend-full-mappings.json#T1667:D3-CF",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1667",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-CM",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1667 to defensive technique D3-CM (Content Modification).",
+      "source_locator": "d3fend-full-mappings.json#T1667:D3-CM",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1667",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-CQ",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1667 to defensive technique D3-CQ (Content Quarantine).",
+      "source_locator": "d3fend-full-mappings.json#T1667:D3-CQ",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1667",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-DA",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1667 to defensive technique D3-DA (Dynamic Analysis).",
+      "source_locator": "d3fend-full-mappings.json#T1667:D3-DA",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1667",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-DF",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1667 to defensive technique D3-DF (Decoy File).",
+      "source_locator": "d3fend-full-mappings.json#T1667:D3-DF",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1667",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-DI",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1667 to defensive technique D3-DI (Data Inventory).",
+      "source_locator": "d3fend-full-mappings.json#T1667:D3-DI",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1667",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-EF",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1667 to defensive technique D3-EF (Email Filtering).",
+      "source_locator": "d3fend-full-mappings.json#T1667:D3-EF",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1667",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-EFA",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1667 to defensive technique D3-EFA (Emulated File Analysis).",
+      "source_locator": "d3fend-full-mappings.json#T1667:D3-EFA",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1667",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-ER",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1667 to defensive technique D3-ER (Email Removal).",
+      "source_locator": "d3fend-full-mappings.json#T1667:D3-ER",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1667",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-FA",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1667 to defensive technique D3-FA (File Analysis).",
+      "source_locator": "d3fend-full-mappings.json#T1667:D3-FA",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1667",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-FE",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1667 to defensive technique D3-FE (File Encryption).",
+      "source_locator": "d3fend-full-mappings.json#T1667:D3-FE",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1667",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-FEV",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1667 to defensive technique D3-FEV (File Eviction).",
+      "source_locator": "d3fend-full-mappings.json#T1667:D3-FEV",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1667",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-FIM",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1667 to defensive technique D3-FIM (File Integrity Monitoring).",
+      "source_locator": "d3fend-full-mappings.json#T1667:D3-FIM",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1667",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-HD",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1667 to defensive technique D3-HD (Homoglyph Detection).",
+      "source_locator": "d3fend-full-mappings.json#T1667:D3-HD",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1667",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-LFP",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1667 to defensive technique D3-LFP (Local File Permissions).",
+      "source_locator": "d3fend-full-mappings.json#T1667:D3-LFP",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1667",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-RE",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1667 to defensive technique D3-RE (Restore Email).",
+      "source_locator": "d3fend-full-mappings.json#T1667:D3-RE",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1667",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-RF",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1667 to defensive technique D3-RF (Restore File).",
+      "source_locator": "d3fend-full-mappings.json#T1667:D3-RF",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1667",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-RFAM",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1667 to defensive technique D3-RFAM (Remote File Access Mediation).",
+      "source_locator": "d3fend-full-mappings.json#T1667:D3-RFAM",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1667",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-SMRA",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1667 to defensive technique D3-SMRA (Sender MTA Reputation Analysis).",
+      "source_locator": "d3fend-full-mappings.json#T1667:D3-SMRA",
+      "evidence_source": "mitre-d3fend-mappings"
+    },
+    {
+      "source_catalog": "mitre-attack",
+      "source_id": "T1667",
+      "target_catalog": "mitre-d3fend",
+      "target_id": "D3-SRA",
+      "relationship_type": "mitigates",
+      "why": "MITRE D3FEND maps ATT&CK technique T1667 to defensive technique D3-SRA (Sender Reputation Analysis).",
+      "source_locator": "d3fend-full-mappings.json#T1667:D3-SRA",
       "evidence_source": "mitre-d3fend-mappings"
     }
   ]

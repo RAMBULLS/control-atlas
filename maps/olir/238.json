@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0",
+  "olir_id": 238,
+  "source_artifact": "https://aamcyber.com/standard/five-laws/csf-2-0/",
+  "sha256": "sha256:3d1d2416fbcbb801d2e22c0de392db04fcb0ce39fc26ffe68f46ef2d3ee0e76c",
+  "byte_length": 86765,
+  "parser": "olir-html",
+  "extraction_scope": "published_html_relationships",
+  "relationships": [
+    {
+      "focal_id": "GV.OV-03",
+      "reference_id": "Law IV — Separated Authority",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": null,
+      "relationship_explanation": null,
+      "rationale": null,
+      "relationship_property": "example of",
+      "relationship_direction": "reference_to_focal",
+      "source_locator": "table-1#row-2"
+    },
+    {
+      "focal_id": "PR.AA-05",
+      "reference_id": "Law II — Binding at Dispatch",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": null,
+      "relationship_explanation": null,
+      "rationale": null,
+      "relationship_property": "example of",
+      "relationship_direction": "reference_to_focal",
+      "source_locator": "table-1#row-3"
+    },
+    {
+      "focal_id": "PR.PS-04",
+      "reference_id": "Law III — External Witness",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": null,
+      "relationship_explanation": null,
+      "rationale": null,
+      "relationship_property": "example of",
+      "relationship_direction": "reference_to_focal",
+      "source_locator": "table-1#row-4"
+    },
+    {
+      "focal_id": "DE.CM-09",
+      "reference_id": "Law I — Independent Measure",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": null,
+      "relationship_explanation": null,
+      "rationale": null,
+      "relationship_property": "example of",
+      "relationship_direction": "reference_to_focal",
+      "source_locator": "table-1#row-5"
+    },
+    {
+      "focal_id": "RS.AN-07",
+      "reference_id": "Law III — External Witness",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": null,
+      "relationship_explanation": null,
+      "rationale": null,
+      "relationship_property": "example of",
+      "relationship_direction": "reference_to_focal",
+      "source_locator": "table-1#row-6"
+    },
+    {
+      "focal_id": "RS.MI-01",
+      "reference_id": "Law V — Revocable Authority",
+      "relationship_type": "Supportive",
+      "raw_relationship_type": "supports",
+      "relationship_strength": null,
+      "relationship_explanation": null,
+      "rationale": null,
+      "relationship_property": "example of",
+      "relationship_direction": "reference_to_focal",
+      "source_locator": "table-1#row-7"
+    }
+  ]
+}

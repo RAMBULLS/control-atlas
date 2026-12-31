@@ -121,6 +121,9 @@ test("data feeds open the right Atlas edition before the publisher file, and leg
     await gotoApp(page, "/#/resources/" + id);
     await waitForAppReady(page);
     await expect(page.getByRole("heading", { level: 1 })).toContainText("Legacy");
+    await expect(page.locator(".resource-detail-hero")).toContainText("Historical resource");
+    await expect(page.locator(".resource-detail-hero .badge").filter({ hasText: /^Historical$/i })).toHaveCount(0);
+    await expect(page.locator("main dd").filter({ hasText: /^Current$/i })).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Download " + format, exact: true })).toHaveAttribute("href", resources.find(row => row.id === id).canonicalUrl);
   }
 });

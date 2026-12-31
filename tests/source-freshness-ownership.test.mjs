@@ -126,12 +126,22 @@ test('accepted catalog wire receipts repair held artifact drift without advancin
     ['nist-800-172-rev3', read('data/requirements-800-172.json')],
   ]);
   const artifact = registry.artifacts.find((entry) => entry.id === 'artifact-fedramp-2026-rules');
-  artifact.sha256 = `sha256:${createHash('sha256').update(readFileSync('tests/fixtures/fedramp/cr26-v33.json')).digest('hex')}`;
-  artifact.byte_length = 740136;
-  // The held tuple pairs v33 bytes with the previous edition's version.
-  artifact.version = read('data/curated/fedramp-transition-mappings.json').historical_rules.prior.version;
-  assert.ok(artifact.sha256 !== catalog.publisher_inventory.source_sha256 || artifact.version !== catalog.publisher_inventory.publisher_version);
-  artifact.retrieved_at = '2026-12-06';
+  // Simulate drift and a matching receipt as a pair. A stored receipt for
+  // another edition must never be taken as proof for the catalog under test.
+  const inventory = catalog.publisher_inventory;
+  const check = registry.freshness.sources.find((entry) => entry.source_id === 'fedramp-2026-rules');
+  const request = {
+    url: inventory.source_url, resolved_url: inventory.source_url, http: 200,
+    checked_at: `${runDate}T14:32:01.000Z`, validation: 'revalidated',
+    sha256: inventory.source_sha256, byte_length: inventory.source_byte_length,
+  };
+  check.check_evidence = { scope: 'publisher_artifact_retrieval', requests: [request] };
+  const differentDigest = `sha256:${createHash('sha256').update('different accepted input').digest('hex')}`;
+  artifact.sha256 = inventory.source_sha256;
+  artifact.byte_length = inventory.source_byte_length;
+  artifact.version = `older-${inventory.publisher_version}`;
+  artifact.retrieved_at = previousImportDate;
+  delete artifact.metadata?.retained_source_reconciliation;
   const oldTuple = structuredClone(artifact);
   const checks = structuredClone(registry.freshness);
   const regulationCounts = registry.artifacts.filter((entry) => ['artifact-dod-cmmc-rule', 'artifact-isoo-cui-regulation'].includes(entry.id)).map((entry) => [entry.id, entry.record_count]);
@@ -140,7 +150,7 @@ test('accepted catalog wire receipts repair held artifact drift without advancin
   assert.equal(accepted.sha256, catalog.publisher_inventory.source_sha256);
   assert.equal(accepted.byte_length, catalog.publisher_inventory.source_byte_length);
   assert.equal(accepted.version, catalog.publisher_inventory.publisher_version);
-  const request = checks.sources.find((entry) => entry.source_id === 'fedramp-2026-rules').check_evidence.requests.find((entry) => entry.sha256 === accepted.sha256);
+  assert.deepEqual(accepted.metadata.retained_source_reconciliation.accepted_receipt.request, request);
   assert.equal(accepted.retrieved_at, request.checked_at.slice(0, 10));
   assert.equal(accepted.metadata.retained_source_reconciliation.previous_registry_tuple.sha256, oldTuple.sha256);
   assert.deepEqual(result.freshness, checks);
@@ -151,15 +161,16 @@ test('accepted catalog wire receipts repair held artifact drift without advancin
     if (legacy) assert.equal(legacy.version, document.publisher_inventory.publisher_version);
   }
   assert.deepEqual(migrateSourceRegistryDocument(structuredClone(result), catalog, new Map(), requirements), result);
-  const missing = structuredClone(registry);
-  const held = missing.artifacts.find((entry) => entry.id === artifact.id);
-  held.sha256 = oldTuple.sha256;
-  held.byte_length = oldTuple.byte_length;
-  held.version = oldTuple.version;
-  missing.freshness.sources.find((entry) => entry.source_id === 'fedramp-2026-rules').check_evidence.requests = [];
-  const unchanged = migrateSourceRegistryDocument(missing, catalog, new Map(), requirements).artifacts.find((entry) => entry.id === artifact.id);
-  assert.equal(unchanged.sha256, oldTuple.sha256);
-  assert.equal(unchanged.version, oldTuple.version);
+  for (const requests of [[], [{ ...request, sha256: differentDigest }], [{ ...request, byte_length: request.byte_length + 1 }]]) {
+    const missing = structuredClone(registry);
+    Object.assign(missing.artifacts.find((entry) => entry.id === artifact.id), structuredClone(oldTuple));
+    missing.freshness.sources.find((entry) => entry.source_id === 'fedramp-2026-rules').check_evidence.requests = requests;
+    const unchanged = migrateSourceRegistryDocument(missing, catalog, new Map(), requirements).artifacts.find((entry) => entry.id === artifact.id);
+    assert.equal(unchanged.sha256, oldTuple.sha256);
+    assert.equal(unchanged.version, oldTuple.version);
+    assert.equal(unchanged.retrieved_at, oldTuple.retrieved_at);
+    assert.equal(unchanged.metadata?.retained_source_reconciliation, undefined);
+  }
 });
 
 test('control-catalog proxy versions cannot overwrite reviewed assessment publication identity', () => {

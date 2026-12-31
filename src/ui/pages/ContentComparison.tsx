@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { buildContentRows, buildMappingInventoryRows, comparisonFields, filterContentRows, hasComparisonValue } from "../../shared/content-comparison.mjs";
+import { buildContentRows, buildMappingInventoryRows, comparisonCitation, comparisonFields, filterContentRows, hasComparisonValue } from "../../shared/content-comparison.mjs";
 import { disaHistorySummary } from "../../shared/record-acceptance.mjs";
 import { recordPresentationContract } from "../../shared/record-presentation.mjs";
 import { Button } from "../components/lsm";
@@ -36,12 +36,13 @@ function ContentDetails({ row, bundle, onOpenNode }: { row: any; bundle: Runtime
       const node = row[side];
       if (!node) return <section key={side}><h3>{side.toUpperCase()}</h3><p>No aligned record in this inventory.</p></section>;
       const source = bundle.runtime.getSource(node.source_id);
+      const citation = comparisonCitation(node, source);
       const official = officialSourceFor(source);
       const contract = recordPresentationContract(node.metadata.catalog_id, node.node_type);
       return <section key={side} style={{ minWidth: 0, overflowWrap: "anywhere" }}>
         <h3>{side.toUpperCase()}: <RecordLink nodeId={node.id} onOpenNode={onOpenNode}>{identifier(node)}</RecordLink></h3>
         <p>{source?.display_name || source?.name} · {disaHistorySummary(node) ||
-          `${node.metadata.benchmark_version || source?.version || "Version not stated"} · ${source?.lifecycle_status || "Status not stated"}`}</p>
+          `${citation.version || "Version not stated"} · ${citation.status || "Status not stated"}`}</p>
         {official.url ? <p><a href={official.url} target="_blank" rel="noreferrer">{officialSourceActionLabel(official)} (opens in a new tab)</a></p> : <p>Official source URL unavailable.</p>}
         {fromDraftIotWorkbooks(node.metadata) ? <p>Draft NIST workbooks</p> : null}
         {node.metadata.source_locator ? <p>Locator: {node.metadata.source_locator}</p> : null}

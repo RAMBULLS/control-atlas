@@ -1,5 +1,5 @@
 import { recordPresentationContract, missingRequiredRecordFields } from './record-presentation.mjs';
-import { isBrowsableRecord } from './record-acceptance.mjs';
+import { isBrowsableRecord, isRetainedDisaEntry } from './record-acceptance.mjs';
 
 export function isComparisonRecord(node) {
   return Boolean(node.metadata?.catalog_id && node.metadata?.item_id) &&
@@ -73,6 +73,18 @@ export function buildContentRows(a, b, selectedA = '', selectedB = '') {
 
 export function isWithdrawnComparisonRecord(node) {
   return node.lifecycle_status === 'withdrawn' || node.metadata?.publisher_withdrawal?.status === 'withdrawn';
+}
+
+/** A current publication can retain withdrawn records. An active node cannot
+ * make a historical or draft publication current. Keep both scopes in the file. */
+export function comparisonCitation(node, source) {
+  const recordStatus = isWithdrawnComparisonRecord(node) ? 'withdrawn'
+    : isRetainedDisaEntry(node) ? 'historical' : node.lifecycle_status;
+  const publicationStatus = source?.lifecycle_status;
+  return {
+    version: node.metadata?.benchmark_version || source?.version || '',
+    status: recordStatus && recordStatus !== 'active' ? recordStatus : publicationStatus || recordStatus || '',
+  };
 }
 
 /** Complete membership is assessed before display filters, across all pair sources. */

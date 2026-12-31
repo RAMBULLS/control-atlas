@@ -682,3 +682,22 @@ test("FedRAMP content comparison renders and exports exact publisher lists and n
     }
   }
 });
+
+test("content comparison distinguishes a withdrawn requirement from its active destination", async ({ page }) => {
+  test.setTimeout(120_000);
+  await gotoApp(page, "/#/compare/relationships?intent=content&source=nist-800-171&target=nist-800-171&compareRun=true");
+  await waitForAppReady(page);
+  await dismissOnboarding(page);
+  const results = page.locator("[data-content-result]");
+  await expect(results.first()).toBeVisible({ timeout: 90_000 });
+  await page.getByText("Compare two specific records", { exact: true }).click();
+  await page.getByLabel("Exact record A (optional)").fill("3.1.13");
+  await page.getByLabel("Exact record B (optional)").fill("3.13.8");
+  await expect(results).toHaveCount(1);
+  await page.getByText("Compared fields and sources", { exact: true }).click();
+  const citations = results.locator(".compare-step-fields > section");
+  await expect(citations).toHaveCount(2);
+  await expect(citations.first().locator("p").first()).toContainText(/withdrawn/i);
+  await expect(citations.first()).toContainText("03.13.08");
+  await expect(citations.last().locator("p").first()).toContainText(/active/i);
+});

@@ -15,7 +15,7 @@ import { programComparisonContext } from '../../src/shared/compare-scope.mjs';
 import type { CommonsResource } from '../../src/ui/lib/commonsTypes';
 import { SourceSummaryCard } from '../../src/ui/lib/pagePrimitives';
 import { readGeneratedCollection } from '../../scripts/lib/generated-graph-artifacts.mjs';
-import { buildCmmcPublicCatalog, buildFips200Catalog } from '../../tools/importers/framework-adapters.mjs';
+import { buildCmmcPublicCatalog, buildFips200Catalog, projectNativeCatalogRecord } from '../../tools/importers/framework-adapters.mjs';
 import cmmcSelection from '../../data/curated/cmmc-selected-requirements.json' with { type: 'json' };
 import nistPublications from '../../data/curated/nist-final-publications.json' with { type: 'json' };
 import naraManifest from '../../data/nara-cui-registry-manifest.json' with { type: 'json' };
@@ -142,16 +142,18 @@ const registry = read("../../data/compliance-tool-registry.json");
 const dataset = read("../../data/commons-resource-dataset.json");
 const geometry = read("../../data/curated/atlas-territory-geography.json");
 
-// Read the generated shards once per test process. Keep only the groups these
-// readers use, and give each reader independent copies of the matching nodes.
+// Read the same publication files as the browser. Finding one long rule should
+// not require parsing every record and keeping unrelated publications in RAM.
 const nativePublicationIds = ['nist-800-171-rev2', 'nist-800-53a'];
-let destinationNodes: any[] | undefined;
-function readDestinationNodes(matches: (node: any) => boolean) {
-  const groups = new Set(['nist-zt', ...nativePublicationIds]);
-  destinationNodes ??= readGeneratedCollection('.', 'nodes', { project: (node: any) =>
-    groups.has(node.metadata?.catalog_id) || node.id.startsWith('nist-800-53:') || node.id === 'disa-stig:V-237032' ? node : null,
-  }).nodes.filter(Boolean);
-  return structuredClone(destinationNodes!.filter(matches));
+function readDestinationNodes(id: string, matches: (node: any) => boolean, first = false): any[] {
+  const records = (file: string) => read(`../../data/generated/catalog-records/${file}`).catalog_records;
+  const catalog = records(`${id}.json`);
+  const result = catalog.nodes.filter(matches);
+  for (const group of catalog.published_groups ?? []) {
+    if (first && result.length) break;
+    result.push(...records(group.path).nodes.filter(matches));
+  }
+  return result;
 }
 
 test("HomePage renders the actual Atlas geography with native discovery links and a search form", () => {
@@ -678,7 +680,7 @@ test("PublicationOverview keeps the exact source destination visible before open
   assert.equal(root.querySelector('button[aria-label="About this publication"]')?.textContent, 'About');
   assert.equal(root.querySelector('header')!.hasAttribute('data-publication-composite'), false);
   const compositeCatalog = bundle.catalogSummaries.find((item: any) => item.id === 'nist-zt')!;
-  const compositeRecords = readDestinationNodes(node => node.metadata?.catalog_id === 'nist-zt'
+  const compositeRecords = readDestinationNodes('nist-zt', node => node.metadata?.catalog_id === 'nist-zt'
     && isBrowsableRecord(node))
     .map(node => ({ source_id: node.source_id }));
   const compositeTrust = publicationTrustFor({ source: bundle.runtime.getSource(compositeCatalog.source_id), catalogId: compositeCatalog.id });
@@ -1252,13 +1254,6 @@ test("FIPS 200 retains every complete publisher obligation without asserting a f
   }
   assert.ok(document.records.find((entry: any) => entry.id === "AC")!.description.includes("transactions and functions"));
   assert.ok(document.records.find((entry: any) => entry.id === "CA")!.description.includes("(iv)"));
-  const state = { edges: [], evidence: [], findings: [] } as any;
-  const ids = new Set(projected.nodes.map((node: any) => node.id));
-  selected.requirements.forEach((entry: any) => ids.add(`nist-800-53:FAMILY-${entry.id}`));
-  addDocumentRelationshipEdges(state, registry, ids);
-  const edges = state.edges.filter((edge: any) => edge.source_node_id.startsWith("fips-200:"));
-  assert.equal(edges.length, 17);
-  assert.ok(edges.every((edge: any) => edge.publication_status === "editorial" && edge.confidence === "derived"));
 });
 
 
@@ -1361,6 +1356,12 @@ test("RMF and FIPS convenience jumps use the real final graph provenance vocabul
   assert.equal(projected.nodes.find((node: any) => node.id === 'nist-800-37:P-4')?.source_id, 'nist-800-37-rev2');
   const state = { edges: [], evidence: [], findings: [] } as any;
   addDocumentRelationshipEdges(state, registry, new Set(projected.nodes.map((node: any) => node.id)));
+  // Exercise the FIPS 200 links in this same projection, with the actual
+  // destination families, instead of scanning every input again for synthetic IDs.
+  const edges = state.edges.filter((edge: any) => edge.source_node_id.startsWith("fips-200:"));
+  assert.deepEqual(edges.map((edge: any) => [edge.source_node_id, edge.target_node_id]).sort(),
+    fips200Selection.requirements.map((entry: any) => [`fips-200:${entry.id}`, `nist-800-53:FAMILY-${entry.id}`]).sort());
+  assert.ok(edges.every((edge: any) => edge.publication_status === "editorial" && edge.confidence === "derived"));
   const jumps = state.edges.filter((edge: any) => /^(?:fips-199|nist-800-37):/.test(edge.source_node_id) && edge.publication_status === "editorial");
   assert.ok(jumps.length >= 17);
   assert.ok(jumps.every((edge: any) => edge.provenance_class === "control_atlas_derived" && edge.confidence === "derived"));
@@ -1578,44 +1579,66 @@ test("CSF workbooks retain three distinct source labels and restricted service a
 });
 
 
-test("all 182 SP 800-53 withdrawn readers retain 200 exact native destinations, including moved controls, family and clause context", () => {
+test("SP 800-53 withdrawn readers retain the exact relationships and destinations in their own input", () => {
   const registry = loadSourceRegistry(read('../../data/source-registry.json'));
   const document = read('../../data/controls-800-53.json');
-  const project = (value: any) => buildNodes(registry, { catalogs: CATALOGS.filter(([file]: string[]) => file === 'controls-800-53.json'), readCatalog: () => value });
-  const native = project(document);
+  const supplement = read('../../data/curated/nist-800-53-withdrawals.json');
+  const native = buildNodes(registry, {
+    catalogs: CATALOGS.filter(([file]: string[]) => file === 'controls-800-53.json'), readCatalog: () => document,
+  });
   attachWithdrawalDestinations(native.nodes);
-  let count = 0, links = 0;
-  for (const node of native.nodes.filter((item: any) => item.lifecycle_status === 'withdrawn')) {
+  const expected = new Map<string, any>();
+  for (const record of document.records) {
+    if (record.status !== 'withdrawn') continue;
+    let references = record.metadata?.publisher_withdrawal?.references;
+    if (!references) {
+      assert.equal(document.publisher_inventory.source_sha256, `sha256:${supplement.source.sha256}`);
+      assert.equal(document.publisher_inventory.source_byte_length, supplement.source.bytes);
+      references = supplement.withdrawals[record.id];
+    }
+    assert.ok(Array.isArray(references), `Missing withdrawal evidence for ${record.id}`);
+    expected.set(`nist-800-53:${record.id}`, references);
+  }
+  const withdrawn = native.nodes.filter((item: any) => item.lifecycle_status === 'withdrawn');
+  assert.deepEqual(withdrawn.map((node: any) => node.id).sort(), [...expected.keys()].sort());
+  const citation = ({ relationship, source_href }: any) => [relationship, source_href];
+  for (const node of withdrawn) {
     const contract = recordPresentationContract('nist-800-53', node.node_type);
     const root = render(React.createElement(RecordPublishedText, { sections: contract.sections, metadata: node.metadata, onNavigate: navigate, hasRecord: () => false }));
     assert.ok(!root.querySelector('[data-source-field="description"]'), `No repeated title for ${node.id}`);
-    for (const reference of node.metadata.publisher_withdrawal.references) {
+    const references = node.metadata.publisher_withdrawal.references;
+    assert.deepEqual(references.map(citation), expected.get(node.id).map(citation), node.id);
+    for (const reference of references) {
       assert.ok(root.querySelector(`a[href="#/record/nist-800-53/${reference.target_id}"]`), `Verified destination for ${node.id}: ${reference.href}`);
-      links++;
     }
-    count++;
   }
-  assert.equal(count, 182);
-  assert.equal(links, 200);
-  const missingClause = structuredClone(native.nodes.find((node: any) => node.id === 'nist-800-53:AC-2.10'));
-  missingClause.metadata.publisher_control_references = {};
-  const rejected = render(React.createElement(RecordPublishedText, { sections: recordPresentationContract('nist-800-53', 'control_enhancement').sections,
-    metadata: missingClause.metadata, onNavigate: navigate, hasRecord: () => true }));
-  assert.equal(rejected.querySelectorAll('a[href="#/record/nist-800-53/AC-2"]').length, 0, 'A loaded parent control never proves its missing cited clause');
-  assert.ok(rejected.textContent.includes('not available here'), 'Unbound clause keeps its unavailable disposition');
-  assert.ok(rejected.querySelector(`a[href="${missingClause.metadata.publisher_withdrawal.publication_url}"]`), 'Official publication remains the fallback');
-
-  const unknown = structuredClone(document);
-  unknown.publisher_inventory.source_sha256 = 'sha256:' + '0'.repeat(64);
-  assert.throws(() => project(unknown), /Unreviewed NIST withdrawal input/);
-  // Native future editions carry their own validated relationships and never need the retained-input supplement.
-  unknown.records = unknown.records.map((record: any) => {
-    const projected = native.nodes.find((node: any) => node.id === `nist-800-53:${record.id}`);
-    return projected?.metadata.publisher_withdrawal ? { ...record, metadata: { ...record.metadata, publisher_withdrawal: projected.metadata.publisher_withdrawal } } : record;
-  });
-  assert.equal(project(unknown).nodes.filter((node: any) => node.lifecycle_status === 'withdrawn').length, 182);
 });
 
+test("SP 800-53 withdrawal evidence falls back only for the exact reviewed input and only when native evidence is absent", () => {
+  const { source } = read('../../data/curated/nist-800-53-withdrawals.json');
+  const reviewed = { publisher_inventory: { source_sha256: `sha256:${source.sha256}`, source_byte_length: source.bytes } };
+  const other = { publisher_inventory: { ...reviewed.publisher_inventory, source_sha256: 'sha256:' + '0'.repeat(64) } };
+  const missing = { id: 'AC-2.10', status: 'withdrawn', metadata: {} };
+  const native = projectNativeCatalogRecord(missing, 'nist-800-53', reviewed);
+  const notice = native.metadata.publisher_withdrawal;
+  assert.equal(notice.references[0].clause_id, 'ac-2_smt.k');
+  assert.throws(() => projectNativeCatalogRecord(missing, 'nist-800-53', other), /Unreviewed NIST withdrawal input/);
+  assert.throws(() => projectNativeCatalogRecord(missing, 'nist-800-53', {
+    publisher_inventory: { ...reviewed.publisher_inventory, source_byte_length: source.bytes + 1 },
+  }), /Unreviewed NIST withdrawal input/);
+  assert.equal(projectNativeCatalogRecord(native, 'nist-800-53', other), native);
+  const revised = { ...native, metadata: { publisher_withdrawal: { ...notice, references: [] } } };
+  assert.equal(projectNativeCatalogRecord(revised, 'nist-800-53', reviewed), revised);
+
+  const rejected = render(React.createElement(RecordPublishedText, {
+    sections: recordPresentationContract('nist-800-53', 'control_enhancement').sections,
+    metadata: { ...native.metadata, catalog_id: 'nist-800-53', item_id: missing.id, publisher_control_references: {} },
+    onNavigate: navigate, hasRecord: () => true,
+  }));
+  assert.equal(rejected.querySelectorAll('a[href="#/record/nist-800-53/AC-2"]').length, 0, 'A loaded parent control never proves its missing cited clause');
+  assert.ok(rejected.textContent.includes('not available here'), 'Unbound clause keeps its unavailable disposition');
+  assert.ok(rejected.querySelector(`a[href="${notice.publication_url}"]`), 'Official publication remains the fallback');
+});
 
 test("CUI definitions and handling use only seven exact retained Part 2002 paragraphs with working section links", () => {
   const context = cuiRegulationContext;
@@ -1723,11 +1746,11 @@ test("typed CISA CPG searches retain the whole native publication in References"
 
 
 test("native publication rows render evidenced concise requirements and bounded assessment previews", () => {
-  const nodes = readDestinationNodes(node => nativePublicationIds.includes(node.metadata?.catalog_id));
   for (const id of nativePublicationIds) {
+    const nodes = readDestinationNodes(id, node => node.metadata?.catalog_id === id);
     const bundle = sourceBootstrapFixture();
     bundle.runtime = createFederalGraphRuntime({ catalogs: bundle.catalogSummaries, sources: bundle.runtime.dataset.sources,
-      nodes: nodes.filter((node: any) => node.metadata.catalog_id === id), edges: [], evidence: [], findings: [] });
+      nodes, edges: [], evidence: [], findings: [] });
     bundle.catalogRecordsReady = true;
     const root = render(React.createElement(CatalogDetailPage, { bundle, state: normalizeViewState('catalog-detail', { catalog: id, browseAll: 'true' }) as any,
       onNavigate: navigate, onOpenNode: navigate }));
@@ -1746,7 +1769,8 @@ test("native publication rows render evidenced concise requirements and bounded 
 
 test("STIG publication rows keep the compact rule layout and the full reader destination", () => {
   const bundle = sourceBootstrapFixture();
-  const [record] = readDestinationNodes(node => node.id === 'disa-stig:V-237032');
+  const [record] = readDestinationNodes('disa-stig', node => node.node_type === 'stig_rule' && isBrowsableRecord(node)
+    && String(node.metadata?.description || node.description).length > 240, true);
   assert.ok(record);
   bundle.runtime = createFederalGraphRuntime({ catalogs: bundle.catalogSummaries, sources: bundle.runtime.dataset.sources,
     nodes: [record], edges: [], evidence: [], findings: [] });
@@ -1757,7 +1781,7 @@ test("STIG publication rows keep the compact rule layout and the full reader des
   const row = root.querySelector('.stig-rule-row');
   assert.ok(row);
   assert.equal(row.querySelector('p'), null, 'benchmark rows do not print the long record description');
-  assert.ok(row.querySelector('a[href="#/record/disa-stig/V-237032"]'));
+  assert.ok(row.querySelector(`a[href="#/record/disa-stig/${encodeURIComponent(record.metadata.item_id)}"]`));
   assert.ok(String(record.metadata?.description || record.description).length > 240, 'the complete source statement stays in the record');
 });
 
@@ -1792,7 +1816,7 @@ test("all accepted and v33 FedRAMP contexts survive compact target delivery with
       const expectedIds = document.records.filter((record: any) => record.type === 'control_context').map((record: any) => record.id).sort();
       assert.deepEqual(contexts.map((node: any) => node.metadata.item_id).sort(), expectedIds);
       const targetIds = new Set(contexts.map((node: any) => controlContextTargetId(node.metadata.item_id)));
-      const targets = readDestinationNodes(node => targetIds.has(node.id));
+      const targets = readDestinationNodes('nist-800-53', node => targetIds.has(node.id));
       assert.equal(targets.length, targetIds.size);
       const nodes = [...contexts, ...targets];
       const state = { edges: [], evidence: [], findings: [] } as any;

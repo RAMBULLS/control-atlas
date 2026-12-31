@@ -247,3 +247,30 @@ test("actual historical overlay keeps publisher provenance in every official exp
   assert.equal(JSON.parse(row[headers.indexOf("Mapping sources and evidence")])[0].official_url, source.artifact_url);
   assert.ok(!JSON.stringify(data).includes(archive), "an archive must never be exported under an official URL label");
 });
+
+test("content exports keep the record edition and disposition distinct from the publication", () => {
+  const base = { id: "alist:one", node_type: "requirement", source_id: "publication-a",
+    metadata: { catalog_id: "nist-800-171", item_id: "one", title: "Sample" } };
+  const current = { ...base, lifecycle_status: "active" };
+  const withdrawn = { ...base, lifecycle_status: "withdrawn" };
+  const notice = { ...current, metadata: { ...base.metadata, publisher_withdrawal: { status: "withdrawn" } } };
+  const retained = { ...current, node_type: "stig_rule", metadata: {
+    catalog_id: "disa-stig", item_id: "example", current_snapshot_presence: false, benchmark_version: "V3R9",
+    disa_history: { kind: "sunset_package" },
+  } };
+  const data = buildContentExportData({
+    labelA: "A", labelB: "B", countA: 2, countB: 2, basis: "Literal source fields",
+    inventorySourcesA: [base.source_id], inventorySourcesB: [base.source_id], resolveSource: id => sources.get(id),
+    rows: [[withdrawn, current], [retained, notice]].map(([a, b]) => ({
+      group: "different", a, b, alignment: "explicit", changed: [], source_refs: [],
+    })),
+  });
+  const [header, first, next] = data.crosswalk;
+  assert.equal(first[header.indexOf("A lifecycle")], "withdrawn");
+  assert.equal(first[header.indexOf("B lifecycle")], "active");
+  assert.equal(next[header.indexOf("B lifecycle")], "withdrawn");
+  assert.equal(next[header.indexOf("A lifecycle")], "historical");
+  assert.equal(next[header.indexOf("A version")], retained.metadata.benchmark_version);
+  assert.equal(JSON.parse(String(next[header.indexOf("A inventory sources")]))[0].lifecycle, "active");
+  assert.match(String(next[header.indexOf("A compared fields and locators")]), /sunset_package/);
+});

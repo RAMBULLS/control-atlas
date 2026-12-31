@@ -2,7 +2,7 @@ import { PulsePointerLink } from "../components/PulsePointerLink";
 import { ContextualCommonsModule, contextualCommonsMatches } from "../components/ContextualCommonsModule";
 import { IconArrowLeft, IconSearch } from "@tabler/icons-react";
 import { useLayoutEffect, useMemo, useState } from "react";
-import { isBrowsableRecord, isRetainedDisaEntry } from "../../shared/record-acceptance.mjs";
+import { disaHistorySummary, isBrowsableRecord, isRetainedDisaEntry } from "../../shared/record-acceptance.mjs";
 import "../../../styles/publication-trust.css";
 
 import { Button } from "../components/lsm/Button";
@@ -498,6 +498,7 @@ export function CatalogDetailPage(props: {
                     <li key={record.id}><article className={isBenchmarkCatalog ? "catalog-record-row stig-rule-row" : "catalog-record-row"}>
                       <h3><AppLink
                         aria-label={`Open ${identity.accessibleName}`}
+                        aria-description={disaHistorySummary(record) || (record.lifecycle_status === "withdrawn" ? "Withdrawn" : undefined)}
                         className="catalog-record-title"
                         data-route-return-focus=""
                         id={`catalog-record-${encodeURIComponent(record.id)}`}

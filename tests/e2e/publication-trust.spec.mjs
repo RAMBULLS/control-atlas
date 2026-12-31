@@ -264,6 +264,19 @@ test("DISA keeps earlier benchmarks behind a history choice and links a missing 
     await waitForAppReady(page);
     await expect(page.getByRole("button", { name: "Return to regular results" })).toBeVisible();
     await expect(page.locator(".workspace-result-row").first()).toContainText("Historical ·");
+    // Narrow the explicitly selected publication history using a real retained rule.
+    const query = page.locator(".workspace-search input[type=search]").first();
+    const retainedId = previous.rules.find(rule => rule.retained).id;
+    await query.fill(retainedId);
+    await query.press("Enter");
+    const exact = page.locator(`#library-results a[href="#/record/disa-stig/${encodeURIComponent(retainedId)}"]`).first();
+    await expect(exact).toBeVisible();
+    await expect(exact).toHaveAccessibleDescription(/Historical/);
+    await expect(page).toHaveURL(/disaHistory=true/);
+    await query.clear();
+    await expect(page).toHaveURL(/disaHistory=true/);
+    await page.getByRole("button", { name: "Return to regular results" }).click();
+    await expect(page).not.toHaveURL(/disaHistory=true/);
     await open(page, "/#/library?q=Windows%20Server%202019&filter=disa-stig&disaHistory=true&view=map", 390);
     const map = page.getByRole("region", { name: "Map of Library results" });
     await expect(map.locator(".eyebrow")).toHaveText("Historical DISA matches");

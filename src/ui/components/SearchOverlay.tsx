@@ -442,6 +442,7 @@ export function SearchOverlay(props: SearchOverlayProps) {
                         <li key={document.id}>
                           <AppLink
                             aria-label={`Open ${identity.accessibleName}`}
+                            aria-description={document.lifecycle_summary || undefined}
                             className={`search-overlay-result${highlightedIndex === index ? " is-highlighted" : ""}`}
                             id={`search-suggestion-${index}`}
                             onFocus={() => setHighlightedIndex(index)}

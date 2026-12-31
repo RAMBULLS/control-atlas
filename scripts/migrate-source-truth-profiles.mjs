@@ -191,7 +191,11 @@ function migrateResources() {
     if (JSON.stringify(resource.technologyScopes) === JSON.stringify(["general_it"])) resource.technologyScopes = [];
     if (JSON.stringify(resource.platforms) === JSON.stringify(["all"])) resource.platforms = [];
     if (genericAbsence.test(resource.publicAccessNotes || "")) delete resource.publicAccessNotes;
-    if (["official", "publisher-operated", "community"].includes(resource.officialStatus)) delete resource.officialStatus;
+    // The old directory default is neither a publisher role nor evidence of
+    // present applicability. Only the documented lifecycle can supply that.
+    if (["official", "publisher-operated", "community", "current"].includes(resource.officialStatus?.trim().toLowerCase())) {
+      delete resource.officialStatus;
+    }
     if (resource.maturity === "stable") delete resource.maturity;
     if (resource.freshnessStatus === "current") delete resource.freshnessStatus;
     if (resource.maintenanceStatus === "active" && !resource.repositoryEvidence?.facts?.lastPushedAt) {
@@ -252,7 +256,7 @@ function migrateResources() {
       status: historical
         ? (declaredMaintenanceStatus || "historical")
         : resource.maintenanceStatus || "unknown",
-      evidenceRefs: resource.maintenanceStatus ? [maintenanceEvidenceId] : [],
+      evidenceRefs: historical || resource.maintenanceStatus ? [maintenanceEvidenceId] : [],
       ...(declaredSupersededBy ? { replacedBy: [declaredSupersededBy] } : {}),
     };
     resource.claimEvidence = [

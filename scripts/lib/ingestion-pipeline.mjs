@@ -44,6 +44,9 @@ export const INGESTION_TASKS = Object.freeze([
     stages: ['acquire', 'attest', 'parse', 'presentation'],
     scope: ['all-resources'], args: ['--refresh'], remote_fetch: true, retries: 2,
   },
+  // Close the source checks before normalizing publications. The final migration
+  // binds the accepted bytes to this run's receipts, including retained evidence.
+  { id: 'reconcile-freshness', script: 'reconcile-source-freshness.mjs', stages: ['attest', 'reconcile'], scope: ['all-sources'], retries: 1 },
   // The normalization pass the presentation verifiers assume has already run.
   // enrich-commons-resources deliberately writes fields that are only correct
   // before normalization: whatItDoes and overview default to resource.summary,
@@ -52,13 +55,12 @@ export const INGESTION_TASKS = Object.freeze([
   // overview (:197), a duplicate whatItDoes (:200) and any null or "unknown"
   // optional (:193) -- which is why verify-source-truth rejects all of them.
   //
-  // It runs immediately after the enrichment that produces those fields, and
+  // It runs after enrichment and receipt reconciliation, and
   // before build-commons-index, so the search index is built from the
   // normalized dataset rather than the raw one. In build:data it sits earlier
   // because there it normalizes the committed dataset; here it has to follow
   // the task that rewrites it.
   { id: 'migrate-source-truth-profiles', script: 'migrate-source-truth-profiles.mjs', stages: ['normalize', 'presentation'], scope: ['all-resources', 'all-sources'], retries: 1 },
-  { id: 'reconcile-freshness', script: 'reconcile-source-freshness.mjs', stages: ['attest', 'reconcile'], scope: ['all-sources'], retries: 1 },
   // Must precede build-framework-data, which reaches src/shared/taxonomy-contract.mjs
   // and that module statically imports data/generated/taxonomy-registry.json. A
   // static JSON import cannot be guarded at runtime, so the file has to exist

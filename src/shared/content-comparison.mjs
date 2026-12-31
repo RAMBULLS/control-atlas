@@ -83,7 +83,8 @@ export function comparisonCitation(node, source) {
   const publicationStatus = source?.lifecycle_status;
   return {
     version: node.metadata?.benchmark_version || source?.version || '',
-    status: recordStatus && recordStatus !== 'active' ? recordStatus : publicationStatus || recordStatus || '',
+    recordStatus: recordStatus || '',
+    publicationStatus: publicationStatus || '',
   };
 }
 

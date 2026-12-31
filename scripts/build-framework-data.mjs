@@ -67,7 +67,7 @@ import { validateAuthoritySpine } from "../src/app/authority-spine.mjs";
 import { referencedNistFamilies } from "../src/shared/nist-families.mjs";
 import { sourceNativeIdentityCategory } from "../src/shared/record-identity.mjs";
 import { isComparisonCapableEdge } from "../src/shared/compare-capability.mjs";
-import { disaHistorySummary, isBrowsableRecord, isRetainedDisaEntry } from "../src/shared/record-acceptance.mjs";
+import { isBrowsableRecord, isRetainedDisaEntry, recordStatusSummary } from "../src/shared/record-acceptance.mjs";
 import { controlContextLabel, CONTROL_CONTEXT_RELATIONSHIP_TYPE } from "../src/shared/record-control-context.mjs";
 import {
   missingRequiredRecordFields,
@@ -895,7 +895,10 @@ function aliasArtifact(id) {
 // (applyOrganizingSpine) so neither path ships a node with no provenance.
 function attachNodeProvenance(node, sourceId, registry) {
   const source = registry.byId.get(sourceId);
-  if (node.metadata?.catalog_id === "nist-csf-1.1") node.lifecycle_status = "superseded";
+  // Organizing nodes describe the edition. Keep each requirement's own disposition.
+  if (!isBrowsableRecord(node) && source?.lifecycle_status === "superseded" && node.lifecycle_status === "active") {
+    node.lifecycle_status = source.lifecycle_status;
+  }
   if (isRetainedDisaEntry(node)) node.lifecycle_status = "historical";
   const defaultArtifactId = aliasArtifact(`artifact-${sourceId}`);
   const sourceBundle = registry.catalogSourceBundles
@@ -3141,9 +3144,7 @@ function buildLibraryDocuments(graph) {
       ...(identifierAliases.length ? { identifier_aliases: identifierAliases } : {}),
       title,
       lifecycle_status: node.lifecycle_status || 'active',
-      lifecycle_summary: node.lifecycle_status === 'withdrawn'
-        ? `Withdrawn. ${node.metadata?.publisher_withdrawal?.published_notice || 'Open this record for the cited NIST references.'}`
-        : disaHistorySummary(node),
+      lifecycle_summary: recordStatusSummary(node, source),
       description_available: Boolean(node.metadata?.description?.trim()),
       official_text_preview: compactOfficialText(previewSource),
       object_type: node.node_type,
@@ -4181,7 +4182,8 @@ export function buildFrameworkData({ generatedDirectory = DEFAULT_GENERATED } = 
         ...catalog,
         source_id: root?.source_id || "",
         source_version: source?.version || source?.source_version || "",
-        source_review: {
+        // Keep the dated decision in the audit, but never attribute it to a different edition.
+        source_review: sourceReview.reviewed_version && sourceReview.reviewed_version !== source?.version ? undefined : {
           reviewed_at: sourceReview.reviewed_at,
           semantic_content_review: sourceReview.semantic_content_review,
           upstream_currentness_review:

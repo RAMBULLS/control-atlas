@@ -353,6 +353,12 @@ test('SP 800-171 and SP 800-172 publication identities stay distinct from source
     assert.match(artifact.sha256, /^sha256:[a-f0-9]{64}$/, id);
     assert.ok(Number.isSafeInteger(artifact.byte_length) && artifact.byte_length > 0, id);
     assert.ok(Number.isSafeInteger(artifact.record_count) && artifact.record_count >= observed.record_count, id);
+    if (artifact.format === 'csv') {
+      const { publisher_inventory: inventory } = JSON.parse(readFileSync(expected.catalogPath, 'utf8'));
+      if (artifact.sha256 === inventory.source_sha256 && artifact.byte_length === inventory.source_byte_length) {
+        assert.equal(artifact.record_count, inventory.eligible_count, 'Same CSV file must agree on logical records');
+      }
+    }
     assert.ok(Number.isSafeInteger(artifact.relationship_count) && artifact.relationship_count > 0, id);
     assert.equal(artifact.sha256, evidence.sha256, `${id}: registry and retrieval evidence agree`);
     assert.equal(artifact.byte_length, evidence.byte_length, id);

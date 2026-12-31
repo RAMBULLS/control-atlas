@@ -26,6 +26,25 @@ function setup(t) {
 }
 const checksum = (bytes) => `sha256:${createHash('sha256').update(bytes).digest('hex')}`;
 
+test('CSV hydration counts complete records after decoding and rejects broken quotes', async (t) => {
+  const { root, put, get } = setup(t);
+  const resolution = hydrationResolutions().find(row => row.id === 'artifact-nist-800-171-rev2');
+  const only = resolution.id;
+  put('data/source-registry.json', { artifacts: [{ id: only, authority_class: 'publisher' }] });
+  const load = csv => hydrateArtifacts({ root, only, resolutions: [resolution],
+    fetchImpl: async () => ({ status: 200, buf: Buffer.from(csv) }) });
+  const payload = '\uFEFF"ID",Text\r\nA,"first line\r\n\r\nand second"\r\nB,"comma, with ""quotes"""\r\n\r\n';
+  await load(payload);
+  const before = get('data/source-registry.json');
+  const artifact = JSON.parse(before).artifacts[0];
+  assert.equal(artifact.record_count, 2);
+  assert.equal(artifact.sha256, checksum(Buffer.from(payload)));
+  assert.equal(JSON.parse(get('data/artifact-hydration-manifest.json')).results[0].record_count, 2);
+  await assert.rejects(load('ID,Text\nA,"partial'), /unterminated quote/);
+  await assert.rejects(load('ID,Text\nA'), /row width/);
+  assert.equal(get('data/source-registry.json'), before);
+});
+
 test('baseline hydration separates local payload evidence from its upstream reference', async (t) => {
   const { root, put, get } = setup(t);
   const resolution = hydrationResolutions().find((entry) => entry.id === 'artifact-nist-800-53b-baselines');
@@ -186,26 +205,57 @@ test('live fragment verification preserves old extraction on403 or changed bytes
 });
 
 
-test('complete admitted CFR parts count their own sections and appendices rather than derived Atlas records', async (t) => {
-  const accepted = JSON.parse(readFileSync('data/source-registry.json', 'utf8'));
+test('CFR hydration counts the complete fixture and binds changed bytes even with the same units', async (t) => {
   for (const [id, part, expected] of [['artifact-dod-cmmc-rule', '170', 25], ['artifact-isoo-cui-regulation', '2002', 26]]) {
     const { root, put, get } = setup(t);
-    const current = accepted.artifacts.find((artifact) => artifact.id === id);
     const bytes = readFileSync(`tests/fixtures/ecfr/title-32-part-${part}-2026-08-01.xml`);
-    assert.equal(checksum(bytes), current.sha256);
-    assert.equal(bytes.length, current.byte_length);
-    put('data/source-registry.json', { artifacts: [current], catalog_source_bundles: [] });
-    await hydrateArtifacts({ root, only: id, resolutions: [{ id, url: current.artifact_url, format: 'xml', parser: 'ecfr-xml', parser_version: '1.0.0' }],
-      fetchImpl: async (url) => {
-        if (url !== current.artifact_url) throw new Error('Metadata unavailable');
-        return { status: 200, buf: bytes };
-      } });
-    const actual = JSON.parse(get('data/source-registry.json')).artifacts[0];
-    assert.equal(actual.record_count, expected);
-    assert.equal(actual.retrieved_at, current.retrieved_at);
-    assert.equal(actual.sha256, current.sha256);
-    assert.equal(actual.byte_length, current.byte_length);
-    assert.ok(actual.metadata.record_count_basis.includes('Sections and appendices'));
+    const url = `https://www.ecfr.gov/api/versioner/v1/full/2026-08-01/title-32.xml?part=${part}`;
+    const retrieved = '2026-08-07';
+    put('data/source-registry.json', { artifacts: [{ id, artifact_url: url, sha256: checksum(bytes),
+      byte_length: bytes.length, retrieved_at: retrieved }], catalog_source_bundles: [] });
+    const load = async buf => {
+      await hydrateArtifacts({ root, only: id, resolutions: [{ id, url, format: 'xml', parser: 'ecfr-xml', parser_version: '1.0.0' }],
+        fetchImpl: async destination => {
+          if (destination !== url) throw new Error('Metadata unavailable');
+          return { status: 200, buf };
+        } });
+      const actual = JSON.parse(get('data/source-registry.json')).artifacts[0];
+      const receipt = JSON.parse(get('data/artifact-hydration-manifest.json')).results.find(row => row.id === id);
+      assert.equal(receipt.check_scope, 'pinned_edition_retrieval');
+      assert.equal(receipt.edition_discovery, undefined);
+      assert.equal(receipt.retrieved_at, actual.retrieved_at);
+      for (const item of [actual, receipt]) {
+        assert.equal(item.record_count, expected);
+        assert.equal(item.sha256, checksum(buf));
+        assert.equal(item.byte_length, buf.length);
+      }
+      assert.ok(actual.metadata.record_count_basis.includes('Sections and appendices'));
+      return actual;
+    };
+    assert.equal((await load(bytes)).retrieved_at, retrieved);
+    const changed = await load(Buffer.concat([bytes, Buffer.from('\n')]));
+    assert.notEqual(changed.sha256, checksum(bytes));
+  }
+});
+
+test('the current regulation files match their own accepted retrievals independently of archived examples', () => {
+  const { artifacts } = JSON.parse(readFileSync('data/source-registry.json', 'utf8'));
+  const { results } = JSON.parse(readFileSync('data/artifact-hydration-manifest.json', 'utf8'));
+  for (const { id, cfrPart, url } of loadHydrationResolutions().filter(entry => entry.cfrPart)) {
+    const artifact = artifacts.find(row => row.id === id);
+    const receipt = results.find(row => row.id === id);
+    assert.equal(receipt?.status, 'OK', id);
+    assert.equal(new URL(url).searchParams.get('part'), cfrPart);
+    assert.equal(receipt.url, url);
+    assert.equal(artifact.artifact_url, url);
+    assert.match(receipt.sha256, /^sha256:[a-f0-9]{64}$/);
+    assert.ok(Number.isSafeInteger(receipt.byte_length) && receipt.byte_length > 0);
+    for (const field of ['sha256', 'byte_length', 'retrieved_at']) {
+      assert.equal(artifact[field], receipt[field], `${id} ${field}`);
+    }
+    // Older receipts witnessed the bytes but did not yet count XML sections.
+    if (receipt.record_count !== null) assert.equal(receipt.record_count, artifact.record_count);
+    assert.ok(Number.isSafeInteger(artifact.record_count) && artifact.record_count > 0);
   }
 });
 

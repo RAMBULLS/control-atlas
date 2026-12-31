@@ -22,7 +22,7 @@ export function publisherPublicationLabel(document: SearchDocument): string {
 }
 
 export function searchPreviewText(document: SearchDocument, ...displayed: string[]): string {
-  if (document.lifecycle_status === 'withdrawn') return document.lifecycle_summary?.trim() || 'Withdrawn. Open the record for the cited NIST references.';
+  if (document.lifecycle_status === 'withdrawn') return document.lifecycle_summary?.trim() || 'Withdrawn.';
   const full = document.description?.trim();
   const text = full || document.official_text_preview?.trim() || "";
   const excerpt = text && !repeatsDisplayedText(text, displayed, !full) ? text : "";

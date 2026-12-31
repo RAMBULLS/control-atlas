@@ -266,11 +266,38 @@ test("content exports keep the record edition and disposition distinct from the 
     })),
   });
   const [header, first, next] = data.crosswalk;
-  assert.equal(first[header.indexOf("A lifecycle")], "withdrawn");
-  assert.equal(first[header.indexOf("B lifecycle")], "active");
-  assert.equal(next[header.indexOf("B lifecycle")], "withdrawn");
-  assert.equal(next[header.indexOf("A lifecycle")], "historical");
+  assert.equal(first[header.indexOf("A record lifecycle")], "withdrawn");
+  assert.equal(first[header.indexOf("B record lifecycle")], "active");
+  assert.equal(next[header.indexOf("B record lifecycle")], "withdrawn");
+  assert.equal(next[header.indexOf("A record lifecycle")], "historical");
+  assert.equal(first[header.indexOf("A publication lifecycle")], "active");
+  assert.equal(next[header.indexOf("A publication lifecycle")], "active");
   assert.equal(next[header.indexOf("A version")], retained.metadata.benchmark_version);
   assert.equal(JSON.parse(String(next[header.indexOf("A inventory sources")]))[0].lifecycle, "active");
   assert.match(String(next[header.indexOf("A compared fields and locators")]), /sunset_package/);
+});
+
+test("an edition change leaves an active clause intact and never fills an absent record status", () => {
+  const record = { id: "item:one", node_type: "requirement", source_id: "publication-a",
+    metadata: { catalog_id: "nist-800-171-rev2", item_id: "one", title: "Sample" } };
+  const current = { ...record, lifecycle_status: "active" };
+  const make = (lifecycle_status: string) => buildContentExportData({
+    labelA: "Earlier", labelB: "Later", countA: 2, countB: 1, basis: "Literal source fields",
+    inventorySourcesA: [record.source_id], inventorySourcesB: [record.source_id],
+    resolveSource: id => ({ ...sources.get(id)!, lifecycle_status }),
+    rows: [{ a: current, b: record, group: "different", alignment: "explicit", changed: [], source_refs: [] },
+      { a: { ...current, id: "item:two", lifecycle_status: "withdrawn" }, group: "only_a", alignment: "absent", changed: [], source_refs: [] }],
+  }).crosswalk;
+  for (const edition of ["active", "superseded", "historical", "draft"]) {
+    const [header, first, missing] = make(edition);
+    assert.equal(first[header.indexOf("A record lifecycle")], "active");
+    assert.equal(first[header.indexOf("A publication lifecycle")], edition);
+    assert.equal(first[header.indexOf("B record lifecycle")], "");
+    assert.equal(first[header.indexOf("B publication lifecycle")], edition);
+    assert.equal(missing[header.indexOf("A record lifecycle")], "withdrawn");
+    assert.equal(missing[header.indexOf("B publication lifecycle")], "");
+    assert.equal(missing[header.indexOf("B record lifecycle")], "");
+    assert.equal(missing[header.indexOf("Alignment / relationship")], "absent");
+    assert.equal(missing.length, header.length);
+  }
 });

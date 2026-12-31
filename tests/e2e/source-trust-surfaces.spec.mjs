@@ -86,7 +86,7 @@ test("NIST publication headings and OSCAL mapping evidence keep distinct identit
   expect(artifact.artifact_url).toContain("/SP800-171/rev3/");
   const reference = crosswalks.locator("li.source-material-item").filter({ hasText: artifact.name });
   await expect(reference.locator(".source-material-title")).toHaveText(artifact.name);
-  await expect(reference.getByRole("link", { name: /Open crosswalk file/ })).toHaveAttribute("href", artifact.artifact_url);
+  await expect(reference.getByRole("link", { name: /^Download crosswalk file \(JSON\)/ })).toHaveAttribute("href", artifact.artifact_url);
   await expect(reference).toContainText(`${artifact.relationship_count.toLocaleString("en-US")} published links`);
   await expect(crosswalks).not.toContainText("SP 800-53 Rev. 5");
 });

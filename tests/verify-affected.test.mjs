@@ -436,6 +436,8 @@ test('canonical producer edits get the exact cheap repeat-stability check withou
   assert.equal(check.workers, 1);
   assert.ok(check.budgetSeconds <= 60);
   assert.ok(!check.command.some(value => /build:data|generate:data/.test(value)));
+  const review = ['data/source-review-manifest.json'];
+  assert.ok(createVerificationPlan(review, classifyChangedPaths(review)).steps.some(step => step.id === 'canonical-normalizers'));
 });
 
 
@@ -559,6 +561,10 @@ test('accepted-input reuse, acquisition and delivery select their own tests even
   for (const [path, suite] of [
     ['scripts/lib/accepted-inputs.mjs', 'tests/refresh-isolation.test.mjs'],
     ['data/artifact-hydration-manifest.json', 'tests/source-unit-selection.test.mjs'],
+    ['data/source-review-manifest.json', 'tests/source-freshness-ownership.test.mjs'],
+    ['data/schemas/source-review-manifest.schema.json', 'tests/source-freshness-ownership.test.mjs'],
+    ['scripts/lib/csv-records.mjs', 'tests/source-unit-selection.test.mjs'],
+    ['tools/importers/nist-structured-catalog-adapter.mjs', 'tests/nist-structured-catalog-adapter.test.mjs'],
     ['scripts/lib/nist-build-pages.mjs', 'tests/nist-zero-trust-adapter.test.mjs'],
     ['scripts/lib/disa-refresh.mjs', 'tests/disa-record-history.test.mjs'],
     ['scripts/sync-catalog-inventory-contracts.mjs', 'tests/catalog-source-inventory.test.mjs'],

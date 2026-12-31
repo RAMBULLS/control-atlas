@@ -175,11 +175,15 @@ test('refresh reaches the build:data registry and inventory order in one pass', 
   const framework = ids.indexOf('build-framework-data');
   const enrichment = ids.indexOf('enrich-commons-resources');
   const afterEnrichment = ids.indexOf('migrate-source-truth-profiles');
+  const receipts = ids.indexOf('reconcile-freshness');
   const projection = ids.indexOf('build-taxonomy-registry');
   const inventory = ids.indexOf('build-source-inventory');
   const relationships = ids.indexOf('verify-reference-relationships');
   assert.ok([beforeBuild, synchronize, framework, enrichment, afterEnrichment, projection, inventory, relationships].every((index) => index >= 0));
   assert.ok(beforeBuild < synchronize && synchronize < framework);
-  assert.ok(enrichment < afterEnrichment && afterEnrichment < projection);
+  assert.ok(enrichment < receipts && receipts < afterEnrichment && afterEnrichment < projection);
+  for (const [index, task] of INGESTION_TASKS.entries()) {
+    if (task.remote_fetch) assert.ok(index < receipts, `${task.id} must finish before closing source checks`);
+  }
   assert.ok(projection < framework && framework < inventory && inventory < relationships);
 });

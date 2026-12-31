@@ -100,6 +100,14 @@ test("a recorded upstream review is reported, not inferred from a newer edition 
   const superseded = publicationTrustFor({ source: base, review: { reviewed_at: "2026-08-13", upstream_currentness_review: "superseded" } });
   assert.ok(superseded.limitations.some((limitation) => limitation.code === "superseded_upstream"));
   assert.equal(superseded.lifecycle.label, "Active", "the register's lifecycle is not rewritten by the review");
+  const aligned = publicationTrustFor({
+    source: { ...base, lifecycle_status: "superseded", metadata: { transition_note: "An archived edition." } },
+    review: { reviewed_at: "2026-08-13", upstream_currentness_review: "superseded" },
+  });
+  assert.equal(aligned.lifecycle.label, "Superseded");
+  assert.equal(aligned.lifecycle.note, "An archived edition.");
+  assert.equal(aligned.review?.reviewedAt, "2026-08-13");
+  assert.ok(!aligned.limitations.some((row) => row.code === "superseded_upstream"));
   const none = publicationTrustFor({ source: base });
   assert.equal(none.review, null);
   assert.ok(!none.limitations.some((limitation) => limitation.code === "superseded_upstream"));

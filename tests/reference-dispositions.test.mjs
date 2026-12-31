@@ -13,21 +13,57 @@ import raiGuidance from '../data/curated/dod-rai-guidance.json' with { type: 'js
 import raiCatalog from '../data/dod-rai.json' with { type: 'json' };
 import { CATALOGS, buildNodes, buildLibrarySearch } from '../scripts/build-framework-data.mjs';
 import { loadSourceRegistry } from '../tools/validators/source-registry.mjs';
+import { assertCategoryProjection, publishedCategories } from './helpers/cui-evidence.mjs';
+import nara from '../data/nara-cui-registry-manifest.json' with { type: 'json' };
 import { createFederalGraphRuntime } from '../src/app/runtime.mjs';
 
 test('CUI publisher markings resolve to the exact native category in document and indexed search', () => {
   const registry = loadSourceRegistry(JSON.parse(readFileSync('data/source-registry.json', 'utf8')));
   const native = buildNodes(registry, { catalogs: CATALOGS.filter(([, id]) => id === 'cui-policy'), readCatalog: (path) => JSON.parse(readFileSync(path, 'utf8')) });
   const library = buildLibrarySearch({ ...native, sources: registry.sources, edges: [] });
-  for (const marking of ['CUI//OCCMTO', 'CUI//PSI']) {
-    const expected = native.nodes.find((node) => Object.values(node.metadata?.cui_registry?.alternative_banner_markings || {}).includes(marking));
-    assert.ok(expected, marking);
-    const fields = Object.keys(library.documents[0]);
-    for (const search of [library, { indexed_transport: { format: 'columns-v1', fields, columns: fields.map((field) => library.documents.map((document) => document[field])) } }]) {
-      const runtime = createFederalGraphRuntime({ nodes: [], edges: [], sources: registry.sources, evidence: [], librarySearch: search });
-      assert.deepEqual(runtime.searchLibrary(marking).map((document) => document.id), [expected.id]);
+  const expected = new Map();
+  for (const [id, source] of publishedCategories(nara)) {
+    for (const marking of [source.banner_marking, ...Object.values(source.alternative_banner_markings || {})]) {
+      if (!marking) continue;
+      const codes = marking.match(/\bCUI\/\/[A-Z0-9]+(?:[-/][A-Z0-9]+)*/gi) || [];
+      if (codes.length !== 1) continue;
+      const [code] = codes;
+      if (!expected.has(code)) expected.set(code, new Set());
+      expected.get(code).add('cui-policy:' + id);
     }
   }
+  const fields = [...new Set(library.documents.flatMap(document => Object.keys(document)))].filter(field => field !== 'identifier_aliases');
+  for (const search of [library, { identifier_aliases: library.identifier_aliases, indexed_transport: { format: 'columns-v1', fields, columns: fields.map((field) => library.documents.map((document) => document[field])) } }]) {
+    const runtime = createFederalGraphRuntime({ nodes: [], edges: [], sources: registry.sources, evidence: [], librarySearch: search });
+    for (const [marking, ids] of expected) {
+      const matches = runtime.searchLibrary(marking);
+      assert.deepEqual(matches.map(document => document.id).sort(), [...ids].sort(), marking);
+    }
+  }
+});
+
+test('CUI category projections follow publisher revisions and reject equally sized substitutions', () => {
+  const one = { slug: 'first', status: 'OK', authorities: [{ authority_citation: 'First' }] };
+  const two = { slug: 'second', status: 'OK', authorities: [{ authority_citation: 'Second' }] };
+  const manifest = { publisher_inventory: { record_ids: ['CATEGORY-FIRST', 'CATEGORY-SECOND'] }, results: [one, two] };
+  const categories = [one, two].map(entry => ({ metadata: {
+    item_id: 'CATEGORY-' + entry.slug.toUpperCase(), cui_registry: { authorities: structuredClone(entry.authorities) },
+  } }));
+  assertCategoryProjection(manifest, categories);
+  const corrected = { authority_citation: 'Updated' };
+  one.authorities[0] = corrected;
+  assert.throws(() => assertCategoryProjection(manifest, categories), /publisher authorities/);
+  categories[0].metadata.cui_registry.authorities[0] = structuredClone(corrected);
+  assertCategoryProjection(manifest, categories);
+  one.authorities.push({ authority_citation: 'Supplement' });
+  assert.throws(() => assertCategoryProjection(manifest, categories), /publisher authorities/);
+  categories[0].metadata.cui_registry.authorities = structuredClone(one.authorities);
+  assertCategoryProjection(manifest, categories);
+  assert.throws(() => assertCategoryProjection(manifest, [categories[0], categories[0]]), assert.AssertionError);
+  manifest.results.pop();
+  manifest.publisher_inventory.record_ids.pop();
+  assert.throws(() => assertCategoryProjection(manifest, categories), assert.AssertionError);
+  assertCategoryProjection(manifest, categories.slice(0, 1));
 });
 
 test('FIPS 199 preserves all nine definitions, system aggregation and actual examples', () => {

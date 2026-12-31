@@ -543,6 +543,30 @@ export function disaHistorySummary(node) {
   return `${prefix} Outside the current DISA library.`;
 }
 
+// The lifecycle of the publication does not establish that of a clause.
+export function editionLabel(source) {
+  if (source?.lifecycle_status === "superseded") return "Superseded edition";
+  if (source?.lifecycle_status === "historical") return "Historical edition";
+  return "";
+}
+
+export function recordStatusSummary(node, source) {
+  const withdrawal = node.metadata?.publisher_withdrawal;
+  if (node.lifecycle_status === "withdrawn" || withdrawal?.status === "withdrawn") {
+    const notice = withdrawal?.published_notice?.trim();
+    if (notice) return `Withdrawn. ${notice}`;
+    return withdrawal?.references?.length ? "Withdrawn. See the cited references." : "Withdrawn.";
+  }
+  const history = disaHistorySummary(node);
+  if (history) return history;
+  if (node.lifecycle_status === "deprecated") return "Deprecated.";
+  const edition = editionLabel(source);
+  if (edition) return `${edition}.`;
+  if (node.lifecycle_status === "superseded") return "Superseded.";
+  if (node.lifecycle_status === "historical") return "Historical.";
+  return "";
+}
+
 /** Retained FedRAMP rules stay readable but are outside the current inventory. */
 export function isHistoricalFedrampRecord(record) {
   return (record.metadata?.catalog_id === "fedramp-2026" || record.source?.key === "fedramp-2026-rules") &&

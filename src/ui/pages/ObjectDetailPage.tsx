@@ -12,7 +12,7 @@ import {
   relationshipTreatmentFor,
 } from "../../shared/record-presentation.mjs";
 import { isComparisonCapableEdge } from "../../shared/compare-capability.mjs";
-import { isRetainedDisaEntry, recordActionPolicy, recordRetirement, recordShowsChildInventory, recordPublisherSource } from "../../shared/record-acceptance.mjs";
+import { editionLabel, isRetainedDisaEntry, recordActionPolicy, recordRetirement, recordShowsChildInventory, recordPublisherSource } from "../../shared/record-acceptance.mjs";
 import { CONTROL_CONTEXT_RELATIONSHIP_TYPE } from "../../shared/record-control-context.mjs";
 import authoritySpine from "../../../data/curated/authority-spine.json";
 import { AcronymText } from "../components/AccessibleTerm";
@@ -275,6 +275,8 @@ export function ObjectDetailPage(props: {
     : "Source";
   const lifecycleStatus = String(node.lifecycle_status || "active");
   const retainedDisaEdition = isRetainedDisaEntry(node);
+  const edition = !retainedDisaEdition && (lifecycleStatus === "active" || lifecycleStatus === source?.lifecycle_status)
+    ? editionLabel(source) : "";
   const history = retainedDisaEdition ? node.metadata?.disa_history : undefined;
   const fromDraftWorkbooks = fromDraftIotWorkbooks(node.metadata);
   const edges = bundle.runtime.getEdgesForNode(node.id, { publication_status: "published" });
@@ -520,7 +522,10 @@ export function ObjectDetailPage(props: {
             {fromDraftWorkbooks ? <p className="record-publication-status">
               <Badge tone="warning">Draft NIST workbooks</Badge>
             </p> : null}
-            {!retainedDisaEdition && lifecycleStatus !== "active" ? <p className="record-publication-status" data-record-lifecycle={lifecycleStatus}>
+            {edition ? <p className="record-publication-status" data-edition-status={source?.lifecycle_status}>
+              <Badge tone="warning">{edition}</Badge>
+              {lifecycleStatus === "active" && source?.metadata?.transition_note ? ` ${source.metadata.transition_note}` : null}
+            </p> : !retainedDisaEdition && lifecycleStatus !== "active" ? <p className="record-publication-status" data-record-lifecycle={lifecycleStatus}>
               <Badge tone="warning">{displayNameFor("lifecycle_status", lifecycleStatus)}</Badge>
             </p> : null}
           </div>

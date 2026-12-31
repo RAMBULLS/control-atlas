@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import { fedrampRuleExamples } from "./fedramp-evidence.mjs";
+import { publishedCategories } from "../helpers/cui-evidence.mjs";
 import { stigEditions } from "./stig-evidence.mjs";
 
 import { attachPageDiagnostics, dismissOnboarding, OFFICIAL_SOURCE_ACTION, revealRecordSourceFacts, waitForAppReady } from "./support.mjs";
@@ -13,12 +14,22 @@ async function openRecord(page, route) {
   await expect(page.locator("[data-record-source-error]")).toHaveCount(0);
 }
 
+const categories = publishedCategories(JSON.parse(readFileSync(new URL("../../data/nara-cui-registry-manifest.json", import.meta.url), "utf8")));
+function cuiBookmark(id) {
+  const source = categories.get(id);
+  if (!source) throw new Error("Missing publisher detail for " + id);
+  return ["cui-policy/" + id, source.banner_marking || "Not stated",
+    ...Object.values(source.alternative_banner_markings || {}),
+    ...source.authorities.flatMap(item => [item.authority_citation, item.banner_marking, item.sanctions]).filter(Boolean),
+  ].map(text => text.replace(/\s+/g, " ").trim());
+}
+
 // #541 bookmarks and the admitted CISA goal. A working route alone cannot
 // establish that the cited condition, marking or successor survived delivery.
 const publicationBookmarks = [
   ["cmmc-2/LEVEL-3", "24 requirements", "February 2021"],
   ["csf-2/DE.AE-02", "Potentially adverse events"],
-  ["cui-policy/CATEGORY-AMMONIUM-NITRATE", "CUI//SP-CRITAN", "6 USC 488a(h)"],
+  cuiBookmark("CATEGORY-AMMONIUM-NITRATE"),
   ["disa-cci/CCI-000001", "develops an access control policy"],
   ["disa-srg/V-204636", "SRG-APP-000023-AAA-000030", "Enterprise environments"],
   ["disa-stig/V-237032", "AADC-AG-000018", "SP 800-52"],
@@ -48,7 +59,7 @@ const publicationBookmarks = [
   ["nist-zt/PRODUCT-COMPONENT-AWS-AMAZON-VPC-LATTICE-PDP-DECIDES-WHETHER-TO-GRANT-DE-F04A4DB87E", "Amazon VPC Lattice", "grant, deny, or revoke"],
   ["cisa-cpg/3.F", "Implement Multi-factor Authentication", "critical, additional layer"],
   ["nist-800-171-rev2/3.1.13", "protect the confidentiality of remote access sessions"],
-  ["cui-policy/CATEGORY-CHEMICAL-TERRORISM-VULNERABILITY-INFORMATION", "CUI//SP-CVI", "CUI//CVI", "6 USC 121 note", "6 CFR 27"],
+  cuiBookmark("CATEGORY-CHEMICAL-TERRORISM-VULNERABILITY-INFORMATION"),
   ["nist-iot-cybersecurity/ELEMENT-TECHNICAL-CAPABILITIES-DEVICE-IDENTITY-IDENTIFIER-MANA-C6B5404EB0", "Draft NIST workbooks", "NIST SP 800-53", "IA-3", "NIST CSF 1.1", "PR.AC-1"],
 ];
 

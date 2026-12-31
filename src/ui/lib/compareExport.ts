@@ -470,11 +470,11 @@ export function buildContentExportData(input: {
     return { id, name: sourceName(id, source), version: sourceVersion(source), lifecycle: sourceStatus(source), official_url: officialUrl(source) };
   }));
   const recordCells = (node: any) => {
-    if (!node) return ["", "", "", "", "", "", "", "", ""];
+    if (!node) return ["", "", "", "", "", "", "", "", "", ""];
     const source = input.resolveSource(node.source_id);
     const citation = comparisonCitation(node, source);
     return [node.id, node.node_type, node.metadata.publisher_item_id || node.metadata.item_id, node.metadata.title || "", sourceName(node.source_id, source),
-      citation.version, citation.status, officialUrl(source),
+      citation.version, citation.recordStatus, citation.publicationStatus, officialUrl(source),
       JSON.stringify({ fields: Object.fromEntries(comparisonFields(node).map((field: string) => [field, node.metadata[field] ?? null])),
         publisher_status: node.metadata.publisher_status, unresolved_mappings: node.metadata.unresolved_mappings,
         disa_history: node.metadata.disa_history,
@@ -482,8 +482,8 @@ export function buildContentExportData(input: {
   };
   return { about: [], sources: [], mappingCount: input.rows.length,
     crosswalk: [["Group", "Comparison basis", "Publication A", "Publication B", "Complete A records", "Complete B records", "A inventory sources", "B inventory sources",
-      "A canonical record ID", "A record type", "A ID", "A title", "A source", "A version", "A lifecycle", "A official URL", "A compared fields and locators",
-      "B canonical record ID", "B record type", "B ID", "B title", "B source", "B version", "B lifecycle", "B official URL", "B compared fields and locators",
+      "A canonical record ID", "A record type", "A ID", "A title", "A source", "A version", "A record lifecycle", "A publication lifecycle", "A official URL", "A compared fields and locators",
+      "B canonical record ID", "B record type", "B ID", "B title", "B source", "B version", "B record lifecycle", "B publication lifecycle", "B official URL", "B compared fields and locators",
       "Alignment / relationship", "Different fields", "Mapping sources and evidence", "Native publisher mapping", "Limitations"],
     ...input.rows.map((row) => [row.group, input.basis, input.labelA, input.labelB, String(input.countA), String(input.countB), inventorySources(input.inventorySourcesA), inventorySources(input.inventorySourcesB),
       ...recordCells(row.a), ...recordCells(row.b), row.alignment, row.changed.join(" | "),

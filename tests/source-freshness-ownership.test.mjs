@@ -2,10 +2,13 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
+import Ajv2020 from 'ajv/dist/2020.js';
+import addFormats from 'ajv-formats';
+import { INGESTION_TASKS } from '../scripts/lib/ingestion-pipeline.mjs';
 import hydration from '../data/artifact-hydration-manifest.json' with { type: 'json' };
 import csfCatalog from '../data/csf-subcategories.json' with { type: 'json' };
 
-import { migrateSourceRegistryDocument, reconcileRetainedHydrationEvidence } from '../scripts/migrate-source-truth-profiles.mjs';
+import { migrateSourceRegistryDocument, reconcileRetainedHydrationEvidence, reconcileReviewedEditions } from '../scripts/migrate-source-truth-profiles.mjs';
 import { loadSourceRegistry } from '../tools/validators/source-registry.mjs';
 import { artifactHash, reconcileFreshness } from '../scripts/reconcile-source-freshness.mjs';
 import { admittedOscalArtifactInputs } from '../scripts/lib/catalog-refresh-profiles.mjs';
@@ -17,6 +20,54 @@ const sourceIds = [
 ];
 const runDate = '2026-09-09';
 const previousImportDate = '2026-09-01';
+
+test('the review register accepts edition bindings and rejects an empty version', () => {
+  const schema = JSON.parse(readFileSync('data/schemas/source-review-manifest.schema.json', 'utf8'));
+  const register = JSON.parse(readFileSync('data/source-review-manifest.json', 'utf8'));
+  const ajv = new Ajv2020({ allErrors: true, strict: false });
+  addFormats(ajv);
+  const validate = ajv.compile(schema);
+  assert.ok(validate(register), ajv.errorsText(validate.errors));
+  register.catalogs[0].reviewed_version = '';
+  assert.equal(validate(register), false);
+  assert.ok(validate.errors.some(error => error.instancePath.endsWith('/reviewed_version')));
+});
+
+test('only the documented publication, primary file and same edition alias inherit supersession', () => {
+  const edition = { id: 'edition', version: '2.4', artifact_url: 'https://example.org/v2.csv', lifecycle_status: 'active' };
+  const file = { ...edition, id: 'file', publication_source_id: 'edition', source_role: 'primary_data' };
+  const review = { catalog_id: 'guide', upstream_currentness_review: 'superseded', reviewed_version: '2.4',
+    official_sources: [{ url: edition.artifact_url }] };
+  const before = {
+    catalog_source_bundles: [{ catalog_id: 'guide', publication_source_id: 'edition', primary_artifact_ids: ['file'] }],
+    publications: [{ ...edition }], sources: [{ ...edition }],
+    artifacts: [file, { ...file, id: 'map', source_role: 'mapping' }],
+  };
+  const after = structuredClone(before);
+  reconcileReviewedEditions(after, [review]);
+  reconcileReviewedEditions(after, [review]);
+  assert.deepEqual(after, { ...before, publications: [{ ...edition, lifecycle_status: 'superseded' }],
+    sources: [{ ...edition, lifecycle_status: 'superseded' }],
+    artifacts: [{ ...file, lifecycle_status: 'superseded' }, before.artifacts[1]] });
+  for (const change of [
+    (_, r) => { r.upstream_currentness_review = 'blocked'; },
+    (_, r) => { r.official_sources = [{ url: 'https://example.org/v3' }]; },
+    (_, r) => { delete r.reviewed_version; },
+    (_, r) => { r.reviewed_version = '3'; },
+    r => { r.artifacts[0].publication_source_id = 'another'; },
+    r => { r.artifacts[0].artifact_url = 'https://example.org/other.csv'; },
+    r => { r.artifacts[0].source_role = 'mapping'; },
+    r => { r.artifacts[0].version = '2.5'; },
+    r => { r.artifacts[0].lifecycle_status = 'draft'; },
+    r => { r.catalog_source_bundles[0].primary_artifact_ids.push('map'); },
+  ]) {
+    const [registry, disposition] = structuredClone([before, review]);
+    change(registry, disposition);
+    const original = structuredClone(registry);
+    reconcileReviewedEditions(registry, [disposition]);
+    assert.deepEqual(registry, original);
+  }
+});
 
 test('current OSCAL receipts match the registry after either a fresh download or retained reconciliation', () => {
   const registry = JSON.parse(readFileSync('data/source-registry.json', 'utf8'));
@@ -319,6 +370,38 @@ const directDownloadIds = ['disa-cci-list', 'disa-cci-nist-references', 'mitre-d
 const admittedArtifacts = JSON.parse(readFileSync('data/source-registry.json', 'utf8')).artifacts;
 const currentDownloads = ['artifact-disa-cci-list', 'artifact-disa-cci-list', 'artifact-mitre-d3fend-mappings']
   .map(id => admittedArtifacts.find(artifact => artifact.id === id).artifact_url);
+
+test('the refresh commits a matching receipt on the first build, including an equal-size publisher edit', () => {
+  const id = 'fedramp-2026-rules';
+  const url = 'https://example.test/rules.json';
+  const scope = 'publisher_artifact_retrieval';
+  const receipt = (text, day) => ({ url, http: 200, checked_at: `${day}T08:00:00Z`,
+    sha256: `sha256:${createHash('sha256').update(text).digest('hex')}`, byte_length: Buffer.byteLength(text) });
+  const old = receipt('{"rule":"A"}', '2026-01-02');
+  const current = receipt('{"rule":"B"}', '2026-01-03');
+  const check = request => ({ scope, checked_at: request.checked_at, requests: [request] });
+  const catalog = { source_version: '2', publisher_inventory: { source_url: url, source_sha256: current.sha256,
+    source_byte_length: current.byte_length, publisher_version: '2', imported_count: 1 }, records: [{ id: 'rule', text: 'B' }] };
+  const history = { sha256: old.sha256, byte_length: old.byte_length, version: '1', retrieved_at: '2026-01-02' };
+  const registry = { publications: [{ id, version: '1' }], sources: [], catalog_source_bundles: [],
+    freshness: { sources: [{ source_id: id, sync_model: 'auto_synced', last_checked: '2026-01-02', check_evidence: check(old) }] },
+    artifacts: [{ id: `artifact-${id}`, publication_source_id: id, source_role: 'primary_data', artifact_url: url,
+      sha256: current.sha256, byte_length: current.byte_length, version: '2',
+      metadata: { retained_source_reconciliation: { previous_registry_tuple: history,
+        accepted_receipt: { source_id: id, scope, request: old } } } }] };
+  const migrate = doc => migrateSourceRegistryDocument(doc, catalog, new Map());
+  for (const task of INGESTION_TASKS) {
+    if (task.id === 'reconcile-freshness') {
+      reconcileFreshness(registry, new Map([[id, [catalog]]]), '2026-01-03', new Map([[id, check(current)]]));
+    }
+    if (task.id === 'migrate-source-truth-profiles') migrate(registry);
+  }
+  const evidence = registry.artifacts[0].metadata.retained_source_reconciliation;
+  assert.deepEqual(evidence.accepted_receipt.request, current);
+  assert.deepEqual(evidence.previous_registry_tuple, history);
+  assert.equal(registry.freshness.sources[0].last_checked, '2026-01-03');
+  assert.deepEqual(migrate(structuredClone(registry)), registry);
+});
 
 test('direct-download publications follow exact admitted artifacts without changing historical evidence or separate browse pages', () => {
   const registry = JSON.parse(readFileSync('data/source-registry.json', 'utf8'));

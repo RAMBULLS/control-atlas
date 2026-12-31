@@ -100,18 +100,11 @@ Taxonomy terms carry `status`: `active`, `deprecated`, `superseded`, or `retired
 
 Identity entries carry their own state through `verification_status` and `usage_status`. Removing an asset degrades an identity to its fallback; it never breaks the tag, its URL, or its filter behavior.
 
-## Current coverage verdict
+## Reading coverage
 
-The current generated corpus contains 30,979 records across twelve governed dimensions. Nine dimensions have active record-level assignment rules; `tool` is assigned on resources and templates only, and `artifact` and `topic` have seed terms with no assignment rule yet.
+Use `data/generated/taxonomy-coverage.json` from the release being examined. It reports record and publication coverage, the source fields and rules used for each assignment, and decisions by dimension and record type. A refresh can add records, remove them or reclassify them without changing the number of rows.
 
-| Measure | Count | Interpretation |
-| --- | ---: | --- |
-| Records with at least one governed tag | 30,798 | 99.4% of records have one or more positive decisions. |
-| `applicable` decisions | 90,634 | Positive source-backed evidence across the dimensions with active rules. |
-| `not_applicable` decisions | 0 | No explicit negative decision has yet been recorded. |
-| `unreviewed` decisions | 281,114 | Includes every record-dimension pair with no rule and no reviewed exclusion. |
-
-High tag coverage is not high review coverage. Nearly every record carries a catalog-scope publisher tag, while the asset, environment, technology, product, and domain dimensions remain sparse and `not_applicable` has never been recorded. Dimension detail, all 28 publication rows, 44 record-type rows, source fields, assignment rules, and decision reconciliation are generated in `data/generated/taxonomy-coverage.json`. The taxonomy is usable for the supported evidence-backed filters, but its overall applicability review is **partial**, not complete.
+A publisher tag identifies a collection. It does not establish coverage for an asset, environment, technology, product or domain. Count `applicable` and `not_applicable` only when the record has supporting evidence. Leave a missing decision `unreviewed`. Report applicability review as partial while unreviewed decisions remain.
 
 ## Change gate
 

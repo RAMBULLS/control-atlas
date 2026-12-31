@@ -32,7 +32,7 @@ import {
   formatSourceDate,
   sourceFieldAbsenceDisplayName,
 } from "../lib/sourcePresentation";
-import { officialSourceActionLabel, OFFICIAL_PUBLICATION_VERBS, type SourceActionVerbs } from "../lib/officialSource";
+import { officialSourceActionLabel, OFFICIAL_PUBLICATION_VERBS, retrievedArtifactFor, type SourceActionVerbs } from "../lib/officialSource";
 import { practitionerNameForCatalog } from "../lib/publicationIdentity";
 import { AppLink } from "../components/AppLink";
 import {
@@ -45,6 +45,13 @@ import {
 } from "../components/PublicationTrust";
 
 type Navigate = (view: ViewState["view"], patch?: Partial<ViewState>) => void;
+
+function materialAction(url: string, kind: "source" | "crosswalk") {
+  return officialSourceActionLabel(retrievedArtifactFor({ artifact_url: url }), {
+    view: `Open ${kind} file`,
+    download: `Download ${kind} file`,
+  });
+}
 
 const OFFICIAL_TEXT_VERBS: SourceActionVerbs = {
   view: "Read the official text",
@@ -300,7 +307,7 @@ export function PublicationInspectorContent(props: {
                       rel="noopener noreferrer"
                       target="_blank"
                     >
-                      <span>Open source file</span>
+                      <span>{materialAction(item.url, "source")}</span>
                       <span className="visually-hidden"> {item.displayTitle} (opens in a new tab)</span>
                       <IconExternalLink aria-hidden="true" size={14} />
                     </a>
@@ -370,7 +377,7 @@ export function PublicationInspectorContent(props: {
                       rel="noopener noreferrer"
                       target="_blank"
                     >
-                      <span>Open crosswalk file</span>
+                      <span>{materialAction(item.url, "crosswalk")}</span>
                       <span className="visually-hidden"> {item.displayTitle} (opens in a new tab)</span>
                       <IconExternalLink aria-hidden="true" size={14} />
                     </a>

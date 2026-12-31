@@ -176,6 +176,40 @@ test('supersessions and removals are reported from lifecycle evidence, not guess
   assert.equal(event.counts.superseded, 4, 'status and superseded_by both moved for the same 4 records: counted once');
 });
 
+test('a new package version without a change to the admitted records stays quiet', () => {
+  // Enterprise and ICS can both acquire a new edition while the publisher
+  // changes other objects outside the technique records Atlas imports.
+  const id = 'mitre-attack';
+  const before = rec('T1001');
+  const stamped = { ...before, source: { ...before.source, version: '2', checksum: 'next' } };
+  const report = (after) => {
+    const diff = diffCatalogRecords([before], [after]);
+    const changeLog = mergeChangeLog(null, [entry({ id, fromCount: 1, toCount: 1, versions: ['1', '2'], diff })]);
+    const pulse = build({
+      changeLog, baselines: { catalogs: { [id]: baselineFor(1, 2) } },
+      publications: new Map([[id, { name: 'ATT&CK Enterprise', publisher: 'MITRE' }]]),
+    });
+    assert.equal(changeLog.catalogs[id][0].current.publisher_version, '2');
+    return pulse;
+  };
+
+  for (const unchanged of [before, stamped]) {
+    const quiet = report(unchanged);
+    assert.deepEqual(quiet.events, []);
+    assert.deepEqual(quiet.briefing, []);
+    assert.equal(quiet.withheld[0].reason, 'no_verified_content_change');
+    assert.equal(quiet.status.quiet, true);
+  }
+
+  const revised = report({ ...stamped, title: 'Revised technique' });
+  assert.equal(revised.events[0].counts.revised, 1);
+  assert.equal(revised.briefing[0].identity.publisher_version, '2');
+  const replaced = report(rec('T1002'));
+  assert.equal(replaced.events[0].counts.removed, 1);
+  assert.equal(replaced.events[0].counts.added, 1);
+  assert.equal(replaced.briefing[0].identity.publisher_version, '2');
+});
+
 test('quarantined, rejected, unaccepted and stamp-only changes never surface', () => {
   const churn = diffCatalogRecords([rec('A')], [rec('A', { source: { key: 'k', snapshot_date: '2026-09-23', version: '1', locator: 'A' } })]);
   const changeLog = mergeChangeLog(null, [

@@ -13,6 +13,45 @@ repository rules apply before requests and redirects; refreshed datasets cannot
 expand that authority. Source discovery and version changes must retain publisher
 evidence and pass independent inventory reconciliation and baseline checks.
 
+### Missing publisher files
+
+When an eligible registered public file returns 404 or 410 during hydration,
+check its publisher inventory. The researcher uses OpenAI Responses with
+GPT-6.1 Terra and can consult one publisher-scoped search if the inventory is
+inconclusive. Atlas retrieves the notice and the linked file under the existing
+source policy. Gemini 4 Hydrogen reviews the proposal independently.
+Neither role can change a source, write to GitHub or run a command.
+
+A move requires matching accepted bytes and digest. A changed workbook needs
+an explicit update and the native workbook checks. Supersession requires a
+registered replacement from that publisher. A withdrawal or rescission keeps
+the prior edition, its citations and dates. A failed check leaves the original
+incident in place. The next refresh compares the evidence before repeating a
+disputed review. Other source adapters keep their existing admission rules.
+
+The cloud route stays inactive until both dedicated clients are available in
+the refresh step, approved prepaid coverage is verified through the UTC date
+in `ATLAS_REVIEW_COVERED_THROUGH`, `ATLAS_EDITOR_TIER` is `unbilled` and
+`ATLAS_REVIEW_ALLOWANCE_MICROS` records the approved monthly list-value
+allowance in millionths of a dollar. Use only dedicated, restricted project
+identities with no paid fallback. No developer credentials belong in this job.
+The SDKs use the runner's project bindings. The repository ships without them.
+
+The first scheduled run on each Wednesday and the first dispatch of this
+workflow per UTC day have separate shares of the monthly allowance. Reruns
+cannot spend another share. Every request reserves capacity first. Incomplete
+usage records keep the reservation. The summary shows usage and the conservative
+list value including reservations. Missing access, incomplete run history or
+insufficient capacity defer the question and leave ordinary refreshes running.
+
+For launch only, set `ATLAS_REVIEW_EXAMPLE` to `olir-205` for one manual
+refresh. If there is no live case, the same roles can identify the registered
+workbook from its submitter page. The example compares the accepted bytes and
+never writes a publication. Read the source review and processing summaries
+in the refresh job. Clear the example setting after the check.
+
+### Source admission and publication
+
 The SP 800-53 refresh resolves NIST's publisher commit and discovers the Low,
 Moderate, High, and Privacy profiles through its official repository API.
 `data/nist-800-53b-profile-manifest.json` records their exact bytes, import

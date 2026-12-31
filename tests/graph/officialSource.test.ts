@@ -31,6 +31,15 @@ test("one publication resolves to one citable destination", () => {
     officialSourceFor(assessmentProcedures).artifactUrl,
     assessmentProcedures.artifact_url,
   );
+  const withdrawn = {
+    ...assessmentProcedures, id: "edition", lifecycle_status: "historical",
+    metadata: { editorial_history: [{ source_id: "edition", artifact_id: "file", action: "withdrawn",
+      prior_url: assessmentProcedures.artifact_url, notice: { url: assessmentProcedures.catalog_browse_url,
+        sha256: "sha256:" + "a".repeat(64), passage: "The 2024 edition was withdrawn." } }] },
+  };
+  assert.equal(officialSourceFor(withdrawn).url, withdrawn.catalog_browse_url);
+  assert.equal(retrievedArtifactFor(withdrawn).url, "");
+  assert.equal(retrievedArtifactFor({ ...withdrawn, id: "other" }).url, withdrawn.artifact_url);
 });
 
 test("DoD AI supporting reference is readable without changing the issuer citation", () => {

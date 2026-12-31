@@ -2,7 +2,7 @@ import "../../../styles/home-entry.css";
 import { renderSignalCover } from '../../shared/signal-cover.mjs';
 import { connectSignalCover } from '../../shared/signal-cover-controller';
 import { ATLAS_BRAND_SIGNALS, ATLAS_SCOPE_METRICS } from '../../shared/atlas-presentation';
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { IconSearch } from "@tabler/icons-react";
 import { HOME_SURFACE, homeAreaLabel } from "../../shared/home-surface";
 import { HOME_CONTENT } from "../../shared/home-content.mjs";
@@ -14,7 +14,8 @@ export function HomePage({ onNavigate, onOpenSearch }: {
   onOpenSearch: () => void;
 }) {
   const coverRef=useRef<HTMLDivElement>(null);
-  useEffect(()=>{
+  // Own focus and shortcuts before the first visible frame after navigation.
+  useLayoutEffect(()=>{
     const container=coverRef.current;
     if(!container)return;
     if(!container.querySelector('[data-signal-cover]'))container.innerHTML=renderSignalCover({metrics:ATLAS_SCOPE_METRICS,signals:ATLAS_BRAND_SIGNALS,sourceDate:globalThis.__SIGNAL_COVER_SOURCE_DATE__});

@@ -1233,6 +1233,10 @@ jobs:
         id: refresh_data
         run: npm run refresh:data
         env:
+          ATLAS_REVIEW_COVERED_THROUGH: ${{ vars.ATLAS_REVIEW_COVERED_THROUGH }}
+          ATLAS_REVIEW_ALLOWANCE_MICROS: ${{ vars.ATLAS_REVIEW_ALLOWANCE_MICROS }}
+          ATLAS_EDITOR_TIER: ${{ vars.ATLAS_EDITOR_TIER }}
+          ATLAS_REVIEW_EXAMPLE: ${{ vars.ATLAS_REVIEW_EXAMPLE }}
           GITHUB_TOKEN: ${{ github.token }}
       - name: Alert on quarantined sources and close recovered alerts
         if: ${{ always() && hashFiles('.local/source-refresh-results.json') != '' }}

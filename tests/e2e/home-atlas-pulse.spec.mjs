@@ -472,7 +472,7 @@ for (const width of [320, 390, 1440]) {
 }
 
 
-for(const width of [390,1280]) test(`restored first-session cover preserves Enter, shortcut isolation and Back at ${width}px`,async({page})=>{
+for(const width of [390,1280]) test(`restored first-session cover preserves Enter, shortcut isolation and Back at ${width}px`,{tag:'@cross-browser'},async({page})=>{
   await page.setViewportSize({width,height:844});
   // Exercise the real visitor path only in these cover tests; ordinary journey tests retain their historical automation behavior.
   await page.addInitScript(()=>Object.defineProperty(globalThis.navigator,'webdriver',{get:()=>false}));
@@ -480,6 +480,14 @@ for(const width of [390,1280]) test(`restored first-session cover preserves Ente
   const cover=page.getByRole('dialog',{name:'Control Atlas introduction'});
   await expect(cover).toBeVisible();
   await expect(cover.getByRole('button',{name:'Enter the Atlas'})).toBeFocused();
+  if (width === 390) {
+    for (const [w,h] of [[320,568],[375,667],[390,844]]) {
+      await page.setViewportSize({width:w,height:h});
+      await expect(cover.getByRole('heading',{level:1})).toBeInViewport({ratio:1});
+      await expect(cover.getByRole('button',{name:'Enter the Atlas'})).toBeInViewport({ratio:1});
+      expect(await cover.evaluate(node=>node.scrollWidth<=node.clientWidth)).toBe(true);
+    }
+  }
   await expect(page.locator('#root')).toHaveAttribute('inert','');
   await page.keyboard.press('Control+k');
   await expect(cover).toBeVisible();
@@ -501,7 +509,7 @@ for(const width of [390,1280]) test(`restored first-session cover preserves Ente
   await expect(cover).toHaveCount(0);
 });
 
-test('hydrated Home cover settles a mid-transition motion change and does not intercept deep links',async({page})=>{
+test('hydrated Home cover settles a mid-transition motion change and does not intercept deep links',{tag:'@cross-browser'},async({page})=>{
   await page.addInitScript(()=>Object.defineProperty(globalThis.navigator,'webdriver',{get:()=>false}));
   await page.emulateMedia({reducedMotion:'no-preference'});
   await page.clock.install();
@@ -516,11 +524,14 @@ test('hydrated Home cover settles a mid-transition motion change and does not in
   await page.clock.fastForward(2400);
   await expect(word).toHaveClass(/brand-word--exit/);
   await page.emulateMedia({reducedMotion:'reduce'});
+  await expect(cover).toBeVisible();
   await expect(word).not.toHaveClass(/brand-word--exit|brand-word--enter/);
   await expect(word).toHaveCSS('opacity','1');
   const stable=await word.textContent();
   await page.clock.fastForward(8000);
   await expect(word).toHaveText(stable);
+  await page.keyboard.press('Control+k');
+  await expect(page.getByRole('dialog')).toHaveCount(1);
   await cover.getByRole('button',{name:'Enter the Atlas'}).click();
   await expect(cover).toHaveCount(0);
   await page.keyboard.press('Control+k');

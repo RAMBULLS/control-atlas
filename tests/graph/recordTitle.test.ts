@@ -138,6 +138,27 @@ test("baseline headings keep the level word the scaffold key repeats", () => {
   assert.equal(heading("fedramp-rev5", "LI-SAAS", "LI-SaaS Baseline"), "LI-SaaS Baseline");
 });
 
+test("a family that starts with its publisher carries that name once in every record title", () => {
+  const rule = {
+    publisher: "FedRAMP", catalogId: "fedramp-2026", family: "FedRAMP Certification",
+    itemId: "FRC-CLA-KSI", title: "Class A Key Security Indicators", objectType: "rule",
+  };
+  const title = recordIdentityPresentationFor(rule);
+  assert.equal(title.primary, "FedRAMP Certification FRC-CLA-KSI");
+  assert.equal(title.secondary, rule.title);
+  assert.equal(title.browserTitle, `${title.primary} — ${rule.title}`);
+  assert.equal(title.accessibleName, title.primary);
+  assert.equal(title.stableId, rule.itemId);
+
+  // An exact name or a full leading word carries the publisher. A partial
+  // match or a mention inside the family name cannot replace the attribution.
+  const item = { ...rule, publisher: "Example", itemId: "X-1" };
+  assert.equal(recordIdentityFor({ ...item, family: "Example" }), "Example X-1");
+  assert.equal(recordIdentityFor({ ...item, family: "Example Rules" }), "Example Rules X-1");
+  assert.equal(recordIdentityFor({ ...item, family: "Examples" }), "Example Examples X-1");
+  assert.equal(recordIdentityFor({ ...item, family: "Using Example" }), "Example Using Example X-1");
+});
+
 test("FedRAMP control context leads with the control and keeps the publisher title beneath", () => {
   const identity = recordIdentityPresentationFor({
     publisher: "FedRAMP", catalogId: "fedramp-2026", publicationName: "FedRAMP Consolidated Rules for 2026",

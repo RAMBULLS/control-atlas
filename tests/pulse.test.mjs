@@ -88,6 +88,32 @@ const build = (overrides = {}) => buildPulse({
 });
 // Product helpers: presentation is words only; history stands in for readProductHistory().
 const feature = (pr, title) => ({ pull_request: pr, title, summary: 'S', destination: { label: 'Open', view: 'atlas-map' } });
+
+test('legacy CUI counts require a remeasurement of both accepted snapshots and never override a new diff', () => {
+  const id = 'cui-policy';
+  const evidence = JSON.parse(readFileSync('data/curated/cui-revision-evidence.json'));
+  const last = evidence.comparisons.at(-1);
+  const check = (measurement, overrides = {}, cuiRevisions = evidence) => {
+    const event = { ...entry({ id, fromCount: 129, toCount: 129, diff: diffCatalogRecords([], []) }),
+      diff_basis: 'content_excluding_provenance_stamps', changed_count: 126, ...overrides };
+    event.previous.normalized_sha256 = measurement.previous_sha256;
+    event.current.normalized_sha256 = measurement.accepted_sha256;
+    return build({ changeLog: mergeChangeLog(null, [event]), cuiRevisions,
+      publications: new Map([[id, { name: 'CUI Program', publisher: 'NARA' }]]),
+      baselines: { catalogs: { [id]: { accepted: event.current } } } }).events;
+  };
+  assert.equal(evidence.comparisons.length, 17);
+  for (const measurement of evidence.comparisons.slice(0, -1)) assert.deepEqual(check(measurement), []);
+  const [event] = check(last);
+  assert.equal(event.counts.revised, 26);
+  assert.equal(event.evidence.revisions_basis, CONTENT_DIFF_BASIS);
+  assert.match(event.evidence.revisions_pointer, /cui-revision-evidence\.json#comparisons\[16\]/);
+  assert.deepEqual(check({ ...last, previous_sha256: sha(1) }), []);
+  assert.deepEqual(check({ ...last, accepted_sha256: sha(2) }), []);
+  assert.deepEqual(check(last, {}, null), []);
+  assert.deepEqual(check(last, { decision: 'quarantined' }), []);
+  assert.equal(check(last, { diff_basis: CONTENT_DIFF_BASIS, changed_count: 1 })[0].counts.revised, 1);
+});
 const merged = (pairs, tags = new Map()) => ({
   available: true, head: 'f'.repeat(40), tags,
   merges: new Map(pairs.map(([pr, at]) => [pr, { sha: String(pr).padStart(40, 'a'), committed_at: new Date(at).toISOString(), subject: `feat: x (#${pr})` }])),

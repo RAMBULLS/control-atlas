@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { appendFileSync, readFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { writeJsonAtomically } from './lib/write-json-atomically.mjs';
@@ -131,6 +131,7 @@ export async function runRefreshPipeline({
   }
   save('running');
   let skipProjection = false;
+  let quietPaths;
   for (const { task, units, projection } of execution) {
     const taskStarted = Date.now();
     const taskSources = [];
@@ -138,8 +139,9 @@ export async function runRefreshPipeline({
     try {
       if (task.id === 'build-taxonomy-registry') {
         const decision = await shouldBuild();
-        skipProjection = decision?.publish === false &&
-          !hasPendingAcceptance?.(sourceResults, new Set(decision.bookkeeping_paths));
+        const bookkeeping = new Set(decision?.bookkeeping_paths);
+        skipProjection = decision?.publish === false && !hasPendingAcceptance?.(sourceResults, bookkeeping);
+        if (skipProjection) quietPaths = bookkeeping;
       }
       if (skipProjection) {
         results.push({ ...taskRecord, status: 'skipped_unchanged',
@@ -216,7 +218,7 @@ export async function runRefreshPipeline({
     }
   }
   try {
-    await finalize(sourceResults);
+    await finalize(sourceResults, quietPaths);
   } catch (error) {
     save('failed', 'candidate-finalization');
     throw error;
@@ -232,6 +234,31 @@ export async function runRefreshPipeline({
   return { status, results, sourceResults };
 }
 
+// This report survives even when the publication decision restores the
+// tracked manifest. Only fixed identifiers and aggregate counts are printed.
+export function processingSummary(results) {
+  const counts = new Map();
+  let accepted = 0;
+  let reused = 0;
+  for (const task of results) {
+    for (const unit of [...(task.source_results || []), ...(task.projection ? [task.projection] : [])]) {
+      for (const row of unit.input_decisions || []) {
+        accepted++;
+        if (['reused', 'preflight_reused'].includes(row.reason)) reused++;
+        const key = [task.task_id, unit.source_id, row.operation, row.reason]
+          .map(value => String(value).replace(/[^a-zA-Z0-9_./-]/g, '_')).join(' | ');
+        counts.set(key, (counts.get(key) || 0) + 1);
+      }
+    }
+  }
+  const skipped = results.filter(task => task.status === 'skipped_unchanged').length;
+  return ['### Refresh processing', '',
+    accepted + ' accepted results, ' + reused + ' reused, ' + (accepted - reused) + ' processed or rechecked.',
+    skipped + ' downstream tasks skipped because the inputs were unchanged.', '',
+    'Task | Source | Operation | Reason | Results', '--- | --- | --- | --- | ---:',
+    ...Array.from(counts, ([key, count]) => key + ' | ' + count), ''].join('\n');
+}
+
 async function main() {
   const errors = validateIngestionPipelineDefinition();
   if (errors.length) throw new Error(`Invalid ingestion pipeline: ${errors.join('; ')}`);
@@ -244,6 +271,7 @@ async function main() {
   const { createCandidateGate } = await import('./lib/refresh-candidate-gate.mjs');
   const gate = await createCandidateGate(ROOT);
   const result = await runRefreshPipeline({ ...gate, root: ROOT, reuse: acceptedInputs(ROOT), shouldBuild: () => refreshBuildDecision(ROOT) });
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, processingSummary(result.results));
   console.log(`\nrefresh:data ${result.status}; source outcomes: .local/source-refresh-results.json`);
 }
 

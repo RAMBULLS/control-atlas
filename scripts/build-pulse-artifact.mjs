@@ -7,7 +7,7 @@ import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { RELATIONSHIP_SET_ENDPOINTS } from "./lib/catalog-refresh-profiles.mjs";
 import { observeRelationshipSet } from "./lib/source-change-evidence.mjs";
-import { PRESENTATION_PATH, buildPulse, buildPulseBenchmarkScopes } from "./lib/pulse.mjs";
+import { CUI_REVISION_PATH, PRESENTATION_PATH, buildPulse, buildPulseBenchmarkScopes } from "./lib/pulse.mjs";
 import { readProductHistory } from "./lib/product-history.mjs";
 import { datasetIdentity } from "./lib/dataset-identity.mjs";
 import { serializeHashUrl } from "../src/ui/lib/hashRoutes.ts";
@@ -17,6 +17,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 
 const INPUTS = [
   "data/source-change-log.json",
+  CUI_REVISION_PATH,
   "data/disa-artifact-manifest.json",
   "data/stig-rules.json",
   "data/srg-requirements.json",
@@ -43,6 +44,7 @@ export function buildPulseArtifact(root = ROOT, { head = process.env.CONTROL_ATL
     json("data/disa-artifact-manifest.json"), json("data/curated/disa/stig-srg-to-cci-citations/standalone-packages.json"));
   const pulse = buildPulse({
     changeLog: json("data/source-change-log.json"),
+    cuiRevisions: json(CUI_REVISION_PATH),
     disaManifest: json("data/disa-artifact-manifest.json"),
     benchmarks,
     baselines: json("data/source-baselines.json"),

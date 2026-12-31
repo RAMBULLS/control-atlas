@@ -12,6 +12,61 @@ test('added, removed, changed and unchanged identities are counted exactly', () 
   assert.deepEqual(diff.removed_sample, ['A']);
 });
 
+test('a changed publisher page hash is a new receipt, not a category revision', () => {
+  const entry = rec('CATEGORY-A', {
+    source: { key: 'nara-cui-registry', locator: 'https://example.org/category/a', snapshot_date: '2026-12-01' },
+    metadata: {
+      detail_url: 'https://example.org/category/a', last_modified: '2026-12-01', sha256: 'a'.repeat(64), byte_length: 7123,
+      authorities: [{ citation: 'Rule 1', type: 'Basic' }],
+    },
+  });
+  const stamped = structuredClone(entry);
+  stamped.source.snapshot_date = '2026-12-02';
+  stamped.metadata.sha256 = 'b'.repeat(64);
+  const compare = () => diffCatalogRecords([entry], [stamped]);
+  const page = compare();
+  assert.deepEqual([page.changed_count, page.stamp_only_count, page.unchanged_count], [0, 1, 0]);
+  stamped.metadata.byte_length++;
+  stamped.metadata.last_modified = '2026-12-02';
+  assert.equal(compare().stamp_only_count, 1);
+  stamped.metadata.authorities[0].citation = 'Rule 2';
+  assert.deepEqual(compare().changed_sample, [entry.id]);
+  assert.equal(stamped.metadata.sha256, 'b'.repeat(64), 'the new receipt is retained');
+});
+
+test('evidence fingerprints can change independently of text, locations and cited editions', () => {
+  const original = rec('A', {
+    metadata: {
+      document_sections: [{ source: { artifact_id: 'rule', edition: 'A', sha256: 'a', byte_length: 20 } }],
+      publisher_withdrawal: { publication: { document: 'Final', page: 3, sha256: 'a', bytes: 100 } },
+      source_fragments: [{ page: 1, text: 'Apply', checksum: 'a' }],
+      source_pages: [{ artifact_url: 'https://example.org/a', sha256: 'a', byte_length: 128, sections: [] }],
+      unresolved_mappings: [{ source_disposition: { inventory_source: 'Index', inventory_source_sha256: 'a' } }],
+      content: { sha256: 'a', bytes: 1 },
+    },
+  });
+  const next = structuredClone(original);
+  const received = next.metadata;
+  Object.assign(received.document_sections[0].source, { sha256: 'b', byte_length: 21 });
+  Object.assign(received.publisher_withdrawal.publication, { sha256: 'b', bytes: 103 });
+  received.source_fragments[0].checksum = 'b';
+  received.source_pages[0].sha256 = 'b';
+  received.unresolved_mappings[0].source_disposition.inventory_source_sha256 = 'b';
+  assert.equal(diffCatalogRecords([original], [next]).stamp_only_count, 1);
+  for (const change of [
+    m => { m.content.sha256 = 'b'; },
+    m => { m.publisher_withdrawal.publication.page++; },
+    m => { m.source_pages[0].artifact_url += '/new'; },
+    m => { m.document_sections[0].source.edition = 'B'; },
+    m => { m.source_fragments[0].text = 'Omit'; },
+    m => { m.unresolved_mappings[0].source_disposition.inventory_source = 'New'; },
+  ]) {
+    const updated = structuredClone(next);
+    change(updated.metadata);
+    assert.deepEqual(diffCatalogRecords([original], [updated]).changed_sample, ['A']);
+  }
+});
+
 test('key order and nested key order never look like a change', () => {
   const diff = diffCatalogRecords([{ id: 'A', x: { b: 1, a: 2 }, y: [1, 2] }], [{ y: [1, 2], x: { a: 2, b: 1 }, id: 'A' }]);
   assert.equal(diff.changed_count, 0);

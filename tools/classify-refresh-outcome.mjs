@@ -15,6 +15,7 @@ import { appendFileSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { sourceCheckedAt, sourceFreshness } from '../src/shared/source-freshness.mjs';
+import { disaCanonicalHash } from '../scripts/lib/disa-public-inventory.mjs';
 
 // Dates and timings describe the run, not the source.
 export const VOLATILE_KEYS = new Set([
@@ -22,20 +23,22 @@ export const VOLATILE_KEYS = new Set([
   'last_imported', 'lastUpdated', 'attempted_at', 'started_at', 'completed_at', 'checked_at', 'duration_ms',
   'last_retrieval_checked',
 ]);
-const RECEIPT_TELEMETRY = new Set(['code_commit', 'verified_at', 'raw_path']);
+const DISA_MANIFEST = 'data/disa-artifact-manifest.json';
 // Whole files that record what this run did and nothing about the sources.
 export const TELEMETRY_FILES = new Set(['data/ingestion-pipeline-manifest.json']);
 export const HEARTBEAT_DAYS = 21;
 
-function stable(value, receipt = false) {
-  if (Array.isArray(value)) return `[${value.map((item) => stable(item, receipt)).join(',')}]`;
+const DISA_CLOCKS = new Set(['observed_at', 'checked_at', 'retrieval_timestamp']);
+function stable(value, receipt = false, disa = false) {
+  if (Array.isArray(value)) return `[${value.map((item) => stable(item, receipt, disa)).join(',')}]`;
   if (value && typeof value === 'object') {
+    const verifiedScope = disa || value.scope === 'publisher_inventory_and_native_verification';
     // Revalidation and a fresh download can prove the same bytes. Preserve
     // scope, source identity, checksums and any loss of proof in either case.
-    return `{${Object.keys(value).filter((key) => !VOLATILE_KEYS.has(key) && !(receipt && RECEIPT_TELEMETRY.has(key))).sort()
+    return `{${Object.keys(value).filter(key => !VOLATILE_KEYS.has(key) || (verifiedScope && DISA_CLOCKS.has(key))).sort()
       .map((key) => {
         const field = receipt && key === 'validation' && value[key] === 'revalidated' ? 'remote' : value[key];
-        return `${JSON.stringify(key)}:${stable(field, receipt || key === 'check_evidence' || key === 'retrieval_evidence')}`;
+        return `${JSON.stringify(key)}:${stable(field, receipt || key === 'check_evidence' || key === 'retrieval_evidence', verifiedScope)}`;
       }).join(',')}}`;
   }
   return JSON.stringify(value);
@@ -47,7 +50,101 @@ function automaticChecks(registry) {
     .map((entry) => [entry.source_id, sourceCheckedAt(entry)]));
 }
 
-export function isMaterialChange(path, head, working) {
+// Compare copies only. Keep first, lost, malformed or regressing evidence
+// visible, and never ignore a similarly named field in a publisher record.
+function advanced(from, to) {
+  const valid = value => typeof value === 'string' && Number.isFinite(Date.parse(value)) &&
+    new Date(value).toISOString() === value.replace(/(\d\d:\d\d:\d\d)Z$/, '$1.000Z');
+  return valid(from) && valid(to) && Date.parse(to) >= Date.parse(from);
+}
+
+function matchTime(old, next, key) {
+  if (advanced(old?.[key], next?.[key])) next[key] = old[key];
+}
+
+// The DISA checksum binds the complete observation, including its clock.
+// Check both bindings before discounting that clock in the manifest and
+// its copies in Sources. A changed disposition always changes the result.
+function observationPair(change) {
+  if (!change?.head || !change.working) return null;
+  try {
+    const pair = [change.head, change.working].map(bytes => JSON.parse(bytes).public_inventory);
+    if (!pair.every(({ receipt, reconciliation }) => reconciliation && receipt.inventory_checksum &&
+        receipt.checked_at === reconciliation.observed_at &&
+        receipt.inventory_checksum === reconciliation.inventory_checksum &&
+        receipt.reconciliation_checksum === disaCanonicalHash(reconciliation))) return null;
+    const [old, next] = pair.map(entry => entry.reconciliation);
+    if (!advanced(old.observed_at, next.observed_at) ||
+        disaCanonicalHash(old) !== disaCanonicalHash({ ...next, observed_at: old.observed_at })) return null;
+    return pair.map(entry => entry.receipt);
+  } catch { return null; }
+}
+
+function matchDisaCheck(before, after, pair) {
+  const previous = before?.inventory;
+  const current = after?.inventory;
+  if (pair && previous && current && [previous, current].every((row, i) =>
+    row.reconciliation_checksum === pair[i].reconciliation_checksum &&
+    row.inventory_checksum === pair[i].inventory_checksum && row.checked_at === pair[i].checked_at)) {
+    if (before.checked_at === previous.checked_at && after.checked_at === current.checked_at) {
+      after.checked_at = before.checked_at;
+    }
+    current.checked_at = previous.checked_at;
+    current.reconciliation_checksum = previous.reconciliation_checksum;
+  }
+  const oldProof = before?.native_acceptance;
+  const proof = after?.native_acceptance;
+  if ([previous, current, oldProof, proof].every(row => /^[a-f0-9]{40}$/.test(row?.code_commit)) &&
+      previous.code_commit === oldProof.code_commit && current.code_commit === proof.code_commit) {
+    current.code_commit = previous.code_commit;
+    proof.code_commit = previous.code_commit;
+  }
+  matchTime(oldProof, proof, 'verified_at');
+  proof?.archives?.forEach((row, i) => {
+    matchTime(oldProof?.archives?.[i], row, 'verified_at');
+    matchTime(oldProof?.archives?.[i], row, 'retrieval_timestamp');
+  });
+}
+
+function matchRunMetadata(path, before, after, pair) {
+  if (path === DISA_MANIFEST) {
+    matchDisaCheck({ inventory: before.public_inventory?.receipt, native_acceptance: before.native_acceptance },
+      { inventory: after.public_inventory?.receipt, native_acceptance: after.native_acceptance }, pair);
+    if (pair) after.public_inventory.reconciliation.observed_at = before.public_inventory.reconciliation.observed_at;
+    matchTime(before, after, 'retrieval_timestamp');
+    after.reconciliation?.standalone_packages?.forEach((row, i) => {
+      matchTime(before.reconciliation?.standalone_packages?.[i], row, 'verified_at');
+      matchTime(before.reconciliation?.standalone_packages?.[i], row, 'retrieval_timestamp');
+    });
+  } else if (path === 'data/source-registry.json') {
+    after.freshness?.sources?.forEach((row, i) => {
+      const old = before.freshness?.sources?.[i];
+      if (old?.source_id === row.source_id && row.check_evidence?.scope === 'publisher_inventory_and_native_verification') {
+        matchDisaCheck(old.check_evidence, row.check_evidence, pair);
+      }
+    });
+  } else if (path === 'data/artifact-hydration-manifest.json') {
+    after.results?.forEach((row, i) => {
+      if (row.status === 'OK') matchTime(before.results?.[i], row, 'verified_at');
+    });
+  } else if (path === 'data/commons-health-report.json') {
+    matchTime(before, after, 'checkedAt');
+    after.results?.forEach((row, i) => matchTime(before.results?.[i], row, 'checkedAt'));
+  } else if (path === 'data/olir-catalog-manifest.json') {
+    after.processed_items?.forEach((row, i) => {
+      const old = before.processed_items?.[i];
+      // Transient failures must still advance toward the existing third-run alert.
+      if (![old, row].every(item => item?.refresh_status === 'retained_last_good' &&
+          item.retention?.cause === 'publisher_unavailable')) return;
+      const count = old.retention.consecutive_refreshes;
+      if (Number.isSafeInteger(count) && count > 0 && row.retention.consecutive_refreshes === count + 1) {
+        row.retention.consecutive_refreshes = count;
+      }
+    });
+  }
+}
+
+export function isMaterialChange(path, head, working, pair) {
   if (TELEMETRY_FILES.has(path)) return false;
   if (head === null || working === null) return head !== working;
   if (Buffer.compare(head, working) === 0) return false;
@@ -63,7 +160,9 @@ export function isMaterialChange(path, head, working) {
         if (day && (!current.get(id) || current.get(id) < day)) return true;
       }
     }
-    return stable(before) !== stable(after);
+    matchRunMetadata(path, before, after, path === DISA_MANIFEST && pair === undefined
+      ? observationPair({ head, working }) : pair);
+    return stable(before, false, path === DISA_MANIFEST) !== stable(after, false, path === DISA_MANIFEST);
   } catch {
     return true;
   }
@@ -97,9 +196,10 @@ function dueForUpdate(headRegistry, workingRegistry, now) {
 export function classifyRefresh({ changes, headRegistry, workingRegistry, now = new Date() }) {
   const material = [];
   const bookkeeping = [];
+  const pair = observationPair(changes.find(change => change.path === DISA_MANIFEST));
   for (const { path, head, working } of changes) {
     if (head === working || (head && working && head.equals(working))) continue;
-    if (isMaterialChange(path, head, working)) material.push(path);
+    if (isMaterialChange(path, head, working, pair)) material.push(path);
     else bookkeeping.push(path);
   }
   const heartbeatDue = dueForUpdate(headRegistry, workingRegistry, now);

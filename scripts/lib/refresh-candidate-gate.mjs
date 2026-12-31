@@ -17,6 +17,8 @@ import { writeJsonAtomically } from './write-json-atomically.mjs';
 import { CATALOGS, buildNodes, validateRecordPresentation } from '../build-framework-data.mjs';
 import { loadSourceRegistry } from '../../tools/validators/source-registry.mjs';
 import { semanticContentSha, assertPublisherInventory, assertCuratedCatalogSemantics } from './publisher-inventory.mjs';
+import { isMaterialChange } from '../../tools/classify-refresh-outcome.mjs';
+import { disaAdmissionIdentity } from './disa-source-acceptance.mjs';
 
 export const BASELINE_PATH = 'data/source-baselines.json';
 export const POLICY_PATH = 'data/source-refresh-policy.json';
@@ -260,11 +262,13 @@ export function createCandidateGate(root, options = {}) {
   };
   return {
     adoptions,
-    // Finalization records the exact catalog bytes, including a re-stamp
-    // that the content classifier legitimately treats as bookkeeping.
-    // These decisions only select projections. Acceptance still runs last.
+    // These changes only become visible during finalization.
     hasPendingAcceptance(results, bookkeepingPaths) {
-      if (adoptions.size || ids.some((id) => bookkeepingPaths.has(catalogPath(id)))) return true;
+      if (adoptions.size) return true;
+      // Only skip for bytes already accepted by this source transaction.
+      // An out-of-band rewrite still requires the full set of producers.
+      if (ids.some(id => bookkeepingPaths?.has(catalogPath(id)) &&
+          acceptedCatalogHashes.get(id) !== measure(id).normalized_sha256)) return true;
       return pruneHistoricalQuarantines(readRegistry().registry, results).pruned.length > 0;
     },
     verifyPublished() {
@@ -337,18 +341,24 @@ export function createCandidateGate(root, options = {}) {
           id === 'fedramp-2026' && 'data/fedramp-2026-rules.json',
           PUBLISHER_RECONCILIATION[id]?.file,
         ].filter(Boolean))] : [];
-        const inputs = ledger?.active && [admissionRegistry(), evidence,
-          fileHashes(evidence.map(path => join(root, path))), policy.catalogs[id]];
+        const hashes = fileHashes(evidence.map(path => join(root, path)));
+        const disa = evidence.indexOf('data/disa-artifact-manifest.json');
+        if (disa !== -1 && hashes[disa]) {
+          hashes[disa] = disaAdmissionIdentity(JSON.parse(readFileSync(join(root, evidence[disa]))),
+            JSON.parse(readFileSync(join(root, unit.checkReceiptPath))));
+        }
+        const inputs = ledger?.active && [admissionRegistry(), evidence, hashes, policy.catalogs[id]];
         const outputs = () => [candidate.normalized_sha256, candidate.identity_sha256];
         const name = `admission/${id}`;
-        if (candidate === previous.catalogs[id].accepted && ledger?.matches(name, inputs, outputs)) continue;
+        const reusable = ledger?.active && (disa === -1 || hashes[disa]);
+        if (reusable && candidate === previous.catalogs[id].accepted && ledger.matches(name, inputs, outputs)) continue;
         check(id, candidate);
         validateRecords(id);
-        ledger?.record(name, inputs, outputs);
+        if (reusable) ledger.record(name, inputs, outputs);
       }
       ledger?.save();
     },
-    finalize(results) {
+    finalize(results, quietPaths) {
       untouched();
       const currentRegistry = readRegistry().registry;
       const { pruned, remaining } = pruneHistoricalQuarantines(currentRegistry, results);
@@ -370,9 +380,20 @@ export function createCandidateGate(root, options = {}) {
         }
         const { evidence } = check(id, candidate);
         validateRecords(id);
+        // The workflow restores bookkeeping-only files on a quiet run.
+        // Check the actual bytes again before leaving the reviewed baseline
+        // alone. On a heartbeat or a material run retain the full receipt.
+        if (quietPaths) {
+          if (!quietPaths.has(file) || acceptedCatalogHashes.get(id) !== candidate.normalized_sha256 ||
+              isMaterialChange(file, readCommittedOptional(file), readFileSync(join(root, file)))) {
+            throw new Error(`Catalog changed after the quiet decision: ${id}`);
+          }
+          continue;
+        }
         proposed.catalogs[id] = advanceBaseline(previous.catalogs[id], candidate, policy.catalogs[id], now, evidence).baseline;
         changed.set(id, candidate);
       }
+      if (quietPaths) return previous;
       writeJsonAtomically(join(root, BASELINE_PATH), proposed);
       const entries = [...changeEntries((id) => proposed.catalogs[id].accepted_at, changed), ...relationshipEntries(() => now, results)];
       if (entries.length) writeJsonAtomically(join(root, CHANGE_LOG_PATH), mergeChangeLog(committedChangeLog(), entries));

@@ -81,6 +81,26 @@ test('candidate uses committed baseline even if its working baseline is overwrit
   assert.throws(() => gate.validateCandidate({ paths: ['data/ccis.json'] }), /mutated/);
 });
 
+test('quiet catalog checks keep the reviewed baseline and log without bypassing final validation', t => {
+  const { root, gate, committed } = fixture(t);
+  const file = 'data/ccis.json';
+  const before = readFileSync(join(root, file));
+  committed.set(file, before);
+  writeFileSync(join(root, file), JSON.stringify({ ...JSON.parse(before), retrieved_at: '2026-12-30T00:00:00Z' }));
+  const changed = new Set([file]);
+  const results = [{ paths: [file], status: 'accepted' }];
+  gate.validateCandidate(results[0]);
+  gate.recordResult(results[0]);
+  assert.equal(gate.hasPendingAcceptance(results, changed), false);
+  assert.deepEqual(gate.finalize(results, changed), JSON.parse(committed.get('data/source-baselines.json')));
+  assert.deepEqual(readFileSync(join(root, 'data/source-baselines.json')), committed.get('data/source-baselines.json'));
+  assert.throws(() => readFileSync(join(root, 'data/source-change-log.json')), { code: 'ENOENT' });
+  writeFileSync(join(root, file), '{"records":[{"id":"A","text":"material"},{"id":"B"}]}');
+  assert.throws(() => gate.finalize(results, changed), /after the quiet decision/);
+  writeFileSync(join(root, file), '{"records":[]}');
+  assert.throws(() => gate.finalize(results, changed), /malformed_or_empty/);
+});
+
 test('zero candidate rejected before acceptance, unchanged sources retain dates', (t) => {
   const { root, gate, committed } = fixture(t);
   const path = join(root, 'data/ccis.json');

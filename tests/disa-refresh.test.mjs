@@ -1,4 +1,4 @@
-import { disaCompilationIdentity, disaSelection, unchangedDisaPackages, disaNativeIdentity } from '../scripts/lib/disa-refresh.mjs';
+import { disaCompilationIdentity, disaSelection, unchangedDisaPackages, disaNativeIdentity, nativeInventoryContent } from '../scripts/lib/disa-refresh.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -151,6 +151,11 @@ test('reuse requires the live selection, every archive and exact native meaning'
   const before = disaNativeIdentity(build('day-one', 'CCI-1'));
   assert.deepEqual(before, disaNativeIdentity(build('day-two', 'CCI-1')));
   assert.notDeepEqual(before, disaNativeIdentity(build('day-one', 'CCI-2')));
+  const original = build('day-one', 'CCI-1');
+  const verification = nativeInventoryContent(original);
+  assert.deepEqual(verification, nativeInventoryContent(build('day-two', 'CCI-1')));
+  assert.notDeepEqual(verification, nativeInventoryContent(build('day-one', 'CCI-2')));
+  assert.equal(original.stig.source_evidence[0].retrieved_at, 'day-one');
 });
 
 test("a compilation uses its own posting even when the first benchmark or order changes", () => {

@@ -102,13 +102,6 @@ function sourceEvent(entry, index, { publications, baselines }) {
   const added = counts.added || 0;
   const removed = counts.removed || 0;
   const revised = counts.revised || 0;
-  // A package can change outside the records Atlas publishes. Retain the
-  // accepted edition in the source log, but let a measured content diff
-  // take precedence over the version label in Pulse and on Home.
-  if (trustedRevisions && counts.added === 0 && counts.removed === 0 &&
-      counts.revised === 0 && !superseded && counts.previous_records === counts.current_records) {
-    return withheld('no_verified_content_change');
-  }
   const versionChanged = entry.version_changed === true && Boolean(current.publisher_version);
   const measured = isCount(entry.added_count);
   const delta = isCount(counts.previous_records) && isCount(counts.current_records) ? counts.current_records - counts.previous_records : 0;
@@ -121,7 +114,10 @@ function sourceEvent(entry, index, { publications, baselines }) {
   let type;
   let title;
   let summary;
-  if (versionChanged) {
+  // A publisher may change objects Atlas does not import. Keep the edition
+  // in the source log, but announce it only with evidence of a record change.
+  // Older entries may supply a size difference without a per-record diff.
+  if (versionChanged && (added || removed || revised || superseded || delta)) {
     type = 'publication_updated';
     title = `${name} updated to ${current.publisher_version}`;
     summary = `Control Atlas accepted ${publisher}'s ${current.publisher_version}${previous.publisher_version ? ` (was ${previous.publisher_version})` : ''}.${itemizedSentence}${setSize}`;

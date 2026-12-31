@@ -277,11 +277,12 @@ For accepted content revisions, the generator publishes the measured count as
 `counts.revised`. Home reads that field before ranking the newest eligible
 change per publication. A missing or zero count cannot establish a revision.
 
-When the accepted comparison finds no added, removed, revised or superseded
-records, a new package version alone stays out of Home and Pulse. The source
-register and change log retain the accepted edition. For example, an ATT&CK
-release can change other objects while leaving all technique records intact.
-A changed relationship uses its own directed evidence.
+A package version alone stays out of Home and Pulse. Announce an edition
+when the accepted evidence shows an addition, removal, revision, supersession
+or change in set size. An unmeasured revision cannot establish a change.
+The source register and change log retain the edition even when the publisher
+only changes objects outside the imported set. A changed relationship uses
+its own directed evidence.
 
 Pulse is an output of accepted lifecycle data and Git history, not a crawler:
 accepted refresh or merged release, then governed diff, then Pulse artifact, then

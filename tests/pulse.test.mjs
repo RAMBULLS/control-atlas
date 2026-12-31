@@ -210,6 +210,30 @@ test('a new package version without a change to the admitted records stays quiet
   assert.equal(replaced.briefing[0].identity.publisher_version, '2');
 });
 
+test('editions without a measured revision still need evidence of a record change', () => {
+  const id = 'fedramp-2026';
+  const run = (change) => build({
+    changeLog: mergeChangeLog(null, [change]),
+    baselines: { catalogs: { [id]: baselineFor(1, 2) } },
+  });
+  const inputs = { id, fromCount: 2, toCount: 2, versions: ['1', '2'] };
+  const unmeasured = entry({ ...inputs, decision: 'adopted_committed_state' });
+  const revised = entry({ ...inputs, diff: diffCatalogRecords([rec('A')], [rec('A', { title: 'Edited' })]) });
+  for (const change of [unmeasured, { ...revised, diff_basis: 'unknown' }, { ...revised, changed_count: null }]) {
+    const quiet = run(change);
+    assert.deepEqual(quiet.events, []);
+    assert.deepEqual(quiet.briefing, []);
+  }
+  // Earlier entries can establish additions and removals independently of
+  // how they counted revisions. Preserve those and accepted size changes.
+  for (const change of [
+    { ...unmeasured, added_count: 1, removed_count: 1 },
+    entry({ ...inputs, toCount: 3, decision: 'adopted_committed_state' }),
+  ]) {
+    assert.equal(run(change).events[0].type, 'publication_updated');
+  }
+});
+
 test('quarantined, rejected, unaccepted and stamp-only changes never surface', () => {
   const churn = diffCatalogRecords([rec('A')], [rec('A', { source: { key: 'k', snapshot_date: '2026-09-23', version: '1', locator: 'A' } })]);
   const changeLog = mergeChangeLog(null, [

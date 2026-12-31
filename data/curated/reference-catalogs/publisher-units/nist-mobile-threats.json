@@ -1,0 +1,1435 @@
+{
+  "schema_version": "1.0",
+  "catalogs": {
+    "nist-mobile-threats": {
+      "scope": "All nonblank native ThreatID entries and distinct publisher ThreatCategory grouping values in the official mobile-threat JSON; no generated CVE items or inferred CVE mappings.",
+      "record_count": 268,
+      "record_ids": [
+        "APP-0",
+        "APP-1",
+        "APP-10",
+        "APP-11",
+        "APP-12",
+        "APP-13",
+        "APP-14",
+        "APP-15",
+        "APP-16",
+        "APP-17",
+        "APP-18",
+        "APP-19",
+        "APP-2",
+        "APP-20",
+        "APP-21",
+        "APP-22",
+        "APP-23",
+        "APP-24",
+        "APP-25",
+        "APP-26",
+        "APP-27",
+        "APP-28",
+        "APP-29",
+        "APP-3",
+        "APP-30",
+        "APP-31",
+        "APP-32",
+        "APP-33",
+        "APP-34",
+        "APP-35",
+        "APP-36",
+        "APP-37",
+        "APP-38",
+        "APP-39",
+        "APP-4",
+        "APP-40",
+        "APP-41",
+        "APP-43",
+        "APP-5",
+        "APP-6",
+        "APP-7",
+        "APP-8",
+        "APP-9",
+        "AUT-0",
+        "AUT-1",
+        "AUT-10",
+        "AUT-11",
+        "AUT-12",
+        "AUT-13",
+        "AUT-2",
+        "AUT-3",
+        "AUT-4",
+        "AUT-5",
+        "AUT-6",
+        "AUT-7",
+        "AUT-8",
+        "AUT-9",
+        "CATEGORY-APPLICATION-BASED-D20AC3DCFD",
+        "CATEGORY-AUTHENTICATION-USER-OR-DEVICE-TO-NETWORK-6807EA30D7",
+        "CATEGORY-AUTHENTICATION-USER-OR-DEVICE-TO-REMOTE-SERVICE-07BF2C000C",
+        "CATEGORY-AUTHENTICATION-USER-TO-DEVICE-42F6E36745",
+        "CATEGORY-BASEBAND-SUBSYSTEM-248F7A13E6",
+        "CATEGORY-BEHAVIOR-TRACKING-D0E3C51F42",
+        "CATEGORY-BOOT-FIRMWARE-78FC735E98",
+        "CATEGORY-CARRIER-INFRASTRUCTURE-EE88BE4472",
+        "CATEGORY-CARRIER-INTEROPERABILITY-7C5318699C",
+        "CATEGORY-CELLULAR-AIR-INTERFACE-4BEDA7FFB8",
+        "CATEGORY-CONSUMER-GRADE-FEMTOCELL-B72D17ADEF",
+        "CATEGORY-DEVICE-DRIVERS-8FF0F7F97B",
+        "CATEGORY-ENTERPRISE-MOBILITY-70423E3F3A",
+        "CATEGORY-GPS-176C7866B9",
+        "CATEGORY-IN-APP-PURCHASES-1DA3B312CD",
+        "CATEGORY-ISOLATED-EXECUTION-ENVIRONMENTS-FD4249BA65",
+        "CATEGORY-MALICIOUS-OR-PRIVACY-INVASIVE-APPLICATION-AADA8B5265",
+        "CATEGORY-MOBILE-APPLICATION-STORE-91B4D1B5E9",
+        "CATEGORY-MOBILE-OPERATING-SYSTEM-273FA11EF6",
+        "CATEGORY-MOBILE-OS-VENDOR-INFRASTRUCTURE-15707A4190",
+        "CATEGORY-NETWORK-THREATS-BLUETOOTH-33115B4241",
+        "CATEGORY-NETWORK-THREATS-NFC-E1BAAD11F6",
+        "CATEGORY-NETWORK-THREATS-WI-FI-6ABEDAB279",
+        "CATEGORY-NFC-BASED-AE5EF7CF77",
+        "CATEGORY-PHYSICAL-ACCESS-78BD8A0B94",
+        "CATEGORY-SD-CARD-C231101CB3",
+        "CATEGORY-SMS-MMS-RCS-68FC97E475",
+        "CATEGORY-SUPPLY-CHAIN-D6C88A7829",
+        "CATEGORY-USIM-SIM-UICC-SECURITY-627B35FA66",
+        "CATEGORY-USSD-A4A42CEE67",
+        "CATEGORY-VOLTE-CAA8377B85",
+        "CATEGORY-VULNERABLE-APPLICATIONS-A3D0ACF7C6",
+        "CEL-0",
+        "CEL-1",
+        "CEL-10",
+        "CEL-11",
+        "CEL-12",
+        "CEL-13",
+        "CEL-14",
+        "CEL-15",
+        "CEL-16",
+        "CEL-17",
+        "CEL-18",
+        "CEL-19",
+        "CEL-2",
+        "CEL-20",
+        "CEL-21",
+        "CEL-22",
+        "CEL-23",
+        "CEL-24",
+        "CEL-25",
+        "CEL-26",
+        "CEL-27",
+        "CEL-28",
+        "CEL-29",
+        "CEL-3",
+        "CEL-30",
+        "CEL-31",
+        "CEL-32",
+        "CEL-33",
+        "CEL-34",
+        "CEL-35",
+        "CEL-36",
+        "CEL-37",
+        "CEL-38",
+        "CEL-39",
+        "CEL-4",
+        "CEL-40",
+        "CEL-41",
+        "CEL-42",
+        "CEL-43",
+        "CEL-5",
+        "CEL-6",
+        "CEL-7",
+        "CEL-8",
+        "CEL-9",
+        "ECO-0",
+        "ECO-1",
+        "ECO-10",
+        "ECO-11",
+        "ECO-12",
+        "ECO-13",
+        "ECO-14",
+        "ECO-15",
+        "ECO-16",
+        "ECO-17",
+        "ECO-18",
+        "ECO-19",
+        "ECO-2",
+        "ECO-20",
+        "ECO-21",
+        "ECO-22",
+        "ECO-23",
+        "ECO-3",
+        "ECO-4",
+        "ECO-5",
+        "ECO-6",
+        "ECO-7",
+        "ECO-8",
+        "ECO-9",
+        "EMM-0",
+        "EMM-1",
+        "EMM-10",
+        "EMM-2",
+        "EMM-3",
+        "EMM-4",
+        "EMM-5",
+        "EMM-6",
+        "EMM-7",
+        "EMM-8",
+        "EMM-9",
+        "GPS-0",
+        "GPS-1",
+        "LPN-0",
+        "LPN-1",
+        "LPN-10",
+        "LPN-11",
+        "LPN-12",
+        "LPN-13",
+        "LPN-14",
+        "LPN-15",
+        "LPN-16",
+        "LPN-2",
+        "LPN-3",
+        "LPN-4",
+        "LPN-5",
+        "LPN-6",
+        "LPN-7",
+        "LPN-8",
+        "LPN-9",
+        "PAY-0",
+        "PAY-1",
+        "PAY-2",
+        "PAY-3",
+        "PAY-4",
+        "PAY-5",
+        "PHY-0",
+        "PHY-1",
+        "PHY-2",
+        "PHY-3",
+        "PHY-4",
+        "PHY-5",
+        "PHY-6",
+        "PHY-7",
+        "PRI-0",
+        "SPC-0",
+        "SPC-1",
+        "SPC-10",
+        "SPC-11",
+        "SPC-12",
+        "SPC-13",
+        "SPC-14",
+        "SPC-15",
+        "SPC-16",
+        "SPC-17",
+        "SPC-18",
+        "SPC-19",
+        "SPC-2",
+        "SPC-20",
+        "SPC-21",
+        "SPC-3",
+        "SPC-4",
+        "SPC-5",
+        "SPC-6",
+        "SPC-7",
+        "SPC-8",
+        "SPC-9",
+        "STA-0",
+        "STA-1",
+        "STA-10",
+        "STA-11",
+        "STA-12",
+        "STA-13",
+        "STA-14",
+        "STA-15",
+        "STA-16",
+        "STA-17",
+        "STA-18",
+        "STA-19",
+        "STA-2",
+        "STA-20",
+        "STA-21",
+        "STA-22",
+        "STA-23",
+        "STA-24",
+        "STA-25",
+        "STA-26",
+        "STA-27",
+        "STA-28",
+        "STA-29",
+        "STA-3",
+        "STA-30",
+        "STA-31",
+        "STA-32",
+        "STA-33",
+        "STA-34",
+        "STA-35",
+        "STA-36",
+        "STA-37",
+        "STA-38",
+        "STA-39",
+        "STA-4",
+        "STA-40",
+        "STA-41",
+        "STA-42",
+        "STA-43",
+        "STA-5",
+        "STA-6",
+        "STA-7",
+        "STA-8",
+        "STA-9"
+      ],
+      "native_units": [
+        {
+          "id": "APP-0",
+          "locator": "/0"
+        },
+        {
+          "id": "APP-1",
+          "locator": "/1"
+        },
+        {
+          "id": "APP-10",
+          "locator": "/2"
+        },
+        {
+          "id": "APP-11",
+          "locator": "/3"
+        },
+        {
+          "id": "APP-12",
+          "locator": "/4"
+        },
+        {
+          "id": "APP-13",
+          "locator": "/5"
+        },
+        {
+          "id": "APP-14",
+          "locator": "/6"
+        },
+        {
+          "id": "APP-15",
+          "locator": "/7"
+        },
+        {
+          "id": "APP-16",
+          "locator": "/8"
+        },
+        {
+          "id": "APP-17",
+          "locator": "/9"
+        },
+        {
+          "id": "APP-18",
+          "locator": "/10"
+        },
+        {
+          "id": "APP-19",
+          "locator": "/11"
+        },
+        {
+          "id": "APP-2",
+          "locator": "/12"
+        },
+        {
+          "id": "APP-20",
+          "locator": "/13"
+        },
+        {
+          "id": "APP-21",
+          "locator": "/14"
+        },
+        {
+          "id": "APP-22",
+          "locator": "/15"
+        },
+        {
+          "id": "APP-23",
+          "locator": "/16"
+        },
+        {
+          "id": "APP-24",
+          "locator": "/17"
+        },
+        {
+          "id": "APP-25",
+          "locator": "/18"
+        },
+        {
+          "id": "APP-26",
+          "locator": "/19"
+        },
+        {
+          "id": "APP-27",
+          "locator": "/20"
+        },
+        {
+          "id": "APP-28",
+          "locator": "/21"
+        },
+        {
+          "id": "APP-29",
+          "locator": "/22"
+        },
+        {
+          "id": "APP-3",
+          "locator": "/23"
+        },
+        {
+          "id": "APP-30",
+          "locator": "/24"
+        },
+        {
+          "id": "APP-31",
+          "locator": "/25"
+        },
+        {
+          "id": "APP-32",
+          "locator": "/26"
+        },
+        {
+          "id": "APP-33",
+          "locator": "/27"
+        },
+        {
+          "id": "APP-34",
+          "locator": "/28"
+        },
+        {
+          "id": "APP-35",
+          "locator": "/29"
+        },
+        {
+          "id": "APP-36",
+          "locator": "/30"
+        },
+        {
+          "id": "APP-37",
+          "locator": "/31"
+        },
+        {
+          "id": "APP-38",
+          "locator": "/32"
+        },
+        {
+          "id": "APP-39",
+          "locator": "/33"
+        },
+        {
+          "id": "APP-4",
+          "locator": "/34"
+        },
+        {
+          "id": "APP-40",
+          "locator": "/35"
+        },
+        {
+          "id": "APP-41",
+          "locator": "/36"
+        },
+        {
+          "id": "APP-43",
+          "locator": "/37"
+        },
+        {
+          "id": "APP-5",
+          "locator": "/38"
+        },
+        {
+          "id": "APP-6",
+          "locator": "/39"
+        },
+        {
+          "id": "APP-7",
+          "locator": "/40"
+        },
+        {
+          "id": "APP-8",
+          "locator": "/41"
+        },
+        {
+          "id": "APP-9",
+          "locator": "/42"
+        },
+        {
+          "id": "AUT-0",
+          "locator": "/43"
+        },
+        {
+          "id": "AUT-1",
+          "locator": "/44"
+        },
+        {
+          "id": "AUT-10",
+          "locator": "/45"
+        },
+        {
+          "id": "AUT-11",
+          "locator": "/46"
+        },
+        {
+          "id": "AUT-12",
+          "locator": "/47"
+        },
+        {
+          "id": "AUT-13",
+          "locator": "/48"
+        },
+        {
+          "id": "AUT-2",
+          "locator": "/49"
+        },
+        {
+          "id": "AUT-3",
+          "locator": "/50"
+        },
+        {
+          "id": "AUT-4",
+          "locator": "/51"
+        },
+        {
+          "id": "AUT-5",
+          "locator": "/52"
+        },
+        {
+          "id": "AUT-6",
+          "locator": "/53"
+        },
+        {
+          "id": "AUT-7",
+          "locator": "/54"
+        },
+        {
+          "id": "AUT-8",
+          "locator": "/55"
+        },
+        {
+          "id": "AUT-9",
+          "locator": "/56"
+        },
+        {
+          "id": "STA-0",
+          "locator": "/57"
+        },
+        {
+          "id": "STA-1",
+          "locator": "/58"
+        },
+        {
+          "id": "STA-10",
+          "locator": "/59"
+        },
+        {
+          "id": "STA-11",
+          "locator": "/60"
+        },
+        {
+          "id": "STA-12",
+          "locator": "/61"
+        },
+        {
+          "id": "STA-13",
+          "locator": "/62"
+        },
+        {
+          "id": "STA-14",
+          "locator": "/63"
+        },
+        {
+          "id": "STA-15",
+          "locator": "/64"
+        },
+        {
+          "id": "STA-16",
+          "locator": "/65"
+        },
+        {
+          "id": "STA-17",
+          "locator": "/66"
+        },
+        {
+          "id": "STA-18",
+          "locator": "/67"
+        },
+        {
+          "id": "STA-19",
+          "locator": "/68"
+        },
+        {
+          "id": "STA-2",
+          "locator": "/69"
+        },
+        {
+          "id": "STA-20",
+          "locator": "/70"
+        },
+        {
+          "id": "STA-21",
+          "locator": "/71"
+        },
+        {
+          "id": "STA-22",
+          "locator": "/72"
+        },
+        {
+          "id": "STA-23",
+          "locator": "/73"
+        },
+        {
+          "id": "STA-24",
+          "locator": "/74"
+        },
+        {
+          "id": "STA-25",
+          "locator": "/75"
+        },
+        {
+          "id": "STA-26",
+          "locator": "/76"
+        },
+        {
+          "id": "STA-27",
+          "locator": "/77"
+        },
+        {
+          "id": "STA-28",
+          "locator": "/78"
+        },
+        {
+          "id": "STA-29",
+          "locator": "/79"
+        },
+        {
+          "id": "STA-3",
+          "locator": "/80"
+        },
+        {
+          "id": "STA-30",
+          "locator": "/81"
+        },
+        {
+          "id": "STA-31",
+          "locator": "/82"
+        },
+        {
+          "id": "STA-32",
+          "locator": "/83"
+        },
+        {
+          "id": "STA-33",
+          "locator": "/84"
+        },
+        {
+          "id": "STA-34",
+          "locator": "/85"
+        },
+        {
+          "id": "STA-35",
+          "locator": "/86"
+        },
+        {
+          "id": "STA-36",
+          "locator": "/87"
+        },
+        {
+          "id": "STA-37",
+          "locator": "/88"
+        },
+        {
+          "id": "STA-38",
+          "locator": "/89"
+        },
+        {
+          "id": "STA-39",
+          "locator": "/90"
+        },
+        {
+          "id": "STA-4",
+          "locator": "/91"
+        },
+        {
+          "id": "STA-40",
+          "locator": "/92"
+        },
+        {
+          "id": "STA-41",
+          "locator": "/93"
+        },
+        {
+          "id": "STA-42",
+          "locator": "/94"
+        },
+        {
+          "id": "STA-43",
+          "locator": "/95"
+        },
+        {
+          "id": "STA-5",
+          "locator": "/96"
+        },
+        {
+          "id": "STA-6",
+          "locator": "/97"
+        },
+        {
+          "id": "STA-7",
+          "locator": "/98"
+        },
+        {
+          "id": "STA-8",
+          "locator": "/99"
+        },
+        {
+          "id": "STA-9",
+          "locator": "/100"
+        },
+        {
+          "id": "CEL-0",
+          "locator": "/101"
+        },
+        {
+          "id": "CEL-1",
+          "locator": "/102"
+        },
+        {
+          "id": "CEL-10",
+          "locator": "/103"
+        },
+        {
+          "id": "CEL-11",
+          "locator": "/104"
+        },
+        {
+          "id": "CEL-12",
+          "locator": "/105"
+        },
+        {
+          "id": "CEL-13",
+          "locator": "/106"
+        },
+        {
+          "id": "CEL-14",
+          "locator": "/107"
+        },
+        {
+          "id": "CEL-15",
+          "locator": "/108"
+        },
+        {
+          "id": "CEL-16",
+          "locator": "/109"
+        },
+        {
+          "id": "CEL-17",
+          "locator": "/110"
+        },
+        {
+          "id": "CEL-18",
+          "locator": "/111"
+        },
+        {
+          "id": "CEL-19",
+          "locator": "/112"
+        },
+        {
+          "id": "CEL-2",
+          "locator": "/113"
+        },
+        {
+          "id": "CEL-20",
+          "locator": "/114"
+        },
+        {
+          "id": "CEL-21",
+          "locator": "/115"
+        },
+        {
+          "id": "CEL-22",
+          "locator": "/116"
+        },
+        {
+          "id": "CEL-23",
+          "locator": "/117"
+        },
+        {
+          "id": "CEL-24",
+          "locator": "/118"
+        },
+        {
+          "id": "CEL-25",
+          "locator": "/119"
+        },
+        {
+          "id": "CEL-26",
+          "locator": "/120"
+        },
+        {
+          "id": "CEL-27",
+          "locator": "/121"
+        },
+        {
+          "id": "CEL-28",
+          "locator": "/122"
+        },
+        {
+          "id": "CEL-29",
+          "locator": "/123"
+        },
+        {
+          "id": "CEL-3",
+          "locator": "/124"
+        },
+        {
+          "id": "CEL-30",
+          "locator": "/125"
+        },
+        {
+          "id": "CEL-31",
+          "locator": "/126"
+        },
+        {
+          "id": "CEL-32",
+          "locator": "/127"
+        },
+        {
+          "id": "CEL-33",
+          "locator": "/128"
+        },
+        {
+          "id": "CEL-34",
+          "locator": "/129"
+        },
+        {
+          "id": "CEL-35",
+          "locator": "/130"
+        },
+        {
+          "id": "CEL-36",
+          "locator": "/131"
+        },
+        {
+          "id": "CEL-37",
+          "locator": "/132"
+        },
+        {
+          "id": "CEL-38",
+          "locator": "/133"
+        },
+        {
+          "id": "CEL-39",
+          "locator": "/134"
+        },
+        {
+          "id": "CEL-4",
+          "locator": "/135"
+        },
+        {
+          "id": "CEL-40",
+          "locator": "/136"
+        },
+        {
+          "id": "CEL-41",
+          "locator": "/137"
+        },
+        {
+          "id": "CEL-42",
+          "locator": "/138"
+        },
+        {
+          "id": "CEL-43",
+          "locator": "/139"
+        },
+        {
+          "id": "CEL-5",
+          "locator": "/140"
+        },
+        {
+          "id": "CEL-6",
+          "locator": "/141"
+        },
+        {
+          "id": "CEL-7",
+          "locator": "/142"
+        },
+        {
+          "id": "CEL-8",
+          "locator": "/143"
+        },
+        {
+          "id": "CEL-9",
+          "locator": "/144"
+        },
+        {
+          "id": "ECO-0",
+          "locator": "/145"
+        },
+        {
+          "id": "ECO-1",
+          "locator": "/146"
+        },
+        {
+          "id": "ECO-10",
+          "locator": "/147"
+        },
+        {
+          "id": "ECO-11",
+          "locator": "/148"
+        },
+        {
+          "id": "ECO-12",
+          "locator": "/149"
+        },
+        {
+          "id": "ECO-13",
+          "locator": "/150"
+        },
+        {
+          "id": "ECO-14",
+          "locator": "/151"
+        },
+        {
+          "id": "ECO-15",
+          "locator": "/152"
+        },
+        {
+          "id": "ECO-16",
+          "locator": "/153"
+        },
+        {
+          "id": "ECO-17",
+          "locator": "/154"
+        },
+        {
+          "id": "ECO-18",
+          "locator": "/155"
+        },
+        {
+          "id": "ECO-19",
+          "locator": "/156"
+        },
+        {
+          "id": "ECO-2",
+          "locator": "/157"
+        },
+        {
+          "id": "ECO-20",
+          "locator": "/158"
+        },
+        {
+          "id": "ECO-21",
+          "locator": "/159"
+        },
+        {
+          "id": "ECO-22",
+          "locator": "/160"
+        },
+        {
+          "id": "ECO-23",
+          "locator": "/161"
+        },
+        {
+          "id": "ECO-3",
+          "locator": "/162"
+        },
+        {
+          "id": "ECO-4",
+          "locator": "/163"
+        },
+        {
+          "id": "ECO-5",
+          "locator": "/164"
+        },
+        {
+          "id": "ECO-6",
+          "locator": "/165"
+        },
+        {
+          "id": "ECO-7",
+          "locator": "/166"
+        },
+        {
+          "id": "ECO-8",
+          "locator": "/167"
+        },
+        {
+          "id": "ECO-9",
+          "locator": "/168"
+        },
+        {
+          "id": "EMM-0",
+          "locator": "/169"
+        },
+        {
+          "id": "EMM-1",
+          "locator": "/170"
+        },
+        {
+          "id": "EMM-10",
+          "locator": "/171"
+        },
+        {
+          "id": "EMM-2",
+          "locator": "/172"
+        },
+        {
+          "id": "EMM-3",
+          "locator": "/173"
+        },
+        {
+          "id": "EMM-4",
+          "locator": "/174"
+        },
+        {
+          "id": "EMM-5",
+          "locator": "/175"
+        },
+        {
+          "id": "EMM-6",
+          "locator": "/176"
+        },
+        {
+          "id": "EMM-7",
+          "locator": "/177"
+        },
+        {
+          "id": "EMM-8",
+          "locator": "/178"
+        },
+        {
+          "id": "EMM-9",
+          "locator": "/179"
+        },
+        {
+          "id": "GPS-0",
+          "locator": "/180"
+        },
+        {
+          "id": "GPS-1",
+          "locator": "/181"
+        },
+        {
+          "id": "LPN-0",
+          "locator": "/182"
+        },
+        {
+          "id": "LPN-1",
+          "locator": "/183"
+        },
+        {
+          "id": "LPN-10",
+          "locator": "/184"
+        },
+        {
+          "id": "LPN-11",
+          "locator": "/185"
+        },
+        {
+          "id": "LPN-12",
+          "locator": "/186"
+        },
+        {
+          "id": "LPN-13",
+          "locator": "/187"
+        },
+        {
+          "id": "LPN-14",
+          "locator": "/188"
+        },
+        {
+          "id": "LPN-15",
+          "locator": "/189"
+        },
+        {
+          "id": "LPN-16",
+          "locator": "/190"
+        },
+        {
+          "id": "LPN-2",
+          "locator": "/191"
+        },
+        {
+          "id": "LPN-3",
+          "locator": "/192"
+        },
+        {
+          "id": "LPN-4",
+          "locator": "/193"
+        },
+        {
+          "id": "LPN-5",
+          "locator": "/194"
+        },
+        {
+          "id": "LPN-6",
+          "locator": "/195"
+        },
+        {
+          "id": "LPN-7",
+          "locator": "/196"
+        },
+        {
+          "id": "LPN-8",
+          "locator": "/197"
+        },
+        {
+          "id": "LPN-9",
+          "locator": "/198"
+        },
+        {
+          "id": "PAY-0",
+          "locator": "/199"
+        },
+        {
+          "id": "PAY-1",
+          "locator": "/200"
+        },
+        {
+          "id": "PAY-2",
+          "locator": "/201"
+        },
+        {
+          "id": "PAY-3",
+          "locator": "/202"
+        },
+        {
+          "id": "PAY-4",
+          "locator": "/203"
+        },
+        {
+          "id": "PAY-5",
+          "locator": "/204"
+        },
+        {
+          "id": "PHY-0",
+          "locator": "/205"
+        },
+        {
+          "id": "PHY-1",
+          "locator": "/206"
+        },
+        {
+          "id": "PHY-2",
+          "locator": "/207"
+        },
+        {
+          "id": "PHY-3",
+          "locator": "/208"
+        },
+        {
+          "id": "PHY-4",
+          "locator": "/209"
+        },
+        {
+          "id": "PHY-5",
+          "locator": "/210"
+        },
+        {
+          "id": "PHY-6",
+          "locator": "/211"
+        },
+        {
+          "id": "PHY-7",
+          "locator": "/212"
+        },
+        {
+          "id": "PRI-0",
+          "locator": "/213"
+        },
+        {
+          "id": "SPC-0",
+          "locator": "/214"
+        },
+        {
+          "id": "SPC-1",
+          "locator": "/215"
+        },
+        {
+          "id": "SPC-10",
+          "locator": "/216"
+        },
+        {
+          "id": "SPC-11",
+          "locator": "/217"
+        },
+        {
+          "id": "SPC-12",
+          "locator": "/218"
+        },
+        {
+          "id": "SPC-13",
+          "locator": "/219"
+        },
+        {
+          "id": "SPC-14",
+          "locator": "/220"
+        },
+        {
+          "id": "SPC-15",
+          "locator": "/221"
+        },
+        {
+          "id": "SPC-16",
+          "locator": "/222"
+        },
+        {
+          "id": "SPC-17",
+          "locator": "/223"
+        },
+        {
+          "id": "SPC-18",
+          "locator": "/224"
+        },
+        {
+          "id": "SPC-19",
+          "locator": "/225"
+        },
+        {
+          "id": "SPC-2",
+          "locator": "/226"
+        },
+        {
+          "id": "SPC-20",
+          "locator": "/227"
+        },
+        {
+          "id": "SPC-21",
+          "locator": "/228"
+        },
+        {
+          "id": "SPC-3",
+          "locator": "/229"
+        },
+        {
+          "id": "SPC-4",
+          "locator": "/230"
+        },
+        {
+          "id": "SPC-5",
+          "locator": "/231"
+        },
+        {
+          "id": "SPC-6",
+          "locator": "/232"
+        },
+        {
+          "id": "SPC-7",
+          "locator": "/233"
+        },
+        {
+          "id": "SPC-8",
+          "locator": "/234"
+        },
+        {
+          "id": "SPC-9",
+          "locator": "/235"
+        },
+        {
+          "id": "CATEGORY-VULNERABLE-APPLICATIONS-A3D0ACF7C6",
+          "title": "Vulnerable Applications",
+          "locator": "ThreatCategory"
+        },
+        {
+          "id": "CATEGORY-MALICIOUS-OR-PRIVACY-INVASIVE-APPLICATION-AADA8B5265",
+          "title": "Malicious or privacy-invasive application",
+          "locator": "ThreatCategory"
+        },
+        {
+          "id": "CATEGORY-AUTHENTICATION-USER-OR-DEVICE-TO-REMOTE-SERVICE-07BF2C000C",
+          "title": "Authentication: User or Device to Remote Service",
+          "locator": "ThreatCategory"
+        },
+        {
+          "id": "CATEGORY-AUTHENTICATION-USER-TO-DEVICE-42F6E36745",
+          "title": "Authentication: User to Device",
+          "locator": "ThreatCategory"
+        },
+        {
+          "id": "CATEGORY-AUTHENTICATION-USER-OR-DEVICE-TO-NETWORK-6807EA30D7",
+          "title": "Authentication: User or Device to Network",
+          "locator": "ThreatCategory"
+        },
+        {
+          "id": "CATEGORY-MOBILE-OPERATING-SYSTEM-273FA11EF6",
+          "title": "Mobile Operating System",
+          "locator": "ThreatCategory"
+        },
+        {
+          "id": "CATEGORY-DEVICE-DRIVERS-8FF0F7F97B",
+          "title": "Device Drivers",
+          "locator": "ThreatCategory"
+        },
+        {
+          "id": "CATEGORY-ISOLATED-EXECUTION-ENVIRONMENTS-FD4249BA65",
+          "title": "Isolated Execution Environments",
+          "locator": "ThreatCategory"
+        },
+        {
+          "id": "CATEGORY-BOOT-FIRMWARE-78FC735E98",
+          "title": "Boot firmware",
+          "locator": "ThreatCategory"
+        },
+        {
+          "id": "CATEGORY-BASEBAND-SUBSYSTEM-248F7A13E6",
+          "title": "Baseband Subsystem",
+          "locator": "ThreatCategory"
+        },
+        {
+          "id": "CATEGORY-USIM-SIM-UICC-SECURITY-627B35FA66",
+          "title": "USIM / SIM / UICC security",
+          "locator": "ThreatCategory"
+        },
+        {
+          "id": "CATEGORY-SD-CARD-C231101CB3",
+          "title": "SD Card",
+          "locator": "ThreatCategory"
+        },
+        {
+          "id": "CATEGORY-CELLULAR-AIR-INTERFACE-4BEDA7FFB8",
+          "title": "Cellular Air Interface",
+          "locator": "ThreatCategory"
+        },
+        {
+          "id": "CATEGORY-CONSUMER-GRADE-FEMTOCELL-B72D17ADEF",
+          "title": "Consumer-grade Femtocell",
+          "locator": "ThreatCategory"
+        },
+        {
+          "id": "CATEGORY-VOLTE-CAA8377B85",
+          "title": "VoLTE",
+          "locator": "ThreatCategory"
+        },
+        {
+          "id": "CATEGORY-SMS-MMS-RCS-68FC97E475",
+          "title": "SMS / MMS / RCS",
+          "locator": "ThreatCategory"
+        },
+        {
+          "id": "CATEGORY-USSD-A4A42CEE67",
+          "title": "USSD",
+          "locator": "ThreatCategory"
+        },
+        {
+          "id": "CATEGORY-CARRIER-INFRASTRUCTURE-EE88BE4472",
+          "title": "Carrier Infrastructure",
+          "locator": "ThreatCategory"
+        },
+        {
+          "id": "CATEGORY-CARRIER-INTEROPERABILITY-7C5318699C",
+          "title": "Carrier Interoperability",
+          "locator": "ThreatCategory"
+        },
+        {
+          "id": "CATEGORY-MOBILE-OS-VENDOR-INFRASTRUCTURE-15707A4190",
+          "title": "Mobile OS & Vendor Infrastructure",
+          "locator": "ThreatCategory"
+        },
+        {
+          "id": "CATEGORY-MOBILE-APPLICATION-STORE-91B4D1B5E9",
+          "title": "Mobile Application Store",
+          "locator": "ThreatCategory"
+        },
+        {
+          "id": "CATEGORY-ENTERPRISE-MOBILITY-70423E3F3A",
+          "title": "Enterprise Mobility",
+          "locator": "ThreatCategory"
+        },
+        {
+          "id": "CATEGORY-GPS-176C7866B9",
+          "title": "GPS",
+          "locator": "ThreatCategory"
+        },
+        {
+          "id": "CATEGORY-NETWORK-THREATS-WI-FI-6ABEDAB279",
+          "title": "Network Threats: Wi-Fi",
+          "locator": "ThreatCategory"
+        },
+        {
+          "id": "CATEGORY-NETWORK-THREATS-BLUETOOTH-33115B4241",
+          "title": "Network Threats: Bluetooth",
+          "locator": "ThreatCategory"
+        },
+        {
+          "id": "CATEGORY-NETWORK-THREATS-NFC-E1BAAD11F6",
+          "title": "Network Threats: NFC",
+          "locator": "ThreatCategory"
+        },
+        {
+          "id": "CATEGORY-NFC-BASED-AE5EF7CF77",
+          "title": "NFC-based",
+          "locator": "ThreatCategory"
+        },
+        {
+          "id": "CATEGORY-APPLICATION-BASED-D20AC3DCFD",
+          "title": "Application-based",
+          "locator": "ThreatCategory"
+        },
+        {
+          "id": "CATEGORY-IN-APP-PURCHASES-1DA3B312CD",
+          "title": "In-app Purchases",
+          "locator": "ThreatCategory"
+        },
+        {
+          "id": "CATEGORY-PHYSICAL-ACCESS-78BD8A0B94",
+          "title": "Physical Access",
+          "locator": "ThreatCategory"
+        },
+        {
+          "id": "CATEGORY-BEHAVIOR-TRACKING-D0E3C51F42",
+          "title": "Behavior Tracking",
+          "locator": "ThreatCategory"
+        },
+        {
+          "id": "CATEGORY-SUPPLY-CHAIN-D6C88A7829",
+          "title": "Supply Chain",
+          "locator": "ThreatCategory"
+        }
+      ],
+      "exclusions": [
+        {
+          "locator": "/236",
+          "reason": "Fully blank publisher row."
+        },
+        {
+          "locator": "/237",
+          "reason": "Fully blank publisher row."
+        },
+        {
+          "locator": "/238",
+          "reason": "Fully blank publisher row."
+        },
+        {
+          "locator": "/239",
+          "reason": "Fully blank publisher row."
+        },
+        {
+          "locator": "/240",
+          "reason": "Fully blank publisher row."
+        },
+        {
+          "locator": "/241",
+          "reason": "Fully blank publisher row."
+        },
+        {
+          "locator": "/242",
+          "reason": "Fully blank publisher row."
+        }
+      ],
+      "source_rows": 243,
+      "category_units": 32,
+      "source_evidence": [
+        {
+          "source_id": "nist-mobile-threat-catalogue",
+          "url": "https://pages.nist.gov/mobile-threat-catalogue/mtc-data.json",
+          "sha256": "sha256:a3128ca6f905e18caae71149771eadc4c46a5db48ed4363aa69f7d23e2e36272",
+          "byte_length": 238330,
+          "retrieved_at": "2026-08-12T12:42:21.389Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "nist-mobile-threat-catalogue-cve-list",
+          "url": "https://pages.nist.gov/mobile-threat-catalogue/mtc-cve-list.csv",
+          "sha256": "sha256:fab13eba27d35f8cb8b520a6a50709422e2737d06ee763463075612c23f843eb",
+          "byte_length": 3513,
+          "retrieved_at": "2026-08-12T12:42:21.495Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        }
+      ]
+    }
+  }
+}

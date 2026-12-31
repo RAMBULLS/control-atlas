@@ -1,6 +1,6 @@
 {
   "schema_version": "4.0",
-  "generated_at": "2026-12-24T02:33:43.217Z",
+  "generated_at": "2026-12-31T15:33:05.645Z",
   "completeness": {
     "total_publications": 104,
     "total_artifacts": 100,
@@ -59,7 +59,7 @@
       "methods": [
         "extracted_from_official_publication"
       ],
-      "last_refresh": "2026-08-07",
+      "last_refresh": "2026-12-31",
       "has_shard": true
     },
     {
@@ -83,7 +83,7 @@
         "direct_file_import",
         "extracted_from_official_publication"
       ],
-      "last_refresh": "2026-12-19",
+      "last_refresh": "2026-12-31",
       "has_shard": true
     },
     {
@@ -106,7 +106,7 @@
       "methods": [
         "extracted_from_official_publication"
       ],
-      "last_refresh": "2026-12-19",
+      "last_refresh": "2026-12-31",
       "has_shard": true
     },
     {
@@ -129,7 +129,7 @@
       "methods": [
         "direct_file_import"
       ],
-      "last_refresh": "2026-12-19",
+      "last_refresh": "2026-12-31",
       "has_shard": true
     },
     {
@@ -152,17 +152,17 @@
       "methods": [
         "direct_file_import"
       ],
-      "last_refresh": "2026-12-19",
+      "last_refresh": "2026-12-31",
       "has_shard": true
     },
     {
       "catalog_id": "disa-stig",
       "completeness_status": "reconciled",
-      "expected_records": 27861,
+      "expected_records": 27983,
       "snapshot_expected_records": null,
       "inventory_evidence_class": "publisher_inventory",
       "independent_inventory": true,
-      "imported_records": 27861,
+      "imported_records": 27983,
       "excluded_records": 0,
       "missing_records": 0,
       "expected_basis": "Union of independently verified publisher snapshots. Current identities are listed separately; prior native editions and citations remain retained without inferred retirement.",
@@ -175,7 +175,7 @@
       "methods": [
         "direct_file_import"
       ],
-      "last_refresh": "2026-12-19",
+      "last_refresh": "2026-12-31",
       "has_shard": true
     },
     {
@@ -198,7 +198,7 @@
       "methods": [
         "extracted_from_official_publication"
       ],
-      "last_refresh": "2026-10-28",
+      "last_refresh": "2026-12-31",
       "has_shard": true
     },
     {
@@ -227,11 +227,11 @@
     {
       "catalog_id": "fedramp-2026",
       "completeness_status": "reconciled",
-      "expected_records": 451,
+      "expected_records": 784,
       "snapshot_expected_records": null,
       "inventory_evidence_class": "publisher_inventory",
       "independent_inventory": true,
-      "imported_records": 451,
+      "imported_records": 784,
       "excluded_records": 0,
       "missing_records": 0,
       "expected_basis": "Eligible publisher identities from an independently reconciled raw inventory when present. Accepted older snapshots explicitly use tracked reviewed counts; the inventory entry declares which evidence applies.",
@@ -244,7 +244,7 @@
       "methods": [
         "direct_file_import"
       ],
-      "last_refresh": "2026-12-03",
+      "last_refresh": "2026-12-31",
       "has_shard": true
     },
     {
@@ -258,7 +258,7 @@
       "excluded_records": 0,
       "missing_records": 0,
       "expected_basis": "All four native baselines and their explicitly listed control memberships in the retained LEGACY FedRAMP Rev5 workbook.",
-      "expected_evidence": "data/curated/reference-catalogs/publisher-inventories.json#catalogs.fedramp-rev5.record_count",
+      "expected_evidence": "data/curated/reference-catalogs/publisher-units/fedramp-rev5.json#catalogs.fedramp-rev5.record_count",
       "imported_evidence": "data/generated/catalog-source-inventory.json#catalogs.fedramp-rev5.normalized_records",
       "exclusions": [],
       "primary_artifacts": 1,
@@ -327,7 +327,7 @@
       "excluded_records": 0,
       "missing_records": 0,
       "expected_basis": "Every numbered native question in all numbered pillar worksheets.",
-      "expected_evidence": "data/curated/reference-catalogs/publisher-inventories.json#catalogs.microsoft-zt-maturity.record_count",
+      "expected_evidence": "data/curated/reference-catalogs/publisher-units/microsoft-zt-maturity.json#catalogs.microsoft-zt-maturity.record_count",
       "imported_evidence": "data/generated/catalog-source-inventory.json#catalogs.microsoft-zt-maturity.normalized_records",
       "exclusions": [],
       "primary_artifacts": 1,
@@ -359,7 +359,7 @@
       "methods": [
         "direct_file_import"
       ],
-      "last_refresh": "2026-12-19",
+      "last_refresh": "2026-12-31",
       "has_shard": true
     },
     {
@@ -382,17 +382,17 @@
       "methods": [
         "direct_file_import"
       ],
-      "last_refresh": "2026-12-19",
+      "last_refresh": "2026-12-31",
       "has_shard": true
     },
     {
       "catalog_id": "mitre-d3fend",
       "completeness_status": "reconciled",
-      "expected_records": 271,
+      "expected_records": 272,
       "snapshot_expected_records": null,
       "inventory_evidence_class": "publisher_inventory",
       "independent_inventory": true,
-      "imported_records": 271,
+      "imported_records": 272,
       "excluded_records": 0,
       "missing_records": 0,
       "expected_basis": "Eligible publisher identities from an independently reconciled raw inventory when present. Accepted older snapshots explicitly use tracked reviewed counts; the inventory entry declares which evidence applies.",
@@ -405,7 +405,7 @@
       "methods": [
         "direct_file_import"
       ],
-      "last_refresh": "2026-12-19",
+      "last_refresh": "2026-12-31",
       "has_shard": true
     },
     {
@@ -521,7 +521,7 @@
         "extracted_from_official_publication",
         "direct_file_import"
       ],
-      "last_refresh": "2026-12-19",
+      "last_refresh": "2026-12-31",
       "has_shard": true
     },
     {
@@ -535,7 +535,7 @@
       "excluded_records": 0,
       "missing_records": 0,
       "expected_basis": "All SP800-53 controls/enhancements carrying native assessment-objective parts in the retained NIST OSCAL release.",
-      "expected_evidence": "data/curated/reference-catalogs/publisher-inventories.json#catalogs.nist-800-53a.record_count",
+      "expected_evidence": "data/curated/reference-catalogs/publisher-units/nist-800-53a.json#catalogs.nist-800-53a.record_count",
       "imported_evidence": "data/generated/catalog-source-inventory.json#catalogs.nist-800-53a.normalized_records",
       "exclusions": [],
       "primary_artifacts": 1,
@@ -559,7 +559,7 @@
       "excluded_records": 0,
       "missing_records": 0,
       "expected_basis": "All LOW, MODERATE, HIGH and PRIVACY baseline profiles from the retained NIST release; native include-control memberships, not inferred applicability.",
-      "expected_evidence": "data/curated/reference-catalogs/publisher-inventories.json#catalogs.nist-800-53b.record_count",
+      "expected_evidence": "data/curated/reference-catalogs/publisher-units/nist-800-53b.json#catalogs.nist-800-53b.record_count",
       "imported_evidence": "data/generated/catalog-source-inventory.json#catalogs.nist-800-53b.normalized_records",
       "exclusions": [],
       "primary_artifacts": 4,
@@ -568,7 +568,7 @@
       "methods": [
         "direct_file_import"
       ],
-      "last_refresh": "2026-12-19",
+      "last_refresh": "2026-12-31",
       "has_shard": true
     },
     {
@@ -651,7 +651,7 @@
       "excluded_records": 0,
       "missing_records": 0,
       "expected_basis": "Every native technical/nontechnical capability, subcapability, element and subelement in both retained mapping workbooks, including units without mapping cells.",
-      "expected_evidence": "data/curated/reference-catalogs/publisher-inventories.json#catalogs.nist-iot-cybersecurity.record_count",
+      "expected_evidence": "data/curated/reference-catalogs/publisher-units/nist-iot-cybersecurity.json#catalogs.nist-iot-cybersecurity.record_count",
       "imported_evidence": "data/generated/catalog-source-inventory.json#catalogs.nist-iot-cybersecurity.normalized_records",
       "exclusions": [],
       "primary_artifacts": 0,
@@ -674,7 +674,7 @@
       "excluded_records": 0,
       "missing_records": 0,
       "expected_basis": "All nonblank native ThreatID entries and distinct publisher ThreatCategory grouping values in the official mobile-threat JSON; no generated CVE items or inferred CVE mappings.",
-      "expected_evidence": "data/curated/reference-catalogs/publisher-inventories.json#catalogs.nist-mobile-threats.record_count",
+      "expected_evidence": "data/curated/reference-catalogs/publisher-units/nist-mobile-threats.json#catalogs.nist-mobile-threats.record_count",
       "imported_evidence": "data/generated/catalog-source-inventory.json#catalogs.nist-mobile-threats.normalized_records",
       "exclusions": [],
       "primary_artifacts": 1,
@@ -719,8 +719,8 @@
       "imported_records": 344,
       "excluded_records": 0,
       "missing_records": 0,
-      "expected_basis": "All retained NIST SP800-207 tenets/logical components, SP800-207A native requirement codes, SP1800-35 publications/builds/collaborators and every native component context in all four mapping workbooks, including unmapped component contexts.",
-      "expected_evidence": "data/curated/reference-catalogs/publisher-inventories.json#catalogs.nist-zt.record_count",
+      "expected_basis": "NIST SP 800-207 tenets and logical components, SP 800-207A requirement codes, SP 1800-35 publications, builds, collaborators and native mapping workbook components including unmapped contexts.",
+      "expected_evidence": "data/curated/reference-catalogs/publisher-units/nist-zt.json#catalogs.nist-zt.record_count",
       "imported_evidence": "data/generated/catalog-source-inventory.json#catalogs.nist-zt.normalized_records",
       "exclusions": [],
       "primary_artifacts": 3,

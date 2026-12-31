@@ -214,7 +214,7 @@
       },
       "source": {
         "key": "nist-ssdf-oscal",
-        "snapshot_date": "2026-12-19T08:54:08.828Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "NIST_SP800-218_ver1_catalog.json#PO.1.1"
       }
     },
@@ -446,7 +446,7 @@
       },
       "source": {
         "key": "nist-ssdf-oscal",
-        "snapshot_date": "2026-12-19T08:54:08.828Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "NIST_SP800-218_ver1_catalog.json#PO.1.2"
       }
     },
@@ -676,7 +676,7 @@
       },
       "source": {
         "key": "nist-ssdf-oscal",
-        "snapshot_date": "2026-12-19T08:54:08.828Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "NIST_SP800-218_ver1_catalog.json#PO.1.3"
       }
     },
@@ -856,7 +856,7 @@
       },
       "source": {
         "key": "nist-ssdf-oscal",
-        "snapshot_date": "2026-12-19T08:54:08.828Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "NIST_SP800-218_ver1_catalog.json#PO.2.1"
       }
     },
@@ -1086,7 +1086,7 @@
       },
       "source": {
         "key": "nist-ssdf-oscal",
-        "snapshot_date": "2026-12-19T08:54:08.828Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "NIST_SP800-218_ver1_catalog.json#PO.2.2"
       }
     },
@@ -1198,7 +1198,7 @@
       },
       "source": {
         "key": "nist-ssdf-oscal",
-        "snapshot_date": "2026-12-19T08:54:08.828Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "NIST_SP800-218_ver1_catalog.json#PO.2.3"
       }
     },
@@ -1363,7 +1363,7 @@
       },
       "source": {
         "key": "nist-ssdf-oscal",
-        "snapshot_date": "2026-12-19T08:54:08.828Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "NIST_SP800-218_ver1_catalog.json#PO.3.1"
       }
     },
@@ -1597,7 +1597,7 @@
       },
       "source": {
         "key": "nist-ssdf-oscal",
-        "snapshot_date": "2026-12-19T08:54:08.828Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "NIST_SP800-218_ver1_catalog.json#PO.3.2"
       }
     },
@@ -1813,7 +1813,7 @@
       },
       "source": {
         "key": "nist-ssdf-oscal",
-        "snapshot_date": "2026-12-19T08:54:08.828Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "NIST_SP800-218_ver1_catalog.json#PO.3.3"
       }
     },
@@ -2005,7 +2005,7 @@
       },
       "source": {
         "key": "nist-ssdf-oscal",
-        "snapshot_date": "2026-12-19T08:54:08.828Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "NIST_SP800-218_ver1_catalog.json#PO.4.1"
       }
     },
@@ -2182,7 +2182,7 @@
       },
       "source": {
         "key": "nist-ssdf-oscal",
-        "snapshot_date": "2026-12-19T08:54:08.828Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "NIST_SP800-218_ver1_catalog.json#PO.4.2"
       }
     },
@@ -2357,7 +2357,7 @@
       },
       "source": {
         "key": "nist-ssdf-oscal",
-        "snapshot_date": "2026-12-19T08:54:08.828Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "NIST_SP800-218_ver1_catalog.json#PO.5.1"
       }
     },
@@ -2516,7 +2516,7 @@
       },
       "source": {
         "key": "nist-ssdf-oscal",
-        "snapshot_date": "2026-12-19T08:54:08.828Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "NIST_SP800-218_ver1_catalog.json#PO.5.2"
       }
     },
@@ -2734,7 +2734,7 @@
       },
       "source": {
         "key": "nist-ssdf-oscal",
-        "snapshot_date": "2026-12-19T08:54:08.828Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "NIST_SP800-218_ver1_catalog.json#PS.1.1"
       }
     },
@@ -2949,7 +2949,7 @@
       },
       "source": {
         "key": "nist-ssdf-oscal",
-        "snapshot_date": "2026-12-19T08:54:08.828Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "NIST_SP800-218_ver1_catalog.json#PS.2.1"
       }
     },
@@ -3129,7 +3129,7 @@
       },
       "source": {
         "key": "nist-ssdf-oscal",
-        "snapshot_date": "2026-12-19T08:54:08.828Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "NIST_SP800-218_ver1_catalog.json#PS.3.1"
       }
     },
@@ -3293,7 +3293,7 @@
       },
       "source": {
         "key": "nist-ssdf-oscal",
-        "snapshot_date": "2026-12-19T08:54:08.828Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "NIST_SP800-218_ver1_catalog.json#PS.3.2"
       }
     },
@@ -3587,7 +3587,7 @@
       },
       "source": {
         "key": "nist-ssdf-oscal",
-        "snapshot_date": "2026-12-19T08:54:08.828Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "NIST_SP800-218_ver1_catalog.json#PW.1.1"
       }
     },
@@ -3802,7 +3802,7 @@
       },
       "source": {
         "key": "nist-ssdf-oscal",
-        "snapshot_date": "2026-12-19T08:54:08.828Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "NIST_SP800-218_ver1_catalog.json#PW.1.2"
       }
     },
@@ -3939,7 +3939,7 @@
       },
       "source": {
         "key": "nist-ssdf-oscal",
-        "snapshot_date": "2026-12-19T08:54:08.828Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "NIST_SP800-218_ver1_catalog.json#PW.1.3"
       }
     },
@@ -4092,7 +4092,7 @@
       },
       "source": {
         "key": "nist-ssdf-oscal",
-        "snapshot_date": "2026-12-19T08:54:08.828Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "NIST_SP800-218_ver1_catalog.json#PW.2.1"
       }
     },
@@ -4338,7 +4338,7 @@
       },
       "source": {
         "key": "nist-ssdf-oscal",
-        "snapshot_date": "2026-12-19T08:54:08.828Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "NIST_SP800-218_ver1_catalog.json#PW.4.1"
       }
     },
@@ -4477,7 +4477,7 @@
       },
       "source": {
         "key": "nist-ssdf-oscal",
-        "snapshot_date": "2026-12-19T08:54:08.828Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "NIST_SP800-218_ver1_catalog.json#PW.4.2"
       }
     },
@@ -4813,7 +4813,7 @@
       },
       "source": {
         "key": "nist-ssdf-oscal",
-        "snapshot_date": "2026-12-19T08:54:08.828Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "NIST_SP800-218_ver1_catalog.json#PW.4.4"
       }
     },
@@ -4995,7 +4995,7 @@
       },
       "source": {
         "key": "nist-ssdf-oscal",
-        "snapshot_date": "2026-12-19T08:54:08.828Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "NIST_SP800-218_ver1_catalog.json#PW.5.1"
       }
     },
@@ -5171,7 +5171,7 @@
       },
       "source": {
         "key": "nist-ssdf-oscal",
-        "snapshot_date": "2026-12-19T08:54:08.828Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "NIST_SP800-218_ver1_catalog.json#PW.6.1"
       }
     },
@@ -5416,7 +5416,7 @@
       },
       "source": {
         "key": "nist-ssdf-oscal",
-        "snapshot_date": "2026-12-19T08:54:08.828Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "NIST_SP800-218_ver1_catalog.json#PW.6.2"
       }
     },
@@ -5553,7 +5553,7 @@
       },
       "source": {
         "key": "nist-ssdf-oscal",
-        "snapshot_date": "2026-12-19T08:54:08.828Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "NIST_SP800-218_ver1_catalog.json#PW.7.1"
       }
     },
@@ -5838,7 +5838,7 @@
       },
       "source": {
         "key": "nist-ssdf-oscal",
-        "snapshot_date": "2026-12-19T08:54:08.828Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "NIST_SP800-218_ver1_catalog.json#PW.7.2"
       }
     },
@@ -5987,7 +5987,7 @@
       },
       "source": {
         "key": "nist-ssdf-oscal",
-        "snapshot_date": "2026-12-19T08:54:08.828Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "NIST_SP800-218_ver1_catalog.json#PW.8.1"
       }
     },
@@ -6260,7 +6260,7 @@
       },
       "source": {
         "key": "nist-ssdf-oscal",
-        "snapshot_date": "2026-12-19T08:54:08.828Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "NIST_SP800-218_ver1_catalog.json#PW.8.2"
       }
     },
@@ -6408,7 +6408,7 @@
       },
       "source": {
         "key": "nist-ssdf-oscal",
-        "snapshot_date": "2026-12-19T08:54:08.828Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "NIST_SP800-218_ver1_catalog.json#PW.9.1"
       }
     },
@@ -6611,7 +6611,7 @@
       },
       "source": {
         "key": "nist-ssdf-oscal",
-        "snapshot_date": "2026-12-19T08:54:08.828Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "NIST_SP800-218_ver1_catalog.json#PW.9.2"
       }
     },
@@ -6852,7 +6852,7 @@
       },
       "source": {
         "key": "nist-ssdf-oscal",
-        "snapshot_date": "2026-12-19T08:54:08.828Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "NIST_SP800-218_ver1_catalog.json#RV.1.1"
       }
     },
@@ -7040,7 +7040,7 @@
       },
       "source": {
         "key": "nist-ssdf-oscal",
-        "snapshot_date": "2026-12-19T08:54:08.828Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "NIST_SP800-218_ver1_catalog.json#RV.1.2"
       }
     },
@@ -7295,7 +7295,7 @@
       },
       "source": {
         "key": "nist-ssdf-oscal",
-        "snapshot_date": "2026-12-19T08:54:08.828Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "NIST_SP800-218_ver1_catalog.json#RV.1.3"
       }
     },
@@ -7483,7 +7483,7 @@
       },
       "source": {
         "key": "nist-ssdf-oscal",
-        "snapshot_date": "2026-12-19T08:54:08.828Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "NIST_SP800-218_ver1_catalog.json#RV.2.1"
       }
     },
@@ -7700,7 +7700,7 @@
       },
       "source": {
         "key": "nist-ssdf-oscal",
-        "snapshot_date": "2026-12-19T08:54:08.828Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "NIST_SP800-218_ver1_catalog.json#RV.2.2"
       }
     },
@@ -7849,7 +7849,7 @@
       },
       "source": {
         "key": "nist-ssdf-oscal",
-        "snapshot_date": "2026-12-19T08:54:08.828Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "NIST_SP800-218_ver1_catalog.json#RV.3.1"
       }
     },
@@ -8012,7 +8012,7 @@
       },
       "source": {
         "key": "nist-ssdf-oscal",
-        "snapshot_date": "2026-12-19T08:54:08.828Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "NIST_SP800-218_ver1_catalog.json#RV.3.2"
       }
     },
@@ -8160,7 +8160,7 @@
       },
       "source": {
         "key": "nist-ssdf-oscal",
-        "snapshot_date": "2026-12-19T08:54:08.828Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "NIST_SP800-218_ver1_catalog.json#RV.3.3"
       }
     },
@@ -8335,7 +8335,7 @@
       },
       "source": {
         "key": "nist-ssdf-oscal",
-        "snapshot_date": "2026-12-19T08:54:08.828Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "NIST_SP800-218_ver1_catalog.json#RV.3.4"
       }
     }
@@ -8440,10 +8440,10 @@
     ],
     "raw_identity_sha256": "sha256:c090f516218642ca55e55bcd158f42166c613eb44da5ec6db63d054aa8bb259b",
     "imported_identity_sha256": "sha256:6a1990bbf67fc489305500b4cb6c98c1bdf762a2f3ef86573083f5a44fdf148c",
+    "semantic_content_sha256": "sha256:448e5e61a7565b4d32180e803ff915dfad8abdd7985a54029c81f09036a80388",
     "source_url": "https://raw.githubusercontent.com/usnistgov/oscal-content/main/nist.gov/SP800-218/ver1/json/NIST_SP800-218_ver1_catalog.json",
     "source_sha256": "sha256:fb864f27ccfe2c501737455180db91d8c05285a2ebb3fe1bdf1e193b06081634",
     "source_byte_length": 253884,
-    "publisher_version": "1.0.0",
-    "semantic_content_sha256": "sha256:c1eb257cdc3b2f9e35bdf242aaa6c94d4c33f87abe58ed5c93be637f470b90d8"
+    "publisher_version": "1.0.0"
   }
 }

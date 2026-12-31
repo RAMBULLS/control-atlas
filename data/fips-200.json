@@ -27,7 +27,7 @@
       },
       "source": {
         "key": "nist-fips-200",
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "FIPS 200, section 3, Access Control (AC), PDF page 8"
       }
     },
@@ -56,7 +56,7 @@
       },
       "source": {
         "key": "nist-fips-200",
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "FIPS 200, section 3, Awareness and Training (AT), PDF page 8"
       }
     },
@@ -85,7 +85,7 @@
       },
       "source": {
         "key": "nist-fips-200",
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "FIPS 200, section 3, Audit and Accountability (AU), PDF page 8"
       }
     },
@@ -114,7 +114,7 @@
       },
       "source": {
         "key": "nist-fips-200",
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "FIPS 200, section 3, Certification, Accreditation, and Security Assessments (CA), PDF page 8"
       }
     },
@@ -143,7 +143,7 @@
       },
       "source": {
         "key": "nist-fips-200",
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "FIPS 200, section 3, Configuration Management (CM), PDF page 9"
       }
     },
@@ -172,7 +172,7 @@
       },
       "source": {
         "key": "nist-fips-200",
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "FIPS 200, section 3, Contingency Planning (CP), PDF page 9"
       }
     },
@@ -201,7 +201,7 @@
       },
       "source": {
         "key": "nist-fips-200",
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "FIPS 200, section 3, Identification and Authentication (IA), PDF page 9"
       }
     },
@@ -230,7 +230,7 @@
       },
       "source": {
         "key": "nist-fips-200",
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "FIPS 200, section 3, Incident Response (IR), PDF page 9"
       }
     },
@@ -259,7 +259,7 @@
       },
       "source": {
         "key": "nist-fips-200",
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "FIPS 200, section 3, Maintenance (MA), PDF page 9"
       }
     },
@@ -288,7 +288,7 @@
       },
       "source": {
         "key": "nist-fips-200",
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "FIPS 200, section 3, Media Protection (MP), PDF page 9"
       }
     },
@@ -317,7 +317,7 @@
       },
       "source": {
         "key": "nist-fips-200",
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "FIPS 200, section 3, Physical and Environmental Protection (PE), PDF page 9"
       }
     },
@@ -346,7 +346,7 @@
       },
       "source": {
         "key": "nist-fips-200",
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "FIPS 200, section 3, Planning (PL), PDF page 9"
       }
     },
@@ -375,7 +375,7 @@
       },
       "source": {
         "key": "nist-fips-200",
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "FIPS 200, section 3, Personnel Security (PS), PDF page 9"
       }
     },
@@ -404,7 +404,7 @@
       },
       "source": {
         "key": "nist-fips-200",
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "FIPS 200, section 3, Risk Assessment (RA), PDF page 9"
       }
     },
@@ -433,7 +433,7 @@
       },
       "source": {
         "key": "nist-fips-200",
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "FIPS 200, section 3, System and Services Acquisition (SA), PDF page 9"
       }
     },
@@ -462,7 +462,7 @@
       },
       "source": {
         "key": "nist-fips-200",
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "FIPS 200, section 3, System and Communications Protection (SC), PDF page 10"
       }
     },
@@ -491,7 +491,7 @@
       },
       "source": {
         "key": "nist-fips-200",
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "FIPS 200, section 3, System and Information Integrity (SI), PDF page 10"
       }
     }

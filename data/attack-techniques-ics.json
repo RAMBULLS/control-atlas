@@ -1,12 +1,12 @@
 {
   "schema_version": "2.0",
   "source_key": "mitre-attack-ics",
-  "source_artifact": "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/f59b03ecf828579d5f9e93683ce25b7e2e5fd9d7/ics-attack/ics-attack-20.1.json",
-  "source_version": "20.1",
-  "snapshot_date": "2026-12-19",
-  "checksum": "sha256:3f6448369f9135ade84ff6437479441530d0b262f910dca991879a7146b524ff",
+  "source_artifact": "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/1a83e72713353005cd271abcf6a7ff18dae2e80f/ics-attack/ics-attack-20.2.json",
+  "source_version": "20.2",
+  "snapshot_date": "2026-12-31",
+  "checksum": "sha256:df02e5c9dc2f0396e99d0db2328154f35e63ebb61f4b95d5accd34a51196c6ef",
   "checksum_basis": "raw_bytes",
-  "source_artifact_byte_length": 5291092,
+  "source_artifact_byte_length": 5293527,
   "provenance": "MITRE ATT&CK for ICS STIX bundle",
   "records": [
     {
@@ -43,8 +43,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0800"
       }
     },
@@ -82,8 +82,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0801"
       }
     },
@@ -120,8 +120,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0802"
       }
     },
@@ -165,8 +165,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0803"
       }
     },
@@ -210,8 +210,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0804"
       }
     },
@@ -246,8 +246,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0805"
       }
     },
@@ -284,8 +284,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0806"
       }
     },
@@ -325,8 +325,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0807"
       }
     },
@@ -362,8 +362,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0808"
       }
     },
@@ -406,8 +406,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0809"
       }
     },
@@ -447,8 +447,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0810"
       }
     },
@@ -494,8 +494,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0811"
       }
     },
@@ -535,8 +535,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0812"
       }
     },
@@ -588,8 +588,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0813"
       }
     },
@@ -644,8 +644,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0814"
       }
     },
@@ -693,8 +693,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0815"
       }
     },
@@ -732,8 +732,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0816"
       }
     },
@@ -774,8 +774,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0817"
       }
     },
@@ -810,8 +810,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0818"
       }
     },
@@ -849,8 +849,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0819"
       }
     },
@@ -888,8 +888,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0820"
       }
     },
@@ -929,8 +929,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0821"
       }
     },
@@ -977,8 +977,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0822"
       }
     },
@@ -1016,8 +1016,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0823"
       }
     },
@@ -1053,8 +1053,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0824"
       }
     },
@@ -1095,8 +1095,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0825"
       }
     },
@@ -1148,8 +1148,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0826"
       }
     },
@@ -1201,8 +1201,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0827"
       }
     },
@@ -1250,8 +1250,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0828"
       }
     },
@@ -1299,8 +1299,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0829"
       }
     },
@@ -1347,8 +1347,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0830"
       }
     },
@@ -1396,8 +1396,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0831"
       }
     },
@@ -1445,8 +1445,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0832"
       }
     },
@@ -1497,8 +1497,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0833"
       }
     },
@@ -1541,8 +1541,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0834"
       }
     },
@@ -1586,8 +1586,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0835"
       }
     },
@@ -1624,8 +1624,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0836"
       }
     },
@@ -1660,8 +1660,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0837"
       }
     },
@@ -1704,8 +1704,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0838"
       }
     },
@@ -1746,8 +1746,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0839"
       }
     },
@@ -1794,8 +1794,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0840"
       }
     },
@@ -1831,8 +1831,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0841"
       }
     },
@@ -1875,8 +1875,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0842"
       }
     },
@@ -1911,8 +1911,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0843"
       }
     },
@@ -1947,8 +1947,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0843.001"
       }
     },
@@ -1983,8 +1983,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0843.002"
       }
     },
@@ -2019,8 +2019,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0843.003"
       }
     },
@@ -2076,8 +2076,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0844"
       }
     },
@@ -2112,8 +2112,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0845"
       }
     },
@@ -2156,8 +2156,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0846"
       }
     },
@@ -2200,8 +2200,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0846.001"
       }
     },
@@ -2248,8 +2248,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0846.002"
       }
     },
@@ -2292,8 +2292,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0846.003"
       }
     },
@@ -2372,8 +2372,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0847"
       }
     },
@@ -2420,8 +2420,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0848"
       }
     },
@@ -2459,8 +2459,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0849"
       }
     },
@@ -2499,8 +2499,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0850"
       }
     },
@@ -2549,8 +2549,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0851"
       }
     },
@@ -2592,8 +2592,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0852"
       }
     },
@@ -2628,8 +2628,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0853"
       }
     },
@@ -2666,8 +2666,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0854"
       }
     },
@@ -2715,8 +2715,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0855"
       }
     },
@@ -2762,8 +2762,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0856"
       }
     },
@@ -2809,8 +2809,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0857"
       }
     },
@@ -2868,8 +2868,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0858"
       }
     },
@@ -2918,8 +2918,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0859"
       }
     },
@@ -2977,8 +2977,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0860"
       }
     },
@@ -3021,8 +3021,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0861"
       }
     },
@@ -3069,8 +3069,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0862"
       }
     },
@@ -3120,8 +3120,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0863"
       }
     },
@@ -3162,8 +3162,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0864"
       }
     },
@@ -3209,8 +3209,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0865"
       }
     },
@@ -3263,8 +3263,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0866"
       }
     },
@@ -3306,8 +3306,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0867"
       }
     },
@@ -3359,8 +3359,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0868"
       }
     },
@@ -3398,8 +3398,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0869"
       }
     },
@@ -3449,8 +3449,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0869.001"
       }
     },
@@ -3483,8 +3483,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0869.002"
       }
     },
@@ -3520,8 +3520,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0870"
       }
     },
@@ -3559,8 +3559,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0871"
       }
     },
@@ -3598,8 +3598,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0872"
       }
     },
@@ -3648,8 +3648,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0873"
       }
     },
@@ -3690,8 +3690,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0873.001"
       }
     },
@@ -3744,8 +3744,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0874"
       }
     },
@@ -3786,8 +3786,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0875"
       }
     },
@@ -3831,8 +3831,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0877"
       }
     },
@@ -3875,8 +3875,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0878"
       }
     },
@@ -3928,8 +3928,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0879"
       }
     },
@@ -3964,8 +3964,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0880"
       }
     },
@@ -4008,8 +4008,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0881"
       }
     },
@@ -4053,8 +4053,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0882"
       }
     },
@@ -4109,8 +4109,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0883"
       }
     },
@@ -4153,8 +4153,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0884"
       }
     },
@@ -4192,8 +4192,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0885"
       }
     },
@@ -4254,8 +4254,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0886"
       }
     },
@@ -4311,8 +4311,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0887"
       }
     },
@@ -4350,8 +4350,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0888"
       }
     },
@@ -4391,8 +4391,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0889"
       }
     },
@@ -4435,8 +4435,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0890"
       }
     },
@@ -4477,8 +4477,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0891"
       }
     },
@@ -4521,8 +4521,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0892"
       }
     },
@@ -4560,8 +4560,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0893"
       }
     },
@@ -4611,8 +4611,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0894"
       }
     },
@@ -4649,8 +4649,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T0895"
       }
     },
@@ -4696,8 +4696,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T1691"
       }
     },
@@ -4743,8 +4743,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T1691.001"
       }
     },
@@ -4791,8 +4791,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T1691.002"
       }
     },
@@ -4840,8 +4840,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T1692"
       }
     },
@@ -4897,8 +4897,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T1692.001"
       }
     },
@@ -4947,8 +4947,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T1692.002"
       }
     },
@@ -5000,8 +5000,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T1693"
       }
     },
@@ -5056,8 +5056,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T1693.001"
       }
     },
@@ -5104,8 +5104,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T1693.002"
       }
     },
@@ -5162,8 +5162,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T1694"
       }
     },
@@ -5212,8 +5212,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T1694.001"
       }
     },
@@ -5263,8 +5263,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T1694.002"
       }
     },
@@ -5307,8 +5307,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T1695"
       }
     },
@@ -5346,8 +5346,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T1695.001"
       }
     },
@@ -5390,8 +5390,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T1695.002"
       }
     },
@@ -5434,8 +5434,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T1695.003"
       }
     },
@@ -5481,8 +5481,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T1701"
       }
     },
@@ -5532,8 +5532,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T1701.001"
       }
     },
@@ -5566,8 +5566,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T1701.002"
       }
     },
@@ -5609,8 +5609,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T1701.003"
       }
     },
@@ -5664,8 +5664,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T1701.004"
       }
     },
@@ -5703,8 +5703,8 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T1701.005"
       }
     },
@@ -5754,14 +5754,14 @@
       },
       "source": {
         "key": "mitre-attack-ics",
-        "snapshot_date": "2026-12-19",
-        "version": "20.1",
+        "snapshot_date": "2026-12-31",
+        "version": "20.2",
         "locator": "ics-attack.json#T1701.006"
       }
     }
   ],
   "publisher_inventory": {
-    "raw_count": 2570,
+    "raw_count": 2562,
     "eligible_count": 127,
     "imported_count": 127,
     "excluded": [
@@ -6215,6 +6215,10 @@
       },
       {
         "id": "campaign--5cae2d7e-ce03-4a20-b7a7-32e846d26121",
+        "reason": "non-technique STIX object"
+      },
+      {
+        "id": "campaign--8fe3e71e-4737-4ed4-9271-af40346e31d2",
         "reason": "non-technique STIX object"
       },
       {
@@ -8366,6 +8370,10 @@
         "reason": "non-technique STIX object"
       },
       {
+        "id": "relationship--061a0593-dd97-41d3-8148-09bb6d7551bb",
+        "reason": "non-technique STIX object"
+      },
+      {
         "id": "relationship--06257ee1-286f-434f-84b0-f1c083d12e69",
         "reason": "non-technique STIX object"
       },
@@ -8386,7 +8394,15 @@
         "reason": "non-technique STIX object"
       },
       {
+        "id": "relationship--06e29118-46d9-48ca-bf90-7451e3ac31ae",
+        "reason": "non-technique STIX object"
+      },
+      {
         "id": "relationship--0750563d-a86c-4822-ab9c-0f2d3c304c6e",
+        "reason": "non-technique STIX object"
+      },
+      {
+        "id": "relationship--07603bec-0332-4930-93e7-7b81ad654385",
         "reason": "non-technique STIX object"
       },
       {
@@ -8662,6 +8678,10 @@
         "reason": "non-technique STIX object"
       },
       {
+        "id": "relationship--0fb019ce-6a40-46d9-bc55-897a143685d2",
+        "reason": "non-technique STIX object"
+      },
+      {
         "id": "relationship--0fd7d59d-9622-41c0-8e41-4ac4d1ac6655",
         "reason": "non-technique STIX object"
       },
@@ -8891,10 +8911,6 @@
       },
       {
         "id": "relationship--1865830b-511d-4302-99f7-6143647a8e40",
-        "reason": "non-technique STIX object"
-      },
-      {
-        "id": "relationship--186bd80c-9e22-4e3d-9515-dbe5c89892fe",
         "reason": "non-technique STIX object"
       },
       {
@@ -9170,10 +9186,6 @@
         "reason": "non-technique STIX object"
       },
       {
-        "id": "relationship--21ccb883-2961-4b3a-9e1a-4439190aea49",
-        "reason": "non-technique STIX object"
-      },
-      {
         "id": "relationship--21e0e769-cc74-4e3b-8f88-072ebf8eaaf2",
         "reason": "non-technique STIX object"
       },
@@ -9343,10 +9355,6 @@
       },
       {
         "id": "relationship--282731bc-968f-432a-937a-0343f3a8ba35",
-        "reason": "non-technique STIX object"
-      },
-      {
-        "id": "relationship--283cbc1b-e998-4b44-81d1-c39f1f45b2bd",
         "reason": "non-technique STIX object"
       },
       {
@@ -9846,10 +9854,6 @@
         "reason": "non-technique STIX object"
       },
       {
-        "id": "relationship--388df1cd-3e92-4eee-ac0f-6d8b824cd42f",
-        "reason": "non-technique STIX object"
-      },
-      {
         "id": "relationship--38bda770-c470-4358-a9ad-a5b39bec026b",
         "reason": "non-technique STIX object"
       },
@@ -10310,10 +10314,6 @@
         "reason": "non-technique STIX object"
       },
       {
-        "id": "relationship--4ad65338-18dd-4ccf-96d9-a15c0af8e2e2",
-        "reason": "non-technique STIX object"
-      },
-      {
         "id": "relationship--4b353f8e-15ff-4fab-9f09-270ffb744a0f",
         "reason": "non-technique STIX object"
       },
@@ -10619,10 +10619,6 @@
       },
       {
         "id": "relationship--54a977df-ca85-43b2-b2bc-96fdcd23aa9b",
-        "reason": "non-technique STIX object"
-      },
-      {
-        "id": "relationship--5526e92e-070b-402e-b149-a06bff5a4549",
         "reason": "non-technique STIX object"
       },
       {
@@ -11114,6 +11110,10 @@
         "reason": "non-technique STIX object"
       },
       {
+        "id": "relationship--662cdb83-16d4-40ef-9c72-02b51c030e96",
+        "reason": "non-technique STIX object"
+      },
+      {
         "id": "relationship--6637d8e6-6578-4d15-a993-d63ced4c4464",
         "reason": "non-technique STIX object"
       },
@@ -11251,6 +11251,10 @@
       },
       {
         "id": "relationship--69963190-c0a1-4518-922f-0f6153e1f6a6",
+        "reason": "non-technique STIX object"
+      },
+      {
+        "id": "relationship--699b8dec-480c-40c0-8306-8916d562a435",
         "reason": "non-technique STIX object"
       },
       {
@@ -11595,10 +11599,6 @@
       },
       {
         "id": "relationship--768b6ce0-8b1c-4424-a9e7-ee659a948fa9",
-        "reason": "non-technique STIX object"
-      },
-      {
-        "id": "relationship--76c3caa4-bc2a-437d-9826-3d32a78ff76a",
         "reason": "non-technique STIX object"
       },
       {
@@ -12070,10 +12070,6 @@
         "reason": "non-technique STIX object"
       },
       {
-        "id": "relationship--89923285-812d-4a09-8536-bf41943e8229",
-        "reason": "non-technique STIX object"
-      },
-      {
         "id": "relationship--8a06c15b-b7e5-4374-9265-8d9020e126cd",
         "reason": "non-technique STIX object"
       },
@@ -12231,10 +12227,6 @@
       },
       {
         "id": "relationship--9042b73d-5c10-4797-bace-71e49adeebdf",
-        "reason": "non-technique STIX object"
-      },
-      {
-        "id": "relationship--9058043b-50b6-48de-b34b-5fb254fe471b",
         "reason": "non-technique STIX object"
       },
       {
@@ -12738,10 +12730,6 @@
         "reason": "non-technique STIX object"
       },
       {
-        "id": "relationship--a61e5450-cfb0-46b4-9726-0e28c4e97a6b",
-        "reason": "non-technique STIX object"
-      },
-      {
         "id": "relationship--a61fa979-f701-4dbe-b040-397b152ac14f",
         "reason": "non-technique STIX object"
       },
@@ -12906,19 +12894,11 @@
         "reason": "non-technique STIX object"
       },
       {
-        "id": "relationship--ab85bff5-7f2a-400c-a86e-b63747200e1f",
-        "reason": "non-technique STIX object"
-      },
-      {
         "id": "relationship--ab8bf0a3-0eef-4364-a3f9-f6ab6222afed",
         "reason": "non-technique STIX object"
       },
       {
         "id": "relationship--ab8e129c-5411-4784-9194-068fa915da23",
-        "reason": "non-technique STIX object"
-      },
-      {
-        "id": "relationship--abce8e63-b622-441b-9b79-1fdd95da8cff",
         "reason": "non-technique STIX object"
       },
       {
@@ -12939,10 +12919,6 @@
       },
       {
         "id": "relationship--acb4e9f0-0c1a-4c34-a88c-9125f0bd453a",
-        "reason": "non-technique STIX object"
-      },
-      {
-        "id": "relationship--acc06595-994a-469b-972e-c71ab3298dde",
         "reason": "non-technique STIX object"
       },
       {
@@ -14050,10 +14026,6 @@
         "reason": "non-technique STIX object"
       },
       {
-        "id": "relationship--cf125e14-158c-4bd2-9d86-61f349704c99",
-        "reason": "non-technique STIX object"
-      },
-      {
         "id": "relationship--cf3d020e-5ca7-4867-a502-654e445cc45c",
         "reason": "non-technique STIX object"
       },
@@ -14531,6 +14503,10 @@
       },
       {
         "id": "relationship--dfd0dc6c-33ad-44a4-9def-1d8e23e278fb",
+        "reason": "non-technique STIX object"
+      },
+      {
+        "id": "relationship--dffb2e44-4d5a-4cbe-b511-14bc608e32b5",
         "reason": "non-technique STIX object"
       },
       {
@@ -15026,10 +15002,6 @@
         "reason": "non-technique STIX object"
       },
       {
-        "id": "relationship--efe09c77-8ba8-4735-b1c9-5c9c01a67320",
-        "reason": "non-technique STIX object"
-      },
-      {
         "id": "relationship--efece3a8-02ba-45da-828e-383d31631c62",
         "reason": "non-technique STIX object"
       },
@@ -15302,10 +15274,6 @@
         "reason": "non-technique STIX object"
       },
       {
-        "id": "relationship--f8578dec-7c78-4af3-b62f-4f305bd991bb",
-        "reason": "non-technique STIX object"
-      },
-      {
         "id": "relationship--f862418a-e7b4-4783-8949-7145f3dee665",
         "reason": "non-technique STIX object"
       },
@@ -15458,6 +15426,10 @@
         "reason": "non-technique STIX object"
       },
       {
+        "id": "relationship--fcf58b74-00fc-4a3a-842a-100725317c33",
+        "reason": "non-technique STIX object"
+      },
+      {
         "id": "relationship--fd1bde9f-b2a5-48e2-ac92-cb6097040a71",
         "reason": "non-technique STIX object"
       },
@@ -15518,10 +15490,6 @@
         "reason": "non-technique STIX object"
       },
       {
-        "id": "relationship--ff63658f-6d46-48b4-b524-d02dd715be42",
-        "reason": "non-technique STIX object"
-      },
-      {
         "id": "relationship--ffc5bbce-8d9c-4276-9dc6-efed5c01af8b",
         "reason": "non-technique STIX object"
       },
@@ -15538,11 +15506,12 @@
         "reason": "non-technique STIX object"
       }
     ],
-    "raw_identity_sha256": "sha256:e332b58898ea54b890e2842c578b495f257631f47821c53fee00dee06a5550da",
+    "raw_identity_sha256": "sha256:8f72650aa1f9b1c57b94a36b73f31357aa73cd54b33872217e74caf022c43bf0",
     "imported_identity_sha256": "sha256:b8cac0923d3a39e5df43f90eab775c7cdd0c8b6c9f570ea40f2676695bc42b24",
-    "source_url": "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/f59b03ecf828579d5f9e93683ce25b7e2e5fd9d7/ics-attack/ics-attack-20.1.json",
-    "source_sha256": "sha256:3f6448369f9135ade84ff6437479441530d0b262f910dca991879a7146b524ff",
-    "source_byte_length": 5291092,
-    "publisher_version": "20.1"
+    "semantic_content_sha256": "sha256:62782f7055479bd45acb4bce5b484bf92a9c16edad12554a3fbc6bff041cad74",
+    "source_url": "https://raw.githubusercontent.com/mitre-attack/attack-stix-data/1a83e72713353005cd271abcf6a7ff18dae2e80f/ics-attack/ics-attack-20.2.json",
+    "source_sha256": "sha256:df02e5c9dc2f0396e99d0db2328154f35e63ebb61f4b95d5accd34a51196c6ef",
+    "source_byte_length": 5293527,
+    "publisher_version": "20.2"
   }
 }

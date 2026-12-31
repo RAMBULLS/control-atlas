@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0",
   "olir_id": 194,
-  "source_artifact": "https://p-sscrm.github.io/assets/data/P-SSCRM_to_SSDF_CROSSWALK_20260219.xlsx",
+  "source_artifact": "https://raw.githubusercontent.com/p-sscrm/p-sscrm.github.io/main/static/data/P-SSCRM_to_SSDF_CROSSWALK_20260219.xlsx",
   "sha256": "sha256:6cf6178d0e19c782c35bcf03ffae8cc41a06362a8c9ae5aef15ae94b473db898",
   "byte_length": 16571,
   "parser": "olir-xlsx",

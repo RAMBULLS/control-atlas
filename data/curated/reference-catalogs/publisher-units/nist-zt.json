@@ -1,0 +1,2435 @@
+{
+  "schema_version": "1.0",
+  "catalogs": {
+    "nist-zt": {
+      "scope": "NIST SP 800-207 tenets and logical components, SP 800-207A requirement codes, SP 1800-35 publications, builds, collaborators and native mapping workbook components including unmapped contexts.",
+      "native_units": [
+        {
+          "id": "COLLABORATOR-APPGATE-835EC7F121",
+          "title": "Appgate",
+          "locator": "Technology Partners/Collaborators"
+        },
+        {
+          "id": "COLLABORATOR-AWS-32FD72A0E0",
+          "title": "AWS",
+          "locator": "Technology Partners/Collaborators"
+        },
+        {
+          "id": "COLLABORATOR-BROADCOM-CAF79E0197",
+          "title": "Broadcom",
+          "locator": "Technology Partners/Collaborators"
+        },
+        {
+          "id": "COLLABORATOR-CISCO-AA669B285C",
+          "title": "Cisco",
+          "locator": "Technology Partners/Collaborators"
+        },
+        {
+          "id": "COLLABORATOR-DIGICERT-EE316A677E",
+          "title": "DigiCert",
+          "locator": "Technology Partners/Collaborators"
+        },
+        {
+          "id": "COLLABORATOR-F5-6CD28ED32A",
+          "title": "F5",
+          "locator": "Technology Partners/Collaborators"
+        },
+        {
+          "id": "COLLABORATOR-FORESCOUT-9F771E7382",
+          "title": "Forescout",
+          "locator": "Technology Partners/Collaborators"
+        },
+        {
+          "id": "COLLABORATOR-GOOGLE-CLOUD-69BD2211A0",
+          "title": "Google Cloud",
+          "locator": "Technology Partners/Collaborators"
+        },
+        {
+          "id": "COLLABORATOR-IBM-973A4A818D",
+          "title": "IBM",
+          "locator": "Technology Partners/Collaborators"
+        },
+        {
+          "id": "COLLABORATOR-IVANTI-068A59BC65",
+          "title": "Ivanti",
+          "locator": "Technology Partners/Collaborators"
+        },
+        {
+          "id": "COLLABORATOR-LOOKOUT-2338CA8B87",
+          "title": "Lookout",
+          "locator": "Technology Partners/Collaborators"
+        },
+        {
+          "id": "COLLABORATOR-MANDIANT-3D1C30ACB6",
+          "title": "Mandiant",
+          "locator": "Technology Partners/Collaborators"
+        },
+        {
+          "id": "COLLABORATOR-MICROSOFT-C7BAC46904",
+          "title": "Microsoft",
+          "locator": "Technology Partners/Collaborators"
+        },
+        {
+          "id": "COLLABORATOR-OKTA-7006A191BA",
+          "title": "Okta",
+          "locator": "Technology Partners/Collaborators"
+        },
+        {
+          "id": "COLLABORATOR-OMNISSA-C346020B10",
+          "title": "Omnissa",
+          "locator": "Technology Partners/Collaborators"
+        },
+        {
+          "id": "COLLABORATOR-PALO-ALTO-NETWORKS-02FBD33C10",
+          "title": "Palo Alto Networks",
+          "locator": "Technology Partners/Collaborators"
+        },
+        {
+          "id": "COLLABORATOR-PC-MATIC-5BD12B74AE",
+          "title": "PC Matic",
+          "locator": "Technology Partners/Collaborators"
+        },
+        {
+          "id": "COLLABORATOR-PING-IDENTITY-7223F950E0",
+          "title": "Ping Identity",
+          "locator": "Technology Partners/Collaborators"
+        },
+        {
+          "id": "COLLABORATOR-RADIANT-LOGIC-782BF21B57",
+          "title": "Radiant Logic",
+          "locator": "Technology Partners/Collaborators"
+        },
+        {
+          "id": "COLLABORATOR-SAILPOINT-594AE4E99A",
+          "title": "SailPoint",
+          "locator": "Technology Partners/Collaborators"
+        },
+        {
+          "id": "COLLABORATOR-TENABLE-671D55F698",
+          "title": "Tenable",
+          "locator": "Technology Partners/Collaborators"
+        },
+        {
+          "id": "COLLABORATOR-TRELLIX-8A84F13689",
+          "title": "Trellix",
+          "locator": "Technology Partners/Collaborators"
+        },
+        {
+          "id": "COLLABORATOR-ZIMPERIUM-277C86EA5E",
+          "title": "Zimperium",
+          "locator": "Technology Partners/Collaborators"
+        },
+        {
+          "id": "COLLABORATOR-ZSCALER-3A93A1286E",
+          "title": "Zscaler",
+          "locator": "Technology Partners/Collaborators"
+        },
+        {
+          "id": "MAPPING-CONTRIBUTOR-APPGATE-835EC7F121",
+          "title": "Appgate",
+          "locator": "native workbook worksheet title"
+        },
+        {
+          "id": "MAPPING-CONTRIBUTOR-AWS-32FD72A0E0",
+          "title": "AWS",
+          "locator": "native workbook worksheet title"
+        },
+        {
+          "id": "MAPPING-CONTRIBUTOR-BROADCOM-W-SYMANTEC-PRODUCT-B2BBC09DAE",
+          "title": "Broadcom (w Symantec product)",
+          "locator": "native workbook worksheet title"
+        },
+        {
+          "id": "MAPPING-CONTRIBUTOR-BROADCOM-W-VMWARE-OMNISSA-B6B0C041C2",
+          "title": "Broadcom (w VMware) & Omnissa",
+          "locator": "native workbook worksheet title"
+        },
+        {
+          "id": "MAPPING-CONTRIBUTOR-DIGICERT-8D597F0829",
+          "title": "Digicert",
+          "locator": "native workbook worksheet title"
+        },
+        {
+          "id": "MAPPING-CONTRIBUTOR-DIGICERT-EE316A677E",
+          "title": "DigiCert",
+          "locator": "native workbook worksheet title"
+        },
+        {
+          "id": "MAPPING-CONTRIBUTOR-F5-6CD28ED32A",
+          "title": "F5",
+          "locator": "native workbook worksheet title"
+        },
+        {
+          "id": "MAPPING-CONTRIBUTOR-GOOGLE-CE770667E5",
+          "title": "Google",
+          "locator": "native workbook worksheet title"
+        },
+        {
+          "id": "MAPPING-CONTRIBUTOR-IBM-973A4A818D",
+          "title": "IBM",
+          "locator": "native workbook worksheet title"
+        },
+        {
+          "id": "MAPPING-CONTRIBUTOR-IVANTI-068A59BC65",
+          "title": "Ivanti",
+          "locator": "native workbook worksheet title"
+        },
+        {
+          "id": "MAPPING-CONTRIBUTOR-LOOKOUT-2338CA8B87",
+          "title": "Lookout",
+          "locator": "native workbook worksheet title"
+        },
+        {
+          "id": "MAPPING-CONTRIBUTOR-MANDIANT-3D1C30ACB6",
+          "title": "Mandiant",
+          "locator": "native workbook worksheet title"
+        },
+        {
+          "id": "MAPPING-CONTRIBUTOR-MICROSOFT-C7BAC46904",
+          "title": "Microsoft",
+          "locator": "native workbook worksheet title"
+        },
+        {
+          "id": "MAPPING-CONTRIBUTOR-RADIANT-LOGIC-782BF21B57",
+          "title": "Radiant Logic",
+          "locator": "native workbook worksheet title"
+        },
+        {
+          "id": "MAPPING-CONTRIBUTOR-TENABLE-671D55F698",
+          "title": "Tenable",
+          "locator": "native workbook worksheet title"
+        },
+        {
+          "id": "MAPPING-CONTRIBUTOR-ZSCALER-3A93A1286E",
+          "title": "Zscaler",
+          "locator": "native workbook worksheet title"
+        },
+        {
+          "id": "MAPPING-DOCUMENT-NIST-SP-1800-35-CRITICAL-SOFTWARE-MAPPINGS-F3ED12702F",
+          "locator": "nist-sp-1800-35-critical-software-mappings"
+        },
+        {
+          "id": "MAPPING-DOCUMENT-NIST-SP-1800-35-CSF11-MAPPINGS-B9BFC687FA",
+          "locator": "nist-sp-1800-35-csf11-mappings"
+        },
+        {
+          "id": "MAPPING-DOCUMENT-NIST-SP-1800-35-CSF2-MAPPINGS-8AB76707AC",
+          "locator": "nist-sp-1800-35-csf2-mappings"
+        },
+        {
+          "id": "MAPPING-DOCUMENT-NIST-SP-1800-35-SP80053-MAPPINGS-8AF2346667",
+          "locator": "nist-sp-1800-35-sp80053-mappings"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-APPGATE-APPGATE-HEADLESS-CLIENT-RESOURCE-PROTECTION-CL-E65DEBF0E8",
+          "title": "Appgate Headless Client",
+          "locator": "nist-sp-1800-35-csf2-mappings#Appgate!row=17"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-APPGATE-APPGATE-INJECTOR-APPGATE-FOR-KUBERNETES-RESOUR-4B4540F8F0",
+          "title": "Appgate Injector (Appgate for Kubernetes)",
+          "locator": "nist-sp-1800-35-critical-software-mappings#Appgate!row=10"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-APPGATE-APPGATE-INJECTOR-APPGATE-FOR-KUBERNETES-RESOUR-59B45B2E76",
+          "title": "Appgate Injector (Appgate for Kubernetes)",
+          "locator": "nist-sp-1800-35-csf2-mappings#Appgate!row=20"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-APPGATE-APPGATE-SDP-CLIENT-ENDPOINT-SECURITY-ENDPOINT--8591986F0C",
+          "title": "Appgate SDP Client",
+          "locator": "nist-sp-1800-35-csf2-mappings#Appgate!row=12"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-APPGATE-APPGATE-SDP-CLIENT-POLICY-ENFORCEMENT-POINT-PE-289F2E69B9",
+          "title": "Appgate SDP Client",
+          "locator": "nist-sp-1800-35-csf2-mappings#Appgate!row=10"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-APPGATE-APPGATE-SDP-CONTROLLER-GENERAL-REMOTE-CONNECTI-1A8E82F54A",
+          "title": "Appgate SDP Controller",
+          "locator": "nist-sp-1800-35-csf2-mappings#Appgate!row=14"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-APPGATE-APPGATE-SDP-CONTROLLER-PDP-PE-AND-PA-EXECUTES--FA3B75BF2E",
+          "title": "Appgate SDP Controller",
+          "locator": "nist-sp-1800-35-csf11-mappings#Appgate!row=3"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-APPGATE-APPGATE-SDP-CONTROLLER-POLICY-DECISION-POINT-P-18EF37008A",
+          "title": "Appgate SDP Controller",
+          "locator": "nist-sp-1800-35-csf2-mappings#Appgate!row=2"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-APPGATE-APPGATE-SDP-CONTROLLER-POLICY-DECISION-POINT-P-A42E72B388",
+          "title": "Appgate SDP Controller",
+          "locator": "nist-sp-1800-35-csf11-mappings#Appgate!row=2"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-APPGATE-APPGATE-SDP-GATEWAY-POLICY-ENFORCEMENT-POINT-P-E920C47BBF",
+          "title": "Appgate SDP Gateway",
+          "locator": "nist-sp-1800-35-csf2-mappings#Appgate!row=5"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-AWS-AMAZON-VPC-LATTICE-PDP-DECIDES-WHETHER-TO-GRANT-DE-F04A4DB87E",
+          "title": "Amazon VPC Lattice",
+          "locator": "nist-sp-1800-35-csf2-mappings#AWS!row=5"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-AWS-AMAZON-VPC-LATTICE-PEP-GUARDS-THE-TRUST-ZONE-THAT--5144AB7027",
+          "title": "Amazon VPC Lattice",
+          "locator": "nist-sp-1800-35-csf2-mappings#AWS!row=13"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-AWS-AMAZON-VPC-LATTICE-PEP-GUARDS-THE-TRUST-ZONE-THAT--7F2124AB6A",
+          "title": "Amazon VPC Lattice",
+          "locator": "nist-sp-1800-35-sp80053-mappings#AWS!row=26"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-AWS-AWS-VERIFIED-ACCESS-AVA-GENERAL-REMOTE-CONNECTIVIT-EED88BEC03",
+          "title": "AWS Verified Access (AVA)",
+          "locator": "nist-sp-1800-35-csf2-mappings#AWS!row=18"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-AWS-AWS-VERIFIED-ACCESS-AVA-PEP-GUARDS-THE-TRUST-ZONE--69BAD0B465",
+          "title": "AWS Verified Access (AVA)",
+          "locator": "nist-sp-1800-35-sp80053-mappings#AWS!row=10"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-AWS-AWS-VERIFIED-ACCESS-AVA-PEP-GUARDS-THE-TRUST-ZONE--D563DC0D18",
+          "title": "AWS Verified Access (AVA)",
+          "locator": "nist-sp-1800-35-csf2-mappings#AWS!row=8"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-AWS-AWS-VERIFIED-ACCESS-AVA-POLICY-DECISION-POINT-PDP--4C071957C8",
+          "title": "AWS Verified Access (AVA)",
+          "locator": "nist-sp-1800-35-csf2-mappings#AWS!row=2"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-BROADCOM-W-SYMANTEC-PRODUCT-SYMANTEC-CASB-POLICY-ENFOR-091FC5EF39",
+          "title": "Symantec CASB",
+          "locator": "nist-sp-1800-35-critical-software-mappings#Broadcom (w Symantec product)!row=14"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-BROADCOM-W-SYMANTEC-PRODUCT-SYMANTEC-CASB-POLICY-ENFOR-C1986974C6",
+          "title": "Symantec CASB",
+          "locator": "nist-sp-1800-35-csf2-mappings#Broadcom (w Symantec product)!row=23"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-BROADCOM-W-SYMANTEC-PRODUCT-SYMANTEC-CLOUD-ACCESS-SECU-4E10097460",
+          "title": "Symantec Cloud Access Security Broker (CASB)",
+          "locator": "nist-sp-1800-35-csf11-mappings#Broadcom (w Symantec product)!row=4"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-BROADCOM-W-SYMANTEC-PRODUCT-SYMANTEC-CLOUD-ACCESS-SECU-C1006244D5",
+          "title": "Symantec Cloud Access Security Broker (CASB)",
+          "locator": "nist-sp-1800-35-csf2-mappings#Broadcom (w Symantec product)!row=8"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-BROADCOM-W-SYMANTEC-PRODUCT-SYMANTEC-CLOUD-SECURE-WEB--E7E8D56434",
+          "title": "Symantec Cloud Secure Web Gateway (Cloud SWG)",
+          "locator": "nist-sp-1800-35-csf11-mappings#Broadcom (w Symantec product)!row=2"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-BROADCOM-W-SYMANTEC-PRODUCT-SYMANTEC-CLOUD-SECURE-WEB--ECB7EAFA78",
+          "title": "Symantec Cloud Secure Web Gateway (Cloud SWG)",
+          "locator": "nist-sp-1800-35-csf2-mappings#Broadcom (w Symantec product)!row=2"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-BROADCOM-W-SYMANTEC-PRODUCT-SYMANTEC-CLOUD-SWG-POLICY--46DF689CA9",
+          "title": "Symantec Cloud SWG",
+          "locator": "nist-sp-1800-35-csf2-mappings#Broadcom (w Symantec product)!row=11"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-BROADCOM-W-SYMANTEC-PRODUCT-SYMANTEC-DATA-LOSS-PREVENT-CB94AAC90E",
+          "title": "Symantec Data Loss Prevention Cloud Detection Service",
+          "locator": "nist-sp-1800-35-sp80053-mappings#Broadcom (w Symantec product)!row=87"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-BROADCOM-W-SYMANTEC-PRODUCT-SYMANTEC-DLP-CLOUD-DETECTI-B268595414",
+          "title": "Symantec DLP Cloud Detection Service",
+          "locator": "nist-sp-1800-35-csf2-mappings#Broadcom (w Symantec product)!row=46"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-BROADCOM-W-SYMANTEC-PRODUCT-SYMANTEC-ENDPOINT-SECURITY-1A1B8AC811",
+          "title": "Symantec Endpoint Security Agent",
+          "locator": "nist-sp-1800-35-csf2-mappings#Broadcom (w Symantec product)!row=27"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-BROADCOM-W-SYMANTEC-PRODUCT-SYMANTEC-ENDPOINT-SECURITY-3EDB75E567",
+          "title": "Symantec Endpoint Security Agent",
+          "locator": "nist-sp-1800-35-sp80053-mappings#Broadcom (w Symantec product)!row=86"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-BROADCOM-W-SYMANTEC-PRODUCT-SYMANTEC-ZTNA-CONNECTOR-RE-31F1C582AE",
+          "title": "Symantec ZTNA Connector",
+          "locator": "nist-sp-1800-35-csf2-mappings#Broadcom (w Symantec product)!row=51"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-BROADCOM-W-SYMANTEC-PRODUCT-SYMANTEC-ZTNA-GENERAL-REMO-2C24950B44",
+          "title": "Symantec ZTNA",
+          "locator": "nist-sp-1800-35-csf2-mappings#Broadcom (w Symantec product)!row=50"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-BROADCOM-W-SYMANTEC-PRODUCT-SYMANTEC-ZTNA-PDP-PE-AND-P-3E0BF5B764",
+          "title": "Symantec ZTNA",
+          "locator": "nist-sp-1800-35-csf11-mappings#Broadcom (w Symantec product)!row=3"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-BROADCOM-W-SYMANTEC-PRODUCT-SYMANTEC-ZTNA-PDP-PE-AND-P-70D9A6BC08",
+          "title": "Symantec ZTNA",
+          "locator": "nist-sp-1800-35-csf2-mappings#Broadcom (w Symantec product)!row=5"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-BROADCOM-W-SYMANTEC-PRODUCT-SYMANTEC-ZTNA-POLICY-ENFOR-C9C200B277",
+          "title": "Symantec ZTNA",
+          "locator": "nist-sp-1800-35-csf2-mappings#Broadcom (w Symantec product)!row=17"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-BROADCOM-W-SYMANTEC-PRODUCT-SYMANTEC-ZTNA-POLICY-ENFOR-D34C0ABBFF",
+          "title": "Symantec ZTNA",
+          "locator": "nist-sp-1800-35-critical-software-mappings#Broadcom (w Symantec product)!row=11"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-BROADCOM-W-VMWARE-OMNISSA-VMWARE-CARBON-BLACK-CLOUD-EN-4C37AF960C",
+          "title": "VMware Carbon Black Cloud",
+          "locator": "nist-sp-1800-35-csf2-mappings#Broadcom (w VMware) & Omnissa!row=69"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-BROADCOM-W-VMWARE-OMNISSA-VMWARE-CARBON-BLACK-ENTERPRI-6C1A984ACE",
+          "title": "VMware Carbon Black Enterprise EDR",
+          "locator": "nist-sp-1800-35-csf2-mappings#Broadcom (w VMware) & Omnissa!row=57"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-BROADCOM-W-VMWARE-OMNISSA-VMWARE-NSX-T-PDP-PE-AND-PA-D-7485958564",
+          "title": "VMware NSX-T",
+          "locator": "nist-sp-1800-35-csf11-mappings#Broadcom (w VMware) & Omnissa!row=4"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-BROADCOM-W-VMWARE-OMNISSA-VMWARE-NSX-T-PDP-PE-AND-PA-T-F422152141",
+          "title": "VMware NSX-T",
+          "locator": "nist-sp-1800-35-csf2-mappings#Broadcom (w VMware) & Omnissa!row=7"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-BROADCOM-W-VMWARE-OMNISSA-VMWARE-NSX-T-PEP-GUARDS-THE--4686E866AB",
+          "title": "VMware NSX-T",
+          "locator": "nist-sp-1800-35-sp80053-mappings#Broadcom (w VMware) & Omnissa!row=27"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-BROADCOM-W-VMWARE-OMNISSA-VMWARE-NSX-T-POLICY-ENFORCEM-918D42ACF3",
+          "title": "VMware NSX-T",
+          "locator": "nist-sp-1800-35-csf2-mappings#Broadcom (w VMware) & Omnissa!row=13"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-BROADCOM-W-VMWARE-OMNISSA-VMWARE-UAG-GENERAL-REMOTE-CO-DA018FC323",
+          "title": "VMware UAG",
+          "locator": "nist-sp-1800-35-csf2-mappings#Broadcom (w VMware) & Omnissa!row=81"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-BROADCOM-W-VMWARE-OMNISSA-VMWARE-UAG-POLICY-ENFORCEMEN-5FDFCE06C7",
+          "title": "VMware UAG",
+          "locator": "nist-sp-1800-35-csf2-mappings#Broadcom (w VMware) & Omnissa!row=10"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-BROADCOM-W-VMWARE-OMNISSA-VMWARE-UNIFIED-ACCESS-GATEWA-7007486C2B",
+          "title": "VMware Unified Access Gateway (UAG)",
+          "locator": "nist-sp-1800-35-csf11-mappings#Broadcom (w VMware) & Omnissa!row=3"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-BROADCOM-W-VMWARE-OMNISSA-VMWARE-UNIFIED-ACCESS-GATEWA-D32C24273C",
+          "title": "VMware Unified Access Gateway (UAG)",
+          "locator": "nist-sp-1800-35-csf2-mappings#Broadcom (w VMware) & Omnissa!row=4"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-BROADCOM-W-VMWARE-OMNISSA-VMWARE-WORKSPACE-ONE-ACCESS--2DCEAAB8E4",
+          "title": "VMware Workspace ONE Access",
+          "locator": "nist-sp-1800-35-csf2-mappings#Broadcom (w VMware) & Omnissa!row=22"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-BROADCOM-W-VMWARE-OMNISSA-VMWARE-WORKSPACE-ONE-ACCESS--45F0477A40",
+          "title": "VMware Workspace ONE Access",
+          "locator": "nist-sp-1800-35-csf2-mappings#Broadcom (w VMware) & Omnissa!row=19"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-BROADCOM-W-VMWARE-OMNISSA-VMWARE-WORKSPACE-ONE-ACCESS--6192AB08A2",
+          "title": "VMware Workspace ONE Access",
+          "locator": "nist-sp-1800-35-critical-software-mappings#Broadcom (w VMware) & Omnissa!row=15"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-BROADCOM-W-VMWARE-OMNISSA-VMWARE-WORKSPACE-ONE-ACCESS--7125210759",
+          "title": "VMware Workspace ONE Access",
+          "locator": "nist-sp-1800-35-csf2-mappings#Broadcom (w VMware) & Omnissa!row=25"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-BROADCOM-W-VMWARE-OMNISSA-VMWARE-WORKSPACE-ONE-ACCESS--CBF77B6AD9",
+          "title": "VMware Workspace ONE Access",
+          "locator": "nist-sp-1800-35-csf2-mappings#Broadcom (w VMware) & Omnissa!row=28"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-BROADCOM-W-VMWARE-OMNISSA-VMWARE-WORKSPACE-ONE-ACCESS--D04882A034",
+          "title": "VMware Workspace ONE Access",
+          "locator": "nist-sp-1800-35-csf11-mappings#Broadcom (w VMware) & Omnissa!row=2"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-BROADCOM-W-VMWARE-OMNISSA-VMWARE-WORKSPACE-ONE-ACCESS--E2AA2ED22B",
+          "title": "VMware Workspace ONE Access",
+          "locator": "nist-sp-1800-35-csf2-mappings#Broadcom (w VMware) & Omnissa!row=2"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-BROADCOM-W-VMWARE-OMNISSA-VMWARE-WORKSPACE-ONE-MTD-END-9BF191232A",
+          "title": "VMware Workspace ONE MTD",
+          "locator": "nist-sp-1800-35-csf2-mappings#Broadcom (w VMware) & Omnissa!row=43"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-BROADCOM-W-VMWARE-OMNISSA-VMWARE-WORKSPACE-ONE-UEM-END-19CB5DB476",
+          "title": "VMware Workspace ONE UEM",
+          "locator": "nist-sp-1800-35-csf11-mappings#Broadcom (w VMware) & Omnissa!row=21"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-BROADCOM-W-VMWARE-OMNISSA-VMWARE-WORKSPACE-ONE-UEM-END-6254DB3B5D",
+          "title": "VMware Workspace ONE UEM",
+          "locator": "nist-sp-1800-35-critical-software-mappings#Broadcom (w VMware) & Omnissa!row=16"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-BROADCOM-W-VMWARE-OMNISSA-VMWARE-WORKSPACE-ONE-UEM-END-BD6E30C1C1",
+          "title": "VMware Workspace ONE UEM",
+          "locator": "nist-sp-1800-35-csf2-mappings#Broadcom (w VMware) & Omnissa!row=30"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-DIGICERT-DIGICERT-CERTCENTRAL-TLS-MANAGER-GENERAL-CERT-BE7BF2BCF1",
+          "title": "DigiCert CertCentral TLS Manager",
+          "locator": "nist-sp-1800-35-csf2-mappings#Digicert!row=2"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-DIGICERT-DIGICERT-CERTCENTRAL-TLS-MANAGER-GENERAL-CERT-FD9959A5FE",
+          "title": "DigiCert CertCentral TLS Manager",
+          "locator": "nist-sp-1800-35-critical-software-mappings#DigiCert!row=2"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-DIGICERT-DIGICERT-ONE-GENERAL-CERTIFICATE-MANAGEMENT-P-0829E32BA0",
+          "title": "DigiCert ONE",
+          "locator": "nist-sp-1800-35-critical-software-mappings#DigiCert!row=4"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-DIGICERT-DIGICERT-ONE-GENERAL-CERTIFICATE-MANAGEMENT-P-EBFC380DFF",
+          "title": "DigiCert ONE",
+          "locator": "nist-sp-1800-35-csf2-mappings#Digicert!row=3"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-F5-F5-ACCESS-APP-MOBILE-ENDPOINT-SECURITY-EPP-PROVIDES-A6A50B9DB1",
+          "title": "F5 Access App (mobile)",
+          "locator": "nist-sp-1800-35-csf2-mappings#F5!row=12"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-F5-F5-BIG-IP-GENERAL-REMOTE-CONNECTIVITY-F5-BIG-IP-IS--AD76686BE9",
+          "title": "F5 BIG-IP",
+          "locator": "nist-sp-1800-35-csf2-mappings#F5!row=14"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-F5-F5-BIG-IP-POLICY-DECISION-POINT-PDP-WHICH-CONSISTS--0556D98FA4",
+          "title": "F5 BIG-IP",
+          "locator": "nist-sp-1800-35-csf11-mappings#F5!row=2"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-F5-F5-BIG-IP-POLICY-DECISION-POINT-PDP-WHICH-CONSISTS--EC64AD02B4",
+          "title": "F5 BIG-IP",
+          "locator": "nist-sp-1800-35-csf2-mappings#F5!row=2"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-F5-F5-BIG-IP-POLICY-ENFORCEMENT-POINT-PEP-GUARDS-THE-T-C486DE875A",
+          "title": "F5 BIG-IP",
+          "locator": "nist-sp-1800-35-csf2-mappings#F5!row=8"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-F5-F5-EDGE-CLIENT-DESKTOP-ENDPOINT-SECURITY-EPP-PROVID-1BBBB54BB1",
+          "title": "F5 Edge Client (desktop)",
+          "locator": "nist-sp-1800-35-csf2-mappings#F5!row=13"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-F5-F5-NGINX-PLUS-PDP-PE-AND-PA-DECIDES-WHETHER-TO-GRAN-DB3D24E746",
+          "title": "F5 NGINX Plus",
+          "locator": "nist-sp-1800-35-csf11-mappings#F5!row=3"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-F5-F5-NGINX-PLUS-PDP-PE-AND-PA-THE-PE-DECIDES-WHETHER--E2C07DB4ED",
+          "title": "F5 NGINX Plus",
+          "locator": "nist-sp-1800-35-csf2-mappings#F5!row=5"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-F5-F5-NGINX-PLUS-POLICY-ENFORCEMENT-POINT-PEP-GUARDS-T-A4CB571632",
+          "title": "F5 NGINX Plus",
+          "locator": "nist-sp-1800-35-csf2-mappings#F5!row=10"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-GOOGLE-GOOGLE-APP-CONNECTOR-RESOURCE-PROTECTION-APPLIC-E84DB0AB43",
+          "title": "Google App Connector",
+          "locator": "nist-sp-1800-35-csf2-mappings#Google!row=19"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-GOOGLE-GOOGLE-CEP-CHROME-BROWSER-DATA-SECURITY-DATA-AC-6F059C983B",
+          "title": "Google CEP - Chrome Browser",
+          "locator": "nist-sp-1800-35-csf2-mappings#Google!row=13"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-GOOGLE-GOOGLE-CEP-CHROME-BROWSER-ENDPOINT-SECURITY-END-0F9C73CEA4",
+          "title": "Google CEP - Chrome Browser",
+          "locator": "nist-sp-1800-35-critical-software-mappings#Google!row=7"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-GOOGLE-GOOGLE-CEP-CHROME-BROWSER-ENDPOINT-SECURITY-END-8E1E98DF85",
+          "title": "Google CEP - Chrome Browser",
+          "locator": "nist-sp-1800-35-csf2-mappings#Google!row=10"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-GOOGLE-GOOGLE-CEP-GENERAL-REMOTE-CONNECTIVITY-ENABLES--C2BA08A5AE",
+          "title": "Google CEP",
+          "locator": "nist-sp-1800-35-csf2-mappings#Google!row=16"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-GOOGLE-GOOGLE-CEP-IDENTITY-AWARE-PROXY-AND-GOOGLE-CEP--96641BE07C",
+          "title": "Google CEP - Identity Aware Proxy and\nGoogle CEP - Chrome Browser",
+          "locator": "nist-sp-1800-35-csf2-mappings#Google!row=5"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-GOOGLE-GOOGLE-CEP-IDENTITY-AWARE-PROXY-AND-GOOGLE-CEP--C03ABB0FCE",
+          "title": "Google CEP - Identity Aware Proxy and \nGoogle CEP - Chrome Browser",
+          "locator": "nist-sp-1800-35-critical-software-mappings#Google!row=4"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-GOOGLE-GOOGLE-CEP-IDENTITY-AWARE-PROXY-AND-GOOGLE-CEP--F06A1C2356",
+          "title": "Google CEP - Identity Aware Proxy and \nGoogle CEP - Chrome Browser",
+          "locator": "nist-sp-1800-35-sp80053-mappings#Google!row=7"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-GOOGLE-GOOGLE-CHROME-ENTERPRISE-PREMIUM-CEP-ACCESS-CON-259F83A2D7",
+          "title": "Google Chrome Enterprise Premium (CEP) - Access Context Manager",
+          "locator": "nist-sp-1800-35-csf2-mappings#Google!row=2"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-IBM-IBM-CLOUD-PAK-FOR-SECURITY-SECURITY-ANALYTICS-SECU-9B017949CD",
+          "title": "IBM Cloud Pak for Security",
+          "locator": "nist-sp-1800-35-csf2-mappings#IBM!row=82"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-IBM-IBM-CLOUD-PAK-FOR-SECURITY-SECURITY-ANALYTICS-SECU-ADDF4F8EBF",
+          "title": "IBM Cloud Pak for Security",
+          "locator": "nist-sp-1800-35-csf2-mappings#IBM!row=81"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-IBM-IBM-CLOUD-PAK-FOR-SECURITY-SECURITY-ANALYTICS-SECU-D3556947D3",
+          "title": "IBM Cloud Pak for Security",
+          "locator": "nist-sp-1800-35-critical-software-mappings#IBM!row=32"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-IBM-IBM-SECURITY-GUARDIUM-DATA-ENCRYPTION-GDE-DATA-SEC-43EB6B87BD",
+          "title": "IBM Security Guardium Data Encryption (GDE)",
+          "locator": "nist-sp-1800-35-csf2-mappings#IBM!row=90"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-IBM-IBM-SECURITY-GUARDIUM-DATA-ENCRYPTION-GDE-DATA-SEC-7608BF2131",
+          "title": "IBM Security Guardium Data Encryption (GDE)",
+          "locator": "nist-sp-1800-35-csf2-mappings#IBM!row=88"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-IBM-IBM-SECURITY-GUARDIUM-DATA-ENCRYPTION-GDE-SECURITY-E0436B1A28",
+          "title": "IBM Security Guardium Data Encryption (GDE)",
+          "locator": "nist-sp-1800-35-sp80053-mappings#IBM!row=132"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-IBM-IBM-SECURITY-GUARDIUM-DATA-PROTECTION-GDP-SECURITY-4054E929F0",
+          "title": "IBM Security Guardium Data Protection (GDP)",
+          "locator": "nist-sp-1800-35-csf2-mappings#IBM!row=85"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-IBM-IBM-SECURITY-MAAS360-ENDPOINT-SECURITY-ENDPOINT-CO-DE0C459E53",
+          "title": "IBM Security MaaS360",
+          "locator": "nist-sp-1800-35-csf2-mappings#IBM!row=71"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-IBM-IBM-SECURITY-MAAS360-ENDPOINT-SECURITY-ENDPOINT-DE-817EF13A4D",
+          "title": "IBM Security MaaS360",
+          "locator": "nist-sp-1800-35-critical-software-mappings#IBM!row=22"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-IBM-IBM-SECURITY-MAAS360-ENDPOINT-SECURITY-ENDPOINT-PR-B72B89503A",
+          "title": "IBM Security MaaS360",
+          "locator": "nist-sp-1800-35-csf2-mappings#IBM!row=50"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-IBM-IBM-SECURITY-MAAS360-ENDPOINT-SECURITY-UNIFIED-END-37BEB98370",
+          "title": "IBM Security MaaS360",
+          "locator": "nist-sp-1800-35-csf2-mappings#IBM!row=27"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-IBM-IBM-SECURITY-MAAS360-ENDPOINT-SECURITY-UNIFIED-END-CBBFF8BB3C",
+          "title": "IBM Security MaaS360",
+          "locator": "nist-sp-1800-35-critical-software-mappings#IBM!row=17"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-IBM-IBM-SECURITY-QRADAR-XDR-SECURITY-ANALYTICS-SECURIT-28FD44B417",
+          "title": "IBM Security QRadar XDR",
+          "locator": "nist-sp-1800-35-csf2-mappings#IBM!row=74"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-IBM-IBM-SECURITY-VERIFY-ICAM-ACCESS-CREDENTIAL-MANAGEM-A11DF5D0BE",
+          "title": "IBM Security Verify",
+          "locator": "nist-sp-1800-35-csf2-mappings#IBM!row=9"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-IBM-IBM-SECURITY-VERIFY-ICAM-FEDERATED-IDENTITY-AGGREG-82331389AF",
+          "title": "IBM Security Verify",
+          "locator": "nist-sp-1800-35-csf2-mappings#IBM!row=16"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-IBM-IBM-SECURITY-VERIFY-ICAM-IDENTITY-GOVERNANCE-PROVI-6B1F48AC17",
+          "title": "IBM Security Verify",
+          "locator": "nist-sp-1800-35-csf2-mappings#IBM!row=18"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-IBM-IBM-SECURITY-VERIFY-ICAM-IDENTITY-MANAGEMENT-CREAT-625B3D67EE",
+          "title": "IBM Security Verify",
+          "locator": "nist-sp-1800-35-csf2-mappings#IBM!row=7"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-IBM-IBM-SECURITY-VERIFY-ICAM-IDENTITY-MANAGEMENT-CREAT-91A58F8A66",
+          "title": "IBM Security Verify",
+          "locator": "nist-sp-1800-35-critical-software-mappings#IBM!row=7"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-IBM-IBM-SECURITY-VERIFY-ICAM-MULTI-FACTOR-AUTHENTICATI-84DBA802C9",
+          "title": "IBM Security Verify",
+          "locator": "nist-sp-1800-35-csf2-mappings#IBM!row=25"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-IBM-IBM-SECURITY-VERIFY-PDP-PE-AND-PA-EXECUTES-THE-PE--EF5A703C9A",
+          "title": "IBM Security Verify",
+          "locator": "nist-sp-1800-35-csf11-mappings#IBM!row=3"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-IBM-IBM-SECURITY-VERIFY-POLICY-DECISION-POINT-PDP-WHIC-117F37E3AC",
+          "title": "IBM Security Verify",
+          "locator": "nist-sp-1800-35-csf11-mappings#IBM!row=2"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-IBM-IBM-SECURITY-VERIFY-POLICY-DECISION-POINT-PDP-WHIC-33D417C06E",
+          "title": "IBM Security Verify",
+          "locator": "nist-sp-1800-35-csf2-mappings#IBM!row=2"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-IBM-IBM-SECURITY-VERIFY-POLICY-ENFORCEMENT-POINT-PEP-G-BA6F76A21A",
+          "title": "IBM Security Verify",
+          "locator": "nist-sp-1800-35-csf2-mappings#IBM!row=5"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-IBM-IBM-SECURITY-VERIFY-TRUSTEER-SECURITY-ANALYTICS-US-38A3C51798",
+          "title": "IBM Security Verify/Trusteer",
+          "locator": "nist-sp-1800-35-csf2-mappings#IBM!row=86"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-IBM-IBM-SECURITY-VERIFY-TRUSTEER-SECURITY-ANALYTICS-US-3B79E8AD57",
+          "title": "IBM Security Verify/Trusteer",
+          "locator": "nist-sp-1800-35-critical-software-mappings#IBM!row=34"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-IVANTI-IVANTI-ACCESS-ZSO-POLICY-DECISION-POINT-PDP-WHI-228F80AD0A",
+          "title": "Ivanti Access ZSO",
+          "locator": "nist-sp-1800-35-csf2-mappings#Ivanti!row=2"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-IVANTI-IVANTI-NEURONS-FOR-UNIFIED-ENDPOINT-MANAGEMENT--4AA05DB1FB",
+          "title": "Ivanti Neurons for Unified Endpoint Management (UEM) Platform",
+          "locator": "nist-sp-1800-35-csf2-mappings#Ivanti!row=8"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-IVANTI-IVANTI-NEURONS-FOR-ZERO-TRUST-ACCESS-NZTA-PDP-P-06F4746544",
+          "title": "Ivanti Neurons for Zero Trust Access (nZTA)",
+          "locator": "nist-sp-1800-35-csf2-mappings#Ivanti!row=5"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-IVANTI-IVANTI-NZTA-GATEWAY-RESOURCE-PROTECTION-APPLICA-BC344DD0D0",
+          "title": "Ivanti nZTA Gateway",
+          "locator": "nist-sp-1800-35-csf2-mappings#Ivanti!row=21"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-IVANTI-IVANTI-NZTA-GENERAL-REMOTE-CONNECTIVITY-USED-TO-4737E0BC86",
+          "title": "Ivanti nZTA",
+          "locator": "nist-sp-1800-35-csf2-mappings#Ivanti!row=18"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-IVANTI-IVANTI-NZTA-POLICY-ENFORCEMENT-POINT-PEP-GUARDS-301D3BE49C",
+          "title": "Ivanti nZTA",
+          "locator": "nist-sp-1800-35-csf2-mappings#Ivanti!row=7"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-IVANTI-IVANTI-SECURE-ACCESS-CLIENT-ENDPOINT-SECURITY-E-539CD6AC78",
+          "title": "Ivanti Secure Access Client",
+          "locator": "nist-sp-1800-35-csf2-mappings#Ivanti!row=14"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-IVANTI-IVANTI-SENTRY-POLICY-ENFORCEMENT-POINT-PEP-GUAR-F644439B98",
+          "title": "Ivanti Sentry",
+          "locator": "nist-sp-1800-35-csf2-mappings#Ivanti!row=6"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-IVANTI-IVANTI-TUNNEL-GENERAL-REMOTE-CONNECTIVITY-ENABL-3704650F54",
+          "title": "Ivanti Tunnel",
+          "locator": "nist-sp-1800-35-critical-software-mappings#Ivanti!row=20"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-IVANTI-IVANTI-TUNNEL-GENERAL-REMOTE-CONNECTIVITY-ENABL-B4D0AEDA88",
+          "title": "Ivanti Tunnel",
+          "locator": "nist-sp-1800-35-csf2-mappings#Ivanti!row=16"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-LOOKOUT-LOOKOUT-CLIENT-ENDPOINT-SECURITY-ENDPOINT-COMP-82449CB673",
+          "title": "Lookout Client",
+          "locator": "nist-sp-1800-35-csf2-mappings#Lookout!row=28"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-LOOKOUT-LOOKOUT-CLIENT-ENDPOINT-SECURITY-ENDPOINT-COMP-F4B7E35627",
+          "title": "Lookout Client",
+          "locator": "nist-sp-1800-35-sp80053-mappings#Lookout!row=53"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-LOOKOUT-LOOKOUT-MES-ENDPOINT-SECURITY-ENDPOINT-DETECTI-A9740C7F3F",
+          "title": "Lookout MES",
+          "locator": "nist-sp-1800-35-critical-software-mappings#Lookout!row=8"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-LOOKOUT-LOOKOUT-MES-ENDPOINT-SECURITY-ENDPOINT-DETECTI-F6FEF2FD1C",
+          "title": "Lookout MES",
+          "locator": "nist-sp-1800-35-sp80053-mappings#Lookout!row=26"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-LOOKOUT-LOOKOUT-MES-ENDPOINT-SECURITY-EPP-DETECTS-AND--CC4C2DA575",
+          "title": "Lookout MES",
+          "locator": "nist-sp-1800-35-csf2-mappings#Lookout!row=10"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-LOOKOUT-LOOKOUT-SECURE-PRIVATE-ACCESS-CONNECTOR-RESOUR-A58BC6024E",
+          "title": "Lookout Secure Private Access Connector",
+          "locator": "nist-sp-1800-35-critical-software-mappings#Lookout!row=23"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-LOOKOUT-LOOKOUT-SSE-DATA-SECURITY-DATA-ACCESS-PROTECTI-731508A12C",
+          "title": "Lookout SSE",
+          "locator": "nist-sp-1800-35-csf2-mappings#Lookout!row=33"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-LOOKOUT-LOOKOUT-SSE-DATA-SECURITY-DATA-ACCESS-PROTECTI-7928763CF8",
+          "title": "Lookout SSE",
+          "locator": "nist-sp-1800-35-critical-software-mappings#Lookout!row=18"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-LOOKOUT-LOOKOUT-SSE-DATA-SECURITY-DATA-ENCRYPTION-PROV-1F44780262",
+          "title": "Lookout SSE",
+          "locator": "nist-sp-1800-35-critical-software-mappings#Lookout!row=16"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-LOOKOUT-LOOKOUT-SSE-DATA-SECURITY-DATA-ENCRYPTION-PROV-FFC878B93D",
+          "title": "Lookout SSE",
+          "locator": "nist-sp-1800-35-csf2-mappings#Lookout!row=31"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-LOOKOUT-LOOKOUT-SSE-INCLUDES-SECURE-PRIVATE-ACCESS-SEC-E7FC93441D",
+          "title": "Lookout SSE (includes Secure Private Access, Secure Cloud Access, and Secure Internet Access)",
+          "locator": "nist-sp-1800-35-csf2-mappings#Lookout!row=2"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-LOOKOUT-LOOKOUT-SSE-POLICY-ENFORCEMENT-POINT-PEP-GUARD-7A97DAC092",
+          "title": "Lookout SSE",
+          "locator": "nist-sp-1800-35-csf2-mappings#Lookout!row=5"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-LOOKOUT-LOOKOUT-SSE-SECURE-PRIVATE-ACCESS-COMPONENT-GE-E936E09869",
+          "title": "Lookout SSE (Secure Private Access component)",
+          "locator": "nist-sp-1800-35-csf2-mappings#Lookout!row=36"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-LOOKOUT-LOOKOUT-SSE-SECURE-PRIVATE-ACCESS-COMPONENT-RE-56850F499E",
+          "title": "Lookout SSE (Secure Private Access component)",
+          "locator": "nist-sp-1800-35-csf2-mappings#Lookout!row=39"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MANDIANT-MANDIANT-SECURITY-VALIDATION-SECURITY-ANALYTI-82FB5BDB56",
+          "title": "Mandiant Security Validation",
+          "locator": "nist-sp-1800-35-critical-software-mappings#Mandiant!row=2"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MANDIANT-MANDIANT-SECURITY-VALIDATION-SECURITY-ANALYTI-A2C0E32EF8",
+          "title": "Mandiant Security Validation",
+          "locator": "nist-sp-1800-35-csf2-mappings#Mandiant!row=2"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-ENTRA-PRIVATE-ACCESS-CONNECTOR-RESOURCE-PROT-7D4B0B578F",
+          "title": "Entra Private Access Connector",
+          "locator": "nist-sp-1800-35-critical-software-mappings#Microsoft!row=78"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-AZURE-APPLICATION-GATEWAY-POLICY-E-7C089AA8D5",
+          "title": "Microsoft Azure Application Gateway",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=46"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-AZURE-ARC-GENERAL-CONFIGURATION-MA-1BF5F8DFC5",
+          "title": "Microsoft Azure Arc",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=142"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-AZURE-AUTOMANAGE-GENERAL-CONFIGURA-AD8DDEB32F",
+          "title": "Microsoft Azure Automanage",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=143"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-AZURE-VIRTUAL-DESKTOP-GENERAL-VIRT-29A2C6803A",
+          "title": "Microsoft Azure Virtual Desktop",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=145"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-DEFENDER-FOR-APPLICATIONS-RESOURCE-4DBA9CBD48",
+          "title": "Microsoft Defender for Applications",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=153"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-DEFENDER-FOR-APPLICATIONS-SECURITY-CF34E17EEB",
+          "title": "Microsoft Defender for Applications",
+          "locator": "nist-sp-1800-35-critical-software-mappings#Microsoft!row=54"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-DEFENDER-FOR-APPS-GENERAL-REMOTE-C-A80AEC69D2",
+          "title": "Microsoft Defender for Apps",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=134"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-DEFENDER-FOR-APPS-PDP-THE-PE-DECID-C6DF770892",
+          "title": "Microsoft Defender for Apps",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=13"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-DEFENDER-FOR-APPS-POLICY-ENFORCEME-CCCF6505A2",
+          "title": "Microsoft Defender for Apps",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=39"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-DEFENDER-FOR-APPS-SECURITY-ANALYTI-26B49A1668",
+          "title": "Microsoft Defender for Apps",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=125"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-DEFENDER-FOR-APPS-SECURITY-ANALYTI-70DE372486",
+          "title": "Microsoft Defender for Apps",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=119"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-DEFENDER-FOR-CLOUD-PDP-THE-PE-DECI-E571EDDB48",
+          "title": "Microsoft Defender for Cloud",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=15"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-DEFENDER-FOR-CLOUD-RESOURCE-PROTEC-52F9E5F49D",
+          "title": "Microsoft Defender for Cloud",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=158"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-DEFENDER-FOR-CLOUD-RESOURCE-PROTEC-9F1B90E4B8",
+          "title": "Microsoft Defender for Cloud",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=147"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-DEFENDER-FOR-CLOUD-SECURITY-ANALYT-84B78E0F83",
+          "title": "Microsoft Defender for Cloud",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=124"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-DEFENDER-FOR-ENDPOINT-ENDPOINT-SEC-4568EEFE0B",
+          "title": "Microsoft Defender for Endpoint",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=87"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-DEFENDER-FOR-ENDPOINT-POLICY-ENFOR-C630DD1D94",
+          "title": "Microsoft Defender for Endpoint",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=34"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-DEFENDER-FOR-IDENTITY-SECURITY-ANA-27AAECA23E",
+          "title": "Microsoft Defender for Identity",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=120"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-DEFENDER-FOR-IDENTITY-SECURITY-ANA-B9591A9A0E",
+          "title": "Microsoft Defender for Identity",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=121"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-DEFENDER-FOR-OFFICE-PDP-THE-PE-DEC-C34D0749C0",
+          "title": "Microsoft Defender for Office",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=17"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-DEFENDER-FOR-OFFICE-POLICY-ENFORCE-74381A5637",
+          "title": "Microsoft Defender for Office",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=43"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-DEFENDER-FOR-OFFICE-SECURITY-ANALY-E6E0745F93",
+          "title": "Microsoft Defender for Office",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=122"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-ENTRA-APPLICATION-PROXY-GENERAL-RE-76DE809DF2",
+          "title": "Microsoft Entra Application Proxy",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=132"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-ENTRA-APPLICATION-PROXY-POLICY-ENF-B07F49C0B8",
+          "title": "Microsoft Entra Application Proxy",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=25"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-ENTRA-CONDITIONAL-ACCESS-FORMERLY--1433079283",
+          "title": "Microsoft Entra Conditional Access ( formerly named Microsoft Azure AD Conditional Access)",
+          "locator": "nist-sp-1800-35-critical-software-mappings#Microsoft!row=2"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-ENTRA-CONDITIONAL-ACCESS-FORMERLY--C4294D3C27",
+          "title": "Microsoft Entra Conditional Access (formerly named Microsoft Azure AD Conditional Access)",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=2"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-ENTRA-CONDITIONAL-ACCESS-POLICY-EN-22EA22EBDB",
+          "title": "Microsoft Entra Conditional Access",
+          "locator": "nist-sp-1800-35-critical-software-mappings#Microsoft!row=15"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-ENTRA-CONDITIONAL-ACCESS-POLICY-EN-C7F53A46C3",
+          "title": "Microsoft Entra Conditional Access",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=18"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-ENTRA-ID-FORMERLY-KNOWN-AS-MICROSO-DDFBB77C99",
+          "title": "Microsoft Entra ID (formerly known as Microsoft Azure AD)",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=49"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-ENTRA-ID-GOVERNANCE-ICAM-IDENTITY--9BC9215B88",
+          "title": "Microsoft Entra ID Governance",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=61"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-ENTRA-ID-ICAM-ACCESS-CREDENTIAL-MA-5F579D5E4B",
+          "title": "Microsoft Entra ID",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=53"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-ENTRA-ID-ICAM-FEDERATED-IDENTITY-A-FD08A101C3",
+          "title": "Microsoft Entra ID",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=59"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-ENTRA-ID-ICAM-MULTI-FACTOR-AUTHENT-ADD8EA8457",
+          "title": "Microsoft Entra ID",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=67"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-ENTRA-IDENTITY-PROTECTION-SECURITY-AFA633B023",
+          "title": "Microsoft Entra Identity Protection",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=114"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-ENTRA-PERMISSIONS-MANAGEMENT-SECUR-EACF959942",
+          "title": "Microsoft Entra Permissions Management",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=123"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-ENTRA-PRIVATE-ACCESS-CONNECTOR-RES-532BB929D1",
+          "title": "Microsoft Entra Private Access Connector",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=146"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-GLOBAL-SECURE-ACCESS-CLIENT-ENDPOI-781D846756",
+          "title": "Microsoft Global Secure Access Client",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=100"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-INTUNE-ENDPOINT-SECURITY-UNIFIED-E-EA6D5A8574",
+          "title": "Microsoft Intune",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=69"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-INTUNE-PDP-THE-PE-DECIDES-WHETHER--FD9E330511",
+          "title": "Microsoft Intune",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=5"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-INTUNE-POLICY-ENFORCEMENT-POINT-PE-D44054E8AA",
+          "title": "Microsoft Intune",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=22"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-INTUNE-PRIVILEGE-ACCESS-WORKSTATIO-2AA85994C1",
+          "title": "Microsoft Intune Privilege Access Workstation (PAW)",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=144"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-INTUNE-VPN-TUNNEL-GENERAL-REMOTE-C-18EF861E1C",
+          "title": "Microsoft Intune VPN Tunnel",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=137"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-PURVIEW-PURVIEW-DLP-PURVIEW-INFORM-B649B5A25A",
+          "title": "Microsoft Purview (Purview DLP, Purview Information Protection, Purview Information Protection Scanner)",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=129"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-SECURITY-SERVICE-EDGE-SSE-PDP-THE--E9573DF6E0",
+          "title": "Microsoft Security Service Edge (SSE)",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=10"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-SENTINEL-PDP-THE-PE-DECIDES-WHETHE-FBC3BE63CC",
+          "title": "Microsoft Sentinel",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=8"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-SENTINEL-SECURITY-ANALYTICS-SECURI-A35838F2CC",
+          "title": "Microsoft Sentinel",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=111"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-SENTINEL-SECURITY-ANALYTICS-SECURI-B05D54AEBE",
+          "title": "Microsoft Sentinel",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=104"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-SSE-GENERAL-REMOTE-CONNECTIVITY-EN-38FE581BCD",
+          "title": "Microsoft SSE",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=139"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-SSE-POLICY-ENFORCEMENT-POINT-PEP-G-69A751FE15",
+          "title": "Microsoft SSE",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=29"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-SSE-SECURITY-ANALYTICS-SECURITY-AN-5B1865598B",
+          "title": "Microsoft SSE",
+          "locator": "nist-sp-1800-35-csf2-mappings#Microsoft!row=127"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-RADIANT-LOGIC-RADIANT-LOGIC-RADIANTONE-INTELLIGENT-IDE-2F364942E2",
+          "title": "Radiant Logic RadiantOne Intelligent Identity Data Platform",
+          "locator": "nist-sp-1800-35-csf2-mappings#Radiant Logic!row=2"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-TENABLE-TENABLE-IO-AND-TENABLE-AD-SECURITY-ANALYTICS-V-5D06BFE904",
+          "title": "Tenable.io and Tenable.ad",
+          "locator": "nist-sp-1800-35-csf2-mappings#Tenable!row=3"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-TENABLE-TENABLE-IO-AND-TENABLE-AD-VULNERABILITY-SCANNI-EBF83F3ED9",
+          "title": "Tenable.io and Tenable.ad",
+          "locator": "nist-sp-1800-35-sp80053-mappings#Tenable!row=3"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-TENABLE-TENABLE-IO-SECURITY-ANALYTICS-ENDPOINT-MONITOR-4BDA44E71D",
+          "title": "Tenable.io",
+          "locator": "nist-sp-1800-35-csf2-mappings#Tenable!row=2"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-TENABLE-TENABLE-NNM-SECURITY-ANALYTICS-NETWORK-DISCOVE-BB85F988FD",
+          "title": "Tenable NNM",
+          "locator": "nist-sp-1800-35-csf2-mappings#Tenable!row=5"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-TENABLE-TENABLE-NNM-SECURITY-ANALYTICS-TRAFFIC-INSPECT-F87F1A81F2",
+          "title": "Tenable NNM",
+          "locator": "nist-sp-1800-35-csf2-mappings#Tenable!row=4"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-ZSCALER-ZSCALER-ZIA-ENDPOINT-SECURITY-ENDPOINT-COMPLIA-C1530147C0",
+          "title": "Zscaler ZIA",
+          "locator": "nist-sp-1800-35-csf2-mappings#Zscaler!row=19"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-ZSCALER-ZSCALER-ZIA-GENERAL-REMOTE-CONNECTIVITY-TO-SUP-383D524B6A",
+          "title": "Zscaler ZIA",
+          "locator": "nist-sp-1800-35-csf2-mappings#Zscaler!row=26"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-ZSCALER-ZSCALER-ZIA-PDP-PE-AND-PA-DECIDES-WHETHER-TO-G-F9E8B72DB6",
+          "title": "Zscaler ZIA",
+          "locator": "nist-sp-1800-35-csf11-mappings#Zscaler!row=3"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-ZSCALER-ZSCALER-ZIA-PDP-PE-AND-PA-THE-PE-DECIDES-WHETH-2ADB6EE3CA",
+          "title": "Zscaler ZIA",
+          "locator": "nist-sp-1800-35-csf2-mappings#Zscaler!row=5"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-ZSCALER-ZSCALER-ZIA-PDP-PE-AND-PA-THE-PE-DECIDES-WHETH-A34E10BC2E",
+          "title": "Zscaler ZIA",
+          "locator": "nist-sp-1800-35-critical-software-mappings#Zscaler!row=4"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-ZSCALER-ZSCALER-ZIA-POLICY-ENFORCEMENT-POINT-PEP-GUARD-890FFDA3D9",
+          "title": "Zscaler ZIA",
+          "locator": "nist-sp-1800-35-csf2-mappings#Zscaler!row=12"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-ZSCALER-ZSCALER-ZPA-ENDPOINT-SECURITY-ENDPOINT-COMPLIA-C7C4DA19F0",
+          "title": "Zscaler ZPA",
+          "locator": "nist-sp-1800-35-csf2-mappings#Zscaler!row=17"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-ZSCALER-ZSCALER-ZPA-GENERAL-REMOTE-CONNECTIVITY-ZPA-IS-FA2D365FA4",
+          "title": "Zscaler ZPA",
+          "locator": "nist-sp-1800-35-csf2-mappings#Zscaler!row=21"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-ZSCALER-ZSCALER-ZPA-POLICY-DECISION-POINT-PDP-WHICH-CO-83269C33EF",
+          "title": "Zscaler ZPA",
+          "locator": "nist-sp-1800-35-csf11-mappings#Zscaler!row=2"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-ZSCALER-ZSCALER-ZPA-POLICY-DECISION-POINT-PDP-WHICH-CO-8CDCDA54F5",
+          "title": "Zscaler ZPA",
+          "locator": "nist-sp-1800-35-csf2-mappings#Zscaler!row=2"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-ZSCALER-ZSCALER-ZPA-POLICY-ENFORCEMENT-POINT-PEP-GUARD-F24EA425A3",
+          "title": "Zscaler ZPA",
+          "locator": "nist-sp-1800-35-csf2-mappings#Zscaler!row=8"
+        },
+        {
+          "id": "PRODUCT-COMPONENT-ZSCALER-ZSCALER-ZPA-RESOURCE-PROTECTION-APPLICATION-CO-FA85E6F045",
+          "title": "Zscaler ZPA",
+          "locator": "nist-sp-1800-35-csf2-mappings#Zscaler!row=29"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-DATA-SECURITY-DATA-ACCESS-PROTECTION-RESTRIC-AEEC740661",
+          "title": "Data Security - Data Access Protection",
+          "locator": "nist-sp-1800-35-csf2-mappings#CSF 2.0-to-Reference Arch!row=107"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-DATA-SECURITY-DATA-ACCESS-PROTECTION-RESTRIC-B504138598",
+          "title": "Data Security Data Access Protection",
+          "locator": "nist-sp-1800-35-critical-software-mappings#NISTCSSM-to-Reference Arch!row=58"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-DATA-SECURITY-DATA-ACCESS-PROTECTION-RESTRIC-CA28E26F48",
+          "title": "Data Security - Data Access Protection",
+          "locator": "nist-sp-1800-35-sp80053-mappings#SP 800-53-to-Reference Arch!row=178"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-DATA-SECURITY-DATA-DISCOVERY-SCANS-AND-CLASS-3103806A20",
+          "title": "Data Security – Data Discovery",
+          "locator": "nist-sp-1800-35-critical-software-mappings#NISTCSSM-to-Reference Arch!row=55"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-DATA-SECURITY-DATA-DISCOVERY-SCANS-AND-CLASS-91DDE137DC",
+          "title": "Data Security - Data Discovery",
+          "locator": "nist-sp-1800-35-sp80053-mappings#SP 800-53-to-Reference Arch!row=174"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-DATA-SECURITY-DATA-ENCRYPTION-PROVIDES-STRON-119934B151",
+          "title": "Data Security - Data Encryption",
+          "locator": "nist-sp-1800-35-csf2-mappings#CSF 2.0-to-Reference Arch!row=105"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-DATA-SECURITY-DATA-ENCRYPTION-PROVIDES-STRON-F608AAF4C3",
+          "title": "Data Security Data Encryption",
+          "locator": "nist-sp-1800-35-critical-software-mappings#NISTCSSM-to-Reference Arch!row=56"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-ENDPOINT-SECURITY-ENDPOINT-COMPLIANCE-PERFOR-5CC275E3A2",
+          "title": "Endpoint Security – Endpoint Compliance",
+          "locator": "nist-sp-1800-35-sp80053-mappings#SP 800-53-to-Reference Arch!row=122"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-ENDPOINT-SECURITY-ENDPOINT-COMPLIANCE-PERFOR-E64C764E43",
+          "title": "Endpoint Security - Endpoint Compliance",
+          "locator": "nist-sp-1800-35-csf2-mappings#CSF 2.0-to-Reference Arch!row=69"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-ENDPOINT-SECURITY-ENDPOINT-DETECTION-AND-RES-27CD8905F4",
+          "title": "Endpoint Security - Endpoint Detection and Response (EDR)/ Endpoint Protection Platform (EPP)",
+          "locator": "nist-sp-1800-35-csf2-mappings#CSF 2.0-to-Reference Arch!row=50"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-ENDPOINT-SECURITY-ENDPOINT-DETECTION-AND-RES-8B6F26058D",
+          "title": "Endpoint Security – Endpoint Detection and Response (EDR)/ Endpoint Protection Platform (EPP)",
+          "locator": "nist-sp-1800-35-sp80053-mappings#SP 800-53-to-Reference Arch!row=95"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-ENDPOINT-SECURITY-UNIFIED-ENDPOINT-MANAGEMEN-30F7A6CD64",
+          "title": "Endpoint Security - Unified Endpoint Management (UEM)/Mobile Device Management (MDM)",
+          "locator": "nist-sp-1800-35-csf11-mappings#CSF 1.1-to-Reference Arch!row=29"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-ENDPOINT-SECURITY-UNIFIED-ENDPOINT-MANAGEMEN-36B951AF67",
+          "title": "Endpoint Security - Unified Endpoint Management (UEM)/Mobile Device Management (MDM)",
+          "locator": "nist-sp-1800-35-csf2-mappings#CSF 2.0-to-Reference Arch!row=31"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-GENERAL-CERTIFICATE-MANAGEMENT-PROVIDES-AUTO-2BFD5753E9",
+          "title": "General - Certificate Management",
+          "locator": "nist-sp-1800-35-csf2-mappings#CSF 2.0-to-Reference Arch!row=113"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-GENERAL-CONFIGURATION-MANAGEMENT-ENABLES-THE-1E4CF9A3B4",
+          "title": "General - Configuration Management",
+          "locator": "nist-sp-1800-35-csf2-mappings#CSF 2.0-to-Reference Arch!row=118"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-GENERAL-REMOTE-CONNECTIVITY-ENABLES-AUTHORIZ-83C875AD06",
+          "title": "General - Remote Connectivity",
+          "locator": "nist-sp-1800-35-csf2-mappings#CSF 2.0-to-Reference Arch!row=110"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-GENERAL-SECURE-ADMIN-WORKSTATION-SECURELY-CO-1E80E621AE",
+          "title": "General - Secure Admin Workstation",
+          "locator": "nist-sp-1800-35-sp80053-mappings#SP 800-53-to-Reference Arch!row=194"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-GENERAL-SECURE-ADMIN-WORKSTATION-SECURELY-CO-FDA2688595",
+          "title": "General - Secure Admin Workstation",
+          "locator": "nist-sp-1800-35-csf2-mappings#CSF 2.0-to-Reference Arch!row=119"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-GENERAL-VIRTUAL-DESKTOP-ENABLES-THE-SECURE-S-F1F4CC0AF4",
+          "title": "General - Virtual Desktop",
+          "locator": "nist-sp-1800-35-csf2-mappings#CSF 2.0-to-Reference Arch!row=120"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-ICAM-ACCESS-CREDENTIAL-MANAGEMENT-MANAGES-AC-BB00E9DE39",
+          "title": "ICAM - Access & Credential Management",
+          "locator": "nist-sp-1800-35-csf2-mappings#CSF 2.0-to-Reference Arch!row=14"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-ICAM-FEDERATED-IDENTITY-AGGREGATES-AND-CORRE-0DB2F340DE",
+          "title": "ICAM - Federated Identity",
+          "locator": "nist-sp-1800-35-csf2-mappings#CSF 2.0-to-Reference Arch!row=20"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-ICAM-IDENTITY-GOVERNANCE-PROVIDES-POLICY-BAS-E7EB92FBFF",
+          "title": "ICAM - Identity Governance",
+          "locator": "nist-sp-1800-35-csf2-mappings#CSF 2.0-to-Reference Arch!row=23"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-ICAM-IDENTITY-MANAGEMENT-CREATES-AND-MANAGES-3F9F61166A",
+          "title": "ICAM - Identity Management",
+          "locator": "nist-sp-1800-35-csf2-mappings#CSF 2.0-to-Reference Arch!row=10"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-ICAM-MFA-AUTHENTICATES-USER-IDENTITY-BY-REQU-13FA321ACC",
+          "title": "ICAM - MFA",
+          "locator": "nist-sp-1800-35-critical-software-mappings#NISTCSSM-to-Reference Arch!row=16"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-ICAM-MULTI-FACTOR-AUTHENTICATION-MFA-AUTHENT-9520E879C3",
+          "title": "ICAM - Multi-Factor Authentication (MFA)",
+          "locator": "nist-sp-1800-35-csf2-mappings#CSF 2.0-to-Reference Arch!row=29"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-POLICY-DECISION-POINT-PDP-WHICH-CONSISTS-OF--1C45734874",
+          "title": "Policy Decision Point (PDP), which consists of the Policy Engine (PE) and the Policy Administrator (PA)",
+          "locator": "nist-sp-1800-35-csf2-mappings#CSF 2.0-to-Reference Arch!row=2"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-POLICY-ENFORCEMENT-POINT-PEP-GUARDS-THE-TRUS-0BABBD88E7",
+          "title": "Policy Enforcement Point (PEP)",
+          "locator": "nist-sp-1800-35-csf2-mappings#CSF 2.0-to-Reference Arch!row=5"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-RESOURCE-PROTECTION-APPLICATION-CONNECTOR-CO-A025D5BE2C",
+          "title": "Resource Protection- Application Connector",
+          "locator": "nist-sp-1800-35-csf2-mappings#CSF 2.0-to-Reference Arch!row=131"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-RESOURCE-PROTECTION-CLOUD-SECURITY-POSTURE-M-FD87B0D943",
+          "title": "Resource Protection - Cloud Security Posture Management",
+          "locator": "nist-sp-1800-35-csf2-mappings#CSF 2.0-to-Reference Arch!row=129"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-RESOURCE-PROTECTION-CLOUD-WORKLOAD-PROTECTIO-718BFFE13B",
+          "title": "Resource Protection - Cloud Workload Protection",
+          "locator": "nist-sp-1800-35-csf2-mappings#CSF 2.0-to-Reference Arch!row=121"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-RESOURCE-PROTECTION-PAAS-KUBERNETES-SECURITY-BCE2A62F27",
+          "title": "Resource Protection - PaaS/Kubernetes security",
+          "locator": "nist-sp-1800-35-csf2-mappings#CSF 2.0-to-Reference Arch!row=132"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-SECURITY-ANALYTICS-APPLICATION-PROTECTION-AN-55CF1344DE",
+          "title": "Security Analytics - Application Protection and Response",
+          "locator": "nist-sp-1800-35-csf2-mappings#CSF 2.0-to-Reference Arch!row=87"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-SECURITY-ANALYTICS-CLOUD-ACCESS-PERMISSION-M-D9EB21C0D8",
+          "title": "Security Analytics - Cloud Access Permission Manager",
+          "locator": "nist-sp-1800-35-csf2-mappings#CSF 2.0-to-Reference Arch!row=88"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-SECURITY-ANALYTICS-ENDPOINT-MONITORING-DISCO-2073F7D919",
+          "title": "Security Analytics – Endpoint Monitoring",
+          "locator": "nist-sp-1800-35-csf2-mappings#CSF 2.0-to-Reference Arch!row=89"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-SECURITY-ANALYTICS-IDENTITY-MONITORING-MONIT-077949B57C",
+          "title": "Security Analytics - Identity Monitoring",
+          "locator": "nist-sp-1800-35-csf2-mappings#CSF 2.0-to-Reference Arch!row=79"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-SECURITY-ANALYTICS-IDENTITY-MONITORING-MONIT-D77BE7106D",
+          "title": "Security Analytics–- Identity Monitoring",
+          "locator": "nist-sp-1800-35-sp80053-mappings#SP 800-53-to-Reference Arch!row=138"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-SECURITY-ANALYTICS-NETWORK-DISCOVERY-DISCOVE-E980CEB75C",
+          "title": "Security Analytics - Network Discovery",
+          "locator": "nist-sp-1800-35-csf2-mappings#CSF 2.0-to-Reference Arch!row=99"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-SECURITY-ANALYTICS-NETWORK-MONITORING-AGGREG-BBB1523267",
+          "title": "Security Analytics - Network Monitoring",
+          "locator": "nist-sp-1800-35-csf2-mappings#CSF 2.0-to-Reference Arch!row=102"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-SECURITY-ANALYTICS-NETWORK-MONITORING-AGGREG-CFC18C0F0C",
+          "title": "Security Analytics - Network Monitoring",
+          "locator": "nist-sp-1800-35-sp80053-mappings#SP 800-53-to-Reference Arch!row=166"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-SECURITY-ANALYTICS-SECURITY-ANALYTICS-AND-AC-639CB42FFC",
+          "title": "Security Analytics - Security Analytics and Access Monitoring",
+          "locator": "nist-sp-1800-35-sp80053-mappings#SP 800-53-to-Reference Arch!row=171"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-SECURITY-ANALYTICS-SECURITY-ANALYTICS-AND-AC-B5F5774FF8",
+          "title": "Security Analytics - Security Analytics and Access Monitoring",
+          "locator": "nist-sp-1800-35-csf2-mappings#CSF 2.0-to-Reference Arch!row=103"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-SECURITY-ANALYTICS-SECURITY-CONTROLS-VALIDAT-14291E1385",
+          "title": "Security Analytics – Security Controls Validation",
+          "locator": "nist-sp-1800-35-critical-software-mappings#NISTCSSM-to-Reference Arch!row=32"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-SECURITY-ANALYTICS-SECURITY-CONTROLS-VALIDAT-95528B8FC2",
+          "title": "Security Analytics - Security Controls Validation",
+          "locator": "nist-sp-1800-35-csf2-mappings#CSF 2.0-to-Reference Arch!row=94"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-SECURITY-ANALYTICS-SECURITY-INFORMATION-AND--51598B5F81",
+          "title": "Security Analytics – Security Information and Event Management (SIEM)",
+          "locator": "nist-sp-1800-35-sp80053-mappings#SP 800-53-to-Reference Arch!row=124"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-SECURITY-ANALYTICS-SECURITY-INFORMATION-AND--F4C5E4933D",
+          "title": "Security Analytics - Security Information and Event Management (SIEM)",
+          "locator": "nist-sp-1800-35-csf2-mappings#CSF 2.0-to-Reference Arch!row=72"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-SECURITY-ANALYTICS-SECURITY-MONITORING-MONIT-873C655A46",
+          "title": "Security Analytics - Security Monitoring",
+          "locator": "nist-sp-1800-35-csf2-mappings#CSF 2.0-to-Reference Arch!row=85"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-SECURITY-ANALYTICS-SECURITY-ORCHESTRATION-AU-1734025D48",
+          "title": "Security Analytics - Security Orchestration, Automation, and Response (SOAR)",
+          "locator": "nist-sp-1800-35-csf2-mappings#CSF 2.0-to-Reference Arch!row=91"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-SECURITY-ANALYTICS-SECURITY-ORCHESTRATION-AU-2CCA2093D5",
+          "title": "Security Analytics – Security Orchestration, Automation, and Response (SOAR)",
+          "locator": "nist-sp-1800-35-critical-software-mappings#NISTCSSM-to-Reference Arch!row=49"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-SECURITY-ANALYTICS-TRAFFIC-INSPECTION-INTERC-968BB381BA",
+          "title": "Security Analytics - Traffic Inspection",
+          "locator": "nist-sp-1800-35-csf2-mappings#CSF 2.0-to-Reference Arch!row=98"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-SECURITY-ANALYTICS-USER-BEHAVIOR-ANALYTICS-M-DB4923F0DE",
+          "title": "Security Analytics – User Behavior Analytics",
+          "locator": "nist-sp-1800-35-csf2-mappings#CSF 2.0-to-Reference Arch!row=84"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-SECURITY-ANALYTICS-VULNERABILITY-SCANNING-AN-4419E66E5D",
+          "title": "Security Analytics - Vulnerability Scanning and Assessment",
+          "locator": "nist-sp-1800-35-csf2-mappings#CSF 2.0-to-Reference Arch!row=90"
+        },
+        {
+          "id": "REFERENCE-COMPONENT-REFERENCE-SECURITY-ANALYTICS-VULNERABILITY-SCANNING-AN-74B7B70F53",
+          "title": "Security Analytics – Vulnerability Scanning and Assessment",
+          "locator": "nist-sp-1800-35-critical-software-mappings#NISTCSSM-to-Reference Arch!row=47"
+        },
+        {
+          "id": "SP1800-35",
+          "locator": "defining publication"
+        },
+        {
+          "id": "SP180035-E1B1",
+          "locator": "VolumeB/appendices/Appendix-E1B1.html"
+        },
+        {
+          "id": "SP180035-E1B2",
+          "locator": "VolumeB/appendices/Appendix-E1B2.html"
+        },
+        {
+          "id": "SP180035-E1B3",
+          "locator": "VolumeB/appendices/Appendix-E1B3.html"
+        },
+        {
+          "id": "SP180035-E1B4",
+          "locator": "VolumeB/appendices/Appendix-E1B4.html"
+        },
+        {
+          "id": "SP180035-E1B5",
+          "locator": "VolumeB/appendices/Appendix-E1B5.html"
+        },
+        {
+          "id": "SP180035-E1B6",
+          "locator": "VolumeB/appendices/Appendix-E1B6.html"
+        },
+        {
+          "id": "SP180035-E2B1",
+          "locator": "VolumeB/appendices/Appendix-E2B1.html"
+        },
+        {
+          "id": "SP180035-E2B3",
+          "locator": "VolumeB/appendices/Appendix-E2B3.html"
+        },
+        {
+          "id": "SP180035-E2B4",
+          "locator": "VolumeB/appendices/Appendix-E2B4.html"
+        },
+        {
+          "id": "SP180035-E2B5",
+          "locator": "VolumeB/appendices/Appendix-E2B5.html"
+        },
+        {
+          "id": "SP180035-E2B6",
+          "locator": "VolumeB/appendices/Appendix-E2B6.html"
+        },
+        {
+          "id": "SP180035-E3B1",
+          "locator": "VolumeB/appendices/Appendix-E3B1.html"
+        },
+        {
+          "id": "SP180035-E3B2",
+          "locator": "VolumeB/appendices/Appendix-E3B2.html"
+        },
+        {
+          "id": "SP180035-E3B3",
+          "locator": "VolumeB/appendices/Appendix-E3B3.html"
+        },
+        {
+          "id": "SP180035-E3B4",
+          "locator": "VolumeB/appendices/Appendix-E3B4.html"
+        },
+        {
+          "id": "SP180035-E3B5",
+          "locator": "VolumeB/appendices/Appendix-E3B5.html"
+        },
+        {
+          "id": "SP180035-E4B3",
+          "locator": "VolumeB/appendices/Appendix-E4B3.html"
+        },
+        {
+          "id": "SP180035-E4B4",
+          "locator": "VolumeB/appendices/Appendix-E4B4.html"
+        },
+        {
+          "id": "SP180035-E4B5",
+          "locator": "VolumeB/appendices/Appendix-E4B5.html"
+        },
+        {
+          "id": "SP800-207",
+          "locator": "defining publication"
+        },
+        {
+          "id": "SP800-207A",
+          "locator": "defining publication"
+        },
+        {
+          "id": "SP800207-COMPONENT-CONTINUOUS-DIAGNOSTICS-AND-MITIGATION-CDM-SYSTEM",
+          "title": "Continuous diagnostics and mitigation (CDM) system",
+          "locator": "SP800207#logical-components"
+        },
+        {
+          "id": "SP800207-COMPONENT-DATA-ACCESS-POLICIES",
+          "title": "Data access policies",
+          "locator": "SP800207#logical-components"
+        },
+        {
+          "id": "SP800207-COMPONENT-ENTERPRISE-PUBLIC-KEY-INFRASTRUCTURE-PKI",
+          "title": "Enterprise public key infrastructure (PKI)",
+          "locator": "SP800207#logical-components"
+        },
+        {
+          "id": "SP800207-COMPONENT-ID-MANAGEMENT-SYSTEM",
+          "title": "ID management system",
+          "locator": "SP800207#logical-components"
+        },
+        {
+          "id": "SP800207-COMPONENT-INDUSTRY-COMPLIANCE-SYSTEM",
+          "title": "Industry compliance system",
+          "locator": "SP800207#logical-components"
+        },
+        {
+          "id": "SP800207-COMPONENT-NETWORK-AND-SYSTEM-ACTIVITY-LOGS",
+          "title": "Network and system activity logs",
+          "locator": "SP800207#logical-components"
+        },
+        {
+          "id": "SP800207-COMPONENT-POLICY-ADMINISTRATOR-PA",
+          "title": "Policy administrator (PA)",
+          "locator": "SP800207#logical-components"
+        },
+        {
+          "id": "SP800207-COMPONENT-POLICY-ENFORCEMENT-POINT-PEP",
+          "title": "Policy enforcement point (PEP)",
+          "locator": "SP800207#logical-components"
+        },
+        {
+          "id": "SP800207-COMPONENT-POLICY-ENGINE-PE",
+          "title": "Policy engine (PE)",
+          "locator": "SP800207#logical-components"
+        },
+        {
+          "id": "SP800207-COMPONENT-SECURITY-INFORMATION-AND-EVENT-MANAGEMENT-SIEM-SYSTEM",
+          "title": "Security information and event management (SIEM) system",
+          "locator": "SP800207#logical-components"
+        },
+        {
+          "id": "SP800207-COMPONENT-THREAT-INTELLIGENCE-FEED-S",
+          "title": "Threat intelligence feed(s)",
+          "locator": "SP800207#logical-components"
+        },
+        {
+          "id": "SP800207-TENET-1",
+          "title": "All data sources and computing services are considered resources. A network may be",
+          "locator": "SP800207#tenet-1"
+        },
+        {
+          "id": "SP800207-TENET-2",
+          "title": "All communication is secured regardless of network location. Network location alone",
+          "locator": "SP800207#tenet-2"
+        },
+        {
+          "id": "SP800207-TENET-3",
+          "title": "Access to individual enterprise resources is granted on a per-session basis. Trust in",
+          "locator": "SP800207#tenet-3"
+        },
+        {
+          "id": "SP800207-TENET-4",
+          "title": "Access to resources is determined by dynamic policy—including the observable state",
+          "locator": "SP800207#tenet-4"
+        },
+        {
+          "id": "SP800207-TENET-5",
+          "title": "The enterprise monitors and measures the integrity and security posture of all",
+          "locator": "SP800207#tenet-5"
+        },
+        {
+          "id": "SP800207-TENET-6",
+          "title": "All resource authentication and authorization are dynamic and strictly enforced",
+          "locator": "SP800207#tenet-6"
+        },
+        {
+          "id": "SP800207-TENET-7",
+          "title": "The enterprise collects as much information as possible about the current state of",
+          "locator": "SP800207#tenet-7"
+        },
+        {
+          "id": "SP800207A-ID-SEG-REC-1",
+          "locator": "SP800207A#ID-SEG-REC-1"
+        },
+        {
+          "id": "SP800207A-ID-SEG-REC-2",
+          "locator": "SP800207A#ID-SEG-REC-2"
+        },
+        {
+          "id": "SP800207A-ID-SEG-REC-3",
+          "locator": "SP800207A#ID-SEG-REC-3"
+        },
+        {
+          "id": "SP800207A-ID-SEG-REC-4",
+          "locator": "SP800207A#ID-SEG-REC-4"
+        },
+        {
+          "id": "SP800207A-ID-SEG-REC-5",
+          "locator": "SP800207A#ID-SEG-REC-5"
+        },
+        {
+          "id": "SP800207A-MON-CNA-REQ-1",
+          "locator": "SP800207A#MON-CNA-REQ-1"
+        },
+        {
+          "id": "SP800207A-MON-CNA-REQ-2",
+          "locator": "SP800207A#MON-CNA-REQ-2"
+        },
+        {
+          "id": "SP800207A-MON-CNA-REQ-3",
+          "locator": "SP800207A#MON-CNA-REQ-3"
+        },
+        {
+          "id": "SP800207A-MON-CNA-REQ-4",
+          "locator": "SP800207A#MON-CNA-REQ-4"
+        },
+        {
+          "id": "SP800207A-MON-DATA-USE-1",
+          "locator": "SP800207A#MON-DATA-USE-1"
+        },
+        {
+          "id": "SP800207A-MON-DATA-USE-2",
+          "locator": "SP800207A#MON-DATA-USE-2"
+        }
+      ],
+      "record_ids": [
+        "COLLABORATOR-APPGATE-835EC7F121",
+        "COLLABORATOR-AWS-32FD72A0E0",
+        "COLLABORATOR-BROADCOM-CAF79E0197",
+        "COLLABORATOR-CISCO-AA669B285C",
+        "COLLABORATOR-DIGICERT-EE316A677E",
+        "COLLABORATOR-F5-6CD28ED32A",
+        "COLLABORATOR-FORESCOUT-9F771E7382",
+        "COLLABORATOR-GOOGLE-CLOUD-69BD2211A0",
+        "COLLABORATOR-IBM-973A4A818D",
+        "COLLABORATOR-IVANTI-068A59BC65",
+        "COLLABORATOR-LOOKOUT-2338CA8B87",
+        "COLLABORATOR-MANDIANT-3D1C30ACB6",
+        "COLLABORATOR-MICROSOFT-C7BAC46904",
+        "COLLABORATOR-OKTA-7006A191BA",
+        "COLLABORATOR-OMNISSA-C346020B10",
+        "COLLABORATOR-PALO-ALTO-NETWORKS-02FBD33C10",
+        "COLLABORATOR-PC-MATIC-5BD12B74AE",
+        "COLLABORATOR-PING-IDENTITY-7223F950E0",
+        "COLLABORATOR-RADIANT-LOGIC-782BF21B57",
+        "COLLABORATOR-SAILPOINT-594AE4E99A",
+        "COLLABORATOR-TENABLE-671D55F698",
+        "COLLABORATOR-TRELLIX-8A84F13689",
+        "COLLABORATOR-ZIMPERIUM-277C86EA5E",
+        "COLLABORATOR-ZSCALER-3A93A1286E",
+        "MAPPING-CONTRIBUTOR-APPGATE-835EC7F121",
+        "MAPPING-CONTRIBUTOR-AWS-32FD72A0E0",
+        "MAPPING-CONTRIBUTOR-BROADCOM-W-SYMANTEC-PRODUCT-B2BBC09DAE",
+        "MAPPING-CONTRIBUTOR-BROADCOM-W-VMWARE-OMNISSA-B6B0C041C2",
+        "MAPPING-CONTRIBUTOR-DIGICERT-8D597F0829",
+        "MAPPING-CONTRIBUTOR-DIGICERT-EE316A677E",
+        "MAPPING-CONTRIBUTOR-F5-6CD28ED32A",
+        "MAPPING-CONTRIBUTOR-GOOGLE-CE770667E5",
+        "MAPPING-CONTRIBUTOR-IBM-973A4A818D",
+        "MAPPING-CONTRIBUTOR-IVANTI-068A59BC65",
+        "MAPPING-CONTRIBUTOR-LOOKOUT-2338CA8B87",
+        "MAPPING-CONTRIBUTOR-MANDIANT-3D1C30ACB6",
+        "MAPPING-CONTRIBUTOR-MICROSOFT-C7BAC46904",
+        "MAPPING-CONTRIBUTOR-RADIANT-LOGIC-782BF21B57",
+        "MAPPING-CONTRIBUTOR-TENABLE-671D55F698",
+        "MAPPING-CONTRIBUTOR-ZSCALER-3A93A1286E",
+        "MAPPING-DOCUMENT-NIST-SP-1800-35-CRITICAL-SOFTWARE-MAPPINGS-F3ED12702F",
+        "MAPPING-DOCUMENT-NIST-SP-1800-35-CSF11-MAPPINGS-B9BFC687FA",
+        "MAPPING-DOCUMENT-NIST-SP-1800-35-CSF2-MAPPINGS-8AB76707AC",
+        "MAPPING-DOCUMENT-NIST-SP-1800-35-SP80053-MAPPINGS-8AF2346667",
+        "PRODUCT-COMPONENT-APPGATE-APPGATE-HEADLESS-CLIENT-RESOURCE-PROTECTION-CL-E65DEBF0E8",
+        "PRODUCT-COMPONENT-APPGATE-APPGATE-INJECTOR-APPGATE-FOR-KUBERNETES-RESOUR-4B4540F8F0",
+        "PRODUCT-COMPONENT-APPGATE-APPGATE-INJECTOR-APPGATE-FOR-KUBERNETES-RESOUR-59B45B2E76",
+        "PRODUCT-COMPONENT-APPGATE-APPGATE-SDP-CLIENT-ENDPOINT-SECURITY-ENDPOINT--8591986F0C",
+        "PRODUCT-COMPONENT-APPGATE-APPGATE-SDP-CLIENT-POLICY-ENFORCEMENT-POINT-PE-289F2E69B9",
+        "PRODUCT-COMPONENT-APPGATE-APPGATE-SDP-CONTROLLER-GENERAL-REMOTE-CONNECTI-1A8E82F54A",
+        "PRODUCT-COMPONENT-APPGATE-APPGATE-SDP-CONTROLLER-PDP-PE-AND-PA-EXECUTES--FA3B75BF2E",
+        "PRODUCT-COMPONENT-APPGATE-APPGATE-SDP-CONTROLLER-POLICY-DECISION-POINT-P-18EF37008A",
+        "PRODUCT-COMPONENT-APPGATE-APPGATE-SDP-CONTROLLER-POLICY-DECISION-POINT-P-A42E72B388",
+        "PRODUCT-COMPONENT-APPGATE-APPGATE-SDP-GATEWAY-POLICY-ENFORCEMENT-POINT-P-E920C47BBF",
+        "PRODUCT-COMPONENT-AWS-AMAZON-VPC-LATTICE-PDP-DECIDES-WHETHER-TO-GRANT-DE-F04A4DB87E",
+        "PRODUCT-COMPONENT-AWS-AMAZON-VPC-LATTICE-PEP-GUARDS-THE-TRUST-ZONE-THAT--5144AB7027",
+        "PRODUCT-COMPONENT-AWS-AMAZON-VPC-LATTICE-PEP-GUARDS-THE-TRUST-ZONE-THAT--7F2124AB6A",
+        "PRODUCT-COMPONENT-AWS-AWS-VERIFIED-ACCESS-AVA-GENERAL-REMOTE-CONNECTIVIT-EED88BEC03",
+        "PRODUCT-COMPONENT-AWS-AWS-VERIFIED-ACCESS-AVA-PEP-GUARDS-THE-TRUST-ZONE--69BAD0B465",
+        "PRODUCT-COMPONENT-AWS-AWS-VERIFIED-ACCESS-AVA-PEP-GUARDS-THE-TRUST-ZONE--D563DC0D18",
+        "PRODUCT-COMPONENT-AWS-AWS-VERIFIED-ACCESS-AVA-POLICY-DECISION-POINT-PDP--4C071957C8",
+        "PRODUCT-COMPONENT-BROADCOM-W-SYMANTEC-PRODUCT-SYMANTEC-CASB-POLICY-ENFOR-091FC5EF39",
+        "PRODUCT-COMPONENT-BROADCOM-W-SYMANTEC-PRODUCT-SYMANTEC-CASB-POLICY-ENFOR-C1986974C6",
+        "PRODUCT-COMPONENT-BROADCOM-W-SYMANTEC-PRODUCT-SYMANTEC-CLOUD-ACCESS-SECU-4E10097460",
+        "PRODUCT-COMPONENT-BROADCOM-W-SYMANTEC-PRODUCT-SYMANTEC-CLOUD-ACCESS-SECU-C1006244D5",
+        "PRODUCT-COMPONENT-BROADCOM-W-SYMANTEC-PRODUCT-SYMANTEC-CLOUD-SECURE-WEB--E7E8D56434",
+        "PRODUCT-COMPONENT-BROADCOM-W-SYMANTEC-PRODUCT-SYMANTEC-CLOUD-SECURE-WEB--ECB7EAFA78",
+        "PRODUCT-COMPONENT-BROADCOM-W-SYMANTEC-PRODUCT-SYMANTEC-CLOUD-SWG-POLICY--46DF689CA9",
+        "PRODUCT-COMPONENT-BROADCOM-W-SYMANTEC-PRODUCT-SYMANTEC-DATA-LOSS-PREVENT-CB94AAC90E",
+        "PRODUCT-COMPONENT-BROADCOM-W-SYMANTEC-PRODUCT-SYMANTEC-DLP-CLOUD-DETECTI-B268595414",
+        "PRODUCT-COMPONENT-BROADCOM-W-SYMANTEC-PRODUCT-SYMANTEC-ENDPOINT-SECURITY-1A1B8AC811",
+        "PRODUCT-COMPONENT-BROADCOM-W-SYMANTEC-PRODUCT-SYMANTEC-ENDPOINT-SECURITY-3EDB75E567",
+        "PRODUCT-COMPONENT-BROADCOM-W-SYMANTEC-PRODUCT-SYMANTEC-ZTNA-CONNECTOR-RE-31F1C582AE",
+        "PRODUCT-COMPONENT-BROADCOM-W-SYMANTEC-PRODUCT-SYMANTEC-ZTNA-GENERAL-REMO-2C24950B44",
+        "PRODUCT-COMPONENT-BROADCOM-W-SYMANTEC-PRODUCT-SYMANTEC-ZTNA-PDP-PE-AND-P-3E0BF5B764",
+        "PRODUCT-COMPONENT-BROADCOM-W-SYMANTEC-PRODUCT-SYMANTEC-ZTNA-PDP-PE-AND-P-70D9A6BC08",
+        "PRODUCT-COMPONENT-BROADCOM-W-SYMANTEC-PRODUCT-SYMANTEC-ZTNA-POLICY-ENFOR-C9C200B277",
+        "PRODUCT-COMPONENT-BROADCOM-W-SYMANTEC-PRODUCT-SYMANTEC-ZTNA-POLICY-ENFOR-D34C0ABBFF",
+        "PRODUCT-COMPONENT-BROADCOM-W-VMWARE-OMNISSA-VMWARE-CARBON-BLACK-CLOUD-EN-4C37AF960C",
+        "PRODUCT-COMPONENT-BROADCOM-W-VMWARE-OMNISSA-VMWARE-CARBON-BLACK-ENTERPRI-6C1A984ACE",
+        "PRODUCT-COMPONENT-BROADCOM-W-VMWARE-OMNISSA-VMWARE-NSX-T-PDP-PE-AND-PA-D-7485958564",
+        "PRODUCT-COMPONENT-BROADCOM-W-VMWARE-OMNISSA-VMWARE-NSX-T-PDP-PE-AND-PA-T-F422152141",
+        "PRODUCT-COMPONENT-BROADCOM-W-VMWARE-OMNISSA-VMWARE-NSX-T-PEP-GUARDS-THE--4686E866AB",
+        "PRODUCT-COMPONENT-BROADCOM-W-VMWARE-OMNISSA-VMWARE-NSX-T-POLICY-ENFORCEM-918D42ACF3",
+        "PRODUCT-COMPONENT-BROADCOM-W-VMWARE-OMNISSA-VMWARE-UAG-GENERAL-REMOTE-CO-DA018FC323",
+        "PRODUCT-COMPONENT-BROADCOM-W-VMWARE-OMNISSA-VMWARE-UAG-POLICY-ENFORCEMEN-5FDFCE06C7",
+        "PRODUCT-COMPONENT-BROADCOM-W-VMWARE-OMNISSA-VMWARE-UNIFIED-ACCESS-GATEWA-7007486C2B",
+        "PRODUCT-COMPONENT-BROADCOM-W-VMWARE-OMNISSA-VMWARE-UNIFIED-ACCESS-GATEWA-D32C24273C",
+        "PRODUCT-COMPONENT-BROADCOM-W-VMWARE-OMNISSA-VMWARE-WORKSPACE-ONE-ACCESS--2DCEAAB8E4",
+        "PRODUCT-COMPONENT-BROADCOM-W-VMWARE-OMNISSA-VMWARE-WORKSPACE-ONE-ACCESS--45F0477A40",
+        "PRODUCT-COMPONENT-BROADCOM-W-VMWARE-OMNISSA-VMWARE-WORKSPACE-ONE-ACCESS--6192AB08A2",
+        "PRODUCT-COMPONENT-BROADCOM-W-VMWARE-OMNISSA-VMWARE-WORKSPACE-ONE-ACCESS--7125210759",
+        "PRODUCT-COMPONENT-BROADCOM-W-VMWARE-OMNISSA-VMWARE-WORKSPACE-ONE-ACCESS--CBF77B6AD9",
+        "PRODUCT-COMPONENT-BROADCOM-W-VMWARE-OMNISSA-VMWARE-WORKSPACE-ONE-ACCESS--D04882A034",
+        "PRODUCT-COMPONENT-BROADCOM-W-VMWARE-OMNISSA-VMWARE-WORKSPACE-ONE-ACCESS--E2AA2ED22B",
+        "PRODUCT-COMPONENT-BROADCOM-W-VMWARE-OMNISSA-VMWARE-WORKSPACE-ONE-MTD-END-9BF191232A",
+        "PRODUCT-COMPONENT-BROADCOM-W-VMWARE-OMNISSA-VMWARE-WORKSPACE-ONE-UEM-END-19CB5DB476",
+        "PRODUCT-COMPONENT-BROADCOM-W-VMWARE-OMNISSA-VMWARE-WORKSPACE-ONE-UEM-END-6254DB3B5D",
+        "PRODUCT-COMPONENT-BROADCOM-W-VMWARE-OMNISSA-VMWARE-WORKSPACE-ONE-UEM-END-BD6E30C1C1",
+        "PRODUCT-COMPONENT-DIGICERT-DIGICERT-CERTCENTRAL-TLS-MANAGER-GENERAL-CERT-BE7BF2BCF1",
+        "PRODUCT-COMPONENT-DIGICERT-DIGICERT-CERTCENTRAL-TLS-MANAGER-GENERAL-CERT-FD9959A5FE",
+        "PRODUCT-COMPONENT-DIGICERT-DIGICERT-ONE-GENERAL-CERTIFICATE-MANAGEMENT-P-0829E32BA0",
+        "PRODUCT-COMPONENT-DIGICERT-DIGICERT-ONE-GENERAL-CERTIFICATE-MANAGEMENT-P-EBFC380DFF",
+        "PRODUCT-COMPONENT-F5-F5-ACCESS-APP-MOBILE-ENDPOINT-SECURITY-EPP-PROVIDES-A6A50B9DB1",
+        "PRODUCT-COMPONENT-F5-F5-BIG-IP-GENERAL-REMOTE-CONNECTIVITY-F5-BIG-IP-IS--AD76686BE9",
+        "PRODUCT-COMPONENT-F5-F5-BIG-IP-POLICY-DECISION-POINT-PDP-WHICH-CONSISTS--0556D98FA4",
+        "PRODUCT-COMPONENT-F5-F5-BIG-IP-POLICY-DECISION-POINT-PDP-WHICH-CONSISTS--EC64AD02B4",
+        "PRODUCT-COMPONENT-F5-F5-BIG-IP-POLICY-ENFORCEMENT-POINT-PEP-GUARDS-THE-T-C486DE875A",
+        "PRODUCT-COMPONENT-F5-F5-EDGE-CLIENT-DESKTOP-ENDPOINT-SECURITY-EPP-PROVID-1BBBB54BB1",
+        "PRODUCT-COMPONENT-F5-F5-NGINX-PLUS-PDP-PE-AND-PA-DECIDES-WHETHER-TO-GRAN-DB3D24E746",
+        "PRODUCT-COMPONENT-F5-F5-NGINX-PLUS-PDP-PE-AND-PA-THE-PE-DECIDES-WHETHER--E2C07DB4ED",
+        "PRODUCT-COMPONENT-F5-F5-NGINX-PLUS-POLICY-ENFORCEMENT-POINT-PEP-GUARDS-T-A4CB571632",
+        "PRODUCT-COMPONENT-GOOGLE-GOOGLE-APP-CONNECTOR-RESOURCE-PROTECTION-APPLIC-E84DB0AB43",
+        "PRODUCT-COMPONENT-GOOGLE-GOOGLE-CEP-CHROME-BROWSER-DATA-SECURITY-DATA-AC-6F059C983B",
+        "PRODUCT-COMPONENT-GOOGLE-GOOGLE-CEP-CHROME-BROWSER-ENDPOINT-SECURITY-END-0F9C73CEA4",
+        "PRODUCT-COMPONENT-GOOGLE-GOOGLE-CEP-CHROME-BROWSER-ENDPOINT-SECURITY-END-8E1E98DF85",
+        "PRODUCT-COMPONENT-GOOGLE-GOOGLE-CEP-GENERAL-REMOTE-CONNECTIVITY-ENABLES--C2BA08A5AE",
+        "PRODUCT-COMPONENT-GOOGLE-GOOGLE-CEP-IDENTITY-AWARE-PROXY-AND-GOOGLE-CEP--96641BE07C",
+        "PRODUCT-COMPONENT-GOOGLE-GOOGLE-CEP-IDENTITY-AWARE-PROXY-AND-GOOGLE-CEP--C03ABB0FCE",
+        "PRODUCT-COMPONENT-GOOGLE-GOOGLE-CEP-IDENTITY-AWARE-PROXY-AND-GOOGLE-CEP--F06A1C2356",
+        "PRODUCT-COMPONENT-GOOGLE-GOOGLE-CHROME-ENTERPRISE-PREMIUM-CEP-ACCESS-CON-259F83A2D7",
+        "PRODUCT-COMPONENT-IBM-IBM-CLOUD-PAK-FOR-SECURITY-SECURITY-ANALYTICS-SECU-9B017949CD",
+        "PRODUCT-COMPONENT-IBM-IBM-CLOUD-PAK-FOR-SECURITY-SECURITY-ANALYTICS-SECU-ADDF4F8EBF",
+        "PRODUCT-COMPONENT-IBM-IBM-CLOUD-PAK-FOR-SECURITY-SECURITY-ANALYTICS-SECU-D3556947D3",
+        "PRODUCT-COMPONENT-IBM-IBM-SECURITY-GUARDIUM-DATA-ENCRYPTION-GDE-DATA-SEC-43EB6B87BD",
+        "PRODUCT-COMPONENT-IBM-IBM-SECURITY-GUARDIUM-DATA-ENCRYPTION-GDE-DATA-SEC-7608BF2131",
+        "PRODUCT-COMPONENT-IBM-IBM-SECURITY-GUARDIUM-DATA-ENCRYPTION-GDE-SECURITY-E0436B1A28",
+        "PRODUCT-COMPONENT-IBM-IBM-SECURITY-GUARDIUM-DATA-PROTECTION-GDP-SECURITY-4054E929F0",
+        "PRODUCT-COMPONENT-IBM-IBM-SECURITY-MAAS360-ENDPOINT-SECURITY-ENDPOINT-CO-DE0C459E53",
+        "PRODUCT-COMPONENT-IBM-IBM-SECURITY-MAAS360-ENDPOINT-SECURITY-ENDPOINT-DE-817EF13A4D",
+        "PRODUCT-COMPONENT-IBM-IBM-SECURITY-MAAS360-ENDPOINT-SECURITY-ENDPOINT-PR-B72B89503A",
+        "PRODUCT-COMPONENT-IBM-IBM-SECURITY-MAAS360-ENDPOINT-SECURITY-UNIFIED-END-37BEB98370",
+        "PRODUCT-COMPONENT-IBM-IBM-SECURITY-MAAS360-ENDPOINT-SECURITY-UNIFIED-END-CBBFF8BB3C",
+        "PRODUCT-COMPONENT-IBM-IBM-SECURITY-QRADAR-XDR-SECURITY-ANALYTICS-SECURIT-28FD44B417",
+        "PRODUCT-COMPONENT-IBM-IBM-SECURITY-VERIFY-ICAM-ACCESS-CREDENTIAL-MANAGEM-A11DF5D0BE",
+        "PRODUCT-COMPONENT-IBM-IBM-SECURITY-VERIFY-ICAM-FEDERATED-IDENTITY-AGGREG-82331389AF",
+        "PRODUCT-COMPONENT-IBM-IBM-SECURITY-VERIFY-ICAM-IDENTITY-GOVERNANCE-PROVI-6B1F48AC17",
+        "PRODUCT-COMPONENT-IBM-IBM-SECURITY-VERIFY-ICAM-IDENTITY-MANAGEMENT-CREAT-625B3D67EE",
+        "PRODUCT-COMPONENT-IBM-IBM-SECURITY-VERIFY-ICAM-IDENTITY-MANAGEMENT-CREAT-91A58F8A66",
+        "PRODUCT-COMPONENT-IBM-IBM-SECURITY-VERIFY-ICAM-MULTI-FACTOR-AUTHENTICATI-84DBA802C9",
+        "PRODUCT-COMPONENT-IBM-IBM-SECURITY-VERIFY-PDP-PE-AND-PA-EXECUTES-THE-PE--EF5A703C9A",
+        "PRODUCT-COMPONENT-IBM-IBM-SECURITY-VERIFY-POLICY-DECISION-POINT-PDP-WHIC-117F37E3AC",
+        "PRODUCT-COMPONENT-IBM-IBM-SECURITY-VERIFY-POLICY-DECISION-POINT-PDP-WHIC-33D417C06E",
+        "PRODUCT-COMPONENT-IBM-IBM-SECURITY-VERIFY-POLICY-ENFORCEMENT-POINT-PEP-G-BA6F76A21A",
+        "PRODUCT-COMPONENT-IBM-IBM-SECURITY-VERIFY-TRUSTEER-SECURITY-ANALYTICS-US-38A3C51798",
+        "PRODUCT-COMPONENT-IBM-IBM-SECURITY-VERIFY-TRUSTEER-SECURITY-ANALYTICS-US-3B79E8AD57",
+        "PRODUCT-COMPONENT-IVANTI-IVANTI-ACCESS-ZSO-POLICY-DECISION-POINT-PDP-WHI-228F80AD0A",
+        "PRODUCT-COMPONENT-IVANTI-IVANTI-NEURONS-FOR-UNIFIED-ENDPOINT-MANAGEMENT--4AA05DB1FB",
+        "PRODUCT-COMPONENT-IVANTI-IVANTI-NEURONS-FOR-ZERO-TRUST-ACCESS-NZTA-PDP-P-06F4746544",
+        "PRODUCT-COMPONENT-IVANTI-IVANTI-NZTA-GATEWAY-RESOURCE-PROTECTION-APPLICA-BC344DD0D0",
+        "PRODUCT-COMPONENT-IVANTI-IVANTI-NZTA-GENERAL-REMOTE-CONNECTIVITY-USED-TO-4737E0BC86",
+        "PRODUCT-COMPONENT-IVANTI-IVANTI-NZTA-POLICY-ENFORCEMENT-POINT-PEP-GUARDS-301D3BE49C",
+        "PRODUCT-COMPONENT-IVANTI-IVANTI-SECURE-ACCESS-CLIENT-ENDPOINT-SECURITY-E-539CD6AC78",
+        "PRODUCT-COMPONENT-IVANTI-IVANTI-SENTRY-POLICY-ENFORCEMENT-POINT-PEP-GUAR-F644439B98",
+        "PRODUCT-COMPONENT-IVANTI-IVANTI-TUNNEL-GENERAL-REMOTE-CONNECTIVITY-ENABL-3704650F54",
+        "PRODUCT-COMPONENT-IVANTI-IVANTI-TUNNEL-GENERAL-REMOTE-CONNECTIVITY-ENABL-B4D0AEDA88",
+        "PRODUCT-COMPONENT-LOOKOUT-LOOKOUT-CLIENT-ENDPOINT-SECURITY-ENDPOINT-COMP-82449CB673",
+        "PRODUCT-COMPONENT-LOOKOUT-LOOKOUT-CLIENT-ENDPOINT-SECURITY-ENDPOINT-COMP-F4B7E35627",
+        "PRODUCT-COMPONENT-LOOKOUT-LOOKOUT-MES-ENDPOINT-SECURITY-ENDPOINT-DETECTI-A9740C7F3F",
+        "PRODUCT-COMPONENT-LOOKOUT-LOOKOUT-MES-ENDPOINT-SECURITY-ENDPOINT-DETECTI-F6FEF2FD1C",
+        "PRODUCT-COMPONENT-LOOKOUT-LOOKOUT-MES-ENDPOINT-SECURITY-EPP-DETECTS-AND--CC4C2DA575",
+        "PRODUCT-COMPONENT-LOOKOUT-LOOKOUT-SECURE-PRIVATE-ACCESS-CONNECTOR-RESOUR-A58BC6024E",
+        "PRODUCT-COMPONENT-LOOKOUT-LOOKOUT-SSE-DATA-SECURITY-DATA-ACCESS-PROTECTI-731508A12C",
+        "PRODUCT-COMPONENT-LOOKOUT-LOOKOUT-SSE-DATA-SECURITY-DATA-ACCESS-PROTECTI-7928763CF8",
+        "PRODUCT-COMPONENT-LOOKOUT-LOOKOUT-SSE-DATA-SECURITY-DATA-ENCRYPTION-PROV-1F44780262",
+        "PRODUCT-COMPONENT-LOOKOUT-LOOKOUT-SSE-DATA-SECURITY-DATA-ENCRYPTION-PROV-FFC878B93D",
+        "PRODUCT-COMPONENT-LOOKOUT-LOOKOUT-SSE-INCLUDES-SECURE-PRIVATE-ACCESS-SEC-E7FC93441D",
+        "PRODUCT-COMPONENT-LOOKOUT-LOOKOUT-SSE-POLICY-ENFORCEMENT-POINT-PEP-GUARD-7A97DAC092",
+        "PRODUCT-COMPONENT-LOOKOUT-LOOKOUT-SSE-SECURE-PRIVATE-ACCESS-COMPONENT-GE-E936E09869",
+        "PRODUCT-COMPONENT-LOOKOUT-LOOKOUT-SSE-SECURE-PRIVATE-ACCESS-COMPONENT-RE-56850F499E",
+        "PRODUCT-COMPONENT-MANDIANT-MANDIANT-SECURITY-VALIDATION-SECURITY-ANALYTI-82FB5BDB56",
+        "PRODUCT-COMPONENT-MANDIANT-MANDIANT-SECURITY-VALIDATION-SECURITY-ANALYTI-A2C0E32EF8",
+        "PRODUCT-COMPONENT-MICROSOFT-ENTRA-PRIVATE-ACCESS-CONNECTOR-RESOURCE-PROT-7D4B0B578F",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-AZURE-APPLICATION-GATEWAY-POLICY-E-7C089AA8D5",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-AZURE-ARC-GENERAL-CONFIGURATION-MA-1BF5F8DFC5",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-AZURE-AUTOMANAGE-GENERAL-CONFIGURA-AD8DDEB32F",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-AZURE-VIRTUAL-DESKTOP-GENERAL-VIRT-29A2C6803A",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-DEFENDER-FOR-APPLICATIONS-RESOURCE-4DBA9CBD48",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-DEFENDER-FOR-APPLICATIONS-SECURITY-CF34E17EEB",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-DEFENDER-FOR-APPS-GENERAL-REMOTE-C-A80AEC69D2",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-DEFENDER-FOR-APPS-PDP-THE-PE-DECID-C6DF770892",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-DEFENDER-FOR-APPS-POLICY-ENFORCEME-CCCF6505A2",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-DEFENDER-FOR-APPS-SECURITY-ANALYTI-26B49A1668",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-DEFENDER-FOR-APPS-SECURITY-ANALYTI-70DE372486",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-DEFENDER-FOR-CLOUD-PDP-THE-PE-DECI-E571EDDB48",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-DEFENDER-FOR-CLOUD-RESOURCE-PROTEC-52F9E5F49D",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-DEFENDER-FOR-CLOUD-RESOURCE-PROTEC-9F1B90E4B8",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-DEFENDER-FOR-CLOUD-SECURITY-ANALYT-84B78E0F83",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-DEFENDER-FOR-ENDPOINT-ENDPOINT-SEC-4568EEFE0B",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-DEFENDER-FOR-ENDPOINT-POLICY-ENFOR-C630DD1D94",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-DEFENDER-FOR-IDENTITY-SECURITY-ANA-27AAECA23E",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-DEFENDER-FOR-IDENTITY-SECURITY-ANA-B9591A9A0E",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-DEFENDER-FOR-OFFICE-PDP-THE-PE-DEC-C34D0749C0",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-DEFENDER-FOR-OFFICE-POLICY-ENFORCE-74381A5637",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-DEFENDER-FOR-OFFICE-SECURITY-ANALY-E6E0745F93",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-ENTRA-APPLICATION-PROXY-GENERAL-RE-76DE809DF2",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-ENTRA-APPLICATION-PROXY-POLICY-ENF-B07F49C0B8",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-ENTRA-CONDITIONAL-ACCESS-FORMERLY--1433079283",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-ENTRA-CONDITIONAL-ACCESS-FORMERLY--C4294D3C27",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-ENTRA-CONDITIONAL-ACCESS-POLICY-EN-22EA22EBDB",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-ENTRA-CONDITIONAL-ACCESS-POLICY-EN-C7F53A46C3",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-ENTRA-ID-FORMERLY-KNOWN-AS-MICROSO-DDFBB77C99",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-ENTRA-ID-GOVERNANCE-ICAM-IDENTITY--9BC9215B88",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-ENTRA-ID-ICAM-ACCESS-CREDENTIAL-MA-5F579D5E4B",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-ENTRA-ID-ICAM-FEDERATED-IDENTITY-A-FD08A101C3",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-ENTRA-ID-ICAM-MULTI-FACTOR-AUTHENT-ADD8EA8457",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-ENTRA-IDENTITY-PROTECTION-SECURITY-AFA633B023",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-ENTRA-PERMISSIONS-MANAGEMENT-SECUR-EACF959942",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-ENTRA-PRIVATE-ACCESS-CONNECTOR-RES-532BB929D1",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-GLOBAL-SECURE-ACCESS-CLIENT-ENDPOI-781D846756",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-INTUNE-ENDPOINT-SECURITY-UNIFIED-E-EA6D5A8574",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-INTUNE-PDP-THE-PE-DECIDES-WHETHER--FD9E330511",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-INTUNE-POLICY-ENFORCEMENT-POINT-PE-D44054E8AA",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-INTUNE-PRIVILEGE-ACCESS-WORKSTATIO-2AA85994C1",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-INTUNE-VPN-TUNNEL-GENERAL-REMOTE-C-18EF861E1C",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-PURVIEW-PURVIEW-DLP-PURVIEW-INFORM-B649B5A25A",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-SECURITY-SERVICE-EDGE-SSE-PDP-THE--E9573DF6E0",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-SENTINEL-PDP-THE-PE-DECIDES-WHETHE-FBC3BE63CC",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-SENTINEL-SECURITY-ANALYTICS-SECURI-A35838F2CC",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-SENTINEL-SECURITY-ANALYTICS-SECURI-B05D54AEBE",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-SSE-GENERAL-REMOTE-CONNECTIVITY-EN-38FE581BCD",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-SSE-POLICY-ENFORCEMENT-POINT-PEP-G-69A751FE15",
+        "PRODUCT-COMPONENT-MICROSOFT-MICROSOFT-SSE-SECURITY-ANALYTICS-SECURITY-AN-5B1865598B",
+        "PRODUCT-COMPONENT-RADIANT-LOGIC-RADIANT-LOGIC-RADIANTONE-INTELLIGENT-IDE-2F364942E2",
+        "PRODUCT-COMPONENT-TENABLE-TENABLE-IO-AND-TENABLE-AD-SECURITY-ANALYTICS-V-5D06BFE904",
+        "PRODUCT-COMPONENT-TENABLE-TENABLE-IO-AND-TENABLE-AD-VULNERABILITY-SCANNI-EBF83F3ED9",
+        "PRODUCT-COMPONENT-TENABLE-TENABLE-IO-SECURITY-ANALYTICS-ENDPOINT-MONITOR-4BDA44E71D",
+        "PRODUCT-COMPONENT-TENABLE-TENABLE-NNM-SECURITY-ANALYTICS-NETWORK-DISCOVE-BB85F988FD",
+        "PRODUCT-COMPONENT-TENABLE-TENABLE-NNM-SECURITY-ANALYTICS-TRAFFIC-INSPECT-F87F1A81F2",
+        "PRODUCT-COMPONENT-ZSCALER-ZSCALER-ZIA-ENDPOINT-SECURITY-ENDPOINT-COMPLIA-C1530147C0",
+        "PRODUCT-COMPONENT-ZSCALER-ZSCALER-ZIA-GENERAL-REMOTE-CONNECTIVITY-TO-SUP-383D524B6A",
+        "PRODUCT-COMPONENT-ZSCALER-ZSCALER-ZIA-PDP-PE-AND-PA-DECIDES-WHETHER-TO-G-F9E8B72DB6",
+        "PRODUCT-COMPONENT-ZSCALER-ZSCALER-ZIA-PDP-PE-AND-PA-THE-PE-DECIDES-WHETH-2ADB6EE3CA",
+        "PRODUCT-COMPONENT-ZSCALER-ZSCALER-ZIA-PDP-PE-AND-PA-THE-PE-DECIDES-WHETH-A34E10BC2E",
+        "PRODUCT-COMPONENT-ZSCALER-ZSCALER-ZIA-POLICY-ENFORCEMENT-POINT-PEP-GUARD-890FFDA3D9",
+        "PRODUCT-COMPONENT-ZSCALER-ZSCALER-ZPA-ENDPOINT-SECURITY-ENDPOINT-COMPLIA-C7C4DA19F0",
+        "PRODUCT-COMPONENT-ZSCALER-ZSCALER-ZPA-GENERAL-REMOTE-CONNECTIVITY-ZPA-IS-FA2D365FA4",
+        "PRODUCT-COMPONENT-ZSCALER-ZSCALER-ZPA-POLICY-DECISION-POINT-PDP-WHICH-CO-83269C33EF",
+        "PRODUCT-COMPONENT-ZSCALER-ZSCALER-ZPA-POLICY-DECISION-POINT-PDP-WHICH-CO-8CDCDA54F5",
+        "PRODUCT-COMPONENT-ZSCALER-ZSCALER-ZPA-POLICY-ENFORCEMENT-POINT-PEP-GUARD-F24EA425A3",
+        "PRODUCT-COMPONENT-ZSCALER-ZSCALER-ZPA-RESOURCE-PROTECTION-APPLICATION-CO-FA85E6F045",
+        "REFERENCE-COMPONENT-REFERENCE-DATA-SECURITY-DATA-ACCESS-PROTECTION-RESTRIC-AEEC740661",
+        "REFERENCE-COMPONENT-REFERENCE-DATA-SECURITY-DATA-ACCESS-PROTECTION-RESTRIC-B504138598",
+        "REFERENCE-COMPONENT-REFERENCE-DATA-SECURITY-DATA-ACCESS-PROTECTION-RESTRIC-CA28E26F48",
+        "REFERENCE-COMPONENT-REFERENCE-DATA-SECURITY-DATA-DISCOVERY-SCANS-AND-CLASS-3103806A20",
+        "REFERENCE-COMPONENT-REFERENCE-DATA-SECURITY-DATA-DISCOVERY-SCANS-AND-CLASS-91DDE137DC",
+        "REFERENCE-COMPONENT-REFERENCE-DATA-SECURITY-DATA-ENCRYPTION-PROVIDES-STRON-119934B151",
+        "REFERENCE-COMPONENT-REFERENCE-DATA-SECURITY-DATA-ENCRYPTION-PROVIDES-STRON-F608AAF4C3",
+        "REFERENCE-COMPONENT-REFERENCE-ENDPOINT-SECURITY-ENDPOINT-COMPLIANCE-PERFOR-5CC275E3A2",
+        "REFERENCE-COMPONENT-REFERENCE-ENDPOINT-SECURITY-ENDPOINT-COMPLIANCE-PERFOR-E64C764E43",
+        "REFERENCE-COMPONENT-REFERENCE-ENDPOINT-SECURITY-ENDPOINT-DETECTION-AND-RES-27CD8905F4",
+        "REFERENCE-COMPONENT-REFERENCE-ENDPOINT-SECURITY-ENDPOINT-DETECTION-AND-RES-8B6F26058D",
+        "REFERENCE-COMPONENT-REFERENCE-ENDPOINT-SECURITY-UNIFIED-ENDPOINT-MANAGEMEN-30F7A6CD64",
+        "REFERENCE-COMPONENT-REFERENCE-ENDPOINT-SECURITY-UNIFIED-ENDPOINT-MANAGEMEN-36B951AF67",
+        "REFERENCE-COMPONENT-REFERENCE-GENERAL-CERTIFICATE-MANAGEMENT-PROVIDES-AUTO-2BFD5753E9",
+        "REFERENCE-COMPONENT-REFERENCE-GENERAL-CONFIGURATION-MANAGEMENT-ENABLES-THE-1E4CF9A3B4",
+        "REFERENCE-COMPONENT-REFERENCE-GENERAL-REMOTE-CONNECTIVITY-ENABLES-AUTHORIZ-83C875AD06",
+        "REFERENCE-COMPONENT-REFERENCE-GENERAL-SECURE-ADMIN-WORKSTATION-SECURELY-CO-1E80E621AE",
+        "REFERENCE-COMPONENT-REFERENCE-GENERAL-SECURE-ADMIN-WORKSTATION-SECURELY-CO-FDA2688595",
+        "REFERENCE-COMPONENT-REFERENCE-GENERAL-VIRTUAL-DESKTOP-ENABLES-THE-SECURE-S-F1F4CC0AF4",
+        "REFERENCE-COMPONENT-REFERENCE-ICAM-ACCESS-CREDENTIAL-MANAGEMENT-MANAGES-AC-BB00E9DE39",
+        "REFERENCE-COMPONENT-REFERENCE-ICAM-FEDERATED-IDENTITY-AGGREGATES-AND-CORRE-0DB2F340DE",
+        "REFERENCE-COMPONENT-REFERENCE-ICAM-IDENTITY-GOVERNANCE-PROVIDES-POLICY-BAS-E7EB92FBFF",
+        "REFERENCE-COMPONENT-REFERENCE-ICAM-IDENTITY-MANAGEMENT-CREATES-AND-MANAGES-3F9F61166A",
+        "REFERENCE-COMPONENT-REFERENCE-ICAM-MFA-AUTHENTICATES-USER-IDENTITY-BY-REQU-13FA321ACC",
+        "REFERENCE-COMPONENT-REFERENCE-ICAM-MULTI-FACTOR-AUTHENTICATION-MFA-AUTHENT-9520E879C3",
+        "REFERENCE-COMPONENT-REFERENCE-POLICY-DECISION-POINT-PDP-WHICH-CONSISTS-OF--1C45734874",
+        "REFERENCE-COMPONENT-REFERENCE-POLICY-ENFORCEMENT-POINT-PEP-GUARDS-THE-TRUS-0BABBD88E7",
+        "REFERENCE-COMPONENT-REFERENCE-RESOURCE-PROTECTION-APPLICATION-CONNECTOR-CO-A025D5BE2C",
+        "REFERENCE-COMPONENT-REFERENCE-RESOURCE-PROTECTION-CLOUD-SECURITY-POSTURE-M-FD87B0D943",
+        "REFERENCE-COMPONENT-REFERENCE-RESOURCE-PROTECTION-CLOUD-WORKLOAD-PROTECTIO-718BFFE13B",
+        "REFERENCE-COMPONENT-REFERENCE-RESOURCE-PROTECTION-PAAS-KUBERNETES-SECURITY-BCE2A62F27",
+        "REFERENCE-COMPONENT-REFERENCE-SECURITY-ANALYTICS-APPLICATION-PROTECTION-AN-55CF1344DE",
+        "REFERENCE-COMPONENT-REFERENCE-SECURITY-ANALYTICS-CLOUD-ACCESS-PERMISSION-M-D9EB21C0D8",
+        "REFERENCE-COMPONENT-REFERENCE-SECURITY-ANALYTICS-ENDPOINT-MONITORING-DISCO-2073F7D919",
+        "REFERENCE-COMPONENT-REFERENCE-SECURITY-ANALYTICS-IDENTITY-MONITORING-MONIT-077949B57C",
+        "REFERENCE-COMPONENT-REFERENCE-SECURITY-ANALYTICS-IDENTITY-MONITORING-MONIT-D77BE7106D",
+        "REFERENCE-COMPONENT-REFERENCE-SECURITY-ANALYTICS-NETWORK-DISCOVERY-DISCOVE-E980CEB75C",
+        "REFERENCE-COMPONENT-REFERENCE-SECURITY-ANALYTICS-NETWORK-MONITORING-AGGREG-BBB1523267",
+        "REFERENCE-COMPONENT-REFERENCE-SECURITY-ANALYTICS-NETWORK-MONITORING-AGGREG-CFC18C0F0C",
+        "REFERENCE-COMPONENT-REFERENCE-SECURITY-ANALYTICS-SECURITY-ANALYTICS-AND-AC-639CB42FFC",
+        "REFERENCE-COMPONENT-REFERENCE-SECURITY-ANALYTICS-SECURITY-ANALYTICS-AND-AC-B5F5774FF8",
+        "REFERENCE-COMPONENT-REFERENCE-SECURITY-ANALYTICS-SECURITY-CONTROLS-VALIDAT-14291E1385",
+        "REFERENCE-COMPONENT-REFERENCE-SECURITY-ANALYTICS-SECURITY-CONTROLS-VALIDAT-95528B8FC2",
+        "REFERENCE-COMPONENT-REFERENCE-SECURITY-ANALYTICS-SECURITY-INFORMATION-AND--51598B5F81",
+        "REFERENCE-COMPONENT-REFERENCE-SECURITY-ANALYTICS-SECURITY-INFORMATION-AND--F4C5E4933D",
+        "REFERENCE-COMPONENT-REFERENCE-SECURITY-ANALYTICS-SECURITY-MONITORING-MONIT-873C655A46",
+        "REFERENCE-COMPONENT-REFERENCE-SECURITY-ANALYTICS-SECURITY-ORCHESTRATION-AU-1734025D48",
+        "REFERENCE-COMPONENT-REFERENCE-SECURITY-ANALYTICS-SECURITY-ORCHESTRATION-AU-2CCA2093D5",
+        "REFERENCE-COMPONENT-REFERENCE-SECURITY-ANALYTICS-TRAFFIC-INSPECTION-INTERC-968BB381BA",
+        "REFERENCE-COMPONENT-REFERENCE-SECURITY-ANALYTICS-USER-BEHAVIOR-ANALYTICS-M-DB4923F0DE",
+        "REFERENCE-COMPONENT-REFERENCE-SECURITY-ANALYTICS-VULNERABILITY-SCANNING-AN-4419E66E5D",
+        "REFERENCE-COMPONENT-REFERENCE-SECURITY-ANALYTICS-VULNERABILITY-SCANNING-AN-74B7B70F53",
+        "SP1800-35",
+        "SP180035-E1B1",
+        "SP180035-E1B2",
+        "SP180035-E1B3",
+        "SP180035-E1B4",
+        "SP180035-E1B5",
+        "SP180035-E1B6",
+        "SP180035-E2B1",
+        "SP180035-E2B3",
+        "SP180035-E2B4",
+        "SP180035-E2B5",
+        "SP180035-E2B6",
+        "SP180035-E3B1",
+        "SP180035-E3B2",
+        "SP180035-E3B3",
+        "SP180035-E3B4",
+        "SP180035-E3B5",
+        "SP180035-E4B3",
+        "SP180035-E4B4",
+        "SP180035-E4B5",
+        "SP800-207",
+        "SP800-207A",
+        "SP800207-COMPONENT-CONTINUOUS-DIAGNOSTICS-AND-MITIGATION-CDM-SYSTEM",
+        "SP800207-COMPONENT-DATA-ACCESS-POLICIES",
+        "SP800207-COMPONENT-ENTERPRISE-PUBLIC-KEY-INFRASTRUCTURE-PKI",
+        "SP800207-COMPONENT-ID-MANAGEMENT-SYSTEM",
+        "SP800207-COMPONENT-INDUSTRY-COMPLIANCE-SYSTEM",
+        "SP800207-COMPONENT-NETWORK-AND-SYSTEM-ACTIVITY-LOGS",
+        "SP800207-COMPONENT-POLICY-ADMINISTRATOR-PA",
+        "SP800207-COMPONENT-POLICY-ENFORCEMENT-POINT-PEP",
+        "SP800207-COMPONENT-POLICY-ENGINE-PE",
+        "SP800207-COMPONENT-SECURITY-INFORMATION-AND-EVENT-MANAGEMENT-SIEM-SYSTEM",
+        "SP800207-COMPONENT-THREAT-INTELLIGENCE-FEED-S",
+        "SP800207-TENET-1",
+        "SP800207-TENET-2",
+        "SP800207-TENET-3",
+        "SP800207-TENET-4",
+        "SP800207-TENET-5",
+        "SP800207-TENET-6",
+        "SP800207-TENET-7",
+        "SP800207A-ID-SEG-REC-1",
+        "SP800207A-ID-SEG-REC-2",
+        "SP800207A-ID-SEG-REC-3",
+        "SP800207A-ID-SEG-REC-4",
+        "SP800207A-ID-SEG-REC-5",
+        "SP800207A-MON-CNA-REQ-1",
+        "SP800207A-MON-CNA-REQ-2",
+        "SP800207A-MON-CNA-REQ-3",
+        "SP800207A-MON-CNA-REQ-4",
+        "SP800207A-MON-DATA-USE-1",
+        "SP800207A-MON-DATA-USE-2"
+      ],
+      "record_count": 344,
+      "exclusions": [
+        {
+          "reason": "Build guide sections, code/configuration blocks and media are supporting captured content within build records, not separate control items."
+        },
+        {
+          "locator": "nist-sp-1800-35-critical-software-mappings#Broadcom (w VMware) & Omnissa!row=33",
+          "reason": "Publisher footnote, not an architecture component or relationship.",
+          "publisher_text": "Note that after the VMware End User Computing division products were implemented at NCCoE, VMware was acquired by Broadcom, then the VMware End User Computing Division was divested and reformed under a new entity, Omnissa LLC."
+        },
+        {
+          "locator": "nist-sp-1800-35-critical-software-mappings#Lookout!row=2",
+          "reason": "Repeated publisher column header, not an architecture component."
+        },
+        {
+          "locator": "nist-sp-1800-35-csf11-mappings#Broadcom (w VMware) & Omnissa!row=73",
+          "reason": "Publisher footnote, not an architecture component or relationship.",
+          "publisher_text": "Note that after the VMware End User Computing division products were implemented at NCCoE, VMware was acquired by Broadcom, then the VMware End User Computing Division was divested and reformed under a new entity, Omnissa LLC."
+        },
+        {
+          "locator": "nist-sp-1800-35-csf2-mappings#Broadcom (w VMware) & Omnissa!row=84",
+          "reason": "Publisher footnote, not an architecture component or relationship.",
+          "publisher_text": "Note that after the VMware End User Computing division products were implemented at NCCoE, VMware was acquired by Broadcom, then the VMware End User Computing Division was divested and reformed under a new entity, Omnissa LLC."
+        },
+        {
+          "locator": "nist-sp-1800-35-sp80053-mappings#Broadcom (w VMware) & Omnissa!row=126",
+          "reason": "Publisher footnote, not an architecture component or relationship.",
+          "publisher_text": "Note that after the VMware End User Computing division products were implemented at NCCoE, VMware was acquired by Broadcom, then the VMware End User Computing Division was divested and reformed under a new entity, Omnissa LLC."
+        },
+        {
+          "locator": "nist-sp-1800-35-sp80053-mappings#Lookout!row=2",
+          "reason": "Repeated publisher column header, not an architecture component."
+        }
+      ],
+      "source_evidence": [
+        {
+          "source_id": "nist-sp-1800-35",
+          "url": "https://raw.githubusercontent.com/usnistgov/zero-trust-architecture/f8f1e6f8c7f0d88171eee0fc6ab2be60e9f681ff/index.html",
+          "sha256": "sha256:4be04dd5f21e434f08edf9f62c06161acc955a5f9131e9f98787db7424cb4b60",
+          "byte_length": 49243,
+          "retrieved_at": "2026-10-18T22:41:03.109Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "nist-sp-1800-35-critical-software-mappings",
+          "url": "https://pages.nist.gov/zero-trust-architecture/_downloads/641f02c11e6f71752bb8bc96d96c5f38/NISTCSSMMapping.xlsx",
+          "sha256": "sha256:7b3df8d47bbd335ae3e2e58db9dc93c5017848f4eee7c532754e42dd4d7389ef",
+          "byte_length": 310256,
+          "retrieved_at": "2026-08-12T12:15:07.438Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "nist-sp-1800-35-csf11-mappings",
+          "url": "https://pages.nist.gov/zero-trust-architecture/_downloads/993f56b28d4d113836cb1f1a34146cb3/CSF1.1Mapping.xlsx",
+          "sha256": "sha256:3e1465a81c0cc2cf1aaf655a5d448a87a74b9c4438c70a3640cb83235abc0f28",
+          "byte_length": 203874,
+          "retrieved_at": "2026-08-12T12:15:07.872Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "nist-sp-1800-35-csf2-mappings",
+          "url": "https://pages.nist.gov/zero-trust-architecture/_downloads/01dfaff2b25f0a61f127f06906bc37cc/CSF2.0Mapping.xlsx",
+          "sha256": "sha256:699359d4f16116e6f13e42d1c0ac61a569ed02ac27788012308fa88740fc9702",
+          "byte_length": 294001,
+          "retrieved_at": "2026-08-12T12:15:06.607Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "nist-sp-1800-35-sp80053-mappings",
+          "url": "https://pages.nist.gov/zero-trust-architecture/_downloads/eba81c1a0ca458474b0e9bbdfc888eb5/SP800-53Mapping.xlsx",
+          "sha256": "sha256:940153bf3a198658cae055f79e0cc842861984b73859a2db5db859696921dfb7",
+          "byte_length": 269794,
+          "retrieved_at": "2026-08-12T12:15:08.428Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "nist-sp-800-207",
+          "url": "https://nvlpubs.nist.gov/nistpubs/specialpublications/NIST.SP.800-207.pdf",
+          "sha256": "sha256:0290d6ece24874287316f4bf430fef770aa4ec08a2227c8f2c1e5b2ff975e03d",
+          "byte_length": 966908,
+          "retrieved_at": "2026-10-18T22:41:02.693Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "nist-sp-800-207a",
+          "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-207A.pdf",
+          "sha256": "sha256:bb1af3bab70d8589e71e9fce4a99d3e714a82dd7b2bc7a931c7458a6ab60bb52",
+          "byte_length": 1380107,
+          "retrieved_at": "2026-10-18T22:41:02.847Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "SP180035-E1B1-architecture",
+          "url": "https://raw.githubusercontent.com/usnistgov/zero-trust-architecture/f8f1e6f8c7f0d88171eee0fc6ab2be60e9f681ff/VolumeB/appendices/Appendix-E1B1.html",
+          "sha256": "sha256:de7dcee23a62ac98cd287df117fb22c532ed003ab186ef658f50032f4ac619f5",
+          "byte_length": 78427,
+          "retrieved_at": "2026-10-18T22:41:03.258Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "SP180035-E1B1-implementation_guide",
+          "url": "https://raw.githubusercontent.com/usnistgov/zero-trust-architecture/f8f1e6f8c7f0d88171eee0fc6ab2be60e9f681ff/VolumeC/HowTo-E1B1.html",
+          "sha256": "sha256:dd02bff757abb3e558f31e5caaeb1a5e7f8f7a1985e86b73222ef6941956b8e0",
+          "byte_length": 131518,
+          "retrieved_at": "2026-10-18T22:41:03.414Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "SP180035-E1B2-architecture",
+          "url": "https://raw.githubusercontent.com/usnistgov/zero-trust-architecture/f8f1e6f8c7f0d88171eee0fc6ab2be60e9f681ff/VolumeB/appendices/Appendix-E1B2.html",
+          "sha256": "sha256:459f9a3f5274af59283e15662528abc961abb211f3b0c8f13ce95a4286d664b5",
+          "byte_length": 71113,
+          "retrieved_at": "2026-10-18T22:41:04.165Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "SP180035-E1B2-implementation_guide",
+          "url": "https://raw.githubusercontent.com/usnistgov/zero-trust-architecture/f8f1e6f8c7f0d88171eee0fc6ab2be60e9f681ff/VolumeC/HowTo-E1B2.html",
+          "sha256": "sha256:754c2532dfce47f9f492c2649f4ada666bbea3e28e23decc55b1605372429376",
+          "byte_length": 50474,
+          "retrieved_at": "2026-10-18T22:41:04.297Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "SP180035-E1B3-architecture",
+          "url": "https://raw.githubusercontent.com/usnistgov/zero-trust-architecture/f8f1e6f8c7f0d88171eee0fc6ab2be60e9f681ff/VolumeB/appendices/Appendix-E1B3.html",
+          "sha256": "sha256:4ab0fa0652c0ee59d9f42802663050ff35221783425ca2aa47e5847a0c715339",
+          "byte_length": 31647,
+          "retrieved_at": "2026-10-18T22:41:04.683Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "SP180035-E1B3-implementation_guide",
+          "url": "https://raw.githubusercontent.com/usnistgov/zero-trust-architecture/f8f1e6f8c7f0d88171eee0fc6ab2be60e9f681ff/VolumeC/HowTo-E1B3.html",
+          "sha256": "sha256:84b2e76449dfbc04b587c8a5815b34eae5677545c191c8a14bb997c5e1c904ff",
+          "byte_length": 30623,
+          "retrieved_at": "2026-10-18T22:41:04.810Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "SP180035-E1B4-architecture",
+          "url": "https://raw.githubusercontent.com/usnistgov/zero-trust-architecture/f8f1e6f8c7f0d88171eee0fc6ab2be60e9f681ff/VolumeB/appendices/Appendix-E1B4.html",
+          "sha256": "sha256:c5c5977b53922f8bae63c66c4a5501a83105233be2447707af41d93ae4d0bc1f",
+          "byte_length": 65550,
+          "retrieved_at": "2026-10-18T22:41:05.813Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "SP180035-E1B4-implementation_guide",
+          "url": "https://raw.githubusercontent.com/usnistgov/zero-trust-architecture/f8f1e6f8c7f0d88171eee0fc6ab2be60e9f681ff/VolumeC/HowTo-E1B4.html",
+          "sha256": "sha256:ba0354240d4e4f60d9220725a85e69295b581c624ce2e989611e80fe3f87fc5a",
+          "byte_length": 52365,
+          "retrieved_at": "2026-10-18T22:41:05.949Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "SP180035-E1B5-architecture",
+          "url": "https://raw.githubusercontent.com/usnistgov/zero-trust-architecture/f8f1e6f8c7f0d88171eee0fc6ab2be60e9f681ff/VolumeB/appendices/Appendix-E1B5.html",
+          "sha256": "sha256:b3a6bdb3f35ffa80cebc9024148d1e3d2d44739fa966c03c927938b3ed1e96ed",
+          "byte_length": 83318,
+          "retrieved_at": "2026-10-18T22:41:06.879Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "SP180035-E1B5-implementation_guide",
+          "url": "https://raw.githubusercontent.com/usnistgov/zero-trust-architecture/f8f1e6f8c7f0d88171eee0fc6ab2be60e9f681ff/VolumeC/HowTo-E1B5.html",
+          "sha256": "sha256:54d5aca6d81b03940ea2bb3d8a02548fd2a3b196fbb6b083ca350d9906b12c17",
+          "byte_length": 59466,
+          "retrieved_at": "2026-10-18T22:41:07.011Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "SP180035-E1B6-architecture",
+          "url": "https://raw.githubusercontent.com/usnistgov/zero-trust-architecture/f8f1e6f8c7f0d88171eee0fc6ab2be60e9f681ff/VolumeB/appendices/Appendix-E1B6.html",
+          "sha256": "sha256:30c4e90647a17b3fbb99438567b86c1a8847783183529456f299003b222a9369",
+          "byte_length": 56468,
+          "retrieved_at": "2026-10-18T22:41:07.988Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "SP180035-E1B6-implementation_guide",
+          "url": "https://raw.githubusercontent.com/usnistgov/zero-trust-architecture/f8f1e6f8c7f0d88171eee0fc6ab2be60e9f681ff/VolumeC/HowTo-E1B6.html",
+          "sha256": "sha256:19ebbda612929efd1c5e889a4588fadfbda76a35a51d54684f6c729636058ab3",
+          "byte_length": 46077,
+          "retrieved_at": "2026-10-18T22:41:08.117Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "SP180035-E2B1-architecture",
+          "url": "https://raw.githubusercontent.com/usnistgov/zero-trust-architecture/f8f1e6f8c7f0d88171eee0fc6ab2be60e9f681ff/VolumeB/appendices/Appendix-E2B1.html",
+          "sha256": "sha256:945109aacd0bde0c3a3f20f85fb19688bf26319532d3d088382028748ec0d835",
+          "byte_length": 74648,
+          "retrieved_at": "2026-10-18T22:41:03.570Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "SP180035-E2B1-implementation_guide",
+          "url": "https://raw.githubusercontent.com/usnistgov/zero-trust-architecture/f8f1e6f8c7f0d88171eee0fc6ab2be60e9f681ff/VolumeC/HowTo-E2B1.html",
+          "sha256": "sha256:351ed01f15036c44e4f74ce5b9aad8f2e7c7098ab435cb02bf29e8a06d4ef594",
+          "byte_length": 54660,
+          "retrieved_at": "2026-10-18T22:41:03.704Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "SP180035-E2B3-architecture",
+          "url": "https://raw.githubusercontent.com/usnistgov/zero-trust-architecture/f8f1e6f8c7f0d88171eee0fc6ab2be60e9f681ff/VolumeB/appendices/Appendix-E2B3.html",
+          "sha256": "sha256:1d5a3b8aeaa0a7450229e2246ffe26207e1e0861e51fe79630f75b820ba02fc2",
+          "byte_length": 80846,
+          "retrieved_at": "2026-10-18T22:41:04.951Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "SP180035-E2B3-implementation_guide",
+          "url": "https://raw.githubusercontent.com/usnistgov/zero-trust-architecture/f8f1e6f8c7f0d88171eee0fc6ab2be60e9f681ff/VolumeC/HowTo-E2B3.html",
+          "sha256": "sha256:415f61adc22f983183cfcdc75c89c3b6f0a25addf1a109b6733c5b4d71bc4f34",
+          "byte_length": 80302,
+          "retrieved_at": "2026-10-18T22:41:05.118Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "SP180035-E2B4-architecture",
+          "url": "https://raw.githubusercontent.com/usnistgov/zero-trust-architecture/f8f1e6f8c7f0d88171eee0fc6ab2be60e9f681ff/VolumeB/appendices/Appendix-E2B4.html",
+          "sha256": "sha256:5e5d6553ee4bc7db45de2a87e16862acd9771e7719c9da10a5aeb3f9df431d5e",
+          "byte_length": 66008,
+          "retrieved_at": "2026-10-18T22:41:06.090Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "SP180035-E2B4-implementation_guide",
+          "url": "https://raw.githubusercontent.com/usnistgov/zero-trust-architecture/f8f1e6f8c7f0d88171eee0fc6ab2be60e9f681ff/VolumeC/HowTo-E2B4.html",
+          "sha256": "sha256:295cbd9f5e6b854e783c2a57ec5b356533c9a98bda6e4014921ff5ce0b75f69a",
+          "byte_length": 60763,
+          "retrieved_at": "2026-10-18T22:41:06.211Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "SP180035-E2B5-architecture",
+          "url": "https://raw.githubusercontent.com/usnistgov/zero-trust-architecture/f8f1e6f8c7f0d88171eee0fc6ab2be60e9f681ff/VolumeB/appendices/Appendix-E2B5.html",
+          "sha256": "sha256:a3feda89e41bbb662b759d203a8b927889369ae0b0ec8dddb3800e755a330000",
+          "byte_length": 68696,
+          "retrieved_at": "2026-10-18T22:41:07.147Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "SP180035-E2B5-implementation_guide",
+          "url": "https://raw.githubusercontent.com/usnistgov/zero-trust-architecture/f8f1e6f8c7f0d88171eee0fc6ab2be60e9f681ff/VolumeC/HowTo-E2B5.html",
+          "sha256": "sha256:cad896d9928f25eb62c69ac1edb235878a42a22d2ad31180c8b30d6d95ef0c3c",
+          "byte_length": 53260,
+          "retrieved_at": "2026-10-18T22:41:07.287Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "SP180035-E2B6-architecture",
+          "url": "https://raw.githubusercontent.com/usnistgov/zero-trust-architecture/f8f1e6f8c7f0d88171eee0fc6ab2be60e9f681ff/VolumeB/appendices/Appendix-E2B6.html",
+          "sha256": "sha256:3e84589d5425206b3dc8b35cf7d9b83e50c3376f28e6a49b47414efa053d6c04",
+          "byte_length": 57923,
+          "retrieved_at": "2026-10-18T22:41:08.263Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "SP180035-E2B6-implementation_guide",
+          "url": "https://raw.githubusercontent.com/usnistgov/zero-trust-architecture/f8f1e6f8c7f0d88171eee0fc6ab2be60e9f681ff/VolumeC/HowTo-E2B6.html",
+          "sha256": "sha256:5ee47f229d398cfcf840b5230954a5a1772aa37412193b686d42bdb370bc3fe8",
+          "byte_length": 47594,
+          "retrieved_at": "2026-10-18T22:41:08.395Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "SP180035-E3B1-architecture",
+          "url": "https://raw.githubusercontent.com/usnistgov/zero-trust-architecture/f8f1e6f8c7f0d88171eee0fc6ab2be60e9f681ff/VolumeB/appendices/Appendix-E3B1.html",
+          "sha256": "sha256:7327de7b8e2038d8d54fce1e71bd519687aa874bdeb3bd47105b870f8db82a2a",
+          "byte_length": 58815,
+          "retrieved_at": "2026-10-18T22:41:03.860Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "SP180035-E3B1-implementation_guide",
+          "url": "https://raw.githubusercontent.com/usnistgov/zero-trust-architecture/f8f1e6f8c7f0d88171eee0fc6ab2be60e9f681ff/VolumeC/HowTo-E3B1.html",
+          "sha256": "sha256:5d0777e0273958592e298f4588d3fb566579b54c15a2bee999c557ce1bab3e2d",
+          "byte_length": 79945,
+          "retrieved_at": "2026-10-18T22:41:04.013Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "SP180035-E3B2-architecture",
+          "url": "https://raw.githubusercontent.com/usnistgov/zero-trust-architecture/f8f1e6f8c7f0d88171eee0fc6ab2be60e9f681ff/VolumeB/appendices/Appendix-E3B2.html",
+          "sha256": "sha256:385c7c45afa07bef568c09e83e9061a017da193b1bcbf6078b76e5eaefc576d2",
+          "byte_length": 72766,
+          "retrieved_at": "2026-10-18T22:41:04.424Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "SP180035-E3B2-implementation_guide",
+          "url": "https://raw.githubusercontent.com/usnistgov/zero-trust-architecture/f8f1e6f8c7f0d88171eee0fc6ab2be60e9f681ff/VolumeC/HowTo-E3B2.html",
+          "sha256": "sha256:90ab9351e09b53478999e24908bec9cd5ac7a622ec0472644494f37752294293",
+          "byte_length": 53574,
+          "retrieved_at": "2026-10-18T22:41:04.555Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "SP180035-E3B3-architecture",
+          "url": "https://raw.githubusercontent.com/usnistgov/zero-trust-architecture/f8f1e6f8c7f0d88171eee0fc6ab2be60e9f681ff/VolumeB/appendices/Appendix-E3B3.html",
+          "sha256": "sha256:61241b994f98e3c5e5ab250fd8c4be46b9b14c43f3e5caa3e040a93fbfc0974a",
+          "byte_length": 70692,
+          "retrieved_at": "2026-10-18T22:41:05.243Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "SP180035-E3B3-implementation_guide",
+          "url": "https://raw.githubusercontent.com/usnistgov/zero-trust-architecture/f8f1e6f8c7f0d88171eee0fc6ab2be60e9f681ff/VolumeC/HowTo-E3B3.html",
+          "sha256": "sha256:40cd7269f063f2d1fcb308dac0436fdca6c2a6880b7ab07dd77a67a4193dac92",
+          "byte_length": 50859,
+          "retrieved_at": "2026-10-18T22:41:05.383Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "SP180035-E3B4-architecture",
+          "url": "https://raw.githubusercontent.com/usnistgov/zero-trust-architecture/f8f1e6f8c7f0d88171eee0fc6ab2be60e9f681ff/VolumeB/appendices/Appendix-E3B4.html",
+          "sha256": "sha256:74d430eb464e7872cd7890cf4043d79e6e5cf9dd960adde977353e9fc9c140c5",
+          "byte_length": 61503,
+          "retrieved_at": "2026-10-18T22:41:06.333Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "SP180035-E3B4-implementation_guide",
+          "url": "https://raw.githubusercontent.com/usnistgov/zero-trust-architecture/f8f1e6f8c7f0d88171eee0fc6ab2be60e9f681ff/VolumeC/HowTo-E3B4.html",
+          "sha256": "sha256:42d3d35385cb046979392a4139a6a50fe2755dacc84d01df74c2af93d0d89de3",
+          "byte_length": 47968,
+          "retrieved_at": "2026-10-18T22:41:06.454Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "SP180035-E3B5-architecture",
+          "url": "https://raw.githubusercontent.com/usnistgov/zero-trust-architecture/f8f1e6f8c7f0d88171eee0fc6ab2be60e9f681ff/VolumeB/appendices/Appendix-E3B5.html",
+          "sha256": "sha256:36439f9868f0ee1624033be76fc0bc106f273aac9a722bf9a6eec6c0c0e4a86c",
+          "byte_length": 62668,
+          "retrieved_at": "2026-10-18T22:41:07.428Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "SP180035-E3B5-implementation_guide",
+          "url": "https://raw.githubusercontent.com/usnistgov/zero-trust-architecture/f8f1e6f8c7f0d88171eee0fc6ab2be60e9f681ff/VolumeC/HowTo-E3B5.html",
+          "sha256": "sha256:c62863037f48202d013ff0fbc3e2071ca4997420aa0c00b8612e963c3fe525db",
+          "byte_length": 46254,
+          "retrieved_at": "2026-10-18T22:41:07.566Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "SP180035-E4B3-architecture",
+          "url": "https://raw.githubusercontent.com/usnistgov/zero-trust-architecture/f8f1e6f8c7f0d88171eee0fc6ab2be60e9f681ff/VolumeB/appendices/Appendix-E4B3.html",
+          "sha256": "sha256:4fb41383fa42c51762971fb497a421439075a8427de0b0c0b7bc8131e7d56c69",
+          "byte_length": 57115,
+          "retrieved_at": "2026-10-18T22:41:05.506Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "SP180035-E4B3-implementation_guide",
+          "url": "https://raw.githubusercontent.com/usnistgov/zero-trust-architecture/f8f1e6f8c7f0d88171eee0fc6ab2be60e9f681ff/VolumeC/HowTo-E4B3.html",
+          "sha256": "sha256:b62b2852034fa83001b145b38ae0707414e0dd1d4c063a8b3cb90a534e7c8be8",
+          "byte_length": 65382,
+          "retrieved_at": "2026-10-18T22:41:05.653Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "SP180035-E4B4-architecture",
+          "url": "https://raw.githubusercontent.com/usnistgov/zero-trust-architecture/f8f1e6f8c7f0d88171eee0fc6ab2be60e9f681ff/VolumeB/appendices/Appendix-E4B4.html",
+          "sha256": "sha256:56970b3e3b87448ff6a4a8d8198061c9ea9d11828eeeb01a86c35eaaac040452",
+          "byte_length": 58568,
+          "retrieved_at": "2026-10-18T22:41:06.586Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "SP180035-E4B4-implementation_guide",
+          "url": "https://raw.githubusercontent.com/usnistgov/zero-trust-architecture/f8f1e6f8c7f0d88171eee0fc6ab2be60e9f681ff/VolumeC/HowTo-E4B4.html",
+          "sha256": "sha256:7cc883c62c7b4556fcb7c5455341c9b18a032a813f8a6f0064ccbc5a5401191e",
+          "byte_length": 70903,
+          "retrieved_at": "2026-10-18T22:41:06.748Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "SP180035-E4B5-architecture",
+          "url": "https://raw.githubusercontent.com/usnistgov/zero-trust-architecture/f8f1e6f8c7f0d88171eee0fc6ab2be60e9f681ff/VolumeB/appendices/Appendix-E4B5.html",
+          "sha256": "sha256:44c9b896d15139c4871a218bf61a074a92fcc7f4ebee22b529fba858d075ef02",
+          "byte_length": 49353,
+          "retrieved_at": "2026-10-18T22:41:07.708Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        },
+        {
+          "source_id": "SP180035-E4B5-implementation_guide",
+          "url": "https://raw.githubusercontent.com/usnistgov/zero-trust-architecture/f8f1e6f8c7f0d88171eee0fc6ab2be60e9f681ff/VolumeC/HowTo-E4B5.html",
+          "sha256": "sha256:65d257f7658aaa41041be21c4038306094bec697aebc9408c8e71507ebcdf2cc",
+          "byte_length": 40142,
+          "retrieved_at": "2026-10-18T22:41:07.841Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        }
+      ]
+    }
+  }
+}

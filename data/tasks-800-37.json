@@ -180,7 +180,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "sp800-37#prepare"
       }
     },
@@ -260,7 +260,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "sp800-37#categorize"
       }
     },
@@ -373,7 +373,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "sp800-37#select"
       }
     },
@@ -427,7 +427,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "sp800-37#implement"
       }
     },
@@ -513,7 +513,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "sp800-37#assess"
       }
     },
@@ -609,7 +609,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "sp800-37#authorize"
       }
     },
@@ -703,7 +703,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "sp800-37#monitor"
       }
     },
@@ -776,7 +776,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=48"
       }
     },
@@ -849,7 +849,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=48"
       }
     },
@@ -922,7 +922,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=49"
       }
     },
@@ -1005,7 +1005,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=50"
       }
     },
@@ -1078,7 +1078,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=51"
       }
     },
@@ -1161,7 +1161,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=52"
       }
     },
@@ -1234,7 +1234,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=53"
       }
     },
@@ -1307,7 +1307,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=55"
       }
     },
@@ -1380,7 +1380,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=56"
       }
     },
@@ -1453,7 +1453,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=57"
       }
     },
@@ -1526,7 +1526,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=57"
       }
     },
@@ -1599,7 +1599,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=58"
       }
     },
@@ -1672,7 +1672,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=59"
       }
     },
@@ -1745,7 +1745,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=60"
       }
     },
@@ -1818,7 +1818,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=61"
       }
     },
@@ -1891,7 +1891,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=62"
       }
     },
@@ -1964,7 +1964,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=63"
       }
     },
@@ -2037,7 +2037,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=64"
       }
     },
@@ -2110,7 +2110,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=65"
       }
     },
@@ -2186,7 +2186,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=66"
       }
     },
@@ -2259,7 +2259,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=67"
       }
     },
@@ -2332,7 +2332,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=69"
       }
     },
@@ -2405,7 +2405,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=70"
       }
     },
@@ -2479,7 +2479,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=72"
       }
     },
@@ -2552,7 +2552,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=73"
       }
     },
@@ -2625,7 +2625,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=74"
       }
     },
@@ -2698,7 +2698,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=75"
       }
     },
@@ -2772,7 +2772,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=77"
       }
     },
@@ -2846,7 +2846,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=79"
       }
     },
@@ -2920,7 +2920,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=81"
       }
     },
@@ -2995,7 +2995,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=82"
       }
     },
@@ -3070,7 +3070,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=83"
       }
     },
@@ -3143,7 +3143,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=84"
       }
     },
@@ -3217,7 +3217,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=85"
       }
     },
@@ -3290,7 +3290,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=86"
       }
     },
@@ -3363,7 +3363,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=88"
       }
     },
@@ -3436,7 +3436,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=90"
       }
     },
@@ -3509,7 +3509,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=91"
       }
     },
@@ -3582,7 +3582,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=92"
       }
     },
@@ -3655,7 +3655,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=94"
       }
     },
@@ -3728,7 +3728,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=95"
       }
     },
@@ -3801,7 +3801,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=97"
       }
     },
@@ -3874,7 +3874,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=97"
       }
     },
@@ -3947,7 +3947,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=98"
       }
     },
@@ -4020,7 +4020,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=99"
       }
     },
@@ -4093,7 +4093,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=100"
       }
     },
@@ -4166,7 +4166,7 @@
         ]
       },
       "source": {
-        "snapshot_date": "2026-12-19T08:54:10.585Z",
+        "snapshot_date": "2026-12-31T15:29:34.203Z",
         "locator": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-37r2.pdf#page=101"
       }
     }

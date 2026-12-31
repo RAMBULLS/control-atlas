@@ -1,0 +1,460 @@
+{
+  "schema_version": "1.0",
+  "catalogs": {
+    "microsoft-zt-maturity": {
+      "scope": "Every numbered native question in all numbered pillar worksheets.",
+      "record_count": 62,
+      "record_ids": [
+        "MSZT-1-1",
+        "MSZT-1-10",
+        "MSZT-1-11",
+        "MSZT-1-2",
+        "MSZT-1-3",
+        "MSZT-1-4",
+        "MSZT-1-5",
+        "MSZT-1-6",
+        "MSZT-1-7",
+        "MSZT-1-8",
+        "MSZT-1-9",
+        "MSZT-2-1",
+        "MSZT-2-10",
+        "MSZT-2-11",
+        "MSZT-2-12",
+        "MSZT-2-13",
+        "MSZT-2-3",
+        "MSZT-2-4",
+        "MSZT-2-5",
+        "MSZT-2-6",
+        "MSZT-2-7",
+        "MSZT-2-8",
+        "MSZT-2-9",
+        "MSZT-3-1",
+        "MSZT-3-10",
+        "MSZT-3-11",
+        "MSZT-3-12",
+        "MSZT-3-2",
+        "MSZT-3-3",
+        "MSZT-3-4",
+        "MSZT-3-5",
+        "MSZT-3-6",
+        "MSZT-3-7",
+        "MSZT-3-8",
+        "MSZT-3-9",
+        "MSZT-4-1",
+        "MSZT-4-2",
+        "MSZT-4-3",
+        "MSZT-4-4",
+        "MSZT-4-5",
+        "MSZT-4-6",
+        "MSZT-4-7",
+        "MSZT-4-8",
+        "MSZT-5-1",
+        "MSZT-5-10",
+        "MSZT-5-2",
+        "MSZT-5-3",
+        "MSZT-5-4",
+        "MSZT-5-5",
+        "MSZT-5-6",
+        "MSZT-5-7",
+        "MSZT-5-8",
+        "MSZT-5-9",
+        "MSZT-6-1",
+        "MSZT-6-2",
+        "MSZT-6-3",
+        "MSZT-6-4",
+        "MSZT-6-5",
+        "MSZT-6-6",
+        "MSZT-6-7",
+        "MSZT-6-8",
+        "MSZT-6-9"
+      ],
+      "native_units": [
+        {
+          "id": "MSZT-1-1",
+          "title": "Is Azure AD your primary cloud directory, and if not, is it synced with your internal Active Directory directories?",
+          "locator": "1-Identity!B5",
+          "row": 5
+        },
+        {
+          "id": "MSZT-1-2",
+          "title": "Is Azure AD your identity repository for all your applications including business applications?",
+          "locator": "1-Identity!B6",
+          "row": 6
+        },
+        {
+          "id": "MSZT-1-3",
+          "title": "Have you defined and implemented conditional access policies in Azure AD?",
+          "locator": "1-Identity!B7",
+          "row": 7
+        },
+        {
+          "id": "MSZT-1-4",
+          "title": "In access policies, do you use context criteria (location or device compliance), and risk assessment on the user or connection?",
+          "locator": "1-Identity!B8",
+          "row": 8
+        },
+        {
+          "id": "MSZT-1-5",
+          "title": "Have you blocked the use of legacy vulnerable protocols?",
+          "locator": "1-Identity!B9",
+          "row": 9
+        },
+        {
+          "id": "MSZT-1-6",
+          "title": "Have you deployed strong multi-factor or passwordless authentication?",
+          "locator": "1-Identity!B10",
+          "row": 10
+        },
+        {
+          "id": "MSZT-1-7",
+          "title": "Have you implemented SSO with your applications in the cloud and possibly from the logon?",
+          "locator": "1-Identity!B11",
+          "row": 11
+        },
+        {
+          "id": "MSZT-1-8",
+          "title": "Have you connected Azure AD to your SIEM (e.g. Microsoft Sentinel)?",
+          "locator": "1-Identity!B12",
+          "row": 12
+        },
+        {
+          "id": "MSZT-1-9",
+          "title": "Do you complement your identity approach with a component to enhance behavioral analysis (UEBA)?",
+          "locator": "1-Identity!B13",
+          "row": 13
+        },
+        {
+          "id": "MSZT-1-10",
+          "title": "Do you provide access to your environment to external partners/collaborators (B2B, Bring-Your-Own-Identity)?",
+          "locator": "1-Identity!B14",
+          "row": 14
+        },
+        {
+          "id": "MSZT-1-11",
+          "title": "Avez-vous mis en place des fonctionnalités ou des outils de gouvernance des accès et des identités ?",
+          "locator": "1-Identity!B15",
+          "row": 15
+        },
+        {
+          "id": "MSZT-2-1",
+          "title": "Are Windows devices registered only in the Azure AD directory, joined in hybrid mode in AAD and Active Directory, or only registered in AD?",
+          "locator": "2-Devices!B5",
+          "row": 5
+        },
+        {
+          "id": "MSZT-2-3",
+          "title": "Are Windows PCs managed by a cloud MDM tool (e.g. Intune) rather than an internal tool (e.g. Configuration Manager)?",
+          "locator": "2-Devices!B6",
+          "row": 6
+        },
+        {
+          "id": "MSZT-2-4",
+          "title": "Are mobile devices managed by a MDM (Mobile Device Management) such as Intune?",
+          "locator": "2-Devices!B7",
+          "row": 7
+        },
+        {
+          "id": "MSZT-2-5",
+          "title": "Is desktop security provided by an EndPoint Detection & Response (EDR) ?",
+          "locator": "2-Devices!B8",
+          "row": 8
+        },
+        {
+          "id": "MSZT-2-6",
+          "title": "Is mobile device security provided by a Mobile Threat Defense solution (MTD)?",
+          "locator": "2-Devices!B9",
+          "row": 9
+        },
+        {
+          "id": "MSZT-2-7",
+          "title": "Do you assess the compliance status of devices during conditional access?",
+          "locator": "2-Devices!B10",
+          "row": 10
+        },
+        {
+          "id": "MSZT-2-8",
+          "title": "Do you have a solution in place to ensure the integrity of Windows workstations based on a hardware root of trust (TPM) and do you use it as a condition of access?",
+          "locator": "2-Devices!B11",
+          "row": 11
+        },
+        {
+          "id": "MSZT-2-9",
+          "title": "Do you implement access control for personal devices (BYOD)?",
+          "locator": "2-Devices!B12",
+          "row": 12
+        },
+        {
+          "id": "MSZT-2-10",
+          "title": "Are you proactively updating the drivers and firmware of your devices?",
+          "locator": "2-Devices!B13",
+          "row": 13
+        },
+        {
+          "id": "MSZT-2-11",
+          "title": "Does your hardware delivery process allow you to ensure security from hardware manufacturing to cloud services consumption, and to maintain this level of security?",
+          "locator": "2-Devices!B14",
+          "row": 14
+        },
+        {
+          "id": "MSZT-2-12",
+          "title": "Do users need to use a VPN when they are off-site?",
+          "locator": "2-Devices!B15",
+          "row": 15
+        },
+        {
+          "id": "MSZT-2-13",
+          "title": "Do you use the security and configuration baselines provided by the security vendors/agencies?",
+          "locator": "2-Devices!B16",
+          "row": 16
+        },
+        {
+          "id": "MSZT-3-1",
+          "title": "Have you implemented SSO and conditional access control for your SaaS or cloud-hosted applications?",
+          "locator": "3-Applications!C5",
+          "row": 5
+        },
+        {
+          "id": "MSZT-3-2",
+          "title": "Have you made your on-premises applications accessible from the Internet, with SSO and conditional access (without using VPN)?",
+          "locator": "3-Applications!C6",
+          "row": 6
+        },
+        {
+          "id": "MSZT-3-3",
+          "title": "Have you deployed the capability to discover SaaS applications and authorize or block them based on their risk level to mitigate Shadow IT risks?",
+          "locator": "3-Applications!C7",
+          "row": 7
+        },
+        {
+          "id": "MSZT-3-4",
+          "title": "Do you use a CASB solution for threat protection of authorized SaaS applications?",
+          "locator": "3-Applications!C8",
+          "row": 8
+        },
+        {
+          "id": "MSZT-3-5",
+          "title": "Do you use a CASB solution for threat protection for your PaaS and IaaS applications?",
+          "locator": "3-Applications!C9",
+          "row": 9
+        },
+        {
+          "id": "MSZT-3-6",
+          "title": "Have you integrated your CASB solution with a SIEM/SOAR monitoring solution?",
+          "locator": "3-Applications!C10",
+          "row": 10
+        },
+        {
+          "id": "MSZT-3-7",
+          "title": "Have you implemented a secure DevSecOps development environment for your PaaS applications?",
+          "locator": "3-Applications!C11",
+          "row": 11
+        },
+        {
+          "id": "MSZT-3-8",
+          "title": "Have you implemented a vulnerability check of the source code of your applications, a dependency check in the code of your applications and their patch levels to prevent supply chain attacks?",
+          "locator": "3-Applications!C12",
+          "row": 12
+        },
+        {
+          "id": "MSZT-3-9",
+          "title": "Is a team in charge of security and Zero Trust involved in the architecture and implementation phases of your internal applications?",
+          "locator": "3-Applications!C13",
+          "row": 13
+        },
+        {
+          "id": "MSZT-3-10",
+          "title": "Have you deployed a Cloud Security Posture Management (CSPM) and Cloud Workload Protection Platform (CWPP) solutions to ensure the security of your applications on your various cloud and on-premise environments?",
+          "locator": "3-Applications!C14",
+          "row": 14
+        },
+        {
+          "id": "MSZT-3-11",
+          "title": "Have you published a policy for managing secrets in cloud and on-premises applications? Implementing vaults and secure vault access allows for the segregation of developer and application access to secrets.",
+          "locator": "3-Applications!C15",
+          "row": 15
+        },
+        {
+          "id": "MSZT-3-12",
+          "title": "Do you consider the target application or service in the access control?",
+          "locator": "3-Applications!C16",
+          "row": 16
+        },
+        {
+          "id": "MSZT-4-1",
+          "title": "Have you deployed an on-premises attack detection tool on Active Directory?",
+          "locator": "4-Infrastructure!B5",
+          "row": 5
+        },
+        {
+          "id": "MSZT-4-2",
+          "title": "Have you implemented solutions to enforce the principle of least privilege for access to infrastructure components and services?",
+          "locator": "4-Infrastructure!B6",
+          "row": 6
+        },
+        {
+          "id": "MSZT-4-3",
+          "title": "Have you implemented solutions to enforce the principle of least privilege to access to services or applications that support it?",
+          "locator": "4-Infrastructure!B7",
+          "row": 7
+        },
+        {
+          "id": "MSZT-4-4",
+          "title": "Do you have reference architectures in place to host applications and workloads and tools to deploy them?",
+          "locator": "4-Infrastructure!B8",
+          "row": 8
+        },
+        {
+          "id": "MSZT-4-5",
+          "title": "Have you implemented Secure Access Workstations (SAW) for privileged accounts?",
+          "locator": "4-Infrastructure!B9",
+          "row": 9
+        },
+        {
+          "id": "MSZT-4-6",
+          "title": "As part of the migration of your applications in IaaS mode to the cloud, are you sure that you have put in place a host infrastructure aligned with the best practices of secure architecture?",
+          "locator": "4-Infrastructure!B10",
+          "row": 10
+        },
+        {
+          "id": "MSZT-4-7",
+          "title": "Have you deployed a Cloud Security Posture Management (CSPM) and Cloud Workload Protection Platform (CWPP) tool to ensure the security of your on-prem applications?",
+          "locator": "4-Infrastructure!B11",
+          "row": 11
+        },
+        {
+          "id": "MSZT-4-8",
+          "title": "Have you deployed a Cloud Security Posture Management (CSPM) and Cloud Workload Protection Platform (CWPP) tool to ensure the security of your IaaS migrated applications on your various cloud environments?",
+          "locator": "4-Infrastructure!B12",
+          "row": 12
+        },
+        {
+          "id": "MSZT-5-1",
+          "title": "Have you defined a data classification?",
+          "locator": "5-Data!C5",
+          "row": 5
+        },
+        {
+          "id": "MSZT-5-2",
+          "title": "Have you provided a data labeling system?",
+          "locator": "5-Data!C6",
+          "row": 6
+        },
+        {
+          "id": "MSZT-5-3",
+          "title": "Do you have a unified label system that can be accessed by DLP systems and different collaboration services?",
+          "locator": "5-Data!C7",
+          "row": 7
+        },
+        {
+          "id": "MSZT-5-4",
+          "title": "Do you have a global system for discovery and classification and search of data on-prem and in the various clouds?",
+          "locator": "5-Data!C8",
+          "row": 8
+        },
+        {
+          "id": "MSZT-5-5",
+          "title": "Do you have an encryption solution for sensitive files? If so, is it integrated with the labeling function?",
+          "locator": "5-Data!C9",
+          "row": 9
+        },
+        {
+          "id": "MSZT-5-6",
+          "title": "Have you deployed DLP features on collaborative solutions such as OneDrive, SharePoint, Teams...?",
+          "locator": "5-Data!C10",
+          "row": 10
+        },
+        {
+          "id": "MSZT-5-7",
+          "title": "Do you use a CASB to automatically classify, block or encrypt sensitive files in transit?",
+          "locator": "5-Data!C11",
+          "row": 11
+        },
+        {
+          "id": "MSZT-5-8",
+          "title": "Are your users trained to use data classification tools?",
+          "locator": "5-Data!C12",
+          "row": 12
+        },
+        {
+          "id": "MSZT-5-9",
+          "title": "Do you have a process that users are aware of in the event of a data breach?",
+          "locator": "5-Data!C13",
+          "row": 13
+        },
+        {
+          "id": "MSZT-5-10",
+          "title": "Have you deployed DLP features on Windows 10/11 or macOS endpoints?",
+          "locator": "5-Data!C14",
+          "row": 14
+        },
+        {
+          "id": "MSZT-6-1",
+          "title": "Have you addressed the performance constraints of remote working by implementing \"forced tunneling with exceptions\" for specific privileged traffic rather than full VPN?",
+          "locator": "6-Network!B5",
+          "row": 5
+        },
+        {
+          "id": "MSZT-6-2",
+          "title": "Have you implemented internal network segmentation/micro-segmentation (on-prem) to isolate critical applications and services?\n",
+          "locator": "6-Network!B6",
+          "row": 6
+        },
+        {
+          "id": "MSZT-6-3",
+          "title": "Have you implemented network segmentation/micro-segmentation best practices for your cloud applications and services?",
+          "locator": "6-Network!B7",
+          "row": 7
+        },
+        {
+          "id": "MSZT-6-4",
+          "title": "Have you deployed identity-based conditional access control rather than network security-based edge protection only?",
+          "locator": "6-Network!B8",
+          "row": 8
+        },
+        {
+          "id": "MSZT-6-5",
+          "title": "Do you have widespread encryption of communications in an environment where devices are mostly located outside the organization and applications are mostly hosted in the cloud?",
+          "locator": "6-Network!B9",
+          "row": 9
+        },
+        {
+          "id": "MSZT-6-6",
+          "title": "Have you deployed a SIEM to consolidate and process events from your cloud services and solutions and that also integrates events from the internal network?",
+          "locator": "6-Network!B10",
+          "row": 10
+        },
+        {
+          "id": "MSZT-6-7",
+          "title": "Have you improved the security posture of your applications by moving them to the cloud?",
+          "locator": "6-Network!B11",
+          "row": 11
+        },
+        {
+          "id": "MSZT-6-8",
+          "title": "Have you followed network architecture best practices to host or deploy your applications in the cloud?",
+          "locator": "6-Network!B12",
+          "row": 12
+        },
+        {
+          "id": "MSZT-6-9",
+          "title": "Can your employees work in your premises only with a simple Internet access?",
+          "locator": "6-Network!B13",
+          "row": 13
+        }
+      ],
+      "exclusions": [
+        "Introduction, Results and AnswersList are workbook guidance/scoring/choice sheets, not additional assessment questions. Example filled responses and formulas are not organization evidence and are not ingested."
+      ],
+      "source_evidence": [
+        {
+          "source_id": "microsoft-zero-trust-maturity-questionnaire-v1-1",
+          "url": "https://download.microsoft.com/download/c/d/3/cd3e0d84-6fdd-4949-b529-73c9c0127b0d/Zero%20Trust%20Maturity%20Questionnaire%20v1.1.xlsx",
+          "sha256": "sha256:697bb6f809cfa7f3572510520199d5a29ecf78b568112aa1dd0ddf37caaf7f68",
+          "byte_length": 168581,
+          "retrieved_at": "2026-08-12T12:15:09.089Z",
+          "evidence_kind": "downloaded_publisher_bytes"
+        }
+      ]
+    }
+  }
+}

@@ -1,13 +1,11 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-19T08:53:59.571Z",
+  "generated_at": "2026-12-31T15:29:43.878Z",
   "observations": [
     {
       "source_id": "cyber-mil-stig-compilations",
-      "observed_at": "2026-12-19T08:53:59.571Z",
       "required": true,
       "available": true,
-      "retrieval_status": "skip",
       "url": "https://www.cyber.mil/stigs/compilations/",
       "title": "SRG and STIG Library Compilations",
       "kind": "official_entrypoint",
@@ -17,14 +15,14 @@
         "salesforce-lwc-shell",
         "static-html-withheld"
       ],
-      "summary": "Official DISA STIG entrypoint delivered through a Salesforce LWC shell; direct artifact links are not exposed in static HTML."
+      "summary": "Official DISA STIG entrypoint delivered through a Salesforce LWC shell; direct artifact links are not exposed in static HTML.",
+      "observed_at": "2026-12-31T15:29:43.878Z",
+      "retrieval_status": "skip"
     },
     {
       "source_id": "cyber-mil-stig-downloads",
-      "observed_at": "2026-12-19T08:53:59.571Z",
       "required": true,
       "available": true,
-      "retrieval_status": "skip",
       "url": "https://www.cyber.mil/stigs/downloads",
       "title": "STIG Downloads",
       "kind": "official_entrypoint",
@@ -34,14 +32,14 @@
         "salesforce-lwc-shell",
         "static-html-withheld"
       ],
-      "summary": "Official DISA STIG entrypoint delivered through a Salesforce LWC shell; direct artifact links are not exposed in static HTML."
+      "summary": "Official DISA STIG entrypoint delivered through a Salesforce LWC shell; direct artifact links are not exposed in static HTML.",
+      "observed_at": "2026-12-31T15:29:43.878Z",
+      "retrieval_status": "skip"
     },
     {
       "source_id": "cyber-mil-stig-gpo",
-      "observed_at": "2026-12-19T08:53:59.571Z",
       "required": true,
       "available": true,
-      "retrieval_status": "skip",
       "url": "https://www.cyber.mil/stigs/gpo/",
       "title": "STIG GPO Downloads",
       "kind": "official_entrypoint",
@@ -51,21 +49,23 @@
         "salesforce-lwc-shell",
         "static-html-withheld"
       ],
-      "summary": "Official DISA STIG entrypoint delivered through a Salesforce LWC shell; direct artifact links are not exposed in static HTML."
+      "summary": "Official DISA STIG entrypoint delivered through a Salesforce LWC shell; direct artifact links are not exposed in static HTML.",
+      "observed_at": "2026-12-31T15:29:43.878Z",
+      "retrieval_status": "skip"
     },
     {
       "source_id": "nuwcdivnpt-stig-manager",
-      "observed_at": "2026-12-19T08:53:59.571Z",
       "required": false,
       "available": true,
-      "retrieval_status": "updated",
       "url": "https://github.com/nuwcdivnpt/stig-manager",
       "title": "GitHub - NUWCDIVNPT/stig-manager: An API and client for managing STIG assessments · GitHub",
       "kind": "supplemental_tooling",
       "supports_xccdf": true,
       "supports_ckl": true,
       "supports_revision_management": true,
-      "supports_stigs_and_srgs": true
+      "supports_stigs_and_srgs": true,
+      "observed_at": "2026-12-31T15:29:43.878Z",
+      "retrieval_status": "updated"
     }
   ]
 }

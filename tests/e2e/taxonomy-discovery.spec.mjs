@@ -1,5 +1,7 @@
+import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 
+import { resourceFieldLabel } from "../../src/ui/lib/resourceLabels.mjs";
 import { dismissOnboarding, waitForAppReady } from "./support.mjs";
 
 async function open(page, route) {
@@ -375,19 +377,31 @@ test("record footer keeps navigation and attribution in a compact desktop layout
 });
 
 test("Resources presents governed labels instead of raw enums", async ({ page }) => {
-  await open(page, "/#/resources/official-cisa-kev-catalog");
-  // The dataset profile publishes resource type, access status, and
-  // verification method. Each must reach the page as a governed label; the
-  // stored enum value must never surface.
+  // A verified URL establishes a way to reach a dataset. It does not, by
+  // itself, establish the status of that dataset or its publisher.
+  const { resources } = JSON.parse(readFileSync("data/commons-resource-dataset.json", "utf8"));
+  const datasets = resources.filter(row => row.resourceType === "dataset" && row.verificationMethod === "public_url"
+    && !row.officialStatus);
+  const dataset = datasets.find(row => row.id === "official-cisa-kev-catalog") ?? datasets[0];
+  expect(dataset).toBeDefined();
+  await open(page, `/#/resources/${dataset.id}`);
   await expect(page.locator(".resource-detail-brief").getByText("Dataset", { exact: true })).toBeVisible();
   const access = page.getByRole("heading", { name: "How to use or access", exact: true }).locator("..");
-  await expect(access.getByText("Current", { exact: true })).toBeVisible();
+  await expect(access.getByText("Status", { exact: true })).toHaveCount(0);
+  await expect(page.locator("main dd").filter({ hasText: /^current$/i })).toHaveCount(0);
   const maintenance = page.locator("details.resource-detail-maintenance");
   await maintenance.locator("summary").click();
   await expect(maintenance.getByText("Public URL", { exact: true })).toBeVisible();
   for (const rawEnum of ["dataset", "current", "public_url"]) {
     await expect(page.getByText(rawEnum, { exact: true })).toHaveCount(0);
   }
+
+  // Preserve the positive status-label case where the publisher type is recorded.
+  const documented = resources.find(row => row.officialStatus && resourceFieldLabel(row.officialStatus) !== row.officialStatus);
+  expect(documented).toBeDefined();
+  await open(page, `/#/resources/${documented.id}`);
+  await expect(access.getByText(resourceFieldLabel(documented.officialStatus), { exact: true })).toBeVisible();
+  await expect(access.getByText(documented.officialStatus, { exact: true })).toHaveCount(0);
 });
 
 test("Guide context hands governed tags to the Library", async ({ page }) => {

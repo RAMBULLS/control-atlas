@@ -166,7 +166,16 @@ test("reviewed project and template destinations preserve distinct identities an
     const resource = byId.get(resourceId);
     const artifact = artifacts.find(item => item.artifact_id === artifactId);
     assert.ok(artifact, artifactId);
+    assert.equal(resource.lifecycle.status, "historical", resourceId);
+    assert.ok(resource.lifecycle.evidenceRefs.length, resourceId);
+    assert.equal(resource.claimEvidence.some(claim => claim.fieldPath === "/officialStatus"), false, resourceId);
     assert.equal(resource.canonicalUrl, artifact.download_url);
     assert.ok(resource.canonicalUrl.includes("/legacy/assets/"));
+  }
+});
+
+test("directory status comes from the reviewed lifecycle, never a second generic current label", () => {
+  for (const resource of dataset.resources) {
+    assert.notEqual(resource.officialStatus?.trim().toLowerCase(), "current", resource.id);
   }
 });

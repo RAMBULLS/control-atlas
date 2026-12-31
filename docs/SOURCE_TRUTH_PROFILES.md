@@ -49,6 +49,8 @@ An optional field that has no publisher support remains absent. Its heading and 
 
 Retired, sunset, withdrawn, deprecated, archived, superseded, and historical objects remain indexed and receive a prominent status label. A replacement link requires a publisher assertion and evidence locator. Similarity, chronology, or an Atlas guess is not replacement evidence.
 
+An active publication can contain a withdrawn requirement. Content comparisons and their CSV exports use the selected record’s disposition and its own benchmark edition when available. Keep the publication status in the inventory citation. In Resources, use the cited lifecycle notice for a historical template. A directory default cannot establish that a template is current.
+
 ## Add a relationship
 
 1. Add a normalized assertion profile and migration alias.

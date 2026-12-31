@@ -42,6 +42,7 @@ import {
 } from "../../shared/taxonomy-contract.mjs";
 import {
   recordIdentityPresentationFor,
+  recordLinkLabel,
   recordPublisherName,
 } from "../lib/recordTitle";
 import type { RuntimeBundle } from "../lib/runtimeLoader";
@@ -139,6 +140,10 @@ export function ExplorePage(props: {
   const [selectedRecords, setSelectedRecords] = useState<SelectedRecord[]>([]);
   const connectedOnly = state.connectedOnly === "true";
   const historicalDisa = state.disaHistory === "true";
+  // Narrow a chosen benchmark archive in place. A new global search still
+  // spans publishers so a prior DISA visit cannot hide unrelated records.
+  const archiveFor = (filter: string) =>
+    (filter === "disa-stig" || filter === "disa-srg") ? state.disaHistory : "";
   const runtimeCatalogs = useMemo(() => bundle.runtime.getCatalogs(), [bundle.runtime]);
   // Keep the selected scope even when another filter reduces it to zero.
   const selectedPublicationGroup = state.groupBy === "publication" && !state.filter && state.publicationGroup
@@ -505,7 +510,7 @@ export function ExplorePage(props: {
       <TypeaheadFacet
         id={`library-${scope}-publication`}
         label="Publication"
-        onChange={(filter) => onNavigate("search", { filter, publicationGroup: "" })}
+        onChange={(filter) => onNavigate("search", { filter, disaHistory: archiveFor(filter), publicationGroup: "" })}
         options={runtimeCatalogs.map((catalog: any) => ({ label: catalog.name, value: catalog.id }))}
         value={state.filter}
       />
@@ -718,15 +723,15 @@ export function ExplorePage(props: {
       facetLabel="Library filters"
       onClearQuery={() => {
         setQueryDraft("");
-        onNavigate("search", { query: "", disaHistory: "", publicationGroup: "" });
+        onNavigate("search", { query: "", disaHistory: archiveFor(state.filter), publicationGroup: "" });
       }}
       onQueryDraftChange={(query) => {
         setQueryDraft(query);
-        if (!query && state.query) onNavigate("search", { query: "", disaHistory: "", publicationGroup: "" });
+        if (!query && state.query) onNavigate("search", { query: "", disaHistory: archiveFor(state.filter), publicationGroup: "" });
       }}
       onSearch={() => {
         const query = queryDraft.trim();
-        onNavigate("search", { query, disaHistory: query === state.query ? state.disaHistory : "", publicationGroup: query === state.query ? state.publicationGroup : "" });
+        onNavigate("search", { query, disaHistory: query === state.query ? state.disaHistory : archiveFor(state.filter), publicationGroup: query === state.query ? state.publicationGroup : "" });
         requestSearchResultsFocus();
       }}
       onSortChange={(sort) => onNavigate("search", { sort })}
@@ -842,7 +847,7 @@ export function ExplorePage(props: {
                       recordSection={recordSearchPatch(row.document, state.query).recordSection}
                     /> : null}
                     <AppLink
-                      aria-label={`Open ${row.accessibleName}`}
+                      aria-label={recordLinkLabel(row.accessibleName, row.document.lifecycle_status, row.document.lifecycle_summary)}
                       className="workspace-result-row__link"
                       onNavigate={onNavigate}
                       patch={recordSearchPatch(row.document, state.query)}

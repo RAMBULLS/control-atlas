@@ -2,7 +2,7 @@ import { PulsePointerLink } from "../components/PulsePointerLink";
 import { ContextualCommonsModule, contextualCommonsMatches } from "../components/ContextualCommonsModule";
 import { IconArrowLeft, IconSearch } from "@tabler/icons-react";
 import { useLayoutEffect, useMemo, useState } from "react";
-import { isBrowsableRecord, isRetainedDisaEntry } from "../../shared/record-acceptance.mjs";
+import { disaHistorySummary, isBrowsableRecord, isRetainedDisaEntry } from "../../shared/record-acceptance.mjs";
 import "../../../styles/publication-trust.css";
 
 import { Button } from "../components/lsm/Button";
@@ -16,7 +16,7 @@ import {
 } from "../lib/catalogInventory";
 import { catalogDisplayNameFor, catalogProfileFor } from "../lib/catalogProfiles";
 import { PageHeader, WorkbenchControlSurface } from "../lib/pagePrimitives";
-import { recordIdentityPresentationFor } from "../lib/recordTitle";
+import { recordIdentityPresentationFor, recordLinkLabel } from "../lib/recordTitle";
 import { recordSearchPatch } from "../lib/searchDestinations.mjs";
 import { taxonomyTagsForRecord } from "../../shared/record-taxonomy.mjs";
 import type { RuntimeBundle } from "../lib/runtimeLoader";
@@ -497,7 +497,9 @@ export function CatalogDetailPage(props: {
                   return (
                     <li key={record.id}><article className={isBenchmarkCatalog ? "catalog-record-row stig-rule-row" : "catalog-record-row"}>
                       <h3><AppLink
-                        aria-label={`Open ${identity.accessibleName}`}
+                        aria-label={recordLinkLabel(identity.accessibleName,
+                          record.metadata?.publisher_withdrawal?.status === "withdrawn" ? "withdrawn" : record.lifecycle_status,
+                          disaHistorySummary(record))}
                         className="catalog-record-title"
                         data-route-return-focus=""
                         id={`catalog-record-${encodeURIComponent(record.id)}`}

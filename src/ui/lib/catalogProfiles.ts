@@ -28,6 +28,9 @@ const PUBLICATION_KINDS: Record<string, string> = {
   "nist-ai-rmf": "Risk framework",
   "dod-rai": "Risk framework",
   "csf-2": "Outcome framework",
+  "nist-csf-1.1": "Outcome framework",
+  "cisa-cpg": "Voluntary guidance",
+  "nist-critical-software": "Security guidance",
   "fedramp-rev5": "Authorization program",
   "fedramp-2026": "Authorization program",
   "cmmc-2": "Certification program",
@@ -73,6 +76,9 @@ const RECORD_LABELS: Record<string, string> = {
   "nist-800-37": "Tasks",
   "nist-800-172": "Requirements",
   "csf-2": "Outcomes",
+  "nist-csf-1.1": "Subcategories",
+  "cisa-cpg": "Performance goals",
+  "nist-critical-software": "Security measures",
   "fips-199": "Categorization records",
   "fips-200": "Requirements",
   "cmmc-2": "Program records",
@@ -100,9 +106,9 @@ const SYNOPSES: Record<string, string> = {
   "nist-800-53b":
     "Control baselines for low-, moderate-, and high-impact systems, with tailoring guidance.",
   "fedramp-rev5":
-    "FedRAMP control baselines and parameters for cloud service authorization.",
+    "Historical Rev. 5 control baselines, parameters, and tailoring instructions for cloud services.",
   "fedramp-2026":
-    "Current FedRAMP rules, definitions, and key security indicators with publisher-stated effective dates and applicability.",
+    "FedRAMP rules, definitions, and key security indicators with publisher-stated effective dates and applicability.",
   "nist-800-171":
     "Requirements for protecting Controlled Unclassified Information in nonfederal systems and organizations.",
   "nist-800-171-rev2":
@@ -111,6 +117,12 @@ const SYNOPSES: Record<string, string> = {
     "Enhanced requirements for protecting Controlled Unclassified Information from advanced persistent threats.",
   "csf-2":
     "Cybersecurity outcomes organized by function, category, and subcategory.",
+  "nist-csf-1.1":
+    "Earlier cybersecurity outcomes and their published transitions to CSF 2.0.",
+  "cisa-cpg":
+    "Voluntary cybersecurity goals and practical actions for critical infrastructure operators.",
+  "nist-critical-software":
+    "NIST security measures for federal agencies that use critical software.",
   "cmmc-2":
     "The Department of Defense program for assessing contractor cybersecurity requirements.",
   "cui-policy":
@@ -144,9 +156,9 @@ const SYNOPSES: Record<string, string> = {
   "dod-zt":
     "Department of Defense zero trust capabilities, activities, and target outcomes.",
   "nist-zt":
-    "NIST zero trust principles, logical components, and the 19 SP 1800-35 example implementations.",
+    "NIST zero trust principles, logical components, and example implementations from SP 1800-35.",
   "microsoft-zt-maturity":
-    "Microsoft assessment questions across six zero trust pillars, informed by NIST and CISA guidance.",
+    "Microsoft assessment questions organized by zero trust pillar, informed by NIST and CISA guidance.",
   "nist-iot-cybersecurity":
     "NIST technical and manufacturer capabilities for securing Internet of Things devices.",
   "nist-mobile-threats":

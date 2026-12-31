@@ -12,6 +12,7 @@ import { publicationDirectoryFor } from "../lib/publicationIdentity";
 import { catalogDisplayNameFor } from "../lib/catalogProfiles";
 import {
   recordIdentityPresentationFor,
+  recordLinkLabel,
   recordPublisherName,
 } from "../lib/recordTitle";
 import {
@@ -160,7 +161,7 @@ export function SearchOverlay(props: SearchOverlayProps) {
   function openExplore() {
     focusSearchResultsOnCloseRef.current = true;
     onOpenChange(false);
-    onNavigate("search", { query: query.trim() });
+    onNavigate("search", { query: query.trim() }, true);
   }
 
   function activateSuggestion(suggestion: { id: string; kind: string }) {
@@ -441,7 +442,7 @@ export function SearchOverlay(props: SearchOverlayProps) {
                       return (
                         <li key={document.id}>
                           <AppLink
-                            aria-label={`Open ${identity.accessibleName}`}
+                            aria-label={recordLinkLabel(identity.accessibleName, document.lifecycle_status, document.lifecycle_summary)}
                             className={`search-overlay-result${highlightedIndex === index ? " is-highlighted" : ""}`}
                             id={`search-suggestion-${index}`}
                             onFocus={() => setHighlightedIndex(index)}

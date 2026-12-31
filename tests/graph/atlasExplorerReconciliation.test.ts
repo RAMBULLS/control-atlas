@@ -7,6 +7,7 @@ import { atlasNeighborhoodShardId } from "../../src/app/atlas-neighborhood.mjs";
 import { controlContextTargetId } from "../../src/shared/record-control-context.mjs";
 
 import { catalogProfileFor } from "../../src/ui/lib/catalogProfiles";
+import { CATALOG_STRUCTURE_IDS } from "../../src/shared/catalog-structure.mjs";
 import {
   buildAtlasGroups,
   buildAtlasContextGroups,
@@ -238,25 +239,11 @@ function catalogId(nodeId: string): string {
   return nodeId.split(":")[0];
 }
 
-const EXPECTED_USER_FACING_CATALOGS = [
-  "nist-800-53", "csf-2", "dod-zt", "nist-zt", "mitre-attack", "mitre-d3fend",
-  "nist-iot-cybersecurity", "nist-800-171", "nist-800-172", "cmmc-2",
-  "fedramp-2026", "nist-ai-rmf", "nist-ssdf", "dod-rai", "nist-mobile-threats",
-  "mitre-attack-ics", "nist-800-171-rev2", "disa-stig", "disa-srg", "disa-cci",
-  "nist-800-53a", "nist-800-53b", "fips-199", "fips-200", "nist-800-37",
-  "cui-policy", "fedramp-rev5",
-];
-
-// ── Source Scope ─────────────────────────────────────────────
-
-test("microsoft-zt-maturity is present in data but excluded from user-facing scope", () => {
+test("the Library and graph publish every catalog in the accepted structure registry", () => {
   const catalogs = catalogsInNodeShards();
-  assert.ok(catalogs.has("microsoft-zt-maturity"), "microsoft-zt-maturity should exist in graph data");
-});
-
-test("every user-facing catalog has nodes in the graph data shards", () => {
-  const catalogs = catalogsInNodeShards();
-  for (const id of EXPECTED_USER_FACING_CATALOGS) {
+  const library = JSON.parse(readFileSync(join(GENERATED, "catalog-bootstrap.json"), "utf8")).catalog_bootstrap.catalogs;
+  assert.deepEqual(library.map((row: { id: string }) => row.id).sort(), [...CATALOG_STRUCTURE_IDS].sort());
+  for (const id of CATALOG_STRUCTURE_IDS) {
     assert.ok(catalogs.has(id), `Catalog ${id} has no nodes in graph data`);
   }
 });
@@ -271,27 +258,12 @@ test("node manifest declares > 30,000 records", () => {
 
 // ── Publication Kind / Source Type ────────────────────────────
 
-test("catalog profiles classify all 27 user-facing publications", () => {
-  for (const id of EXPECTED_USER_FACING_CATALOGS) {
-    assert.ok(
-      catalogProfileFor(id).publicationKind,
-      `Missing publication kind for ${id}`,
-    );
-  }
-});
-
-test("catalog profiles label records for all 27 user-facing publications", () => {
-  for (const id of EXPECTED_USER_FACING_CATALOGS) {
-    assert.ok(
-      catalogProfileFor(id).recordLabel,
-      `Missing record label for ${id}`,
-    );
-  }
-});
-
-test("catalog profiles describe all 27 user-facing publications", () => {
-  for (const id of EXPECTED_USER_FACING_CATALOGS) {
-    assert.ok(catalogProfileFor(id).synopsis, `Missing synopsis for ${id}`);
+test("each admitted catalog has its own record label, publication type and synopsis", () => {
+  for (const id of CATALOG_STRUCTURE_IDS) {
+    const profile = catalogProfileFor(id);
+    assert.ok(profile.publicationKind && profile.publicationKind !== "Publication", `Missing publication kind for ${id}`);
+    assert.ok(profile.recordLabel && profile.recordLabel !== "Records", `Missing record label for ${id}`);
+    assert.ok(profile.synopsis, `Missing synopsis for ${id}`);
   }
 });
 

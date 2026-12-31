@@ -652,3 +652,10 @@ export function buildCrossFrameworkEquivalents(
   }
   return [...groups.values()].sort((a, b) => a.label.localeCompare(b.label));
 }
+
+/** Keep the disposition in the link name when assistive technology lists links alone. */
+export function recordLinkLabel(identity: string, status?: string, summary?: string): string {
+  const notice = status === "withdrawn" ? "Withdrawn"
+    : summary?.trim() || (status === "historical" ? "Historical" : "");
+  return notice ? `Open ${identity} · ${notice}` : `Open ${identity}`;
+}

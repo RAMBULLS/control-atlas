@@ -38,6 +38,8 @@ export function ResourceDetailHeader({ resource, registry, onNavigate }: {
   const { copy, copied, failed } = useCopyFeedback(id);
   const summary = resourceSummaryPresentation(resource);
   const lifecycleStatus = resource.lifecycle?.status || "unknown";
+  const showLifecycle = !["active", "unknown"].includes(lifecycleStatus)
+    && !(resource.resourceLane === "legacy" && lifecycleStatus === "historical");
   const accessLabel = resourceAccessLabel(resource);
   const restrictedAccess = resource.resourceType === "restricted_service";
   const copyLink = () => {
@@ -48,7 +50,7 @@ export function ResourceDetailHeader({ resource, registry, onNavigate }: {
       <ResourceIdentityMark resource={resource} />
       <div>
         <p className="eyebrow">{resourceOriginLabel(resource.resourceLane)}</p>
-        {!["active", "unknown"].includes(lifecycleStatus) ? <span className="badge tone-warning">{resourceFieldLabel(lifecycleStatus)}</span> : null}
+        {showLifecycle ? <span className="badge tone-warning">{resourceFieldLabel(lifecycleStatus)}</span> : null}
         <h1>{resource.name}</h1>
         <p className="resource-detail-owner">Publisher <strong>{resource.publisher}</strong></p>
         <div className="resource-summary-copy resource-summary-copy--hero">

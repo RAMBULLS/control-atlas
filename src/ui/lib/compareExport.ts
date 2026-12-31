@@ -1,4 +1,4 @@
-import { comparisonFields } from "../../shared/content-comparison.mjs";
+import { comparisonCitation, comparisonFields } from "../../shared/content-comparison.mjs";
 import { officialSourceFor } from "./officialSource";
 
 export const CROSSWALK_COLUMNS = [
@@ -472,10 +472,12 @@ export function buildContentExportData(input: {
   const recordCells = (node: any) => {
     if (!node) return ["", "", "", "", "", "", "", "", ""];
     const source = input.resolveSource(node.source_id);
+    const citation = comparisonCitation(node, source);
     return [node.id, node.node_type, node.metadata.publisher_item_id || node.metadata.item_id, node.metadata.title || "", sourceName(node.source_id, source),
-      sourceVersion(source), sourceStatus(source), officialUrl(source),
+      citation.version, citation.status, officialUrl(source),
       JSON.stringify({ fields: Object.fromEntries(comparisonFields(node).map((field: string) => [field, node.metadata[field] ?? null])),
         publisher_status: node.metadata.publisher_status, unresolved_mappings: node.metadata.unresolved_mappings,
+        disa_history: node.metadata.disa_history,
         locator: node.metadata.source_locator || "", source_refs: node.source_refs || [] })];
   };
   return { about: [], sources: [], mappingCount: input.rows.length,

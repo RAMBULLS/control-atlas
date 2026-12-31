@@ -1,6 +1,12 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { cloudReview, reviewAllowance, reviewMeter, workbookExample } from '../scripts/lib/editorial-providers.mjs';
+import { applyAcceptedLocation, applyEditorialDecision, investigateSource, keepReviewedEdition, publisherAccess, reviewCase } from '../scripts/lib/source-editorial.mjs';
+import { hydrateArtifacts } from '../scripts/hydrate-artifacts.mjs';
 import { archiveComparisonSummary, classifyAcquiredSource, discoverOfficialRelocations, evaluateSourceRecovery, rediscoverSourceLocation } from '../scripts/lib/source-recovery.mjs';
 import { assertOfficialSourceUrl } from '../scripts/lib/source-url-policy.mjs';
 import { recordPresentationContract, undeclaredCapturedRecordFields } from '../src/shared/record-presentation.mjs';
@@ -134,4 +140,163 @@ test('archive comparison uses the retained publication length and never asserts 
   archive.pages = 1;
   archive.exact_page_text_matches = 1;
   assert.throws(() => archiveComparisonSummary(archive, source, 130), /retained/);
+});
+
+const run = { id: 11, run_number: 8, run_attempt: 1, created_at: '2026-12-30T07:17:00Z', head_sha: 'a'.repeat(40) };
+const env = { GITHUB_ACTIONS: 'true', GITHUB_REPOSITORY: 'RAMBULLS/control-atlas', GITHUB_REF: 'refs/heads/main',
+  GITHUB_EVENT_NAME: 'schedule', GITHUB_RUN_ID: '11', GITHUB_RUN_ATTEMPT: '1', GITHUB_SHA: run.head_sha,
+  ATLAS_EDITOR_TIER: 'unbilled', ATLAS_REVIEW_COVERED_THROUGH: '2026-12-31', ATLAS_REVIEW_ALLOWANCE_MICROS: '1000000' };
+const now = () => new Date(run.created_at);
+const runs = async () => Response.json({ total_count: 1, workflow_runs: [run] });
+
+test('the cloud clients recover the submitted 205 workbook with offline responses and no proposed destination in the question', async () => {
+  const bytes = readFileSync('tests/fixtures/olir/infoblox-csf-2026.xlsx');
+  const { INFOBLOX_CSF: file } = await import('../tools/relationship-builders/olir-html.mjs');
+  const label = 'NIST CSF 2.0 mapping to SP 800-81r3';
+  const calls = [];
+  const editorial = await cloudReview({ env, now, fetchImpl: runs, connect: () => ({
+    async sendResearch(payload) {
+      const { source, inventory } = JSON.parse(payload.input);
+      calls.push(payload.model);
+      assert.equal(payload.store, false);
+      assert.equal(payload.tools, undefined);
+      assert.ok(!JSON.stringify(source).includes(file.download) && !payload.input.includes(file.workbook));
+      const link = inventory.links.find(row => row.title === label);
+      const answer = { source_id: source.id, edition: source.edition, action: 'moved', quote: link.title,
+        target_url: link.url, notice_url: inventory.url, date: '', replacement_id: '' };
+      return { status: 'completed', usage: { input_tokens: 86, output_tokens: 47, total_tokens: 133 },
+        output: [{ type: 'message', role: 'assistant', content: [{ type: 'output_text', text: JSON.stringify(answer) }] }] };
+    },
+    async sendEdit(payload) {
+      calls.push(payload.model);
+      assert.equal(payload.tools, undefined);
+      const { proposal } = JSON.parse(payload.input);
+      assert.equal(proposal.artifact.byte_length, bytes.length);
+      const { action, edition, source_id } = proposal;
+      return { status: 'completed', usage: { total_input_tokens: 99, total_output_tokens: 54, total_tokens: 179 },
+        steps: [{ type: 'model_output', content: [{ type: 'text',
+          text: JSON.stringify({ source_id, edition, action, quote: proposal.notice.passage, verdict: 'confirm' }) }] }] };
+    },
+  }) });
+  const verified = await workbookExample(editorial.review, { fetchImpl: async url => {
+    if (url === file.page) return new Response('<a href="/unrelated">Other</a><a href="' + file.download + '">' + label + '</a>');
+    if (url === file.download) return new Response(null, { status: 301, headers: { location: file.workbook } });
+    assert.equal(url, file.workbook);
+    return Object.defineProperty(new Response(bytes), 'url', { value: url });
+  } });
+  assert.deepEqual(calls, ['gpt-6.1-terra', 'gemini-4-hydrogen']);
+  assert.equal(verified, true);
+  assert.match(editorial.summary(), /1 verified.*2 API calls.*185 input and 127 output/);
+  assert.match(editorial.summary(), /0\.001129 USD/);
+});
+
+test('missing edition keeps the last verification, requires an unambiguous notice, and reuses unchanged disputed evidence', async t => {
+  const root = mkdtempSync(join(tmpdir(), 'atlas-editorial-'));
+  t.after(() => rmSync(root, { recursive: true, force: true }));
+  mkdirSync(join(root, 'data'));
+  const publication = { id: 'test', display_name: 'Example report', version: '2024', owner: 'NIST', authority_class: 'publisher',
+    lifecycle_status: 'active', access_status: 'public', catalog_browse_url: 'https://csrc.nist.gov/publications/' };
+  const artifact = { id: 'artifact-test', publication_source_id: 'test', version: '2024', lifecycle_status: 'active',
+    source_role: 'primary_data', artifact_url: 'https://csrc.nist.gov/former.xlsx', sha256: prior.sha256, byte_length: 100 };
+  const registry = join(root, 'data/source-registry.json');
+  const manifest = join(root, 'data/artifact-hydration-manifest.json');
+  writeFileSync(registry, JSON.stringify({ publications: [publication], sources: [publication], artifacts: [artifact] }));
+  const saved = { id: artifact.id, status: 'OK', url: artifact.artifact_url, sha256: prior.sha256, byte_length: 100,
+    retrieved_at: '2024-01-01', checked_at: '2025-01-02T00:00:00Z' };
+  writeFileSync(manifest, JSON.stringify({ results: [saved] }));
+  const resolution = { id: artifact.id, url: artifact.artifact_url };
+  let sentence = 'Example report 2024 was not rescinded.';
+  let verdict = 'confirm';
+  let calls = 0;
+  const review = async (question, previous) => investigateSource({ ...question, previous, providers: {
+    async research({ source }) {
+      calls++;
+      return { source_id: source.id, edition: source.edition, notice_url: source.inventory,
+        quote: sentence, action: 'rescinded', replacement_id: '', date: '', target_url: '' };
+    },
+    async edit({ proposal }) { return { ...proposal, quote: proposal.notice.passage, verdict }; },
+  }, access: publisherAccess(question.source, { fetchImpl: async () => new Response('<p>' + sentence + '</p>') }) });
+  let question;
+  const hydrate = () => hydrateArtifacts({ root, only: artifact.id, resolutions: [resolution],
+    fetchImpl: async () => { throw Object.assign(new Error('HTTP 410'), { status: 410 }); },
+    reviewMissing: input => { question = input; return review(input); } });
+  await assert.rejects(hydrate(), /HTTP 410/);
+  sentence = 'Example report 2024 was rescinded.';
+  verdict = 'uncertain';
+  const disputed = await review(question);
+  assert.equal(disputed.outcome, 'disputed');
+  assert.equal((await review(question, disputed.memo)).outcome, 'reused');
+  assert.equal(calls, 2);
+  assert.deepEqual(JSON.parse(readFileSync(registry)).artifacts[0], artifact);
+  sentence = 'Example report 2024 was rescinded on 2026-01-01.';
+  verdict = 'confirm';
+  await hydrate();
+  const accepted = JSON.parse(readFileSync(registry));
+  assert.equal(accepted.publications[0].lifecycle_status, 'historical');
+  assert.equal(accepted.sources[0].metadata.transition_note, sentence);
+  assert.equal(accepted.artifacts[0].metadata.editorial_history[0].action, 'rescinded');
+  assert.deepEqual(JSON.parse(readFileSync(manifest)).results, [saved]);
+  applyAcceptedLocation(resolution, accepted.artifacts[0]);
+  assert.equal(resolution.retainedEdition, true);
+  await hydrate();
+  assert.equal(calls, 3);
+  const restored = keepReviewedEdition(accepted.artifacts[0], { ...accepted.artifacts[0], ...artifact });
+  assert.equal(restored.lifecycle_status, 'historical');
+  assert.equal(keepReviewedEdition(accepted.artifacts[0], { ...artifact, version: '2025' }).lifecycle_status, 'active');
+
+  // A confirmed move updates the exact file and its citations, including after
+  // regeneration from the original inventory. No model call on the next use.
+  const bytes = Buffer.from('accepted file');
+  const file = { ...artifact, sha256: 'sha256:' + createHash('sha256').update(bytes).digest('hex'), byte_length: bytes.length };
+  const next = { ...publication, id: 'new', version: '2025' };
+  const publications = [{ ...publication, artifact_url: file.artifact_url }, next];
+  const records = { publications, sources: structuredClone(publications), artifacts: [file] };
+  const targetUrl = 'https://csrc.nist.gov/catalog/reissued.xlsx';
+  const input = reviewCase(records, file, file.artifact_url, 404);
+  assert.equal(reviewCase(records, file, file.artifact_url, 503), undefined);
+  const original = { id: file.id, url: file.artifact_url };
+  const check = async (action, quote, replacement_id = '') => investigateSource({
+    ...input, providers: {
+      research: async ({ source }) => ({ source_id: source.id, edition: source.edition,
+        notice_url: source.inventory, action, quote, replacement_id, target_url: action === 'moved' ? targetUrl : '', date: '' }),
+      edit: async ({ proposal }) => ({ ...proposal, quote: proposal.notice.passage, verdict: 'confirm' }),
+    },
+    access: publisherAccess(input.source, { fetchImpl: async url => url === targetUrl ? new Response(bytes) :
+      new Response('<a href="' + targetUrl + '">' + quote + '</a>') }),
+  });
+  const notice = 'Example report 2024 was superseded by Example report 2025.';
+  assert.equal((await check('superseded', notice, 'unknown')).outcome, 'unsupported');
+  assert.equal((await check('superseded', notice, 'new')).decision.replacement_source_id, 'new');
+  assert.equal((await check('withdrawn', 'A correction to Example report 2024 was withdrawn.')).outcome, 'unsupported');
+  const move = await check('moved', 'Download Example report 2024');
+  assert.equal(move.outcome, 'verified');
+  assert.equal(move.memo.link_sha256, file.sha256);
+  applyEditorialDecision(records, file, { ...original }, move.decision);
+  assert.equal(records.sources[0].artifact_url, targetUrl);
+  assert.equal(records.publications[1], next);
+  const reloaded = keepReviewedEdition(file, { ...file, artifact_url: original.url });
+  const rerun = { ...original };
+  applyAcceptedLocation(rerun, reloaded);
+  assert.equal(rerun.url, targetUrl);
+  const stale = { ...original };
+  applyAcceptedLocation(stale, { ...reloaded, version: '2025' });
+  assert.deepEqual(stale, original);
+});
+
+test('only eligible cloud runs get one allowance and a timeout retains its full reservation', async () => {
+  const limit = await reviewAllowance(env, now(), runs);
+  assert.equal(limit, 140000);
+  assert.equal(await reviewAllowance({ ...env, GITHUB_RUN_ATTEMPT: '2' }, now(), runs), 0);
+  assert.equal(await reviewAllowance({ ...env, GITHUB_RUN_ID: '12' }, now(), runs), 0);
+  const manual = await reviewAllowance({ ...env, GITHUB_EVENT_NAME: 'workflow_dispatch' }, now(), runs);
+  assert.ok(5 * limit + 31 * manual <= Number(env.ATLAS_REVIEW_ALLOWANCE_MICROS));
+  let requests = 0;
+  const send = async () => { requests++; throw new Error('Timeout'); };
+  const meter = reviewMeter(26000);
+  await assert.rejects(meter.call('research', {}, send), /Timeout/);
+  await assert.rejects(meter.call('edit', {}, send), /unavailable/);
+  await assert.rejects(meter.call('search', {}, send), /unavailable/);
+  const disabled = await cloudReview({ env: { ...env, ATLAS_EDITOR_TIER: '' }, now, connect: send, fetchImpl: send });
+  assert.equal((await disabled.review({})).outcome, 'deferred');
+  assert.equal(requests, 1);
 });

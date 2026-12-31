@@ -1853,13 +1853,20 @@
 
 
 /* Owner-approved Depth-0 introduction, restored from before issue 526. */
+.signal-cover[hidden] {
+  display: none;
+}
+
 .signal-cover {
   position: fixed;
   inset: 0;
   z-index: 2000;
   display: grid;
-  grid-template-rows: 1fr auto;
-  overflow: hidden;
+  /* The underlying document is inert. Keep the whole introduction reachable
+     when the copy, source figures and footer are taller than the screen. */
+  grid-template-rows: minmax(min-content, 1fr) auto;
+  overflow: hidden auto;
+  overscroll-behavior: contain;
   cursor: default;
   color: var(--ca-text);
   background:
@@ -1876,6 +1883,7 @@
   position: relative;
   isolation: isolate;
   display: grid;
+  min-block-size: min-content;
   grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.55fr);
   align-items: end;
   gap: clamp(28px, 6vw, 88px);
@@ -2175,14 +2183,22 @@
 
 @media (max-width: 52rem) {
   .signal-cover__hero {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     align-content: end;
-    padding-top: clamp(72px, 12vw, 108px);
+    padding-block: clamp(20px, 3vh, 44px);
+    gap: var(--ca-space-5);
   }
 
   .signal-cover__headline {
-    font-size: clamp(3.25rem, 14vw, 5rem);
-    line-height: 0.82;
+    font-size: clamp(2.625rem, 13vw, 5rem);
+    line-height: 0.94;
+    overflow-wrap: anywhere;
+  }
+
+  .signal-cover__brand-signature,
+  .signal-cover__meta div {
+    flex-wrap: wrap;
+    row-gap: var(--ca-space-1);
   }
 
   .signal-cover__hero::before {

@@ -10,6 +10,7 @@ import { sourceUnitsForTask, localProjectionForTask, localExtraction, loadSource
 import { loadHydrationResolutions } from './hydrate-artifacts.mjs';
 import { acceptedInputs, fileProjection, recordedInputs } from './lib/accepted-inputs.mjs';
 import { runSourceTransaction } from './lib/source-transaction.mjs';
+import { cloudReview } from './lib/editorial-providers.mjs';
 import { refreshBuildDecision } from '../tools/classify-refresh-outcome.mjs';
 import { resetSourceCheckReceipt, sourceCheckReceiptPath } from './lib/source-check-receipts.mjs';
 
@@ -64,7 +65,8 @@ export async function executeRefreshUnitInProcess(unit, root, {
   const args = unit.args || [];
   if (unit.script === 'hydrate-artifacts.mjs' && args.length === 2 && args[0] === '--only' && args[1]) {
     const hydrate = hydrateImpl || (await import('./hydrate-artifacts.mjs')).hydrateArtifacts;
-    return withRefreshEnv(unit, root, () => hydrate({ root, only: args[1], ...(unit.resolutions ? { resolutions: unit.resolutions } : {}) }));
+    return withRefreshEnv(unit, root, () => hydrate({ root, only: args[1], ...(unit.resolutions ? { resolutions: unit.resolutions } : {}),
+      ...(unit.reviewMissing ? { reviewMissing: unit.reviewMissing } : {}) }));
   }
   if (unit.script === 'enrich-commons-resources.mjs') {
     const idArg = args.find((arg) => arg.startsWith('--id='));
@@ -87,7 +89,7 @@ export async function executeRefreshUnitInProcess(unit, root, {
 }
 
 export async function runRefreshPipeline({
-  root = ROOT, tasks = INGESTION_TASKS, executor = executeRefreshUnitInProcess,
+  root = ROOT, tasks = INGESTION_TASKS, executor = executeRefreshUnitInProcess, reviewMissing,
   validateCandidate, recordResult, finalize, hasPendingAcceptance, describeSources = sourceUnitsForTask, reuse,
   describeProjection = localProjectionForTask, sleep, backoff = DEFAULT_UNIT_BACKOFF, shouldBuild = () => ({ publish: true }),
 } = {}) {
@@ -165,13 +167,18 @@ export async function runRefreshPipeline({
         // post-acquisition inventory while preserving the preflight checks.
         const planned = resolutions ? describeUnits(task, { ...inventory, hydration: resolutions }) : units;
         for (const unit of planned) {
+          let review;
+          const investigate = resolutions && reviewMissing ? { reviewMissing: async question => {
+            review = await reviewMissing(question);
+            return review;
+          } } : {};
           const result = await runSourceTransaction({
             root, sourceId: unit.sourceId, paths: unit.paths, attempts: unit.retries || 1,
             backoff, ...(sleep ? { sleep } : {}),
             operation: async () => {
               // A failed partial attempt cannot lend checks to a later retry.
               resetSourceCheckReceipt(root, unit, reuse?.(unit));
-              await executor({ ...unit, ...(resolutions ? { resolutions } : {}), refreshStartedAt: startedAt }, root);
+              await executor({ ...unit, ...investigate, ...(resolutions ? { resolutions } : {}), refreshStartedAt: startedAt }, root);
               if (unit.followUp) await executor({ ...unit, ...unit.followUp, followUp: undefined, refreshStartedAt: startedAt }, root);
             },
             validate: () => validateCandidate(unit),
@@ -181,6 +188,7 @@ export async function runRefreshPipeline({
           const entry = {
             ...unit, ...(reuseEvidence.input_proofs ? { reused_inputs: reuseEvidence.reused_inputs } : {}), status: result.status, attempts: result.attempts, completed_at: new Date().toISOString(),
             ...(result.error ? { error: result.error, failure_class: result.failure_class } : {}),
+            ...(result.status === 'quarantined' && review?.memo ? { editorial: review.memo } : {}),
             successfulPaths: result.status === 'accepted' ? [...unit.paths] : [],
             quarantinedPaths: result.status === 'quarantined' ? [...unit.paths] : [],
           };
@@ -270,8 +278,12 @@ async function main() {
   if (contractErrors.length) throw new Error(`Invalid source refresh contract: ${contractErrors.join('; ')}`);
   const { createCandidateGate } = await import('./lib/refresh-candidate-gate.mjs');
   const gate = await createCandidateGate(ROOT);
-  const result = await runRefreshPipeline({ ...gate, root: ROOT, reuse: acceptedInputs(ROOT), shouldBuild: () => refreshBuildDecision(ROOT) });
-  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, processingSummary(result.results));
+  const editorial = await cloudReview();
+  const result = await runRefreshPipeline({ ...gate, root: ROOT, reviewMissing: editorial.review, reuse: acceptedInputs(ROOT), shouldBuild: () => refreshBuildDecision(ROOT) });
+  await editorial.exampleIfRequested();
+  const summary = editorial.summary();
+  console.log(summary);
+  if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, summary + '\n\n' + processingSummary(result.results));
   console.log(`\nrefresh:data ${result.status}; source outcomes: .local/source-refresh-results.json`);
 }
 

@@ -2,7 +2,7 @@ import { buildFedramp2026FromBytes } from '../scripts/build-fedramp-2026-catalog
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, rmdirSync, writeFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, rmdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test, { after } from 'node:test';
@@ -399,9 +399,8 @@ test('reviewed DoD relocations bind exact source, original URL and accepted extr
 
 test('native Zero Trust registry sync preserves the reviewed locators on repeat', (t) => {
   const f = setup(t);
-  const files = ['scripts/sync-zero-trust-source-registry.mjs', 'scripts/lib/source-url-policy.mjs',
-    'scripts/lib/write-json-atomically.mjs', 'scripts/lib/nist-build-pages.mjs',
-    'scripts/lib/publisher-native-proof.mjs', 'data/source-registry.json',
+  cpSync('scripts/lib', join(f.root, 'scripts/lib'), { recursive: true });
+  const files = ['scripts/sync-zero-trust-source-registry.mjs', 'data/source-registry.json',
     'data/curated/nist-zt/nist-source-manifest.json', 'data/curated/nist-zt/structured-source-manifest.json',
     'data/curated/nist-structured-catalogs/source-manifest.json', 'data/curated/dod-zt/source-manifest.json',
     'maps/800-53-to-dod-zt-overlays.json'];

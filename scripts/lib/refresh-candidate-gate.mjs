@@ -322,6 +322,7 @@ export function createCandidateGate(root, options = {}) {
             id, refresh_source_id: result.sourceId, task_id: result.taskId,
             reason: result.error, attempted_at: new Date().toISOString(),
             disposition: 'retained_last_good',
+            ...(result.editorial ? { editorial: result.editorial } : {}),
           });
         }
       }

@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { writeJsonAtomically } from './lib/write-json-atomically.mjs';
 import { nistPageId, labelRetainedPages } from './lib/nist-build-pages.mjs';
 import { verifiedDodRelocationUrl } from './lib/source-url-policy.mjs';
+import { keepReviewedEdition } from './lib/source-editorial.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const REGISTRY_PATH = join(ROOT, 'data', 'source-registry.json');
@@ -31,7 +32,7 @@ function upsert(list, record, key = 'id') {
     const metadata = existing.metadata || record.metadata
       ? { metadata: { ...(existing.metadata || {}), ...(record.metadata || {}) } }
       : {};
-    list[index] = { ...existing, ...record, ...metadata };
+    list[index] = keepReviewedEdition(existing, { ...existing, ...record, ...metadata });
   } else list.push(record);
 }
 

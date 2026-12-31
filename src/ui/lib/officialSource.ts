@@ -29,6 +29,13 @@ export type OfficialSourceInput =
       id?: string;
       lifecycle_status?: string;
       metadata?: {
+        editorial_history?: readonly {
+          source_id: string;
+          artifact_id: string;
+          action: string;
+          prior_url: string;
+          notice: { url: string; sha256: string; passage: string };
+        }[];
         readable_reference?: {
           artifact_id?: string;
           url?: string;
@@ -137,6 +144,16 @@ function resolve(url: string, artifactUrl: string): OfficialSourceResolution {
   };
 }
 
+/** Keep the lost file as a historical citation, never an active download. */
+function unavailableEditionFile(source: OfficialSourceInput): boolean {
+  const event = source?.metadata?.editorial_history?.at(-1);
+  return Boolean(event && [event.source_id, event.artifact_id].includes(source?.id || "") &&
+    event.prior_url === source?.artifact_url &&
+    (source?.lifecycle_status === "superseded" ? event.action === "superseded" :
+      source?.lifecycle_status === "historical" && ["rescinded", "withdrawn"].includes(event.action)) &&
+    /^sha256:[a-f0-9]{64}$/.test(event.notice?.sha256 || "") && event.notice.passage);
+}
+
 /** The retained overlay has a separately checksummed, pinned public archive. */
 function overlayArchive(source: OfficialSourceInput): string {
   if (!["dod-zt-overlays-2024", "artifact-dod-zt-overlays-2024"].includes(source?.id || "") ||
@@ -200,6 +217,9 @@ export function officialSourceFor(
 ): OfficialSourceResolution {
   const archive = overlayArchive(source);
   if (archive) return { ...resolve(archive, trimmed(source?.artifact_url)), isArchive: true };
+  if (unavailableEditionFile(source)) {
+    return { ...resolve(trimmed(source?.catalog_browse_url), ""), originalUnavailable: true };
+  }
   const reference = source?.metadata?.readable_reference;
   if (options.allowSupportingReference !== false && source?.id === "dod-rai-toolkit" && reference?.artifact_id === "artifact-dod-rai-toolkit" &&
       reference.source_role === "reference_only" && reference.url === "https://rai.acqbot.com/executive-summary" &&
@@ -248,7 +268,7 @@ export function retrievedArtifactFor(
   source: OfficialSourceInput,
 ): OfficialSourceResolution {
   const artifact = trimmed(source?.artifact_url);
-  if (overlayArchive(source)) return { ...resolve("", artifact), originalUnavailable: true };
+  if (overlayArchive(source) || unavailableEditionFile(source)) return { ...resolve("", artifact), originalUnavailable: true };
   return resolve(artifact, artifact);
 }
 

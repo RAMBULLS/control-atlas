@@ -21,6 +21,7 @@ import { csvDataRows } from './lib/csv-records.mjs';
 import { admittedCciInput } from './lib/cci-inventory.mjs';
 import { strictConditionalFetch } from './lib/strict-conditional-fetch.mjs';
 import { verifiedDodRelocationUrl } from './lib/source-url-policy.mjs';
+import { applyAcceptedLocation, applyEditorialDecision, reviewCase } from './lib/source-editorial.mjs';
 import { baselineProfileUrl } from './lib/normalized-artifact-evidence.mjs';
 import { admittedOscalArtifactInputs, CCI_DOCUMENT } from './lib/catalog-refresh-profiles.mjs';
 import { writeJsonAtomically } from './lib/write-json-atomically.mjs';
@@ -264,6 +265,7 @@ export function loadHydrationResolutions(root = ROOT, reuse) {
         resolution.url = input.url;
         resolution.admitted_input = input;
       }
+      applyAcceptedLocation(resolution, artifacts.find(row => row.id === resolution.id));
     }
     let hydration;
     for (const resolution of resolutions.filter(row => row.fragmentManifest)) {
@@ -376,7 +378,7 @@ function hydrationRegistry(path, resolutions, only) {
   return { registry: { ...registry, artifacts: registry.artifacts.map(row => row === prior ? copy : row) }, prior };
 }
 
-export async function hydrateArtifacts({ root = ROOT, receiptPath, only = null, onlyPrefix = null, resolutions = loadHydrationResolutions(root), fetchImpl = fetchBytes, verifyPublisherBytes = process.env.CONTROL_ATLAS_REQUIRE_FRESH_FETCH === '1' } = {}) {
+export async function hydrateArtifacts({ root = ROOT, receiptPath, only = null, onlyPrefix = null, resolutions = loadHydrationResolutions(root), fetchImpl = fetchBytes, reviewMissing, verifyPublisherBytes = process.env.CONTROL_ATLAS_REQUIRE_FRESH_FETCH === '1' } = {}) {
   if (only && onlyPrefix) throw new Error('Choose --only or --only-prefix');
   const ledger = inputLedger(receiptPath);
   const REGISTRY = join(root, 'data/source-registry.json');
@@ -401,7 +403,9 @@ export async function hydrateArtifacts({ root = ROOT, receiptPath, only = null, 
     ? JSON.parse(readFileSync(join(root, 'data', 'disa-artifact-manifest.json'), 'utf8'))
     : null;
 
-  for (const r of selectedResolutions) {
+  for (const planned of selectedResolutions) {
+    // A failed attempt must not redirect the next attempt through shared state.
+    const r = { ...planned };
     const existingArtifact = byId.get(r.id);
     const mayRegister = r.id === "artifact-nist-800-53a-procedure-pdf" && r.registration?.publication_source_id === "nist-800-53a-assessment-procedures" &&
       registry.publications?.some(publication => publication.id === r.registration.publication_source_id);
@@ -411,6 +415,26 @@ export async function hydrateArtifacts({ root = ROOT, receiptPath, only = null, 
       log.push({ id: r.id, status: 'ERROR', reason: 'artifact id not in registry' }); continue;
     }
     try {
+      const primary = async (url, options) => {
+        try { return await fetchImpl(url, options); }
+        catch (error) {
+          const question = only && reviewMissing && reviewCase(registry, art, url, error.status);
+          if (!question) throw error;
+          const result = await reviewMissing(question);
+          if (result?.outcome !== 'verified') throw error;
+          applyEditorialDecision(registry, art, r, result.decision);
+          if (!result.bytes) return null;
+          return { status: 200, buf: result.bytes };
+        }
+      };
+      const retain = () => {
+        const prior = priorById.get(art.id);
+        if (prior?.status !== 'OK' || prior.sha256 !== art.sha256 || prior.byte_length !== art.byte_length) {
+          throw new Error('Cannot preserve an edition without accepted file evidence');
+        }
+        log.push(prior);
+      };
+      if (r.retainedEdition) { retain(); continue; }
       if (r.id === 'artifact-disa-cci-list' && !r.cci_input) throw new Error('CCI has no matching admitted archive and projections');
       if (r.cfrPart && !r.url) throw new Error(`Missing reviewed Title 32 edition for part ${r.cfrPart}`);
       if (r.compilation && !r.url) throw new Error('Missing admitted DISA compilation URL');
@@ -421,8 +445,10 @@ export async function hydrateArtifacts({ root = ROOT, receiptPath, only = null, 
         const bytes = readFileSync(join(root, r.fragmentManifest));
         const fragmentHash = digest(bytes);
         // Standalone callers may still use the retained source URL.
-        const url = r.url || extractionInfo(r, bytes, fragmentHash).source?.url;
-        const response = verifyPublisherBytes ? await fetchImpl(url) : null;
+        const original = r.url || extractionInfo(r, bytes, fragmentHash).source?.url;
+        const response = verifyPublisherBytes ? await primary(original) : null;
+        if (verifyPublisherBytes && !response) { retain(); continue; }
+        const url = r.url || original;
         const actual = response?.status === 200 ? 'sha256:' + digest(response.buf) : null;
         const inputs = pdfInputs(r, art, fragmentHash, actual, response?.buf?.length);
         const prior = priorById.get(r.id);
@@ -510,9 +536,11 @@ export async function hydrateArtifacts({ root = ROOT, receiptPath, only = null, 
         console.log(`OK  ${r.id}  ${byteLength}B  archive evidence ${checksum.slice(0, 22)}â€¦`);
         continue;
       }
-      const { buf, status } = r.local
+      const downloaded = r.local
         ? { buf: readFileSync(join(root, r.local)), status: 'local' }
-        : await fetchImpl(r.url, { noBotUa: r.noBotUa, userAgent: r.userAgent });
+        : await primary(r.url, { noBotUa: r.noBotUa, userAgent: r.userAgent });
+      if (!downloaded) { retain(); continue; }
+      const { buf, status } = downloaded;
       const sha256 = 'sha256:' + createHash('sha256').update(buf).digest('hex');
       const byteLength = buf.length;
       let publisherIdentity = null;

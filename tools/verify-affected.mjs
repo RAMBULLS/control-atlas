@@ -219,6 +219,8 @@ function baseVerificationPlan(paths, changeMap) {
     ['scripts/lib/publisher-native-proof.mjs', ['publisher-native-inventories', 'publisher-inventory-integration']],
     ['scripts/lib/source-check-receipts.mjs', ['source-refresh-reconciliation', 'source-freshness-ownership']],
     ['scripts/lib/source-recovery.mjs', ['source-recovery']],
+    ['scripts/lib/source-editorial.mjs', ['source-recovery']],
+    ['scripts/lib/editorial-providers.mjs', ['source-recovery']],
     ['scripts/reconcile-cui-publisher-inventory.mjs', ['reference-compact', 'reference-dispositions']],
     ['scripts/reconcile-source-freshness.mjs', ['source-refresh-reconciliation', 'source-freshness-ownership']],
     ['scripts/sync-catalog-inventory-contracts.mjs', ['catalog-source-inventory', 'publisher-native-inventories']],

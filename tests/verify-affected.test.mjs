@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { classifyChangedPaths } from '../tools/classify-change-scope.mjs';
+import { boundedLocalCommands } from '../tools/run-local-validation.mjs';
 import { createVerificationPlan, mappedSubset } from '../tools/verify-affected.mjs';
 
 test('reader components and shared styles select complete, deduplicated route checks on their own', () => {
@@ -288,6 +289,19 @@ test('dependency changes select bounded supply-chain and product proof', () => {
   assert.equal(plan.steps.every((step) => step.budgetSeconds <= 120), true);
 });
 
+test('navigation and its Python contract select the hosted entrypoint suite once', () => {
+  const contract = 'tests/test_sprint_entrypoints.py';
+  const runner = 'tests/navigation-entrypoints.test.mjs';
+  for (const paths of [[contract], ['src/ui/lib/routeOrientation.ts'], [runner, contract, 'src/ui/App.tsx']]) {
+    const { local, unmapped } = mappedSubset(createVerificationPlan(paths, classifyChangedPaths(paths)));
+    assert.deepEqual(unmapped, []);
+    const selected = boundedLocalCommands(local, {}).commands.filter(step =>
+      step.args.includes('--test') && step.args.includes(runner));
+    assert.equal(selected.length, 1);
+    assert.equal(selected[0].args.at(-1), runner);
+  }
+});
+
 test('route and comparison edits select their own behavior checks in isolation and together', () => {
   const navigation = ['src/main.tsx', 'src/ui/App.tsx', 'src/ui/components/AppLink.tsx',
     'src/ui/components/LibraryEntrance.tsx', 'src/ui/pages/PulsePage.tsx', 'src/ui/pages/HomePage.tsx',
@@ -298,7 +312,7 @@ test('route and comparison edits select their own behavior checks in isolation a
     const plan = createVerificationPlan([path], classifyChangedPaths([path]));
     assert.equal(plan.blocked, false, path);
     const required = navigation.includes(path)
-      ? ['tests/graph/uiStateContracts.test.ts', 'tests/e2e/record-source-fidelity.spec.mjs',
+      ? ['tests/navigation-entrypoints.test.mjs', 'tests/graph/uiStateContracts.test.ts', 'tests/e2e/record-source-fidelity.spec.mjs',
         'tests/e2e/record-acceptance-actions.spec.mjs', 'tests/e2e/navigation-fidelity.spec.mjs',
         'tests/e2e/home-atlas-pulse.spec.mjs', 'tests/e2e/library-entrance.spec.mjs', '@cross-browser']
       : ['tests/graph/compareInventory.test.ts', 'tests/graph/compareExport.test.ts', 'tests/e2e/compare-pagination.spec.mjs'];

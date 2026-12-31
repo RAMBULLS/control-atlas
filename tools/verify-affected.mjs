@@ -356,6 +356,12 @@ function baseVerificationPlan(paths, changeMap) {
     'src/ui/components/TopNav.tsx', 'src/shared/navigation-events.ts',
     'src/ui/lib/homeDisclosure.ts', 'src/ui/lib/routeOrientation.ts', 'src/ui/lib/runtimeDelivery.ts'];
   const navigationChanged = paths.some(path => navigationSources.includes(path));
+  // Local verification accepts bounded Node tests. The hosted data job runs
+  // these Python contracts directly and can fail before the browser jobs.
+  const entrypoints = 'tests/navigation-entrypoints.test.mjs';
+  if ((navigationChanged || paths.includes('tests/test_sprint_entrypoints.py')) && !nodeTests.includes(entrypoints)) {
+    nodeTests.push(entrypoints);
+  }
   const comparisonSources = ['src/shared/content-comparison.mjs', 'src/ui/lib/compareInventory.ts',
     'src/ui/lib/compareExport.ts'];
   const comparisonProjectionChanged = paths.includes('src/shared/content-comparison.mjs');

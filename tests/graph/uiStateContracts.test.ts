@@ -256,18 +256,18 @@ test("Atlas return restores its saved inspector scrollport without moving the do
     routeRestoration.key = key;
     restoreSavedRouteFocus();
     assert.equal(doc.activeElement, button, 'A preview returns to its persistent trigger after its portal is gone.');
-    for (const top of [800.25, 79.75, 120]) {
+    for (const top of [800, 80, 800.25, 79.75, 120]) {
       button.top = top;
       routeRestoration.key = key;
       restoreSavedRouteFocus();
     }
     assert.deepEqual(adjustments, [], "Subpixel rounding must preserve the saved return position");
-    for (const top of [810, 70]) {
+    for (const top of [801, 79, 810, 70]) {
       button.top = top;
       routeRestoration.key = key;
       restoreSavedRouteFocus();
     }
-    assert.deepEqual(adjustments, [18, -18], "Reveal a clipped trigger below the header or above the lower edge");
+    assert.deepEqual(adjustments, [9, -9, 18, -18], "Reveal a clipped trigger below the header or above the lower edge");
     // A real input cancellation must continue to win over delayed restoration.
     routeRestoration.key = key;
     routeRestoration.interrupted = true;

@@ -2,7 +2,7 @@ import { PulsePointerLink } from "../components/PulsePointerLink";
 import { ContextualCommonsModule, contextualCommonsMatches } from "../components/ContextualCommonsModule";
 import { IconArrowLeft, IconSearch } from "@tabler/icons-react";
 import { useLayoutEffect, useMemo, useState } from "react";
-import { isBrowsableRecord, isRetainedDisaEntry, recordStatusSummary } from "../../shared/record-acceptance.mjs";
+import { editionLabel, isBrowsableRecord, isRetainedDisaEntry, recordStatusSummary } from "../../shared/record-acceptance.mjs";
 import "../../../styles/publication-trust.css";
 
 import { Button } from "../components/lsm/Button";
@@ -472,6 +472,9 @@ export function CatalogDetailPage(props: {
             </div>
           ) : pageRecords.length ? (
             <>
+              {!isBenchmarkCatalog && editionLabel(source) ? (
+                <p className="catalog-list-edition"><strong>{editionLabel(source)}</strong></p>
+              ) : null}
               <ul className="catalog-record-list">
                 {pageRecords.map((record: any) => {
                   const itemId = record.metadata?.item_id || record.id;

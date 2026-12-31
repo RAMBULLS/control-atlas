@@ -408,6 +408,7 @@ test("historical and superseded editions are stated, never inferred", async ({ p
   await expect(page.locator('[data-limitation="superseded_upstream"]')).toHaveCount(0);
   await page.getByRole("link", { name: /^Family Access Control / }).click();
   await expect(page.locator(".catalog-record-title").first()).toHaveAccessibleName(/Superseded edition/);
+  await expect(page.locator("#catalog-record-results .catalog-list-edition")).toHaveText("Superseded edition");
 
   await open(page, "/#/sources?source=nist-800-171-rev2");
   const inspector = page.locator(".sources-inspector-pane .source-inspector--inline");

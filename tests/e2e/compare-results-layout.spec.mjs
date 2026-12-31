@@ -541,10 +541,14 @@ test("content revisions compare complete inventories, source fields and CSV with
   expect(csv).toContain("https://");
   expect(csv.split("\r\n").length).toBeGreaterThan(26);
   const [head, ...entries] = csvRows(csv.replace(/^\uFEFF/, ""));
-  const status = (side, id) => entries.find((row) => row[head.indexOf(`${side} canonical record ID`)] === id)?.[head.indexOf(`${side} lifecycle`)];
-  expect(status("A", "nist-800-171-rev2:3.1.13")).toBe("superseded");
-  expect(status("B", "nist-800-171:3.1.13")).toBe("withdrawn");
-  expect(status("B", "nist-800-171:3.13.8")).toBe("active");
+  const status = (side, id) => {
+    const row = entries.find((entry) => entry[head.indexOf(`${side} canonical record ID`)] === id);
+    return [row?.[head.indexOf(`${side} publication lifecycle`)], row?.[head.indexOf(`${side} record lifecycle`)]];
+  };
+  expect(status("A", "nist-800-171-rev2:3.1.13")).toEqual(["superseded", "active"]);
+  expect(status("B", "nist-800-171:3.1.13")).toEqual(["active", "withdrawn"]);
+  expect(status("B", "nist-800-171:3.13.8")).toEqual(["active", "active"]);
+  await expect(rows.first().locator(".compare-step-fields section").first()).toContainText("Superseded edition · Active in this edition");
   await openTools(page);
   await page.getByLabel("Search results by ID or title").fill("no-such-record-zzzz");
   await expect(rows).toHaveCount(0); await expect(page.getByRole("button", { name: "Download CSV" })).toBeDisabled();

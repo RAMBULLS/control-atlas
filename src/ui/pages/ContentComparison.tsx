@@ -16,6 +16,14 @@ import { Field, MissionPage, PageHeader, SelectField } from "../lib/pagePrimitiv
 import type { RuntimeBundle } from "../lib/runtimeLoader";
 import type { ViewState } from "../lib/viewState";
 
+function citationStatus({ recordStatus, publicationStatus }: ReturnType<typeof comparisonCitation>) {
+  const phrase = (value: string) => value.replaceAll("_", " ").replace(/^./, letter => letter.toUpperCase());
+  const edition = publicationStatus ? `${phrase(publicationStatus)} edition` : "Edition status not stated";
+  const record = recordStatus === "active" ? "Active in this edition"
+    : recordStatus ? `${phrase(recordStatus)} record` : "Record status not stated";
+  return `${edition} · ${record}`;
+}
+
 const LABELS: Record<string, string> = { shared: "Shared identifier, same content", different: "Shared identifier, different content",
   withdrawn: "Withdrawn in this edition", only_a: "Only in A", only_b: "Only in B", unavailable: "Content or alignment unavailable", mapped: "Published mapping" };
 const identifier = (node: any) => node.metadata.publisher_item_id || node.metadata.item_id;
@@ -42,7 +50,7 @@ function ContentDetails({ row, bundle, onOpenNode }: { row: any; bundle: Runtime
       return <section key={side} style={{ minWidth: 0, overflowWrap: "anywhere" }}>
         <h3>{side.toUpperCase()}: <RecordLink nodeId={node.id} onOpenNode={onOpenNode}>{identifier(node)}</RecordLink></h3>
         <p>{source?.display_name || source?.name} · {disaHistorySummary(node) ||
-          `${citation.version || "Version not stated"} · ${citation.status || "Status not stated"}`}</p>
+          `${citation.version || "Version not stated"} · ${citationStatus(citation)}`}</p>
         {official.url ? <p><a href={official.url} target="_blank" rel="noreferrer">{officialSourceActionLabel(official)} (opens in a new tab)</a></p> : <p>Official source URL unavailable.</p>}
         {fromDraftIotWorkbooks(node.metadata) ? <p>Draft NIST workbooks</p> : null}
         {node.metadata.source_locator ? <p>Locator: {node.metadata.source_locator}</p> : null}

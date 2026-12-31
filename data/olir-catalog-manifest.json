@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T15:30:03.741Z",
+  "generated_at": "2026-12-31T17:01:13.781Z",
   "source": "https://csrc.nist.gov/projects/olir/informative-reference-catalog",
   "api_endpoint": "https://csrc.nist.gov/extensions/nudp/services/json/olir/informative-reference-catalog",
   "total_entries": 108,
@@ -72,7 +72,7 @@
           "status": 200,
           "final_url": "https://github.com/jannisg0/aisvs-csf2-olir",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 224272
+          "byte_length": 224288
         },
         {
           "kind": "artifact download",
@@ -80,7 +80,7 @@
           "status": 200,
           "final_url": "https://github.com/OWASP/AISVS/issues/1205",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 236546
+          "byte_length": 236562
         },
         {
           "kind": "artifact download",
@@ -381,7 +381,7 @@
           "status": 200,
           "final_url": "https://drive.google.com/drive/folders/11qgNa4EavIN5YFh0gfTl9D-4VJISBe-p?usp=sharing",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 348551
+          "byte_length": 348410
         },
         {
           "kind": "artifact download",
@@ -722,7 +722,7 @@
           "status": 200,
           "final_url": "https://drive.google.com/drive/folders/1uqUpwlj7NeP-TDSPR2sHaVXHOQlabCCG?usp=sharing",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 335362
+          "byte_length": 336039
         },
         {
           "kind": "artifact download",
@@ -886,7 +886,7 @@
       "artifact": {
         "map_file": "maps/olir/217.json",
         "artifact_url": "https://aamcyber.com/sdos/reference/sp-800-53/",
-        "checksum": "sha256:d7e99509c3eef903437fbba130a544f54d7da6bb6449f5e75f77893f3f94b259",
+        "checksum": "sha256:4e108f7e9d2973e323ef6356fac653e9a9b51a9ead5c2d90695a6d51473254ce",
         "byte_length": 130724,
         "parser": "olir-html",
         "extraction_scope": "published_html_relationships",
@@ -1046,7 +1046,7 @@
           "status": 200,
           "final_url": "https://cyberoon.com/research/ai-soc-v10-to-nist-csf-20-informative-reference-mapping",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 2092946,
+          "byte_length": 2092917,
           "html_selection": {
             "links": [
               "https://github.com/cyberoon/ai-soc-nist-csf-mapping",
@@ -1068,7 +1068,7 @@
           "status": 200,
           "final_url": "https://github.com/cyberoon/ai-soc-nist-csf-mapping",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 247875
+          "byte_length": 247891
         },
         {
           "kind": "artifact download",
@@ -1076,7 +1076,7 @@
           "status": 200,
           "final_url": "https://github.com/cyberoon/ai-soc-nist-csf-mapping/releases/tag/v1.0.0",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 151145
+          "byte_length": 151161
         },
         {
           "kind": "artifact download",
@@ -1084,7 +1084,7 @@
           "status": 200,
           "final_url": "https://github.com/cyberoon/ai-soc-nist-csf-mapping/blob/main/docs/AI_SOC_Controls_Catalog_v1_0.pdf",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 166959
+          "byte_length": 167017
         },
         {
           "kind": "GitHub Contents API",
@@ -1293,7 +1293,7 @@
           "kind": "artifact download",
           "url": "https://docs.google.com/spreadsheets/d/1HnbzkMSaUVcqj4hqaDFxTTfcyc5RyOeP/export?format=xlsx",
           "status": 200,
-          "final_url": "https://doc-0c-98-sheets.googleusercontent.com/export/2plit517she982ovllbgk7mlc8/pcq41qgvs7un8gcuu0htltns28/1798731005000/100790643046296837536/*/1HnbzkMSaUVcqj4hqaDFxTTfcyc5RyOeP?format=xlsx",
+          "final_url": "https://doc-0c-98-sheets.googleusercontent.com/export/2plit517she982ovllbgk7mlc8/8nf1usdem4c39acd6vlrjnmqlk/1798736475000/100790643046296837536/*/1HnbzkMSaUVcqj4hqaDFxTTfcyc5RyOeP?format=xlsx",
           "content_type": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
           "byte_length": 21218
         }
@@ -1387,7 +1387,7 @@
       "retention": {
         "cause": "publisher_unavailable",
         "first_retained_at": "2026-11-25T17:59:45.431Z",
-        "consecutive_refreshes": 6
+        "consecutive_refreshes": 7
       }
     },
     {
@@ -1478,7 +1478,7 @@
       "retention": {
         "cause": "publisher_unavailable",
         "first_retained_at": "2026-11-25T17:59:45.431Z",
-        "consecutive_refreshes": 6
+        "consecutive_refreshes": 7
       }
     },
     {
@@ -1907,7 +1907,7 @@
           "status": 200,
           "final_url": "https://www.cisecurity.org/insights/white-papers/cis-controls-v8-1-mapping-to-nist-csf-2-0",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 158574,
+          "byte_length": 158717,
           "html_selection": {
             "links": []
           }
@@ -2139,7 +2139,7 @@
       "artifact": {
         "map_file": "maps/olir/176.json",
         "artifact_url": "https://www.gov.uk/government/publications/cyber-governance-mapping/mapping-cyber-governance-code-to-nist-cyber-security-framework",
-        "checksum": "sha256:1885f6cf6e9c27ccc9297802b235d382dc202e88840ab106894f11a0ecb9f507",
+        "checksum": "sha256:57c9303a82d92e969c654ed5ae2ca4e26f2ec0dce45a4920638e973c62bf8570",
         "byte_length": 88370,
         "parser": "olir-html",
         "extraction_scope": "published_html_relationships",
@@ -3249,7 +3249,7 @@
           "status": 200,
           "final_url": "https://www.cisecurity.org/controls",
           "content_type": "text/html; charset=utf-8",
-          "byte_length": 320200,
+          "byte_length": 320343,
           "html_selection": {
             "links": []
           }

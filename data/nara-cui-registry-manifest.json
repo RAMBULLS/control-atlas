@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T15:29:58.150Z",
+  "generated_at": "2026-12-31T17:01:08.417Z",
   "source": "https://www.archives.gov/cui/registry/category-list",
   "list_page": {
     "url": "https://www.archives.gov/cui/registry/category-list",
@@ -830,8 +830,8 @@
       "designation": "MIXED",
       "last_modified": "2025-05-08T09:48:17-04:00",
       "byte_length": 35435,
-      "sha256": "8b2ecc6c84c621e9ece952917f2034c33fc22b0cd924f4492c083fda6a703ba6",
-      "retrieved_at": "2026-12-31T15:29:55.707Z",
+      "sha256": "ca41a623dfb45aa2ef37020a9bacf189f7c20b7fdd5d26889fdcfac0e9a303d2",
+      "retrieved_at": "2026-12-31T17:01:06.675Z",
       "status": "OK"
     },
     {
@@ -862,8 +862,8 @@
       "designation": "CUI-SPECIFIED",
       "last_modified": "2025-05-07T13:16:33-04:00",
       "byte_length": 35780,
-      "sha256": "499f1a19083d80e800a1b49fa62e1f90d112251ebafc5a0718ada34ed2c80dee",
-      "retrieved_at": "2026-12-31T15:29:55.536Z",
+      "sha256": "6e422b64fde96c05e48ed9dfa461c3ee660712ebc9e1a8a9c2e1fbac7c985871",
+      "retrieved_at": "2026-12-31T17:01:06.885Z",
       "status": "OK"
     },
     {
@@ -889,8 +889,8 @@
       "designation": "CUI-BASIC",
       "last_modified": "2026-01-22T10:47:58-05:00",
       "byte_length": 34983,
-      "sha256": "9f8f08942d11df2fceb95c2d91126862bab568ee1acc5a4eab0620e35f589e67",
-      "retrieved_at": "2026-12-31T15:29:55.558Z",
+      "sha256": "6afa459814ebcbc52cf78380b8743e4871abaa042afd6e0921b58ee6ef4de8de",
+      "retrieved_at": "2026-12-31T17:01:06.954Z",
       "status": "OK"
     },
     {
@@ -950,8 +950,8 @@
       "designation": "CUI-BASIC",
       "last_modified": "2025-05-07T14:13:12-04:00",
       "byte_length": 35530,
-      "sha256": "beec7d012c58c8955d6a463eee631d498c6c9a50c0a6d384e8a430cf4708ab1a",
-      "retrieved_at": "2026-12-31T15:29:55.572Z",
+      "sha256": "dee53fbb27154221df21b987eb126094471b15e8574869cb0fdd09999aff0fa4",
+      "retrieved_at": "2026-12-31T17:01:06.769Z",
       "status": "OK"
     },
     {
@@ -1043,8 +1043,8 @@
       "designation": "CUI-BASIC",
       "last_modified": "2025-05-07T14:03:20-04:00",
       "byte_length": 36148,
-      "sha256": "05332b9e86ec346c6bcd3dc0f68380a7b5e1ae77974f4d5d1711765986642a64",
-      "retrieved_at": "2026-12-31T15:29:55.601Z",
+      "sha256": "bddcd51b9d14cbeb58cce093de0d1eee0b3a653799c5094ecf31ec02ea4777f1",
+      "retrieved_at": "2026-12-31T17:01:06.973Z",
       "status": "OK"
     },
     {
@@ -1130,8 +1130,8 @@
       "designation": "CUI-BASIC",
       "last_modified": "2026-04-06T11:40:34-04:00",
       "byte_length": 35356,
-      "sha256": "ad5df80ceb835db1532883886a49a43193149506ca1f40a9a5321b44a1195c87",
-      "retrieved_at": "2026-12-31T15:29:55.772Z",
+      "sha256": "51711ce48684e0cb3cd846d7c429d97f1a84bb16e3d9d5ce468fa154cd5b043b",
+      "retrieved_at": "2026-12-31T17:01:06.734Z",
       "status": "OK"
     },
     {
@@ -1182,8 +1182,8 @@
       "designation": "CUI-BASIC",
       "last_modified": "2025-05-08T11:48:48-04:00",
       "byte_length": 35923,
-      "sha256": "4283b1bb61b83365cce3607604c15a99e073608f9d6cbe9dab70d0610da5f665",
-      "retrieved_at": "2026-12-31T15:29:55.621Z",
+      "sha256": "1dbea45bd2711bf48603e7d8a8a578c0c092a9e27bb88a7794cdf548d439dff5",
+      "retrieved_at": "2026-12-31T17:01:06.783Z",
       "status": "OK"
     },
     {
@@ -1287,8 +1287,8 @@
       "designation": "MIXED",
       "last_modified": "2025-05-08T11:52:40-04:00",
       "byte_length": 35059,
-      "sha256": "55be2fb31bc04470039ee7f8c7953622bca892cba481ba001e38d81f44a8949e",
-      "retrieved_at": "2026-12-31T15:29:55.856Z",
+      "sha256": "89583f560be6416e16b4868981fb622318acbba734ba0b2d496a373fb54a61a2",
+      "retrieved_at": "2026-12-31T17:01:06.818Z",
       "status": "OK"
     },
     {
@@ -1521,8 +1521,8 @@
       "designation": "CUI-SPECIFIED",
       "last_modified": "2026-04-02T08:47:33-04:00",
       "byte_length": 34501,
-      "sha256": "49611c7ced57d2a6999895614a71608737cd5980accc9e9dd6069b0e90b87af1",
-      "retrieved_at": "2026-12-31T15:29:55.770Z",
+      "sha256": "64ed30648392db6f89f40e6314c6402f4afad8ab2628297170cc6ae8b73ce5a0",
+      "retrieved_at": "2026-12-31T17:01:06.868Z",
       "status": "OK"
     },
     {
@@ -1840,8 +1840,8 @@
       "designation": "CUI-BASIC",
       "last_modified": "2025-05-08T08:06:57-04:00",
       "byte_length": 34979,
-      "sha256": "e79cf35ac1b87d897942be17f68ad02d934b5c8e40fb478129b9796974ae5f04",
-      "retrieved_at": "2026-12-31T15:29:55.979Z",
+      "sha256": "94b3b6567b6db808a5c75d33f4770c17af7bc030af7e2a3e179e1862ecc6ad1b",
+      "retrieved_at": "2026-12-31T17:01:07.144Z",
       "status": "OK"
     },
     {
@@ -1888,8 +1888,8 @@
       "designation": "CUI-BASIC",
       "last_modified": "2025-07-25T14:22:45-04:00",
       "byte_length": 35272,
-      "sha256": "6f2154f961df7a302995a4072086e406351ca7035976a2543a572cec4573a3f1",
-      "retrieved_at": "2026-12-31T15:29:56.185Z",
+      "sha256": "9f37b4f9a73a797ac932e771537e500c1af8216ddb3e540654083743ae1241e1",
+      "retrieved_at": "2026-12-31T17:01:06.950Z",
       "status": "OK"
     },
     {
@@ -1922,8 +1922,8 @@
       "designation": "CUI-BASIC",
       "last_modified": "2025-07-25T14:24:07-04:00",
       "byte_length": 35048,
-      "sha256": "70a87313184310060928693065fcdb98c6ea28c7a3cd06dcbdd2bf5a9903c55e",
-      "retrieved_at": "2026-12-31T15:29:56.204Z",
+      "sha256": "589981abbb1a0c365a46e768a5f8c7aa1880c31cc974d6335db075fbaad6ece1",
+      "retrieved_at": "2026-12-31T17:01:06.957Z",
       "status": "OK"
     },
     {
@@ -1954,8 +1954,8 @@
       "designation": "CUI-BASIC",
       "last_modified": "2025-05-08T07:25:15-04:00",
       "byte_length": 35039,
-      "sha256": "8f127ac63d27afa480cf2b2fdd84d2fa51ef24039203c804d8e063029dd9d11a",
-      "retrieved_at": "2026-12-31T15:29:56.191Z",
+      "sha256": "06609d94176bd705cd387e7219501994f36a41dc35753e387459b5ddbf03df2a",
+      "retrieved_at": "2026-12-31T17:01:06.977Z",
       "status": "OK"
     },
     {
@@ -1981,8 +1981,8 @@
       "designation": "CUI-BASIC",
       "last_modified": "2025-07-25T14:26:12-04:00",
       "byte_length": 35030,
-      "sha256": "896ad91b8feba830efede3f23e1a53c7030841f49c8463db65aa64e6e807f42b",
-      "retrieved_at": "2026-12-31T15:29:56.022Z",
+      "sha256": "0eedd3c8a9595417a088db7eb0d54e9b5bd0dbb609134edad74a25fab13bf352",
+      "retrieved_at": "2026-12-31T17:01:07.146Z",
       "status": "OK"
     },
     {
@@ -2015,8 +2015,8 @@
       "designation": "CUI-BASIC",
       "last_modified": "2025-07-25T14:28:49-04:00",
       "byte_length": 35063,
-      "sha256": "e9d1ace6b509f725e672927c5ab833db881bcf3317338d5a0a0075b2e29c1bdb",
-      "retrieved_at": "2026-12-31T15:29:56.188Z",
+      "sha256": "65d8306ff7d7f3c414766b494a9329a67b723555e48c598898643e36ce66f8c7",
+      "retrieved_at": "2026-12-31T17:01:06.998Z",
       "status": "OK"
     },
     {
@@ -2049,8 +2049,8 @@
       "designation": "CUI-BASIC",
       "last_modified": "2025-07-25T14:29:56-04:00",
       "byte_length": 35039,
-      "sha256": "36fee41d08bfd441433647c1c760c589397f06e96af9999c4bf86806fba56fd9",
-      "retrieved_at": "2026-12-31T15:29:56.040Z",
+      "sha256": "6d4856f2e324eb7bee2fce84c83affcd0b151d31c9036263de86a978c8842c2b",
+      "retrieved_at": "2026-12-31T17:01:07.192Z",
       "status": "OK"
     },
     {
@@ -2101,8 +2101,8 @@
       "designation": "CUI-BASIC",
       "last_modified": "2025-07-25T14:31:57-04:00",
       "byte_length": 34697,
-      "sha256": "b23eea110e256fd4c9ae208f2e003a39147fa1dd193867e7b5c1eeb8d1c27e65",
-      "retrieved_at": "2026-12-31T15:29:56.061Z",
+      "sha256": "d2db67c04ffe9c643c9a9ff4fad849ab25bde175326881fb05f1a4fedb24abd8",
+      "retrieved_at": "2026-12-31T17:01:07.196Z",
       "status": "OK"
     },
     {
@@ -2167,8 +2167,8 @@
       "designation": "CUI-SPECIFIED",
       "last_modified": "2025-07-25T14:46:05-04:00",
       "byte_length": 35042,
-      "sha256": "25fe2af13f65340b328bf6dd1e622d5a3301be9ee3aeaa5c3741d91131164479",
-      "retrieved_at": "2026-12-31T15:29:56.161Z",
+      "sha256": "0e414acb85ca0d23c71d0e1a670cfdf0dbba7548f1d3b9e9c502667e6f392ead",
+      "retrieved_at": "2026-12-31T17:01:07.034Z",
       "status": "OK"
     },
     {
@@ -2192,8 +2192,8 @@
       "designation": "CUI-SPECIFIED",
       "last_modified": "2025-07-25T14:50:15-04:00",
       "byte_length": 35148,
-      "sha256": "5fa07ec382a37041c897e5630345e55878896412eabd988b58b69901760058c4",
-      "retrieved_at": "2026-12-31T15:29:56.183Z",
+      "sha256": "f58062d6c09321f49b0dd7c3df60e47b98d959fac81285fa4507f589e3dce819",
+      "retrieved_at": "2026-12-31T17:01:07.228Z",
       "status": "OK"
     },
     {
@@ -2276,8 +2276,8 @@
       "designation": "MIXED",
       "last_modified": "2025-06-12T10:21:31-04:00",
       "byte_length": 36171,
-      "sha256": "9ef3c51848630f2687810934e817a1e6451f1e5277281116fb6dff6dc6834747",
-      "retrieved_at": "2026-12-31T15:29:56.236Z",
+      "sha256": "0c021af96053ddf4bec0b4f6a284c98b6ff4cccc3f9fe76a7af011302712ce53",
+      "retrieved_at": "2026-12-31T17:01:07.271Z",
       "status": "OK"
     },
     {
@@ -2491,8 +2491,8 @@
       "designation": "CUI-SPECIFIED",
       "last_modified": "2025-07-29T08:57:11-04:00",
       "byte_length": 34948,
-      "sha256": "3e6f58fce9395ca044cb796c32a1108dc6f69514497178c1129532dfd2631495",
-      "retrieved_at": "2026-12-31T15:29:56.461Z",
+      "sha256": "c66233267af497768066c530ae980903b15e59aa75fcf473f7038a360b2496b1",
+      "retrieved_at": "2026-12-31T17:01:07.230Z",
       "status": "OK"
     },
     {
@@ -2717,8 +2717,8 @@
       "designation": "MIXED",
       "last_modified": "2025-07-29T09:09:44-04:00",
       "byte_length": 34992,
-      "sha256": "a8826e0ee6da44b22cffd21e8e22019980c7d2e2ebc4690e02b3f847522a2577",
-      "retrieved_at": "2026-12-31T15:29:56.482Z",
+      "sha256": "429584d513bfdea174f5ff310c149255e2f59d378869e1426b05c70053d7deb2",
+      "retrieved_at": "2026-12-31T17:01:07.426Z",
       "status": "OK"
     },
     {
@@ -2801,8 +2801,8 @@
       "designation": "MIXED",
       "last_modified": "2025-05-12T13:49:23-04:00",
       "byte_length": 35890,
-      "sha256": "57eee546d1a3e50b58638303c86c34f4c93069b3607eb2c5f58da7dd681ef5dd",
-      "retrieved_at": "2026-12-31T15:29:56.693Z",
+      "sha256": "37d86193ea1cf8f2448e14b890a4b33e68f0f3e7972bb5541b93835d2b3d2cd7",
+      "retrieved_at": "2026-12-31T17:01:07.279Z",
       "status": "OK"
     },
     {
@@ -2842,8 +2842,8 @@
       "designation": "CUI-BASIC",
       "last_modified": "2025-07-29T09:11:14-04:00",
       "byte_length": 35055,
-      "sha256": "ce136b0dd3bc21d30bd3b2ba992b67fe648db606a00e6d5829046d222c3a7b77",
-      "retrieved_at": "2026-12-31T15:29:56.505Z",
+      "sha256": "6dea013ecb3ed3bf1f551cece56a32b2ed14a0d1c8bccfb7336846bbc1e63a20",
+      "retrieved_at": "2026-12-31T17:01:07.304Z",
       "status": "OK"
     },
     {
@@ -2948,8 +2948,8 @@
       "designation": "CUI-BASIC",
       "last_modified": "2025-07-29T09:14:50-04:00",
       "byte_length": 34667,
-      "sha256": "e5aa19416159dd930ee306c269f48d731742ad779e8b2434d6e9b0cd53598cb9",
-      "retrieved_at": "2026-12-31T15:29:56.603Z",
+      "sha256": "8e4c611dd5ee56f03b6c0feec7ed178718640338c28583ed6191d4bd083818b6",
+      "retrieved_at": "2026-12-31T17:01:07.322Z",
       "status": "OK"
     },
     {
@@ -2975,8 +2975,8 @@
       "designation": "CUI-BASIC",
       "last_modified": "2025-05-08T10:16:27-04:00",
       "byte_length": 34792,
-      "sha256": "c4940f8c9f2f483e5b16e5b21e6aba71066a13d4bfa5454597fddcfeb4f00cb8",
-      "retrieved_at": "2026-12-31T15:29:56.803Z",
+      "sha256": "7f593448148194a1a6168c915857a2d8a455bcd201b8c8c654e0ced7314c7163",
+      "retrieved_at": "2026-12-31T17:01:07.352Z",
       "status": "OK"
     },
     {
@@ -3170,8 +3170,8 @@
       "designation": "MIXED",
       "last_modified": "2025-05-12T14:16:54-04:00",
       "byte_length": 36768,
-      "sha256": "d38826fe061468ff10e2db3077e2efe21c7e6406e3443eaab18b993e4fc10076",
-      "retrieved_at": "2026-12-31T15:29:56.697Z",
+      "sha256": "fc6024f49ad1fba96296577b6ab16a231b479d24b835ae0f3a2872672b0cea81",
+      "retrieved_at": "2026-12-31T17:01:07.565Z",
       "status": "OK"
     },
     {
@@ -3195,8 +3195,8 @@
       "designation": "CUI-SPECIFIED",
       "last_modified": "2025-07-29T09:20:11-04:00",
       "byte_length": 35576,
-      "sha256": "e9970a9a9d79372a2914fc7bfc05953cc04150964935438fd350b767ef2059fb",
-      "retrieved_at": "2026-12-31T15:29:56.716Z",
+      "sha256": "9fd298f12b154cefccb70c593cb3bb420a1d519483777f632c36faa1ccd31b0d",
+      "retrieved_at": "2026-12-31T17:01:07.647Z",
       "status": "OK"
     },
     {
@@ -3249,8 +3249,8 @@
       "designation": "CUI-BASIC",
       "last_modified": "2025-05-08T10:23:50-04:00",
       "byte_length": 35101,
-      "sha256": "c77543e23e27bdd36360de6f04a2068318ded2d8068c3fba4559a36f4b0aa0d4",
-      "retrieved_at": "2026-12-31T15:29:56.735Z",
+      "sha256": "27d017a85f7308070c06035f910827190f4c4d078055afe2c9a72fbb36bd5e43",
+      "retrieved_at": "2026-12-31T17:01:07.553Z",
       "status": "OK"
     },
     {
@@ -3422,8 +3422,8 @@
       "designation": "CUI-BASIC",
       "last_modified": "2025-05-12T14:59:47-04:00",
       "byte_length": 35483,
-      "sha256": "a84bbcc4dfbb5e9d6717f4e762b05474f207effe31ac52218f6b05b657f83372",
-      "retrieved_at": "2026-12-31T15:29:56.755Z",
+      "sha256": "a4ffca6abc010151567ae590256f90470c45cb042a79f8c53eb228d62767c097",
+      "retrieved_at": "2026-12-31T17:01:07.405Z",
       "status": "OK"
     },
     {
@@ -3567,8 +3567,8 @@
       "designation": "MIXED",
       "last_modified": "2025-05-12T15:11:51-04:00",
       "byte_length": 36242,
-      "sha256": "1ad44ef0315e5bd1675c4b8c03dbf5752219e07eb146d1f862087fade8d8709c",
-      "retrieved_at": "2026-12-31T15:29:56.821Z",
+      "sha256": "0d1559cb95e0317c4a9bb1c7cb23c4c8c4bc0dc30354d175ef2d2808ce409871",
+      "retrieved_at": "2026-12-31T17:01:07.702Z",
       "status": "OK"
     },
     {
@@ -3601,8 +3601,8 @@
       "designation": "CUI-BASIC",
       "last_modified": "2025-07-29T09:43:47-04:00",
       "byte_length": 35008,
-      "sha256": "45c5a1a751b32f7bdcaa6f2d889fab2e9d1336c3fb213c20b7baff9d8f542164",
-      "retrieved_at": "2026-12-31T15:29:56.839Z",
+      "sha256": "c4538775327c03209557015c1b217bf2d82f431b13bfb67749e5d488307c5c2b",
+      "retrieved_at": "2026-12-31T17:01:07.695Z",
       "status": "OK"
     },
     {
@@ -3636,8 +3636,8 @@
       "designation": "MIXED",
       "last_modified": "2025-07-29T09:45:07-04:00",
       "byte_length": 35129,
-      "sha256": "1a8ab2fc4c0d70f36e5d56eaef90743f5c84bb38f7e086b24dfa8ab178f893ea",
-      "retrieved_at": "2026-12-31T15:29:56.863Z",
+      "sha256": "d42ff1684bbd3e2e6a06dc03d7e2f7cec1231cba1fbac04fdc1e67e406c57953",
+      "retrieved_at": "2026-12-31T17:01:07.764Z",
       "status": "OK"
     },
     {
@@ -3709,8 +3709,8 @@
       "designation": "CUI-SPECIFIED",
       "last_modified": "2025-07-29T09:46:27-04:00",
       "byte_length": 35076,
-      "sha256": "642782a66225ea1804d0dcc4ad62f3635b68bda71d0ec6577eef989d0a29f38b",
-      "retrieved_at": "2026-12-31T15:29:56.883Z",
+      "sha256": "6a17962286016f0296a29f3f113ec21aacc5327fb78c0df457a08d4276b90cb7",
+      "retrieved_at": "2026-12-31T17:01:07.755Z",
       "status": "OK"
     },
     {
@@ -3734,8 +3734,8 @@
       "designation": "CUI-SPECIFIED",
       "last_modified": "2025-07-29T09:48:10-04:00",
       "byte_length": 34942,
-      "sha256": "07bb809b45ce1b6edc9db491e3e888c8f763c6d18637942aeab98459e8e76a0e",
-      "retrieved_at": "2026-12-31T15:29:57.067Z",
+      "sha256": "ec0fb7ed2d671e5a94a2beafe61dd8e9dc47cd4b87a064cb72e57c1793118ec4",
+      "retrieved_at": "2026-12-31T17:01:07.570Z",
       "status": "OK"
     },
     {
@@ -3874,8 +3874,8 @@
       "designation": "CUI-BASIC",
       "last_modified": "2025-05-12T14:55:06-04:00",
       "byte_length": 35153,
-      "sha256": "34a64dbe13dfa91f06de205f39cd52de716b21a8d903b15661e54a331efbac05",
-      "retrieved_at": "2026-12-31T15:29:56.980Z",
+      "sha256": "51eb89f9d35c4179c26291121a9540fce4bb683e44d8abeac0424be2333f6457",
+      "retrieved_at": "2026-12-31T17:01:07.716Z",
       "status": "OK"
     },
     {
@@ -3925,8 +3925,8 @@
       "designation": "CUI-SPECIFIED",
       "last_modified": "2025-07-29T13:56:36-04:00",
       "byte_length": 34864,
-      "sha256": "01b7dc3c81f9e26077b99bbfc7896fb1c6facc5ba5a01e7d3a37af99b95f5c2b",
-      "retrieved_at": "2026-12-31T15:29:56.997Z",
+      "sha256": "45105dfbd34692f250a238779ff3b48778b14d34c9e88560f3073e6082d610d2",
+      "retrieved_at": "2026-12-31T17:01:07.907Z",
       "status": "OK"
     },
     {
@@ -4008,8 +4008,8 @@
       "designation": "CUI-BASIC",
       "last_modified": "2025-07-29T14:09:36-04:00",
       "byte_length": 35731,
-      "sha256": "88fdee29dce906b49b4c9169d52cbaf20dcd202a0bd43282cd44cdbb41c8833a",
-      "retrieved_at": "2026-12-31T15:29:57.097Z",
+      "sha256": "004b2e5d44438156c85be463de8cba78cfe8b4fe687f0aa769265d28106aac09",
+      "retrieved_at": "2026-12-31T17:01:07.966Z",
       "status": "OK"
     },
     {
@@ -4063,8 +4063,8 @@
       "designation": "CUI-BASIC",
       "last_modified": "2025-07-29T14:13:27-04:00",
       "byte_length": 35683,
-      "sha256": "f15ca8b154b0f8408b305f59a85f29c2fb06a232637e66022695a25bb9eccaa9",
-      "retrieved_at": "2026-12-31T15:29:57.085Z",
+      "sha256": "abfce9ee18141c3006b2b3098a714468b36f90c9a532ebace90838fe16d0c24c",
+      "retrieved_at": "2026-12-31T17:01:07.747Z",
       "status": "OK"
     },
     {
@@ -4090,8 +4090,8 @@
       "designation": "CUI-BASIC",
       "last_modified": "2025-05-08T13:48:29-04:00",
       "byte_length": 35027,
-      "sha256": "20ede808772b5dd27f4db9e3eaebea3d6de7bc394268aaaa5cd7a76a59ec501e",
-      "retrieved_at": "2026-12-31T15:29:57.103Z",
+      "sha256": "7b36b667c62acbb2b2d8829e797e41c6e83cd80fb65847aec6e56e73491b465c",
+      "retrieved_at": "2026-12-31T17:01:07.969Z",
       "status": "OK"
     },
     {
@@ -4317,8 +4317,8 @@
       "designation": "MIXED",
       "last_modified": "2025-07-29T14:17:52-04:00",
       "byte_length": 35536,
-      "sha256": "9bc64ddcbfc5c7748b59eb3c166b3957ad7d79740ff2ad7fd5834de9d7396f88",
-      "retrieved_at": "2026-12-31T15:29:57.174Z",
+      "sha256": "7a3d4e5237a58707371f35d14fc09cf4b05483dd5d76b8482959c55fae175957",
+      "retrieved_at": "2026-12-31T17:01:07.805Z",
       "status": "OK"
     },
     {
@@ -4534,8 +4534,8 @@
       "designation": "MIXED",
       "last_modified": "2025-07-29T14:48:27-04:00",
       "byte_length": 40330,
-      "sha256": "179762ca48216d6ba5f4fc0868fb86c3d27cc4079b6ef7b68b8c4dcb8cde8566",
-      "retrieved_at": "2026-12-31T15:29:57.419Z",
+      "sha256": "b6c1c50d121f664db0b0459bbe79e38ddce182b44d91c19f6743b4fd3e54cc87",
+      "retrieved_at": "2026-12-31T17:01:07.811Z",
       "status": "OK"
     },
     {
@@ -4659,8 +4659,8 @@
       "designation": "CUI-BASIC",
       "last_modified": "2025-07-30T13:40:34-04:00",
       "byte_length": 35106,
-      "sha256": "e5f6c2ba6f7bc873f98420f6742cd3a999a1a8726686e4bb5b15a8e83e68064b",
-      "retrieved_at": "2026-12-31T15:29:57.423Z",
+      "sha256": "4cefb2c7010467658fc0caf2552094d720845213fefd0950cfa9638b3296599a",
+      "retrieved_at": "2026-12-31T17:01:07.838Z",
       "status": "OK"
     },
     {
@@ -4757,8 +4757,8 @@
       "designation": "MIXED",
       "last_modified": "2025-05-13T09:31:48-04:00",
       "byte_length": 35624,
-      "sha256": "665ce7ae1a2b172d1ee4895547bf75483481cad4eab7277c5dbf2fe75a15ee92",
-      "retrieved_at": "2026-12-31T15:29:57.259Z",
+      "sha256": "3d90b8ff88fe813918d5024f066f61c1b9d2a2d7e2b104dd59ba02d0de4df192",
+      "retrieved_at": "2026-12-31T17:01:07.882Z",
       "status": "OK"
     },
     {
@@ -4963,8 +4963,8 @@
       "designation": "MIXED",
       "last_modified": "2025-07-30T13:52:05-04:00",
       "byte_length": 37879,
-      "sha256": "cf06b1c0a8e06e8f4d254ad91b833cffc9eb984f19858160c05fc95f554684dd",
-      "retrieved_at": "2026-12-31T15:29:57.341Z",
+      "sha256": "57cf72ded50cdd51dfa246cf593e2b3ca80b3baecaad6072937c71468d70d506",
+      "retrieved_at": "2026-12-31T17:01:08.045Z",
       "status": "OK"
     },
     {
@@ -5660,8 +5660,8 @@
       "designation": "CUI-BASIC",
       "last_modified": "2025-06-24T14:18:31-04:00",
       "byte_length": 35143,
-      "sha256": "0ba346b7c2dd39e426fca661406fe04c5a80182591e1c2b18805d23e9ce9e9d0",
-      "retrieved_at": "2026-12-31T15:29:57.449Z",
+      "sha256": "81b39b8fe07750b75ccb4c4a21f143a0513b62c1e27aa4bd7e3f082901a74bbd",
+      "retrieved_at": "2026-12-31T17:01:08.155Z",
       "status": "OK"
     },
     {
@@ -5685,8 +5685,8 @@
       "designation": "CUI-SPECIFIED",
       "last_modified": "2025-06-13T08:09:40-04:00",
       "byte_length": 34770,
-      "sha256": "3e073c1390b02d6ae4c3c2567da97ae5efa04151f92c76b7c4087764a1ef4600",
-      "retrieved_at": "2026-12-31T15:29:57.484Z",
+      "sha256": "af783a12ed1e21925b6ac57f5059f1d5ed609929429ab3d8e7818c6441bfbb74",
+      "retrieved_at": "2026-12-31T17:01:08.034Z",
       "status": "OK"
     },
     {
@@ -5726,8 +5726,8 @@
       "designation": "CUI-BASIC",
       "last_modified": "2025-05-13T09:40:51-04:00",
       "byte_length": 35249,
-      "sha256": "2ca91e797b45f1895d18da5a51df6323b5af402380e029ace5d03c34196fa4b4",
-      "retrieved_at": "2026-12-31T15:29:57.495Z",
+      "sha256": "70d915594c71c135fcf4e0ee081d4e145607829848b34e2c5e12c2809f320f15",
+      "retrieved_at": "2026-12-31T17:01:08.094Z",
       "status": "OK"
     },
     {
@@ -5826,8 +5826,8 @@
       "designation": "CUI-BASIC",
       "last_modified": "2025-05-08T10:18:55-04:00",
       "byte_length": 35251,
-      "sha256": "37a60815b319b9e2d3d2dfb424fa9feadf8e58c293eab8d8c113744667c7ecab",
-      "retrieved_at": "2026-12-31T15:29:57.502Z",
+      "sha256": "212a6278eabd7ca6fe3920f07fdd9234484143e67884a52ce19d8c502006589d",
+      "retrieved_at": "2026-12-31T17:01:08.231Z",
       "status": "OK"
     },
     {
@@ -5901,8 +5901,8 @@
       "designation": "CUI-BASIC",
       "last_modified": "2025-05-08T10:17:28-04:00",
       "byte_length": 35160,
-      "sha256": "c9b62a794a34fd7c76d628e034b49d57b2b5e62b955ecd16ba510d81bb53db9a",
-      "retrieved_at": "2026-12-31T15:29:57.873Z",
+      "sha256": "34802839bcdb2cca7d30df003c6d8a4c5f6a164a6e2eb9ab33a30ed2f1ac70aa",
+      "retrieved_at": "2026-12-31T17:01:08.060Z",
       "status": "OK"
     },
     {
@@ -5985,8 +5985,8 @@
       "designation": "CUI-BASIC",
       "last_modified": "2025-06-24T15:16:54-04:00",
       "byte_length": 34818,
-      "sha256": "f97229bca87c8a3179ad5c0595998a02b97273e86331e79ddb8feb642d2c5ec2",
-      "retrieved_at": "2026-12-31T15:29:57.696Z",
+      "sha256": "cb364f9aa399cf061f007c51a5e49b94e29e05e0e6f6d2201247d12adaef675b",
+      "retrieved_at": "2026-12-31T17:01:08.309Z",
       "status": "OK"
     },
     {
@@ -6012,8 +6012,8 @@
       "designation": "CUI-BASIC",
       "last_modified": "2025-06-13T08:12:47-04:00",
       "byte_length": 35112,
-      "sha256": "011ab62e4a89a11aee715f27503b13ab502888b7f336728d8f922243c9ead7db",
-      "retrieved_at": "2026-12-31T15:29:57.720Z",
+      "sha256": "4a138509c84e52a484c1b43642c5cb805193dc67483c99cbf21dab0a6a1a20fd",
+      "retrieved_at": "2026-12-31T17:01:08.296Z",
       "status": "OK"
     },
     {
@@ -6075,8 +6075,8 @@
       "designation": "MIXED",
       "last_modified": "2025-05-12T07:57:51-04:00",
       "byte_length": 36389,
-      "sha256": "d465e245507b1de29f6927b66d0f73dc0ca923ec1576d2068528cdc2a9b56a11",
-      "retrieved_at": "2026-12-31T15:29:57.844Z",
+      "sha256": "6097940786643043fb985c941a8a72f0a323c4a551d0f894437cdbc03d3cec37",
+      "retrieved_at": "2026-12-31T17:01:08.378Z",
       "status": "OK"
     },
     {
@@ -6214,8 +6214,8 @@
       "designation": "CUI-BASIC",
       "last_modified": "2025-06-25T11:04:28-04:00",
       "byte_length": 35667,
-      "sha256": "81e00f5979e23613d69478f1a7e1f22fc278d0831266de7f86c837c0b126e35f",
-      "retrieved_at": "2026-12-31T15:29:57.890Z",
+      "sha256": "f44be90ad330b565380dde0240f80379addc3a300dd29a52bcb908ae2c0d6c1d",
+      "retrieved_at": "2026-12-31T17:01:08.168Z",
       "status": "OK"
     },
     {
@@ -6298,8 +6298,8 @@
       "designation": "CUI-SPECIFIED",
       "last_modified": "2025-06-13T08:31:15-04:00",
       "byte_length": 35720,
-      "sha256": "c415e3ab7e18e80f41ed59a1f0025624b8b67f37ae2d1e9a9938ba3d1cd01406",
-      "retrieved_at": "2026-12-31T15:29:57.908Z",
+      "sha256": "0e7c0e13d3600bf0f6cb167ad9487459966a3cdaadb1102c40eaf1a9bece0b84",
+      "retrieved_at": "2026-12-31T17:01:08.207Z",
       "status": "OK"
     }
   ],

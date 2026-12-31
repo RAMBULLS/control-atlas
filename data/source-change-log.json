@@ -1136,29 +1136,6 @@
     "csf-2": [
       {
         "catalog_id": "csf-2",
-        "accepted_at": "2026-09-23T12:49:58.848Z",
-        "decision": "within_band",
-        "previous": {
-          "record_count": 106,
-          "normalized_sha256": "sha256:4cd166d9c3f00d97d3b4864a155672ada8412fe3cb254f243a15774ce7df6fce",
-          "publisher_version": "2.0",
-          "accepted_at": "2026-09-21T15:16:41.811Z"
-        },
-        "current": {
-          "record_count": 106,
-          "normalized_sha256": "sha256:de8fc9f69dd8c49fe581565a4f2540b9f00d042520a7974720f4429fab5bd0a3",
-          "publisher_version": "2.0"
-        },
-        "version_changed": false,
-        "added_count": 0,
-        "removed_count": 0,
-        "changed_count": 0,
-        "lifecycle_transitions": [],
-        "added_sample": [],
-        "removed_sample": []
-      },
-      {
-        "catalog_id": "csf-2",
         "accepted_at": "2026-10-08T14:24:07.996Z",
         "decision": "within_band",
         "previous": {
@@ -1629,34 +1606,34 @@
         "lifecycle_transitions": [],
         "added_sample": [],
         "removed_sample": []
-      }
-    ],
-    "cui-policy": [
+      },
       {
-        "catalog_id": "cui-policy",
-        "accepted_at": "2026-10-08T14:24:07.996Z",
+        "catalog_id": "csf-2",
+        "accepted_at": "2026-12-31T17:03:30.511Z",
         "decision": "within_band",
         "previous": {
-          "record_count": 128,
-          "normalized_sha256": "sha256:ad1e4188c2d4976c2e0e2bc8bce6912d85033502f03c9464a8849d9e99890d20",
-          "publisher_version": null,
-          "accepted_at": "2026-09-23T12:49:58.848Z"
+          "record_count": 106,
+          "normalized_sha256": "sha256:acbfa9da793a56a0c75ff2a84ae77a0d48627d5d909efc3dddca66225853bc5f",
+          "publisher_version": "2.0",
+          "accepted_at": "2026-12-31T15:33:14.456Z"
         },
         "current": {
-          "record_count": 128,
-          "normalized_sha256": "sha256:23a4b7703c38768993ccf04d72c9a8e67be514dcb99f31fb710565074327007d",
-          "publisher_version": null
+          "record_count": 106,
+          "normalized_sha256": "sha256:dd8b80f77fddf52ff7537789139cb47b27ba0a6aa9794ef8d762d66897ec080b",
+          "publisher_version": "2.0"
         },
         "version_changed": false,
         "added_count": 0,
         "removed_count": 0,
-        "changed_count": 125,
-        "stamp_only_count": 3,
+        "changed_count": 0,
+        "stamp_only_count": 0,
         "diff_basis": "content_excluding_provenance_stamps",
         "lifecycle_transitions": [],
         "added_sample": [],
         "removed_sample": []
-      },
+      }
+    ],
+    "cui-policy": [
       {
         "catalog_id": "cui-policy",
         "accepted_at": "2026-10-20T01:55:22-04:00",
@@ -2122,6 +2099,31 @@
         "added_count": 0,
         "removed_count": 0,
         "changed_count": 126,
+        "stamp_only_count": 3,
+        "diff_basis": "content_excluding_provenance_stamps",
+        "lifecycle_transitions": [],
+        "added_sample": [],
+        "removed_sample": []
+      },
+      {
+        "catalog_id": "cui-policy",
+        "accepted_at": "2026-12-31T17:03:30.511Z",
+        "decision": "within_band",
+        "previous": {
+          "record_count": 129,
+          "normalized_sha256": "sha256:9dddce7f03cffceabf43f8d3a958b4db6b826ddc2d8415e02a36a0793c067462",
+          "publisher_version": null,
+          "accepted_at": "2026-12-31T15:33:14.456Z"
+        },
+        "current": {
+          "record_count": 129,
+          "normalized_sha256": "sha256:756067aeb41257d4301279eab0654b39164f3dfe36c231b9a2560a2d7bd18d7f",
+          "publisher_version": null
+        },
+        "version_changed": false,
+        "added_count": 0,
+        "removed_count": 0,
+        "changed_count": 55,
         "stamp_only_count": 3,
         "diff_basis": "content_excluding_provenance_stamps",
         "lifecycle_transitions": [],

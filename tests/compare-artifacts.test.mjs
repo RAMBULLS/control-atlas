@@ -80,7 +80,10 @@ test('all generated Compare pairs reconcile to the admitted governed graph, incl
   for (const node of collection('nodes')) {
     assert.ok(!byId.has(node.id), `Duplicate node ${node.id}`);
     byId.set(node.id, { id: node.id, node_type: node.node_type, catalog: node.metadata?.catalog_id,
-      status: node.lifecycle_status, withdrawn: node.lifecycle_status === 'withdrawn' || node.metadata?.publisher_withdrawal?.status === 'withdrawn' });
+      status: node.lifecycle_status || node.status, withdrawn: node.lifecycle_status === 'withdrawn' || node.metadata?.publisher_withdrawal?.status === 'withdrawn' });
+    if (node.metadata?.current_snapshot_presence === false) {
+      assert.equal(node.lifecycle_status, 'historical', `Retained record still current: ${node.id}`);
+    }
     if (node.id === 'csf-2:DE.AE-06') retainedWithdrawalReference = node.metadata.olir_references.some(reference => reference.source.id === 186
       && reference.relationships.some(row => row.reference_id === 'RA-04' && row.locator === 'Relationships#row-691'));
   }
@@ -95,9 +98,11 @@ test('all generated Compare pairs reconcile to the admitted governed graph, incl
       ids.add(e.id); selections.set(e.source_node_id, ids);
     }
     if (!isComparisonCapableEdge(e) || !e.source_refs?.length) continue;
-    // Independent lifecycle oracle: prior-only FedRAMP and withdrawn requirements
-    // remain readable, but cannot establish current publication connections.
-    if ([from, to].some((node) => node?.withdrawn || node?.catalog === 'fedramp-2026' && node.status === 'historical')) continue;
+    // Reconcile independently of the emitter. A retained endpoint cannot
+    // establish current coverage, regardless of which publisher supplied it.
+    assert.ok(from && to, `Missing endpoint for ${e.id}`);
+    if ([from, to].some((node) => node.node_type === 'catalog' || node.withdrawn ||
+      ['withdrawn', 'historical', 'retired'].includes(node.status))) continue;
     const key = comparisonPairKey(from?.catalog, to?.catalog);
     if (!key) continue;
     const ids = expected.get(key) || new Set();
@@ -178,4 +183,24 @@ test('withdrawn endpoints never become current mapping evidence while their read
   const emitted = JSON.parse(result.files.get(inventory.chunks[0].path)).records[0];
   assert.equal(emitted.lifecycle_status, 'withdrawn');
   assert.deepEqual(emitted.metadata.publisher_withdrawal, from.metadata.publisher_withdrawal);
+});
+
+test('the same published citation leaves and reenters coverage when either endpoint changes status', () => {
+  const graph = {
+    sources: [{ id: 'publisher' }],
+    nodes: [{ ...node('a:1', 'disa-stig'), node_type: 'stig_rule' }, node('b:1', 'disa-cci')],
+    edges: [edge('1')],
+    evidence: [{ id: 'evidence:1', source_id: 'publisher', locator: 'official#1' }],
+  };
+  const published = () => Object.keys(buildComparisonArtifacts(graph, 8192, true).manifest);
+  const pair = comparisonPairKey('disa-stig', 'disa-cci');
+  assert.deepEqual(published(), [pair]);
+  for (const endpoint of graph.nodes) {
+    for (const status of ['historical', 'withdrawn', 'retired']) {
+      endpoint.lifecycle_status = status;
+      assert.deepEqual(published(), []);
+      endpoint.lifecycle_status = 'active';
+      assert.deepEqual(published(), [pair]);
+    }
+  }
 });

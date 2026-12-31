@@ -1,6 +1,7 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import { stigEditions } from "./stig-evidence.mjs";
 
 import { dismissOnboarding, gotoApp, waitForAppReady } from "./support.mjs";
 
@@ -35,7 +36,9 @@ test("source register, inspector, catalog, and record use one official publicati
   await expect(summary).toContainText(/Source freshnessChecked \w{3} \d{1,2}, \d{4}/);
   await expect(page.getByRole("link", { name: "Source details", exact: true })).toBeVisible();
 
-  await open(page, "/#/record/disa-stig/V-256609");
+  const rule = stigEditions("Microsoft_Windows_11_STIG").flatMap(edition => edition.rules).find(r => !r.retained);
+  expect(rule?.version).toBeTruthy();
+  await open(page, `/#/record/disa-stig/${rule.id}`);
   await expect(page.locator("[data-record-source-identity]")).toHaveCount(0);
   const facts = page.locator('[data-rail-section="about-this-record"] .record-source-facts');
   await expect(page.locator('[data-rail-section="in-this-publication"] dl')).toContainText("StatusActive");
@@ -48,9 +51,13 @@ test("source register, inspector, catalog, and record use one official publicati
   await expect(page.locator("html")).toHaveCSS("scroll-behavior", "auto");
   await sourceDetails.locator("summary").click();
   await expect(sourceDetails).toHaveAttribute("open", "");
-  // Publisher refreshes advance the benchmark version; identity and a complete
-  // version stay required without freezing an otherwise valid source update.
-  await expect(sourceDetails.locator("dl")).toContainText(/PublicationDISA Public STIG Library · V\d+R\d+/);
+  // The aggregate library cannot inherit one particular XML file's release.
+  await expect(sourceDetails.locator("dt").filter({ hasText: /^Publication$/ }).locator("..").locator("dd"))
+    .toHaveText("DISA Public STIG Library");
+  const publicationFacts = page.locator('[data-rail-section="in-this-publication"]');
+  await expect(publicationFacts.locator(".record-rail-publication-name")).toHaveText(rule.name);
+  await expect(publicationFacts.locator("dt").filter({ hasText: /^Version$/ }).locator("..").locator("dd"))
+    .toHaveText(rule.version);
   await expect(sourceDetails.getByRole("link", { name: "Open source record" })).toBeVisible();
 });
 

@@ -126,7 +126,9 @@ export function buildTerritoryIndex(input: TerritoryBuildInput): { index: Territ
   const termRecords = new Map<string, number>();
   for (const node of input.nodes) {
     const catalog = node.metadata?.catalog_id || "";
-    if (!mapped.has(catalog)) continue;
+    // Context totals open the Library's standard filtered results. A
+    // retained rule belongs to that filter's separate history selection.
+    if (!mapped.has(catalog) || node.lifecycle_status === "historical") continue;
     const tags = [...new Set<string>((node.metadata?.taxonomy_tags || []).map((t: any) => (typeof t === "string" ? t : t?.id)).filter((id: string) => dimensionOf.has(id)))].sort();
     if (!tags.length) continue;
     for (const id of tags) termRecords.set(id, (termRecords.get(id) || 0) + 1);

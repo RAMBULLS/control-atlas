@@ -36,7 +36,7 @@ export function ContextualTaxonomyLinks(props: {
   const catalogKey = props.catalogIds.join("\u0000");
   const tagIds = useMemo(() => {
     if (!catalogKey || !props.runtime?.getLibraryTagContext) return [];
-    const context = props.runtime.getLibraryTagContext("", { catalog_ids: catalogKey.split("\u0000") });
+    const context = props.runtime.getLibraryTagContext("", { disa_scope: "current", catalog_ids: catalogKey.split("\u0000") });
     return Object.entries(context.tags || {})
       .filter(([, count]) => Number(count) > 0)
       .sort((left, right) => Number(right[1]) - Number(left[1]) || left[0].localeCompare(right[0]))

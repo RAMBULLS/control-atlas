@@ -28,3 +28,28 @@ export function citedStigRule(edition) {
       row.target_catalog === "disa-cci" && row.current_snapshot_presence !== false);
   return citations.find(row => row.source_id === "V-253266" && row.target_id === "CCI-000366") || citations[0];
 }
+
+// Follow two published references, independently of the generated research
+// index. A retained bookmark can still be checked against its own evidence.
+export function citedStigTrail(ruleId) {
+  const targets = new Map();
+  for (const row of JSON.parse(readFileSync("maps/cci-to-800-53.json", "utf8")).relationships) {
+    if (!targets.has(row.source_id)) targets.set(row.source_id, []);
+    targets.get(row.source_id).push(row.target_id);
+  }
+  const links = new Map();
+  for (const row of JSON.parse(readFileSync("maps/stig-srg-to-cci.json", "utf8")).relationships) {
+    if (row.source_catalog !== "disa-stig" || row.target_catalog !== "disa-cci") continue;
+    if (ruleId ? row.source_id !== ruleId : row.current_snapshot_presence === false) continue;
+    if (!links.has(row.source_id)) links.set(row.source_id, []);
+    links.get(row.source_id).push(row);
+  }
+  for (const [id, citations] of links) {
+    if (citations.length !== 1) continue;
+    const [link] = citations;
+    const controls = targets.get(link.target_id);
+    if (controls?.length !== 1) continue;
+    return { start: `disa-stig:${id}`, cci: link.target_id, control: controls[0], retained: link.current_snapshot_presence === false };
+  }
+  throw new Error(`No unambiguous published STIG to CCI to control trail for ${ruleId || "the current library"}`);
+}

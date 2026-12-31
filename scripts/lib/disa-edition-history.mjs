@@ -64,3 +64,13 @@ export function disaHistoryForCatalog(records, proof, inventory) {
   }
   return results;
 }
+
+// A benchmark may contain several manuals. Only carry package-level facts
+// on the parent when all retained entries point to the same disposition.
+export function commonBenchmarkHistory(previous, next) {
+  if (!previous || !next) return undefined;
+  if (previous.checked_on !== next.checked_on) throw new Error("Conflicting DISA inventory dates");
+  if (previous.kind === next.kind && previous.filename === next.filename &&
+      previous.publisher_id === next.publisher_id) return previous;
+  return { kind: "historical_benchmark", checked_on: previous.checked_on };
+}

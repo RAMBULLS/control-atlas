@@ -264,6 +264,10 @@ test("DISA keeps earlier benchmarks behind a history choice and links a missing 
     await waitForAppReady(page);
     await expect(page.getByRole("button", { name: "Return to regular results" })).toBeVisible();
     await expect(page.locator(".workspace-result-row").first()).toContainText("Historical ·");
+    await open(page, "/#/library?q=Windows%20Server%202019&filter=disa-stig&disaHistory=true&view=map", 390);
+    const map = page.getByRole("region", { name: "Map of Library results" });
+    await expect(map.locator(".eyebrow")).toHaveText("Historical DISA matches");
+    await expect(map.locator(".library-map-node").first()).toContainText("Historical ·");
   }
   const missing = windows.flatMap(entry => entry.rules).find(rule => rule.retained);
   if (missing && !windows[0].retained) {

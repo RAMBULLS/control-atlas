@@ -4,7 +4,7 @@ import test from "node:test";
 import { comparisonFields, projectComparisonRecord } from "../src/shared/content-comparison.mjs";
 import { buildLibrarySearch, buildNodes } from "../scripts/build-framework-data.mjs";
 import { loadSourceRegistry } from "../tools/validators/source-registry.mjs";
-import { disaHistoryForCatalog } from "../scripts/lib/disa-edition-history.mjs";
+import { commonBenchmarkHistory, disaHistoryForCatalog } from "../scripts/lib/disa-edition-history.mjs";
 import { disaCanonicalHash } from "../scripts/lib/disa-public-inventory.mjs";
 import { benchmarkEditionsFor } from "../scripts/lib/benchmark-editions.mjs";
 
@@ -82,6 +82,8 @@ test("benchmark identity follows the current edition even when a retained rule s
     assert.equal(retained.metadata.benchmark_version, "V3R1");
     const projected = projectComparisonRecord(retained);
     assert.equal(projected.metadata.current_snapshot_presence, false);
+    assert.equal(projected.metadata.benchmark_version, retained.metadata.benchmark_version);
+    assert.equal(benchmark.metadata.disa_history, undefined);
     assert.ok(!comparisonFields(projected).includes("current_snapshot_presence"));
     const { documents } = buildLibrarySearch({ nodes, edges: [], sources: registry.sources });
     assert.equal(projected.lifecycle_status, "historical");
@@ -141,4 +143,19 @@ test("DISA history follows the package in the native citation, never a similar n
   assert.equal(resolve([{ ...old, metadata: current.metadata }], [download]).size, 0);
   assert.throws(() => disaHistoryForCatalog([old], { native_units: [unit], current_snapshot: { record_ids: ["V-1"] } },
     { reconciliation: { dispositions: [download] }, receipt: {} }), /DISA/);
+});
+
+test("benchmark history cannot inherit a single package decision across conflicting manuals", () => {
+  const shared = { checked_on: "2026-12-19" };
+  const neutral = { ...shared, kind: "historical_benchmark" };
+  const sunset = { ...shared, kind: "sunset_package", filename: "U_A_STIG.zip", publisher_id: "File-001" };
+  assert.deepEqual(commonBenchmarkHistory(sunset, { ...sunset }), sunset);
+  for (const different of [neutral, { ...sunset, kind: "listed_package" },
+    { ...sunset, publisher_id: "File-002" }, { ...sunset, filename: "U_B_STIG.zip" }]) {
+    assert.deepEqual(commonBenchmarkHistory(sunset, different), neutral);
+    assert.deepEqual(commonBenchmarkHistory(different, sunset), neutral);
+    assert.deepEqual(commonBenchmarkHistory(commonBenchmarkHistory(sunset, different), sunset), neutral);
+  }
+  assert.equal(commonBenchmarkHistory(sunset, undefined), undefined);
+  assert.throws(() => commonBenchmarkHistory(sunset, { ...sunset, checked_on: "2026-11-01" }), /dates/);
 });

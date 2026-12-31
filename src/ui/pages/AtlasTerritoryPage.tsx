@@ -187,7 +187,7 @@ function TerritorySheet(props: { state: AtlasState; bundle: RuntimeBundle; index
     if (!node) return null;
     const md = node.metadata || {}; const catalogId = md.catalog_id || "";
     const ident = recordIdentityPresentationFor({ publisher: "", catalogId, publicationName: catalogDisplayNameFor(catalogId), family: md.family || "", itemId: md.item_id || node.label || "", title: md.title || "", objectType: node.node_type || "", metadata: md });
-    return { label: ident.stableIdIsGenerated ? ident.primary : md.publisher_item_id || md.item_id || ident.primary, title: ident.secondary || "", publication: catalogDisplayNameFor(catalogId), catalogId };
+    return { label: ident.stableIdIsGenerated ? ident.primary : md.publisher_item_id || md.item_id || ident.primary, title: ident.secondary || "", publication: (node.lifecycle_status === "historical" ? "Historical · " : "") + catalogDisplayNameFor(catalogId), catalogId };
   }, [research.records, bundle]);
   const label = (id: string) => (isPublication(id) ? model.alias(id) : describe(id)?.label || recordLabel(research.records, id));
   const catalogOfRecord = (id: string) => describe(id)?.catalogId || "";
@@ -259,9 +259,9 @@ function TerritorySheet(props: { state: AtlasState; bundle: RuntimeBundle; index
     const publications = searchPublications(model, q, 4);
     let records: AnyHit[] = [];
     if (libraryReady) {
-      records = bundle.runtime.searchLibrary(q).slice(0, 5).map((doc: any) => {
+      records = bundle.runtime.searchLibrary(q, { disa_scope: "search" }).slice(0, 5).map((doc: any) => {
         const id = recordIdentityPresentationFor({ publisher: "", catalogId: doc.catalog_id || "", publicationName: doc.catalog_name || "", family: doc.family || "", itemId: doc.item_id || "", title: doc.title || "", objectType: doc.object_type || "", metadata: doc });
-        return { type: "record" as const, id: doc.id, label: doc.item_id || id.primary, sub: `Record · ${model.publicationById.has(doc.catalog_id) ? model.alias(doc.catalog_id) : doc.catalog_name || "Publication"}${doc.title ? ` · ${doc.title}` : ""}` };
+        return { type: "record" as const, id: doc.id, label: doc.item_id || id.primary, sub: `${doc.lifecycle_summary || "Record"} · ${model.publicationById.has(doc.catalog_id) ? model.alias(doc.catalog_id) : doc.catalog_name || "Publication"}${doc.title ? ` · ${doc.title}` : ""}` };
       });
     }
     // A name the query matches at a word boundary is a publication lookup; anything else leads with the best record.

@@ -1,11 +1,12 @@
+import { citedStigTrail } from "./stig-evidence.mjs";
 import { gzipSync } from "node:zlib";
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { attachPageDiagnostics, clickAtlasPublication, dismissOnboarding, gotoApp, waitForAppReady } from "./support.mjs";
 /* global document, getComputedStyle */
 
-const START = "disa-stig:V-205646";
-const CCI_LABEL = "CCI-000185";
+// Preserve this saved historical route. Read its CCI from the cited edition.
+const { start: START, cci: CCI_LABEL, retained: RETAINED } = citedStigTrail("V-205646");
 
 async function open(page, path = "/#/atlas", width = 1440) {
   attachPageDiagnostics(page);
@@ -232,7 +233,8 @@ test("flagship: search a STIG rule, trace upstream through the CCI to the accept
   await expect(page.locator(".rec[data-record]")).toHaveCount(1);
   await page.getByRole("button", { name: "Trace upstream" }).click();
   const steps = page.locator(".atl-steps");
-  await expect(steps).toContainText("CCI-000185", { timeout: 90000 });
+  await expect(steps).toContainText(CCI_LABEL, { timeout: 90000 });
+  if (RETAINED) await expect(steps.locator("li").first()).toContainText("Historical");
   await expect(steps.locator("li").last()).toContainText("800-53");
   expect(query(page).get("atlasResearch")).toBe("upstream");
   expect(query(page).get("atlasFrom")).toBe(START);
@@ -256,7 +258,7 @@ test("a record path from the URL is recomputed, never stored", async ({ page }) 
 test("record pins share ground through the CCI, and mixing pin kinds is refused plainly", async ({ page }) => {
   const end = await discoverEnd(page);
   await goHash(page, `#/atlas?atlasResearch=shared&atlasPins=${encodeURIComponent(JSON.stringify([START, end.id]))}`);
-  await expect(page.locator(".atl-inspector")).toContainText("CCI-000185", { timeout: 90000 });
+  await expect(page.locator(".atl-inspector")).toContainText(CCI_LABEL, { timeout: 90000 });
   await expect(page.locator(".atl").getByRole("link", { name: /^Compare/ })).toHaveCount(0);
   await page.evaluate(() => {
     globalThis.__atlasPointerEvents = [];
@@ -325,7 +327,7 @@ test("tampered connection bytes fail integrity validation without a false result
 test("shared record connections keep separate source evidence for every pin", async ({ page }) => {
   const end = await discoverEnd(page);
   await goHash(page, `#/atlas?atlasResearch=shared&atlasPins=${encodeURIComponent(JSON.stringify([START, end.id]))}`);
-  const row = page.locator(".atl-inspector .atl-list > li").filter({ hasText: "CCI-000185" });
+  const row = page.locator(".atl-inspector .atl-list > li").filter({ hasText: CCI_LABEL });
   await expect(row).toHaveCount(1, { timeout: 90000 });
   await row.getByRole("button", { name: /^With / }).last().click();
   await expect(page.locator(".atl-inspector")).toContainText("Why connected");

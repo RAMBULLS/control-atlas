@@ -30,7 +30,7 @@ import {
 import { attachNistControlReferences, attachWithdrawalDestinations } from "../src/shared/nist-control-references.mjs";
 import { writeJsonAtomically } from "./lib/write-json-atomically.mjs";
 import { restoreDisaHistory } from "./lib/disa-record-history.mjs";
-import { disaHistoryForCatalog } from "./lib/disa-edition-history.mjs";
+import { commonBenchmarkHistory, disaHistoryForCatalog } from "./lib/disa-edition-history.mjs";
 import { benchmarkEditionsFor, compareBenchmarkEditions } from "./lib/benchmark-editions.mjs";
 import { restoreDisaMapCitations } from "./lib/disa-map-citations.mjs";
 import { generatedAt as reproducibleGeneratedAt } from "./lib/stable-generated-at.mjs";
@@ -1144,7 +1144,13 @@ function registerTierNode(
   } : null;
   const severity = nodeSeverity(record);
   const counts = existing?.node.metadata;
+  let parentHistory = edition?.retained ? record.metadata?.disa_history : undefined;
   if (counts) {
+    if (edition?.retained && existing.edition.retained) {
+      parentHistory = commonBenchmarkHistory(counts.disa_history, parentHistory);
+      if (parentHistory) counts.disa_history = parentHistory;
+      else delete counts.disa_history;
+    }
     counts.child_count = (counts.child_count || 0) + 1;
     if (severity) {
       counts.severity_distribution ||= {};
@@ -1171,7 +1177,7 @@ function registerTierNode(
             benchmark_version: edition.version,
             benchmark_status_date: edition.date,
             ...(edition.retained ? { current_snapshot_presence: false } : {}),
-            ...(record.metadata?.disa_history ? { disa_history: record.metadata.disa_history } : {}),
+            ...(parentHistory ? { disa_history: parentHistory } : {}),
             field_absence_reasons: {
               ...(edition.version ? {} : { benchmark_version: "The publisher source did not provide a benchmark version or release." }),
               ...(edition.date ? {} : { benchmark_status_date: "The publisher source did not provide a benchmark status date." }),

@@ -76,8 +76,12 @@ export class AtlasResearchEngine {
   private readonly searchRows: Array<{ node: ResearchRecord; words: string; identifier: string }>;
   constructor(index: ResearchIndex) {
     this.graph = buildAtlasGraphModel(index);
-    this.byId = new Map(index.nodes.map(node => [node.id, node]));
-    this.searchRows = index.nodes.map(node => ({
+    // Preserve the original graph and show the lifecycle in every research
+    // card, including a trail opened from a previously saved link.
+    this.byId = new Map(index.nodes.map(node => [node.id, node.lifecycle_status === "historical"
+      ? { ...node, identity: { ...node.identity, publication: `Historical · ${node.identity.publication}` } }
+      : node]));
+    this.searchRows = [...this.byId.values()].map(node => ({
       node,
       identifier: `${node.identity.itemId}`.toLowerCase(),
       words: [node.id, node.identity.label, node.identity.title, node.identity.publication,
@@ -95,7 +99,7 @@ export class AtlasResearchEngine {
   }
   records(ids: string[]): ResearchRecord[] { return ids.flatMap(id => this.byId.has(id) ? [this.byId.get(id)!] : []); }
   path(from: string, to: string, direction: "forward" | "either", maxHops: number): ResearchAnswer {
-    const result = findAtlasResearchPaths(this.graph, from, to, { inputCoverage: "complete", direction, maxHops });
+    const result = findAtlasResearchPaths(this.graph, from, to, { inputCoverage: "complete", direction, maxHops, historicalEndpoints: new Set([from, to]) });
     const edges = [...new Map(result.paths.flatMap(path => path.map(hop => [hop.edge.id, hop.edge] as const))).values()];
     const ids = [...new Set([from, to, ...edges.flatMap(edge => [edge.source_node_id, edge.target_node_id])])];
     return { kind: "path", result, nodes: this.records(ids), edges };
@@ -103,7 +107,7 @@ export class AtlasResearchEngine {
   /** The nearest records in the given publications, following recorded connections outward. */
   upstream(from: string, catalogs: string[], maxHops: number): ResearchAnswer {
     const wanted = new Set(catalogs);
-    const result = findNearestResearchTargets(this.graph, from, id => wanted.has(this.byId.get(id)?.identity.catalogId || ""), { inputCoverage: "complete", direction: "forward", maxHops });
+    const result = findNearestResearchTargets(this.graph, from, id => wanted.has(this.byId.get(id)?.identity.catalogId || ""), { inputCoverage: "complete", direction: "forward", maxHops, historicalEndpoints: new Set([from]) });
     const edges = [...new Map(result.paths.flatMap(path => path.map(hop => [hop.edge.id, hop.edge] as const))).values()];
     const ids = [...new Set([from, ...result.endpoints, ...edges.flatMap(edge => [edge.source_node_id, edge.target_node_id])])];
     return { kind: "upstream", result, nodes: this.records(ids), edges };
@@ -112,7 +116,7 @@ export class AtlasResearchEngine {
   degree(id: string): number { return this.graph.hasNode(id) ? this.graph.degree(id) : 0; }
   shared(pins: string[], offset = 0): ResearchAnswer {
     if (!Number.isSafeInteger(offset) || offset < 0 || offset > 100000) throw new Error("Invalid results page.");
-    const rows = sharedAtlasNeighbors(this.graph, pins, { minPins: 2 });
+    const rows = sharedAtlasNeighbors(this.graph, pins, { minPins: 2, historicalEndpoints: new Set(pins) });
     const all = rows.filter(row => row.connections.length === new Set(pins).size);
     const some = new Set(pins).size > 2 ? rows.filter(row => row.connections.length < new Set(pins).size).slice(0, 40) : [];
     const shared = all.slice(offset, offset + 40);

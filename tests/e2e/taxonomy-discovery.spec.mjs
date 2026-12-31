@@ -276,13 +276,13 @@ test("record and Resource governed tags hand off to the filtered Library", async
   await page.locator('[data-rail-section="explore-related"] > summary').press("Enter");
   await page.getByRole("link", { name: "Filter the Library by Mobile", exact: true }).click();
   await expect(page).toHaveURL(/#\/library\?tag=asset\.mobile/);
-  await expect(page.getByRole("button", { name: /Mobile/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Remove Mobile filter", exact: true })).toBeVisible();
 
   await open(page, "/#/record/disa-cci/CCI-000366");
   await page.locator('[data-rail-section="explore-related"] > summary').press("Enter");
   await page.getByRole("link", { name: "Filter the Library by Configuration Management" }).click();
   await expect(page).toHaveURL(/#\/library\?tag=domain\.configuration-management/);
-  await expect(page.getByRole("button", { name: /Configuration Management/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Remove Configuration Management filter", exact: true })).toBeVisible();
 
   await open(page, "/#/resources/tool-cisa-cset");
   const taxonomyContext = page.locator('[data-record-section="taxonomy-context"]');

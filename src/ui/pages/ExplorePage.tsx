@@ -424,7 +424,9 @@ export function ExplorePage(props: {
 
   const mapItems: LibraryMapItem[] = useMemo(() => state.viewMode !== "map" ? [] : rows.slice(0, 75).map((row: any) => ({
     id: row.document.id,
-    kind: displayNameFor("object_type", row.document.object_type),
+    kind: row.document.lifecycle_status === "historical"
+      ? row.document.lifecycle_summary || "Historical"
+      : displayNameFor("object_type", row.document.object_type),
     label: row.identity,
     group: row.publication,
     destination: { view: "library-detail" as const, patch: recordSearchPatch(row.document, state.query) },
@@ -793,6 +795,7 @@ export function ExplorePage(props: {
       ) : null}
       {!searchStarted || state.collection === "references" ? null : state.viewMode === "map" ? (
         <LibraryAtlasMap
+          eyebrow={historicalDisa || resultContext.historical_disa_only ? "Historical DISA matches" : "Map"}
           description={rows.length > mapItems.length
             ? `Showing the ${mapItems.length.toLocaleString()} most relevant loaded records, grouped by publication. Refine the query or filters to change this map.`
             : "The current Library query is grouped by publication. Open any record to see its details."}

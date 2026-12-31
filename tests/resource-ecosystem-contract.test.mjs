@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
+import { reconcilesCandidate } from "../scripts/lib/resource-profiles.mjs";
 import { check } from "../scripts/check-commons-health.mjs";
 
 import { searchDirectoryResources } from "../src/ui/lib/resourcesDirectory.mjs";
@@ -157,7 +158,35 @@ test("reviewed project and template destinations preserve distinct identities an
   assert.equal(byId.get("ecosystem-attack-workbench").canonicalUrl, "https://github.com/mitre-attack/attack-workbench-frontend");
   assert.equal(byId.get("tool-mitre-caldera").canonicalUrl, "https://incubator.apache.org/projects/caldera");
   assert.equal(byId.get("tool-mitre-caldera").publisher, "Apache Software Foundation");
-  for (const id of ["tool-terrascan", "reference-microsoft-stigrepo"]) assert.equal(byId.get(id).maintenanceStatus, "archived");
+  for (const [id, url] of [
+    ["tool-openscap", "https://github.com/OpenSCAP/openscap"],
+    ["tool-openscap-workbench", "https://github.com/OpenSCAP/scap-workbench"],
+  ]) {
+    const resource = byId.get(id);
+    assert.equal(resource.repositoryUrl, url);
+    assert.equal(resource.sourceEvidence, url);
+    assert.equal(resource.repositoryEvidence.repositoryApiUrl, url.replace("github.com/", "api.github.com/repos/"));
+    assert.equal(resource.repositoryEvidence.commitUrl, `${url}/commit/${resource.repositoryEvidence.commitSha}`);
+  }
+  for (const resource of dataset.resources) {
+    const repo = resource.repositoryEvidence;
+    if (repo?.repositoryScope !== "repository") continue;
+    const archived = repo.facts.archived;
+    assert.equal(typeof archived, "boolean", resource.id);
+    assert.equal(resource.lifecycle.status === "archived", archived, resource.id);
+    assert.equal(resource.maintenanceStatus === "archived", archived, resource.id);
+    if (!archived) continue;
+    assert.equal(resource.resourceLane, "legacy", resource.id);
+    assert.ok(resource.warnings.some(w => /archived/i.test(w)), resource.id);
+    const notice = dataset.evidenceCatalog.find(entry => entry.id === resource.lifecycle.evidenceRefs[0]);
+    assert.equal(notice.sourceUrl, repo.repositoryApiUrl, resource.id);
+    assert.equal(notice.retrievedAt, repo.capturedAt, resource.id);
+    assert.equal(notice.locator, "archived", resource.id);
+  }
+  const masonry = byId.get("legacy-opencontrol-compliance-masonry");
+  assert.equal(masonry.resourceLane, "legacy");
+  assert.equal(masonry.lifecycle.status, masonry.repositoryEvidence.facts.archived ? "archived" : "historical");
+  assert.equal(masonry.lifecycle.replacedBy, undefined);
   assert.match(byId.get("directory-dodin-apl").summary, /ended September 30, 2025/);
   assert.equal(byId.get("legacy-diacap-transition").canonicalUrl, "https://www.cyber.mil/stigs/faqs/");
   assert.match(byId.get("legacy-diacap-transition").summary, /NIPR only/);
@@ -178,4 +207,30 @@ test("directory status comes from the reviewed lifecycle, never a second generic
   for (const resource of dataset.resources) {
     assert.notEqual(resource.officialStatus?.trim().toLowerCase(), "current", resource.id);
   }
+});
+
+test("automatic archival needs the same admitted entry and its own dated publisher evidence", () => {
+  const evidence = new Map(dataset.evidenceCatalog.map(row => [row.id, row]));
+  const candidates = new Map(manifest.acceptedCandidates.map(row => [row.url, row]));
+  for (const resource of dataset.resources) {
+    assert.ok(reconcilesCandidate(resource, candidates.get(resource.canonicalUrl), evidence), resource.id);
+  }
+  const repo = "https://github.com/example/tool";
+  const sourceUrl = "https://api.github.com/repos/example/tool";
+  const candidate = { status: "accepted", candidateName: "Prior name", url: repo, lane: "open_source" };
+  const entry = { name: "Current name", searchAliases: [candidate.candidateName], canonicalUrl: repo, repositoryUrl: repo,
+    resourceLane: "legacy", maintenanceStatus: "archived",
+    lifecycle: { status: "archived", evidenceRefs: ["notice"] },
+    repositoryEvidence: { repositoryScope: "repository", repositoryApiUrl: sourceUrl, capturedAt: "2026-11-01", facts: { archived: true } } };
+  const observed = new Map([["notice", { sourceUrl, locator: "archived", retrievedAt: "2026-11-01" }]]);
+  assert.ok(reconcilesCandidate(entry, candidate, observed));
+  for (const patch of [{ searchAliases: [] }, { repositoryUrl: repo + "-other" }, { canonicalUrl: repo + "-other" },
+    { resourceLane: "open_source" }, { lifecycle: { status: "archived", evidenceRefs: [] } }]) {
+    assert.equal(reconcilesCandidate({ ...entry, ...patch }, candidate, observed), false);
+  }
+  assert.equal(reconcilesCandidate(entry, candidate, new Map()), false);
+  observed.get("notice").retrievedAt = "2026-10-01";
+  assert.equal(reconcilesCandidate(entry, candidate, observed), false);
+  entry.repositoryEvidence.facts.archived = false;
+  assert.equal(reconcilesCandidate(entry, candidate, observed), false);
 });

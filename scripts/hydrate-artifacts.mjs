@@ -13,7 +13,7 @@ import { validateDisaAcceptanceEvidence } from './lib/disa-source-acceptance.mjs
 // Nothing here is fabricated: an artifact is hydrated only if its exact URL
 // returns bytes we hash ourselves. Anything that cannot be retrieved is left
 // untouched and reported so the caller can quarantine it with a reason.
-import { readFileSync, writeFileSync, existsSync, mkdirSync, mkdtempSync, rmSync } from 'node:fs';
+import { readFileSync, writeFileSync, existsSync, mkdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -25,7 +25,9 @@ import { baselineProfileUrl } from './lib/normalized-artifact-evidence.mjs';
 import { admittedOscalArtifactInputs, CCI_DOCUMENT } from './lib/catalog-refresh-profiles.mjs';
 import { writeJsonAtomically } from './lib/write-json-atomically.mjs';
 import { retrievalScope, ecfrEditionDiscovery, ecfrPinnedUnits } from './lib/source-check-receipts.mjs';
-import readXlsxFile from 'read-excel-file/node';
+import {
+  admittedRelationships, CSF_CATALOGS, CSF_TRANSITION, readWorkbookInventory, TRANSITION_FILE, transitionDocument,
+} from './lib/artifact-workbooks.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -97,15 +99,15 @@ export const BASE_RESOLUTIONS = Object.freeze([
   { id: 'artifact-nist-800-53', format: 'oscal_json', parser: 'oscal-json', parser_version: '1.5.0', count: 'oscal_catalog' },
   { id: 'artifact-nist-800-172-rev3', format: 'oscal_json', parser: 'oscal-json', parser_version: '1.5.0', count: 'oscal_catalog' },
   { id: 'artifact-nist-ssdf', format: 'oscal_json', parser: 'oscal-json', parser_version: '1.5.0', count: 'oscal_catalog' },
-  { id: 'artifact-nist-800-171-oscal-mappings', format: 'oscal_json', parser: 'oscal-json', parser_version: '1.5.0', count: 'oscal_catalog' },
+  { id: 'artifact-nist-800-171-oscal-mappings', format: 'oscal_json', parser: 'oscal-json', parser_version: '1.5.0', count: 'oscal_catalog', mappingFile: 'maps/800-53-to-800-171.json' },
   // Direct-download spreadsheets (real bytes + first-sheet row counts).
-  { id: 'artifact-fedramp-rev5', url: 'https://www.fedramp.gov/legacy/assets/LEGACY%20FedRAMP_Security_Controls_Baseline.xlsx', format: 'spreadsheet', parser: 'fedramp-legacy-baseline-workbook', parser_version: '1.0.0', count: 'xlsx' },
-  { id: 'artifact-nist-800-53-rev4-rev5-crosswalk', url: 'https://csrc.nist.gov/files/pubs/sp/800/53/r5/upd1/final/docs/sp800-53r4-to-r5-comparison-workbook.xlsx', format: 'spreadsheet', parser: 'rev4-rev5-crosswalk-xlsx', parser_version: '1.0.0', count: 'xlsx' },
-  { id: 'artifact-nist-csf-53-supplemental', url: 'https://csrc.nist.gov/files/pubs/sp/800/53/r5/upd1/final/docs/csf-pf-to-sp800-53r5-mappings.xlsx', format: 'spreadsheet', parser: 'olir-xlsx', parser_version: '1.0.0', count: 'xlsx' },
+  { id: 'artifact-fedramp-rev5', url: 'https://www.fedramp.gov/legacy/assets/LEGACY%20FedRAMP_Security_Controls_Baseline.xlsx', format: 'spreadsheet', parser: 'fedramp-legacy-baseline-workbook', parser_version: '1.1.0', workbook: 'baseline' },
+  { id: 'artifact-nist-800-53-rev4-rev5-crosswalk', url: 'https://csrc.nist.gov/files/pubs/sp/800/53/r5/upd1/final/docs/sp800-53r4-to-r5-comparison-workbook.xlsx', format: 'spreadsheet', parser: 'rev4-rev5-crosswalk-xlsx', parser_version: '1.1.0', workbook: 'comparison', mappingFile: 'maps/cci-to-800-53-rev4.json' },
+  { id: 'artifact-nist-csf-53-supplemental', url: 'https://csrc.nist.gov/files/pubs/sp/800/53/r5/upd1/final/docs/csf-pf-to-sp800-53r5-mappings.xlsx', format: 'spreadsheet', parser: 'csf-pf-supplement-xlsx', parser_version: '1.1.0', workbook: 'supplement' },
   // NIST OLIR crosswalk submissions (byte-stable Final files; refIds 186/179).
-  { id: 'artifact-nist-csf11-csf20-crosswalk', url: 'https://csrc.nist.gov/csrc/media/Projects/olir/documents/submissions/CSFv1.1_to_CSFv2.0_CROSSWALK_20240220.xlsx', format: 'spreadsheet', parser: 'olir-xlsx', parser_version: '1.0.0', count: 'xlsx' },
-  { id: 'artifact-nist-olir-csf2-to-sp800-53', url: 'https://csrc.nist.gov/csrc/media/projects/olir/documents/submissions/Cybersecurity_Framework_v2-0_Concept_Crosswalk_800-53_5_2_0_draft.xlsx', format: 'spreadsheet', parser: 'olir-xlsx', parser_version: '1.0.0', count: 'xlsx' },
-  { id: 'artifact-nist-olir-csf2-to-sp800-171', url: 'https://csrc.nist.gov/csrc/media/Projects/olir/documents/submissions/CSFv2.0_Concept_Crosswalk_SP171r3_OLIR.xlsx', format: 'spreadsheet', parser: 'olir-xlsx', parser_version: '1.0.0', count: 'xlsx' },
+  { id: CSF_TRANSITION, url: 'https://csrc.nist.gov/csrc/media/Projects/olir/documents/submissions/CSFv1.1_to_CSFv2.0_CROSSWALK_20240220.xlsx', format: 'spreadsheet', parser: 'olir-xlsx', parser_version: '1.1.0', workbook: 'transition' },
+  { id: 'artifact-nist-olir-csf2-to-sp800-53', url: 'https://csrc.nist.gov/csrc/media/projects/olir/documents/submissions/Cybersecurity_Framework_v2-0_Concept_Crosswalk_800-53_5_2_0_draft.xlsx', format: 'spreadsheet', parser: 'olir-xlsx', parser_version: '1.1.0', workbook: 'olir', mappingFile: 'maps/800-53-to-csf.json' },
+  { id: 'artifact-nist-olir-csf2-to-sp800-171', url: 'https://csrc.nist.gov/csrc/media/Projects/olir/documents/submissions/CSFv2.0_Concept_Crosswalk_SP171r3_OLIR.xlsx', format: 'spreadsheet', parser: 'olir-xlsx', parser_version: '1.1.0', workbook: 'olir', mappingFile: 'maps/800-171-to-csf.json' },
   // NIST and Microsoft Zero Trust structured sources.
   { id: 'artifact-nist-800-53a-procedure-pdf', url: 'https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-53Ar5.pdf', format: 'pdf', parser: 'publication-reference-only', parser_version: '1.0.0', publisher_page: 'https://csrc.nist.gov/pubs/sp/800/53/a/r5/final',
     registration: { publication_source_id: 'nist-800-53a-assessment-procedures', name: 'NIST SP 800-53A Revision 5 procedure publication PDF', display_name: 'SP 800-53A Rev. 5 PDF',
@@ -316,24 +318,8 @@ const COUNTERS = {
   json_records: (bytes) => JSON.parse(Buffer.from(bytes).toString('utf8')).records?.length || 0,
 };
 
-// XLSX row count is async (read-excel-file/node reads a file/stream).
-export async function countXlsxRows(buf, { root = ROOT, readWorkbook = readXlsxFile } = {}) {
-  const storage = join(root, '.local');
-  mkdirSync(storage, { recursive: true });
-  const work = mkdtempSync(join(storage, 'hydrate-workbook-'));
-  try {
-    const path = join(work, 'source.xlsx');
-    writeFileSync(path, buf);
-    const rows = await readWorkbook(path);
-    return Math.max(0, rows.length - 1);
-  } finally {
-    rmSync(work, { recursive: true, force: true });
-  }
-}
-
-async function countRecords(method, buf, root = ROOT) {
+function countRecords(method, buf) {
   if (method === 'oscal_profile_unit') { if (!JSON.parse(buf).profile) throw new Error('Publisher artifact is not an OSCAL profile'); return 1; }
-  if (method === 'xlsx') return countXlsxRows(buf, { root });
   if (method && COUNTERS[method]) return COUNTERS[method](buf);
   return null;
 }
@@ -358,7 +344,7 @@ export async function fetchBytes(url, options = {}) {
 
 // Verification time is refreshed only from a new retrieval. It is independent
 // of the original retrieval date and of the contents we can reuse.
-function hydrationOutput(art, evidence) {
+function hydrationOutput(art, evidence, transitionPath) {
   if (evidence?.status !== 'OK' || evidence.carried_forward_from) return [];
   const { checked_at, ...content } = evidence;
   return [content, {
@@ -367,7 +353,7 @@ function hydrationOutput(art, evidence) {
     record_count: art.record_count, relationship_count: art.relationship_count,
     version: art.version, publication: art.publication_source_id, origin: art.origin, profile: art.profile_id,
     reference: art.upstream_reference_url, count_basis: art.metadata?.record_count_basis,
-  }];
+  }, ...(transitionPath ? fileHashes([transitionPath]) : [])];
 }
 
 // Source transactions share this plan but can roll the registry back between
@@ -549,11 +535,17 @@ export async function hydrateArtifacts({ root = ROOT, receiptPath, only = null, 
         } catch { /* Pinned byte retrieval remains separate from unknown live currentness. */ }
       }
       const priorEvidence = priorById.get(r.id);
+      // Hash the actual dependencies before opening a workbook or decoding a
+      // projection. The stored transition rows are an output to verify, never
+      // an authority for what a newly downloaded workbook must contain.
+      const transitionPath = r.id === CSF_TRANSITION ? join(root, TRANSITION_FILE) : null;
+      const dependencies = r.mappingFile ? [r.mappingFile] : transitionPath ? CSF_CATALOGS : [];
       const inputs = [r, status, sha256, publisherIdentity, history?.sha256,
+        ...fileHashes(dependencies.map(file => join(root, file))),
         ...(r.id === 'artifact-fedramp-2026-rules' ? fileHashes([join(root, 'data/fedramp-2026-catalog.json')]) : [])];
       const checked = !r.local && status === 200
         ? { checked_at: new Date().toISOString(), check_scope: retrievalScope(r.url) } : {};
-      if (existingArtifact && ledger.matches(r.id, inputs, () => hydrationOutput(art, priorEvidence))) {
+      if (existingArtifact && ledger.matches(r.id, inputs, () => hydrationOutput(art, priorEvidence, transitionPath))) {
         log.push({ ...priorEvidence, ...checked });
         changed++;
         console.log(`OK  ${r.id}  verified unchanged bytes, reused accepted extraction`);
@@ -605,7 +597,15 @@ export async function hydrateArtifacts({ root = ROOT, receiptPath, only = null, 
         }
         admittedInputVersion = String(input.info.version);
       }
-      const recordCount = admittedInputCount ?? pinnedUnitCount ?? await countRecords(r.count, buf, root);
+      const workbook = r.workbook ? await readWorkbookInventory(buf, r.workbook) : null;
+      const readDocument = file => JSON.parse(readFileSync(join(root, file), 'utf8'));
+      const relationships = r.mappingFile
+        ? admittedRelationships(readDocument(r.mappingFile), r.url, sha256)
+        : workbook?.relationships;
+      const transition = transitionPath ? transitionDocument(workbook.rows, {
+        id: art.publication_source_id, artifact_id: r.id, url: r.url, sha256, byte_length: byteLength,
+      }, CSF_CATALOGS.map(readDocument)) : null;
+      const recordCount = admittedInputCount ?? pinnedUnitCount ?? workbook?.records ?? countRecords(r.count, buf);
       const contentChanged = art.sha256 !== sha256;
       // Preserve retrieved_at when bytes are unchanged (stable re-runs).
       const retrievedAt = !contentChanged && priorEvidence?.status === 'OK' && priorEvidence.sha256 === sha256
@@ -637,6 +637,11 @@ export async function hydrateArtifacts({ root = ROOT, receiptPath, only = null, 
         art.metadata ||= {};
         art.metadata.record_count_basis = 'Sections and appendices in the complete verified pinned CFR part; separate from Atlas program and category records.';
       }
+      if (workbook) {
+        art.metadata ||= {};
+        art.metadata.record_count_basis = workbook.basis;
+      }
+      if (relationships !== undefined) art.relationship_count = relationships;
       if (typeof art.relationship_count !== 'number') art.relationship_count = 0;
 
       if (r.count === 'oscal_profile_unit') art.relationship_count = countOscalProfileImports(JSON.parse(buf));
@@ -650,7 +655,8 @@ export async function hydrateArtifacts({ root = ROOT, receiptPath, only = null, 
       log.push({ id: r.id, status: 'OK', ...(publisherIdentity ? { publisher_identity: publisherIdentity } : {}), ...(editionDiscovery ? { edition_discovery: editionDiscovery } : {}), http: status, url: r.url, sha256, byte_length: byteLength, record_count: recordCount, retrieved_at: retrievedAt,
         ...checked,
         ...(r.normalized ? { evidence_scope: 'local_normalized', local_path: r.local, format: r.format, relationship_count: art.relationship_count, upstream_reference_url: art.upstream_reference_url } : {}) });
-      ledger.record(r.id, inputs, () => hydrationOutput(art, log.at(-1)));
+      if (transition) writeJsonAtomically(transitionPath, transition);
+      ledger.record(r.id, inputs, () => hydrationOutput(art, log.at(-1), transitionPath));
       console.log(`OK  ${r.id}  ${byteLength}B  records=${recordCount}  ${sha256.slice(0, 22)}…`);
     } catch (e) {
       if (only) throw new Error(`Hydration ${r.id} failed: ${e.message || e}`, { cause: e });

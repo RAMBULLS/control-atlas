@@ -19,7 +19,7 @@ export function projectCsfTransition(nodes, reviewed, registry) {
   for (const row of reviewed.rows) {
     const current = resolve('csf-2', row.current_id);
     if (!row.previous_id) {
-      if (row.comment !== 'Conceptually new in 2.0') throw new Error('CSF unpaired outcome lacks publisher disposition');
+      if (!row.comment?.trim()) throw new Error('CSF unpaired outcome lacks publisher disposition');
       add(current, { comment: row.comment, locator: row.locator });
       continue;
     }

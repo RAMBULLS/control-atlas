@@ -127,13 +127,14 @@ test("Resources sorts the complete merged directory and every registry addition 
   assert.deepEqual(checked.slice(checked.length - membership.additions.length).sort(), membership.additions.map((resource: any) => resource.id).sort());
 });
 
-test("Resources formats inline checklist names and all four registry-only tool identities without changing authority", () => {
+test("Resources formats inline checklist names and all registry-only tool identities without changing authority", () => {
   const root = renderResources();
   const viewer = root.querySelector('[data-resource-id="tool-disa-stig-viewer"]')!;
   assert.deepEqual(viewer.querySelectorAll(".workspace-result-row__snippet code").map(code => code.textContent), [".cklb", ".ckl"]);
   assert.ok(!viewer.querySelector(".workspace-result-row__snippet")!.textContent.includes("`"));
   assert.ok(membership.resources.find((resource: any) => resource.id === "tool-disa-stig-viewer").summary.includes("`.cklb`"));
-  assert.equal(membership.additions.length, 4);
+  assert.deepEqual(membership.additions.map((resource: any) => resource.id).sort(),
+    membership.audit.filter((entry: any) => entry.disposition === "added").map((entry: any) => entry.resourceId).sort());
   for (const addition of membership.additions) {
     const row = root.querySelector(`[data-resource-id="${addition.id}"]`)!;
     assert.ok(row, addition.id);
@@ -143,8 +144,8 @@ test("Resources formats inline checklist names and all four registry-only tool i
     assert.ok(identity.includes(resourceOriginLabel(addition.resourceLane)));
     assert.ok(identity.includes(addition.publisher));
     assert.ok(!/Tool\s*Tool/.test(row.textContent));
-    assert.ok(!row.querySelector(".workspace-result-row__signals")!.querySelectorAll("span").some(span => span.textContent === "maintained"));
-    if (addition.toolRegistry.status === "maintained") assert.match(row.textContent, /Maintained/);
+    assert.ok(!row.querySelectorAll(".workspace-result-row__signals span").some(span => span.textContent === "maintained"));
+    if (addition.toolRegistry.status === "maintained") assert.doesNotMatch(row.textContent, /\bmaintained\b/i);
     if (addition.toolRegistry.status === "historical_reference") assert.match(row.textContent, /Historical reference/);
     if (addition.toolRegistry.status === "access_restricted") assert.match(row.textContent, /Restricted access/);
     assert.equal(row.querySelector("a.resource-open-link")!.getAttribute("href"), addition.canonicalUrl);

@@ -1,3 +1,4 @@
+import { submittedReferenceDestination } from '../src/shared/published-reference-destinations.mjs';
 import { olirHtmlTables } from '../tools/relationship-builders/olir-html.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -115,6 +116,11 @@ test('the moved P-SSCRM submission recovers only its exact original workbook and
   const moved = await move('P-SSCRM-v2.0-to-SSDF-v1.1');
   assert.deepEqual(moved.calls, [original, current]);
   assert.equal(moved.artifact.sha256, result.artifact.sha256);
+  const recovered = { id: 194, artifact_url: moved.artifact.url, sha256: moved.artifact.sha256 };
+  assert.equal(recovered.artifact_url, current);
+  assert.equal(submittedReferenceDestination(recovered).url, current);
+  assert.match(submittedReferenceDestination(recovered).label, /publisher repository/);
+  assert.equal(submittedReferenceDestination({ ...recovered, sha256: 'sha256:' + '0'.repeat(64) }), null);
   assert.match(moved.attempted[0].error, /source URL policy/);
   const other = await move('Other');
   assert.deepEqual(other.calls, [original]);

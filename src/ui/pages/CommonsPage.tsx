@@ -98,11 +98,18 @@ function ResourceComparison({ resources }: { resources: CommonsResource[] }) {
     ["Type", resource => resourceTypeLabel(resource.resourceType)],
     ["Owner", resource => resource.publisher],
     ["Recorded release", recordedRelease],
+    ["License", resource => resource.license],
     ["Inputs", resource => comparisonList(resource.toolRegistry?.supportedInputs)],
     ["Outputs", resource => comparisonList(resource.toolRegistry?.supportedOutputs)],
     ["Access", resource => comparisonList([resourceAccessLabel(resource), ...(resource.toolRegistry?.accessRequirements || [])])],
     ["Tool limitations", resource => comparisonList(resource.toolRegistry?.limitations)],
-    ["Maintenance", resource => resource.maintenanceStatus ? resourceFieldLabel(resource.maintenanceStatus) : resource.toolRegistry?.statusLabel],
+    ["Maintenance", resource => {
+      if (resource.maintenanceStatus) return resourceFieldLabel(resource.maintenanceStatus);
+      if (resource.resourceLane === "legacy") return "Historical reference";
+      const date = resourceDateLabel(resource.lastCommitAt);
+      return date && resource.lastCommitAt
+        ? <>Last push <time dateTime={resource.lastCommitAt}>{date}</time></> : null;
+    }],
     ["Tool information retrieved", resource => {
       const date = resource.toolRegistry?.retrievedOn;
       return date ? <time dateTime={date}>{resourceDateLabel(date) || date}</time> : null;
@@ -397,7 +404,8 @@ export function CommonsPage(props: {
               const toolRegistry = (resource as any).toolRegistry;
               const summary = resourceSummaryPresentation(resource);
               const accessNote = resourceAccessNote(resource);
-              const registryStatus = toolRegistry?.statusLabel && /^[a-z][a-z_ ]+$/.test(toolRegistry.statusLabel) ? resourceFieldLabel(toolRegistry.statusLabel) : toolRegistry?.statusLabel;
+              const registryStatus = toolRegistry?.status === "access_restricted" || toolRegistry?.status === "historical_reference"
+                ? toolRegistry.statusLabel : null;
               const accessNoteId = accessNote ? `resource-access-${resource.id}` : undefined;
               return (
                 <li key={resource.id}>
@@ -465,7 +473,7 @@ export function CommonsPage(props: {
                             <span>Review access details</span>
                           </div>
                         ) : null}
-                        {toolRegistry || resourceAccessLabel(resource) || resource.maintenanceStatus ? <div className="workspace-result-row__signals">
+                        {registryStatus || resourceAccessLabel(resource) || resource.maintenanceStatus ? <div className="workspace-result-row__signals">
                           {registryStatus ? <span>{registryStatus}</span> : null}
                           {resourceAccessLabel(resource) ? <span>{resourceAccessLabel(resource)}</span> : null}
                           {resource.maintenanceStatus ? <span>{resourceFieldLabel(resource.maintenanceStatus)}</span> : null}

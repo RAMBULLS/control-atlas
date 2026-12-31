@@ -32,7 +32,7 @@ export function ToolRegistryFacts({ tool, accessInHeader }: { tool: RegistryFact
   ];
   return <section className="resource-detail-section" id="tool-compatibility">
     <h2>Recorded tool compatibility</h2>
-    <p>Tool information retrieved {tool.retrievedOn ? <time dateTime={tool.retrievedOn}>{resourceDateLabel(tool.retrievedOn) || tool.retrievedOn}</time> : "date not recorded"}.</p>
+    <p>Tool information retrieved {tool.retrievedOn ? <time dateTime={tool.retrievedOn}>{resourceDateLabel(tool.retrievedOn) || tool.retrievedOn}</time> : "date not recorded"}.{tool.status === "maintained" || tool.status === "actively_published" ? ` At that time the registry listed the tool as ${tool.statusLabel}.` : null}</p>
     {tool.versionOrRelease && !tool.versionOrRelease.startsWith("Repository current on ") ? <p>{tool.versionOrRelease}</p> : null}
     {sections.filter(([, items]) => items.length).map(([title, items]) => (
       <section className={title === "Inputs" || title === "Outputs" ? "tool-format-list" : undefined} key={title}>

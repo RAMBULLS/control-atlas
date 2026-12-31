@@ -97,7 +97,18 @@ workbook. Other files on that page are unrelated. Keep source rows with no
 counterpart in `unpaired_focal_rows`, outside the relationship list. The
 P-SSCRM 2.0 crosswalk has a reviewed copy in its publisher's repository.
 A missing original or a refused redirect can use that exact copy only when
-the path, byte length and SHA-256 match. The redirect stays blocked.
+the path, byte length and SHA-256 match. The redirect stays blocked. Both
+the original citation and the recovered location use the same digest check
+in the reader.
+
+Hydration counts the native units defined by each workbook. Verify the
+submitted bytes and any derived map before reporting a relationship count.
+A changed CSF transition workbook replaces the stored rows in the same
+transaction as its source receipt. Both CSF editions must resolve, including
+function and category scopes. An unpaired outcome needs its publisher note
+and creates no edge. A changed catalog, damaged output or changed workbook
+forces extraction. A fresh retrieval of identical bytes can reuse verified
+rows. An import date can advance independently of the publisher file date.
 
 Workbook ingestion reads every sheet with relationship headers, preserves sheet
 and row locators, and stores strength and explanation separately from relationship
@@ -179,6 +190,20 @@ OLIR uses the response digest to reuse linked-file discovery and repository
 listings. The next request still checks each selected child. FedRAMP uses one
 catalog writer for refresh and standalone generation. The fetch test runs both
 production normalizers on isolated files and checks the resulting bytes twice.
+
+The resource directory checks the approved repository name, default branch
+and archive flag before requesting a release or README. The project portal
+and its code repository can have different URLs. Treat each tool separately.
+The normalizer used for publication also prepares the profile before hashing
+it. An unchanged profile can therefore survive the final cleanup, including
+the omission of undocumented fields. A damaged summary invalidates that
+profile without discarding a sound copy of the README.
+
+An archived repository moves to the historical lane with a warning. If it
+reopens, use the reviewed lane from the candidate manifest. Keep a historical
+entry historical. Report the date of the last push separately from the
+directory review and any older compatibility notes. A push cannot establish
+that a tool is maintained.
 
 For a change to a refresh adapter, exercise the following cases offline using
 the same entry point as the scheduled run.

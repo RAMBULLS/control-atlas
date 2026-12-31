@@ -2,17 +2,18 @@ import { buildFedramp2026FromBytes } from '../scripts/build-fedramp-2026-catalog
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, rmdirSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, rmdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test, { after } from 'node:test';
-import { hydrateArtifacts, hydrationResolutions, loadHydrationResolutions, fetchBytes, countXlsxRows } from '../scripts/hydrate-artifacts.mjs';
+import { hydrateArtifacts, hydrationResolutions, loadHydrationResolutions, fetchBytes } from '../scripts/hydrate-artifacts.mjs';
+import { admittedRelationships, CSF_CATALOGS, CSF_TRANSITION, TRANSITION_FILE, readWorkbookInventory, worksheetInventory } from '../scripts/lib/artifact-workbooks.mjs';
 import { enrichCommonsDataset, repositoryResourceIds, repositoryIdentity } from '../scripts/enrich-commons-resources.mjs';
 import { sourceUnitsForTask, loadSourceUnitInventory } from '../scripts/lib/refresh-source-outputs.mjs';
 import { verifyNormalizedArtifactEvidence } from '../scripts/lib/normalized-artifact-evidence.mjs';
 import { runSourceTransaction } from '../scripts/lib/source-transaction.mjs';
 import { createStrictConditionalFetch } from '../scripts/lib/strict-conditional-fetch.mjs';
-import { artifactOrigin } from '../scripts/migrate-source-truth-profiles.mjs';
+import { artifactOrigin, migrateResourceDataset } from '../scripts/migrate-source-truth-profiles.mjs';
 
 const fixtures = join(dirname(fileURLToPath(import.meta.url)), '..', '.local', 'source-unit-tests');
 mkdirSync(fixtures, { recursive: true });
@@ -102,14 +103,71 @@ test('exact hydration selects no prefix siblings and preserves unrelated registr
   await assert.rejects(hydrateArtifacts({ root, only: 'unknown', resolutions }), /No artifact resolutions/);
 });
 
-test('workbook temporary bytes stay under repository and disappear on reader failure', async (t) => {
-  const { root } = setup(t);
-  await assert.rejects(countXlsxRows(Buffer.from('fixture'), { root, readWorkbook: (path) => {
-    assert.ok(path.startsWith(join(root, '.local')));
-    assert.equal(readFileSync(path, 'utf8'), 'fixture');
+test('workbooks count identified publisher rows after hashing, independent of tab order and supporting pages', async () => {
+  const bytes = Buffer.from('fixture');
+  await assert.rejects(readWorkbookInventory(bytes, 'olir', async input => {
+    assert.equal(input, bytes, 'read directly from the hashed bytes without a temporary file');
     throw new Error('invalid workbook');
-  } }), /invalid workbook/);
-  assert.deepEqual(readdirSync(join(root, '.local')), []);
+  }), /invalid workbook/);
+  const supporting = { sheet: 'Introduction', data: [['Header'], ['Text']] };
+  const comparison = { sheet: 'Rev4 Rev5 Compared', data: [['Title page'], ['TITLE', 'ID'], ['First', 'AC-1'], ['Second', 'AC-2']] };
+  assert.equal(worksheetInventory([supporting, comparison], 'comparison').records, 2);
+  comparison.data.pop();
+  assert.equal(worksheetInventory([comparison, supporting], 'comparison').records, 1);
+  const csf = { sheet: 'CSF to SP 800-53r5', data: [['Function', 'Subcategory'], ['Identify', 'ID.AM-1']] };
+  const pf = { sheet: 'PF to SP 800-53r5', data: [['Notes'], ['Subcategory'], ['PR.PT-P4'], ['PR.PT-P5']] };
+  assert.equal(worksheetInventory([pf, supporting, csf], 'supplement').records, 3);
+  assert.throws(() => worksheetInventory([pf], 'supplement'), /Missing/);
+  assert.throws(() => worksheetInventory([csf, pf, csf], 'supplement'), /ambiguous/);
+  const sheet = { sheet: 'Relationships', data: [['Reference Document Element', 'Focal Document\r\nElement'], [null, 'GV'], ['AC-1', 'GV.PO']] };
+  assert.equal(worksheetInventory([sheet], 'olir').records, 2);
+  sheet.data.push(['Reference without a focal element']);
+  assert.throws(() => worksheetInventory([sheet], 'olir'), /row-4/);
+  const source = { source_artifact: 'https://example.org/file', checksum: checksum(bytes), relationships: [{}] };
+  assert.equal(admittedRelationships(source, source.source_artifact, source.checksum), 1);
+  assert.throws(() => admittedRelationships(source, source.source_artifact, checksum('other')), /publisher bytes/);
+  assert.throws(() => admittedRelationships(source, 'https://example.org/different', source.checksum), /publisher bytes/);
+});
+
+test('transition workbook and output are one source transaction, with a real no-parse hit and damage recovery', async t => {
+  const { root, put, get } = setup(t);
+  const target = hydrationResolutions().find(row => row.id === CSF_TRANSITION);
+  const task = { id: 'hydrate-artifacts', isolation: 'quarantinable', remote_fetch: true };
+  const units = sourceUnitsForTask(task, { hydration: [target, { id: 'different' }] });
+  assert.deepEqual(units.filter(item => item.paths.includes(TRANSITION_FILE)).map(item => item.sourceId), [target.id]);
+  const bytes = readFileSync('tests/fixtures/csf-transition.xlsx');
+  put('data/source-registry.json', { artifacts: [{ id: target.id, publication_source_id: 'nist-csf11-csf20-crosswalk' }] });
+  for (const file of CSF_CATALOGS) put(file, JSON.parse(readFileSync(file)));
+  let prior = [];
+  const run = async (buf = bytes) => {
+    put('receipt', { input_reuse: { context: 'a'.repeat(64), prior } });
+    await hydrateArtifacts({ root, only: target.id, resolutions: [target], receiptPath: join(root, 'receipt'),
+      fetchImpl: async url => { assert.equal(url, target.url); return { status: 200, buf }; } });
+    const receipt = JSON.parse(get('receipt'));
+    prior = receipt.input_proofs;
+    return receipt.reused_inputs;
+  };
+  assert.equal(await run(), 0);
+  const first = get(TRANSITION_FILE);
+  const accepted = JSON.parse(first);
+  assert.equal(accepted.source.sha256, checksum(bytes));
+  const artifact = JSON.parse(get('data/source-registry.json')).artifacts[0];
+  assert.equal(artifact.record_count, accepted.rows.length);
+  assert.equal(artifact.relationship_count, accepted.rows.filter(row => row.previous_id).length);
+  assert.equal(await run(), 1);
+  accepted.rows.splice(-5);
+  put(TRANSITION_FILE, accepted);
+  assert.equal(await run(), 0, 'a damaged projection cannot be reused');
+  assert.equal(get(TRANSITION_FILE), first);
+  assert.equal(await run(), 1);
+  await assert.rejects(run(Buffer.from('not a workbook')), /Hydration/);
+  assert.equal(get(TRANSITION_FILE), first);
+  const previous = JSON.parse(get(CSF_CATALOGS[1]));
+  put(CSF_CATALOGS[1], { records: [] });
+  await assert.rejects(run(), /Unresolved CSF transition scope/);
+  assert.equal(get(TRANSITION_FILE), first);
+  put(CSF_CATALOGS[1], previous);
+  assert.equal(await run(), 1);
 });
 
 const resources = () => ({ resources: [
@@ -453,9 +511,72 @@ test('OSCAL hydration follows the admitted source identity and refuses older pin
   assert.equal(get('data/source-registry.json'), acceptedBytes);
 });
 
+test('an ineligible screenshot can wait for a policy or license change, while a failed image retries', async t => {
+  const { root, put, get } = setup(t);
+  const dataset = resources();
+  const resource = dataset.resources[0];
+  resource.canonicalUrl = 'https://github.com/OpenSCAP/scap-workbench';
+  const commit = 'f'.repeat(40);
+  const pinned = `https://raw.githubusercontent.com/OpenSCAP/scap-workbench/${commit}/dashboard.svg`;
+  const screenshots = [];
+  let readmes = 0;
+  let license = 'NOASSERTION';
+  let prior = [];
+  const fetchImpl = async url => {
+    if (url.includes('/commits/')) return Response.json({ sha: commit });
+    if (url.endsWith('/releases/latest')) return new Response('', { status: 404 });
+    if (url.includes('/readme?')) {
+      readmes++;
+      const markdown = '![Dashboard](dashboard.svg)\n![Preview](https://screens.invalid/preview.png)';
+      return Response.json({ content: Buffer.from(markdown).toString('base64') });
+    }
+    if (url === 'https://api.github.com/repos/OpenSCAP/scap-workbench') {
+      return Response.json({ full_name: 'OpenSCAP/scap-workbench', default_branch: 'main', archived: false, license: { spdx_id: license } });
+    }
+    screenshots.push(url);
+    if (screenshots.length === 1) return new Response('', { status: 503 });
+    return new Response('<svg width="120" height="80"></svg>', { headers: { 'Content-Type': 'image/svg+xml' } });
+  };
+  const visit = async () => {
+    put('receipt', { input_reuse: { context: 'b'.repeat(64), prior } });
+    const result = await enrichCommonsDataset(dataset, { id: 'a', refresh: true, fetchImpl, receiptPath: join(root, 'receipt') });
+    prior = JSON.parse(get('receipt')).input_proofs;
+    migrateResourceDataset(dataset, []);
+    return result;
+  };
+  await visit();
+  assert.equal((await visit()).unchanged, true);
+  assert.equal(readmes, 1);
+  assert.deepEqual(screenshots, []);
+  license = 'GPL-3.0';
+  await visit();
+  assert.equal(resource.media, undefined);
+  assert.deepEqual(screenshots, [pinned]);
+  await visit();
+  assert.equal(resource.media.items[0].url, pinned);
+  assert.equal((await visit()).unchanged, true);
+  assert.equal(readmes, 3);
+  assert.deepEqual(screenshots, [pinned, pinned]);
+});
+
+test('mismatched project, missing branch or invalid archive data keeps the previously accepted project intact', async () => {
+  const dataset = resources();
+  const before = structuredClone(dataset);
+  const valid = { full_name: 'example/a', default_branch: 'trunk', archived: false };
+  for (const invalid of [{ full_name: 'example/b' }, { default_branch: '' }, { archived: 'false' }, { archived: undefined }]) {
+    const seen = [];
+    const fetchImpl = async url => { seen.push(url); return Response.json({ ...valid, ...invalid }); };
+    await assert.rejects(enrichCommonsDataset(dataset, { refresh: true, id: 'a', fetchImpl }),
+      error => error.repositoryStage === 'metadata');
+    assert.deepEqual(seen, ['https://api.github.com/repos/example/a']);
+    assert.deepEqual(dataset, before);
+  }
+});
+
 test('an unchanged commit skips README retrieval but still tracks releases, license and archival', async t => {
   const { root, put, get } = setup(t);
   const dataset = resources();
+  dataset.resources[0].resourceLane = 'open_source';
   let readmes = 0;
   const parse = JSON.parse;
   let metadataReads = 0;
@@ -475,13 +596,14 @@ test('an unchanged commit skips README retrieval but still tracks releases, lice
     }
     if (url.endsWith('/releases/latest')) return release ? Response.json({ tag_name: release,
       html_url: 'https://github.com/example/a/releases/' + release }) : new Response('', { status: 404 });
-    return Response.json({ default_branch: 'trunk', license: { spdx_id: license }, archived });
+    return Response.json({ default_branch: 'trunk', full_name: 'Example/A', license: { spdx_id: license }, archived });
   };
   let prior = [];
   const refresh = async () => {
     put('receipt', { input_reuse: { context: 'a'.repeat(64), prior } });
     const result = await enrichCommonsDataset(dataset, { id: 'a', refresh: true, fetchImpl, receiptPath: join(root, 'receipt') });
     prior = JSON.parse(get('receipt')).input_proofs;
+    migrateResourceDataset(dataset, [{ url: dataset.resources[0].canonicalUrl, lane: 'open_source' }]);
     return result;
   };
   const resource = dataset.resources[0];
@@ -498,12 +620,33 @@ test('an unchanged commit skips README retrieval but still tracks releases, lice
   assert.equal(resource.currentVersion, 'v2');
   assert.equal(metadataReads, 5, 'only the updated release and repository changed');
   assert.equal(resource.maintenanceStatus, 'archived');
+  assert.equal(resource.lifecycle.status, 'archived');
+  assert.equal(resource.resourceLane, 'legacy');
+  const notice = dataset.evidenceCatalog.find(entry => entry.id === resource.lifecycle.evidenceRefs[0]);
+  assert.equal(notice.sourceUrl, resource.repositoryEvidence.repositoryApiUrl);
+  assert.equal(notice.retrievedAt, resource.repositoryEvidence.capturedAt);
+  assert.equal(notice.locator, 'archived');
+  assert.equal((await refresh()).unchanged, true);
+  assert.equal(resource.warnings.length, 1);
+  const original = structuredClone(resource.overview);
+  resource.overview = { text: 'wrong project' };
+  assert.ok(!(await refresh()).unchanged);
+  assert.deepEqual(resource.overview, original);
+  assert.equal((await refresh()).unchanged, true);
+  assert.equal(readmes, 1);
+  assert.equal(metadataReads, 5, 'damage to the rendered overview only rebuilds the local profile');
   release = null;
   archived = false;
   license = 'NOASSERTION';
   await refresh();
   assert.equal(resource.currentVersion, undefined);
   assert.equal(resource.maintenanceStatus, undefined);
+  assert.equal(resource.resourceLane, 'open_source');
+  assert.notEqual(resource.lifecycle.status, 'archived');
+  assert.equal(resource.officialStatus, undefined);
+  assert.deepEqual(resource.warnings, []);
+  assert.equal((await refresh()).unchanged, true);
+  assert.ok(!resource.toolProfile.release);
   assert.equal(resource.license, undefined);
   assert.equal(resource.toolProfile.license, undefined);
   assert.equal(readmes, 2);

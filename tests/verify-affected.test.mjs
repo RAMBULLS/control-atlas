@@ -36,6 +36,7 @@ test('reader components and shared styles select complete, deduplicated route ch
     ['scripts/build-commons-index.mjs', 'commons-filter-history'],
     ['src/app/atlas-neighborhood.mjs', 'record-source-fidelity'],
     ['src/ui/components/RecordPublishedText.tsx', 'record-source-fidelity'],
+    ['src/shared/published-reference-destinations.mjs', 'record-source-fidelity'],
   ]) {
     const file = 'tests/e2e/' + spec + '.spec.mjs';
     for (const paths of [[input], [input, file]]) {

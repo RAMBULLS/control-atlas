@@ -57,12 +57,15 @@ test('DISA curl denies unapproved URLs before spawning and enforces HTTPS with n
 });
 
 test('source policy permits inventoried publishers and precise upstream repository endpoints', () => {
+  assert.throws(() => assertOfficialSourceUrl('https://api.github.com/repos/OpenSCAP/scap-workbench-fork'));
+  assert.throws(() => assertOfficialSourceUrl('https://api.github.com/repos/OpenSCAP/scap-workbench/issues'));
   for (const url of [
     'https://csrc.nist.gov/files/catalog.xlsx',
     'https://rai.acqbot.com/executive-summary',
     'https://api.github.com/repos/ansible-lockdown/.github/readme',
     'https://api.github.com/repos/oscal-compass/compliance-trestle',
     'https://api.github.com/repos/apache/caldera',
+    'https://api.github.com/repos/OpenSCAP/scap-workbench/commits/main',
     'https://download.microsoft.com/download/Zero%20Trust.xlsx',
     'https://api.github.com/repos/NUWCDIVNPT/stig-manager',
     'https://api.github.com/repos/mitre/saf/commits/main',

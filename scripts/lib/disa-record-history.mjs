@@ -78,6 +78,7 @@ export function attestDisaProjections(root, manifest) {
     const bytes = readFileSync(join(root, relative)); const document = JSON.parse(bytes);
     const artifact = registry.artifacts.find((row) => row.id === id); assert.ok(artifact, 'Missing admitted DISA artifact');
     Object.assign(artifact, { sha256: checksum(bytes), byte_length: bytes.length, artifact_url: manifest.compilation_url, retrieved_at: manifest.retrieval_timestamp.slice(0, 10) });
+    if (document.source_version) artifact.version = String(document.source_version);
     if (document.records) artifact.record_count = document.records.length;
     if (document.relationships) artifact.relationship_count = document.relationships.length;
     artifact.metadata = { ...artifact.metadata, byte_evidence_kind: 'normalized_projection', byte_evidence_locator: relative, current_compilation_checksum: manifest.checksum,

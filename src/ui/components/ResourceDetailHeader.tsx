@@ -62,7 +62,7 @@ export function ResourceDetailHeader({ resource, registry, onNavigate }: {
           {resource.lastReleaseAt && resourceDateLabel(resource.lastReleaseAt)
             ? <time dateTime={resource.lastReleaseAt}>{resourceDateLabel(resource.lastReleaseAt)}</time> : null}
         </p> : null}
-        {registry ? <div id="resource-access-summary" className="resource-tool-access">
+        {registry && (registry.status === "access_restricted" || registry.status === "historical_reference") ? <div id="resource-access-summary" className="resource-tool-access">
           <strong>{registry.statusLabel}</strong>
           {registry.status === "access_restricted" ? registry.accessRequirements.map(note => <p key={note}>{note}</p>) : null}
         </div> : null}

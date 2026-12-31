@@ -16,6 +16,7 @@ import { AppLink, appHref } from "../../src/ui/components/AppLink";
 import { buildLibraryEntrance, libraryEntranceDestination } from "../../src/shared/library-entrance.mjs";
 import { LibraryEntrance } from "../../src/ui/components/LibraryEntrance";
 import { normalizeViewState } from "../../src/ui/lib/viewState";
+import { parseHashLocation } from "../../src/ui/lib/hashRoutes";
 import { JourneyCard } from "../../src/ui/components/atlas-territory/JourneyPanels";
 import { JOURNEYS } from "../../src/ui/lib/atlasJourneys";
 import { isRouteRestorationPending, restoreSavedRouteFocus, restoreScrollPosition, scheduleRouteHeadingFocus, trackRouteScroll } from "../../src/ui/lib/routeOrientation";
@@ -1038,5 +1039,18 @@ test('new native hash entries cannot consume saved Back positions or focus', () 
     Object.assign(routeRestoration, previous);
     if (descriptor) Object.defineProperty(globalThis, 'window', descriptor);
     else Reflect.deleteProperty(globalThis, 'window');
+  }
+});
+
+test("DISA history survives canonical Library and benchmark links without changing other routes", () => {
+  for (const href of [
+    appHref("search", { query: "Windows", disaHistory: "true" }),
+    appHref("catalog-detail", { catalog: "disa-stig", family: "Example", edition: "V1R1", disaHistory: "true" }),
+  ]) {
+    const [path, query] = href.slice(1).split("?");
+    const restored = parseHashLocation(path, `?${query}`);
+    assert.equal("disaHistory" in restored && restored.disaHistory, "true");
+    const regular = parseHashLocation(path, `?${query.replace("disaHistory=true", "disaHistory=no")}`);
+    assert.ok(!("disaHistory" in regular) || !regular.disaHistory);
   }
 });

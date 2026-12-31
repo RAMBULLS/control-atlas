@@ -4,6 +4,8 @@ import test from "node:test";
 import { comparisonFields, projectComparisonRecord } from "../src/shared/content-comparison.mjs";
 import { buildLibrarySearch, buildNodes } from "../scripts/build-framework-data.mjs";
 import { loadSourceRegistry } from "../tools/validators/source-registry.mjs";
+import { disaHistoryForCatalog } from "../scripts/lib/disa-edition-history.mjs";
+import { disaCanonicalHash } from "../scripts/lib/disa-public-inventory.mjs";
 import { benchmarkEditionsFor } from "../scripts/lib/benchmark-editions.mjs";
 
 function record(version, date, current) {
@@ -34,7 +36,7 @@ test("older inputs without a presence flag remain current and use natural releas
     record("V1R9", null, false),
   ]), [
     { version: "V1R10", date: null, record_count: 1, retained: false },
-    { version: "V1R9", date: null, record_count: 2, retained: false },
+    { version: "V1R9", date: null, record_count: 2, retained: false, historical_count: 1 },
   ]);
 });
 
@@ -82,7 +84,8 @@ test("benchmark identity follows the current edition even when a retained rule s
     assert.equal(projected.metadata.current_snapshot_presence, false);
     assert.ok(!comparisonFields(projected).includes("current_snapshot_presence"));
     const { documents } = buildLibrarySearch({ nodes, edges: [], sources: registry.sources });
-    assert.match(documents.find(item => item.id === retained.id).lifecycle_summary, /Retained edition/);
+    assert.equal(projected.lifecycle_status, "historical");
+    assert.match(documents.find(item => item.id === retained.id).lifecycle_summary, /Historical · V3R1/);
     assert.ok(documents.filter(item => item.id !== retained.id).every(item => !item.lifecycle_summary));
   }
 });
@@ -92,7 +95,50 @@ test("a missing date on the current release cannot borrow the date from a retain
   const current = record("V1R2", null, true);
   for (const records of [[retained, current], [current, retained]]) {
     assert.deepEqual(benchmarkEditionsFor(records), [
-      { version: "V1R2", date: null, record_count: 2, retained: false },
+      { version: "V1R2", date: null, record_count: 2, retained: false, historical_count: 1 },
     ]);
   }
+});
+
+test("DISA history follows the package in the native citation, never a similar name or a neighboring revision", () => {
+  const file = "U_Server%20Suite_Y26M10_STIG.zip";
+  const url = "https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/" + file;
+  const locator = "U_Server_Part_V1R1_Manual_STIG/history-xccdf.xml#V-1";
+  const old = { id: "V-1", rule_id: "SV-111", source: { version: "V1R1", locator },
+    metadata: { benchmark_id: "SERVER", current_snapshot_presence: false } };
+  const current = { ...old, id: "V-2", source: { version: "V1R2" },
+    metadata: { benchmark_id: "SERVER", current_snapshot_presence: true } };
+  const download = { publisher_id: "File-001", filename: decodeURIComponent(file),
+    publisher_download_types: "STIGs;Sunset", disposition: "excluded", reason: "publisher_sunset" };
+  const unit = { id: "V-1", benchmark_id: "SERVER", edition: "V1R1", rule_id: old.rule_id, locator,
+    source_url: url, source_checksum: "sha256:" + "a".repeat(64) };
+  function resolve(records, dispositions, native = [unit]) {
+    const reconciliation = { dispositions, observed_at: "2026-12-10T14:15:10Z" };
+    const inventory = { reconciliation, receipt: { reconciliation_checksum: disaCanonicalHash(reconciliation) } };
+    return disaHistoryForCatalog(records, { native_units: native,
+      current_snapshot: { record_ids: records.filter(r => r.metadata.current_snapshot_presence).map(r => r.id) } }, inventory);
+  }
+  assert.deepEqual(resolve([old], [download]).get("V-1"), {
+    kind: "sunset_package", filename: download.filename, publisher_id: "File-001", checked_on: "2026-12-10",
+  });
+  const different = { ...download, filename: "U_Server Suite_Y26M11_STIG.zip" };
+  assert.equal(resolve([old], [different]).get("V-1").kind, "historical_benchmark");
+  assert.equal(resolve([old], [download, { ...download, publisher_id: "File-002", disposition: "active_manual_candidate", reason: undefined }]).get("V-1").kind, "historical_benchmark");
+  for (const change of [{ edition: "V1R2" }, { rule_id: "SV-112" }, { locator: "different" }, { benchmark_id: "OTHER" }]) {
+    assert.equal(resolve([old], [download], [{ ...unit, ...change }]).get("V-1").kind, "historical_benchmark");
+  }
+  const inner = { ...unit, source_url: url.replace(file, "U_SRG-STIG_Library_October_2026.zip"),
+    locator: download.filename + "/" + locator };
+  assert.equal(resolve([{ ...old, source: { ...old.source, locator: inner.locator } }], [download], [inner]).get("V-1").kind, "sunset_package");
+  const sameEdition = { ...current, source: { version: "V1R1" } };
+  for (const newer of [current, sameEdition]) {
+    const previous = resolve([old, newer], []);
+    assert.equal(previous.get("V-1").kind, "earlier_rule");
+    assert.equal(previous.get("V-1").current_version, newer.source.version);
+    assert.ok(!previous.has("V-2"));
+  }
+  assert.equal(resolve([old], [{ ...download, reason: "automation_content", publisher_download_types: "STIGs" }]).get("V-1").kind, "listed_package");
+  assert.equal(resolve([{ ...old, metadata: current.metadata }], [download]).size, 0);
+  assert.throws(() => disaHistoryForCatalog([old], { native_units: [unit], current_snapshot: { record_ids: ["V-1"] } },
+    { reconciliation: { dispositions: [download] }, receipt: {} }), /DISA/);
 });

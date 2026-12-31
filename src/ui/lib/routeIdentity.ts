@@ -173,8 +173,8 @@ function translateLegacyAtlas(path: string, params: URLSearchParams): string {
   return node ? `/atlas/${routeSegment(node)}` : "/atlas";
 }
 
-const SEARCH_PARAMS = new Set(["collection", "q", "filter", "publisher", "kind", "connectedOnly", "sort", "view", "area", "tag", "group", "publicationGroup"]);
-const CATALOG_PARAMS = new Set(["q", "family", "edition", "benchmarkQ", "browseAll", "type", "area", "publisher", "lifecycle", "page", "fromGuide"]);
+const SEARCH_PARAMS = new Set(["collection", "q", "filter", "publisher", "kind", "connectedOnly", "disaHistory", "sort", "view", "area", "tag", "group", "publicationGroup"]);
+const CATALOG_PARAMS = new Set(["q", "family", "edition", "benchmarkQ", "disaHistory", "browseAll", "type", "area", "publisher", "lifecycle", "page", "fromGuide"]);
 const DETAIL_PARAMS = new Set<string>();
 const RECORD_PARAMS = new Set(["section"]);
 const START_PARAMS = new Set(["goal", "context"]);
@@ -237,7 +237,7 @@ function permittedParams(params: URLSearchParams, permitted: Set<string>): { par
       continue;
     }
     if (
-      ["browseAll", "showAll", "connectedOnly", "includeCandidates", "compareRun"].includes(key) &&
+      ["browseAll", "showAll", "connectedOnly", "disaHistory", "includeCandidates", "compareRun"].includes(key) &&
       value !== "true"
     ) {
       discarded = true;

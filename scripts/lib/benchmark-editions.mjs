@@ -21,9 +21,14 @@ export function benchmarkEditionsFor(nodes) {
       : null;
     const candidate = { version, date, retained: metadata.current_snapshot_presence === false };
     const prior = editions.get(version);
-    const edition = prior && compareBenchmarkEditions(prior, candidate) <= 0 ? prior : candidate;
-    edition.record_count = (prior?.record_count || 0) + 1;
-    editions.set(version, edition);
+    const best = prior && compareBenchmarkEditions(prior, candidate) <= 0 ? prior : candidate;
+    const archived = (prior?.historical_count ?? (prior?.retained ? prior.record_count : 0)) + Number(candidate.retained);
+    const sunset = candidate.retained && metadata.disa_history?.kind === "sunset_package" && (!prior || prior.sunset);
+    editions.set(version, {
+      version, date: best.date, retained: best.retained, record_count: (prior?.record_count || 0) + 1,
+      ...(!best.retained && archived ? { historical_count: archived } : {}),
+      ...(sunset ? { sunset: true } : {}),
+    });
   }
   return [...editions.values()].sort(compareBenchmarkEditions);
 }

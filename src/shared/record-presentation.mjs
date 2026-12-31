@@ -228,6 +228,7 @@ const BASE_CONTRACTS = {
     fields: {
       benchmark_version: { disposition: "source_metadata", origin: "publisher" },
       benchmark_status_date: { disposition: "source_metadata", origin: "publisher" },
+      disa_history: { disposition: "source_metadata", origin: "derived" },
       current_snapshot_presence: { disposition: "source_metadata", origin: "derived" },
       child_count: { disposition: "rendered_secondary", origin: "derived" },
       severity_distribution: { disposition: "rendered_secondary", origin: "derived" },
@@ -504,6 +505,7 @@ const disaContract = atomic(
         ])
         .concat([
           ["published_cci_references", { disposition: "relationship_evidence", origin: "publisher" }],
+          ["disa_history", { disposition: "source_metadata", origin: "derived" }],
           ["current_snapshot_presence", { disposition: "source_metadata", origin: "derived" }],
           ["previous_editions", { disposition: "source_metadata", origin: "source_metadata" }],
         ]),

@@ -33,7 +33,7 @@ const RECORD_DELIVERY_INPUTS = [
 const RESOURCE_PREVIEW_INPUTS = ['src/shared/resource-membership.mjs', 'src/ui/lib/contextualResourceRecommendations.mjs'];
 const BENCHMARK_EDITIONS = 'scripts/lib/benchmark-editions.mjs';
 const READER_BROWSER_CHECKS = [
-  { inputs: [BENCHMARK_EDITIONS, 'tests/e2e/stig-evidence.mjs'],
+  { inputs: [BENCHMARK_EDITIONS, 'scripts/lib/disa-edition-history.mjs', 'tests/e2e/stig-evidence.mjs'],
     specs: ['publication-trust', 'record-acceptance-actions', 'record-source-fidelity'] },
   { inputs: ['tests/e2e/fedramp-evidence.mjs'],
     specs: ['bootstrap-payload', 'record-source-fidelity', 'compare-results-layout'] },
@@ -188,6 +188,8 @@ function baseVerificationPlan(paths, changeMap) {
     ['scripts/build-catalog-source-inventory.mjs', ['catalog-source-inventory', 'publisher-inventory-integration']],
     ['scripts/export-reference-compact.mjs', ['reference-compact']],
     ['scripts/export-reference.mjs', ['reference-export']],
+    ['scripts/lib/disa-publication-reconciliation.mjs', ['disa-publication-reconciliation', 'disa-public-inventory', 'disa-refresh']],
+    ['scripts/lib/disa-edition-history.mjs', ['benchmark-editions', 'disa-public-inventory', 'library-search-index']],
     ['scripts/lib/disa-public-inventory.mjs', ['disa-public-inventory', 'disa-public-inventory-receipts', 'publisher-inventory-integration']],
     ['scripts/fetch-disa-stigs.mjs', ['disa-refresh', 'disa-public-inventory-receipts']],
     ['scripts/fetch-olir-mappings.mjs', ['olir-discovery', 'olir-retrieval']],
@@ -354,7 +356,7 @@ function baseVerificationPlan(paths, changeMap) {
   const navigationSources = ['src/main.tsx', 'src/ui/App.tsx', 'src/ui/components/AppLink.tsx',
     'src/ui/components/LibraryEntrance.tsx', 'src/ui/pages/PulsePage.tsx', 'src/ui/pages/HomePage.tsx',
     'src/ui/components/TopNav.tsx', 'src/shared/navigation-events.ts',
-    'src/ui/lib/homeDisclosure.ts', 'src/ui/lib/routeOrientation.ts', 'src/ui/lib/runtimeDelivery.ts'];
+    'src/ui/lib/homeDisclosure.ts', 'src/ui/lib/routeOrientation.ts', 'src/ui/lib/runtimeDelivery.ts', 'src/ui/lib/routeIdentity.ts', 'src/ui/lib/viewState.ts'];
   const navigationChanged = paths.some(path => navigationSources.includes(path));
   // Local verification accepts bounded Node tests. The hosted data job runs
   // these Python contracts directly and can fail before the browser jobs.

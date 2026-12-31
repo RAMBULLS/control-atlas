@@ -192,6 +192,8 @@ export type CatalogPublishedEdition = {
   date: string | null;
   record_count: number;
   retained: boolean;
+  historical_count?: number;
+  sunset?: boolean;
 };
 
 export type CatalogPublishedGroup = {

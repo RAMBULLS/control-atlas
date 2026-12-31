@@ -169,3 +169,11 @@ test("Compare is offered only for a pair with a published crosswalk", () => {
     false,
   );
 });
+
+test("DISA libraries have per-benchmark releases, even on older snapshots stamped with the first release", () => {
+  for (const id of ["disa-stig-library", "disa-srg-library", "disa-stig-srg-cci-references"]) {
+    const trust = publicationTrustFor({ source: { ...base, id, version: "V9R1" } });
+    assert.equal(trust.version.label, "By benchmark");
+    assert.doesNotMatch(JSON.stringify(trust.version), /V9R1/);
+  }
+});

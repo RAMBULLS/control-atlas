@@ -229,6 +229,54 @@ test("Atlas, the Library and the publication page show one identity for DISA STI
   await expect(page.locator(".catalog-publisher")).toContainText("(DISA)");
 });
 
+test("DISA keeps earlier benchmarks behind a history choice and links a missing ID to its current benchmark", async ({ page }) => {
+  const archive = stigEditions("Windows_Server_2019_STIG");
+  const windows = stigEditions("Microsoft_Windows_11_STIG");
+  await open(page, "/#/library/publication/disa-stig", 390);
+  await expect(page.locator(".catalog-trust-facts")).toContainText("By benchmark");
+  await expect(page.locator(".catalog-index-row").first()).toBeVisible();
+  const toggle = page.getByRole("checkbox", { name: /Include historical benchmarks/ });
+  const previous = archive[0];
+  const choice = page.locator(".catalog-index-row").filter({ hasText: previous.name });
+  if (previous.retained) {
+    await expect(choice).toHaveCount(0);
+    await toggle.click();
+    await expect(toggle).toBeChecked();
+    await expect(page).toHaveURL(/disaHistory=true/);
+    await expect(choice).toBeVisible();
+    await expect(choice).toContainText(/Sunset package|Historical/);
+    await page.reload();
+    await expect(toggle).toBeChecked();
+    await choice.click();
+    await expect(page.locator(".catalog-benchmark-scope")).toContainText(previous.version);
+    await expect(page.locator(".catalog-benchmark-scope")).toContainText(/Sunset package|Historical/);
+    await page.goBack();
+    await expect(toggle).toBeChecked();
+    await expect(choice).toBeFocused();
+    await open(page, "/#/library?q=Windows%20Server%202019&filter=disa-stig", 390);
+    const history = page.getByRole("button", { name: /Historical DISA matches/ });
+    await expect(history).toBeVisible();
+    await expect(page.locator(".workspace-result-row").filter({ hasText: "Historical ·" })).toHaveCount(0);
+    await history.click();
+    await expect(page.locator(".workspace-result-row").first()).toContainText("Historical ·");
+    await expect(page).toHaveURL(/disaHistory=true/);
+    await page.reload();
+    await waitForAppReady(page);
+    await expect(page.getByRole("button", { name: "Return to regular results" })).toBeVisible();
+    await expect(page.locator(".workspace-result-row").first()).toContainText("Historical ·");
+  }
+  const missing = windows.flatMap(entry => entry.rules).find(rule => rule.retained);
+  if (missing && !windows[0].retained) {
+    await open(page, `/#/record/disa-stig/${missing.id}`, 390);
+    const notice = page.locator("[data-retained-edition]");
+    await expect(notice).toContainText(missing.version);
+    await notice.getByRole("link", { name: `Browse ${windows[0].version}` }).click();
+    await expect(page.locator(".catalog-benchmark-scope")).toContainText(windows[0].version);
+    await expect(page.locator(".catalog-record-title").first()).toBeVisible();
+    await expect(page.locator(".catalog-record-title").filter({ hasText: missing.id })).toHaveCount(0);
+  }
+});
+
 for (const width of [1440, 390]) {
   test(`Windows 11 shows scoped releases and restores both browse stages at ${width}px`, async ({ page }) => {
     await open(page, "/#/library/publication/disa-stig", width);

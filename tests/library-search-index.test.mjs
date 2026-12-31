@@ -325,3 +325,34 @@ test('source-owned alias kinds separate participant and category words from publ
   assert.ok(result.documents.find(row => row.id === 'cui-policy:QUALIFIED').search_aliases.includes('Banner Marking for Specified Authorities: CUI//SP-ADPO'));
   assert.equal(Object.hasOwn(result.documents[0], 'identifier_aliases'), false);
 });
+
+test("DISA historical search scope keeps identifier lookups, facets and all other publishers intact", () => {
+  const documents = [
+    ["disa-stig", "V-111", "historical"], ["disa-srg", "V-112", "historical"],
+    ["disa-stig", "V-113", "active"], ["nist-800-171", "3.1.13", "withdrawn"],
+  ].map(([catalog_id, item_id, lifecycle_status]) => ({
+    id: `${catalog_id}:${item_id}`, catalog_id, item_id, lifecycle_status, title: "Directory identity",
+    identity_category: item_id === "V-111" ? "Directory Server" : "Other",
+    control_family: item_id === "V-113" ? "Server Tools" : "Other",
+    object_type: "control", taxonomy_tags: ["example"],
+  }));
+  const runtime = createFederalGraphRuntime({ sources: [], nodes: [], edges: [], evidence: [], findings: [], librarySearch: { documents } });
+  const regular = { disa_scope: "current" };
+  const history = { disa_scope: "history" };
+  const ids = (query, scope) => runtime.searchLibrary(query, scope).map(doc => doc.item_id).sort();
+  assert.deepEqual(ids("", regular), ["3.1.13", "V-113"]);
+  assert.deepEqual(ids("", history), ["V-111", "V-112"]);
+  assert.deepEqual(ids("V-111", regular), ["V-111"]);
+  assert.equal(runtime.getLibraryTagContext("", regular).tags.example, 2);
+  assert.equal(runtime.getLibraryTagContext("", { ...regular, catalog_id: "disa-stig" }).historical_disa_count, 1);
+  assert.equal(runtime.getLibraryKindContext("", history).result_count, 2);
+  const onlyPrior = { disa_scope: "search", catalog_id: "disa-srg" };
+  assert.equal(runtime.getLibraryTagContext("directory", onlyPrior).historical_disa_only, true);
+  assert.equal(runtime.getLibraryTagContext("", onlyPrior).result_count, 0);
+  assert.equal(runtime.getLibraryTagContext("directory", { disa_scope: "search" }).historical_disa_only, false);
+  const contextual = { disa_scope: "current", catalog_id: "disa-stig" };
+  assert.equal(runtime.getLibraryTagContext("directory", contextual).historical_disa_family, "Directory Server");
+  assert.equal(runtime.getLibraryTagContext("identity", contextual).historical_disa_family, "");
+  assert.equal(runtime.getLibraryTagContext("directory", regular).historical_disa_family, "Directory Server");
+  assert.equal(runtime.getLibraryTagContext("server", regular).historical_disa_family, "");
+});

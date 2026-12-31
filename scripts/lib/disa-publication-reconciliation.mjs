@@ -32,7 +32,10 @@ export function classifyDisaZip(filename) {
   }
   // _SRR packages are Security Readiness Review job scripts (text, JCL and a
   // dataset dump) with no XCCDF benchmark, like the configuration bundles here.
-  if (/Ansible|Chef|PowerShell_DSC|cinc_cac|_SRR\.zip$/i.test(filename)) {
+  // A manual can be about an automation product. The package suffix
+  // identifies playbooks and cookbooks, never a word in the product name.
+  const manual = /^U_.+_(?:V\d+R\d+|Y\d+M\d+)_(?:Manual_)?(?:STIG|SRG)\.zip$/i.test(filename);
+  if (!manual && /Ansible|Chef|PowerShell_DSC|cinc_cac|_SRR\.zip$/i.test(filename)) {
     return { category: 'automation', reason: EXCLUSION_REASONS.AUTOMATION_CONTENT, isCandidate: false };
   }
   if (/SCAP/i.test(filename)) {
@@ -311,9 +314,11 @@ export function dedupeDisaRelationships(relationships) {
 }
 
 /** Keep prior native editions and IDs; absence from a new snapshot never implies retirement. */
-const ABSENT_RECORD_WARNING = 'Absent from the latest selected publisher snapshot; retained from its verified prior edition. Current applicability/lifecycle is UNKNOWN; no retirement is inferred.';
+const ABSENT_RECORD_WARNING = 'Historical copy. This ID is absent from the selected DISA library. Absence does not establish retirement.';
+const PRIOR_ABSENCE_WARNING = 'Absent from the latest selected publisher snapshot; retained from its verified prior edition. Current applicability/lifecycle is UNKNOWN; no retirement is inferred.';
 const ABSENT_CONNECTION_WARNING = 'Recorded in a verified prior publisher edition and retained; absent from the latest selected snapshot. No current applicability is inferred.';
 
+const isPublisherWarning = (warning) => warning !== ABSENT_RECORD_WARNING && warning !== PRIOR_ABSENCE_WARNING;
 export function preserveDisaRecordHistory(previous, current) {
   const captureKey = (record) => {
     const copy = { ...record, ...(record.source ? { source: { ...record.source } } : {}), ...(record.metadata ? { metadata: { ...record.metadata } } : {}) };
@@ -321,7 +326,7 @@ export function preserveDisaRecordHistory(previous, current) {
     if (copy.metadata) {
       delete copy.metadata.previous_editions; delete copy.metadata.current_snapshot_presence;
       if (copy.metadata.source_warnings) {
-        copy.metadata.source_warnings = copy.metadata.source_warnings.filter((warning) => warning !== ABSENT_RECORD_WARNING);
+        copy.metadata.source_warnings = copy.metadata.source_warnings.filter(isPublisherWarning);
         if (!copy.metadata.source_warnings.length) delete copy.metadata.source_warnings;
       }
     }
@@ -333,7 +338,7 @@ export function preserveDisaRecordHistory(previous, current) {
   for (const record of current) {
     if (next.has(record.id)) throw new Error(`Duplicate current DISA ID: ${record.id}`);
     const copy = structuredClone(record); const prior = old.get(record.id);
-    if (copy.metadata?.source_warnings) copy.metadata.source_warnings = copy.metadata.source_warnings.filter((warning) => warning !== ABSENT_RECORD_WARNING);
+    if (copy.metadata?.source_warnings) copy.metadata.source_warnings = copy.metadata.source_warnings.filter(isPublisherWarning);
     const history = [...new Map([...(prior?.metadata?.previous_editions || []), ...(record.metadata?.previous_editions || [])].map((entry) => [captureKey(entry), entry])).values()];
     if (prior && captureKey(prior) !== captureKey(record)) {
       const historical = structuredClone(prior); if (historical.metadata) delete historical.metadata.previous_editions;
@@ -344,7 +349,7 @@ export function preserveDisaRecordHistory(previous, current) {
   }
   for (const record of previous) if (!next.has(record.id)) {
     const copy = structuredClone(record); const warning = ABSENT_RECORD_WARNING;
-    copy.metadata = { ...copy.metadata, current_snapshot_presence: false, source_warnings: [...new Set([...(copy.metadata?.source_warnings || []), warning])] };
+    copy.metadata = { ...copy.metadata, current_snapshot_presence: false, source_warnings: [...new Set([...(copy.metadata?.source_warnings || []).filter(isPublisherWarning), warning])] };
     next.set(copy.id, copy);
   }
   return [...next.values()].sort((a,b) => a.id.localeCompare(b.id));

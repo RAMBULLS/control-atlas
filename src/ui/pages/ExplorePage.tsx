@@ -138,13 +138,14 @@ export function ExplorePage(props: {
   // those rows into one selection and the comparison could never reach two.
   const [selectedRecords, setSelectedRecords] = useState<SelectedRecord[]>([]);
   const connectedOnly = state.connectedOnly === "true";
+  const historicalDisa = state.disaHistory === "true";
   const runtimeCatalogs = useMemo(() => bundle.runtime.getCatalogs(), [bundle.runtime]);
   // Keep the selected scope even when another filter reduces it to zero.
   const selectedPublicationGroup = state.groupBy === "publication" && !state.filter && state.publicationGroup
     ? runtimeCatalogs.find((catalog: any) => catalog.id === state.publicationGroup)
     : undefined;
   const hasFilters = Boolean(state.filter || selectedPublicationGroup || state.publisher || state.kind || state.area || state.collection || state.tags.length || connectedOnly);
-  const searchStarted = Boolean(state.query.trim() || hasFilters);
+  const searchStarted = Boolean(state.query.trim() || hasFilters || historicalDisa);
   const workDestination = searchDestinationFor(
     state.query,
     bundle.templateRegistry?.templates,
@@ -192,15 +193,16 @@ export function ExplorePage(props: {
     if (!searchStarted) return;
     const frame = window.requestAnimationFrame(() => setDetailsReady(true));
     return () => window.cancelAnimationFrame(frame);
-  }, [searchStarted, state.area, state.collection, state.connectedOnly, state.filter, state.kind, state.publisher, state.query, state.sort, state.groupBy, state.publicationGroup]);
+  }, [searchStarted, historicalDisa, state.area, state.collection, state.connectedOnly, state.filter, state.kind, state.publisher, state.query, state.sort, state.groupBy, state.publicationGroup]);
 
   const baseLibraryFilters = useMemo(() => ({
     catalog_id: state.filter || undefined,
     catalog_ids: (state.area || state.collection) && !selectedAreaCatalogIds.length ? [""] : selectedAreaCatalogIds,
     connected_only: connectedOnly,
+    disa_scope: historicalDisa ? "history" : hasFilters ? "current" : "search",
     object_types: state.kind ? [...rawTypesForKind(state.kind)] : [],
     publisher_name: state.publisher || undefined,
-  }), [connectedOnly, selectedAreaCatalogIds, state.filter, state.kind, state.publisher]);
+  }), [connectedOnly, historicalDisa, hasFilters, selectedAreaCatalogIds, state.filter, state.kind, state.publisher]);
 
   const publicationGroups = useMemo(() => {
     if (!searchStarted || state.filter) return [];
@@ -458,6 +460,7 @@ export function ExplorePage(props: {
     collection: "",
     area: "",
     connectedOnly: "",
+    disaHistory: "",
     filter: "",
     kind: "",
     publicationGroup: "",
@@ -713,15 +716,15 @@ export function ExplorePage(props: {
       facetLabel="Library filters"
       onClearQuery={() => {
         setQueryDraft("");
-        onNavigate("search", { query: "", publicationGroup: "" });
+        onNavigate("search", { query: "", disaHistory: "", publicationGroup: "" });
       }}
       onQueryDraftChange={(query) => {
         setQueryDraft(query);
-        if (!query && state.query) onNavigate("search", { query: "", publicationGroup: "" });
+        if (!query && state.query) onNavigate("search", { query: "", disaHistory: "", publicationGroup: "" });
       }}
       onSearch={() => {
         const query = queryDraft.trim();
-        onNavigate("search", { query, publicationGroup: query === state.query ? state.publicationGroup : "" });
+        onNavigate("search", { query, disaHistory: query === state.query ? state.disaHistory : "", publicationGroup: query === state.query ? state.publicationGroup : "" });
         requestSearchResultsFocus();
       }}
       onSortChange={(sort) => onNavigate("search", { sort })}
@@ -750,6 +753,17 @@ export function ExplorePage(props: {
       ]}
       viewValue={state.viewMode}
     >
+      {historicalDisa || (resultContext.historical_disa_count > 0 && !resultContext.historical_disa_only) ? (
+        <nav aria-label="DISA editions" className="workspace-result-groups">
+          <button type="button" className="workspace-result-group workspace-history-choice"
+            onClick={() => onNavigate("search", { disaHistory: historicalDisa ? "" : "true", publicationGroup: "" })}>
+            {historicalDisa ? "Return to regular results" : resultContext.result_count > 0 && resultContext.historical_disa_family
+              ? `Historical DISA matches including ${resultContext.historical_disa_family}`
+              : "Historical DISA matches"}
+            {!historicalDisa ? <small>{resultContext.historical_disa_count.toLocaleString()}</small> : null}
+          </button>
+        </nav>
+      ) : null}
       {workDestination ? (
         <nav aria-label="Matching tools and files" className="workspace-result-groups">
           {workDestination.kind === "template" ? (
@@ -793,7 +807,9 @@ export function ExplorePage(props: {
         {/* Each result card titles itself with an h3. Without this heading the
             nearest one above was the page h1, so a screen-reader user paging by
             heading level met up to 100 cards nested under nothing. */}
-        <h2 className="visually-hidden" id="workspace-results-heading">Search results</h2>
+        <h2 className={historicalDisa || resultContext.historical_disa_only ? "workspace-result-history" : "visually-hidden"} id="workspace-results-heading">
+          {historicalDisa || resultContext.historical_disa_only ? "Historical DISA matches" : "Search results"}
+        </h2>
         <ul aria-busy={visibleCount > 0 && !detailsReady} aria-labelledby="workspace-results-heading" className="workspace-result-list" ref={resultsRef} tabIndex={-1}>
           {connectedOnly && !graphReady ? <li className="notice-inline" role="status">Loading connection data for this filter…</li> : null}
           {rows.slice(0, visibleCount).map((row: any) => {
@@ -879,7 +895,9 @@ export function ExplorePage(props: {
           {rows.length === 0 ? (
             <li>
               <section className="empty-state">
-                {crossContentCount > 0 ? (
+                {resultContext.historical_disa_count > 0 && !historicalDisa ? (
+                  <h2>Only historical DISA records match.</h2>
+                ) : crossContentCount > 0 ? (
                   <>
                     <h2>No publications carry this tag yet.</h2>
                     <p>
@@ -916,7 +934,7 @@ export function ExplorePage(props: {
                     </AppLink>
                   </p>
                 ) : null}
-                <Button onClick={activeFilters.length ? clearFilters : () => onNavigate("search", { query: "", publicationGroup: "" })}
+                <Button onClick={activeFilters.length ? clearFilters : () => onNavigate("search", { query: "", disaHistory: "", publicationGroup: "" })}
                   type="button" variant="primary">{activeFilters.length ? "Clear filters" : "Clear search"}</Button>
               </section>
             </li>

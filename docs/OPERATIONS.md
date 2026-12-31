@@ -91,6 +91,14 @@ document ID. New filenames within a registered GitHub directory need no code edi
 Zenodo DOI redirects preserve the registered record ID. Discovery starts only
 from the NIST detail's submission or JSON artifact URL; reference publication
 pages cannot supply substitute mappings or unrelated workbooks.
+For the registered Infoblox CSF 2.0 submission, follow the named download
+only when the registered page links it. Its redirect may lead to the reviewed
+workbook. Other files on that page are unrelated. Keep source rows with no
+counterpart in `unpaired_focal_rows`, outside the relationship list. The
+P-SSCRM 2.0 crosswalk has a reviewed copy in its publisher's repository.
+A missing original or a refused redirect can use that exact copy only when
+the path, byte length and SHA-256 match. The redirect stays blocked.
+
 Workbook ingestion reads every sheet with relationship headers, preserves sheet
 and row locators, and stores strength and explanation separately from relationship
 type. Spreadsheet presentation objects are excluded from cell-data parsing.
@@ -138,7 +146,10 @@ App author, branch, allowed JSON paths and clean merge state, then requests a
 squash merge of that exact SHA. Routine validated refreshes need no human review;
 failed checks, blocked branch protection and quarantined sources remain visible
 for intervention. Production deployment follows the normal validated `main`
-artifact path.
+artifact path. Success of the refresh job records completion of source
+processing. Confirm the App PR merged and the deployed `release.json`
+carries the resulting commit and source timestamp before reporting
+publication. A rejected data PR leaves the last live edition in place.
 
 Configure `REFRESH_APP_CLIENT_ID` and `REFRESH_APP_PRIVATE_KEY` for the
 `control-atlas-source-refresh` App, installed only on this repository with contents
@@ -163,6 +174,11 @@ match. A publisher check still needs its own successful receipt. Independent
 discovery, archive completeness guards, expiry and recovery run on their own
 evidence. A failed attempt loses its provisional results. The next refresh
 tries the source again while the site retains the last accepted version.
+
+OLIR uses the response digest to reuse linked-file discovery and repository
+listings. The next request still checks each selected child. FedRAMP uses one
+catalog writer for refresh and standalone generation. The fetch test runs both
+production normalizers on isolated files and checks the resulting bytes twice.
 
 For a change to a refresh adapter, exercise the following cases offline using
 the same entry point as the scheduled run.

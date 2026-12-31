@@ -81,6 +81,15 @@ export function olirHtmlTables(html, url, focalCatalogId) {
   return tables;
 }
 
+// The registered page lists unrelated resources. Its reviewed download is
+// extensionless and redirects to the workbook on the same publisher host.
+export const INFOBLOX_CSF = Object.freeze({
+  identifier: 'SP-800-81-r3-to-Cybersecurity-Framework-v2.0',
+  page: 'https://www.infoblox.com/solutions/compliance/',
+  download: 'https://www.infoblox.com/infoblox-datasheet-nist-csf-20-mapping-to-nist-sp-800-81r3/',
+  workbook: 'https://www.infoblox.com/wp-content/uploads/Cybersecurity_Framework_v2_0_Concept_Crosswalk_SP800-81r3.xlsx',
+});
+
 export function discoverOlirLinks(html, url, options = {}) {
   const doc = parse(html);
   const links = doc.querySelectorAll('a').map((a) => a.getAttribute('href')).filter(Boolean);
@@ -95,8 +104,12 @@ export function discoverOlirLinks(html, url, options = {}) {
   }
   const workforceKey = /SP-800-181/i.test(options.sourceIdentifier || '') ? 'sp800181_to_ssdf_1_0_0'
     : /CSF-v1\.1/i.test(options.sourceIdentifier || '') ? 'csf_1_1_0_to_ssdf_1_0_0' : null;
-  return [...new Set(links.map((link) => { try { return new URL(link, url).href; } catch { return null; } }))]
-    .filter((link) => link && (/\.(xlsx|csv|json|xml)(?:[?#]|$)/i.test(link) ||
+  const found = [...new Set(links.map((link) => { try { return new URL(link, url).href; } catch { return null; } }))];
+  if (url === INFOBLOX_CSF.page) {
+    if (options.sourceIdentifier !== INFOBLOX_CSF.identifier || options.focalCatalogId !== 'csf-2') return [];
+    return found.filter(link => link === INFOBLOX_CSF.download || link === INFOBLOX_CSF.workbook);
+  }
+  return found.filter((link) => link && (/\.(xlsx|csv|json|xml)(?:[?#]|$)/i.test(link) ||
       /^https:\/\/github\.com\//.test(link) || /^https:\/\/drive\.google\.com\/uc\?/.test(link) ||
       (workforceKey && link === `https://workforce-builder.herokuapp.com/get-olir?olir_name=${workforceKey}`)));
 }

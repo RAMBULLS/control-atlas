@@ -507,6 +507,55 @@ test('OLIR checks every child while unchanged inventory and detail JSON skip dec
   assert.equal(previous[0].version, '2.0');
 });
 
+test('OLIR hashes linked pages and repository listings before decoding and still retrieves each workbook', async t => {
+  const { root, put, get } = setup(t);
+  const url = 'https://aamcyber.com/registered/';
+  const page = '<a href="https://github.com/example/mapping/blob/main/OLIR.xlsx">Data</a>';
+  const github = JSON.stringify({ type: 'file', name: 'OLIR.xlsx', path: 'OLIR.xlsx' });
+  const workbook = readFileSync(new URL('./fixtures/olir/infoblox-csf-2026.xlsx', import.meta.url));
+  const entry = { informativeReferenceFrameworkVersionId: 123, focusDocName: 'NIST Cybersecurity Framework',
+    frameworkVersionIdentifier: 'submitted', version: '2.0' };
+  const parse = JSON.parse;
+  let prior, proofs = [], decodes = 0, downloads = 0;
+  t.mock.method(JSON, 'parse', (value, ...args) => {
+    if (value === github) decodes++;
+    return parse(value, ...args);
+  });
+  async function run(html) {
+    put('receipt', JSON.stringify({ input_reuse: { context: 'c'.repeat(64), prior: proofs } }));
+    const ledger = inputLedger(join(root, 'receipt'));
+    const result = await retrieveOlirEntry(entry, { root, ledger, prior,
+      retrieveDetail: async () => ({ status: 200, submission_url: url }),
+      fetchImpl: async target => {
+        if (target === url) return new Response(html, { headers: { 'content-type': 'text/html' } });
+        if (target.startsWith('https://api.github.com/')) return new Response(github);
+        assert.equal(target, 'https://raw.githubusercontent.com/example/mapping/main/OLIR.xlsx');
+        downloads++;
+        return new Response(workbook);
+      },
+    });
+    assert.ok(result.mapping, result.unavailable_reason);
+    if (result.document) {
+      put(result.mapping.map_file, JSON.stringify(result.document));
+      result.commit(result.mapping);
+    }
+    ledger.save();
+    const receipt = parse(get('receipt'));
+    proofs = receipt.input_proofs;
+    prior = { artifact: result.mapping, ingested: true, retrieval_attempts: result.attempts };
+    return receipt.reused_inputs;
+  }
+  assert.equal(await run(page), 0);
+  assert.equal(await run(page), 3);
+  // Same byte count, different parent. The child attribution stays intact.
+  const changed = page.replace('Data', 'File');
+  assert.equal(await run(changed), 2);
+  assert.equal(await run(changed), 3);
+  prior.retrieval_attempts.find(row => row.kind === 'GitHub Contents API').resolved_urls = ['https://example.org/incorrect.xlsx'];
+  assert.equal(await run(changed), 2);
+  assert.deepEqual({ decodes, downloads }, { decodes: 2, downloads: 5 });
+});
+
 test('OLIR reuses a verified workbook and invalidates it for changed scope or a damaged map', async t => {
   const { root, put, get } = setup(t);
   const bytes = readFileSync(new URL('./fixtures/olir/infoblox-csf-2026.xlsx', import.meta.url));

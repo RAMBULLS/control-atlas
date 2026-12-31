@@ -12,6 +12,7 @@ import { loadHydrationResolutions, hydrateArtifacts } from '../scripts/hydrate-a
 import { DISA_PUBLIC_INVENTORY_URL } from '../scripts/lib/disa-public-inventory.mjs';
 import { zipSync } from 'fflate';
 import { tmpdir } from 'node:os';
+import { verifyCanonicalNormalizers } from '../tools/run-local-validation.mjs';
 import { inputLedger, recordedInputs } from '../scripts/lib/accepted-inputs.mjs';
 import { fetchMitreData, d3fendMappingsUrl, fetchJson } from '../scripts/fetch-mitre-data.mjs';
 import { fetchFedramp2026Rules } from '../scripts/fetch-fedramp-2026-rules.mjs';
@@ -312,9 +313,14 @@ test('FedRAMP fetch output is byte-stable under the standalone builder', async (
   });
   const catalogWrite = writes.find(([path]) => path.endsWith('fedramp-2026-catalog.json'));
   assert.ok(catalogWrite, 'fetch must write the normalized catalog');
-  const fetched = catalogWrite[1];
-  const rebuilt = buildFedramp2026FromBytes(bytes, JSON.parse(fetched));
-  assert.equal(fetched, `${JSON.stringify(rebuilt, null, 2)}\n`);
+  // Run the production CLI on the fetcher's bytes. Re-serializing a parsed
+  // object in this test missed a difference in the actual files shipped.
+  const proof = verifyCanonicalNormalizers(process.cwd(), {
+    beforeRun(sandbox) {
+      fs.writeFileSync(resolve(sandbox, 'data/fedramp-2026-catalog.json'), catalogWrite[1]);
+    },
+  });
+  assert.equal(proof.repeatStable, true);
 });
 
 

@@ -5,7 +5,7 @@ import { isDeepStrictEqual } from 'node:util';
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { writeJsonAtomically } from "./lib/write-json-atomically.mjs";
+import { serializeJson, writeTextAtomically } from "./lib/write-json-atomically.mjs";
 import { assertPublisherInventory } from "./lib/publisher-inventory.mjs";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -224,6 +224,11 @@ export function retainFedrampHistory(document, previousDocument = null) {
   };
 }
 
+// The refresh proof and the standalone build must describe the same file.
+export function writeFedrampCatalog(destination, document, write = writeTextAtomically) {
+  return write(destination, serializeJson(document, { recordArrays: ['records'] }));
+}
+
 export function buildFedramp2026FromBytes(bytes, previousDocument = null) {
   const inputSha = `sha256:${createHash('sha256').update(bytes).digest('hex')}`;
   const prior = previousDocument?.publisher_inventory;
@@ -241,6 +246,6 @@ export function buildFedramp2026FromBytes(bytes, previousDocument = null) {
 if (process.argv[1]?.includes('build-fedramp-2026-catalog.mjs')) {
   const prior = existsSync(OUTPUT) ? JSON.parse(readFileSync(OUTPUT, 'utf8')) : null;
   const normalized = buildFedramp2026FromBytes(readFileSync(INPUT), prior);
-  writeJsonAtomically(OUTPUT, normalized, { recordArrays: ["records"] });
+  writeFedrampCatalog(OUTPUT, normalized);
   console.log(`Normalized ${normalized.record_count} FedRAMP 2026 records.`);
 }

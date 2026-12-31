@@ -39,6 +39,8 @@ test('reader components and shared styles select complete, deduplicated route ch
     ['styles/publication-trust.css', 'sources-inspector-state'],
     ['src/ui/components/PublicationOverview.tsx', 'publication-identity'],
     ['styles/orbital.css', 'epic14-ws5-home-guides'],
+    ['src/public/analytics-consent.css', 'analytics-consent-delivery'],
+    ['styles/orbital.css', 'analytics-consent-delivery'],
     ['styles/compare.css', 'compare-results-layout'],
     ['src/ui/pages/ContentComparison.tsx', 'compare-results-layout'],
     ['src/ui/pages/TemplatesPage.tsx', 'template-factory'],

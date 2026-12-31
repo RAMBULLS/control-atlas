@@ -77,6 +77,7 @@ const READER_BROWSER_CHECKS = [
   { inputs: ['src/ui/pages/ContentComparison.tsx', 'styles/compare.css'], specs: ['compare-results-layout', 'compare-pagination'] },
   { inputs: ['styles/publication-trust.css', 'src/ui/components/PublicationOverview.tsx'], specs: ['publication-trust', 'publication-identity', 'sources-inspector-state'] },
   { inputs: ['styles/orbital.css'], specs: ['epic14-ws5-home-guides', 'navigation-fidelity'] },
+  { inputs: ['src/public/analytics-consent.css', 'styles/orbital.css'], specs: ['analytics-consent-delivery'] },
   { inputs: ['styles/surfaces.css'], specs: ['layout-guardrails', 'contextual-commons-handoffs', 'epic14-ws5-home-guides'] },
 ];
 

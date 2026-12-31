@@ -522,10 +522,26 @@ export function summarizeRecordMatrix(rows) {
 export { CATALOG_RECORD_TYPES };
 
 
+/** Absence from a DISA snapshot cannot establish a withdrawal. */
+export function isRetainedDisaEntry(node) {
+  const catalog = node.metadata?.catalog_id;
+  return (catalog === "disa-stig" || catalog === "disa-srg") && node.metadata.current_snapshot_presence === false;
+}
+
 /** Retained FedRAMP rules stay readable but are outside the current inventory. */
 export function isHistoricalFedrampRecord(record) {
   return (record.metadata?.catalog_id === "fedramp-2026" || record.source?.key === "fedramp-2026-rules") &&
     (record.lifecycle_status === "historical" || record.status === "historical");
+}
+
+/**
+ * The public inventory behind Library, publication counts and Atlas.
+ * Historical FedRAMP links still resolve through the graph. Other publishers'
+ * withdrawn records keep their public notices and replacement links.
+ */
+export function isBrowsableRecord(node) {
+  return !NON_RECORD_NODE_TYPES.has(node.node_type) &&
+    !RETIRED_RECORD_TYPES.has(node.node_type) && !isHistoricalFedrampRecord(node);
 }
 
 export function recordPublisherSource(node, source) {

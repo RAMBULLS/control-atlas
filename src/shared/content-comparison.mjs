@@ -1,10 +1,9 @@
-import { NON_RECORD_NODE_TYPES, recordPresentationContract, missingRequiredRecordFields } from './record-presentation.mjs';
-import { RETIRED_RECORD_TYPES, isHistoricalFedrampRecord } from './record-acceptance.mjs';
+import { recordPresentationContract, missingRequiredRecordFields } from './record-presentation.mjs';
+import { isBrowsableRecord } from './record-acceptance.mjs';
 
 export function isComparisonRecord(node) {
   return Boolean(node.metadata?.catalog_id && node.metadata?.item_id) &&
-    !NON_RECORD_NODE_TYPES.has(node.node_type) && !RETIRED_RECORD_TYPES.has(node.node_type) &&
-    node.metadata?.structural_group !== true && !isHistoricalFedrampRecord(node);
+    isBrowsableRecord(node) && node.metadata?.structural_group !== true;
 }
 
 export function hasComparisonValue(value) {
@@ -26,7 +25,8 @@ export function projectComparisonRecord(node) {
   const fields = [...comparisonFields(node), 'catalog_id', 'item_id', 'publisher_item_id', 'family',
     // An invalid workbook identifier stays visible with the disposition
     // attached to it. The disposition itself is not a publisher claim.
-    'source_locator', 'field_absence_reasons', 'publisher_status', 'unresolved_mappings', 'citations', 'source_text_presentation'];
+    'current_snapshot_presence', 'source_locator', 'field_absence_reasons', 'publisher_status',
+    'unresolved_mappings', 'citations', 'source_text_presentation'];
   return { id: node.id, node_type: node.node_type, label: node.label, source_id: node.source_id,
     lifecycle_status: node.lifecycle_status,
     publication_source_id: node.publication_source_id, artifact_ids: node.artifact_ids,

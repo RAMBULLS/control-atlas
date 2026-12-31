@@ -1,5 +1,6 @@
 /* global document, getComputedStyle, Node */
 import { readFile } from "node:fs/promises";
+import { fedrampRuleExamples } from "./fedramp-evidence.mjs";
 import { gunzipSync } from "node:zlib";
 
 import { AxeBuilder } from "@axe-core/playwright";
@@ -632,13 +633,12 @@ test("draft IoT comparison retains the unmatched citation and disposition in the
 
 test("FedRAMP content comparison renders and exports exact publisher lists and notes", async ({ page }) => {
   test.setTimeout(120_000);
-  const catalog = JSON.parse(await readFile("data/fedramp-2026-catalog.json", "utf8"));
   await gotoApp(page, "/#/compare/relationships?intent=content&source=fedramp-2026&target=fedramp-2026&compareRun=true");
   await waitForAppReady(page); await dismissOnboarding(page);
   await expect(page.locator("[data-content-result]").first()).toBeVisible({ timeout: 90_000 });
   await page.getByText("Compare two specific records", { exact: true }).click();
-  for (const id of ["VER-EVA-EPA", "IEC-CSO-EFI"]) {
-    const record = catalog.records.find((entry) => entry.id === id);
+  for (const record of fedrampRuleExamples()) {
+    const { id } = record;
     await page.getByLabel("Exact record A (optional)").fill(id);
     await page.getByLabel("Exact record B (optional)").fill(id);
     const result = page.locator("[data-content-result]");
@@ -650,9 +650,18 @@ test("FedRAMP content comparison renders and exports exact publisher lists and n
     }
     const sides = result.locator(".compare-step-fields > section");
     await expect(sides).toHaveCount(2);
+    const unavailable = details.locator("[data-unavailable-in-both]");
+    if (!record.metadata.following_information_bullets?.length) {
+      await expect(unavailable).toContainText("Following Information Bullets");
+    }
+    if (!record.discussion) await expect(unavailable).toContainText("Following Information");
     for (const side of await sides.all()) {
       const list = side.getByRole("heading", { name: "Following Information Bullets", exact: true }).locator("..");
-      await expect(list.locator("ul > li")).toHaveText(record.metadata.following_information_bullets.map((bullet) => bullet.replaceAll("**", "")));
+      if (record.metadata.following_information_bullets?.length) {
+        await expect(list.locator("ul > li")).toHaveText(record.metadata.following_information_bullets.map(bullet => bullet.replaceAll("**", "")));
+      } else {
+        await expect(list).toHaveCount(0);
+      }
       if (record.discussion) {
         await expect(side.getByRole("heading", { name: "Following Information", exact: true }).locator("..").locator("p")).toHaveText(record.discussion);
       }
@@ -667,7 +676,7 @@ test("FedRAMP content comparison renders and exports exact publisher lists and n
     for (const side of ["A", "B"]) {
       expect(exported[0][header.indexOf(`${side} ID`)]).toBe(id);
       const value = JSON.parse(exported[0][header.indexOf(`${side} compared fields and locators`)]);
-      expect(value.fields.following_information_bullets).toEqual(record.metadata.following_information_bullets);
+      expect(value.fields.following_information_bullets ?? []).toEqual(record.metadata.following_information_bullets ?? []);
       expect(value.fields.discussion).toBe(record.discussion || null);
       expect(value.locator).toBe(record.source.locator);
     }

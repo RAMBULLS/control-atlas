@@ -80,8 +80,10 @@ export function restoreSavedRouteFocus(): void {
       else if (bounds.bottom > bottom) inspector.scrollBy({ top: bounds.bottom - bottom, behavior: "instant" });
     } else {
       const bounds = element.getBoundingClientRect();
-      if (bounds.top < headerBottom + 8) window.scrollBy({ top: bounds.top - headerBottom - 8, behavior: "instant" });
-      else if (bounds.bottom > window.innerHeight - 8) window.scrollBy({ top: bounds.bottom - window.innerHeight + 8, behavior: "instant" });
+      // Browser scroll positions can round a fractional edge to a whole pixel.
+      // Add breathing room only when the restored link is actually clipped.
+      if (bounds.top <= headerBottom - 1) window.scrollBy({ top: bounds.top - headerBottom - 8, behavior: "instant" });
+      else if (bounds.bottom >= window.innerHeight + 1) window.scrollBy({ top: bounds.bottom - window.innerHeight + 8, behavior: "instant" });
     }
     routeRestoration.key = null;
     routeRestoration.removeListeners();

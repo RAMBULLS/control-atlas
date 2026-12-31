@@ -1,4 +1,5 @@
 import { readNativeInventory } from '../scripts/build-catalog-source-inventory.mjs';
+import { buildFedramp2026FromBytes, fedrampRecordPartition } from '../scripts/build-fedramp-2026-catalog.mjs';
 import { runSourceTransaction } from '../scripts/lib/source-transaction.mjs';
 import { assertCuratedCatalogSemantics, semanticContentSha } from '../scripts/lib/publisher-inventory.mjs';
 import { buildCuiPolicyCatalog } from '../tools/importers/framework-adapters.mjs';
@@ -263,6 +264,20 @@ test('reviewed 53A identity hydrates through closed candidate validation and fin
 
 
 test('real source transactions retain damaged same-count meaning, preserve a healthy source and accept a corrected retry', async (t) => {
+  await exerciseFedrampRecovery(t, readFileSync('data/fedramp-2026-rules.json'), readFileSync('data/fedramp-2026-catalog.json'));
+});
+
+test('class and text damage still reach raw-source validation when the reader retains historical routes', async (t) => {
+  const bytes = readFileSync('tests/fixtures/fedramp/cr26-v33.json');
+  const { current } = JSON.parse(readFileSync('data/curated/fedramp-transition-mappings.json')).historical_rules;
+  const document = buildFedramp2026FromBytes(bytes, {
+    publisher_inventory: { source_sha256: current.sha256, source_byte_length: current.byte_length },
+  });
+  assert.ok(fedrampRecordPartition(document).historical.length > 0);
+  await exerciseFedrampRecovery(t, bytes, Buffer.from(JSON.stringify(document)));
+});
+
+async function exerciseFedrampRecovery(t, raw, catalog) {
   const { root, committed } = fixture(t);
   const registryBytes = readFileSync('data/source-registry.json');
   committed.set('data/source-registry.json', registryBytes);
@@ -270,12 +285,12 @@ test('real source transactions retain damaged same-count meaning, preserve a hea
   const baseline = JSON.parse(committed.get('data/source-baselines.json'));
   const sourcePaths = ['data/requirements-800-171.json', 'data/fedramp-2026-catalog.json'];
   for (const [index, path] of sourcePaths.entries()) {
-    const bytes = readFileSync(path), id = index === 0 ? 'nist-800-171' : 'fedramp-2026';
+    const bytes = index === 0 ? readFileSync(path) : catalog, id = index === 0 ? 'nist-800-171' : 'fedramp-2026';
     committed.set(path, bytes); writeFileSync(join(root, path), bytes);
     const observed = observeCatalog(bytes);
     baseline.catalogs[id] = { anchor: observed, accepted: observed, accepted_at: '2026-09-09', history: [] };
   }
-  writeFileSync(join(root, 'data/fedramp-2026-rules.json'), readFileSync('data/fedramp-2026-rules.json'));
+  writeFileSync(join(root, 'data/fedramp-2026-rules.json'), raw);
   committed.set('data/source-baselines.json', Buffer.from(JSON.stringify(baseline)));
   writeFileSync(join(root, 'data/source-baselines.json'), committed.get('data/source-baselines.json'));
   const gate = createCandidateGate(root, { readCommitted: path => committed.get(path), readNativeInventory: () => null, commitTimestamp: () => '2026-09-09T00:00:00Z' });
@@ -289,11 +304,11 @@ test('real source transactions retain damaged same-count meaning, preserve a hea
   assert.equal(healthy.status, 'accepted');
   const accepted = committed.get(sourcePaths[1]);
   const broken = JSON.parse(accepted);
-  const varied = broken.records.find(record => record.metadata?.fedramp_scope?.classes?.b);
+  const varied = fedrampRecordPartition(broken).current.find(record => record.metadata?.fedramp_scope?.classes?.b);
   assert.ok(varied);
   varied.metadata.fedramp_scope.classes.b.force = 'NOT-A-PUBLISHER-FORCE';
   // Even a recomputed output checksum cannot substitute for raw publisher meaning.
-  broken.publisher_inventory.semantic_content_sha256 = semanticContentSha(broken.records);
+  broken.publisher_inventory.semantic_content_sha256 = semanticContentSha(fedrampRecordPartition(broken).current);
   const failed = await transact('fetch-fedramp-rules', sourcePaths[1], JSON.stringify(broken));
   assert.equal(failed.status, 'quarantined');
   assert.match(failed.error, /Lost publisher class field|Unproven publisher scope|Lost inherited publisher/);
@@ -301,11 +316,13 @@ test('real source transactions retain damaged same-count meaning, preserve a hea
   assert.deepEqual(readFileSync(join(root, sourcePaths[0])), committed.get(sourcePaths[0]));
   assert.ok(JSON.parse(readFileSync(join(root, 'data/source-registry.json'))).quarantine.some(row => row.refresh_source_id === 'fetch-fedramp-rules'));
   const invented = JSON.parse(accepted);
-  invented.records.find(record => record.id === 'IVV-CSF-AIA').description = 'Class B annual controls include AC-02-01.';
-  invented.publisher_inventory.semantic_content_sha256 = semanticContentSha(invented.records);
+  const rule = fedrampRecordPartition(invented).current.find(record => record.type === 'rule');
+  assert.ok(rule);
+  rule.description += ' Not in the publisher statement.';
+  invented.publisher_inventory.semantic_content_sha256 = semanticContentSha(fedrampRecordPartition(invented).current);
   const incorrectText = await transact('fetch-fedramp-rules', sourcePaths[1], JSON.stringify(invented));
   assert.equal(incorrectText.status, 'quarantined');
-  assert.match(incorrectText.error, /FedRAMP publisher text: IVV-CSF-AIA/);
+  assert.ok(incorrectText.error.includes(`Changed FedRAMP publisher text: ${rule.id}`), incorrectText.error);
   assert.deepEqual(readFileSync(join(root, sourcePaths[1])), accepted);
   assert.deepEqual(readFileSync(join(root, sourcePaths[0])), committed.get(sourcePaths[0]));
 
@@ -315,8 +332,7 @@ test('real source transactions retain damaged same-count meaning, preserve a hea
   gate.finalize([healthy, recovered]);
   assert.equal(gate.verifyPublished(), true);
   assert.equal(JSON.parse(readFileSync(join(root, 'data/source-baselines.json'))).catalogs['fedramp-2026'].accepted_at, '2026-09-09');
-});
-
+}
 
 function realGovernedCatalogFixture(t) {
   const { root, committed } = fixture(t);

@@ -1,8 +1,9 @@
+import { readFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
 
 /* global document, window */
 
-import { dismissOnboarding, gotoApp, waitForAppReady } from './support.mjs';
+import { dismissOnboarding, gotoApp, readServedArtifact, waitForAppReady } from './support.mjs';
 
 test('PDISP presents only scoped, sourced facts at mobile width', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -89,12 +90,32 @@ test('Source Register separates current, historical, mapping, and reproducible e
   await waitForAppReady(page);
   const iotInspector = page.locator('.sources-inspector-pane .source-inspector--inline');
   await expect(iotInspector).toContainText('not from the catalog page itself');
-  await expect(iotInspector).toContainText('Published crosswalk evidence (2)');
+  const { sources } = await readServedArtifact(page, 'sources.json');
+  const { identities } = await readServedArtifact(page, 'publication-identity-index.json');
+  const iot = identities.find(item => item.id === 'nist-iot-device-cybersecurity-requirement-catalogs');
+  const expected = iot.connection_evidence.map(id => sources.find(item => item.id === id));
+  expect(expected.length).toBeGreaterThan(0);
+  const crosswalks = iotInspector.locator('details').filter({ hasText: 'Published crosswalk evidence' });
+  await expect(crosswalks.locator('summary')).toHaveText(`Published crosswalk evidence (${expected.length})`);
+  const links = crosswalks.locator('a.source-material-link');
+  await expect(links).toHaveCount(expected.length);
+  expect((await links.evaluateAll(items => items.map(item => item.getAttribute('href')))).sort())
+    .toEqual(expected.map(item => item.artifact_url).sort());
   await expect(iotInspector.getByText(/Source files \(/)).toHaveCount(0);
   await gotoApp(page, '/#/sources?source=mitre-d3fend-ontology');
   await waitForAppReady(page);
   const d3fendInspector = page.locator('.sources-inspector-pane .source-inspector--inline');
-  await expect(d3fendInspector).toContainText('Version 1.6.0');
-  await expect(d3fendInspector).toContainText(/SHA-256 [a-f0-9]{12}…/);
+  const ontology = JSON.parse(readFileSync('data/d3fend-countermeasures.json', 'utf8'));
+  const capture = sources.find(item => item.id === 'artifact-mitre-d3fend-ontology');
+  const version = ontology.publisher_inventory.publisher_version;
+  expect(version).toMatch(/^\d+\.\d+\.\d+$/);
+  expect(ontology.checksum).toMatch(/^sha256:[a-f0-9]{64}$/);
+  expect(capture).toMatchObject({ version, sha256: ontology.checksum, byte_length: ontology.source_artifact_byte_length });
+  const versionLabel = d3fendInspector.getByText(`Version ${version}`, { exact: true }).first();
+  if (!await versionLabel.isVisible()) await d3fendInspector.locator('summary').filter({ hasText: 'Source files' }).click();
+  await expect(versionLabel).toBeVisible();
+  await d3fendInspector.locator('.source-inspector-provenance > summary').click();
+  await expect(d3fendInspector.locator(`.source-checksum[title="${ontology.checksum}"]`))
+    .toHaveText(`SHA-256 ${ontology.checksum.slice(7, 19)}…`);
   await expect(d3fendInspector).toContainText('indexes a dated copy of the recorded version');
 });

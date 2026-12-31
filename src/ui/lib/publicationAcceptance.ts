@@ -1,6 +1,7 @@
-import { RETIRED_RECORD_TYPES } from "../../shared/record-acceptance.mjs";
+import { isBrowsableRecord } from "../../shared/record-acceptance.mjs";
 import type { TerritoryIndex } from "./atlasTerritoryIndex";
-import { PUBLICATION_NON_LEAF_NODE_TYPES, publicationNextActions } from "./publicationActions";
+import { officialSourceFor } from "./officialSource";
+import { publicationNextActions } from "./publicationActions";
 import { catalogProfileFor } from "./catalogProfiles";
 import { datasetCheckedThroughFor, publicationTrustFor, type PublicationTrust } from "./publicationIdentity";
 import { buildPublicationRegister, type CatalogSummary } from "./sourceRegister";
@@ -84,7 +85,7 @@ export function buildPublicationAcceptanceMatrix(input: PublicationAcceptanceInp
     const catalogId = node.metadata?.catalog_id;
     if (!catalogId) continue;
     if (node.node_type === "catalog" && node.metadata?.catalog_id === catalogId && node.source_id) rootSourceByCatalog.set(catalogId, node.source_id);
-    if (PUBLICATION_NON_LEAF_NODE_TYPES.has(node.node_type) || RETIRED_RECORD_TYPES.has(node.node_type)) continue;
+    if (!isBrowsableRecord(node)) continue;
     const kinds = leafByCatalog.get(catalogId) || {};
     kinds[node.node_type] = (kinds[node.node_type] || 0) + 1;
     leafByCatalog.set(catalogId, kinds);
@@ -118,6 +119,12 @@ export function buildPublicationAcceptanceMatrix(input: PublicationAcceptanceInp
 
     // Sources register: same identity, same trust facts.
     const row = register.get(identity.id);
+    // The register may offer a labeled reading link alongside the original
+    // issuer citation. Reconcile it to the active reference artifact separately.
+    const reference = officialSourceFor(source).isSupportingReference ? source.metadata.readable_reference : null;
+    const artifact = reference ? sourceById.get(reference.artifact_id) : null;
+    const readerLink = reference ? row?.sourceMaterials.reference.find(item =>
+      item.id === reference.artifact_id && !item.isHistorical)?.url : trust.official.url;
     const sourcesSurface = row
       ? compare("Sources", [
         ["official title", row.officialTitle, trust.officialTitle],
@@ -125,7 +132,16 @@ export function buildPublicationAcceptanceMatrix(input: PublicationAcceptanceInp
         ["publisher", row.publisher.value, trust.publisher],
         ["lifecycle", row.trust.lifecycle.label, trust.lifecycle.label],
         ["version", row.trust.version.label, trust.version.label],
-        ["official destination", row.officialLink, trust.official.url],
+        ["official destination", row.trust.official.url, trust.official.url],
+        ["reader destination", row.officialLink, readerLink],
+        ...(reference ? [
+          ["reference publisher", artifact?.publication_source_id, identity.id],
+          ["reference role", artifact?.source_role, "reference_only"],
+          ["reference lifecycle", artifact?.lifecycle_status, "active"],
+          ["reference URL", artifact?.artifact_url, reference.url],
+          ["reference checksum", artifact?.sha256, reference.sha256],
+          ["reference bytes", artifact?.byte_length, reference.byte_length],
+        ] as Array<[string, unknown, unknown]> : []),
       ], issues)
       : (issues.push("missing from the Sources register"), "MISSING");
 
@@ -157,7 +173,10 @@ export function buildPublicationAcceptanceMatrix(input: PublicationAcceptanceInp
     const records = Object.values(kinds).reduce((sum, count) => sum + count, 0);
     if (catalogId) {
       if (!catalog) issues.push("catalog has no Library entry");
-      librarySurface = compare("Library", [["source", catalog?.source_id, identity.id]], issues);
+      librarySurface = compare("Library", [
+        ["source", catalog?.source_id, identity.id],
+        ["browsable records", catalog?.leaf_record_count, records],
+      ], issues);
       pageSurface = compare("Publication page", [["source", rootSourceByCatalog.get(catalogId) || catalog?.source_id, identity.id]], issues);
       if (!records) issues.push("publication page has no records to browse");
     }

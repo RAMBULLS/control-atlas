@@ -11,7 +11,7 @@ import { observeCatalog } from '../scripts/lib/source-baseline.mjs';
 import { buildInventory } from '../scripts/build-catalog-source-inventory.mjs';
 import { diffCatalogRecords } from '../scripts/lib/source-change-evidence.mjs';
 import { isComparisonRecord } from '../src/shared/content-comparison.mjs';
-import { buildNodes, buildLibrarySearch, validateRecordPresentation } from '../scripts/build-framework-data.mjs';
+import { buildAtlasSpine, buildNodes, buildLibrarySearch, validateRecordPresentation } from '../scripts/build-framework-data.mjs';
 import { loadSourceRegistry } from '../tools/validators/source-registry.mjs';
 import { migrateSourceRegistryDocument } from '../scripts/migrate-source-truth-profiles.mjs';
 import { recordPublisherSource } from '../src/shared/record-acceptance.mjs';
@@ -135,8 +135,22 @@ test('native graph projection keeps all historical readers but removes them from
         assert.equal(search.documents.some(row => row.item_id === id), false);
     assert.ok(search.documents.filter(row => actualIds.has(row.item_id)).length > 300);
     assert.equal(result.nodes.filter(node => actualIds.has(node.metadata?.item_id) && node.lifecycle_status === 'active').length, 779);
-    const graph = { nodes: result.nodes, sources: [...registry.byId.values()], edges: [], evidence: [], findings: [], catalogs: [], librarySearch: search };
+    const graph = { nodes: result.nodes, sources: [...registry.byId.values()], edges: [], evidence: [], findings: [], librarySearch: search };
     const runtime = createFederalGraphRuntime(graph);
+    const catalog = 'fedramp-2026';
+    const visibleIds = fedrampRecordPartition(current()).current
+      .filter(record => record.type !== 'control_context').map(record => record.id).sort();
+    assert.deepEqual(search.documents.filter(row => row.catalog_id === catalog).map(row => row.item_id).sort(), visibleIds);
+    assert.equal(runtime.getCatalogs().find(row => row.id === catalog).leaf_record_count, visibleIds.length);
+    const trunk = { id: 'atlas:TRUNK', node_type: 'trunk' };
+    const limb = { id: 'atlas:LIMB-TEST', label: 'Test' };
+    const spine = buildAtlasSpine({ ...graph, nodes: [trunk, ...result.nodes.filter(node => node.metadata?.catalog_id === catalog)] },
+      { publications: [{ catalog_id: catalog }], instruments: [] },
+      { trunk, limbs: [limb], catalogLimbs: { [catalog]: limb.id } });
+    const entry = spine.entries.find(row => row.node_type === 'catalog');
+    assert.equal(entry.descendant_record_count, visibleIds.length);
+    assert.equal(spine.entries.filter(row => row.parent_id === entry.id)
+      .reduce((total, row) => total + row.descendant_record_count, 0), visibleIds.length);
     for (const id of ids) {
         const node = records.find(row => row.metadata.item_id === id);
         assert.equal(runtime.getLibraryDocument(node.id).title, node.metadata.title);
@@ -144,6 +158,7 @@ test('native graph projection keeps all historical readers but removes them from
     assert.equal(runtime.getLibraryDocument('fedramp-2026:UNKNOWN-HISTORICAL-ID'), null);
     const content = buildComparisonArtifacts(graph, 512 * 1024, true);
     const compared = [...content.files.values()].flatMap(file => { const value = JSON.parse(file); return value.records || []; });
+    assert.deepEqual(compared.filter(row => row.metadata?.catalog_id === catalog).map(row => row.metadata.item_id).sort(), visibleIds);
     for (const id of ids)
         assert.ok(!compared.some(record => record.item_id === id || record.id === 'fedramp-2026:' + id));
 });

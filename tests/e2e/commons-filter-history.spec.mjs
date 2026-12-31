@@ -33,7 +33,7 @@ test("all directory actions and publisher destinations match the admitted entrie
   })).sort(sortById));
 });
 
-test("each of the eleven tools opens from filtered search and returns to its place", async ({ page }) => {
+test("each registered tool opens from filtered search and returns to its place", async ({ page }) => {
   test.setTimeout(120_000);
   await page.setViewportSize({ width: 390, height: 844 });
   const tools = (await toolDirectory()).filter(resource => resource.toolRegistry);
@@ -45,10 +45,11 @@ test("each of the eleven tools opens from filtered search and returns to its pla
     ["openscap", "OpenSCAP"], ["microsoft-powerstig", "PowerSTIG"],
     ["complianceascode-content", "ComplianceAsCode"],
   ]);
-  expect(tools.map(resource => resource.toolRegistry.toolId).sort()).toEqual([...searches.keys()].sort());
+  const registry = JSON.parse(await readFile(new URL("../../data/compliance-tool-registry.json", import.meta.url), "utf8"));
+  expect(tools.map(resource => resource.toolRegistry.toolId).sort()).toEqual(registry.tools.map(tool => tool.tool_id).sort());
   for (const resource of tools) {
     const tool = resource.toolRegistry;
-    const query = searches.get(tool.toolId);
+    const query = searches.get(tool.toolId) || resource.name;
     await gotoApp(page, "/#/resources?resourceType=tool&q=" + encodeURIComponent(query));
     await waitForAppReady(page);
     await dismissOnboarding(page);

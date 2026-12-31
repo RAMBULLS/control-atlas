@@ -84,8 +84,12 @@ class SprintEntrypoints(unittest.TestCase):
         orientation = source("src/ui/lib/routeOrientation.ts")
         self.assertIn('element.focus({ preventScroll: true })', orientation)
         self.assertIn("routeRestoration.interrupted", orientation)
-        self.assertIn("bounds.top < headerBottom + 8", orientation)
-        self.assertIn("bounds.bottom > window.innerHeight - 8", orientation)
+        # uiStateContracts.test.ts executes both viewport edges, including
+        # fractional and one-pixel clipping. Only check the integration here.
+        restore = orientation.split("export function restoreSavedRouteFocus()", 1)[1].split("\n}", 1)[0]
+        self.assertIn("visibleHeaderBottom()", restore)
+        self.assertIn("window.innerHeight", restore)
+        self.assertIn("window.scrollBy(", restore)
         self.assertIn('scrollPositions.set(getNavigationKey(), window.scrollY)', orientation)
         self.assertIn('window.addEventListener("scroll", remember, { passive: true })', orientation)
         self.assertIn('useEffect(trackRouteScroll, [])', app)

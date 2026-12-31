@@ -59,6 +59,7 @@ test("catalog previews retain concise statements and bound long publisher text w
   const requirement = "Limit system access to authorized users, processes acting on behalf of authorized users, and devices.";
   assert.equal(catalogRecordPreview({ label: "3.1.1", metadata: { title: "3.1.1", description: requirement } }), requirement);
   assert.equal(catalogRecordPreview({ label: "AC-2", metadata: { description: "AC-2" } }), "");
+  assert.equal(catalogRecordPreview({ metadata: { title: "Authorize\naccess", description: "Authorize access" } }), "");
   for (const text of ["A long STIG discussion. ".repeat(100), "An assessment objective. ".repeat(100)]) {
     const preview = catalogRecordPreview({ metadata: { description: text } });
     assert.ok(preview.length <= 240);

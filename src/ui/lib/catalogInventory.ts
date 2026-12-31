@@ -1,3 +1,5 @@
+import { repeatsDisplayedText } from "./officialText";
+
 export function publicationSourceForCatalog(
   runtime: {
     getNodes: (filters?: Record<string, string>) => any[];
@@ -40,7 +42,7 @@ export function paginateCatalogRecords<T>(
 /** A compact reading cue; the full publisher text remains searchable and in the record. */
 export function catalogRecordPreview(record: { description?: string; label?: string; metadata?: { description?: string; procedure_text?: string; title?: string; item_id?: string }; claim_evidence?: Array<{ field_path: string }> }) {
   const text = (record.metadata?.procedure_text || record.description || record.metadata?.description || "").replace(/\s+/g, " ").trim();
-  if (!text || [record.label, record.metadata?.title, record.metadata?.item_id].includes(text)) return "";
+  if (!text || repeatsDisplayedText(text, [record.label, record.metadata?.title, record.metadata?.item_id])) return "";
   if (text.length <= 240) return text;
   const boundary = text.lastIndexOf(" ", 239);
   return `${text.slice(0, boundary > 0 ? boundary : 239)}…`;

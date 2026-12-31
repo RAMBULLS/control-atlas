@@ -6,7 +6,7 @@ import { readGeneratedCollection } from "../scripts/lib/generated-graph-artifact
 import { projectNativeCatalogRecord } from "../tools/importers/framework-adapters.mjs";
 import { loadRecordAcceptanceMatrix } from "../tools/record-acceptance-matrix.mjs";
 import { RECORD_FACT_LABELS } from "../src/shared/record-fact-labels.mjs";
-import {  CONTENT_SHAPES,  createRecordMatrixAccumulator,  dispositionFor,  isRetiredRecordPair,  RECORD_DISPOSITIONS,  RECORD_TYPE_DISPOSITIONS,  recordActionPolicy,  recordRetirement,  RETIRED_RECORD_TYPES,  recordShowsChildInventory,  registeredRecordPairs,  REVIEW_STATUS,  shapeDispositionIssue,  TEMPLATE_HANDOFF_FRAMEWORKS,  unlabeledPublishedFacts, } from "../src/shared/record-acceptance.mjs";
+import {  CONTENT_SHAPES,  createRecordMatrixAccumulator,  dispositionFor,  isBrowsableRecord,  isRetiredRecordPair,  RECORD_DISPOSITIONS,  RECORD_TYPE_DISPOSITIONS,  recordActionPolicy,  recordRetirement,  RETIRED_RECORD_TYPES,  recordShowsChildInventory,  registeredRecordPairs,  REVIEW_STATUS,  shapeDispositionIssue,  TEMPLATE_HANDOFF_FRAMEWORKS,  unlabeledPublishedFacts, } from "../src/shared/record-acceptance.mjs";
 import {
   CATALOG_RECORD_TYPES,
   NON_RECORD_NODE_TYPES,
@@ -126,14 +126,29 @@ test("the search exclusion set only names types the registry knows", () => {
   for (const type of NON_RECORD_NODE_TYPES) assert.ok(registered.has(type), `${type} is excluded but not registered`);
 });
 
+// The manifest alone has an empty placeholder for a sharded index. Read the
+// actual documents once and keep only the fields these two checks consume.
+let inventory;
+function searchInventory() {
+  if (!inventory) {
+    const nodes = readGeneratedCollection(".", "nodes", {
+      project: node => ({
+        id: node.id, node_type: node.node_type, source_id: node.source_id, browsable: isBrowsableRecord(node),
+        metadata: { catalog_id: node.metadata?.catalog_id, title: node.metadata?.title },
+      }),
+    }).nodes;
+    const search = readGeneratedCollection(".", "library-search").library_search;
+    assert.equal(search.documents.length, search.document_count);
+    inventory = { nodes, documents: search.documents.map(({ id, object_type }) => ({ id, object_type })) };
+  }
+  return inventory;
+}
+
 test("the search exclusion set matches the one the data build applies", () => {
-  // build-framework-data.mjs is a data-pipeline script, so it keeps its own copy
-  // of this set. Compare source text so the two cannot drift apart.
-  const source = readFileSync(new URL("../scripts/build-framework-data.mjs", import.meta.url), "utf8");
-  const block = source.match(/const NON_RECORD_NODE_TYPES = new Set\(\[([\s\S]*?)\]\);/);
-  assert.ok(block, "NON_RECORD_NODE_TYPES not found in build-framework-data.mjs");
-  const built = [...block[1].matchAll(/"([a-z_]+)"/g)].map((match) => match[1]).sort();
-  assert.deepEqual([...NON_RECORD_NODE_TYPES].sort(), built);
+  const { nodes, documents } = searchInventory();
+  const expected = nodes.filter(node => node.browsable).map(node => node.id);
+  assert.ok(expected.length > 0, "publication graph must contain public records");
+  assert.deepEqual(documents.map(document => document.id).sort(), expected.sort());
 });
 
 test("compare is offered only for a comparable role with a real mapping to compare", () => {
@@ -270,8 +285,7 @@ test("retired destinations point at the right place", () => {
 });
 
 test("every retired node in the corpus has a destination that exists, and is out of Library search", () => {
-  const nodes = readGeneratedCollection(".", "nodes", { project: node => ({ id: node.id, node_type: node.node_type, source_id: node.source_id,
-    metadata: { catalog_id: node.metadata?.catalog_id, title: node.metadata?.title } }) }).nodes;
+  const { nodes, documents } = searchInventory();
   const catalog = JSON.parse(readFileSync("data/nist-zt.json", "utf8"));
   const parent = catalog.records.find(row => row.id === "SP1800-35");
   const roster = projectNativeCatalogRecord(parent, "nist-zt", catalog).metadata.participation.participants;
@@ -296,7 +310,6 @@ test("every retired node in the corpus has a destination that exists, and is out
   assert.ok(retiredNodes > 0);
   assert.deepEqual(problems.slice(0, 5), []);
 
-  const documents = JSON.parse(readFileSync("data/generated/library-search.json", "utf8")).library_search.documents;
   const leaked = documents.filter((document) => RETIRED_RECORD_TYPES.has(document.object_type)).map((document) => document.id);
   assert.deepEqual(leaked.slice(0, 5), [], "retired record types must not appear in Library search");
   const nodeTypes = new Set(nodes.map((node) => node.node_type));

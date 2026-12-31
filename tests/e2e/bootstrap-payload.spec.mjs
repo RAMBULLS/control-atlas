@@ -1,6 +1,7 @@
 /* global document, Element, MutationObserver */
 import { expect, test } from "@playwright/test";
 import { createHash } from "node:crypto";
+import { currentFedrampRules } from "./fedramp-evidence.mjs";
 import { compactInlineScript } from "../../tools/record-delivery.mjs";
 import { SITE_COPY } from "../../src/shared/site-copy.mjs";
 import { atlasNeighborhoodShardId } from "../../src/app/atlas-neighborhood.mjs";
@@ -164,7 +165,11 @@ async function useLegacyRecordBootstrap(page) {
 
 test("record navigation waits for its own neighborhood and never announces stale absence", async ({ page }) => {
   const firstId = "nist-800-53:AC-2";
-  const nextId = "fedramp-2026:IEC-CSO-EFI";
+  const candidates = currentFedrampRules().filter(rule => rule.discussion &&
+    atlasNeighborhoodShardId(`fedramp-2026:${rule.id}`) !== atlasNeighborhoodShardId(firstId));
+  const next = candidates.find(rule => rule.metadata?.following_information_bullets?.length) || candidates[0];
+  const nextId = `fedramp-2026:${next.id}`;
+  const nextRoute = `/#/record/fedramp-2026/${next.id}`;
   const nextShard = atlasNeighborhoodShardId(nextId);
   expect(nextShard).not.toBe(atlasNeighborhoodShardId(firstId));
   await page.goto("/#/record/nist-800-53/AC-2");
@@ -178,7 +183,7 @@ test("record navigation waits for its own neighborhood and never announces stale
     await route.continue();
   });
   try {
-    await page.goto("/#/record/fedramp-2026/IEC-CSO-EFI", { waitUntil: "domcontentloaded" });
+    await page.goto(nextRoute, { waitUntil: "domcontentloaded" });
     await expect.poll(() => held).toBe(true);
     await expect(page.locator('[data-record-content]')).toHaveCount(0);
     await expect(page.getByRole("heading", { name: "Record not found", exact: true })).toHaveCount(0);
@@ -188,9 +193,9 @@ test("record navigation waits for its own neighborhood and never announces stale
     await waitForAppReady(page);
     release();
     await expect(page.locator('[data-record-content]')).toHaveCount(0);
-    await page.goto("/#/record/fedramp-2026/IEC-CSO-EFI");
+    await page.goto(nextRoute);
     await expect(page.locator(`[data-record-content="${nextId}"]`)).toBeVisible();
-    await expect(page.locator('[data-source-field="discussion"]')).toContainText("All incidents must be assigned a default PAIN-5");
+    await expect(page.locator('[data-source-field="discussion"]')).toContainText(next.discussion.replaceAll("**", ""));
     // Accepted absence still produces the real recovery page.
     await page.goto("/#/record/fedramp-2026/NOT-A-PUBLISHED-RECORD");
     await expect(page.getByRole("heading", { name: "Record not found", exact: true })).toBeVisible();

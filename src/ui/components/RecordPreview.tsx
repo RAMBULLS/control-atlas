@@ -152,14 +152,16 @@ export function RecordPreview(
           <Dialog.Close className="close-pane" aria-label="Close preview">
             ×
           </Dialog.Close>
-          <small>{publication}</small>
+          {title || summary ? <small>{publication}</small> : (
+            <Dialog.Description asChild><small>{publication}</small></Dialog.Description>
+          )}
           <Dialog.Title>
             <AppLink onNavigate={navigateFromPreview} patch={{ node: id, recordSection: props.recordSection }} view="library-detail">
               {name} <span aria-hidden="true">→</span>
             </AppLink>
           </Dialog.Title>
-          <Dialog.Description>{title || name}</Dialog.Description>
-          {summary && <p>{summary}</p>}
+          {(title || summary) && <Dialog.Description>{title || summary}</Dialog.Description>}
+          {title && summary && <p>{summary}</p>}
           {connections && <p>{connections}</p>}
           <div className="preview-actions">
             <AppLink onNavigate={navigateFromPreview} patch={{ node: id }} view="atlas-map">

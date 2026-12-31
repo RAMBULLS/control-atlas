@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from "react";
+import { repeatsDisplayedText } from "./officialText";
 
 type SearchDocument = {
   description?: string;
@@ -20,9 +21,12 @@ export function publisherPublicationLabel(document: SearchDocument): string {
   return `${publisher} ${publication}`;
 }
 
-export function searchPreviewText(document: SearchDocument): string {
+export function searchPreviewText(document: SearchDocument, ...displayed: string[]): string {
   if (document.lifecycle_status === 'withdrawn') return document.lifecycle_summary?.trim() || 'Withdrawn. Open the record for the cited NIST references.';
-  return document.description?.trim() || document.official_text_preview?.trim() || "";
+  const full = document.description?.trim();
+  const text = full || document.official_text_preview?.trim() || "";
+  const excerpt = text && !repeatsDisplayedText(text, displayed, !full) ? text : "";
+  return [document.lifecycle_summary?.trim(), excerpt].filter(Boolean).join(" ");
 }
 
 export function connectionSummary(

@@ -3,17 +3,6 @@ import { JOURNEYS } from "./atlasJourneys";
 import { officialSourceActionLabel, OFFICIAL_PUBLICATION_VERBS } from "./officialSource";
 import { practitionerNameForCatalog, type PublicationTrust } from "./publicationIdentity";
 
-/** Structural containers a publication page browses into rather than lists as records. */
-export const PUBLICATION_NON_LEAF_NODE_TYPES: ReadonlySet<string> = new Set([
-  "catalog",
-  "family",
-  "benchmark",
-  "function",
-  "category",
-  "tactic",
-  "group",
-]);
-
 /** A label used mid-sentence: "Controls" reads "controls", but "STIG rules" keeps its acronym. */
 export function inlineLabel(label: string): string {
   const first = label.split(/\s+/)[0] || "";

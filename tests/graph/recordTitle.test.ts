@@ -106,6 +106,13 @@ test("record template never derives a record name from body text", () => {
   );
 });
 
+test("a critical software measure leads with its ID and keeps the objective in the reader", () => {
+  const measure = { publisher: "NIST", catalogId: "nist-critical-software", family: "Objective 1: Protect the software" };
+  for (const itemId of ["SM-1.1", "SM 1.1"]) {
+    assert.equal(recordIdentityFor({ ...measure, itemId }), `NIST ${itemId}`);
+  }
+});
+
 test("record identities use publisher, source-native category, and official identifier", () => {
   assert.equal(recordIdentityFor({ publisher: "NIST", catalogId: "nist-800-53", family: "Access Control", itemId: "AC-2" }), "NIST AC-2");
   assert.equal(recordIdentityFor({ publisher: "NIST", catalogId: "nist-800-171", family: "Access Control", itemId: "3.1.1" }), "NIST AC 3.1.1");

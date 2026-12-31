@@ -66,8 +66,7 @@ import { LibraryEntrance } from "../../src/ui/components/LibraryEntrance";
 import { OrbitalContextBar } from "../../src/ui/components/OrbitalContextBar";
 import { CanonicalBreadcrumb } from "../../src/ui/components/CanonicalBreadcrumb";
 import { ObjectDetailPage } from "../../src/ui/pages/ObjectDetailPage";
-import { PUBLICATION_NON_LEAF_NODE_TYPES } from "../../src/ui/lib/publicationActions";
-import { RETIRED_RECORD_TYPES } from "../../src/shared/record-acceptance.mjs";
+import { isBrowsableRecord } from "../../src/shared/record-acceptance.mjs";
 import { ToolRegistryDetail } from "../../src/ui/components/ToolRegistryDetail";
 import { RecordPublishedText, SourceSectionContent } from "../../src/ui/components/RecordPublishedText";
 import { TopNav } from "../../src/ui/components/TopNav";
@@ -680,7 +679,7 @@ test("PublicationOverview keeps the exact source destination visible before open
   assert.equal(root.querySelector('header')!.hasAttribute('data-publication-composite'), false);
   const compositeCatalog = bundle.catalogSummaries.find((item: any) => item.id === 'nist-zt')!;
   const compositeRecords = readDestinationNodes(node => node.metadata?.catalog_id === 'nist-zt'
-    && !PUBLICATION_NON_LEAF_NODE_TYPES.has(node.node_type) && !RETIRED_RECORD_TYPES.has(node.node_type))
+    && isBrowsableRecord(node))
     .map(node => ({ source_id: node.source_id }));
   const compositeTrust = publicationTrustFor({ source: bundle.runtime.getSource(compositeCatalog.source_id), catalogId: compositeCatalog.id });
   const composite = render(React.createElement(PublicationOverview, { bundle, catalog: compositeCatalog, trust: compositeTrust,
@@ -1263,12 +1262,13 @@ test("FIPS 200 retains every complete publisher obligation without asserting a f
 });
 
 
-test("all 20 critical software measures render all 148 ordered reference objects and named links", () => {
+test("every critical software measure renders its ordered reference objects and named links", () => {
   const document = read("../../data/critical-software.json");
   const registry = loadSourceRegistry(read("../../data/source-registry.json"));
   const projected = buildNodes(registry, { catalogs: [["critical-software.json", "nist-critical-software", "nist-critical-software", "requirement"]], readCatalog: () => document });
   const measures = projected.nodes.filter((node: any) => node.node_type === "requirement");
-  assert.equal(measures.length, 20);
+  const sourceIds = read("../../data/curated/reference-catalogs/source-manifest.json").catalogs.critical_software.record_ids;
+  assert.deepEqual(measures.map((node: any) => node.metadata.item_id).sort(), [...sourceIds].sort());
   let count = 0;
   for (const node of measures) {
     const contract = recordPresentationContract("nist-critical-software", "requirement");
@@ -1283,7 +1283,7 @@ test("all 20 critical software measures render all 148 ordered reference objects
     });
     count += entries.length;
   }
-  assert.equal(count, 148);
+  assert.equal(count, document.records.flatMap((record: any) => record.metadata.informative_references).length);
   const contract = recordPresentationContract("nist-critical-software", "requirement");
   const references = [
     { text: "Two links", links: [{ title: "One", url: "https://example.com/one" }, { title: "Two", url: "https://example.com/two" }] },
@@ -1550,6 +1550,18 @@ test("withdrawn search previews disclose status and never substitute an identifi
   assert.equal(row.lifecycle_status, 'withdrawn');
   assert.match(searchPreviewText(row), /Withdrawn/);
   assert.match(searchPreviewText(row), /03\.13\.08/);
+  assert.equal(searchPreviewText(row, row.lifecycle_summary), row.lifecycle_summary.trim());
+});
+
+test("search previews keep distinct information and omit a second copy of the displayed text", () => {
+  const title = "Authorize access\n  to the system";
+  const compact = "Authorize access to the system";
+  assert.equal(searchPreviewText({ description: compact }, "AC-2", title), "");
+  assert.equal(searchPreviewText({ official_text_preview: compact }, title, ""), "");
+  assert.equal(searchPreviewText({ official_text_preview: "Authorize access…" }, title), "");
+  assert.equal(searchPreviewText({ official_text_preview: "Authorize access elsewhere…" }, title), "Authorize access elsewhere…");
+  assert.equal(searchPreviewText({ description: "Authorize access" }, title), "Authorize access");
+  assert.equal(searchPreviewText({ description: compact }, "AC-2"), compact);
 });
 
 test("CSF workbooks retain three distinct source labels and restricted service access never renders an empty section", () => {
@@ -1766,6 +1778,9 @@ test("all accepted and v33 FedRAMP contexts survive compact target delivery with
   const editions = [
     [active === history.prior.sha256 ? retainedFedrampCatalog : prior, 79],
     [active === history.current.sha256 ? retainedFedrampCatalog : next, 409],
+    ...(![history.prior.sha256, history.current.sha256].includes(active)
+      ? [[retainedFedrampCatalog, retainedFedrampCatalog.source_inventory.control_context] as const]
+      : []),
   ] as const;
   const catalogs = read('../../data/generated/catalog-bootstrap.json').catalog_bootstrap.catalogs;
   const originalFetch = globalThis.fetch;

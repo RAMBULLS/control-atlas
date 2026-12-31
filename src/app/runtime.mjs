@@ -5,7 +5,7 @@ import {
   isComparisonCapableEdge,
   mappingSourceIdsForEdge,
 } from "../shared/compare-capability.mjs";
-import { RETIRED_RECORD_TYPES, isHistoricalFedrampRecord, recordPublisherSource } from "../shared/record-acceptance.mjs";
+import { isBrowsableRecord, isHistoricalFedrampRecord, recordPublisherSource } from "../shared/record-acceptance.mjs";
 
 function normalize(value) {
   return String(value || "")
@@ -527,7 +527,6 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
     "tactic",
     "group",
   ]);
-  const NON_LEAF_NODE_TYPES = new Set([...TIER_NODE_TYPES, "function", "catalog"]);
   const TIER_TYPE_LABELS = {
     family: ["family", "families"],
     benchmark: ["benchmark", "benchmarks"],
@@ -639,9 +638,7 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
         : null;
       // Retired record types stay in the graph but are not public records, so the
       // count a reader sees matches what they can browse (issue 279).
-      const leafRecordCount = catalogNodes.filter(
-        (node) => !NON_LEAF_NODE_TYPES.has(node.node_type) && !RETIRED_RECORD_TYPES.has(node.node_type),
-      ).length;
+      const leafRecordCount = catalogNodes.filter(isBrowsableRecord).length;
       const tierCount = tierType
         ? catalogNodes.filter((node) => node.node_type === tierType).length
         : 0;

@@ -396,9 +396,14 @@ test("all canonical sources are visible without reveal controls and categories r
   await expect(page.getByRole("button", { name: /Show.*more publications/ })).toHaveCount(0);
   const views = page.getByRole("navigation", { name: "Source register views" });
   await views.getByRole("button", { name: /^Policy & directives/ }).click();
-  await expect(page.locator(".source-register-row")).toHaveCount(19);
+  const { sources } = await readServedArtifact(page, "sources.json");
+  const policyIds = new Set(sources.filter(row => row.metadata?.authority_node_id).map(row => row.id));
+  const renderedIds = () => page.locator(".source-register-row .source-title-link")
+    .evaluateAll(rows => rows.map(row => row.id.replace(/^source-trigger-/, "")).sort());
+  const expected = identities.map(row => row.id);
+  await expect.poll(renderedIds).toEqual(expected.filter(id => policyIds.has(id)).sort());
   await views.getByRole("button", { name: /^Publications/ }).click();
-  await expect(page.locator(".source-register-row")).toHaveCount(identities.length - 19);
+  await expect.poll(renderedIds).toEqual(expected.filter(id => !policyIds.has(id)).sort());
   await views.getByRole("button", { name: /^All sources/ }).click();
   await expect(page.locator(".source-register-row")).toHaveCount(identities.length);
   await page.getByRole("searchbox", { name: "Search publications" }).fill("cyber-mil-stig-downloads");

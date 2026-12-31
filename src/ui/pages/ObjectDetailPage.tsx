@@ -12,7 +12,7 @@ import {
   relationshipTreatmentFor,
 } from "../../shared/record-presentation.mjs";
 import { isComparisonCapableEdge } from "../../shared/compare-capability.mjs";
-import { recordActionPolicy, recordRetirement, recordShowsChildInventory, recordPublisherSource } from "../../shared/record-acceptance.mjs";
+import { isRetainedDisaEntry, recordActionPolicy, recordRetirement, recordShowsChildInventory, recordPublisherSource } from "../../shared/record-acceptance.mjs";
 import { CONTROL_CONTEXT_RELATIONSHIP_TYPE } from "../../shared/record-control-context.mjs";
 import authoritySpine from "../../../data/curated/authority-spine.json";
 import { AcronymText } from "../components/AccessibleTerm";
@@ -274,6 +274,7 @@ export function ObjectDetailPage(props: {
   const sourceIdentityLabel = claimOrigin === "atlas_editorial" ? "Control Atlas context"
     : "Source";
   const lifecycleStatus = String(node.lifecycle_status || "active");
+  const retainedDisaEdition = isRetainedDisaEntry(node);
   const fromDraftWorkbooks = fromDraftIotWorkbooks(node.metadata);
   const edges = bundle.runtime.getEdgesForNode(node.id, { publication_status: "published" });
   const isFedrampContextEdge = (edge: any) => {
@@ -502,6 +503,10 @@ export function ObjectDetailPage(props: {
             <h1><AcronymText>{recordHeading}</AcronymText></h1>
             {publishedName && !isDoDCapability && document.catalog_id !== "nist-critical-software" ? <p className="record-official-name"><AcronymText>{publishedName}</AcronymText></p> : null}
             {identityPresentation.stableIdIsGenerated ? <p className="record-identity-context"><AcronymText>{identityPresentation.context}</AcronymText></p> : null}
+            {retainedDisaEdition ? <p className="record-publication-status" data-retained-edition>
+              <Badge tone="warning">Retained edition</Badge>{" "}
+              This entry was absent from the latest DISA download. Its current status is unknown.
+            </p> : null}
             {fromDraftWorkbooks ? <p className="record-publication-status">
               <Badge tone="warning">Draft NIST workbooks</Badge>
             </p> : null}
@@ -665,7 +670,7 @@ export function ObjectDetailPage(props: {
               {showsBenchmarkFacts && node.metadata?.benchmark_version
                 ? <div><dt>Version</dt><dd>{node.metadata.benchmark_version}</dd></div>
                 : source?.version ? <div><dt>Version</dt><dd>{source.version}</dd></div> : null}
-              <div><dt>Status</dt><dd>{sourceLifecycleDisplayName(source?.lifecycle_status)}</dd></div>
+              <div><dt>Status</dt><dd>{retainedDisaEdition ? "Unknown" : sourceLifecycleDisplayName(source?.lifecycle_status)}</dd></div>
             </dl>
             {catalog ? (
               <ul className="record-rail-nav-list">

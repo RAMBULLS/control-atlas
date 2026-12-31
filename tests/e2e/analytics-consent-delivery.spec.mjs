@@ -55,6 +55,62 @@ async function serve(context, page, baseURL, tamper = false) {
   return requests;
 }
 
+test("first visit keeps the notice legible and all three choices in one row with site styles", async ({ context, page, baseURL }) => {
+  const requests = await serve(context, page, baseURL);
+  // The site's touch target styles also affect the inline notice. Serve the
+  // real bundle in the isolated fixture, without contacting the public host.
+  const local = new URL(appUrl("/"), baseURL);
+  const bundle = await page.request.get(local.href);
+  const html = await bundle.text();
+  const styles = [...html.matchAll(/<link\b[^>]*\brel="stylesheet"[^>]*>/g)];
+  expect(styles.length).toBeGreaterThan(0);
+  await page.goto(origin + "/consent-fixture");
+  for (const [link] of styles) {
+    const href = link.match(/\bhref="([^"]+)"/)[1];
+    const file = new URL(href, local);
+    expect(file.origin).toBe(local.origin);
+    const css = await page.request.get(file.href);
+    expect(css.ok()).toBe(true);
+    const url = new URL(file.pathname + file.search, origin).href;
+    await page.route(url, route => route.fulfill({ response: css }));
+    await page.addStyleTag({ url });
+  }
+  const banner = page.getByRole("region", { name: "Optional analytics" });
+  const notice = banner.getByRole("link", { name: "Privacy notice" });
+  const buttons = banner.getByRole("button");
+  await expect(buttons).toHaveCount(3);
+  for (const [width, height] of [[320, 568], [390, 844], [568, 320], [1440, 900]]) {
+    await page.setViewportSize({ width, height });
+    await expect(banner).toBeInViewport({ ratio: 1 });
+    await expect(notice).toBeVisible();
+    const layout = await buttons.evaluateAll(items => items.map(item => {
+      const { top, width, height } = item.getBoundingClientRect();
+      return { top, width, height, fits: item.scrollWidth <= item.clientWidth };
+    }));
+    expect(layout.every(b => b.fits && b.width >= 44 && b.height >= 44 && b.top === layout[0].top)).toBe(true);
+    expect(Math.abs(layout[0].width - layout[1].width)).toBeLessThan(1);
+    if (width <= 640) {
+      const spacing = await notice.evaluate(link => {
+        const range = globalThis.document.createRange();
+        const text = link.firstChild;
+        const start = text.textContent.search(/\S/);
+        range.setStart(text, start);
+        range.setEnd(text, start + 1);
+        return range.getBoundingClientRect().left - link.getBoundingClientRect().left;
+      });
+      expect(spacing).toBeGreaterThan(0);
+    }
+  }
+  await page.setViewportSize({ width: 320, height: 240 });
+  const settings = banner.getByRole("button", { name: "Analytics settings" });
+  await settings.click();
+  const panel = page.getByRole("dialog", { name: "Analytics settings" });
+  await expect(panel).toBeInViewport({ ratio: 1 });
+  await page.keyboard.press("Escape");
+  await expect(settings).toBeFocused();
+  expect(requests.some(url => /cloudflareinsights|cdn-cgi\/rum/.test(url))).toBe(false);
+});
+
 for (const width of [390, 1440]) {
   test(`hashed consent delivery keeps immediate controls and explicit opt-in at ${width}px`, async ({ context, page, baseURL }) => {
     await page.setViewportSize({ width, height: 1000 });

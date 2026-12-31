@@ -3,12 +3,13 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, rmdirSync, wr
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test, { after } from 'node:test';
-import { runRefreshPipeline, executeRefreshUnit, executeRefreshUnitInProcess } from '../scripts/refresh-data.mjs';
+import { runRefreshPipeline, executeRefreshUnit, executeRefreshUnitInProcess, processingSummary } from '../scripts/refresh-data.mjs';
+import { classifyRefresh } from '../tools/classify-refresh-outcome.mjs';
 import { INGESTION_TASKS, validateIngestionPipelineDefinition } from '../scripts/lib/ingestion-pipeline.mjs';
 import { sourceUnitsForTask, localProjectionForTask } from '../scripts/lib/refresh-source-outputs.mjs';
 import { pageExtraction, collectStructuredAssets } from '../scripts/discover-nist-structured-assets.mjs';
 import { catalogEntries, retrieveOlirEntry } from '../scripts/fetch-olir-catalog.mjs';
-import { reusePlan, fileProjection, inputLedger, registryIdentity } from '../scripts/lib/accepted-inputs.mjs';
+import { reusePlan, fileProjection, inputLedger, registryIdentity, recordedInputs } from '../scripts/lib/accepted-inputs.mjs';
 import { observePublisherResponse } from '../scripts/lib/source-check-receipts.mjs';
 import { fetchFrameworkCatalogs } from '../scripts/fetch-framework-catalogs.mjs';
 
@@ -37,6 +38,45 @@ test('unchanged validated inputs skip heavy projections and retain an explicit t
   assert.equal(result.results[1].status, 'skipped_unchanged');
   assert.equal(result.results[2].status, 'skipped_unchanged');
   assert.ok(JSON.parse(get('data/ingestion-pipeline-manifest.json')).results[1].reason.includes('unchanged'));
+});
+
+test('a checked publisher replay skips processing and downstream work only for the identical accepted result', async t => {
+  const { root, put, get } = setup(t);
+  const path = 'data/shared.json';
+  const registry = { freshness: { sources: [{ source_id: 'example', sync_model: 'auto_synced',
+    last_checked: '2026-12-27', check_evidence: { checked_at: '2026-12-27T01:00:00Z' } }] } };
+  put(path, '{}');
+  let prior, checked = 0, parsed = 0, validated = 0, built = 0;
+  async function run(body) {
+    const head = Buffer.from(get(path));
+    const result = await runRefreshPipeline({ ...gates, root, reuse: reusePlan('processor', prior),
+      tasks: [task('source'), task('build-taxonomy-registry', false), task('build-framework-data', false)],
+      describeSources: descriptor, validateCandidate: () => { validated++; },
+      shouldBuild: () => classifyRefresh({ changes: [{ path, head, working: Buffer.from(get(path)) }],
+        headRegistry: registry, workingRegistry: registry, now: new Date('2026-12-28') }),
+      executor: unit => {
+        if (unit.taskId !== 'source') { built++; return; }
+        checked++;
+        const work = fileProjection('read', [body], [join(root, path)], { receiptPath: join(root, unit.checkReceiptPath) });
+        if (!work.reused) { parsed++; put(path, JSON.stringify({ content: JSON.parse(body) })); work.commit(); }
+      },
+    });
+    prior = JSON.parse(get('data/ingestion-pipeline-manifest.json'));
+    if (checked === 2) {
+      const summary = processingSummary(result.results);
+      assert.match(summary, /1 accepted results, 1 reused, 0 processed or rechecked/);
+      assert.match(summary, /source \| source \| read \| reused \| 1/);
+      assert.match(summary, /2 downstream tasks skipped/);
+      assert.doesNotMatch(summary, /"one"|sha256/);
+    }
+    return [result.results[0].source_results[0].input_decisions[0].reason,
+      result.results.filter(row => row.status === 'skipped_unchanged').length, checked, parsed, validated, built];
+  }
+  assert.deepEqual(await run('"one"'), ['no_prior_proof', 0, 1, 1, 1, 2]);
+  assert.deepEqual(await run('"one"'), ['reused', 2, 2, 1, 2, 2]);
+  assert.deepEqual(await run('"two"'), ['input_changed', 0, 3, 2, 3, 4]);
+  put(path, '{"content":"damaged"}');
+  assert.deepEqual(await run('"two"'), ['output_mismatch', 0, 4, 3, 4, 6]);
 });
 
 test('a failed projection decision leaves a failed run with the exact task and no source quarantine', async (t) => {
@@ -411,6 +451,74 @@ test('reuse binds every upstream file and every output, including the companion 
   assert.equal(gate().reused, false);
 });
 
+test('each saved result explains reuse, changed input, local dependency, repaired output or processor', t => {
+  const { root, put } = setup(t);
+  const receiptPath = join(root, 'receipt');
+  const unit = { taskId: 'catalog', sourceId: 'official' };
+  let prior;
+  function run(input, processor = 'v1') {
+    put('receipt', JSON.stringify({ input_reuse: reusePlan(processor, prior)(unit) }));
+    const result = fileProjection('page', [input], [join(root, 'output')],
+      { receiptPath, dependencies: [join(root, 'scope')] });
+    if (!result.reused) {
+      put('output', 'accepted');
+      result.commit();
+    }
+    const entry = recordedInputs(receiptPath);
+    prior = { status: 'complete', results: [{ task_id: unit.taskId, source_results: [
+      { source_id: unit.sourceId, status: 'accepted', ...entry },
+    ] }] };
+    assert.equal(entry.input_proofs.length, 1);
+    assert.equal(entry.input_decisions.length, 1);
+    assert.equal(entry.reused_inputs, Number(result.reused));
+    assert.equal(entry.input_decisions[0].operation, 'page');
+    assert.equal(JSON.stringify(entry).includes(input), false);
+    return entry.input_decisions[0].reason;
+  }
+  put('scope', 'original');
+  assert.equal(run('first response'), 'no_prior_proof');
+  assert.equal(run('first response'), 'reused');
+  put('scope', 'revised');
+  assert.equal(run('first response'), 'dependency_changed');
+  put('output', 'damaged');
+  assert.equal(run('first response'), 'output_mismatch');
+  assert.equal(run('second response'), 'input_changed');
+  assert.equal(run('second response', 'v2'), 'processor_changed');
+  assert.equal(run('second response', 'v2'), 'reused');
+});
+
+test('a preflight match counts only once and only if the same result survives verification', t => {
+  const { root, put } = setup(t);
+  const path = join(root, 'receipt');
+  const context = 'a'.repeat(64);
+  const start = prior => {
+    put('receipt', JSON.stringify({ input_reuse: { context, prior } }));
+    return inputLedger(path);
+  };
+  const old = () => ['accepted'];
+  const first = start([]);
+  for (const name of ['index', 'page', 'guard']) first.record(name, 'same', old);
+  first.save();
+  const next = start(recordedInputs(path).input_proofs);
+  assert.ok(next.known('index', 'same', old));
+  assert.ok(next.known('page', 'same', old));
+  next.save();
+  assert.deepEqual(recordedInputs(path), {});
+  next.record('index', 'same', old);
+  next.record('page', 'same', () => ['new']);
+  next.record('guard', 'same', old);
+  next.save();
+  next.record('index', 'same', old);
+  next.save();
+  const entry = recordedInputs(path);
+  assert.equal(entry.reused_inputs, 1);
+  assert.equal(entry.input_decisions.length, 3);
+  const reasons = Object.fromEntries(entry.input_decisions.map(row => [row.operation, row.reason]));
+  assert.equal(reasons.index, 'preflight_reused');
+  assert.equal(reasons.guard, 'verified_again');
+  assert.notEqual(reasons.page, 'preflight_reused');
+});
+
 test('an unchanged page supplies its own labels while a changed child removes one link', t => {
   const { root, put, get } = setup(t);
   const project = { repo_name: 'p', disposition: 'candidate' };
@@ -452,6 +560,20 @@ test('a recheck leaves graph endpoints reusable while an eligibility or ownershi
   registry.sources[0].graph_eligible = true;
   registry.sources[0].publication_source_id = 'pub-b';
   assert.notEqual(registryIdentity(registry), original);
+});
+
+test('registry membership is independent of file order without changing the order used by the reader', () => {
+  const registry = {
+    publications: [{ id: 'B' }, { id: 'A' }], artifacts: [{ id: 'D' }, { id: 'C' }],
+    sources: [{ id: 'F' }, { id: 'E' }], catalog_source_bundles: [{ catalog_id: 'H' }, { catalog_id: 'G' }],
+  };
+  const copy = structuredClone(registry);
+  const original = registryIdentity(registry);
+  assert.deepEqual(registry, copy);
+  for (const rows of Object.values(copy)) rows.reverse();
+  assert.equal(registryIdentity(copy), original);
+  copy.catalog_source_bundles[0].primary_artifact_ids = ['C'];
+  assert.notEqual(registryIdentity(copy), original);
 });
 
 test('OLIR checks every child while unchanged inventory and detail JSON skip decoding', async t => {
@@ -554,6 +676,37 @@ test('OLIR hashes linked pages and repository listings before decoding and still
   prior.retrieval_attempts.find(row => row.kind === 'GitHub Contents API').resolved_urls = ['https://example.org/incorrect.xlsx'];
   assert.equal(await run(changed), 2);
   assert.deepEqual({ decodes, downloads }, { decodes: 2, downloads: 5 });
+});
+
+test('OLIR can reuse discovery after an unavailable child but must request the child again to recover', async t => {
+  const { root, put, get } = setup(t);
+  const url = 'https://aamcyber.com/registered/';
+  const html = '<a href="https://aamcyber.com/registered/OLIR.xlsx">Download</a>';
+  const bytes = readFileSync(new URL('./fixtures/olir/infoblox-csf-2026.xlsx', import.meta.url));
+  const entry = { informativeReferenceFrameworkVersionId: 123, focusDocName: 'NIST Cybersecurity Framework',
+    frameworkVersionIdentifier: 'submitted', version: '2.0' };
+  let prior, proofs = [], attempts = 0;
+  async function run(available) {
+    put('receipt', JSON.stringify({ input_reuse: { context: '7'.repeat(64), prior: proofs } }));
+    const ledger = inputLedger(join(root, 'receipt'));
+    const result = await retrieveOlirEntry(entry, { root, ledger, prior,
+      retrieveDetail: async () => ({ status: 200, submission_url: url }),
+      fetchImpl: async target => {
+        if (target === url) return new Response(html, { headers: { 'content-type': 'text/html' } });
+        assert.equal(target, url + 'OLIR.xlsx');
+        attempts++;
+        return available ? new Response(bytes) : new Response('', { status: 404 });
+      },
+    });
+    ledger.save();
+    const receipt = JSON.parse(get('receipt'));
+    proofs = receipt.input_proofs;
+    prior = { ingested: false, retrieval_attempts: result.attempts };
+    return [receipt.reused_inputs, Boolean(result.mapping), attempts];
+  }
+  assert.deepEqual(await run(false), [0, false, 1]);
+  assert.deepEqual(await run(false), [1, false, 2]);
+  assert.deepEqual(await run(true), [1, true, 3]);
 });
 
 test('OLIR reuses a verified workbook and invalidates it for changed scope or a damaged map', async t => {

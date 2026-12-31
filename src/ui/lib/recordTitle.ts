@@ -106,12 +106,12 @@ export function formatRecordIdentity(
   const publisherLabel = publisher.trim();
   const identifier = itemId.trim();
   const familyLabel = familyIdentity(family);
-  const parts = [publisherLabel];
-  if (familyLabel && !identifierIncludesFamily(identifier, familyLabel)) {
-    parts.push(familyLabel);
-  }
-  if (identifier) parts.push(identifier);
-  return parts.filter(Boolean).join(" ");
+  const shownFamily = identifierIncludesFamily(identifier, familyLabel) ? "" : familyLabel;
+  // Some publishers include their own name in the published family. Keep
+  // the full family verbatim, adding the publisher only if it is missing.
+  const includesPublisher =
+    shownFamily === publisherLabel || shownFamily.startsWith(`${publisherLabel} `);
+  return [includesPublisher ? "" : publisherLabel, shownFamily, identifier].filter(Boolean).join(" ");
 }
 
 export function recordIdentityFor(input: {

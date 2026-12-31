@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import test from 'node:test';
 import { HEARTBEAT_DAYS, classifyRefresh, isMaterialChange, oldestCheckedDay, refreshBuildDecision } from '../tools/classify-refresh-outcome.mjs';
 import { refreshSourceRows } from '../scripts/lib/refresh-report.mjs';
+import { disaCanonicalHash } from '../scripts/lib/disa-public-inventory.mjs';
 
 const json = (value) => Buffer.from(JSON.stringify(value));
 const registry = (lastChecked) => ({ freshness: { sources: [{ source_id: 'a', sync_model: 'auto_synced', last_checked: lastChecked }, { source_id: 'curated', sync_model: 'curated', last_checked: '2020-01-01' }] } });
@@ -66,6 +67,83 @@ test('successful receipt timestamps and cache-validation telemetry do not force 
     retrieval_evidence: { scope: 'pinned_edition_retrieval', checked_at: '2026-10-08T12:00:00Z' } };
   assert.equal(isMaterialChange('data/source-registry.json', json(before), json(after)), false);
   assert.equal(isMaterialChange('data/source-registry.json', json(before), json({ ...after, hash: 'changed' })), true);
+});
+
+test('fresh DISA verification and directory check times alone do not start another build', () => {
+  const before = '2026-12-31T15:30:00.000Z';
+  const after = '2026-12-31T17:01:00.000Z';
+  const rows = (time, commit) => ({
+    'data/disa-artifact-manifest.json': {
+      public_inventory: { receipt: { code_commit: commit, sha256: 'catalog' } },
+      native_acceptance: { code_commit: commit, verified_at: time, native_checksum: 'proof', archives: [{ verified_at: time, checksum: 'zip' }] },
+      reconciliation: { standalone_packages: [{ verified_at: time, checksum: 'standalone' }] },
+    },
+    'data/artifact-hydration-manifest.json': { results: [{ id: 'compilation', status: 'OK', verified_at: time }] },
+    'data/commons-health-report.json': { checkedAt: time, results: [{ status: 'available', checkedAt: time }] },
+  });
+  const first = rows(before, 'a'.repeat(40));
+  const next = rows(after, 'b'.repeat(40));
+  const changes = Object.keys(first).map(path => ({ path, head: json(first[path]), working: json(next[path]) }));
+  const quiet = classifyRefresh({ changes, headRegistry: registry('2026-12-31'), now: new Date(after) });
+  assert.deepEqual(quiet.material_paths, []);
+  assert.equal(quiet.publish, false);
+  assert.equal(isMaterialChange('data/other.json', changes[0].head, changes[0].working), true);
+  const changed = (index, edit) => {
+    const { path, head } = changes[index];
+    const row = structuredClone(next[path]);
+    edit(row);
+    assert.equal(isMaterialChange(path, head, json(row)), true);
+  };
+  changed(0, row => { row.native_acceptance.archives[0].checksum = 'new'; });
+  changed(0, row => { row.native_acceptance.native_checksum = 'new'; });
+  changed(0, row => { delete row.public_inventory.receipt.code_commit; });
+  changed(1, row => { delete row.results[0].verified_at; });
+  changed(1, row => { row.results[0].verified_at = 'invalid'; });
+  changed(2, row => { row.results[0].status = 'failed'; });
+});
+
+test('only a verified change of observation time can account for a different DISA reconciliation checksum', () => {
+  const inventory = (observed_at, disposition = 'included') => {
+    const reconciliation = { observed_at, inventory_checksum: 'catalog', dispositions: [{ disposition }] };
+    const receipt = { checked_at: observed_at, inventory_checksum: 'catalog',
+      reconciliation_checksum: disaCanonicalHash(reconciliation) };
+    return { receipt, reconciliation };
+  };
+  const before = inventory('2026-12-30T17:01:23.485Z');
+  const next = '2026-12-31T17:01:23.485Z';
+  const decide = (after, override = {}) => {
+    const source = (entry, patch) => ({ freshness: { sources: [{ source_id: 'disa-stig-library',
+      check_evidence: { scope: 'publisher_inventory_and_native_verification', inventory: { ...entry.receipt, ...patch } } }] } });
+    return classifyRefresh({ changes: [
+      { path: 'data/source-registry.json', head: json(source(before)), working: json(source(after, override)) },
+      { path: 'data/disa-artifact-manifest.json', head: json({ public_inventory: before }), working: json({ public_inventory: after }) },
+    ], headRegistry: registry('2026-12-29'), now: new Date(next) });
+  };
+  assert.equal(decide(inventory(next)).publish, false);
+  assert.equal(decide(inventory(next, 'excluded')).publish, true);
+  assert.equal(decide(inventory(next), { reconciliation_checksum: 'unrelated' }).publish, true);
+  const damaged = inventory(next);
+  damaged.receipt.reconciliation_checksum = 'unverified';
+  assert.equal(decide(damaged).publish, true);
+  const unbound = structuredClone(before);
+  unbound.reconciliation.observed_at = next;
+  assert.equal(decide(unbound).publish, true);
+  assert.equal(decide(before, { checked_at: null }).publish, true);
+  assert.equal(decide(inventory('2026-12-29T17:01:23.485Z')).publish, true);
+});
+
+test('a repeated unavailable OLIR mapping stays quiet without hiding a failure or recovery', () => {
+  const row = { id: 203, refresh_status: 'retained_last_good', artifact: { checksum: 'mapping' },
+    retention: { cause: 'publisher_unavailable', first_retained_at: '2026-11-25T17:59:45.431Z', consecutive_refreshes: 6 } };
+  const changed = (old, patch = {}, retention = {}) => isMaterialChange('data/olir-catalog-manifest.json',
+    json({ processed_items: [old] }), json({ processed_items: [{ ...old, ...patch,
+      retention: { ...old.retention, consecutive_refreshes: old.retention.consecutive_refreshes + 1, ...retention } }] }));
+  assert.equal(changed(row), false);
+  assert.equal(changed(row, { artifact: { checksum: 'other' } }), true);
+  assert.equal(changed(row, { refresh_status: 'accepted' }), true);
+  assert.equal(changed(row, {}, { first_retained_at: '2026-12-01' }), true);
+  assert.equal(changed(row, {}, { consecutive_refreshes: 0 }), true);
+  assert.equal(changed({ ...row, retention: { ...row.retention, cause: 'transient', consecutive_refreshes: 2 } }), true);
 });
 
 test('a change of evidence survives identical dates, source hashes and record counts', () => {

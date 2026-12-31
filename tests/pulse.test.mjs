@@ -88,6 +88,32 @@ const build = (overrides = {}) => buildPulse({
 });
 // Product helpers: presentation is words only; history stands in for readProductHistory().
 const feature = (pr, title) => ({ pull_request: pr, title, summary: 'S', destination: { label: 'Open', view: 'atlas-map' } });
+
+test('legacy CUI counts require a remeasurement of both accepted snapshots and never override a new diff', () => {
+  const id = 'cui-policy';
+  const evidence = JSON.parse(readFileSync('data/curated/cui-revision-evidence.json'));
+  const last = evidence.comparisons.at(-1);
+  const check = (measurement, overrides = {}, cuiRevisions = evidence) => {
+    const event = { ...entry({ id, fromCount: 129, toCount: 129, diff: diffCatalogRecords([], []) }),
+      diff_basis: 'content_excluding_provenance_stamps', changed_count: 126, ...overrides };
+    event.previous.normalized_sha256 = measurement.previous_sha256;
+    event.current.normalized_sha256 = measurement.accepted_sha256;
+    return build({ changeLog: mergeChangeLog(null, [event]), cuiRevisions,
+      publications: new Map([[id, { name: 'CUI Program', publisher: 'NARA' }]]),
+      baselines: { catalogs: { [id]: { accepted: event.current } } } }).events;
+  };
+  assert.equal(evidence.comparisons.length, 17);
+  for (const measurement of evidence.comparisons.slice(0, -1)) assert.deepEqual(check(measurement), []);
+  const [event] = check(last);
+  assert.equal(event.counts.revised, 26);
+  assert.equal(event.evidence.revisions_basis, CONTENT_DIFF_BASIS);
+  assert.match(event.evidence.revisions_pointer, /cui-revision-evidence\.json#comparisons\[16\]/);
+  assert.deepEqual(check({ ...last, previous_sha256: sha(1) }), []);
+  assert.deepEqual(check({ ...last, accepted_sha256: sha(2) }), []);
+  assert.deepEqual(check(last, {}, null), []);
+  assert.deepEqual(check(last, { decision: 'quarantined' }), []);
+  assert.equal(check(last, { diff_basis: CONTENT_DIFF_BASIS, changed_count: 1 })[0].counts.revised, 1);
+});
 const merged = (pairs, tags = new Map()) => ({
   available: true, head: 'f'.repeat(40), tags,
   merges: new Map(pairs.map(([pr, at]) => [pr, { sha: String(pr).padStart(40, 'a'), committed_at: new Date(at).toISOString(), subject: `feat: x (#${pr})` }])),
@@ -174,6 +200,64 @@ test('supersessions and removals are reported from lifecycle evidence, not guess
   const [event] = build({ changeLog, baselines: { catalogs: { 'disa-stig': baselineFor(1, 2) } } }).events;
   assert.equal(event.type, 'records_superseded');
   assert.equal(event.counts.superseded, 4, 'status and superseded_by both moved for the same 4 records: counted once');
+});
+
+test('a new package version without a change to the admitted records stays quiet', () => {
+  // Enterprise and ICS can both acquire a new edition while the publisher
+  // changes other objects outside the technique records Atlas imports.
+  const id = 'mitre-attack';
+  const before = rec('T1001');
+  const stamped = { ...before, source: { ...before.source, version: '2', checksum: 'next' } };
+  const report = (after) => {
+    const diff = diffCatalogRecords([before], [after]);
+    const changeLog = mergeChangeLog(null, [entry({ id, fromCount: 1, toCount: 1, versions: ['1', '2'], diff })]);
+    const pulse = build({
+      changeLog, baselines: { catalogs: { [id]: baselineFor(1, 2) } },
+      publications: new Map([[id, { name: 'ATT&CK Enterprise', publisher: 'MITRE' }]]),
+    });
+    assert.equal(changeLog.catalogs[id][0].current.publisher_version, '2');
+    return pulse;
+  };
+
+  for (const unchanged of [before, stamped]) {
+    const quiet = report(unchanged);
+    assert.deepEqual(quiet.events, []);
+    assert.deepEqual(quiet.briefing, []);
+    assert.equal(quiet.withheld[0].reason, 'no_verified_content_change');
+    assert.equal(quiet.status.quiet, true);
+  }
+
+  const revised = report({ ...stamped, title: 'Revised technique' });
+  assert.equal(revised.events[0].counts.revised, 1);
+  assert.equal(revised.briefing[0].identity.publisher_version, '2');
+  const replaced = report(rec('T1002'));
+  assert.equal(replaced.events[0].counts.removed, 1);
+  assert.equal(replaced.events[0].counts.added, 1);
+  assert.equal(replaced.briefing[0].identity.publisher_version, '2');
+});
+
+test('editions without a measured revision still need evidence of a record change', () => {
+  const id = 'fedramp-2026';
+  const run = (change) => build({
+    changeLog: mergeChangeLog(null, [change]),
+    baselines: { catalogs: { [id]: baselineFor(1, 2) } },
+  });
+  const inputs = { id, fromCount: 2, toCount: 2, versions: ['1', '2'] };
+  const unmeasured = entry({ ...inputs, decision: 'adopted_committed_state' });
+  const revised = entry({ ...inputs, diff: diffCatalogRecords([rec('A')], [rec('A', { title: 'Edited' })]) });
+  for (const change of [unmeasured, { ...revised, diff_basis: 'unknown' }, { ...revised, changed_count: null }]) {
+    const quiet = run(change);
+    assert.deepEqual(quiet.events, []);
+    assert.deepEqual(quiet.briefing, []);
+  }
+  // Earlier entries can establish additions and removals independently of
+  // how they counted revisions. Preserve those and accepted size changes.
+  for (const change of [
+    { ...unmeasured, added_count: 1, removed_count: 1 },
+    entry({ ...inputs, toCount: 3, decision: 'adopted_committed_state' }),
+  ]) {
+    assert.equal(run(change).events[0].type, 'publication_updated');
+  }
 });
 
 test('quarantined, rejected, unaccepted and stamp-only changes never surface', () => {

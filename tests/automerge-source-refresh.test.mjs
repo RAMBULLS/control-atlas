@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { assertCompletePullFileInventory, assertRefreshPaths, refreshMergeDecision, mergeWhenReady } from '../tools/automerge-source-refresh.mjs';
+import { assertCompletePullFileInventory, assertRefreshPaths, refreshFileDestinations, refreshMergeDecision, mergeWhenReady } from '../tools/automerge-source-refresh.mjs';
 
 const repository = 'RAMBULLS/control-atlas';
 const pr = { state: 'open', draft: false, user: { login: 'control-atlas-source-refresh[bot]' },
@@ -26,6 +26,16 @@ test('untrusted PR authors, branches, forks and code paths cannot reach merge', 
   for (const path of ['src/app.ts', '.github/workflows/ci.yml', 'data/source-refresh-policy.json',
     'data/source-refresh-contract.json', 'data/schemas/source-baselines.schema.json', 'data/generated/nodes.json', 'data/../evil.json']) {
     assert.throws(() => assertRefreshPaths([path]), /protected/);
+  }
+});
+
+test('a renamed map retains both path checks and one entry in the file inventory', () => {
+  const moved = { status: 'renamed', filename: 'maps/new.json', previous_filename: 'maps/original.json' };
+  const paths = refreshFileDestinations([moved, { status: 'removed', filename: 'data/retired.json' }]);
+  assert.deepEqual(paths, ['maps/new.json', 'data/retired.json']);
+  assertCompletePullFileInventory({ changed_files: 2 }, paths);
+  for (const previous_filename of [undefined, 'data/schemas/retired.json']) {
+    assert.throws(() => refreshFileDestinations([{ ...moved, previous_filename }]), /protected path/);
   }
 });
 

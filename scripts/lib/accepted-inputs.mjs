@@ -16,11 +16,14 @@ export function fileHashes(paths) {
 // Graph endpoint membership depends on identity and eligibility. Routine
 // check dates, fetch receipts and unrelated source holds cannot change it.
 export function registryIdentity({ publications, artifacts, sources, catalog_source_bundles }) {
+  // The final registry migration can reorder whole rows after admission.
+  // Keep order inside a bundle, where the primary artifact can matter.
+  const byId = ([a], [b]) => a < b ? -1 : a > b ? 1 : 0;
   return fingerprint([
     ...[publications, artifacts, sources].map(list => (list || []).map(item =>
-      [item.id, item.publication_source_id, item.graph_eligible, item.authority_class, item.provenance_class])),
+      [item.id, item.publication_source_id, item.graph_eligible, item.authority_class, item.provenance_class]).sort(byId)),
     (catalog_source_bundles || []).map(b => [b.catalog_id, b.publication_source_id, b.primary_artifact_ids,
-      b.enrichment_artifact_ids, b.mapping_source_ids]),
+      b.enrichment_artifact_ids, b.mapping_source_ids]).sort(byId),
   ]);
 }
 
@@ -55,11 +58,20 @@ export function reusePlan(processor, prior) {
   return ({ taskId, sourceId, isolation }) => {
     const context = fingerprint([processor, taskId, sourceId]);
     const task = completed && prior.results?.find(row => row.task_id === taskId);
-    const previous = isolation === 'fail_fast'
-      ? task?.projection?.source_id === sourceId && task.projection.input_proofs
-      : task?.source_results?.find(row => row.source_id === sourceId && row.status === 'accepted')?.input_proofs;
-    return { context, prior: Array.isArray(previous) && previous.length <= MAX_PARTS &&
-      previous.every(value => typeof value === 'string' && hash.test(value)) ? previous : [] };
+    const entry = isolation === 'fail_fast'
+      ? task?.projection?.source_id === sourceId && task.projection
+      : task?.source_results?.find(row => row.source_id === sourceId && row.status === 'accepted');
+    const previous = entry?.input_proofs;
+    if (!Array.isArray(previous) || previous.length > MAX_PARTS ||
+        !previous.every(value => typeof value === 'string' && hash.test(value))) return { context, prior: [] };
+    // Older manifests still allow exact matches. Diagnostic digests can
+    // explain a miss, but never authorize a hit.
+    const decisions = entry.input_decisions;
+    if (!Array.isArray(decisions) || decisions.length !== previous.length ||
+        !hash.test(entry.input_context)) return { context, prior: previous };
+    return { context, prior: previous, previousContext: entry.input_context,
+      inputs: decisions.map(row => row?.input_sha256).filter(value => hash.test(value)),
+      upstream: decisions.map(row => row?.upstream_sha256).filter(value => hash.test(value)) };
   };
 }
 
@@ -85,39 +97,71 @@ export function inputLedger(path = process.env.CONTROL_ATLAS_SOURCE_CHECK_RECEIP
   const plan = path && existsSync(path) && read().input_reuse;
   const active = Boolean(plan && hash.test(plan.context));
   const prior = new Set(active ? plan.prior : []);
-  const accepted = new Set();
-  const hits = new Set();
+  const accepted = new Map();
+  const preflight = new Set();
+  const mismatches = new Set();
+  const inputsSeen = new Set(plan?.inputs);
+  const upstreamSeen = new Set(plan?.upstream);
   const proof = (name, inputs, outputs) => proofKey(plan.context, name, inputs, outputs);
+  function remember(key, name, inputs, upstream, hit) {
+    if (!key || accepted.has(key)) return;
+    const input = fingerprint([name, inputs]);
+    let reason;
+    if (hit) reason = 'reused';
+    else if (preflight.has(key)) reason = 'preflight_reused';
+    else if (mismatches.has(input) && prior.has(key)) reason = 'output_mismatch';
+    else if (prior.has(key)) reason = 'verified_again';
+    else if (!prior.size) reason = 'no_prior_proof';
+    else if (!plan.previousContext) reason = 'legacy_proof';
+    else if (plan.previousContext !== plan.context) reason = 'processor_changed';
+    else if (inputsSeen.has(input)) reason = mismatches.has(input) ? 'output_mismatch' : 'output_changed';
+    else if (upstreamSeen.has(upstream)) reason = 'dependency_changed';
+    else reason = 'input_changed';
+    accepted.set(key, { operation: name, reason, input_sha256: input,
+      ...(upstream ? { upstream_sha256: upstream } : {}) });
+  }
   return {
     active,
     known(name, inputs, outputs) {
-      return active && prior.size > 0 && prior.has(proof(name, inputs, outputs));
-    },
-    // The lazy output reader is never invoked for standalone acquisition.
-    matches(name, inputs, outputs) {
       if (!active || !prior.size) return false;
       const key = proof(name, inputs, outputs);
       if (!key || !prior.has(key)) return false;
-      accepted.add(key);
-      hits.add(key);
+      preflight.add(key);
       return true;
     },
-    record(name, inputs, outputs) {
-      if (!active) return;
+    // The lazy output reader is never invoked for standalone acquisition.
+    matches(name, inputs, outputs, upstream) {
+      if (!active || !prior.size) return false;
       const key = proof(name, inputs, outputs);
-      if (key) accepted.add(key);
+      if (!key || !prior.has(key)) {
+        mismatches.add(fingerprint([name, inputs]));
+        return false;
+      }
+      remember(key, name, inputs, upstream, true);
+      return true;
+    },
+    record(name, inputs, outputs, upstream) {
+      if (!active) return;
+      remember(proof(name, inputs, outputs), name, inputs, upstream, false);
     },
     save() {
       if (!active || !accepted.size) return;
       const receipt = read();
       if (receipt.input_reuse?.context !== plan.context) throw new Error('Refresh input context changed');
-      const proofs = [...new Set([...(receipt.input_proofs || []), ...accepted])].sort();
+      // Multiple adapters can share a unit and save in separate calls.
+      // Keep the first decision for each distinct completed result.
+      const combined = new Map((receipt.input_proofs || []).map((key, i) => [key, receipt.input_decisions?.[i]]));
+      if ([...combined.values()].some(row => !row)) throw new Error('Incomplete refresh input decision');
+      for (const [key, row] of accepted) if (!combined.has(key)) combined.set(key, row);
       // A very large inventory can always run without this optimization.
-      receipt.input_proofs = proofs.length <= MAX_PARTS ? proofs : [];
-      receipt.reused_inputs = (receipt.reused_inputs || 0) + hits.size;
+      receipt.input_proofs = combined.size <= MAX_PARTS ? [...combined.keys()].sort() : [];
+      receipt.input_decisions = receipt.input_proofs.map(key => combined.get(key));
+      receipt.reused_inputs = receipt.input_decisions.filter(row =>
+        row.reason === 'reused' || row.reason === 'preflight_reused').length;
       writeJsonAtomically(path, receipt);
       accepted.clear();
-      hits.clear();
+      preflight.clear();
+      mismatches.clear();
     },
   };
 }
@@ -127,7 +171,8 @@ export function recordedInputs(path) {
   const proofs = receipt.input_proofs;
   if (!Array.isArray(proofs) || !proofs.length || proofs.length > MAX_PARTS ||
       !proofs.every(value => typeof value === 'string' && hash.test(value))) return {};
-  return { input_proofs: proofs, reused_inputs: receipt.reused_inputs || 0 };
+  return { input_proofs: proofs, reused_inputs: receipt.reused_inputs || 0,
+    input_context: receipt.input_reuse.context, input_decisions: receipt.input_decisions };
 }
 
 // Reuse the small, derived fields needed to discover a publisher's next
@@ -160,15 +205,16 @@ export function fileProjection(name, inputs, paths, { receiptPath, dependencies 
   // The normalizer can annotate its input with retrieval dates or derived
   // values after this point. Freeze the decision at acquisition time.
   const binding = fingerprint([inputs, local]);
+  const upstream = dependencies.length ? fingerprint([name, inputs]) : undefined;
   const outputs = () => fileHashes(paths);
-  const reused = ledger.matches(name, binding, outputs);
+  const reused = ledger.matches(name, binding, outputs, upstream);
   if (reused) ledger.save();
   return {
     active: true,
     reused,
     commit() {
       if (reused) return;
-      ledger.record(name, binding, outputs);
+      ledger.record(name, binding, outputs, upstream);
       ledger.save();
     },
   };

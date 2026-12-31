@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
+import { assertRefreshPaths } from '../tools/automerge-source-refresh.mjs';
 import test from 'node:test';
 import { parse } from 'yaml';
 
@@ -157,6 +159,57 @@ test('source refresh opens one App PR after the full gate and requires independe
   assert.match(workflow, /data\/\*\*/);
   assert.match(workflow, /maps\/\*\*/);
   assert.doesNotMatch(workflow, /git push|\[skip ci\]|auto-merge/i);
+});
+
+test('refresh report and admission see additions and removals without staging the publication', (t) => {
+  const steps = parse(workflow).jobs.refresh.steps;
+  const report = steps.find(step => step.run?.includes('node scripts/report-refresh-diff.mjs'));
+  assert.equal(report.env?.GIT_INDEX_FILE, '${{ runner.temp }}/refresh-report.index');
+  assert.equal(steps.filter(step => step.env?.GIT_INDEX_FILE).length, 1);
+  const command = ['add', '--intent-to-add', '--ignore-removal', '--', 'data', 'maps'];
+  assert.deepEqual(report.run.trim().split('\n'), [
+    'git read-tree HEAD', 'git ' + command.join(' '), 'node scripts/report-refresh-diff.mjs refresh-pr-body.md',
+  ]);
+
+  mkdirSync('.local', { recursive: true });
+  const cwd = mkdtempSync(resolve('.local', 'refresh-paths-'));
+  t.after(() => rmSync(cwd, { recursive: true, force: true }));
+  const local = { ...process.env, GIT_DIR: join(cwd, '.git'), GIT_WORK_TREE: cwd, GIT_INDEX_FILE: join(cwd, '.git/index') };
+  const git = (args, env = local) => execFileSync('git', args, { cwd, env, encoding: 'utf8', stdio: 'pipe' }).trim();
+  const put = (name, value) => writeFileSync(join(cwd, name), value);
+  git(['init', '-q']);
+  mkdirSync(join(cwd, 'data'));
+  mkdirSync(join(cwd, 'maps'));
+  put('.gitignore', 'data/ignored.json\n');
+  put('data/changed.json', '[]');
+  put('maps/removed.json', '[]');
+  git(['add', '--', '.']);
+  const original = git(['write-tree']);
+  put('data/changed.json', '[1]');
+  put('data/new.json', '[2]');
+  put('data/ignored.json', '[]');
+  put('maps/new.json', '[]');
+  put('unrelated.json', '[]');
+  rmSync(join(cwd, 'maps/removed.json'));
+
+  // An initial tree exercises the same comparison without a fixture commit.
+  const env = { ...local, GIT_INDEX_FILE: join(cwd, 'report.index') };
+  git(['read-tree', original], env);
+  git(command, env);
+  // Identical bytes at a new path can be reported as a rename. The old
+  // path must still reach admission, and Git may abbreviate it in the stat.
+  const admission = readFileSync('tools/verify-refresh-admission.mjs', 'utf8');
+  assert.match(admission, /'diff', '--no-renames', '--name-only', '-z'/);
+  const files = () => git(['diff', '--no-renames', '--name-only', '-z', original, '--', '.'], env).split('\0').filter(Boolean);
+  assert.deepEqual(files(), ['data/changed.json', 'data/new.json', 'maps/new.json', 'maps/removed.json']);
+  assertRefreshPaths(files());
+  const stats = git(['diff', '--stat', '--', 'data', 'maps'], env);
+  for (const name of files()) assert.ok(stats.includes(name.split('/').at(-1)), name);
+  mkdirSync(join(cwd, 'data/schemas'));
+  put('data/schemas/protected.json', '{}');
+  git(command, env);
+  assert.throws(() => assertRefreshPaths(files()), /protected path/);
+  assert.equal(git(['write-tree']), original);
 });
 
 test('refresh stops before the expensive steps when nothing changed materially', () => {

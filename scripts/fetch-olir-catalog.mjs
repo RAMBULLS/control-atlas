@@ -142,7 +142,10 @@ export async function retrieveOlirEntry(entry, options = {}) {
     focalCatalogId: FOCAL_CATALOG_MAP.get(entry.focusDocName),
     sourceIdentifier: entry.frameworkVersionIdentifier,
     ledger: options.ledger,
-    previousAttempts: options.prior?.ingested && !options.prior.refresh_status ? options.prior.retrieval_attempts : undefined,
+    // A checked page or listing can be identical while its child workbook
+    // is missing or newly available. Reuse only the hash-bound discovery.
+    // The downloader still checks the registered child on every run.
+    previousAttempts: options.prior?.latest_retrieval_attempts ?? options.prior?.retrieval_attempts,
     fetchImpl: options.fetchImpl || createRegisteredOlirFetch(candidates),
   });
   const attempts = [detail, ...retrieved.attempted];

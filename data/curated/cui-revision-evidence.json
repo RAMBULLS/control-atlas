@@ -1,0 +1,153 @@
+{
+  "catalog_id": "cui-policy",
+  "source": "data/cui-policy.json",
+  "diff_basis": "content_excluding_provenance_and_receipts",
+  "comparisons": [
+    {
+      "previous_sha256": "sha256:ad1e4188c2d4976c2e0e2bc8bce6912d85033502f03c9464a8849d9e99890d20",
+      "accepted_sha256": "sha256:23a4b7703c38768993ccf04d72c9a8e67be514dcb99f31fb710565074327007d",
+      "previous_commit": "9e59c15fdcaea2c446272e94232956d4ce60d6f6",
+      "accepted_commit": "f907a0551bdbfdfe4b51f2cf54f5e4f231a81e15",
+      "revised_ids": []
+    },
+    {
+      "previous_sha256": "sha256:611b10705a5a74d1fa7b2c9716e2d1ca177053091ffe308f6351d9f2fdb660b3",
+      "accepted_sha256": "sha256:1c830ceaefbc38bc8f64f8f36a71ca196f75f05cc67ee13d610976a25f4f4b3c",
+      "previous_commit": "d4eda0fb43049514a988b94d3540b9bcbbf93114",
+      "accepted_commit": "2c33321e58658674687b7fae93d3206db7698e11",
+      "revised_ids": []
+    },
+    {
+      "previous_sha256": "sha256:3f8f660f0de9b174e0b51b6bce7439235715e74b39dad58d06d6cca5375d835d",
+      "accepted_sha256": "sha256:c1c56c7ef0fd5a0b4ee47152ea56e067010c0a20576836d8572bae69fb3eca49",
+      "previous_commit": "6bdbaae426f181eb20b2d27b6c89cb89519b9662",
+      "accepted_commit": "beb35c43f577f8d5886be6af6a8dfb12843677b4",
+      "revised_ids": []
+    },
+    {
+      "previous_sha256": "sha256:c1c56c7ef0fd5a0b4ee47152ea56e067010c0a20576836d8572bae69fb3eca49",
+      "accepted_sha256": "sha256:b9c6434fff5d05afcbd1c2eecd3459091852883f583b1d29d9bf2040b00e0ea0",
+      "previous_commit": "beb35c43f577f8d5886be6af6a8dfb12843677b4",
+      "accepted_commit": "e421c35f70538ce9a5c4b5d1f2c0ab9e90b55bcd",
+      "revised_ids": []
+    },
+    {
+      "previous_sha256": "sha256:b9c6434fff5d05afcbd1c2eecd3459091852883f583b1d29d9bf2040b00e0ea0",
+      "accepted_sha256": "sha256:a5834a70d2f27096492e09197957984058c1928e7cbcac888c0d7238a5aa37a5",
+      "previous_commit": "e421c35f70538ce9a5c4b5d1f2c0ab9e90b55bcd",
+      "accepted_commit": "8b47ab6247734ba43c39583ce0591b8b35632c2a",
+      "revised_ids": []
+    },
+    {
+      "previous_sha256": "sha256:a5834a70d2f27096492e09197957984058c1928e7cbcac888c0d7238a5aa37a5",
+      "accepted_sha256": "sha256:c464918da2d0658fc894b5dd07c855dbd58cb5020dade2040f0848ca697321c8",
+      "previous_commit": "8b47ab6247734ba43c39583ce0591b8b35632c2a",
+      "accepted_commit": "e52b98f616d61d6494f2a365b55b59fc8470deb8",
+      "revised_ids": []
+    },
+    {
+      "previous_sha256": "sha256:c464918da2d0658fc894b5dd07c855dbd58cb5020dade2040f0848ca697321c8",
+      "accepted_sha256": "sha256:da95f9f04c81a47867a76c7ae681f4803052f7e29e7b03149d4bdb059bd562b9",
+      "previous_commit": "e52b98f616d61d6494f2a365b55b59fc8470deb8",
+      "accepted_commit": "af80d5f5ed7ed16fd57cbf3c8013078db7d97e93",
+      "revised_ids": []
+    },
+    {
+      "previous_sha256": "sha256:da95f9f04c81a47867a76c7ae681f4803052f7e29e7b03149d4bdb059bd562b9",
+      "accepted_sha256": "sha256:38a488413f412e27604a5568e3d008a6c753d006644c864dbb735395637d298d",
+      "previous_commit": "af80d5f5ed7ed16fd57cbf3c8013078db7d97e93",
+      "accepted_commit": "2f953ddb6add33d6a02f738eaa74cd68c52b1f5a",
+      "revised_ids": []
+    },
+    {
+      "previous_sha256": "sha256:38a488413f412e27604a5568e3d008a6c753d006644c864dbb735395637d298d",
+      "accepted_sha256": "sha256:207f5a91f23565f715b94335e10ed2f9e9ae16e8682658aec8ea96fe796cdbbb",
+      "previous_commit": "2f953ddb6add33d6a02f738eaa74cd68c52b1f5a",
+      "accepted_commit": "587fc137f31c76d2722c727f5faefd1317b85522",
+      "revised_ids": []
+    },
+    {
+      "previous_sha256": "sha256:207f5a91f23565f715b94335e10ed2f9e9ae16e8682658aec8ea96fe796cdbbb",
+      "accepted_sha256": "sha256:b7df48252814ec736b193e519c731571f66bd178a8179ab36470f3a39c984116",
+      "previous_commit": "587fc137f31c76d2722c727f5faefd1317b85522",
+      "accepted_commit": "a1971b17c992c532ba304a9cac2fc07fd8dc84cf",
+      "revised_ids": []
+    },
+    {
+      "previous_sha256": "sha256:b7df48252814ec736b193e519c731571f66bd178a8179ab36470f3a39c984116",
+      "accepted_sha256": "sha256:b98779a6b89b49de2d9f571c0659db753395e3cea21a3157f213ab0853d68d46",
+      "previous_commit": "a1971b17c992c532ba304a9cac2fc07fd8dc84cf",
+      "accepted_commit": "7723bafa603f41f0460aed329fb7080a57dd89e6",
+      "revised_ids": []
+    },
+    {
+      "previous_sha256": "sha256:b98779a6b89b49de2d9f571c0659db753395e3cea21a3157f213ab0853d68d46",
+      "accepted_sha256": "sha256:f4344cea660d70a36c4e1e98af0c3757ceed456ed56dff38658ab43a6283f435",
+      "previous_commit": "7723bafa603f41f0460aed329fb7080a57dd89e6",
+      "accepted_commit": "4df11f3097311e2dac5df840146414b6091da2ff",
+      "revised_ids": []
+    },
+    {
+      "previous_sha256": "sha256:f4344cea660d70a36c4e1e98af0c3757ceed456ed56dff38658ab43a6283f435",
+      "accepted_sha256": "sha256:aaa321edc05064921f4d6f2368ef568c68af38569a4fc17396975b877897baf1",
+      "previous_commit": "4df11f3097311e2dac5df840146414b6091da2ff",
+      "accepted_commit": "a63785aa875b83f287a6f50a7c4f7e086dcec2d1",
+      "revised_ids": []
+    },
+    {
+      "previous_sha256": "sha256:aaa321edc05064921f4d6f2368ef568c68af38569a4fc17396975b877897baf1",
+      "accepted_sha256": "sha256:7347b3770a90aa08e68043026af8cf58223b75f836e90de26106b37724331891",
+      "previous_commit": "a63785aa875b83f287a6f50a7c4f7e086dcec2d1",
+      "accepted_commit": "aed4fc17ab073a1788da85a48feb20dc1513e5fc",
+      "revised_ids": []
+    },
+    {
+      "previous_sha256": "sha256:7347b3770a90aa08e68043026af8cf58223b75f836e90de26106b37724331891",
+      "accepted_sha256": "sha256:e2c222919df5f758972090bd524ea5bf658da9ad7b56ba0d2c16abe22d133b9c",
+      "previous_commit": "aed4fc17ab073a1788da85a48feb20dc1513e5fc",
+      "accepted_commit": "36a631002b5219ef136eb07cc3d4942500900cbd",
+      "revised_ids": []
+    },
+    {
+      "previous_sha256": "sha256:e2c222919df5f758972090bd524ea5bf658da9ad7b56ba0d2c16abe22d133b9c",
+      "accepted_sha256": "sha256:d924c134061275f86656718fb180009a5a8afe0f81b9df748cf9d30ece1f17bb",
+      "previous_commit": "36a631002b5219ef136eb07cc3d4942500900cbd",
+      "accepted_commit": "471e52d75b36b8ec1c9409062303d032127c41b5",
+      "revised_ids": []
+    },
+    {
+      "previous_sha256": "sha256:4a892aecf4735ec6a21ab6fe6ebaa6a07f2ed7335536786a82ddfe247a418072",
+      "accepted_sha256": "sha256:9dddce7f03cffceabf43f8d3a958b4db6b826ddc2d8415e02a36a0793c067462",
+      "previous_commit": "2b5023cfd2e84844764e747bb8c9a40ec85d60fb",
+      "accepted_commit": "f852021ad73595bbe0932cf42dea8222e20930f5",
+      "revised_ids": [
+        "CATEGORY-ADMIN-PROCEEDINGS",
+        "CATEGORY-BANK-SECRECY",
+        "CATEGORY-CHEMICAL-TERRORISM-VULNERABILITY-INFORMATION",
+        "CATEGORY-EXPORT-CONTROL",
+        "CATEGORY-FEDERAL-GRAND-JURY",
+        "CATEGORY-FINANCIAL",
+        "CATEGORY-GENETIC-INFO",
+        "CATEGORY-INFORMANT",
+        "CATEGORY-INSPECTOR-GENERAL-PROTECTED",
+        "CATEGORY-INTELLIGENCE",
+        "CATEGORY-INTERNAL-DATA",
+        "CATEGORY-INVESTIGATION",
+        "CATEGORY-NAVAL-NUCLEAR-PROPULSION-INFO",
+        "CATEGORY-NUCLEAR",
+        "CATEGORY-NUCLEAR-SECURITY-RELATED-INFO",
+        "CATEGORY-PERSONNEL-RECORDS",
+        "CATEGORY-PRIVACY",
+        "CATEGORY-PROPRIETARY-BUSINESS-INFO",
+        "CATEGORY-PROTECTIVE-ORDER",
+        "CATEGORY-SOURCE-SELECTION",
+        "CATEGORY-STATISTICAL",
+        "CATEGORY-STUDENT-RECORDS",
+        "CATEGORY-UCNI-DOD",
+        "CATEGORY-UCNI-DOE",
+        "CATEGORY-WHISTLEBLOWER-IDENTITY",
+        "CATEGORY-WITNESS-PROTECTION"
+      ]
+    }
+  ]
+}

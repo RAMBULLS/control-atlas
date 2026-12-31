@@ -10,6 +10,7 @@ import { DISA_EVIDENCE_DIRECTORY, DISA_ACCEPTED_OUTPUT_PATHS,
 import { recordDisaInventoryReceipt, recordDisaNativeAcceptance, collectSourceChecks } from '../scripts/lib/source-check-receipts.mjs';
 import { requireDisaHydrationAcceptance, hydrateArtifacts } from '../scripts/hydrate-artifacts.mjs';
 import { runSourceTransaction } from '../scripts/lib/source-transaction.mjs';
+import { disaAdmissionIdentity } from '../scripts/lib/disa-source-acceptance.mjs';
 import { sourceUnitsForTask } from '../scripts/lib/refresh-source-outputs.mjs';
 import { reportRefreshAlerts } from '../tools/report-refresh-alerts.mjs';
 import { fetchDisaPublicInventoryBytes } from '../scripts/lib/strict-conditional-fetch.mjs';
@@ -73,6 +74,33 @@ function reportPlans(f, status) {
   return reportRefreshAlerts({ root: f.root, reportPath: join(f.root, '.local/source-refresh-results.json'),
     repository: 'RAMBULLS/control-atlas', execFileImpl: (_command, args) => args.includes('--slurp') ? JSON.stringify([issues]) : '{}' });
 }
+
+test('admission can reuse a verified DISA observation only with a valid fresh receipt and the same evidence', t => {
+  const f = fixture(t);
+  acceptNative(f);
+  const reference = disaAdmissionIdentity(f.manifest, f.get(receiptPath), f.unit.completed_at);
+  assert.match(reference, /^sha256:[a-f0-9]{64}$/);
+  const next = structuredClone(f.manifest);
+  const { receipt, reconciliation } = next.public_inventory;
+  const proof = next.native_acceptance;
+  const time = new Date(Date.parse(f.unit.completed_at) + 1000).toISOString();
+  receipt.checked_at = reconciliation.observed_at = proof.verified_at = proof.archives[0].verified_at = time;
+  proof.code_commit = receipt.code_commit = 'a'.repeat(40);
+  receipt.reconciliation_checksum = disaCanonicalHash(reconciliation);
+  const current = () => disaAdmissionIdentity(next, { ...f.get(receiptPath),
+    requests: [receipt], disa_native_acceptance: proof }, time);
+  assert.equal(current(), reference);
+  assert.equal(disaAdmissionIdentity(next, f.get(receiptPath), time), null);
+  proof.native_checksum = disaEvidenceHash('different native rules');
+  assert.notEqual(current(), reference);
+  proof.native_checksum = f.manifest.native_acceptance.native_checksum;
+  reconciliation.dispositions[0].disposition = 'changed';
+  assert.equal(current(), null);
+  receipt.reconciliation_checksum = disaCanonicalHash(reconciliation);
+  assert.notEqual(current(), reference);
+  proof.archives[0].verified_at = '2000-01-01T00:00:00Z';
+  assert.equal(current(), null);
+});
 
 test('legacy 403 plus fixed public metadata success never visits legacy directory or marks recovery', async (t) => {
   const f = fixture(t); const seen = [];

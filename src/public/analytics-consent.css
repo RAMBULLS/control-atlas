@@ -34,8 +34,12 @@
   overflow: auto;
 }
 .rb-analytics-panel {
-  bottom: 64px;
   width: min(420px, calc(100vw - 24px));
+}
+.rb-analytics-banner {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
 }
 .rb-analytics-text,
 .rb-analytics-panel-desc {
@@ -52,7 +56,20 @@
   color: inherit;
   text-decoration: underline;
 }
-.rb-analytics-actions,
+.rb-analytics-banner .rb-analytics-text {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+@media (max-width: 640px) {
+  /* The mobile touch-target rule turns links into inline flex boxes,
+     which discard leading whitespace inside the link. */
+  .rb-analytics-text .rb-analytics-link {
+    padding-inline-start: 0.3em;
+  }
+}
+.rb-analytics-actions {
+  display: contents;
+}
 .rb-analytics-panel-actions {
   display: flex;
   flex-wrap: wrap;
@@ -70,9 +87,6 @@
   font: inherit;
   padding: 10px 14px;
   min-height: 44px;
-}
-.rb-analytics-actions .rb-analytics-btn {
-  flex: 1 1 140px;
 }
 .rb-analytics-root button:hover {
   border-color: var(--rb-text);
@@ -96,9 +110,10 @@
 .rb-analytics-toggle-btn[hidden] {
   display: none;
 }
-.rb-analytics-banner .rb-analytics-toggle-btn {
-  position: static;
-  margin-top: 8px;
+.rb-analytics-root .rb-analytics-banner button {
+  margin: 0;
+  padding: 6px 8px;
+  overflow-wrap: anywhere;
 }
 .rb-analytics-status {
   margin: 12px 0;

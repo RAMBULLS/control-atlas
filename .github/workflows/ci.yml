@@ -1278,8 +1278,16 @@ jobs:
       - name: Restore tracked SBOM before source admission
         run: git restore --worktree -- artifacts/sbom.cdx.json
         if: ${{ steps.outcome.outputs.publish == 'true' }}
-      - run: node scripts/report-refresh-diff.mjs refresh-pr-body.md
+      - name: Include new files in source admission and the refresh report
         if: ${{ steps.outcome.outputs.publish == 'true' }}
+        # The report also validates proposed paths. Compare the complete candidate
+        # to HEAD without staging deletions or altering the publisher's index.
+        env:
+          GIT_INDEX_FILE: ${{ runner.temp }}/refresh-report.index
+        run: |
+          git read-tree HEAD
+          git add --intent-to-add --ignore-removal -- data maps
+          node scripts/report-refresh-diff.mjs refresh-pr-body.md
       - name: Create repository-scoped publisher token after validation
         if: ${{ steps.outcome.outputs.publish == 'true' }}
         uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0

@@ -87,6 +87,30 @@ export function hasDisaNativeAcceptance(manifest, receipt, { startedAt, complete
   });
 }
 
+// The receipt must already bind this transaction. Only then can two runs
+// share a catalog validation proof despite different verification clocks.
+// The byte, output and native checks run separately in both transactions.
+export function disaAdmissionIdentity(manifest, receipt, completedAt = new Date().toISOString()) {
+  if (!hasDisaNativeAcceptance(manifest, receipt, { startedAt: receipt?.started_at, completedAt })) return null;
+  const copy = structuredClone(manifest);
+  const { receipt: inventory, reconciliation } = copy.public_inventory;
+  if (inventory.reconciliation_checksum !== disaCanonicalHash(reconciliation) ||
+      inventory.checked_at !== reconciliation.observed_at ||
+      inventory.inventory_checksum !== reconciliation.inventory_checksum) return null;
+  delete inventory.reconciliation_checksum;
+  delete inventory.checked_at;
+  delete inventory.code_commit;
+  delete reconciliation.observed_at;
+  delete copy.retrieval_timestamp;
+  delete copy.native_acceptance.code_commit;
+  delete copy.native_acceptance.verified_at;
+  for (const archive of [...copy.native_acceptance.archives, ...copy.reconciliation.standalone_packages]) {
+    delete archive.retrieval_timestamp;
+    delete archive.verified_at;
+  }
+  return disaCanonicalHash(copy);
+}
+
 /** Readers validate the retained raw response, its accepted-count band, native/output
  * hashes and exact archive ownership before treating a transaction as recovered. */
 export function validateDisaAcceptanceEvidence(root, manifest, receipt, times) {

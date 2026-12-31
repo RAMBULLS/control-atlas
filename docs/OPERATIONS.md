@@ -255,13 +255,22 @@ counts, lifecycle transitions and accepted time. A field is `null` when it was
 not measured. No publisher version is ever invented. The admission gate
 recomputes the log and rejects a pull request whose log does not match.
 
-`changed_count` counts records whose own content changed. Provenance stamps that
-a refresh copies onto every record (`source.snapshot_date`, `source.version`,
-`source.checksum`) are not content: a record that differs only there is counted in
-`stamp_only_count`, and entries measured this way carry
-`diff_basis: content_excluding_provenance_stamps`. Entries written before this
-rule have no `diff_basis`; their `changed_count` includes re-stamped records and
-is not shown to readers.
+`changed_count` counts records whose own content changed. With
+`content_excluding_provenance_and_receipts`, changes confined to the source
+snapshot date, version, checksum or recognized file receipts count toward
+`stamp_only_count`. A changed clause, authority, marking, location or cited
+edition still counts as a revision. The catalog retains all original evidence.
+Pulse requires a measured record change or a known inventory change before
+announcing a new publisher version.
+
+Older `content_excluding_provenance_stamps` entries excluded only the three
+source stamps. For CUI, Pulse uses the exact pair of catalog checksums in
+`data/curated/cui-revision-evidence.json` to correct the old revision count.
+To reproduce a row, read `data/cui-policy.json` at the two listed commits,
+check both file hashes, and run `diffCatalogRecords` on the two lists and
+on each common ID separately. The sorted IDs with a positive change count
+must match `revised_ids`. The original admission log stays intact. A missing
+pair or an unknown comparison basis cannot establish a CUI revision.
 
 Published relationship sets that refresh rewrites (`RELATIONSHIP_SET_ENDPOINTS` in
 `scripts/lib/catalog-refresh-profiles.mjs`) are recorded under `relationship_sets`
@@ -276,6 +285,13 @@ rolled back and never recorded.
 For accepted content revisions, the generator publishes the measured count as
 `counts.revised`. Home reads that field before ranking the newest eligible
 change per publication. A missing or zero count cannot establish a revision.
+
+A package version alone stays out of Home and Pulse. Announce an edition
+when the accepted evidence shows an addition, removal, revision, supersession
+or change in set size. An unmeasured revision cannot establish a change.
+The source register and change log retain the edition even when the publisher
+only changes objects outside the imported set. A changed relationship uses
+its own directed evidence.
 
 Pulse is an output of accepted lifecycle data and Git history, not a crawler:
 accepted refresh or merged release, then governed diff, then Pulse artifact, then
@@ -428,6 +444,23 @@ source and security jobs remain independent of that local agent.
 | Merge to `main` | Not applicable | Full required CI, Security | Full site build | Full gates, Lighthouse budgets | Verified deploy, production smoke and Lighthouse |
 | Sunday sweep, new commit or previous sweep incomplete | Not applicable | Full generated-data contracts | Full site build | All browsers, complete accessibility and merged report | No |
 | Monthly OSCAL, only if `main` holds a commit it has not tested | Not applicable | Independent OSCAL cross-check | None | OSCAL validation | No |
+
+The refresh job summary groups each accepted result by task, source, operation
+and reason, including on a quiet run. In the pipeline manifest each
+`input_decisions` entry describes the corresponding sorted `input_proofs`
+entry. Only a complete binding to the reviewed processor, source, input and
+output authorizes reuse. A preflight hit counts once if the same result survives
+verification. The extra input and dependency digests explain misses only.
+Older manifests have no such breakdown, so a miss against one is labeled
+`legacy_proof`. A changed processor requires a fresh pass.
+
+Checks still fetch or revalidate publisher inputs, reconcile current source
+receipts and enforce quarantine. For DISA, Atlas verifies archive and native
+content on every pass. Only validated receipt clocks and the observation-bound
+checksum can vary without changing a content decision. Changes to an archive,
+disposition, approval scope or native content invalidate reuse. On a quiet run
+Atlas validates catalog restamps, keeps the reviewed baseline and change log,
+and restores bookkeeping files. A due heartbeat still records the new evidence.
 
 Measured cost (2026-09): refresh data phase about 5 minutes (hydration 97
 seconds and resource enrichment 90 seconds dominate); main CI about 4.5 minutes

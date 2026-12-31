@@ -22,7 +22,7 @@ import { readDisaCatalog, writeDisaCatalog, attestDisaProjections } from './lib/
 import { readDisaMap, writeDisaMap } from './lib/disa-map-citations.mjs';
 import { inputLedger } from './lib/accepted-inputs.mjs';
 import { verifyDisaSnapshot, mergeDisaSnapshot, disaOutputHash, disaSelection, disaProjection,
-  disaNativeIdentity, disaCompilationIdentity, unchangedDisaPackages } from './lib/disa-refresh.mjs';
+  disaNativeIdentity, nativeInventoryContent, disaCompilationIdentity, unchangedDisaPackages } from './lib/disa-refresh.mjs';
 import { disaNativeInventories } from '../tools/importers/disa-native-inventory.mjs';
 
 import { DISA_INITIAL_INVENTORY_BASELINE, DISA_PUBLIC_INVENTORY_URL, parseDisaPublicInventory, reconcileDisaPublicInventory } from './lib/disa-public-inventory.mjs';
@@ -546,7 +546,7 @@ export async function fetchDisaStigs(options = {}) {
 function finishAcceptance(manifest, archiveEvidence, native, ledger) {
   const path = join(ROOT, 'data/disa-artifact-manifest.json');
   const receipt = manifest.public_inventory.receipt;
-  writeJsonAtomically(join(ROOT, DISA_EVIDENCE_DIRECTORY, 'native.json'), native);
+  writeJsonAtomically(join(ROOT, DISA_EVIDENCE_DIRECTORY, 'native.json'), nativeInventoryContent(native));
   const outputHash = disaOutputHash(ROOT);
   manifest.native_acceptance = {
     scope: 'publisher_bytes_and_native_content', code_commit: receipt.code_commit, verified_at: new Date().toISOString(),

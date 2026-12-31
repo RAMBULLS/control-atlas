@@ -87,9 +87,21 @@ export function disaSelection(inventory, archive) {
 }
 
 export function disaProjection(root, manifest, outputHash = disaOutputHash(root)) {
-  return [manifest.publications, manifest.reconciliation, outputHash,
+  const { standalone_packages, ...reconciliation } = manifest.reconciliation;
+  const packages = standalone_packages.map(({ retrieval_timestamp, verified_at, ...pkg }) => pkg);
+  return [manifest.publications, reconciliation, packages, outputHash,
     hashDisaFile(join(root, 'data/ccis.json')).checksum,
     hashDisaFile(join(root, 'data/curated/reference-catalogs/publisher-inventories.json')).checksum];
+}
+
+// The archive receipts retain actual retrieval and verification times.
+// The separate native file proves what those archives contained. A new
+// observation must still hash and verify that complete file on every run.
+export function nativeInventoryContent(native) {
+  return Object.fromEntries(Object.entries(native).map(([key, inventory]) => [key, {
+    ...inventory,
+    source_evidence: inventory.source_evidence.map(({ retrieved_at, ...source }) => source),
+  }]));
 }
 
 // Native XML traversal is required every run. Ignore only how and when bytes

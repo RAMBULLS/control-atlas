@@ -12,7 +12,9 @@
 // listed with its reason, so every shown and every withheld item can be audited.
 import { createHash } from 'node:crypto';
 import { pulseTopicFor } from '../../src/shared/pulse-topics.mjs';
-import { CONTENT_DIFF_BASIS, observeRelationshipSet } from './source-change-evidence.mjs';
+import { CONTENT_DIFF_BASIS, LEGACY_DIFF_BASIS, observeRelationshipSet } from './source-change-evidence.mjs';
+
+export const CUI_REVISION_PATH = 'data/curated/cui-revision-evidence.json';
 
 export const PULSE_SCHEMA_VERSION = '1.0';
 export const PULSE_EVENT_LIMIT = 40;
@@ -75,7 +77,7 @@ function acceptedChain(baseline) {
   return chain;
 }
 
-function sourceEvent(entry, index, { publications, baselines }) {
+function sourceEvent(entry, index, { publications, baselines, cuiRevisions }) {
   const id = entry.catalog_id;
   const pointer = `data/source-change-log.json#catalogs.${id}[${index}]`;
   const withheld = (reason) => ({ withheld: { pointer, catalog_id: id, accepted_at: entry.accepted_at ?? null, reason } });
@@ -90,13 +92,30 @@ function sourceEvent(entry, index, { publications, baselines }) {
 
   const previous = entry.previous || {};
   const current = entry.current;
-  const trustedRevisions = entry.diff_basis === CONTENT_DIFF_BASIS && isCount(entry.changed_count);
+  // Old CUI entries include changes to the page receipt in their total.
+  // Only an exact pair from the reviewed replay can supply a revised count.
+  // The log still owns the decision, date, inventory and accepted identities.
+  let revisionPointer;
+  let revisionBasis = entry.diff_basis;
+  let revisions = entry.changed_count;
+  if (id === 'cui-policy' && revisionBasis === LEGACY_DIFF_BASIS) {
+    const match = cuiRevisions?.catalog_id === id && cuiRevisions.diff_basis === CONTENT_DIFF_BASIS
+      ? cuiRevisions.comparisons.findIndex(row => row.previous_sha256 === previous.normalized_sha256 &&
+        row.accepted_sha256 === current.normalized_sha256) : -1;
+    const ids = cuiRevisions?.comparisons?.[match]?.revised_ids;
+    if (Array.isArray(ids) && new Set(ids).size === ids.length && isCount(revisions) && ids.length <= revisions) {
+      revisions = ids.length;
+      revisionBasis = CONTENT_DIFF_BASIS;
+      revisionPointer = `${CUI_REVISION_PATH}#comparisons[${match}]`;
+    } else revisions = null;
+  }
+  const trustedRevisions = [CONTENT_DIFF_BASIS, LEGACY_DIFF_BASIS].includes(revisionBasis) && isCount(revisions);
   const counts = {};
   if (isCount(previous.record_count)) counts.previous_records = previous.record_count;
   if (isCount(current.record_count)) counts.current_records = current.record_count;
   if (isCount(entry.added_count)) counts.added = entry.added_count;
   if (isCount(entry.removed_count)) counts.removed = entry.removed_count;
-  if (trustedRevisions) counts.revised = entry.changed_count;
+  if (trustedRevisions) counts.revised = revisions;
   const superseded = supersededCount(entry.lifecycle_transitions);
   if (superseded) counts.superseded = superseded;
   const added = counts.added || 0;
@@ -114,7 +133,10 @@ function sourceEvent(entry, index, { publications, baselines }) {
   let type;
   let title;
   let summary;
-  if (versionChanged) {
+  // A publisher may change objects Atlas does not import. Keep the edition
+  // in the source log, but announce it only with evidence of a record change.
+  // Older entries may supply a size difference without a per-record diff.
+  if (versionChanged && (added || removed || revised || superseded || delta)) {
     type = 'publication_updated';
     title = `${name} updated to ${current.publisher_version}`;
     summary = `Control Atlas accepted ${publisher}'s ${current.publisher_version}${previous.publisher_version ? ` (was ${previous.publisher_version})` : ''}.${itemizedSentence}${setSize}`;
@@ -169,7 +191,8 @@ function sourceEvent(entry, index, { publications, baselines }) {
         pointer,
         decision: entry.decision,
         accepted_chain: `data/source-baselines.json#catalogs.${id}`,
-        revisions_basis: trustedRevisions ? CONTENT_DIFF_BASIS : null,
+        revisions_basis: trustedRevisions ? revisionBasis : null,
+        ...(revisionPointer ? { revisions_pointer: revisionPointer } : {}),
         ...(entry.added_sample?.length ? { added_sample: entry.added_sample.slice(0, 5) } : {}),
       },
     },
@@ -455,7 +478,7 @@ const daysBetween = (fromDate, toDate) => Math.round((Date.parse(`${toDate}T00:0
  * @param {{dataset_id:string, source_data_generated_at:string}} input.dataset
  * @param {Record<string,string>} input.inputs input file path -> sha256 of its bytes
  */
-export function buildPulse({ changeLog, baselines, presentation = null, history = null, registry, publications, relationshipSets, servedSets, dataset, inputs, disaManifest = null, benchmarks = [] }) {
+export function buildPulse({ changeLog, baselines, cuiRevisions = null, presentation = null, history = null, registry, publications, relationshipSets, servedSets, dataset, inputs, disaManifest = null, benchmarks = [] }) {
   const found = new Map();
   const withheld = [];
   const keep = (result) => {
@@ -463,7 +486,7 @@ export function buildPulse({ changeLog, baselines, presentation = null, history 
     if (!found.has(result.key)) found.set(result.key, result.event);
   };
   for (const [, entries] of Object.entries(changeLog?.catalogs || {}).sort(([a], [b]) => a.localeCompare(b))) {
-    entries.forEach((entry, index) => keep(sourceEvent(entry, index, { publications, baselines })));
+    entries.forEach((entry, index) => keep(sourceEvent(entry, index, { publications, baselines, cuiRevisions })));
   }
   for (const [, entries] of Object.entries(changeLog?.relationship_sets || {}).sort(([a], [b]) => a.localeCompare(b))) {
     entries.forEach((entry, index) => keep(relationshipEvent(entry, index, index === entries.length - 1, { publications, relationshipSets, servedSets })));

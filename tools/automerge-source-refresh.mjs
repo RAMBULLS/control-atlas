@@ -12,6 +12,17 @@ export function assertRefreshPaths(paths) {
   }
 }
 
+// A rename has two affected paths but still occupies one file in the
+// paginated comparison. Check the old path before counting the destination.
+export function refreshFileDestinations(files) {
+  return files.map((file) => {
+    if (file.status === 'renamed' || file.previous_filename !== undefined) {
+      assertRefreshPaths([file.previous_filename]);
+    }
+    return file.filename;
+  });
+}
+
 export function assertCompletePullFileInventory(pr, paths) {
   assertRefreshPaths(paths);
   // GitHub can temporarily report changed_files as zero while the paginated
@@ -53,7 +64,7 @@ export function autoMergeRefresh(env = process.env) {
   const paths = [];
   for (let page = 1; ; page += 1) {
     const files = api(`repos/${repository}/pulls/${pr.number}/files?per_page=100&page=${page}`);
-    paths.push(...files.map((file) => file.filename));
+    paths.push(...refreshFileDestinations(files));
     if (files.length < 100) break;
   }
   assertCompletePullFileInventory(pr, paths);

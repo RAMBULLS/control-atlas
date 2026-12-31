@@ -42,6 +42,7 @@ import {
 } from "../../shared/taxonomy-contract.mjs";
 import {
   recordIdentityPresentationFor,
+  recordLinkLabel,
   recordPublisherName,
 } from "../lib/recordTitle";
 import type { RuntimeBundle } from "../lib/runtimeLoader";
@@ -846,8 +847,7 @@ export function ExplorePage(props: {
                       recordSection={recordSearchPatch(row.document, state.query).recordSection}
                     /> : null}
                     <AppLink
-                      aria-label={`Open ${row.accessibleName}`}
-                      aria-description={row.document.lifecycle_summary || undefined}
+                      aria-label={recordLinkLabel(row.accessibleName, row.document.lifecycle_status, row.document.lifecycle_summary)}
                       className="workspace-result-row__link"
                       onNavigate={onNavigate}
                       patch={recordSearchPatch(row.document, state.query)}

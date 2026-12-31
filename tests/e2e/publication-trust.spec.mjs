@@ -229,6 +229,23 @@ test("Atlas, the Library and the publication page show one identity for DISA STI
   await expect(page.locator(".catalog-publisher")).toContainText("(DISA)");
 });
 
+test("global search leaves a scoped DISA history query and Back restores it", async ({ page }) => {
+  await open(page, "/#/library?q=PKI&filter=disa-stig&disaHistory=true", 390);
+  const original = page.url();
+  const search = page.getByRole("searchbox", { name: "Search Control Atlas", exact: true });
+  for (const submit of ["Enter", "link"]) {
+    await page.getByRole("button", { name: "Open search", exact: true }).click();
+    await search.fill("AC-2");
+    await expect(page.locator(".search-overlay-result").filter({ hasText: "AC-2" }).first()).toBeVisible();
+    if (submit === "Enter") await search.press("Enter");
+    else await page.getByRole("link", { name: "Search Library records", exact: true }).click();
+    await expect(page).toHaveURL(/#\/library\?q=AC-2$/);
+    await expect(page.locator('#library-results a[href="#/record/nist-800-53/AC-2"]').first()).toBeVisible();
+    await page.goBack();
+    await expect(page).toHaveURL(original);
+  }
+});
+
 test("DISA keeps earlier benchmarks behind a history choice and links a missing ID to its current benchmark", async ({ page }) => {
   const archive = stigEditions("Windows_Server_2019_STIG");
   const windows = stigEditions("Microsoft_Windows_11_STIG");
@@ -250,6 +267,7 @@ test("DISA keeps earlier benchmarks behind a history choice and links a missing 
     await choice.click();
     await expect(page.locator(".catalog-benchmark-scope")).toContainText(previous.version);
     await expect(page.locator(".catalog-benchmark-scope")).toContainText(/Sunset package|Historical/);
+    await expect(page.locator(".catalog-record-title").first()).toHaveAccessibleName(/Historical/);
     await page.goBack();
     await expect(toggle).toBeChecked();
     await expect(choice).toBeFocused();
@@ -271,7 +289,13 @@ test("DISA keeps earlier benchmarks behind a history choice and links a missing 
     await query.press("Enter");
     const exact = page.locator(`#library-results a[href="#/record/disa-stig/${encodeURIComponent(retainedId)}"]`).first();
     await expect(exact).toBeVisible();
-    await expect(exact).toHaveAccessibleDescription(/Historical/);
+    await expect(exact).toHaveAccessibleName(/Historical/);
+    await page.getByRole("button", { name: "Open search", exact: true }).click();
+    const overlay = page.getByRole("searchbox", { name: "Search Control Atlas", exact: true });
+    await overlay.fill(retainedId);
+    const suggestion = page.locator(`.search-overlay-result[href="#/record/disa-stig/${encodeURIComponent(retainedId)}"]`);
+    await expect(suggestion).toHaveAccessibleName(/Historical/);
+    await overlay.press("Escape");
     await expect(page).toHaveURL(/disaHistory=true/);
     await query.clear();
     await expect(page).toHaveURL(/disaHistory=true/);

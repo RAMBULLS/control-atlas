@@ -16,7 +16,7 @@ import {
 } from "../lib/catalogInventory";
 import { catalogDisplayNameFor, catalogProfileFor } from "../lib/catalogProfiles";
 import { PageHeader, WorkbenchControlSurface } from "../lib/pagePrimitives";
-import { recordIdentityPresentationFor } from "../lib/recordTitle";
+import { recordIdentityPresentationFor, recordLinkLabel } from "../lib/recordTitle";
 import { recordSearchPatch } from "../lib/searchDestinations.mjs";
 import { taxonomyTagsForRecord } from "../../shared/record-taxonomy.mjs";
 import type { RuntimeBundle } from "../lib/runtimeLoader";
@@ -497,8 +497,9 @@ export function CatalogDetailPage(props: {
                   return (
                     <li key={record.id}><article className={isBenchmarkCatalog ? "catalog-record-row stig-rule-row" : "catalog-record-row"}>
                       <h3><AppLink
-                        aria-label={`Open ${identity.accessibleName}`}
-                        aria-description={disaHistorySummary(record) || (record.lifecycle_status === "withdrawn" ? "Withdrawn" : undefined)}
+                        aria-label={recordLinkLabel(identity.accessibleName,
+                          record.metadata?.publisher_withdrawal?.status === "withdrawn" ? "withdrawn" : record.lifecycle_status,
+                          disaHistorySummary(record))}
                         className="catalog-record-title"
                         data-route-return-focus=""
                         id={`catalog-record-${encodeURIComponent(record.id)}`}

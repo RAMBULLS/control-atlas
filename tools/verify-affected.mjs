@@ -331,6 +331,10 @@ function baseVerificationPlan(paths, changeMap) {
     };
   }
   const e2ePaths = paths.filter(path => path.startsWith('tests/e2e/') && /\.(?:mjs|ts)$/.test(path));
+  // A reviewed tile can be replaced or removed without changing the spec.
+  // Keep the actual file in the receipt and select the suite that reads it.
+  const baseline = /^tests\/e2e\/visual-regression\.spec\.mjs-snapshots\/resources-(?:desktop-\d{2,}|mobile)-chromium-linux\.png$/;
+  if (paths.some(path => baseline.test(path))) e2ePaths.push('tests/e2e/visual-regression.spec.mjs');
   for (const { inputs, specs } of READER_BROWSER_CHECKS) {
     if (inputs.some(input => paths.includes(input))) {
       for (const spec of specs) e2ePaths.push('tests/e2e/' + spec + '.spec.mjs');

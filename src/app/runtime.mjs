@@ -1531,7 +1531,38 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
       };
       matches.sort((left, right) => priority(left) - priority(right));
     }
-    lastLibraryMatches = { key, matches };
+    // Narrow only the DISA portion of a search. A saved identifier must
+    // still find its own edition, even when it is no longer in the download.
+    let historicalDisa = 0;
+    let historyOnly = false;
+    let historyFamily = "";
+    if (filters.disa_scope) {
+      const phrase = normalize(query);
+      let currentFamilyMatch = false;
+      const scoped = matches.filter((match) => {
+        const value = (field) => match.index === undefined ? match.document[field] : indexedLibraryValue(match.index, field);
+        const catalog = value("catalog_id");
+        const historical = (catalog === "disa-stig" || catalog === "disa-srg") && value("lifecycle_status") === "historical";
+        if (historical && !match.exactIdentifier) {
+          historicalDisa++;
+          if (phrase && !historyFamily && normalize(value("identity_category")).includes(phrase)) {
+            historyFamily = value("identity_category");
+          }
+        } else if (phrase && !currentFamilyMatch && (catalog === "disa-stig" || catalog === "disa-srg")) {
+          currentFamilyMatch = normalize(value("control_family")).includes(phrase);
+        }
+        if (filters.disa_scope === "history") return historical;
+        return match.exactIdentifier || !historical;
+      });
+      // A name search for a product that has left the library can still
+      // succeed. Present these separately under a visible history heading.
+      historyOnly = filters.disa_scope === "search" && Boolean(String(query || "").trim()) && !scoped.length && historicalDisa > 0;
+      // A current rule can mention a product in passing. Point out a
+      // matching historical family when the current set lacks the product.
+      if (currentFamilyMatch) historyFamily = "";
+      if (!historyOnly) matches = scoped;
+    }
+    lastLibraryMatches = { key, matches, historicalDisa, historyOnly, historyFamily };
     return matches;
   }
 
@@ -1611,7 +1642,12 @@ export function createFederalGraphRuntime(opts) { const res = _createFederalGrap
           if (id) tags[id] = (tags[id] || 0) + 1;
         }
       }
-      return { result_count: matches.length, tags };
+      return { result_count: matches.length, tags,
+        ...(filters.disa_scope ? {
+          historical_disa_count: lastLibraryMatches.historicalDisa || 0,
+          historical_disa_only: Boolean(lastLibraryMatches.historyOnly),
+          historical_disa_family: lastLibraryMatches.historyFamily || "",
+        } : {}) };
     },
     /**
      * Per-object-type counts for the CURRENT query, so the Library can lead

@@ -1,4 +1,4 @@
-import { disaSelection, unchangedDisaPackages, disaNativeIdentity } from '../scripts/lib/disa-refresh.mjs';
+import { disaCompilationIdentity, disaSelection, unchangedDisaPackages, disaNativeIdentity } from '../scripts/lib/disa-refresh.mjs';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -151,4 +151,14 @@ test('reuse requires the live selection, every archive and exact native meaning'
   const before = disaNativeIdentity(build('day-one', 'CCI-1'));
   assert.deepEqual(before, disaNativeIdentity(build('day-two', 'CCI-1')));
   assert.notDeepEqual(before, disaNativeIdentity(build('day-one', 'CCI-2')));
+});
+
+test("a compilation uses its own posting even when the first benchmark or order changes", () => {
+  const url = 'https://dl.dod.cyber.mil/wp-content/uploads/stigs/zip/U_SRG-STIG_Library_2027_01.zip';
+  const rows = [{ literal_url: 'other.zip', publisher_upload_date: '2027-01-03' },
+    { literal_url: url, publisher_upload_date: '2027-01-04' }];
+  const identity = dispositions => disaCompilationIdentity({ compilation_url: url, dispositions });
+  assert.deepEqual(identity(rows), { source_version: '2027 01 compilation', snapshot_date: '2027-01-04' });
+  assert.deepEqual(identity(rows), identity([...rows].reverse()));
+  assert.throws(() => identity([rows[0]]), /unique posting/);
 });

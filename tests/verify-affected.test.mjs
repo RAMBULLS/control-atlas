@@ -458,6 +458,18 @@ test('native record title changes use their existing model and record browser ch
 });
 
 
+test('lifecycle changes reconcile generated comparisons once, including mixed plans', () => {
+  const sources = ['scripts/build-framework-data.mjs', 'scripts/lib/compare-artifacts.mjs',
+    'scripts/lib/disa-edition-history.mjs', 'scripts/lib/benchmark-editions.mjs',
+    'src/shared/compare-capability.mjs', 'src/shared/content-comparison.mjs', 'src/shared/record-acceptance.mjs'];
+  const file = 'tests/compare-artifacts.test.mjs';
+  for (const paths of [...sources.map(path => [path]), sources, [...sources, file]]) {
+    const plan = createVerificationPlan(paths, classifyChangedPaths(paths));
+    assert.equal(plan.blocked, false, paths.join(', '));
+    assert.equal(plan.steps.flatMap(step => step.command).filter(arg => arg === file).length, 1, paths.join(', '));
+  }
+});
+
 test('record search generation includes its structural copy contract in bounded local verification', () => {
   const paths=['scripts/build-framework-data.mjs'];
   const plan=createVerificationPlan(paths,classifyChangedPaths(paths));

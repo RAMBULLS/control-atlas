@@ -65,6 +65,21 @@ export function disaOutputHash(root) {
   return disaCanonicalHash(disaAcceptedOutputPaths(root).map(path => ({ path, ...hashDisaFile(join(root, path)) })));
 }
 
+// Releases in the compilation do not share the first XML file's edition.
+// The archive has its own posting date. Each benchmark keeps its XCCDF
+// version and date, including in standalone packages and CCI citations.
+export function disaCompilationIdentity(inventory) {
+  const matches = inventory.dispositions.filter(row => row.literal_url === inventory.compilation_url);
+  const edition = inventory.compilation_url.match(/Library_([A-Za-z]+_\d{4}|\d{4}_\d{2})\.zip$/i)?.[1];
+  if (matches.length !== 1 || !edition || !matches[0].publisher_upload_date) {
+    throw new Error("DISA compilation has no unique posting");
+  }
+  return {
+    source_version: `${edition.replaceAll("_", " ")} compilation`,
+    snapshot_date: matches[0].publisher_upload_date,
+  };
+}
+
 // The current inventory chooses the files. A match on the compilation alone
 // says nothing about separately published packages or a changed CCI catalog.
 export function disaSelection(inventory, archive) {

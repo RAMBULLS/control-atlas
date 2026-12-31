@@ -173,12 +173,17 @@ const withinBand = (completeness, count) => completeness?.method === 'accepted_c
     JSON.stringify({ method: completeness.method, baseline_count: completeness.baseline_count, minimum: completeness.minimum, maximum: completeness.maximum });
 export { withinBand as disaInventoryWithinBand };
 
+function isAutomationSupplement(row) {
+  return tokens(row.RawDownloadType).includes('Supplemental Automation Content');
+}
+
 // Unlike the legacy classifier, include lifecycle-marked manual filenames in
 // version ordering. Unclear family/version schemes quarantine instead of reviving
 // an older unmarked edition. Non-manual exclusions keep their established rules.
 function selectManualEditions(rows) {
   const families = new Map();
-  for (const { filename: name } of rows) {
+  for (const { row, filename: name } of rows) {
+    if (isAutomationSupplement(row)) continue;
     const classification = classifyDisaZip(name);
     if (!classification.isCandidate && !['draft', 'sunset'].includes(classification.category)) continue;
     if (classification.category === 'sunset' && /Compilation/i.test(name)) continue;
@@ -254,6 +259,7 @@ export function reconcileDisaPublicInventory(snapshot, {
       publisher_upload_date: row.UploadDate, publisher_download_types: row.RawDownloadType };
     const lifecycle = lifecycleReason(row);
     if (lifecycle) return { ...base, disposition: 'excluded', reason: lifecycle };
+    if (isAutomationSupplement(row)) return { ...base, disposition: 'excluded', reason: 'automation_content' };
     const classification = classifyDisaZip(name);
     if (!classification.isCandidate) return { ...base, disposition: 'excluded', reason: classification.reason };
     const publication = selected.get(name);

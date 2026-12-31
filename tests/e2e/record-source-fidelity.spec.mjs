@@ -395,8 +395,8 @@ test("finding cleanup trims repetition without removing tags, source facts, or t
   await dismissOnboarding(page);
   const result = page.locator('[data-record-id="disa-stig:V-205646"]');
   await expect(result).toBeVisible();
-  if (rule.retained) await expect(result).toContainText("Retained edition. Current status unknown.");
-  else await expect(result).not.toContainText("Retained edition.");
+  if (rule.retained) await expect(result).toContainText("Historical ·");
+  else await expect(result).not.toContainText("Historical ·");
   for (const width of [320, 375, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: width < 900 ? 844 : 1000 });
     // A new document resets disclosure state even for repeated same-hash URLs.
@@ -406,7 +406,11 @@ test("finding cleanup trims repetition without removing tags, source facts, or t
     await expect(page.locator(".record-official-name")).toHaveText(rule.title);
     const retained = page.locator("[data-retained-edition]");
     await expect(retained).toHaveCount(rule.retained ? 1 : 0);
-    if (rule.retained) await expect(retained).toContainText("Its current status is unknown.");
+    if (rule.retained) {
+      await expect(retained).toContainText("Historical ·");
+      await expect(retained).not.toContainText(/unknown/i);
+      await expect(page.locator(".record-template-sidebar")).not.toContainText("Current status unknown");
+    }
     const crumbs = (await page.locator('[data-canonical-breadcrumb] > :not([aria-hidden="true"]):not(.visually-hidden)').allTextContents()).map(text => text.trim());
     expect(crumbs).toHaveLength(3);
     expect((await page.locator("[data-canonical-breadcrumb]").getAttribute("data-canonical-breadcrumb")).split(" › ")).toHaveLength(4);
@@ -435,7 +439,7 @@ test("finding cleanup trims repetition without removing tags, source facts, or t
     await expect(publication.locator(".record-rail-publication-name"))
       .toHaveText(rule.name);
     await expect(publication.locator("dd").first()).toHaveText(rule.version);
-    if (rule.retained) await expect(publication.locator("dd").last()).toHaveText("Unknown");
+    if (rule.retained) await expect(publication.locator("dd").last()).toHaveText("Historical");
     await expect(publication.locator("dt")).toHaveText(["Version", "Status"]);
     const details = about.locator("[data-record-source-details]");
     await expect(details).not.toHaveAttribute("open", "");
@@ -443,10 +447,15 @@ test("finding cleanup trims repetition without removing tags, source facts, or t
     await details.locator(":scope > summary").focus();
     await page.keyboard.press("Enter");
     await expect(details).toHaveAttribute("open", "");
-    await expect(details.locator("dt")).toHaveText(["Benchmark date", "Publication"]);
+    const file = details.locator("dt").filter({ hasText: "DISA package" });
+    await expect(details.locator("dt")).toHaveText(["Benchmark date", "Publication",
+      ...(rule.retained ? ["DISA inventory checked"] : []), ...(await file.count() ? ["DISA package"] : [])]);
+    if (rule.retained && /Sunset/.test(await retained.innerText())) {
+      await expect(file.locator("..").locator("dd")).toContainText(/\.zip · File-\d+/);
+    }
     // Issue #279: benchmark_status_date renders as a plain date, not raw ISO.
     await expect(details.locator("dd").first()).toHaveText(/^[A-Z][a-z]{2} \d{1,2}, \d{4}$/);
-    await expect(details.locator("dd").last()).toContainText("DISA Public STIG Library");
+    await expect(details.locator("dt").filter({ hasText: /^Publication$/ }).locator("..").locator("dd")).toHaveText("DISA Public STIG Library");
     await expect(details.getByRole("link", { name: "Open source record" })).toHaveAttribute("href", /sources\?source=/);
     expect(await page.evaluate(() => globalThis.document.documentElement.scrollWidth - globalThis.document.documentElement.clientWidth)).toBeLessThanOrEqual(1);
   }

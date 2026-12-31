@@ -22,7 +22,7 @@ import { readDisaCatalog, writeDisaCatalog, attestDisaProjections } from './lib/
 import { readDisaMap, writeDisaMap } from './lib/disa-map-citations.mjs';
 import { inputLedger } from './lib/accepted-inputs.mjs';
 import { verifyDisaSnapshot, mergeDisaSnapshot, disaOutputHash, disaSelection, disaProjection,
-  disaNativeIdentity, unchangedDisaPackages } from './lib/disa-refresh.mjs';
+  disaNativeIdentity, disaCompilationIdentity, unchangedDisaPackages } from './lib/disa-refresh.mjs';
 import { disaNativeInventories } from '../tools/importers/disa-native-inventory.mjs';
 
 import { DISA_INITIAL_INVENTORY_BASELINE, DISA_PUBLIC_INVENTORY_URL, parseDisaPublicInventory, reconcileDisaPublicInventory } from './lib/disa-public-inventory.mjs';
@@ -446,6 +446,7 @@ async function discoverAndFetchAll(fetchImpl, options = {}) {
   const uniqueRelationships = dedupeDisaRelationships(combinedSeeds);
   uniqueRelationships.sort((a, b) => a.source_id.localeCompare(b.source_id) || a.target_id.localeCompare(b.target_id));
 
+  const identity = disaCompilationIdentity(observation);
   const totalExcludedArchives = observation.excluded_records;
   const missingCount = reconciliation.standaloneNeeded.length - standaloneResult.successes.length;
 
@@ -454,14 +455,17 @@ async function discoverAndFetchAll(fetchImpl, options = {}) {
     publicInventory: { receipt: inventoryReceipt, reconciliation: observation },
     stig: {
       ...compilationResult.stig,
+      ...identity,
       records: allStigs,
     },
     srg: {
       ...compilationResult.srg,
+      ...identity,
       records: allSrgs,
     },
     relationships: {
       ...compilationResult.relationships,
+      ...identity,
       relationships: uniqueRelationships,
     },
     compilationStigCount: compilationResult.stig.records.length,

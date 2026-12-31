@@ -119,6 +119,7 @@ export type ViewState =
       controlFamily: string;
       severity: string;
       connectedOnly: string;
+      disaHistory?: string;
       sort: string;
       viewMode: "list" | "map";
       groupBy?: "publication";
@@ -133,6 +134,7 @@ export type ViewState =
       fromGuide?: string;
       edition?: string;
       benchmarkQuery?: string;
+      disaHistory?: string;
       query: string;
       family: string;
       browseAll: string;
@@ -390,6 +392,7 @@ export function parseViewState(search: string): ViewState {
       ...(fromGuide ? { fromGuide } : {}),
       ...(edition ? { edition } : {}),
       ...(benchmarkQuery ? { benchmarkQuery } : {}),
+      ...(params.get("disaHistory") === "true" ? { disaHistory: "true" } : {}),
       query: params.get("q") || "",
       family: params.get("family") || "",
       browseAll: params.get("browseAll") === "true" ? "true" : "",
@@ -539,6 +542,7 @@ export function parseViewState(search: string): ViewState {
     sourceClass: "",
     controlFamily: "",
     severity: "",
+    ...(params.get("disaHistory") === "true" ? { disaHistory: "true" } : {}),
     connectedOnly: params.get("connectedOnly") === "true" ? "true" : "",
     sort: ["relevance", "identifier", "title", "publication"].includes(params.get("sort") || "")
       ? params.get("sort") || "relevance"
@@ -613,6 +617,7 @@ export function normalizeViewState(
       catalog: incoming.catalog || "",
       ...(incoming.fromGuide ? { fromGuide: incoming.fromGuide } : {}),
       ...(incoming.edition ? { edition: incoming.edition } : {}),
+      ...(incoming.disaHistory === "true" ? { disaHistory: "true" } : {}),
       ...(incoming.benchmarkQuery ? { benchmarkQuery: incoming.benchmarkQuery } : {}),
       query: incoming.query || "",
       family: incoming.family || "",
@@ -806,6 +811,7 @@ export function serializeViewState(state: ViewState): string {
     setIfValue(params, "publisher", state.publisher);
     setIfValue(params, "kind", state.kind);
     setIfValue(params, "connectedOnly", state.connectedOnly);
+    if (state.disaHistory === "true") params.set("disaHistory", "true");
     if (state.sort !== "relevance") setIfValue(params, "sort", state.sort);
     if (state.viewMode === "map") setIfValue(params, "view", "map");
     if (state.groupBy === "publication") {
@@ -821,6 +827,7 @@ export function serializeViewState(state: ViewState): string {
     setIfValue(params, "fromGuide", state.fromGuide || "");
     setIfValue(params, "edition", state.edition || "");
     setIfValue(params, "benchmarkQ", state.benchmarkQuery || "");
+    if (state.disaHistory === "true") params.set("disaHistory", "true");
     setIfValue(params, "q", state.query);
     setIfValue(params, "family", state.family);
     setIfValue(params, "browseAll", state.browseAll);

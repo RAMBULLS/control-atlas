@@ -176,6 +176,12 @@ export function datasetCheckedThroughFor(sources: readonly any[]): string {
 
 function versionFor(source: any): PublicationTrust["version"] {
   const value = text(source?.version);
+  if (["disa-stig-library", "disa-srg-library", "disa-stig-srg-cci-references"].includes(source?.id)) {
+    return {
+      state: "recorded", value: "By benchmark", label: "By benchmark",
+      detail: "Each benchmark has its own release and date. The library also includes earlier editions.",
+    };
+  }
   const reason = text(source?.metadata?.version_unknown_reason);
   if (!value) {
     if (reason) return { state: "not_stated", value: "", label: "Not stated by the publisher", detail: reason };

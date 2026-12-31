@@ -13,6 +13,9 @@ export type AtlasResearchOptions = {
   inputCoverage: "complete" | "partial";
   direction?: "forward" | "either";
   includeHistorical?: boolean;
+  /** A named archived record can be an endpoint without opening historical
+   * connections or admitting other archived records as intermediate hops. */
+  historicalEndpoints?: ReadonlySet<string>;
   allowedNodeIds?: ReadonlySet<string>;
   maxHops?: number;
   maxVisitedNodes?: number;
@@ -62,13 +65,14 @@ function bounded(value: number | undefined, fallback: number, ceiling: number, n
   return number;
 }
 
-function inScope(graph: AtlasGraph, id: string, options: Pick<AtlasResearchOptions, "includeHistorical" | "allowedNodeIds">): boolean {
-  return graph.hasNode(id)
-    && (!options.allowedNodeIds || options.allowedNodeIds.has(id))
-    && (options.includeHistorical || !INACTIVE.has(String(graph.getNodeAttribute(id, "source").lifecycle_status || "")));
+function inScope(graph: AtlasGraph, id: string, options: Pick<AtlasResearchOptions, "includeHistorical" | "historicalEndpoints" | "allowedNodeIds">): boolean {
+  if (!graph.hasNode(id) || (options.allowedNodeIds && !options.allowedNodeIds.has(id))) return false;
+  const status = String(graph.getNodeAttribute(id, "source").lifecycle_status || "");
+  return !!options.includeHistorical || !INACTIVE.has(status) ||
+    (status === "historical" && !!options.historicalEndpoints?.has(id));
 }
 
-function step(graph: AtlasGraph, from: string, edgeId: string, options: Pick<AtlasResearchOptions, "direction" | "includeHistorical" | "allowedNodeIds">): AtlasResearchHop | null {
+function step(graph: AtlasGraph, from: string, edgeId: string, options: Pick<AtlasResearchOptions, "direction" | "includeHistorical" | "historicalEndpoints" | "allowedNodeIds">): AtlasResearchHop | null {
   const edge = graph.getEdgeAttribute(edgeId, "source");
   if (!isAtlasResearchEdge(edge, options.includeHistorical)) return null;
   const undirected = graph.isUndirected(edgeId);
@@ -194,7 +198,7 @@ export function findNearestResearchTargets(
 export function sharedAtlasNeighbors(
   graph: AtlasGraph,
   pinIds: readonly string[],
-  options: Pick<AtlasResearchOptions, "includeHistorical" | "allowedNodeIds"> & { minPins?: number } = {},
+  options: Pick<AtlasResearchOptions, "includeHistorical" | "historicalEndpoints" | "allowedNodeIds"> & { minPins?: number } = {},
 ): Array<{ nodeId: string; connections: Array<{ pinId: string; edgeIds: string[] }> }> {
   const pins = [...new Set(pinIds)];
   if (pins.length > 6) throw new Error("At most six pins are supported.");

@@ -73,7 +73,7 @@ export function SearchOverlay(props: SearchOverlayProps) {
     const directRecord = bundle.librarySearchReady ? bundle.runtime.findUniqueLibraryIdentifier(query) : null;
     const publicationResults = searchPublicationDestinations(query, directoryCatalogs, bundle.runtime.getLibraryDocument);
     const linkedRecords = new Set(publicationResults.map((publication) => publication.recordId));
-    const libraryResults = bundle.runtime.searchLibrary(query.trim())
+    const libraryResults = bundle.runtime.searchLibrary(query.trim(), { disa_scope: "search" })
       .filter((document: any) => !linkedRecords.has(document.id))
       .slice(0, 8);
     const resourceDocuments = bundle.commonsSearchIndex?.documents || [];

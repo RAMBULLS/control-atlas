@@ -1084,6 +1084,22 @@ body #app .catalog-detail-page {
   letter-spacing: -0.03em;
   margin: 0;
 }
+#app .catalog-records-heading:has(.catalog-history-choice) {
+  flex-wrap: wrap;
+}
+#app .catalog-history-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 36px;
+  font: 14px/1.4 var(--ca-font-body);
+  cursor: pointer;
+}
+#app .catalog-history-choice input {
+  width: 17px;
+  height: 17px;
+  margin: 0;
+}
 #app .catalog-records-heading p {
   font: 13px/1.4 var(--ca-font-body);
   color: var(--ca-research-subtle);
@@ -1422,4 +1438,11 @@ body #app .catalog-detail-page {
 }
 #app .catalog-detail-page .catalog-source-actions .catalog-source-link.ca-button:hover {
   color: var(--ca-copper) !important;
+}
+
+.workspace-result-group.workspace-history-choice {
+  flex: 0 1 auto;
+  max-width: 100%;
+  padding-block: var(--ca-space-1);
+  overflow-wrap: anywhere;
 }

@@ -2,7 +2,7 @@ import { PulsePointerLink } from "../components/PulsePointerLink";
 import { ContextualCommonsModule, contextualCommonsMatches } from "../components/ContextualCommonsModule";
 import { IconArrowLeft, IconSearch } from "@tabler/icons-react";
 import { useLayoutEffect, useMemo, useState } from "react";
-import { isBrowsableRecord } from "../../shared/record-acceptance.mjs";
+import { isBrowsableRecord, isRetainedDisaEntry } from "../../shared/record-acceptance.mjs";
 import "../../../styles/publication-trust.css";
 
 import { Button } from "../components/lsm/Button";
@@ -144,11 +144,15 @@ export function CatalogDetailPage(props: {
     : releases[0];
   const unknownRelease = state.edition === "unrecorded" && unrecordedCount > 0;
   const unavailableRelease = Boolean(benchmark && state.edition && !release && !unknownRelease);
+  const includeHistory = isBenchmarkCatalog && state.disaHistory === "true";
+  const countForRelease = (item: typeof releases[number]) =>
+    item.record_count - (includeHistory ? 0 : item.historical_count || 0);
   const scopeFacts = release
     ? [
         release.version,
         release.date ? formatPublicationDate(release.date) : "",
-        `${release.record_count.toLocaleString()} ${release.retained ? "retained " : ""}${inlineLabel(profile.recordLabel)}`,
+        `${countForRelease(release).toLocaleString()} ${release.retained ? "retained " : ""}${inlineLabel(profile.recordLabel)}`,
+        release.sunset ? "DISA Sunset package" : release.retained ? "Historical edition" : "",
       ].filter(Boolean).join(" · ")
     : unknownRelease
       ? `Release not recorded · ${unrecordedCount.toLocaleString()} ${inlineLabel(profile.recordLabel)}`
@@ -164,6 +168,7 @@ export function CatalogDetailPage(props: {
   const inSelectedRelease = (record: any) => {
     if (!benchmark) return true;
     if (unavailableRelease) return false;
+    if (!release?.retained && !includeHistory && !unknownRelease && isRetainedDisaEntry(record)) return false;
     const version = String(record.metadata?.benchmark_version || "").trim();
     return unknownRelease ? !version : !release || version === release.version;
   };
@@ -198,7 +203,7 @@ export function CatalogDetailPage(props: {
   const tierGroups = publishedGroups.length
     ? publishedGroups.map((group) => ({
         name: group.name,
-        count: group.editions?.[0]?.record_count ?? group.record_count,
+        count: group.editions?.[0] ? countForRelease(group.editions[0]) : group.record_count,
         release: group.editions?.[0],
       }))
     : families.map((name) => ({
@@ -209,17 +214,21 @@ export function CatalogDetailPage(props: {
         release: undefined,
       }));
   const tierQuery = isStig ? stigProductSearchText(query) : query;
-  const filteredTierGroups = tierQuery && !state.family
+  const matchedTierGroups = tierQuery && !state.family
     ? tierGroups.filter((group) => {
         const name = isStig ? stigProductSearchText(group.name) : group.name.toLowerCase();
         return name.includes(tierQuery) || group.name.toLowerCase().includes(query);
       })
     : tierGroups;
+  const historicalBenchmarks = isBenchmarkCatalog ? matchedTierGroups.filter(group => group.release?.retained).length : 0;
+  const filteredTierGroups = isBenchmarkCatalog && !includeHistory
+    ? matchedTierGroups.filter(group => !group.release?.retained) : matchedTierGroups;
   const showTierBrowser =
     families.length > 1 &&
     !state.family &&
     (publishedGroups.length > 0 || (state.browseAll !== "true" && !query));
   const stigBenchmarks = isStig && showTierBrowser;
+  const historicalCount = showTierBrowser ? historicalBenchmarks : release?.historical_count || 0;
   const listingTitle = isStig
     ? (stigBenchmarks ? "STIG benchmarks" : "STIG rules")
     : profile.recordLabel;
@@ -249,7 +258,7 @@ export function CatalogDetailPage(props: {
       {benchmark ? <AppLink
         className="back-link"
         onNavigate={onNavigate}
-        patch={{ catalog: catalog.id, query: state.benchmarkQuery, fromGuide: state.fromGuide } as Partial<ViewState>}
+        patch={{ catalog: catalog.id, query: state.benchmarkQuery, fromGuide: state.fromGuide, disaHistory: includeHistory || releases[0]?.retained ? "true" : "" } as Partial<ViewState>}
         view="catalog-detail"
       >
         <IconArrowLeft aria-hidden="true" size={17} /> Back to {tierLabelPlural}
@@ -280,7 +289,7 @@ export function CatalogDetailPage(props: {
         records={records}
         recordLabel={profile.recordLabel}
         scopeFacts={scopeFacts}
-        scopeName={benchmark?.name}
+        scopeName={benchmark?.name || (isBenchmarkCatalog && state.family && bundle.catalogRecordsReady === false ? "Loading benchmark…" : undefined)}
         tierCount={families.length}
         tierLabelPlural={tierLabelPlural}
         trust={trust}
@@ -304,6 +313,13 @@ export function CatalogDetailPage(props: {
                   : `${matchingRecords.length.toLocaleString()} matching ${matchingRecords.length === 1 ? "record" : "records"}`}
             </p> : null}
           </div>
+          {historicalCount > 0 || (showTierBrowser && includeHistory) ? (
+            <label className="catalog-history-choice">
+              <input type="checkbox" checked={includeHistory}
+                onChange={(event) => update({ disaHistory: event.target.checked ? "true" : "", page: "" })} />
+              Include historical {showTierBrowser ? "benchmarks" : inlineLabel(profile.recordLabel)} ({historicalCount.toLocaleString()})
+            </label>
+          ) : null}
         </div>
         <WorkbenchControlSurface
           className={`catalog-detail-control-surface${stigBenchmarks ? " catalog-benchmark-controls" : ""}`}
@@ -396,7 +412,7 @@ export function CatalogDetailPage(props: {
                     patch={{
                       ...state,
                       family: group.name,
-                      query: stigBenchmarks ? "" : state.query,
+                      query: isBenchmarkCatalog ? "" : state.query,
                       benchmarkQuery: isBenchmarkCatalog ? state.query : "",
                       edition: "",
                       browseAll: "true",
@@ -410,7 +426,7 @@ export function CatalogDetailPage(props: {
                         <small className="catalog-benchmark-release">
                           {group.release.version}
                           {group.release.date ? ` · ${formatPublicationDate(group.release.date)}` : ""}
-                          {group.release.retained ? " · Retained records" : ""}
+                          {group.release.sunset ? " · DISA Sunset package" : group.release.retained ? " · Historical" : ""}
                         </small>
                       ) : null}
                     </span>
@@ -431,8 +447,8 @@ export function CatalogDetailPage(props: {
               )}
               {filteredTierGroups.length === 0 ? (
                 <div className="empty-state">
-                  <h3>No {tierLabelPlural} match this search.</h3>
-                  <p>Try another {tierLabel} name.</p>
+                  <h3>No {historicalBenchmarks ? "current " : ""}{tierLabelPlural} match this search.</h3>
+                  <p>{historicalBenchmarks ? "Include historical benchmarks to see earlier editions." : `Try another ${tierLabel} name.`}</p>
                   <Button onClick={() => update({ query: "", page: "" })} type="button" variant="secondary">
                     Clear {tierLabel} search
                   </Button>
@@ -496,6 +512,7 @@ export function CatalogDetailPage(props: {
                       {!benchmark && record.metadata?.family ? (
                         <small>{record.metadata.family}</small>
                       ) : null}
+                      {isBenchmarkCatalog && !release?.retained && isRetainedDisaEntry(record) ? <small>Historical</small> : null}
                       {isBenchmarkCatalog && record.metadata?.severity ? (
                         <small className="severity-mark" data-level={String(record.metadata.severity).toLowerCase()}>{displayNameFor("severity", record.metadata.severity)} severity</small>
                       ) : null}

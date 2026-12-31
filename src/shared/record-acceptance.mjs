@@ -528,6 +528,21 @@ export function isRetainedDisaEntry(node) {
   return (catalog === "disa-stig" || catalog === "disa-srg") && node.metadata.current_snapshot_presence === false;
 }
 
+/** Keep the status of the DISA package distinct from a rule withdrawal. */
+export function disaHistorySummary(node) {
+  if (!isRetainedDisaEntry(node)) return "";
+  const history = node.metadata.disa_history;
+  const edition = node.metadata.benchmark_version;
+  const prefix = edition ? `Historical · ${edition}.` : "Historical.";
+  if (history?.kind === "sunset_package") return `${prefix} DISA marked this package Sunset.`;
+  if (history?.kind === "earlier_rule") {
+    if (history.current_version && history.current_version !== edition) return `${prefix} Absent from ${history.current_version}.`;
+    return `${prefix} Absent from the current benchmark.`;
+  }
+  if (history?.kind === "listed_package") return `${prefix} Package listed separately by DISA.`;
+  return `${prefix} Outside the current DISA library.`;
+}
+
 /** Retained FedRAMP rules stay readable but are outside the current inventory. */
 export function isHistoricalFedrampRecord(record) {
   return (record.metadata?.catalog_id === "fedramp-2026" || record.source?.key === "fedramp-2026-rules") &&

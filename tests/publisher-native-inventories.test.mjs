@@ -86,6 +86,6 @@ test('new editions retain full old captured text and absent records without inve
   const record = (id, edition, description) => ({ id, rule_id: 'SV-1', description, source: { version: edition }, metadata: { benchmark_id: 'Native_STIG' } });
   const previous = [record('V-1', 'V1R1', 'Old exact text'), record('V-2', 'V1R1', 'Retain me')]; const current = [record('V-1', 'V2R1', 'New exact text')];
   const merged = preserveDisaRecordHistory(previous, current); assert.equal(merged.length, 2); assert.equal(merged[0].metadata.previous_editions[0].description, 'Old exact text');
-  assert.equal(merged[1].metadata.current_snapshot_presence, false); assert.equal(merged[1].lifecycle, undefined); assert.match(merged[1].metadata.source_warnings[0], /UNKNOWN/);
+  assert.equal(merged[1].metadata.current_snapshot_presence, false); assert.equal(merged[1].lifecycle, undefined); assert.match(merged[1].metadata.source_warnings[0], /Historical copy.*absent.*does not establish retirement/);
   assert.deepEqual(preserveDisaRecordHistory(merged, current), merged); assert.throws(() => preserveDisaRecordHistory(previous, [...current, ...current]), /Duplicate/);
 });

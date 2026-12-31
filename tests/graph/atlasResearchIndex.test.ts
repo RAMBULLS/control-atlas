@@ -109,3 +109,23 @@ test("six long but valid record pins survive the canonical URL boundary", () => 
   if (restored.view !== "atlas-map") throw new Error("Expected Atlas state.");
   assert.deepEqual(parseResearchPins(restored.atlasPins),pins);
 });
+
+test("saved historical records remain endpoints without allowing an archived shortcut", () => {
+  const index = fixture();
+  index.nodes[0].lifecycle_status = "historical";
+  const engine = new AtlasResearchEngine(index);
+  const answer = engine.path("a", "c", "forward", 2);
+  assert.equal(answer.result?.status, "found");
+  assert.match(answer.nodes.find(n => n.id === "a")!.identity.publication, /Historical/);
+  assert.equal(index.nodes[0].identity.publication, "Fixture");
+  assert.equal(engine.path("c", "a", "either", 2).result?.status, "found");
+  assert.equal(engine.shared(["a", "c"]).sharedTotal, 1);
+  index.nodes[1].lifecycle_status = "historical";
+  const split = new AtlasResearchEngine(index);
+  assert.equal(split.path("a", "c", "forward", 2).result?.status, "not_found_within_bounds");
+  assert.equal(split.shared(["a", "c"]).sharedTotal, 0);
+  assert.equal(split.upstream("a", ["fixture"], 2).result?.status, "not_found_within_bounds");
+  index.nodes[1].lifecycle_status = "active";
+  index.edges[0].status = "retired";
+  assert.equal(new AtlasResearchEngine(index).path("a", "c", "forward", 2).result?.status, "not_found_within_bounds");
+});

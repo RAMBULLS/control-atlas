@@ -32,9 +32,13 @@ const RECORD_DELIVERY_INPUTS = [
 ];
 const RESOURCE_PREVIEW_INPUTS = ['src/shared/resource-membership.mjs', 'src/ui/lib/contextualResourceRecommendations.mjs'];
 const BENCHMARK_EDITIONS = 'scripts/lib/benchmark-editions.mjs';
+const ATLAS_RESEARCH_INPUTS = ['src/ui/lib/atlasResearch.ts', 'src/ui/lib/atlasResearchIndex.ts',
+  'src/ui/lib/atlasTerritoryIndex.ts', 'src/ui/pages/AtlasTerritoryPage.tsx'];
 const READER_BROWSER_CHECKS = [
-  { inputs: [BENCHMARK_EDITIONS, 'tests/e2e/stig-evidence.mjs'],
-    specs: ['publication-trust', 'record-acceptance-actions', 'record-source-fidelity'] },
+  { inputs: ['src/ui/components/ContextualTaxonomyLinks.tsx'], specs: ['taxonomy-discovery'] },
+  { inputs: ATLAS_RESEARCH_INPUTS, specs: ['atlas-territory', 'atlas-territory-polish', 'library-search-recovery'] },
+  { inputs: [BENCHMARK_EDITIONS, 'scripts/lib/disa-edition-history.mjs', 'tests/e2e/stig-evidence.mjs'],
+    specs: ['publication-trust', 'record-acceptance-actions', 'record-source-fidelity', 'source-trust-surfaces', 'atlas-territory'] },
   { inputs: ['tests/e2e/fedramp-evidence.mjs'],
     specs: ['bootstrap-payload', 'record-source-fidelity', 'compare-results-layout'] },
   { inputs: ['src/ui/components/RecordPreview.tsx', 'src/ui/lib/officialText.ts'],
@@ -188,6 +192,8 @@ function baseVerificationPlan(paths, changeMap) {
     ['scripts/build-catalog-source-inventory.mjs', ['catalog-source-inventory', 'publisher-inventory-integration']],
     ['scripts/export-reference-compact.mjs', ['reference-compact']],
     ['scripts/export-reference.mjs', ['reference-export']],
+    ['scripts/lib/disa-publication-reconciliation.mjs', ['disa-publication-reconciliation', 'disa-public-inventory', 'disa-refresh']],
+    ['scripts/lib/disa-edition-history.mjs', ['benchmark-editions', 'disa-public-inventory', 'library-search-index']],
     ['scripts/lib/disa-public-inventory.mjs', ['disa-public-inventory', 'disa-public-inventory-receipts', 'publisher-inventory-integration']],
     ['scripts/fetch-disa-stigs.mjs', ['disa-refresh', 'disa-public-inventory-receipts']],
     ['scripts/fetch-olir-mappings.mjs', ['olir-discovery', 'olir-retrieval']],
@@ -354,7 +360,7 @@ function baseVerificationPlan(paths, changeMap) {
   const navigationSources = ['src/main.tsx', 'src/ui/App.tsx', 'src/ui/components/AppLink.tsx',
     'src/ui/components/LibraryEntrance.tsx', 'src/ui/pages/PulsePage.tsx', 'src/ui/pages/HomePage.tsx',
     'src/ui/components/TopNav.tsx', 'src/shared/navigation-events.ts',
-    'src/ui/lib/homeDisclosure.ts', 'src/ui/lib/routeOrientation.ts', 'src/ui/lib/runtimeDelivery.ts'];
+    'src/ui/lib/homeDisclosure.ts', 'src/ui/lib/routeOrientation.ts', 'src/ui/lib/runtimeDelivery.ts', 'src/ui/lib/routeIdentity.ts', 'src/ui/lib/viewState.ts'];
   const navigationChanged = paths.some(path => navigationSources.includes(path));
   // Local verification accepts bounded Node tests. The hosted data job runs
   // these Python contracts directly and can fail before the browser jobs.
@@ -364,7 +370,9 @@ function baseVerificationPlan(paths, changeMap) {
   }
   const comparisonSources = ['src/shared/content-comparison.mjs', 'src/ui/lib/compareInventory.ts',
     'src/ui/lib/compareExport.ts'];
-  const comparisonProjectionChanged = paths.includes('src/shared/content-comparison.mjs');
+  const comparisonProjectionChanged = paths.some(path => [
+    'src/shared/content-comparison.mjs', 'src/shared/compare-capability.mjs', 'scripts/lib/compare-artifacts.mjs',
+  ].includes(path));
   if (comparisonProjectionChanged && !nodeTests.includes('tests/compare-capability.test.mjs')) {
     nodeTests.push('tests/compare-capability.test.mjs');
   }
@@ -372,6 +380,8 @@ function baseVerificationPlan(paths, changeMap) {
     nodeTests.push('tests/benchmark-editions.test.mjs');
   }
   const graphDependencies = [
+    ...['atlasResearch', 'atlasResearchIndex', 'atlasTerritoryContext', 'atlasTerritoryIndex', 'atlasTerritoryResearch']
+      .map(name => ({ sources: ATLAS_RESEARCH_INPUTS, test: `tests/graph/${name}.test.ts` })),
     { sources: ['src/ui/lib/officialText.ts'], test: 'tests/graph/destinationRendering.test.ts' },
     { sources: ['src/ui/lib/catalogInventory.ts'], test: 'tests/graph/catalogInventory.test.ts' },
     { sources: ['src/ui/lib/publicationAcceptance.ts', 'src/ui/lib/publicationActions.ts', 'tools/publication-acceptance-matrix.mjs'], test: 'tests/graph/publicationAcceptance.test.ts' },
@@ -818,6 +828,18 @@ function baseVerificationPlan(paths, changeMap) {
 
 export function createVerificationPlan(paths, changeMap) {
   const plan = baseVerificationPlan(paths, changeMap);
+  // Changes to record status can change a pair even without editing Compare.
+  // Keep the independent all-pairs check when plans combine data and UI work.
+  const pairs = 'tests/compare-artifacts.test.mjs';
+  if (paths.some(path => [
+    'scripts/build-framework-data.mjs', 'scripts/lib/compare-artifacts.mjs',
+    'scripts/lib/disa-edition-history.mjs', 'scripts/lib/benchmark-editions.mjs',
+    'src/shared/compare-capability.mjs', 'src/shared/content-comparison.mjs', 'src/shared/record-acceptance.mjs',
+  ].includes(path)) && !plan.steps.some(step => step.command.includes(pairs))) {
+    addStep(plan.steps, { id: 'comparison-artifacts', command: ['node', '--test', pairs], expectedTests: 6, workers: 1, budgetSeconds: 30 });
+    plan.totalExpectedTests += 6;
+    plan.totalBudgetSeconds += 30;
+  }
   if (paths.some((path) => COVERAGE_PROJECTION_OWNERS.has(path))) {
     addStep(plan.steps, { id: 'source-coverage-completeness', command: ['node', '--test', 'tests/completeness-gate.test.mjs'], expectedTests: 15, workers: 1, budgetSeconds: 5 });
     plan.totalExpectedTests += 15;

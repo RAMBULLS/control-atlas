@@ -147,7 +147,13 @@ test("the accepted corpus resolves V-205646 through its real CCI reference with 
   const upstream = edges.find((entry) => entry.source_node_id === cci
     && entry.target_node_id.startsWith("nist-800-53:") && entry.relationship_type === "maps_to");
   assert.ok(upstream, "The endpoint must come from accepted publisher references, not an assumed control.");
-  const result = findAtlasResearchPaths(buildAtlasGraphModel({ nodes, edges }), start, upstream.target_node_id, { ...complete, maxHops: 2 });
+  const graph = buildAtlasGraphModel({ nodes, edges });
+  if (graph.getNodeAttribute(start, "source").lifecycle_status === "historical") {
+    assert.equal(findAtlasResearchPaths(graph, start, upstream.target_node_id, complete).status, "invalid_selection");
+  }
+  const result = findAtlasResearchPaths(graph, start, upstream.target_node_id, {
+    ...complete, maxHops: 2, historicalEndpoints: new Set([start]),
+  });
   assert.equal(result.status, "found");
   assert.equal(result.paths[0].length, 2);
   assert.equal(result.paths[0][0].to, cci);

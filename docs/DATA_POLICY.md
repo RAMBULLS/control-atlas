@@ -188,6 +188,10 @@ The generated `compare-data/` files are disposable projections of eligible graph
 
 ## Portable reference export and completeness
 
+DISA publishes individual benchmark editions. The compilation has its own name and posting date. Keep these separate from each benchmark’s version and date. Distinguish a manual about an automation product from supplemental automation packages by its package role and the publisher’s classification.
+
+Resolve historical copies by catalog, benchmark, edition, vulnerability ID, rule ID and native locator. Use the exact archived package filename against the accepted public inventory. Only an unambiguous publisher Sunset designation can support that label. Distinguish a missing rule in a still-listed benchmark, an excluded package and a benchmark outside the selected library. Absence alone establishes neither retirement nor a successor. Recompute the result on each accepted publication.
+
 Full prior DISA native editions and distinct captured text variants remain in checksum-verified supporting JSON files under `data/curated/disa/`. The catalog's `record_history` descriptor records the path, actual SHA-256, byte length, item count and retained capture count (`edition_count`). Readers restore complete captured records; this storage split neither creates new item IDs nor drops prior text. A changed capture within the same named edition remains explicit; a retrieval-date change alone creates no duplicate. Manifest validation rejects missing, altered, dangling or mismatched supporting history.
 
 DISA discovery uses only the observed public guest read action at `https://www.cyber.mil/webruntime/api/apex/execute?language=en-US&asGuest=true&htmlEncode=false`. Its fixed class, action, body and request fingerprint are defined in `scripts/lib/disa-public-inventory.mjs`; this is not a general POST allowance. No credentials, redirects, cached substitutes, alternate endpoints or requests to the denied legacy directory are permitted. Response consumption is limited to one MiB and a 20-second deadline. Restricted/classified documents remain out of scope.

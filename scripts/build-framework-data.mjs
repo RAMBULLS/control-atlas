@@ -30,6 +30,7 @@ import {
 import { attachNistControlReferences, attachWithdrawalDestinations } from "../src/shared/nist-control-references.mjs";
 import { writeJsonAtomically } from "./lib/write-json-atomically.mjs";
 import { restoreDisaHistory } from "./lib/disa-record-history.mjs";
+import { commonBenchmarkHistory, disaHistoryForCatalog } from "./lib/disa-edition-history.mjs";
 import { benchmarkEditionsFor, compareBenchmarkEditions } from "./lib/benchmark-editions.mjs";
 import { restoreDisaMapCitations } from "./lib/disa-map-citations.mjs";
 import { generatedAt as reproducibleGeneratedAt } from "./lib/stable-generated-at.mjs";
@@ -66,7 +67,7 @@ import { validateAuthoritySpine } from "../src/app/authority-spine.mjs";
 import { referencedNistFamilies } from "../src/shared/nist-families.mjs";
 import { sourceNativeIdentityCategory } from "../src/shared/record-identity.mjs";
 import { isComparisonCapableEdge } from "../src/shared/compare-capability.mjs";
-import { isBrowsableRecord, isRetainedDisaEntry } from "../src/shared/record-acceptance.mjs";
+import { disaHistorySummary, isBrowsableRecord, isRetainedDisaEntry } from "../src/shared/record-acceptance.mjs";
 import { controlContextLabel, CONTROL_CONTEXT_RELATIONSHIP_TYPE } from "../src/shared/record-control-context.mjs";
 import {
   missingRequiredRecordFields,
@@ -895,6 +896,7 @@ function aliasArtifact(id) {
 function attachNodeProvenance(node, sourceId, registry) {
   const source = registry.byId.get(sourceId);
   if (node.metadata?.catalog_id === "nist-csf-1.1") node.lifecycle_status = "superseded";
+  if (isRetainedDisaEntry(node)) node.lifecycle_status = "historical";
   const defaultArtifactId = aliasArtifact(`artifact-${sourceId}`);
   const sourceBundle = registry.catalogSourceBundles
     .find((bundle) => bundle.catalog_id === node.metadata?.catalog_id);
@@ -1142,7 +1144,13 @@ function registerTierNode(
   } : null;
   const severity = nodeSeverity(record);
   const counts = existing?.node.metadata;
+  let parentHistory = edition?.retained ? record.metadata?.disa_history : undefined;
   if (counts) {
+    if (edition?.retained && existing.edition.retained) {
+      parentHistory = commonBenchmarkHistory(counts.disa_history, parentHistory);
+      if (parentHistory) counts.disa_history = parentHistory;
+      else delete counts.disa_history;
+    }
     counts.child_count = (counts.child_count || 0) + 1;
     if (severity) {
       counts.severity_distribution ||= {};
@@ -1169,6 +1177,7 @@ function registerTierNode(
             benchmark_version: edition.version,
             benchmark_status_date: edition.date,
             ...(edition.retained ? { current_snapshot_presence: false } : {}),
+            ...(parentHistory ? { disa_history: parentHistory } : {}),
             field_absence_reasons: {
               ...(edition.version ? {} : { benchmark_version: "The publisher source did not provide a benchmark version or release." }),
               ...(edition.date ? {} : { benchmark_status_date: "The publisher source did not provide a benchmark status date." }),
@@ -1189,7 +1198,14 @@ function registerTierNode(
   tierNodes.set(tierNodeId, { node, edition });
 }
 
-export function buildNodes(registry, { catalogs = CATALOGS, readCatalog = readJson } = {}) {
+function readDisaEvidence() {
+  const { public_inventory } = readJson(join(ROOT, "data/disa-artifact-manifest.json"));
+  const { catalogs } = readJson(join(ROOT, "data/curated/reference-catalogs/publisher-inventories.json"));
+  return { inventory: public_inventory, catalogs };
+}
+
+export function buildNodes(registry, { catalogs = CATALOGS, readCatalog = readJson, readEvidence = readCatalog === readJson ? readDisaEvidence : null } = {}) {
+  let disaEvidence;
   const state = { nodes: [], findings: [] };
   const tierNodes = new Map();
   for (const [filename, catalogId, defaultSourceId, defaultType] of catalogs) {
@@ -1199,8 +1215,16 @@ export function buildNodes(registry, { catalogs = CATALOGS, readCatalog = readJs
     if (catalogId === "nist-800-37" && document.source_key !== defaultSourceId) {
       throw new Error("Conflicting RMF catalog publication identity");
     }
+    let archived;
+    if (readEvidence && (catalogId === "disa-stig" || catalogId === "disa-srg")) {
+      disaEvidence ||= readEvidence();
+      archived = disaHistoryForCatalog(document.records, disaEvidence.catalogs[catalogId], disaEvidence.inventory);
+    }
     for (const storedRecord of document.records || []) {
-      const record = projectNativeCatalogRecord(storedRecord, catalogId, document);
+      const history = archived?.get(storedRecord.id);
+      const record = projectNativeCatalogRecord(history ? {
+        ...storedRecord, metadata: { ...storedRecord.metadata, disa_history: history },
+      } : storedRecord, catalogId, document);
       if (catalogId === "nist-800-37" && record.source?.key && record.source.key !== document.source_key) {
         throw new Error("Conflicting RMF record publication identity");
       }
@@ -1347,6 +1371,7 @@ export function buildNodes(registry, { catalogs = CATALOGS, readCatalog = readJs
             benchmark_title: record.metadata?.benchmark_title || null,
             benchmark_version: record.source?.version || null,
             benchmark_status_date: record.source?.snapshot_date || null,
+            ...(history ? { disa_history: history } : {}),
             ...(record.metadata?.current_snapshot_presence !== undefined ? { current_snapshot_presence: record.metadata.current_snapshot_presence } : {}),
             ...(record.metadata?.previous_editions?.length ? { previous_editions: record.metadata.previous_editions } : {}),
             ...(record.metadata?.source_warnings?.length ? { source_warnings: record.metadata.source_warnings } : {}),
@@ -3118,7 +3143,7 @@ function buildLibraryDocuments(graph) {
       lifecycle_status: node.lifecycle_status || 'active',
       lifecycle_summary: node.lifecycle_status === 'withdrawn'
         ? `Withdrawn. ${node.metadata?.publisher_withdrawal?.published_notice || 'Open this record for the cited NIST references.'}`
-        : isRetainedDisaEntry(node) ? 'Retained edition. Current status unknown.' : '',
+        : disaHistorySummary(node),
       description_available: Boolean(node.metadata?.description?.trim()),
       official_text_preview: compactOfficialText(previewSource),
       object_type: node.node_type,

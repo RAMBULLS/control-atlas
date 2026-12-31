@@ -275,6 +275,7 @@ export function ObjectDetailPage(props: {
     : "Source";
   const lifecycleStatus = String(node.lifecycle_status || "active");
   const retainedDisaEdition = isRetainedDisaEntry(node);
+  const history = retainedDisaEdition ? node.metadata?.disa_history : undefined;
   const fromDraftWorkbooks = fromDraftIotWorkbooks(node.metadata);
   const edges = bundle.runtime.getEdgesForNode(node.id, { publication_status: "published" });
   const isFedrampContextEdge = (edge: any) => {
@@ -430,6 +431,9 @@ export function ObjectDetailPage(props: {
   const publicationLabel = String(benchmarkTitle || node.metadata?.benchmark_short_title || sourcePublicationName);
   const benchmarkParent = [...displayPath].reverse().find((entry) => entry.node_type === "benchmark" && bundle.runtime.getNode(entry.id));
   const benchmarkEdition = String(node.metadata?.benchmark_version || "");
+  const currentBenchmark = history?.current_family ? {
+    catalog: document.catalog_id, family: history.current_family, edition: history.current_version, browseAll: "true",
+  } : null;
   const publicationScope = {
     catalog: document.catalog_id,
     ...(benchmarkTitle && family ? { family, edition: benchmarkEdition } : {}),
@@ -504,13 +508,19 @@ export function ObjectDetailPage(props: {
             {publishedName && !isDoDCapability && document.catalog_id !== "nist-critical-software" ? <p className="record-official-name"><AcronymText>{publishedName}</AcronymText></p> : null}
             {identityPresentation.stableIdIsGenerated ? <p className="record-identity-context"><AcronymText>{identityPresentation.context}</AcronymText></p> : null}
             {retainedDisaEdition ? <p className="record-publication-status" data-retained-edition>
-              <Badge tone="warning">Retained edition</Badge>{" "}
-              This entry was absent from the latest DISA download. Its current status is unknown.
+              <Badge tone="warning">Historical{benchmarkEdition ? ` · ${benchmarkEdition}` : ""}</Badge>{" "}
+              {history?.kind === "sunset_package" ? "DISA marked this package Sunset."
+                : history?.kind === "earlier_rule" ? "The current benchmark omits this ID."
+                : history?.kind === "listed_package" ? "DISA lists the package. This copy comes from a previous import."
+                : "This benchmark is outside the current DISA library."}{" "}
+              {currentBenchmark ? <AppLink onNavigate={onNavigate} patch={currentBenchmark} view="catalog-detail">
+                Browse {history.current_version || "the current benchmark"}
+              </AppLink> : null}
             </p> : null}
             {fromDraftWorkbooks ? <p className="record-publication-status">
               <Badge tone="warning">Draft NIST workbooks</Badge>
             </p> : null}
-            {lifecycleStatus !== "active" ? <p className="record-publication-status" data-record-lifecycle={lifecycleStatus}>
+            {!retainedDisaEdition && lifecycleStatus !== "active" ? <p className="record-publication-status" data-record-lifecycle={lifecycleStatus}>
               <Badge tone="warning">{displayNameFor("lifecycle_status", lifecycleStatus)}</Badge>
             </p> : null}
           </div>
@@ -670,7 +680,7 @@ export function ObjectDetailPage(props: {
               {showsBenchmarkFacts && node.metadata?.benchmark_version
                 ? <div><dt>Version</dt><dd>{node.metadata.benchmark_version}</dd></div>
                 : source?.version ? <div><dt>Version</dt><dd>{source.version}</dd></div> : null}
-              <div><dt>Status</dt><dd>{retainedDisaEdition ? "Unknown" : sourceLifecycleDisplayName(source?.lifecycle_status)}</dd></div>
+              <div><dt>Status</dt><dd>{retainedDisaEdition ? "Historical" : sourceLifecycleDisplayName(source?.lifecycle_status)}</dd></div>
             </dl>
             {catalog ? (
               <ul className="record-rail-nav-list">
@@ -694,7 +704,9 @@ export function ObjectDetailPage(props: {
                 <summary>View source details</summary>
                 <dl className="record-source-detail-facts">
                   {node.metadata?.benchmark_status_date ? <div><dt>Benchmark date</dt><dd>{formatSourceDate(node.metadata.benchmark_status_date)}</dd></div> : null}
-                  <div><dt>Publication</dt><dd>{sourcePublicationName}{source?.version ? ` · ${source.version}` : ""}</dd></div>
+                  <div><dt>Publication</dt><dd>{sourcePublicationName}</dd></div>
+                  {history?.checked_on ? <div><dt>DISA inventory checked</dt><dd>{formatSourceDate(history.checked_on)}</dd></div> : null}
+                  {history?.filename ? <div><dt>DISA package</dt><dd>{history.filename} · {history.publisher_id}</dd></div> : null}
                 </dl>
                 {source?.id ? <AppLink tabIndex={0} className="ca-record-source-details__link" onNavigate={onNavigate} patch={{ source: source.id }} view="sources">Open source record</AppLink> : null}
               </details>

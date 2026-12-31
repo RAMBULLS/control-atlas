@@ -258,6 +258,25 @@ test('an identical later response keeps its checksum while each observation keep
   assert.equal(a.inventory_checksum, b.inventory_checksum);
 });
 
+test('a product name does not make a manual STIG an automation supplement', () => {
+  const file = 'U_RH_Ansible_Automation_Controller_Y26M10_STIG.zip';
+  const parseStatus = type => reconcileDisaPublicInventory(parse([
+    row('001', compilation), row('002', file, type),
+    row('003', 'U_Product_V1R1_STIG_Ansible.zip', 'STIGs;Supplemental Automation Content;Ansible'),
+    row('004', 'U_Chef_Server_V2R4_STIG.zip', 'STIGs;Application Security'),
+    row('005', 'U_Product_V1R1_STIG_Chef.zip', 'STIGs'),
+    row('006', 'U_Product_V1R2_STIG.zip', 'STIGs;Supplemental Automation Content'),
+  ]), { acceptedCompilationFiles: [file] }).dispositions;
+  const result = parseStatus('STIGs;Application Security;Container Platform');
+  assert.equal(result[1].disposition, 'active_manual_candidate');
+  assert.equal(result[1].accepted_filename_coverage, 'compilation_manifest');
+  assert.equal(result[1].version, 'Y26M10');
+  assert.equal(result[3].disposition, 'active_manual_candidate');
+  for (const index of [2, 4, 5]) assert.equal(result[index].reason, 'automation_content');
+  assert.equal(parseStatus('STIGs;Sunset')[1].reason, 'publisher_sunset');
+  assert.equal(parseStatus('STIGs;Supplemental Automation Content')[1].reason, 'automation_content');
+});
+
 test('recorded complete 417-row API fixture reconciles all lifecycle and accepted filename coverage', () => {
   const read = (name) => readFileSync(new URL(`./fixtures/disa-public-inventory/${name}`, import.meta.url));
   const snapshot = parseDisaPublicInventory(read('response.json'), { baselineCount: DISA_INITIAL_INVENTORY_BASELINE,
@@ -265,9 +284,10 @@ test('recorded complete 417-row API fixture reconciles all lifecycle and accepte
   const coverage = JSON.parse(read('accepted-filenames.json'));
   const result = reconcileDisaPublicInventory(snapshot, { acceptedCompilationFiles: coverage.compilation, acceptedStandaloneFiles: coverage.standalone });
   assert.equal(snapshot.response_checksum, 'sha256:ea1597986b3af9cbb92db6db18acbc295eb229002383b4562459ce85c2429999');
-  assert.equal(result.record_count, 417); assert.equal(result.active_manual_candidates, 191);
-  assert.equal(result.excluded_records, 226); assert.equal(result.exclusion_reasons.publisher_sunset, 116);
-  assert.equal(result.accepted_compilation_filenames, 182); assert.equal(result.accepted_standalone_filenames, 9);
+  assert.equal(result.record_count, 417); assert.equal(result.active_manual_candidates, 192);
+  assert.equal(result.dispositions.find(entry => entry.filename === 'U_RH_Ansible_Automation_Controller_Y26M10_STIG.zip').accepted_filename_coverage, 'compilation_manifest');
+  assert.equal(result.excluded_records, 225); assert.equal(result.exclusion_reasons.publisher_sunset, 116);
+  assert.equal(result.accepted_compilation_filenames, 183); assert.equal(result.accepted_standalone_filenames, 9);
   assert.equal(result.unrepresented_manual_filenames, 0);
   assert.deepEqual(result.dispositions.filter((entry) => entry.filename === 'U_zOS_Y26M10_SRR.zip').map((entry) => [entry.disposition, entry.reason]), [['excluded', 'automation_content']]);
   assert.equal(result.source_promotion_permitted, false); assert.equal(result.native_content_verified, false);

@@ -29,7 +29,7 @@ const STIG = "program.stig"; const WINDOWS = "product.microsoft-windows"; const 
 
 // Independent count, straight from the records, using the Library's own rule.
 const tagIds = (n: any) => new Set<string>((n.metadata?.taxonomy_tags || []).map((t: any) => (typeof t === "string" ? t : t.id)));
-const directCount = (groups: string[][], catalog?: string) => nodes.filter((n: any) => (!catalog || n.metadata?.catalog_id === catalog)
+const directCount = (groups: string[][], catalog?: string) => nodes.filter((n: any) => n.lifecycle_status !== "historical" && (!catalog || n.metadata?.catalog_id === catalog)
   && catalogIds.includes(n.metadata?.catalog_id) && groups.every((g) => g.some((id) => tagIds(n).has(id)))).length;
 
 test("only program, product and asset are offered, and only values that at least one record carries", () => {

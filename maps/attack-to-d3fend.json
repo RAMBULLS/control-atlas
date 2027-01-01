@@ -3,7 +3,7 @@
   "source_key": "mitre-d3fend-mappings",
   "source_artifact": "https://d3fend.mitre.org/ontologies/d3fend/1.7.0/d3fend-full-mappings.json",
   "source_version": "1.7.0",
-  "snapshot_date": "2026-12-31",
+  "snapshot_date": "2027-01-01",
   "checksum": "sha256:b37f968f4ab60e9bd86caefc31601a2a3628d71c8fd54945c70209da7204f2f8",
   "checksum_basis": "raw_bytes",
   "source_artifact_byte_length": 63784698,

@@ -1,6 +1,6 @@
 {
   "schema_version": "1.0",
-  "generated_at": "2026-12-31T15:29:43.878Z",
+  "generated_at": "2027-01-01T21:16:21.800Z",
   "observations": [
     {
       "source_id": "cyber-mil-stig-compilations",
@@ -16,7 +16,7 @@
         "static-html-withheld"
       ],
       "summary": "Official DISA STIG entrypoint delivered through a Salesforce LWC shell; direct artifact links are not exposed in static HTML.",
-      "observed_at": "2026-12-31T15:29:43.878Z",
+      "observed_at": "2027-01-01T21:16:21.800Z",
       "retrieval_status": "skip"
     },
     {
@@ -33,7 +33,7 @@
         "static-html-withheld"
       ],
       "summary": "Official DISA STIG entrypoint delivered through a Salesforce LWC shell; direct artifact links are not exposed in static HTML.",
-      "observed_at": "2026-12-31T15:29:43.878Z",
+      "observed_at": "2027-01-01T21:16:21.800Z",
       "retrieval_status": "skip"
     },
     {
@@ -50,7 +50,7 @@
         "static-html-withheld"
       ],
       "summary": "Official DISA STIG entrypoint delivered through a Salesforce LWC shell; direct artifact links are not exposed in static HTML.",
-      "observed_at": "2026-12-31T15:29:43.878Z",
+      "observed_at": "2027-01-01T21:16:21.800Z",
       "retrieval_status": "skip"
     },
     {
@@ -64,7 +64,7 @@
       "supports_ckl": true,
       "supports_revision_management": true,
       "supports_stigs_and_srgs": true,
-      "observed_at": "2026-12-31T15:29:43.878Z",
+      "observed_at": "2027-01-01T21:16:21.800Z",
       "retrieval_status": "updated"
     }
   ]

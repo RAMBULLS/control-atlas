@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "olir_id": 220,
   "source_artifact": "https://aamcyber.com/sdos/reference/v1/",
-  "sha256": "sha256:44ce026d9c147cda777f3daaca184ff0e32b7e41c7931efe52cb360e38ff1b39",
+  "sha256": "sha256:9f50a1745d4a9791c1d09764ac2c8803def0e6ddfc7f4fb689cf5cf7a9bd11f2",
   "byte_length": 138357,
   "parser": "olir-html",
   "extraction_scope": "published_html_relationships",

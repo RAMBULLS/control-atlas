@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "olir_id": 215,
   "source_artifact": "https://aamcyber.com/sdos/reference/csf-2-0/",
-  "sha256": "sha256:cb79d4fca01dba382d4d87b57ceefd6a05b7a19938d5e184260d1e0ca96d3c88",
+  "sha256": "sha256:722dfcae580bda1b71e41f08e04df5c9027cb31d13ee28ebe378e5f9560e0173",
   "byte_length": 126320,
   "parser": "olir-html",
   "extraction_scope": "published_html_relationships",

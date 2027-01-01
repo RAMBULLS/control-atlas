@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-31T15:31:15.171Z",
+  "generated_at": "2027-01-01T21:18:12.008Z",
   "hydrated": 1,
   "removed_orphans": [],
   "results": [
@@ -11,7 +11,7 @@
       "sha256": "sha256:3c1241303e9bac247574e1754c37cb0c21358b322fa95e6475c454c279b0a577",
       "byte_length": 55674127,
       "record_count": 867,
-      "retrieved_at": "2026-12-31"
+      "retrieved_at": "2027-01-01"
     },
     {
       "id": "artifact-mitre-attack-ics",
@@ -21,7 +21,7 @@
       "sha256": "sha256:df02e5c9dc2f0396e99d0db2328154f35e63ebb61f4b95d5accd34a51196c6ef",
       "byte_length": 5293527,
       "record_count": 127,
-      "retrieved_at": "2026-12-31"
+      "retrieved_at": "2027-01-01"
     },
     {
       "id": "artifact-mitre-d3fend-ontology",
@@ -31,7 +31,7 @@
       "sha256": "sha256:8443df3b31c456095ab74595cb873eebc6c0a2f9d2006bdb81e85922327c0b7a",
       "byte_length": 4863362,
       "record_count": 272,
-      "retrieved_at": "2026-12-31"
+      "retrieved_at": "2027-01-01"
     },
     {
       "id": "artifact-mitre-d3fend-mappings",
@@ -41,7 +41,7 @@
       "sha256": "sha256:b37f968f4ab60e9bd86caefc31601a2a3628d71c8fd54945c70209da7204f2f8",
       "byte_length": 63784698,
       "record_count": 4151,
-      "retrieved_at": "2026-12-31"
+      "retrieved_at": "2027-01-01"
     },
     {
       "id": "artifact-nist-csf-1.1",
@@ -201,7 +201,7 @@
       "byte_length": 113309,
       "record_count": 110,
       "retrieved_at": "2026-08-07",
-      "checked_at": "2026-12-31T15:31:05.882Z",
+      "checked_at": "2027-01-01T21:17:38.974Z",
       "check_scope": "publisher_artifact_retrieval"
     },
     {
@@ -213,7 +213,7 @@
       "byte_length": 413720,
       "record_count": 72,
       "retrieved_at": "2026-08-07",
-      "checked_at": "2026-12-31T15:31:06.027Z",
+      "checked_at": "2027-01-01T21:17:39.174Z",
       "check_scope": "publisher_artifact_retrieval"
     },
     {
@@ -225,7 +225,7 @@
       "byte_length": 740136,
       "record_count": 779,
       "retrieved_at": "2026-12-31",
-      "checked_at": "2026-12-31T15:31:06.069Z",
+      "checked_at": "2027-01-01T21:17:39.313Z",
       "check_scope": "publisher_artifact_retrieval"
     },
     {
@@ -237,7 +237,7 @@
       "byte_length": 434592,
       "record_count": 5149,
       "retrieved_at": "2026-12-19",
-      "checked_at": "2026-12-31T15:31:06.369Z",
+      "checked_at": "2027-01-01T21:17:39.545Z",
       "check_scope": "publisher_artifact_retrieval"
     },
     {
@@ -249,7 +249,7 @@
       "byte_length": 10448237,
       "record_count": 1196,
       "retrieved_at": "2026-12-19",
-      "checked_at": "2026-12-31T15:31:06.410Z",
+      "checked_at": "2027-01-01T21:17:39.602Z",
       "check_scope": "publisher_artifact_retrieval"
     },
     {
@@ -261,7 +261,7 @@
       "byte_length": 993703,
       "record_count": 115,
       "retrieved_at": "2026-12-19",
-      "checked_at": "2026-12-31T15:31:06.490Z",
+      "checked_at": "2027-01-01T21:17:39.713Z",
       "check_scope": "publisher_artifact_retrieval"
     },
     {
@@ -273,7 +273,7 @@
       "byte_length": 253884,
       "record_count": 61,
       "retrieved_at": "2026-12-19",
-      "checked_at": "2026-12-31T15:31:06.510Z",
+      "checked_at": "2027-01-01T21:17:39.740Z",
       "check_scope": "publisher_artifact_retrieval"
     },
     {
@@ -285,7 +285,7 @@
       "byte_length": 905717,
       "record_count": 130,
       "retrieved_at": "2026-12-19",
-      "checked_at": "2026-12-31T15:31:06.533Z",
+      "checked_at": "2027-01-01T21:17:39.967Z",
       "check_scope": "publisher_artifact_retrieval"
     },
     {
@@ -297,7 +297,7 @@
       "byte_length": 709615,
       "record_count": 4,
       "retrieved_at": "2026-08-07",
-      "checked_at": "2026-12-31T15:31:06.946Z",
+      "checked_at": "2027-01-01T21:17:40.192Z",
       "check_scope": "publisher_artifact_retrieval"
     },
     {
@@ -309,7 +309,7 @@
       "byte_length": 167183,
       "record_count": 1189,
       "retrieved_at": "2026-08-07",
-      "checked_at": "2026-12-31T15:31:07.420Z",
+      "checked_at": "2027-01-01T21:17:40.665Z",
       "check_scope": "publisher_artifact_retrieval"
     },
     {
@@ -321,7 +321,7 @@
       "byte_length": 201644,
       "record_count": 208,
       "retrieved_at": "2026-08-07",
-      "checked_at": "2026-12-31T15:31:07.536Z",
+      "checked_at": "2027-01-01T21:17:40.797Z",
       "check_scope": "publisher_artifact_retrieval"
     },
     {
@@ -333,7 +333,7 @@
       "byte_length": 26451,
       "record_count": 205,
       "retrieved_at": "2026-08-07",
-      "checked_at": "2026-12-31T15:31:07.768Z",
+      "checked_at": "2027-01-01T21:18:00.464Z",
       "check_scope": "publisher_artifact_retrieval"
     },
     {
@@ -345,7 +345,7 @@
       "byte_length": 38766,
       "record_count": 772,
       "retrieved_at": "2024-02-20",
-      "checked_at": "2026-12-31T15:31:07.819Z",
+      "checked_at": "2027-01-01T21:18:00.534Z",
       "check_scope": "publisher_artifact_retrieval"
     },
     {
@@ -357,7 +357,7 @@
       "byte_length": 28991,
       "record_count": 357,
       "retrieved_at": "2026-08-07",
-      "checked_at": "2026-12-31T15:31:07.867Z",
+      "checked_at": "2027-01-01T21:18:00.597Z",
       "check_scope": "publisher_artifact_retrieval"
     },
     {
@@ -366,7 +366,7 @@
       "publisher_identity": {
         "url": "https://csrc.nist.gov/pubs/sp/800/53/a/r5/final",
         "report": "NIST SP 800-53A Rev. 5",
-        "sha256": "sha256:e97439e245d89cc22a65a315817ab0426e6a0fa4d70dbe558616bc196ef77341",
+        "sha256": "sha256:71ceb6c0604cc575ab8473d2b59f80034ef197c8c2666d7c4f0c6bdc2ee8bb0f",
         "byte_length": 47107
       },
       "http": 200,
@@ -375,7 +375,7 @@
       "byte_length": 7469808,
       "record_count": null,
       "retrieved_at": "2026-12-19",
-      "checked_at": "2026-12-31T15:31:08.464Z",
+      "checked_at": "2027-01-01T21:18:01.826Z",
       "check_scope": "publisher_artifact_retrieval"
     },
     {
@@ -387,7 +387,7 @@
       "byte_length": 966908,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:08.746Z",
+      "checked_at": "2027-01-01T21:18:02.533Z",
       "check_scope": "publisher_artifact_retrieval"
     },
     {
@@ -399,7 +399,7 @@
       "byte_length": 1380107,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:09.122Z",
+      "checked_at": "2027-01-01T21:18:02.890Z",
       "check_scope": "publisher_artifact_retrieval"
     },
     {
@@ -411,7 +411,7 @@
       "byte_length": 49243,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:09.135Z",
+      "checked_at": "2027-01-01T21:18:02.999Z",
       "check_scope": "pinned_edition_retrieval"
     },
     {
@@ -423,7 +423,7 @@
       "byte_length": 294001,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:09.203Z",
+      "checked_at": "2027-01-01T21:18:03.087Z",
       "check_scope": "publisher_artifact_retrieval"
     },
     {
@@ -435,7 +435,7 @@
       "byte_length": 310256,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:09.261Z",
+      "checked_at": "2027-01-01T21:18:03.122Z",
       "check_scope": "publisher_artifact_retrieval"
     },
     {
@@ -447,7 +447,7 @@
       "byte_length": 203874,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:09.326Z",
+      "checked_at": "2027-01-01T21:18:03.157Z",
       "check_scope": "publisher_artifact_retrieval"
     },
     {
@@ -459,7 +459,7 @@
       "byte_length": 269794,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:09.379Z",
+      "checked_at": "2027-01-01T21:18:03.201Z",
       "check_scope": "publisher_artifact_retrieval"
     },
     {
@@ -471,7 +471,7 @@
       "byte_length": 168581,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:09.469Z",
+      "checked_at": "2027-01-01T21:18:03.274Z",
       "check_scope": "publisher_artifact_retrieval"
     },
     {
@@ -483,7 +483,7 @@
       "byte_length": 89472,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:09.497Z",
+      "checked_at": "2027-01-01T21:18:03.313Z",
       "check_scope": "publisher_artifact_retrieval"
     },
     {
@@ -495,7 +495,7 @@
       "byte_length": 80838,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:09.549Z",
+      "checked_at": "2027-01-01T21:18:03.349Z",
       "check_scope": "publisher_artifact_retrieval"
     },
     {
@@ -507,7 +507,7 @@
       "byte_length": 238330,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:09.672Z",
+      "checked_at": "2027-01-01T21:18:03.516Z",
       "check_scope": "publisher_artifact_retrieval"
     },
     {
@@ -519,7 +519,7 @@
       "byte_length": 3513,
       "record_count": 249,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:09.747Z",
+      "checked_at": "2027-01-01T21:18:03.552Z",
       "check_scope": "publisher_artifact_retrieval"
     },
     {
@@ -527,11 +527,11 @@
       "status": "OK",
       "http": 200,
       "url": "https://rai.acqbot.com/executive-summary",
-      "sha256": "sha256:8b3be337808c1691f16268698e12fcfb86e9597c1e6ddfd444da915d5d975a1d",
+      "sha256": "sha256:0c24ab565fe40936e9909758502e10245967c84126252b2c7ad3943225a49872",
       "byte_length": 41933,
       "record_count": null,
-      "retrieved_at": "2026-12-31",
-      "checked_at": "2026-12-31T15:31:10.599Z",
+      "retrieved_at": "2027-01-01",
+      "checked_at": "2027-01-01T21:18:04.699Z",
       "check_scope": "publisher_artifact_retrieval"
     },
     {
@@ -554,7 +554,7 @@
       "byte_length": 89692,
       "record_count": 26,
       "retrieved_at": "2026-08-07",
-      "checked_at": "2026-12-31T15:31:11.029Z",
+      "checked_at": "2027-01-01T21:18:05.292Z",
       "check_scope": "pinned_edition_retrieval"
     },
     {
@@ -577,7 +577,7 @@
       "byte_length": 178222,
       "record_count": 25,
       "retrieved_at": "2026-12-31",
-      "checked_at": "2026-12-31T15:31:11.355Z",
+      "checked_at": "2027-01-01T21:18:05.621Z",
       "check_scope": "pinned_edition_retrieval"
     },
     {
@@ -589,7 +589,7 @@
       "byte_length": 341930,
       "record_count": 219,
       "retrieved_at": "2026-12-19",
-      "checked_at": "2026-12-31T15:31:11.377Z",
+      "checked_at": "2027-01-01T21:18:05.851Z",
       "check_scope": "publisher_artifact_retrieval"
     },
     {
@@ -597,11 +597,11 @@
       "status": "OK",
       "http": 200,
       "url": "https://csrc.nist.gov/extensions/nudp/services/json/csf/download?olirids=all",
-      "sha256": "sha256:d166f8ede3608b3f4a1603f0eb4ba5eef6c6a7cb7899e67ce5ec42f2d6a11bd2",
+      "sha256": "sha256:37abc2d454aff354965538d564823994b33f7a90ef9245b3c37d1b54235693e9",
       "byte_length": 146545,
       "record_count": null,
-      "retrieved_at": "2026-12-31",
-      "checked_at": "2026-12-31T15:31:12.335Z",
+      "retrieved_at": "2027-01-01",
+      "checked_at": "2027-01-01T21:18:06.906Z",
       "check_scope": "publisher_artifact_retrieval"
     },
     {
@@ -613,7 +613,7 @@
       "byte_length": 80356,
       "record_count": null,
       "retrieved_at": "2026-08-07",
-      "checked_at": "2026-12-31T15:31:12.659Z",
+      "checked_at": "2027-01-01T21:18:07.121Z",
       "check_scope": "publisher_artifact_retrieval"
     },
     {
@@ -625,7 +625,7 @@
       "byte_length": 218892,
       "record_count": null,
       "retrieved_at": "2026-08-07",
-      "checked_at": "2026-12-31T15:31:12.925Z",
+      "checked_at": "2027-01-01T21:18:07.345Z",
       "check_scope": "publisher_artifact_retrieval"
     },
     {
@@ -637,7 +637,7 @@
       "byte_length": 2270327,
       "record_count": null,
       "retrieved_at": "2026-08-07",
-      "checked_at": "2026-12-31T15:31:13.326Z",
+      "checked_at": "2027-01-01T21:18:07.514Z",
       "check_scope": "publisher_artifact_retrieval"
     },
     {
@@ -648,11 +648,11 @@
       "sha256": "sha256:ea581eb2d5c4a210440852b67ea4dd9564fffdf57c8c94aec971047fe0c01d1d",
       "byte_length": 375827141,
       "record_count": 0,
-      "retrieved_at": "2026-12-31",
+      "retrieved_at": "2027-01-01",
       "attestation": "Complete public inventory plus hash-verified archive and independent native reconciliation.",
       "publisher_bytes_retrieved": true,
       "check_tier": "publisher_bytes_and_native_content",
-      "verified_at": "2026-12-31T15:30:46.803Z"
+      "verified_at": "2027-01-01T21:17:18.029Z"
     },
     {
       "id": "artifact-disa-stig-library",
@@ -662,7 +662,7 @@
       "sha256": "sha256:0ff36f722188a3b30732095b57a6922ab2bc326964abf7c84a2b7a0c459d6633",
       "byte_length": 88229464,
       "record_count": 27983,
-      "retrieved_at": "2026-12-31"
+      "retrieved_at": "2027-01-01"
     },
     {
       "id": "artifact-disa-srg-library",
@@ -672,7 +672,7 @@
       "sha256": "sha256:fdd5eee6b39fe671f4b84b4f66d1693a8aced42ca3f1b212d1071a6246a18722",
       "byte_length": 7220097,
       "record_count": 2707,
-      "retrieved_at": "2026-12-31"
+      "retrieved_at": "2027-01-01"
     },
     {
       "id": "artifact-disa-stig-srg-cci-references",
@@ -682,7 +682,7 @@
       "sha256": "sha256:3d16bc8106571a4918b63777bfc3f87d94f1afb43acac9d4e2ff78868dbddb5c",
       "byte_length": 62346387,
       "record_count": null,
-      "retrieved_at": "2026-12-31"
+      "retrieved_at": "2027-01-01"
     },
     {
       "id": "artifact-nist-800-53b-low-profile",
@@ -693,7 +693,7 @@
       "byte_length": 7234,
       "record_count": 1,
       "retrieved_at": "2026-12-19",
-      "checked_at": "2026-12-31T15:31:14.466Z",
+      "checked_at": "2027-01-01T21:18:08.652Z",
       "check_scope": "pinned_edition_retrieval"
     },
     {
@@ -705,7 +705,7 @@
       "byte_length": 10498,
       "record_count": 1,
       "retrieved_at": "2026-12-19",
-      "checked_at": "2026-12-31T15:31:14.488Z",
+      "checked_at": "2027-01-01T21:18:08.676Z",
       "check_scope": "pinned_edition_retrieval"
     },
     {
@@ -717,7 +717,7 @@
       "byte_length": 12492,
       "record_count": 1,
       "retrieved_at": "2026-12-19",
-      "checked_at": "2026-12-31T15:31:14.508Z",
+      "checked_at": "2027-01-01T21:18:08.697Z",
       "check_scope": "pinned_edition_retrieval"
     },
     {
@@ -729,7 +729,7 @@
       "byte_length": 6064,
       "record_count": 1,
       "retrieved_at": "2026-12-19",
-      "checked_at": "2026-12-31T15:31:14.527Z",
+      "checked_at": "2027-01-01T21:18:08.718Z",
       "check_scope": "pinned_edition_retrieval"
     },
     {
@@ -737,10 +737,10 @@
       "status": "OK",
       "http": "local",
       "url": "https://github.com/RAMBULLS/control-atlas/blob/main/data/800-53b-baselines.json",
-      "sha256": "sha256:d098d02386834d21b9a493d1c03f58a32c0f3f673f78f290ff6052ae8137adae",
+      "sha256": "sha256:1c51818a46431fa91fe0dc8cface60ef43cb688c49dc12401fffb32bd8364035",
       "byte_length": 3730,
       "record_count": 4,
-      "retrieved_at": "2026-12-31",
+      "retrieved_at": "2027-01-01",
       "evidence_scope": "local_normalized",
       "local_path": "data/800-53b-baselines.json",
       "format": "json",
@@ -766,7 +766,7 @@
       "byte_length": 78427,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:14.571Z",
+      "checked_at": "2027-01-01T21:18:08.926Z",
       "check_scope": "pinned_edition_retrieval"
     },
     {
@@ -778,7 +778,7 @@
       "byte_length": 131518,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:14.588Z",
+      "checked_at": "2027-01-01T21:18:08.947Z",
       "check_scope": "pinned_edition_retrieval"
     },
     {
@@ -790,7 +790,7 @@
       "byte_length": 74648,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:14.603Z",
+      "checked_at": "2027-01-01T21:18:09.023Z",
       "check_scope": "pinned_edition_retrieval"
     },
     {
@@ -802,7 +802,7 @@
       "byte_length": 54660,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:14.616Z",
+      "checked_at": "2027-01-01T21:18:09.044Z",
       "check_scope": "pinned_edition_retrieval"
     },
     {
@@ -814,7 +814,7 @@
       "byte_length": 58815,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:14.635Z",
+      "checked_at": "2027-01-01T21:18:09.064Z",
       "check_scope": "pinned_edition_retrieval"
     },
     {
@@ -826,7 +826,7 @@
       "byte_length": 79945,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:14.649Z",
+      "checked_at": "2027-01-01T21:18:09.322Z",
       "check_scope": "pinned_edition_retrieval"
     },
     {
@@ -838,7 +838,7 @@
       "byte_length": 71113,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:14.664Z",
+      "checked_at": "2027-01-01T21:18:09.343Z",
       "check_scope": "pinned_edition_retrieval"
     },
     {
@@ -850,7 +850,7 @@
       "byte_length": 50474,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:14.677Z",
+      "checked_at": "2027-01-01T21:18:09.637Z",
       "check_scope": "pinned_edition_retrieval"
     },
     {
@@ -862,7 +862,7 @@
       "byte_length": 72766,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:14.690Z",
+      "checked_at": "2027-01-01T21:18:09.901Z",
       "check_scope": "pinned_edition_retrieval"
     },
     {
@@ -874,7 +874,7 @@
       "byte_length": 53574,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:14.703Z",
+      "checked_at": "2027-01-01T21:18:09.922Z",
       "check_scope": "pinned_edition_retrieval"
     },
     {
@@ -886,7 +886,7 @@
       "byte_length": 31647,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:14.716Z",
+      "checked_at": "2027-01-01T21:18:09.944Z",
       "check_scope": "pinned_edition_retrieval"
     },
     {
@@ -898,7 +898,7 @@
       "byte_length": 30623,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:14.729Z",
+      "checked_at": "2027-01-01T21:18:10.032Z",
       "check_scope": "pinned_edition_retrieval"
     },
     {
@@ -910,7 +910,7 @@
       "byte_length": 80846,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:14.749Z",
+      "checked_at": "2027-01-01T21:18:10.159Z",
       "check_scope": "pinned_edition_retrieval"
     },
     {
@@ -922,7 +922,7 @@
       "byte_length": 80302,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:14.762Z",
+      "checked_at": "2027-01-01T21:18:10.179Z",
       "check_scope": "pinned_edition_retrieval"
     },
     {
@@ -934,7 +934,7 @@
       "byte_length": 70692,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:14.777Z",
+      "checked_at": "2027-01-01T21:18:10.285Z",
       "check_scope": "pinned_edition_retrieval"
     },
     {
@@ -946,7 +946,7 @@
       "byte_length": 50859,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:14.793Z",
+      "checked_at": "2027-01-01T21:18:10.306Z",
       "check_scope": "pinned_edition_retrieval"
     },
     {
@@ -958,7 +958,7 @@
       "byte_length": 57115,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:14.806Z",
+      "checked_at": "2027-01-01T21:18:10.462Z",
       "check_scope": "pinned_edition_retrieval"
     },
     {
@@ -970,7 +970,7 @@
       "byte_length": 65382,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:14.819Z",
+      "checked_at": "2027-01-01T21:18:10.483Z",
       "check_scope": "pinned_edition_retrieval"
     },
     {
@@ -982,7 +982,7 @@
       "byte_length": 65550,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:14.831Z",
+      "checked_at": "2027-01-01T21:18:10.505Z",
       "check_scope": "pinned_edition_retrieval"
     },
     {
@@ -994,7 +994,7 @@
       "byte_length": 52365,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:14.844Z",
+      "checked_at": "2027-01-01T21:18:10.691Z",
       "check_scope": "pinned_edition_retrieval"
     },
     {
@@ -1006,7 +1006,7 @@
       "byte_length": 66008,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:14.858Z",
+      "checked_at": "2027-01-01T21:18:10.845Z",
       "check_scope": "pinned_edition_retrieval"
     },
     {
@@ -1018,7 +1018,7 @@
       "byte_length": 60763,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:14.923Z",
+      "checked_at": "2027-01-01T21:18:10.865Z",
       "check_scope": "pinned_edition_retrieval"
     },
     {
@@ -1030,7 +1030,7 @@
       "byte_length": 61503,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:14.937Z",
+      "checked_at": "2027-01-01T21:18:11.034Z",
       "check_scope": "pinned_edition_retrieval"
     },
     {
@@ -1042,7 +1042,7 @@
       "byte_length": 47968,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:14.949Z",
+      "checked_at": "2027-01-01T21:18:11.055Z",
       "check_scope": "pinned_edition_retrieval"
     },
     {
@@ -1054,7 +1054,7 @@
       "byte_length": 58568,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:14.962Z",
+      "checked_at": "2027-01-01T21:18:11.075Z",
       "check_scope": "pinned_edition_retrieval"
     },
     {
@@ -1066,7 +1066,7 @@
       "byte_length": 70903,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:14.975Z",
+      "checked_at": "2027-01-01T21:18:11.211Z",
       "check_scope": "pinned_edition_retrieval"
     },
     {
@@ -1078,7 +1078,7 @@
       "byte_length": 83318,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:14.987Z",
+      "checked_at": "2027-01-01T21:18:11.233Z",
       "check_scope": "pinned_edition_retrieval"
     },
     {
@@ -1090,7 +1090,7 @@
       "byte_length": 59466,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:15.000Z",
+      "checked_at": "2027-01-01T21:18:11.319Z",
       "check_scope": "pinned_edition_retrieval"
     },
     {
@@ -1102,7 +1102,7 @@
       "byte_length": 68696,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:15.024Z",
+      "checked_at": "2027-01-01T21:18:11.340Z",
       "check_scope": "pinned_edition_retrieval"
     },
     {
@@ -1114,7 +1114,7 @@
       "byte_length": 53260,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:15.038Z",
+      "checked_at": "2027-01-01T21:18:11.452Z",
       "check_scope": "pinned_edition_retrieval"
     },
     {
@@ -1126,7 +1126,7 @@
       "byte_length": 62668,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:15.054Z",
+      "checked_at": "2027-01-01T21:18:11.557Z",
       "check_scope": "pinned_edition_retrieval"
     },
     {
@@ -1138,7 +1138,7 @@
       "byte_length": 46254,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:15.068Z",
+      "checked_at": "2027-01-01T21:18:11.579Z",
       "check_scope": "pinned_edition_retrieval"
     },
     {
@@ -1150,7 +1150,7 @@
       "byte_length": 49353,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:15.081Z",
+      "checked_at": "2027-01-01T21:18:11.600Z",
       "check_scope": "pinned_edition_retrieval"
     },
     {
@@ -1162,7 +1162,7 @@
       "byte_length": 40142,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:15.094Z",
+      "checked_at": "2027-01-01T21:18:11.694Z",
       "check_scope": "pinned_edition_retrieval"
     },
     {
@@ -1174,7 +1174,7 @@
       "byte_length": 56468,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:15.108Z",
+      "checked_at": "2027-01-01T21:18:11.786Z",
       "check_scope": "pinned_edition_retrieval"
     },
     {
@@ -1186,7 +1186,7 @@
       "byte_length": 46077,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:15.121Z",
+      "checked_at": "2027-01-01T21:18:11.807Z",
       "check_scope": "pinned_edition_retrieval"
     },
     {
@@ -1198,7 +1198,7 @@
       "byte_length": 57923,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:15.134Z",
+      "checked_at": "2027-01-01T21:18:11.829Z",
       "check_scope": "pinned_edition_retrieval"
     },
     {
@@ -1210,7 +1210,7 @@
       "byte_length": 47594,
       "record_count": null,
       "retrieved_at": "2026-08-12",
-      "checked_at": "2026-12-31T15:31:15.171Z",
+      "checked_at": "2027-01-01T21:18:12.008Z",
       "check_scope": "pinned_edition_retrieval"
     }
   ]

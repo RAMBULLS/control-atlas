@@ -34,12 +34,16 @@ async function download(access, url, limit) {
   access.check(url);
   const response = await access.read(url, { signal: AbortSignal.timeout(25000), size: limit });
   if ([404, 410].includes(response.status)) throw Object.assign(new Error('Missing publisher resource'), { status: response.status });
-  if (response.status !== 200 || !response.body || Number(response.headers.get('content-length')) > limit) unavailable();
+  if (response.status !== 200 || !response.body) unavailable();
+  const enforceLimit = size => {
+    if (size > limit) throw Object.assign(new Error('Insufficient official evidence'), { code: 'ERR_PUBLISHER_SIZE' });
+  };
+  enforceLimit(Number(response.headers.get('content-length')));
   const chunks = [];
   let length = 0;
   for await (const chunk of response.body) {
     length += chunk.byteLength;
-    if (length > limit) unavailable();
+    enforceLimit(length);
     chunks.push(chunk);
   }
   if (!length) unavailable();
@@ -51,7 +55,10 @@ async function download(access, url, limit) {
 }
 
 async function pageAt(access, url) {
-  const { bytes, evidence } = await download(access, url, 512 * 1024);
+  // Only the isolated OLIR example registers a workbook page. Its January 1
+  // response was 534,943 bytes after decompression, before stripping scripts.
+  const workbook = url === access.workbookPage;
+  const { bytes, evidence } = await download(access, url, workbook ? 1024 * 1024 : 512 * 1024);
   const page = parse(bytes.toString('utf8'));
   for (const item of page.querySelectorAll('script, style, template, noscript, [hidden]')) item.remove();
   const body = page.querySelector('main') || page;
@@ -61,7 +68,14 @@ async function pageAt(access, url) {
     try {
       const href = new URL(node.getAttribute('href'), evidence.url).href;
       access.check(href);
-      links.push({ url: href, title: normalize(node.text).slice(0, 240) });
+      const link = { url: href, title: normalize(node.text).slice(0, 240) };
+      // Several cards use the same "Learn more" label. Bind a short verbatim
+      // description to its own link, without identifying the expected answer.
+      if (workbook && node.parentNode.querySelectorAll('a[href]').length === 1) {
+        const context = normalize(node.parentNode.structuredText);
+        if (context.length <= 240 && context !== link.title && text.includes(context)) link.context = context;
+      }
+      links.push(link);
     } catch { /* Unapproved destinations never enter the request. */ }
   }
   if (!text) unavailable();

@@ -37,18 +37,29 @@ allowance in millionths of a dollar. Use only dedicated, restricted project
 identities with no paid fallback. No developer credentials belong in this job.
 The SDKs use the runner's project bindings. The repository ships without them.
 
-The first scheduled run on each Wednesday and the first dispatch of this
-workflow per UTC day have separate shares of the monthly allowance. Reruns
-cannot spend another share. Every request reserves capacity first. Incomplete
+The first scheduled run on each Wednesday draws from 70% of the monthly
+allowance. Manual dispatches share the other 30% across 31 UTC days.
+If that daily share cannot cover even the researcher's minimum reservation,
+Atlas divides the same pool among the first dispatch dates of the month,
+allowing one full editor reservation per share where possible. For example,
+1,000,000 microdollars gives the first two dispatch dates 150,000 each.
+Only the first dispatch of this workflow on each eligible date can use a
+share. Cancelled runs still count and reruns cannot spend another share.
+Every request reserves capacity first. Incomplete
 usage records keep the reservation. The summary shows usage and the conservative
 list value including reservations. Missing access, incomplete run history or
 insufficient capacity defer the question and leave ordinary refreshes running.
 
 For launch only, set `ATLAS_REVIEW_EXAMPLE` to `olir-205` for one manual
 refresh. If there is no live case, the same roles can identify the registered
-workbook from its submitter page. The example compares the accepted bytes and
-never writes a publication. Read the source review and processing summaries
-in the refresh job. Clear the example setting after the check.
+workbook from its submitter page. Only this registered page allows up to
+1 MiB of decoded HTML. Other review pages retain the 512 KiB limit. Short
+single-link descriptions distinguish repeated button labels. The example
+checks the workbook's final URL and accepted digest and never writes a
+publication. Read the source review and processing summaries in the refresh
+job. A configured route with zero calls is not proof. Check the reported
+failure category before retrying on an eligible date. Clear the example
+setting after the check.
 
 ### Source admission and publication
 

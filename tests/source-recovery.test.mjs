@@ -149,6 +149,17 @@ const env = { GITHUB_ACTIONS: 'true', GITHUB_REPOSITORY: 'RAMBULLS/control-atlas
 const now = () => new Date(run.created_at);
 const runs = async () => Response.json({ total_count: 1, workflow_runs: [run] });
 
+// The January 1 OLIR receipt records 534,943 decoded bytes. The three cards
+// share a button label. Only one describes the registered CSF workbook.
+function compliancePage(file, size = 534943) {
+  const html = '<main><div>Other resource <a href="/other">Learn more</a></div>' +
+    '<div>Datasheet NIST CSF 2.0 Mapping to NIST SP 800-81r3 ' +
+    'This document maps NIST CSF 2.0 to SP 800-81r3 Secure DNS guidance ' +
+    '<a href="' + file.download + '">Learn more</a></div>' +
+    '<div>Another resource <a href="/another">Learn more</a></div></main>';
+  return new Response(html.padEnd(size), { headers: { 'content-length': '113548' } });
+}
+
 test('the cloud clients recover the submitted 205 workbook with offline responses and no proposed destination in the question', async () => {
   const bytes = readFileSync('tests/fixtures/olir/infoblox-csf-2026.xlsx');
   const { INFOBLOX_CSF: file } = await import('../tools/relationship-builders/olir-html.mjs');
@@ -188,6 +199,112 @@ test('the cloud clients recover the submitted 205 workbook with offline response
   assert.equal(verified, true);
   assert.match(editorial.summary(), /1 verified.*2 API calls.*185 input and 127 output/);
   assert.match(editorial.summary(), /0\.001129 USD/);
+});
+
+const manual = { ...env, GITHUB_EVENT_NAME: 'workflow_dispatch', ATLAS_REVIEW_EXAMPLE: 'olir-205',
+  ATLAS_REVIEW_COVERED_THROUGH: '2027-01-02' };
+const firstDay = { ...run, id: 10, run_number: 7, created_at: '2027-01-01T21:15:27Z' };
+const secondDay = { ...run, created_at: '2027-01-02T00:15:00Z' };
+const proofTime = () => new Date(secondDay.created_at);
+const proofHistory = async url => {
+  assert.equal(new URL(url).searchParams.get('created'), '2027-01-01..2027-01-02');
+  return Response.json({ total_count: 2, workflow_runs: [secondDay, firstDay] });
+};
+
+test('manual review reaches both clients on the decoded January 1 page and verifies the redirect and digest', async () => {
+  const { INFOBLOX_CSF: file } = await import('../tools/relationship-builders/olir-html.mjs');
+  const bytes = readFileSync('tests/fixtures/olir/infoblox-csf-2026.xlsx');
+  const calls = [];
+  const editorial = await cloudReview({ env: manual, now: proofTime, fetchImpl: proofHistory, connect: () => ({
+    async sendResearch(payload) {
+      calls.push(payload.model);
+      const { source, inventory } = JSON.parse(payload.input);
+      assert.ok(!JSON.stringify(source).includes(file.download) && !payload.input.includes(file.workbook));
+      assert.equal(inventory.links.filter(row => row.title === 'Learn more').length, 3);
+      const link = inventory.links.find(row => row.context?.includes('NIST SP 800-81r3'));
+      assert.equal(link.url, file.download);
+      assert.ok(inventory.text.includes(link.context));
+      const answer = { source_id: source.id, edition: source.edition, action: 'moved', quote: link.context,
+        target_url: link.url, notice_url: inventory.url, date: '', replacement_id: '' };
+      return { status: 'completed', usage: { input_tokens: 3500, output_tokens: 150, total_tokens: 3650 },
+        output: [{ type: 'message', role: 'assistant', content: [{ type: 'output_text', text: JSON.stringify(answer) }] }] };
+    },
+    async sendEdit(payload) {
+      calls.push(payload.model);
+      const { proposal } = JSON.parse(payload.input);
+      const { source_id, edition, action, notice, artifact } = proposal;
+      assert.equal(notice.byte_length, 534943);
+      assert.equal(artifact.url, file.workbook);
+      assert.equal(artifact.byte_length, 28892);
+      assert.equal(artifact.sha256, 'sha256:' + createHash('sha256').update(bytes).digest('hex'));
+      return { status: 'completed', usage: { total_input_tokens: 4000, total_output_tokens: 200, total_tokens: 4200 },
+        steps: [{ type: 'model_output', content: [{ type: 'text', text: JSON.stringify({
+          source_id, edition, action, quote: notice.passage, verdict: 'confirm' }) }] }] };
+    },
+  }) });
+  const fetchImpl = async url => {
+    if (url === file.page) return compliancePage(file);
+    if (url === file.download) return new Response(null, { status: 301, headers: { location: file.workbook } });
+    assert.equal(url, file.workbook);
+    return Object.defineProperty(new Response(bytes), 'url', { value: url });
+  };
+  await editorial.exampleIfRequested(fetchImpl);
+  assert.deepEqual(calls, ['gpt-6.1-terra', 'gemini-4-hydrogen']);
+  assert.match(editorial.summary(), /1 verified.*2 API calls.*0 calls with unconfirmed usage/);
+  assert.match(editorial.summary(), /Workbook example verified with both roles and the accepted file digest\./);
+});
+
+test('only the registered example may exceed 512 KiB and still has a decoded byte ceiling', async () => {
+  const { INFOBLOX_CSF: file } = await import('../tools/relationship-builders/olir-html.mjs');
+  let calls = 0;
+  const request = () => { calls++; throw new Error('Unexpected request'); };
+  const source = { url: prior.url, inventory };
+  const access = publisherAccess(source, { fetchImpl: async () => compliancePage(file) });
+  await assert.rejects(investigateSource({ source, access, providers: { research: request } }),
+    { code: 'ERR_PUBLISHER_SIZE' });
+  const review = await cloudReview({ env: manual, now: proofTime, fetchImpl: proofHistory,
+    connect: () => ({ sendResearch: request, sendEdit: request }) });
+  await review.exampleIfRequested(async () => compliancePage(file, 1024 * 1024 + 1));
+  assert.equal(calls, 0);
+  assert.match(review.summary(), /0 API calls.*Workbook example deferred\. Publisher response exceeded the byte limit\./);
+});
+
+test('pre-request failures expose only fixed diagnostics and never call a client', async () => {
+  const { INFOBLOX_CSF: file } = await import('../tools/relationship-builders/olir-html.mjs');
+  let calls = 0;
+  const request = () => { calls++; };
+  for (const [allowance, fetchImpl, reason] of [
+    ['1000000', () => { throw new Error('do not echo upstream text'); }, 'Run history unavailable.'],
+    ['1000000', async () => Response.json({ total_count: 2, workflow_runs: [secondDay] }), 'No eligible allowance.'],
+    ['10', async () => Response.json({ total_count: 1, workflow_runs: [secondDay] }), 'Request exceeds available allowance.'],
+  ]) {
+    const review = await cloudReview({ env: { ...manual, ATLAS_REVIEW_ALLOWANCE_MICROS: allowance },
+      now: proofTime, fetchImpl, connect: () => ({ sendResearch: request, sendEdit: request }) });
+    await review.exampleIfRequested(async () => compliancePage(file));
+    assert.ok(review.summary().endsWith(reason), review.summary());
+    assert.doesNotMatch(review.summary(), /do not echo/);
+  }
+  assert.equal(calls, 0);
+});
+
+test('manual shares stay within the same monthly pool across 31 days, cancellations and duplicate dispatches', async () => {
+  const history = [];
+  const list = async () => Response.json({ total_count: history.length, workflow_runs: [...history].reverse() });
+  let allocated = 0;
+  for (let day = 1; day <= 31; day++) {
+    const date = new Date(Date.UTC(2027, 0, day));
+    const id = day * 2;
+    history.push({ ...run, id, run_number: id, created_at: date.toISOString(), conclusion: 'cancelled' });
+    const current = { ...manual, GITHUB_RUN_ID: String(id) };
+    const share = await reviewAllowance(current, date, list);
+    assert.equal(share, day <= 2 ? 150000 : 0);
+    allocated += share;
+    history.push({ ...history.at(-1), id: id + 1, run_number: id + 1 });
+    assert.equal(await reviewAllowance({ ...current, GITHUB_RUN_ID: String(id + 1) }, date, list), 0);
+    assert.equal(await reviewAllowance({ ...current, GITHUB_RUN_ATTEMPT: '2' }, date, list), 0);
+  }
+  assert.ok(5 * await reviewAllowance(env, now(), runs) + allocated <= Number(manual.ATLAS_REVIEW_ALLOWANCE_MICROS));
+  assert.equal(await reviewAllowance({ ...manual, GITHUB_SHA: 'b'.repeat(40) }, proofTime(), proofHistory), 0);
 });
 
 test('missing edition keeps the last verification, requires an unambiguous notice, and reuses unchanged disputed evidence', async t => {
@@ -288,8 +405,10 @@ test('only eligible cloud runs get one allowance and a timeout retains its full 
   assert.equal(limit, 140000);
   assert.equal(await reviewAllowance({ ...env, GITHUB_RUN_ATTEMPT: '2' }, now(), runs), 0);
   assert.equal(await reviewAllowance({ ...env, GITHUB_RUN_ID: '12' }, now(), runs), 0);
-  const manual = await reviewAllowance({ ...env, GITHUB_EVENT_NAME: 'workflow_dispatch' }, now(), runs);
-  assert.ok(5 * limit + 31 * manual <= Number(env.ATLAS_REVIEW_ALLOWANCE_MICROS));
+  const full = { ...env, ATLAS_REVIEW_ALLOWANCE_MICROS: '21000000' };
+  const daily = await reviewAllowance({ ...full, GITHUB_EVENT_NAME: 'workflow_dispatch' }, now(), runs);
+  assert.equal(daily, 203225);
+  assert.ok(5 * await reviewAllowance(full, now(), runs) + 31 * daily <= Number(full.ATLAS_REVIEW_ALLOWANCE_MICROS));
   let requests = 0;
   const send = async () => { requests++; throw new Error('Timeout'); };
   const meter = reviewMeter(26000);

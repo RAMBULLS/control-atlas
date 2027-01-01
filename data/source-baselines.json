@@ -17,7 +17,7 @@
       "accepted": {
         "record_count": 42,
         "normalized_byte_length": 32959,
-        "normalized_sha256": "sha256:b2702e914f823ec5ca16b40763a41c659f9fe06d7e89872a0387a249e52e256e",
+        "normalized_sha256": "sha256:d3a047465f5cd2857ac820bb5600b6f3279913747d3ed17af55eba13a0a5b939",
         "identity_sha256": "sha256:edcf9b67a3a168e6ad91eb28090dc8b60a18cdcc2054ff1fe6f4c58b85752297",
         "publisher_version": null,
         "publisher_sha256": null,
@@ -25,20 +25,8 @@
         "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
         "independent_inventory": false
       },
-      "accepted_at": "2026-12-31T15:33:14.456Z",
+      "accepted_at": "2027-01-01T21:20:02.598Z",
       "history": [
-        {
-          "record_count": 3,
-          "normalized_byte_length": 1785,
-          "normalized_sha256": "sha256:05805ea76c68dd074e9a27e6b681f847f9d49eaf159e1b1caf4c2700141fed1a",
-          "identity_sha256": "sha256:cc6223e7858a17ced74efc17f48ec36feaf3fd99fde1ba16ad867caa7152bafe",
-          "publisher_version": null,
-          "publisher_sha256": null,
-          "publisher_byte_length": null,
-          "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
-          "independent_inventory": false,
-          "accepted_at": "2026-11-18T16:39:26.303Z"
-        },
         {
           "record_count": 3,
           "normalized_byte_length": 1785,
@@ -122,6 +110,18 @@
           "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
           "independent_inventory": false,
           "accepted_at": "2026-12-31T09:57:14-05:00"
+        },
+        {
+          "record_count": 42,
+          "normalized_byte_length": 32959,
+          "normalized_sha256": "sha256:b2702e914f823ec5ca16b40763a41c659f9fe06d7e89872a0387a249e52e256e",
+          "identity_sha256": "sha256:edcf9b67a3a168e6ad91eb28090dc8b60a18cdcc2054ff1fe6f4c58b85752297",
+          "publisher_version": null,
+          "publisher_sha256": null,
+          "publisher_byte_length": null,
+          "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
+          "independent_inventory": false,
+          "accepted_at": "2026-12-31T15:33:14.456Z"
         }
       ]
     },
@@ -140,28 +140,16 @@
       "accepted": {
         "record_count": 106,
         "normalized_byte_length": 380451,
-        "normalized_sha256": "sha256:acbfa9da793a56a0c75ff2a84ae77a0d48627d5d909efc3dddca66225853bc5f",
+        "normalized_sha256": "sha256:90bc3e828b4a45492c5d7b9cdc3dac7ff6690e7a245b6605496fae3e31117aaa",
         "identity_sha256": "sha256:6ceda3e66f0d8543a1682dc9fb8fd876c7f129436fad7e2063946f81299d85e1",
         "publisher_version": "2.0",
-        "publisher_sha256": "sha256:e26422753c40d528795f6a66a695ed06e93e69bd90ed193a0352ece2e3925073",
-        "publisher_byte_length": 146546,
+        "publisher_sha256": "sha256:f27b4688f99567a9d399523888620b54c690bb49bd67284939481cefa2dc631d",
+        "publisher_byte_length": 146545,
         "publisher_evidence_reason": null,
         "independent_inventory": true
       },
-      "accepted_at": "2026-12-31T15:33:14.456Z",
+      "accepted_at": "2027-01-01T21:20:02.598Z",
       "history": [
-        {
-          "record_count": 106,
-          "normalized_byte_length": 380008,
-          "normalized_sha256": "sha256:14bd9c237d936f5379db670d096cec395a9a3578dc05e9462116703a9dc1fa88",
-          "identity_sha256": "sha256:6ceda3e66f0d8543a1682dc9fb8fd876c7f129436fad7e2063946f81299d85e1",
-          "publisher_version": "2.0",
-          "publisher_sha256": "sha256:eb3ff7c17183e796e18a5bac51b7d964ea6e4635a08f4aef9cd291c84f434bc8",
-          "publisher_byte_length": 146545,
-          "publisher_evidence_reason": null,
-          "independent_inventory": true,
-          "accepted_at": "2026-11-18T14:41:36.187Z"
-        },
         {
           "record_count": 106,
           "normalized_byte_length": 380008,
@@ -245,6 +233,18 @@
           "publisher_evidence_reason": null,
           "independent_inventory": true,
           "accepted_at": "2026-12-31T09:57:14-05:00"
+        },
+        {
+          "record_count": 106,
+          "normalized_byte_length": 380451,
+          "normalized_sha256": "sha256:acbfa9da793a56a0c75ff2a84ae77a0d48627d5d909efc3dddca66225853bc5f",
+          "identity_sha256": "sha256:6ceda3e66f0d8543a1682dc9fb8fd876c7f129436fad7e2063946f81299d85e1",
+          "publisher_version": "2.0",
+          "publisher_sha256": "sha256:e26422753c40d528795f6a66a695ed06e93e69bd90ed193a0352ece2e3925073",
+          "publisher_byte_length": 146546,
+          "publisher_evidence_reason": null,
+          "independent_inventory": true,
+          "accepted_at": "2026-12-31T15:33:14.456Z"
         }
       ]
     },
@@ -263,7 +263,7 @@
       "accepted": {
         "record_count": 129,
         "normalized_byte_length": 291396,
-        "normalized_sha256": "sha256:9dddce7f03cffceabf43f8d3a958b4db6b826ddc2d8415e02a36a0793c067462",
+        "normalized_sha256": "sha256:40ac688f3933e521cf7d2df6929d7f40788554442349f852dce11cfe8fd3eb0e",
         "identity_sha256": "sha256:d0efb56f31eb85b499d9747d5a19ed80945e3a67095133a52f6cc16fc65c3a74",
         "publisher_version": null,
         "publisher_sha256": null,
@@ -271,20 +271,8 @@
         "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
         "independent_inventory": false
       },
-      "accepted_at": "2026-12-31T15:33:14.456Z",
+      "accepted_at": "2027-01-01T21:20:02.598Z",
       "history": [
-        {
-          "record_count": 129,
-          "normalized_byte_length": 269571,
-          "normalized_sha256": "sha256:b7df48252814ec736b193e519c731571f66bd178a8179ab36470f3a39c984116",
-          "identity_sha256": "sha256:d0efb56f31eb85b499d9747d5a19ed80945e3a67095133a52f6cc16fc65c3a74",
-          "publisher_version": null,
-          "publisher_sha256": null,
-          "publisher_byte_length": null,
-          "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
-          "independent_inventory": false,
-          "accepted_at": "2026-11-18T14:41:36.187Z"
-        },
         {
           "record_count": 129,
           "normalized_byte_length": 269571,
@@ -368,6 +356,18 @@
           "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
           "independent_inventory": false,
           "accepted_at": "2026-12-31T09:57:14-05:00"
+        },
+        {
+          "record_count": 129,
+          "normalized_byte_length": 291396,
+          "normalized_sha256": "sha256:9dddce7f03cffceabf43f8d3a958b4db6b826ddc2d8415e02a36a0793c067462",
+          "identity_sha256": "sha256:d0efb56f31eb85b499d9747d5a19ed80945e3a67095133a52f6cc16fc65c3a74",
+          "publisher_version": null,
+          "publisher_sha256": null,
+          "publisher_byte_length": null,
+          "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
+          "independent_inventory": false,
+          "accepted_at": "2026-12-31T15:33:14.456Z"
         }
       ]
     },
@@ -671,7 +671,7 @@
       "accepted": {
         "record_count": 11,
         "normalized_byte_length": 22313,
-        "normalized_sha256": "sha256:590e1edbaeaa82baa93cfde3beac60c3d967820ff1ffe56f36f1417efcfd5d1d",
+        "normalized_sha256": "sha256:c67d70de414cd1b0fa30d6e288af30958795f0f4755b18b6a3cab7bd5ca5d846",
         "identity_sha256": "sha256:fc62ec46b702920060f722b5c4551c1ee838b33188b3bd4f6a9e7fa590052489",
         "publisher_version": null,
         "publisher_sha256": null,
@@ -679,20 +679,8 @@
         "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
         "independent_inventory": false
       },
-      "accepted_at": "2026-12-31T15:33:14.456Z",
+      "accepted_at": "2027-01-01T21:20:02.598Z",
       "history": [
-        {
-          "record_count": 11,
-          "normalized_byte_length": 4815,
-          "normalized_sha256": "sha256:022012344407f6f7a02e250f3dfdb5f452066d6bb7cfea69f2ae177e49ef59e7",
-          "identity_sha256": "sha256:fc62ec46b702920060f722b5c4551c1ee838b33188b3bd4f6a9e7fa590052489",
-          "publisher_version": null,
-          "publisher_sha256": null,
-          "publisher_byte_length": null,
-          "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
-          "independent_inventory": false,
-          "accepted_at": "2026-11-18T16:39:26.303Z"
-        },
         {
           "record_count": 11,
           "normalized_byte_length": 4815,
@@ -776,6 +764,18 @@
           "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
           "independent_inventory": false,
           "accepted_at": "2026-12-31T09:57:14-05:00"
+        },
+        {
+          "record_count": 11,
+          "normalized_byte_length": 22313,
+          "normalized_sha256": "sha256:590e1edbaeaa82baa93cfde3beac60c3d967820ff1ffe56f36f1417efcfd5d1d",
+          "identity_sha256": "sha256:fc62ec46b702920060f722b5c4551c1ee838b33188b3bd4f6a9e7fa590052489",
+          "publisher_version": null,
+          "publisher_sha256": null,
+          "publisher_byte_length": null,
+          "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
+          "independent_inventory": false,
+          "accepted_at": "2026-12-31T15:33:14.456Z"
         }
       ]
     },
@@ -794,7 +794,7 @@
       "accepted": {
         "record_count": 320,
         "normalized_byte_length": 2438032,
-        "normalized_sha256": "sha256:e80710e51f05958ca7abdca5e3829a649423a37bcb5a9a27dad81f3aa9dee320",
+        "normalized_sha256": "sha256:7980e478844d135e45935c5dbd3348ccf941c1e10fa5017f78270a9f86540e89",
         "identity_sha256": "sha256:cbaf01b9699a8988ee528804139f0c73fcef697282fccbf81ed4dc669f16ec9d",
         "publisher_version": null,
         "publisher_sha256": null,
@@ -802,20 +802,8 @@
         "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
         "independent_inventory": false
       },
-      "accepted_at": "2026-12-31T15:33:14.456Z",
+      "accepted_at": "2027-01-01T21:20:02.598Z",
       "history": [
-        {
-          "record_count": 320,
-          "normalized_byte_length": 2438032,
-          "normalized_sha256": "sha256:cd1f0ab423e1615d1a83617070114f663748f21bc1281efb910c88e34a67945c",
-          "identity_sha256": "sha256:cbaf01b9699a8988ee528804139f0c73fcef697282fccbf81ed4dc669f16ec9d",
-          "publisher_version": null,
-          "publisher_sha256": null,
-          "publisher_byte_length": null,
-          "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
-          "independent_inventory": false,
-          "accepted_at": "2026-11-18T14:41:36.187Z"
-        },
         {
           "record_count": 320,
           "normalized_byte_length": 2438032,
@@ -899,6 +887,18 @@
           "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
           "independent_inventory": false,
           "accepted_at": "2026-12-19T08:58:38.225Z"
+        },
+        {
+          "record_count": 320,
+          "normalized_byte_length": 2438032,
+          "normalized_sha256": "sha256:e80710e51f05958ca7abdca5e3829a649423a37bcb5a9a27dad81f3aa9dee320",
+          "identity_sha256": "sha256:cbaf01b9699a8988ee528804139f0c73fcef697282fccbf81ed4dc669f16ec9d",
+          "publisher_version": null,
+          "publisher_sha256": null,
+          "publisher_byte_length": null,
+          "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
+          "independent_inventory": false,
+          "accepted_at": "2026-12-31T15:33:14.456Z"
         }
       ]
     },
@@ -917,7 +917,7 @@
       "accepted": {
         "record_count": 4,
         "normalized_byte_length": 221250,
-        "normalized_sha256": "sha256:ad4eec5b7a691799adf6c17d92907d08f1874e980500b1be5764bbaa35137389",
+        "normalized_sha256": "sha256:91b23c8bb99f0001f818a7e445c3b183b7c6a376d1e4ff65e81e945818d41138",
         "identity_sha256": "sha256:f4b9c41049d562ed0284b8fd66922afbd7a8d675c20c7b61783ddaea95fd8362",
         "publisher_version": null,
         "publisher_sha256": null,
@@ -925,20 +925,8 @@
         "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
         "independent_inventory": false
       },
-      "accepted_at": "2026-12-31T15:33:14.456Z",
+      "accepted_at": "2027-01-01T21:20:02.598Z",
       "history": [
-        {
-          "record_count": 4,
-          "normalized_byte_length": 21979,
-          "normalized_sha256": "sha256:1ea0801ba8d4e2449d1bbef5e4b7ff3cd0072faff557df100d5e8533bac2033a",
-          "identity_sha256": "sha256:f4b9c41049d562ed0284b8fd66922afbd7a8d675c20c7b61783ddaea95fd8362",
-          "publisher_version": null,
-          "publisher_sha256": null,
-          "publisher_byte_length": null,
-          "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
-          "independent_inventory": false,
-          "accepted_at": "2026-11-18T16:39:26.303Z"
-        },
         {
           "record_count": 4,
           "normalized_byte_length": 21979,
@@ -1022,6 +1010,18 @@
           "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
           "independent_inventory": false,
           "accepted_at": "2026-12-31T09:57:14-05:00"
+        },
+        {
+          "record_count": 4,
+          "normalized_byte_length": 221250,
+          "normalized_sha256": "sha256:ad4eec5b7a691799adf6c17d92907d08f1874e980500b1be5764bbaa35137389",
+          "identity_sha256": "sha256:f4b9c41049d562ed0284b8fd66922afbd7a8d675c20c7b61783ddaea95fd8362",
+          "publisher_version": null,
+          "publisher_sha256": null,
+          "publisher_byte_length": null,
+          "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
+          "independent_inventory": false,
+          "accepted_at": "2026-12-31T15:33:14.456Z"
         }
       ]
     },
@@ -1163,7 +1163,7 @@
       "accepted": {
         "record_count": 3,
         "normalized_byte_length": 31741,
-        "normalized_sha256": "sha256:578aa240ab63e3ea63fbeedf4b1bb3a6a219e283c727d33670ecfceea7ea5ab5",
+        "normalized_sha256": "sha256:6fc7de3945d40a5a23104cb6b687ee9d538c3cc3f090554cdaa860865d87d053",
         "identity_sha256": "sha256:4a1ec9743997c5edc856c341ac95fc3e4e2e31809db2b618ff43cd5d5cde2d7c",
         "publisher_version": null,
         "publisher_sha256": null,
@@ -1171,20 +1171,8 @@
         "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
         "independent_inventory": false
       },
-      "accepted_at": "2026-12-31T15:33:14.456Z",
+      "accepted_at": "2027-01-01T21:20:02.598Z",
       "history": [
-        {
-          "record_count": 3,
-          "normalized_byte_length": 2455,
-          "normalized_sha256": "sha256:bf427cf25c8a6e7fff3d567be7772160d24a46cc0417a128b844e9e16237df27",
-          "identity_sha256": "sha256:4a1ec9743997c5edc856c341ac95fc3e4e2e31809db2b618ff43cd5d5cde2d7c",
-          "publisher_version": null,
-          "publisher_sha256": null,
-          "publisher_byte_length": null,
-          "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
-          "independent_inventory": false,
-          "accepted_at": "2026-11-18T16:39:26.303Z"
-        },
         {
           "record_count": 3,
           "normalized_byte_length": 2455,
@@ -1268,6 +1256,18 @@
           "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
           "independent_inventory": false,
           "accepted_at": "2026-12-31T09:57:14-05:00"
+        },
+        {
+          "record_count": 3,
+          "normalized_byte_length": 31741,
+          "normalized_sha256": "sha256:578aa240ab63e3ea63fbeedf4b1bb3a6a219e283c727d33670ecfceea7ea5ab5",
+          "identity_sha256": "sha256:4a1ec9743997c5edc856c341ac95fc3e4e2e31809db2b618ff43cd5d5cde2d7c",
+          "publisher_version": null,
+          "publisher_sha256": null,
+          "publisher_byte_length": null,
+          "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
+          "independent_inventory": false,
+          "accepted_at": "2026-12-31T15:33:14.456Z"
         }
       ]
     },
@@ -1286,7 +1286,7 @@
       "accepted": {
         "record_count": 17,
         "normalized_byte_length": 23215,
-        "normalized_sha256": "sha256:6fe71ce6732f6b440c8bc4ad769013c44a24659ca804b48d5392f707f07890e5",
+        "normalized_sha256": "sha256:5e077271e0394e4f4602f8661889cfc171a3fea7df50d6b5ca2280669e0c7eaf",
         "identity_sha256": "sha256:e136192146b3c9c21fc461bd4c38920d25ee29d410d1e5aed873b3fc1ae758e4",
         "publisher_version": null,
         "publisher_sha256": null,
@@ -1294,20 +1294,8 @@
         "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
         "independent_inventory": false
       },
-      "accepted_at": "2026-12-31T15:33:14.456Z",
+      "accepted_at": "2027-01-01T21:20:02.598Z",
       "history": [
-        {
-          "record_count": 17,
-          "normalized_byte_length": 12062,
-          "normalized_sha256": "sha256:b5e9b163989dfe8545d239d176cd8d1febd57623544dfaa2dddf87fc5dbab108",
-          "identity_sha256": "sha256:e136192146b3c9c21fc461bd4c38920d25ee29d410d1e5aed873b3fc1ae758e4",
-          "publisher_version": null,
-          "publisher_sha256": null,
-          "publisher_byte_length": null,
-          "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
-          "independent_inventory": false,
-          "accepted_at": "2026-11-18T16:39:26.303Z"
-        },
         {
           "record_count": 17,
           "normalized_byte_length": 12062,
@@ -1391,6 +1379,18 @@
           "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
           "independent_inventory": false,
           "accepted_at": "2026-12-31T09:57:14-05:00"
+        },
+        {
+          "record_count": 17,
+          "normalized_byte_length": 23215,
+          "normalized_sha256": "sha256:6fe71ce6732f6b440c8bc4ad769013c44a24659ca804b48d5392f707f07890e5",
+          "identity_sha256": "sha256:e136192146b3c9c21fc461bd4c38920d25ee29d410d1e5aed873b3fc1ae758e4",
+          "publisher_version": null,
+          "publisher_sha256": null,
+          "publisher_byte_length": null,
+          "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
+          "independent_inventory": false,
+          "accepted_at": "2026-12-31T15:33:14.456Z"
         }
       ]
     },
@@ -1409,7 +1409,7 @@
       "accepted": {
         "record_count": 62,
         "normalized_byte_length": 264548,
-        "normalized_sha256": "sha256:9d88d40aede8df8448dcf9960bf9795a7727283556ea477e3d62f11446a50100",
+        "normalized_sha256": "sha256:33752bc159a2a72450edd8de24f7bccac290377adf91b8214d8093456b2a3326",
         "identity_sha256": "sha256:4c260f0182692d2dae30b4f1a5c9fb724a9d72fd89151070fdd0913e13d8a719",
         "publisher_version": null,
         "publisher_sha256": null,
@@ -1417,20 +1417,8 @@
         "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
         "independent_inventory": false
       },
-      "accepted_at": "2026-12-31T15:33:14.456Z",
+      "accepted_at": "2027-01-01T21:20:02.598Z",
       "history": [
-        {
-          "record_count": 62,
-          "normalized_byte_length": 264548,
-          "normalized_sha256": "sha256:cb82c9cf16effc795b7cdf6c1dae7f71c77a80bcbc4541f8a131c575ecaa5709",
-          "identity_sha256": "sha256:4c260f0182692d2dae30b4f1a5c9fb724a9d72fd89151070fdd0913e13d8a719",
-          "publisher_version": null,
-          "publisher_sha256": null,
-          "publisher_byte_length": null,
-          "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
-          "independent_inventory": false,
-          "accepted_at": "2026-11-18T14:41:36.187Z"
-        },
         {
           "record_count": 62,
           "normalized_byte_length": 264548,
@@ -1514,6 +1502,18 @@
           "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
           "independent_inventory": false,
           "accepted_at": "2026-12-19T08:58:38.225Z"
+        },
+        {
+          "record_count": 62,
+          "normalized_byte_length": 264548,
+          "normalized_sha256": "sha256:9d88d40aede8df8448dcf9960bf9795a7727283556ea477e3d62f11446a50100",
+          "identity_sha256": "sha256:4c260f0182692d2dae30b4f1a5c9fb724a9d72fd89151070fdd0913e13d8a719",
+          "publisher_version": null,
+          "publisher_sha256": null,
+          "publisher_byte_length": null,
+          "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
+          "independent_inventory": false,
+          "accepted_at": "2026-12-31T15:33:14.456Z"
         }
       ]
     },
@@ -1532,7 +1532,7 @@
       "accepted": {
         "record_count": 867,
         "normalized_byte_length": 6411468,
-        "normalized_sha256": "sha256:d69958dcaec03211d2db68b9ea33efa2347488b94325e7bbafc124177b7e981d",
+        "normalized_sha256": "sha256:a025eac16910eecd77e6aba26826f85c1c411f595709b38d4010d134e3607751",
         "identity_sha256": "sha256:6e1abad0cd34680fc426df02d5ba955b2ec2bab47023d535fad561db059eee5f",
         "publisher_version": "20.2",
         "publisher_sha256": "sha256:3c1241303e9bac247574e1754c37cb0c21358b322fa95e6475c454c279b0a577",
@@ -1540,20 +1540,8 @@
         "publisher_evidence_reason": null,
         "independent_inventory": true
       },
-      "accepted_at": "2026-12-31T15:33:14.456Z",
+      "accepted_at": "2027-01-01T21:20:02.598Z",
       "history": [
-        {
-          "record_count": 867,
-          "normalized_byte_length": 6388320,
-          "normalized_sha256": "sha256:ca8879e4ee2a631c5f3f9979688c9f5acc265133e5c75996efdad802d550fe89",
-          "identity_sha256": "sha256:6e1abad0cd34680fc426df02d5ba955b2ec2bab47023d535fad561db059eee5f",
-          "publisher_version": "20.1",
-          "publisher_sha256": "sha256:539a843a7b53ed9749740b2123dddae3726b1a4831841c32aca740b011b910b5",
-          "publisher_byte_length": 55277605,
-          "publisher_evidence_reason": null,
-          "independent_inventory": true,
-          "accepted_at": "2026-11-17T02:27:04.453Z"
-        },
         {
           "record_count": 867,
           "normalized_byte_length": 6388320,
@@ -1637,6 +1625,18 @@
           "publisher_evidence_reason": null,
           "independent_inventory": true,
           "accepted_at": "2026-12-19T08:58:38.225Z"
+        },
+        {
+          "record_count": 867,
+          "normalized_byte_length": 6411468,
+          "normalized_sha256": "sha256:d69958dcaec03211d2db68b9ea33efa2347488b94325e7bbafc124177b7e981d",
+          "identity_sha256": "sha256:6e1abad0cd34680fc426df02d5ba955b2ec2bab47023d535fad561db059eee5f",
+          "publisher_version": "20.2",
+          "publisher_sha256": "sha256:3c1241303e9bac247574e1754c37cb0c21358b322fa95e6475c454c279b0a577",
+          "publisher_byte_length": 55674127,
+          "publisher_evidence_reason": null,
+          "independent_inventory": true,
+          "accepted_at": "2026-12-31T15:33:14.456Z"
         }
       ]
     },
@@ -1655,7 +1655,7 @@
       "accepted": {
         "record_count": 127,
         "normalized_byte_length": 639261,
-        "normalized_sha256": "sha256:38ad6febea2d082ac99d01c161d27fd0eda1c36b8561029b78948dbefd3a0d1a",
+        "normalized_sha256": "sha256:4e566e40326412e866041d32151f8ff0f647ad3f1b65b95296a8f6e0aece1eee",
         "identity_sha256": "sha256:b8cac0923d3a39e5df43f90eab775c7cdd0c8b6c9f570ea40f2676695bc42b24",
         "publisher_version": "20.2",
         "publisher_sha256": "sha256:df02e5c9dc2f0396e99d0db2328154f35e63ebb61f4b95d5accd34a51196c6ef",
@@ -1663,20 +1663,8 @@
         "publisher_evidence_reason": null,
         "independent_inventory": true
       },
-      "accepted_at": "2026-12-31T15:33:14.456Z",
+      "accepted_at": "2027-01-01T21:20:02.598Z",
       "history": [
-        {
-          "record_count": 127,
-          "normalized_byte_length": 640207,
-          "normalized_sha256": "sha256:67775209ae2b30eee37118ee08e8d38bd3b6e1b692f3fd6ccc067121e13ebec9",
-          "identity_sha256": "sha256:b8cac0923d3a39e5df43f90eab775c7cdd0c8b6c9f570ea40f2676695bc42b24",
-          "publisher_version": "20.1",
-          "publisher_sha256": "sha256:3f6448369f9135ade84ff6437479441530d0b262f910dca991879a7146b524ff",
-          "publisher_byte_length": 5291092,
-          "publisher_evidence_reason": null,
-          "independent_inventory": true,
-          "accepted_at": "2026-11-17T02:27:04.453Z"
-        },
         {
           "record_count": 127,
           "normalized_byte_length": 640207,
@@ -1760,6 +1748,18 @@
           "publisher_evidence_reason": null,
           "independent_inventory": true,
           "accepted_at": "2026-12-19T08:58:38.225Z"
+        },
+        {
+          "record_count": 127,
+          "normalized_byte_length": 639261,
+          "normalized_sha256": "sha256:38ad6febea2d082ac99d01c161d27fd0eda1c36b8561029b78948dbefd3a0d1a",
+          "identity_sha256": "sha256:b8cac0923d3a39e5df43f90eab775c7cdd0c8b6c9f570ea40f2676695bc42b24",
+          "publisher_version": "20.2",
+          "publisher_sha256": "sha256:df02e5c9dc2f0396e99d0db2328154f35e63ebb61f4b95d5accd34a51196c6ef",
+          "publisher_byte_length": 5293527,
+          "publisher_evidence_reason": null,
+          "independent_inventory": true,
+          "accepted_at": "2026-12-31T15:33:14.456Z"
         }
       ]
     },
@@ -1778,7 +1778,7 @@
       "accepted": {
         "record_count": 272,
         "normalized_byte_length": 929226,
-        "normalized_sha256": "sha256:1823d4663a54e528768ececdb3b184b855dbaed03bf231fa9f07905181f7fa75",
+        "normalized_sha256": "sha256:706ecfa53bafb12deb1c67cedd41d618707778464153111424cbd43dbb138ba8",
         "identity_sha256": "sha256:428dbcdf950f4e4d3eaff272ea5848115624aba8dd0e99a74c81f62d62c367df",
         "publisher_version": "1.7.0",
         "publisher_sha256": "sha256:8443df3b31c456095ab74595cb873eebc6c0a2f9d2006bdb81e85922327c0b7a",
@@ -1786,20 +1786,8 @@
         "publisher_evidence_reason": null,
         "independent_inventory": true
       },
-      "accepted_at": "2026-12-31T15:33:14.456Z",
+      "accepted_at": "2027-01-01T21:20:02.598Z",
       "history": [
-        {
-          "record_count": 271,
-          "normalized_byte_length": 922185,
-          "normalized_sha256": "sha256:2fea3c2686949be2016381bad4d5eddde540e42d496a0fea4949e95db1dcc354",
-          "identity_sha256": "sha256:29478142fb6361967ecd8e53717972fcf8a0ac0f9ce27732505c5e72ed19a2ec",
-          "publisher_version": "1.6.0",
-          "publisher_sha256": "sha256:e1546d432c6aa64d45b62dd9e9484b0774ae84de7ff3605ff9dd4e20278957bf",
-          "publisher_byte_length": 4833645,
-          "publisher_evidence_reason": null,
-          "independent_inventory": true,
-          "accepted_at": "2026-11-17T02:27:04.453Z"
-        },
         {
           "record_count": 271,
           "normalized_byte_length": 922185,
@@ -1883,6 +1871,18 @@
           "publisher_evidence_reason": null,
           "independent_inventory": true,
           "accepted_at": "2026-12-19T08:58:38.225Z"
+        },
+        {
+          "record_count": 272,
+          "normalized_byte_length": 929226,
+          "normalized_sha256": "sha256:1823d4663a54e528768ececdb3b184b855dbaed03bf231fa9f07905181f7fa75",
+          "identity_sha256": "sha256:428dbcdf950f4e4d3eaff272ea5848115624aba8dd0e99a74c81f62d62c367df",
+          "publisher_version": "1.7.0",
+          "publisher_sha256": "sha256:8443df3b31c456095ab74595cb873eebc6c0a2f9d2006bdb81e85922327c0b7a",
+          "publisher_byte_length": 4863362,
+          "publisher_evidence_reason": null,
+          "independent_inventory": true,
+          "accepted_at": "2026-12-31T15:33:14.456Z"
         }
       ]
     },
@@ -2092,7 +2092,7 @@
       "accepted": {
         "record_count": 54,
         "normalized_byte_length": 151296,
-        "normalized_sha256": "sha256:603e7be9ff429691d1cc8f4643216b40582f63d63daa3b18359ffb65154eaafc",
+        "normalized_sha256": "sha256:0a4ce7b628a259896cae6d97a26c95603cc555b75dcfce31c0c01268132ebd3a",
         "identity_sha256": "sha256:075f1180c6f1ee4073008009024020a6e11dc3fbbae7a61b26baf19b44288fcf",
         "publisher_version": null,
         "publisher_sha256": null,
@@ -2100,20 +2100,8 @@
         "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
         "independent_inventory": false
       },
-      "accepted_at": "2026-12-31T15:33:14.456Z",
+      "accepted_at": "2027-01-01T21:20:02.598Z",
       "history": [
-        {
-          "record_count": 7,
-          "normalized_byte_length": 5814,
-          "normalized_sha256": "sha256:e92c99af634af8ba24c6628edd810b372316c94063fae30c387498eb0a4afb0b",
-          "identity_sha256": "sha256:55f9cc68f281cde10b01c98e7fd195fcec6cb96717f83b53785aca840b5bbe77",
-          "publisher_version": null,
-          "publisher_sha256": null,
-          "publisher_byte_length": null,
-          "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
-          "independent_inventory": false,
-          "accepted_at": "2026-11-18T16:39:26.303Z"
-        },
         {
           "record_count": 7,
           "normalized_byte_length": 5814,
@@ -2197,6 +2185,18 @@
           "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
           "independent_inventory": false,
           "accepted_at": "2026-12-31T09:57:14-05:00"
+        },
+        {
+          "record_count": 54,
+          "normalized_byte_length": 151296,
+          "normalized_sha256": "sha256:603e7be9ff429691d1cc8f4643216b40582f63d63daa3b18359ffb65154eaafc",
+          "identity_sha256": "sha256:075f1180c6f1ee4073008009024020a6e11dc3fbbae7a61b26baf19b44288fcf",
+          "publisher_version": null,
+          "publisher_sha256": null,
+          "publisher_byte_length": null,
+          "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
+          "independent_inventory": false,
+          "accepted_at": "2026-12-31T15:33:14.456Z"
         }
       ]
     },
@@ -2290,7 +2290,7 @@
       "accepted": {
         "record_count": 4,
         "normalized_byte_length": 3730,
-        "normalized_sha256": "sha256:d098d02386834d21b9a493d1c03f58a32c0f3f673f78f290ff6052ae8137adae",
+        "normalized_sha256": "sha256:1c51818a46431fa91fe0dc8cface60ef43cb688c49dc12401fffb32bd8364035",
         "identity_sha256": "sha256:96741b7a11d55cc7dc2863743d8fbd23ab9c3cf8beeb7eaceed8bca07ce937f6",
         "publisher_version": null,
         "publisher_sha256": null,
@@ -2298,20 +2298,8 @@
         "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
         "independent_inventory": false
       },
-      "accepted_at": "2026-12-31T15:33:14.456Z",
+      "accepted_at": "2027-01-01T21:20:02.598Z",
       "history": [
-        {
-          "record_count": 4,
-          "normalized_byte_length": 3730,
-          "normalized_sha256": "sha256:ba959a0550ab5a4b58fcebf0743d62f70d461273e9d12c7b24ebae4a6d83b62d",
-          "identity_sha256": "sha256:96741b7a11d55cc7dc2863743d8fbd23ab9c3cf8beeb7eaceed8bca07ce937f6",
-          "publisher_version": null,
-          "publisher_sha256": null,
-          "publisher_byte_length": null,
-          "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
-          "independent_inventory": false,
-          "accepted_at": "2026-11-18T14:41:36.187Z"
-        },
         {
           "record_count": 4,
           "normalized_byte_length": 3730,
@@ -2395,6 +2383,18 @@
           "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
           "independent_inventory": false,
           "accepted_at": "2026-12-19T08:58:38.225Z"
+        },
+        {
+          "record_count": 4,
+          "normalized_byte_length": 3730,
+          "normalized_sha256": "sha256:d098d02386834d21b9a493d1c03f58a32c0f3f673f78f290ff6052ae8137adae",
+          "identity_sha256": "sha256:96741b7a11d55cc7dc2863743d8fbd23ab9c3cf8beeb7eaceed8bca07ce937f6",
+          "publisher_version": null,
+          "publisher_sha256": null,
+          "publisher_byte_length": null,
+          "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
+          "independent_inventory": false,
+          "accepted_at": "2026-12-31T15:33:14.456Z"
         }
       ]
     },
@@ -2413,7 +2413,7 @@
       "accepted": {
         "record_count": 72,
         "normalized_byte_length": 438593,
-        "normalized_sha256": "sha256:4093a562dff24e8aa47108673cea9dd43bdf832649b1c587ba10748122a16e9d",
+        "normalized_sha256": "sha256:fc780484e993814bc30675ff0f18e04a049db0b6f4c3bae851946f619dd82aaf",
         "identity_sha256": "sha256:03c44ee8ae3ad0f75f10db4a2285642bf6c53c8e038a9179d21ff01a63951080",
         "publisher_version": null,
         "publisher_sha256": "sha256:aecbee3d3c8820816d295b11d10fb61324b17c25c2ff39ee95e2aa5654555bba",
@@ -2421,20 +2421,8 @@
         "publisher_evidence_reason": null,
         "independent_inventory": true
       },
-      "accepted_at": "2026-12-31T15:33:14.456Z",
+      "accepted_at": "2027-01-01T21:20:02.598Z",
       "history": [
-        {
-          "record_count": 72,
-          "normalized_byte_length": 192982,
-          "normalized_sha256": "sha256:9a0c258abf206135ac14499eed8237303e16bb9fcf971389a9c7bd9686ca6db8",
-          "identity_sha256": "sha256:03c44ee8ae3ad0f75f10db4a2285642bf6c53c8e038a9179d21ff01a63951080",
-          "publisher_version": null,
-          "publisher_sha256": "sha256:aecbee3d3c8820816d295b11d10fb61324b17c25c2ff39ee95e2aa5654555bba",
-          "publisher_byte_length": 413720,
-          "publisher_evidence_reason": null,
-          "independent_inventory": true,
-          "accepted_at": "2026-11-18T16:39:26.303Z"
-        },
         {
           "record_count": 72,
           "normalized_byte_length": 192982,
@@ -2518,6 +2506,18 @@
           "publisher_evidence_reason": null,
           "independent_inventory": true,
           "accepted_at": "2026-12-31T09:57:14-05:00"
+        },
+        {
+          "record_count": 72,
+          "normalized_byte_length": 438593,
+          "normalized_sha256": "sha256:4093a562dff24e8aa47108673cea9dd43bdf832649b1c587ba10748122a16e9d",
+          "identity_sha256": "sha256:03c44ee8ae3ad0f75f10db4a2285642bf6c53c8e038a9179d21ff01a63951080",
+          "publisher_version": null,
+          "publisher_sha256": "sha256:aecbee3d3c8820816d295b11d10fb61324b17c25c2ff39ee95e2aa5654555bba",
+          "publisher_byte_length": 413720,
+          "publisher_evidence_reason": null,
+          "independent_inventory": true,
+          "accepted_at": "2026-12-31T15:33:14.456Z"
         }
       ]
     },
@@ -2536,7 +2536,7 @@
       "accepted": {
         "record_count": 489,
         "normalized_byte_length": 3327350,
-        "normalized_sha256": "sha256:5f678d6638ba2973e8d73cfeba9bebb0ba985ccc7c8f510bfab5c924e96af0db",
+        "normalized_sha256": "sha256:03191b76e212aaa0141f017883477dceaa1bb2623eba7a051e37207881143510",
         "identity_sha256": "sha256:8eaf0b598efe96c3007e8659309a60e4a3fd5cbf3b651d3ce0ed624277f9f20e",
         "publisher_version": null,
         "publisher_sha256": null,
@@ -2544,20 +2544,8 @@
         "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
         "independent_inventory": false
       },
-      "accepted_at": "2026-12-31T15:33:14.456Z",
+      "accepted_at": "2027-01-01T21:20:02.598Z",
       "history": [
-        {
-          "record_count": 489,
-          "normalized_byte_length": 3327350,
-          "normalized_sha256": "sha256:2fe8cae919f307916a0ce7ebf84876316e68d46127e0d33f33aaad1785461695",
-          "identity_sha256": "sha256:8eaf0b598efe96c3007e8659309a60e4a3fd5cbf3b651d3ce0ed624277f9f20e",
-          "publisher_version": null,
-          "publisher_sha256": null,
-          "publisher_byte_length": null,
-          "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
-          "independent_inventory": false,
-          "accepted_at": "2026-11-18T14:41:36.187Z"
-        },
         {
           "record_count": 489,
           "normalized_byte_length": 3327350,
@@ -2641,6 +2629,18 @@
           "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
           "independent_inventory": false,
           "accepted_at": "2026-12-19T08:58:38.225Z"
+        },
+        {
+          "record_count": 489,
+          "normalized_byte_length": 3327350,
+          "normalized_sha256": "sha256:5f678d6638ba2973e8d73cfeba9bebb0ba985ccc7c8f510bfab5c924e96af0db",
+          "identity_sha256": "sha256:8eaf0b598efe96c3007e8659309a60e4a3fd5cbf3b651d3ce0ed624277f9f20e",
+          "publisher_version": null,
+          "publisher_sha256": null,
+          "publisher_byte_length": null,
+          "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
+          "independent_inventory": false,
+          "accepted_at": "2026-12-31T15:33:14.456Z"
         }
       ]
     },
@@ -2659,7 +2659,7 @@
       "accepted": {
         "record_count": 268,
         "normalized_byte_length": 987956,
-        "normalized_sha256": "sha256:82d45400b39f010c800c80cfc9297b26de7566f4004f3b74ce9ed82a64f20ecf",
+        "normalized_sha256": "sha256:dd48be56b0c9fa1cc78756a2bb5b3f4545ced12449e3f621eb4da407d752a798",
         "identity_sha256": "sha256:e8a32c333abf135d74785e036733260dbaf1aade1d6564e93e6d21080807121d",
         "publisher_version": null,
         "publisher_sha256": null,
@@ -2667,20 +2667,8 @@
         "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
         "independent_inventory": false
       },
-      "accepted_at": "2026-12-31T15:33:14.456Z",
+      "accepted_at": "2027-01-01T21:20:02.598Z",
       "history": [
-        {
-          "record_count": 268,
-          "normalized_byte_length": 1284878,
-          "normalized_sha256": "sha256:b76a8202b4a21fc837416d322c31c5faf3858f8b160cb30bab979d84b92d261d",
-          "identity_sha256": "sha256:e8a32c333abf135d74785e036733260dbaf1aade1d6564e93e6d21080807121d",
-          "publisher_version": null,
-          "publisher_sha256": null,
-          "publisher_byte_length": null,
-          "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
-          "independent_inventory": false,
-          "accepted_at": "2026-11-18T16:39:26.303Z"
-        },
         {
           "record_count": 268,
           "normalized_byte_length": 1284878,
@@ -2764,6 +2752,18 @@
           "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
           "independent_inventory": false,
           "accepted_at": "2026-12-31T09:57:14-05:00"
+        },
+        {
+          "record_count": 268,
+          "normalized_byte_length": 987956,
+          "normalized_sha256": "sha256:82d45400b39f010c800c80cfc9297b26de7566f4004f3b74ce9ed82a64f20ecf",
+          "identity_sha256": "sha256:e8a32c333abf135d74785e036733260dbaf1aade1d6564e93e6d21080807121d",
+          "publisher_version": null,
+          "publisher_sha256": null,
+          "publisher_byte_length": null,
+          "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
+          "independent_inventory": false,
+          "accepted_at": "2026-12-31T15:33:14.456Z"
         }
       ]
     },
@@ -2782,7 +2782,7 @@
       "accepted": {
         "record_count": 42,
         "normalized_byte_length": 544180,
-        "normalized_sha256": "sha256:93214a427aa302369256913a54177b26d2fda307c8f8caa2e673c793c8e154a9",
+        "normalized_sha256": "sha256:ce8486357101daa54a469a2030231c70aa58580371ccd433a6459ce446fb228a",
         "identity_sha256": "sha256:6a1990bbf67fc489305500b4cb6c98c1bdf762a2f3ef86573083f5a44fdf148c",
         "publisher_version": "1.0.0",
         "publisher_sha256": "sha256:fb864f27ccfe2c501737455180db91d8c05285a2ebb3fe1bdf1e193b06081634",
@@ -2790,20 +2790,8 @@
         "publisher_evidence_reason": null,
         "independent_inventory": true
       },
-      "accepted_at": "2026-12-31T15:33:14.456Z",
+      "accepted_at": "2027-01-01T21:20:02.598Z",
       "history": [
-        {
-          "record_count": 42,
-          "normalized_byte_length": 50934,
-          "normalized_sha256": "sha256:b1fb73d1bd177662582eeea952aae2efe8b5f1af3f939b21f692b03b1dd4791e",
-          "identity_sha256": "sha256:6a1990bbf67fc489305500b4cb6c98c1bdf762a2f3ef86573083f5a44fdf148c",
-          "publisher_version": "1.0.0",
-          "publisher_sha256": "sha256:fb864f27ccfe2c501737455180db91d8c05285a2ebb3fe1bdf1e193b06081634",
-          "publisher_byte_length": 253884,
-          "publisher_evidence_reason": null,
-          "independent_inventory": true,
-          "accepted_at": "2026-11-18T16:39:26.303Z"
-        },
         {
           "record_count": 42,
           "normalized_byte_length": 50934,
@@ -2887,6 +2875,18 @@
           "publisher_evidence_reason": null,
           "independent_inventory": true,
           "accepted_at": "2026-12-31T09:57:14-05:00"
+        },
+        {
+          "record_count": 42,
+          "normalized_byte_length": 544180,
+          "normalized_sha256": "sha256:93214a427aa302369256913a54177b26d2fda307c8f8caa2e673c793c8e154a9",
+          "identity_sha256": "sha256:6a1990bbf67fc489305500b4cb6c98c1bdf762a2f3ef86573083f5a44fdf148c",
+          "publisher_version": "1.0.0",
+          "publisher_sha256": "sha256:fb864f27ccfe2c501737455180db91d8c05285a2ebb3fe1bdf1e193b06081634",
+          "publisher_byte_length": 253884,
+          "publisher_evidence_reason": null,
+          "independent_inventory": true,
+          "accepted_at": "2026-12-31T15:33:14.456Z"
         }
       ]
     },
@@ -2905,7 +2905,7 @@
       "accepted": {
         "record_count": 344,
         "normalized_byte_length": 16366610,
-        "normalized_sha256": "sha256:1cd743af96fae21e13a329ee2d3db764fe89811ce6810a311928490c6bd14e07",
+        "normalized_sha256": "sha256:eaf609a9845d9ad07059fc30655fb3e489dd8987b290305cc8ce9d9f45ecc96f",
         "identity_sha256": "sha256:ca89fa0fdc955105aacafdc3673832d87f03abb83ab65f1ff3c4715aa1352ae6",
         "publisher_version": null,
         "publisher_sha256": null,
@@ -2913,20 +2913,8 @@
         "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
         "independent_inventory": false
       },
-      "accepted_at": "2026-12-31T15:33:14.456Z",
+      "accepted_at": "2027-01-01T21:20:02.598Z",
       "history": [
-        {
-          "record_count": 344,
-          "normalized_byte_length": 16367600,
-          "normalized_sha256": "sha256:6bd3546fea2824682a5526b4f17c6644e040a4b52ed403014a1dbaa61356e493",
-          "identity_sha256": "sha256:ca89fa0fdc955105aacafdc3673832d87f03abb83ab65f1ff3c4715aa1352ae6",
-          "publisher_version": null,
-          "publisher_sha256": null,
-          "publisher_byte_length": null,
-          "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
-          "independent_inventory": false,
-          "accepted_at": "2026-11-18T14:41:36.187Z"
-        },
         {
           "record_count": 344,
           "normalized_byte_length": 16367600,
@@ -3010,6 +2998,18 @@
           "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
           "independent_inventory": false,
           "accepted_at": "2026-12-19T08:58:38.225Z"
+        },
+        {
+          "record_count": 344,
+          "normalized_byte_length": 16366610,
+          "normalized_sha256": "sha256:1cd743af96fae21e13a329ee2d3db764fe89811ce6810a311928490c6bd14e07",
+          "identity_sha256": "sha256:ca89fa0fdc955105aacafdc3673832d87f03abb83ab65f1ff3c4715aa1352ae6",
+          "publisher_version": null,
+          "publisher_sha256": null,
+          "publisher_byte_length": null,
+          "publisher_evidence_reason": "Downloaded bytes were not retained in this accepted snapshot",
+          "independent_inventory": false,
+          "accepted_at": "2026-12-31T15:33:14.456Z"
         }
       ]
     },

@@ -2,9 +2,9 @@
   "schema_version": "1.0",
   "source": {
     "url": "https://pages.nist.gov/pages-root/",
-    "retrieved_at": "2026-12-31T15:29:34.546Z",
+    "retrieved_at": "2027-01-01T21:16:11.619Z",
     "byte_length": 32925,
-    "sha256": "sha256:3983ad7fe7a273e35e2a8578dfc2f2088a1bf4aaa394106d8f99839d997b7970"
+    "sha256": "sha256:58ac0215d4029dd5466eb8bba610f6066b182ef91c1e60f7cbdc1fcdc11ea154"
   },
   "reconciliation": {
     "discovered_projects": 258,

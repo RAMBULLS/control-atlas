@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "olir_id": 238,
   "source_artifact": "https://aamcyber.com/standard/five-laws/csf-2-0/",
-  "sha256": "sha256:3d1d2416fbcbb801d2e22c0de392db04fcb0ce39fc26ffe68f46ef2d3ee0e76c",
+  "sha256": "sha256:8d409d2a2b65a8b1a6e648ce1b30b6ca092b37ebab4874d15f130d619719eefc",
   "byte_length": 86765,
   "parser": "olir-html",
   "extraction_scope": "published_html_relationships",

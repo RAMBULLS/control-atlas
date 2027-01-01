@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "olir_id": 240,
   "source_artifact": "https://aamcyber.com/standard/five-laws/ai-rmf/",
-  "sha256": "sha256:ff29ebd2ca644bd0ba0eb3e6225c4c398d29433542c0608c05839bef3299b74d",
+  "sha256": "sha256:d43f4efd5b9005ae183bfa3987193b7f8dcb784238ad9e12e9cee0a9fdf24096",
   "byte_length": 89126,
   "parser": "olir-html",
   "extraction_scope": "published_html_relationships",

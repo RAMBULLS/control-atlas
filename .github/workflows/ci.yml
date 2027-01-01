@@ -1237,6 +1237,8 @@ jobs:
           ATLAS_REVIEW_ALLOWANCE_MICROS: ${{ vars.ATLAS_REVIEW_ALLOWANCE_MICROS }}
           ATLAS_EDITOR_TIER: ${{ vars.ATLAS_EDITOR_TIER }}
           ATLAS_REVIEW_EXAMPLE: ${{ vars.ATLAS_REVIEW_EXAMPLE }}
+          OPENAI_API_KEY: ${{ secrets.ATLAS_REVIEW_OPENAI_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.ATLAS_REVIEW_GEMINI_API_KEY }}
           GITHUB_TOKEN: ${{ github.token }}
       - name: Alert on quarantined sources and close recovered alerts
         if: ${{ always() && hashFiles('.local/source-refresh-results.json') != '' }}
